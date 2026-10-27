@@ -246,7 +246,7 @@ Przed startem płatnego katalogu: jedna konsultacja z prawnikiem od e-commerce (
 
 ## Zespół agentów
 
-Projekt buduje 10 agentów Claude Code; budujący nigdy nie oceniają własnej pracy — robią to tester i recenzent. Szczegółowe zadania z kryteriami ukończenia trafią do `docs/PLAN.md` (Etapy 0–7, ok. 60 zadań).
+Projekt buduje 10 agentów Claude Code; budujący nigdy nie oceniają własnej pracy — robią to tester i recenzent. Szczegółowe zadania z kryteriami ukończenia: [PLAN.md](PLAN.md) (etapy 0–7, 65 zadań).
 
 | Agent | Model | Odpowiada za | Edytuje |
 |---|---|---|---|
@@ -332,7 +332,7 @@ Zmiany względem pierwotnej specyfikacji:
 - doradca budowlany rośnie razem z etapami: w etapie 4 reguły i lista kontrolna procedur, w etapie 6 rozmowa z doradcą oparta na tekstach z ELI API,
 - etap 7 — katalog firm i projektów z abonamentami, uruchamiany dopiero, gdy planer ma stały ruch użytkowników.
 
-Każdy etap kończy się **działającą wersją w internecie**; nie przechodzimy dalej, dopóki bramka etapu nie jest spełniona. Szczegółowy podział na zadania: `docs/PLAN.md`.
+Każdy etap kończy się **działającą wersją w internecie**; nie przechodzimy dalej, dopóki bramka etapu nie jest spełniona. Szczegółowy podział na zadania: [PLAN.md](PLAN.md).
 
 ## Testy akceptacyjne i ryzyka
 

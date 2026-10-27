@@ -7,6 +7,7 @@
 ## Dokumentacja
 
 - [Specyfikacja, recenzja i roadmapa](docs/SPECYFIKACJA-I-ROADMAPA.md)
+- [Plan realizacji — etapy 0–7, zadania i bramki](docs/PLAN.md)
 
 ## Zasady od pierwszego dnia
 
