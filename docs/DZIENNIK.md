@@ -10,7 +10,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | Etap                 | Zadania                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
-| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ⬜ E1-03 · ⬜ E1-04 · ⬜ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ⬜ E1-04 · ⬜ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
 | 2–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -27,6 +27,15 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-27 · E1-03 Działka demo z północą i drogą — ✅
+
+- Projekt demo (`src/projekt/demo.ts`, od E0-05) ma `north` i `road.edge`, ładuje się przy
+  pierwszym uruchomieniu (e2e) i przechodzi walidację (test schematu i projekt wzorcowy).
+- Nowe: `src/geometria/kierunki.ts` — azymut, róża 8 wiatrów, `opisyBokow`: „granica od
+  drogi”, „granica wschodnia”, numerowanie boków o tym samym kierunku („(2)”) w działkach
+  wklęsłych.
+- Decyzja: ADR-004 doprecyzowany — `north` mierzony zgodnie z ruchem wskazówek zegara.
 
 ### 2026-10-27 · E1-02 Bufory i strefy — ✅
 

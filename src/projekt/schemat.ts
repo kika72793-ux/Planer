@@ -7,8 +7,8 @@ import { MAKS_WSPOLRZEDNA, PELNY_KAT } from '@/wspolne/jednostki';
  *
  * Konwencje:
  * - wszystkie długości to liczby całkowite w milimetrach, kąty — w setnych stopnia;
- * - lokalny układ działki: x w prawo (wschód), y w górę (północ), początek w pierwszym
- *   narożniku granicy; `site.north` to azymut północy geograficznej względem osi +y;
+ * - lokalny układ działki: x w prawo, y w górę, początek w pierwszym narożniku granicy;
+ *   `site.north` to kąt od osi +y do północy geograficznej, zgodnie z ruchem wskazówek zegara;
  * - `pos` obiektu to jego lokalny narożnik (0, 0) — obiekt obraca się o `rot` wokół tego
  *   punktu (przeciwnie do ruchu wskazówek zegara);
  * - ściany domu w układzie lokalnym: S (y = 0), E (x = szerokość), N (y = głębokość),

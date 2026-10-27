@@ -52,7 +52,9 @@ bez ruszania rdzenia.
 - Lokalny układ działki: x w prawo (wschód), y w górę (północ), początek w pierwszym narożniku
   granicy. Przy imporcie z ULDK (EPSG:2180) położenie tego punktu zapisujemy w `origin2180` (mm).
   Uwaga: w EPSG:2180 oś x to północ — zamianę osi robi import (E4-02), nie reszta aplikacji.
-- `site.north` — azymut północy geograficznej względem osi +y.
+- `site.north` — kąt od osi +y do północy geograficznej, mierzony **zgodnie z ruchem
+  wskazówek zegara** (jak azymut); `north = 0` — oś +y to północ. Nazwy granic („granica
+  wschodnia”) wynikają z kierunku normalnej zewnętrznej boku (`src/geometria/kierunki.ts`).
 - `pos` obiektu to jego lokalny narożnik (0, 0); `rot` obraca obiekt wokół `pos`, przeciwnie
   do ruchu wskazówek zegara. Obrót „wokół środka” w interfejsie przelicza nowe `pos` (z
   zaokrągleniem do 1 mm).
