@@ -15,7 +15,7 @@ const staryPlik = (): unknown =>
 describe('migruj', () => {
   it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) daje projekt demo', () => {
     const w = migruj(staryPlik());
-    if (!w.ok) throw new Error(w.blad);
+    if (!w.ok) throw new Error(w.blad.komunikat);
     expect(w.wartosc.zastosowane).toEqual([0]);
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
   });
@@ -76,16 +76,19 @@ describe('migruj', () => {
   });
 
   it.each([
-    [null, /obiektu JSON/],
-    [[1, 2], /obiektu JSON/],
-    [{ schemaVersion: 'jeden' }, /Nieznana wersja/],
-    [{ schemaVersion: -1 }, /Nieznana wersja/],
-    [{ schemaVersion: 1.5 }, /Nieznana wersja/],
-    [{ schemaVersion: WERSJA_SCHEMATU + 1 }, /nowszej wersji aplikacji/],
-  ])('odrzuca %j', (dane, komunikat) => {
+    [null, 'nie-obiekt', /obiektu JSON/],
+    [[1, 2], 'nie-obiekt', /obiektu JSON/],
+    [{ schemaVersion: 'jeden' }, 'nieznana-wersja', /Nieznana wersja/],
+    [{ schemaVersion: -1 }, 'nieznana-wersja', /Nieznana wersja/],
+    [{ schemaVersion: 1.5 }, 'nieznana-wersja', /Nieznana wersja/],
+    [{ schemaVersion: WERSJA_SCHEMATU + 1 }, 'nowsza-wersja', /nowszej wersji aplikacji/],
+  ])('odrzuca %j (%s)', (dane, kod, komunikat) => {
     const w = migruj(dane);
     expect(w.ok).toBe(false);
-    if (!w.ok) expect(w.blad).toMatch(komunikat);
+    if (!w.ok) {
+      expect(w.blad.kod).toBe(kod);
+      expect(w.blad.komunikat).toMatch(komunikat);
+    }
   });
 
   it('łańcuch migracji: brak ogniwa daje błąd, pełny łańcuch stosuje kolejno', () => {
@@ -96,7 +99,7 @@ describe('migruj', () => {
     });
     expect(migruj({ schemaVersion: 0 }, { 0: plus(0) }, 2)).toEqual({
       ok: false,
-      blad: 'Brak migracji ze schematu 1 do 2',
+      blad: { kod: 'brak-migracji', komunikat: 'Brak migracji ze schematu 1 do 2' },
     });
     expect(migruj({ schemaVersion: 0 }, { 0: plus(0), 1: plus(1) }, 2)).toEqual({
       ok: true,

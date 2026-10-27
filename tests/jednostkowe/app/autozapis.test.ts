@@ -14,6 +14,20 @@ const pozycja = async () => {
   return w.ok ? w.wartosc.wczytany?.projekt.objects[0]?.pos : w.blad;
 };
 
+function pamiecTestowa() {
+  const mapa = new Map<string, string>();
+  const pamiec = {
+    get length() {
+      return mapa.size;
+    },
+    key: (i: number) => [...mapa.keys()][i] ?? null,
+    getItem: (k: string) => mapa.get(k) ?? null,
+    setItem: (k: string, v: string) => void mapa.set(k, v),
+    removeItem: (k: string) => void mapa.delete(k),
+  };
+  return { mapa, pamiec };
+}
+
 /** Ręczne „zamknięcie strony” zamiast zdarzeń przeglądarki. */
 function zamkniecie() {
   let zapisz = () => {};
@@ -82,16 +96,7 @@ describe('uruchomAutozapis', () => {
   });
 
   it('zamknięcie strony: kopia w pamięci awaryjnej, usuwana po udanym zapisie', async () => {
-    const mapa = new Map<string, string>();
-    const pamiec = {
-      get length() {
-        return mapa.size;
-      },
-      key: (i: number) => [...mapa.keys()][i] ?? null,
-      getItem: (k: string) => mapa.get(k) ?? null,
-      setItem: (k: string, v: string) => void mapa.set(k, v),
-      removeItem: (k: string) => void mapa.delete(k),
-    };
+    const { mapa, pamiec } = pamiecTestowa();
     const magazyn = utworzMagazyn(projektDemo());
     const z = zamkniecie();
     const a = uruchomAutozapis(magazyn, {
@@ -109,19 +114,62 @@ describe('uruchomAutozapis', () => {
     a.zatrzymaj();
   });
 
+  it('zamknięcie w trakcie zapisu, bez oczekujących zmian (recenzja W2b): wpis awaryjny powstaje', async () => {
+    const { mapa, pamiec } = pamiecTestowa();
+    const magazyn = utworzMagazyn(projektDemo());
+    const z = zamkniecie();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const a = uruchomAutozapis(magazyn, {
+        znacznik: null,
+        opoznienie: 500,
+        okresMigawki: 60_000,
+        naZamkniecie: z.naZamkniecie,
+        pamiec,
+      });
+      magazyn.getState().wykonaj({ type: 'move', id: 'dom-1', to: [4000, 12000] });
+      vi.advanceTimersByTime(500); // zapis wysłany, jeszcze niepotwierdzony
+      z.zamknij();
+      expect(mapa.size).toBe(1);
+      const wpis = JSON.parse([...mapa.values()][0] ?? '{}');
+      expect(wpis.znane).toHaveLength(2); // potwierdzony (null) + zapis w toku
+      expect(wpis.znane[0]).toBeNull();
+      expect(JSON.parse(wpis.zapis.tekst).objects[0].pos).toEqual([4000, 12000]);
+      a.zatrzymaj();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('bez niepotwierdzonych zmian zamknięcie niczego nie zapisuje', () => {
+    const { mapa, pamiec } = pamiecTestowa();
+    const z = zamkniecie();
+    const a = uruchomAutozapis(utworzMagazyn(projektDemo()), {
+      znacznik: null,
+      naZamkniecie: z.naZamkniecie,
+      pamiec,
+    });
+    z.zamknij();
+    expect(mapa.size).toBe(0);
+    a.zatrzymaj();
+  });
+
   it('druga karta: zmiany zapisane w międzyczasie trafiają do migawek', async () => {
     const start = await zapiszBiezacy(projektDemo(), null);
     if (!start.ok) throw new Error(start.blad);
     // Inna karta zapisuje swoją pracę po naszym starcie.
-    await zapiszBiezacy({ ...projektDemo(), objects: [] }, start.wartosc);
+    await zapiszBiezacy({ ...projektDemo(), objects: [] }, start.wartosc.znacznik);
     const magazyn = utworzMagazyn(projektDemo());
     const a = uruchomAutozapis(magazyn, {
-      znacznik: start.wartosc,
+      znacznik: start.wartosc.znacznik,
       opoznienie: 5,
       okresMigawki: 60_000,
     });
     magazyn.getState().wykonaj({ type: 'rotate', id: 'dom-1', rot: 100 });
-    await vi.waitFor(() => expect(a.status.getState().stan).toBe('zapisano'));
+    await vi.waitFor(() => expect(a.status.getState().stan).toBe('konflikt'));
+    expect(a.status.getState()).toMatchObject({
+      komunikat: expect.stringMatching(/historii wersji/),
+    });
     const lista = await listaMigawek();
     expect(lista.ok && lista.wartosc.map((m) => m.powod)).toEqual(['konflikt-kart']);
     a.zatrzymaj();
@@ -195,7 +243,7 @@ describe('projektStartowy', () => {
     expect(s).toEqual({
       projekt: p,
       komunikat: null,
-      znacznik: z.ok ? z.wartosc : null,
+      znacznik: z.ok ? z.wartosc.znacznik : null,
       autozapisDozwolony: true,
     });
   });

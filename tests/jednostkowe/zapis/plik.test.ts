@@ -47,6 +47,9 @@ describe('serializuj i wczytajTekst', () => {
   it('plik z nowszej wersji i za duży plik', () => {
     const nowszy = wczytajTekst(JSON.stringify({ ...projektDemo(), schemaVersion: 99 }));
     expect(!nowszy.ok && nowszy.blad.komunikat).toMatch(/nowszej wersji/);
+    expect(!nowszy.ok && nowszy.blad.rodzaj).toBe('nowsza-wersja');
+    const zlaWersja = wczytajTekst(JSON.stringify({ ...projektDemo(), schemaVersion: 'x' }));
+    expect(!zlaWersja.ok && zlaWersja.blad.rodzaj).toBe('wersja');
     const duzy = wczytajTekst(' '.repeat(MAKS_ROZMIAR_PLIKU + 1));
     expect(!duzy.ok && duzy.blad.komunikat).toMatch(/za duży/);
   });

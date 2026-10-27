@@ -1,4 +1,4 @@
-import { createStore, del, get, promisifyRequest, set, update, type UseStore } from 'idb-keyval';
+import { createStore, get, promisifyRequest, update, type UseStore } from 'idb-keyval';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import type { Projekt } from '@/projekt/schemat';
 import { serializuj, wczytajTekst, type WczytanyProjekt } from './plik';
@@ -64,7 +64,7 @@ async function bezpiecznie<T>(akcja: () => Promise<T>): Promise<Wynik<T>> {
   }
 }
 
-const znacznikZapisu = (z: ZapisBiezacy) => z.znacznik ?? z.zapisano;
+const znacznikZapisu = (z: ZapisBiezacy | undefined) => (z ? (z.znacznik ?? z.zapisano) : null);
 
 /** Nowy, unikalny znacznik zapisu. */
 export function utworzZnacznik(czas: Date = new Date()): string {
@@ -88,18 +88,79 @@ function nowaMigawka(tekst: string, powod: PowodMigawki, czas: Date): Migawka {
   };
 }
 
+/** Dopisuje migawkę do pierścienia, chyba że ostatnia ma identyczną treść (bez zapychania). */
+function dopiszMigawke(migawki: Migawka[], nowa: Migawka): Migawka[] {
+  if (migawki.at(-1)?.tekst === nowa.tekst) return migawki;
+  return [...migawki, nowa].slice(-LIMIT_MIGAWEK);
+}
+
+const opisBledu = (e: unknown) =>
+  e instanceof Error || e instanceof DOMException ? e.message : String(e);
+
+type Sklep = IDBObjectStore;
+
+/** Transakcja readwrite z odczytem bieżącego zapisu; wszystko albo nic. */
+async function wTransakcji<T>(
+  magazyn: UseStore,
+  dzialanie: (sklep: Sklep, obecny: ZapisBiezacy | undefined) => Promise<T> | T,
+): Promise<T> {
+  return magazyn('readwrite', async (sklep) => {
+    const obecny = await promisifyRequest<ZapisBiezacy | undefined>(sklep.get(KLUCZ_BIEZACY));
+    const wynik = await dzialanie(sklep, obecny);
+    await promisifyRequest(sklep.transaction);
+    return wynik;
+  });
+}
+
+async function dodajMigawkeWTransakcji(sklep: Sklep, migawka: Migawka): Promise<void> {
+  const migawki = (await promisifyRequest<Migawka[] | undefined>(sklep.get(KLUCZ_MIGAWKI))) ?? [];
+  const nowe = dopiszMigawke(migawki, migawka);
+  if (nowe !== migawki) sklep.put(nowe, KLUCZ_MIGAWKI);
+}
+
+/**
+ * Zmienia bieżący zapis (`nowy`; `null` — usuwa), **tylko jeśli** w pamięci nadal jest zapis
+ * o znaczniku `oczekiwany` — inaczej nic nie zmienia i zwraca 'zmieniony' (pisała inna karta).
+ * Opcjonalne migawki są dopisywane w tej samej transakcji.
+ */
+async function zmienJesliBezZmian(
+  magazyn: UseStore,
+  oczekiwany: string | null,
+  nowy: ZapisBiezacy | null,
+  migawki: Migawka[] = [],
+): Promise<Wynik<'zapisano' | 'zmieniony'>> {
+  try {
+    return sukces(
+      await wTransakcji(magazyn, async (sklep, obecny) => {
+        if (znacznikZapisu(obecny) !== oczekiwany) return 'zmieniony' as const;
+        for (const m of migawki) await dodajMigawkeWTransakcji(sklep, m);
+        if (nowy) sklep.put(nowy, KLUCZ_BIEZACY);
+        else sklep.delete(KLUCZ_BIEZACY);
+        return 'zapisano' as const;
+      }),
+    );
+  } catch (e) {
+    return porazka(`Pamięć przeglądarki jest niedostępna: ${opisBledu(e)}`);
+  }
+}
+
+export interface WynikZapisu {
+  znacznik: string;
+  /** W pamięci był zapis innej karty — jego kopia trafiła do migawek. */
+  konflikt: boolean;
+}
+
 /**
  * Zapisuje bieżący projekt.
  *
- * `znanyZnacznik` to znacznik ostatniego zapisu, który ta karta zna (wczytała albo zapisała;
+ * `znanyZnacznik` to znacznik ostatniego zapisu, który ta karta zna (wczytała albo wysłała;
  * `null` — w pamięci nic nie było). Jeśli w pamięci jest inny zapis — np. z drugiej karty —
  * jego kopia trafia do migawek.
  *
  * Odczyt, kopia i zapis to **jedna transakcja**: albo wszystko, albo nic (np. przy braku
- * miejsca na kopię nic nie zostaje nadpisane). Transakcja startuje od razu, więc zapis
- * wywołany przy zamykaniu strony zdąży się wykonać. Kolejne wywołania wykonują się
- * w kolejności (IndexedDB szereguje transakcje), dlatego wywołujący może od razu uznać
- * `nowyZnacznik` za znany.
+ * miejsca na kopię nic nie zostaje nadpisane). Kolejne wywołania wykonują się w kolejności
+ * (IndexedDB szereguje transakcje), dlatego wywołujący może od razu uznać `nowyZnacznik`
+ * za znany.
  */
 export async function zapiszBiezacy(
   projekt: Projekt,
@@ -107,29 +168,23 @@ export async function zapiszBiezacy(
   czas: Date = new Date(),
   magazyn: UseStore = magazynAutozapisu(),
   nowyZnacznik: string = utworzZnacznik(czas),
-): Promise<Wynik<string>> {
+): Promise<Wynik<WynikZapisu>> {
   const zapis = nowyZapis(serializuj(projekt), czas, nowyZnacznik);
   let konflikt = false;
   try {
-    await magazyn('readwrite', async (sklep) => {
-      const obecny = await promisifyRequest<ZapisBiezacy | undefined>(sklep.get(KLUCZ_BIEZACY));
-      if (obecny && znacznikZapisu(obecny) !== znanyZnacznik) {
+    await wTransakcji(magazyn, async (sklep, obecny) => {
+      if (obecny && znacznikZapisu(obecny) !== znanyZnacznik && obecny.tekst !== zapis.tekst) {
         konflikt = true;
-        const migawki =
-          (await promisifyRequest<Migawka[] | undefined>(sklep.get(KLUCZ_MIGAWKI))) ?? [];
-        const kopia = nowaMigawka(obecny.tekst, 'konflikt-kart', czas);
-        sklep.put([...migawki, kopia].slice(-LIMIT_MIGAWEK), KLUCZ_MIGAWKI);
+        await dodajMigawkeWTransakcji(sklep, nowaMigawka(obecny.tekst, 'konflikt-kart', czas));
       }
       sklep.put(zapis, KLUCZ_BIEZACY);
-      await promisifyRequest(sklep.transaction);
     });
-    return sukces(zapis.znacznik);
+    return sukces({ znacznik: zapis.znacznik, konflikt });
   } catch (e) {
-    const powod = e instanceof Error || e instanceof DOMException ? e.message : String(e);
     return porazka(
       konflikt
-        ? `Nie zapisano, by nie nadpisać zmian z innej karty: ${powod}`
-        : `Pamięć przeglądarki jest niedostępna: ${powod}`,
+        ? `Nie zapisano, by nie nadpisać zmian z innej karty: ${opisBledu(e)}`
+        : `Pamięć przeglądarki jest niedostępna: ${opisBledu(e)}`,
     );
   }
 }
@@ -137,7 +192,7 @@ export async function zapiszBiezacy(
 /**
  * Zapis awaryjny przy zamykaniu strony. Przeglądarki przerywają niezatwierdzone transakcje
  * IndexedDB przy przeładowaniu lub zamknięciu karty, a `localStorage` zapisuje synchronicznie —
- * dlatego ostatnia zmiana trafia tam, a przy następnym starcie jest uzgadniana z IndexedDB.
+ * dlatego ostatni stan trafia tam, a przy następnym starcie jest uzgadniany z IndexedDB.
  * Każda karta ma własny klucz, żeby karty nie kasowały sobie nawzajem wpisów.
  */
 export type PamiecAwaryjna = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;
@@ -145,8 +200,11 @@ export type PamiecAwaryjna = Pick<Storage, 'length' | 'key' | 'getItem' | 'setIt
 const PREFIKS_AWARYJNY = 'planer-dzialki:awaryjny:';
 
 interface WpisAwaryjny {
-  /** Znacznik zapisu, który karta znała przed tą zmianą. */
-  znany: string | null;
+  /**
+   * Znaczniki, które mogą być w IndexedDB, jeśli wpis jest najnowszym stanem tej karty:
+   * ostatni potwierdzony zapis i zapisy wysłane, ale niepotwierdzone (mogły zostać przerwane).
+   */
+  znane: (string | null)[];
   zapis: ZapisBiezacy & { znacznik: string };
 }
 
@@ -158,10 +216,10 @@ export function pamiecAwaryjna(): PamiecAwaryjna | undefined {
   }
 }
 
-/** Zapisuje zmianę synchronicznie; zwraca false, gdy pamięć jest niedostępna lub pełna. */
+/** Zapisuje stan synchronicznie; zwraca false, gdy pamięć jest niedostępna lub pełna. */
 export function zapiszAwaryjnie(
   projekt: Projekt,
-  znanyZnacznik: string | null,
+  znane: (string | null)[],
   idKarty: string,
   czas: Date,
   nowyZnacznik: string,
@@ -169,7 +227,7 @@ export function zapiszAwaryjnie(
 ): boolean {
   if (!pamiec) return false;
   const wpis: WpisAwaryjny = {
-    znany: znanyZnacznik,
+    znane,
     zapis: nowyZapis(serializuj(projekt), czas, nowyZnacznik),
   };
   try {
@@ -180,44 +238,42 @@ export function zapiszAwaryjnie(
   }
 }
 
-/**
- * Usuwa wpis awaryjny karty po udanym zapisie do IndexedDB. Z `znacznik` — tylko, gdy wpis
- * dotyczy właśnie tego zapisu (nowszego wpisu z chwili zamykania strony nie wolno skasować).
- */
-export function usunAwaryjny(
-  idKarty: string,
-  pamiec: PamiecAwaryjna | undefined = pamiecAwaryjna(),
-  znacznik?: string,
-): void {
-  try {
-    const klucz = PREFIKS_AWARYJNY + idKarty;
-    if (znacznik !== undefined) {
-      const wpis: unknown = JSON.parse(pamiec?.getItem(klucz) ?? 'null');
-      if (!czyWpisAwaryjny(wpis) || wpis.zapis.znacznik !== znacznik) return;
-    }
-    pamiec?.removeItem(klucz);
-  } catch {
-    // Pamięć niedostępna albo wpis nieczytelny — zostaje do uzgodnienia przy starcie.
-  }
-}
-
 function czyWpisAwaryjny(x: unknown): x is WpisAwaryjny {
   if (typeof x !== 'object' || x === null) return false;
   const w = x as Partial<WpisAwaryjny>;
   return (
-    (w.znany === null || typeof w.znany === 'string') &&
+    Array.isArray(w.znane) &&
+    w.znane.every((z) => z === null || typeof z === 'string') &&
     typeof w.zapis?.znacznik === 'string' &&
     typeof w.zapis.tekst === 'string' &&
     typeof w.zapis.zapisano === 'string'
   );
 }
 
+/** Usuwa wpis awaryjny karty — gdy jego stan jest już bezpiecznie w IndexedDB. */
+export function usunAwaryjny(
+  idKarty: string,
+  pamiec: PamiecAwaryjna | undefined = pamiecAwaryjna(),
+): void {
+  try {
+    pamiec?.removeItem(PREFIKS_AWARYJNY + idKarty);
+  } catch {
+    // Pamięć niedostępna — wpis zostaje do uzgodnienia przy starcie.
+  }
+}
+
+const KOMUNIKAT_INNA_KARTA =
+  'Projekt jest właśnie zapisywany w innej karcie przeglądarki — odśwież stronę';
+
 /**
  * Uzgadnia wpisy awaryjne z zapisem w IndexedDB (od najstarszego):
  * - wpis już zapisany w IndexedDB → usuwamy;
- * - wpis jest następcą zapisu z IndexedDB → wgrywamy go do IndexedDB;
- * - w międzyczasie pisała inna karta → kopia wpisu do migawek.
- * Wpis usuwamy dopiero, gdy jego treść jest bezpieczna w IndexedDB.
+ * - w IndexedDB jest jeden z jego poprzedników → wgrywamy wpis;
+ * - w międzyczasie pisała inna karta → kopia wpisu do migawek;
+ * - wpis z nowszej wersji aplikacji → przerywamy, niczego nie zmieniając;
+ * - wpis uszkodzony → kopia do migawek.
+ * Każda zmiana IndexedDB jest warunkowa (zapis w pamięci się nie zmienił), a wpis usuwamy
+ * dopiero, gdy jego treść jest bezpieczna w IndexedDB.
  */
 async function uzgodnijAwaryjne(
   obecny: ZapisBiezacy | undefined,
@@ -250,16 +306,31 @@ async function uzgodnijAwaryjne(
 
   let biezacy = obecny;
   for (const { klucz, wpis } of wpisy) {
-    const znacznik = biezacy ? znacznikZapisu(biezacy) : null;
+    const znacznik = znacznikZapisu(biezacy);
     if (znacznik !== wpis.zapis.znacznik) {
-      if (znacznik === wpis.znany) {
-        const zapis = await bezpiecznie(() => set(KLUCZ_BIEZACY, wpis.zapis, magazyn));
-        if (!zapis.ok) return zapis;
-        biezacy = wpis.zapis;
-      } else {
-        const kopia = await utworzMigawke(wpis.zapis.tekst, 'konflikt-kart', czas, magazyn);
-        if (!kopia.ok) return kopia;
+      const wczytanie = wczytajTekst(wpis.zapis.tekst);
+      if (!wczytanie.ok && wczytanie.blad.rodzaj === 'nowsza-wersja') {
+        return porazka(wczytanie.blad.komunikat);
       }
+      const nastepca = wczytanie.ok && wpis.znane.includes(znacznik);
+      const migawka = nastepca
+        ? []
+        : [
+            nowaMigawka(
+              wpis.zapis.tekst,
+              wczytanie.ok ? 'konflikt-kart' : 'uszkodzony-autozapis',
+              czas,
+            ),
+          ];
+      const zmiana = await zmienJesliBezZmian(
+        magazyn,
+        znacznik,
+        nastepca ? wpis.zapis : (biezacy ?? null),
+        migawka,
+      );
+      if (!zmiana.ok) return zmiana;
+      if (zmiana.wartosc === 'zmieniony') return porazka(KOMUNIKAT_INNA_KARTA);
+      if (nastepca) biezacy = wpis.zapis;
     }
     usunAwaryjny(klucz.slice(PREFIKS_AWARYJNY.length), pamiec);
   }
@@ -284,8 +355,9 @@ export interface BladAutozapisu {
  * trafia do migawek, a potem jest porządkowany (zmigrowany zapisany w nowym formacie,
  * uszkodzony usunięty) — kolejne starty nie mnożą migawek.
  *
- * Błąd oznacza, że **nie wolno nadpisywać** autozapisu (odczyt albo kopia się nie udały) —
- * aplikacja nie powinna wtedy uruchamiać autozapisu.
+ * Błąd oznacza, że **nie wolno nadpisywać** autozapisu (odczyt albo kopia się nie udały,
+ * projekt jest z nowszej wersji aplikacji, inna karta właśnie zapisuje) — aplikacja nie
+ * powinna wtedy uruchamiać autozapisu.
  */
 export async function wczytajBiezacy(
   magazyn: UseStore = magazynAutozapisu(),
@@ -298,18 +370,23 @@ export async function wczytajBiezacy(
   if (!uzgodniony.ok) return porazka({ komunikat: uzgodniony.blad });
   const obecny = uzgodniony.wartosc;
   if (!obecny) return sukces({ wczytany: null, znacznik: null, komunikat: null });
-  const { tekst } = obecny;
-  const wynik = wczytajTekst(tekst);
+  const znacznik = znacznikZapisu(obecny);
+  const wynik = wczytajTekst(obecny.tekst);
 
   if (!wynik.ok) {
-    const kopia = await utworzMigawke(tekst, 'uszkodzony-autozapis', czas, magazyn);
-    if (!kopia.ok) {
+    if (wynik.blad.rodzaj === 'nowsza-wersja') {
+      // Projekt jest poprawny — tylko ta wersja aplikacji go nie zna. Niczego nie ruszamy.
+      return porazka({ komunikat: wynik.blad.komunikat });
+    }
+    const usuniecie = await zmienJesliBezZmian(magazyn, znacznik, null, [
+      nowaMigawka(obecny.tekst, 'uszkodzony-autozapis', czas),
+    ]);
+    if (!usuniecie.ok) {
       return porazka({
-        komunikat: `Autozapis jest uszkodzony, a jego kopii nie udało się zachować (${kopia.blad})`,
+        komunikat: `Autozapis jest uszkodzony, a jego kopii nie udało się zachować (${usuniecie.blad})`,
       });
     }
-    const usuniecie = await bezpiecznie(() => del(KLUCZ_BIEZACY, magazyn));
-    if (!usuniecie.ok) return porazka({ komunikat: usuniecie.blad });
+    if (usuniecie.wartosc === 'zmieniony') return porazka({ komunikat: KOMUNIKAT_INNA_KARTA });
     return sukces({
       wczytany: null,
       znacznik: null,
@@ -318,15 +395,16 @@ export async function wczytajBiezacy(
   }
 
   if (wynik.wartosc.migracje.length > 0) {
-    const kopia = await utworzMigawke(tekst, 'przed-migracja', czas, magazyn);
-    if (!kopia.ok) {
+    const zapis = nowyZapis(serializuj(wynik.wartosc.projekt), czas);
+    const zmiana = await zmienJesliBezZmian(magazyn, znacznik, zapis, [
+      nowaMigawka(obecny.tekst, 'przed-migracja', czas),
+    ]);
+    if (!zmiana.ok) {
       return porazka({
-        komunikat: `Nie udało się zachować kopii projektu przed aktualizacją (${kopia.blad})`,
+        komunikat: `Nie udało się zachować kopii projektu przed aktualizacją (${zmiana.blad})`,
       });
     }
-    const zapis = nowyZapis(serializuj(wynik.wartosc.projekt), czas);
-    const nowy = await bezpiecznie(() => set(KLUCZ_BIEZACY, zapis, magazyn));
-    if (!nowy.ok) return porazka({ komunikat: nowy.blad });
+    if (zmiana.wartosc === 'zmieniony') return porazka({ komunikat: KOMUNIKAT_INNA_KARTA });
     return sukces({
       wczytany: wynik.wartosc,
       znacznik: zapis.znacznik,
@@ -335,11 +413,7 @@ export async function wczytajBiezacy(
     });
   }
 
-  return sukces({
-    wczytany: wynik.wartosc,
-    znacznik: znacznikZapisu(obecny),
-    komunikat: null,
-  });
+  return sukces({ wczytany: wynik.wartosc, znacznik, komunikat: null });
 }
 
 /** Tworzy migawkę; najstarsze ponad LIMIT_MIGAWEK są usuwane. */
@@ -355,11 +429,7 @@ export function utworzMigawke(
     czas,
   );
   return bezpiecznie(async () => {
-    await update<Migawka[]>(
-      KLUCZ_MIGAWKI,
-      (stare = []) => [...stare, migawka].slice(-LIMIT_MIGAWEK),
-      magazyn,
-    );
+    await update<Migawka[]>(KLUCZ_MIGAWKI, (stare = []) => dopiszMigawke(stare, migawka), magazyn);
     const { tekst: _, ...opis } = migawka;
     return opis;
   });

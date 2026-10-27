@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { createStore, get, set, type UseStore } from 'idb-keyval';
 import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
+import type { Projekt } from '@/projekt/schemat';
 import {
   LIMIT_MIGAWEK,
   listaMigawek,
@@ -39,10 +40,41 @@ function bezMiejscaNaMigawki(m: UseStore): UseStore {
     });
 }
 
+/** Magazyn, w którym przed każdą transakcją zapisu „inna karta” podmienia bieżący zapis. */
+function zInnaKarta(m: UseStore, cudzy: unknown): UseStore {
+  return async (tryb, cb) => {
+    if (tryb === 'readwrite') await set('biezacy', cudzy, m);
+    return m(tryb, cb);
+  };
+}
+
 const powody = async (m: UseStore) => {
   const lista = await listaMigawek(m);
   return lista.ok ? lista.wartosc.map((x) => x.powod) : lista.blad;
 };
+
+/** Prosta pamięć w stylu localStorage. */
+function pamiecTestowa(): PamiecAwaryjna & { mapa: Map<string, string> } {
+  const mapa = new Map<string, string>();
+  return {
+    mapa,
+    get length() {
+      return mapa.size;
+    },
+    key: (i) => [...mapa.keys()][i] ?? null,
+    getItem: (k) => mapa.get(k) ?? null,
+    setItem: (k, v) => void mapa.set(k, v),
+    removeItem: (k) => void mapa.delete(k),
+  };
+}
+
+const wersja = (rot: number): Projekt => {
+  const p = projektDemo();
+  const dom = p.objects[0];
+  if (dom) dom.rot = rot;
+  return p;
+};
+const INNY = { ...projektDemo(), objects: [] };
 
 const STARY_FORMAT = JSON.stringify({
   units: 'm',
@@ -59,6 +91,14 @@ const STARY_FORMAT = JSON.stringify({
   objects: [],
 });
 
+const Z_NOWSZEJ_WERSJI = JSON.stringify({ ...projektDemo(), schemaVersion: 99 });
+
+async function znacznikPo(projekt: Projekt, m: UseStore, s = 0): Promise<string> {
+  const z = await zapiszBiezacy(projekt, null, czas(s), m);
+  if (!z.ok) throw new Error(z.blad);
+  return z.wartosc.znacznik;
+}
+
 describe('wczytajBiezacy', () => {
   it('brak autozapisu', async () => {
     expect(await wczytajBiezacy(nowyMagazyn())).toEqual({
@@ -69,15 +109,10 @@ describe('wczytajBiezacy', () => {
 
   it('zapis → odczyt daje identyczny projekt i ten sam znacznik', async () => {
     const m = nowyMagazyn();
-    const z = await zapiszBiezacy(projektDemo(), null, czas(0), m);
-    if (!z.ok) throw new Error(z.blad);
+    const znacznik = await znacznikPo(projektDemo(), m);
     expect(await wczytajBiezacy(m)).toEqual({
       ok: true,
-      wartosc: {
-        wczytany: { projekt: projektDemo(), migracje: [] },
-        znacznik: z.wartosc,
-        komunikat: null,
-      },
+      wartosc: { wczytany: { projekt: projektDemo(), migracje: [] }, znacznik, komunikat: null },
     });
   });
 
@@ -90,7 +125,6 @@ describe('wczytajBiezacy', () => {
     expect(w.wartosc.wczytany.projekt.site.boundary[2]).toEqual([20800, 48100]);
     expect(w.wartosc.komunikat).toMatch(/Kopia sprzed aktualizacji/);
     expect(await powody(m)).toEqual(['przed-migracja']);
-    // W pamięci jest już nowy format — kolejny start nie robi kolejnej migawki.
     const ponownie = await wczytajBiezacy(m, czas(2));
     expect(ponownie.ok && ponownie.wartosc.wczytany?.migracje).toEqual([]);
     expect(ponownie.ok && ponownie.wartosc.znacznik).toBe(w.wartosc.znacznik);
@@ -109,7 +143,17 @@ describe('wczytajBiezacy', () => {
     expect(await powody(m)).toEqual(['uszkodzony-autozapis']);
   });
 
-  it('błąd, gdy nie da się zachować kopii — wtedy nic nie jest nadpisywane', async () => {
+  it('projekt z nowszej wersji aplikacji (np. po wycofaniu wdrożenia): nic nie jest ruszane', async () => {
+    const m = nowyMagazyn();
+    const zapis = { zapisano: 'x', znacznik: 'k-nowszy', tekst: Z_NOWSZEJ_WERSJI };
+    await set('biezacy', zapis, m);
+    const w = await wczytajBiezacy(m);
+    expect(!w.ok && w.blad.komunikat).toMatch(/nowszej wersji aplikacji/);
+    expect(await get('biezacy', m)).toEqual(zapis);
+    expect(await powody(m)).toEqual([]);
+  });
+
+  it('nie da się zachować kopii — nic nie jest nadpisywane', async () => {
     const m = nowyMagazyn();
     await set('biezacy', { zapisano: 'x', tekst: 'nie json' }, m);
     const w = await wczytajBiezacy(bezMiejscaNaMigawki(m));
@@ -123,31 +167,15 @@ describe('wczytajBiezacy', () => {
     expect((await get<{ tekst: string }>('biezacy', s))?.tekst).toBe(STARY_FORMAT);
   });
 
-  it('błąd porządkowania po skopiowaniu (usunięcie / zapis nowego formatu)', async () => {
-    const tylkoMigawki =
-      (m: UseStore): UseStore =>
-      (tryb, cb) =>
-        m(tryb, (sklep) => {
-          if (tryb === 'readwrite') {
-            const put = sklep.put.bind(sklep);
-            sklep.put = (wartosc, klucz) => {
-              if (klucz === 'biezacy') throw new Error('zapis zablokowany');
-              return put(wartosc, klucz);
-            };
-            sklep.delete = () => {
-              throw new Error('usuwanie zablokowane');
-            };
-          }
-          return cb(sklep);
-        });
-    const m = nowyMagazyn();
-    await set('biezacy', { zapisano: 'x', tekst: 'nie json' }, m);
-    const w = await wczytajBiezacy(tylkoMigawki(m));
-    expect(!w.ok && w.blad.komunikat).toMatch(/usuwanie zablokowane/);
-    const s = nowyMagazyn();
-    await set('biezacy', { zapisano: 'x', tekst: STARY_FORMAT }, s);
-    const st = await wczytajBiezacy(tylkoMigawki(s));
-    expect(!st.ok && st.blad.komunikat).toMatch(/zapis zablokowany/);
+  it('inna karta zapisała w trakcie startu — porządkowanie wstrzymane, bez nadpisania', async () => {
+    const cudzy = { zapisano: 'y', znacznik: 'cudzy', tekst: serializuj(INNY) };
+    for (const tekst of ['nie json', STARY_FORMAT]) {
+      const m = nowyMagazyn();
+      await set('biezacy', { zapisano: 'x', tekst }, m);
+      const w = await wczytajBiezacy(zInnaKarta(m, cudzy));
+      expect(!w.ok && w.blad.komunikat).toMatch(/innej karcie/);
+      expect(await get('biezacy', m)).toEqual(cudzy);
+    }
   });
 
   it('niedostępne IndexedDB — błąd zamiast wyjątku', async () => {
@@ -159,21 +187,20 @@ describe('wczytajBiezacy', () => {
 describe('zapiszBiezacy — ochrona przed nadpisaniem', () => {
   it('kolejne zapisy tej samej karty nie robią migawek', async () => {
     const m = nowyMagazyn();
-    const a = await zapiszBiezacy(projektDemo(), null, czas(0), m);
-    if (!a.ok) throw new Error(a.blad);
-    const b = await zapiszBiezacy(projektDemo(), a.wartosc, czas(1), m);
-    expect(b.ok && b.wartosc).not.toBe(a.wartosc);
+    const a = await znacznikPo(wersja(0), m);
+    const b = await zapiszBiezacy(wersja(100), a, czas(1), m);
+    expect(b.ok && b.wartosc.konflikt).toBe(false);
+    expect(b.ok && b.wartosc.znacznik).not.toBe(a);
     expect(await powody(m)).toEqual([]);
   });
 
-  it('dwie karty: zapis z nieaktualnym znacznikiem najpierw kopiuje pracę drugiej karty', async () => {
+  it('dwie karty: nieaktualny znacznik → kopia pracy drugiej karty i zgłoszony konflikt', async () => {
     const m = nowyMagazyn();
-    const start = await zapiszBiezacy(projektDemo(), null, czas(0), m);
-    if (!start.ok) throw new Error(start.blad);
-    const pracaA = { ...projektDemo(), objects: [] };
-    expect((await zapiszBiezacy(pracaA, start.wartosc, czas(1), m)).ok).toBe(true);
-    // Karta B zna tylko znacznik startowy — jej zapis nie może zgubić pracy karty A.
-    expect((await zapiszBiezacy(projektDemo(), start.wartosc, czas(2), m)).ok).toBe(true);
+    const start = await znacznikPo(wersja(0), m);
+    const pracaA = wersja(100);
+    expect((await zapiszBiezacy(pracaA, start, czas(1), m)).ok).toBe(true);
+    const b = await zapiszBiezacy(wersja(200), start, czas(2), m);
+    expect(b.ok && b.wartosc.konflikt).toBe(true);
     expect(await powody(m)).toEqual(['konflikt-kart']);
     const lista = await listaMigawek(m);
     const id = lista.ok ? (lista.wartosc[0]?.id ?? '') : '';
@@ -181,10 +208,20 @@ describe('zapiszBiezacy — ochrona przed nadpisaniem', () => {
     expect(kopia.ok && kopia.wartosc.projekt).toEqual(pracaA);
   });
 
-  it('w pamięci jest zapis, a karta myśli, że pusto — też kopia', async () => {
+  it('identyczna treść u innej karty — bez kopii i bez konfliktu', async () => {
     const m = nowyMagazyn();
     await set('biezacy', { zapisano: 'stary', tekst: serializuj(projektDemo()) }, m);
-    expect((await zapiszBiezacy(projektDemo(), null, czas(0), m)).ok).toBe(true);
+    const w = await zapiszBiezacy(projektDemo(), null, czas(0), m);
+    expect(w.ok && w.wartosc.konflikt).toBe(false);
+    expect(await powody(m)).toEqual([]);
+  });
+
+  it('naprzemienne zapisy dwóch kart nie dublują identycznych kopii', async () => {
+    const m = nowyMagazyn();
+    await set('biezacy', { zapisano: 'a', znacznik: 'a', tekst: serializuj(INNY) }, m);
+    await zapiszBiezacy(wersja(1), 'stary', czas(0), m);
+    await set('biezacy', { zapisano: 'a', znacznik: 'a2', tekst: serializuj(INNY) }, m);
+    await zapiszBiezacy(wersja(2), 'stary', czas(1), m);
     expect(await powody(m)).toEqual(['konflikt-kart']);
   });
 
@@ -201,9 +238,160 @@ describe('zapiszBiezacy — ochrona przed nadpisaniem', () => {
     expect(!w.ok && w.blad).toMatch(/IndexedDB wyłączone/);
     const m = nowyMagazyn();
     const tylkoOdczyt: UseStore = (tryb, cb) =>
-      tryb === 'readwrite' ? Promise.reject(new Error('zapis zablokowany')) : m(tryb, cb);
+      tryb === 'readwrite' ? Promise.reject('zapis zablokowany') : m(tryb, cb);
     const z = await zapiszBiezacy(projektDemo(), null, czas(0), tylkoOdczyt);
     expect(!z.ok && z.blad).toMatch(/zapis zablokowany/);
+  });
+});
+
+describe('zapis awaryjny (zamykanie strony)', () => {
+  it('w środowisku bez localStorage nic nie robi', () => {
+    expect(pamiecAwaryjna()).toBeUndefined();
+    expect(zapiszAwaryjnie(projektDemo(), [null], 'k', czas(0), 'z1', undefined)).toBe(false);
+    expect(() => usunAwaryjny('k', undefined)).not.toThrow();
+  });
+
+  it('pełna lub zablokowana pamięć: bez wyjątku', () => {
+    const p = {
+      ...pamiecTestowa(),
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+    expect(zapiszAwaryjnie(projektDemo(), [null], 'k', czas(0), 'z1', p)).toBe(false);
+    expect(() => usunAwaryjny('k', p)).not.toThrow();
+  });
+
+  it('wpis, którego poprzednik jest w IndexedDB, jest wgrywany i usuwany', async () => {
+    const m = nowyMagazyn();
+    const p = pamiecTestowa();
+    const z0 = await znacznikPo(projektDemo(), m);
+    zapiszAwaryjnie(INNY, [z0], 'karta', czas(1), 'z1', p);
+    const w = await wczytajBiezacy(m, czas(2), p);
+    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(INNY);
+    expect(w.ok && w.wartosc.znacznik).toBe('z1');
+    expect(p.mapa.size).toBe(0);
+    expect(await powody(m)).toEqual([]);
+  });
+
+  it('przerwane zapisy w toku (recenzja W2): w IndexedDB został starszy, potwierdzony zapis', async () => {
+    const m = nowyMagazyn();
+    const p = pamiecTestowa();
+    const k0 = await znacznikPo(projektDemo(), m);
+    // Karta wysłała K1 (niepotwierdzony, przerwany) i przy zamknięciu zapisała K2.
+    zapiszAwaryjnie(INNY, [k0, 'K1'], 'karta', czas(1), 'K2', p);
+    const w = await wczytajBiezacy(m, czas(2), p);
+    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(INNY);
+    expect(await powody(m)).toEqual([]);
+  });
+
+  it('pusta pamięć IndexedDB i wpis z „pustym” poprzednikiem — wgrywany', async () => {
+    const p = pamiecTestowa();
+    zapiszAwaryjnie(INNY, [null], 'karta', czas(1), 'z1', p);
+    const w = await wczytajBiezacy(nowyMagazyn(), czas(2), p);
+    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(INNY);
+  });
+
+  it('wpis już zapisany w IndexedDB — tylko usuwany', async () => {
+    const m = nowyMagazyn();
+    const p = pamiecTestowa();
+    const z = utworzZnacznik(czas(1));
+    zapiszAwaryjnie(INNY, [null], 'karta', czas(1), z, p);
+    await zapiszBiezacy(INNY, null, czas(1), m, z);
+    const w = await wczytajBiezacy(m, czas(2), p);
+    expect(w.ok && w.wartosc.znacznik).toBe(z);
+    expect(p.mapa.size).toBe(0);
+    expect(await powody(m)).toEqual([]);
+  });
+
+  it('w międzyczasie pisała inna karta — wpis trafia do migawek', async () => {
+    const m = nowyMagazyn();
+    const p = pamiecTestowa();
+    const z0 = await znacznikPo(projektDemo(), m);
+    zapiszAwaryjnie(INNY, [z0], 'karta-a', czas(1), 'za', p);
+    await zapiszBiezacy(wersja(100), z0, czas(2), m); // karta B
+    const w = await wczytajBiezacy(m, czas(3), p);
+    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(wersja(100));
+    expect(await powody(m)).toEqual(['konflikt-kart']);
+    expect(p.mapa.size).toBe(0);
+  });
+
+  it('dwa wpisy (dwie zamknięte karty) — uzgadniane od najstarszego', async () => {
+    const m = nowyMagazyn();
+    const p = pamiecTestowa();
+    zapiszAwaryjnie(projektDemo(), [null], 'b', czas(2), 'zb', p);
+    zapiszAwaryjnie(INNY, [null], 'a', czas(1), 'za', p);
+    const w = await wczytajBiezacy(m, czas(3), p);
+    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(INNY);
+    expect(await powody(m)).toEqual(['konflikt-kart']);
+  });
+
+  it('wpis z nowszej wersji aplikacji (recenzja W1): nic nie jest ruszane', async () => {
+    const m = nowyMagazyn();
+    const p = pamiecTestowa();
+    const z0 = await znacznikPo(projektDemo(), m);
+    p.setItem(
+      'planer-dzialki:awaryjny:k',
+      JSON.stringify({
+        znane: [z0],
+        zapis: { zapisano: 'x', znacznik: 'kn', tekst: Z_NOWSZEJ_WERSJI },
+      }),
+    );
+    const w = await wczytajBiezacy(m, czas(1), p);
+    expect(!w.ok && w.blad.komunikat).toMatch(/nowszej wersji/);
+    expect(p.mapa.size).toBe(1);
+    expect((await get<{ znacznik: string }>('biezacy', m))?.znacznik).toBe(z0);
+  });
+
+  it('uszkodzony wpis: kopia jako uszkodzony, dobry zapis zostaje', async () => {
+    const m = nowyMagazyn();
+    const p = pamiecTestowa();
+    const z0 = await znacznikPo(projektDemo(), m);
+    p.setItem(
+      'planer-dzialki:awaryjny:k',
+      JSON.stringify({ znane: [z0], zapis: { zapisano: 'x', znacznik: 'ku', tekst: '{ucięty' } }),
+    );
+    const w = await wczytajBiezacy(m, czas(1), p);
+    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(projektDemo());
+    expect(await powody(m)).toEqual(['uszkodzony-autozapis']);
+    expect(p.mapa.size).toBe(0);
+  });
+
+  it('nieczytelne wpisy pod naszym prefiksem są usuwane, obce klucze zostają', async () => {
+    const p = pamiecTestowa();
+    p.setItem('planer-dzialki:awaryjny:x', '{ucięty');
+    p.setItem('planer-dzialki:awaryjny:y', '{"znane": [1]}');
+    p.setItem('inna-aplikacja', 'dane');
+    expect((await wczytajBiezacy(nowyMagazyn(), czas(0), p)).ok).toBe(true);
+    expect([...p.mapa.keys()]).toEqual(['inna-aplikacja']);
+  });
+
+  it('błędy przy uzgadnianiu: zapis do IndexedDB, inna karta w trakcie, niedostępna pamięć', async () => {
+    const m = nowyMagazyn();
+    const tylkoOdczyt: UseStore = (tryb, cb) =>
+      tryb === 'readwrite' ? Promise.reject(new Error('zapis zablokowany')) : m(tryb, cb);
+    const p = pamiecTestowa();
+    zapiszAwaryjnie(INNY, [null], 'a', czas(1), 'za', p);
+    const w = await wczytajBiezacy(tylkoOdczyt, czas(2), p);
+    expect(!w.ok && w.blad.komunikat).toMatch(/zapis zablokowany/);
+    expect(p.mapa.size).toBe(1); // wpis zostaje do następnej próby
+
+    const cudzy = { zapisano: 'y', znacznik: 'cudzy', tekst: serializuj(projektDemo()) };
+    const k = await wczytajBiezacy(zInnaKarta(m, cudzy), czas(2), p);
+    expect(!k.ok && k.blad.komunikat).toMatch(/innej karcie/);
+    expect(p.mapa.size).toBe(1);
+
+    const zepsuta = {
+      ...pamiecTestowa(),
+      key: () => {
+        throw new Error('SecurityError');
+      },
+    };
+    Object.defineProperty(zepsuta, 'length', { value: 1 });
+    expect((await wczytajBiezacy(nowyMagazyn(), czas(0), zepsuta)).ok).toBe(true);
   });
 });
 
@@ -211,12 +399,7 @@ describe('migawki — przywracanie poprzednich wersji', () => {
   it('tworzy, listuje od najnowszej i przywraca', async () => {
     const m = nowyMagazyn();
     const a = await utworzMigawke(projektDemo(), 'reczna', czas(1), m);
-    const b = await utworzMigawke(
-      { ...projektDemo(), objects: [] },
-      'przed-wczytaniem',
-      czas(2),
-      m,
-    );
+    const b = await utworzMigawke(INNY, 'przed-wczytaniem', czas(2), m);
     if (!a.ok || !b.ok) throw new Error('migawka nieutworzona');
     const lista = await listaMigawek(m);
     if (!lista.ok) throw new Error(lista.blad);
@@ -230,6 +413,13 @@ describe('migawki — przywracanie poprzednich wersji', () => {
     expect(przywrocona.ok && przywrocona.wartosc.projekt).toEqual(projektDemo());
   });
 
+  it('identyczna treść jak ostatnia migawka — bez duplikatu', async () => {
+    const m = nowyMagazyn();
+    await utworzMigawke(projektDemo(), 'okresowa', czas(1), m);
+    await utworzMigawke(projektDemo(), 'okresowa', czas(2), m);
+    expect(await powody(m)).toEqual(['okresowa']);
+  });
+
   it('migawka z surowego tekstu (np. pliku przed migracją)', async () => {
     const m = nowyMagazyn();
     const s = await utworzMigawke('{"zepsuty": ', 'przed-migracja', czas(0), m);
@@ -241,7 +431,7 @@ describe('migawki — przywracanie poprzednich wersji', () => {
   it(`trzyma najwyżej ${LIMIT_MIGAWEK} najnowszych migawek`, async () => {
     const m = nowyMagazyn();
     for (let i = 0; i < LIMIT_MIGAWEK + 3; i++) {
-      await utworzMigawke(projektDemo(), 'okresowa', czas(i), m);
+      await utworzMigawke(wersja(i), 'okresowa', czas(i), m);
     }
     const lista = await listaMigawek(m);
     if (!lista.ok) throw new Error(lista.blad);
@@ -273,145 +463,5 @@ describe('migawki — przywracanie poprzednich wersji', () => {
     expect(lista.ok && lista.wartosc).toHaveLength(1);
     const id = lista.ok ? (lista.wartosc[0]?.id ?? '') : '';
     expect((await wczytajMigawke(id)).ok).toBe(true);
-  });
-});
-
-/** Prosta pamięć w stylu localStorage. */
-export function pamiecTestowa(): PamiecAwaryjna & { mapa: Map<string, string> } {
-  const mapa = new Map<string, string>();
-  return {
-    mapa,
-    get length() {
-      return mapa.size;
-    },
-    key: (i) => [...mapa.keys()][i] ?? null,
-    getItem: (k) => mapa.get(k) ?? null,
-    setItem: (k, v) => void mapa.set(k, v),
-    removeItem: (k) => void mapa.delete(k),
-  };
-}
-
-describe('zapis awaryjny (zamykanie strony)', () => {
-  const inny = { ...projektDemo(), objects: [] };
-
-  it('w środowisku bez localStorage nic nie robi', () => {
-    expect(pamiecAwaryjna()).toBeUndefined();
-    expect(zapiszAwaryjnie(projektDemo(), null, 'k', czas(0), 'z1', undefined)).toBe(false);
-    expect(() => usunAwaryjny('k', undefined)).not.toThrow();
-  });
-
-  it('pełna pamięć: zapis się nie udaje, bez wyjątku', () => {
-    const p = {
-      ...pamiecTestowa(),
-      setItem: () => {
-        throw new Error('QuotaExceededError');
-      },
-    };
-    expect(zapiszAwaryjnie(projektDemo(), null, 'k', czas(0), 'z1', p)).toBe(false);
-  });
-
-  it('wpis będący następcą zapisu z IndexedDB jest wgrywany i usuwany', async () => {
-    const m = nowyMagazyn();
-    const p = pamiecTestowa();
-    const z0 = await zapiszBiezacy(projektDemo(), null, czas(0), m);
-    if (!z0.ok) throw new Error(z0.blad);
-    expect(zapiszAwaryjnie(inny, z0.wartosc, 'karta', czas(1), 'z1', p)).toBe(true);
-    const w = await wczytajBiezacy(m, czas(2), p);
-    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(inny);
-    expect(w.ok && w.wartosc.znacznik).toBe('z1');
-    expect(p.mapa.size).toBe(0);
-    expect(await powody(m)).toEqual([]);
-  });
-
-  it('pusta pamięć IndexedDB i wpis z „pustym” znacznikiem — wgrywany', async () => {
-    const m = nowyMagazyn();
-    const p = pamiecTestowa();
-    zapiszAwaryjnie(inny, null, 'karta', czas(1), 'z1', p);
-    const w = await wczytajBiezacy(m, czas(2), p);
-    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(inny);
-  });
-
-  it('wpis już zapisany w IndexedDB — tylko usuwany', async () => {
-    const m = nowyMagazyn();
-    const p = pamiecTestowa();
-    const z = utworzZnacznik(czas(1));
-    zapiszAwaryjnie(inny, null, 'karta', czas(1), z, p);
-    await zapiszBiezacy(inny, null, czas(1), m, z);
-    const w = await wczytajBiezacy(m, czas(2), p);
-    expect(w.ok && w.wartosc.znacznik).toBe(z);
-    expect(p.mapa.size).toBe(0);
-    expect(await powody(m)).toEqual([]);
-  });
-
-  it('w międzyczasie pisała inna karta — wpis trafia do migawek', async () => {
-    const m = nowyMagazyn();
-    const p = pamiecTestowa();
-    const z0 = await zapiszBiezacy(projektDemo(), null, czas(0), m);
-    if (!z0.ok) throw new Error(z0.blad);
-    zapiszAwaryjnie(inny, z0.wartosc, 'karta-a', czas(1), 'za', p);
-    await zapiszBiezacy(projektDemo(), z0.wartosc, czas(2), m); // karta B
-    const w = await wczytajBiezacy(m, czas(3), p);
-    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(projektDemo());
-    expect(await powody(m)).toEqual(['konflikt-kart']);
-    expect(p.mapa.size).toBe(0);
-  });
-
-  it('dwa wpisy (dwie zamknięte karty) — uzgadniane od najstarszego', async () => {
-    const m = nowyMagazyn();
-    const p = pamiecTestowa();
-    zapiszAwaryjnie(projektDemo(), null, 'b', czas(2), 'zb', p);
-    zapiszAwaryjnie(inny, null, 'a', czas(1), 'za', p);
-    const w = await wczytajBiezacy(m, czas(3), p);
-    // „a” wgrany jako następca pustej pamięci; „b” też znał „pusto” — konflikt, kopia.
-    expect(w.ok && w.wartosc.wczytany?.projekt).toEqual(inny);
-    expect(await powody(m)).toEqual(['konflikt-kart']);
-  });
-
-  it('nieczytelne wpisy pod naszym prefiksem są usuwane, obce klucze zostają', async () => {
-    const p = pamiecTestowa();
-    p.setItem('planer-dzialki:awaryjny:x', '{ucięty');
-    p.setItem('planer-dzialki:awaryjny:y', '{"znany": 1}');
-    p.setItem('inna-aplikacja', 'dane');
-    expect((await wczytajBiezacy(nowyMagazyn(), czas(0), p)).ok).toBe(true);
-    expect([...p.mapa.keys()]).toEqual(['inna-aplikacja']);
-  });
-
-  it('błędy przy uzgadnianiu: zapis do IndexedDB, kopia, niedostępna pamięć', async () => {
-    const m = nowyMagazyn();
-    const tylkoOdczyt: UseStore = (tryb, cb) =>
-      tryb === 'readwrite' ? Promise.reject(new Error('zapis zablokowany')) : m(tryb, cb);
-    const p = pamiecTestowa();
-    zapiszAwaryjnie(inny, null, 'a', czas(1), 'za', p);
-    const w = await wczytajBiezacy(tylkoOdczyt, czas(2), p);
-    expect(!w.ok && w.blad.komunikat).toMatch(/zapis zablokowany/);
-    expect(p.mapa.size).toBe(1); // wpis zostaje do następnej próby
-
-    await set('biezacy', { zapisano: 'x', znacznik: 'cudzy', tekst: '{}' }, m);
-    const k = await wczytajBiezacy(tylkoOdczyt, czas(2), p);
-    expect(!k.ok && k.blad.komunikat).toMatch(/zapis zablokowany/);
-    expect(p.mapa.size).toBe(1);
-
-    const zepsuta = {
-      ...pamiecTestowa(),
-      key: () => {
-        throw new Error('SecurityError');
-      },
-    };
-    Object.defineProperty(zepsuta, 'length', { value: 1 });
-    expect((await wczytajBiezacy(nowyMagazyn(), czas(0), zepsuta)).ok).toBe(true);
-  });
-
-  it('usunAwaryjny ze znacznikiem nie kasuje nowszego wpisu', () => {
-    const p = pamiecTestowa();
-    zapiszAwaryjnie(inny, null, 'k', czas(1), 'z2', p);
-    usunAwaryjny('k', p, 'z1');
-    expect(p.mapa.size).toBe(1);
-    usunAwaryjny('k', p, 'z2');
-    expect(p.mapa.size).toBe(0);
-    p.setItem('planer-dzialki:awaryjny:k', 'nie json');
-    usunAwaryjny('k', p, 'z2');
-    expect(p.mapa.size).toBe(1);
-    usunAwaryjny('k', p);
-    expect(p.mapa.size).toBe(0);
   });
 });

@@ -70,11 +70,18 @@ function StatusZapisu({ status }: { status: StoreApi<StatusAutozapisu> }) {
     oczekuje: 'Zapisywanie…',
     blad: `Autozapis nie działa: ${'komunikat' in s ? s.komunikat : ''}`,
     wylaczony: `Autozapis ${'komunikat' in s ? s.komunikat : ''}`,
+    konflikt: `Zapisano; ${'komunikat' in s ? s.komunikat : ''}`,
   }[s.stan];
   return (
     <span
       role="status"
-      className={s.stan === 'blad' || s.stan === 'wylaczony' ? 'text-red-700' : 'text-stone-500'}
+      className={
+        s.stan === 'blad' || s.stan === 'wylaczony'
+          ? 'text-red-700'
+          : s.stan === 'konflikt'
+            ? 'text-amber-700'
+            : 'text-stone-500'
+      }
     >
       {tekst}
     </span>

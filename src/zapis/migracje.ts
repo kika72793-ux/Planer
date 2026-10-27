@@ -95,27 +95,41 @@ export interface WynikMigracji {
   zastosowane: number[];
 }
 
+export interface BladMigracji {
+  /**
+   * `nowsza-wersja` — plik jest poprawny, tylko ta wersja aplikacji go nie zna (np. po
+   * wycofaniu wdrożenia). Takiego projektu nie wolno traktować jak uszkodzonego.
+   */
+  kod: 'nie-obiekt' | 'nieznana-wersja' | 'nowsza-wersja' | 'brak-migracji';
+  komunikat: string;
+}
+
+const blad = (kod: BladMigracji['kod'], komunikat: string) => porazka({ kod, komunikat });
+
 /** Doprowadza surowe dane do aktualnej wersji schematu. Brak `schemaVersion` = wersja 0. */
 export function migruj(
   dane: unknown,
   migracje: Readonly<Record<number, Migracja>> = MIGRACJE,
   docelowa: number = WERSJA_SCHEMATU,
-): Wynik<WynikMigracji> {
-  if (!czyObiekt(dane)) return porazka('Plik nie zawiera projektu (oczekiwano obiektu JSON)');
+): Wynik<WynikMigracji, BladMigracji> {
+  if (!czyObiekt(dane)) {
+    return blad('nie-obiekt', 'Plik nie zawiera projektu (oczekiwano obiektu JSON)');
+  }
   const wersja = dane.schemaVersion ?? 0;
   if (typeof wersja !== 'number' || !Number.isInteger(wersja) || wersja < 0) {
-    return porazka(`Nieznana wersja pliku: ${JSON.stringify(wersja)}`);
+    return blad('nieznana-wersja', `Nieznana wersja pliku: ${JSON.stringify(wersja)}`);
   }
   if (wersja > docelowa) {
-    return porazka(
-      `Plik pochodzi z nowszej wersji aplikacji (schemat ${wersja}, obsługiwany ${docelowa}). Odśwież aplikację.`,
+    return blad(
+      'nowsza-wersja',
+      `Projekt pochodzi z nowszej wersji aplikacji (schemat ${wersja}, obsługiwany ${docelowa}). Odśwież aplikację.`,
     );
   }
   let biezace: Dane = dane;
   const zastosowane: number[] = [];
   for (let v = wersja; v < docelowa; v++) {
     const migracja = migracje[v];
-    if (!migracja) return porazka(`Brak migracji ze schematu ${v} do ${v + 1}`);
+    if (!migracja) return blad('brak-migracji', `Brak migracji ze schematu ${v} do ${v + 1}`);
     biezace = migracja(biezace);
     zastosowane.push(v);
   }

@@ -8,6 +8,8 @@ export const ROZSZERZENIE = '.planer.json';
 export const MAKS_ROZMIAR_PLIKU = 20 * 1024 * 1024;
 
 export interface BladWczytania {
+  /** `nowsza-wersja` — projekt poprawny, ale z nowszej wersji aplikacji; nie jest uszkodzony. */
+  rodzaj: 'rozmiar' | 'json' | 'wersja' | 'nowsza-wersja' | 'dane';
   komunikat: string;
   szczegoly: string[];
 }
@@ -36,22 +38,34 @@ export function nazwaPliku(projekt: Projekt, data: Date = new Date()): string {
  */
 export function wczytajTekst(tekst: string): Wynik<WczytanyProjekt, BladWczytania> {
   if (tekst.length > MAKS_ROZMIAR_PLIKU) {
-    return porazka({ komunikat: 'Plik jest za duży, by był projektem działki', szczegoly: [] });
+    return porazka({
+      rodzaj: 'rozmiar',
+      komunikat: 'Plik jest za duży, by był projektem działki',
+      szczegoly: [],
+    });
   }
   let dane: unknown;
   try {
     dane = JSON.parse(tekst);
   } catch (e) {
     return porazka({
+      rodzaj: 'json',
       komunikat: 'Plik jest uszkodzony — to nie jest poprawny JSON',
       szczegoly: [e instanceof Error ? e.message : String(e)],
     });
   }
   const migracja = migruj(dane);
-  if (!migracja.ok) return porazka({ komunikat: migracja.blad, szczegoly: [] });
+  if (!migracja.ok) {
+    return porazka({
+      rodzaj: migracja.blad.kod === 'nowsza-wersja' ? 'nowsza-wersja' : 'wersja',
+      komunikat: migracja.blad.komunikat,
+      szczegoly: [],
+    });
+  }
   const walidacja = ProjektSchemat.safeParse(migracja.wartosc.dane);
   if (!walidacja.success) {
     return porazka({
+      rodzaj: 'dane',
       komunikat: 'Plik zawiera błędne dane projektu',
       szczegoly: opiszBledy(walidacja.error),
     });
