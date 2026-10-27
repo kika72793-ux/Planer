@@ -8,7 +8,7 @@ const eslint = new ESLint();
 async function bledyImportu(plik: string, kod: string): Promise<string[]> {
   const [wynik] = await eslint.lintText(kod, { filePath: plik });
   return (wynik?.messages ?? [])
-    .filter((m) => m.ruleId === 'no-restricted-imports')
+    .filter((m) => m.ruleId === 'no-restricted-imports' || m.ruleId === 'no-restricted-syntax')
     .map((m) => m.message);
 }
 
@@ -47,6 +47,42 @@ describe('granice warstw', () => {
     const kod = `import { App } from '@/app/App';\nexport const x = App;\n`;
     expect(await bledyImportu('src/widok2d/Rzut.tsx', kod)).toHaveLength(1);
     expect(await bledyImportu('src/scena3d/Scena.tsx', kod)).toHaveLength(1);
+  });
+
+  // Przypadki znalezione w recenzji etapu 0.
+  it.each([
+    ['import dynamiczny Reacta', `export const r = () => import('react');\n`],
+    ['import dynamiczny warstwy wyższej', `export const a = () => import('@/app/App');\n`],
+    [
+      'zustand/react/shallow',
+      `import { useShallow } from 'zustand/react/shallow';\nexport const x = useShallow;\n`,
+    ],
+    ['zustand/traditional', `import * as z from 'zustand/traditional';\nexport const x = z;\n`],
+    ['three-stdlib', `import * as t from 'three-stdlib';\nexport const x = t;\n`],
+    [
+      'three/addons',
+      `import * as t from 'three/addons/controls/OrbitControls.js';\nexport const x = t;\n`,
+    ],
+    [
+      'ścieżka przez src z podkatalogu',
+      `import { App } from '../../../src/app/App';\nexport const x = App;\n`,
+    ],
+  ])('warstwa czysta: %s jest blokowany', async (_, kod) => {
+    expect((await bledyImportu('src/geometria/pod/plik.ts', kod)).length).toBeGreaterThan(0);
+  });
+
+  it('warstwa czysta: JSX jest blokowany (wciąga react/jsx-runtime)', async () => {
+    const kod = `export const x = <div />;\nexport const y = <></>;\n`;
+    expect(await bledyImportu('src/projekt/plik.tsx', kod)).toHaveLength(2);
+  });
+
+  it('warstwa wyższa: import dynamiczny niedozwolonej warstwy jest blokowany, dozwolonej — nie', async () => {
+    expect(
+      await bledyImportu('src/widok2d/a.tsx', `export const a = () => import('@/app/App');\n`),
+    ).toHaveLength(1);
+    expect(
+      await bledyImportu('src/app/a.tsx', `export const a = () => import('@/scena3d/Scena');\n`),
+    ).toHaveLength(0);
   });
 
   it('app może importować wszystko', async () => {

@@ -27,32 +27,49 @@ const CZYSTE = ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly'];
 
 const WSZYSTKIE = Object.keys(WARSTWY);
 
+/** Pakiety, których warstwy czyste nie mogą używać: React, Three.js, zustand poza /vanilla. */
+const ZAKAZANE_PAKIETY =
+  '^(react|react-dom)(/.*)?$|^three(-[^/]+)?(/.*)?$|^@react-three/.+$|^zustand(?!/vanilla$)(/.*)?$';
+
+/** Ścieżka do jednej z warstw: alias „@/…”, względna „../…” albo przez „src/…”. */
+const sciezkaDoWarstw = (warstwy) => `^(@/|(\\.\\./)+(src/)?)(${warstwy.join('|')})(/.*)?$`;
+
+/** Wyrażenie regularne jako literał dla selektora esquery (ukośniki trzeba poprzedzić „\”). */
+const doSelektora = (wyrazenie) => `/${wyrazenie.replaceAll('/', '\\/')}/`;
+
 /** @param {string} nazwa */
 function regulyWarstwy(nazwa) {
   const dozwolone = WARSTWY[nazwa];
   if (dozwolone === null) return [];
   const zakazane = WSZYSTKIE.filter((w) => w !== nazwa && !dozwolone.includes(w));
+  const czysta = CZYSTE.includes(nazwa);
+  const komunikatWarstw = `Warstwa „${nazwa}” nie może importować z: ${zakazane.join(', ')} (ADR-003).`;
+  const komunikatCzystej = `Warstwa „${nazwa}” jest czysta: bez Reacta, JSX i Three.js (stan: zustand/vanilla).`;
+
   /** @type {{regex: string, message: string}[]} */
   const wzorce = [];
+  /** @type {{selector: string, message: string}[]} */
+  const skladnia = [];
   if (zakazane.length > 0) {
-    const grupa = zakazane.join('|');
-    wzorce.push({
-      regex: `^(@/|(\\.\\./)+)(${grupa})(/.*)?$`,
-      message: `Warstwa „${nazwa}” nie może importować z: ${zakazane.join(', ')} (ADR-003).`,
+    wzorce.push({ regex: sciezkaDoWarstw(zakazane), message: komunikatWarstw });
+    skladnia.push({
+      selector: `ImportExpression[source.value=${doSelektora(sciezkaDoWarstw(zakazane))}]`,
+      message: komunikatWarstw,
     });
   }
-  if (CZYSTE.includes(nazwa)) {
-    wzorce.push({
-      // zustand/vanilla jest dozwolony; „zustand” i „zustand/react” wciągają Reacta.
-      regex: '^(react|react-dom|three|@react-three/[^/]+)(/.*)?$|^zustand(/react|/shallow)?$',
-      message: `Warstwa „${nazwa}” jest czysta: bez Reacta i Three.js (stan: zustand/vanilla).`,
-    });
+  if (czysta) {
+    wzorce.push({ regex: ZAKAZANE_PAKIETY, message: komunikatCzystej });
+    skladnia.push(
+      { selector: 'ImportExpression', message: `${komunikatCzystej} Bez importów dynamicznych.` },
+      { selector: 'JSXElement, JSXFragment', message: komunikatCzystej },
+    );
   }
   return [
     {
       files: [`src/${nazwa}/**/*.{ts,tsx}`],
       rules: {
         'no-restricted-imports': ['error', { patterns: wzorce }],
+        'no-restricted-syntax': ['error', ...skladnia],
       },
     },
   ];
