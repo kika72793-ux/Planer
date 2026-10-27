@@ -1,0 +1,146 @@
+import { porazka, sukces, type Wynik } from './wynik';
+
+/**
+ * Długość w milimetrach — zawsze liczba całkowita (ADR-001). Metry występują tylko
+ * w interfejsie i w scenie 3D; w danych projektu nigdy.
+ */
+export type Mm = number;
+
+/** Kąt w setnych częściach stopnia — zawsze liczba całkowita (ADR-002). 35° = 3500. */
+export type SetneStopnia = number;
+
+export const PELNY_KAT: SetneStopnia = 36_000;
+
+/** Największa długość, jaką przyjmujemy z klawiatury: 10 km. */
+export const MAKS_WPISANA_DLUGOSC: Mm = 10_000_000;
+
+export type JednostkaDlugosci = 'm' | 'cm' | 'mm';
+
+const MNOZNIK: Record<JednostkaDlugosci, number> = { m: 1000, cm: 10, mm: 1 };
+/** Ile cyfr po przecinku daje jeszcze całkowitą liczbę milimetrów. */
+const MAKS_CYFR_PO_PRZECINKU: Record<JednostkaDlugosci, number> = { m: 3, cm: 1, mm: 0 };
+
+export function czyMm(x: unknown): x is Mm {
+  return typeof x === 'number' && Number.isSafeInteger(x);
+}
+
+/** Zaokrąglenie „od zera” bez ujemnego zera: 0,5 → 1, −0,5 → −1. */
+function zaokraglij(x: number): number {
+  const w = Math.sign(x) * Math.round(Math.abs(x));
+  return w === 0 ? 0 : w;
+}
+
+/** Metry (np. ze sceny 3D) → milimetry, z zaokrągleniem do 1 mm. */
+export function mNaMm(metry: number): Mm {
+  if (!Number.isFinite(metry)) throw new RangeError(`Niepoprawna długość: ${metry}`);
+  return zaokraglij(metry * 1000);
+}
+
+/** Milimetry → metry. Używać tylko na granicy z widokiem (scena 3D, wykresy). */
+export function mmNaM(mm: Mm): number {
+  return mm / 1000;
+}
+
+/** Stopnie → setne stopnia, z zaokrągleniem do 0,01°. */
+export function stopnieNaSetne(stopnie: number): SetneStopnia {
+  if (!Number.isFinite(stopnie)) throw new RangeError(`Niepoprawny kąt: ${stopnie}`);
+  return zaokraglij(stopnie * 100);
+}
+
+export function setneNaStopnie(kat: SetneStopnia): number {
+  return kat / 100;
+}
+
+/** Sprowadza kąt do przedziału [0°, 360°). */
+export function normalizujKat(kat: SetneStopnia): SetneStopnia {
+  const w = ((kat % PELNY_KAT) + PELNY_KAT) % PELNY_KAT;
+  return w === 0 ? 0 : w;
+}
+
+/** Liczba całkowita / dzielnik jako tekst dziesiętny z przecinkiem, bez arytmetyki zmiennoprzecinkowej. */
+function dziesietnie(calkowita: number, miejsca: number): string {
+  const znak = calkowita < 0 ? '-' : '';
+  const cyfry = Math.abs(calkowita)
+    .toString()
+    .padStart(miejsca + 1, '0');
+  if (miejsca === 0) return znak + cyfry;
+  return `${znak}${cyfry.slice(0, -miejsca)},${cyfry.slice(-miejsca)}`;
+}
+
+/** Formatuje długość po polsku: 4000 → „4,00 m”. Zaokrągla do 1 cm (przy 2 miejscach). */
+export function formatujM(mm: Mm, miejsca: 0 | 1 | 2 | 3 = 2): string {
+  const dzielnik = 10 ** (3 - miejsca);
+  return `${dziesietnie(zaokraglij(mm / dzielnik), miejsca)} m`;
+}
+
+/** Formatuje pole: mm² → „1000,48 m²” (zaokrąglenie do 0,01 m²). */
+export function formatujPole(mm2: number): string {
+  return `${dziesietnie(zaokraglij(mm2 / 10_000), 2)} m²`;
+}
+
+/** Formatuje kąt: 3500 → „35°”, 1250 → „12,5°”. */
+export function formatujKat(kat: SetneStopnia): string {
+  const tekst = dziesietnie(kat, 2).replace(/,?0+$/, '');
+  return `${tekst}°`;
+}
+
+const WZORZEC_LICZBY = /^([+-])?(\d+)(?:[.,](\d+))?$/;
+
+/** Liczba (spacja dozwolona tylko jako separator tysięcy: „4 000”) i opcjonalna jednostka. */
+const WZORZEC_DLUGOSCI = /^([+-]?(?:\d{1,3}(?:\s\d{3})+|\d+)(?:[.,]\d+)?)\s*(mm|cm|m)?$/;
+
+/**
+ * Zamienia tekst w liczbę całkowitą w jednostkach `skala` (np. 1000 dla m → mm),
+ * operując na cyfrach, nie na liczbach zmiennoprzecinkowych — „4,10” daje dokładnie 4100.
+ */
+function parsujDziesietna(
+  tekst: string,
+  skala: number,
+  maksCyfr: number,
+  opisDokladnosci: string,
+): Wynik<number> {
+  const dopasowanie = WZORZEC_LICZBY.exec(tekst);
+  if (!dopasowanie) return porazka(`„${tekst}” nie jest liczbą`);
+  const [, znak, czescCalkowita = '', ulamek = ''] = dopasowanie;
+  const ulamekBezZer = ulamek.replace(/0+$/, '');
+  if (ulamekBezZer.length > maksCyfr) {
+    return porazka(`Za duża dokładność: „${tekst}” — najmniejsza jednostka to ${opisDokladnosci}`);
+  }
+  const ulamekCalkowity = maksCyfr === 0 ? 0 : Number(ulamekBezZer.padEnd(maksCyfr, '0'));
+  const wartosc = Number(czescCalkowita) * skala + ulamekCalkowity * (skala / 10 ** maksCyfr);
+  if (!Number.isSafeInteger(wartosc)) return porazka(`Liczba „${tekst}” jest za duża`);
+  const wynik = znak === '-' ? -wartosc : wartosc;
+  return sukces(wynik === 0 ? 0 : wynik);
+}
+
+/**
+ * Parsuje długość wpisaną przez użytkownika: „4,00”, „4.00”, „4 m”, „400 cm”, „4000 mm”.
+ * Bez jednostki przyjmuje `domyslna` (metry). Odrzuca wartości, które nie są całkowitą
+ * liczbą milimetrów, zamiast je po cichu zaokrąglać.
+ */
+export function parsujDlugosc(tekst: string, domyslna: JednostkaDlugosci = 'm'): Wynik<Mm> {
+  const czysty = tekst.trim().toLowerCase();
+  if (czysty === '') return porazka('Wpisz długość');
+  const dopasowanie = WZORZEC_DLUGOSCI.exec(czysty);
+  if (!dopasowanie) return porazka(`„${tekst.trim()}” nie jest długością (np. 4,00 m, 400 cm)`);
+  const [, liczba = '', wpisana] = dopasowanie;
+  const jednostka = (wpisana as JednostkaDlugosci | undefined) ?? domyslna;
+  const wynik = parsujDziesietna(
+    liczba.replace(/\s/g, ''),
+    MNOZNIK[jednostka],
+    MAKS_CYFR_PO_PRZECINKU[jednostka],
+    '1 mm',
+  );
+  if (!wynik.ok) return wynik;
+  if (Math.abs(wynik.wartosc) > MAKS_WPISANA_DLUGOSC) {
+    return porazka(`Długość „${tekst.trim()}” przekracza ${formatujM(MAKS_WPISANA_DLUGOSC, 0)}`);
+  }
+  return wynik;
+}
+
+/** Parsuje kąt w stopniach: „35”, „35,5”, „35,25°”. Dokładność 0,01°. */
+export function parsujKat(tekst: string): Wynik<SetneStopnia> {
+  const czysty = tekst.trim().replace(/\s*°$/, '');
+  if (czysty === '') return porazka('Wpisz kąt');
+  return parsujDziesietna(czysty, 100, 2, '0,01°');
+}
