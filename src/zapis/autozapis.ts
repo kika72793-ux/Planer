@@ -21,7 +21,13 @@ const KLUCZ_BIEZACY = 'biezacy';
 const KLUCZ_MIGAWKI = 'migawki';
 
 export type PowodMigawki =
-  'reczna' | 'okresowa' | 'przed-wczytaniem' | 'przed-migracja' | 'przed-importem';
+  | 'reczna'
+  | 'okresowa'
+  | 'przed-wczytaniem'
+  | 'przed-przywroceniem'
+  | 'przed-migracja'
+  | 'przed-importem'
+  | 'uszkodzony-autozapis';
 
 export interface Migawka {
   id: string;
@@ -64,15 +70,27 @@ export function zapiszBiezacy(
   return bezpiecznie(() => set(KLUCZ_BIEZACY, zapis, magazyn));
 }
 
-/** Ostatni autozapis albo `null`, gdy go nie ma. Uszkodzony autozapis daje błąd. */
+/**
+ * Ostatni autozapis albo `null`, gdy go nie ma. Zanim następny autozapis nadpisze tekst,
+ * który wymagał migracji albo jest uszkodzony, jego kopia trafia do migawek — nic nie ginie.
+ */
 export async function wczytajBiezacy(
   magazyn: UseStore = magazynAutozapisu(),
+  czas: Date = new Date(),
 ): Promise<Wynik<WczytanyProjekt | null>> {
   const odczyt = await bezpiecznie(() => get<ZapisBiezacy>(KLUCZ_BIEZACY, magazyn));
   if (!odczyt.ok) return odczyt;
   if (!odczyt.wartosc) return sukces(null);
-  const wynik = wczytajTekst(odczyt.wartosc.tekst);
-  return wynik.ok ? wynik : porazka(`Autozapis jest uszkodzony: ${wynik.blad.komunikat}`);
+  const { tekst } = odczyt.wartosc;
+  const wynik = wczytajTekst(tekst);
+  if (!wynik.ok) {
+    await utworzMigawke(tekst, 'uszkodzony-autozapis', czas, magazyn);
+    return porazka(`Autozapis jest uszkodzony: ${wynik.blad.komunikat}`);
+  }
+  if (wynik.wartosc.migracje.length > 0) {
+    await utworzMigawke(tekst, 'przed-migracja', czas, magazyn);
+  }
+  return wynik;
 }
 
 /** Tworzy migawkę; najstarsze ponad LIMIT_MIGAWEK są usuwane. */

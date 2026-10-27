@@ -53,6 +53,9 @@ describe('autozapis bieżącego projektu', () => {
     if (!w.ok || !w.wartosc) throw new Error('brak autozapisu');
     expect(w.wartosc.migracje).toEqual([0]);
     expect(w.wartosc.projekt.site.boundary[2]).toEqual([20800, 48100]);
+    // Oryginał sprzed migracji zostaje w migawkach.
+    const lista = await listaMigawek(m);
+    expect(lista.ok && lista.wartosc.map((x) => x.powod)).toEqual(['przed-migracja']);
   });
 
   it('uszkodzony autozapis daje błąd', async () => {
@@ -60,6 +63,8 @@ describe('autozapis bieżącego projektu', () => {
     await set('biezacy', { zapisano: '', tekst: 'nie json' }, m);
     const w = await wczytajBiezacy(m);
     expect(!w.ok && w.blad).toMatch(/^Autozapis jest uszkodzony/);
+    const lista = await listaMigawek(m);
+    expect(lista.ok && lista.wartosc.map((x) => x.powod)).toEqual(['uszkodzony-autozapis']);
   });
 
   it('niedostępne IndexedDB daje błąd zamiast wyjątku', async () => {
