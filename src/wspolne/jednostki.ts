@@ -87,6 +87,22 @@ export function formatujMDokladnie(mm: Mm): string {
   return formatujM(mm, mm % 10 === 0 ? 2 : 3);
 }
 
+/**
+ * Tolerancja na błędy zmiennoprzecinkowe w wynikach geometrii (np. 4999,999999999999 zamiast
+ * 5000 po obrocie o 30°) — tysiące razy mniejsza niż najmniejsza jednostka danych (1 mm).
+ */
+export const TOLERANCJA_OBLICZEN = 1e-6;
+
+/**
+ * Formatuje odległość w dół do 1 cm: 3999,6 mm → „3,99 m” (nie „4,00 m”). Do wyników
+ * porównywanych z progami — interfejs nigdy nie pokazuje odległości większej niż prawdziwa
+ * (ADR-009). Szum obliczeń (4999,999999999999) nie jest zaokrąglany w dół.
+ */
+export function formatujMWDol(mm: number): string {
+  const cm = Math.floor((mm + TOLERANCJA_OBLICZEN) / 10);
+  return `${dziesietnie(cm === 0 ? 0 : cm, 2)} m`;
+}
+
 /** Formatuje pole: mm² → „1000,48 m²” (zaokrąglenie do 0,01 m²). */
 export function formatujPole(mm2: number): string {
   return `${dziesietnie(zaokraglij(mm2 / 10_000), 2)} m²`;
@@ -142,6 +158,12 @@ export function parsujDlugosc(tekst: string, domyslna: JednostkaDlugosci = 'm'):
   // „4.000 mm” — kropka może być separatorem tysięcy; nie zgadujemy (wynik różniłby się 1000×).
   if (jednostka === 'mm' && /[.,]/.test(liczba)) {
     return porazka(`W milimetrach wpisz liczbę całkowitą (np. 4000 mm), a nie „${tekst.trim()}”`);
+  }
+  // „1.200 cm” — podobnie: więcej niż jedna cyfra po przecinku w cm to prawie na pewno tysiące.
+  if (jednostka === 'cm' && /[.,]\d{2,}$/.test(liczba)) {
+    return porazka(
+      `W centymetrach podaj najwyżej jedną cyfrę po przecinku (np. 400,5 cm), a nie „${tekst.trim()}”`,
+    );
   }
   const wynik = parsujDziesietna(
     liczba.replace(/\s/g, ''),

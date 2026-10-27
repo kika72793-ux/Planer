@@ -111,7 +111,7 @@ Cel: precyzyjny rzut z góry — podstawa pracy „co do centymetra”.
 ### E1-01 Geometria 2D — podstawy
 
 - **Agent:** inzynier-geometrii
-- **Zakres:** `src/geometria/`: pole wielokąta, obwód, orientacja, odległość punkt–odcinek, odcinek–odcinek, wielokąt–wielokąt, zawieranie, przecięcia. Wyniki w mm (całkowite) tam, gdzie to wymiar.
+- **Zakres:** `src/geometria/`: pole wielokąta, obwód, orientacja, odległość punkt–odcinek, odcinek–odcinek, wielokąt–wielokąt, zawieranie, przecięcia. Wyniki w mm jako liczby rzeczywiste; zaokrąglenie dopiero przy wyświetlaniu lub zapisie (ADR-009).
 - **Gotowe, gdy:** pole działki demo 20800 × 48100 = 1 000,48 m²; testy przypadków brzegowych (punkt na krawędzi, wielokąt wklęsły, wierzchołki współliniowe).
 
 ### E1-02 Bufory i strefy

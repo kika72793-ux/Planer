@@ -5,6 +5,7 @@ import {
   formatujKat,
   formatujM,
   formatujMDokladnie,
+  formatujMWDol,
   formatujPole,
   MAKS_WPISANA_DLUGOSC,
   mmNaM,
@@ -101,6 +102,15 @@ describe('formatowanie', () => {
     );
   });
 
+  it('formatuje odległość w dół (ADR-009), z tolerancją na szum obliczeń', () => {
+    expect(formatujMWDol(3999.6)).toBe('3,99 m');
+    expect(formatujMWDol(4000)).toBe('4,00 m');
+    expect(formatujMWDol(4999.999999999999)).toBe('5,00 m');
+    expect(formatujMWDol(4009.99)).toBe('4,00 m');
+    expect(formatujMWDol(0.4)).toBe('0,00 m');
+    expect(formatujMWDol(-5)).toBe('-0,01 m');
+  });
+
   it('formatuje pole działki demo (20,8 × 48,1 m)', () => {
     expect(formatujPole(20_800 * 48_100)).toBe('1000,48 m²');
     expect(formatujPole(0)).toBe('0,00 m²');
@@ -128,6 +138,14 @@ describe('parsujDlugosc', () => {
     expect(parsujDlugosc(tekst)).toEqual(sukces(mm));
   });
 
+  it.each(['1.200 cm', '4,000 cm', '400,55 cm', '400,50 cm'])(
+    'odrzuca więcej niż jedną cyfrę po przecinku w centymetrach: „%s”',
+    (tekst) => {
+      const w = parsujDlugosc(tekst);
+      expect(!w.ok && w.blad).toMatch(/najwyżej jedną cyfrę/);
+    },
+  );
+
   it.each(['4.000 mm', '4,000 mm', '4000,0 mm', '1,5 mm'])(
     'odrzuca część ułamkową w milimetrach: „%s”',
     (tekst) => {
@@ -142,7 +160,7 @@ describe('parsujDlugosc', () => {
     expect(parsujDlugosc('4,5', 'mm').ok).toBe(false);
   });
 
-  it.each(['4,0005', '0,0001 m', '400,55 cm'])('odrzuca „%s” — dokładniej niż 1 mm', (tekst) => {
+  it.each(['4,0005', '0,0001 m'])('odrzuca „%s” — dokładniej niż 1 mm', (tekst) => {
     const w = parsujDlugosc(tekst);
     expect(w.ok).toBe(false);
     expect(!w.ok && w.blad).toMatch(/1 mm/);

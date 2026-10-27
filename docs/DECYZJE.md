@@ -154,8 +154,11 @@ zgodnie ze specyfikacją — to format wymiany danych.
   współrzędnych |x|, |y| ≤ 10 km (`MAKS_WSPOLRZEDNA`) — iloczyny mieszczą się w 2^53.
   Schemat projektu wymusza ten zakres dla współrzędnych lokalnych (`origin2180` jest poza nim).
 - Zaokrąglenie do 1 mm robi dopiero interfejs (wyświetlanie) albo operacja (zapis do danych).
-- **Reguły porównują wartości dokładne** — 3999,6 mm nie może dać wyniku „spełnia 4,00 m”
-  przez zaokrąglenie. Interfejs przy takim wyniku pokazuje „3,99 m” albo więcej miejsc.
+- **Reguły porównują wartości dokładne** z tolerancją `TOLERANCJA_OBLICZEN` = 10⁻⁶ mm na
+  szum obliczeń (np. narożnik obróconego o 30° prostokąta wychodzi 4999,999999999999 zamiast
+  5000): spełnia ⇔ odległość ≥ próg − 10⁻⁶ mm. 3999,6 mm nie daje „spełnia 4,00 m”.
+- Odległości porównywane z progami interfejs formatuje **w dół** (`formatujMWDol`):
+  3999,6 mm → „3,99 m”, nigdy „4,00 m”; pozostałe wymiary — `formatujM`/`formatujMDokladnie`.
 - Narożniki prostokąta obróconego o wielokrotność 90° liczymy dokładnie (bez `cos`/`sin`).
 
 ## ADR-010 Strefy odległości: Clipper (erozja i dylatacja kołem)
