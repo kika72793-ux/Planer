@@ -44,6 +44,40 @@ test('wartość dokładniejsza niż 1 mm jest odrzucana z komunikatem', async ({
   await expect(page.getByRole('button', { name: 'Cofnij' })).toBeDisabled();
 });
 
+const liczbaZmian = (page: Page) => page.getByText(/zmian w historii: \d+/);
+
+test('wejście w pole i wyjście bez zmian nie zmienia projektu (także wartości co do mm)', async ({
+  page,
+}) => {
+  await wpiszX(page, '4,005');
+  await expect(poleX(page)).toHaveValue('4,005 m');
+  await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 1$/);
+  for (let i = 0; i < 2; i++) {
+    await poleX(page).click();
+    await page.locator('body').click({ position: { x: 5, y: 5 } });
+  }
+  await expect(poleX(page)).toHaveValue('4,005 m');
+  await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 1$/);
+});
+
+test('po zatwierdzeniu Enterem można od razu wpisać poprzednią wartość', async ({ page }) => {
+  await wpiszX(page, '4,00');
+  await expect(poleX(page)).toHaveValue('4,00 m');
+  await poleX(page).fill('5,40');
+  await poleX(page).press('Enter');
+  await expect(poleX(page)).toHaveValue('5,40 m');
+  await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 2$/);
+});
+
+test('Escape porzuca poprawną wpisaną wartość', async ({ page }) => {
+  await poleX(page).click();
+  await poleX(page).fill('3,00');
+  await poleX(page).press('Escape');
+  await expect(poleX(page)).toHaveValue('5,40 m');
+  await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 0$/);
+  await expect(page.getByRole('button', { name: 'Cofnij' })).toBeDisabled();
+});
+
 test('autozapis: stan wraca po przeładowaniu strony', async ({ page }) => {
   await wpiszX(page, '4,00');
   // Status zmienia się na „Zapisywanie…” synchronicznie z operacją, więc to czeka na zapis.

@@ -79,6 +79,14 @@ export function formatujM(mm: Mm, miejsca: 0 | 1 | 2 | 3 = 2): string {
   return `${dziesietnie(zaokraglij(mm / dzielnik), miejsca)} m`;
 }
 
+/**
+ * Formatuje długość bez utraty informacji: 4000 → „4,00 m”, 4005 → „4,005 m”.
+ * Do pól edycji i wszędzie tam, gdzie zaokrąglenie do 1 cm mogłoby zmienić dane.
+ */
+export function formatujMDokladnie(mm: Mm): string {
+  return formatujM(mm, mm % 10 === 0 ? 2 : 3);
+}
+
 /** Formatuje pole: mm² → „1000,48 m²” (zaokrąglenie do 0,01 m²). */
 export function formatujPole(mm2: number): string {
   return `${dziesietnie(zaokraglij(mm2 / 10_000), 2)} m²`;

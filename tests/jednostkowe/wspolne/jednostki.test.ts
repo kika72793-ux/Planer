@@ -4,6 +4,7 @@ import {
   czyMm,
   formatujKat,
   formatujM,
+  formatujMDokladnie,
   formatujPole,
   MAKS_WPISANA_DLUGOSC,
   mmNaM,
@@ -87,6 +88,17 @@ describe('formatowanie', () => {
     expect(formatujM(3520, 1)).toBe('3,5 m');
     expect(formatujM(3521, 3)).toBe('3,521 m');
     expect(formatujM(3521, 0)).toBe('4 m');
+  });
+
+  it('formatuje dokładnie: centymetry z 2 miejscami, milimetry z 3', () => {
+    expect(formatujMDokladnie(4000)).toBe('4,00 m');
+    expect(formatujMDokladnie(4005)).toBe('4,005 m');
+    expect(formatujMDokladnie(-1)).toBe('-0,001 m');
+    fc.assert(
+      fc.property(fc.integer({ min: -10_000_000, max: 10_000_000 }), (mm) => {
+        expect(parsujDlugosc(formatujMDokladnie(mm))).toEqual(sukces(mm));
+      }),
+    );
   });
 
   it('formatuje pole działki demo (20,8 × 48,1 m)', () => {
