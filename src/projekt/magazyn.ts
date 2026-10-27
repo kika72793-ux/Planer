@@ -7,6 +7,8 @@ export interface StanMagazynu {
   historia: StanHistorii;
   /** Błąd ostatniej odrzuconej operacji — do pokazania w interfejsie. */
   ostatniBlad: BladOperacji | null;
+  /** Zwiększa się przy każdym wczytaniu innego projektu (np. widok dopasowuje się na nowo). */
+  numerWczytania: number;
   /** Wykonuje operację; zwraca `true`, gdy się udała. */
   wykonaj: (operacja: unknown) => boolean;
   cofnij: () => void;
@@ -25,6 +27,7 @@ export function utworzMagazyn(projekt: Projekt, zegar: () => Date = () => new Da
   return createStore<StanMagazynu>()((set, get) => ({
     historia: nowaHistoria(projekt),
     ostatniBlad: null,
+    numerWczytania: 0,
     wykonaj: (operacja) => {
       const wynik = wykonaj(get().historia, operacja, zegar());
       if (!wynik.ok) {
@@ -36,6 +39,11 @@ export function utworzMagazyn(projekt: Projekt, zegar: () => Date = () => new Da
     },
     cofnij: () => set({ historia: cofnij(get().historia), ostatniBlad: null }),
     ponow: () => set({ historia: ponow(get().historia), ostatniBlad: null }),
-    wczytaj: (nowy) => set({ historia: nowaHistoria(nowy), ostatniBlad: null }),
+    wczytaj: (nowy) =>
+      set({
+        historia: nowaHistoria(nowy),
+        ostatniBlad: null,
+        numerWczytania: get().numerWczytania + 1,
+      }),
   }));
 }

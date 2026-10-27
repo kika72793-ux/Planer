@@ -10,7 +10,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | Etap                 | Zadania                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
-| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ⬜ E1-04 · ⬜ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ⬜ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
 | 2–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -27,6 +27,20 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-27 · E1-04 Widok 2D — rzut działki — ✅
+
+- `src/widok2d/kamera.ts` (kamera: środek w mm, skala px/mm; świat ↔ ekran, dopasowanie,
+  przybliżanie wokół kursora, przesuwanie), `siatka.ts` (siatka 1-2-5, podziałka),
+  `Rzut.tsx` (SVG: siatka, działka, droga, północ, podziałka).
+- Ostrość: punkty przeliczane na piksele w JS — do SVG trafiają małe liczby przy każdym
+  przybliżeniu (do 1 cm = 100 px).
+- Sterowanie: kółko (nie-pasywne, strona się nie przewija), przeciąganie, dwa palce,
+  klawiatura (strzałki, +/−, 0), przyciski Przybliż/Oddal/Dopasuj.
+- Widok dopasowuje się przy starcie i po wczytaniu innego projektu (`numerWczytania`
+  w magazynie), nie przy każdej edycji granicy.
+- Kryteria: zoom od całej działki do 1 cm na ekranie (podziałka „1 cm”) ✅; działa na
+  telefonie — e2e w profilu `telefon`, w tym gest dwoma palcami przez CDP ✅.
 
 ### 2026-10-27 · Druga recenzja (poprawki etapu 0 + E1-01) — DO POPRAWY → poprawione
 

@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import type { Projekt } from '@/projekt/schemat';
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
+import { Rzut } from '@/widok2d/Rzut';
 import { formatujM } from '@/wspolne/jednostki';
 import {
   listaMigawek,
@@ -142,6 +143,7 @@ export function App({
   const moznaCofnac = useProjekt((s) => s.historia.cofnij.length > 0);
   const moznaPonowic = useProjekt((s) => s.historia.ponow.length > 0);
   const ostatniBlad = useProjekt((s) => s.ostatniBlad);
+  const numerWczytania = useProjekt((s) => s.numerWczytania);
   const [komunikat, ustawKomunikat] = useState<Komunikat | null>(
     komunikatStartowy ? { rodzaj: 'info', tresc: komunikatStartowy } : null,
   );
@@ -302,6 +304,18 @@ export function App({
             naZamknij={() => ustawHistorieOtwarta(false)}
           />
         )}
+
+        <section
+          aria-label="Rzut 2D"
+          className="h-[55vh] min-h-64 overflow-hidden rounded border border-stone-200"
+        >
+          <Rzut
+            granica={projekt.site.boundary}
+            north={projekt.site.north}
+            bokDrogi={projekt.site.road?.edge}
+            kluczDopasowania={numerWczytania}
+          />
+        </section>
 
         <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
           <h2 className="mb-2 font-semibold">Projekt</h2>

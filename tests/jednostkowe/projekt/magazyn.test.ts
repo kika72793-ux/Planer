@@ -29,8 +29,10 @@ describe('magazyn projektu', () => {
     const m = utworzMagazyn(projektDemo(), zegar);
     m.getState().wykonaj({ type: 'move', id: 'dom-1', to: [1, 1] });
     const inny = { ...projektDemo(), objects: [] };
+    expect(m.getState().numerWczytania).toBe(0);
     m.getState().wczytaj(inny);
     expect(m.getState().historia).toEqual({ projekt: inny, cofnij: [], ponow: [] });
+    expect(m.getState().numerWczytania).toBe(1);
   });
 
   it('powiadamia subskrybentów o zmianie', () => {
