@@ -66,6 +66,28 @@ describe('ProjektSchemat', () => {
     ).toEqual(['site.boundary[0]: Dwa kolejne wierzchołki granicy są w tym samym miejscu']);
   });
 
+  it('granica nie może się przecinać ani mieć zerowego pola', () => {
+    const klepsydra = zmien((p) => {
+      p.site.boundary = [
+        [0, 0],
+        [20_800, 48_100],
+        [20_800, 0],
+        [0, 48_100],
+      ];
+    });
+    expect(bledy(klepsydra)).toEqual([
+      'site.boundary: Granica działki przecina się sama ze sobą albo ma zerowe pole',
+    ]);
+    const kolec = zmien((p) => {
+      p.site.boundary = [
+        [0, 0],
+        [10_000, 0],
+        [20_000, 0],
+      ];
+    });
+    expect(bledy(kolec)).toHaveLength(1);
+  });
+
   it('sprawdza bok drogi i dane z ULDK', () => {
     expect(
       bledy(

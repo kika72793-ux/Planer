@@ -124,6 +124,8 @@ describe('zastosuj', () => {
       [{ type: 'resize', id: 'dom-1', size: [4500, 10000] }, 'niepoprawny-wynik'],
       // Wierzchołek w miejscu sąsiedniego:
       [{ type: 'setVertex', index: 1, point: [0, 0] }, 'niepoprawny-wynik'],
+      // „Klepsydra” — granica przecinająca się sama ze sobą (uwaga z recenzji):
+      [{ type: 'setVertex', index: 2, point: [0, -10_000] }, 'niepoprawny-wynik'],
     ])('%j → %s', (op, kod) => {
       const wejscie = projektDemo();
       const w = zastosuj(wejscie, op, CZAS);

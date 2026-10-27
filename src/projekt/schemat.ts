@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { czyProsty } from '@/geometria/wielokat';
 import { MAKS_WSPOLRZEDNA, PELNY_KAT } from '@/wspolne/jednostki';
 
 /**
@@ -146,9 +147,11 @@ export const DzialkaSchemat = z
   })
   .superRefine((dzialka, ctx) => {
     const n = dzialka.boundary.length;
+    let powtorzone = false;
     dzialka.boundary.forEach(([x, y], i) => {
       const [nx, ny] = dzialka.boundary[(i + 1) % n] ?? [x, y];
       if (x === nx && y === ny) {
+        powtorzone = true;
         ctx.addIssue({
           code: 'custom',
           message: 'Dwa kolejne wierzchołki granicy są w tym samym miejscu',
@@ -156,6 +159,14 @@ export const DzialkaSchemat = z
         });
       }
     });
+    // Powtórzone sąsiednie wierzchołki zgłasza pętla wyżej — tu tylko pozostałe przypadki.
+    if (n >= 3 && !powtorzone && !czyProsty(dzialka.boundary)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Granica działki przecina się sama ze sobą albo ma zerowe pole',
+        path: ['boundary'],
+      });
+    }
     if (dzialka.road && dzialka.road.edge >= n) {
       ctx.addIssue({
         code: 'custom',
