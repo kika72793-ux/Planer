@@ -62,6 +62,19 @@ describe('migruj', () => {
     });
   });
 
+  it('progi z MPZP/WZ (rules.overrides) też są przeliczane z metrów', () => {
+    const m = MIGRACJE[0];
+    if (!m) throw new Error('brak migracji 0');
+    expect(
+      m({ site: { rules: { preset: 'WT-2024', overrides: { front: 6, bok: 4.5 } } } }),
+    ).toMatchObject({
+      site: { rules: { preset: 'WT-2024', overrides: { front: 6000, bok: 4500 } } },
+    });
+    expect(m({ site: { rules: { preset: 'WT-2024' } } })).toMatchObject({
+      site: { rules: { preset: 'WT-2024' } },
+    });
+  });
+
   it.each([
     [null, /obiektu JSON/],
     [[1, 2], /obiektu JSON/],

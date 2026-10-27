@@ -30,6 +30,8 @@ const punktWMetrach = (p: unknown) => (Array.isArray(p) ? p.map(metry) : p);
  */
 function z0na1(dane: Dane): Dane {
   const site = czyObiekt(dane.site) ? dane.site : {};
+  const rules = czyObiekt(site.rules) ? site.rules : undefined;
+  const overrides = rules && czyObiekt(rules.overrides) ? rules.overrides : undefined;
   const obiekty = Array.isArray(dane.objects) ? dane.objects : [];
   return {
     ...dane,
@@ -39,6 +41,15 @@ function z0na1(dane: Dane): Dane {
       ...site,
       boundary: Array.isArray(site.boundary) ? site.boundary.map(punktWMetrach) : site.boundary,
       north: stopnie(site.north ?? 0),
+      // Progi z MPZP/WZ były w metrach, jak wszystkie długości w wersji 0.
+      ...(rules && {
+        rules: {
+          ...rules,
+          ...(overrides && {
+            overrides: Object.fromEntries(Object.entries(overrides).map(([k, v]) => [k, metry(v)])),
+          }),
+        },
+      }),
     },
     objects: obiekty.map((o: unknown) => {
       if (!czyObiekt(o)) return o;
