@@ -83,6 +83,15 @@ Widoki tylko czytają projekt i wysyłają operacje. AI (etap 6) też wysyła op
 **Do rozstrzygnięcia w E2-05:** scalanie operacji podczas przeciągania (podgląd bez historii,
 jedna operacja na upuszczenie).
 
+**Znane ograniczenia (z recenzji etapu 0, do rozwiązania w podanych zadaniach):**
+
+- `setBoundary` usuwa `road`, tylko gdy bok przestał istnieć; przy innej kolejności
+  wierzchołków `road.edge` może wskazać inny bok — rozwiązanie w E1-06/E4-03 (import ULDK
+  i edycja granicy wskazują bok drogi na nowo).
+- Każda operacja waliduje cały projekt razem z `history`, która rośnie bez limitu —
+  przy przeciąganiu (E2-05) rozstrzygamy: walidacja bez historii (historia jest walidowana
+  przy wczytaniu pliku) i/lub kompaktowanie historii.
+
 ## ADR-006 Zapis, migracje i migawki
 
 **Data:** 2026-10-27 · **Status:** przyjęta

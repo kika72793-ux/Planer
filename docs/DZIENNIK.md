@@ -28,6 +28,30 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 
 ## Wpisy
 
+### 2026-10-27 · Recenzja etapu 0 (agent `recenzent`) — DO POPRAWY → poprawione
+
+Niezależna recenzja `d8be8f4..c0ff36c`: 14 uwag (1 krytyczna, 5 ważnych, 8 drobnych).
+Wszystkie kryteria „Gotowe, gdy” z kodu spełnione; niespełnione tylko hosting i ochrona `main`.
+
+| #   | Uwaga                                                                           | Stan                                     |
+| --- | ------------------------------------------------------------------------------- | ---------------------------------------- |
+| 1   | Pole długości: wejście i wyjście zaokrąglało 4,005 → 4,01 m i zapisywało zmianę | ✅ poprawione + e2e                      |
+| 2   | Escape zatwierdzał wpisaną wartość                                              | ✅ poprawione + e2e                      |
+| 3   | Błąd odczytu IndexedDB na starcie → nadpisanie projektu przez demo              | ✅ autozapis nie startuje + e2e          |
+| 4   | Podmiana projektu bez udanej migawki                                            | ✅ pytanie o zgodę + e2e                 |
+| 5   | Dwie karty nadpisują sobie autozapis                                            | ✅ znacznik + kopia w jednej transakcji  |
+| 6   | Dziury w regule warstw (import dynamiczny, JSX, zustand/_, three-_)             | ✅ uszczelnione + testy                  |
+| 7   | Migawka przy każdym starcie wypycha starsze                                     | ✅ porządkowanie po skopiowaniu          |
+| 8   | Utrata zmian z ostatnich 500 ms przy zamknięciu karty                           | ✅ zapis awaryjny w localStorage + e2e   |
+| 9   | Plik czytany przed sprawdzeniem rozmiaru, błąd odczytu bez komunikatu           | ✅                                       |
+| 10  | Granica może się przecinać; brak limitu współrzędnych                           | ✅ `czyProsty` w schemacie, limit ±10 km |
+| 11  | Migracja 0→1 nie przelicza `rules.overrides`                                    | ✅                                       |
+| 12  | „4.000 mm” dawało 4 mm                                                          | ✅ odrzucane z komunikatem               |
+| 13  | `road.edge` przy zmianie kolejności wierzchołków                                | 📝 ADR-005, rozwiązanie w E1-06/E4-03    |
+| 14  | Walidacja rosnącej `history` przy każdej operacji                               | 📝 ADR-005, rozwiązanie w E2-05          |
+
+Kosmetyka (akcje CI przypięte tagiem, nie SHA) — bez zmian, do decyzji przy ochronie `main`.
+
 ### 2026-10-27 · E1-01 Geometria 2D — podstawy — ✅
 
 - `src/geometria/odcinki.ts`: iloczyn wektorowy, odległości punkt–punkt/odcinek,
