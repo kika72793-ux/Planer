@@ -44,14 +44,14 @@ Największe luki w specyfikacji: brak widoku 2D z wymiarowaniem (bez niego nie m
 
 Żaden z poniższych nie łączy granic z ULDK, wymiarowania 1 cm i polskich przepisów w jednym edytorze 3D — to jest luka do zajęcia.
 
-| Narzędzie | Co robi dobrze | Czego brakuje względem naszego celu |
-|---|---|---|
-| zabudowa.com.pl | Po numerze działki sprawdza MPZP, WZ, ok. 52 reguły, generuje warianty i raport PDF | Nastawiony na analizę i raport, nie na swobodne projektowanie i spacer 3D — najbliższy konkurent |
-| Planner 5D | Ogród 2D/3D, duża biblioteka obiektów, web i mobile | Brak polskich przepisów, brak importu granic z ewidencji |
-| Sweet Home 3D Online | Darmowy, granice i ogrodzenia w skali, podkład z planu lub zdjęcia | Ręczne przerysowanie granic, interfejs desktopowy, brak walidacji |
-| Cedreo | Profesjonalny teren 2D/3D, import planu geodety, linie cofnięcia | Płatny, dla firm, bez polskich reguł |
-| Zaprojektuj Ogród i inne planery ogrodowe | Kosztorysy roślin, wirtualny spacer, wzrost roślin | Ogród, a nie zagospodarowanie działki z budynkami |
-| Geo Mapa (iOS) | Przegląd działek, MPZP, uzbrojenie, PL-1992 | Tylko podgląd, bez projektowania |
+| Narzędzie                                 | Co robi dobrze                                                                      | Czego brakuje względem naszego celu                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| zabudowa.com.pl                           | Po numerze działki sprawdza MPZP, WZ, ok. 52 reguły, generuje warianty i raport PDF | Nastawiony na analizę i raport, nie na swobodne projektowanie i spacer 3D — najbliższy konkurent |
+| Planner 5D                                | Ogród 2D/3D, duża biblioteka obiektów, web i mobile                                 | Brak polskich przepisów, brak importu granic z ewidencji                                         |
+| Sweet Home 3D Online                      | Darmowy, granice i ogrodzenia w skali, podkład z planu lub zdjęcia                  | Ręczne przerysowanie granic, interfejs desktopowy, brak walidacji                                |
+| Cedreo                                    | Profesjonalny teren 2D/3D, import planu geodety, linie cofnięcia                    | Płatny, dla firm, bez polskich reguł                                                             |
+| Zaprojektuj Ogród i inne planery ogrodowe | Kosztorysy roślin, wirtualny spacer, wzrost roślin                                  | Ogród, a nie zagospodarowanie działki z budynkami                                                |
+| Geo Mapa (iOS)                            | Przegląd działek, MPZP, uzbrojenie, PL-1992                                         | Tylko podgląd, bez projektowania                                                                 |
 
 **Pozycjonowanie:** „CAD działki dla laika” — wpisujesz numer działki, dostajesz prawdziwą granicę, stawiasz dom z dokładnością do centymetra i od razu widzisz, czy spełnia odległości od granicy.
 
@@ -59,19 +59,19 @@ Największe luki w specyfikacji: brak widoku 2D z wymiarowaniem (bez niego nie m
 
 Stos technologiczny i podział na etapy są trafne; zmiany dotyczą głównie precyzji, widoku 2D i reguł.
 
-| Sekcja specyfikacji | Ocena | Co zmienić |
-|---|---|---|
-| 3. Technologie (React, R3F, drei, Zustand, Tailwind) | Zostawić | Dodać Immer do historii zmian, Zod do walidacji JSON i operacji AI, Vitest + Playwright do testów |
-| 4. Projekt demo 20,8 × 48,1 m | Zostawić | Poprawny: 1000,48 m². Dodać kierunek północy i położenie drogi dojazdowej |
-| 5. Interfejs | Rozszerzyć | Dodać główny widok 2D (rzut z wymiarami) obok 3D — podstawa pracy „co do centymetra” |
-| 6A. Działka | Rozszerzyć | Wierzchołki edytowane liczbowo (długości boków, kąty), import z ULDK, linie zabudowy |
-| 6C. Edycja | Rozszerzyć | Wpisywanie odległości z klawiatury, przyciąganie do krawędzi i narożników, linie wymiarowe między obiektami |
-| 6E. Spacer | Zostawić | Kolizje od razu, nie „opcjonalnie” — prosty test prostokątów 2D wystarczy |
-| 7. Okna i drzwi | Poprawić | Bez modelu ścian okna są dekoracją. Ściany jako lista z otworami — potrzebne do reguły 3 m / 4 m |
-| 6. Walidacja | Za słaba | Tylko „poza granicą” to za mało. Potrzebny silnik reguł (sekcja [Polskie wyróżniki](#polskie-wyróżniki)) |
-| 8. AI | Przesunąć | Po silniku reguł: AI proponuje warianty, a reguły je weryfikują |
-| 9. Model danych | Poprawić | Liczby całkowite w milimetrach, osobne obiekty ścian i otworów, wersja schematu |
-| Brakuje | Dodać | Eksport PDF rzutu w skali 1:100/1:200 z wymiarami, wydruk dla architekta, tryb offline (PWA) |
+| Sekcja specyfikacji                                  | Ocena      | Co zmienić                                                                                                  |
+| ---------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------- |
+| 3. Technologie (React, R3F, drei, Zustand, Tailwind) | Zostawić   | Dodać Immer do historii zmian, Zod do walidacji JSON i operacji AI, Vitest + Playwright do testów           |
+| 4. Projekt demo 20,8 × 48,1 m                        | Zostawić   | Poprawny: 1000,48 m². Dodać kierunek północy i położenie drogi dojazdowej                                   |
+| 5. Interfejs                                         | Rozszerzyć | Dodać główny widok 2D (rzut z wymiarami) obok 3D — podstawa pracy „co do centymetra”                        |
+| 6A. Działka                                          | Rozszerzyć | Wierzchołki edytowane liczbowo (długości boków, kąty), import z ULDK, linie zabudowy                        |
+| 6C. Edycja                                           | Rozszerzyć | Wpisywanie odległości z klawiatury, przyciąganie do krawędzi i narożników, linie wymiarowe między obiektami |
+| 6E. Spacer                                           | Zostawić   | Kolizje od razu, nie „opcjonalnie” — prosty test prostokątów 2D wystarczy                                   |
+| 7. Okna i drzwi                                      | Poprawić   | Bez modelu ścian okna są dekoracją. Ściany jako lista z otworami — potrzebne do reguły 3 m / 4 m            |
+| 6. Walidacja                                         | Za słaba   | Tylko „poza granicą” to za mało. Potrzebny silnik reguł (sekcja [Polskie wyróżniki](#polskie-wyróżniki))    |
+| 8. AI                                                | Przesunąć  | Po silniku reguł: AI proponuje warianty, a reguły je weryfikują                                             |
+| 9. Model danych                                      | Poprawić   | Liczby całkowite w milimetrach, osobne obiekty ścian i otworów, wersja schematu                             |
+| Brakuje                                              | Dodać      | Eksport PDF rzutu w skali 1:100/1:200 z wymiarami, wydruk dla architekta, tryb offline (PWA)                |
 
 Drobne: w punkcie 2 oryginalnej specyfikacji literówka „w rym widoku 3D”; nazwa „AI Plan Creator” nie mówi po polsku, czym jest produkt — przyjmujemy polską nazwę pod SEO: **„Planer Działki”**.
 
@@ -97,15 +97,15 @@ Usługa GUGiK zwraca geometrię działki po identyfikatorze lub po kliknięciu w
 
 ### Silnik reguł — pierwszy zestaw (warunki techniczne, § 12 i § 19)
 
-| Reguła | Wartość | Uwagi do implementacji |
-|---|---|---|
-| Ściana z oknami lub drzwiami od granicy | min. 4 m | Wymaga wiedzy, która ściana ma otwory |
-| Ściana bez okien i drzwi od granicy | min. 3 m | |
-| Wyjątek od 2024 r.: ściana nierównoległa do granicy | 3–4 m | Dozwolone, gdy krawędź okna lub drzwi jest min. 4 m od granicy |
-| Okno dachowe zwrócone do granicy | min. 4 m | Potrzebny model połaci dachu |
-| Okap lub gzyms od granicy | min. 1,5 m | Dach musi mieć wysięg okapu jako parametr |
-| Garaż lub budynek gospodarczy przy granicy | 6,5 m × 3 m lub 7 m × 3,5 m — **do weryfikacji** | Przy granicy lub min. 1,5 m, ściana bez otworów |
-| Stanowiska postojowe (do 10 miejsc) | min. 3 m od granicy | Dotyczy też wiaty z samochodem z projektu demo |
+| Reguła                                              | Wartość                                          | Uwagi do implementacji                                         |
+| --------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
+| Ściana z oknami lub drzwiami od granicy             | min. 4 m                                         | Wymaga wiedzy, która ściana ma otwory                          |
+| Ściana bez okien i drzwi od granicy                 | min. 3 m                                         |                                                                |
+| Wyjątek od 2024 r.: ściana nierównoległa do granicy | 3–4 m                                            | Dozwolone, gdy krawędź okna lub drzwi jest min. 4 m od granicy |
+| Okno dachowe zwrócone do granicy                    | min. 4 m                                         | Potrzebny model połaci dachu                                   |
+| Okap lub gzyms od granicy                           | min. 1,5 m                                       | Dach musi mieć wysięg okapu jako parametr                      |
+| Garaż lub budynek gospodarczy przy granicy          | 6,5 m × 3 m lub 7 m × 3,5 m — **do weryfikacji** | Przy granicy lub min. 1,5 m, ściana bez otworów                |
+| Stanowiska postojowe (do 10 miejsc)                 | min. 3 m od granicy                              | Dotyczy też wiaty z samochodem z projektu demo                 |
 
 Każda reguła to osobna funkcja z nazwą paragrafu, progiem i wynikiem (**spełnia / nie spełnia / wymaga sprawdzenia**). Interfejs pokazuje strefę zakazu jako czerwony pas przy granicy i komunikat z podstawą prawną. MPZP lub WZ mogą zmieniać te wartości, więc **progi muszą być edytowalne per projekt**.
 
@@ -131,21 +131,21 @@ Doradca to druga połowa produktu: wbudowana wiedza o prawie budowlanym i planow
 
 Stan na 27.10.2026: nowe warunki techniczne nadal nie są ogłoszone w Dzienniku Ustaw, więc obowiązuje rozporządzenie z 12 kwietnia 2002 r. w tekście jednolitym, a ustawa z 31 lipca 2026 r. przewiduje 18-miesięczny okres przejściowy. Doradca musi obsługiwać obie wersje i pokazywać, którą stosuje.
 
-| Temat | Co doradca wie (przykładowe progi) | Podstawa | Co aplikacja liczy sama |
-|---|---|---|---|
-| Planowanie przestrzenne | Studium straciło moc 30.06.2026; od 1.07.2026 WZ i plany miejscowe, poza wyjątkami, tylko w gminach z planem ogólnym; WZ poza planem miejscowym tylko w obszarze uzupełnienia zabudowy | Ustawa o planowaniu i zagospodarowaniu przestrzennym (reforma 2023) | Ostrzeżenie, gdy dla działki nie ma MPZP ani planu ogólnego |
-| Pozwolenie czy zgłoszenie | Dom do 70 m² na zgłoszenie: wolnostojący, max 2 kondygnacje, obszar oddziaływania na własnej działce, na własne potrzeby | Prawo budowlane, art. 29 | Kreator „jaka procedura” na podstawie typu i wymiarów obiektu |
-| Garaż, wiata, altana | Garaż parterowy do 35 m² na zgłoszenie (max 2 na 500 m²); wiata przy domu do 50 m² bez zgłoszenia (max 2 na 1000 m²), do 35 m² na zgłoszenie na dowolnej działce; altana do 35 m² bez formalności | Prawo budowlane, art. 29 | Licznik obiektów na powierzchnię działki, podpowiedź procedury |
-| Odległości od granicy | 4 m ściana z otworami, 3 m bez; okap 1,5 m; okno dachowe 4 m; garaż przy granicy pod warunkami | WT § 12 | Strefy na planie, pomiar do każdej krawędzi |
-| Las | Zasadniczo 12 m od granicy lasu; dom jednorodzinny do 3 kondygnacji: 4 m, gdy las u sąsiada, przy warunkach (m.in. odporność ogniowa R60) | WT § 271–273 | Warstwa „las” z ewidencji (użytek Ls), strefa 12 m / 4 m |
-| Szambo i oczyszczalnia | Szambo przy domu jednorodzinnym: 5 m od okien i drzwi, 2 m od granicy, 5 m od drogi; 15 m od studni | WT § 36 | Strefy wokół zbiornika, kolizje z oknami i studnią |
-| Studnia | 5 m od granicy, 15 m od szamba, 7,5 m od osi rowu przydrożnego | WT § 31 | Jak wyżej |
-| Miejsca postojowe | Do 10 miejsc: 3 m od granicy i 7 m od okien budynku mieszkalnego (dla domów jednorodzinnych są wyjątki) | WT § 19 | Strefy dla podjazdu i wiaty |
-| Wskaźniki z MPZP | Powierzchnia biologicznie czynna, intensywność i powierzchnia zabudowy, wysokość, kąt dachu, linie zabudowy | Uchwała MPZP lub decyzja WZ | Liczone automatycznie z projektu i porównane z wpisanymi wartościami |
-| Dojazd i drogi pożarowe | Szerokość dojazdu, dostęp do drogi publicznej | WT § 14, przepisy ppoż. | Szerokość podjazdu i bramy na planie |
-| Energia i instalacje | Wymagania EP dla domu nie zmieniają się przed 1.01.2030; pompy ciepła, PV, magazyny energii | WT dział X | Na później: orientacja dachu pod PV, nasłonecznienie |
-| Formalności i proces | Mapa do celów projektowych, projekt, kierownik budowy (przy 70 m² nie jest wymagany), geodezyjne wytyczenie i inwentaryzacja, zawiadomienie o zakończeniu | Prawo budowlane | Lista kontrolna z postępem |
-| Kary i legalizacja | Samowola: opłaty legalizacyjne, dla małych obiektów 2 500 lub 5 000 zł | Prawo budowlane, art. 49 i nast. | Ostrzeżenie przy obiekcie bez wybranej procedury |
+| Temat                     | Co doradca wie (przykładowe progi)                                                                                                                                                                | Podstawa                                                            | Co aplikacja liczy sama                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Planowanie przestrzenne   | Studium straciło moc 30.06.2026; od 1.07.2026 WZ i plany miejscowe, poza wyjątkami, tylko w gminach z planem ogólnym; WZ poza planem miejscowym tylko w obszarze uzupełnienia zabudowy            | Ustawa o planowaniu i zagospodarowaniu przestrzennym (reforma 2023) | Ostrzeżenie, gdy dla działki nie ma MPZP ani planu ogólnego          |
+| Pozwolenie czy zgłoszenie | Dom do 70 m² na zgłoszenie: wolnostojący, max 2 kondygnacje, obszar oddziaływania na własnej działce, na własne potrzeby                                                                          | Prawo budowlane, art. 29                                            | Kreator „jaka procedura” na podstawie typu i wymiarów obiektu        |
+| Garaż, wiata, altana      | Garaż parterowy do 35 m² na zgłoszenie (max 2 na 500 m²); wiata przy domu do 50 m² bez zgłoszenia (max 2 na 1000 m²), do 35 m² na zgłoszenie na dowolnej działce; altana do 35 m² bez formalności | Prawo budowlane, art. 29                                            | Licznik obiektów na powierzchnię działki, podpowiedź procedury       |
+| Odległości od granicy     | 4 m ściana z otworami, 3 m bez; okap 1,5 m; okno dachowe 4 m; garaż przy granicy pod warunkami                                                                                                    | WT § 12                                                             | Strefy na planie, pomiar do każdej krawędzi                          |
+| Las                       | Zasadniczo 12 m od granicy lasu; dom jednorodzinny do 3 kondygnacji: 4 m, gdy las u sąsiada, przy warunkach (m.in. odporność ogniowa R60)                                                         | WT § 271–273                                                        | Warstwa „las” z ewidencji (użytek Ls), strefa 12 m / 4 m             |
+| Szambo i oczyszczalnia    | Szambo przy domu jednorodzinnym: 5 m od okien i drzwi, 2 m od granicy, 5 m od drogi; 15 m od studni                                                                                               | WT § 36                                                             | Strefy wokół zbiornika, kolizje z oknami i studnią                   |
+| Studnia                   | 5 m od granicy, 15 m od szamba, 7,5 m od osi rowu przydrożnego                                                                                                                                    | WT § 31                                                             | Jak wyżej                                                            |
+| Miejsca postojowe         | Do 10 miejsc: 3 m od granicy i 7 m od okien budynku mieszkalnego (dla domów jednorodzinnych są wyjątki)                                                                                           | WT § 19                                                             | Strefy dla podjazdu i wiaty                                          |
+| Wskaźniki z MPZP          | Powierzchnia biologicznie czynna, intensywność i powierzchnia zabudowy, wysokość, kąt dachu, linie zabudowy                                                                                       | Uchwała MPZP lub decyzja WZ                                         | Liczone automatycznie z projektu i porównane z wpisanymi wartościami |
+| Dojazd i drogi pożarowe   | Szerokość dojazdu, dostęp do drogi publicznej                                                                                                                                                     | WT § 14, przepisy ppoż.                                             | Szerokość podjazdu i bramy na planie                                 |
+| Energia i instalacje      | Wymagania EP dla domu nie zmieniają się przed 1.01.2030; pompy ciepła, PV, magazyny energii                                                                                                       | WT dział X                                                          | Na później: orientacja dachu pod PV, nasłonecznienie                 |
+| Formalności i proces      | Mapa do celów projektowych, projekt, kierownik budowy (przy 70 m² nie jest wymagany), geodezyjne wytyczenie i inwentaryzacja, zawiadomienie o zakończeniu                                         | Prawo budowlane                                                     | Lista kontrolna z postępem                                           |
+| Kary i legalizacja        | Samowola: opłaty legalizacyjne, dla małych obiektów 2 500 lub 5 000 zł                                                                                                                            | Prawo budowlane, art. 49 i nast.                                    | Ostrzeżenie przy obiekcie bez wybranej procedury                     |
 
 > **Do weryfikacji przed wdrożeniem:** limit garażu przy granicy — starszy tekst podaje długość 6,5 m i wysokość 3 m, a nowsze omówienia 7 m i 3,5 m. Regułę ustawiamy według tekstu jednolitego z Dziennika Ustaw, nie według artykułów. Pozostałe progi też: wartości w tej tabeli pochodzą z omówień prasowych i służą jako spis, nie jako źródło reguł.
 
@@ -157,9 +157,9 @@ Aplikacja prowadzi użytkownika tą ścieżką jako listą kontrolną z postępe
 
 Przepisy zmieniają się kilka razy w roku (2024: wyjątek 3–4 m, 2026: reforma planowania i nowe WT w drodze), więc wiedza nie może być wpisana na sztywno w kod ani „zapamiętana” przez model AI.
 
-| Warstwa | Jak działa | Kiedy jej ufać |
-|---|---|---|
-| Reguły (liczby) | Każdy próg w pliku reguł z paragrafem, datą wersji aktu i testem; aplikacja liczy wynik bez AI | Ostrzeżenia w edytorze, lista kontrolna |
+| Warstwa           | Jak działa                                                                                                        | Kiedy jej ufać                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Reguły (liczby)   | Każdy próg w pliku reguł z paragrafem, datą wersji aktu i testem; aplikacja liczy wynik bez AI                    | Ostrzeżenia w edytorze, lista kontrolna              |
 | Doradca (rozmowa) | Model AI odpowiada tylko na podstawie fragmentów oficjalnych tekstów wyszukanych w bazie (RAG) i zawsze je cytuje | Pytania opisowe: procedury, dokumenty, interpretacja |
 
 **Źródło tekstów: ELI API Sejmu** (bezpłatne). Akt po numerze (`/eli/acts/DU/{rok}/{poz}`) zwraca status obowiązywania, tekst HTML jest dostępny do poziomu paragrafu i punktu, a `/eli/changes/acts?since=…` pokazuje akty zmienione od podanej daty.
@@ -192,12 +192,12 @@ Cały cykl — wykrycie zmiany, przygotowanie nowej reguły, testy i włączenie
 
 Najmocniejszy argument sprzedażowy dla firm: **„przymierz dom do swojej działki”**. Użytkownik wybiera projekt firmy z katalogu, stawia go na swojej prawdziwej działce, spaceruje wokół niego w 3D, a silnik reguł od razu mówi, czy dom się mieści i spełnia odległości.
 
-| Strona | Co robi | Co zyskuje |
-|---|---|---|
-| Użytkownik | Planuje działkę za darmo, filtruje projekty „pasuje do mojej działki”, wysyła zapytanie do firmy | Widzi dom na swojej działce przed rozmową z wykonawcą |
-| Firma budowlana lub producent domów | Dodaje projekty, które buduje (wymiary, dach, cena orientacyjna, model 3D), odbiera zapytania | Klient przychodzi z gotową działką, wymiarami i wybranym domem |
-| Biuro projektowe | Udostępnia gotowe projekty do przymierzenia | Sprzedaż licencji na projekt przez platformę |
-| Właściciel platformy | Weryfikuje firmy, utrzymuje platformę | Abonamenty firm + prowizja od sprzedanych projektów |
+| Strona                              | Co robi                                                                                          | Co zyskuje                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Użytkownik                          | Planuje działkę za darmo, filtruje projekty „pasuje do mojej działki”, wysyła zapytanie do firmy | Widzi dom na swojej działce przed rozmową z wykonawcą          |
+| Firma budowlana lub producent domów | Dodaje projekty, które buduje (wymiary, dach, cena orientacyjna, model 3D), odbiera zapytania    | Klient przychodzi z gotową działką, wymiarami i wybranym domem |
+| Biuro projektowe                    | Udostępnia gotowe projekty do przymierzenia                                                      | Sprzedaż licencji na projekt przez platformę                   |
+| Właściciel platformy                | Weryfikuje firmy, utrzymuje platformę                                                            | Abonamenty firm + prowizja od sprzedanych projektów            |
 
 Projekt w katalogu ma dwie formy. **Prosta:** firma wpisuje obrys, wymiary, wysokość, dach i okna w formularzu, a aplikacja sama buduje model 3D. **Pełna:** firma wgrywa model GLB. Zaczynamy od prostej — działa od pierwszego dnia i nie wymaga od firm grafików 3D.
 
@@ -209,20 +209,20 @@ Projekt w katalogu ma dwie formy. **Prosta:** firma wpisuje obrys, wymiary, wyso
 
 Propozycja startowa: trzy pakiety abonamentowe plus prowizja. Ceny to **hipoteza do sprawdzenia w rozmowach z 10 firmami**, nie dane rynkowe. Dla porównania Oferteo nie stosuje abonamentu — firmy płacą punktami za odblokowanie kontaktu.
 
-| Pakiet | Cena (propozycja) | Co zawiera |
-|---|---|---|
-| Wizytówka | 0 zł | Profil firmy, 1 projekt, bez zapytań bezpośrednich |
-| Standard | 199 zł netto / mies. | Do 15 projektów, zapytania z 1 województwa, statystyki wyświetleń |
-| Pro | 499 zł netto / mies. | Bez limitu projektów, cała Polska, modele GLB, wyróżnienie w wynikach (oznaczone jako promowane), eksport zapytań |
-| Prowizja od projektu | 10–15% ceny licencji | Gdy użytkownik kupi gotowy projekt biura przez platformę |
+| Pakiet               | Cena (propozycja)    | Co zawiera                                                                                                        |
+| -------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Wizytówka            | 0 zł                 | Profil firmy, 1 projekt, bez zapytań bezpośrednich                                                                |
+| Standard             | 199 zł netto / mies. | Do 15 projektów, zapytania z 1 województwa, statystyki wyświetleń                                                 |
+| Pro                  | 499 zł netto / mies. | Bez limitu projektów, cała Polska, modele GLB, wyróżnienie w wynikach (oznaczone jako promowane), eksport zapytań |
+| Prowizja od projektu | 10–15% ceny licencji | Gdy użytkownik kupi gotowy projekt biura przez platformę                                                          |
 
 Rachunek przykładowy (miesięcznie, netto):
 
-| Scenariusz | Firmy płacące | Przychód z abonamentów |
-|---|---|---|
-| Start (1 region) | 15 × Standard | 2 985 zł |
-| Kilka regionów | 40 × Standard + 10 × Pro | 12 950 zł |
-| Cała Polska | 120 × Standard + 40 × Pro | 43 840 zł |
+| Scenariusz       | Firmy płacące             | Przychód z abonamentów |
+| ---------------- | ------------------------- | ---------------------- |
+| Start (1 region) | 15 × Standard             | 2 985 zł               |
+| Kilka regionów   | 40 × Standard + 10 × Pro  | 12 950 zł              |
+| Cała Polska      | 120 × Standard + 40 × Pro | 43 840 zł              |
 
 Koszty stałe na starcie są niskie: hosting i baza danych, AI dla doradcy, bramka płatności z abonamentami (np. Stripe lub Przelewy24), księgowość. Większy koszt to czas na pozyskanie firm — dlatego weryfikację firm automatyzujemy.
 
@@ -232,15 +232,15 @@ Koszty stałe na starcie są niskie: hosting i baza danych, AI dla doradcy, bram
 
 Pobieranie opłat od firm oznacza działalność gospodarczą — przed pierwszą fakturą potrzebna jest firma (np. jednoosobowa) lub działalność nierejestrowana, jeśli przychody mieszczą się w limicie. To pytanie do księgowego.
 
-| Obszar | Co trzeba zrobić | Jak zautomatyzować |
-|---|---|---|
-| Prawa autorskie do projektów | Firma oświadcza, że ma prawo udostępnić projekt; licencja w regulaminie na wyświetlanie modelu 3D. Aplikacja pokazuje bryłę, nie dokumentację techniczną | Checkbox z oświadczeniem przy dodawaniu, zgłaszanie naruszeń przyciskiem |
-| Regulamin i polityka prywatności | Regulamin usług elektronicznych, osobny dla użytkowników i dla firm | Szablon od prawnika raz, potem wersjonowanie |
-| Dane osobowe (RODO) | Zapytanie do firmy tylko za wyraźną zgodą użytkownika; jasno, kto jest administratorem danych | Zgoda przy każdym wysłaniu zapytania, zapis w historii |
-| Opinie o firmach | Od 2023 r. trzeba informować, czy i jak opinie są weryfikowane; zakaz kupowania opinii i ukrywania negatywnych | Opinię dodaje tylko użytkownik, który wysłał zapytanie do tej firmy — znaczek „zweryfikowane zapytaniem” |
-| Ranking i wyróżnienia | Płatne wyróżnienie musi być wyraźnie oznaczone; trzeba opisać, od czego zależy kolejność wyników | Etykieta „promowane” generowana automatycznie z pakietu |
-| Weryfikacja firm | Sprawdzenie, czy firma istnieje i działa | Automatycznie po NIP: CEIDG, KRS i biała lista podatników VAT |
-| Odpowiedzialność | Platforma nie jest stroną umowy o budowę; ceny w katalogu są orientacyjne | Zapis w regulaminie, komunikat przy każdej cenie |
+| Obszar                           | Co trzeba zrobić                                                                                                                                         | Jak zautomatyzować                                                                                       |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Prawa autorskie do projektów     | Firma oświadcza, że ma prawo udostępnić projekt; licencja w regulaminie na wyświetlanie modelu 3D. Aplikacja pokazuje bryłę, nie dokumentację techniczną | Checkbox z oświadczeniem przy dodawaniu, zgłaszanie naruszeń przyciskiem                                 |
+| Regulamin i polityka prywatności | Regulamin usług elektronicznych, osobny dla użytkowników i dla firm                                                                                      | Szablon od prawnika raz, potem wersjonowanie                                                             |
+| Dane osobowe (RODO)              | Zapytanie do firmy tylko za wyraźną zgodą użytkownika; jasno, kto jest administratorem danych                                                            | Zgoda przy każdym wysłaniu zapytania, zapis w historii                                                   |
+| Opinie o firmach                 | Od 2023 r. trzeba informować, czy i jak opinie są weryfikowane; zakaz kupowania opinii i ukrywania negatywnych                                           | Opinię dodaje tylko użytkownik, który wysłał zapytanie do tej firmy — znaczek „zweryfikowane zapytaniem” |
+| Ranking i wyróżnienia            | Płatne wyróżnienie musi być wyraźnie oznaczone; trzeba opisać, od czego zależy kolejność wyników                                                         | Etykieta „promowane” generowana automatycznie z pakietu                                                  |
+| Weryfikacja firm                 | Sprawdzenie, czy firma istnieje i działa                                                                                                                 | Automatycznie po NIP: CEIDG, KRS i biała lista podatników VAT                                            |
+| Odpowiedzialność                 | Platforma nie jest stroną umowy o budowę; ceny w katalogu są orientacyjne                                                                                | Zapis w regulaminie, komunikat przy każdej cenie                                                         |
 
 Przed startem płatnego katalogu: jedna konsultacja z prawnikiem od e-commerce (regulaminy, RODO, opinie).
 
@@ -248,18 +248,18 @@ Przed startem płatnego katalogu: jedna konsultacja z prawnikiem od e-commerce (
 
 Projekt buduje 10 agentów Claude Code; budujący nigdy nie oceniają własnej pracy — robią to tester i recenzent. Szczegółowe zadania z kryteriami ukończenia: [PLAN.md](PLAN.md) (etapy 0–7, 65 zadań).
 
-| Agent | Model | Odpowiada za | Edytuje |
-|---|---|---|---|
-| architekt | Opus | Plan każdego zadania, decyzje techniczne | tylko `docs/` |
-| inzynier-geometrii | Opus | Model danych w mm, operacje, historia, geometria 2D, zapis | `src/projekt`, `src/geometria`, `src/zapis`, `src/wspolne` |
-| inzynier-regul | Opus | Silnik reguł, przepisy jako dane, kreator procedury | `src/reguly`, `reguly/` |
-| inzynier-interfejsu | Sonnet | React, Tailwind, panele, widok na telefonie | `src/app`, `src/ui` |
-| inzynier-3d | Sonnet | Scena 3D, modele proceduralne, spacer, kolizje | `src/scena3d` |
-| inzynier-widoku-2d | Sonnet | Rzut z wymiarami, przyciąganie, eksport w skali | `src/widok2d` |
-| inzynier-serwera | Sonnet | ULDK, doradca AI, później katalog i płatności | `api/`, `src/doradca`, `src/katalog` |
-| tester | Sonnet | Testy jednostkowe, e2e, projekty wzorcowe | tylko `tests/` |
-| recenzent | Opus | Precyzja, warstwy, bezpieczeństwo, zgodność z zasadami | nic — tylko czyta |
-| straznik-przepisow | Opus | Wykrywanie zmian w prawie, propozycje reguł | tylko `reguly/propozycje/` |
+| Agent               | Model  | Odpowiada za                                               | Edytuje                                                    |
+| ------------------- | ------ | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| architekt           | Opus   | Plan każdego zadania, decyzje techniczne                   | tylko `docs/`                                              |
+| inzynier-geometrii  | Opus   | Model danych w mm, operacje, historia, geometria 2D, zapis | `src/projekt`, `src/geometria`, `src/zapis`, `src/wspolne` |
+| inzynier-regul      | Opus   | Silnik reguł, przepisy jako dane, kreator procedury        | `src/reguly`, `reguly/`                                    |
+| inzynier-interfejsu | Sonnet | React, Tailwind, panele, widok na telefonie                | `src/app`, `src/ui`                                        |
+| inzynier-3d         | Sonnet | Scena 3D, modele proceduralne, spacer, kolizje             | `src/scena3d`                                              |
+| inzynier-widoku-2d  | Sonnet | Rzut z wymiarami, przyciąganie, eksport w skali            | `src/widok2d`                                              |
+| inzynier-serwera    | Sonnet | ULDK, doradca AI, później katalog i płatności              | `api/`, `src/doradca`, `src/katalog`                       |
+| tester              | Sonnet | Testy jednostkowe, e2e, projekty wzorcowe                  | tylko `tests/`                                             |
+| recenzent           | Opus   | Precyzja, warstwy, bezpieczeństwo, zgodność z zasadami     | nic — tylko czyta                                          |
+| straznik-przepisow  | Opus   | Wykrywanie zmian w prawie, propozycje reguł                | tylko `reguly/propozycje/`                                 |
 
 Każde zadanie przechodzi ten sam cykl (skill `nowe-zadanie`): plan architekta → implementacja → testy → poprawki → recenzja → wpis w dzienniku → commit. Modele Opus dostały role, w których błąd jest najdroższy: rdzeń danych, przepisy, recenzja i planowanie.
 
@@ -297,16 +297,24 @@ Jeden plik JSON opisuje cały projekt; scena 3D, widok 2D, reguły i AI tylko go
     "source": "uldk",
     "parcelId": "141201_1.0001.4769",
     "origin2180": [482206910, 673473540],
-    "boundary": [[0,0],[20800,0],[20800,48100],[0,48100]],
+    "boundary": [
+      [0, 0],
+      [20800, 0],
+      [20800, 48100],
+      [0, 48100]
+    ],
     "north": 0,
     "road": { "edge": 0 },
     "rules": { "preset": "WT-2024", "overrides": {} }
   },
   "objects": [
     {
-      "id": "dom-1", "type": "house",
-      "pos": [5400, 12000], "rot": 0,
-      "size": [10000, 10000], "height": 3000,
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5400, 12000],
+      "rot": 0,
+      "size": [10000, 10000],
+      "height": 3000,
       "roof": { "type": "gable", "pitch": 35, "overhang": 500 },
       "walls": [
         { "side": "N", "openings": [{ "kind": "door", "at": 4000, "width": 1000 }] },
@@ -346,13 +354,13 @@ Do testów ze specyfikacji (uruchomienie, proporcje, spacer, zapis) dochodzą te
 - [ ] Eksport PDF w skali 1:100: odcinek 10 m mierzy na wydruku 10 cm
 - [ ] Spacer działa 30 klatek/s na średnim telefonie z Androidem
 
-| Ryzyko | Skutek | Jak ograniczyć |
-|---|---|---|
-| Zmiana warunków technicznych | Błędne komunikaty o zgodności | Reguły w osobnym, wersjonowanym pliku; data wersji widoczna w aplikacji |
-| Niedostępność lub limity ULDK | Brak importu działki | Ręczne rysowanie zawsze dostępne, pamięć podręczna pobranych działek |
-| Odpowiedzialność prawna | Użytkownik buduje na podstawie aplikacji | Jasne zastrzeżenie: narzędzie poglądowe, decyduje projektant i MPZP/WZ |
-| zabudowa.com.pl rozbuduje 3D | Utrata wyróżnika | Szybko wypuścić spacer 3D i precyzyjny edytor — tam jesteśmy mocniejsi |
-| Zbyt duży zakres dla początkującego | Projekt utknie | Każdy etap kończy się działającą, opublikowaną wersją |
+| Ryzyko                              | Skutek                                   | Jak ograniczyć                                                          |
+| ----------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| Zmiana warunków technicznych        | Błędne komunikaty o zgodności            | Reguły w osobnym, wersjonowanym pliku; data wersji widoczna w aplikacji |
+| Niedostępność lub limity ULDK       | Brak importu działki                     | Ręczne rysowanie zawsze dostępne, pamięć podręczna pobranych działek    |
+| Odpowiedzialność prawna             | Użytkownik buduje na podstawie aplikacji | Jasne zastrzeżenie: narzędzie poglądowe, decyduje projektant i MPZP/WZ  |
+| zabudowa.com.pl rozbuduje 3D        | Utrata wyróżnika                         | Szybko wypuścić spacer 3D i precyzyjny edytor — tam jesteśmy mocniejsi  |
+| Zbyt duży zakres dla początkującego | Projekt utknie                           | Każdy etap kończy się działającą, opublikowaną wersją                   |
 
 ## Źródła
 
