@@ -86,13 +86,16 @@ describe('historia — cofnij i ponów', () => {
         const start = nowaHistoria(projektDemo());
         let stan = start;
         for (const op of ops) {
+          const przed = structuredClone(stan.projekt);
           const w = wykonaj(stan, op, CZAS);
           if (w.ok) {
             stan = w.wartosc;
             expect(ProjektSchemat.safeParse(stan.projekt).success).toBe(true);
           } else {
-            // Odrzucona operacja ma zawsze powód; stan zostaje ten sam (nie przypisujemy go).
+            // Odrzucona operacja ma powód i nie zmienia projektu (projekt jest zamrożony
+            // przez Immera — porównujemy z kopią sprzed próby).
             expect(w.blad.komunikaty.length).toBeGreaterThan(0);
+            expect(stan.projekt).toEqual(przed);
           }
         }
         const koniec = stan.projekt;
