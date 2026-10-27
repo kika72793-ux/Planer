@@ -1,0 +1,78 @@
+# Dziennik realizacji
+
+Stan zadań z [PLAN.md](PLAN.md) i wpisy po każdym zadaniu (cykl w `.claude/skills/nowe-zadanie`).
+Nowe wpisy dopisujemy **na górze** sekcji „Wpisy”.
+
+## Stan zadań
+
+Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
+
+| Etap                 | Zadania                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
+| 1 Działka i widok 2D | ⬜ E1-01 … E1-08 (E1-03: projekt demo już istnieje w `src/projekt/demo.ts`)           |
+| 2–7                  | ⬜                                                                                    |
+
+**Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
+wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
+(`docs/WDROZENIE.md`).
+
+## Otwarte sprawy
+
+| Sprawa                                                       | Kto                                 | Blokuje        |
+| ------------------------------------------------------------ | ----------------------------------- | -------------- |
+| Podłączyć Vercel (lub Netlify) do repozytorium               | właściciel                          | bramkę etapu 0 |
+| Ochrona gałęzi `main` (wymagane CI, zakaz force push)        | właściciel                          | bramkę etapu 0 |
+| Scalanie operacji przy przeciąganiu (ADR-005)                | inzynier-geometrii                  | E2-05          |
+| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
+
+## Wpisy
+
+### 2026-10-27 · E0-08 Dziennik, decyzje, zespół agentów — 🟡
+
+- `docs/DECYZJE.md` (ADR-001…008), ten dziennik, szablony zgłoszeń i PR, `CLAUDE.md`,
+  definicje 10 agentów w `.claude/agents/` i skill `nowe-zadanie`.
+- **Brakuje:** ochrona gałęzi `main` — ustawienie w GitHubie po stronie właściciela
+  (instrukcja w `docs/WDROZENIE.md`).
+
+### 2026-10-27 · E0-03 CI i podgląd wdrożeń — 🟡
+
+- GitHub Actions: lint, formatowanie, typy, testy z progami pokrycia, build, e2e
+  (desktop + telefon); hook `pre-push` z tymi samymi kontrolami.
+- `docs/WDROZENIE.md`: środowiska, podłączenie hostingu, pięć poziomów wycofywania.
+- **Brakuje:** podłączenie Vercela — wymaga konta właściciela.
+
+### 2026-10-27 · E0-07 Zapis, odczyt i migracje — ✅
+
+- `.planer.json`, migracja 0 → 1 (dawny format w metrach), autozapis w IndexedDB jako tekst
+  pliku, migawki (20) przed ryzykownymi akcjami i co 10 min.
+- Ponad plan: podłączenie w interfejsie — cofnij/ponów (także skróty), otwieranie i zapis
+  pliku, historia wersji z przywracaniem; e2e całego przepływu.
+- Decyzje: ADR-006.
+
+### 2026-10-27 · E0-06 Operacje i historia — ✅
+
+- 11 operacji, walidacja wyniku po każdej, cofnij/ponów na łatkach Immera, limit 200 kroków.
+- Test własności: 100 losowych operacji (także błędnych) + 100 cofnięć = projekt wyjściowy.
+- Decyzje: ADR-005.
+
+### 2026-10-27 · E0-05 Schemat projektu — ✅
+
+- Schemat ścisły (bez nieznanych pól), mm całkowite, ściany z otworami (mieszczą się,
+  nie nachodzą), dach, unikalne identyfikatory, wymagania dla działki z ULDK.
+- Decyzje: ADR-002 (kąty), ADR-004 (układ współrzędnych, `pos` = narożnik).
+
+### 2026-10-27 · E0-04 Typy jednostek i konwersje — ✅
+
+- Parsowanie na cyfrach: „4,00”, „4.00”, „400 cm”, „4000 mm”, „4 000 mm”; odrzuca < 1 mm.
+- 100% pokrycia; testy własności mm → m → mm i formatuj → parsuj.
+
+### 2026-10-27 · E0-02 Narzędzia testowe — ✅
+
+- Vitest z progami pokrycia per warstwa, Playwright (profile `desktop` i `telefon`),
+  `tests/wzorcowe/` z testem, który wczytuje każdy projekt wzorcowy.
+
+### 2026-10-27 · E0-01 Szkielet aplikacji — ✅
+
+- Vite + React + TS strict + Tailwind; katalogi warstw z README (właściciel, zasady).
+- ESLint blokuje importy między warstwami i Reacta/Three.js w warstwach czystych (ADR-003).

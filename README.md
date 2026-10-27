@@ -8,6 +8,21 @@
 
 - [Specyfikacja, recenzja i roadmapa](docs/SPECYFIKACJA-I-ROADMAPA.md)
 - [Plan realizacji — etapy 0–7, zadania i bramki](docs/PLAN.md)
+- [Dziennik realizacji — stan zadań i otwarte sprawy](docs/DZIENNIK.md)
+- [Decyzje architektoniczne (ADR)](docs/DECYZJE.md)
+- [Wdrożenie, kontrola jakości i wycofywanie zmian](docs/WDROZENIE.md)
+- [Zasady pracy dla Claude i zespołu agentów](CLAUDE.md)
+
+## Uruchomienie
+
+Wymagany Node.js 22.
+
+```bash
+npm install        # instaluje zależności i hook pre-push
+npm run dev        # aplikacja na http://localhost:5173
+npm run weryfikuj  # lint, formatowanie, typy, testy z pokryciem, build
+npm run e2e        # testy e2e (desktop + telefon)
+```
 
 ## Zasady od pierwszego dnia
 

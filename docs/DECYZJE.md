@@ -1,0 +1,123 @@
+# Decyzje architektoniczne (ADR)
+
+Każda decyzja, której zmiana byłaby kosztowna, ma tu wpis. Zmiana decyzji = nowy wpis,
+który zastępuje stary (stary zostaje z dopiskiem „zastąpiona przez ADR-…”).
+
+---
+
+## ADR-001 Długości jako liczby całkowite w milimetrach
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+Wszystkie długości i współrzędne w danych projektu to liczby całkowite w mm (`20,8 m` → `20800`).
+Schemat Zod odrzuca ułamki. Metry występują tylko w interfejsie (formatowanie) i w scenie 3D.
+Tekst wpisany przez użytkownika parsujemy na cyfrach (`parsujDlugosc`), bez arytmetyki
+zmiennoprzecinkowej; wartości dokładniejsze niż 1 mm odrzucamy z komunikatem.
+
+**Dlaczego:** „co do centymetra” — `0,1 + 0,2 ≠ 0,3` w liczbach zmiennoprzecinkowych; dom na
+4,00 m od granicy musi po zapisie i odczycie mieć dokładnie 4000 mm.
+
+## ADR-002 Kąty jako liczby całkowite w setnych stopnia
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+`rot`, `north`, `roof.pitch` to liczby całkowite w setnych stopnia: 35° → `3500`, 12,5° → `1250`.
+Zakres `rot`/`north`: 0 ≤ x < 36000. Uwaga: przykład w specyfikacji (`"pitch": 35`) jest
+zapisany w stopniach — w pliku to `3500`.
+
+**Dlaczego:** ta sama zasada co ADR-001 (brak ułamków w danych), a 0,01° wystarcza do
+ustawienia budynku równolegle do granicy działki o dowolnym kierunku.
+
+## ADR-003 Warstwy i kierunek zależności
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+```
+wspolne ← geometria ← projekt ← zapis, reguly ← ui ← widok2d, scena3d ← app
+                                       ↖ doradca, katalog
+```
+
+Warstwa może importować tylko warstwy niższe. Warstwy czyste (`wspolne`, `geometria`, `projekt`,
+`zapis`, `reguly`) nie importują Reacta ani Three.js; stan trzymamy w `zustand/vanilla`.
+Granice wymusza ESLint (`eslint.config.js`), a test `tests/jednostkowe/architektura/warstwy.test.ts`
+pilnuje, że reguła działa.
+
+**Dlaczego:** geometrię i reguły da się testować bez przeglądarki; widoki 2D/3D można wymieniać
+bez ruszania rdzenia.
+
+## ADR-004 Układ współrzędnych i konwencje obiektów
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+- Lokalny układ działki: x w prawo (wschód), y w górę (północ), początek w pierwszym narożniku
+  granicy. Przy imporcie z ULDK (EPSG:2180) położenie tego punktu zapisujemy w `origin2180` (mm).
+  Uwaga: w EPSG:2180 oś x to północ — zamianę osi robi import (E4-02), nie reszta aplikacji.
+- `site.north` — azymut północy geograficznej względem osi +y.
+- `pos` obiektu to jego lokalny narożnik (0, 0); `rot` obraca obiekt wokół `pos`, przeciwnie
+  do ruchu wskazówek zegara. Obrót „wokół środka” w interfejsie przelicza nowe `pos` (z
+  zaokrągleniem do 1 mm).
+- Ściany domu w układzie lokalnym: S (y = 0), E (x = szerokość), N (y = głębokość), W (x = 0).
+  `at` otworu mierzymy od narożnika o mniejszej współrzędnej lokalnej.
+
+**Dlaczego:** narożnik zamiast środka — przy `rot = 0` wszystkie narożniki mają całkowite mm
+także dla nieparzystych wymiarów, a odległość od granicy to prosta różnica. Zgodne z przykładem
+ze specyfikacji (`pos [5400, 12000]` + połowa szerokości = środek działki 20,8 m).
+
+## ADR-005 Operacje jako jedyna droga zmiany projektu
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+Projekt zmieniają tylko operacje (`move`, `rotate`, `resize`, `setHeight`, `setRoof`,
+`addObject`, `removeObject`, `setOpening`, `removeOpening`, `setVertex`, `setBoundary`):
+
+1. operacja jest walidowana schematem (`OperacjaSchemat`);
+2. odniesienia (obiekt, otwór, wierzchołek) są sprawdzane przed zmianą;
+3. zmiana jest liczona przez Immer (`produceWithPatches`) — łatki służą do cofnij/ponów;
+4. **wynik przechodzi pełną walidację projektu** — operacja łamiąca niezmienniki jest
+   odrzucana, a stan się nie zmienia;
+5. operacja trafia do `projekt.history` z czasem.
+
+Stos cofania: 200 kroków (`LIMIT_COFANIA`); starsze operacje zostają w `history`.
+Widoki tylko czytają projekt i wysyłają operacje. AI (etap 6) też wysyła operacje.
+
+**Do rozstrzygnięcia w E2-05:** scalanie operacji podczas przeciągania (podgląd bez historii,
+jedna operacja na upuszczenie).
+
+## ADR-006 Zapis, migracje i migawki
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+- Plik `.planer.json` = JSON projektu; `schemaVersion` obowiązkowe (brak = wersja 0).
+- Migracje `MIGRACJE[n]` (n → n+1) działają na surowych danych; po ostatniej — walidacja.
+  **Wydanej migracji nie zmieniamy**; błąd naprawia kolejna migracja. Każda migracja ma plik
+  wzorcowy w starym formacie w `tests/wzorcowe/`.
+- Wersja 0 = format z pierwotnej specyfikacji (metry, stopnie).
+- Autozapis w IndexedDB przechowuje tekst pliku, więc po aktualizacji aplikacji przechodzi
+  tę samą migrację co plik.
+- Migawki (20 ostatnich) powstają automatycznie przed: otwarciem pliku, przywróceniem wersji,
+  migracją, importem ULDK; przy uszkodzonym autozapisie; i co 10 minut przy zmianach.
+
+**Dlaczego:** żadna akcja użytkownika ani aktualizacja aplikacji nie może bezpowrotnie
+zniszczyć projektu.
+
+## ADR-007 Stos technologiczny i wersje
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+Vite 8, React 19, TypeScript 6 (strict, `noUncheckedIndexedAccess`), Tailwind 4, Zod 4
+(z polskimi komunikatami), Immer 11, Zustand 5, Vitest 5, Playwright 1.63, ESLint 10.
+Wszystkie zależności przypięte dokładnie (`npm i -E`), `package-lock.json` w repozytorium,
+CI instaluje przez `npm ci`.
+
+- TypeScript 6, nie 7 — `typescript-eslint` nie obsługuje jeszcze wersji 7.
+- Playwright 1.63 — zgodny z przeglądarką zainstalowaną w środowisku deweloperskim.
+
+Aktualizacja zależności: osobny commit, pełne `npm run weryfikuj` i e2e.
+
+## ADR-008 Kod i nazwy po polsku
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+Nazwy w kodzie, komunikaty, testy i dokumentacja po polsku (bez znaków diakrytycznych
+w identyfikatorach). Wyjątek: klucze pliku projektu (`site`, `objects`, `pos`…) po angielsku,
+zgodnie ze specyfikacją — to format wymiany danych.

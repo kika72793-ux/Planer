@@ -326,6 +326,8 @@ Jeden plik JSON opisuje cały projekt; scena 3D, widok 2D, reguły i AI tylko go
 }
 ```
 
+> **Ustalenie przy realizacji (ADR-002, ADR-004):** kąty zapisujemy jako liczby całkowite w setnych stopnia — `"pitch": 35` z tego przykładu to w pliku `3500`. `pos` to narożnik obrysu (nie środek). Aktualny schemat: `src/projekt/schemat.ts`.
+
 **Zasady:**
 
 - Każda zmiana to operacja (np. `move`, `resize`, `setOpening`) zapisana w historii — to samo działa dla cofania, dla AI i dla przyszłej współpracy wielu osób.
