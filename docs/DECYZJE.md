@@ -155,3 +155,21 @@ zgodnie ze specyfikacją — to format wymiany danych.
 - **Reguły porównują wartości dokładne** — 3999,6 mm nie może dać wyniku „spełnia 4,00 m”
   przez zaokrąglenie. Interfejs przy takim wyniku pokazuje „3,99 m” albo więcej miejsc.
 - Narożniki prostokąta obróconego o wielokrotność 90° liczymy dokładnie (bez `cos`/`sin`).
+
+## ADR-010 Strefy odległości: Clipper (erozja i dylatacja kołem)
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+Strefa „X m od granicy” to zbiór punktów w odległości ≤ X od brzegu — matematycznie erozja
+lub dylatacja wielokąta kołem o promieniu X. Przy wklęsłym narożniku działki strefa jest więc
+**zaokrąglona** (punkt 2,12 m od narożnika „L” jest dalej niż 2 m od granicy).
+
+- Liczymy biblioteką **`clipper-lib` 6.4.2** (port Clippera Angusa Johnsona): arytmetyka
+  całkowita, `ClipperOffset` z `jtRound`, licencja BSL, bez zależności. Współrzędne w µm.
+- Łuki: tolerancja 0,05 mm (`TOLERANCJA_LUKU`), odcinki proste dokładne.
+- Odrzucone: `clipper2-js` (zależność od `@angular/core` ze znanymi podatnościami),
+  `@countertype/clipper2-ts` (tylko wersje przedpremierowe, jeden autor),
+  `polygon-clipping` (błędy „Unable to find segment / complete output ring” na prostych
+  przypadkach — kwadrat z otoczeniem, sąsiednie strefy; biblioteka nierozwijana).
+- Strefy służą do rysowania i podpowiedzi; zgodność z przepisami liczą reguły na dokładnych
+  odległościach (ADR-009).

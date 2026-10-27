@@ -10,7 +10,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | Etap                 | Zadania                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
-| 1 Działka i widok 2D | ✅ E1-01 · ⬜ E1-02 · ⬜ E1-03 · ⬜ E1-04 · ⬜ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ⬜ E1-03 · ⬜ E1-04 · ⬜ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
 | 2–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -27,6 +27,17 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-27 · E1-02 Bufory i strefy — ✅
+
+- `src/geometria/strefy.ts`: `obszarOdsuniety` (≥ d od brzegu), `pasPrzyBrzegu` (≤ d),
+  `otoczenie` (wokół obiektu), `poleObszaru`, `czyWObszarze`.
+- Kryteria: działka demo z buforem 4 m → prostokąt 12,80 × 40,10 m ✅; „L” — test wzorcowy
+  przez próbkowanie 2000 punktów względem definicji odległości (także zaokrąglenie przy
+  wklęsłym narożniku) ✅.
+- Decyzje: ADR-010 (Clipper; odrzucone trzy biblioteki — podatności, niestabilność).
+- Do sprawdzenia przy pierwszym użyciu w interfejsie (E4-07): import modułu CommonJS
+  `clipper-lib` w buildzie Vite.
 
 ### 2026-10-27 · Recenzja etapu 0 (agent `recenzent`) — DO POPRAWY → poprawione
 
