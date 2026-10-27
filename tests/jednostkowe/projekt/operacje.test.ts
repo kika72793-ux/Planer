@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest';
+import { projektDemo } from '@/projekt/demo';
+import { zastosuj } from '@/projekt/operacje';
+import { ProjektSchemat, type Dom, type Projekt } from '@/projekt/schemat';
+
+const CZAS = new Date('2026-10-27T12:00:00.000Z');
+
+function ok(projekt: Projekt, op: unknown): Projekt {
+  const w = zastosuj(projekt, op, CZAS);
+  if (!w.ok) throw new Error(w.blad.komunikaty.join('; '));
+  return w.wartosc.projekt;
+}
+
+function dom(p: Projekt, id = 'dom-1'): Dom {
+  const d = p.objects.find((o) => o.id === id);
+  if (!d) throw new Error(`brak ${id}`);
+  return d;
+}
+
+const nowyDom: Dom = {
+  id: 'garaz-1',
+  type: 'house',
+  pos: [0, 0],
+  rot: 0,
+  size: [3000, 6000],
+  height: 2500,
+  roof: { type: 'flat', pitch: 0, overhang: 0 },
+  walls: [],
+};
+
+describe('zastosuj', () => {
+  it('move: przesunięcie o 1 cm zmienia pozycję dokładnie o 10 mm', () => {
+    const p = ok(projektDemo(), { type: 'move', id: 'dom-1', to: [5410, 12000] });
+    expect(dom(p).pos).toEqual([5410, 12000]);
+  });
+
+  it('zapisuje operację w historii projektu z czasem', () => {
+    const op = { type: 'rotate', id: 'dom-1', rot: 9000 };
+    const p = ok(projektDemo(), op);
+    expect(p.history).toEqual([{ op, time: '2026-10-27T12:00:00.000Z' }]);
+    expect(dom(p).rot).toBe(9000);
+  });
+
+  it('nie zmienia projektu wejściowego', () => {
+    const wejscie = projektDemo();
+    const kopia = structuredClone(wejscie);
+    ok(wejscie, { type: 'resize', id: 'dom-1', size: [12000, 9000] });
+    expect(wejscie).toEqual(kopia);
+  });
+
+  it('resize, setHeight, setRoof', () => {
+    let p = ok(projektDemo(), { type: 'resize', id: 'dom-1', size: [12000, 9000] });
+    p = ok(p, { type: 'setHeight', id: 'dom-1', height: 6500 });
+    p = ok(p, { type: 'setRoof', id: 'dom-1', roof: { type: 'hip', pitch: 3000, overhang: 700 } });
+    expect(dom(p)).toMatchObject({
+      size: [12000, 9000],
+      height: 6500,
+      roof: { type: 'hip', pitch: 3000, overhang: 700 },
+    });
+  });
+
+  it('addObject i removeObject', () => {
+    let p = ok(projektDemo(), { type: 'addObject', object: nowyDom });
+    expect(p.objects.map((o) => o.id)).toEqual(['dom-1', 'garaz-1']);
+    p = ok(p, { type: 'removeObject', id: 'dom-1' });
+    expect(p.objects.map((o) => o.id)).toEqual(['garaz-1']);
+  });
+
+  it('setOpening dodaje otwór, tworzy brakującą ścianę i przenosi otwór o tym samym id', () => {
+    const okno = { id: 'okno-1', kind: 'window', at: 1000, width: 1200, sill: 900, height: 1500 };
+    let p = ok(projektDemo(), { type: 'setOpening', objectId: 'dom-1', side: 'S', opening: okno });
+    expect(dom(p).walls.find((s) => s.side === 'S')?.openings).toEqual([okno]);
+    p = ok(p, {
+      type: 'setOpening',
+      objectId: 'dom-1',
+      side: 'E',
+      opening: { ...okno, at: 2000 },
+    });
+    expect(dom(p).walls.find((s) => s.side === 'S')?.openings).toEqual([]);
+    expect(dom(p).walls.find((s) => s.side === 'E')?.openings).toEqual([{ ...okno, at: 2000 }]);
+  });
+
+  it('removeOpening: po usunięciu ostatniego otworu ściana jest bez otworów', () => {
+    const p = ok(projektDemo(), { type: 'removeOpening', objectId: 'dom-1', openingId: 'drzwi-1' });
+    expect(dom(p).walls.find((s) => s.side === 'N')?.openings).toEqual([]);
+  });
+
+  it('setVertex: zmiana boku z 20,80 na 21,00 m daje dokładnie 21000 mm', () => {
+    let p = ok(projektDemo(), { type: 'setVertex', index: 1, point: [21000, 0] });
+    p = ok(p, { type: 'setVertex', index: 2, point: [21000, 48100] });
+    expect(p.site.boundary).toEqual([
+      [0, 0],
+      [21000, 0],
+      [21000, 48100],
+      [0, 48100],
+    ]);
+  });
+
+  it('setBoundary: usuwa wskazanie drogi, gdy nowa granica nie ma takiego boku', () => {
+    let p = ok(projektDemo(), { type: 'setVertex', index: 0, point: [0, 0] });
+    p = { ...p, site: { ...p.site, road: { edge: 3 } } };
+    const trojkat = [
+      [0, 0],
+      [20000, 0],
+      [0, 30000],
+    ];
+    const t = ok(p, { type: 'setBoundary', boundary: trojkat });
+    expect(t.site.boundary).toEqual(trojkat);
+    expect(t.site.road).toBeUndefined();
+    const z = ok(projektDemo(), { type: 'setBoundary', boundary: trojkat });
+    expect(z.site.road).toEqual({ edge: 0 });
+  });
+
+  describe('błędy — projekt pozostaje bez zmian', () => {
+    it.each([
+      [{ type: 'teleport', id: 'dom-1' }, 'niepoprawna-operacja'],
+      [{ type: 'move', id: 'dom-1', to: [0.5, 0] }, 'niepoprawna-operacja'],
+      [{ type: 'move', id: 'nie-ma', to: [0, 0] }, 'brak-obiektu'],
+      [{ type: 'addObject', object: { ...nowyDom, id: 'dom-1' } }, 'obiekt-istnieje'],
+      [{ type: 'removeOpening', objectId: 'dom-1', openingId: 'nie-ma' }, 'brak-otworu'],
+      [{ type: 'removeOpening', objectId: 'nie-ma', openingId: 'drzwi-1' }, 'brak-obiektu'],
+      [{ type: 'setVertex', index: 4, point: [0, 0] }, 'brak-wierzcholka'],
+      // Zmniejszenie domu tak, że drzwi na ścianie N (4,00–5,00 m) wychodzą poza ścianę:
+      [{ type: 'resize', id: 'dom-1', size: [4500, 10000] }, 'niepoprawny-wynik'],
+      // Wierzchołek w miejscu sąsiedniego:
+      [{ type: 'setVertex', index: 1, point: [0, 0] }, 'niepoprawny-wynik'],
+    ])('%j → %s', (op, kod) => {
+      const wejscie = projektDemo();
+      const w = zastosuj(wejscie, op, CZAS);
+      expect(w.ok).toBe(false);
+      if (!w.ok) {
+        expect(w.blad.kod).toBe(kod);
+        expect(w.blad.komunikaty.length).toBeGreaterThan(0);
+      }
+      expect(wejscie).toEqual(projektDemo());
+    });
+  });
+
+  it('wynik każdej udanej operacji przechodzi walidację', () => {
+    const p = ok(projektDemo(), { type: 'addObject', object: nowyDom });
+    expect(ProjektSchemat.safeParse(p).success).toBe(true);
+  });
+});
