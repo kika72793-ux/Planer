@@ -11,8 +11,14 @@ export type SetneStopnia = number;
 
 export const PELNY_KAT: SetneStopnia = 36_000;
 
+/**
+ * Największa współrzędna w lokalnym układzie działki: 10 km. Przy takim zakresie iloczyny
+ * wektorowe w geometrii są dokładne (ADR-009).
+ */
+export const MAKS_WSPOLRZEDNA: Mm = 10_000_000;
+
 /** Największa długość, jaką przyjmujemy z klawiatury: 10 km. */
-export const MAKS_WPISANA_DLUGOSC: Mm = 10_000_000;
+export const MAKS_WPISANA_DLUGOSC: Mm = MAKS_WSPOLRZEDNA;
 
 export type JednostkaDlugosci = 'm' | 'cm' | 'mm';
 

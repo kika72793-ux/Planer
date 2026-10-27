@@ -18,6 +18,7 @@ export default defineConfig({
       // Warstwy rdzenia muszą być w pełni przetestowane (PLAN.md, zasady).
       thresholds: {
         'src/wspolne/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
+        'src/geometria/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/projekt/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/zapis/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
       },

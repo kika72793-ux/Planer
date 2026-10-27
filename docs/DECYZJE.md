@@ -121,3 +121,17 @@ Aktualizacja zależności: osobny commit, pełne `npm run weryfikuj` i e2e.
 Nazwy w kodzie, komunikaty, testy i dokumentacja po polsku (bez znaków diakrytycznych
 w identyfikatorach). Wyjątek: klucze pliku projektu (`site`, `objects`, `pos`…) po angielsku,
 zgodnie ze specyfikacją — to format wymiany danych.
+
+## ADR-009 Liczby w geometrii
+
+**Data:** 2026-10-27 · **Status:** przyjęta
+
+- Geometria (`src/geometria`) przyjmuje współrzędne w mm (całkowite w danych) i liczy na
+  liczbach rzeczywistych: odległości, kąty i punkty przecięć nie są zaokrąglane.
+- Testy orientacji (iloczyn wektorowy, punkt na odcinku, przecięcia) są **dokładne** dla
+  współrzędnych |x|, |y| ≤ 10 km (`MAKS_WSPOLRZEDNA`) — iloczyny mieszczą się w 2^53.
+  Schemat projektu wymusza ten zakres dla współrzędnych lokalnych (`origin2180` jest poza nim).
+- Zaokrąglenie do 1 mm robi dopiero interfejs (wyświetlanie) albo operacja (zapis do danych).
+- **Reguły porównują wartości dokładne** — 3999,6 mm nie może dać wyniku „spełnia 4,00 m”
+  przez zaokrąglenie. Interfejs przy takim wyniku pokazuje „3,99 m” albo więcej miejsc.
+- Narożniki prostokąta obróconego o wielokrotność 90° liczymy dokładnie (bez `cos`/`sin`).

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PELNY_KAT } from '@/wspolne/jednostki';
+import { MAKS_WSPOLRZEDNA, PELNY_KAT } from '@/wspolne/jednostki';
 
 /**
  * Schemat pliku projektu (docs/DECYZJE.md: ADR-001, ADR-002, ADR-004).
@@ -19,7 +19,9 @@ z.config(z.locales.pl());
 export const WERSJA_SCHEMATU = 1;
 
 const mm = z.int();
-const mmDodatnie = z.int().positive();
+/** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
+const wspolrzedna = z.int().min(-MAKS_WSPOLRZEDNA).max(MAKS_WSPOLRZEDNA);
+const mmDodatnie = z.int().positive().max(MAKS_WSPOLRZEDNA);
 const mmNieujemne = z.int().nonnegative();
 const kat = z
   .int()
@@ -27,7 +29,9 @@ const kat = z
   .max(PELNY_KAT - 1);
 const nachylenieDachu = z.int().min(0).max(8999);
 
-export const PunktSchemat = z.tuple([mm, mm]);
+export const PunktSchemat = z.tuple([wspolrzedna, wspolrzedna]);
+/** Punkt w układzie państwowym EPSG:2180 (mm) — bez limitu lokalnego. */
+const Punkt2180Schemat = z.tuple([mm, mm]);
 export const IdSchemat = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]{0,63}$/, 'Identyfikator: małe litery, cyfry i myślniki');
@@ -133,7 +137,7 @@ export const DzialkaSchemat = z
     /** Identyfikator działki z ewidencji (TERYT), np. „141201_1.0001.4769”. */
     parcelId: z.string().min(1).optional(),
     /** Położenie lokalnego punktu (0, 0) w EPSG:2180, w mm. */
-    origin2180: PunktSchemat.optional(),
+    origin2180: Punkt2180Schemat.optional(),
     boundary: z.array(PunktSchemat).min(3),
     north: kat,
     /** Indeks boku granicy (od wierzchołka `edge` do następnego) przy drodze. */

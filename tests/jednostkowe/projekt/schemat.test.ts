@@ -99,6 +99,23 @@ describe('ProjektSchemat', () => {
     expect(bledy(p)).toEqual(['objects[1].id: Powtórzony identyfikator obiektu „dom-1”']);
   });
 
+  it('współrzędne lokalne w zakresie ±10 km (ADR-009), origin2180 bez tego limitu', () => {
+    expect(bledy(zmien((p) => void (dom(p).pos = [10_000_001, 0])))[0]).toMatch(
+      /^objects\[0\]\.pos\[0\]:/,
+    );
+    expect(bledy(zmien((p) => void (dom(p).pos = [-10_000_000, 0])))).toEqual([]);
+    expect(bledy(zmien((p) => void (dom(p).size = [10_000_001, 10_000])))).not.toEqual([]);
+    expect(
+      bledy(
+        zmien((p) => {
+          p.site.source = 'uldk';
+          p.site.parcelId = '141201_1.0001.4769';
+          p.site.origin2180 = [673_473_540, 482_206_910];
+        }),
+      ),
+    ).toEqual([]);
+  });
+
   it('kąty: 0 ≤ rot < 360°, nachylenie dachu < 90°', () => {
     expect(bledy(zmien((p) => void (dom(p).rot = 36_000)))).toHaveLength(1);
     expect(bledy(zmien((p) => void (dom(p).rot = 35_999)))).toEqual([]);

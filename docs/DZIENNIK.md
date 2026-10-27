@@ -10,7 +10,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | Etap                 | Zadania                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
-| 1 Działka i widok 2D | ⬜ E1-01 … E1-08 (E1-03: projekt demo już istnieje w `src/projekt/demo.ts`)           |
+| 1 Działka i widok 2D | ✅ E1-01 · ⬜ E1-02 · ⬜ E1-03 · ⬜ E1-04 · ⬜ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
 | 2–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -27,6 +27,20 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-27 · E1-01 Geometria 2D — podstawy — ✅
+
+- `src/geometria/odcinki.ts`: iloczyn wektorowy, odległości punkt–punkt/odcinek,
+  odcinek–odcinek, punkt na odcinku, przecięcia (z nakładaniem współliniowym).
+- `src/geometria/wielokat.ts`: pole (ze znakiem), obwód, orientacja, obwiednia, kąty
+  wewnętrzne (także wklęsłe), położenie punktu (wewnątrz / na krawędzi / na zewnątrz),
+  `czyProsty`, odległości od brzegu i między wielokątami, `prostokat` obiektu.
+- Kryteria: pole demo 1 000 480 000 mm² = 1000,48 m² ✅; punkt na krawędzi, „L”, wierzchołki
+  współliniowe ✅; testy własności (przesunięcie, cykliczność, symetria) ✅.
+- Decyzje: ADR-009 (dokładne testy orientacji do ±10 km, zaokrąglanie dopiero przy
+  wyświetlaniu, reguły porównują wartości dokładne); limit współrzędnych dodany do schematu.
+- **Odstępstwo:** etap 1 rozpoczęty przed pełną bramką etapu 0 na polecenie właściciela —
+  brakujące punkty bramki (hosting, ochrona `main`) czekają tylko na działania właściciela.
 
 ### 2026-10-27 · E0-08 Dziennik, decyzje, zespół agentów — 🟡
 
