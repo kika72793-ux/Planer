@@ -14,7 +14,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "weryfikuj": "npm run lint && npm run format:check && npm run typecheck && npm run build"
+    "weryfikuj": "npm run lint && npm run format:check && npm run typecheck && npm run test:pokrycie && npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:pokrycie": "vitest run --coverage",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -22,18 +26,24 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "4.3.3",
+    "@testing-library/react": "16.3.3",
     "@types/node": "22.20.5",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
+    "@vitest/coverage-v8": "5.0.5",
     "eslint": "10.13.0",
     "eslint-plugin-react-hooks": "7.1.1",
+    "fast-check": "4.10.2",
     "globals": "17.13.0",
+    "jsdom": "30.1.3",
     "prettier": "3.9.10",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
-    "vite": "8.3.5"
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
   }
 }

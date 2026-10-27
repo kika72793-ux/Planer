@@ -1,0 +1,26 @@
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  test: {
+    include: ['tests/jednostkowe/**/*.test.{ts,tsx}'],
+    environment: 'node',
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/app/main.tsx', 'src/**/*.d.ts'],
+      reporter: ['text', 'html', 'json-summary'],
+      // Warstwy rdzenia muszą być w pełni przetestowane (PLAN.md, zasady).
+      thresholds: {
+        'src/wspolne/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
+        'src/projekt/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        'src/zapis/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+      },
+    },
+  },
+});
