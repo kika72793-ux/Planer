@@ -97,6 +97,17 @@ jedna operacja na upuszczenie).
 - Migawki (20 ostatnich) powstają automatycznie przed: otwarciem pliku, przywróceniem wersji,
   migracją, importem ULDK; przy uszkodzonym autozapisie; i co 10 minut przy zmianach.
 
+- **Autozapis po recenzji etapu 0:**
+  - każdy zapis ma znacznik; odczyt, kopia „z innej karty” i zapis to jedna transakcja
+    IndexedDB — przy braku miejsca na kopię nic nie jest nadpisywane;
+  - autozapis nie startuje, gdy na starcie nie udało się odczytać pamięci albo zachować kopii;
+  - zmigrowany autozapis jest od razu zapisywany w nowym formacie, uszkodzony — usuwany po
+    skopiowaniu (kolejne starty nie mnożą migawek);
+  - przy zamykaniu lub ukrywaniu strony ostatnia zmiana trafia synchronicznie do
+    `localStorage` (klucz per karta), bo przeglądarki przerywają niezatwierdzone transakcje
+    IndexedDB przy przeładowaniu; przy starcie wpisy są uzgadniane z IndexedDB;
+  - podmiana projektu bez udanej kopii wymaga zgody użytkownika.
+
 **Dlaczego:** żadna akcja użytkownika ani aktualizacja aplikacji nie może bezpowrotnie
 zniszczyć projektu.
 

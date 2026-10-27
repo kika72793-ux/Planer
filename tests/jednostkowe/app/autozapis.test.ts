@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
-import { clear, set } from 'idb-keyval';
+import { clear, get, set } from 'idb-keyval';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { uruchomAutozapis } from '@/app/autozapis';
+import { autozapisWylaczony, uruchomAutozapis } from '@/app/autozapis';
 import { projektStartowy } from '@/app/start';
 import { projektDemo } from '@/projekt/demo';
 import { utworzMagazyn } from '@/projekt/magazyn';
@@ -9,42 +9,146 @@ import { listaMigawek, magazynAutozapisu, wczytajBiezacy, zapiszBiezacy } from '
 
 beforeEach(() => clear(magazynAutozapisu()));
 
+const pozycja = async () => {
+  const w = await wczytajBiezacy();
+  return w.ok ? w.wartosc.wczytany?.projekt.objects[0]?.pos : w.blad;
+};
+
+/** Ręczne „zamknięcie strony” zamiast zdarzeń przeglądarki. */
+function zamkniecie() {
+  let zapisz = () => {};
+  let odpieto = false;
+  return {
+    naZamkniecie: (f: () => void) => {
+      zapisz = f;
+      return () => {
+        odpieto = true;
+      };
+    },
+    zamknij: () => zapisz(),
+    odpieto: () => odpieto,
+  };
+}
+
 describe('uruchomAutozapis', () => {
   it('zapisuje projekt po zmianie, z opóźnieniem, i zgłasza status', async () => {
     const magazyn = utworzMagazyn(projektDemo());
-    const a = uruchomAutozapis(magazyn, { opoznienie: 10, okresMigawki: 60_000 });
+    const a = uruchomAutozapis(magazyn, { znacznik: null, opoznienie: 10, okresMigawki: 60_000 });
     expect(a.status.getState().stan).toBe('zapisano');
     magazyn.getState().wykonaj({ type: 'move', id: 'dom-1', to: [4000, 12000] });
     expect(a.status.getState().stan).toBe('oczekuje');
     await vi.waitFor(() => expect(a.status.getState().stan).toBe('zapisano'));
-    const zapis = await wczytajBiezacy();
-    expect(zapis.ok && zapis.wartosc?.projekt.objects[0]?.pos).toEqual([4000, 12000]);
+    expect(await pozycja()).toEqual([4000, 12000]);
     a.zatrzymaj();
   });
 
-  it('seria szybkich zmian daje jeden zapis ostatniego stanu', async () => {
+  it('seria szybkich zmian daje zapis ostatniego stanu, bez migawek konfliktu', async () => {
     const magazyn = utworzMagazyn(projektDemo());
-    const a = uruchomAutozapis(magazyn, { opoznienie: 20, okresMigawki: 60_000 });
+    const a = uruchomAutozapis(magazyn, { znacznik: null, opoznienie: 5, okresMigawki: 60_000 });
     for (let x = 1; x <= 5; x++) {
       magazyn.getState().wykonaj({ type: 'move', id: 'dom-1', to: [x, 0] });
+      await new Promise((r) => setTimeout(r, x * 3));
     }
     await vi.waitFor(() => expect(a.status.getState().stan).toBe('zapisano'));
-    const zapis = await wczytajBiezacy();
-    expect(zapis.ok && zapis.wartosc?.projekt.objects[0]?.pos).toEqual([5, 0]);
+    expect(await pozycja()).toEqual([5, 0]);
+    expect(await listaMigawek()).toEqual({ ok: true, wartosc: [] });
     a.zatrzymaj();
   });
 
   it('nie reaguje na zmiany stanu bez zmiany projektu (np. błąd operacji)', () => {
     const magazyn = utworzMagazyn(projektDemo());
-    const a = uruchomAutozapis(magazyn, { opoznienie: 10, okresMigawki: 60_000 });
+    const a = uruchomAutozapis(magazyn, { znacznik: null, opoznienie: 10, okresMigawki: 60_000 });
     magazyn.getState().wykonaj({ type: 'move', id: 'nie-ma', to: [0, 0] });
     expect(a.status.getState().stan).toBe('zapisano');
     a.zatrzymaj();
   });
 
+  it('zamknięcie strony zapisuje oczekującą zmianę od razu', async () => {
+    const magazyn = utworzMagazyn(projektDemo());
+    const z = zamkniecie();
+    const a = uruchomAutozapis(magazyn, {
+      znacznik: null,
+      opoznienie: 60_000,
+      okresMigawki: 60_000,
+      naZamkniecie: z.naZamkniecie,
+    });
+    z.zamknij(); // nic nie czeka — nic nie zapisuje
+    expect(await wczytajBiezacy()).toMatchObject({ ok: true, wartosc: { wczytany: null } });
+    magazyn.getState().wykonaj({ type: 'rotate', id: 'dom-1', rot: 100 });
+    z.zamknij();
+    await vi.waitFor(async () => expect(await pozycja()).toEqual([5400, 12000]));
+    a.zatrzymaj();
+    expect(z.odpieto()).toBe(true);
+  });
+
+  it('zamknięcie strony: kopia w pamięci awaryjnej, usuwana po udanym zapisie', async () => {
+    const mapa = new Map<string, string>();
+    const pamiec = {
+      get length() {
+        return mapa.size;
+      },
+      key: (i: number) => [...mapa.keys()][i] ?? null,
+      getItem: (k: string) => mapa.get(k) ?? null,
+      setItem: (k: string, v: string) => void mapa.set(k, v),
+      removeItem: (k: string) => void mapa.delete(k),
+    };
+    const magazyn = utworzMagazyn(projektDemo());
+    const z = zamkniecie();
+    const a = uruchomAutozapis(magazyn, {
+      znacznik: null,
+      opoznienie: 60_000,
+      okresMigawki: 60_000,
+      naZamkniecie: z.naZamkniecie,
+      pamiec,
+    });
+    magazyn.getState().wykonaj({ type: 'move', id: 'dom-1', to: [4000, 12000] });
+    z.zamknij();
+    expect(mapa.size).toBe(1); // synchronicznie, zanim IndexedDB cokolwiek zrobi
+    await vi.waitFor(() => expect(mapa.size).toBe(0));
+    expect(await pozycja()).toEqual([4000, 12000]);
+    a.zatrzymaj();
+  });
+
+  it('druga karta: zmiany zapisane w międzyczasie trafiają do migawek', async () => {
+    const start = await zapiszBiezacy(projektDemo(), null);
+    if (!start.ok) throw new Error(start.blad);
+    // Inna karta zapisuje swoją pracę po naszym starcie.
+    await zapiszBiezacy({ ...projektDemo(), objects: [] }, start.wartosc);
+    const magazyn = utworzMagazyn(projektDemo());
+    const a = uruchomAutozapis(magazyn, {
+      znacznik: start.wartosc,
+      opoznienie: 5,
+      okresMigawki: 60_000,
+    });
+    magazyn.getState().wykonaj({ type: 'rotate', id: 'dom-1', rot: 100 });
+    await vi.waitFor(() => expect(a.status.getState().stan).toBe('zapisano'));
+    const lista = await listaMigawek();
+    expect(lista.ok && lista.wartosc.map((m) => m.powod)).toEqual(['konflikt-kart']);
+    a.zatrzymaj();
+  });
+
+  it('błąd zapisu daje status „blad”', async () => {
+    await set('biezacy', { zapisano: 'cudzy', tekst: 'x' }, magazynAutozapisu());
+    const magazyn = utworzMagazyn(projektDemo());
+    const a = uruchomAutozapis(magazyn, { znacznik: null, opoznienie: 5, okresMigawki: 60_000 });
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (wartosc: unknown, klucz?: IDBValidKey) {
+      if (klucz === 'migawki') throw new Error('QuotaExceededError');
+      return put.call(this, wartosc, klucz);
+    };
+    try {
+      magazyn.getState().wykonaj({ type: 'rotate', id: 'dom-1', rot: 100 });
+      await vi.waitFor(() => expect(a.status.getState().stan).toBe('blad'));
+      expect(await get('biezacy', magazynAutozapisu())).toEqual({ zapisano: 'cudzy', tekst: 'x' });
+    } finally {
+      IDBObjectStore.prototype.put = put;
+      a.zatrzymaj();
+    }
+  });
+
   it('okresowa migawka tylko gdy projekt się zmienił', async () => {
     const magazyn = utworzMagazyn(projektDemo());
-    const a = uruchomAutozapis(magazyn, { opoznienie: 1000, okresMigawki: 15 });
+    const a = uruchomAutozapis(magazyn, { znacznik: null, opoznienie: 1000, okresMigawki: 15 });
     await new Promise((r) => setTimeout(r, 50));
     expect(await listaMigawek()).toEqual({ ok: true, wartosc: [] });
     magazyn.getState().wykonaj({ type: 'rotate', id: 'dom-1', rot: 100 });
@@ -57,55 +161,65 @@ describe('uruchomAutozapis', () => {
 
   it('po zatrzymaniu nic nie zapisuje', async () => {
     const magazyn = utworzMagazyn(projektDemo());
-    const a = uruchomAutozapis(magazyn, { opoznienie: 5, okresMigawki: 60_000 });
+    const a = uruchomAutozapis(magazyn, { znacznik: null, opoznienie: 5, okresMigawki: 60_000 });
     a.zatrzymaj();
     magazyn.getState().wykonaj({ type: 'rotate', id: 'dom-1', rot: 100 });
     await new Promise((r) => setTimeout(r, 30));
-    expect(await wczytajBiezacy()).toEqual({ ok: true, wartosc: null });
+    expect(await wczytajBiezacy()).toMatchObject({ ok: true, wartosc: { wczytany: null } });
   });
 
-  it('domyślne opcje', () => {
-    const a = uruchomAutozapis(utworzMagazyn(projektDemo()));
+  it('domyślne opcje (bez okna przeglądarki) i autozapis wyłączony', () => {
+    const a = uruchomAutozapis(utworzMagazyn(projektDemo()), { znacznik: null });
     expect(a.status.getState().stan).toBe('zapisano');
     a.zatrzymaj();
+    const w = autozapisWylaczony('powód');
+    expect(w.status.getState()).toEqual({ stan: 'wylaczony', komunikat: 'powód' });
+    w.zatrzymaj();
   });
 });
 
 describe('projektStartowy', () => {
-  it('bez autozapisu: demo, bez komunikatu', async () => {
-    expect(await projektStartowy()).toEqual({ projekt: projektDemo(), komunikat: null });
+  it('bez autozapisu: demo, autozapis dozwolony', async () => {
+    expect(await projektStartowy()).toEqual({
+      projekt: projektDemo(),
+      komunikat: null,
+      znacznik: null,
+      autozapisDozwolony: true,
+    });
   });
 
-  it('z autozapisem: ostatni stan', async () => {
+  it('z autozapisem: ostatni stan i jego znacznik', async () => {
     const p = { ...projektDemo(), objects: [] };
-    await zapiszBiezacy(p);
-    expect(await projektStartowy()).toEqual({ projekt: p, komunikat: null });
+    const z = await zapiszBiezacy(p, null);
+    const s = await projektStartowy();
+    expect(s).toEqual({
+      projekt: p,
+      komunikat: null,
+      znacznik: z.ok ? z.wartosc : null,
+      autozapisDozwolony: true,
+    });
   });
 
-  it('uszkodzony autozapis: demo i komunikat o historii wersji', async () => {
+  it('uszkodzony autozapis: demo, komunikat o kopii, autozapis dozwolony (kopia jest)', async () => {
     await set('biezacy', { zapisano: '', tekst: '{' }, magazynAutozapisu());
     const s = await projektStartowy();
     expect(s.projekt).toEqual(projektDemo());
     expect(s.komunikat).toMatch(/uszkodzony.*historii wersji/);
+    expect(s.autozapisDozwolony).toBe(true);
   });
 
-  it('autozapis w starym formacie: zmigrowany i komunikat o kopii', async () => {
-    const stary = JSON.stringify({
-      units: 'm',
-      site: {
-        source: 'demo',
-        boundary: [
-          [0, 0],
-          [10, 0],
-          [10, 10],
-        ],
-        rules: { preset: 'WT-2024', overrides: {} },
-      },
-      objects: [],
-    });
-    await set('biezacy', { zapisano: '', tekst: stary }, magazynAutozapisu());
-    const s = await projektStartowy();
-    expect(s.projekt.site.boundary[1]).toEqual([10000, 0]);
-    expect(s.komunikat).toMatch(/Kopia sprzed aktualizacji/);
+  it('nieudany odczyt pamięci: demo i autozapis wyłączony', async () => {
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = () => {
+      throw new Error('UnknownError');
+    };
+    try {
+      const s = await projektStartowy();
+      expect(s.projekt).toEqual(projektDemo());
+      expect(s.autozapisDozwolony).toBe(false);
+      expect(s.komunikat).toMatch(/UnknownError.*autozapis jest wyłączony/);
+    } finally {
+      IDBObjectStore.prototype.get = get;
+    }
   });
 });

@@ -11,7 +11,7 @@ import {
   type OpisMigawki,
   type PowodMigawki,
 } from '@/zapis/autozapis';
-import { nazwaPliku, serializuj, wczytajTekst } from '@/zapis/plik';
+import { MAKS_ROZMIAR_PLIKU, nazwaPliku, serializuj, wczytajTekst } from '@/zapis/plik';
 import type { StatusAutozapisu } from './autozapis';
 import { useMagazyn, useProjekt } from './kontekst';
 
@@ -29,7 +29,13 @@ const OPIS_POWODU: Record<PowodMigawki, string> = {
   'przed-migracja': 'sprzed aktualizacji aplikacji',
   'przed-importem': 'przed importem działki',
   'uszkodzony-autozapis': 'uszkodzony autozapis',
+  'konflikt-kart': 'z innej karty przeglądarki',
 };
+
+const DOPISEK_KOPII = {
+  'z-kopia': ' Poprzedni stan jest w historii wersji.',
+  'bez-kopii': '',
+} as const;
 
 function pobierzPlik(projekt: Projekt) {
   const url = URL.createObjectURL(new Blob([serializuj(projekt)], { type: 'application/json' }));
@@ -59,14 +65,17 @@ function Przycisk(props: ButtonHTMLAttributes<HTMLButtonElement>) {
 
 function StatusZapisu({ status }: { status: StoreApi<StatusAutozapisu> }) {
   const s = useStore(status);
-  const tekst =
-    s.stan === 'zapisano'
-      ? 'Zapisano w przeglądarce'
-      : s.stan === 'oczekuje'
-        ? 'Zapisywanie…'
-        : `Autozapis nie działa: ${s.komunikat}`;
+  const tekst = {
+    zapisano: 'Zapisano w przeglądarce',
+    oczekuje: 'Zapisywanie…',
+    blad: `Autozapis nie działa: ${'komunikat' in s ? s.komunikat : ''}`,
+    wylaczony: `Autozapis ${'komunikat' in s ? s.komunikat : ''}`,
+  }[s.stan];
   return (
-    <span role="status" className={s.stan === 'blad' ? 'text-red-700' : 'text-stone-500'}>
+    <span
+      role="status"
+      className={s.stan === 'blad' || s.stan === 'wylaczony' ? 'text-red-700' : 'text-stone-500'}
+    >
       {tekst}
     </span>
   );
@@ -145,15 +154,45 @@ export function App({
     return () => window.removeEventListener('keydown', naKlawisz);
   }, [magazyn]);
 
-  /** Podmienia projekt, zostawiając kopię obecnego w historii wersji. */
-  const podmien = async (nowy: Projekt, powod: PowodMigawki) => {
-    const kopia = await utworzMigawke(magazyn.getState().historia.projekt, powod);
+  /**
+   * Podmienia projekt, zostawiając kopię obecnego w historii wersji. Gdy kopii nie da się
+   * zrobić (np. pamięć przeglądarki niedostępna), pyta o zgodę — bez niej nic nie zmienia.
+   */
+  const podmien = async (
+    nowy: Projekt,
+    powod: PowodMigawki,
+  ): Promise<'z-kopia' | 'bez-kopii' | 'anulowano'> => {
+    const obecny = magazyn.getState().historia.projekt;
+    const kopia = await utworzMigawke(obecny, powod);
+    if (
+      !kopia.ok &&
+      !window.confirm(
+        `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
+          'Jeśli chcesz go zachować, anuluj i użyj „Zapisz plik”. Kontynuować i zastąpić projekt?',
+      )
+    ) {
+      return 'anulowano';
+    }
     magazyn.getState().wczytaj(nowy);
-    return kopia;
+    return kopia.ok ? 'z-kopia' : 'bez-kopii';
   };
 
   const otworzPlik = async (plik: File) => {
-    const tekst = await plik.text();
+    if (plik.size > MAKS_ROZMIAR_PLIKU) {
+      ustawKomunikat({ rodzaj: 'blad', tresc: 'Plik jest za duży, by był projektem działki' });
+      return;
+    }
+    let tekst: string;
+    try {
+      tekst = await plik.text();
+    } catch (e) {
+      ustawKomunikat({
+        rodzaj: 'blad',
+        tresc: `Nie udało się odczytać pliku ${plik.name}`,
+        szczegoly: [e instanceof Error ? e.message : String(e)],
+      });
+      return;
+    }
     const wynik = wczytajTekst(tekst);
     if (!wynik.ok) {
       ustawKomunikat({
@@ -164,10 +203,11 @@ export function App({
       return;
     }
     if (wynik.wartosc.migracje.length > 0) await utworzMigawke(tekst, 'przed-migracja');
-    const kopia = await podmien(wynik.wartosc.projekt, 'przed-wczytaniem');
+    const podmiana = await podmien(wynik.wartosc.projekt, 'przed-wczytaniem');
+    if (podmiana === 'anulowano') return;
     ustawKomunikat({
       rodzaj: 'info',
-      tresc: `Otwarto plik ${plik.name}.${kopia.ok ? ' Poprzedni projekt jest w historii wersji.' : ''}`,
+      tresc: `Otwarto plik ${plik.name}.${DOPISEK_KOPII[podmiana]}`,
     });
   };
 
@@ -177,12 +217,10 @@ export function App({
       ustawKomunikat({ rodzaj: 'blad', tresc: wynik.blad });
       return;
     }
-    await podmien(wynik.wartosc.projekt, 'przed-przywroceniem');
+    const podmiana = await podmien(wynik.wartosc.projekt, 'przed-przywroceniem');
+    if (podmiana === 'anulowano') return;
     ustawHistorieOtwarta(false);
-    ustawKomunikat({
-      rodzaj: 'info',
-      tresc: 'Przywrócono wersję. Poprzedni stan jest w historii wersji.',
-    });
+    ustawKomunikat({ rodzaj: 'info', tresc: `Przywrócono wersję.${DOPISEK_KOPII[podmiana]}` });
   };
 
   const dom = projekt.objects[0];

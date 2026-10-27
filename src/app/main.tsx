@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { utworzMagazyn } from '@/projekt/magazyn';
 import { App } from './App';
-import { uruchomAutozapis } from './autozapis';
+import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
 import { DostawcaMagazynu } from './kontekst';
 import { projektStartowy } from './start';
 import './style.css';
@@ -10,14 +10,16 @@ import './style.css';
 const korzen = document.getElementById('root');
 if (!korzen) throw new Error('Brak elementu #root w index.html');
 
-const { projekt, komunikat } = await projektStartowy();
-const magazyn = utworzMagazyn(projekt);
-const autozapis = uruchomAutozapis(magazyn);
+const start = await projektStartowy();
+const magazyn = utworzMagazyn(start.projekt);
+const autozapis = start.autozapisDozwolony
+  ? uruchomAutozapis(magazyn, { znacznik: start.znacznik })
+  : autozapisWylaczony('wyłączony, by nie nadpisać poprzedniego stanu');
 
 createRoot(korzen).render(
   <StrictMode>
     <DostawcaMagazynu magazyn={magazyn}>
-      <App komunikatStartowy={komunikat} statusAutozapisu={autozapis.status} />
+      <App komunikatStartowy={start.komunikat} statusAutozapisu={autozapis.status} />
     </DostawcaMagazynu>
   </StrictMode>,
 );

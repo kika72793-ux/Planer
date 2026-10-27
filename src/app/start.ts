@@ -4,26 +4,33 @@ import { wczytajBiezacy } from '@/zapis/autozapis';
 
 export interface Start {
   projekt: Projekt;
-  /** Komunikat dla użytkownika, gdy autozapisu nie dało się użyć. */
+  /** Komunikat dla użytkownika albo null. */
   komunikat: string | null;
+  /** Znacznik wczytanego autozapisu — do przekazania autozapisowi. */
+  znacznik: string | null;
+  /**
+   * Czy wolno uruchomić autozapis. Fałsz, gdy odczyt pamięci się nie udał albo nie udało się
+   * zachować kopii — nadpisanie mogłoby zniszczyć projekt użytkownika.
+   */
+  autozapisDozwolony: boolean;
 }
 
-/** Projekt na start: ostatni autozapis, a gdy go nie ma lub jest uszkodzony — demo. */
+/** Projekt na start: ostatni autozapis, a gdy go nie ma — demo. */
 export async function projektStartowy(): Promise<Start> {
   const autozapis = await wczytajBiezacy();
   if (!autozapis.ok) {
     return {
       projekt: projektDemo(),
-      komunikat: `${autozapis.blad}. Otworzono projekt demo; poprzedni stan jest w historii wersji.`,
+      komunikat: `${autozapis.blad.komunikat}. Otworzono projekt demo, a autozapis jest wyłączony, żeby niczego nie nadpisać. Odśwież stronę, aby spróbować ponownie, albo zapisz pracę do pliku.`,
+      znacznik: null,
+      autozapisDozwolony: false,
     };
   }
-  if (!autozapis.wartosc) return { projekt: projektDemo(), komunikat: null };
-  const { projekt, migracje } = autozapis.wartosc;
+  const { wczytany, znacznik, komunikat } = autozapis.wartosc;
   return {
-    projekt,
-    komunikat:
-      migracje.length > 0
-        ? 'Projekt zaktualizowano do nowej wersji aplikacji. Kopia sprzed aktualizacji jest w historii wersji.'
-        : null,
+    projekt: wczytany?.projekt ?? projektDemo(),
+    komunikat,
+    znacznik,
+    autozapisDozwolony: true,
   };
 }
