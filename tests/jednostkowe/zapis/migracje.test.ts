@@ -1,0 +1,93 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { projektDemo } from '@/projekt/demo';
+import { ProjektSchemat, WERSJA_SCHEMATU } from '@/projekt/schemat';
+import { MIGRACJE, migruj } from '@/zapis/migracje';
+
+const staryPlik = (): unknown =>
+  JSON.parse(
+    readFileSync(
+      new URL('../../wzorcowe/stary-format-v0-metry.planer.json', import.meta.url),
+      'utf8',
+    ),
+  );
+
+describe('migruj', () => {
+  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) daje projekt demo', () => {
+    const w = migruj(staryPlik());
+    if (!w.ok) throw new Error(w.blad);
+    expect(w.wartosc.zastosowane).toEqual([0]);
+    expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
+  });
+
+  it('aktualny plik przechodzi bez zmian', () => {
+    const demo = projektDemo();
+    expect(migruj(demo)).toEqual({ ok: true, wartosc: { dane: demo, zastosowane: [] } });
+  });
+
+  it('migracja 0 → 1 jest odporna na brakujące i dziwne pola', () => {
+    const m = MIGRACJE[0];
+    if (!m) throw new Error('brak migracji 0');
+    expect(m({})).toMatchObject({ schemaVersion: 1, units: 'mm', objects: [], history: [] });
+    const wynik = m({
+      site: { boundary: [[1.5, 'x'], 'zly'], north: 90 },
+      objects: [
+        null,
+        {
+          id: 'a',
+          roof: { type: 'flat', pitch: 0 },
+          walls: [
+            null,
+            { side: 'S' },
+            { side: 'N', openings: [null, { at: 1, width: 1, sill: 0.9 }] },
+          ],
+        },
+      ],
+    });
+    expect(wynik).toMatchObject({
+      site: { boundary: [[1500, 'x'], 'zly'], north: 9000 },
+      objects: [
+        null,
+        {
+          id: 'a',
+          rot: 0,
+          roof: { type: 'flat', pitch: 0, overhang: 0 },
+          walls: [
+            null,
+            { side: 'S' },
+            { side: 'N', openings: [null, { at: 1000, width: 1000, sill: 900 }] },
+          ],
+        },
+      ],
+    });
+  });
+
+  it.each([
+    [null, /obiektu JSON/],
+    [[1, 2], /obiektu JSON/],
+    [{ schemaVersion: 'jeden' }, /Nieznana wersja/],
+    [{ schemaVersion: -1 }, /Nieznana wersja/],
+    [{ schemaVersion: 1.5 }, /Nieznana wersja/],
+    [{ schemaVersion: WERSJA_SCHEMATU + 1 }, /nowszej wersji aplikacji/],
+  ])('odrzuca %j', (dane, komunikat) => {
+    const w = migruj(dane);
+    expect(w.ok).toBe(false);
+    if (!w.ok) expect(w.blad).toMatch(komunikat);
+  });
+
+  it('łańcuch migracji: brak ogniwa daje błąd, pełny łańcuch stosuje kolejno', () => {
+    const plus = (v: number) => (d: Record<string, unknown>) => ({
+      ...d,
+      schemaVersion: v + 1,
+      [`m${v}`]: true,
+    });
+    expect(migruj({ schemaVersion: 0 }, { 0: plus(0) }, 2)).toEqual({
+      ok: false,
+      blad: 'Brak migracji ze schematu 1 do 2',
+    });
+    expect(migruj({ schemaVersion: 0 }, { 0: plus(0), 1: plus(1) }, 2)).toEqual({
+      ok: true,
+      wartosc: { dane: { schemaVersion: 2, m0: true, m1: true }, zastosowane: [0, 1] },
+    });
+  });
+});
