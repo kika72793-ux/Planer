@@ -28,6 +28,21 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 
 ## Wpisy
 
+### 2026-10-27 · Druga recenzja (poprawki etapu 0 + E1-01) — DO POPRAWY → poprawione
+
+Uwagi 1, 2, 4, 7, 9, 10, 11 potwierdzone jako naprawione; geometria E1-01 i pole długości
+bez błędów; transakcja zapisu atomowa. Nowe uwagi (część to skutki pierwszych poprawek):
+
+| #   | Uwaga                                                                                       | Stan                                                             |
+| --- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| W1  | Projekt z nowszej wersji aplikacji (po wycofaniu wdrożenia) kasowany jak uszkodzony         | ✅ rodzaj błędu `nowsza-wersja`, nic nie jest ruszane            |
+| W2  | Wpis awaryjny zakładał potwierdzenie wcześniejszych zapisów; brak wpisu przy zapisie w toku | ✅ lista poprzedników, bieżący projekt                           |
+| W3  | Obejścia reguły warstw (ścieżki z „..”, import typu, szablon, .js, eslint-disable)          | ✅ zablokowane + testy                                           |
+| D1  | Konflikt kart cichy, zapycha migawki                                                        | ✅ status „konflikt”, bez duplikatów                             |
+| D2  | „1.200 cm” → 12 mm                                                                          | ✅ odrzucane                                                     |
+| D3  | Zapisy przy starcie bezwarunkowe                                                            | ✅ warunkowe w jednej transakcji                                 |
+| D4  | ADR-009 vs kod (formatowanie, tolerancja)                                                   | ✅ `formatujMWDol`, `TOLERANCJA_OBLICZEN`, ADR i plan uzgodnione |
+
 ### 2026-10-27 · E1-03 Działka demo z północą i drogą — ✅
 
 - Projekt demo (`src/projekt/demo.ts`, od E0-05) ma `north` i `road.edge`, ładuje się przy
