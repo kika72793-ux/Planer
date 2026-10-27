@@ -117,7 +117,6 @@ describe('parsujDlugosc', () => {
     ['400 cm', 4000],
     ['400,5cm', 4005],
     ['4000 mm', 4000],
-    ['4000,0 mm', 4000],
     ['0,001', 1],
     ['4,100', 4100],
     ['-1,25', -1250],
@@ -129,19 +128,25 @@ describe('parsujDlugosc', () => {
     expect(parsujDlugosc(tekst)).toEqual(sukces(mm));
   });
 
+  it.each(['4.000 mm', '4,000 mm', '4000,0 mm', '1,5 mm'])(
+    'odrzuca część ułamkową w milimetrach: „%s”',
+    (tekst) => {
+      const w = parsujDlugosc(tekst);
+      expect(!w.ok && w.blad).toMatch(/liczbę całkowitą/);
+    },
+  );
+
   it('używa jednostki domyślnej, gdy jej nie wpisano', () => {
     expect(parsujDlugosc('400', 'cm')).toEqual(sukces(4000));
     expect(parsujDlugosc('400', 'mm')).toEqual(sukces(400));
+    expect(parsujDlugosc('4,5', 'mm').ok).toBe(false);
   });
 
-  it.each(['4,0005', '0,0001 m', '400,55 cm', '1,5 mm'])(
-    'odrzuca „%s” — dokładniej niż 1 mm',
-    (tekst) => {
-      const w = parsujDlugosc(tekst);
-      expect(w.ok).toBe(false);
-      expect(!w.ok && w.blad).toMatch(/1 mm/);
-    },
-  );
+  it.each(['4,0005', '0,0001 m', '400,55 cm'])('odrzuca „%s” — dokładniej niż 1 mm', (tekst) => {
+    const w = parsujDlugosc(tekst);
+    expect(w.ok).toBe(false);
+    expect(!w.ok && w.blad).toMatch(/1 mm/);
+  });
 
   it.each([
     '',

@@ -139,6 +139,10 @@ export function parsujDlugosc(tekst: string, domyslna: JednostkaDlugosci = 'm'):
   if (!dopasowanie) return porazka(`„${tekst.trim()}” nie jest długością (np. 4,00 m, 400 cm)`);
   const [, liczba = '', wpisana] = dopasowanie;
   const jednostka = (wpisana as JednostkaDlugosci | undefined) ?? domyslna;
+  // „4.000 mm” — kropka może być separatorem tysięcy; nie zgadujemy (wynik różniłby się 1000×).
+  if (jednostka === 'mm' && /[.,]/.test(liczba)) {
+    return porazka(`W milimetrach wpisz liczbę całkowitą (np. 4000 mm), a nie „${tekst.trim()}”`);
+  }
   const wynik = parsujDziesietna(
     liczba.replace(/\s/g, ''),
     MNOZNIK[jednostka],
