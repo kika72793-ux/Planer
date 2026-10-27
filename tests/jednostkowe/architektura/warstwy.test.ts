@@ -85,6 +85,42 @@ describe('granice warstw', () => {
     ).toHaveLength(0);
   });
 
+  // Przypadki znalezione w drugiej recenzji (W3).
+  it.each([
+    ['./../ui/x', `import { x } from './../ui/x';\nexport const y = x;\n`],
+    ['../geometria/../ui/x', `import { x } from '../geometria/../ui/x';\nexport const y = x;\n`],
+    ['@/geometria/../ui/x', `import { x } from '@/geometria/../ui/x';\nexport const y = x;\n`],
+    ['import typu', `export type Y = import('@/ui/x').X;\n`],
+  ])('warstwa projekt: obejście „%s” jest blokowane', async (_, kod) => {
+    expect((await bledyImportu('src/projekt/a.ts', kod)).length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['szablon z aliasem', 'export const a = () => import(`@/widok2d/x`);\n'],
+    ['szablon ze ścieżką względną', 'export const a = () => import(`../widok2d/x`);\n'],
+    ['wyrażenie', `const s = '@/widok2d/x';\nexport const a = () => import(s);\n`],
+  ])('warstwa ui: import dynamiczny bez literału (%s) jest blokowany', async (_, kod) => {
+    expect((await bledyImportu('src/ui/a.tsx', kod)).length).toBeGreaterThan(0);
+  });
+
+  it.each(['js', 'mts', 'cts', 'jsx'])(
+    'pliki .%s w warstwach też są sprawdzane',
+    async (rozszerzenie) => {
+      const kod = `import { a } from '@/app/App';\nexport const x = a;\n`;
+      expect(await bledyImportu(`src/geometria/plik.${rozszerzenie}`, kod)).not.toHaveLength(0);
+    },
+  );
+
+  it('komentarze wyłączające reguły są ignorowane', async () => {
+    const kod = `// eslint-disable-next-line no-restricted-imports\nimport { a } from '@/app/App';\nexport const x = a;\n`;
+    expect(await bledyImportu('src/geometria/plik.ts', kod)).toHaveLength(1);
+  });
+
+  it('zwykłe ścieżki względne w obrębie warstwy są dozwolone', async () => {
+    const kod = `import { a } from './odcinki';\nimport { b } from '../wspolne/jednostki';\nexport const x = [a, b];\n`;
+    expect(await bledyImportu('src/geometria/plik.ts', kod)).toHaveLength(0);
+  });
+
   it('app może importować wszystko', async () => {
     const kod = `import { a } from '@/projekt/x';\nimport { b } from '@/scena3d/y';\nimport { useState } from 'react';\nexport const x = [a, b, useState];\n`;
     expect(await bledyImportu('src/app/App.tsx', kod)).toHaveLength(0);

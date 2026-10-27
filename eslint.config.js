@@ -34,39 +34,75 @@ const ZAKAZANE_PAKIETY =
 /** Ścieżka do jednej z warstw: alias „@/…”, względna „../…” albo przez „src/…”. */
 const sciezkaDoWarstw = (warstwy) => `^(@/|(\\.\\./)+(src/)?)(${warstwy.join('|')})(/.*)?$`;
 
+/**
+ * Ścieżka nieznormalizowana: „./../x” albo segment „.”/„..” po zwykłym segmencie
+ * („../geometria/../ui”, „@/geometria/../ui”). TypeScript i Vite je rozwiązują, a reguła
+ * warstw sprawdza tekst ścieżki — więc takie ścieżki są zakazane wszędzie w src.
+ */
+const SCIEZKA_NIEZNORMALIZOWANA = '^\\./\\.\\./|(^|/)[^./][^/]*/(.*/)?\\.\\.?(/|$)';
+
+/** Rozszerzenia plików objętych regułami warstw. */
+const PLIKI = '{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
+
 /** Wyrażenie regularne jako literał dla selektora esquery (ukośniki trzeba poprzedzić „\”). */
 const doSelektora = (wyrazenie) => `/${wyrazenie.replaceAll('/', '\\/')}/`;
+
+const KOMUNIKAT_SCIEZKI =
+  'Ścieżka importu musi być znormalizowana (bez „./..” i „..” w środku) — inaczej omija reguły warstw.';
 
 /** @param {string} nazwa */
 function regulyWarstwy(nazwa) {
   const dozwolone = WARSTWY[nazwa];
-  if (dozwolone === null) return [];
+  if (dozwolone === null) {
+    return [
+      {
+        files: [`src/${nazwa}/**/*.${PLIKI}`],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            { patterns: [{ regex: SCIEZKA_NIEZNORMALIZOWANA, message: KOMUNIKAT_SCIEZKI }] },
+          ],
+        },
+      },
+    ];
+  }
   const zakazane = WSZYSTKIE.filter((w) => w !== nazwa && !dozwolone.includes(w));
   const czysta = CZYSTE.includes(nazwa);
   const komunikatWarstw = `Warstwa „${nazwa}” nie może importować z: ${zakazane.join(', ')} (ADR-003).`;
   const komunikatCzystej = `Warstwa „${nazwa}” jest czysta: bez Reacta, JSX i Three.js (stan: zustand/vanilla).`;
 
   /** @type {{regex: string, message: string}[]} */
-  const wzorce = [];
+  const wzorce = [{ regex: SCIEZKA_NIEZNORMALIZOWANA, message: KOMUNIKAT_SCIEZKI }];
   /** @type {{selector: string, message: string}[]} */
   const skladnia = [];
   if (zakazane.length > 0) {
+    const sciezka = doSelektora(sciezkaDoWarstw(zakazane));
     wzorce.push({ regex: sciezkaDoWarstw(zakazane), message: komunikatWarstw });
-    skladnia.push({
-      selector: `ImportExpression[source.value=${doSelektora(sciezkaDoWarstw(zakazane))}]`,
-      message: komunikatWarstw,
-    });
+    skladnia.push(
+      { selector: `ImportExpression[source.value=${sciezka}]`, message: komunikatWarstw },
+      // Import typu: export type X = import('@/ui/x').Y
+      { selector: `TSImportType Literal[value=${sciezka}]`, message: komunikatWarstw },
+      // Import dynamiczny ze ścieżką, której nie da się sprawdzić (szablon, zmienna).
+      {
+        selector: "ImportExpression[source.type!='Literal']",
+        message: `${komunikatWarstw} Import dynamiczny tylko ze stałą ścieżką.`,
+      },
+    );
   }
   if (czysta) {
     wzorce.push({ regex: ZAKAZANE_PAKIETY, message: komunikatCzystej });
     skladnia.push(
       { selector: 'ImportExpression', message: `${komunikatCzystej} Bez importów dynamicznych.` },
       { selector: 'JSXElement, JSXFragment', message: komunikatCzystej },
+      {
+        selector: `TSImportType Literal[value=${doSelektora(ZAKAZANE_PAKIETY)}]`,
+        message: komunikatCzystej,
+      },
     );
   }
   return [
     {
-      files: [`src/${nazwa}/**/*.{ts,tsx}`],
+      files: [`src/${nazwa}/**/*.${PLIKI}`],
       rules: {
         'no-restricted-imports': ['error', { patterns: wzorce }],
         'no-restricted-syntax': ['error', ...skladnia],
@@ -79,6 +115,8 @@ const warstwy = WSZYSTKIE.flatMap(regulyWarstwy);
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'tests/fixtures/eslint'] },
+  // Komentarze „eslint-disable” nie działają — reguł (zwłaszcza warstw) nie wyłączamy (CLAUDE.md).
+  { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'off' } },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
