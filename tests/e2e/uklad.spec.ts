@@ -1,0 +1,76 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const przewijaPoziomo = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+
+test.describe('telefon 360 px', () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+
+  test('bez poziomego przewijania przy rozwiniętym i zwiniętym panelu', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('dzialka')).toBeVisible();
+    expect(await przewijaPoziomo(page)).toBe(false);
+    const uchwyt = page.getByRole('button', { name: 'Zwiń panel' });
+    await expect(uchwyt).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByLabel('Wierzchołek 1: x')).toBeVisible();
+    await uchwyt.click();
+    await expect(page.getByRole('button', { name: 'Rozwiń panel' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await expect(page.getByLabel('Wierzchołek 1: x')).toBeHidden();
+    expect(await przewijaPoziomo(page)).toBe(false);
+    // Zwinięty panel oddaje miejsce rzutowi.
+    const rzut = await page.getByTestId('rzut').boundingBox();
+    expect(rzut?.height ?? 0).toBeGreaterThan(500);
+    await page.getByRole('button', { name: 'Rozwiń panel' }).click();
+    await expect(page.getByLabel('Wierzchołek 1: x')).toBeVisible();
+  });
+
+  test('„Historia wersji” rozwija zwinięty panel', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Zwiń panel' }).click();
+    await page.getByRole('button', { name: 'Historia wersji' }).click();
+    await expect(page.getByRole('region', { name: 'Historia wersji' })).toBeVisible();
+  });
+});
+
+test('komputer: panel obok rzutu, rzut na całą wysokość', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'układ dwukolumnowy tylko na komputerze');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const rzut = await page.getByTestId('rzut').boundingBox();
+  const panel = await page.getByTestId('panel').boundingBox();
+  if (!rzut || !panel) throw new Error('brak rzutu lub panelu');
+  expect(panel.x).toBeGreaterThanOrEqual(rzut.x + rzut.width - 1);
+  expect(rzut.height).toBeGreaterThan(600);
+  await expect(page.getByRole('button', { name: /panel/ })).toBeHidden();
+  expect(await przewijaPoziomo(page)).toBe(false);
+});
+
+test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'nawigacja klawiaturą na komputerze');
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await page.keyboard.press('Tab');
+  const link = page.getByRole('link', { name: 'Przejdź do panelu' });
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Narysuj granicę od nowa' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Wierzchołek 1: x')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Wierzchołek 1: y')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Kąt w wierzchołku 1')).toBeFocused();
+});
+
+test('podgląd 3D zaznaczony jako niedostępny do etapu 3', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: '2D' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '3D' })).toBeDisabled();
+});

@@ -152,6 +152,8 @@ export function App({
   );
   const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
   const [rysowanie, ustawRysowanie] = useState<StanRysowania | null>(null);
+  /** Arkusz panelu na telefonie (na komputerze panel jest zawsze widoczny obok rzutu). */
+  const [panelOtwarty, ustawPanelOtwarty] = useState(true);
   const wyborPliku = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -239,9 +241,37 @@ export function App({
   const dom = projekt.objects[0];
 
   return (
-    <div className="flex min-h-full flex-col bg-stone-50 text-stone-900">
-      <header className="flex flex-wrap items-center gap-2 border-b border-stone-200 bg-white px-4 py-3">
-        <h1 className="mr-auto text-lg font-semibold">Planer Działki</h1>
+    <div className="flex h-full flex-col bg-stone-50 text-stone-900">
+      <a
+        href="#panel"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow"
+      >
+        Przejdź do panelu
+      </a>
+      <header className="flex flex-wrap items-center gap-2 border-b border-stone-200 bg-white px-3 py-2 sm:px-4">
+        <h1 className="mr-auto text-base font-semibold sm:text-lg">Planer Działki</h1>
+        <div
+          role="group"
+          aria-label="Widok"
+          className="flex overflow-hidden rounded border border-stone-300"
+        >
+          <button
+            type="button"
+            aria-pressed="true"
+            className="bg-stone-800 px-2.5 py-1.5 text-sm text-white"
+          >
+            2D
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            disabled
+            title="Podgląd 3D i spacer — etap 3"
+            className="px-2.5 py-1.5 text-sm text-stone-400"
+          >
+            3D
+          </button>
+        </div>
         <Przycisk
           onClick={() => magazyn.getState().cofnij()}
           disabled={!moznaCofnac}
@@ -258,7 +288,14 @@ export function App({
         </Przycisk>
         <Przycisk onClick={() => wyborPliku.current?.click()}>Otwórz plik</Przycisk>
         <Przycisk onClick={() => pobierzPlik(projekt)}>Zapisz plik</Przycisk>
-        <Przycisk onClick={() => ustawHistorieOtwarta((o) => !o)}>Historia wersji</Przycisk>
+        <Przycisk
+          onClick={() => {
+            ustawHistorieOtwarta((o) => !o);
+            ustawPanelOtwarty(true);
+          }}
+        >
+          Historia wersji
+        </Przycisk>
         <input
           ref={wyborPliku}
           type="file"
@@ -273,46 +310,8 @@ export function App({
         />
       </header>
 
-      <main className="flex flex-1 flex-col gap-4 p-4">
-        {komunikat && (
-          <div
-            role={komunikat.rodzaj === 'blad' ? 'alert' : 'status'}
-            className={`flex items-start justify-between gap-2 rounded border p-3 ${
-              komunikat.rodzaj === 'blad'
-                ? 'border-red-200 bg-red-50 text-red-900'
-                : 'border-sky-200 bg-sky-50 text-sky-900'
-            }`}
-          >
-            <div>
-              <p>{komunikat.tresc}</p>
-              {komunikat.szczegoly && komunikat.szczegoly.length > 0 && (
-                <ul className="mt-1 list-disc pl-5 text-sm">
-                  {komunikat.szczegoly.slice(0, 5).map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <Przycisk onClick={() => ustawKomunikat(null)}>OK</Przycisk>
-          </div>
-        )}
-        {ostatniBlad && (
-          <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-red-900">
-            Nie wykonano zmiany: {ostatniBlad.komunikaty.join('; ')}
-          </p>
-        )}
-
-        {historiaOtwarta && (
-          <HistoriaWersji
-            naPrzywroc={(id) => void przywroc(id)}
-            naZamknij={() => ustawHistorieOtwarta(false)}
-          />
-        )}
-
-        <section
-          aria-label="Rzut 2D"
-          className="h-[55vh] min-h-64 overflow-hidden rounded border border-stone-200"
-        >
+      <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <section aria-label="Rzut 2D" className="relative min-h-[40vh] flex-1 lg:min-h-0">
           <Rzut
             granica={projekt.site.boundary}
             north={projekt.site.north}
@@ -322,48 +321,112 @@ export function App({
           />
         </section>
 
-        {rysowanie ? (
-          <PanelRysowania stan={rysowanie} ustaw={ustawRysowanie} />
-        ) : (
-          <PanelDzialki naRysuj={() => ustawRysowanie({ punkty: [], kursor: null })} />
-        )}
-
-        <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
-          <h2 className="mb-2 font-semibold">Projekt</h2>
-          <p className="text-sm text-stone-600">
-            Działka: {projekt.site.boundary.length} wierzchołków ·{' '}
-            <span data-testid="pole-dzialki">pole {formatujPole(pole(projekt.site.boundary))}</span>{' '}
-            · obiekty: {projekt.objects.length} · zmian w historii: {projekt.history.length}
-          </p>
-          {dom && (
-            <div className="mt-4 grid max-w-md grid-cols-2 gap-3">
-              <PoleDlugosci
-                etykieta={`${dom.id}: narożnik x`}
-                wartosc={dom.pos[0]}
-                naZatwierdz={(x) =>
-                  magazyn.getState().wykonaj({ type: 'move', id: dom.id, to: [x, dom.pos[1]] })
-                    ? null
-                    : 'Zmiana odrzucona'
-                }
-              />
-              <PoleDlugosci
-                etykieta={`${dom.id}: narożnik y`}
-                wartosc={dom.pos[1]}
-                naZatwierdz={(y) =>
-                  magazyn.getState().wykonaj({ type: 'move', id: dom.id, to: [dom.pos[0], y] })
-                    ? null
-                    : 'Zmiana odrzucona'
-                }
-              />
-              <p className="col-span-2 text-sm text-stone-500">
-                Wymiary domu: {formatujM(dom.size[0])} × {formatujM(dom.size[1])}
+        <aside
+          id="panel"
+          aria-label="Panel"
+          tabIndex={-1}
+          data-testid="panel"
+          className={`flex min-h-0 flex-col border-t border-stone-200 bg-stone-50 outline-none lg:max-h-none lg:w-[28rem] lg:border-t-0 lg:border-l ${
+            panelOtwarty ? 'max-h-[55vh]' : ''
+          }`}
+        >
+          <button
+            type="button"
+            className="flex items-center justify-center gap-2 border-b border-stone-200 bg-white py-1.5 text-sm text-stone-600 lg:hidden"
+            aria-expanded={panelOtwarty}
+            aria-controls="panel-tresc"
+            onClick={() => ustawPanelOtwarty((o) => !o)}
+          >
+            <span aria-hidden="true" className="h-1 w-10 rounded bg-stone-300" />
+            {panelOtwarty ? 'Zwiń panel' : 'Rozwiń panel'}
+          </button>
+          <div
+            id="panel-tresc"
+            className={`min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3 sm:p-4 lg:flex ${
+              panelOtwarty ? 'flex' : 'hidden'
+            }`}
+          >
+            {komunikat && (
+              <div
+                role={komunikat.rodzaj === 'blad' ? 'alert' : 'status'}
+                className={`flex items-start justify-between gap-2 rounded border p-3 ${
+                  komunikat.rodzaj === 'blad'
+                    ? 'border-red-200 bg-red-50 text-red-900'
+                    : 'border-sky-200 bg-sky-50 text-sky-900'
+                }`}
+              >
+                <div>
+                  <p>{komunikat.tresc}</p>
+                  {komunikat.szczegoly && komunikat.szczegoly.length > 0 && (
+                    <ul className="mt-1 list-disc pl-5 text-sm">
+                      {komunikat.szczegoly.slice(0, 5).map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <Przycisk onClick={() => ustawKomunikat(null)}>OK</Przycisk>
+              </div>
+            )}
+            {ostatniBlad && (
+              <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-red-900">
+                Nie wykonano zmiany: {ostatniBlad.komunikaty.join('; ')}
               </p>
-            </div>
-          )}
-        </section>
+            )}
+
+            {historiaOtwarta && (
+              <HistoriaWersji
+                naPrzywroc={(id) => void przywroc(id)}
+                naZamknij={() => ustawHistorieOtwarta(false)}
+              />
+            )}
+
+            {rysowanie ? (
+              <PanelRysowania stan={rysowanie} ustaw={ustawRysowanie} />
+            ) : (
+              <PanelDzialki naRysuj={() => ustawRysowanie({ punkty: [], kursor: null })} />
+            )}
+
+            <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
+              <h2 className="mb-2 font-semibold">Projekt</h2>
+              <p className="text-sm text-stone-600">
+                Działka: {projekt.site.boundary.length} wierzchołków ·{' '}
+                <span data-testid="pole-dzialki">
+                  pole {formatujPole(pole(projekt.site.boundary))}
+                </span>{' '}
+                · obiekty: {projekt.objects.length} · zmian w historii: {projekt.history.length}
+              </p>
+              {dom && (
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <PoleDlugosci
+                    etykieta={`${dom.id}: narożnik x`}
+                    wartosc={dom.pos[0]}
+                    naZatwierdz={(x) =>
+                      magazyn.getState().wykonaj({ type: 'move', id: dom.id, to: [x, dom.pos[1]] })
+                        ? null
+                        : 'Zmiana odrzucona'
+                    }
+                  />
+                  <PoleDlugosci
+                    etykieta={`${dom.id}: narożnik y`}
+                    wartosc={dom.pos[1]}
+                    naZatwierdz={(y) =>
+                      magazyn.getState().wykonaj({ type: 'move', id: dom.id, to: [dom.pos[0], y] })
+                        ? null
+                        : 'Zmiana odrzucona'
+                    }
+                  />
+                  <p className="col-span-2 text-sm text-stone-500">
+                    Wymiary domu: {formatujM(dom.size[0])} × {formatujM(dom.size[1])}
+                  </p>
+                </div>
+              )}
+            </section>
+          </div>
+        </aside>
       </main>
 
-      <footer className="flex flex-wrap justify-between gap-2 border-t border-stone-200 bg-white px-4 py-2 text-xs">
+      <footer className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-stone-200 bg-white px-3 py-1.5 text-xs sm:px-4">
         <StatusZapisu status={statusAutozapisu} />
         <span className="text-stone-500">
           Narzędzie poglądowe — wiążące są projekt, MPZP/WZ i decyzje urzędu.

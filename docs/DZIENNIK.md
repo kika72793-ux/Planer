@@ -10,7 +10,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | Etap                 | Zadania                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
-| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ⬜ E1-08 |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
 | 2–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -27,6 +27,16 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E1-08 Układ aplikacji 2D + panel — ✅
+
+- Komputer (≥ 1024 px): pasek narzędzi, rzut na całą wysokość, panel obok (własne
+  przewijanie). Telefon: rzut u góry, panel jako arkusz od dołu (uchwyt „Zwiń/Rozwiń panel”,
+  `aria-expanded`); „Historia wersji” rozwija arkusz.
+- Miejsce na podgląd 3D: przełącznik 2D/3D w pasku (3D nieaktywne do etapu 3).
+- Klawiatura: link „Przejdź do panelu”, naturalna kolejność pól (Tab).
+- Kryteria: od 360 px bez poziomego przewijania (rozwinięty i zwinięty panel) ✅;
+  nawigacja klawiaturą po panelu ✅ (e2e).
 
 ### 2026-10-28 · E1-07 Rysowanie działki ręcznie — ✅
 
