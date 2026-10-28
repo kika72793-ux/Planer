@@ -16,6 +16,7 @@ import {
 import { MAKS_ROZMIAR_PLIKU, nazwaPliku, serializuj, wczytajTekst } from '@/zapis/plik';
 import type { StatusAutozapisu } from './autozapis';
 import { useMagazyn, useProjekt } from './kontekst';
+import { PanelDzialki } from './PanelDzialki';
 
 interface Komunikat {
   rodzaj: 'info' | 'blad';
@@ -317,6 +318,8 @@ export function App({
             kluczDopasowania={numerWczytania}
           />
         </section>
+
+        <PanelDzialki />
 
         <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
           <h2 className="mb-2 font-semibold">Projekt</h2>

@@ -180,3 +180,25 @@ lub dylatacja wielokąta kołem o promieniu X. Przy wklęsłym narożniku dział
   przypadkach — kwadrat z otoczeniem, sąsiednie strefy; biblioteka nierozwijana).
 - Strefy służą do rysowania i podpowiedzi; zgodność z przepisami liczą reguły na dokładnych
   odległościach (ADR-009).
+
+## ADR-011 Edycja granicy z panelu
+
+**Data:** 2026-10-28 · **Status:** przyjęta
+
+Każda edycja granicy to **jedna operacja zmieniająca jeden wierzchołek** (cofnięcie przywraca
+dokładnie poprzedni kształt; `src/projekt/edycjaGranicy.ts`):
+
+- **długość boku i** → wierzchołek i+1 przesuwa się wzdłuż kierunku boku;
+- **kąt wewnętrzny w wierzchołku i** → bok i obraca się wokół wierzchołka i, z zachowaniem
+  długości (wierzchołek i+1 się przesuwa);
+- **współrzędne** wierzchołka — wprost;
+- **wstawienie** wierzchołka w środku boku (`insertVertex`) i **usunięcie** (`removeVertex`,
+  co najmniej 3 wierzchołki).
+
+Pozostałe wierzchołki się nie ruszają — zmiana jest przewidywalna (np. zmiana szerokości
+prostokąta zmienia go w trapez, a nie przesuwa całą ścianę). Nowe współrzędne zaokrąglamy do
+1 mm, więc dla boków ukośnych długość różni się od wpisanej o mniej niż 1 mm. Kształt
+niepoprawny (samoprzecięcie) odrzuca walidacja operacji, z komunikatem w panelu.
+
+Bok drogi przy zmianie liczby wierzchołków: przy podziale boku droga zostaje na pierwszej
+części, dalsze boki zmieniają numer; przy scaleniu droga przechodzi na scalony bok.

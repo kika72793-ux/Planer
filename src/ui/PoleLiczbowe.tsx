@@ -1,0 +1,109 @@
+import { useId, useRef, useState } from 'react';
+import type { Wynik } from '@/wspolne/wynik';
+
+export interface WlasciwosciPolaLiczbowego {
+  etykieta: string;
+  /** Gdy fałsz, etykieta jest tylko dla czytników ekranu (np. w tabeli z nagłówkiem). */
+  etykietaWidoczna?: boolean;
+  wartosc: number;
+  /** Wartość do wyświetlenia poza edycją, np. „4,00 m”. */
+  formatuj: (v: number) => string;
+  /** Tekst w polu po wejściu w nie, np. „4,00” (bez utraty dokładności). */
+  doEdycji: (v: number) => string;
+  parsuj: (tekst: string) => Wynik<number>;
+  /** Wywoływane z poprawną, zmienioną wartością; zwraca komunikat błędu albo null. */
+  naZatwierdz: (v: number) => string | null;
+}
+
+/**
+ * Pole liczbowe z jednostką: zatwierdza Enterem lub po wyjściu z pola, Escape porzuca.
+ * Wejście i wyjście bez zmiany tekstu niczego nie zmienia (recenzja etapu 0, uwagi 1–2).
+ */
+export function PoleLiczbowe({
+  etykieta,
+  etykietaWidoczna = true,
+  wartosc,
+  formatuj,
+  doEdycji,
+  parsuj,
+  naZatwierdz,
+}: WlasciwosciPolaLiczbowego) {
+  const id = useId();
+  const [tekst, ustawTekst] = useState<string | null>(null);
+  const [blad, ustawBlad] = useState<string | null>(null);
+  // Ref, nie stan: blur() wywołany w obsłudze Escape widzi go od razu, bez czekania na render.
+  const anulowano = useRef(false);
+  const tekstPoczatkowy = useRef('');
+
+  const zakoncz = () => {
+    ustawTekst(null);
+    ustawBlad(null);
+  };
+
+  const zatwierdz = () => {
+    if (anulowano.current) {
+      anulowano.current = false;
+      zakoncz();
+      return;
+    }
+    if (tekst === null) return;
+    if (tekst.trim() === tekstPoczatkowy.current) {
+      zakoncz();
+      return;
+    }
+    const wynik = parsuj(tekst);
+    if (!wynik.ok) {
+      ustawBlad(wynik.blad);
+      return;
+    }
+    const odrzucenie = wynik.wartosc === wartosc ? null : naZatwierdz(wynik.wartosc);
+    if (odrzucenie) {
+      ustawBlad(odrzucenie);
+      return;
+    }
+    zakoncz();
+  };
+
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className={etykietaWidoczna ? 'text-sm text-stone-600' : 'sr-only'}>
+        {etykieta}
+      </label>
+      <input
+        id={id}
+        inputMode="decimal"
+        className="w-full min-w-0 rounded border border-stone-300 px-2 py-1 font-mono tabular-nums aria-invalid:border-red-600"
+        value={tekst ?? formatuj(wartosc)}
+        aria-invalid={blad !== null}
+        aria-describedby={blad ? `${id}-blad` : undefined}
+        onFocus={(e) => {
+          anulowano.current = false;
+          tekstPoczatkowy.current = doEdycji(wartosc);
+          ustawTekst(tekstPoczatkowy.current);
+          const pole = e.target;
+          requestAnimationFrame(() => pole.select());
+        }}
+        onChange={(e) => {
+          // Pisanie po zatwierdzeniu Enterem (pole nadal aktywne): punkt odniesienia to
+          // aktualna wartość, nie ta sprzed poprzedniej zmiany.
+          if (tekst === null) tekstPoczatkowy.current = doEdycji(wartosc);
+          ustawTekst(e.target.value);
+        }}
+        onBlur={zatwierdz}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') zatwierdz();
+          if (e.key === 'Escape') {
+            anulowano.current = true;
+            zakoncz();
+            e.currentTarget.blur();
+          }
+        }}
+      />
+      {blad && (
+        <p id={`${id}-blad`} role="alert" className="text-sm text-red-700">
+          {blad}
+        </p>
+      )}
+    </div>
+  );
+}

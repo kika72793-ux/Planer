@@ -206,6 +206,14 @@ export const OperacjaSchemat = z.discriminatedUnion('type', [
     index: z.int().nonnegative(),
     point: PunktSchemat,
   }),
+  /** Wstawia wierzchołek na pozycji `index` (dzieli bok index − 1). */
+  z.strictObject({
+    type: z.literal('insertVertex'),
+    index: z.int().positive(),
+    point: PunktSchemat,
+  }),
+  /** Usuwa wierzchołek (scala dwa sąsiednie boki); granica musi zachować 3 wierzchołki. */
+  z.strictObject({ type: z.literal('removeVertex'), index: z.int().nonnegative() }),
   z.strictObject({
     type: z.literal('setBoundary'),
     boundary: z.array(PunktSchemat).min(3),

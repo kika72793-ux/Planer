@@ -59,6 +59,26 @@ function sprawdzOdniesienia(projekt: Projekt, op: Operacja): BladOperacji | null
             kod: 'brak-wierzcholka',
             komunikaty: [`Granica ma ${projekt.site.boundary.length} wierzchołków`],
           };
+    case 'insertVertex':
+      return op.index <= projekt.site.boundary.length
+        ? null
+        : {
+            kod: 'brak-wierzcholka',
+            komunikaty: [`Granica ma ${projekt.site.boundary.length} wierzchołków`],
+          };
+    case 'removeVertex':
+      if (op.index >= projekt.site.boundary.length) {
+        return {
+          kod: 'brak-wierzcholka',
+          komunikaty: [`Granica ma ${projekt.site.boundary.length} wierzchołków`],
+        };
+      }
+      return projekt.site.boundary.length > 3
+        ? null
+        : {
+            kod: 'niepoprawna-operacja',
+            komunikaty: ['Granica musi mieć co najmniej 3 wierzchołki'],
+          };
     case 'setBoundary':
       return null;
     default:
@@ -122,6 +142,27 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: Operacja): void {
     case 'setVertex':
       draft.site.boundary[op.index] = op.point;
       return;
+    case 'insertVertex': {
+      draft.site.boundary.splice(op.index, 0, op.point);
+      // Bok index − 1 dzieli się na dwa; droga na nim zostaje na pierwszej części,
+      // dalsze boki przesuwają numerację o 1.
+      const droga = draft.site.road;
+      if (droga && droga.edge >= op.index) droga.edge += 1;
+      return;
+    }
+    case 'removeVertex': {
+      const n = draft.site.boundary.length;
+      draft.site.boundary.splice(op.index, 1);
+      // Boki index − 1 i index łączą się w jeden; droga na którymkolwiek z nich przechodzi na
+      // scalony bok (dla index = 0 to nowy ostatni bok n − 2).
+      const droga = draft.site.road;
+      if (droga) {
+        if (op.index === 0)
+          droga.edge = droga.edge === 0 || droga.edge === n - 1 ? n - 2 : droga.edge - 1;
+        else if (droga.edge >= op.index) droga.edge -= 1;
+      }
+      return;
+    }
     case 'setBoundary':
       draft.site.boundary = op.boundary;
       // Nowa granica może mieć mniej boków — wskazanie drogi przestaje wtedy mieć sens.

@@ -10,7 +10,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | Etap                 | Zadania                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
-| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
 | 2–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -27,6 +27,17 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E1-06 Edycja wierzchołków liczbowo — ✅
+
+- `src/projekt/edycjaGranicy.ts`: operacje długości boku, kąta w wierzchołku, wstawienia
+  i usunięcia wierzchołka; nowe operacje `insertVertex`, `removeVertex` z przeliczaniem boku
+  drogi.
+- `src/ui/PoleLiczbowe.tsx` (wspólne pole z jednostką), `PoleKata.tsx`; `PoleDlugosci`
+  na wspólnym polu. Panel działki (`src/app/PanelDzialki.tsx`) z powodem odrzucenia zmiany.
+- Kryterium: bok 20,80 → 21,00 m daje dokładnie 21000 mm w JSON (test jednostkowy i e2e
+  z pobranym plikiem), cofnij przywraca 20800 ✅.
+- Decyzja: ADR-011.
 
 ### 2026-10-28 · Trzecia recenzja (poprawki 2. rundy, E1-02, E1-03, E1-04) — DO POPRAWY → poprawione
 
@@ -107,22 +118,22 @@ bez błędów; transakcja zapisu atomowa. Nowe uwagi (część to skutki pierwsz
 Niezależna recenzja `d8be8f4..c0ff36c`: 14 uwag (1 krytyczna, 5 ważnych, 8 drobnych).
 Wszystkie kryteria „Gotowe, gdy” z kodu spełnione; niespełnione tylko hosting i ochrona `main`.
 
-| #   | Uwaga                                                                           | Stan                                     |
-| --- | ------------------------------------------------------------------------------- | ---------------------------------------- |
-| 1   | Pole długości: wejście i wyjście zaokrąglało 4,005 → 4,01 m i zapisywało zmianę | ✅ poprawione + e2e                      |
-| 2   | Escape zatwierdzał wpisaną wartość                                              | ✅ poprawione + e2e                      |
-| 3   | Błąd odczytu IndexedDB na starcie → nadpisanie projektu przez demo              | ✅ autozapis nie startuje + e2e          |
-| 4   | Podmiana projektu bez udanej migawki                                            | ✅ pytanie o zgodę + e2e                 |
-| 5   | Dwie karty nadpisują sobie autozapis                                            | ✅ znacznik + kopia w jednej transakcji  |
-| 6   | Dziury w regule warstw (import dynamiczny, JSX, zustand/_, three-_)             | ✅ uszczelnione + testy                  |
-| 7   | Migawka przy każdym starcie wypycha starsze                                     | ✅ porządkowanie po skopiowaniu          |
-| 8   | Utrata zmian z ostatnich 500 ms przy zamknięciu karty                           | ✅ zapis awaryjny w localStorage + e2e   |
-| 9   | Plik czytany przed sprawdzeniem rozmiaru, błąd odczytu bez komunikatu           | ✅                                       |
-| 10  | Granica może się przecinać; brak limitu współrzędnych                           | ✅ `czyProsty` w schemacie, limit ±10 km |
-| 11  | Migracja 0→1 nie przelicza `rules.overrides`                                    | ✅                                       |
-| 12  | „4.000 mm” dawało 4 mm                                                          | ✅ odrzucane z komunikatem               |
-| 13  | `road.edge` przy zmianie kolejności wierzchołków                                | 📝 ADR-005, rozwiązanie w E1-06/E4-03    |
-| 14  | Walidacja rosnącej `history` przy każdej operacji                               | 📝 ADR-005, rozwiązanie w E2-05          |
+| #   | Uwaga                                                                           | Stan                                                                               |
+| --- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1   | Pole długości: wejście i wyjście zaokrąglało 4,005 → 4,01 m i zapisywało zmianę | ✅ poprawione + e2e                                                                |
+| 2   | Escape zatwierdzał wpisaną wartość                                              | ✅ poprawione + e2e                                                                |
+| 3   | Błąd odczytu IndexedDB na starcie → nadpisanie projektu przez demo              | ✅ autozapis nie startuje + e2e                                                    |
+| 4   | Podmiana projektu bez udanej migawki                                            | ✅ pytanie o zgodę + e2e                                                           |
+| 5   | Dwie karty nadpisują sobie autozapis                                            | ✅ znacznik + kopia w jednej transakcji                                            |
+| 6   | Dziury w regule warstw (import dynamiczny, JSX, zustand/_, three-_)             | ✅ uszczelnione + testy                                                            |
+| 7   | Migawka przy każdym starcie wypycha starsze                                     | ✅ porządkowanie po skopiowaniu                                                    |
+| 8   | Utrata zmian z ostatnich 500 ms przy zamknięciu karty                           | ✅ zapis awaryjny w localStorage + e2e                                             |
+| 9   | Plik czytany przed sprawdzeniem rozmiaru, błąd odczytu bez komunikatu           | ✅                                                                                 |
+| 10  | Granica może się przecinać; brak limitu współrzędnych                           | ✅ `czyProsty` w schemacie, limit ±10 km                                           |
+| 11  | Migracja 0→1 nie przelicza `rules.overrides`                                    | ✅                                                                                 |
+| 12  | „4.000 mm” dawało 4 mm                                                          | ✅ odrzucane z komunikatem                                                         |
+| 13  | `road.edge` przy zmianie kolejności wierzchołków                                | 🟡 E1-06: wstawianie/usuwanie przeliczają drogę (ADR-011); `setBoundary` — w E4-03 |
+| 14  | Walidacja rosnącej `history` przy każdej operacji                               | 📝 ADR-005, rozwiązanie w E2-05                                                    |
 
 Kosmetyka (akcje CI przypięte tagiem, nie SHA) — bez zmian, do decyzji przy ochronie `main`.
 
