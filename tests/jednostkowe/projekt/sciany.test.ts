@@ -8,7 +8,7 @@ import { dlugoscSciany, scianyDomu, STRONY_SCIAN } from '@/projekt/sciany';
 
 const demo = (): Dom => {
   const d = projektDemo().objects[0];
-  if (!d) throw new Error('brak domu demo');
+  if (d?.type !== 'house') throw new Error('brak domu demo');
   return structuredClone(d);
 };
 

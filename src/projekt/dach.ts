@@ -3,6 +3,9 @@ import { polozeniePunktu } from '@/geometria/wielokat';
 import type { Dom, StronaSciany } from './schemat';
 import { NORMALNA_LOKALNA, ukladDomu } from './sciany';
 
+/** Obiekt z dachem: dom, garaż, budynek gospodarczy, wiata, altana. */
+export type ObiektZDachem = Pick<Dom, 'id' | 'pos' | 'rot' | 'size' | 'roof'>;
+
 /**
  * Dach w rzucie (E2-02, ADR-013): obrys okapu i połacie jako wielokąty. Wszystko liczymy
  * w układzie lokalnym domu (jak ściany), a do układu działki przechodzimy przez `ukladDomu`.
@@ -37,7 +40,7 @@ interface Okap {
   y1: number;
 }
 
-function okapLokalnie(dom: Dom): Okap {
+function okapLokalnie(dom: ObiektZDachem): Okap {
   const o = dom.roof.overhang;
   // „0 − o” zamiast „−o”: bez okapu nie powstaje ujemne zero.
   return { x0: 0 - o, y0: 0 - o, x1: dom.size[0] + o, y1: dom.size[1] + o };
@@ -85,7 +88,7 @@ function bezPowtorzen(w: Punkt[]): Punkt[] {
 }
 
 /** Połacie w układzie lokalnym: strona spadku (null — płaski) i wielokąt. */
-function polacieLokalnie(dom: Dom): [StronaSciany | null, Punkt[]][] {
+function polacieLokalnie(dom: ObiektZDachem): [StronaSciany | null, Punkt[]][] {
   const k = okapLokalnie(dom);
   const { x0, y0, x1, y1 } = k;
   const roof = dom.roof;
@@ -172,13 +175,13 @@ function polacieLokalnie(dom: Dom): [StronaSciany | null, Punkt[]][] {
 }
 
 /** Obrys okapu w układzie działki (prostokąt, obieg przeciwny do ruchu wskazówek zegara). */
-export function obrysOkapu(dom: Dom): Punkt[] {
+export function obrysOkapu(dom: ObiektZDachem): Punkt[] {
   const { naDzialke } = ukladDomu(dom);
   return prostokatOkapu(okapLokalnie(dom)).map(naDzialke);
 }
 
 /** Połacie dachu z geometrią w układzie lokalnym i działki. */
-export function polacieDachu(dom: Dom): PolacDachu[] {
+export function polacieDachu(dom: ObiektZDachem): PolacDachu[] {
   const { obroc, naDzialke } = ukladDomu(dom);
   const k = okapLokalnie(dom);
   return polacieLokalnie(dom).map(([spadek, lokalnie]) => {
@@ -216,7 +219,7 @@ function indeksPolaciOkna(polacie: [StronaSciany | null, Punkt[]][], narozniki: 
  * Połać, na której leży okno dachowe o danym identyfikatorze (do reguły 4 m: kierunek spadku
  * i okap połaci z oknem); null — nie ma takiego okna albo nie leży na jednej połaci.
  */
-export function polacOkna(dom: Dom, idOkna: string): PolacDachu | null {
+export function polacOkna(dom: ObiektZDachem, idOkna: string): PolacDachu | null {
   const okno = dom.roof.windows.find((o) => o.id === idOkna);
   if (!okno) return null;
   const i = indeksPolaciOkna(polacieLokalnie(dom), naroznikiOkna(okno));
@@ -224,7 +227,7 @@ export function polacOkna(dom: Dom, idOkna: string): PolacDachu | null {
 }
 
 /** Błędy położenia okien dachowych (dla walidacji schematu). */
-export function bledyOkienDachowych(dom: Dom): { indeks: number; komunikat: string }[] {
+export function bledyOkienDachowych(dom: ObiektZDachem): { indeks: number; komunikat: string }[] {
   const polacie = polacieLokalnie(dom);
   const okap = prostokatOkapu(okapLokalnie(dom));
   return dom.roof.windows.flatMap((okno, indeks) => {

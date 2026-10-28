@@ -147,7 +147,21 @@ function z2na3(dane: Dane): Dane {
   };
 }
 
-export const MIGRACJE: Readonly<Record<number, Migracja>> = { 0: z0na1, 1: z1na2, 2: z2na3 };
+/**
+ * Wersja 3 → 4 (ADR-014): nowe rodzaje obiektów i ich operacje. Plik wersji 3 jest poprawnym
+ * plikiem wersji 4 — zmienia się tylko numer, żeby starsza aplikacja zgłosiła „nowsza-wersja”
+ * zamiast odrzucić plik z nieznanymi obiektami jako uszkodzony.
+ */
+function z3na4(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 4 };
+}
+
+export const MIGRACJE: Readonly<Record<number, Migracja>> = {
+  0: z0na1,
+  1: z1na2,
+  2: z2na3,
+  3: z3na4,
+};
 
 export interface WynikMigracji {
   dane: unknown;

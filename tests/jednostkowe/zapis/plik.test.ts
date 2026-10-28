@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
 import { nowaHistoria, wykonaj } from '@/projekt/historia';
 import { MAKS_ROZMIAR_PLIKU, nazwaPliku, serializuj, wczytajTekst } from '@/zapis/plik';
+import { pierwszyDom } from '../pomocnicze';
 
 describe('serializuj i wczytajTekst', () => {
   it('zapis → odczyt daje identyczny projekt', () => {
@@ -19,7 +20,7 @@ describe('serializuj i wczytajTekst', () => {
     const w = wczytajTekst(tekst);
     if (!w.ok) throw new Error(w.blad.komunikat);
     expect(w.wartosc.projekt).toEqual(stan.wartosc.projekt);
-    expect(w.wartosc.projekt.objects[0]?.pos[0]).toBe(4000);
+    expect(pierwszyDom(w.wartosc.projekt)?.pos[0]).toBe(4000);
     // W pliku jest liczba całkowita, nie 4 ani 4.0.
     expect(JSON.parse(tekst).objects[0].pos[0]).toBe(4000);
   });

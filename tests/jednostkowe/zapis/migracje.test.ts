@@ -13,10 +13,10 @@ const staryPlik = (): unknown =>
   );
 
 describe('migruj', () => {
-  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → 3 daje projekt demo', () => {
+  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → 3 → 4 daje projekt demo', () => {
     const w = migruj(staryPlik());
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([0, 1, 2]);
+    expect(w.wartosc.zastosowane).toEqual([0, 1, 2, 3]);
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
   });
 
@@ -117,6 +117,13 @@ describe('migruj', () => {
       { op: { type: 'addObject', object: null } },
     ]);
     expect(m({ schemaVersion: 2, history: 'zla' }).history).toBe('zla');
+  });
+
+  it('wersja 3 → 4 zmienia tylko numer wersji', () => {
+    const m = MIGRACJE[3];
+    if (!m) throw new Error('brak migracji 3');
+    const v3 = { ...projektDemo(), schemaVersion: 3 };
+    expect(m(v3)).toEqual(projektDemo());
   });
 
   it('plik wersji 1 nie przechodzi schematu bez migracji', () => {

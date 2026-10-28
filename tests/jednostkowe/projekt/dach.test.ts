@@ -11,7 +11,7 @@ const CZAS = new Date('2026-10-28T12:00:00.000Z');
 
 const demo = (zmiany: Partial<Dom> = {}): Dom => {
   const d = projektDemo().objects[0];
-  if (!d) throw new Error('brak domu demo');
+  if (d?.type !== 'house') throw new Error('brak domu demo');
   return { ...structuredClone(d), ...zmiany };
 };
 

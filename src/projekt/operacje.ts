@@ -4,10 +4,18 @@ import {
   opiszBledy,
   OperacjaSchemat,
   ProjektSchemat,
-  type Dom,
+  type Obiekt,
   type Operacja,
   type Projekt,
 } from './schemat';
+import {
+  jestBudynkiem,
+  maDach,
+  maPolozenie,
+  maWysokosc,
+  NAZWA_TYPU,
+  type ObiektTypu,
+} from './obiekty';
 
 enablePatches();
 
@@ -16,6 +24,7 @@ export type KodBleduOperacji =
   | 'brak-obiektu'
   | 'obiekt-istnieje'
   | 'brak-otworu'
+  | 'brak-bramy'
   | 'brak-wierzcholka'
   | 'niepoprawny-wynik';
 
@@ -44,11 +53,22 @@ function sprawdzOdniesienia(projekt: Projekt, op: Operacja): BladOperacji | null
     case 'removeOpening': {
       const o = obiekt(op.objectId);
       if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.objectId}”`] };
+      if (!jestBudynkiem(o)) return nieObsluguje(o, 'nie ma ścian z otworami');
       if (
         op.type === 'removeOpening' &&
         !o.walls.some((s) => s.openings.some((x) => x.id === op.openingId))
       ) {
         return { kod: 'brak-otworu', komunikaty: [`Nie ma otworu „${op.openingId}”`] };
+      }
+      return null;
+    }
+    case 'setGate':
+    case 'removeGate': {
+      const o = obiekt(op.objectId);
+      if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.objectId}”`] };
+      if (o.type !== 'fence') return nieObsluguje(o, 'nie jest ogrodzeniem');
+      if (op.type === 'removeGate' && !o.gates.some((b) => b.id === op.gateId)) {
+        return { kod: 'brak-bramy', komunikaty: [`Nie ma bramy „${op.gateId}”`] };
       }
       return null;
     }
@@ -88,36 +108,91 @@ function sprawdzOdniesienia(projekt: Projekt, op: Operacja): BladOperacji | null
             kod: 'brak-wierzcholka',
             komunikaty: [`Granica ma ${projekt.site.boundary.length} boków`],
           };
-    default:
-      return obiekt(op.id)
-        ? null
-        : { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.id}”`] };
+    default: {
+      const o = obiekt(op.id);
+      if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.id}”`] };
+      switch (op.type) {
+        case 'move':
+        case 'rotate':
+        case 'resize':
+          return maPolozenie(o)
+            ? null
+            : nieObsluguje(o, 'nie ma położenia ani rozmiaru — zmień jego punkty');
+        case 'setHeight':
+          return maWysokosc(o) ? null : nieObsluguje(o, 'nie ma wysokości');
+        case 'setRoof':
+          return maDach(o) ? null : nieObsluguje(o, 'nie ma dachu');
+        case 'setFencePath':
+          return o.type === 'fence' ? null : nieObsluguje(o, 'nie jest ogrodzeniem');
+        default:
+          return null;
+      }
+    }
   }
 }
 
-function znajdzDom(draft: Draft<Projekt>, id: string): Draft<Dom> {
+/** Operacja nie dotyczy tego rodzaju obiektu (np. dach ogrodzenia). */
+function nieObsluguje(o: Obiekt, powod: string): BladOperacji {
+  return {
+    kod: 'niepoprawna-operacja',
+    komunikaty: [`Obiekt „${o.id}” (${NAZWA_TYPU[o.type]}) ${powod}`],
+  };
+}
+
+function znajdz(draft: Draft<Projekt>, id: string): Draft<Obiekt> {
   const o = draft.objects.find((x) => x.id === id);
   // Odniesienia sprawdza sprawdzOdniesienia — tu brak obiektu to błąd programisty.
   if (!o) throw new Error(`Nie ma obiektu „${id}”`);
   return o;
 }
 
+/** Obiekt, który według sprawdzOdniesienia ma daną cechę — inaczej błąd programisty. */
+function znajdzZ<T extends Obiekt>(
+  draft: Draft<Projekt>,
+  id: string,
+  czy: (o: Obiekt) => o is T,
+): Draft<T> {
+  const o = znajdz(draft, id);
+  if (!czy(o as Obiekt)) throw new Error(`Obiekt „${id}” nie obsługuje tej operacji`);
+  return o as Draft<T>;
+}
+
+const jestOgrodzeniem = (o: Obiekt): o is ObiektTypu<'fence'> => o.type === 'fence';
+
 function wykonajNaSzkicu(draft: Draft<Projekt>, op: Operacja): void {
   switch (op.type) {
     case 'move':
-      znajdzDom(draft, op.id).pos = op.to;
+      znajdzZ(draft, op.id, maPolozenie).pos = op.to;
       return;
     case 'rotate':
-      znajdzDom(draft, op.id).rot = op.rot;
+      znajdzZ(draft, op.id, maPolozenie).rot = op.rot;
       return;
     case 'resize':
-      znajdzDom(draft, op.id).size = op.size;
+      znajdzZ(draft, op.id, maPolozenie).size = op.size;
       return;
     case 'setHeight':
-      znajdzDom(draft, op.id).height = op.height;
+      znajdzZ(draft, op.id, maWysokosc).height = op.height;
       return;
     case 'setRoof':
-      znajdzDom(draft, op.id).roof = op.roof;
+      znajdzZ(draft, op.id, maDach).roof = op.roof;
+      return;
+    case 'setFencePath':
+      znajdzZ(draft, op.id, jestOgrodzeniem).points = op.points;
+      return;
+    case 'setGate': {
+      const o = znajdzZ(draft, op.objectId, jestOgrodzeniem);
+      o.gates = [...o.gates.filter((b) => b.id !== op.gate.id), op.gate];
+      return;
+    }
+    case 'removeGate': {
+      const o = znajdzZ(draft, op.objectId, jestOgrodzeniem);
+      o.gates = o.gates.filter((b) => b.id !== op.gateId);
+      return;
+    }
+    case 'setAttributes':
+      // Atrybut, którego typ nie ma, zostaje dopisany — i odrzucony przez walidację wyniku
+      // (schematy obiektów są ścisłe).
+      Object.assign(znajdz(draft, op.id), op.attributes);
       return;
     case 'addObject':
       draft.objects.push(op.object);
@@ -126,7 +201,7 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: Operacja): void {
       draft.objects = draft.objects.filter((o) => o.id !== op.id);
       return;
     case 'setOpening': {
-      const dom = znajdzDom(draft, op.objectId);
+      const dom = znajdzZ(draft, op.objectId, jestBudynkiem);
       // Otwór o tym samym id zastępujemy — także gdy przenosimy go na inną ścianę.
       for (const sciana of dom.walls) {
         sciana.openings = sciana.openings.filter((o) => o.id !== op.opening.id);
@@ -140,7 +215,7 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: Operacja): void {
       return;
     }
     case 'removeOpening': {
-      const dom = znajdzDom(draft, op.objectId);
+      const dom = znajdzZ(draft, op.objectId, jestBudynkiem);
       for (const sciana of dom.walls) {
         sciana.openings = sciana.openings.filter((o) => o.id !== op.openingId);
       }

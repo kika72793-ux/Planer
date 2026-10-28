@@ -10,6 +10,7 @@ import {
   type StanHistorii,
 } from '@/projekt/historia';
 import { ProjektSchemat } from '@/projekt/schemat';
+import { pierwszyDom } from '../pomocnicze';
 
 const CZAS = new Date('2026-10-27T12:00:00.000Z');
 
@@ -155,7 +156,7 @@ describe('historia — cofnij i ponów', () => {
     expect(stan.projekt.history).toHaveLength(LIMIT_COFANIA + 5);
     for (let i = 0; i < LIMIT_COFANIA + 5; i++) stan = cofnij(stan);
     // Cofnąć można do stanu po 5. operacji.
-    expect(stan.projekt.objects[0]?.pos).toEqual([5, 0]);
+    expect(pierwszyDom(stan.projekt)?.pos).toEqual([5, 0]);
     expect(stan.projekt.history).toHaveLength(5);
   });
 });

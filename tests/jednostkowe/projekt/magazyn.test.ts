@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
 import { utworzMagazyn } from '@/projekt/magazyn';
+import { pierwszyDom } from '../pomocnicze';
 
 const zegar = () => new Date('2026-10-27T12:00:00.000Z');
 
@@ -8,11 +9,11 @@ describe('magazyn projektu', () => {
   it('wykonaj → cofnij → ponów', () => {
     const m = utworzMagazyn(projektDemo(), zegar);
     expect(m.getState().wykonaj({ type: 'move', id: 'dom-1', to: [4000, 4000] })).toBe(true);
-    expect(m.getState().historia.projekt.objects[0]?.pos).toEqual([4000, 4000]);
+    expect(pierwszyDom(m.getState().historia.projekt)?.pos).toEqual([4000, 4000]);
     m.getState().cofnij();
     expect(m.getState().historia.projekt).toEqual(projektDemo());
     m.getState().ponow();
-    expect(m.getState().historia.projekt.objects[0]?.pos).toEqual([4000, 4000]);
+    expect(pierwszyDom(m.getState().historia.projekt)?.pos).toEqual([4000, 4000]);
   });
 
   it('zapamiętuje błąd odrzuconej operacji i czyści go przy następnej akcji', () => {
@@ -33,7 +34,7 @@ describe('magazyn projektu', () => {
     expect(!w.ok && w.blad.kod).toBe('brak-obiektu');
     expect(m.getState().ostatniBlad).toBeNull();
     expect(m.getState().sprobuj({ type: 'move', id: 'dom-1', to: [5, 5] }).ok).toBe(true);
-    expect(m.getState().historia.projekt.objects[0]?.pos).toEqual([5, 5]);
+    expect(pierwszyDom(m.getState().historia.projekt)?.pos).toEqual([5, 5]);
   });
 
   it('wczytaj podmienia projekt i czyści historię cofania', () => {

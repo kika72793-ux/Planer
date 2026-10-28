@@ -106,7 +106,10 @@ export const NORMALNA_LOKALNA: Readonly<Record<StronaSciany, Punkt>> = {
 };
 
 /** Ściany domu w kolejności S, E, N, W — zawsze cztery, także bez zapisanych otworów. */
-export function scianyDomu(dom: Dom): ScianaDomu[] {
+/** Budynek ze ścianami: dom, garaż, budynek gospodarczy. */
+export type ObiektZeScianami = Pick<Dom, 'id' | 'pos' | 'rot' | 'size' | 'walls'>;
+
+export function scianyDomu(dom: ObiektZeScianami): ScianaDomu[] {
   const { obroc, naDzialke } = ukladDomu(dom);
   return STRONY_SCIAN.map((strona) => {
     const [a, b, n] = lokalnie(strona, dom.size);

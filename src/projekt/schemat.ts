@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { czyProsty } from '@/geometria/wielokat';
-import { MAKS_WSPOLRZEDNA, PELNY_KAT } from '@/wspolne/jednostki';
+import { MAKS_WSPOLRZEDNA, PELNY_KAT, TOLERANCJA_OBLICZEN } from '@/wspolne/jednostki';
 import { bledyOkienDachowych } from './dach';
 import { dlugoscSciany } from './sciany';
 
@@ -24,9 +24,11 @@ z.config(z.locales.pl());
  * - 1 — długości w mm, kąty w setnych stopnia;
  * - 2 — w historii mogą wystąpić operacje insertVertex, removeVertex (E1-06) i setRoad (E1-07);
  * - 3 — dach: kierunek kalenicy (`ridge`, dwuspadowy), spadek (`fall`, jednospadowy) i okna
- *   dachowe (`windows`) — E2-02, ADR-013.
+ *   dachowe (`windows`) — E2-02, ADR-013;
+ * - 4 — pozostałe obiekty (garaż, budynek gospodarczy, wiata, altana, taras, podjazd, miejsce
+ *   postojowe, szambo, studnia, ogrodzenie) i ich operacje — E2-03, ADR-014.
  */
-export const WERSJA_SCHEMATU = 3;
+export const WERSJA_SCHEMATU = 4;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -95,85 +97,259 @@ export const DachSchemat = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('hip'), ...wspolneDachu }),
 ]);
 
-export const DomSchemat = z
-  .strictObject({
-    id: IdSchemat,
-    type: z.literal('house'),
-    pos: PunktSchemat,
-    rot: kat,
-    size: z.tuple([mmDodatnie, mmDodatnie]),
-    height: mmDodatnie,
-    roof: DachSchemat,
-    walls: z.array(ScianaSchemat),
-  })
-  .superRefine((dom, ctx) => {
-    const strony = new Set<string>();
-    const idOtworow = new Set<string>();
-    dom.walls.forEach((sciana, i) => {
-      if (strony.has(sciana.side)) {
+/** Pola wspólne obiektów prostokątnych: narożnik lokalny (0, 0) w `pos`, obrót, rozmiar (ADR-004). */
+const prostokatny = {
+  id: IdSchemat,
+  pos: PunktSchemat,
+  rot: kat,
+  size: z.tuple([mmDodatnie, mmDodatnie]),
+};
+
+type BudynekDoWalidacji = {
+  size: [number, number];
+  height: number;
+  walls: z.infer<typeof ScianaSchemat>[];
+};
+type ObiektZDachemDoWalidacji = Parameters<typeof bledyOkienDachowych>[0];
+
+/** Otwory w ścianach: w obrębie ściany, bez nachodzenia, nie wyżej niż ściana, unikalne id. */
+function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow: Set<string>) {
+  const strony = new Set<string>();
+  dom.walls.forEach((sciana, i) => {
+    if (strony.has(sciana.side)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Ściana ${sciana.side} występuje dwa razy`,
+        path: ['walls', i, 'side'],
+      });
+    }
+    strony.add(sciana.side);
+    const dlugosc = dlugoscSciany(dom.size, sciana.side);
+    const posortowane = sciana.openings.map((o, j) => ({ o, j })).sort((a, b) => a.o.at - b.o.at);
+    let koniecPoprzedniego = -1;
+    for (const { o, j } of posortowane) {
+      const sciezka = ['walls', i, 'openings', j];
+      if (idOtworow.has(o.id)) {
         ctx.addIssue({
           code: 'custom',
-          message: `Ściana ${sciana.side} występuje dwa razy`,
-          path: ['walls', i, 'side'],
-        });
-      }
-      strony.add(sciana.side);
-      const dlugosc = dlugoscSciany(dom.size, sciana.side);
-      const posortowane = sciana.openings.map((o, j) => ({ o, j })).sort((a, b) => a.o.at - b.o.at);
-      let koniecPoprzedniego = -1;
-      for (const { o, j } of posortowane) {
-        const sciezka = ['walls', i, 'openings', j];
-        if (idOtworow.has(o.id)) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `Powtórzony identyfikator otworu „${o.id}”`,
-            path: [...sciezka, 'id'],
-          });
-        }
-        idOtworow.add(o.id);
-        if (o.at + o.width > dlugosc) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `Otwór wychodzi poza ścianę ${sciana.side} (długość ${dlugosc} mm)`,
-            path: [...sciezka, 'width'],
-          });
-        }
-        if (o.at < koniecPoprzedniego) {
-          ctx.addIssue({
-            code: 'custom',
-            message: 'Otwory na ścianie nachodzą na siebie',
-            path: [...sciezka, 'at'],
-          });
-        }
-        koniecPoprzedniego = Math.max(koniecPoprzedniego, o.at + o.width);
-        if ((o.sill ?? 0) + (o.height ?? 0) > dom.height) {
-          ctx.addIssue({
-            code: 'custom',
-            message: 'Otwór jest wyższy niż ściana',
-            path: [...sciezka, 'height'],
-          });
-        }
-      }
-    });
-    // Okna dachowe: identyfikatory wspólne z otworami w ścianach (jeden dom — jedna przestrzeń
-    // nazw), każde w całości na jednej połaci.
-    dom.roof.windows.forEach((okno, j) => {
-      const sciezka = ['roof', 'windows', j];
-      if (idOtworow.has(okno.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `Powtórzony identyfikator otworu „${okno.id}”`,
+          message: `Powtórzony identyfikator otworu „${o.id}”`,
           path: [...sciezka, 'id'],
         });
       }
-      idOtworow.add(okno.id);
+      idOtworow.add(o.id);
+      if (o.at + o.width > dlugosc) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Otwór wychodzi poza ścianę ${sciana.side} (długość ${dlugosc} mm)`,
+          path: [...sciezka, 'width'],
+        });
+      }
+      if (o.at < koniecPoprzedniego) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Otwory na ścianie nachodzą na siebie',
+          path: [...sciezka, 'at'],
+        });
+      }
+      koniecPoprzedniego = Math.max(koniecPoprzedniego, o.at + o.width);
+      if ((o.sill ?? 0) + (o.height ?? 0) > dom.height) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Otwór jest wyższy niż ściana',
+          path: [...sciezka, 'height'],
+        });
+      }
+    }
+  });
+}
+
+/** Okna dachowe: id unikalne w obiekcie, każde w całości na jednej połaci (ADR-013). */
+function walidujOknaDachowe(
+  dom: ObiektZDachemDoWalidacji,
+  ctx: z.RefinementCtx,
+  idOtworow: Set<string>,
+) {
+  // Okna dachowe: identyfikatory wspólne z otworami w ścianach (jeden budynek — jedna
+  // przestrzeń nazw), każde w całości na jednej połaci.
+  dom.roof.windows.forEach((okno, j) => {
+    const sciezka = ['roof', 'windows', j];
+    if (idOtworow.has(okno.id)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Powtórzony identyfikator otworu „${okno.id}”`,
+        path: [...sciezka, 'id'],
+      });
+    }
+    idOtworow.add(okno.id);
+  });
+  for (const { indeks, komunikat } of bledyOkienDachowych(dom)) {
+    ctx.addIssue({ code: 'custom', message: komunikat, path: ['roof', 'windows', indeks] });
+  }
+}
+
+/** Budynek ze ścianami i dachem: dom, garaż, budynek gospodarczy (ADR-012, ADR-014). */
+const budynek = <T extends 'house' | 'garage' | 'outbuilding'>(typ: T) =>
+  z
+    .strictObject({
+      ...prostokatny,
+      type: z.literal(typ),
+      height: mmDodatnie,
+      roof: DachSchemat,
+      walls: z.array(ScianaSchemat),
+    })
+    .superRefine((b, ctx) => {
+      const id = new Set<string>();
+      walidujSciany(b, ctx, id);
+      walidujOknaDachowe(b, ctx, id);
     });
-    for (const { indeks, komunikat } of bledyOkienDachowych(dom)) {
-      ctx.addIssue({ code: 'custom', message: komunikat, path: ['roof', 'windows', indeks] });
+
+export const DomSchemat = budynek('house');
+export const GarazSchemat = budynek('garage');
+export const BudynekGospodarczySchemat = budynek('outbuilding');
+
+/** Wiata: dach na słupach, bez ścian; `parking` — wiata nad miejscem postojowym. */
+export const WiataSchemat = z
+  .strictObject({
+    ...prostokatny,
+    type: z.literal('carport'),
+    height: mmDodatnie,
+    roof: DachSchemat,
+    parking: z.boolean(),
+  })
+  .superRefine((w, ctx) => walidujOknaDachowe(w, ctx, new Set()));
+
+/** Altana: lekka budowla ogrodowa z dachem, bez ścian w modelu. */
+export const AltanaSchemat = z
+  .strictObject({
+    ...prostokatny,
+    type: z.literal('gazebo'),
+    height: mmDodatnie,
+    roof: DachSchemat,
+  })
+  .superRefine((a, ctx) => walidujOknaDachowe(a, ctx, new Set()));
+
+/** Taras: nawierzchnia; `elevation` — wysokość posadzki nad terenem (0 — na gruncie). */
+export const TarasSchemat = z.strictObject({
+  ...prostokatny,
+  type: z.literal('terrace'),
+  elevation: mmNieujemne,
+});
+
+/** Podjazd (nawierzchnia). */
+export const PodjazdSchemat = z.strictObject({ ...prostokatny, type: z.literal('driveway') });
+
+/** Miejsce postojowe na otwartym terenie. */
+export const MiejscePostojoweSchemat = z.strictObject({
+  ...prostokatny,
+  type: z.literal('parking'),
+});
+
+/** Obrys okrągły (`shape: 'circle'`, studnia) wpisany w kwadrat `size` — boki muszą być równe. */
+function walidujKolo(o: { size: [number, number] }, ctx: z.RefinementCtx) {
+  if (o.size[0] !== o.size[1]) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Obiekt okrągły: szerokość i głębokość (średnica) muszą być równe',
+      path: ['size'],
+    });
+  }
+}
+
+/** Szambo (zbiornik bezodpływowy) albo przydomowa oczyszczalnia; pojemność w litrach. */
+export const SzamboSchemat = z
+  .strictObject({
+    ...prostokatny,
+    type: z.literal('septic'),
+    kind: z.enum(['tank', 'treatment']),
+    /** Pojemność w litrach (np. 10 000 = 10 m³). */
+    capacity: z.int().positive().max(1_000_000),
+    shape: z.enum(['rect', 'circle']),
+  })
+  .superRefine((o, ctx) => {
+    if (o.shape === 'circle') walidujKolo(o, ctx);
+  });
+
+/** Studnia (kopana albo wiercona) — obrys okrągły wpisany w `size`. */
+export const StudniaSchemat = z
+  .strictObject({ ...prostokatny, type: z.literal('well'), kind: z.enum(['dug', 'drilled']) })
+  .superRefine(walidujKolo);
+
+/** Brama (wjazdowa) albo furtka w ogrodzeniu; `at` — odległość od pierwszego punktu wzdłuż linii. */
+export const BramaSchemat = z.strictObject({
+  id: IdSchemat,
+  kind: z.enum(['gate', 'wicket']),
+  at: mmNieujemne,
+  width: mmDodatnie,
+});
+
+/** Ogrodzenie: linia łamana w układzie działki (bez `pos`/`rot`), z bramami i furtkami. */
+export const OgrodzenieSchemat = z
+  .strictObject({
+    id: IdSchemat,
+    type: z.literal('fence'),
+    points: z.array(PunktSchemat).min(2),
+    height: mmDodatnie,
+    gates: z.array(BramaSchemat),
+  })
+  .superRefine((o, ctx) => {
+    let dlugosc = 0;
+    o.points.forEach((p, i) => {
+      const q = o.points[i + 1];
+      if (!q) return;
+      if (p[0] === q[0] && p[1] === q[1]) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Dwa kolejne punkty ogrodzenia w tym samym miejscu',
+          path: ['points', i + 1],
+        });
+      }
+      dlugosc += Math.hypot(q[0] - p[0], q[1] - p[1]);
+    });
+    const id = new Set<string>();
+    const posortowane = o.gates.map((b, j) => ({ b, j })).sort((a, b) => a.b.at - b.b.at);
+    let koniec = -1;
+    for (const { b, j } of posortowane) {
+      if (id.has(b.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Powtórzony identyfikator bramy „${b.id}”`,
+          path: ['gates', j, 'id'],
+        });
+      }
+      id.add(b.id);
+      // Długość linii jest rzeczywista (ADR-009): porównujemy z tolerancją obliczeń.
+      if (b.at + b.width > dlugosc + TOLERANCJA_OBLICZEN) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Brama wychodzi poza ogrodzenie (długość ${Math.floor(dlugosc)} mm)`,
+          path: ['gates', j, 'width'],
+        });
+      }
+      if (b.at < koniec) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Bramy nachodzą na siebie',
+          path: ['gates', j, 'at'],
+        });
+      }
+      koniec = Math.max(koniec, b.at + b.width);
     }
   });
 
-export const ObiektSchemat = z.discriminatedUnion('type', [DomSchemat]);
+/** Wszystkie rodzaje obiektów (ADR-014). */
+export const ObiektSchemat = z.discriminatedUnion('type', [
+  DomSchemat,
+  GarazSchemat,
+  BudynekGospodarczySchemat,
+  WiataSchemat,
+  AltanaSchemat,
+  TarasSchemat,
+  PodjazdSchemat,
+  MiejscePostojoweSchemat,
+  SzamboSchemat,
+  StudniaSchemat,
+  OgrodzenieSchemat,
+]);
 
 export const ZasadyDzialkiSchemat = z.strictObject({
   /** Zestaw reguł, np. „WT-2024”. */
@@ -271,6 +447,28 @@ export const OperacjaSchemat = z.discriminatedUnion('type', [
   }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
+  /** Ogrodzenie: nowa linia łamana (bramy zostają — poprawność sprawdza schemat). */
+  ObiektIdSchemat.extend({ type: z.literal('setFencePath'), points: z.array(PunktSchemat).min(2) }),
+  /** Brama/furtka: dodaje albo zastępuje (to samo `id`). */
+  z.strictObject({ type: z.literal('setGate'), objectId: IdSchemat, gate: BramaSchemat }),
+  z.strictObject({ type: z.literal('removeGate'), objectId: IdSchemat, gateId: IdSchemat }),
+  /**
+   * Atrybuty zależne od typu obiektu (wiata: `parking`, szambo: `kind`/`capacity`/`shape`,
+   * studnia: `kind`, taras: `elevation`). Atrybut, którego typ nie ma, odrzuca walidacja wyniku.
+   */
+  ObiektIdSchemat.extend({
+    type: z.literal('setAttributes'),
+    attributes: z
+      .strictObject({
+        parking: z.boolean(),
+        kind: z.enum(['tank', 'treatment', 'dug', 'drilled']),
+        capacity: z.int().positive().max(1_000_000),
+        shape: z.enum(['rect', 'circle']),
+        elevation: mmNieujemne,
+      })
+      .partial()
+      .refine((a) => Object.keys(a).length > 0, 'Podaj co najmniej jeden atrybut'),
+  }),
 ]);
 
 export const WpisHistoriiSchemat = z.strictObject({
@@ -306,6 +504,7 @@ export type Otwor = z.infer<typeof OtworSchemat>;
 export type Sciana = z.infer<typeof ScianaSchemat>;
 export type Dach = z.infer<typeof DachSchemat>;
 export type Dom = z.infer<typeof DomSchemat>;
+export type Brama = z.infer<typeof BramaSchemat>;
 export type Obiekt = z.infer<typeof ObiektSchemat>;
 export type Dzialka = z.infer<typeof DzialkaSchemat>;
 export type Operacja = z.infer<typeof OperacjaSchemat>;

@@ -23,7 +23,7 @@ function zmien(f: (p: Projekt) => void): Projekt {
 
 function dom(p: Projekt): Dom {
   const d = p.objects[0];
-  if (!d) throw new Error('brak domu w projekcie demo');
+  if (d?.type !== 'house') throw new Error('brak domu w projekcie demo');
   return d;
 }
 

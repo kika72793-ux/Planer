@@ -268,3 +268,35 @@ zamieni S/E/N/W prostokąta na numery 0–3 w tej samej kolejności. Do tego cza
 
 Odrzucone: kalenica jako dowolny kąt (komplikuje połacie bez potrzeby — dom obraca się
 `rot`); osobne pole kierunku kalenicy dla `hip` (prowadzi do niepoprawnych kombinacji).
+
+## ADR-014 Rodzaje obiektów i powierzchnia zabudowy
+
+**Data:** 2026-10-28 · **Status:** przyjęta
+
+`objects` to unia według `type` (schemat 4; migracja 3 → 4 zmienia tylko numer):
+
+| Typ                              | Kategoria    | Pola poza `id`, `type`, `pos`, `rot`, `size`                                                                                        |
+| -------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `house`, `garage`, `outbuilding` | budynek      | `height`, `roof`, `walls` (ADR-012, ADR-013)                                                                                        |
+| `carport` (wiata)                | zadaszenie   | `height`, `roof`, `parking` (wiata nad miejscem postojowym)                                                                         |
+| `gazebo` (altana)                | zadaszenie   | `height`, `roof`                                                                                                                    |
+| `terrace`                        | nawierzchnia | `elevation` — posadzka nad terenem                                                                                                  |
+| `driveway`, `parking`            | nawierzchnia | —                                                                                                                                   |
+| `septic`                         | instalacja   | `kind` (`tank` zbiornik / `treatment` oczyszczalnia), `capacity` (l), `shape` (`rect`/`circle`)                                     |
+| `well`                           | instalacja   | `kind` (`dug` kopana / `drilled` wiercona); zawsze okrągła                                                                          |
+| `fence`                          | ogrodzenie   | bez `pos`/`rot`/`size`: `points` (linia łamana w układzie działki), `height`, `gates` (`gate`/`wicket`, `at` wzdłuż linii, `width`) |
+
+- **Koło** (studnia, okrągłe szambo) jest wpisane w kwadrat `size` (boki równe — walidacja).
+  Rzut do rysowania i odległości to 64-kąt foremny **opisany** na kole (nigdy mniejszy od
+  koła); pole liczymy dokładnie jako π r².
+- **Co obiekt ma** — `src/projekt/obiekty.ts` (`maPolozenie`, `maWysokosc`, `maDach`,
+  `jestBudynkiem`, `KATEGORIA`). Operacje sprawdzają to przed zmianą: np. `move` ogrodzenia
+  albo `setRoof` tarasu daje `niepoprawna-operacja` z powodem.
+- **Nowe operacje:** `setFencePath`, `setGate`, `removeGate`, `setAttributes` (atrybuty
+  zależne od typu; atrybut, którego typ nie ma, odrzuca ścisła walidacja wyniku).
+- **Powierzchnia zabudowy** (`powierzchniaZabudowy`) = suma pól rzutów budynków i zadaszeń
+  (po obrysie ścian / słupów, bez okapu). Nawierzchnie, instalacje i ogrodzenia się nie
+  wliczają. **Założenie do sprawdzenia** z PN-ISO 9836 i definicjami WT w etapie 4 (np.
+  taras wyniesiony, okap) — wtedy reguła może zastąpić `wliczaSieDoZabudowy` danymi z `reguly/`.
+- **Wartości domyślne** — `src/projekt/domyslne.ts` (`obiektDomyslny`), typowe wymiary
+  z E2-09 (garaż 3 × 6 m, wiata 3 × 5 m, szambo 10 m³ itd.).

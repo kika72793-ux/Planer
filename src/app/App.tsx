@@ -253,7 +253,7 @@ export function App({
     ustawKomunikat({ rodzaj: 'info', tresc: `Przywrócono wersję.${DOPISEK_KOPII[podmiana]}` });
   };
 
-  const dom = projekt.objects[0];
+  const dom = projekt.objects.find((o) => o.type === 'house');
 
   return (
     <div className="flex h-full flex-col bg-stone-50 text-stone-900">

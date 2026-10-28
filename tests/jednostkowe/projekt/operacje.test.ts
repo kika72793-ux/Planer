@@ -13,7 +13,7 @@ function ok(projekt: Projekt, op: unknown): Projekt {
 
 function dom(p: Projekt, id = 'dom-1'): Dom {
   const d = p.objects.find((o) => o.id === id);
-  if (!d) throw new Error(`brak ${id}`);
+  if (d?.type !== 'house') throw new Error(`brak domu ${id}`);
   return d;
 }
 

@@ -1,4 +1,4 @@
-import { WERSJA_SCHEMATU, type Projekt } from './schemat';
+import { WERSJA_SCHEMATU, type Dom, type Projekt } from './schemat';
 
 /**
  * Projekt demo ze specyfikacji: działka 20,80 × 48,10 m (1000,48 m²), droga od południa,
@@ -40,4 +40,11 @@ export function projektDemo(): Projekt {
     ],
     history: [],
   };
+}
+
+/** Dom z projektu demo (dla testów i przykładów). */
+export function domDemo(): Dom {
+  const dom = projektDemo().objects[0];
+  if (dom?.type !== 'house') throw new Error('Projekt demo bez domu');
+  return dom;
 }

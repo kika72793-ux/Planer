@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ⬜ E2-03 … E2-11                                                |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ⬜ E2-04 … E2-11                                     |
 | 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -33,6 +33,24 @@ przed publikacją; kod nie zależy od hostingu.
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E2-03 Pozostałe obiekty — ✅
+
+- Schemat 4 (ADR-014): garaż, budynek gospodarczy (ściany + dach jak dom), wiata (flaga
+  „miejsce postojowe”), altana, taras (wyniesienie), podjazd, miejsce postojowe, szambo /
+  oczyszczalnia (pojemność, kształt), studnia (kopana/wiercona, okrągła), ogrodzenie (linia
+  łamana z bramami i furtkami). Migracja 3 → 4 (tylko numer) + wzorzec `stary-format-v3-dom`;
+  wzorzec `wszystkie-obiekty` w nowym formacie.
+- `src/projekt/obiekty.ts`: kategorie, cechy typów, rzut (koło jako 64-kąt opisany), pole,
+  powierzchnia zabudowy; `src/projekt/domyslne.ts`: wartości domyślne.
+- Operacje: istniejące sprawdzają, czy typ ma daną cechę (czytelny powód); nowe
+  `setFencePath`, `setGate`, `removeGate`, `setAttributes`.
+- Kryterium: każdy z 11 typów ma schemat, wartości domyślne (przechodzą schemat i
+  `addObject`) i powierzchnię zabudowy z geometrii ✅ (testy; własność rzutu dla każdego typu
+  i obrotu).
+- Świadome zmiany testów: oczekiwane wyniki wzorców — `schemaVersion: 4`; testy biorą dom
+  przez `domDemo()` / `pierwszyDom()` zamiast `objects[0]` (unia typów).
+- Otwarte: zasady wliczania do zabudowy (taras wyniesiony, okap) — z PN-ISO 9836 i WT w etapie 4.
 
 ### 2026-10-28 · E2-02 Dach z okapem — ✅
 

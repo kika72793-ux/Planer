@@ -6,12 +6,13 @@ import { projektStartowy } from '@/app/start';
 import { projektDemo } from '@/projekt/demo';
 import { utworzMagazyn } from '@/projekt/magazyn';
 import { listaMigawek, magazynAutozapisu, wczytajBiezacy, zapiszBiezacy } from '@/zapis/autozapis';
+import { pierwszyDom } from '../pomocnicze';
 
 beforeEach(() => clear(magazynAutozapisu()));
 
 const pozycja = async () => {
   const w = await wczytajBiezacy();
-  return w.ok ? w.wartosc.wczytany?.projekt.objects[0]?.pos : w.blad;
+  return w.ok ? pierwszyDom(w.wartosc.wczytany?.projekt)?.pos : w.blad;
 };
 
 function pamiecTestowa() {
@@ -203,7 +204,7 @@ describe('uruchomAutozapis', () => {
       vi.useRealTimers();
       await vi.waitFor(async () => {
         const w = await wczytajBiezacy();
-        expect(w.ok && w.wartosc.wczytany?.projekt.objects[0]?.rot).toBe(200);
+        expect(w.ok && pierwszyDom(w.wartosc.wczytany?.projekt)?.rot).toBe(200);
       });
       expect(a.status.getState().stan).not.toBe('konflikt');
       expect(await listaMigawek()).toEqual({ ok: true, wartosc: [] });
