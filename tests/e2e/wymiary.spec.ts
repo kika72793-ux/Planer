@@ -25,6 +25,15 @@ const DZIALKI: Record<string, [number, number][]> = {
     [28_000, 15_000],
     [8_000, 15_000],
   ],
+  // 5. recenzja (D1): obieg zgodny z ruchem wskazówek zegara (np. z ULDK albo narysowany tak).
+  'L zgodnie z zegarem': [
+    [0, 0],
+    [0, 30_000],
+    [10_000, 30_000],
+    [10_000, 10_000],
+    [20_000, 10_000],
+    [20_000, 0],
+  ],
 };
 
 async function otworzDzialke(page: Page, granica: [number, number][]) {
@@ -77,14 +86,17 @@ async function kontrola(page: Page): Promise<Kontrola> {
       ...document.querySelectorAll<SVGTextElement>(
         '[data-testid="etykieta-wymiaru"], [data-testid="kat"]',
       ),
-    ].map((t) => {
+    ].map((t, nr) => {
       const b = t.getBBox();
       const m = t.getCTM();
       const naroznik = (x: number, y: number): P => {
         const p = new DOMPoint(x, y).matrixTransform(m ?? undefined);
         return [p.x, p.y];
       };
+      const indeks = t.getAttribute('data-indeks');
       return {
+        // Etykieta wymiaru: indeks boku (dwa boki mogą mieć ten sam tekst, np. „20,80 m”).
+        id: indeks === null ? `kąt nr ${nr}` : `wymiar ${indeks}`,
         tekst: t.textContent ?? '',
         q: [
           naroznik(b.x, b.y),
@@ -94,9 +106,34 @@ async function kontrola(page: Page): Promise<Kontrola> {
         ],
       };
     });
-    const widoczne = etykiety.filter((e) =>
-      e.q.some(([x, y]) => x >= 0 && y >= 0 && x <= szer && y <= wys),
-    );
+    const widoczne = etykiety;
+    const bledy: string[] = [];
+    // 5. recenzja (D2): każda narysowana etykieta mieści się w całości w widoku.
+    for (const e of widoczne) {
+      if (!e.q.every(([x, y]) => x >= -0.5 && y >= -0.5 && x <= szer + 0.5 && y <= wys + 0.5)) {
+        bledy.push(`„${e.tekst}” (${e.id}) wystaje poza widok`);
+      }
+    }
+    // 5. recenzja (W6): nakładki rzutu — prostokąty z DOM, w układzie svg.
+    const s = svg.getBoundingClientRect();
+    const nakladki = [
+      ['północ', '[data-testid="polnoc"]'],
+      ['podziałka', '[data-testid="podzialka"]'],
+      ['przyciski', '[data-testid="przyciski-rzutu"]'],
+    ].flatMap(([nazwa, sel]) => {
+      const el = document.querySelector(sel ?? '');
+      if (!el) return [];
+      const r = el.getBoundingClientRect();
+      const x0 = r.left - s.left;
+      const y0 = r.top - s.top;
+      const q: P[] = [
+        [x0, y0],
+        [x0 + r.width, y0],
+        [x0 + r.width, y0 + r.height],
+        [x0, y0 + r.height],
+      ];
+      return [{ nazwa: nazwa ?? '', q }];
+    });
 
     const odcinki: [P, P, string][] = [];
     const d = document.querySelector('[data-testid="dzialka"]')?.getAttribute('d') ?? '';
@@ -111,25 +148,27 @@ async function kontrola(page: Page): Promise<Kontrola> {
       odcinki.push([
         [a('x1'), a('y1')],
         [a('x2'), a('y2')],
-        `linia ${g.getAttribute('data-etykieta')}`,
+        `linia wymiar ${g.getAttribute('data-indeks')}`,
       ]);
     });
 
-    const bledy: string[] = [];
+    const czworokatyNachodza = (e: P[], f: P[]) =>
+      e.some((p) => wCzworokacie(p, f)) ||
+      f.some((p) => wCzworokacie(p, e)) ||
+      e.some((a, j) => odcinekICzworokat(a, e[(j + 1) % 4] as P, f));
     for (const e of widoczne) {
       for (const [a, b, rodzaj] of odcinki) {
         // Etykieta wymiaru stoi nad własną linią — tej jednej nie sprawdzamy.
-        if (rodzaj === `linia ${e.tekst}`) continue;
-        if (odcinekICzworokat(a, b, e.q)) bledy.push(`„${e.tekst}” × ${rodzaj}`);
+        if (rodzaj === `linia ${e.id}`) continue;
+        if (odcinekICzworokat(a, b, e.q)) bledy.push(`„${e.tekst}” (${e.id}) × ${rodzaj}`);
+      }
+      for (const n of nakladki) {
+        if (czworokatyNachodza(e.q, n.q)) bledy.push(`„${e.tekst}” (${e.id}) × ${n.nazwa}`);
       }
     }
     widoczne.forEach((e, i) =>
       widoczne.slice(i + 1).forEach((f) => {
-        const nachodza =
-          e.q.some((p) => wCzworokacie(p, f.q)) ||
-          f.q.some((p) => wCzworokacie(p, e.q)) ||
-          e.q.some((a, j) => odcinekICzworokat(a, e.q[(j + 1) % 4] as P, f.q));
-        if (nachodza) bledy.push(`„${e.tekst}” × „${f.tekst}”`);
+        if (czworokatyNachodza(e.q, f.q)) bledy.push(`„${e.tekst}” × „${f.tekst}”`);
       }),
     );
     return { bledy, widoczne: widoczne.length };

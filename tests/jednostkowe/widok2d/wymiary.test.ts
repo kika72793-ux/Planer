@@ -5,6 +5,7 @@ import { czyProsty, obwiednia, polozeniePunktu, type Wielokat } from '@/geometri
 import { dopasuj, ekranNaSwiat, swiatNaEkran, type Kamera } from '@/widok2d/kamera';
 import {
   katyNaroznikow,
+  nakladkiRzutu,
   ODSUNIECIE_WYMIARU,
   odcinekPrzecinaProstokat,
   opisyRzutu,
@@ -131,9 +132,12 @@ describe('katyNaroznikow', () => {
 });
 
 describe('etykiety nie nachodzą na linie ani na siebie (recenzja 4)', () => {
+  /** Nakładki rzutu przy podziałce 120 px (strzałka północy, podziałka, przyciski). */
+  const NAKLADKI_R = nakladkiRzutu(R, 120);
+
   /** Lista naruszeń zasady dla danej działki i kamery. */
   function naruszenia(w: Wielokat, k: Kamera): string[] {
-    const { wymiary, katy } = opisyRzutu(w, k, R);
+    const { wymiary, katy } = opisyRzutu(w, k, R, NAKLADKI_R);
     const ekran = w.map((p) => swiatNaEkran(k, R, p));
     const bokiEkranu = ekran.map((p, i) => [p, ekran[(i + 1) % ekran.length] as Punkt] as const);
     const etykiety = [
@@ -145,6 +149,13 @@ describe('etykiety nie nachodzą na linie ani na siebie (recenzja 4)', () => {
     const linie = wymiary.filter((x) => x.liniaWidoczna);
     const bledy: string[] = [];
     for (const e of etykiety) {
+      // 5. recenzja (D2, W6): cała etykieta w widoku i poza nakładkami.
+      if (!e.p.every(([x, y]) => x >= 0 && y >= 0 && x <= R.szerokosc && y <= R.wysokosc)) {
+        bledy.push(`${e.opis} poza widokiem`);
+      }
+      NAKLADKI_R.forEach((n, i) => {
+        if (prostokatyNachodza(e.p, n)) bledy.push(`${e.opis} × nakładka ${i}`);
+      });
       bokiEkranu.forEach(([a, b], i) => {
         if (odcinekPrzecinaProstokat(a, b, e.p)) bledy.push(`${e.opis} × bok ${i}`);
       });
@@ -199,17 +210,27 @@ describe('etykiety nie nachodzą na linie ani na siebie (recenzja 4)', () => {
     expect(wymiary[0]?.widoczna).toBe(true);
   });
 
-  it('własność: losowe działki i przybliżenia — żadnych kolizji, a coś jest widoczne', () => {
+  // Wielokąt gwiaździsty (zawsze prosty, często wklęsły i z ostrymi kątami), w obu obiegach.
+  const gwiazda = (promienie: number[], zgodnie: boolean): Wielokat => {
+    const w: Punkt[] = promienie.map((r, i) => {
+      const kat = (2 * Math.PI * i) / promienie.length;
+      return [Math.round(r * Math.cos(kat)), Math.round(r * Math.sin(kat))];
+    });
+    return zgodnie ? w.reverse() : w;
+  };
+  const promienie = fc.array(fc.integer({ min: 3000, max: 30_000 }), {
+    minLength: 3,
+    maxLength: 9,
+  });
+
+  it('własność: losowe działki (oba obiegi) i przybliżenia — żadnych kolizji', () => {
     fc.assert(
       fc.property(
-        fc.array(fc.integer({ min: 3000, max: 30_000 }), { minLength: 3, maxLength: 9 }),
+        promienie,
+        fc.boolean(),
         fc.double({ min: 0.5, max: 8, noNaN: true }),
-        (promienie, przyblizenie) => {
-          // Wielokąt gwiaździsty (zawsze prosty, często wklęsły i z ostrymi kątami).
-          const w: Wielokat = promienie.map((r, i) => {
-            const kat = (2 * Math.PI * i) / promienie.length;
-            return [Math.round(r * Math.cos(kat)), Math.round(r * Math.sin(kat))];
-          });
+        (r, zgodnie, przyblizenie) => {
+          const w = gwiazda(r, zgodnie);
           if (!czyProsty(w)) return;
           const k0 = dopasowana(w);
           const k = { ...k0, skala: k0.skala * przyblizenie };
@@ -218,6 +239,41 @@ describe('etykiety nie nachodzą na linie ani na siebie (recenzja 4)', () => {
       ),
       { numRuns: 300 },
     );
+  });
+
+  it('własność: w dopasowanym widoku widać co najmniej jeden wymiar', () => {
+    fc.assert(
+      fc.property(promienie, fc.boolean(), (r, zgodnie) => {
+        const w = gwiazda(r, zgodnie);
+        if (!czyProsty(w)) return;
+        const { wymiary } = opisyRzutu(w, dopasowana(w), R, NAKLADKI_R);
+        expect(wymiary.some((x) => x.widoczna)).toBe(true);
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it('etykieta nachodząca na przeszkodę (nakładkę) jest ukrywana', () => {
+    // Przeszkoda dokładnie w miejscu etykiety prawego boku.
+    const k = dopasuj(obwiednia(DEMO), R);
+    const bez = opisyRzutu(DEMO, k, R);
+    const przeszkoda: Punkt[][] = [bez.wymiary[1]?.prostokat ?? []];
+    const z = opisyRzutu(DEMO, k, R, przeszkoda);
+    expect(bez.wymiary[1]?.widoczna).toBe(true);
+    expect(z.wymiary[1]?.widoczna).toBe(false);
+  });
+
+  it('etykieta częściowo poza widokiem jest ukrywana', () => {
+    // Prawy bok demo przy krawędzi ekranu: etykieta wystaje poza prawą krawędź.
+    const k0 = dopasuj(obwiednia(DEMO), R);
+    const prawy = swiatNaEkran(k0, R, [20_800, 0])[0];
+    const k = {
+      ...k0,
+      srodek: [k0.srodek[0] + (prawy - R.szerokosc + 20) / k0.skala, k0.srodek[1]] as Punkt,
+    };
+    const w = opisyRzutu(DEMO, k, R).wymiary[1];
+    expect(w?.prostokat.some(([x]) => x > R.szerokosc)).toBe(true);
+    expect(w?.widoczna).toBe(false);
   });
 
   it('jedno zaokrąglenie: bok 12 004,509 mm to „12,00 m”', () => {

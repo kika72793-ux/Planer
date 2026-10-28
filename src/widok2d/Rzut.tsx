@@ -22,7 +22,7 @@ import {
 } from './kamera';
 import { prostokatWidoku, przytnijOdcinek, przytnijWielokat, czyWProstokacie } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
-import { opisyRzutu } from './wymiary';
+import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
 
 export interface WlasciwosciRzutu {
   granica: Wielokat;
@@ -111,14 +111,19 @@ function Wymiary({
 }) {
   const halo = 'paint-order-stroke fill-stone-800 stroke-white text-[11px]';
   const widok = prostokatWidoku(rozmiar);
-  const { wymiary, katy } = opisyRzutu(granica, kamera, rozmiar);
+  const { wymiary, katy } = opisyRzutu(
+    granica,
+    kamera,
+    rozmiar,
+    nakladkiRzutu(rozmiar, podzialka(kamera.skala).px),
+  );
   return (
     <g data-testid="wymiary">
       {wymiary.flatMap((w) => {
         const linia = w.liniaWidoczna ? przytnijOdcinek(w.od, w.do, widok) : null;
         if (!linia) return [];
         return [
-          <g key={w.indeks} data-testid="wymiar" data-etykieta={w.etykieta}>
+          <g key={w.indeks} data-testid="wymiar" data-indeks={w.indeks}>
             <line
               x1={linia[0][0]}
               y1={linia[0][1]}
@@ -143,6 +148,7 @@ function Wymiary({
                 strokeWidth={3}
                 className={halo}
                 data-testid="etykieta-wymiaru"
+                data-indeks={w.indeks}
               >
                 {w.etykieta}
               </text>
@@ -238,7 +244,7 @@ function StrzalkaPolnocy({ north, x, y }: { north: SetneStopnia; x: number; y: n
   return (
     <g transform={`translate(${x} ${y}) rotate(${north / 100})`} data-testid="polnoc">
       <title>Północ</title>
-      <circle r={18} className="fill-white/90 stroke-stone-300" />
+      <circle r={NAKLADKI.polnoc.promien} className="fill-white/90 stroke-stone-300" />
       <path d="M0 -14 L6 4 L0 0 L-6 4 Z" className="fill-stone-800" />
       <text y={14} textAnchor="middle" className="fill-stone-700 text-[9px] font-semibold">
         N
@@ -249,10 +255,23 @@ function StrzalkaPolnocy({ north, x, y }: { north: SetneStopnia; x: number; y: n
 
 function Podzialka({ skala, wysokosc }: { skala: number; wysokosc: number }) {
   const p = podzialka(skala);
-  const y = wysokosc - 16;
+  const { x, dol, wysokosc: h, zapasPoziomy } = NAKLADKI.podzialka;
+  // Linia podziałki 8 px nad dolną krawędzią tła; tło sięga 18 px nad linię.
+  const y = wysokosc - dol - 8;
   return (
-    <g transform={`translate(16 ${y})`} data-testid="podzialka" data-mm={p.dlugosc}>
-      <rect x={-4} y={-18} width={p.px + 8} height={26} rx={3} className="fill-white/85" />
+    <g
+      transform={`translate(${x + zapasPoziomy} ${y})`}
+      data-testid="podzialka"
+      data-mm={p.dlugosc}
+    >
+      <rect
+        x={-zapasPoziomy}
+        y={8 - h}
+        width={p.px + 2 * zapasPoziomy}
+        height={h}
+        rx={3}
+        className="fill-white/85"
+      />
       <path d={`M0 -4 V0 H${p.px} V-4`} className="fill-none stroke-stone-800" strokeWidth={1.5} />
       <text x={p.px / 2} y={-6} textAnchor="middle" className="fill-stone-800 text-[11px]">
         {p.etykieta}
@@ -478,11 +497,24 @@ export function Rzut({
           ) : (
             <Wymiary granica={granica} kamera={kamera} rozmiar={rozmiar} />
           )}
-          <StrzalkaPolnocy north={north} x={rozmiar.szerokosc - 32} y={32} />
+          <StrzalkaPolnocy
+            north={north}
+            x={rozmiar.szerokosc - NAKLADKI.polnoc.odsuniecie}
+            y={NAKLADKI.polnoc.odsuniecie}
+          />
           <Podzialka skala={kamera.skala} wysokosc={rozmiar.wysokosc} />
         </svg>
       )}
-      <div className="absolute right-2 bottom-2 flex flex-col gap-1">
+      {/* Położenie i rozmiar zgodne z NAKLADKI.przyciski (kolizje etykiet). */}
+      <div
+        className="absolute flex flex-col"
+        style={{
+          right: NAKLADKI.przyciski.margines,
+          bottom: NAKLADKI.przyciski.margines,
+          gap: NAKLADKI.przyciski.odstep,
+        }}
+        data-testid="przyciski-rzutu"
+      >
         {[
           { etykieta: 'Przybliż', znak: '+', akcja: () => przyblizO(KROK_PRZYBLIZENIA) },
           { etykieta: 'Oddal', znak: '−', akcja: () => przyblizO(1 / KROK_PRZYBLIZENIA) },
@@ -494,7 +526,8 @@ export function Rzut({
             aria-label={etykieta}
             title={etykieta}
             onClick={akcja}
-            className="h-9 w-9 rounded border border-stone-300 bg-white/95 text-lg leading-none shadow-sm hover:bg-stone-100"
+            style={{ width: NAKLADKI.przyciski.bok, height: NAKLADKI.przyciski.bok }}
+            className="rounded border border-stone-300 bg-white/95 text-lg leading-none shadow-sm hover:bg-stone-100"
           >
             {znak}
           </button>

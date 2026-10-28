@@ -13,8 +13,59 @@ import { przytnijOdcinek } from './przycinanie';
 /**
  * Wymiary i kąty na rzucie (E1-05), w pikselach ekranu. Zasada: **tekst nie nachodzi na
  * linie ani na inne teksty** — każda etykieta ma obrócony prostokąt; etykieta, która przecina
- * bok granicy, linię wymiarową albo inną etykietę, jest ukrywana.
+ * bok granicy, linię wymiarową, inną etykietę albo nakładkę rzutu (strzałkę północy,
+ * podziałkę, przyciski), albo nie mieści się w całości w widoku, jest ukrywana.
  */
+
+/** Położenie nakładek rzutu (px) — wspólne dla rysowania (Rzut.tsx) i kolizji etykiet. */
+export const NAKLADKI = {
+  /** Strzałka północy: środek (szerokość − odsunięcie, odsunięcie), promień. */
+  polnoc: { odsuniecie: 32, promien: 18 },
+  /** Podziałka: lewy dolny róg tła (x od lewej, y od dołu) i wysokość tła. */
+  podzialka: { x: 12, dol: 8, wysokosc: 26, zapasPoziomy: 4 },
+  /** Przyciski przybliżania: odsunięcie od prawego dolnego rogu, bok przycisku, odstęp. */
+  przyciski: { margines: 8, bok: 36, odstep: 4, liczba: 3 },
+} as const;
+
+const prostokatOsiowy = (x0: number, y0: number, x1: number, y1: number): Punkt[] => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+
+/** Prostokąty nakładek rzutu na ekranie; `szerokoscPodzialki` — długość podziałki w px. */
+export function nakladkiRzutu(r: Rozmiar, szerokoscPodzialki: number): Punkt[][] {
+  const { polnoc, podzialka, przyciski } = NAKLADKI;
+  const cx = r.szerokosc - polnoc.odsuniecie;
+  const cy = polnoc.odsuniecie;
+  const wysokoscPrzyciskow =
+    przyciski.liczba * przyciski.bok + (przyciski.liczba - 1) * przyciski.odstep;
+  return [
+    prostokatOsiowy(
+      cx - polnoc.promien,
+      cy - polnoc.promien,
+      cx + polnoc.promien,
+      cy + polnoc.promien,
+    ),
+    prostokatOsiowy(
+      podzialka.x,
+      r.wysokosc - podzialka.dol - podzialka.wysokosc,
+      podzialka.x + szerokoscPodzialki + 2 * podzialka.zapasPoziomy,
+      r.wysokosc - podzialka.dol,
+    ),
+    prostokatOsiowy(
+      r.szerokosc - przyciski.margines - przyciski.bok,
+      r.wysokosc - przyciski.margines - wysokoscPrzyciskow,
+      r.szerokosc - przyciski.margines,
+      r.wysokosc - przyciski.margines,
+    ),
+  ];
+}
+
+/** Czy prostokąt etykiety mieści się w całości w widoku (5. recenzja, D2). */
+const wWidoku = (p: Punkt[], r: Rozmiar) =>
+  p.every(([x, y]) => x >= 0 && y >= 0 && x <= r.szerokosc && y <= r.wysokosc);
 
 /** Odsunięcie linii wymiarowej od boku (px) — na zewnątrz działki. */
 export const ODSUNIECIE_WYMIARU = 22;
@@ -113,11 +164,15 @@ function calyPoza(p: Punkt[], w: Punkt[], b: Boki): boolean {
   );
 }
 
-/** Wymiary boków i kąty narożników z rozstrzygniętą widocznością etykiet. */
+/**
+ * Wymiary boków i kąty narożników z rozstrzygniętą widocznością etykiet. `przeszkody` to
+ * prostokąty ekranu zakryte przez nakładki (nakladkiRzutu) — etykieta na nich jest ukrywana.
+ */
 export function opisyRzutu(
   w: Wielokat,
   k: Kamera,
   r: Rozmiar,
+  przeszkody: readonly Punkt[][] = [],
 ): { wymiary: WymiarBoku[]; katy: KatNaroznika[] } {
   const ekran = w.map((p) => swiatNaEkran(k, r, p));
   const bokiEkranu = boki(ekran);
@@ -204,9 +259,10 @@ export function opisyRzutu(
   // Etykiety nie mogą nachodzić na siebie ani na linie wymiarowe: od najdłuższego boku;
   // każda kolejna, która koliduje z już postawionymi, jest ukrywana.
   const linie = wymiary.filter((x) => x.liniaWidoczna);
-  const postawione: Punkt[][] = [];
+  const postawione: Punkt[][] = [...przeszkody];
   const postaw = (prostokat: Punkt[], wlasnaLinia?: number) => {
     const kolizja =
+      !wWidoku(prostokat, r) ||
       postawione.some((p) => prostokatyNachodza(p, prostokat)) ||
       linie.some(
         (l) => l.indeks !== wlasnaLinia && odcinekPrzecinaProstokat(l.od, l.do, prostokat),
