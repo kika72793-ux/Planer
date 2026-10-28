@@ -718,13 +718,17 @@ export function Rzut({
   const zaznaczonyObiekt = obiekty.find((o) => o.id === zaznaczony) ?? null;
   /** Ostatnie położenie wskaźnika (px) — do odświeżenia podglądu po Shift. */
   const ostatniaPozycja = useRef<Punkt | null>(null);
-  /** Długość wpisywana z klawiatury w trakcie przeciągania (E2-06), np. „1,5”. */
+  /** Długość wpisywana z klawiatury w trakcie przeciągania (E2-06), np. „1,5”, i jej błąd. */
   const [wpis, ustawWpis] = useState<string | null>(null);
+  const [bladWpisu, ustawBladWpisu] = useState<string | null>(null);
+  /** Gest zakończony wpisem (Enter) — do puszczenia przycisku nic się nie przesuwa. */
+  const gestZakonczony = useRef(false);
 
   const anulujGest = () => {
     gestObiektu.current = null;
     ustawPodglad(null);
     ustawWpis(null);
+    ustawBladWpisu(null);
   };
 
   const katWskaznika = (o: { pos: [number, number] }, p: Punkt) =>
@@ -743,6 +747,7 @@ export function Rzut({
     // Narożnik dodaje tylko lewy przycisk (dotyk i pióro też mają button 0); środkowy i prawy
     // mogą przesuwać widok, ale nie rysują.
     const pierwszy = wskazniki.current.size === 1 && e.button === 0;
+    if (pierwszy) gestZakonczony.current = false;
     poczatekGestu.current = pierwszy ? { id: e.pointerId, p, przesuniety: false } : null;
     // Drugi palec (albo inny przycisk) przerywa gest na obiekcie — podgląd znika od razu.
     anulujGest();
@@ -803,12 +808,22 @@ export function Rzut({
   const zatwierdzWpis = (g: Extract<GestObiektu, { rodzaj: 'przesun' }>, tekst: string) => {
     const dl = parsujDlugosc(tekst);
     const p = ostatniaPozycja.current;
-    if (!dl.ok || dl.wartosc <= 0 || !p || !kamera || !rozmiar) return;
+    if (!p || !kamera || !rozmiar) return;
+    // Zły wpis albo nieznany kierunek — gest trwa, a podpowiedź mówi, co poprawić.
+    if (!dl.ok || dl.wartosc <= 0) {
+      ustawBladWpisu(dl.ok ? 'Długość musi być dodatnia' : dl.blad);
+      return;
+    }
     const w = ekranNaSwiat(kamera, rozmiar, p);
     const delta = przesuniecieODlugosc([w[0] - g.start[0], w[1] - g.start[1]], dl.wartosc);
+    if (!delta) {
+      ustawBladWpisu('Najpierw przesuń wskaźnik w kierunku przesunięcia');
+      return;
+    }
     anulujGest();
-    if (!delta || !naOperacje) return;
-    if (obiekty.find((o) => o.id === g.obiekt.id) !== g.obiekt) return;
+    // Do puszczenia przycisku ruch wskaźnika niczego nie przesuwa (ani obiektu, ani widoku).
+    gestZakonczony.current = true;
+    if (!naOperacje || obiekty.find((o) => o.id === g.obiekt.id) !== g.obiekt) return;
     naOperacje(operacjaPrzesuniecia(g.obiekt, delta));
     naZaznacz?.(g.obiekt.id);
   };
@@ -827,11 +842,18 @@ export function Rzut({
         anulujGest();
       } else if (e.key === 'Shift' && ostatniaPozycja.current) {
         ustawPodglad(podgladGestu(g, ostatniaPozycja.current, e.type === 'keydown'));
-      } else if (g.rodzaj === 'przesun' && e.type === 'keydown') {
+      } else if (
+        g.rodzaj === 'przesun' &&
+        e.type === 'keydown' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
         // Wpis długości: cyfry, przecinek/kropka, jednostka; Backspace; Enter przesuwa.
         if (/^[\d.,]$|^[cm ]$/.test(e.key) || (e.key === 'Backspace' && wpis)) {
           e.preventDefault();
           e.stopPropagation();
+          ustawBladWpisu(null);
           ustawWpis((w) =>
             e.key === 'Backspace' ? (w ?? '').slice(0, -1) || null : (w ?? '') + e.key,
           );
@@ -857,7 +879,7 @@ export function Rzut({
     if (rysowanie && kamera && rozmiar && mapa.size <= 1) {
       rysowanie.naKursor(ekranNaSwiat(kamera, rozmiar, teraz), e.shiftKey);
     }
-    if (!poprzedni || !rozmiar) return;
+    if (!poprzedni || !rozmiar || gestZakonczony.current) return;
     const gest = poczatekGestu.current;
     if (gest && gest.id === e.pointerId && !gest.przesuniety) {
       if (Math.hypot(teraz[0] - gest.p[0], teraz[1] - gest.p[1]) < PROG_KLIKNIECIA) return;
@@ -897,6 +919,11 @@ export function Rzut({
 
   const naPuszczenie = (e: PointerEvent<HTMLDivElement>) => {
     wskazniki.current.delete(e.pointerId);
+    if (gestZakonczony.current) {
+      if (wskazniki.current.size === 0) gestZakonczony.current = false;
+      poczatekGestu.current = null;
+      return;
+    }
     const gest = poczatekGestu.current;
     poczatekGestu.current = null;
     const g = gestObiektu.current;
@@ -970,6 +997,7 @@ export function Rzut({
       onPointerCancel={(e) => {
         wskazniki.current.delete(e.pointerId);
         poczatekGestu.current = null;
+        if (wskazniki.current.size === 0) gestZakonczony.current = false;
         anulujGest();
       }}
       onPointerLeave={naWyjscie}
@@ -1031,8 +1059,9 @@ export function Rzut({
               strokeWidth={3}
               className="paint-order-stroke fill-fuchsia-800 stroke-white text-[12px] font-semibold"
               data-testid="wpis-dlugosci"
+              data-blad={bladWpisu ?? undefined}
             >
-              {`${wpis} ↵`}
+              {bladWpisu ? `${wpis} — ${bladWpisu}` : `${wpis} ↵`}
             </text>
           )}
           {!rysowanie && naOperacje && (

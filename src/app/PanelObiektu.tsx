@@ -118,9 +118,15 @@ export function PanelObiektu({
         </div>
         {odleglosc && (
           <PoleDlugosci
-            etykieta="Odległość"
+            // Nazwa boku w etykiecie — czytnik ekranu mówi, od czego jest ta odległość.
+            etykieta={`Odległość od: ${nazwy[bok]?.nazwa ?? `bok ${bok + 1}`}`}
+            etykietaWidoczna={false}
             wartosc={odlegloscDoPokazania(odleglosc.odleglosc)}
-            naZatwierdz={(mm) => wykonaj(operacjaOdlegloscOdBoku(obiekt, granica, bok, mm))}
+            naZatwierdz={(mm) => {
+              // Utrwalamy wybrany bok: po przesunięciu „najbliższy” mógłby się zmienić.
+              naBok(bok);
+              return wykonaj(operacjaOdlegloscOdBoku(obiekt, granica, bok, mm));
+            }}
           />
         )}
       </div>

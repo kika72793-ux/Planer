@@ -342,10 +342,17 @@ się do kierunku najbliższego boku granicy (bok obiektu równoległy lub prosto
 - **Pokazywanie**: w dół do pełnego mm (`odlegloscDoPokazania`), w panelu i na rzucie
   jednakowo — nigdy więcej, niż jest.
 - **Ustawienie** (`operacjaOdlegloscOdBoku`): jedna operacja `move` (ogrodzenie:
-  `setFencePath`) — przesunięcie **prostopadle do boku, w głąb działki**, tak by najbliższy
-  punkt obiektu był od **prostej** boku o zadaną wartość. Dla obiektu naprzeciw boku to ta
-  sama wartość co pomiar; obiekt wysunięty poza koniec boku mierzy się do narożnika granicy,
-  więc pomiar może wyjść większy (panel pokazuje wtedy rzeczywistą odległość). Dla boków
-  osiowych wynik jest dokładny w mm, dla ukośnych ±0,5 mm (zaokrąglenie położenia, ADR-001).
+  `setFencePath`) — przesunięcie **prostopadle do boku, w głąb działki**. Spośród całkowitych
+  przesunięć wokół idealnego wybieramy najbliższe, po którym **pokazana odległość jest
+  dokładnie wpisaną** — rzeczywista jest więc w [wpisana, wpisana + 1 mm), nigdy mniejsza
+  (ważne dla odległości sprawdzanych przez przepisy). Gdy takiego nie ma — obiekt nie leży
+  naprzeciw boku (pomiar idzie do narożnika działki, np. działka w „L”) — operacja zwraca
+  powód przy polu zamiast przesuwać obiekt w złe miejsce.
+- Wybrany w panelu bok utrwala się przy zatwierdzeniu odległości (domyślny „najbliższy”
+  mógłby się zmienić po przesunięciu).
 - **Wpis w trakcie przeciągania**: liczba wpisana podczas gestu i Enter przesuwa obiekt
   dokładnie o tę długość w kierunku ruchu; kierunek bliższy osi niż 5° traktujemy jak oś.
+  Zły wpis albo brak ruchu — podpowiedź przy kursorze, gest trwa; po Enterze do puszczenia
+  przycisku nic się nie przesuwa. Tak odczytujemy zapis planu „zaczynasz pisać liczbę → pole
+  odległości” (długość przesunięcia, nie odległość od granicy — tę wpisuje się w panelu);
+  do potwierdzenia przez właściciela.

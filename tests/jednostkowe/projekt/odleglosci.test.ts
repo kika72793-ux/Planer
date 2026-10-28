@@ -8,7 +8,11 @@ import {
 } from '@/geometria/odcinki';
 import { projektDemo } from '@/projekt/demo';
 import { obiektDomyslny } from '@/projekt/domyslne';
-import { odlegloscOdBoku, operacjaOdlegloscOdBoku } from '@/projekt/odleglosci';
+import {
+  odlegloscDoPokazania,
+  odlegloscOdBoku,
+  operacjaOdlegloscOdBoku,
+} from '@/projekt/odleglosci';
 import { zastosuj } from '@/projekt/operacje';
 import type { Obiekt, Projekt } from '@/projekt/schemat';
 
@@ -69,7 +73,7 @@ describe('odległość obiektu od boku granicy', () => {
     });
   });
 
-  it('działka zgodna z ruchem wskazówek zegara i bok ukośny: przesunięcie w głąb, ±0,5 mm', () => {
+  it('działka zgodna z ruchem wskazówek zegara i bok ukośny: w głąb, od 0 do < 1 mm więcej', () => {
     const zgodnie: [number, number][] = [
       [0, 0],
       [0, 30_000],
@@ -82,12 +86,70 @@ describe('odległość obiektu od boku granicy', () => {
     const op = operacjaOdlegloscOdBoku(g, zgodnie, 1, 3000);
     if (!op.ok || !op.wartosc || op.wartosc.type !== 'move') throw new Error('brak move');
     const nowy = { ...g, pos: op.wartosc.to };
-    expect(
-      Math.abs((odlegloscOdBoku(nowy, zgodnie, 1)?.odleglosc ?? 0) - 3000),
-    ).toBeLessThanOrEqual(0.5);
+    const d = odlegloscOdBoku(nowy, zgodnie, 1)?.odleglosc ?? 0;
+    expect(d).toBeGreaterThanOrEqual(3000);
+    expect(d).toBeLessThan(3001);
     // Bok 0 (x = 0) w obiegu zgodnym: w głąb to +x.
     const op0 = operacjaOdlegloscOdBoku(g, zgodnie, 0, 1000);
     expect(op0.ok && op0.wartosc).toEqual({ type: 'move', id: 'g', to: [1000, 20_000] });
+  });
+});
+
+// Recenzja E2-06 (uwagi 1–2, 10).
+describe('ustawienie odległości: pokazana wartość = wpisana, nigdy mniej', () => {
+  const ukosna: [number, number][] = [
+    [0, 0],
+    [0, 30_000],
+    [20_000, 40_000],
+    [20_000, 0],
+  ];
+
+  it('własność: bok ukośny, dowolne położenie naprzeciw boku i obrót — panel pokaże dokładnie mm', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 6000, max: 11_000 }),
+        fc.integer({ min: 5000, max: 15_000 }),
+        fc.integer({ min: 0, max: 35_999 }),
+        fc.integer({ min: 500, max: 8000 }),
+        (x, y, rot, mm) => {
+          const g = { ...obiektDomyslny('garage', 'g', [x, y]), rot };
+          const op = operacjaOdlegloscOdBoku(g, ukosna, 1, mm);
+          if (!op.ok) return; // obiekt nie naprzeciw boku — powód zamiast złej wartości
+          const nowy = op.wartosc?.type === 'move' ? { ...g, pos: op.wartosc.to } : g;
+          const d = odlegloscOdBoku(nowy, ukosna, 1)?.odleglosc ?? -1;
+          expect(d).toBeGreaterThanOrEqual(mm - 1e-6);
+          expect(odlegloscDoPokazania(d)).toBe(mm);
+        },
+      ),
+      { numRuns: 300 },
+    );
+  });
+
+  it('obiekt poza zasięgiem boku — powód zamiast przesunięcia poza działkę', () => {
+    const g = obiektDomyslny('garage', 'g', [5000, 10_000]);
+    const op = operacjaOdlegloscOdBoku(g, ukosna, 1, 3000);
+    expect(op.ok).toBe(false);
+    if (!op.ok) expect(op.blad).toMatch(/naprzeciw/);
+  });
+
+  it('działka w „L”: bok wewnętrzny, obiekt w drugim ramieniu — powód', () => {
+    const l: [number, number][] = [
+      [0, 0],
+      [30_000, 0],
+      [30_000, 10_000],
+      [10_000, 10_000],
+      [10_000, 30_000],
+      [0, 30_000],
+    ];
+    // Garaż w górnym ramieniu (x 2–5 m, y 20–26 m); bok 2 (y = 10 000, x 10–30 m) jest obok.
+    const g = obiektDomyslny('garage', 'g', [2000, 20_000]);
+    expect(operacjaOdlegloscOdBoku(g, l, 2, 4000).ok).toBe(false);
+  });
+
+  it('pomiar ogrodzenia — od najbliższego punktu linii', () => {
+    const p = obiektDomyslny('fence', 'p', [1000, 2500]);
+    expect(odlegloscOdBoku(p, granica, 0)?.odleglosc).toBe(2500);
+    expect(odlegloscOdBoku(p, granica, 3)?.odleglosc).toBe(1000);
   });
 });
 

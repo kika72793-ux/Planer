@@ -60,6 +60,12 @@ export function odlegloscOdBoku(o: Obiekt, granica: Wielokat, bok: number): Odle
   return najlepszy;
 }
 
+/** Obiekt przesunięty o (dx, dy) mm — do sprawdzenia pomiaru przed operacją. */
+function przesunietyObiekt(o: Obiekt, [dx, dy]: [number, number]): Obiekt {
+  if (maPolozenie(o)) return { ...o, pos: [o.pos[0] + dx, o.pos[1] + dy] };
+  return { ...o, points: o.points.map(([x, y]): [number, number] => [x + dx, y + dy]) };
+}
+
 /** Jednostkowa normalna boku skierowana do wnętrza działki. */
 function normalnaDoWnetrza(granica: Wielokat, [a, b]: [Punkt, Punkt]): Punkt {
   const d = odlegloscPunktow(a, b);
@@ -96,7 +102,26 @@ export function operacjaOdlegloscOdBoku(
   const obecna =
     Math.min(...punkty.map((p) => (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1])) - promien;
   const t = mm - obecna;
-  const przesuniecie: [number, number] = [Math.round(n[0] * t) + 0, Math.round(n[1] * t) + 0];
+  const idealne: Punkt = [n[0] * t, n[1] * t];
+  // Całkowite przesunięcia wokół idealnego (zaokrąglenie w dół/górę każdej składowej): wybieramy
+  // to, po którym pokazana odległość to dokładnie `mm` (nigdy mniej — ADR-016), najbliższe
+  // idealnemu. Brak takiego — obiekt nie leży naprzeciw boku (pomiar idzie do narożnika).
+  const kandydaci: [number, number][] = [];
+  for (const x of new Set([Math.floor(idealne[0]), Math.ceil(idealne[0])]))
+    for (const y of new Set([Math.floor(idealne[1]), Math.ceil(idealne[1])]))
+      kandydaci.push([x + 0, y + 0]);
+  const pasujace = kandydaci
+    .filter((d) => {
+      const pomiar = odlegloscOdBoku(przesunietyObiekt(o, d), granica, bok);
+      return pomiar !== null && odlegloscDoPokazania(pomiar.odleglosc) === mm;
+    })
+    .sort((a, b) => odlegloscPunktow(a, idealne) - odlegloscPunktow(b, idealne));
+  const przesuniecie = pasujace[0];
+  if (!przesuniecie) {
+    return porazka(
+      'Obiekt nie leży naprzeciw tego boku — odległość liczy się do narożnika działki. Przesuń obiekt albo wybierz inny bok.',
+    );
+  }
   if (przesuniecie[0] === 0 && przesuniecie[1] === 0) return sukces(null);
   if (maPolozenie(o)) {
     return sukces({

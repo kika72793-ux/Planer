@@ -15,8 +15,11 @@ async function zapisz(page: Page): Promise<{ tekst: string; projekt: Zapisany }>
   return { tekst, projekt: JSON.parse(tekst) as Zapisany };
 }
 
-async function wpisz(page: Page, etykieta: string, tekst: string) {
-  const pole = panel(page).getByLabel(etykieta, { exact: true });
+/** Pole odległości — etykieta zawiera nazwę wybranego boku („Odległość od: granica …”). */
+const poleOdleglosci = (page: Page) => panel(page).getByLabel(/^Odległość od:/);
+
+async function wpisz(page: Page, etykieta: string | RegExp, tekst: string) {
+  const pole = panel(page).getByLabel(etykieta, { exact: typeof etykieta === 'string' });
   await pole.click();
   await pole.fill(tekst);
   await pole.press('Enter');
@@ -35,9 +38,9 @@ test('kryterium E2-06: dom na 4,00 m od granicy — 4,00 m w 2D i w panelu, w JS
   // Granica południowa (bok 1–2, od drogi) — domyślnie najbliższa? Wybieramy jawnie.
   await panel(page).getByLabel('Odległość od granicy').selectOption('0');
   await expect(page.getByTestId('etykieta-odleglosci')).toHaveText('12,00 m');
-  await wpisz(page, 'Odległość', '4,00');
+  await wpisz(page, /^Odległość od:/, '4,00');
 
-  await expect(panel(page).getByLabel('Odległość', { exact: true })).toHaveValue('4,00 m');
+  await expect(poleOdleglosci(page)).toHaveValue('4,00 m');
   await expect(page.getByTestId('etykieta-odleglosci')).toHaveText('4,00 m');
   await expect(panel(page).getByLabel('Położenie y')).toHaveValue('4,00 m');
 
@@ -56,7 +59,7 @@ test('kryterium E2-06: dom na 4,00 m od granicy — 4,00 m w 2D i w panelu, w JS
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
   await page.getByRole('button', { name: 'dom „dom-1”' }).click();
   await panel(page).getByLabel('Odległość od granicy').selectOption('0');
-  await expect(panel(page).getByLabel('Odległość', { exact: true })).toHaveValue('4,00 m');
+  await expect(poleOdleglosci(page)).toHaveValue('4,00 m');
   await expect(page.getByTestId('etykieta-odleglosci')).toHaveText('4,00 m');
   expect((await zapisz(page)).projekt.objects[0]?.pos).toEqual([5400, 4000]);
 });
@@ -65,13 +68,13 @@ test('wybór boku zmienia odległość w panelu i na rzucie; domyślnie najbliż
   page,
 }) => {
   // Najbliższa jest granica wschodnia lub zachodnia (5,40 m).
-  await expect(panel(page).getByLabel('Odległość', { exact: true })).toHaveValue('5,40 m');
+  await expect(poleOdleglosci(page)).toHaveValue('5,40 m');
   await expect(page.getByTestId('etykieta-odleglosci')).toHaveText('5,40 m');
   await panel(page).getByLabel('Odległość od granicy').selectOption('2');
-  await expect(panel(page).getByLabel('Odległość', { exact: true })).toHaveValue('26,10 m');
+  await expect(poleOdleglosci(page)).toHaveValue('26,10 m');
   await expect(page.getByTestId('etykieta-odleglosci')).toHaveText('26,10 m');
   // Odległość od granicy N = 2,00 m → dom przesuwa się w górę.
-  await wpisz(page, 'Odległość', '2');
+  await wpisz(page, /^Odległość od:/, '2');
   await expect(panel(page).getByLabel('Położenie y')).toHaveValue('36,10 m');
 });
 
@@ -115,5 +118,61 @@ test('wpis długości w trakcie przeciągania: „1,5” + Enter → dokładnie 
   await page.mouse.up();
   const { projekt } = await zapisz(page);
   expect(projekt.objects[0]?.pos).toEqual([6900, 12_000]);
+  expect(projekt.history).toHaveLength(1);
+});
+
+// Recenzja E2-06 (uwaga 3): bok domyślny nie przeskakuje po zatwierdzeniu.
+test('bok domyślny zostaje po zatwierdzeniu odległości (dom nie zmienia boku pod polem)', async ({
+  page,
+}) => {
+  const nazwa = await poleOdleglosci(page).evaluate((e) => e.getAttribute('id'));
+  const etykieta = await page.locator(`label[for="${nazwa}"]`).textContent();
+  await wpisz(page, /^Odległość od:/, '8');
+  await expect(poleOdleglosci(page)).toHaveValue('8,00 m');
+  expect(await page.locator(`label[for="${nazwa}"]`).textContent()).toBe(etykieta);
+  await expect(page.getByTestId('etykieta-odleglosci')).toHaveText('8,00 m');
+});
+
+// Recenzja E2-06 (uwagi 4–5): zły wpis, Ctrl+C, brak ruchu widoku po Enterze.
+test('wpis w trakcie przeciągania: zły wpis daje podpowiedź, Ctrl+C nie dopisuje, po Enterze nic nie jedzie', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'przeciąganie myszą z klawiaturą tylko na komputerze');
+  const box = await page
+    .locator('[data-testid="obiekt"][data-id="dom-1"] [data-testid="obrys-obiektu"]')
+    .boundingBox();
+  if (!box) throw new Error('brak domu');
+  const s = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(s.x, s.y);
+  await page.mouse.down();
+  await page.mouse.move(s.x + 30, s.y, { steps: 4 });
+  await page.keyboard.type('m');
+  await page.keyboard.press('Enter');
+  const wpis = page.getByTestId('wpis-dlugosci');
+  await expect(wpis).toHaveAttribute('data-blad', /.+/);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('2');
+  await page.keyboard.press('ControlOrMeta+c');
+  await expect(wpis).toHaveText('2 ↵');
+  await page.keyboard.press('Enter');
+  const dzialka = await page.getByTestId('dzialka').boundingBox();
+  // Dalszy ruch z wciśniętym przyciskiem nie przesuwa widoku.
+  await page.mouse.move(s.x + 200, s.y + 80, { steps: 5 });
+  expect(await page.getByTestId('dzialka').boundingBox()).toEqual(dzialka);
+  await page.mouse.up();
+  const { projekt } = await zapisz(page);
+  expect(projekt.objects[0]?.pos).toEqual([7400, 12_000]);
+  expect(projekt.history).toHaveLength(1);
+});
+
+test('obiekt nie naprzeciw boku: powód przy polu, projekt bez zmian', async ({ page }) => {
+  // Wiata przy lewej krawędzi działki, granica S — wiata w rogu jest naprzeciw; przesuwamy ją
+  // poza zasięg boku S (x < 0), a potem prosimy o odległość od S.
+  await wpisz(page, 'Położenie x', '-12');
+  await panel(page).getByLabel('Odległość od granicy').selectOption('0');
+  await wpisz(page, /^Odległość od:/, '3');
+  await expect(panel(page).getByRole('alert')).toContainText('naprzeciw');
+  const { projekt } = await zapisz(page);
   expect(projekt.history).toHaveLength(1);
 });

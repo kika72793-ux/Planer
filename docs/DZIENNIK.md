@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · 🟡 E2-06 · ⬜ E2-07 … E2-11    |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ⬜ E2-07 … E2-11    |
 | 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -33,7 +33,22 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
-### 2026-10-28 · E2-06 Wpisywanie odległości z klawiatury — 🟡 (recenzja w toku)
+### 2026-10-28 · E2-06 Wpisywanie odległości z klawiatury — ✅
+
+Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                      | Stan                                                                                   |
+| --------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 1 (ważna) | Bok ukośny: „4,00” dawało 3,999 m                          | ✅ wybór całkowitego przesunięcia z pokazaną wartością = wpisanej; własność fast-check |
+| 2 (ważna) | Obiekt poza zasięgiem boku / działka w „L” — złe położenie | ✅ powód przy polu („nie leży naprzeciw tego boku”), projekt bez zmian; testy          |
+| 3 (ważna) | Domyślny bok przeskakiwał po zatwierdzeniu                 | ✅ bok utrwalany przy zatwierdzeniu; e2e                                               |
+| 4         | Ctrl/Cmd+litera dopisywała znak do wpisu                   | ✅ modyfikatory pomijane; e2e                                                          |
+| 5         | Enter: zły wpis bez informacji; po Enterze widok jechał    | ✅ podpowiedź przy kursorze, gest trwa; po Enterze nic się nie przesuwa; e2e           |
+| 6         | Interpretacja „zaczynasz pisać liczbę → pole odległości”   | opisane w ADR-016 — **do potwierdzenia przez właściciela**                             |
+| 7         | Pomocnik testów po cichu zaznaczał dom przy każdej asercji | ✅ ponowne zaznaczenie tylko po odświeżeniu/wczytaniu; cofnij/ponów — zwykłe asercje   |
+| 8         | Etykieta pola odległości bez nazwy boku                    | ✅ „Odległość od: granica …” (dla czytników ekranu)                                    |
+| 9         | Komentarz w `sciany.ts` oddzielony pustą linią             | ✅                                                                                     |
+| 10        | Brak testu pomiaru ogrodzenia                              | ✅                                                                                     |
 
 - `src/projekt/odleglosci.ts` (ADR-016): odległość obiektu od boku granicy (do odcinka; koło
   dokładnie) i operacja jej ustawienia (przesunięcie prostopadle w głąb działki).

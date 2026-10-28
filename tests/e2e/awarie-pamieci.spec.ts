@@ -2,27 +2,30 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Awarie IndexedDB symulowane w przeglądarce przed startem aplikacji (addInitScript).
 
-/**
- * Pole „Położenie x” domu w panelu obiektu (E2-06). Zaznaczenie znika po odświeżeniu
- * i wczytaniu pliku, więc przed użyciem zaznaczamy dom z listy obiektów.
- */
-async function poleX(page: Page) {
-  const pole = page.getByTestId('panel-obiektu').getByLabel('Położenie x');
-  if (!(await pole.isVisible())) await page.getByRole('button', { name: 'dom „dom-1”' }).click();
-  return pole;
+/** Pole „Położenie x” domu w panelu zaznaczonego obiektu (E2-06). */
+const poleX = (page: Page) => page.getByTestId('panel-obiektu').getByLabel('Położenie x');
+
+/** Zaznacza dom z listy obiektów (zaznaczenie znika po odświeżeniu i wczytaniu projektu). */
+async function zaznaczDom(page: Page) {
+  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
 }
 
-/** Wartość pola x — z ponawianiem, bo wczytanie projektu w tle zdejmuje zaznaczenie. */
-async function oczekujX(page: Page, wartosc: string) {
+/**
+ * Po odświeżeniu, wczytaniu pliku albo przywróceniu wersji: ponownie zaznacza dom i sprawdza x.
+ * Ponawianie (toPass), bo wczytanie kończy się w tle i dopiero wtedy zdejmuje zaznaczenie.
+ * Tylko w tych miejscach — gdzie indziej zaznaczenie musi zostać (zwykłe asercje).
+ */
+async function poWczytaniuX(page: Page, wartosc: string) {
   await expect(async () => {
-    await expect(await poleX(page)).toHaveValue(wartosc, { timeout: 500 });
+    if (!(await poleX(page).isVisible())) await zaznaczDom(page);
+    await expect(poleX(page)).toHaveValue(wartosc, { timeout: 500 });
   }).toPass();
 }
 
 async function wpiszX(page: Page, tekst: string) {
-  await (await poleX(page)).click();
-  await (await poleX(page)).fill(tekst);
-  await (await poleX(page)).press('Enter');
+  await poleX(page).click();
+  await poleX(page).fill(tekst);
+  await poleX(page).press('Enter');
 }
 
 const PLIK_DEMO = 'tests/wzorcowe/demo-20x48.planer.json';
@@ -37,6 +40,7 @@ test.describe('kopia przed podmianą projektu się nie udaje (brak miejsca na mi
       };
     });
     await page.goto('/');
+    await zaznaczDom(page);
     await wpiszX(page, '3,00');
   });
 
@@ -47,13 +51,13 @@ test.describe('kopia przed podmianą projektu się nie udaje (brak miejsca na mi
     });
     await page.getByTestId('wybor-pliku').setInputFiles(PLIK_DEMO);
     await page.waitForTimeout(300);
-    await oczekujX(page, '3,00 m');
+    await expect(poleX(page)).toHaveValue('3,00 m');
   });
 
   test('zgoda: projekt zastąpiony, bez obietnicy kopii', async ({ page }) => {
     page.once('dialog', (d) => void d.accept());
     await page.getByTestId('wybor-pliku').setInputFiles(PLIK_DEMO);
-    await oczekujX(page, '5,40 m');
+    await poWczytaniuX(page, '5,40 m');
     const komunikat = page.locator('main').getByRole('status');
     await expect(komunikat).toContainText('Otwarto plik');
     await expect(komunikat).not.toContainText('historii wersji');
@@ -71,6 +75,7 @@ test('nieudany odczyt pamięci na starcie: demo, komunikat i wyłączony autozap
   await page.goto('/');
   await expect(page.locator('main').getByRole('status')).toContainText('autozapis jest wyłączony');
   await expect(page.locator('footer').getByRole('status')).toContainText('Autozapis wyłączony');
+  await zaznaczDom(page);
   await wpiszX(page, '4,00');
   await expect(page.locator('footer').getByRole('status')).toContainText('Autozapis wyłączony');
 });
@@ -79,7 +84,8 @@ test('zmiana tuż przed przeładowaniem nie ginie (zapis przy zamykaniu strony)'
   page,
 }) => {
   await page.goto('/');
+  await zaznaczDom(page);
   await wpiszX(page, '4,00');
   await page.reload();
-  await oczekujX(page, '4,00 m');
+  await poWczytaniuX(page, '4,00 m');
 });
