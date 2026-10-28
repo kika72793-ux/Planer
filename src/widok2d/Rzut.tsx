@@ -341,8 +341,12 @@ export function Rzut({
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pozycja(e);
     wskazniki.current.set(e.pointerId, p);
+    // Narożnik dodaje tylko lewy przycisk (dotyk i pióro też mają button 0); środkowy i prawy
+    // mogą przesuwać widok, ale nie rysują.
     poczatekGestu.current =
-      wskazniki.current.size === 1 ? { id: e.pointerId, p, przesuniety: false } : null;
+      wskazniki.current.size === 1 && e.button === 0
+        ? { id: e.pointerId, p, przesuniety: false }
+        : null;
   };
 
   const naRuch = (e: PointerEvent<HTMLDivElement>) => {

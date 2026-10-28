@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Punkt } from '@/geometria/odcinki';
 import { sukces } from '@/wspolne/wynik';
 import {
+  dodajKlik,
   dodajWpis,
   kierunekOdcinka,
   parsujWpis,
@@ -11,12 +12,12 @@ import {
   type Wpis,
 } from '@/widok2d/rysowanie';
 
-function narysuj(wpisy: string[], kursor: Punkt | null = null): Punkt[] {
+function narysuj(wpisy: string[]): Punkt[] {
   let punkty: Punkt[] = [];
   for (const t of wpisy) {
     const wpis = parsujWpis(t);
     if (!wpis.ok) throw new Error(wpis.blad);
-    const w = dodajWpis(punkty, wpis.wartosc, kursor);
+    const w = dodajWpis(punkty, wpis.wartosc);
     if (!w.ok) throw new Error(w.blad);
     punkty = w.wartosc;
   }
@@ -65,19 +66,48 @@ describe('rysowanie z klawiatury', () => {
     );
   });
 
-  it('bok bez kąta idzie w kierunku kursora', () => {
-    expect(narysuj(['1;1', '5'], [1000, 9000])).toEqual([
-      [1000, 1000],
-      [1000, 6000],
-    ]);
-    expect(narysuj(['1;1', '2'], null)).toEqual([
+  // 5. recenzja (W5): kierunek nie zależy od kursora (przy wpisywaniu jest poza rzutem).
+  it('bok bez kąta: pierwszy w prawo, kolejne skręcają o 90° w lewo', () => {
+    expect(narysuj(['1;1', '2'])).toEqual([
       [1000, 1000],
       [3000, 1000],
     ]);
+    const kwadrat = narysuj(['0;0', '15', '15', '15']);
+    expect(kwadrat).toEqual([
+      [0, 0],
+      [15_000, 0],
+      [15_000, 15_000],
+      [0, 15_000],
+    ]);
+    expect(zakonczRysowanie(kwadrat).ok).toBe(true);
+    // Po boku z kątem 180° (w lewo) skręt w lewo to w dół.
+    expect(narysuj(['5;5', '2<180', '3']).at(-1)).toEqual([3000, 2000]);
+  });
+
+  // 5. recenzja (D4): powtórzony narożnik.
+  it('ten sam narożnik drugi raz: kliknięcie nic nie dodaje, wpis daje powód', () => {
+    expect(dodajKlik([[0, 0]], [0, 0])).toEqual([[0, 0]]);
+    expect(dodajKlik([[0, 0]], [50, 0])).toEqual([
+      [0, 0],
+      [50, 0],
+    ]);
+    // Zamknięcie kliknięciem w pierwszy narożnik jest dozwolone.
+    expect(
+      dodajKlik(
+        [
+          [0, 0],
+          [50, 0],
+          [0, 50],
+        ],
+        [0, 0],
+      ),
+    ).toHaveLength(4);
+    const w = dodajWpis([[1000, 1000]], { typ: 'punkt', punkt: [1000, 1000] });
+    expect(w).toEqual({ ok: false, blad: 'To jest już ostatni narożnik' });
   });
 
   it('bok jako pierwszy wpis — błąd', () => {
-    const w = dodajWpis([], { typ: 'bok', dlugosc: 1000, kat: 0 }, null);
+    const w = dodajWpis([], { typ: 'bok', dlugosc: 1000, kat: 0 });
     expect(w.ok).toBe(false);
   });
 

@@ -157,10 +157,23 @@ export function App({
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
   const wyborPliku = useRef<HTMLInputElement>(null);
 
+  const rysuje = rysowanie !== null;
   useEffect(() => {
     const naKlawisz = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || czyPoleTekstowe(e.target)) return;
+      if (czyPoleTekstowe(e.target)) return;
       const klawisz = e.key.toLowerCase();
+      const ctrl = e.ctrlKey || e.metaKey;
+      if (rysuje) {
+        // W trybie rysowania: Escape anuluje, Ctrl+Z cofa narożnik, a ponawianie zmian
+        // projektu jest wstrzymane — granica nie zmienia się pod rysunkiem.
+        if (klawisz === 'escape') ustawRysowanie(null);
+        else if (ctrl && klawisz === 'z' && !e.shiftKey)
+          ustawRysowanie((s) => s && { ...s, punkty: s.punkty.slice(0, -1) });
+        else if (!(ctrl && (klawisz === 'z' || klawisz === 'y'))) return;
+        e.preventDefault();
+        return;
+      }
+      if (!ctrl) return;
       if (klawisz === 'z' && !e.shiftKey) magazyn.getState().cofnij();
       else if ((klawisz === 'z' && e.shiftKey) || klawisz === 'y') magazyn.getState().ponow();
       else return;
@@ -168,7 +181,7 @@ export function App({
     };
     window.addEventListener('keydown', naKlawisz);
     return () => window.removeEventListener('keydown', naKlawisz);
-  }, [magazyn]);
+  }, [magazyn, rysuje]);
 
   /**
    * Podmienia projekt, zostawiając kopię obecnego w historii wersji. Gdy kopii nie da się

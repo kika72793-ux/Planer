@@ -3,6 +3,7 @@ import type { Punkt } from '@/geometria/odcinki';
 import { formatujM } from '@/wspolne/jednostki';
 import { utworzMigawke } from '@/zapis/autozapis';
 import {
+  dodajKlik,
   dodajWpis,
   KROK_PRZYCIAGANIA,
   KROK_PRZYCIAGANIA_DOKLADNY,
@@ -29,7 +30,7 @@ export function trybRysowania(
     punkty: stan.punkty,
     kursor: stan.kursor,
     naKlik: (p, dokladnie) =>
-      ustaw((s) => s && { ...s, punkty: [...s.punkty, przyciagnij(p, krok(dokladnie))] }),
+      ustaw((s) => s && { ...s, punkty: dodajKlik(s.punkty, przyciagnij(p, krok(dokladnie))) }),
     naKursor: (p, dokladnie) =>
       ustaw((s) => s && { ...s, kursor: p && przyciagnij(p, krok(dokladnie)) }),
   };
@@ -58,7 +59,7 @@ export function PanelRysowania({
       ustawBlad(wpis.blad);
       return;
     }
-    const wynik = dodajWpis(stan.punkty, wpis.wartosc, stan.kursor);
+    const wynik = dodajWpis(stan.punkty, wpis.wartosc);
     if (!wynik.ok) {
       ustawBlad(wynik.blad);
       return;
@@ -109,8 +110,9 @@ export function PanelRysowania({
       <h2 className="mb-1 font-semibold">Rysowanie granicy</h2>
       <p className="mb-3 text-sm">
         Klikaj narożniki na rzucie (przyciąganie 5 cm, z Shiftem 1 cm) albo wpisuj: punkt{' '}
-        <code>x;y</code>, bok <code>15</code> (w stronę kursora) lub <code>15&lt;90</code> (kąt od
-        osi x, przeciwnie do zegara). Enter dodaje wpis.
+        <code>x;y</code>, bok <code>15&lt;90</code> (kąt od osi x, przeciwnie do zegara: 0 — w
+        prawo, 90 — w górę) albo samo <code>15</code> (skręt o 90° w lewo od poprzedniego boku,
+        pierwszy w prawo). Enter dodaje wpis, Enter na pustym polu kończy granicę.
       </p>
       <p className="mb-2 text-sm" data-testid="liczba-punktow">
         Narożniki: {stan.punkty.length}
@@ -133,7 +135,24 @@ export function PanelRysowania({
                 if (tekst.trim() === '' && stan.punkty.length >= 3) void zakoncz();
                 else dodaj();
               }
-              if (e.key === 'Escape') ustaw(() => null);
+              // Escape: najpierw czyści wpis, dopiero na pustym polu anuluje rysowanie.
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                if (tekst !== '' || blad !== null) {
+                  ustawTekst('');
+                  ustawBlad(null);
+                } else ustaw(() => null);
+              }
+              // Ctrl+Z na pustym polu cofa ostatni narożnik (w tekście działa zwykłe cofanie).
+              if (
+                (e.ctrlKey || e.metaKey) &&
+                e.key.toLowerCase() === 'z' &&
+                !e.shiftKey &&
+                tekst === ''
+              ) {
+                e.preventDefault();
+                ustaw((s) => s && { ...s, punkty: s.punkty.slice(0, -1) });
+              }
             }}
           />
         </div>

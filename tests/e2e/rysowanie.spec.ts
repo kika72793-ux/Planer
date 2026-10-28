@@ -104,3 +104,34 @@ test('błędny wpis daje komunikat', async ({ page }) => {
   await wpisz(page, 'abc');
   await expect(page.getByRole('alert')).toBeVisible();
 });
+
+// 5. recenzja (D3, D5).
+test('prawy przycisk myszy nie dodaje narożnika', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'prawy przycisk tylko na komputerze');
+  const rzut = await page.getByTestId('rzut').boundingBox();
+  if (!rzut) throw new Error('brak rzutu');
+  await page.mouse.click(rzut.x + 100, rzut.y + 100, { button: 'right' });
+  await page.mouse.click(rzut.x + 120, rzut.y + 100, { button: 'middle' });
+  await expect(page.getByTestId('liczba-punktow')).toContainText('Narożniki: 0');
+});
+
+test('Escape czyści wpis, drugi Escape anuluje; Ctrl+Z cofa narożnik, nie projekt', async ({
+  page,
+}) => {
+  await wpisz(page, '0;0', '5<0');
+  await expect(page.getByTestId('liczba-punktow')).toContainText('Narożniki: 2');
+  await wpis(page).press('ControlOrMeta+z');
+  await expect(page.getByTestId('liczba-punktow')).toContainText('Narożniki: 1');
+  await wpis(page).fill('abc');
+  await wpis(page).press('Escape');
+  await expect(wpis(page)).toHaveValue('');
+  await expect(page.getByRole('region', { name: 'Rysowanie granicy' })).toBeVisible();
+  // Ctrl+Z poza polem tekstowym (fokus na rzucie) też cofa narożnik.
+  await page.getByTestId('rzut').focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(page.getByTestId('liczba-punktow')).toContainText('Narożniki: 0');
+  await expect(page.getByTestId('pole-dzialki')).toHaveText('pole 1000,48 m²');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'Rysowanie granicy' })).toHaveCount(0);
+  await expect(page.getByTestId('pole-dzialki')).toHaveText('pole 1000,48 m²');
+});

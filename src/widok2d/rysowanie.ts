@@ -27,7 +27,8 @@ export function przyciagnij(p: Punkt, krok: Mm): Punkt {
  * - „x;y” — punkt bezwzględny (metry, jak w polach długości: „12,5;3” albo „1250 cm;300 cm”);
  * - „długość<kąt” — bok od ostatniego punktu w kierunku `kąt` (stopnie od osi x, przeciwnie
  *   do ruchu wskazówek zegara: 0 = w prawo, 90 = w górę);
- * - „długość” — bok w bieżącym kierunku (kursora).
+ * - „długość” — bok skręcający o 90° w lewo względem poprzedniego (pierwszy bok — w prawo),
+ *   więc cztery wpisy „15” dają kwadrat obiegany przeciwnie do zegara.
  */
 export function parsujWpis(tekst: string): Wynik<Wpis> {
   const t = tekst.trim();
@@ -75,18 +76,36 @@ export function punktWKierunku(od: Punkt, dlugosc: Mm, kat: SetneStopnia): Punkt
 }
 
 /**
- * Dodaje wpis do rysowanej granicy. Bok bez kąta idzie w kierunku `kursor` (od ostatniego
- * punktu); pierwszy wpis musi być punktem.
+ * Kierunek boku wpisanego bez kąta: 90° w lewo od poprzedniego boku, a dla pierwszego — 0°
+ * (w prawo). Nie zależy od kursora: przy wpisywaniu kursor jest poza rzutem (na telefonie
+ * nie ma go wcale), więc kierunek „w stronę kursora” byłby przypadkowy.
  */
-export function dodajWpis(
-  punkty: readonly Punkt[],
-  wpis: Wpis,
-  kursor: Punkt | null,
-): Wynik<Punkt[]> {
-  if (wpis.typ === 'punkt') return sukces([...punkty, wpis.punkt]);
+export function kierunekDomyslny(punkty: readonly Punkt[]): SetneStopnia {
+  const a = punkty.at(-2);
+  const b = punkty.at(-1);
+  if (!a || !b) return 0;
+  return (kierunekOdcinka(a, b) + 9000) % 36_000;
+}
+
+const czyTenSam = (a: Punkt | undefined, b: Punkt) => !!a && a[0] === b[0] && a[1] === b[1];
+
+/**
+ * Dodaje narożnik kliknięty na rzucie. Kliknięcie w miejsce ostatniego narożnika (np. podwójne
+ * kliknięcie, przyciągnięte do tego samego punktu siatki) niczego nie dodaje.
+ */
+export function dodajKlik(punkty: readonly Punkt[], punkt: Punkt): Punkt[] {
+  return czyTenSam(punkty.at(-1), punkt) ? [...punkty] : [...punkty, punkt];
+}
+
+/** Dodaje wpis do rysowanej granicy; pierwszy wpis musi być punktem. */
+export function dodajWpis(punkty: readonly Punkt[], wpis: Wpis): Wynik<Punkt[]> {
   const ostatni = punkty.at(-1);
+  if (wpis.typ === 'punkt') {
+    if (czyTenSam(ostatni, wpis.punkt)) return porazka('To jest już ostatni narożnik');
+    return sukces([...punkty, wpis.punkt]);
+  }
   if (!ostatni) return porazka('Najpierw wskaż pierwszy narożnik (kliknij albo wpisz x;y)');
-  const kat = wpis.kat ?? (kursor ? kierunekOdcinka(ostatni, kursor) : 0);
+  const kat = wpis.kat ?? kierunekDomyslny(punkty);
   return sukces([...punkty, punktWKierunku(ostatni, wpis.dlugosc, kat)]);
 }
 
