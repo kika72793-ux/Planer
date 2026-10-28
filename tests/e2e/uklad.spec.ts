@@ -86,3 +86,18 @@ test('podgląd 3D zaznaczony jako niedostępny do etapu 3', async ({ page }) => 
   await expect(page.getByRole('button', { name: '2D' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: '3D' })).toBeDisabled();
 });
+
+// Pola wierzchołków w panelu (28rem) nie mogą na siebie nachodzić — kolumny zależały od
+// szerokości okna, nie panelu (znalezione przy E2-04).
+test('panel działki: etykiety pól wierzchołka mieszczą się w swoich kolumnach', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const etykiety = page.getByTestId('wierzcholek-1').locator('label');
+  await expect(etykiety).toHaveCount(4);
+  // Tekst szerszy niż kolumna wystaje na sąsiednie pole (scrollWidth > clientWidth).
+  const wystaja = await etykiety.evaluateAll((els) =>
+    els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+  );
+  expect(wystaja).toEqual([]);
+});

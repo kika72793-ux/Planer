@@ -90,7 +90,7 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
           return (
             <li
               key={i}
-              className="grid grid-cols-2 gap-2 rounded border border-stone-100 p-2 sm:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
+              className="grid grid-cols-2 gap-2 rounded border border-stone-100 p-2"
               data-testid={`wierzcholek-${nr}`}
             >
               <PoleDlugosci
@@ -117,7 +117,7 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
                 wartosc={Math.round(dlugosci[i] ?? 0)}
                 naZatwierdz={(mm) => wykonaj(operacjaDlugosciBoku(dzialka, i, mm))}
               />
-              <div className="col-span-2 flex items-end gap-1 sm:col-span-1">
+              <div className="col-span-2 flex items-end gap-1">
                 <button
                   type="button"
                   className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100"
