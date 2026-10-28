@@ -81,6 +81,13 @@ function sprawdzOdniesienia(projekt: Projekt, op: Operacja): BladOperacji | null
           };
     case 'setBoundary':
       return null;
+    case 'setRoad':
+      return op.edge === null || op.edge < projekt.site.boundary.length
+        ? null
+        : {
+            kod: 'brak-wierzcholka',
+            komunikaty: [`Granica ma ${projekt.site.boundary.length} boków`],
+          };
     default:
       return obiekt(op.id)
         ? null
@@ -165,10 +172,13 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: Operacja): void {
     }
     case 'setBoundary':
       draft.site.boundary = op.boundary;
-      // Nowa granica może mieć mniej boków — wskazanie drogi przestaje wtedy mieć sens.
-      if (draft.site.road && draft.site.road.edge >= op.boundary.length) {
-        delete draft.site.road;
-      }
+      // Boki nowej granicy nie odpowiadają starym (inna liczba, kolejność, położenie), więc
+      // stare wskazanie drogi wskazywałoby przypadkowy bok — użytkownik wskazuje go od nowa.
+      delete draft.site.road;
+      return;
+    case 'setRoad':
+      if (op.edge === null) delete draft.site.road;
+      else draft.site.road = { edge: op.edge };
       return;
   }
 }

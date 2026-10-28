@@ -40,6 +40,16 @@ test('kryterium E1-07: prostokąt 15,00 × 30,00 m z klawiatury ma dokładne war
     [15000, 30000],
     [0, 30000],
   ]);
+  // 5. recenzja (W4): stary bok drogi nie wskazuje przypadkowego boku nowej granicy.
+  await expect(page.getByLabel('Bok od drogi')).toHaveValue('');
+  await page.getByLabel('Bok od drogi').selectOption({ label: 'Bok 1–2 (granica południowa)' });
+  await expect(page.getByLabel('Bok 1–2 (granica od drogi)')).toBeVisible();
+  // 5. recenzja (W3): przed zastąpieniem granicy powstała migawka.
+  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
+    'przed narysowaniem nowej granicy',
+  );
+  await page.getByRole('button', { name: 'Cofnij' }).click();
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(page.getByTestId('pole-dzialki')).toHaveText('pole 1000,48 m²');
 });

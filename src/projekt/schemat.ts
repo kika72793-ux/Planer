@@ -20,7 +20,7 @@ z.config(z.locales.pl());
 /**
  * Historia wersji schematu (migracje: src/zapis/migracje.ts):
  * - 1 — długości w mm, kąty w setnych stopnia;
- * - 2 — w historii mogą wystąpić operacje insertVertex i removeVertex (E1-06).
+ * - 2 — w historii mogą wystąpić operacje insertVertex, removeVertex (E1-06) i setRoad (E1-07).
  */
 export const WERSJA_SCHEMATU = 2;
 
@@ -219,10 +219,13 @@ export const OperacjaSchemat = z.discriminatedUnion('type', [
   }),
   /** Usuwa wierzchołek (scala dwa sąsiednie boki); granica musi zachować 3 wierzchołki. */
   z.strictObject({ type: z.literal('removeVertex'), index: z.int().nonnegative() }),
+  /** Nowa granica; wskazanie drogi znika — boki nowej granicy nie odpowiadają starym. */
   z.strictObject({
     type: z.literal('setBoundary'),
     boundary: z.array(PunktSchemat).min(3),
   }),
+  /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
+  z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
 ]);
 
 export const WpisHistoriiSchemat = z.strictObject({

@@ -88,7 +88,7 @@ function z0na1(dane: Dane): Dane {
 }
 
 /**
- * Wersja 1 — jak 2, ale bez operacji insertVertex/removeVertex w historii. Plik wersji 1 jest
+ * Wersja 1 — jak 2, ale bez operacji insertVertex/removeVertex/setRoad w historii. Plik wersji 1 jest
  * więc poprawnym plikiem wersji 2; zmienia się tylko numer — tak, by starsza aplikacja nie
  * próbowała wczytać historii z operacjami, których nie zna (zgłosi „nowsza-wersja”).
  */

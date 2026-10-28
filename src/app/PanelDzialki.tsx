@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { opisyBokow } from '@/geometria/kierunki';
 import { dlugosciBokow, katyWewnetrzne } from '@/geometria/wielokat';
 import {
@@ -28,6 +29,10 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
   const dlugosci = dlugosciBokow(granica);
   const katy = katyWewnetrzne(granica);
   const nazwy = opisyBokow(granica, dzialka.north, dzialka.road?.edge);
+  // Nazwy kierunkowe (bez drogi) do listy wyboru boku od drogi.
+  const kierunkowe = opisyBokow(granica, dzialka.north);
+  const idDrogi = useId();
+  const [bladDrogi, ustawBladDrogi] = useState<string | null>(null);
 
   /** Wykonuje operację; zwraca powód odrzucenia albo null. */
   const wykonaj = (op: Wynik<Operacja>): string | null => {
@@ -48,6 +53,38 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
         >
           Narysuj granicę od nowa
         </button>
+      </div>
+      <div className="mb-3 flex flex-col gap-1">
+        <label htmlFor={idDrogi} className="text-sm">
+          Bok od drogi
+        </label>
+        <select
+          id={idDrogi}
+          className="rounded border border-stone-300 bg-white px-2 py-1"
+          value={dzialka.road?.edge ?? ''}
+          aria-invalid={bladDrogi !== null}
+          onChange={(e) => {
+            const v = e.target.value;
+            ustawBladDrogi(
+              wykonaj({
+                ok: true,
+                wartosc: { type: 'setRoad', edge: v === '' ? null : Number(v) },
+              }),
+            );
+          }}
+        >
+          <option value="">nie wskazano</option>
+          {kierunkowe.map((o) => (
+            <option key={o.indeks} value={o.indeks}>
+              {`Bok ${o.indeks + 1}–${((o.indeks + 1) % n) + 1} (${o.nazwa})`}
+            </option>
+          ))}
+        </select>
+        {bladDrogi && (
+          <p role="alert" className="text-sm text-red-700">
+            {bladDrogi}
+          </p>
+        )}
       </div>
       <ol className="flex flex-col gap-3">
         {granica.map((p, i) => {

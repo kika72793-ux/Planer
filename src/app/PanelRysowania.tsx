@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { Punkt } from '@/geometria/odcinki';
 import { formatujM } from '@/wspolne/jednostki';
+import { utworzMigawke } from '@/zapis/autozapis';
 import {
   dodajWpis,
   KROK_PRZYCIAGANIA,
@@ -37,6 +38,7 @@ export function trybRysowania(
 /**
  * Panel rysowania granicy (E1-07): wpisy z klawiatury („x;y”, „długość”, „długość<kąt”),
  * cofnięcie punktu, zakończenie (jedna operacja setBoundary — można ją cofnąć) i anulowanie.
+ * Przed zastąpieniem granicy tworzymy migawkę projektu (CLAUDE.md: akcja nadpisująca projekt).
  */
 export function PanelRysowania({
   stan,
@@ -66,10 +68,27 @@ export function PanelRysowania({
     ustawBlad(null);
   };
 
-  const zakoncz = () => {
+  const [zapisuje, ustawZapisuje] = useState(false);
+
+  const zakoncz = async () => {
     const granica = zakonczRysowanie(stan.punkty);
     if (!granica.ok) {
       ustawBlad(granica.blad);
+      return;
+    }
+    ustawZapisuje(true);
+    const kopia = await utworzMigawke(
+      magazyn.getState().historia.projekt,
+      'przed-rysowaniem-granicy',
+    );
+    ustawZapisuje(false);
+    if (
+      !kopia.ok &&
+      !window.confirm(
+        `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
+          'Nową granicę można cofnąć (Cofnij), ale kopii w historii wersji nie będzie. Kontynuować?',
+      )
+    ) {
       return;
     }
     if (!magazyn.getState().wykonaj({ type: 'setBoundary', boundary: granica.wartosc })) {
@@ -111,7 +130,7 @@ export function PanelRysowania({
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
-                if (tekst.trim() === '' && stan.punkty.length >= 3) zakoncz();
+                if (tekst.trim() === '' && stan.punkty.length >= 3) void zakoncz();
                 else dodaj();
               }
               if (e.key === 'Escape') ustaw(() => null);
@@ -129,8 +148,8 @@ export function PanelRysowania({
         <button
           type="button"
           className="rounded border border-sky-700 bg-sky-700 px-3 py-1.5 text-sm text-white disabled:opacity-40"
-          disabled={stan.punkty.length < 3}
-          onClick={zakoncz}
+          disabled={stan.punkty.length < 3 || zapisuje}
+          onClick={() => void zakoncz()}
         >
           Zakończ granicę
         </button>

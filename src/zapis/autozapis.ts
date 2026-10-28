@@ -27,6 +27,7 @@ export type PowodMigawki =
   | 'przed-przywroceniem'
   | 'przed-migracja'
   | 'przed-importem'
+  | 'przed-rysowaniem-granicy'
   | 'uszkodzony-autozapis'
   | 'konflikt-kart';
 

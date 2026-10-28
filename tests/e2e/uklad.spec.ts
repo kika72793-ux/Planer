@@ -62,6 +62,8 @@ test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', as
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Narysuj granicę od nowa' })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Bok od drogi')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByLabel('Wierzchołek 1: x')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Wierzchołek 1: y')).toBeFocused();

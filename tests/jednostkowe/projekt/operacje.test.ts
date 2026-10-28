@@ -96,19 +96,34 @@ describe('zastosuj', () => {
     ]);
   });
 
-  it('setBoundary: usuwa wskazanie drogi, gdy nowa granica nie ma takiego boku', () => {
-    let p = ok(projektDemo(), { type: 'setVertex', index: 0, point: [0, 0] });
-    p = { ...p, site: { ...p.site, road: { edge: 3 } } };
+  it('setBoundary: zawsze usuwa wskazanie drogi (boki nowej granicy nie odpowiadają starym)', () => {
     const trojkat = [
       [0, 0],
       [20000, 0],
       [0, 30000],
     ];
-    const t = ok(p, { type: 'setBoundary', boundary: trojkat });
+    const t = ok(projektDemo(), { type: 'setBoundary', boundary: trojkat });
     expect(t.site.boundary).toEqual(trojkat);
     expect(t.site.road).toBeUndefined();
-    const z = ok(projektDemo(), { type: 'setBoundary', boundary: trojkat });
-    expect(z.site.road).toEqual({ edge: 0 });
+    // Ta sama liczba boków, ale obrócona kolejność — droga 0 wskazywałaby inny bok.
+    const obrocona = [
+      [20800, 0],
+      [20800, 48100],
+      [0, 48100],
+      [0, 0],
+    ];
+    expect(
+      ok(projektDemo(), { type: 'setBoundary', boundary: obrocona }).site.road,
+    ).toBeUndefined();
+  });
+
+  it('setRoad: wskazuje bok od drogi albo usuwa wskazanie', () => {
+    expect(ok(projektDemo(), { type: 'setRoad', edge: 2 }).site.road).toEqual({ edge: 2 });
+    expect(ok(projektDemo(), { type: 'setRoad', edge: null }).site.road).toBeUndefined();
+    const bez = ok(projektDemo(), { type: 'setRoad', edge: null });
+    expect(ok(bez, { type: 'setRoad', edge: 3 }).site.road).toEqual({ edge: 3 });
+    const zly = zastosuj(projektDemo(), { type: 'setRoad', edge: 4 });
+    expect(!zly.ok && zly.blad.kod).toBe('brak-wierzcholka');
   });
 
   describe('błędy — projekt pozostaje bez zmian', () => {

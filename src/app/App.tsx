@@ -32,6 +32,7 @@ const OPIS_POWODU: Record<PowodMigawki, string> = {
   'przed-przywroceniem': 'przed przywróceniem wersji',
   'przed-migracja': 'sprzed aktualizacji aplikacji',
   'przed-importem': 'przed importem działki',
+  'przed-rysowaniem-granicy': 'przed narysowaniem nowej granicy',
   'uszkodzony-autozapis': 'uszkodzony autozapis',
   'konflikt-kart': 'z innej karty przeglądarki',
 };
