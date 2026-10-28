@@ -28,6 +28,22 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 
 ## Wpisy
 
+### 2026-10-28 · Trzecia recenzja (poprawki 2. rundy, E1-02, E1-03, E1-04) — DO POPRAWY → poprawione
+
+W1, W2, D1–D4 potwierdzone jako naprawione; E1-02, E1-03, E1-04 spełniają kryteria;
+`clipper-lib` działa w buildzie Vite. Uwagi:
+
+| #         | Uwaga                                                                         | Stan                                                        |
+| --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1 (ważna) | Kolejne obejścia reguły warstw („.././”, „//”, „/src/…”, `import.meta.glob`)  | ✅ ścieżki muszą być znormalizowane + testy                 |
+| 2         | `TOLERANCJA_LUKU` przekraczana (do 2,25 ×)                                    | ✅ tolerancja dla Clippera / 2,25 + test na środkach cięciw |
+| 3         | Odległość strefy NaN dawała pustą strefę albo całą działkę                    | ✅ RangeError                                               |
+| 4         | Ogromne współrzędne w SVG przy dużych działkach (float32)                     | ✅ przycinanie do widoku                                    |
+| 5         | Fałszywy konflikt kart po nieudanym zapisie; migawki konfliktu wypierają inne | ✅ lista znanych poprzedników, limit 5                      |
+
+Do rozważenia później (bez zmian): wpis awaryjny żywej, ukrytej karty może wgrać nowo
+otwarta karta — pierwsza zgłosi wtedy konflikt przy następnym zapisie (danych nic nie traci).
+
 ### 2026-10-28 · E1-05 Linie wymiarowe granic — ✅
 
 - `src/widok2d/wymiary.ts`: linie wymiarowe boków odsunięte na zewnątrz działki (22 px),
@@ -84,8 +100,7 @@ bez błędów; transakcja zapisu atomowa. Nowe uwagi (część to skutki pierwsz
   przez próbkowanie 2000 punktów względem definicji odległości (także zaokrąglenie przy
   wklęsłym narożniku) ✅.
 - Decyzje: ADR-010 (Clipper; odrzucone trzy biblioteki — podatności, niestabilność).
-- Do sprawdzenia przy pierwszym użyciu w interfejsie (E4-07): import modułu CommonJS
-  `clipper-lib` w buildzie Vite.
+- Import modułu CommonJS `clipper-lib` w buildzie Vite — sprawdzony w trzeciej recenzji ✅.
 
 ### 2026-10-27 · Recenzja etapu 0 (agent `recenzent`) — DO POPRAWY → poprawione
 
