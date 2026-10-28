@@ -174,6 +174,15 @@ describe('połacie', () => {
             if (!p.okap || !p.kierunekSpadku) continue;
             const [a, b] = p.okap;
             const k = p.kierunekSpadku;
+            // Recenzja E2-02 (uwaga 2): okap jest krawędzią tej połaci, a połać leży „pod górę”
+            // od okapu — zamiana stron spadku (np. W ↔ E) nie przejdzie.
+            for (const q of p.okap) expect(odlegloscOdBrzegu(q, p.naDzialce)).toBeLessThan(1e-6);
+            const n = p.naDzialce.length;
+            const srodek: Punkt = [
+              p.naDzialce.reduce((x, q) => x + q[0], 0) / n,
+              p.naDzialce.reduce((y, q) => y + q[1], 0) / n,
+            ];
+            expect((srodek[0] - a[0]) * k[0] + (srodek[1] - a[1]) * k[1]).toBeLessThan(0);
             expect(
               ((b[0] - a[0]) * k[0] + (b[1] - a[1]) * k[1]) / odlegloscPunktow(a, b),
             ).toBeCloseTo(0, 9);
@@ -218,6 +227,46 @@ describe('okna dachowe — kryterium: połać okna jest wyznaczalna (reguła 4 m
     expect(polacOkna(plaski, 'o')).toMatchObject({ spadek: null, id: 'dom-1/dach' });
     expect(polacOkna(plaski, 'nie-ma')).toBeNull();
   });
+
+  it.each([
+    ['dwuspadowy, kalenica y', { type: 'gable', ridge: 'y' }, [10_000, 10_000], [1000, 4000], 'W'],
+    ['dwuspadowy, kalenica y', { type: 'gable', ridge: 'y' }, [10_000, 10_000], [8000, 4000], 'E'],
+    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [500, 5000], 'W'],
+    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [6500, 5000], 'E'],
+    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [3600, 300], 'S'],
+    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [3600, 10_500], 'N'],
+  ] as const)(
+    'okno na połaci: %s (%j), rozmiar %j, okno przy %j → %s',
+    (_, roof, size, pos, strona) => {
+      const d = demo({
+        pos: [0, 0],
+        size: [...size],
+        roof: {
+          ...roof,
+          pitch: 3000,
+          overhang: 0,
+          windows: [okno('o', [...pos], [500, 800])],
+        } as Dach,
+      });
+      expect(polacOkna(d, 'o')?.spadek).toBe(strona);
+    },
+  );
+
+  it('resize domu, po którym okno dachowe wypada poza połać — odrzucony', () => {
+    const z = zastosuj(projektDemo(), zDachemOkno(), CZAS);
+    if (!z.ok) throw new Error(z.blad.komunikaty.join('; '));
+    const w = zastosuj(
+      z.wartosc.projekt,
+      { type: 'resize', id: 'dom-1', size: [10_000, 8000] },
+      CZAS,
+    );
+    // Kalenica przesuwa się na y = 4000 i przecina okno (y 3500–4700).
+    expect(w.ok).toBe(false);
+    if (!w.ok) expect(w.blad.komunikaty.join('; ')).toMatch(/dwóch połaciach/);
+  });
+
+  /** Okno w górnej części połaci S demo (y 3500–4700, kalenica na 5000). */
+  const zDachemOkno = () => zDachem([okno('o', [2000, 3500], [780, 1200])]);
 
   const zDachem = (windows: ReturnType<typeof okno>[], roof: Partial<Dach> = {}) => ({
     type: 'setRoof',

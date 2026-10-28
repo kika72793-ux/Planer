@@ -68,6 +68,57 @@ describe('migruj', () => {
     });
   });
 
+  // Recenzja E2-02 (uwaga 1): historię też waliduje schemat, więc migruje się i ona.
+  it('wersja 2 → 3 uzupełnia dachy w historii (addObject, setRoof); inne wpisy bez zmian', () => {
+    const m = MIGRACJE[2];
+    if (!m) throw new Error('brak migracji 2');
+    const wynik = m({
+      schemaVersion: 2,
+      objects: [{ id: 'dom-1', size: [8000, 12_000], roof: { type: 'gable' } }],
+      history: [
+        { op: { type: 'setRoof', id: 'dom-1', roof: { type: 'gable' } }, time: 't' },
+        { op: { type: 'setRoof', id: 'usuniety', roof: { type: 'gable' } }, time: 't' },
+        { op: { type: 'setRoof', id: 'dom-1', roof: { type: 'shed' } }, time: 't' },
+        {
+          op: { type: 'addObject', object: { size: [12_000, 8000], roof: { type: 'gable' } } },
+          time: 't',
+        },
+        { op: { type: 'move', id: 'dom-1', to: [0, 0] }, time: 't' },
+        null,
+        { op: null },
+        { op: { type: 'setRoof', id: 'dom-1', roof: 'zly' } },
+        { op: { type: 'addObject', object: null } },
+      ],
+    });
+    expect(wynik.history).toEqual([
+      {
+        op: { type: 'setRoof', id: 'dom-1', roof: { type: 'gable', ridge: 'y', windows: [] } },
+        time: 't',
+      },
+      {
+        op: { type: 'setRoof', id: 'usuniety', roof: { type: 'gable', ridge: 'x', windows: [] } },
+        time: 't',
+      },
+      {
+        op: { type: 'setRoof', id: 'dom-1', roof: { type: 'shed', fall: 'S', windows: [] } },
+        time: 't',
+      },
+      {
+        op: {
+          type: 'addObject',
+          object: { size: [12_000, 8000], roof: { type: 'gable', ridge: 'x', windows: [] } },
+        },
+        time: 't',
+      },
+      { op: { type: 'move', id: 'dom-1', to: [0, 0] }, time: 't' },
+      null,
+      { op: null },
+      { op: { type: 'setRoof', id: 'dom-1', roof: 'zly' } },
+      { op: { type: 'addObject', object: null } },
+    ]);
+    expect(m({ schemaVersion: 2, history: 'zla' }).history).toBe('zla');
+  });
+
   it('plik wersji 1 nie przechodzi schematu bez migracji', () => {
     expect(ProjektSchemat.safeParse({ ...projektDemo(), schemaVersion: 1 }).success).toBe(false);
   });

@@ -96,35 +96,52 @@ function z1na2(dane: Dane): Dane {
   return { ...dane, schemaVersion: 2 };
 }
 
+/** Uzupełnia dach z wersji 2 o pola wersji 3; `size` — rozmiar domu (do kierunku kalenicy). */
+function dachNa3(roof: unknown, size: unknown): unknown {
+  if (!czyObiekt(roof)) return roof;
+  const [w, d] = Array.isArray(size) ? size : [];
+  const wzdluzX = !(typeof w === 'number' && typeof d === 'number' && d > w);
+  return {
+    ...roof,
+    ...(roof.type === 'gable' && roof.ridge === undefined && { ridge: wzdluzX ? 'x' : 'y' }),
+    ...(roof.type === 'shed' && roof.fall === undefined && { fall: 'S' }),
+    ...(roof.windows === undefined && { windows: [] }),
+  };
+}
+
+const obiektNa3 = (o: unknown) =>
+  czyObiekt(o) && czyObiekt(o.roof) ? { ...o, roof: dachNa3(o.roof, o.size) } : o;
+
 /**
- * Wersja 2 → 3 (ADR-013): dach dostaje pola zależne od typu i listę okien dachowych.
+ * Wersja 2 → 3 (ADR-013): dach dostaje pola zależne od typu i listę okien dachowych —
+ * w obiektach i w operacjach historii (`addObject`, `setRoof`), bo historię też waliduje
+ * schemat.
  * - dwuspadowy: kalenica wzdłuż dłuższego boku domu (`ridge` „x”, gdy szerokość ≥ głębokości)
- *   — tak wyglądała większość domów, a wcześniej kierunku nie zapisywano;
+ *   — wcześniej kierunku nie zapisywano. Dla `setRoof` w historii rozmiar bierzemy z obecnego
+ *   obiektu o tym `id` (rozmiaru z chwili operacji plik nie zawiera); brak obiektu → „x”;
  * - jednospadowy: spadek w stronę ściany S (jedyna konwencja, jaką da się przyjąć bez danych);
  * - każdy dach: `windows: []`.
  */
 function z2na3(dane: Dane): Dane {
   const obiekty = dane.objects;
+  const rozmiar = (id: unknown) =>
+    Array.isArray(obiekty)
+      ? obiekty.find((o: unknown) => czyObiekt(o) && o.id === id && o.size !== undefined)?.size
+      : undefined;
+  const historia = dane.history;
   return {
     ...dane,
     schemaVersion: 3,
-    ...(Array.isArray(obiekty) && {
-      objects: obiekty.map((o: unknown) => {
-        if (!czyObiekt(o) || !czyObiekt(o.roof)) return o;
-        const roof = o.roof;
-        const size = Array.isArray(o.size) ? o.size : [];
-        const [w, d] = size;
-        const wzdluzX = !(typeof w === 'number' && typeof d === 'number' && d > w);
-        return {
-          ...o,
-          roof: {
-            ...roof,
-            ...(roof.type === 'gable' &&
-              roof.ridge === undefined && { ridge: wzdluzX ? 'x' : 'y' }),
-            ...(roof.type === 'shed' && roof.fall === undefined && { fall: 'S' }),
-            ...(roof.windows === undefined && { windows: [] }),
-          },
-        };
+    ...(Array.isArray(obiekty) && { objects: obiekty.map(obiektNa3) }),
+    ...(Array.isArray(historia) && {
+      history: historia.map((wpis: unknown) => {
+        if (!czyObiekt(wpis) || !czyObiekt(wpis.op)) return wpis;
+        const op = wpis.op;
+        if (op.type === 'addObject')
+          return { ...wpis, op: { ...op, object: obiektNa3(op.object) } };
+        if (op.type === 'setRoof')
+          return { ...wpis, op: { ...op, roof: dachNa3(op.roof, rozmiar(op.id)) } };
+        return wpis;
       }),
     }),
   };

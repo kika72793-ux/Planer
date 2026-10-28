@@ -82,5 +82,63 @@
       "walls": []
     }
   ],
-  "history": []
+  "history": [
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "szopa",
+          "type": "house",
+          "pos": [20000, 40000],
+          "rot": 0,
+          "size": [3000, 4000],
+          "height": 2500,
+          "roof": {
+            "type": "gable",
+            "ridge": "y",
+            "pitch": 2500,
+            "overhang": 200,
+            "windows": []
+          },
+          "walls": []
+        }
+      },
+      "time": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setRoof",
+        "id": "garaz",
+        "roof": {
+          "type": "shed",
+          "fall": "S",
+          "pitch": 800,
+          "overhang": 300,
+          "windows": []
+        }
+      },
+      "time": "2026-10-01T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setRoof",
+        "id": "dom-waski",
+        "roof": {
+          "type": "gable",
+          "ridge": "y",
+          "pitch": 4000,
+          "overhang": 600,
+          "windows": []
+        }
+      },
+      "time": "2026-10-01T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "removeObject",
+        "id": "szopa"
+      },
+      "time": "2026-10-01T10:03:00.000Z"
+    }
+  ]
 }

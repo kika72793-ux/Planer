@@ -34,7 +34,19 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
-### 2026-10-28 · E2-02 Dach z okapem — ✅ (recenzja w toku)
+### 2026-10-28 · E2-02 Dach z okapem — ✅
+
+Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                                             | Stan                                                                                                                       |
+| --------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1 (ważna) | Migracja 2 → 3 pomijała historię — projekt v2 ze zmianą dachu by się nie otworzył | ✅ `addObject` i `setRoof` w historii; wzorzec v2 z historią; testy (także dziwne dane)                                    |
+| 2 (ważna) | Testy nie wykryłyby zamiany stron spadku (kalenica y, czterospadowy 8 × 12)       | ✅ własność: okap na brzegu połaci, połać „pod górę” od okapu; okna na każdej połaci; sprawdzone na kodzie z zamianą W ↔ E |
+| 3         | Brak testu `resize` wyrzucającego okno z połaci                                   | ✅                                                                                                                         |
+| 4         | Okna dachowe tylko przez `setRoof`                                                | zapisane w ADR-013 — rozstrzygnie E2-08                                                                                    |
+
+Migracja 2 → 3 poprawiona przed wydaniem (wersja 3 nie trafiła na `main` ani do wdrożenia),
+więc nie łamie zasady „wydanych migracji nie zmieniamy”.
 
 - Schemat 3 (ADR-013): `roof` jako unia — `flat`, `shed` (`fall`), `gable` (`ridge` x/y),
   `hip` (kalenica wzdłuż dłuższego boku okapu, kwadrat → namiotowy); okna dachowe

@@ -259,6 +259,11 @@ zamieni S/E/N/W prostokąta na numery 0–3 w tej samej kolejności. Do tego cza
 - Migracja 2 → 3: dwuspadowy dostaje kalenicę wzdłuż dłuższego boku domu (przy kwadracie
   `x`), jednospadowy — spadek na S, każdy dach `windows: []`. Wcześniej tych danych nie
   zapisywano, więc to jedyne rozsądne założenie; użytkownik zmienia je w panelu (E2-08/E2-09).
+  Migracja obejmuje też historię (`addObject`, `setRoof`), bo historię waliduje schemat; dla
+  `setRoof` kierunek kalenicy liczymy z obecnego rozmiaru domu o tym `id` (rozmiaru z chwili
+  operacji plik nie zawiera), a gdy domu już nie ma — `x`.
+- Okna dachowe zmienia na razie `setRoof` (cały dach); osobne operacje dla okien rozstrzygnie
+  E2-08.
 - Wysokość kalenicy i bryła dachu (3D) wynikają z `pitch` i połaci — liczone w etapie 3.
 
 Odrzucone: kalenica jako dowolny kąt (komplikuje połacie bez potrzeby — dom obraca się
