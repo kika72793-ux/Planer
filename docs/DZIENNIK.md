@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | --------------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08         |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08         |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · 🟡 E2-07 · ⬜ E2-08 … E2-11 |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ⬜ E2-08 … E2-11 |
 | 3–7                  | ⬜                                                                                            |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -33,7 +33,21 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
-### 2026-10-28 · E2-07 Linie wymiarowe między obiektami — 🟡 (testy testera i recenzja w toku)
+### 2026-10-28 · E2-07 Linie wymiarowe między obiektami — ✅
+
+Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                          | Stan                                                                       |
+| --------- | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1 (ważna) | Obiekt w granicy / wystający: zły kierunek, znikał wymiar      | ✅ kierunek z normalnej zewnętrznej boku; testy (stary kod nie przechodzi) |
+| 2 (ważna) | Brak testów styku z granicą, ogrodzenia, działki niewypukłej   | ✅ garaż w granicy, wystający, ogrodzenie na granicy, łańcuch w „L”        |
+| 3         | Najbliższy punkt vs promień w osi (działka „L”)                | ADR-017: najbliższy punkt (jak reguły odległości) — **do potwierdzenia**   |
+| 4         | Etykiety nowych wymiarów nie omijają linii i siebie nawzajem   | otwarte → przy E2-09 / porządkach widoku (obwódka zapewnia czytelność)     |
+| 5         | Wymiaru ręcznego nie da się dodać z klawiatury                 | otwarte → pola współrzędnych w panelu (E2-09, skróty i pomoc)              |
+| 6         | Tryb dodawania wymiaru wracał po rysowaniu granicy             | ✅ wyłączany przy wejściu w rysowanie                                      |
+| 7         | Odrzucony wymiar bez komunikatu                                | bez zmian — `wykonaj` ustawia `ostatniBlad`, App pokazuje komunikat        |
+| 8         | z4na5 zachowywał `dimensions` z pliku v4                       | ✅ zawsze pusta lista                                                      |
+| 9         | Telefon: e2e przez mouse.click zamiast tap; brak testu na żywo | otwarte → przy E2-10 (projekty wzorcowe) dołożyć testy dotyku              |
 
 - ADR-017. `src/widok2d/wymiaryObiektu.ts`: wymiary zaznaczonego obiektu do najbliższej
   granicy i najbliższego obiektu w 4 kierunkach jego osi, łańcuch wymiarów wzdłuż osi.

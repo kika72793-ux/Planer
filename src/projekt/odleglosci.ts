@@ -67,7 +67,7 @@ function przesunietyObiekt(o: Obiekt, [dx, dy]: [number, number]): Obiekt {
 }
 
 /** Jednostkowa normalna boku skierowana do wnętrza działki. */
-function normalnaDoWnetrza(granica: Wielokat, [a, b]: [Punkt, Punkt]): Punkt {
+export function normalnaDoWnetrza(granica: Wielokat, [a, b]: [Punkt, Punkt]): Punkt {
   const d = odlegloscPunktow(a, b);
   const lewa: Punkt = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
   // Obieg przeciwny do zegara: wnętrze po lewej stronie boku.

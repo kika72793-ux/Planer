@@ -6,7 +6,7 @@ import {
 } from '@/geometria/odcinki';
 import { boki, cosSin, polozeniePunktu, type Wielokat } from '@/geometria/wielokat';
 import { liniaOgrodzenia, maPolozenie, rzutObiektu, srodekObiektu } from '@/projekt/obiekty';
-import { odlegloscOdBoku } from '@/projekt/odleglosci';
+import { normalnaDoWnetrza, odlegloscOdBoku } from '@/projekt/odleglosci';
 import type { Obiekt } from '@/projekt/schemat';
 
 /**
@@ -107,14 +107,21 @@ export function wymiaryOdObiektu(
     );
 
   const doGranic: WymiarObiektu[] = [];
+  const bokiGranicy = boki(granica);
   granica.forEach((_, bok) => {
     const p = odlegloscOdBoku(o, granica, bok);
-    if (!p) return;
+    const odc = bokiGranicy[bok];
+    if (!p || !odc) return;
+    // Obiekt w granicy albo wystający poza nią: kierunek „na zewnątrz” boku — wektor od
+    // środka obiektu do punktu styku (zwykle narożnika) byłby ukośny i zabrał inny kierunek.
+    const n = normalnaDoWnetrza(granica, odc);
+    const kierunek =
+      p.odleglosc < 1 ? kierunekWektora([-n[0], -n[1]], ox) : kierunekDo(p.naObiekcie, p.naBoku);
     doGranic.push({
       od: p.naObiekcie,
       do: p.naBoku,
       dlugosc: p.odleglosc,
-      kierunek: kierunekDo(p.naObiekcie, p.naBoku),
+      kierunek,
       cel: { rodzaj: 'granica', bok },
     });
   });

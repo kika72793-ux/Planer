@@ -132,7 +132,7 @@ describe('migruj', () => {
     if (!m) throw new Error('brak migracji 4');
     const { dimensions: _, ...bezWymiarow } = projektDemo();
     expect(m({ ...bezWymiarow, schemaVersion: 4 })).toEqual(projektDemo());
-    expect(m({ schemaVersion: 4, dimensions: [{ id: 'w' }] }).dimensions).toEqual([{ id: 'w' }]);
+    expect(m({ schemaVersion: 4, dimensions: [{ id: 'w' }] }).dimensions).toEqual([]);
   });
 
   it('plik wersji 1 nie przechodzi schematu bez migracji', () => {

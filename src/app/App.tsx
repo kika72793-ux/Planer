@@ -475,7 +475,13 @@ export function App({
             {rysowanie ? (
               <PanelRysowania stan={rysowanie} ustaw={ustawRysowanie} />
             ) : (
-              <PanelDzialki naRysuj={() => ustawRysowanie({ punkty: [], kursor: null })} />
+              <PanelDzialki
+                naRysuj={() => {
+                  // Rysowanie granicy wyłącza tryb dodawania wymiaru (nie wraca po nim sam).
+                  ustawDodawanieWymiaru(false);
+                  ustawRysowanie({ punkty: [], kursor: null });
+                }}
+              />
             )}
 
             {!rysowanie && (

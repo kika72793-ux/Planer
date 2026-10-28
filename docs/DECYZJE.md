@@ -366,6 +366,12 @@ się do kierunku najbliższego boku granicy (bok obiektu równoległy lub prosto
   osi obiektu (E/N/W/S w jego układzie lokalnym; kierunek = przeważająca składowa wektora
   między najbliższymi punktami). Obiekty stykające się lub nachodzące na siebie — bez wymiaru.
   Bok wybrany w panelu (E2-06) jest wyróżniony i zawsze ma etykietę.
+- **Kierunek = najbliższy punkt, nie promień w osi.** W działkach niewypukłych (np. „L”)
+  wklęsły narożnik może „zabrać” kierunek (wymiar po skosie do narożnika wcięcia zamiast do
+  dalszej granicy w osi). Świadomie: pokazujemy najbliższe miejsce granicy, jak w regułach
+  odległości. Wymiar w osi pokazuje łańcuch. Do potwierdzenia przez właściciela.
+- Obiekt w granicy albo wystający poza nią (odległość < 1 mm): kierunek z normalnej
+  zewnętrznej boku.
 - **Łańcuch wymiarów** (włączany w panelu): linia przez środek obiektu wzdłuż jego osi x i y;
   kolejne odcinki między przecięciami z granicą i obrysami obiektów, od granicy do granicy.
 - **Na żywo:** wymiary liczone są z obiektu z podglądu przeciągania (ADR-015) przy każdej

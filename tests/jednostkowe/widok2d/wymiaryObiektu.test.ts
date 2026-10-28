@@ -267,3 +267,55 @@ describe('wydajność (kryterium E2-07: ≥ 30 kl./s przy 30 obiektach)', () => 
     expect(srednio).toBeLessThan(12);
   });
 });
+
+// Recenzja E2-07 (uwagi 1–2): obiekt w granicy, wystający, ogrodzenie na granicy, działka „L”.
+describe('obiekt w granicy i działki niewypukłe', () => {
+  const g = projektDemo().site.boundary;
+  const kierunki = (o: Obiekt, granica: Wielokat = g) =>
+    Object.fromEntries(
+      wymiaryOdObiektu(o, granica, [o]).doGranic.map((w) => [
+        w.kierunek,
+        [w.cel.rodzaj === 'granica' ? w.cel.bok : -1, Math.round(w.dlugosc)],
+      ]),
+    );
+
+  it('garaż ścianą na granicy zachodniej: W = 0 do boku 3, pozostałe 3 kierunki zachowane', () => {
+    const garaz = obiektDomyslny('garage', 'g', [0, 20_000]);
+    expect(kierunki(garaz)).toEqual({ W: [3, 0], S: [0, 20_000], E: [1, 17_800], N: [2, 22_100] });
+  });
+
+  it('garaż wystający poza granicę południową: S = 0 do boku 0', () => {
+    const garaz = obiektDomyslny('garage', 'g', [8000, -1000]);
+    expect(kierunki(garaz).S).toEqual([0, 0]);
+    expect(Object.keys(kierunki(garaz)).sort()).toEqual(['E', 'N', 'S', 'W']);
+  });
+
+  it('ogrodzenie wzdłuż granicy południowej: S = 0 do boku 0', () => {
+    const p = obiektDomyslny('fence', 'p', [2000, 0]);
+    expect(kierunki(p).S).toEqual([0, 0]);
+  });
+
+  it('łańcuch w działce „L”: kończy się na wcięciu, a nie przechodzi przez nie', () => {
+    const l: Wielokat = [
+      [0, 0],
+      [30_000, 0],
+      [30_000, 10_000],
+      [10_000, 10_000],
+      [10_000, 30_000],
+      [0, 30_000],
+    ];
+    // Garaż 6 × 3 m (obrócony o 90°: x 2–8 m po obrocie wokół pos) w dolnym ramieniu.
+    const garaz = { ...obiektDomyslny('garage', 'g', [8000, 2000]), rot: 9000 };
+    const x = lancuchWymiarow(garaz, l, [garaz], 'x').map((o) => Math.round(o.dlugosc));
+    const y = lancuchWymiarow(garaz, l, [garaz], 'y').map((o) => Math.round(o.dlugosc));
+    // Oś y garażu (lokalna) to −x działki: od x = 0 do x = 30 m przez garaż (x 2–8 m).
+    expect(y.reduce((a, b) => a + b, 0)).toBe(30_000);
+    // Oś x garażu to +y działki: przy x = 5 m od y = 0 do y = 30 m (ramię pionowe).
+    expect(x.reduce((a, b) => a + b, 0)).toBe(30_000);
+    const wciecie = { ...obiektDomyslny('garage', 'h', [20_000, 2000]) };
+    // Garaż pod wcięciem (x 20–23 m): łańcuch w osi y kończy się na y = 10 m.
+    expect(
+      lancuchWymiarow(wciecie, l, [wciecie], 'y').reduce((a, o) => a + o.dlugosc, 0),
+    ).toBeCloseTo(10_000, 6);
+  });
+});
