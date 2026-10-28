@@ -28,7 +28,7 @@ export function projektDemo(): Projekt {
         rot: 0,
         size: [10000, 10000],
         height: 3000,
-        roof: { type: 'gable', pitch: 3500, overhang: 500 },
+        roof: { type: 'gable', ridge: 'x', pitch: 3500, overhang: 500, windows: [] },
         walls: [
           {
             side: 'N',

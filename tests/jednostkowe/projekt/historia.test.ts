@@ -33,11 +33,21 @@ const operacja = fc.oneof(
   fc.record({
     type: fc.constant('setRoof'),
     id,
-    roof: fc.record({
-      type: fc.constantFrom('flat', 'shed', 'gable', 'hip'),
-      pitch: fc.integer({ min: 0, max: 8999 }),
-      overhang: fc.integer({ min: 0, max: 1500 }),
-    }),
+    roof: fc
+      .oneof(
+        fc.record({ type: fc.constantFrom('flat', 'hip') }),
+        fc.record({ type: fc.constant('shed'), fall: fc.constantFrom('N', 'E', 'S', 'W') }),
+        fc.record({ type: fc.constant('gable'), ridge: fc.constantFrom('x', 'y') }),
+      )
+      .chain((r) =>
+        fc
+          .record({
+            pitch: fc.integer({ min: 0, max: 8999 }),
+            overhang: fc.integer({ min: 0, max: 1500 }),
+            windows: fc.constant([]),
+          })
+          .map((reszta) => ({ ...r, ...reszta })),
+      ),
   }),
   fc.record({ type: fc.constant('removeObject'), id }),
   fc.record({
@@ -49,7 +59,7 @@ const operacja = fc.oneof(
       rot: kat,
       size: fc.tuple(dodatnie, dodatnie),
       height: dodatnie,
-      roof: fc.constant({ type: 'flat', pitch: 0, overhang: 0 }),
+      roof: fc.constant({ type: 'flat', pitch: 0, overhang: 0, windows: [] }),
       walls: fc.constant([]),
     }),
   }),

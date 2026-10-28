@@ -233,3 +233,33 @@ rozjechać się z obrysem, a zmiana rozmiaru czy obrót nie wymagają poprawiani
 ściany będą wtedy identyfikowane numerem boku obrysu (`<id domu>/<numer>`), a migracja
 zamieni S/E/N/W prostokąta na numery 0–3 w tej samej kolejności. Do tego czasu API
 `scianyDomu` jest jedynym miejscem, z którego widoki i reguły czytają ściany.
+
+## ADR-013 Dach: typy, kalenica, okap i okna dachowe
+
+**Data:** 2026-10-28 · **Status:** przyjęta
+
+`roof` to unia według `type` (schemat 3; migracja 2 → 3):
+
+| Typ     | Pole kierunku               | Połacie w rzucie                                                                                                           |
+| ------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `flat`  | —                           | jedna (cały obrys okapu), bez spadku                                                                                       |
+| `shed`  | `fall`: S/E/N/W             | jedna, opada w stronę ściany `fall`                                                                                        |
+| `gable` | `ridge`: oś lokalna `x`/`y` | dwie, kalenica w połowie obrysu okapu (`x` → S i N, `y` → W i E)                                                           |
+| `hip`   | — (wynika z wymiarów)       | cztery o jednakowym spadku; kalenica wzdłuż dłuższego boku obrysu okapu, naroża pod 45° w rzucie; kwadrat → dach namiotowy |
+
+- **Okap:** `overhang` jednakowy z każdej strony; obrys okapu = prostokąt ścian powiększony
+  o `overhang` (`obrysOkapu`).
+- **Okna dachowe** (`roof.windows`): prostokąt w **rzucie**, w układzie lokalnym domu (`pos` —
+  narożnik o najmniejszych współrzędnych, `size` — wymiary rzutu). Musi leżeć w całości na
+  jednej połaci (dotknięcie okapu lub kalenicy dozwolone); identyfikatory wspólne
+  z otworami w ścianach. Zmiana dachu (typ, okap, kalenica) lub rozmiaru domu, po której okno
+  przestaje leżeć na jednej połaci, jest odrzucana — walidacja po każdej operacji.
+- **Połać okna** (`polacOkna`) daje kierunek spadku i krawędź okapu w układzie działki — dane
+  dla reguły „połać z oknem zwrócona w stronę granicy” (etap 4).
+- Migracja 2 → 3: dwuspadowy dostaje kalenicę wzdłuż dłuższego boku domu (przy kwadracie
+  `x`), jednospadowy — spadek na S, każdy dach `windows: []`. Wcześniej tych danych nie
+  zapisywano, więc to jedyne rozsądne założenie; użytkownik zmienia je w panelu (E2-08/E2-09).
+- Wysokość kalenicy i bryła dachu (3D) wynikają z `pitch` i połaci — liczone w etapie 3.
+
+Odrzucone: kalenica jako dowolny kąt (komplikuje połacie bez potrzeby — dom obraca się
+`rot`); osobne pole kierunku kalenicy dla `hip` (prowadzi do niepoprawnych kombinacji).

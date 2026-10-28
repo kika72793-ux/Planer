@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { czyProsty } from '@/geometria/wielokat';
 import { MAKS_WSPOLRZEDNA, PELNY_KAT } from '@/wspolne/jednostki';
+import { bledyOkienDachowych } from './dach';
 import { dlugoscSciany } from './sciany';
 
 /**
@@ -21,9 +22,11 @@ z.config(z.locales.pl());
 /**
  * Historia wersji schematu (migracje: src/zapis/migracje.ts):
  * - 1 — długości w mm, kąty w setnych stopnia;
- * - 2 — w historii mogą wystąpić operacje insertVertex, removeVertex (E1-06) i setRoad (E1-07).
+ * - 2 — w historii mogą wystąpić operacje insertVertex, removeVertex (E1-06) i setRoad (E1-07);
+ * - 3 — dach: kierunek kalenicy (`ridge`, dwuspadowy), spadek (`fall`, jednospadowy) i okna
+ *   dachowe (`windows`) — E2-02, ADR-013.
  */
-export const WERSJA_SCHEMATU = 2;
+export const WERSJA_SCHEMATU = 3;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -61,11 +64,36 @@ export const ScianaSchemat = z.strictObject({
   openings: z.array(OtworSchemat),
 });
 
-export const DachSchemat = z.strictObject({
-  type: z.enum(['flat', 'shed', 'gable', 'hip']),
-  pitch: nachylenieDachu,
-  overhang: mmNieujemne,
+/**
+ * Okno dachowe (E2-02): prostokąt w **rzucie** w układzie lokalnym domu — `pos` to narożnik
+ * o najmniejszych współrzędnych, `size` wymiary rzutu (mm). Musi leżeć w całości na jednej
+ * połaci (src/projekt/dach.ts). Na dachu płaskim — świetlik.
+ */
+export const OknoDachoweSchemat = z.strictObject({
+  id: IdSchemat,
+  pos: PunktSchemat,
+  size: z.tuple([mmDodatnie, mmDodatnie]),
 });
+
+const wspolneDachu = {
+  pitch: nachylenieDachu,
+  /** Wysięg okapu poza ściany (poziomo, mm) — jednakowy z każdej strony. */
+  overhang: mmNieujemne,
+  windows: z.array(OknoDachoweSchemat),
+};
+
+/**
+ * Dach (ADR-013). Kalenica dachu czterospadowego biegnie wzdłuż dłuższego boku obrysu okapu
+ * (przy kwadracie — dach namiotowy), więc nie ma osobnego pola.
+ */
+export const DachSchemat = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('flat'), ...wspolneDachu }),
+  /** Jednospadowy: `fall` — ściana, w stronę której dach opada (tam jest okap dolny). */
+  z.strictObject({ type: z.literal('shed'), fall: StronaScianySchemat, ...wspolneDachu }),
+  /** Dwuspadowy: `ridge` — oś lokalna, wzdłuż której biegnie kalenica (x: połacie S i N). */
+  z.strictObject({ type: z.literal('gable'), ridge: z.enum(['x', 'y']), ...wspolneDachu }),
+  z.strictObject({ type: z.literal('hip'), ...wspolneDachu }),
+]);
 
 export const DomSchemat = z
   .strictObject({
@@ -127,6 +155,22 @@ export const DomSchemat = z
         }
       }
     });
+    // Okna dachowe: identyfikatory wspólne z otworami w ścianach (jeden dom — jedna przestrzeń
+    // nazw), każde w całości na jednej połaci.
+    dom.roof.windows.forEach((okno, j) => {
+      const sciezka = ['roof', 'windows', j];
+      if (idOtworow.has(okno.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Powtórzony identyfikator otworu „${okno.id}”`,
+          path: [...sciezka, 'id'],
+        });
+      }
+      idOtworow.add(okno.id);
+    });
+    for (const { indeks, komunikat } of bledyOkienDachowych(dom)) {
+      ctx.addIssue({ code: 'custom', message: komunikat, path: ['roof', 'windows', indeks] });
+    }
   });
 
 export const ObiektSchemat = z.discriminatedUnion('type', [DomSchemat]);

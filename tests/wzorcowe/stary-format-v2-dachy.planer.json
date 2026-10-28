@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "units": "mm",
+  "site": {
+    "source": "demo",
+    "boundary": [
+      [0, 0],
+      [20800, 0],
+      [20800, 48100],
+      [0, 48100]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-waski",
+      "type": "house",
+      "pos": [2000, 2000],
+      "rot": 0,
+      "size": [8000, 12000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "pitch": 4000,
+        "overhang": 600
+      },
+      "walls": []
+    },
+    {
+      "id": "garaz",
+      "type": "house",
+      "pos": [12000, 2000],
+      "rot": 0,
+      "size": [6000, 3000],
+      "height": 3000,
+      "roof": {
+        "type": "shed",
+        "pitch": 800,
+        "overhang": 300
+      },
+      "walls": []
+    },
+    {
+      "id": "altana",
+      "type": "house",
+      "pos": [12000, 20000],
+      "rot": 0,
+      "size": [4000, 4000],
+      "height": 3000,
+      "roof": {
+        "type": "hip",
+        "pitch": 3000,
+        "overhang": 400
+      },
+      "walls": []
+    },
+    {
+      "id": "wiata",
+      "type": "house",
+      "pos": [2000, 30000],
+      "rot": 0,
+      "size": [5000, 3000],
+      "height": 3000,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0
+      },
+      "walls": []
+    }
+  ],
+  "history": []
+}

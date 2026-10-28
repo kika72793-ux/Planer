@@ -13,10 +13,10 @@ const staryPlik = (): unknown =>
   );
 
 describe('migruj', () => {
-  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 daje projekt demo', () => {
+  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → 3 daje projekt demo', () => {
     const w = migruj(staryPlik());
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([0, 1]);
+    expect(w.wartosc.zastosowane).toEqual([0, 1, 2]);
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
   });
 
@@ -27,11 +27,45 @@ describe('migruj', () => {
         'utf8',
       ),
     ) as Record<string, unknown>;
-    const w = migruj(v1);
+    const w = migruj(v1, MIGRACJE, 2);
     if (!w.ok) throw new Error(w.blad.komunikat);
     expect(w.wartosc.zastosowane).toEqual([1]);
     expect(w.wartosc.dane).toEqual({ ...v1, schemaVersion: 2 });
-    expect(ProjektSchemat.safeParse(w.wartosc.dane).success).toBe(true);
+    const doKonca = migruj(v1);
+    expect(doKonca.ok && ProjektSchemat.safeParse(doKonca.wartosc.dane).success).toBe(true);
+  });
+
+  it('wersja 2 → 3: kalenica wzdłuż dłuższego boku, spadek jednospadowego na S, okna []', () => {
+    const m = MIGRACJE[2];
+    if (!m) throw new Error('brak migracji 2');
+    const dach = (size: unknown, roof: Record<string, unknown>) =>
+      (m({ schemaVersion: 2, objects: [{ size, roof }] }).objects as { roof: unknown }[])[0]?.roof;
+    expect(dach([12_000, 8000], { type: 'gable', pitch: 1 })).toEqual({
+      type: 'gable',
+      pitch: 1,
+      ridge: 'x',
+      windows: [],
+    });
+    expect(dach([10_000, 10_000], { type: 'gable' })).toMatchObject({ ridge: 'x' });
+    expect(dach([8000, 12_000], { type: 'gable' })).toMatchObject({ ridge: 'y' });
+    expect(dach([8000, 12_000], { type: 'shed' })).toEqual({
+      type: 'shed',
+      fall: 'S',
+      windows: [],
+    });
+    expect(dach([1, 1], { type: 'hip' })).toEqual({ type: 'hip', windows: [] });
+    // Odporność na dziwne dane: brak obiektów, obiekt bez dachu, rozmiar nie-liczbowy.
+    expect(m({ schemaVersion: 2 })).toEqual({ schemaVersion: 3 });
+    expect(m({ schemaVersion: 2, objects: [null, { id: 'a' }] }).objects).toEqual([
+      null,
+      { id: 'a' },
+    ]);
+    expect(dach('x', { type: 'gable' })).toMatchObject({ ridge: 'x' });
+    // Pola już obecne zostają (migracja nie nadpisuje).
+    expect(dach([8000, 12_000], { type: 'gable', ridge: 'x', windows: [1] })).toMatchObject({
+      ridge: 'x',
+      windows: [1],
+    });
   });
 
   it('plik wersji 1 nie przechodzi schematu bez migracji', () => {

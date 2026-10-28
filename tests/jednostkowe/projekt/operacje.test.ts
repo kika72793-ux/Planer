@@ -24,7 +24,7 @@ const nowyDom: Dom = {
   rot: 0,
   size: [3000, 6000],
   height: 2500,
-  roof: { type: 'flat', pitch: 0, overhang: 0 },
+  roof: { type: 'flat', pitch: 0, overhang: 0, windows: [] },
   walls: [],
 };
 
@@ -51,11 +51,15 @@ describe('zastosuj', () => {
   it('resize, setHeight, setRoof', () => {
     let p = ok(projektDemo(), { type: 'resize', id: 'dom-1', size: [12000, 9000] });
     p = ok(p, { type: 'setHeight', id: 'dom-1', height: 6500 });
-    p = ok(p, { type: 'setRoof', id: 'dom-1', roof: { type: 'hip', pitch: 3000, overhang: 700 } });
+    p = ok(p, {
+      type: 'setRoof',
+      id: 'dom-1',
+      roof: { type: 'hip', pitch: 3000, overhang: 700, windows: [] },
+    });
     expect(dom(p)).toMatchObject({
       size: [12000, 9000],
       height: 6500,
-      roof: { type: 'hip', pitch: 3000, overhang: 700 },
+      roof: { type: 'hip', pitch: 3000, overhang: 700, windows: [] },
     });
   });
 

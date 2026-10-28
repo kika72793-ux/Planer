@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -28,8 +28,10 @@
       "height": 3000,
       "roof": {
         "type": "gable",
+        "ridge": "x",
         "pitch": 3500,
-        "overhang": 500
+        "overhang": 500,
+        "windows": []
       },
       "walls": [
         {

@@ -79,15 +79,35 @@ function lokalnie(strona: StronaSciany, [w, d]: readonly [Mm, Mm]): [Punkt, Punk
   }
 }
 
-/** Ściany domu w kolejności S, E, N, W — zawsze cztery, także bez zapisanych otworów. */
-export function scianyDomu(dom: Dom): ScianaDomu[] {
+/**
+ * Przejście z układu lokalnego domu do układu działki: `obroc` dla kierunków, `naDzialke`
+ * dla punktów. „+ 0” zamienia ujemne zero na 0; dla obrotów o wielokrotność 90° wynik
+ * punktów całkowitych jest całkowity.
+ */
+export function ukladDomu(dom: Pick<Dom, 'pos' | 'rot'>): {
+  obroc: (p: Punkt) => Punkt;
+  naDzialke: (p: Punkt) => Punkt;
+} {
   const [cos, sin] = cosSin(dom.rot);
-  // „+ 0” zamienia ujemne zero na 0 (dla obrotów o wielokrotność 90° wynik jest całkowity).
   const obroc = ([x, y]: Punkt): Punkt => [x * cos - y * sin + 0, x * sin + y * cos + 0];
   const naDzialke = (p: Punkt): Punkt => {
     const [x, y] = obroc(p);
     return [dom.pos[0] + x + 0, dom.pos[1] + y + 0];
   };
+  return { obroc, naDzialke };
+}
+
+/** Jednostkowa normalna zewnętrzna ściany w układzie lokalnym domu. */
+export const NORMALNA_LOKALNA: Readonly<Record<StronaSciany, Punkt>> = {
+  S: [0, -1],
+  E: [1, 0],
+  N: [0, 1],
+  W: [-1, 0],
+};
+
+/** Ściany domu w kolejności S, E, N, W — zawsze cztery, także bez zapisanych otworów. */
+export function scianyDomu(dom: Dom): ScianaDomu[] {
+  const { obroc, naDzialke } = ukladDomu(dom);
   return STRONY_SCIAN.map((strona) => {
     const [a, b, n] = lokalnie(strona, dom.size);
     const dlugosc = dlugoscSciany(dom.size, strona);

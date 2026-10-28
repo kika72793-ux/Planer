@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2 Obiekty i edytor   | ✅ E2-01 · ⬜ E2-02 … E2-11                                                           |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ⬜ E2-03 … E2-11                                                |
 | 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -33,6 +33,20 @@ przed publikacją; kod nie zależy od hostingu.
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E2-02 Dach z okapem — ✅ (recenzja w toku)
+
+- Schemat 3 (ADR-013): `roof` jako unia — `flat`, `shed` (`fall`), `gable` (`ridge` x/y),
+  `hip` (kalenica wzdłuż dłuższego boku okapu, kwadrat → namiotowy); okna dachowe
+  `roof.windows` w rzucie lokalnym. Migracja 2 → 3 + wzorzec `stary-format-v2-dachy`.
+- `src/projekt/dach.ts`: `obrysOkapu`, `polacieDachu` (wielokąty wypukłe, kierunek spadku,
+  krawędź okapu w układzie działki), `polacOkna`, walidacja okien (w całości na jednej połaci,
+  id wspólne z otworami ścian).
+- Kryteria: dom 10 × 10 m z okapem 500 mm → obrys okapu 11 × 11 m ✅; połać okna dachowego
+  (spadek, okap, kierunek po obrocie domu) ✅. Własność: połacie wypukłe, bez nakładania,
+  suma pól = pole okapu, dla dowolnego typu, rozmiaru, okapu i obrotu.
+- Świadome zmiany testów: oczekiwane wyniki wzorców mają `schemaVersion: 3`, kalenicę `x`
+  i `windows: []`; dom demo ma `ridge: 'x'` i `windows: []`.
 
 ### 2026-10-28 · E2-01 Dom z modelem ścian — ✅
 

@@ -96,7 +96,41 @@ function z1na2(dane: Dane): Dane {
   return { ...dane, schemaVersion: 2 };
 }
 
-export const MIGRACJE: Readonly<Record<number, Migracja>> = { 0: z0na1, 1: z1na2 };
+/**
+ * Wersja 2 → 3 (ADR-013): dach dostaje pola zależne od typu i listę okien dachowych.
+ * - dwuspadowy: kalenica wzdłuż dłuższego boku domu (`ridge` „x”, gdy szerokość ≥ głębokości)
+ *   — tak wyglądała większość domów, a wcześniej kierunku nie zapisywano;
+ * - jednospadowy: spadek w stronę ściany S (jedyna konwencja, jaką da się przyjąć bez danych);
+ * - każdy dach: `windows: []`.
+ */
+function z2na3(dane: Dane): Dane {
+  const obiekty = dane.objects;
+  return {
+    ...dane,
+    schemaVersion: 3,
+    ...(Array.isArray(obiekty) && {
+      objects: obiekty.map((o: unknown) => {
+        if (!czyObiekt(o) || !czyObiekt(o.roof)) return o;
+        const roof = o.roof;
+        const size = Array.isArray(o.size) ? o.size : [];
+        const [w, d] = size;
+        const wzdluzX = !(typeof w === 'number' && typeof d === 'number' && d > w);
+        return {
+          ...o,
+          roof: {
+            ...roof,
+            ...(roof.type === 'gable' &&
+              roof.ridge === undefined && { ridge: wzdluzX ? 'x' : 'y' }),
+            ...(roof.type === 'shed' && roof.fall === undefined && { fall: 'S' }),
+            ...(roof.windows === undefined && { windows: [] }),
+          },
+        };
+      }),
+    }),
+  };
+}
+
+export const MIGRACJE: Readonly<Record<number, Migracja>> = { 0: z0na1, 1: z1na2, 2: z2na3 };
 
 export interface WynikMigracji {
   dane: unknown;

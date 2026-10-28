@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -10,8 +10,13 @@
       [0, 48100]
     ],
     "north": 0,
-    "road": { "edge": 0 },
-    "rules": { "preset": "WT-2024", "overrides": {} }
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
   },
   "objects": [
     {
@@ -21,15 +26,30 @@
       "rot": 0,
       "size": [10000, 10000],
       "height": 3000,
-      "roof": { "type": "gable", "pitch": 3500, "overhang": 500 },
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
       "walls": [
         {
           "side": "N",
           "openings": [
-            { "id": "drzwi-1", "kind": "door", "at": 4000, "width": 1000, "height": 2100 }
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 4000,
+              "width": 1000,
+              "height": 2100
+            }
           ]
         },
-        { "side": "E", "openings": [] }
+        {
+          "side": "E",
+          "openings": []
+        }
       ]
     }
   ],
