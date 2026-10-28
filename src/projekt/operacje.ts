@@ -9,6 +9,7 @@ import {
   type Projekt,
 } from './schemat';
 import {
+  ATRYBUTY_TYPU,
   jestBudynkiem,
   maDach,
   maPolozenie,
@@ -124,6 +125,17 @@ function sprawdzOdniesienia(projekt: Projekt, op: Operacja): BladOperacji | null
           return maDach(o) ? null : nieObsluguje(o, 'nie ma dachu');
         case 'setFencePath':
           return o.type === 'fence' ? null : nieObsluguje(o, 'nie jest ogrodzeniem');
+        case 'setAttributes': {
+          const ma = ATRYBUTY_TYPU[o.type] ?? [];
+          const obce = Object.keys(op.attributes).filter((k) => !ma.includes(k));
+          if (obce.length === 0) return null;
+          return nieObsluguje(
+            o,
+            ma.length > 0
+              ? `nie ma atrybutu ${obce.join(', ')} (ma: ${ma.join(', ')})`
+              : 'nie ma atrybutów do ustawienia',
+          );
+        }
         default:
           return null;
       }
@@ -190,8 +202,7 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: Operacja): void {
       return;
     }
     case 'setAttributes':
-      // Atrybut, którego typ nie ma, zostaje dopisany — i odrzucony przez walidację wyniku
-      // (schematy obiektów są ścisłe).
+      // Atrybuty sprawdza sprawdzOdniesienia (ATRYBUTY_TYPU); wartości — walidacja wyniku.
       Object.assign(znajdz(draft, op.id), op.attributes);
       return;
     case 'addObject':

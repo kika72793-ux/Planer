@@ -292,7 +292,8 @@ export const OgrodzenieSchemat = z
     gates: z.array(BramaSchemat),
   })
   .superRefine((o, ctx) => {
-    let dlugosc = 0;
+    // Początki odcinków wzdłuż linii: [0, d1, d1 + d2, …, długość].
+    const naroza = [0];
     o.points.forEach((p, i) => {
       const q = o.points[i + 1];
       if (!q) return;
@@ -303,8 +304,9 @@ export const OgrodzenieSchemat = z
           path: ['points', i + 1],
         });
       }
-      dlugosc += Math.hypot(q[0] - p[0], q[1] - p[1]);
+      naroza.push((naroza.at(-1) ?? 0) + Math.hypot(q[0] - p[0], q[1] - p[1]));
     });
+    const dlugosc = naroza.at(-1) ?? 0;
     const id = new Set<string>();
     const posortowane = o.gates.map((b, j) => ({ b, j })).sort((a, b) => a.b.at - b.b.at);
     let koniec = -1;
@@ -323,6 +325,17 @@ export const OgrodzenieSchemat = z
           code: 'custom',
           message: `Brama wychodzi poza ogrodzenie (długość ${Math.floor(dlugosc)} mm)`,
           path: ['gates', j, 'width'],
+        });
+      }
+      // Brama jest prosta — nie może przechodzić przez załamanie linii (ADR-014).
+      const nadZalamaniem = naroza.some(
+        (n) => n > b.at + TOLERANCJA_OBLICZEN && n < b.at + b.width - TOLERANCJA_OBLICZEN,
+      );
+      if (nadZalamaniem && b.at + b.width <= dlugosc + TOLERANCJA_OBLICZEN) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Brama przechodzi przez załamanie ogrodzenia — musi leżeć na jednym odcinku',
+          path: ['gates', j, 'at'],
         });
       }
       if (b.at < koniec) {

@@ -36,6 +36,20 @@ przed publikacją; kod nie zależy od hostingu.
 
 ### 2026-10-28 · E2-03 Pozostałe obiekty — ✅
 
+Recenzja: DO POPRAWY (tylko testy i drobne) → poprawione.
+
+| #         | Uwaga                                                     | Stan                                                                                               |
+| --------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1 (ważna) | Test właściwości cofnij/ponów bez nowych typów i operacji | ✅ generator: obiekty wszystkich typów, ogrodzenie, bramy, atrybuty; test deterministyczny         |
+| 2 (ważna) | Test koła nie wykryłby złego środka                       | ✅ środek przy obrocie, odległość boków ≥ r, okrągłe szambo; sprawdzone na kodzie ze złym środkiem |
+| 3         | Obcy atrybut → komunikat Zod                              | ✅ `ATRYBUTY_TYPU`, `niepoprawna-operacja` z powodem                                               |
+| 4         | Brama przez załamanie; przecięcia linii                   | ✅ brama na jednym odcinku; przecięcia dozwolone (ADR-014)                                         |
+| 5         | `rzutObiektu` dla ogrodzenia zwracał łamaną jak wielokąt  | ✅ osobna `liniaOgrodzenia`                                                                        |
+| 6         | Tolerancja bramy przy długości niecałkowitej              | ✅ test na przekątnej                                                                              |
+| 7         | Nieużywane `domDemo`                                      | ✅ usunięte                                                                                        |
+| 8         | Historia wzorca v3 tylko z `setRoof`                      | ✅ także setOpening, addObject, removeObject, removeOpening                                        |
+| 9         | ✅ w dzienniku przed recenzją                             | przyjęte — odtąd wpis „✅” dopiero po recenzji                                                     |
+
 - Schemat 4 (ADR-014): garaż, budynek gospodarczy (ściany + dach jak dom), wiata (flaga
   „miejsce postojowe”), altana, taras (wyniesienie), podjazd, miejsce postojowe, szambo /
   oczyszczalnia (pojemność, kształt), studnia (kopana/wiercona, okrągła), ogrodzenie (linia

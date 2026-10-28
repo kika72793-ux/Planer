@@ -59,6 +59,14 @@ export const maWysokosc = (o: Obiekt): o is ObiektZWysokoscia => 'height' in o;
 export const maDach = (o: Obiekt): o is ObiektZDachemTypu => 'roof' in o;
 export const jestBudynkiem = (o: Obiekt): o is Budynek => 'walls' in o;
 
+/** Atrybuty operacji `setAttributes`, które ma dany typ (ADR-014). */
+export const ATRYBUTY_TYPU: Readonly<Partial<Record<TypObiektu, readonly string[]>>> = {
+  carport: ['parking'],
+  septic: ['kind', 'capacity', 'shape'],
+  well: ['kind'],
+  terrace: ['elevation'],
+};
+
 /** Czy rzut obiektu jest kołem wpisanym w `size` (studnia, okrągłe szambo). */
 export const czyOkragly = (o: Obiekt): boolean =>
   o.type === 'well' || (o.type === 'septic' && o.shape === 'circle');
@@ -67,22 +75,32 @@ export const czyOkragly = (o: Obiekt): boolean =>
 export const BOKI_KOLA = 64;
 
 /**
- * Rzut obiektu na teren w układzie działki (mm), obieg przeciwny do ruchu wskazówek zegara.
- * Prostokąt `size` w `pos` z obrotem `rot`; koło — wielokąt foremny o BOKI_KOLA bokach
- * opisany na kole (rzut z zapasem, nigdy mniejszy); ogrodzenie — linia (pole 0).
+ * Rzut obiektu na teren w układzie działki (mm) — wielokąt zamknięty, obieg przeciwny do
+ * ruchu wskazówek zegara: prostokąt `size` w `pos` z obrotem `rot`; koło — wielokąt foremny
+ * o BOKI_KOLA bokach opisany na kole (rzut z zapasem, nigdy mniejszy). Ogrodzenie nie ma
+ * rzutu-wielokąta — jego linię daje `liniaOgrodzenia`.
  */
-export function rzutObiektu(o: Obiekt): Punkt[] {
-  if (!maPolozenie(o)) return o.points.map(([x, y]) => [x, y]);
+export function rzutObiektu(o: ObiektProstokatny): Punkt[] {
   const naroza = prostokat(o.pos, o.size, o.rot);
   if (!czyOkragly(o)) return naroza;
-  const [a, , c] = naroza as [Punkt, Punkt, Punkt, Punkt];
-  const srodek: Punkt = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+  const srodek = srodekObiektu(o);
   // Wielokąt opisany: promień do wierzchołka r / cos(π/n).
   const r = o.size[0] / 2 / Math.cos(Math.PI / BOKI_KOLA);
   return Array.from({ length: BOKI_KOLA }, (_, i): Punkt => {
     const t = (2 * Math.PI * i) / BOKI_KOLA;
     return [srodek[0] + r * Math.cos(t), srodek[1] + r * Math.sin(t)];
   });
+}
+
+/** Środek prostokąta `size` obiektu (dla koła — środek koła) w układzie działki. */
+export function srodekObiektu(o: ObiektProstokatny): Punkt {
+  const [a, , c] = prostokat(o.pos, o.size, o.rot) as [Punkt, Punkt, Punkt, Punkt];
+  return [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+}
+
+/** Linia ogrodzenia — łamana otwarta (nie wielokąt: nie liczyć z niej pola). */
+export function liniaOgrodzenia(o: ObiektTypu<'fence'>): Punkt[] {
+  return o.points.map(([x, y]) => [x, y]);
 }
 
 /** Pole rzutu obiektu (mm²): prostokąt dokładnie, koło jako π r², ogrodzenie 0. */

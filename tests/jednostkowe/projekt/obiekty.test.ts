@@ -1,12 +1,16 @@
 import { readFileSync } from 'node:fs';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { pole } from '@/geometria/wielokat';
+import { pole, prostokat } from '@/geometria/wielokat';
 import { projektDemo } from '@/projekt/demo';
 import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
+import { odlegloscPunktOdcinek, odlegloscPunktow, type Punkt } from '@/geometria/odcinki';
 import {
   dlugoscOgrodzenia,
   KATEGORIA,
+  liniaOgrodzenia,
+  srodekObiektu,
+  type ObiektProstokatny,
   poleRzutu,
   powierzchniaZabudowy,
   powierzchniaZabudowyObiektu,
@@ -15,7 +19,7 @@ import {
 } from '@/projekt/obiekty';
 import { zastosuj } from '@/projekt/operacje';
 import { wczytajTekst } from '@/zapis/plik';
-import { ObiektSchemat, opiszBledy, type Obiekt, type Projekt } from '@/projekt/schemat';
+import { ObiektSchemat, opiszBledy, type Projekt } from '@/projekt/schemat';
 
 const CZAS = new Date('2026-10-28T12:00:00.000Z');
 
@@ -86,29 +90,58 @@ describe('kryterium E2-03: każdy typ ma schemat, wartości domyślne i powierzc
   });
 
   it('rzut prostokąta ma pole size[0] · size[1] przy dowolnym obrocie; koło — π r² z zapasem', () => {
+    const okragle = (typ: TypObiektu, rot: number): ObiektProstokatny | null => {
+      if (typ === 'well') return { ...obiektDomyslny('well', 'o', [1234, -567]), rot };
+      if (typ === 'septic')
+        return {
+          ...obiektDomyslny('septic', 'o', [1234, -567]),
+          rot,
+          shape: 'circle',
+          size: [2000, 2000],
+        };
+      return null;
+    };
     fc.assert(
       fc.property(
         fc.constantFrom(...TYPY_OBIEKTOW.filter((t) => t !== 'fence')),
         fc.integer({ min: 0, max: 35_999 }),
         (typ, rot) => {
-          const o = { ...obiektDomyslny(typ, 'o', [1234, -567]), rot } as Obiekt;
-          const w = rzutObiektu(o);
-          if (typ === 'well') {
-            // Wielokąt opisany na kole: nie mniejszy niż koło, różnica < 0,2 %.
-            expect(pole(w)).toBeGreaterThanOrEqual(poleRzutu(o));
-            expect(pole(w) / poleRzutu(o)).toBeLessThan(1.002);
-          } else {
-            expect(pole(w)).toBeCloseTo(poleRzutu(o), 0);
+          const kolo = okragle(typ, rot);
+          if (kolo) {
+            const w = rzutObiektu(kolo);
+            const r = kolo.size[0] / 2;
+            // Środek koła = środek obróconego prostokąta `size` (recenzja E2-03, uwaga 2).
+            const [a, , c] = prostokat(kolo.pos, kolo.size, kolo.rot) as Punkt[];
+            const srodek: Punkt = [
+              ((a?.[0] ?? 0) + (c?.[0] ?? 0)) / 2,
+              ((a?.[1] ?? 0) + (c?.[1] ?? 0)) / 2,
+            ];
+            expect(odlegloscPunktow(srodekObiektu(kolo), srodek)).toBeLessThan(1e-6);
+            const sr: Punkt = [
+              w.reduce((x, p) => x + p[0], 0) / w.length,
+              w.reduce((y, p) => y + p[1], 0) / w.length,
+            ];
+            expect(odlegloscPunktow(sr, srodek)).toBeLessThan(1e-6);
+            // Wielokąt opisany: każdy bok co najmniej r od środka (koło w środku).
+            w.forEach((p, i) => {
+              const q = w[(i + 1) % w.length] as Punkt;
+              expect(odlegloscPunktOdcinek(srodek, p, q)).toBeGreaterThanOrEqual(r - 1e-6);
+            });
+            expect(pole(w)).toBeGreaterThanOrEqual(poleRzutu(kolo));
+            expect(pole(w) / poleRzutu(kolo)).toBeLessThan(1.002);
           }
+          const o = { ...obiektDomyslny(typ, 'o', [1234, -567]), rot } as ObiektProstokatny;
+          if (!okragle(typ, 0)) expect(pole(rzutObiektu(o))).toBeCloseTo(poleRzutu(o), 0);
         },
       ),
       { numRuns: 200 },
     );
   });
 
-  it('ogrodzenie: rzut to linia, długość wzdłuż punktów', () => {
+  it('ogrodzenie: linia otwarta, długość wzdłuż punktów, pole 0', () => {
     const o = obiektDomyslny('fence', 'p', [0, 0]);
-    expect(rzutObiektu(o)).toEqual([
+    expect(poleRzutu(o)).toBe(0);
+    expect(liniaOgrodzenia(o)).toEqual([
       [0, 0],
       [10_000, 0],
     ]);
@@ -176,6 +209,32 @@ describe('walidacja obiektów', () => {
     ['powtórzony identyfikator', [brama('b', 0), brama('b', 5000)], /Powtórzony/],
   ])('bramy %s — odrzucone', (_, gates, komunikat) => {
     expect(bledy({ ...obiektDomyslny('fence', 'p'), gates }).join('; ')).toMatch(komunikat);
+  });
+
+  it('brama na przekątnej: tolerancja długości rzeczywistej (ADR-009)', () => {
+    // Długość 1414,21… mm: brama do 1414 mm mieści się, do 1415 mm — nie.
+    const p = {
+      ...obiektDomyslny('fence', 'p'),
+      points: [
+        [0, 0],
+        [1000, 1000],
+      ],
+    };
+    expect(bledy({ ...p, gates: [brama('b', 0, 1414)] })).toEqual([]);
+    expect(bledy({ ...p, gates: [brama('b', 0, 1415)] }).join('; ')).toMatch(/poza ogrodzenie/);
+  });
+
+  it('brama przez załamanie linii — odrzucona; dokładnie do załamania — poprawna', () => {
+    const p = {
+      ...obiektDomyslny('fence', 'p'),
+      points: [
+        [0, 0],
+        [5000, 0],
+        [5000, 5000],
+      ],
+    };
+    expect(bledy({ ...p, gates: [brama('b', 4000, 2000)] }).join('; ')).toMatch(/załamanie/);
+    expect(bledy({ ...p, gates: [brama('b', 2000, 3000), brama('c', 5000, 3000)] })).toEqual([]);
   });
 
   it('brama do końca ogrodzenia i stykające się bramy — poprawne', () => {
@@ -338,16 +397,32 @@ describe('operacje na obiektach różnych typów', () => {
   });
 
   it.each([
-    ['parking w domu', 'house', { parking: true }, 'niepoprawny-wynik'],
+    ['parking w domu', 'house', { parking: true }, 'niepoprawna-operacja'],
+    ['pojemność studni', 'well', { capacity: 100 }, 'niepoprawna-operacja'],
     ['rodzaj studni dla szamba', 'septic', { kind: 'dug' }, 'niepoprawny-wynik'],
     ['okrągłe szambo 2 × 3 m', 'septic', { shape: 'circle' }, 'niepoprawny-wynik'],
-    ['wyniesienie podjazdu', 'driveway', { elevation: 100 }, 'niepoprawny-wynik'],
+    ['wyniesienie podjazdu', 'driveway', { elevation: 100 }, 'niepoprawna-operacja'],
     ['bez atrybutów', 'carport', {}, 'niepoprawna-operacja'],
     ['nieznany atrybut', 'carport', { kolor: 'czerwony' }, 'niepoprawna-operacja'],
   ] as const)('setAttributes: %s → %s', (_, typ, attributes, kod) => {
     const p = zObiektem(typ);
     const w = zastosuj(p, { type: 'setAttributes', id: 'x', attributes }, CZAS);
     expect(!w.ok && w.blad.kod).toBe(kod);
+  });
+
+  it('setAttributes z obcym atrybutem — powód z listą atrybutów typu', () => {
+    const w = zastosuj(
+      zObiektem('well'),
+      { type: 'setAttributes', id: 'x', attributes: { capacity: 1 } },
+      CZAS,
+    );
+    expect(!w.ok && w.blad.komunikaty.join('; ')).toMatch(/nie ma atrybutu capacity \(ma: kind\)/);
+    const d = zastosuj(
+      zObiektem('driveway'),
+      { type: 'setAttributes', id: 'x', attributes: { elevation: 1 } },
+      CZAS,
+    );
+    expect(!d.ok && d.blad.komunikaty.join('; ')).toMatch(/nie ma atrybutów/);
   });
 
   it('resize studni do nie-kwadratu — odrzucony, do kwadratu — przyjęty', () => {

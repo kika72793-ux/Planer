@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
+import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
 import {
   cofnij,
   LIMIT_COFANIA,
@@ -20,7 +21,7 @@ function krok(stan: StanHistorii, op: unknown): StanHistorii {
   return w.wartosc;
 }
 
-const id = fc.constantFrom('dom-1', 'dom-2', 'dom-3', 'nie-ma');
+const id = fc.constantFrom('dom-1', 'dom-2', 'dom-3', 'obiekt-1', 'obiekt-2', 'nie-ma');
 const mm = fc.integer({ min: -60_000, max: 60_000 });
 const dodatnie = fc.integer({ min: 1, max: 20_000 });
 const kat = fc.integer({ min: 0, max: 35_999 });
@@ -80,6 +81,44 @@ const operacja = fc.oneof(
     objectId: id,
     openingId: fc.constantFrom('okno-1', 'okno-2', 'drzwi-1'),
   }),
+  // Recenzja E2-03: obiekty wszystkich typów i ich operacje.
+  fc.record({
+    type: fc.constant('addObject'),
+    object: fc
+      .tuple(fc.constantFrom(...TYPY_OBIEKTOW), fc.constantFrom('obiekt-1', 'obiekt-2'), mm, mm)
+      .map(([typ, i, x, y]) => obiektDomyslny(typ, i, [x, y])),
+  }),
+  fc.record({
+    type: fc.constant('setFencePath'),
+    id,
+    points: fc.array(fc.tuple(mm, mm), { minLength: 2, maxLength: 4 }),
+  }),
+  fc.record({
+    type: fc.constant('setGate'),
+    objectId: id,
+    gate: fc.record({
+      id: fc.constantFrom('brama-1', 'furtka-1'),
+      kind: fc.constantFrom('gate', 'wicket'),
+      at: fc.integer({ min: 0, max: 12_000 }),
+      width: fc.integer({ min: 1, max: 4000 }),
+    }),
+  }),
+  fc.record({
+    type: fc.constant('removeGate'),
+    objectId: id,
+    gateId: fc.constantFrom('brama-1', 'furtka-1'),
+  }),
+  fc.record({
+    type: fc.constant('setAttributes'),
+    id,
+    attributes: fc.oneof(
+      fc.record({ parking: fc.boolean() }),
+      fc.record({ kind: fc.constantFrom('tank', 'treatment', 'dug', 'drilled') }),
+      fc.record({ capacity: fc.integer({ min: 1, max: 20_000 }) }),
+      fc.record({ shape: fc.constantFrom('rect', 'circle') }),
+      fc.record({ elevation: fc.integer({ min: 0, max: 2000 }) }),
+    ),
+  }),
   fc.record({
     type: fc.constant('setVertex'),
     index: fc.integer({ min: 0, max: 5 }),
@@ -91,6 +130,37 @@ const operacja = fc.oneof(
 );
 
 describe('historia — cofnij i ponów', () => {
+  it('nowe operacje (ogrodzenie, bramy, atrybuty) cofają się dokładnie', () => {
+    const start = nowaHistoria(projektDemo());
+    let stan = start;
+    for (const op of [
+      { type: 'addObject', object: obiektDomyslny('fence', 'obiekt-1', [0, 0]) },
+      { type: 'addObject', object: obiektDomyslny('carport', 'obiekt-2', [1000, 30_000]) },
+      {
+        type: 'setGate',
+        objectId: 'obiekt-1',
+        gate: { id: 'b', kind: 'gate', at: 0, width: 3000 },
+      },
+      {
+        type: 'setFencePath',
+        id: 'obiekt-1',
+        points: [
+          [0, 0],
+          [5000, 0],
+        ],
+      },
+      { type: 'setAttributes', id: 'obiekt-2', attributes: { parking: false } },
+      { type: 'removeGate', objectId: 'obiekt-1', gateId: 'b' },
+    ]) {
+      stan = krok(stan, op);
+    }
+    const koniec = stan.projekt;
+    for (let i = 0; i < 6; i++) stan = cofnij(stan);
+    expect(stan.projekt).toEqual(start.projekt);
+    for (let i = 0; i < 6; i++) stan = ponow(stan);
+    expect(stan.projekt).toEqual(koniec);
+  });
+
   it('100 losowych operacji + cofnięcie wszystkich = projekt wyjściowy; ponów = stan końcowy', () => {
     fc.assert(
       fc.property(fc.array(operacja, { minLength: 100, maxLength: 100 }), (ops) => {

@@ -293,7 +293,13 @@ Odrzucone: kalenica jako dowolny kąt (komplikuje połacie bez potrzeby — dom 
   `jestBudynkiem`, `KATEGORIA`). Operacje sprawdzają to przed zmianą: np. `move` ogrodzenia
   albo `setRoof` tarasu daje `niepoprawna-operacja` z powodem.
 - **Nowe operacje:** `setFencePath`, `setGate`, `removeGate`, `setAttributes` (atrybuty
-  zależne od typu; atrybut, którego typ nie ma, odrzuca ścisła walidacja wyniku).
+  zależne od typu — `ATRYBUTY_TYPU`; atrybut, którego typ nie ma, daje
+  `niepoprawna-operacja` z listą atrybutów typu, a złą wartość odrzuca walidacja wyniku).
+- **Ogrodzenie:** brama jest prosta, więc leży na jednym odcinku linii (dotknięcie załamania
+  dozwolone); długość linii jest rzeczywista — porównanie z tolerancją obliczeń (ADR-009).
+  Linia może się przecinać i zamykać (np. ogrodzenie dookoła działki) — przecięcia nie są
+  błędem danych; rysowanie i ewentualne ostrzeżenia — E2-04. Linia to łamana otwarta
+  (`liniaOgrodzenia`), nie wielokąt — `rzutObiektu` jej nie przyjmuje.
 - **Powierzchnia zabudowy** (`powierzchniaZabudowy`) = suma pól rzutów budynków i zadaszeń
   (po obrysie ścian / słupów, bez okapu). Nawierzchnie, instalacje i ogrodzenia się nie
   wliczają. **Założenie do sprawdzenia** z PN-ISO 9836 i definicjami WT w etapie 4 (np.

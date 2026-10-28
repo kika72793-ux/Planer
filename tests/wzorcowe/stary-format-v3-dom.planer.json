@@ -79,6 +79,59 @@
         }
       },
       "time": "2026-10-28T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setOpening",
+        "objectId": "dom-1",
+        "side": "S",
+        "opening": {
+          "id": "okno-s1",
+          "kind": "window",
+          "at": 1000,
+          "width": 1500,
+          "sill": 900,
+          "height": 1500
+        }
+      },
+      "time": "2026-10-28T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "dom-2",
+          "type": "house",
+          "pos": [2000, 30000],
+          "rot": 9000,
+          "size": [8000, 6000],
+          "height": 2800,
+          "roof": {
+            "type": "shed",
+            "fall": "E",
+            "pitch": 1500,
+            "overhang": 300,
+            "windows": []
+          },
+          "walls": []
+        }
+      },
+      "time": "2026-10-28T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "removeObject",
+        "id": "dom-2"
+      },
+      "time": "2026-10-28T10:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "removeOpening",
+        "objectId": "dom-1",
+        "openingId": "okno-s1"
+      },
+      "time": "2026-10-28T10:04:00.000Z"
     }
   ]
 }
