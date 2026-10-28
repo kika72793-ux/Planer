@@ -13,11 +13,29 @@ const staryPlik = (): unknown =>
   );
 
 describe('migruj', () => {
-  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) daje projekt demo', () => {
+  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 daje projekt demo', () => {
     const w = migruj(staryPlik());
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([0]);
+    expect(w.wartosc.zastosowane).toEqual([0, 1]);
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
+  });
+
+  it('wersja 1 → 2 zmienia tylko numer wersji (historia zostaje)', () => {
+    const v1 = JSON.parse(
+      readFileSync(
+        new URL('../../wzorcowe/stary-format-v1-historia.planer.json', import.meta.url),
+        'utf8',
+      ),
+    ) as Record<string, unknown>;
+    const w = migruj(v1);
+    if (!w.ok) throw new Error(w.blad.komunikat);
+    expect(w.wartosc.zastosowane).toEqual([1]);
+    expect(w.wartosc.dane).toEqual({ ...v1, schemaVersion: 2 });
+    expect(ProjektSchemat.safeParse(w.wartosc.dane).success).toBe(true);
+  });
+
+  it('plik wersji 1 nie przechodzi schematu bez migracji', () => {
+    expect(ProjektSchemat.safeParse({ ...projektDemo(), schemaVersion: 1 }).success).toBe(false);
   });
 
   it('aktualny plik przechodzi bez zmian', () => {

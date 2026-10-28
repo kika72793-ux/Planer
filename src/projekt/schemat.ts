@@ -17,7 +17,12 @@ import { MAKS_WSPOLRZEDNA, PELNY_KAT } from '@/wspolne/jednostki';
 
 z.config(z.locales.pl());
 
-export const WERSJA_SCHEMATU = 1;
+/**
+ * Historia wersji schematu (migracje: src/zapis/migracje.ts):
+ * - 1 — długości w mm, kąty w setnych stopnia;
+ * - 2 — w historii mogą wystąpić operacje insertVertex i removeVertex (E1-06).
+ */
+export const WERSJA_SCHEMATU = 2;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */

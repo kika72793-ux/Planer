@@ -7,6 +7,7 @@ import {
   ProjektSchemat,
   type Dom,
   type Projekt,
+  WERSJA_SCHEMATU,
 } from '@/projekt/schemat';
 
 function bledy(dane: unknown): string[] {
@@ -42,7 +43,9 @@ describe('ProjektSchemat', () => {
 
   it('odrzuca nieznane pola i złą wersję schematu lub jednostki', () => {
     expect(bledy({ ...projektDemo(), dodatkowe: 1 })).toHaveLength(1);
-    expect(bledy({ ...projektDemo(), schemaVersion: 2 })[0]).toMatch(/^schemaVersion/);
+    expect(bledy({ ...projektDemo(), schemaVersion: WERSJA_SCHEMATU + 1 })[0]).toMatch(
+      /^schemaVersion/,
+    );
     expect(bledy({ ...projektDemo(), units: 'm' })[0]).toMatch(/^units/);
   });
 

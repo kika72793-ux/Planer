@@ -87,7 +87,16 @@ function z0na1(dane: Dane): Dane {
   };
 }
 
-export const MIGRACJE: Readonly<Record<number, Migracja>> = { 0: z0na1 };
+/**
+ * Wersja 1 — jak 2, ale bez operacji insertVertex/removeVertex w historii. Plik wersji 1 jest
+ * więc poprawnym plikiem wersji 2; zmienia się tylko numer — tak, by starsza aplikacja nie
+ * próbowała wczytać historii z operacjami, których nie zna (zgłosi „nowsza-wersja”).
+ */
+function z1na2(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 2 };
+}
+
+export const MIGRACJE: Readonly<Record<number, Migracja>> = { 0: z0na1, 1: z1na2 };
 
 export interface WynikMigracji {
   dane: unknown;
