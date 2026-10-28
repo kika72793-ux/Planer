@@ -35,6 +35,23 @@ describe('rysunekObiektu', () => {
     expect(r.pozycjaEtykiety).toEqual([10_400, 17_000]);
   });
 
+  it('okno na ścianie S obróconego domu: odcinek w układzie działki, oddzielnie od drzwi', () => {
+    const d = {
+      ...obiektDomyslny('house', 'd', [1000, 2000]),
+      rot: 9000,
+      walls: [
+        {
+          side: 'S' as const,
+          openings: [{ id: 'o', kind: 'window' as const, at: 2000, width: 1500 }],
+        },
+      ],
+    };
+    const r = rysunekObiektu(d);
+    // Ściana S po obrocie o 90° biegnie od (1000, 2000) w górę (+y).
+    expect(r.okna).toEqual([{ od: [1000, 4000], do: [1000, 5500] }]);
+    expect(r.drzwi).toEqual([]);
+  });
+
   it('dach płaski bez okapu: bez okapu i bez połaci (garaż domyślny)', () => {
     const r = rysunekObiektu(obiektDomyslny('garage', 'g'));
     expect(r.okap).toBeNull();

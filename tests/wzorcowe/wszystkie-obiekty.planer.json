@@ -55,6 +55,19 @@
         {
           "side": "E",
           "openings": []
+        },
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "okno-s1",
+              "kind": "window",
+              "at": 2000,
+              "width": 1500,
+              "sill": 900,
+              "height": 1500
+            }
+          ]
         }
       ]
     },

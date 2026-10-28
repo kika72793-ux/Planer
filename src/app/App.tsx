@@ -158,11 +158,20 @@ export function App({
   /** Arkusz panelu na telefonie (na komputerze panel jest zawsze widoczny obok rzutu). */
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
   const wyborPliku = useRef<HTMLInputElement>(null);
-  /** Zaznaczony obiekt (E2-04); obiekt usunięty (np. cofnięciem) przestaje być zaznaczony. */
-  const [zaznaczonyId, ustawZaznaczonyId] = useState<string | null>(null);
-  const zaznaczony = projekt.objects.find((o) => o.id === zaznaczonyId) ?? null;
+  /**
+   * Zaznaczony obiekt (E2-04) z numerem wczytania projektu. Zaznaczenie znika, gdy obiekt
+   * zniknął (cofnięcie dodania, usunięcie) — i nie wraca samo po „ponów” — albo gdy wczytano
+   * inny projekt (nie przechodzi na obiekt o tym samym id z innego pliku).
+   */
+  const [zaznaczenie, ustawZaznaczenie] = useState<{ id: string; wczytanie: number } | null>(null);
+  const zaznaczony =
+    zaznaczenie?.wczytanie === numerWczytania
+      ? (projekt.objects.find((o) => o.id === zaznaczenie.id) ?? null)
+      : null;
+  // Korekta stanu w trakcie renderu (wzorzec Reacta „adjusting state when a prop changes”).
+  if (zaznaczenie && !zaznaczony) ustawZaznaczenie(null);
   const zaznacz = (id: string | null) => {
-    ustawZaznaczonyId(id);
+    ustawZaznaczenie(id ? { id, wczytanie: numerWczytania } : null);
     // Na telefonie zaznaczenie otwiera arkusz z panelem obiektu.
     if (id) ustawPanelOtwarty(true);
   };
@@ -185,7 +194,7 @@ export function App({
         return;
       }
       if (klawisz === 'escape' && cosZaznaczone) {
-        ustawZaznaczonyId(null);
+        ustawZaznaczenie(null);
         e.preventDefault();
         return;
       }
@@ -351,7 +360,7 @@ export function App({
             kluczDopasowania={numerWczytania}
             rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
             obiekty={projekt.objects}
-            zaznaczony={zaznaczony?.id ?? null}
+            zaznaczony={rysowanie ? null : (zaznaczony?.id ?? null)}
             naZaznacz={zaznacz}
           />
         </section>

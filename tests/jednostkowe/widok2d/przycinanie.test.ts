@@ -6,6 +6,7 @@ import { swiatNaEkran, MAKS_SKALA } from '@/widok2d/kamera';
 import {
   czyWProstokacie,
   prostokatWidoku,
+  przytnijLamana,
   przytnijOdcinek,
   przytnijWielokat,
 } from '@/widok2d/przycinanie';
@@ -55,6 +56,84 @@ describe('przytnijWielokat', () => {
         }
         expect(pole(p)).toBeLessThanOrEqual(pole(w as Punkt[]) + 1e-6);
       }),
+    );
+  });
+});
+
+describe('przytnijLamana (recenzja E2-04: linia ogrodzenia)', () => {
+  it('cała w widoku — jeden kawałek z dokładnymi punktami', () => {
+    const l: Punkt[] = [
+      [10, 10],
+      [50, 10],
+      [50, 50],
+    ];
+    expect(przytnijLamana(l, R)).toEqual([l]);
+  });
+
+  it('wychodzi i wraca — dwa kawałki przycięte na krawędzi', () => {
+    const l: Punkt[] = [
+      [10, 50],
+      [150, 50],
+      [150, 80],
+      [10, 80],
+    ];
+    expect(przytnijLamana(l, R)).toEqual([
+      [
+        [10, 50],
+        [100, 50],
+      ],
+      [
+        [100, 80],
+        [10, 80],
+      ],
+    ]);
+  });
+
+  it('całkiem poza widokiem — pusto; ogromne współrzędne przycięte do widoku', () => {
+    expect(
+      przytnijLamana(
+        [
+          [200, 200],
+          [300, 300],
+        ],
+        R,
+      ),
+    ).toEqual([]);
+    const [k] = przytnijLamana(
+      [
+        [-56_298, 50],
+        [151_701, 50],
+      ],
+      R,
+    );
+    expect(k).toHaveLength(2);
+    const [[x0, y0] = [NaN, NaN], [x1, y1] = [NaN, NaN]] = k ?? [];
+    expect(x0).toBeCloseTo(0, 6);
+    expect(y0).toBe(50);
+    expect(x1).toBeCloseTo(100, 6);
+    expect(y1).toBe(50);
+  });
+
+  it('własność: każdy punkt każdego kawałka leży w prostokącie', () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.tuple(fc.integer({ min: -500, max: 600 }), fc.integer({ min: -500, max: 600 })),
+          {
+            minLength: 2,
+            maxLength: 8,
+          },
+        ),
+        (l) => {
+          for (const k of przytnijLamana(l, R)) {
+            expect(k.length).toBeGreaterThanOrEqual(2);
+            for (const p of k)
+              expect(
+                czyWProstokacie(p, { x0: -1e-9, y0: -1e-9, x1: 100 + 1e-9, y1: 100 + 1e-9 }),
+              ).toBe(true);
+          }
+        },
+      ),
     );
   });
 });

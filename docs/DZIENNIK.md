@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · 🟡 E2-04 · ⬜ E2-05 … E2-11                          |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ⬜ E2-05 … E2-11                          |
 | 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -34,7 +34,23 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
-### 2026-10-28 · E2-04 Rysowanie obiektów w 2D — 🟡 (recenzja w toku)
+### 2026-10-28 · E2-04 Rysowanie obiektów w 2D — ✅
+
+Recenzja: E1-06 (poprawka układu) ZATWIERDZONE; E2-04 DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                      | Stan                                                                                    |
+| --------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1 (ważna) | Linia ogrodzenia nieprzycięta (setki tysięcy px)           | ✅ `przytnijLamana` + testy; e2e przy przybliżeniu > 5 px/mm (stary kod nie przechodzi) |
+| 2 (ważna) | Ogrodzenie na granicy nie do odróżnienia od niej           | ✅ własny wzór kreski; e2e porównuje wzór z granicą                                     |
+| 3 (ważna) | Etykieta „dom” na linii kalenicy                           | ✅ biała obwódka jak w wymiarach; e2e                                                   |
+| 4 (ważna) | Rysowanie okien bez testu                                  | ✅ test jednostkowy (obrócony dom) i okno we wzorcu, e2e                                |
+| 5         | Rysunek liczony przy każdym ruchu kamery                   | ✅ `useMemo` po obiektach                                                               |
+| 6         | Miejsce na etykietę z obwiedni (zawyżone przy obrocie)     | ✅ z `size` i skali                                                                     |
+| 7         | Etykiety wymiarów/kątów granicy nie omijają linii obiektów | otwarte → E2-07 (wymiary między obiektami)                                              |
+| 8         | Zaznaczenie wracało po „ponów” / przechodziło na inny plik | ✅ zaznaczenie z numerem wczytania, znika z obiektem; e2e                               |
+| 9         | Podświetlenie w trybie rysowania                           | ✅ ukryte                                                                               |
+| 10        | Brakujące testy zachowań                                   | ✅ rysowanie, Escape w polu, ogrodzenie z tolerancją, wczytanie pliku                   |
+| 11        | Komentarz o odcieniach szarości                            | ✅ poprawiony (budynki rozróżnia kolor i etykieta)                                      |
 
 - `src/widok2d/obiekty2d.ts` (bez Reacta): rysunek obiektu w mm świata — obrys, okap
   (linia przerywana), połacie, okna i drzwi na ścianach, bramy w ogrodzeniu, symbol studni

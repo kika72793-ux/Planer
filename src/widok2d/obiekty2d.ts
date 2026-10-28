@@ -47,9 +47,10 @@ export interface RysunekObiektu {
 }
 
 /**
- * Wygląd typów: wypełnienie, obrys i kreska (klasy Tailwind dla SVG). Każdy typ ma inną parę
- * wypełnienie/obrys, nawierzchnie — jaśniejsze i z kreską, instalacje — z symbolem, więc typy
- * da się rozróżnić także w odcieniach szarości (kryterium E2-04).
+ * Wygląd typów: wypełnienie, obrys i kreska (klasy Tailwind dla SVG). Każdy typ ma inne
+ * wypełnienie i inną parę wypełnienie/obrys; zadaszenia, nawierzchnie i ogrodzenie mają też
+ * własny wzór kreski (ogrodzenie różni się od granicy działki wzorem, nie tylko kolorem),
+ * instalacje — symbol. Budynki (dom, garaż, gospodarczy) rozróżnia kolor i etykieta.
  */
 export const WYGLAD: Readonly<
   Record<TypObiektu, { wypelnienie: string; obrys: string; kreska?: string }>
@@ -64,7 +65,7 @@ export const WYGLAD: Readonly<
   parking: { wypelnienie: 'fill-zinc-200', obrys: 'stroke-zinc-700', kreska: '10 4' },
   septic: { wypelnienie: 'fill-purple-100', obrys: 'stroke-purple-800' },
   well: { wypelnienie: 'fill-cyan-100', obrys: 'stroke-cyan-800' },
-  fence: { wypelnienie: 'fill-none', obrys: 'stroke-emerald-900' },
+  fence: { wypelnienie: 'fill-none', obrys: 'stroke-emerald-900', kreska: '12 3 2 3' },
 };
 
 const srodekOdcinka = (a: Punkt, b: Punkt): Punkt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];

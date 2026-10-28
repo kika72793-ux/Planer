@@ -69,10 +69,89 @@ test('kryterium E2-04: wszystkie typy są narysowane i rozróżnialne', async ({
     '5 4',
   );
   await expect(page.locator('[data-typ="house"] [data-testid="drzwi"]')).toHaveCount(1);
+  await expect(page.locator('[data-typ="house"] [data-testid="okno"]')).toHaveCount(1);
   await expect(page.locator('[data-typ="garage"] [data-testid="drzwi"]')).toHaveCount(1);
   await expect(page.getByTestId('symbol-studnia')).toHaveCount(1);
   await expect(page.getByTestId('symbol-szambo')).toHaveCount(1);
   await expect(page.locator('[data-typ="fence"] [data-testid="brama"]')).toHaveCount(2);
+});
+
+// Recenzja E2-04 (uwaga 2): ogrodzenie po granicy działki różni się od niej wzorem kreski.
+test('ogrodzenie odróżnia się od granicy działki wzorem, nie tylko kolorem', async ({ page }) => {
+  const wzor = (sel: string) =>
+    page
+      .locator(sel)
+      .first()
+      .evaluate((e) => getComputedStyle(e).strokeDasharray);
+  const plot = await wzor('[data-testid="linia-ogrodzenia"]');
+  const granica = await wzor('[data-testid="dzialka"]');
+  expect(plot).not.toBe('none');
+  expect(plot).not.toBe(granica);
+});
+
+// Recenzja E2-04 (uwaga 3): etykieta obiektu ma białą obwódkę — czytelna na liniach połaci.
+test('etykiety obiektów mają obwódkę', async ({ page }) => {
+  const etykieta = page.getByTestId('etykieta-obiektu').first();
+  await expect(etykieta).toBeVisible();
+  const styl = await etykieta.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { paintOrder: s.paintOrder, stroke: s.stroke, szer: s.strokeWidth };
+  });
+  expect(styl.paintOrder).toMatch(/^stroke/);
+  expect(styl.stroke).toBe('rgb(255, 255, 255)');
+  expect(parseFloat(styl.szer)).toBeGreaterThanOrEqual(2);
+});
+
+test('linia ogrodzenia przy dużym przybliżeniu jest przycięta do widoku', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'przybliżanie kółkiem myszy tylko na komputerze');
+  // Przybliżamy kółkiem wokół lewej krawędzi działki — ogrodzenie zostaje w widoku.
+  for (let i = 0; i < 12; i++) {
+    const box = await page.getByTestId('linia-ogrodzenia').boundingBox();
+    const rzut = await page.getByTestId('rzut').boundingBox();
+    if (!box || !rzut) throw new Error('brak ogrodzenia w widoku');
+    await page.mouse.move(Math.max(rzut.x + 5, box.x + 1), rzut.y + rzut.height / 2);
+    await page.mouse.wheel(0, -600);
+  }
+  expect(Number(await page.getByTestId('rzut').getAttribute('data-skala'))).toBeGreaterThan(5);
+  const d = (await page.getByTestId('linia-ogrodzenia').getAttribute('d')) ?? '';
+  const liczby = [...d.matchAll(/-?\d+(\.\d+)?/g)].map((m) => Math.abs(Number(m[0])));
+  expect(liczby.length).toBeGreaterThan(0);
+  // Przycięte do widoku z marginesem 100 px — bez współrzędnych rzędu setek tysięcy px.
+  expect(Math.max(...liczby)).toBeLessThan(3000);
+});
+
+test('kliknięcie w cienką linię ogrodzenia (kilka px obok) ją zaznacza', async ({ page }) => {
+  const box = await page.getByTestId('linia-ogrodzenia').boundingBox();
+  if (!box) throw new Error('brak ogrodzenia');
+  // Lewa krawędź działki: ogrodzenie biegnie po x = box.x (+ grubość linii); 4 px obok, w działce.
+  await page.mouse.click(box.x + 1 + 4, box.y + box.height * 0.3);
+  await expect(page.locator('[data-id="ogrodzenie-1"]')).toHaveAttribute('data-zaznaczony', 'true');
+});
+
+test('tryb rysowania: kliknięcie w obiekt dodaje narożnik, a nie zaznacza', async ({ page }) => {
+  await page.getByRole('button', { name: 'Narysuj granicę od nowa' }).click();
+  const s = await srodekObiektu(page, 'garaz-1');
+  await page.mouse.click(s.x, s.y);
+  await expect(page.getByTestId('liczba-punktow')).toContainText('Narożniki: 1');
+  await expect(page.locator('[data-zaznaczony]')).toHaveCount(0);
+});
+
+test('Escape w polu tekstowym nie odznacza; wczytanie innego pliku odznacza', async ({ page }) => {
+  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.getByLabel('Wierzchołek 1: x').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-id="dom-1"]')).toHaveAttribute('data-zaznaczony', 'true');
+  // Ten sam plik (z tym samym „dom-1”) wczytany ponownie — zaznaczenie nie przechodzi.
+  await page.getByTestId('wybor-pliku').setInputFiles({
+    name: 'drugi.planer.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(WZORZEC),
+  });
+  await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+  await expect(page.locator('[data-zaznaczony]')).toHaveCount(0);
 });
 
 test('kliknięcie zaznacza obiekt i otwiera panel; kliknięcie obok i Escape odznaczają', async ({

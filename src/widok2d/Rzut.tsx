@@ -20,8 +20,15 @@ import {
   type Kamera,
   type Rozmiar,
 } from './kamera';
-import { prostokatWidoku, przytnijOdcinek, przytnijWielokat, czyWProstokacie } from './przycinanie';
+import {
+  czyWProstokacie,
+  prostokatWidoku,
+  przytnijLamana,
+  przytnijOdcinek,
+  przytnijWielokat,
+} from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
+import { maPolozenie } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
 import { obiektPodPunktem, rysunekObiektu, WYGLAD, type OdcinekRysunku } from './obiekty2d';
 import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
@@ -250,13 +257,6 @@ function PodgladRysowania({
   );
 }
 
-/** Krótszy bok obwiedni punktów (px). */
-function krotszyBokNaEkranie(punkty: readonly Punkt[]): number {
-  const xs = punkty.map((p) => p[0]);
-  const ys = punkty.map((p) => p[1]);
-  return Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-}
-
 const sciezkaOtwarta = (punkty: readonly Punkt[]) =>
   punkty.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
 
@@ -273,6 +273,8 @@ function Obiekty({
 }) {
   const widok = prostokatWidoku(rozmiar);
   const naEkran = (p: Punkt) => swiatNaEkran(kamera, rozmiar, p);
+  // Rysunek w mm świata nie zależy od kamery — liczymy go tylko przy zmianie obiektów.
+  const rysunki = useMemo(() => obiekty.map((o) => ({ o, r: rysunekObiektu(o) })), [obiekty]);
   const odcinki = (lista: OdcinekRysunku[], klasa: string, szer: number, testid: string) =>
     lista.flatMap((x, i) => {
       const o = przytnijOdcinek(naEkran(x.od), naEkran(x.do), widok);
@@ -294,15 +296,17 @@ function Obiekty({
     });
   return (
     <g data-testid="obiekty">
-      {obiekty.map((o) => {
-        const r = rysunekObiektu(o);
+      {rysunki.map(({ o, r }) => {
         const w = WYGLAD[o.type];
         const wybrany = o.id === zaznaczony;
         const obrys = r.obrys ? sciezka(r.obrys, kamera, rozmiar) : '';
-        const linia = r.linia ? sciezkaOtwarta(r.linia.map(naEkran)) : '';
+        const linia = r.linia
+          ? przytnijLamana(r.linia.map(naEkran), widok).map(sciezkaOtwarta).join(' ')
+          : '';
         const etykieta = naEkran(r.pozycjaEtykiety);
-        // Etykieta tylko, gdy mieści się w obrysie na ekranie (krótszy bok obwiedni rzutu).
-        const szerEkranu = r.obrys ? krotszyBokNaEkranie(r.obrys.map(naEkran)) : 0;
+        // Etykieta tylko, gdy mieści się w obiekcie: krótszy bok `size` na ekranie (niezależny
+        // od obrotu, w przeciwieństwie do obwiedni rzutu).
+        const szerEkranu = maPolozenie(o) ? Math.min(...o.size) * kamera.skala : 0;
         const pokazEtykiete =
           szerEkranu > r.etykieta.length * 6 + 8 && czyWProstokacie(etykieta, widok);
         const symbol = r.symbol ? naEkran(r.symbol.srodek) : null;
@@ -348,6 +352,7 @@ function Obiekty({
                 d={linia}
                 className={`fill-none ${wybrany ? 'stroke-fuchsia-600' : w.obrys}`}
                 strokeWidth={wybrany ? 4 : 2.5}
+                strokeDasharray={w.kreska}
                 strokeLinejoin="round"
                 data-testid="linia-ogrodzenia"
               />
@@ -390,7 +395,8 @@ function Obiekty({
                 y={etykieta[1]}
                 textAnchor="middle"
                 dominantBaseline="central"
-                className="fill-stone-800 text-[11px]"
+                strokeWidth={3}
+                className="paint-order-stroke fill-stone-800 stroke-white text-[11px]"
                 data-testid="etykieta-obiektu"
               >
                 {r.etykieta}

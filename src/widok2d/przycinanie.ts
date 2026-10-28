@@ -92,6 +92,33 @@ export function przytnijOdcinek(a: Punkt, b: Punkt, r: Prostokat): [Punkt, Punkt
   ];
 }
 
+/**
+ * Łamana otwarta przycięta do prostokąta: widoczne kawałki (każdy to łamana). Odcinek
+ * wychodzący z widoku i wracający dzieli łamaną na osobne kawałki.
+ */
+export function przytnijLamana(punkty: readonly Punkt[], r: Prostokat): Punkt[][] {
+  const kawalki: Punkt[][] = [];
+  /** Czy ostatni kawałek kończy się na poprzednim punkcie łamanej (bez przycięcia). */
+  let ciagly = false;
+  for (let i = 1; i < punkty.length; i++) {
+    const a = punkty[i - 1] as Punkt;
+    const b = punkty[i] as Punkt;
+    const o = przytnijOdcinek(a, b, r);
+    if (!o) {
+      ciagly = false;
+      continue;
+    }
+    const doKonca = czyWProstokacie(b, r);
+    // Punkty łamanej w widoku bierzemy dokładnie (bez błędu zaokrąglenia z przycinania).
+    const koniec: Punkt = doKonca ? [b[0], b[1]] : o[1];
+    const ostatni = kawalki.at(-1);
+    if (ciagly && ostatni && czyWProstokacie(a, r)) ostatni.push(koniec);
+    else kawalki.push([czyWProstokacie(a, r) ? [a[0], a[1]] : o[0], koniec]);
+    ciagly = doKonca;
+  }
+  return kawalki;
+}
+
 export function czyWProstokacie(p: Punkt, r: Prostokat): boolean {
   return p[0] >= r.x0 && p[0] <= r.x1 && p[1] >= r.y0 && p[1] <= r.y1;
 }
