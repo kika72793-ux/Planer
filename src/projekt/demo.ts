@@ -38,6 +38,7 @@ export function projektDemo(): Projekt {
         ],
       },
     ],
+    dimensions: [],
     history: [],
   };
 }

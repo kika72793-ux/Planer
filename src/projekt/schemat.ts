@@ -26,9 +26,10 @@ z.config(z.locales.pl());
  * - 3 — dach: kierunek kalenicy (`ridge`, dwuspadowy), spadek (`fall`, jednospadowy) i okna
  *   dachowe (`windows`) — E2-02, ADR-013;
  * - 4 — pozostałe obiekty (garaż, budynek gospodarczy, wiata, altana, taras, podjazd, miejsce
- *   postojowe, szambo, studnia, ogrodzenie) i ich operacje — E2-03, ADR-014.
+ *   postojowe, szambo, studnia, ogrodzenie) i ich operacje — E2-03, ADR-014;
+ * - 5 — wymiary dodane ręcznie (`dimensions`) i ich operacje — E2-07, ADR-017.
  */
-export const WERSJA_SCHEMATU = 4;
+export const WERSJA_SCHEMATU = 5;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -424,6 +425,14 @@ export const DzialkaSchemat = z
 
 const ObiektIdSchemat = z.strictObject({ id: IdSchemat });
 
+/** Wymiar dodany ręcznie między dwoma punktami działki (E2-07). */
+export const WymiarRecznySchemat = z
+  .strictObject({ id: IdSchemat, a: PunktSchemat, b: PunktSchemat })
+  .refine((w) => w.a[0] !== w.b[0] || w.a[1] !== w.b[1], {
+    message: 'Wymiar musi mieć dwa różne punkty',
+    path: ['b'],
+  });
+
 /** Operacje zmieniające projekt — jedyna droga zmiany danych (ADR-005). */
 export const OperacjaSchemat = z.discriminatedUnion('type', [
   ObiektIdSchemat.extend({ type: z.literal('move'), to: PunktSchemat }),
@@ -469,6 +478,8 @@ export const OperacjaSchemat = z.discriminatedUnion('type', [
    * Atrybuty zależne od typu obiektu (wiata: `parking`, szambo: `kind`/`capacity`/`shape`,
    * studnia: `kind`, taras: `elevation`). Atrybut, którego typ nie ma, odrzuca walidacja wyniku.
    */
+  z.strictObject({ type: z.literal('addDimension'), dimension: WymiarRecznySchemat }),
+  z.strictObject({ type: z.literal('removeDimension'), id: IdSchemat }),
   ObiektIdSchemat.extend({
     type: z.literal('setAttributes'),
     attributes: z
@@ -495,6 +506,7 @@ export const ProjektSchemat = z
     units: z.literal('mm'),
     site: DzialkaSchemat,
     objects: z.array(ObiektSchemat),
+    dimensions: z.array(WymiarRecznySchemat),
     history: z.array(WpisHistoriiSchemat),
   })
   .superRefine((projekt, ctx) => {
@@ -509,6 +521,17 @@ export const ProjektSchemat = z
       }
       id.add(o.id);
     });
+    const idWymiarow = new Set<string>();
+    projekt.dimensions.forEach((w, i) => {
+      if (idWymiarow.has(w.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Powtórzony identyfikator wymiaru „${w.id}”`,
+          path: ['dimensions', i, 'id'],
+        });
+      }
+      idWymiarow.add(w.id);
+    });
   });
 
 export type Punkt = z.infer<typeof PunktSchemat>;
@@ -518,6 +541,7 @@ export type Sciana = z.infer<typeof ScianaSchemat>;
 export type Dach = z.infer<typeof DachSchemat>;
 export type Dom = z.infer<typeof DomSchemat>;
 export type Brama = z.infer<typeof BramaSchemat>;
+export type WymiarReczny = z.infer<typeof WymiarRecznySchemat>;
 export type Obiekt = z.infer<typeof ObiektSchemat>;
 export type Dzialka = z.infer<typeof DzialkaSchemat>;
 export type Operacja = z.infer<typeof OperacjaSchemat>;

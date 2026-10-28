@@ -45,6 +45,8 @@ export function PanelObiektu({
   dzialka,
   bok,
   naBok,
+  lancuch,
+  naLancuch,
   naOdznacz,
 }: {
   obiekt: Obiekt;
@@ -52,6 +54,9 @@ export function PanelObiektu({
   /** Bok granicy wybrany w polu odległości (pokazywany też na rzucie). */
   bok: number;
   naBok: (bok: number) => void;
+  /** Łańcuch wymiarów na rzucie (E2-07). */
+  lancuch: boolean;
+  naLancuch: (wlaczony: boolean) => void;
   naOdznacz: () => void;
 }) {
   const magazyn = useMagazyn();
@@ -181,6 +186,11 @@ export function PanelObiektu({
           )}
         </div>
       )}
+
+      <label className="mt-3 flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={lancuch} onChange={(e) => naLancuch(e.target.checked)} />
+        Łańcuch wymiarów wzdłuż osi obiektu
+      </label>
 
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         {!maPolozenie(obiekt) && (

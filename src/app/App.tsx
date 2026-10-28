@@ -18,6 +18,7 @@ import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
 import { ListaObiektow, najblizszyBok, PanelObiektu } from './PanelObiektu';
+import { noweIdWymiaru, PanelWymiarow } from './PanelWymiarow';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
 interface Komunikat {
@@ -169,6 +170,9 @@ export function App({
       : null;
   // Korekta stanu w trakcie renderu (wzorzec Reacta „adjusting state when a prop changes”).
   if (zaznaczenie && !zaznaczony) ustawZaznaczenie(null);
+  /** Łańcuch wymiarów zaznaczonego obiektu i tryb dodawania wymiaru ręcznego (E2-07). */
+  const [lancuch, ustawLancuch] = useState(false);
+  const [dodawanieWymiaru, ustawDodawanieWymiaru] = useState(false);
   /** Bok granicy w polu „odległość od granicy” (null — najbliższy zaznaczonemu obiektowi). */
   const [bokOdleglosci, ustawBokOdleglosci] = useState<number | null>(null);
   const bok =
@@ -186,6 +190,7 @@ export function App({
 
   const rysuje = rysowanie !== null;
   const cosZaznaczone = zaznaczony !== null;
+  const dodajeWymiar = dodawanieWymiaru;
   useEffect(() => {
     const naKlawisz = (e: KeyboardEvent) => {
       if (czyPoleTekstowe(e.target)) return;
@@ -198,6 +203,11 @@ export function App({
         else if (ctrl && klawisz === 'z' && !e.shiftKey)
           ustawRysowanie((s) => s && { ...s, punkty: s.punkty.slice(0, -1) });
         else if (!(ctrl && (klawisz === 'z' || klawisz === 'y'))) return;
+        e.preventDefault();
+        return;
+      }
+      if (klawisz === 'escape' && dodajeWymiar) {
+        ustawDodawanieWymiaru(false);
         e.preventDefault();
         return;
       }
@@ -214,7 +224,7 @@ export function App({
     };
     window.addEventListener('keydown', naKlawisz);
     return () => window.removeEventListener('keydown', naKlawisz);
-  }, [magazyn, rysuje, cosZaznaczone]);
+  }, [magazyn, rysuje, cosZaznaczone, dodajeWymiar]);
 
   /**
    * Podmienia projekt, zostawiając kopię obecnego w historii wersji. Gdy kopii nie da się
@@ -370,6 +380,23 @@ export function App({
             naZaznacz={zaznacz}
             naOperacje={(op) => void magazyn.getState().wykonaj(op)}
             wymiarOdBoku={rysowanie ? null : bok}
+            lancuch={lancuch}
+            wymiaryReczne={projekt.dimensions}
+            dodawanieWymiaru={
+              dodawanieWymiaru && !rysowanie
+                ? {
+                    naDodaj: (a, b) =>
+                      void magazyn.getState().wykonaj({
+                        type: 'addDimension',
+                        dimension: {
+                          id: noweIdWymiaru(magazyn.getState().historia.projekt.dimensions),
+                          a,
+                          b,
+                        },
+                      }),
+                  }
+                : null
+            }
           />
         </section>
 
@@ -439,6 +466,8 @@ export function App({
                 dzialka={projekt.site}
                 bok={bok ?? 0}
                 naBok={ustawBokOdleglosci}
+                lancuch={lancuch}
+                naLancuch={ustawLancuch}
                 naOdznacz={() => zaznacz(null)}
               />
             )}
@@ -447,6 +476,14 @@ export function App({
               <PanelRysowania stan={rysowanie} ustaw={ustawRysowanie} />
             ) : (
               <PanelDzialki naRysuj={() => ustawRysowanie({ punkty: [], kursor: null })} />
+            )}
+
+            {!rysowanie && (
+              <PanelWymiarow
+                wymiary={projekt.dimensions}
+                dodawanie={dodawanieWymiaru}
+                naDodawanie={ustawDodawanieWymiaru}
+              />
             )}
 
             {!rysowanie && (

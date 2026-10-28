@@ -102,6 +102,14 @@ function sprawdzOdniesienia(projekt: Projekt, op: Operacja): BladOperacji | null
           };
     case 'setBoundary':
       return null;
+    case 'addDimension':
+      return projekt.dimensions.some((w) => w.id === op.dimension.id)
+        ? { kod: 'obiekt-istnieje', komunikaty: [`Wymiar „${op.dimension.id}” już istnieje`] }
+        : null;
+    case 'removeDimension':
+      return projekt.dimensions.some((w) => w.id === op.id)
+        ? null
+        : { kod: 'brak-obiektu', komunikaty: [`Nie ma wymiaru „${op.id}”`] };
     case 'setRoad':
       return op.edge === null || op.edge < projekt.site.boundary.length
         ? null
@@ -265,6 +273,12 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: Operacja): void {
     case 'setRoad':
       if (op.edge === null) delete draft.site.road;
       else draft.site.road = { edge: op.edge };
+      return;
+    case 'addDimension':
+      draft.dimensions.push(op.dimension);
+      return;
+    case 'removeDimension':
+      draft.dimensions = draft.dimensions.filter((w) => w.id !== op.id);
       return;
   }
 }

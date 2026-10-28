@@ -356,3 +356,24 @@ się do kierunku najbliższego boku granicy (bok obiektu równoległy lub prosto
   przycisku nic się nie przesuwa. Tak odczytujemy zapis planu „zaczynasz pisać liczbę → pole
   odległości” (długość przesunięcia, nie odległość od granicy — tę wpisuje się w panelu);
   do potwierdzenia przez właściciela.
+
+## ADR-017 Wymiary obiektów, łańcuchy i wymiary ręczne
+
+**Data:** 2026-10-28 · **Status:** przyjęta
+
+- **Wymiary zaznaczonego obiektu** (`src/widok2d/wymiaryObiektu.ts`) — tylko widok, nic nie
+  zapisujemy: do najbliższej granicy i do najbliższego innego obiektu w każdym z 4 kierunków
+  osi obiektu (E/N/W/S w jego układzie lokalnym; kierunek = przeważająca składowa wektora
+  między najbliższymi punktami). Obiekty stykające się lub nachodzące na siebie — bez wymiaru.
+  Bok wybrany w panelu (E2-06) jest wyróżniony i zawsze ma etykietę.
+- **Łańcuch wymiarów** (włączany w panelu): linia przez środek obiektu wzdłuż jego osi x i y;
+  kolejne odcinki między przecięciami z granicą i obrysami obiektów, od granicy do granicy.
+- **Na żywo:** wymiary liczone są z obiektu z podglądu przeciągania (ADR-015) przy każdej
+  klatce; koszt dla 30 obiektów to ułamek budżetu 33 ms (test wydajności).
+- **Wymiary ręczne** zapisujemy w projekcie (`dimensions`, schemat 5; migracja 4 → 5 dodaje
+  pustą listę): `{ id, a, b }` w mm układu działki, a ≠ b, unikalne id; operacje
+  `addDimension` i `removeDimension`. Dodawanie: dwa kliknięcia na rzucie, przyciąganie do
+  narożników obiektów i granicy (8 px), inaczej do 1 cm. Wymiar ręczny jest niezależny od
+  obiektów (nie „przykleja się” do nich przy przesuwaniu) — prostsze i przewidywalne;
+  wiązanie z obiektami można dodać później nową wersją schematu.
+- **Etykiety wymiarów i kątów granicy** omijają linie obiektów (zamyka otwartą sprawę z E2-04).

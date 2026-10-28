@@ -156,11 +156,21 @@ function z3na4(dane: Dane): Dane {
   return { ...dane, schemaVersion: 4 };
 }
 
+/** Wersja 4 → 5 (ADR-017): wymiary dodane ręcznie — dotąd ich nie było, więc pusta lista. */
+function z4na5(dane: Dane): Dane {
+  return {
+    ...dane,
+    schemaVersion: 5,
+    dimensions: Array.isArray(dane.dimensions) ? dane.dimensions : [],
+  };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
   2: z2na3,
   3: z3na4,
+  4: z4na5,
 };
 
 export interface WynikMigracji {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -82,6 +82,7 @@
       "walls": []
     }
   ],
+  "dimensions": [],
   "history": [
     {
       "op": {

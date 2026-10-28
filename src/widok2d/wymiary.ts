@@ -173,6 +173,8 @@ export function opisyRzutu(
   k: Kamera,
   r: Rozmiar,
   przeszkody: readonly Punkt[][] = [],
+  /** Odcinki ekranu (np. obrysy obiektów), na które etykieta nie może wejść (E2-07). */
+  odcinkiPrzeszkod: readonly [Punkt, Punkt][] = [],
 ): { wymiary: WymiarBoku[]; katy: KatNaroznika[] } {
   const ekran = w.map((p) => swiatNaEkran(k, r, p));
   const bokiEkranu = boki(ekran);
@@ -266,7 +268,8 @@ export function opisyRzutu(
       postawione.some((p) => prostokatyNachodza(p, prostokat)) ||
       linie.some(
         (l) => l.indeks !== wlasnaLinia && odcinekPrzecinaProstokat(l.od, l.do, prostokat),
-      );
+      ) ||
+      odcinkiPrzeszkod.some(([a, b]) => odcinekPrzecinaProstokat(a, b, prostokat));
     if (!kolizja) postawione.push(prostokat);
     return !kolizja;
   };

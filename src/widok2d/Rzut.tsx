@@ -29,7 +29,7 @@ import {
 } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
 import { czyOkragly, maPolozenie, srodekObiektu, type ObiektProstokatny } from '@/projekt/obiekty';
-import type { Obiekt, Operacja } from '@/projekt/schemat';
+import type { Obiekt, Operacja, WymiarReczny } from '@/projekt/schemat';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
 import { formatujKat, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
 import {
@@ -46,12 +46,14 @@ import {
   obiektPrzesuniety,
   operacjaPrzesuniecia,
   przyciagnijObrot,
+  odcinkiObiektu,
   przesuniecieODlugosc,
   przyciagnijPrzesuniecie,
   type CelePrzyciagania,
   type Przyciagniecie,
 } from './przeciaganie';
 import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
+import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
 
 export interface WlasciwosciRzutu {
   granica: Wielokat;
@@ -73,6 +75,15 @@ export interface WlasciwosciRzutu {
   naOperacje?: (op: Operacja) => void;
   /** Bok granicy, od którego pokazać odległość zaznaczonego obiektu (E2-06). */
   wymiarOdBoku?: number | null;
+  /** Łańcuch wymiarów zaznaczonego obiektu wzdłuż jego osi (E2-07). */
+  lancuch?: boolean;
+  /** Wymiary dodane ręcznie (z projektu). */
+  wymiaryReczne?: readonly WymiarReczny[];
+  /**
+   * Tryb dodawania wymiaru: dwa kliknięcia (przyciąganie do narożników obiektów i granicy,
+   * inaczej do 1 cm) wywołują `naDodaj` z punktami w mm.
+   */
+  dodawanieWymiaru?: { naDodaj: (a: Punkt, b: Punkt) => void } | null;
 }
 
 /** Promień przyciągania do narożników i krawędzi (px ekranu). */
@@ -195,10 +206,12 @@ function Siatka({ kamera, rozmiar }: { kamera: Kamera; rozmiar: Rozmiar }) {
 
 function Wymiary({
   granica,
+  obiekty,
   kamera,
   rozmiar,
 }: {
   granica: Wielokat;
+  obiekty: readonly Obiekt[];
   kamera: Kamera;
   rozmiar: Rozmiar;
 }) {
@@ -209,6 +222,13 @@ function Wymiary({
     kamera,
     rozmiar,
     nakladkiRzutu(rozmiar, podzialka(kamera.skala).px),
+    // Etykiety granicy nie wchodzą na linie obiektów (otwarta sprawa z E2-04).
+    obiekty.flatMap((o) =>
+      odcinkiObiektu(o).map(([a, b]): [Punkt, Punkt] => [
+        swiatNaEkran(kamera, rozmiar, a),
+        swiatNaEkran(kamera, rozmiar, b),
+      ]),
+    ),
   );
   return (
     <g data-testid="wymiary">
@@ -485,51 +505,200 @@ function Obiekty({
   );
 }
 
-/** Odległość zaznaczonego obiektu od wybranego boku granicy — linia i wartość (E2-06). */
-function WymiarOdBoku({
-  obiekt,
-  granica,
-  bok,
+/** Linia wymiaru w mm świata z etykietą (przycięta do widoku; etykieta, gdy się mieści). */
+function LiniaWymiaru({
+  od,
+  do: doP,
+  dlugosc,
   kamera,
   rozmiar,
+  klasaLinii,
+  klasaTekstu,
+  testid,
+  testidEtykiety,
+  dane,
+  znaczniki = false,
+  zawszeEtykieta = false,
 }: {
-  obiekt: Obiekt;
-  granica: Wielokat;
-  bok: number;
+  od: Punkt;
+  do: Punkt;
+  dlugosc: number;
   kamera: Kamera;
   rozmiar: Rozmiar;
+  klasaLinii: string;
+  klasaTekstu: string;
+  testid: string;
+  testidEtykiety?: string;
+  dane?: Record<string, string | number>;
+  /** Kreski na końcach (wymiar ręczny i łańcuch). */
+  znaczniki?: boolean;
+  /** Etykieta także przy krótkiej linii (bok edytowany w panelu — E2-06). */
+  zawszeEtykieta?: boolean;
 }) {
-  const o = odlegloscOdBoku(obiekt, granica, bok);
-  if (!o) return null;
-  const odc = przytnijOdcinek(
-    swiatNaEkran(kamera, rozmiar, o.naObiekcie),
-    swiatNaEkran(kamera, rozmiar, o.naBoku),
-    prostokatWidoku(rozmiar),
-  );
+  const a0 = swiatNaEkran(kamera, rozmiar, od);
+  const b0 = swiatNaEkran(kamera, rozmiar, doP);
+  const odc = przytnijOdcinek(a0, b0, prostokatWidoku(rozmiar));
   if (!odc) return null;
   const [a, b] = odc;
   const m: Punkt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const tekst = formatujMDokladnie(odlegloscDoPokazania(dlugosc));
+  const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const pokaz = zawszeEtykieta || dl > tekst.length * SZEROKOSC_ZNAKU_WYMIARU + 8;
+  // Kreska końcowa prostopadła do linii, 5 px w każdą stronę.
+  const n: Punkt = dl > 0 ? [-(b[1] - a[1]) / dl, (b[0] - a[0]) / dl] : [0, 0];
+  const kreska = (p: Punkt) =>
+    `M${p[0] - n[0] * 5} ${p[1] - n[1] * 5} L${p[0] + n[0] * 5} ${p[1] + n[1] * 5}`;
+  const daneAtrybuty = Object.fromEntries(
+    Object.entries(dane ?? {}).map(([k, v]) => [`data-${k}`, v]),
+  );
   return (
-    <g data-testid="wymiar-odleglosci">
+    <g data-testid={testid} {...daneAtrybuty}>
       <line
         x1={a[0]}
         y1={a[1]}
         x2={b[0]}
         y2={b[1]}
-        className="stroke-fuchsia-600"
-        strokeWidth={1.5}
+        className={klasaLinii}
+        strokeWidth={1.25}
         strokeDasharray="4 3"
       />
-      <text
-        x={m[0] + 6}
-        y={m[1]}
-        dominantBaseline="central"
-        strokeWidth={3}
-        className="paint-order-stroke fill-fuchsia-800 stroke-white text-[11px] font-semibold"
-        data-testid="etykieta-odleglosci"
-      >
-        {formatujMDokladnie(odlegloscDoPokazania(o.odleglosc))}
-      </text>
+      {znaczniki && (
+        <path d={`${kreska(a0)} ${kreska(b0)}`} className={klasaLinii} strokeWidth={1.25} />
+      )}
+      {pokaz && (
+        <text
+          x={m[0]}
+          y={m[1] - 7}
+          textAnchor="middle"
+          dominantBaseline="central"
+          strokeWidth={3}
+          className={`paint-order-stroke stroke-white text-[11px] font-semibold ${klasaTekstu}`}
+          data-testid={testidEtykiety}
+        >
+          {tekst}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** Przybliżona szerokość znaku etykiety wymiaru (px). */
+const SZEROKOSC_ZNAKU_WYMIARU = 6.5;
+
+/**
+ * Wymiary zaznaczonego obiektu (E2-07): do granic i sąsiednich obiektów w 4 kierunkach,
+ * opcjonalnie łańcuch; bok wybrany w panelu (E2-06) wyróżniony. Liczone z podglądu — na żywo.
+ */
+function WymiaryZaznaczonego({
+  obiekt,
+  obiekty,
+  granica,
+  bok,
+  lancuch,
+  kamera,
+  rozmiar,
+}: {
+  obiekt: Obiekt;
+  obiekty: readonly Obiekt[];
+  granica: Wielokat;
+  bok: number | null;
+  lancuch: boolean;
+  kamera: Kamera;
+  rozmiar: Rozmiar;
+}) {
+  const { doGranic, doObiektow } = wymiaryOdObiektu(obiekt, granica, obiekty);
+  const wybrany = bok === null ? null : odlegloscOdBoku(obiekt, granica, bok);
+  const inneGranice = doGranic.filter((w) => w.cel.rodzaj !== 'granica' || w.cel.bok !== bok);
+  const ogniwa = lancuch
+    ? [
+        ...lancuchWymiarow(obiekt, granica, obiekty, 'x'),
+        ...lancuchWymiarow(obiekt, granica, obiekty, 'y'),
+      ]
+    : [];
+  const wspolne = { kamera, rozmiar };
+  return (
+    <g data-testid="wymiary-obiektu">
+      {inneGranice.map((w) => (
+        <LiniaWymiaru
+          key={`g-${w.cel.rodzaj === 'granica' ? w.cel.bok : ''}`}
+          {...w}
+          {...wspolne}
+          klasaLinii="stroke-teal-600"
+          klasaTekstu="fill-teal-800"
+          testid="wymiar-do-granicy"
+          dane={{ kierunek: w.kierunek, bok: w.cel.rodzaj === 'granica' ? w.cel.bok : -1 }}
+        />
+      ))}
+      {doObiektow.map((w) => (
+        <LiniaWymiaru
+          key={`o-${w.cel.rodzaj === 'obiekt' ? w.cel.id : ''}`}
+          {...w}
+          {...wspolne}
+          klasaLinii="stroke-indigo-500"
+          klasaTekstu="fill-indigo-800"
+          testid="wymiar-do-obiektu"
+          testidEtykiety="etykieta-do-obiektu"
+          dane={{ kierunek: w.kierunek, cel: w.cel.rodzaj === 'obiekt' ? w.cel.id : '' }}
+        />
+      ))}
+      {ogniwa.map((w, i) => (
+        <LiniaWymiaru
+          key={`l-${i}`}
+          {...w}
+          {...wspolne}
+          klasaLinii="stroke-stone-500"
+          klasaTekstu="fill-stone-700"
+          testid="ogniwo-lancucha"
+          testidEtykiety="etykieta-lancucha"
+          znaczniki
+        />
+      ))}
+      {wybrany && bok !== null && (
+        <LiniaWymiaru
+          od={wybrany.naObiekcie}
+          do={wybrany.naBoku}
+          dlugosc={wybrany.odleglosc}
+          {...wspolne}
+          klasaLinii="stroke-fuchsia-600"
+          klasaTekstu="fill-fuchsia-800"
+          testid="wymiar-odleglosci"
+          testidEtykiety="etykieta-odleglosci"
+          dane={{ bok }}
+          zawszeEtykieta
+        />
+      )}
+    </g>
+  );
+}
+
+/** Wymiary dodane ręcznie (zapisane w projekcie) i podgląd dodawanego. */
+function WymiaryReczne({
+  wymiary,
+  kamera,
+  rozmiar,
+}: {
+  wymiary: readonly { id: string; a: Punkt; b: Punkt }[];
+  kamera: Kamera;
+  rozmiar: Rozmiar;
+}) {
+  return (
+    <g data-testid="wymiary-reczne">
+      {wymiary.map((w) => (
+        <LiniaWymiaru
+          key={w.id}
+          od={w.a}
+          do={w.b}
+          dlugosc={Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])}
+          kamera={kamera}
+          rozmiar={rozmiar}
+          klasaLinii="stroke-rose-600"
+          klasaTekstu="fill-rose-800"
+          testid="wymiar-reczny"
+          testidEtykiety="etykieta-wymiaru-recznego"
+          dane={{ id: w.id }}
+          znaczniki
+        />
+      ))}
     </g>
   );
 }
@@ -648,6 +817,9 @@ export function Rzut({
   naZaznacz,
   naOperacje,
   wymiarOdBoku = null,
+  lancuch = false,
+  wymiaryReczne = [],
+  dodawanieWymiaru = null,
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
@@ -716,6 +888,10 @@ export function Rzut({
   const gestObiektu = useRef<GestObiektu | null>(null);
   const [podglad, ustawPodglad] = useState<Podglad | null>(null);
   const zaznaczonyObiekt = obiekty.find((o) => o.id === zaznaczony) ?? null;
+  /** Obiekty do narysowania: z obiektem z podglądu w miejscu przeciąganego. */
+  const obiektyWidoku = podglad
+    ? obiekty.map((o) => (o.id === podglad.obiekt.id ? podglad.obiekt : o))
+    : obiekty;
   /** Ostatnie położenie wskaźnika (px) — do odświeżenia podglądu po Shift. */
   const ostatniaPozycja = useRef<Punkt | null>(null);
   /** Długość wpisywana z klawiatury w trakcie przeciągania (E2-06), np. „1,5”, i jej błąd. */
@@ -723,6 +899,30 @@ export function Rzut({
   const [bladWpisu, ustawBladWpisu] = useState<string | null>(null);
   /** Gest zakończony wpisem (Enter) — do puszczenia przycisku nic się nie przesuwa. */
   const gestZakonczony = useRef(false);
+  /** Dodawanie wymiaru: pierwszy punkt (mm) i kursor (mm) do podglądu. */
+  const [pierwszyPunktWymiaru, ustawPierwszyPunktWymiaru] = useState<Punkt | null>(null);
+  const [kursorWymiaru, ustawKursorWymiaru] = useState<Punkt | null>(null);
+  if (!dodawanieWymiaru && (pierwszyPunktWymiaru || kursorWymiaru)) {
+    ustawPierwszyPunktWymiaru(null);
+    ustawKursorWymiaru(null);
+  }
+
+  /** Punkt wymiaru: narożnik obiektu lub granicy w promieniu przyciągania, inaczej 1 cm. */
+  const punktWymiaru = (swiat: Punkt): Punkt => {
+    const tol = kamera ? TOLERANCJA_PRZYCIAGANIA / kamera.skala : 0;
+    let najlepszy: Punkt | null = null;
+    let dMin = tol;
+    for (const c of celePrzyciagania(obiekty, '', granica).punkty) {
+      const d = Math.hypot(c[0] - swiat[0], c[1] - swiat[1]);
+      if (d <= dMin) {
+        dMin = d;
+        najlepszy = c;
+      }
+    }
+    const p = najlepszy ?? swiat;
+    const krok = najlepszy ? 1 : KROK_PRZESUNIECIA_DOKLADNY;
+    return [Math.round(p[0] / krok) * krok + 0, Math.round(p[1] / krok) * krok + 0];
+  };
 
   const anulujGest = () => {
     gestObiektu.current = null;
@@ -752,7 +952,7 @@ export function Rzut({
     // Drugi palec (albo inny przycisk) przerywa gest na obiekcie — podgląd znika od razu.
     anulujGest();
     ostatniaPozycja.current = p;
-    if (!pierwszy || rysowanie || !naOperacje || !kamera || !rozmiar) return;
+    if (!pierwszy || rysowanie || dodawanieWymiaru || !naOperacje || !kamera || !rozmiar) return;
     // Uchwyt obrotu zaznaczonego obiektu — przed trafieniem w obiekt.
     const uchwyt = zaznaczonyObiekt && uchwytObrotu(zaznaczonyObiekt, kamera, rozmiar);
     if (zaznaczonyObiekt && maPolozenie(zaznaczonyObiekt) && uchwyt) {
@@ -879,6 +1079,9 @@ export function Rzut({
     if (rysowanie && kamera && rozmiar && mapa.size <= 1) {
       rysowanie.naKursor(ekranNaSwiat(kamera, rozmiar, teraz), e.shiftKey);
     }
+    if (dodawanieWymiaru && pierwszyPunktWymiaru && kamera && rozmiar && mapa.size <= 1) {
+      ustawKursorWymiaru(punktWymiaru(ekranNaSwiat(kamera, rozmiar, teraz)));
+    }
     if (!poprzedni || !rozmiar || gestZakonczony.current) return;
     const gest = poczatekGestu.current;
     if (gest && gest.id === e.pointerId && !gest.przesuniety) {
@@ -948,6 +1151,16 @@ export function Rzut({
       return;
     }
     const swiat = ekranNaSwiat(kamera, rozmiar, gest.p);
+    if (dodawanieWymiaru) {
+      const p = punktWymiaru(swiat);
+      if (!pierwszyPunktWymiaru) ustawPierwszyPunktWymiaru(p);
+      else if (p[0] !== pierwszyPunktWymiaru[0] || p[1] !== pierwszyPunktWymiaru[1]) {
+        dodawanieWymiaru.naDodaj(pierwszyPunktWymiaru, p);
+        ustawPierwszyPunktWymiaru(null);
+        ustawKursorWymiaru(null);
+      }
+      return;
+    }
     if (rysowanie) rysowanie.naKlik(swiat, e.shiftKey);
     else if (g?.rodzaj !== 'obrot')
       naZaznacz?.(obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala));
@@ -1034,20 +1247,39 @@ export function Rzut({
             </line>
           )}
           <Obiekty
-            obiekty={
-              podglad
-                ? obiekty.map((o) => (o.id === podglad.obiekt.id ? podglad.obiekt : o))
-                : obiekty
-            }
+            obiekty={obiektyWidoku}
             zaznaczony={zaznaczony}
             kamera={kamera}
             rozmiar={rozmiar}
           />
-          {wymiarOdBoku !== null && (podglad?.obiekt ?? zaznaczonyObiekt) && (
-            <WymiarOdBoku
+          <WymiaryReczne wymiary={wymiaryReczne} kamera={kamera} rozmiar={rozmiar} />
+          {dodawanieWymiaru && pierwszyPunktWymiaru && (
+            <LiniaWymiaru
+              od={pierwszyPunktWymiaru}
+              do={kursorWymiaru ?? pierwszyPunktWymiaru}
+              dlugosc={
+                kursorWymiaru
+                  ? Math.hypot(
+                      kursorWymiaru[0] - pierwszyPunktWymiaru[0],
+                      kursorWymiaru[1] - pierwszyPunktWymiaru[1],
+                    )
+                  : 0
+              }
+              kamera={kamera}
+              rozmiar={rozmiar}
+              klasaLinii="stroke-rose-400"
+              klasaTekstu="fill-rose-700"
+              testid="podglad-wymiaru"
+              znaczniki
+            />
+          )}
+          {!rysowanie && (podglad?.obiekt ?? zaznaczonyObiekt) && (
+            <WymiaryZaznaczonego
               obiekt={(podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt}
+              obiekty={obiektyWidoku}
               granica={granica}
               bok={wymiarOdBoku}
+              lancuch={lancuch}
               kamera={kamera}
               rozmiar={rozmiar}
             />
@@ -1075,7 +1307,7 @@ export function Rzut({
           {rysowanie ? (
             <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />
           ) : (
-            <Wymiary granica={granica} kamera={kamera} rozmiar={rozmiar} />
+            <Wymiary granica={granica} obiekty={obiektyWidoku} kamera={kamera} rozmiar={rozmiar} />
           )}
           <StrzalkaPolnocy
             north={north}
