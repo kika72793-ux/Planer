@@ -176,13 +176,16 @@ export function lancuchWymiarow(
     .filter((x) => x >= lewa - 1e-6 && x <= prawa + 1e-6)
     .sort((x, y) => x - y);
   const punkt = (x: number): Punkt => [c[0] + u[0] * x, c[1] + u[1] * x];
+  // Przecięcia bliżej niż 1 mm (narożniki, stykające się obiekty) łączymy z sąsiednim
+  // ogniwem — łańcuch zostaje ciągły, a suma ogniw to dokładnie odcinek granica–granica.
   const wynik: OdcinekLancucha[] = [];
-  for (let i = 1; i < wszystkie.length; i++) {
-    const x0 = wszystkie[i - 1] as number;
-    const x1 = wszystkie[i] as number;
-    // Pomijamy przecięcia w tym samym miejscu (narożniki, stykające się obiekty).
-    if (x1 - x0 < 1) continue;
-    wynik.push({ od: punkt(x0), do: punkt(x1), dlugosc: x1 - x0 });
+  let poczatek = lewa;
+  for (const x of wszystkie) {
+    if (x - poczatek < 1) continue;
+    const koniec = prawa - x < 1 ? prawa : x;
+    wynik.push({ od: punkt(poczatek), do: punkt(koniec), dlugosc: koniec - poczatek });
+    poczatek = koniec;
+    if (koniec === prawa) break;
   }
   return wynik;
 }
