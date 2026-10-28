@@ -115,6 +115,24 @@ describe('granice warstw', () => {
     },
   );
 
+  // Przypadki znalezione w czwartej recenzji.
+  it.each([
+    ['src/ui/x.tsx', `export const a = () => import('.././app/autozapis');\n`],
+    ['src/widok2d/x.tsx', `export const a = () => import('..//app/autozapis');\n`],
+    ['src/scena3d/x.tsx', `export const a = () => import('../geometria/../app/autozapis');\n`],
+    ['src/doradca/x.ts', `export const a = () => import('./../app/autozapis');\n`],
+    ['src/app/x.tsx', `export const a = () => import('.././ui/x');\n`],
+    ['src/geometria/x.ts', `export type T = import('.././app/autozapis').A;\n`],
+    ['src/app/x.ts', `export type T = import('..//ui/x').A;\n`],
+    [
+      'src/geometria/x.ts',
+      `export const w = new Worker(new URL('../app/autozapis.ts', import.meta.url));\n`,
+    ],
+    ['src/ui/x.ts', `export const w = new URL('../app/x.ts', import.meta.url);\n`],
+  ])('%s: obejście jest blokowane (%s)', async (plik, kod) => {
+    expect((await bledyImportu(plik, kod)).length).toBeGreaterThan(0);
+  });
+
   it.each([
     ['szablon z aliasem', 'export const a = () => import(`@/widok2d/x`);\n'],
     ['szablon ze ścieżką względną', 'export const a = () => import(`../widok2d/x`);\n'],

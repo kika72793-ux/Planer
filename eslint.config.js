@@ -50,6 +50,15 @@ const PLIKI = '{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
 /** Wyrażenie regularne jako literał dla selektora esquery (ukośniki trzeba poprzedzić „\”). */
 const doSelektora = (wyrazenie) => `/${wyrazenie.replaceAll('/', '\\/')}/`;
 
+/** Wspólne dla wszystkich warstw: ścieżka nieznormalizowana w imporcie dynamicznym i typu. */
+const skladniaNormalizacji = () => {
+  const sciezka = doSelektora(SCIEZKA_NIEZNORMALIZOWANA);
+  return [
+    { selector: `ImportExpression[source.value=${sciezka}]`, message: KOMUNIKAT_SCIEZKI },
+    { selector: `TSImportType Literal[value=${sciezka}]`, message: KOMUNIKAT_SCIEZKI },
+  ];
+};
+
 const KOMUNIKAT_SCIEZKI =
   'Ścieżka importu musi być znormalizowana (bez „./..” i „..” w środku) — inaczej omija reguły warstw.';
 
@@ -65,6 +74,7 @@ function regulyWarstwy(nazwa) {
             'error',
             { patterns: [{ regex: SCIEZKA_NIEZNORMALIZOWANA, message: KOMUNIKAT_SCIEZKI }] },
           ],
+          'no-restricted-syntax': ['error', ...skladniaNormalizacji()],
         },
       },
     ];
@@ -77,7 +87,7 @@ function regulyWarstwy(nazwa) {
   /** @type {{regex: string, message: string}[]} */
   const wzorce = [{ regex: SCIEZKA_NIEZNORMALIZOWANA, message: KOMUNIKAT_SCIEZKI }];
   /** @type {{selector: string, message: string}[]} */
-  const skladnia = [];
+  const skladnia = [...skladniaNormalizacji()];
   if (zakazane.length > 0) {
     const sciezka = doSelektora(sciezkaDoWarstw(zakazane));
     wzorce.push({ regex: sciezkaDoWarstw(zakazane), message: komunikatWarstw });
@@ -85,6 +95,12 @@ function regulyWarstwy(nazwa) {
       { selector: `ImportExpression[source.value=${sciezka}]`, message: komunikatWarstw },
       // Import typu: export type X = import('@/ui/x').Y
       { selector: `TSImportType Literal[value=${sciezka}]`, message: komunikatWarstw },
+      // new URL('…', import.meta.url) — Vite dołącza wskazany moduł (np. new Worker(new URL(…))).
+      {
+        selector:
+          "NewExpression[callee.name='URL'] > MemberExpression[object.type='MetaProperty'][property.name='url']",
+        message: `${komunikatWarstw} Bez new URL(…, import.meta.url).`,
+      },
       // import.meta.glob (Vite) — ścieżki we wzorcu omijają reguły importów.
       {
         selector: "MemberExpression[object.type='MetaProperty'][property.name='glob']",
