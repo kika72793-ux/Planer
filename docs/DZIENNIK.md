@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ⬜ E2-05 … E2-11                          |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · 🟡 E2-05 · ⬜ E2-06 … E2-11               |
 | 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -29,10 +29,21 @@ przed publikacją; kod nie zależy od hostingu.
 | ------------------------------------------------------------ | ----------------------------------- | -------------- |
 | Podłączyć Vercel (lub Netlify) do repozytorium               | właściciel                          | bramkę etapu 0 |
 | Ochrona gałęzi `main` (wymagane CI, zakaz force push)        | właściciel                          | bramkę etapu 0 |
-| Scalanie operacji przy przeciąganiu (ADR-005)                | inzynier-geometrii                  | E2-05          |
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E2-05 Przesuwanie i obracanie z przyciąganiem — 🟡 (recenzja w toku)
+
+- ADR-015: podgląd w widoku, jedna operacja po puszczeniu (`move`, `rotate`, `setFencePath`)
+  — zamyka otwartą sprawę „scalanie operacji przy przeciąganiu”.
+- `src/widok2d/przeciaganie.ts`: przyciąganie do narożników, krawędzi (obiekty i granica),
+  siatki 5 cm / 1 cm z Shiftem (przesunięcie o wielokrotność kroku); obrót do 1° i do
+  kierunku najbliższego boku granicy (±3°).
+- `Rzut`: przeciąganie obiektu (zamiast przesuwania widoku, gdy gest zaczyna się na obiekcie),
+  uchwyt obrotu zaznaczonego obiektu, znacznik przyciągnięcia, kąt w trakcie obrotu.
+- Kryteria: przesunięcie o 1 cm (Shift, 1 cm = 100 px) → w pliku dokładnie +10 mm ✅; jedno
+  przeciągnięcie (12 kroków ruchu) = jedna operacja w historii, „cofnij” przywraca ✅ (e2e).
 
 ### 2026-10-28 · E2-04 Rysowanie obiektów w 2D — ✅
 

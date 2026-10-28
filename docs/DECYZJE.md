@@ -306,3 +306,28 @@ Odrzucone: kalenica jako dowolny kąt (komplikuje połacie bez potrzeby — dom 
   taras wyniesiony, okap) — wtedy reguła może zastąpić `wliczaSieDoZabudowy` danymi z `reguly/`.
 - **Wartości domyślne** — `src/projekt/domyslne.ts` (`obiektDomyslny`), typowe wymiary
   z E2-09 (garaż 3 × 6 m, wiata 3 × 5 m, szambo 10 m³ itd.).
+
+## ADR-015 Przeciąganie: podgląd w widoku, jedna operacja po puszczeniu
+
+**Data:** 2026-10-28 · **Status:** przyjęta (rozstrzyga otwartą sprawę z ADR-005 „scalanie
+operacji przy przeciąganiu”)
+
+Podczas przeciągania lub obracania obiektu **projekt się nie zmienia** — rzut pokazuje
+podgląd (obiekt w nowym położeniu, znacznik przyciągnięcia, kąt). Po puszczeniu powstaje
+**jedna** operacja: `move`, `rotate` albo `setFencePath` (ogrodzenie). Nie trzeba więc scalać
+operacji w historii, a „cofnij” cofa całe przeciągnięcie. Drugi palec albo przerwanie gestu
+anuluje podgląd bez zmiany projektu.
+
+Przyciąganie (`src/widok2d/przeciaganie.ts`), w kolejności ważności:
+
+1. narożnik obiektu do narożnika innego obiektu lub granicy (promień 8 px ekranu);
+2. narożnik do krawędzi albo narożnik celu do krawędzi obiektu;
+3. siatka: **przesunięcie** jest wielokrotnością kroku — 5 cm, z Shiftem 1 cm — więc obiekt
+   zmienia położenie dokładnie o krok (kryterium: 1 cm → 10 mm w pliku).
+
+Wynik zaokrąglamy do 1 mm (ADR-001); przy obróconych obiektach przyciągnięcie do krawędzi
+jest więc dokładne do 0,5 mm.
+
+Obrót: uchwyt za ścianą N zaznaczonego obiektu; obrót wokół `pos` (ADR-004). Kąt przyciąga
+się do kierunku najbliższego boku granicy (bok obiektu równoległy lub prostopadły, w promieniu
+3°), inaczej do pełnych stopni.

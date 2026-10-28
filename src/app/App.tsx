@@ -362,6 +362,7 @@ export function App({
             obiekty={projekt.objects}
             zaznaczony={rysowanie ? null : (zaznaczony?.id ?? null)}
             naZaznacz={zaznacz}
+            naOperacje={(op) => void magazyn.getState().wykonaj(op)}
           />
         </section>
 

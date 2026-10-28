@@ -194,14 +194,23 @@ test('kliknięcie zaznacza obiekt i otwiera panel; kliknięcie obok i Escape odz
   await expect(page.locator('[data-zaznaczony]')).toHaveCount(0);
 });
 
-test('przesunięcie widoku nie zmienia zaznaczenia', async ({ page, isMobile }) => {
+test('przeciąganie po pustym miejscu przesuwa widok i niczego nie zaznacza', async ({
+  page,
+  isMobile,
+}) => {
   test.skip(isMobile, 'przeciąganie myszą tylko na komputerze');
-  const s = await srodekObiektu(page, 'garaz-1');
-  await page.mouse.move(s.x, s.y);
+  const rzut = await page.getByTestId('rzut').boundingBox();
+  if (!rzut) throw new Error('brak rzutu');
+  const przed = await srodekObiektu(page, 'garaz-1');
+  // Lewy skraj rzutu — poza działką.
+  await page.mouse.move(rzut.x + 10, rzut.y + rzut.height / 2);
   await page.mouse.down();
-  await page.mouse.move(s.x + 60, s.y + 30, { steps: 5 });
+  await page.mouse.move(rzut.x + 70, rzut.y + rzut.height / 2 + 30, { steps: 5 });
   await page.mouse.up();
   await expect(page.locator('[data-zaznaczony]')).toHaveCount(0);
+  const po = await srodekObiektu(page, 'garaz-1');
+  expect(po.x - przed.x).toBeCloseTo(60, 0);
+  await expect(page.getByText('zmian w historii: 0')).toBeVisible();
 });
 
 test('telefon: zaznaczenie rozwija zwinięty panel z obiektem', async ({ page, isMobile }) => {

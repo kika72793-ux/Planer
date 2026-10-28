@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { opisyBokow } from '@/geometria/kierunki';
 import type { Punkt } from '@/geometria/odcinki';
-import { obwiednia, type Wielokat } from '@/geometria/wielokat';
+import { obwiednia, prostokat, type Wielokat } from '@/geometria/wielokat';
 import type { SetneStopnia } from '@/wspolne/jednostki';
 import {
   dopasuj,
@@ -28,9 +28,27 @@ import {
   przytnijWielokat,
 } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
-import { maPolozenie } from '@/projekt/obiekty';
-import type { Obiekt } from '@/projekt/schemat';
-import { obiektPodPunktem, rysunekObiektu, WYGLAD, type OdcinekRysunku } from './obiekty2d';
+import { maPolozenie, srodekObiektu, type ObiektProstokatny } from '@/projekt/obiekty';
+import type { Obiekt, Operacja } from '@/projekt/schemat';
+import { formatujKat } from '@/wspolne/jednostki';
+import {
+  obiektPodPunktem,
+  rysunekObiektu,
+  WYGLAD,
+  type OdcinekRysunku,
+  type RysunekObiektu,
+} from './obiekty2d';
+import {
+  celePrzyciagania,
+  KROK_PRZESUNIECIA_DOKLADNY,
+  KROK_PRZESUNIECIA as KROK_SIATKI_PRZESUNIECIA,
+  obiektPrzesuniety,
+  operacjaPrzesuniecia,
+  przyciagnijObrot,
+  przyciagnijPrzesuniecie,
+  type CelePrzyciagania,
+  type Przyciagniecie,
+} from './przeciaganie';
 import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
 
 export interface WlasciwosciRzutu {
@@ -46,6 +64,57 @@ export interface WlasciwosciRzutu {
   zaznaczony?: string | null;
   /** Kliknięcie w obiekt (jego id) albo w puste miejsce (null) — poza trybem rysowania. */
   naZaznacz?: (id: string | null) => void;
+  /**
+   * Koniec przeciągnięcia lub obrotu obiektu (E2-05): jedna operacja na cały gest. Bez tej
+   * funkcji obiektów nie da się przeciągać (widok tylko do oglądania).
+   */
+  naOperacje?: (op: Operacja) => void;
+}
+
+/** Promień przyciągania do narożników i krawędzi (px ekranu). */
+const TOLERANCJA_PRZYCIAGANIA = 8;
+/** Odsunięcie uchwytu obrotu od ściany N obiektu (px) i promień jego trafienia. */
+const ODSUNIECIE_UCHWYTU = 28;
+const PROMIEN_UCHWYTU = 12;
+
+/** Gest na obiekcie: przesuwanie albo obrót (podgląd do puszczenia — ADR-015). */
+type GestObiektu =
+  | { rodzaj: 'przesun'; obiekt: Obiekt; start: Punkt; cele: CelePrzyciagania }
+  | { rodzaj: 'obrot'; obiekt: ObiektProstokatny; katStart: number };
+
+interface Podglad {
+  obiekt: Obiekt;
+  przyciagniecie: Przyciagniecie | null;
+  obrot: { rot: number; doGranicy: boolean } | null;
+}
+
+/** Rysunki obiektów w pamięci — liczone raz na obiekt (obiekty są niezmienne). */
+const pamiecRysunkow = new WeakMap<Obiekt, RysunekObiektu>();
+function rysunek(o: Obiekt): RysunekObiektu {
+  let r = pamiecRysunkow.get(o);
+  if (!r) {
+    r = rysunekObiektu(o);
+    pamiecRysunkow.set(o, r);
+  }
+  return r;
+}
+
+/** Punkt, którego przesunięcie mierzymy: `pos` albo pierwszy punkt ogrodzenia. */
+const punktOdniesienia = (o: Obiekt): Punkt => (maPolozenie(o) ? o.pos : (o.points[0] ?? [0, 0]));
+
+/** Uchwyt obrotu zaznaczonego obiektu (px): za środkiem ściany N, na zewnątrz. */
+function uchwytObrotu(o: Obiekt, k: Kamera, r: Rozmiar): Punkt | null {
+  if (!maPolozenie(o)) return null;
+  // Narożniki prostokąta `size` (także dla obiektów okrągłych): (0,0), (w,0), (w,h), (0,h).
+  const [, , c2, c3] = prostokat(o.pos, o.size, o.rot).map((p) => swiatNaEkran(k, r, p));
+  if (!c2 || !c3) return null;
+  const srodek = swiatNaEkran(k, r, srodekObiektu(o));
+  const m: Punkt = [(c2[0] + c3[0]) / 2, (c2[1] + c3[1]) / 2];
+  const d = Math.hypot(m[0] - srodek[0], m[1] - srodek[1]) || 1;
+  return [
+    m[0] + ((m[0] - srodek[0]) / d) * ODSUNIECIE_UCHWYTU,
+    m[1] + ((m[1] - srodek[1]) / d) * ODSUNIECIE_UCHWYTU,
+  ];
 }
 
 /** Tolerancja trafienia kliknięciem (px) — m.in. dla cienkiej linii ogrodzenia. */
@@ -273,8 +342,8 @@ function Obiekty({
 }) {
   const widok = prostokatWidoku(rozmiar);
   const naEkran = (p: Punkt) => swiatNaEkran(kamera, rozmiar, p);
-  // Rysunek w mm świata nie zależy od kamery — liczymy go tylko przy zmianie obiektów.
-  const rysunki = useMemo(() => obiekty.map((o) => ({ o, r: rysunekObiektu(o) })), [obiekty]);
+  // Rysunek w mm świata nie zależy od kamery — liczony raz na obiekt (pamiecRysunkow).
+  const rysunki = obiekty.map((o) => ({ o, r: rysunek(o) }));
   const odcinki = (lista: OdcinekRysunku[], klasa: string, szer: number, testid: string) =>
     lista.flatMap((x, i) => {
       const o = przytnijOdcinek(naEkran(x.od), naEkran(x.do), widok);
@@ -409,6 +478,64 @@ function Obiekty({
   );
 }
 
+/** Uchwyt obrotu zaznaczonego obiektu, znacznik przyciągnięcia i kąt w trakcie obrotu. */
+function UchwytIPrzyciagniecie({
+  obiekt,
+  podglad,
+  kamera,
+  rozmiar,
+}: {
+  obiekt: Obiekt | null;
+  podglad: Podglad | null;
+  kamera: Kamera;
+  rozmiar: Rozmiar;
+}) {
+  const uchwyt = obiekt && uchwytObrotu(obiekt, kamera, rozmiar);
+  const punkt = podglad?.przyciagniecie?.punkt;
+  const p = punkt ? swiatNaEkran(kamera, rozmiar, punkt) : null;
+  return (
+    <g>
+      {uchwyt && (
+        <g data-testid="uchwyt-obrotu" className="cursor-grab">
+          <title>Obróć (przeciągnij)</title>
+          <circle
+            cx={uchwyt[0]}
+            cy={uchwyt[1]}
+            r={7}
+            className="fill-white stroke-fuchsia-600"
+            strokeWidth={2}
+          />
+          {podglad?.obrot && obiekt && maPolozenie(obiekt) && (
+            <text
+              x={uchwyt[0] + 12}
+              y={uchwyt[1]}
+              dominantBaseline="central"
+              strokeWidth={3}
+              className="paint-order-stroke fill-fuchsia-800 stroke-white text-[11px] font-semibold"
+              data-testid="kat-obrotu"
+              data-do-granicy={podglad.obrot.doGranicy || undefined}
+            >
+              {formatujKat(podglad.obrot.rot)}
+              {podglad.obrot.doGranicy ? ' ∥ granica' : ''}
+            </text>
+          )}
+        </g>
+      )}
+      {p && podglad?.przyciagniecie && (
+        <circle
+          cx={p[0]}
+          cy={p[1]}
+          r={5}
+          className="fill-none stroke-fuchsia-600"
+          strokeWidth={2}
+          data-testid="przyciagniecie"
+          data-rodzaj={podglad.przyciagniecie.rodzaj}
+        />
+      )}
+    </g>
+  );
+}
+
 function StrzalkaPolnocy({ north, x, y }: { north: SetneStopnia; x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${north / 100})`} data-testid="polnoc">
@@ -463,6 +590,7 @@ export function Rzut({
   obiekty = [],
   zaznaczony = null,
   naZaznacz,
+  naOperacje,
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
@@ -527,6 +655,19 @@ export function Rzut({
   /** Początek gestu jednym wskaźnikiem — do odróżnienia kliknięcia od przesuwania. */
   const poczatekGestu = useRef<{ id: number; p: Punkt; przesuniety: boolean } | null>(null);
 
+  /** Gest na obiekcie (przesuwanie/obrót) i jego podgląd — operacja dopiero po puszczeniu. */
+  const gestObiektu = useRef<GestObiektu | null>(null);
+  const [podglad, ustawPodglad] = useState<Podglad | null>(null);
+  const zaznaczonyObiekt = obiekty.find((o) => o.id === zaznaczony) ?? null;
+
+  const katWskaznika = (o: { pos: [number, number] }, p: Punkt) =>
+    kamera && rozmiar
+      ? (() => {
+          const w = ekranNaSwiat(kamera, rozmiar, p);
+          return (Math.atan2(w[1] - o.pos[1], w[0] - o.pos[0]) * 18_000) / Math.PI;
+        })()
+      : 0;
+
   const naWcisniecie = (e: PointerEvent<HTMLDivElement>) => {
     if ((e.target as Element).closest('button')) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -534,10 +675,56 @@ export function Rzut({
     wskazniki.current.set(e.pointerId, p);
     // Narożnik dodaje tylko lewy przycisk (dotyk i pióro też mają button 0); środkowy i prawy
     // mogą przesuwać widok, ale nie rysują.
-    poczatekGestu.current =
-      wskazniki.current.size === 1 && e.button === 0
-        ? { id: e.pointerId, p, przesuniety: false }
-        : null;
+    const pierwszy = wskazniki.current.size === 1 && e.button === 0;
+    poczatekGestu.current = pierwszy ? { id: e.pointerId, p, przesuniety: false } : null;
+    gestObiektu.current = null;
+    if (!pierwszy || rysowanie || !naOperacje || !kamera || !rozmiar) return;
+    // Uchwyt obrotu zaznaczonego obiektu — przed trafieniem w obiekt.
+    const uchwyt = zaznaczonyObiekt && uchwytObrotu(zaznaczonyObiekt, kamera, rozmiar);
+    if (zaznaczonyObiekt && maPolozenie(zaznaczonyObiekt) && uchwyt) {
+      if (Math.hypot(p[0] - uchwyt[0], p[1] - uchwyt[1]) <= PROMIEN_UCHWYTU) {
+        gestObiektu.current = {
+          rodzaj: 'obrot',
+          obiekt: zaznaczonyObiekt,
+          katStart: katWskaznika(zaznaczonyObiekt, p),
+        };
+        return;
+      }
+    }
+    const swiat = ekranNaSwiat(kamera, rozmiar, p);
+    const id = obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala);
+    const obiekt = obiekty.find((o) => o.id === id);
+    if (obiekt) {
+      gestObiektu.current = {
+        rodzaj: 'przesun',
+        obiekt,
+        start: swiat,
+        cele: celePrzyciagania(obiekty, obiekt.id, granica),
+      };
+    }
+  };
+
+  /** Podgląd gestu na obiekcie dla bieżącego położenia wskaźnika. */
+  const podgladGestu = (g: GestObiektu, p: Punkt, dokladnie: boolean): Podglad | null => {
+    if (!kamera || !rozmiar) return null;
+    if (g.rodzaj === 'przesun') {
+      const w = ekranNaSwiat(kamera, rozmiar, p);
+      const wynik = przyciagnijPrzesuniecie(
+        g.obiekt,
+        [w[0] - g.start[0], w[1] - g.start[1]],
+        g.cele,
+        dokladnie ? KROK_PRZESUNIECIA_DOKLADNY : KROK_SIATKI_PRZESUNIECIA,
+        TOLERANCJA_PRZYCIAGANIA / kamera.skala,
+      );
+      return {
+        obiekt: obiektPrzesuniety(g.obiekt, wynik.przesuniecie),
+        przyciagniecie: wynik.przyciagniecie,
+        obrot: null,
+      };
+    }
+    const surowy = g.obiekt.rot + katWskaznika(g.obiekt, p) - g.katStart;
+    const obrot = przyciagnijObrot(surowy, srodekObiektu(g.obiekt), granica);
+    return { obiekt: { ...g.obiekt, rot: obrot.rot }, przyciagniecie: null, obrot };
   };
 
   const naRuch = (e: PointerEvent<HTMLDivElement>) => {
@@ -552,6 +739,18 @@ export function Rzut({
     if (gest && gest.id === e.pointerId && !gest.przesuniety) {
       if (Math.hypot(teraz[0] - gest.p[0], teraz[1] - gest.p[1]) < PROG_KLIKNIECIA) return;
       gest.przesuniety = true;
+    }
+    // Przeciąganie obiektu: widok stoi, obiekt pokazuje podgląd.
+    const g = gestObiektu.current;
+    if (g && mapa.size === 1 && gest?.id === e.pointerId) {
+      ustawPodglad(podgladGestu(g, teraz, e.shiftKey));
+      mapa.set(e.pointerId, teraz);
+      return;
+    }
+    if (g && mapa.size > 1) {
+      // Drugi palec — gest na obiekcie anulowany, zostaje przybliżanie.
+      gestObiektu.current = null;
+      ustawPodglad(null);
     }
     if (mapa.size === 1) {
       ustawKamere((k) => (k ? przesun(k, teraz[0] - poprzedni[0], teraz[1] - poprzedni[1]) : k));
@@ -577,14 +776,38 @@ export function Rzut({
     mapa.set(e.pointerId, teraz);
   };
 
+  const anulujGest = () => {
+    gestObiektu.current = null;
+    ustawPodglad(null);
+  };
+
   const naPuszczenie = (e: PointerEvent<HTMLDivElement>) => {
     wskazniki.current.delete(e.pointerId);
     const gest = poczatekGestu.current;
     poczatekGestu.current = null;
-    if (!kamera || !rozmiar || gest?.id !== e.pointerId || gest.przesuniety) return;
+    const g = gestObiektu.current;
+    anulujGest();
+    if (!kamera || !rozmiar || gest?.id !== e.pointerId) return;
+    if (gest.przesuniety) {
+      // Koniec przeciągnięcia obiektu: jedna operacja (ADR-015), tylko gdy coś się zmieniło.
+      const wynik = g && podgladGestu(g, pozycja(e), e.shiftKey);
+      if (!g || !wynik || !naOperacje) return;
+      if (g.rodzaj === 'przesun') {
+        const p = punktOdniesienia(wynik.obiekt);
+        const q = punktOdniesienia(g.obiekt);
+        if (p[0] !== q[0] || p[1] !== q[1]) {
+          naOperacje(operacjaPrzesuniecia(g.obiekt, [p[0] - q[0], p[1] - q[1]]));
+        }
+      } else if (wynik.obrot && wynik.obrot.rot !== g.obiekt.rot) {
+        naOperacje({ type: 'rotate', id: g.obiekt.id, rot: wynik.obrot.rot });
+      }
+      naZaznacz?.(g.obiekt.id);
+      return;
+    }
     const swiat = ekranNaSwiat(kamera, rozmiar, gest.p);
     if (rysowanie) rysowanie.naKlik(swiat, e.shiftKey);
-    else naZaznacz?.(obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala));
+    else if (g?.rodzaj !== 'obrot')
+      naZaznacz?.(obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala));
   };
 
   const naWyjscie = () => rysowanie?.naKursor(null, false);
@@ -631,6 +854,7 @@ export function Rzut({
       onPointerCancel={(e) => {
         wskazniki.current.delete(e.pointerId);
         poczatekGestu.current = null;
+        anulujGest();
       }}
       onPointerLeave={naWyjscie}
       onKeyDown={naKlawisz}
@@ -665,7 +889,24 @@ export function Rzut({
               <title>Droga</title>
             </line>
           )}
-          <Obiekty obiekty={obiekty} zaznaczony={zaznaczony} kamera={kamera} rozmiar={rozmiar} />
+          <Obiekty
+            obiekty={
+              podglad
+                ? obiekty.map((o) => (o.id === podglad.obiekt.id ? podglad.obiekt : o))
+                : obiekty
+            }
+            zaznaczony={zaznaczony}
+            kamera={kamera}
+            rozmiar={rozmiar}
+          />
+          {!rysowanie && naOperacje && (
+            <UchwytIPrzyciagniecie
+              obiekt={podglad?.obiekt ?? zaznaczonyObiekt}
+              podglad={podglad}
+              kamera={kamera}
+              rozmiar={rozmiar}
+            />
+          )}
           {rysowanie ? (
             <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />
           ) : (
