@@ -11,7 +11,15 @@ import { opisyBokow } from '@/geometria/kierunki';
 import type { Punkt } from '@/geometria/odcinki';
 import { obwiednia, type Wielokat } from '@/geometria/wielokat';
 import type { SetneStopnia } from '@/wspolne/jednostki';
-import { dopasuj, przesun, przybliz, swiatNaEkran, type Kamera, type Rozmiar } from './kamera';
+import {
+  dopasuj,
+  ekranNaSwiat,
+  przesun,
+  przybliz,
+  swiatNaEkran,
+  type Kamera,
+  type Rozmiar,
+} from './kamera';
 import { prostokatWidoku, przytnijOdcinek, przytnijWielokat, czyWProstokacie } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
 import { opisyRzutu } from './wymiary';
@@ -22,7 +30,22 @@ export interface WlasciwosciRzutu {
   bokDrogi?: number;
   /** Zmiana tej wartości dopasowuje widok na nowo (np. po wczytaniu innego projektu). */
   kluczDopasowania?: number;
+  /** Tryb rysowania granicy (E1-07): rzut zgłasza kliknięcia i ruch kursora w mm świata. */
+  rysowanie?: TrybRysowania;
 }
+
+export interface TrybRysowania {
+  /** Dotychczas wskazane narożniki (mm). */
+  punkty: readonly Punkt[];
+  /** Kursor po przyciągnięciu (mm) albo null, gdy poza rzutem. */
+  kursor: Punkt | null;
+  /** Kliknięcie bez przesuwania widoku; `dokladnie` — wciśnięty Shift (przyciąganie 1 cm). */
+  naKlik: (punkt: Punkt, dokladnie: boolean) => void;
+  naKursor: (punkt: Punkt | null, dokladnie: boolean) => void;
+}
+
+/** Przesunięcie wskaźnika (px), do którego kliknięcie nie jest przesuwaniem widoku. */
+const PROG_KLIKNIECIA = 4;
 
 const KROK_PRZYBLIZENIA = 1.25;
 const KROK_PRZESUNIECIA = 50; // px
@@ -147,6 +170,70 @@ function Wymiary({
   );
 }
 
+function PodgladRysowania({
+  tryb,
+  kamera,
+  rozmiar,
+}: {
+  tryb: TrybRysowania;
+  kamera: Kamera;
+  rozmiar: Rozmiar;
+}) {
+  const widok = prostokatWidoku(rozmiar);
+  const ekran = tryb.punkty.map((p) => swiatNaEkran(kamera, rozmiar, p));
+  const ostatni = ekran.at(-1);
+  const kursor = tryb.kursor ? swiatNaEkran(kamera, rozmiar, tryb.kursor) : null;
+  const odcinki = ekran.slice(1).map((p, i) => przytnijOdcinek(ekran[i] as Punkt, p, widok));
+  const gumka = ostatni && kursor ? przytnijOdcinek(ostatni, kursor, widok) : null;
+  return (
+    <g data-testid="rysowana-granica">
+      {odcinki.map(
+        (o, i) =>
+          o && (
+            <line
+              key={i}
+              x1={o[0][0]}
+              y1={o[0][1]}
+              x2={o[1][0]}
+              y2={o[1][1]}
+              className="stroke-sky-700"
+              strokeWidth={2}
+            />
+          ),
+      )}
+      {gumka && (
+        <line
+          x1={gumka[0][0]}
+          y1={gumka[0][1]}
+          x2={gumka[1][0]}
+          y2={gumka[1][1]}
+          className="stroke-sky-700"
+          strokeWidth={1.5}
+          strokeDasharray="6 4"
+          data-testid="gumka"
+        />
+      )}
+      {ekran.map(
+        (p, i) =>
+          czyWProstokacie(p, widok) && (
+            <circle
+              key={i}
+              cx={p[0]}
+              cy={p[1]}
+              r={i === 0 ? 6 : 4}
+              className={i === 0 ? 'fill-white stroke-sky-700' : 'fill-sky-700'}
+              strokeWidth={2}
+              data-testid="punkt-rysowania"
+            />
+          ),
+      )}
+      {kursor && czyWProstokacie(kursor, widok) && (
+        <circle cx={kursor[0]} cy={kursor[1]} r={3} className="fill-sky-500" data-testid="kursor" />
+      )}
+    </g>
+  );
+}
+
 function StrzalkaPolnocy({ north, x, y }: { north: SetneStopnia; x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${north / 100})`} data-testid="polnoc">
@@ -179,7 +266,13 @@ function Podzialka({ skala, wysokosc }: { skala: number; wysokosc: number }) {
  * jeden palec, strzałki), przybliżanie (kółko, dwa palce, +/−) i „Dopasuj”. Widok tylko
  * czyta dane — niczego nie zmienia w projekcie.
  */
-export function Rzut({ granica, north, bokDrogi, kluczDopasowania = 0 }: WlasciwosciRzutu) {
+export function Rzut({
+  granica,
+  north,
+  bokDrogi,
+  kluczDopasowania = 0,
+  rysowanie,
+}: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
   const [kamera, ustawKamere] = useState<Kamera | null>(null);
@@ -240,17 +333,31 @@ export function Rzut({ granica, north, bokDrogi, kluczDopasowania = 0 }: Wlasciw
     return [e.clientX - r.left, e.clientY - r.top];
   };
 
+  /** Początek gestu jednym wskaźnikiem — do odróżnienia kliknięcia od przesuwania. */
+  const poczatekGestu = useRef<{ id: number; p: Punkt; przesuniety: boolean } | null>(null);
+
   const naWcisniecie = (e: PointerEvent<HTMLDivElement>) => {
     if ((e.target as Element).closest('button')) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    wskazniki.current.set(e.pointerId, pozycja(e));
+    const p = pozycja(e);
+    wskazniki.current.set(e.pointerId, p);
+    poczatekGestu.current =
+      wskazniki.current.size === 1 ? { id: e.pointerId, p, przesuniety: false } : null;
   };
 
   const naRuch = (e: PointerEvent<HTMLDivElement>) => {
     const mapa = wskazniki.current;
     const poprzedni = mapa.get(e.pointerId);
-    if (!poprzedni || !rozmiar) return;
     const teraz = pozycja(e);
+    if (rysowanie && kamera && rozmiar && mapa.size <= 1) {
+      rysowanie.naKursor(ekranNaSwiat(kamera, rozmiar, teraz), e.shiftKey);
+    }
+    if (!poprzedni || !rozmiar) return;
+    const gest = poczatekGestu.current;
+    if (gest && gest.id === e.pointerId && !gest.przesuniety) {
+      if (Math.hypot(teraz[0] - gest.p[0], teraz[1] - gest.p[1]) < PROG_KLIKNIECIA) return;
+      gest.przesuniety = true;
+    }
     if (mapa.size === 1) {
       ustawKamere((k) => (k ? przesun(k, teraz[0] - poprzedni[0], teraz[1] - poprzedni[1]) : k));
     } else if (mapa.size === 2) {
@@ -277,7 +384,14 @@ export function Rzut({ granica, north, bokDrogi, kluczDopasowania = 0 }: Wlasciw
 
   const naPuszczenie = (e: PointerEvent<HTMLDivElement>) => {
     wskazniki.current.delete(e.pointerId);
+    const gest = poczatekGestu.current;
+    poczatekGestu.current = null;
+    if (rysowanie && kamera && rozmiar && gest?.id === e.pointerId && !gest.przesuniety) {
+      rysowanie.naKlik(ekranNaSwiat(kamera, rozmiar, gest.p), e.shiftKey);
+    }
   };
+
+  const naWyjscie = () => rysowanie?.naKursor(null, false);
 
   const naKlawisz = (e: KeyboardEvent<HTMLDivElement>) => {
     const przesuniecia: Record<string, [number, number]> = {
@@ -318,7 +432,11 @@ export function Rzut({ granica, north, bokDrogi, kluczDopasowania = 0 }: Wlasciw
       onPointerDown={naWcisniecie}
       onPointerMove={naRuch}
       onPointerUp={naPuszczenie}
-      onPointerCancel={naPuszczenie}
+      onPointerCancel={(e) => {
+        wskazniki.current.delete(e.pointerId);
+        poczatekGestu.current = null;
+      }}
+      onPointerLeave={naWyjscie}
       onKeyDown={naKlawisz}
     >
       {rozmiar && kamera && (
@@ -351,7 +469,11 @@ export function Rzut({ granica, north, bokDrogi, kluczDopasowania = 0 }: Wlasciw
               <title>Droga</title>
             </line>
           )}
-          <Wymiary granica={granica} kamera={kamera} rozmiar={rozmiar} />
+          {rysowanie ? (
+            <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />
+          ) : (
+            <Wymiary granica={granica} kamera={kamera} rozmiar={rozmiar} />
+          )}
           <StrzalkaPolnocy north={north} x={rozmiar.szerokosc - 32} y={32} />
           <Podzialka skala={kamera.skala} wysokosc={rozmiar.wysokosc} />
         </svg>

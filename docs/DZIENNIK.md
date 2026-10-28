@@ -10,7 +10,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | Etap                 | Zadania                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
-| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ⬜ E1-08 |
 | 2–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -27,6 +27,17 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E1-07 Rysowanie działki ręcznie — ✅
+
+- `src/widok2d/rysowanie.ts`: przyciąganie do 5 cm (Shift: 1 cm), wpisy z klawiatury
+  („x;y”, „długość”, „długość<kąt” — kąt od osi x przeciwnie do zegara; wielokrotności 90°
+  dokładnie), zakończenie z kontrolą wielokąta prostego.
+- `Rzut`: tryb rysowania (kliknięcie bez przesunięcia > 4 px = narożnik, podgląd boków
+  i „gumki” do kursora); `src/app/PanelRysowania.tsx` (wpis, cofnij punkt, zakończ, anuluj).
+- Zakończenie = jedna operacja `setBoundary` (cofnij przywraca poprzednią granicę).
+- Kryterium: prostokąt 15,00 × 30,00 m z klawiatury → dokładnie [0,0], [15000,0],
+  [15000,30000], [0,30000] w pliku ✅ (test jednostkowy i e2e).
 
 ### 2026-10-28 · Czwarta recenzja (poprawki 3. rundy + E1-05) — DO POPRAWY → poprawione
 

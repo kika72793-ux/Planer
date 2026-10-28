@@ -20,7 +20,7 @@ const bezSciezki = (komunikat: string) => komunikat.replace(/^[\w.[\]]+: /, '');
  * Panel działki (E1-06): wierzchołki edytowane liczbowo — współrzędne, długości boków, kąty,
  * wstawianie i usuwanie wierzchołków. Każda zmiana to jedna operacja (cofnij ją przywraca).
  */
-export function PanelDzialki() {
+export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
   const magazyn = useMagazyn();
   const dzialka = useProjekt((s) => s.historia.projekt.site);
   const granica = dzialka.boundary;
@@ -39,7 +39,16 @@ export function PanelDzialki() {
 
   return (
     <section aria-label="Działka" className="rounded border border-stone-200 bg-white p-4">
-      <h2 className="mb-3 font-semibold">Działka — wierzchołki i boki</h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Działka — wierzchołki i boki</h2>
+        <button
+          type="button"
+          className="rounded border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100"
+          onClick={naRysuj}
+        >
+          Narysuj granicę od nowa
+        </button>
+      </div>
       <ol className="flex flex-col gap-3">
         {granica.map((p, i) => {
           const nr = i + 1;

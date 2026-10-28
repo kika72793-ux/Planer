@@ -17,6 +17,7 @@ import { MAKS_ROZMIAR_PLIKU, nazwaPliku, serializuj, wczytajTekst } from '@/zapi
 import type { StatusAutozapisu } from './autozapis';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
+import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
 interface Komunikat {
   rodzaj: 'info' | 'blad';
@@ -150,6 +151,7 @@ export function App({
     komunikatStartowy ? { rodzaj: 'info', tresc: komunikatStartowy } : null,
   );
   const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
+  const [rysowanie, ustawRysowanie] = useState<StanRysowania | null>(null);
   const wyborPliku = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -316,10 +318,15 @@ export function App({
             north={projekt.site.north}
             bokDrogi={projekt.site.road?.edge}
             kluczDopasowania={numerWczytania}
+            rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
           />
         </section>
 
-        <PanelDzialki />
+        {rysowanie ? (
+          <PanelRysowania stan={rysowanie} ustaw={ustawRysowanie} />
+        ) : (
+          <PanelDzialki naRysuj={() => ustawRysowanie({ punkty: [], kursor: null })} />
+        )}
 
         <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
           <h2 className="mb-2 font-semibold">Projekt</h2>
