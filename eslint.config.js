@@ -35,11 +35,14 @@ const ZAKAZANE_PAKIETY =
 const sciezkaDoWarstw = (warstwy) => `^(@/|(\\.\\./)+(src/)?)(${warstwy.join('|')})(/.*)?$`;
 
 /**
- * Ścieżka nieznormalizowana: „./../x” albo segment „.”/„..” po zwykłym segmencie
- * („../geometria/../ui”, „@/geometria/../ui”). TypeScript i Vite je rozwiązują, a reguła
- * warstw sprawdza tekst ścieżki — więc takie ścieżki są zakazane wszędzie w src.
+ * Ścieżka nieznormalizowana — wszystko, co nie jest „[./ | ../…]segment/segment”:
+ * ścieżka od korzenia („/src/…”), pusty segment („..//app”, „@//app”), „./..”, „.././”,
+ * albo segment „.”/„..” po zwykłym segmencie („../geometria/../ui”, „@/geometria/../ui”).
+ * TypeScript i Vite takie ścieżki rozwiązują, a reguła warstw sprawdza tekst ścieżki —
+ * więc są zakazane wszędzie w src.
  */
-const SCIEZKA_NIEZNORMALIZOWANA = '^\\./\\.\\./|(^|/)[^./][^/]*/(.*/)?\\.\\.?(/|$)';
+const SCIEZKA_NIEZNORMALIZOWANA =
+  '^/|//|^\\./\\.\\.?/|^(\\.\\./)+\\./|(^|/)[^./][^/]*/(.*/)?\\.\\.?(/|$)';
 
 /** Rozszerzenia plików objętych regułami warstw. */
 const PLIKI = '{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
@@ -82,6 +85,11 @@ function regulyWarstwy(nazwa) {
       { selector: `ImportExpression[source.value=${sciezka}]`, message: komunikatWarstw },
       // Import typu: export type X = import('@/ui/x').Y
       { selector: `TSImportType Literal[value=${sciezka}]`, message: komunikatWarstw },
+      // import.meta.glob (Vite) — ścieżki we wzorcu omijają reguły importów.
+      {
+        selector: "MemberExpression[object.type='MetaProperty'][property.name='glob']",
+        message: `${komunikatWarstw} Bez import.meta.glob.`,
+      },
       // Import dynamiczny ze ścieżką, której nie da się sprawdzić (szablon, zmienna).
       {
         selector: "ImportExpression[source.type!='Literal']",

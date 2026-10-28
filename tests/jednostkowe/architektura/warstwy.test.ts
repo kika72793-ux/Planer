@@ -95,6 +95,26 @@ describe('granice warstw', () => {
     expect((await bledyImportu('src/projekt/a.ts', kod)).length).toBeGreaterThan(0);
   });
 
+  // Przypadki znalezione w trzeciej recenzji.
+  it.each([
+    ['.././app/autozapis'],
+    ['..//app/autozapis'],
+    ['@//app/autozapis'],
+    ['.././../src/app/autozapis'],
+    ['/src/app/autozapis'],
+  ])('warstwa geometria: obejście „%s” jest blokowane', async (sciezka) => {
+    const kod = `import { a } from '${sciezka}';\nexport const x = a;\n`;
+    expect((await bledyImportu('src/geometria/x.ts', kod)).length).toBeGreaterThan(0);
+  });
+
+  it.each(['src/geometria/x.ts', 'src/ui/x.tsx'])(
+    'import.meta.glob jest blokowany (%s)',
+    async (plik) => {
+      const kod = `export const m = import.meta.glob('../app/*.ts', { eager: true });\n`;
+      expect((await bledyImportu(plik, kod)).length).toBeGreaterThan(0);
+    },
+  );
+
   it.each([
     ['szablon z aliasem', 'export const a = () => import(`@/widok2d/x`);\n'],
     ['szablon ze ścieżką względną', 'export const a = () => import(`../widok2d/x`);\n'],
