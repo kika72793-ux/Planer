@@ -14,7 +14,7 @@ import type { SetneStopnia } from '@/wspolne/jednostki';
 import { dopasuj, przesun, przybliz, swiatNaEkran, type Kamera, type Rozmiar } from './kamera';
 import { prostokatWidoku, przytnijOdcinek, przytnijWielokat, czyWProstokacie } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
-import { katyNaroznikow, wymiaryBokow } from './wymiary';
+import { opisyRzutu } from './wymiary';
 
 export interface WlasciwosciRzutu {
   granica: Wielokat;
@@ -87,11 +87,12 @@ function Wymiary({
   rozmiar: Rozmiar;
 }) {
   const halo = 'paint-order-stroke fill-stone-800 stroke-white text-[11px]';
+  const widok = prostokatWidoku(rozmiar);
+  const { wymiary, katy } = opisyRzutu(granica, kamera, rozmiar);
   return (
     <g data-testid="wymiary">
-      {wymiaryBokow(granica, kamera, rozmiar).flatMap((w) => {
-        const widok = prostokatWidoku(rozmiar);
-        const linia = przytnijOdcinek(w.od, w.do, widok);
+      {wymiary.flatMap((w) => {
+        const linia = w.liniaWidoczna ? przytnijOdcinek(w.od, w.do, widok) : null;
         if (!linia) return [];
         return [
           <g key={w.indeks} data-testid="wymiar" data-etykieta={w.etykieta}>
@@ -126,8 +127,8 @@ function Wymiary({
           </g>,
         ];
       })}
-      {katyNaroznikow(granica, kamera, rozmiar)
-        .filter((k) => k.widoczna && czyWProstokacie(k.pozycja, prostokatWidoku(rozmiar)))
+      {katy
+        .filter((k) => k.widoczna && czyWProstokacie(k.pozycja, widok))
         .map((k) => (
           <text
             key={k.indeks}

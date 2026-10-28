@@ -28,6 +28,26 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 
 ## Wpisy
 
+### 2026-10-28 · Czwarta recenzja (poprawki 3. rundy + E1-05) — DO POPRAWY → poprawione
+
+Uwagi 2–5 z trzeciej recenzji potwierdzone. **Kryterium E1-05 „tekst nie nachodzi na linie
+przy żadnym zoomie” było sprawdzone tylko dla prostokąta demo** — przy ostrych kątach
+i wąskich wcięciach etykiety nachodziły na granicę.
+
+| #         | Uwaga                                                    | Stan                                                                                                                                   |
+| --------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 (ważna) | Ścieżki nieznormalizowane w `import()` i `import('…').T` | ✅ we wszystkich warstwach + testy                                                                                                     |
+| 2 (ważna) | Opis ostrego kąta nachodzi na ramiona                    | ✅ odsunięcie ≥ półprzekątna / sin(α/2), opis w całości wewnątrz                                                                       |
+| 3 (ważna) | Etykiety i linie wymiarowe w wąskim wcięciu              | ✅ kolizje z bokami, liniami i etykietami → ukrycie                                                                                    |
+| 4 (ważna) | E2e tylko na prostokącie, próbkowanie                    | ✅ 4 działki (ostry kąt, „U”, ukośna), prawdziwa geometria tekstu, analitycznie, wymagana widoczna etykieta; test odrzuca starą wersję |
+| 5         | Podwójne zaokrąglenie wymiaru                            | ✅                                                                                                                                     |
+| 6         | Etykieta poza widokiem przy dużym przybliżeniu           | ✅ na środku widocznej części linii                                                                                                    |
+| 7         | `new Worker(new URL(…, import.meta.url))`                | ✅ zakazane w warstwach z ograniczeniami                                                                                               |
+| 8         | Nadmiar migawek konfliktu sprzed limitu                  | ✅ przycinany                                                                                                                          |
+
+Dodatkowo test własności: 300 losowych działek (wklęsłe, ostre kąty) przy losowych
+przybliżeniach — żadna widoczna etykieta nie koliduje z bokiem, linią ani inną etykietą.
+
 ### 2026-10-28 · E1-06 Edycja wierzchołków liczbowo — ✅
 
 - `src/projekt/edycjaGranicy.ts`: operacje długości boku, kąta w wierzchołku, wstawienia

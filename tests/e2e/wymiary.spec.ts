@@ -1,4 +1,140 @@
 import { expect, test, type Page } from '@playwright/test';
+import { projektDemo } from '../../src/projekt/demo';
+
+/** Działki testowe: demo, ostry kąt, wąskie wcięcie, boki ukośne. */
+const DZIALKI: Record<string, [number, number][]> = {
+  demo: projektDemo().site.boundary,
+  'trójkąt z kątem 10°': [
+    [0, 0],
+    [30_000, 0],
+    [0, 5290],
+  ],
+  'U z wcięciem 2 m': [
+    [0, 0],
+    [30_000, 0],
+    [30_000, 30_000],
+    [16_000, 30_000],
+    [16_000, 10_000],
+    [14_000, 10_000],
+    [14_000, 30_000],
+    [0, 30_000],
+  ],
+  'równoległobok ukośny': [
+    [0, 0],
+    [20_000, 0],
+    [28_000, 15_000],
+    [8_000, 15_000],
+  ],
+};
+
+async function otworzDzialke(page: Page, granica: [number, number][]) {
+  const projekt = { ...projektDemo(), objects: [] };
+  projekt.site = { ...projekt.site, boundary: granica, road: { edge: 0 } };
+  await page.getByTestId('wybor-pliku').setInputFiles({
+    name: 'dzialka.planer.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(projekt)),
+  });
+  await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+}
+
+interface Kontrola {
+  bledy: string[];
+  widoczne: number;
+}
+
+/**
+ * W przeglądarce: prostokąty etykiet z prawdziwej geometrii tekstu (getBBox + getCTM, z obrotem)
+ * i analityczne przecięcia z bokami granicy, liniami wymiarowymi i innymi etykietami.
+ */
+async function kontrola(page: Page): Promise<Kontrola> {
+  return page.evaluate(() => {
+    type P = [number, number];
+    const svg = document.querySelector<SVGSVGElement>('[data-testid="rzut"] svg');
+    if (!svg) return { bledy: ['brak svg'], widoczne: 0 };
+    const szer = svg.width.baseVal.value;
+    const wys = svg.height.baseVal.value;
+
+    const iloczyn = (o: P, a: P, b: P) =>
+      (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const przecinaja = (a: P, b: P, c: P, d: P) => {
+      const d1 = iloczyn(a, b, c);
+      const d2 = iloczyn(a, b, d);
+      const d3 = iloczyn(c, d, a);
+      const d4 = iloczyn(c, d, b);
+      return d1 * d2 < 0 && d3 * d4 < 0;
+    };
+    const wCzworokacie = (p: P, q: P[]) => {
+      const znaki = q.map((a, i) => Math.sign(iloczyn(a, q[(i + 1) % 4] as P, p)));
+      return znaki.every((z) => z > 0) || znaki.every((z) => z < 0);
+    };
+    const odcinekICzworokat = (a: P, b: P, q: P[]) =>
+      wCzworokacie(a, q) ||
+      wCzworokacie(b, q) ||
+      q.some((c, i) => przecinaja(a, b, c, q[(i + 1) % 4] as P));
+
+    const etykiety = [
+      ...document.querySelectorAll<SVGTextElement>(
+        '[data-testid="etykieta-wymiaru"], [data-testid="kat"]',
+      ),
+    ].map((t) => {
+      const b = t.getBBox();
+      const m = t.getCTM();
+      const naroznik = (x: number, y: number): P => {
+        const p = new DOMPoint(x, y).matrixTransform(m ?? undefined);
+        return [p.x, p.y];
+      };
+      return {
+        tekst: t.textContent ?? '',
+        q: [
+          naroznik(b.x, b.y),
+          naroznik(b.x + b.width, b.y),
+          naroznik(b.x + b.width, b.y + b.height),
+          naroznik(b.x, b.y + b.height),
+        ],
+      };
+    });
+    const widoczne = etykiety.filter((e) =>
+      e.q.some(([x, y]) => x >= 0 && y >= 0 && x <= szer && y <= wys),
+    );
+
+    const odcinki: [P, P, string][] = [];
+    const d = document.querySelector('[data-testid="dzialka"]')?.getAttribute('d') ?? '';
+    const pkt = [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map(
+      (m) => [Number(m[1]), Number(m[2])] as P,
+    );
+    pkt.forEach((p, i) => odcinki.push([p, pkt[(i + 1) % pkt.length] ?? p, 'granica']));
+    document.querySelectorAll('[data-testid="wymiar"]').forEach((g) => {
+      const l = g.querySelector('line');
+      if (!l) return;
+      const a = (n: string) => Number(l.getAttribute(n));
+      odcinki.push([
+        [a('x1'), a('y1')],
+        [a('x2'), a('y2')],
+        `linia ${g.getAttribute('data-etykieta')}`,
+      ]);
+    });
+
+    const bledy: string[] = [];
+    for (const e of widoczne) {
+      for (const [a, b, rodzaj] of odcinki) {
+        // Etykieta wymiaru stoi nad własną linią — tej jednej nie sprawdzamy.
+        if (rodzaj === `linia ${e.tekst}`) continue;
+        if (odcinekICzworokat(a, b, e.q)) bledy.push(`„${e.tekst}” × ${rodzaj}`);
+      }
+    }
+    widoczne.forEach((e, i) =>
+      widoczne.slice(i + 1).forEach((f) => {
+        const nachodza =
+          e.q.some((p) => wCzworokacie(p, f.q)) ||
+          f.q.some((p) => wCzworokacie(p, e.q)) ||
+          e.q.some((a, j) => odcinekICzworokat(a, e.q[(j + 1) % 4] as P, f.q));
+        if (nachodza) bledy.push(`„${e.tekst}” × „${f.tekst}”`);
+      }),
+    );
+    return { bledy, widoczne: widoczne.length };
+  });
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -18,80 +154,46 @@ test('boki działki demo mają wymiary 20,80 i 48,10 m, kąty 90°, pole w panel
   await expect(page.getByTestId('pole-dzialki')).toHaveText('pole 1000,48 m²');
 });
 
-/** Sprawdza w przeglądarce, że żadna widoczna etykieta nie nachodzi na linie ani na inne etykiety. */
-async function kolizjeEtykiet(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    type P = [number, number];
-    type Prost = { x0: number; y0: number; x1: number; y1: number };
-    const svg = document.querySelector('[data-testid="rzut"] svg');
-    if (!svg) return ['brak svg'];
-    const o = svg.getBoundingClientRect();
-    const naEkranie = (r: DOMRect): Prost => ({
-      x0: r.left - o.left,
-      y0: r.top - o.top,
-      x1: r.right - o.left,
-      y1: r.bottom - o.top,
-    });
-    const widoczny = (p: Prost) => p.x1 > 0 && p.y1 > 0 && p.x0 < o.width && p.y0 < o.height;
-    const etykiety = [
-      ...document.querySelectorAll<SVGTextElement>(
-        '[data-testid="etykieta-wymiaru"], [data-testid="kat"]',
-      ),
-    ]
-      .map((t) => ({ tekst: t.textContent ?? '', p: naEkranie(t.getBoundingClientRect()) }))
-      .filter((e) => widoczny(e.p));
-
-    const odcinki: [P, P, string][] = [];
-    const d = document.querySelector('[data-testid="dzialka"]')?.getAttribute('d') ?? '';
-    const pkt = [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map(
-      (m) => [Number(m[1]), Number(m[2])] as P,
-    );
-    pkt.forEach((p, i) => odcinki.push([p, pkt[(i + 1) % pkt.length] ?? p, 'granica']));
-    document.querySelectorAll('[data-testid="wymiar"] line').forEach((l) => {
-      const a = (n: string) => Number(l.getAttribute(n));
-      odcinki.push([[a('x1'), a('y1')], [a('x2'), a('y2')], 'linia wymiarowa']);
-    });
-
-    // Odcinek przecina prostokąt (zmniejszony o 1 px — styk krawędzią nie jest nachodzeniem).
-    const przecina = ([a, b]: [P, P], r: Prost) => {
-      const q = { x0: r.x0 + 1, y0: r.y0 + 1, x1: r.x1 - 1, y1: r.y1 - 1 };
-      for (let t = 0; t <= 1; t += 1 / 200) {
-        const x = a[0] + (b[0] - a[0]) * t;
-        const y = a[1] + (b[1] - a[1]) * t;
-        if (x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1) return true;
-      }
-      return false;
+for (const [nazwa, granica] of Object.entries(DZIALKI)) {
+  test(`${nazwa}: etykiety nie nachodzą na linie ani na siebie przy żadnym przybliżeniu`, async ({
+    page,
+    isMobile,
+  }) => {
+    if (nazwa !== 'demo') await otworzDzialke(page, granica);
+    const sprawdz = async (opis: string, wymagajWidocznych = true) => {
+      const k = await kontrola(page);
+      expect(k.bledy, opis).toEqual([]);
+      if (wymagajWidocznych)
+        expect(k.widoczne, `${opis}: coś musi być widoczne`).toBeGreaterThan(0);
     };
-    const bledy: string[] = [];
-    for (const e of etykiety) {
-      for (const [a, b, rodzaj] of odcinki) {
-        if (przecina([a, b], e.p)) bledy.push(`„${e.tekst}” nachodzi na: ${rodzaj}`);
+    await sprawdz('dopasowany widok');
+
+    // Przybliżanie w stronę pierwszego wierzchołka — jego boki zostają w widoku.
+    const rzut = page.getByTestId('rzut');
+    for (let krok = 1; krok <= 6; krok++) {
+      if (isMobile) {
+        await page.getByRole('button', { name: 'Przybliż' }).click();
+      } else {
+        const box = await page.getByTestId('dzialka').boundingBox();
+        const obszar = await rzut.boundingBox();
+        if (!box || !obszar) throw new Error('brak rzutu');
+        // Lewy dolny róg działki (pierwszy wierzchołek), przycięty do widoku.
+        const x = Math.max(obszar.x + 5, box.x + 3);
+        const y = Math.min(obszar.y + obszar.height - 5, box.y + box.height - 3);
+        await page.mouse.move(x, y);
+        await page.mouse.wheel(0, -300);
       }
+      // Na telefonie przybliżamy wokół środka — po kilku krokach boki mogą wyjść z widoku.
+      await sprawdz(`po ${krok} przybliżeniach`, !isMobile || krok <= 2);
     }
-    etykiety.forEach((e, i) =>
-      etykiety.slice(i + 1).forEach((f) => {
-        const wspolne = e.p.x0 < f.p.x1 && f.p.x0 < e.p.x1 && e.p.y0 < f.p.y1 && f.p.y0 < e.p.y1;
-        if (wspolne) bledy.push(`„${e.tekst}” nachodzi na „${f.tekst}”`);
-      }),
-    );
-    return bledy;
+
+    await page.getByRole('button', { name: 'Dopasuj widok' }).click();
+    for (let krok = 1; krok <= 20; krok++) {
+      await page.getByRole('button', { name: 'Oddal' }).click();
+      await sprawdz(`po ${krok} oddaleniach`, false);
+    }
+    // Przy dużym oddaleniu etykiety się nie mieszczą — są ukryte, a nie nałożone.
+    await expect(page.getByTestId('etykieta-wymiaru')).toHaveCount(0);
+    await expect(page.getByTestId('kat')).toHaveCount(0);
   });
 }
-
-test('etykiety nie nachodzą na linie ani na siebie przy żadnym przybliżeniu', async ({ page }) => {
-  const przybliz = page.getByRole('button', { name: 'Przybliż' });
-  const oddal = page.getByRole('button', { name: 'Oddal' });
-  expect(await kolizjeEtykiet(page)).toEqual([]);
-  for (const krok of [1, 2, 4, 8, 16]) {
-    for (let i = 0; i < krok; i++) await przybliz.click();
-    expect(await kolizjeEtykiet(page), `po ${krok} przybliżeniach`).toEqual([]);
-  }
-  await page.getByRole('button', { name: 'Dopasuj widok' }).click();
-  for (let i = 0; i < 12; i++) {
-    await oddal.click();
-    expect(await kolizjeEtykiet(page), `po ${i + 1} oddaleniach`).toEqual([]);
-  }
-  // Przy dużym oddaleniu etykiety się nie mieszczą — są ukryte, a nie nałożone.
-  await expect(page.getByTestId('etykieta-wymiaru')).toHaveCount(0);
-  await expect(page.getByTestId('kat')).toHaveCount(0);
-});
