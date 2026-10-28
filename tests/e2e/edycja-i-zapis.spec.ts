@@ -1,46 +1,61 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-const poleX = (page: Page) => page.getByLabel('dom-1: narożnik x');
+/**
+ * Pole „Położenie x” domu w panelu obiektu (E2-06). Zaznaczenie znika po odświeżeniu
+ * i wczytaniu pliku, więc przed użyciem zaznaczamy dom z listy obiektów.
+ */
+async function poleX(page: Page) {
+  const pole = page.getByTestId('panel-obiektu').getByLabel('Położenie x');
+  if (!(await pole.isVisible())) await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  return pole;
+}
+
+/** Wartość pola x — z ponawianiem, bo wczytanie projektu w tle zdejmuje zaznaczenie. */
+async function oczekujX(page: Page, wartosc: string) {
+  await expect(async () => {
+    await expect(await poleX(page)).toHaveValue(wartosc, { timeout: 500 });
+  }).toPass();
+}
 
 async function wpiszX(page: Page, tekst: string) {
-  await poleX(page).click();
-  await poleX(page).fill(tekst);
-  await poleX(page).press('Enter');
+  await (await poleX(page)).click();
+  await (await poleX(page)).fill(tekst);
+  await (await poleX(page)).press('Enter');
 }
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await expect(poleX(page)).toHaveValue('5,40 m');
+  await oczekujX(page, '5,40 m');
 });
 
 test('wpisanie 4,00 m, cofnij i ponów (przyciski i skróty klawiszowe)', async ({ page }) => {
   await wpiszX(page, '4,00');
-  await expect(poleX(page)).toHaveValue('4,00 m');
+  await oczekujX(page, '4,00 m');
   await page.getByRole('button', { name: 'Cofnij' }).click();
-  await expect(poleX(page)).toHaveValue('5,40 m');
+  await oczekujX(page, '5,40 m');
   await page.getByRole('button', { name: 'Ponów' }).click();
-  await expect(poleX(page)).toHaveValue('4,00 m');
+  await oczekujX(page, '4,00 m');
 
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(poleX(page)).toHaveValue('5,40 m');
+  await oczekujX(page, '5,40 m');
   await page.keyboard.press('ControlOrMeta+Shift+z');
-  await expect(poleX(page)).toHaveValue('4,00 m');
+  await oczekujX(page, '4,00 m');
 });
 
 test('przesunięcie o 1 cm i jednostki: 400 cm, 4010 mm', async ({ page }) => {
   await wpiszX(page, '400 cm');
-  await expect(poleX(page)).toHaveValue('4,00 m');
+  await oczekujX(page, '4,00 m');
   await wpiszX(page, '4010 mm');
-  await expect(poleX(page)).toHaveValue('4,01 m');
+  await oczekujX(page, '4,01 m');
 });
 
 test('wartość dokładniejsza niż 1 mm jest odrzucana z komunikatem', async ({ page }) => {
   await wpiszX(page, '4,0005');
   await expect(page.getByRole('alert')).toContainText('1 mm');
-  await poleX(page).press('Escape');
-  await expect(poleX(page)).toHaveValue('5,40 m');
+  await (await poleX(page)).press('Escape');
+  await oczekujX(page, '5,40 m');
   await expect(page.getByRole('button', { name: 'Cofnij' })).toBeDisabled();
 });
 
@@ -50,30 +65,30 @@ test('wejście w pole i wyjście bez zmian nie zmienia projektu (także wartośc
   page,
 }) => {
   await wpiszX(page, '4,005');
-  await expect(poleX(page)).toHaveValue('4,005 m');
+  await oczekujX(page, '4,005 m');
   await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 1$/);
   for (let i = 0; i < 2; i++) {
-    await poleX(page).click();
+    await (await poleX(page)).click();
     await page.locator('body').click({ position: { x: 5, y: 5 } });
   }
-  await expect(poleX(page)).toHaveValue('4,005 m');
+  await oczekujX(page, '4,005 m');
   await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 1$/);
 });
 
 test('po zatwierdzeniu Enterem można od razu wpisać poprzednią wartość', async ({ page }) => {
   await wpiszX(page, '4,00');
-  await expect(poleX(page)).toHaveValue('4,00 m');
-  await poleX(page).fill('5,40');
-  await poleX(page).press('Enter');
-  await expect(poleX(page)).toHaveValue('5,40 m');
+  await oczekujX(page, '4,00 m');
+  await (await poleX(page)).fill('5,40');
+  await (await poleX(page)).press('Enter');
+  await oczekujX(page, '5,40 m');
   await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 2$/);
 });
 
 test('Escape porzuca poprawną wpisaną wartość', async ({ page }) => {
-  await poleX(page).click();
-  await poleX(page).fill('3,00');
-  await poleX(page).press('Escape');
-  await expect(poleX(page)).toHaveValue('5,40 m');
+  await (await poleX(page)).click();
+  await (await poleX(page)).fill('3,00');
+  await (await poleX(page)).press('Escape');
+  await oczekujX(page, '5,40 m');
   await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 0$/);
   await expect(page.getByRole('button', { name: 'Cofnij' })).toBeDisabled();
 });
@@ -83,7 +98,7 @@ test('autozapis: stan wraca po przeładowaniu strony', async ({ page }) => {
   // Status zmienia się na „Zapisywanie…” synchronicznie z operacją, więc to czeka na zapis.
   await expect(page.locator('footer').getByRole('status')).toHaveText('Zapisano w przeglądarce');
   await page.reload();
-  await expect(poleX(page)).toHaveValue('4,00 m');
+  await oczekujX(page, '4,00 m');
 });
 
 test('zapis pliku: w JSON jest dokładnie 4000 mm', async ({ page }) => {
@@ -103,7 +118,7 @@ test('otwarcie pliku w starym formacie i przywrócenie poprzedniej wersji', asyn
     .getByTestId('wybor-pliku')
     .setInputFiles('tests/wzorcowe/stary-format-v0-metry.planer.json');
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  await expect(poleX(page)).toHaveValue('5,40 m');
+  await oczekujX(page, '5,40 m');
 
   await page.getByRole('button', { name: 'Historia wersji' }).click();
   const historia = page.getByRole('region', { name: 'Historia wersji' });
@@ -114,7 +129,7 @@ test('otwarcie pliku w starym formacie i przywrócenie poprzedniej wersji', asyn
     .filter({ hasText: 'przed otwarciem pliku' })
     .getByRole('button', { name: 'Przywróć' })
     .click();
-  await expect(poleX(page)).toHaveValue('3,00 m');
+  await oczekujX(page, '3,00 m');
 });
 
 test('uszkodzony plik: komunikat, projekt bez zmian', async ({ page }) => {
@@ -124,5 +139,5 @@ test('uszkodzony plik: komunikat, projekt bez zmian', async ({ page }) => {
     buffer: Buffer.from('{"schemaVersion": 1, '),
   });
   await expect(page.getByRole('alert')).toContainText('uszkodzony');
-  await expect(poleX(page)).toHaveValue('5,40 m');
+  await oczekujX(page, '5,40 m');
 });

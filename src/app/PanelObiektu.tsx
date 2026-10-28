@@ -1,33 +1,82 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { opisyBokow } from '@/geometria/kierunki';
 import {
+  czyOkragly,
   dlugoscOgrodzenia,
   maPolozenie,
   maWysokosc,
   NAZWA_TYPU,
   powierzchniaZabudowyObiektu,
 } from '@/projekt/obiekty';
-import type { Obiekt } from '@/projekt/schemat';
-import { formatujKat, formatujM, formatujPole } from '@/wspolne/jednostki';
+import {
+  odlegloscDoPokazania,
+  odlegloscOdBoku,
+  operacjaOdlegloscOdBoku,
+} from '@/projekt/odleglosci';
+import type { Dzialka, Obiekt, Operacja } from '@/projekt/schemat';
+import { PoleDlugosci } from '@/ui/PoleDlugosci';
+import { PoleKata } from '@/ui/PoleKata';
+import { formatujM, formatujPole } from '@/wspolne/jednostki';
+import type { Wynik } from '@/wspolne/wynik';
+import { opisBledu } from './bledy';
+import { useMagazyn } from './kontekst';
 
-/** Opis wymiarów obiektu (prostokąt / koło / ogrodzenie). */
-function wymiary(o: Obiekt): string {
-  if (!maPolozenie(o)) return `długość ${formatujM(dlugoscOgrodzenia(o))}`;
-  if (o.type === 'well' || (o.type === 'septic' && o.shape === 'circle'))
-    return `średnica ${formatujM(o.size[0])}`;
-  return `${formatujM(o.size[0])} × ${formatujM(o.size[1])}`;
+/** Bok granicy najbliższy obiektowi — domyślny wybór w polu odległości. */
+export function najblizszyBok(o: Obiekt, granica: Dzialka['boundary']): number {
+  let najlepszy = 0;
+  let dMin = Infinity;
+  granica.forEach((_, i) => {
+    const d = odlegloscOdBoku(o, granica, i)?.odleglosc ?? Infinity;
+    if (d < dMin) {
+      dMin = d;
+      najlepszy = i;
+    }
+  });
+  return najlepszy;
 }
 
 /**
- * Panel zaznaczonego obiektu (E2-04): rodzaj, wymiary, wysokość, obrót, powierzchnia
- * zabudowy. Edycja pozycji i wymiarów — E2-06.
+ * Panel zaznaczonego obiektu (E2-04, E2-06): rodzaj, powierzchnia zabudowy i edycja liczbowa —
+ * położenie, wymiary, obrót, wysokość oraz „odległość od granicy [bok] = …”. Każda zmiana to
+ * jedna operacja; błąd pokazuje pole, przy którym go wpisano.
  */
-export function PanelObiektu({ obiekt, naOdznacz }: { obiekt: Obiekt; naOdznacz: () => void }) {
+export function PanelObiektu({
+  obiekt,
+  dzialka,
+  bok,
+  naBok,
+  naOdznacz,
+}: {
+  obiekt: Obiekt;
+  dzialka: Dzialka;
+  /** Bok granicy wybrany w polu odległości (pokazywany też na rzucie). */
+  bok: number;
+  naBok: (bok: number) => void;
+  naOdznacz: () => void;
+}) {
+  const magazyn = useMagazyn();
+  const idBoku = useId();
   const zabudowa = powierzchniaZabudowyObiektu(obiekt);
   const ref = useRef<HTMLElement>(null);
   // Zaznaczenie (np. z listy niżej w panelu) pokazuje panel obiektu.
   useEffect(() => {
     ref.current?.scrollIntoView?.({ block: 'nearest' });
   }, [obiekt.id]);
+
+  /** Wykonuje operację; zwraca powód odrzucenia (pokazywany przy polu) albo null. */
+  const wykonaj = (op: Wynik<Operacja | null> | Operacja): string | null => {
+    const w = 'ok' in op ? op : { ok: true as const, wartosc: op };
+    if (!w.ok) return w.blad;
+    if (!w.wartosc) return null;
+    const wynik = magazyn.getState().sprobuj(w.wartosc);
+    return wynik.ok ? null : opisBledu(wynik.blad);
+  };
+
+  const granica = dzialka.boundary;
+  const nazwy = opisyBokow(granica, dzialka.north, dzialka.road?.edge);
+  const odleglosc = odlegloscOdBoku(obiekt, granica, bok);
+  const okragly = czyOkragly(obiekt);
+
   return (
     <section
       ref={ref}
@@ -35,7 +84,7 @@ export function PanelObiektu({ obiekt, naOdznacz }: { obiekt: Obiekt; naOdznacz:
       className="rounded border border-fuchsia-200 bg-white p-4"
       data-testid="panel-obiektu"
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="font-semibold">
           {NAZWA_TYPU[obiekt.type]}{' '}
           <span className="font-normal text-stone-500">„{obiekt.id}”</span>
@@ -48,19 +97,96 @@ export function PanelObiektu({ obiekt, naOdznacz }: { obiekt: Obiekt; naOdznacz:
           Odznacz
         </button>
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-        <dt className="text-stone-500">Wymiary</dt>
-        <dd data-testid="wymiary-obiektu">{wymiary(obiekt)}</dd>
-        {maWysokosc(obiekt) && (
+
+      <div className="mb-3 grid grid-cols-[minmax(0,1fr)_8rem] items-end gap-2 rounded border border-fuchsia-100 bg-fuchsia-50/50 p-2">
+        <div className="flex min-w-0 flex-col gap-1">
+          <label htmlFor={idBoku} className="text-sm text-stone-600">
+            Odległość od granicy
+          </label>
+          <select
+            id={idBoku}
+            className="min-w-0 rounded border border-stone-300 bg-white px-2 py-1"
+            value={bok}
+            onChange={(e) => naBok(Number(e.target.value))}
+          >
+            {nazwy.map((n) => (
+              <option key={n.indeks} value={n.indeks}>
+                {`${n.nazwa} (bok ${n.indeks + 1}–${((n.indeks + 1) % granica.length) + 1})`}
+              </option>
+            ))}
+          </select>
+        </div>
+        {odleglosc && (
+          <PoleDlugosci
+            etykieta="Odległość"
+            wartosc={odlegloscDoPokazania(odleglosc.odleglosc)}
+            naZatwierdz={(mm) => wykonaj(operacjaOdlegloscOdBoku(obiekt, granica, bok, mm))}
+          />
+        )}
+      </div>
+
+      {maPolozenie(obiekt) && (
+        <div className="grid grid-cols-2 gap-2">
+          <PoleDlugosci
+            etykieta="Położenie x"
+            wartosc={obiekt.pos[0]}
+            naZatwierdz={(x) => wykonaj({ type: 'move', id: obiekt.id, to: [x, obiekt.pos[1]] })}
+          />
+          <PoleDlugosci
+            etykieta="Położenie y"
+            wartosc={obiekt.pos[1]}
+            naZatwierdz={(y) => wykonaj({ type: 'move', id: obiekt.id, to: [obiekt.pos[0], y] })}
+          />
+          {okragly ? (
+            <PoleDlugosci
+              etykieta="Średnica"
+              wartosc={obiekt.size[0]}
+              naZatwierdz={(d) => wykonaj({ type: 'resize', id: obiekt.id, size: [d, d] })}
+            />
+          ) : (
+            <>
+              <PoleDlugosci
+                etykieta="Szerokość"
+                wartosc={obiekt.size[0]}
+                naZatwierdz={(w) =>
+                  wykonaj({ type: 'resize', id: obiekt.id, size: [w, obiekt.size[1]] })
+                }
+              />
+              <PoleDlugosci
+                etykieta="Głębokość"
+                wartosc={obiekt.size[1]}
+                naZatwierdz={(d) =>
+                  wykonaj({ type: 'resize', id: obiekt.id, size: [obiekt.size[0], d] })
+                }
+              />
+              <PoleKata
+                etykieta="Obrót"
+                wartosc={obiekt.rot}
+                naZatwierdz={(rot) => wykonaj({ type: 'rotate', id: obiekt.id, rot })}
+              />
+            </>
+          )}
+          {maWysokosc(obiekt) && (
+            <PoleDlugosci
+              etykieta="Wysokość"
+              wartosc={obiekt.height}
+              naZatwierdz={(height) => wykonaj({ type: 'setHeight', id: obiekt.id, height })}
+            />
+          )}
+        </div>
+      )}
+
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        {!maPolozenie(obiekt) && (
+          <>
+            <dt className="text-stone-500">Długość</dt>
+            <dd data-testid="wymiary-obiektu">{formatujM(dlugoscOgrodzenia(obiekt))}</dd>
+          </>
+        )}
+        {!maPolozenie(obiekt) && maWysokosc(obiekt) && (
           <>
             <dt className="text-stone-500">Wysokość</dt>
             <dd>{formatujM(obiekt.height)}</dd>
-          </>
-        )}
-        {maPolozenie(obiekt) && (
-          <>
-            <dt className="text-stone-500">Obrót</dt>
-            <dd>{formatujKat(obiekt.rot)}</dd>
           </>
         )}
         <dt className="text-stone-500">Zabudowa</dt>

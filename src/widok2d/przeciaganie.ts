@@ -246,3 +246,31 @@ export function przyciagnijObrot(
   }
   return { rot: naPelnyKat(Math.round(surowy / KROK_OBROTU) * KROK_OBROTU), doGranicy: false };
 }
+
+/** Kierunek przeciągania bliższy osi niż 5° traktujemy jak oś (wpis „1,5” → dokładnie 1500 mm). */
+const PROG_OSI = (5 * Math.PI) / 180;
+
+/**
+ * Przesunięcie o długość wpisaną w trakcie przeciągania (E2-06): w kierunku dotychczasowego
+ * ruchu wskaźnika, a gdy ten jest bliski osi x lub y — dokładnie wzdłuż osi. Wynik w mm;
+ * null — wskaźnik jeszcze się nie ruszył (kierunek nieznany).
+ */
+export function przesuniecieODlugosc(surowe: Punkt, dlugosc: Mm): [number, number] | null {
+  const d = Math.hypot(surowe[0], surowe[1]);
+  if (d < 1e-9) return null;
+  let kat = Math.atan2(surowe[1], surowe[0]);
+  const najblizszaOs = Math.round(kat / (Math.PI / 2)) * (Math.PI / 2);
+  if (Math.abs(kat - najblizszaOs) <= PROG_OSI) kat = najblizszaOs;
+  const os = Math.round(kat / (Math.PI / 2));
+  // Dokładnie wzdłuż osi (bez błędu cos/sin).
+  if (kat === najblizszaOs) {
+    const [x, y] = [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ][((os % 4) + 4) % 4] as [number, number];
+    return [x * dlugosc + 0, y * dlugosc + 0];
+  }
+  return [Math.round(Math.cos(kat) * dlugosc) + 0, Math.round(Math.sin(kat) * dlugosc) + 0];
+}

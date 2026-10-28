@@ -2,10 +2,9 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import type { Projekt } from '@/projekt/schemat';
-import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import { Rzut } from '@/widok2d/Rzut';
 import { pole } from '@/geometria/wielokat';
-import { formatujM, formatujPole } from '@/wspolne/jednostki';
+import { formatujPole } from '@/wspolne/jednostki';
 import {
   listaMigawek,
   utworzMigawke,
@@ -18,7 +17,7 @@ import type { StatusAutozapisu } from './autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
-import { ListaObiektow, PanelObiektu } from './PanelObiektu';
+import { ListaObiektow, najblizszyBok, PanelObiektu } from './PanelObiektu';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
 interface Komunikat {
@@ -170,7 +169,16 @@ export function App({
       : null;
   // Korekta stanu w trakcie renderu (wzorzec Reacta „adjusting state when a prop changes”).
   if (zaznaczenie && !zaznaczony) ustawZaznaczenie(null);
+  /** Bok granicy w polu „odległość od granicy” (null — najbliższy zaznaczonemu obiektowi). */
+  const [bokOdleglosci, ustawBokOdleglosci] = useState<number | null>(null);
+  const bok =
+    zaznaczony === null
+      ? null
+      : bokOdleglosci !== null && bokOdleglosci < projekt.site.boundary.length
+        ? bokOdleglosci
+        : najblizszyBok(zaznaczony, projekt.site.boundary);
   const zaznacz = (id: string | null) => {
+    if (id !== zaznaczony?.id) ustawBokOdleglosci(null);
     ustawZaznaczenie(id ? { id, wczytanie: numerWczytania } : null);
     // Na telefonie zaznaczenie otwiera arkusz z panelem obiektu.
     if (id) ustawPanelOtwarty(true);
@@ -277,8 +285,6 @@ export function App({
     ustawKomunikat({ rodzaj: 'info', tresc: `Przywrócono wersję.${DOPISEK_KOPII[podmiana]}` });
   };
 
-  const dom = projekt.objects.find((o) => o.type === 'house');
-
   return (
     <div className="flex h-full flex-col bg-stone-50 text-stone-900">
       <a
@@ -363,6 +369,7 @@ export function App({
             zaznaczony={rysowanie ? null : (zaznaczony?.id ?? null)}
             naZaznacz={zaznacz}
             naOperacje={(op) => void magazyn.getState().wykonaj(op)}
+            wymiarOdBoku={rysowanie ? null : bok}
           />
         </section>
 
@@ -427,7 +434,13 @@ export function App({
             )}
 
             {zaznaczony && !rysowanie && (
-              <PanelObiektu obiekt={zaznaczony} naOdznacz={() => zaznacz(null)} />
+              <PanelObiektu
+                obiekt={zaznaczony}
+                dzialka={projekt.site}
+                bok={bok ?? 0}
+                naBok={ustawBokOdleglosci}
+                naOdznacz={() => zaznacz(null)}
+              />
             )}
 
             {rysowanie ? (
@@ -453,31 +466,6 @@ export function App({
                 </span>{' '}
                 · obiekty: {projekt.objects.length} · zmian w historii: {projekt.history.length}
               </p>
-              {dom && (
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <PoleDlugosci
-                    etykieta={`${dom.id}: narożnik x`}
-                    wartosc={dom.pos[0]}
-                    naZatwierdz={(x) =>
-                      magazyn.getState().wykonaj({ type: 'move', id: dom.id, to: [x, dom.pos[1]] })
-                        ? null
-                        : 'Zmiana odrzucona'
-                    }
-                  />
-                  <PoleDlugosci
-                    etykieta={`${dom.id}: narożnik y`}
-                    wartosc={dom.pos[1]}
-                    naZatwierdz={(y) =>
-                      magazyn.getState().wykonaj({ type: 'move', id: dom.id, to: [dom.pos[0], y] })
-                        ? null
-                        : 'Zmiana odrzucona'
-                    }
-                  />
-                  <p className="col-span-2 text-sm text-stone-500">
-                    Wymiary domu: {formatujM(dom.size[0])} × {formatujM(dom.size[1])}
-                  </p>
-                </div>
-              )}
             </section>
           </div>
         </aside>

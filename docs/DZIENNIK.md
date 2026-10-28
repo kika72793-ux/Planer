@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ⬜ E2-06 … E2-11               |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · 🟡 E2-06 · ⬜ E2-07 … E2-11    |
 | 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -33,6 +33,19 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
+### 2026-10-28 · E2-06 Wpisywanie odległości z klawiatury — 🟡 (recenzja w toku)
+
+- `src/projekt/odleglosci.ts` (ADR-016): odległość obiektu od boku granicy (do odcinka; koło
+  dokładnie) i operacja jej ustawienia (przesunięcie prostopadle w głąb działki).
+- Panel obiektu: „Odległość od granicy [bok] = …” (domyślnie najbliższy bok), położenie,
+  szerokość/głębokość (koło: średnica), obrót, wysokość — każda zmiana jedną operacją, błąd
+  przy polu. Rzut pokazuje linię i wartość odległości od wybranego boku.
+- Wpis długości w trakcie przeciągania („1,5” + Enter → dokładnie 1,50 m w kierunku ruchu).
+- Kryterium (test kontrolny e2e): dom ustawiony na 4,00 m od granicy pokazuje 4,00 m w panelu
+  i na rzucie, a po zapisie i wczytaniu pliku w JSON jest 4000 mm ✅.
+- Świadome zmiany testów: pola „dom-1: narożnik x/y” z sekcji „Projekt” przeniesione do
+  panelu obiektu („Położenie x/y”) — testy e2e zapisu i awarii pamięci najpierw zaznaczają dom.
+
 ### 2026-10-28 · E2-05 Przesuwanie i obracanie z przyciąganiem — ✅
 
 Recenzja: DO POPRAWY → poprawione.
@@ -51,7 +64,7 @@ Recenzja: DO POPRAWY → poprawione.
 | 10        | Koło jako 64 cele                                            | ✅ środek i 4 punkty skrajne                                                          |
 | 11        | Siatka przesuwa o krok, nie do węzłów                        | świadomie (ADR-015): obiekt spoza siatki zostaje poza nią, przesuwa się o pełne kroki |
 | 12        | Luki w testach                                               | ✅ znacznik przyciągnięcia, uchwyt bez ruchu                                          |
-| 13        | Brak alternatywy klawiaturowej dla przeciągania              | otwarte → E2-06 (pozycja, wymiary i kąt wpisywane w panelu)                           |
+| 13        | Brak alternatywy klawiaturowej dla przeciągania              | ✅ w E2-06 (położenie, wymiary, kąt i odległość w panelu)                             |
 
 - ADR-015: podgląd w widoku, jedna operacja po puszczeniu (`move`, `rotate`, `setFencePath`)
   — zamyka otwartą sprawę „scalanie operacji przy przeciąganiu”.

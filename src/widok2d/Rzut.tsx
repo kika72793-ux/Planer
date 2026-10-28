@@ -30,7 +30,8 @@ import {
 import { linieSiatki, podzialka } from './siatka';
 import { czyOkragly, maPolozenie, srodekObiektu, type ObiektProstokatny } from '@/projekt/obiekty';
 import type { Obiekt, Operacja } from '@/projekt/schemat';
-import { formatujKat } from '@/wspolne/jednostki';
+import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
+import { formatujKat, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
 import {
   obiektPodPunktem,
   rysunekObiektu,
@@ -45,6 +46,7 @@ import {
   obiektPrzesuniety,
   operacjaPrzesuniecia,
   przyciagnijObrot,
+  przesuniecieODlugosc,
   przyciagnijPrzesuniecie,
   type CelePrzyciagania,
   type Przyciagniecie,
@@ -69,6 +71,8 @@ export interface WlasciwosciRzutu {
    * funkcji obiektów nie da się przeciągać (widok tylko do oglądania).
    */
   naOperacje?: (op: Operacja) => void;
+  /** Bok granicy, od którego pokazać odległość zaznaczonego obiektu (E2-06). */
+  wymiarOdBoku?: number | null;
 }
 
 /** Promień przyciągania do narożników i krawędzi (px ekranu). */
@@ -84,6 +88,8 @@ type GestObiektu =
 
 interface Podglad {
   obiekt: Obiekt;
+  /** Położenie wskaźnika (px) — m.in. dla wpisu długości przy kursorze. */
+  wskaznik: Punkt;
   przyciagniecie: Przyciagniecie | null;
   obrot: { rot: number; doGranicy: boolean } | null;
 }
@@ -479,6 +485,55 @@ function Obiekty({
   );
 }
 
+/** Odległość zaznaczonego obiektu od wybranego boku granicy — linia i wartość (E2-06). */
+function WymiarOdBoku({
+  obiekt,
+  granica,
+  bok,
+  kamera,
+  rozmiar,
+}: {
+  obiekt: Obiekt;
+  granica: Wielokat;
+  bok: number;
+  kamera: Kamera;
+  rozmiar: Rozmiar;
+}) {
+  const o = odlegloscOdBoku(obiekt, granica, bok);
+  if (!o) return null;
+  const odc = przytnijOdcinek(
+    swiatNaEkran(kamera, rozmiar, o.naObiekcie),
+    swiatNaEkran(kamera, rozmiar, o.naBoku),
+    prostokatWidoku(rozmiar),
+  );
+  if (!odc) return null;
+  const [a, b] = odc;
+  const m: Punkt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return (
+    <g data-testid="wymiar-odleglosci">
+      <line
+        x1={a[0]}
+        y1={a[1]}
+        x2={b[0]}
+        y2={b[1]}
+        className="stroke-fuchsia-600"
+        strokeWidth={1.5}
+        strokeDasharray="4 3"
+      />
+      <text
+        x={m[0] + 6}
+        y={m[1]}
+        dominantBaseline="central"
+        strokeWidth={3}
+        className="paint-order-stroke fill-fuchsia-800 stroke-white text-[11px] font-semibold"
+        data-testid="etykieta-odleglosci"
+      >
+        {formatujMDokladnie(odlegloscDoPokazania(o.odleglosc))}
+      </text>
+    </g>
+  );
+}
+
 /** Uchwyt obrotu zaznaczonego obiektu, znacznik przyciągnięcia i kąt w trakcie obrotu. */
 function UchwytIPrzyciagniecie({
   obiekt,
@@ -592,6 +647,7 @@ export function Rzut({
   zaznaczony = null,
   naZaznacz,
   naOperacje,
+  wymiarOdBoku = null,
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
@@ -662,10 +718,13 @@ export function Rzut({
   const zaznaczonyObiekt = obiekty.find((o) => o.id === zaznaczony) ?? null;
   /** Ostatnie położenie wskaźnika (px) — do odświeżenia podglądu po Shift. */
   const ostatniaPozycja = useRef<Punkt | null>(null);
+  /** Długość wpisywana z klawiatury w trakcie przeciągania (E2-06), np. „1,5”. */
+  const [wpis, ustawWpis] = useState<string | null>(null);
 
   const anulujGest = () => {
     gestObiektu.current = null;
     ustawPodglad(null);
+    ustawWpis(null);
   };
 
   const katWskaznika = (o: { pos: [number, number] }, p: Punkt) =>
@@ -730,13 +789,28 @@ export function Rzut({
       );
       return {
         obiekt: obiektPrzesuniety(g.obiekt, wynik.przesuniecie),
+        wskaznik: p,
         przyciagniecie: wynik.przyciagniecie,
         obrot: null,
       };
     }
     const surowy = g.obiekt.rot + katWskaznika(g.obiekt, p) - g.katStart;
     const obrot = przyciagnijObrot(surowy, srodekObiektu(g.obiekt), granica);
-    return { obiekt: { ...g.obiekt, rot: obrot.rot }, przyciagniecie: null, obrot };
+    return { obiekt: { ...g.obiekt, rot: obrot.rot }, wskaznik: p, przyciagniecie: null, obrot };
+  };
+
+  /** Enter w trakcie przeciągania: przesunięcie dokładnie o wpisaną długość, koniec gestu. */
+  const zatwierdzWpis = (g: Extract<GestObiektu, { rodzaj: 'przesun' }>, tekst: string) => {
+    const dl = parsujDlugosc(tekst);
+    const p = ostatniaPozycja.current;
+    if (!dl.ok || dl.wartosc <= 0 || !p || !kamera || !rozmiar) return;
+    const w = ekranNaSwiat(kamera, rozmiar, p);
+    const delta = przesuniecieODlugosc([w[0] - g.start[0], w[1] - g.start[1]], dl.wartosc);
+    anulujGest();
+    if (!delta || !naOperacje) return;
+    if (obiekty.find((o) => o.id === g.obiekt.id) !== g.obiekt) return;
+    naOperacje(operacjaPrzesuniecia(g.obiekt, delta));
+    naZaznacz?.(g.obiekt.id);
   };
 
   // W trakcie gestu: Escape anuluje (projekt bez zmian), Shift od razu zmienia krok podglądu.
@@ -753,6 +827,19 @@ export function Rzut({
         anulujGest();
       } else if (e.key === 'Shift' && ostatniaPozycja.current) {
         ustawPodglad(podgladGestu(g, ostatniaPozycja.current, e.type === 'keydown'));
+      } else if (g.rodzaj === 'przesun' && e.type === 'keydown') {
+        // Wpis długości: cyfry, przecinek/kropka, jednostka; Backspace; Enter przesuwa.
+        if (/^[\d.,]$|^[cm ]$/.test(e.key) || (e.key === 'Backspace' && wpis)) {
+          e.preventDefault();
+          e.stopPropagation();
+          ustawWpis((w) =>
+            e.key === 'Backspace' ? (w ?? '').slice(0, -1) || null : (w ?? '') + e.key,
+          );
+        } else if (e.key === 'Enter' && wpis) {
+          e.preventDefault();
+          e.stopPropagation();
+          zatwierdzWpis(g, wpis);
+        }
       }
     };
     window.addEventListener('keydown', naKlawisz, true);
@@ -928,6 +1015,26 @@ export function Rzut({
             kamera={kamera}
             rozmiar={rozmiar}
           />
+          {wymiarOdBoku !== null && (podglad?.obiekt ?? zaznaczonyObiekt) && (
+            <WymiarOdBoku
+              obiekt={(podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt}
+              granica={granica}
+              bok={wymiarOdBoku}
+              kamera={kamera}
+              rozmiar={rozmiar}
+            />
+          )}
+          {wpis !== null && podglad && (
+            <text
+              x={podglad.wskaznik[0] + 14}
+              y={podglad.wskaznik[1] - 14}
+              strokeWidth={3}
+              className="paint-order-stroke fill-fuchsia-800 stroke-white text-[12px] font-semibold"
+              data-testid="wpis-dlugosci"
+            >
+              {`${wpis} ↵`}
+            </text>
+          )}
           {!rysowanie && naOperacje && (
             <UchwytIPrzyciagniecie
               obiekt={podglad?.obiekt ?? zaznaczonyObiekt}

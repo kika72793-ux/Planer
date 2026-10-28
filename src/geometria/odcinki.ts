@@ -84,3 +84,20 @@ export function odlegloscOdcinkow(a: Punkt, b: Punkt, c: Punkt, d: Punkt): numbe
     odlegloscPunktOdcinek(d, a, b),
   );
 }
+
+/**
+ * Najbliższe sobie punkty odcinków ab i cd: [punkt na ab, punkt na cd]. Dla odcinków
+ * przecinających się — dwa razy punkt przecięcia (dla współliniowych nachodzących — wspólny
+ * koniec).
+ */
+export function najblizszePunktyOdcinkow(a: Punkt, b: Punkt, c: Punkt, d: Punkt): [Punkt, Punkt] {
+  const x = punktPrzeciecia(a, b, c, d);
+  if (x) return [x, x];
+  const kandydaci: [Punkt, Punkt][] = [
+    [a, najblizszyPunktNaOdcinku(a, c, d)],
+    [b, najblizszyPunktNaOdcinku(b, c, d)],
+    [najblizszyPunktNaOdcinku(c, a, b), c],
+    [najblizszyPunktNaOdcinku(d, a, b), d],
+  ];
+  return kandydaci.reduce((m, k) => (odlegloscPunktow(...k) < odlegloscPunktow(...m) ? k : m));
+}

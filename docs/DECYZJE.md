@@ -331,3 +331,21 @@ jest więc dokładne do 0,5 mm.
 Obrót: uchwyt za ścianą N zaznaczonego obiektu; obrót wokół `pos` (ADR-004). Kąt przyciąga
 się do kierunku najbliższego boku granicy (bok obiektu równoległy lub prostopadły, w promieniu
 3°), inaczej do pełnych stopni.
+
+## ADR-016 Odległość obiektu od boku granicy
+
+**Data:** 2026-10-28 · **Status:** przyjęta
+
+- **Pomiar** (`odlegloscOdBoku`): najmniejsza odległość między rzutem obiektu a **odcinkiem**
+  boku granicy — tak, jak przepisy mierzą odległość od granicy; koło dokładnie (od środka
+  minus promień), ogrodzenie od linii. Wynik rzeczywisty (ADR-009).
+- **Pokazywanie**: w dół do pełnego mm (`odlegloscDoPokazania`), w panelu i na rzucie
+  jednakowo — nigdy więcej, niż jest.
+- **Ustawienie** (`operacjaOdlegloscOdBoku`): jedna operacja `move` (ogrodzenie:
+  `setFencePath`) — przesunięcie **prostopadle do boku, w głąb działki**, tak by najbliższy
+  punkt obiektu był od **prostej** boku o zadaną wartość. Dla obiektu naprzeciw boku to ta
+  sama wartość co pomiar; obiekt wysunięty poza koniec boku mierzy się do narożnika granicy,
+  więc pomiar może wyjść większy (panel pokazuje wtedy rzeczywistą odległość). Dla boków
+  osiowych wynik jest dokładny w mm, dla ukośnych ±0,5 mm (zaokrąglenie położenia, ADR-001).
+- **Wpis w trakcie przeciągania**: liczba wpisana podczas gestu i Enter przesuwa obiekt
+  dokładnie o tę długość w kierunku ruchu; kierunek bliższy osi niż 5° traktujemy jak oś.

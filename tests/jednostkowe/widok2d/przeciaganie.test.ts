@@ -7,6 +7,7 @@ import {
   celePrzyciagania,
   obiektPrzesuniety,
   operacjaPrzesuniecia,
+  przesuniecieODlugosc,
   przyciagnijObrot,
   przyciagnijPrzesuniecie,
 } from '@/widok2d/przeciaganie';
@@ -197,5 +198,21 @@ describe('obrót', () => {
         expect(Number.isInteger(rot) && rot >= 0 && rot < 36_000).toBe(true);
       }),
     );
+  });
+});
+
+describe('wpis długości w trakcie przeciągania (E2-06)', () => {
+  it.each([
+    [[300, 4], 1500, [1500, 0]],
+    [[-2, 300], 1500, [0, 1500]],
+    [[-300, -20], 1000, [-1000, 0]],
+    [[3, -300], 250, [0, -250]],
+    [[300, 300], 1000, [707, 707]],
+  ] as const)('ruch %j, długość %d → %j', (surowe, dl, wynik) => {
+    expect(przesuniecieODlugosc([...surowe], dl)).toEqual(wynik);
+  });
+
+  it('bez ruchu kierunek nieznany — null', () => {
+    expect(przesuniecieODlugosc([0, 0], 1000)).toBeNull();
   });
 });
