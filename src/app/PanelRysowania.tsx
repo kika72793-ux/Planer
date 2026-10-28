@@ -12,6 +12,7 @@ import {
   zakonczRysowanie,
 } from '@/widok2d/rysowanie';
 import type { TrybRysowania } from '@/widok2d/Rzut';
+import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
 
 export interface StanRysowania {
@@ -92,9 +93,9 @@ export function PanelRysowania({
     ) {
       return;
     }
-    if (!magazyn.getState().wykonaj({ type: 'setBoundary', boundary: granica.wartosc })) {
-      const b = magazyn.getState().ostatniBlad;
-      ustawBlad(b ? b.komunikaty.join('; ') : 'Granica odrzucona');
+    const wynik = magazyn.getState().sprobuj({ type: 'setBoundary', boundary: granica.wartosc });
+    if (!wynik.ok) {
+      ustawBlad(opisBledu(wynik.blad));
       return;
     }
     ustaw(() => null);

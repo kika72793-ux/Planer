@@ -27,6 +27,16 @@ test.describe('telefon 360 px', () => {
     await expect(page.getByLabel('Wierzchołek 1: x')).toBeVisible();
   });
 
+  // 5. recenzja (D7).
+  test('link „Przejdź do panelu” rozwija zwinięty panel', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Zwiń panel' }).click();
+    await expect(page.getByLabel('Wierzchołek 1: x')).toBeHidden();
+    await page.getByRole('link', { name: 'Przejdź do panelu' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Wierzchołek 1: x')).toBeVisible();
+  });
+
   test('„Historia wersji” rozwija zwinięty panel', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Zwiń panel' }).click();

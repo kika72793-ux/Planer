@@ -42,7 +42,10 @@ test('kąt w wierzchołku i współrzędne wpisywane liczbowo', async ({ page })
 
 test('zmiana dająca samoprzecięcie granicy jest odrzucana z powodem', async ({ page }) => {
   await wpisz(page, 'Kąt w wierzchołku 2', '10');
-  await expect(page.getByRole('alert').first()).toContainText('przecina się');
+  // 5. recenzja (D6): jeden komunikat, przy polu — bez powtórzenia ze ścieżką pola.
+  await expect(page.getByRole('alert')).toHaveCount(1);
+  await expect(page.getByRole('alert')).toContainText('przecina się');
+  await expect(page.getByRole('alert')).not.toContainText('site.');
   await expect(page.getByRole('button', { name: 'Cofnij' })).toBeDisabled();
 });
 

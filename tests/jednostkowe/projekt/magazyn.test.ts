@@ -25,6 +25,17 @@ describe('magazyn projektu', () => {
     expect(m.getState().ostatniBlad).toBeNull();
   });
 
+  // 5. recenzja (D6): błąd pokazany przy polu nie trafia do ogólnego komunikatu.
+  it('sprobuj zwraca błąd wołającemu i nie ustawia ostatniBlad', () => {
+    const m = utworzMagazyn(projektDemo(), zegar);
+    m.getState().wykonaj({ type: 'move', id: 'nie-ma', to: [0, 0] });
+    const w = m.getState().sprobuj({ type: 'move', id: 'nie-ma', to: [0, 0] });
+    expect(!w.ok && w.blad.kod).toBe('brak-obiektu');
+    expect(m.getState().ostatniBlad).toBeNull();
+    expect(m.getState().sprobuj({ type: 'move', id: 'dom-1', to: [5, 5] }).ok).toBe(true);
+    expect(m.getState().historia.projekt.objects[0]?.pos).toEqual([5, 5]);
+  });
+
   it('wczytaj podmienia projekt i czyści historię cofania', () => {
     const m = utworzMagazyn(projektDemo(), zegar);
     m.getState().wykonaj({ type: 'move', id: 'dom-1', to: [1, 1] });

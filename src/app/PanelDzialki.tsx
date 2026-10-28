@@ -12,10 +12,8 @@ import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import { PoleKata } from '@/ui/PoleKata';
 import { stopnieNaSetne } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
+import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
-
-/** Komunikat schematu bez ścieżki pola („site.boundary: …”) — dla użytkownika. */
-const bezSciezki = (komunikat: string) => komunikat.replace(/^[\w.[\]]+: /, '');
 
 /**
  * Panel działki (E1-06): wierzchołki edytowane liczbowo — współrzędne, długości boków, kąty,
@@ -34,12 +32,11 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
   const idDrogi = useId();
   const [bladDrogi, ustawBladDrogi] = useState<string | null>(null);
 
-  /** Wykonuje operację; zwraca powód odrzucenia albo null. */
+  /** Wykonuje operację; zwraca powód odrzucenia (pokazywany przy polu) albo null. */
   const wykonaj = (op: Wynik<Operacja>): string | null => {
     if (!op.ok) return op.blad;
-    if (magazyn.getState().wykonaj(op.wartosc)) return null;
-    const blad = magazyn.getState().ostatniBlad;
-    return blad ? blad.komunikaty.map(bezSciezki).join('; ') : 'Zmiana odrzucona';
+    const wynik = magazyn.getState().sprobuj(op.wartosc);
+    return wynik.ok ? null : opisBledu(wynik.blad);
   };
 
   return (

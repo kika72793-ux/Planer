@@ -15,6 +15,7 @@ import {
 } from '@/zapis/autozapis';
 import { MAKS_ROZMIAR_PLIKU, nazwaPliku, serializuj, wczytajTekst } from '@/zapis/plik';
 import type { StatusAutozapisu } from './autozapis';
+import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
@@ -258,6 +259,8 @@ export function App({
     <div className="flex h-full flex-col bg-stone-50 text-stone-900">
       <a
         href="#panel"
+        // Na telefonie panel może być zwinięty — link najpierw go rozwija (5. recenzja, D7).
+        onClick={() => ustawPanelOtwarty(true)}
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow"
       >
         Przejdź do panelu
@@ -384,7 +387,7 @@ export function App({
             )}
             {ostatniBlad && (
               <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-red-900">
-                Nie wykonano zmiany: {ostatniBlad.komunikaty.join('; ')}
+                Nie wykonano zmiany: {opisBledu(ostatniBlad)}
               </p>
             )}
 

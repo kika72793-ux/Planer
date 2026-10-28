@@ -71,7 +71,7 @@ export function operacjaWstawWierzcholek(dzialka: Dzialka, bok: number): Wynik<O
   return sukces({
     type: 'insertVertex',
     index: bok + 1,
-    point: [Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2)],
+    point: doMm([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]),
   });
 }
 

@@ -102,6 +102,21 @@ describe('wstawianie i usuwanie wierzchołków', () => {
       [0, 48_100],
     ]);
     expect(dzialka(s).road).toEqual({ edge: 0 });
+    // 5. recenzja (D8): środek boku przy ujemnych współrzędnych — bez ujemnego zera.
+    const zUjemnymi = operacjaWstawWierzcholek(
+      {
+        ...dzialka(demo()),
+        boundary: [
+          [-1, -10],
+          [0, -10],
+          [0, 10],
+          [-1, 10],
+        ],
+      },
+      0,
+    );
+    if (!zUjemnymi.ok || zUjemnymi.wartosc.type !== 'insertVertex') throw new Error('brak');
+    expect(Object.is(zUjemnymi.wartosc.point[0], 0)).toBe(true);
   });
 
   it('wstawienie przed bokiem drogi przesuwa jej numer', () => {
