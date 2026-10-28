@@ -18,6 +18,7 @@ import type { StatusAutozapisu } from './autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
+import { ListaObiektow, PanelObiektu } from './PanelObiektu';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
 interface Komunikat {
@@ -157,8 +158,17 @@ export function App({
   /** Arkusz panelu na telefonie (na komputerze panel jest zawsze widoczny obok rzutu). */
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
   const wyborPliku = useRef<HTMLInputElement>(null);
+  /** Zaznaczony obiekt (E2-04); obiekt usunięty (np. cofnięciem) przestaje być zaznaczony. */
+  const [zaznaczonyId, ustawZaznaczonyId] = useState<string | null>(null);
+  const zaznaczony = projekt.objects.find((o) => o.id === zaznaczonyId) ?? null;
+  const zaznacz = (id: string | null) => {
+    ustawZaznaczonyId(id);
+    // Na telefonie zaznaczenie otwiera arkusz z panelem obiektu.
+    if (id) ustawPanelOtwarty(true);
+  };
 
   const rysuje = rysowanie !== null;
+  const cosZaznaczone = zaznaczony !== null;
   useEffect(() => {
     const naKlawisz = (e: KeyboardEvent) => {
       if (czyPoleTekstowe(e.target)) return;
@@ -174,6 +184,11 @@ export function App({
         e.preventDefault();
         return;
       }
+      if (klawisz === 'escape' && cosZaznaczone) {
+        ustawZaznaczonyId(null);
+        e.preventDefault();
+        return;
+      }
       if (!ctrl) return;
       if (klawisz === 'z' && !e.shiftKey) magazyn.getState().cofnij();
       else if ((klawisz === 'z' && e.shiftKey) || klawisz === 'y') magazyn.getState().ponow();
@@ -182,7 +197,7 @@ export function App({
     };
     window.addEventListener('keydown', naKlawisz);
     return () => window.removeEventListener('keydown', naKlawisz);
-  }, [magazyn, rysuje]);
+  }, [magazyn, rysuje, cosZaznaczone]);
 
   /**
    * Podmienia projekt, zostawiając kopię obecnego w historii wersji. Gdy kopii nie da się
@@ -335,6 +350,9 @@ export function App({
             bokDrogi={projekt.site.road?.edge}
             kluczDopasowania={numerWczytania}
             rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
+            obiekty={projekt.objects}
+            zaznaczony={zaznaczony?.id ?? null}
+            naZaznacz={zaznacz}
           />
         </section>
 
@@ -398,10 +416,22 @@ export function App({
               />
             )}
 
+            {zaznaczony && !rysowanie && (
+              <PanelObiektu obiekt={zaznaczony} naOdznacz={() => zaznacz(null)} />
+            )}
+
             {rysowanie ? (
               <PanelRysowania stan={rysowanie} ustaw={ustawRysowanie} />
             ) : (
               <PanelDzialki naRysuj={() => ustawRysowanie({ punkty: [], kursor: null })} />
+            )}
+
+            {!rysowanie && (
+              <ListaObiektow
+                obiekty={projekt.objects}
+                zaznaczony={zaznaczony?.id ?? null}
+                naZaznacz={zaznacz}
+              />
             )}
 
             <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">

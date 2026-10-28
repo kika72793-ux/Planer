@@ -1,0 +1,172 @@
+import { odlegloscPunktOdcinek, type Punkt } from '@/geometria/odcinki';
+import { polozeniePunktu } from '@/geometria/wielokat';
+import { obrysOkapu, polacieDachu } from '@/projekt/dach';
+import {
+  jestBudynkiem,
+  liniaOgrodzenia,
+  maDach,
+  maPolozenie,
+  NAZWA_TYPU,
+  rzutObiektu,
+  srodekObiektu,
+  type TypObiektu,
+} from '@/projekt/obiekty';
+import type { Obiekt } from '@/projekt/schemat';
+import { scianyDomu } from '@/projekt/sciany';
+
+/**
+ * Obiekty na rzucie (E2-04): co narysować dla każdego obiektu — w mm świata (układ działki).
+ * Rzut.tsx przelicza to na ekran i przycina do widoku. Moduł nie zna Reacta.
+ */
+
+export interface OdcinekRysunku {
+  od: Punkt;
+  do: Punkt;
+}
+
+export interface RysunekObiektu {
+  id: string;
+  typ: TypObiektu;
+  /** Obrys (wielokąt zamknięty) — null dla ogrodzenia. */
+  obrys: Punkt[] | null;
+  /** Linia ogrodzenia (łamana otwarta) — null dla pozostałych. */
+  linia: Punkt[] | null;
+  /** Obrys okapu (linia przerywana) — gdy dach wystaje poza ściany. */
+  okap: Punkt[] | null;
+  /** Połacie dachu (linie kalenicy i naroży). */
+  polacie: Punkt[][];
+  /** Okna i drzwi na ścianach, bramy i furtki w ogrodzeniu. */
+  okna: OdcinekRysunku[];
+  drzwi: OdcinekRysunku[];
+  bramy: OdcinekRysunku[];
+  /** Symbol instalacji: studnia (koło z krzyżem), szambo/oczyszczalnia (koło lub prostokąt z literą). */
+  symbol: { rodzaj: 'studnia' | 'szambo' | 'oczyszczalnia'; srodek: Punkt } | null;
+  /** Etykieta i jej położenie (środek obiektu; dla ogrodzenia — środek pierwszego odcinka). */
+  etykieta: string;
+  pozycjaEtykiety: Punkt;
+}
+
+/**
+ * Wygląd typów: wypełnienie, obrys i kreska (klasy Tailwind dla SVG). Każdy typ ma inną parę
+ * wypełnienie/obrys, nawierzchnie — jaśniejsze i z kreską, instalacje — z symbolem, więc typy
+ * da się rozróżnić także w odcieniach szarości (kryterium E2-04).
+ */
+export const WYGLAD: Readonly<
+  Record<TypObiektu, { wypelnienie: string; obrys: string; kreska?: string }>
+> = {
+  house: { wypelnienie: 'fill-orange-200', obrys: 'stroke-orange-900' },
+  garage: { wypelnienie: 'fill-slate-300', obrys: 'stroke-slate-800' },
+  outbuilding: { wypelnienie: 'fill-yellow-200', obrys: 'stroke-yellow-900' },
+  carport: { wypelnienie: 'fill-sky-100', obrys: 'stroke-sky-800', kreska: '6 3' },
+  gazebo: { wypelnienie: 'fill-lime-100', obrys: 'stroke-lime-800', kreska: '2 3' },
+  terrace: { wypelnienie: 'fill-amber-100', obrys: 'stroke-amber-700', kreska: '8 2 2 2' },
+  driveway: { wypelnienie: 'fill-stone-300', obrys: 'stroke-stone-600', kreska: '1 3' },
+  parking: { wypelnienie: 'fill-zinc-200', obrys: 'stroke-zinc-700', kreska: '10 4' },
+  septic: { wypelnienie: 'fill-purple-100', obrys: 'stroke-purple-800' },
+  well: { wypelnienie: 'fill-cyan-100', obrys: 'stroke-cyan-800' },
+  fence: { wypelnienie: 'fill-none', obrys: 'stroke-emerald-900' },
+};
+
+const srodekOdcinka = (a: Punkt, b: Punkt): Punkt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+
+/** Punkt w odległości `t` (mm) wzdłuż łamanej. */
+export function punktNaLinii(linia: readonly Punkt[], t: number): Punkt {
+  let reszta = t;
+  for (let i = 1; i < linia.length; i++) {
+    const a = linia[i - 1] as Punkt;
+    const b = linia[i] as Punkt;
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (reszta <= d || i === linia.length - 1) {
+      const u = d === 0 ? 0 : Math.min(reszta, d) / d;
+      return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+    }
+    reszta -= d;
+  }
+  return (linia[0] as Punkt) ?? [0, 0];
+}
+
+/** Co narysować dla obiektu (w mm świata). */
+export function rysunekObiektu(o: Obiekt): RysunekObiektu {
+  const etykieta = NAZWA_TYPU[o.type];
+  if (!maPolozenie(o)) {
+    const linia = liniaOgrodzenia(o);
+    return {
+      id: o.id,
+      typ: o.type,
+      obrys: null,
+      linia,
+      okap: null,
+      polacie: [],
+      okna: [],
+      drzwi: [],
+      bramy: o.gates.map((b) => ({
+        od: punktNaLinii(linia, b.at),
+        do: punktNaLinii(linia, b.at + b.width),
+      })),
+      symbol: null,
+      etykieta,
+      pozycjaEtykiety: srodekOdcinka(linia[0] as Punkt, linia[1] as Punkt),
+    };
+  }
+  const obrys = rzutObiektu(o);
+  const okap = maDach(o) && o.roof.overhang > 0 ? obrysOkapu(o) : null;
+  const polacie =
+    maDach(o) && o.roof.type !== 'flat' ? polacieDachu(o).map((p) => p.naDzialce) : [];
+  const otwory = jestBudynkiem(o)
+    ? scianyDomu(o).flatMap((s) =>
+        s.otwory.map((x) => ({ rodzaj: x.otwor.kind, od: x.od, do: x.do })),
+      )
+    : [];
+  const srodek = srodekObiektu(o);
+  const symbol =
+    o.type === 'well'
+      ? { rodzaj: 'studnia' as const, srodek }
+      : o.type === 'septic'
+        ? { rodzaj: o.kind === 'tank' ? ('szambo' as const) : ('oczyszczalnia' as const), srodek }
+        : null;
+  return {
+    id: o.id,
+    typ: o.type,
+    obrys,
+    linia: null,
+    okap,
+    polacie,
+    okna: otwory.filter((x) => x.rodzaj === 'window').map(({ od, do: d }) => ({ od, do: d })),
+    drzwi: otwory.filter((x) => x.rodzaj === 'door').map(({ od, do: d }) => ({ od, do: d })),
+    bramy: [],
+    symbol,
+    etykieta,
+    pozycjaEtykiety: srodek,
+  };
+}
+
+/**
+ * Obiekt pod punktem (mm świata) — najwyżej położony, czyli ostatni na liście (rysowany na
+ * wierzchu). Wielokąt: punkt wewnątrz lub na brzegu albo bliżej brzegu niż `tolerancja`;
+ * ogrodzenie: bliżej linii niż `tolerancja` (mm, zwykle kilka pikseli ekranu).
+ */
+export function obiektPodPunktem(
+  obiekty: readonly Obiekt[],
+  p: Punkt,
+  tolerancja: number,
+): string | null {
+  for (let i = obiekty.length - 1; i >= 0; i--) {
+    const o = obiekty[i] as Obiekt;
+    const blisko = (linia: readonly Punkt[], zamknieta: boolean) => {
+      const n = linia.length;
+      for (let j = 0; j < (zamknieta ? n : n - 1); j++) {
+        const a = linia[j] as Punkt;
+        const b = linia[(j + 1) % n] as Punkt;
+        if (odlegloscPunktOdcinek(p, a, b) <= tolerancja) return true;
+      }
+      return false;
+    };
+    if (!maPolozenie(o)) {
+      if (blisko(liniaOgrodzenia(o), false)) return o.id;
+      continue;
+    }
+    const obrys = rzutObiektu(o);
+    if (polozeniePunktu(p, obrys) !== 'na-zewnatrz' || blisko(obrys, true)) return o.id;
+  }
+  return null;
+}

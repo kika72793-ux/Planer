@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import { projektDemo } from '@/projekt/demo';
+import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
+import type { Obiekt } from '@/projekt/schemat';
+import { obiektPodPunktem, punktNaLinii, rysunekObiektu, WYGLAD } from '@/widok2d/obiekty2d';
+
+const dom = projektDemo().objects[0] as Obiekt;
+
+describe('wygląd typów (kryterium E2-04: rozróżnialne)', () => {
+  it('każdy typ ma własne wypełnienie i własną parę wypełnienie/obrys', () => {
+    const pary = TYPY_OBIEKTOW.map((t) => `${WYGLAD[t].wypelnienie}|${WYGLAD[t].obrys}`);
+    expect(new Set(pary).size).toBe(TYPY_OBIEKTOW.length);
+    const wypelnienia = TYPY_OBIEKTOW.map((t) => WYGLAD[t].wypelnienie);
+    expect(new Set(wypelnienia).size).toBe(TYPY_OBIEKTOW.length);
+  });
+
+  it('nawierzchnie i zadaszenia mają różne kreski obrysu (rozróżnialne bez koloru)', () => {
+    const kreski = ['carport', 'gazebo', 'terrace', 'driveway', 'parking'].map(
+      (t) => WYGLAD[t as keyof typeof WYGLAD].kreska,
+    );
+    expect(kreski.every(Boolean)).toBe(true);
+    expect(new Set(kreski).size).toBe(kreski.length);
+  });
+});
+
+describe('rysunekObiektu', () => {
+  it('dom demo: obrys, okap 11 × 11 m przerywany, dwie połacie, drzwi na ścianie N', () => {
+    const r = rysunekObiektu(dom);
+    expect(r.obrys).toHaveLength(4);
+    expect(r.okap?.[0]).toEqual([4900, 11_500]);
+    expect(r.polacie).toHaveLength(2);
+    expect(r.drzwi).toEqual([{ od: [9400, 22_000], do: [10_400, 22_000] }]);
+    expect(r.okna).toEqual([]);
+    expect(r.etykieta).toBe('dom');
+    expect(r.pozycjaEtykiety).toEqual([10_400, 17_000]);
+  });
+
+  it('dach płaski bez okapu: bez okapu i bez połaci (garaż domyślny)', () => {
+    const r = rysunekObiektu(obiektDomyslny('garage', 'g'));
+    expect(r.okap).toBeNull();
+    expect(r.polacie).toEqual([]);
+  });
+
+  it('każdy typ daje rysunek: obrys albo linię, etykietę z nazwą typu', () => {
+    for (const t of TYPY_OBIEKTOW) {
+      const r = rysunekObiektu(obiektDomyslny(t, 'o', [1000, 2000]));
+      expect(r.typ).toBe(t);
+      expect(r.obrys !== null || r.linia !== null).toBe(true);
+      expect(r.etykieta.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('studnia i szambo mają symbol w środku; zbiornik ≠ oczyszczalnia', () => {
+    expect(rysunekObiektu(obiektDomyslny('well', 's', [0, 0])).symbol).toEqual({
+      rodzaj: 'studnia',
+      srodek: [500, 500],
+    });
+    const szambo = obiektDomyslny('septic', 's', [0, 0]);
+    expect(rysunekObiektu(szambo).symbol?.rodzaj).toBe('szambo');
+    expect(rysunekObiektu({ ...szambo, kind: 'treatment' }).symbol?.rodzaj).toBe('oczyszczalnia');
+  });
+
+  it('ogrodzenie: linia i bramy wzdłuż niej (także za załamaniem)', () => {
+    const p = {
+      ...obiektDomyslny('fence', 'p'),
+      points: [
+        [0, 0],
+        [5000, 0],
+        [5000, 5000],
+      ] as [number, number][],
+      gates: [
+        { id: 'b', kind: 'gate' as const, at: 1000, width: 3000 },
+        { id: 'f', kind: 'wicket' as const, at: 6000, width: 1000 },
+      ],
+    };
+    const r = rysunekObiektu(p);
+    expect(r.obrys).toBeNull();
+    expect(r.linia).toHaveLength(3);
+    expect(r.bramy).toEqual([
+      { od: [1000, 0], do: [4000, 0] },
+      { od: [5000, 1000], do: [5000, 2000] },
+    ]);
+  });
+});
+
+describe('punktNaLinii', () => {
+  const l: [number, number][] = [
+    [0, 0],
+    [3000, 4000],
+    [3000, 0],
+  ];
+  it.each([
+    [0, [0, 0]],
+    [2500, [1500, 2000]],
+    [5000, [3000, 4000]],
+    [7000, [3000, 2000]],
+    [9000, [3000, 0]],
+    [9999, [3000, 0]],
+  ] as const)('t = %d → %j', (t, p) => {
+    const [x, y] = punktNaLinii(l, t);
+    expect(x).toBeCloseTo(p[0], 9);
+    expect(y).toBeCloseTo(p[1], 9);
+  });
+});
+
+describe('obiektPodPunktem (zaznaczanie kliknięciem)', () => {
+  const garaz = obiektDomyslny('garage', 'g', [5400, 12_000]); // nachodzi na dom
+  const plot = obiektDomyslny('fence', 'p', [0, 30_000]);
+  const studnia = obiektDomyslny('well', 's', [0, 40_000]);
+  const obiekty: Obiekt[] = [dom, garaz, plot, studnia];
+
+  it('wnętrze obrysu; przy nachodzeniu — obiekt na wierzchu (ostatni na liście)', () => {
+    expect(obiektPodPunktem(obiekty, [10_000, 20_000], 0)).toBe('dom-1');
+    expect(obiektPodPunktem(obiekty, [6000, 13_000], 0)).toBe('g');
+  });
+
+  it('ogrodzenie — w tolerancji od linii; obok — nic', () => {
+    expect(obiektPodPunktem(obiekty, [5000, 30_040], 50)).toBe('p');
+    expect(obiektPodPunktem(obiekty, [5000, 30_080], 50)).toBeNull();
+  });
+
+  it('studnia: wewnątrz koła tak, w rogu kwadratu poza tolerancją nie', () => {
+    expect(obiektPodPunktem(obiekty, [500, 40_500], 0)).toBe('s');
+    expect(obiektPodPunktem(obiekty, [20, 40_020], 0)).toBeNull();
+  });
+
+  it('obrócony obiekt: punkt z obróconego obrysu', () => {
+    const obrocony = { ...obiektDomyslny('parking', 'm', [0, 0]), rot: 9000 };
+    // Po obrocie o 90° prostokąt 2,5 × 5 m leży w x ∈ [−5000, 0], y ∈ [0, 2500].
+    expect(obiektPodPunktem([obrocony], [-4000, 1000], 0)).toBe('m');
+    expect(obiektPodPunktem([obrocony], [1000, 4000], 0)).toBeNull();
+  });
+});

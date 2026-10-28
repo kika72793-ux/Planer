@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ⬜ E2-04 … E2-11                                     |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · 🟡 E2-04 · ⬜ E2-05 … E2-11                          |
 | 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -33,6 +33,22 @@ przed publikacją; kod nie zależy od hostingu.
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E2-04 Rysowanie obiektów w 2D — 🟡 (recenzja w toku)
+
+- `src/widok2d/obiekty2d.ts` (bez Reacta): rysunek obiektu w mm świata — obrys, okap
+  (linia przerywana), połacie, okna i drzwi na ścianach, bramy w ogrodzeniu, symbol studni
+  i szamba/oczyszczalni, etykieta; `WYGLAD` — każdy typ ma własne wypełnienie, obrys i kreskę;
+  `obiektPodPunktem` — trafienie kliknięciem (obiekt na wierzchu, tolerancja 6 px).
+- `Rzut`: warstwa obiektów, zaznaczenie kliknięciem bez przesunięcia (przeciąganie przesuwa
+  widok, nie zaznacza), podświetlenie zaznaczonego.
+- `src/app/PanelObiektu.tsx`: panel zaznaczonego obiektu (rodzaj, wymiary, wysokość, obrót,
+  zabudowa) i lista obiektów (zaznaczanie z klawiatury); Escape i kliknięcie obok odznaczają;
+  na telefonie zaznaczenie rozwija arkusz.
+- Kryterium: wszystkie typy z E2-03 widoczne i rozróżnialne (e2e na wzorcu „wszystkie
+  obiekty”: 11 różnych wyglądów z obliczonych stylów) ✅; zaznaczenie podświetla i otwiera
+  panel (e2e: kliknięcie, lista, Escape, telefon) ✅.
+- Przy okazji: poprawka E1-06 — pola wierzchołków nachodziły na siebie w panelu (osobny commit).
 
 ### 2026-10-28 · E2-03 Pozostałe obiekty — ✅
 

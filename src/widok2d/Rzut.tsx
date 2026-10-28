@@ -22,6 +22,8 @@ import {
 } from './kamera';
 import { prostokatWidoku, przytnijOdcinek, przytnijWielokat, czyWProstokacie } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
+import type { Obiekt } from '@/projekt/schemat';
+import { obiektPodPunktem, rysunekObiektu, WYGLAD, type OdcinekRysunku } from './obiekty2d';
 import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
 
 export interface WlasciwosciRzutu {
@@ -32,7 +34,15 @@ export interface WlasciwosciRzutu {
   kluczDopasowania?: number;
   /** Tryb rysowania granicy (E1-07): rzut zgłasza kliknięcia i ruch kursora w mm świata. */
   rysowanie?: TrybRysowania;
+  /** Obiekty na działce (E2-04) i zaznaczony obiekt. */
+  obiekty?: readonly Obiekt[];
+  zaznaczony?: string | null;
+  /** Kliknięcie w obiekt (jego id) albo w puste miejsce (null) — poza trybem rysowania. */
+  naZaznacz?: (id: string | null) => void;
 }
+
+/** Tolerancja trafienia kliknięciem (px) — m.in. dla cienkiej linii ogrodzenia. */
+const TOLERANCJA_KLIKNIECIA = 6;
 
 export interface TrybRysowania {
   /** Dotychczas wskazane narożniki (mm). */
@@ -240,6 +250,159 @@ function PodgladRysowania({
   );
 }
 
+/** Krótszy bok obwiedni punktów (px). */
+function krotszyBokNaEkranie(punkty: readonly Punkt[]): number {
+  const xs = punkty.map((p) => p[0]);
+  const ys = punkty.map((p) => p[1]);
+  return Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+}
+
+const sciezkaOtwarta = (punkty: readonly Punkt[]) =>
+  punkty.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
+
+function Obiekty({
+  obiekty,
+  zaznaczony,
+  kamera,
+  rozmiar,
+}: {
+  obiekty: readonly Obiekt[];
+  zaznaczony: string | null;
+  kamera: Kamera;
+  rozmiar: Rozmiar;
+}) {
+  const widok = prostokatWidoku(rozmiar);
+  const naEkran = (p: Punkt) => swiatNaEkran(kamera, rozmiar, p);
+  const odcinki = (lista: OdcinekRysunku[], klasa: string, szer: number, testid: string) =>
+    lista.flatMap((x, i) => {
+      const o = przytnijOdcinek(naEkran(x.od), naEkran(x.do), widok);
+      return o
+        ? [
+            <line
+              key={`${testid}-${i}`}
+              x1={o[0][0]}
+              y1={o[0][1]}
+              x2={o[1][0]}
+              y2={o[1][1]}
+              className={klasa}
+              strokeWidth={szer}
+              strokeLinecap="butt"
+              data-testid={testid}
+            />,
+          ]
+        : [];
+    });
+  return (
+    <g data-testid="obiekty">
+      {obiekty.map((o) => {
+        const r = rysunekObiektu(o);
+        const w = WYGLAD[o.type];
+        const wybrany = o.id === zaznaczony;
+        const obrys = r.obrys ? sciezka(r.obrys, kamera, rozmiar) : '';
+        const linia = r.linia ? sciezkaOtwarta(r.linia.map(naEkran)) : '';
+        const etykieta = naEkran(r.pozycjaEtykiety);
+        // Etykieta tylko, gdy mieści się w obrysie na ekranie (krótszy bok obwiedni rzutu).
+        const szerEkranu = r.obrys ? krotszyBokNaEkranie(r.obrys.map(naEkran)) : 0;
+        const pokazEtykiete =
+          szerEkranu > r.etykieta.length * 6 + 8 && czyWProstokacie(etykieta, widok);
+        const symbol = r.symbol ? naEkran(r.symbol.srodek) : null;
+        const promienSymbolu = Math.max(4, Math.min(14, szerEkranu / 4));
+        return (
+          <g
+            key={o.id}
+            data-testid="obiekt"
+            data-id={o.id}
+            data-typ={o.type}
+            data-zaznaczony={wybrany || undefined}
+          >
+            <title>{`${r.etykieta} „${o.id}”`}</title>
+            {r.okap && (
+              <path
+                d={sciezka(r.okap, kamera, rozmiar)}
+                className={`fill-none ${w.obrys} opacity-70`}
+                strokeWidth={1}
+                strokeDasharray="5 4"
+                data-testid="okap"
+              />
+            )}
+            {obrys && (
+              <path
+                d={obrys}
+                className={`${w.wypelnienie} ${wybrany ? 'stroke-fuchsia-600' : w.obrys}`}
+                strokeWidth={wybrany ? 3 : 1.5}
+                strokeDasharray={w.kreska}
+                strokeLinejoin="round"
+                data-testid="obrys-obiektu"
+              />
+            )}
+            {r.polacie.map((p, i) => (
+              <path
+                key={`p-${i}`}
+                d={sciezka(p, kamera, rozmiar)}
+                className={`fill-none ${w.obrys} opacity-40`}
+                strokeWidth={0.75}
+              />
+            ))}
+            {linia && (
+              <path
+                d={linia}
+                className={`fill-none ${wybrany ? 'stroke-fuchsia-600' : w.obrys}`}
+                strokeWidth={wybrany ? 4 : 2.5}
+                strokeLinejoin="round"
+                data-testid="linia-ogrodzenia"
+              />
+            )}
+            {odcinki(r.okna, 'stroke-sky-500', 4, 'okno')}
+            {odcinki(r.drzwi, 'stroke-amber-800', 5, 'drzwi')}
+            {odcinki(r.bramy, 'stroke-white', 4, 'brama')}
+            {symbol && czyWProstokacie(symbol, widok) && (
+              <g data-testid={`symbol-${r.symbol?.rodzaj}`} className={w.obrys}>
+                {r.symbol?.rodzaj === 'studnia' ? (
+                  <>
+                    <circle
+                      cx={symbol[0]}
+                      cy={symbol[1]}
+                      r={promienSymbolu}
+                      className="fill-none"
+                      strokeWidth={1.5}
+                    />
+                    <path
+                      d={`M${symbol[0] - promienSymbolu} ${symbol[1]} H${symbol[0] + promienSymbolu} M${symbol[0]} ${symbol[1] - promienSymbolu} V${symbol[1] + promienSymbolu}`}
+                      strokeWidth={1.5}
+                    />
+                  </>
+                ) : (
+                  <text
+                    x={symbol[0]}
+                    y={symbol[1]}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className="fill-purple-900 stroke-none text-[11px] font-bold"
+                  >
+                    {r.symbol?.rodzaj === 'szambo' ? 'S' : 'O'}
+                  </text>
+                )}
+              </g>
+            )}
+            {pokazEtykiete && !r.symbol && (
+              <text
+                x={etykieta[0]}
+                y={etykieta[1]}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-stone-800 text-[11px]"
+                data-testid="etykieta-obiektu"
+              >
+                {r.etykieta}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 function StrzalkaPolnocy({ north, x, y }: { north: SetneStopnia; x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${north / 100})`} data-testid="polnoc">
@@ -291,6 +454,9 @@ export function Rzut({
   bokDrogi,
   kluczDopasowania = 0,
   rysowanie,
+  obiekty = [],
+  zaznaczony = null,
+  naZaznacz,
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
@@ -409,9 +575,10 @@ export function Rzut({
     wskazniki.current.delete(e.pointerId);
     const gest = poczatekGestu.current;
     poczatekGestu.current = null;
-    if (rysowanie && kamera && rozmiar && gest?.id === e.pointerId && !gest.przesuniety) {
-      rysowanie.naKlik(ekranNaSwiat(kamera, rozmiar, gest.p), e.shiftKey);
-    }
+    if (!kamera || !rozmiar || gest?.id !== e.pointerId || gest.przesuniety) return;
+    const swiat = ekranNaSwiat(kamera, rozmiar, gest.p);
+    if (rysowanie) rysowanie.naKlik(swiat, e.shiftKey);
+    else naZaznacz?.(obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala));
   };
 
   const naWyjscie = () => rysowanie?.naKursor(null, false);
@@ -492,6 +659,7 @@ export function Rzut({
               <title>Droga</title>
             </line>
           )}
+          <Obiekty obiekty={obiekty} zaznaczony={zaznaczony} kamera={kamera} rozmiar={rozmiar} />
           {rysowanie ? (
             <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />
           ) : (
