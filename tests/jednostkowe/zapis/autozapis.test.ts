@@ -236,6 +236,21 @@ describe('zapiszBiezacy — ochrona przed nadpisaniem', () => {
     expect(p).toContain('przed-wczytaniem');
   });
 
+  it('nadmiar migawek konfliktu sprzed limitu jest przycinany przy kolejnym konflikcie', async () => {
+    const m = nowyMagazyn();
+    const stare = Array.from({ length: 9 }, (_, i) => ({
+      id: `k${i}`,
+      zapisano: czas(i).toISOString(),
+      powod: 'konflikt-kart',
+      tekst: serializuj(wersja(i)),
+    }));
+    await set('migawki', stare, m);
+    await set('biezacy', { zapisano: 'x', znacznik: 'cudzy', tekst: serializuj(wersja(500)) }, m);
+    await zapiszBiezacy(wersja(600), 'nasz', czas(20), m);
+    const p = await powody(m);
+    expect(p).toEqual(Array(LIMIT_MIGAWEK_KONFLIKTU).fill('konflikt-kart'));
+  });
+
   it('identyczna treść u innej karty — bez kopii i bez konfliktu', async () => {
     const m = nowyMagazyn();
     await set('biezacy', { zapisano: 'stary', tekst: serializuj(projektDemo()) }, m);

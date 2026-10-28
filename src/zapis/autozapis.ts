@@ -99,11 +99,12 @@ function dopiszMigawke(migawki: Migawka[], nowa: Migawka): Migawka[] {
   if (migawki.at(-1)?.tekst === nowa.tekst) return migawki;
   let wynik = [...migawki, nowa];
   if (nowa.powod === 'konflikt-kart') {
-    const konflikty = wynik.filter((m) => m.powod === 'konflikt-kart');
-    if (konflikty.length > LIMIT_MIGAWEK_KONFLIKTU) {
-      const najstarszy = konflikty[0];
-      wynik = wynik.filter((m) => m !== najstarszy);
-    }
+    // Zostawiamy LIMIT_MIGAWEK_KONFLIKTU najnowszych — także gdy w pamięci było ich więcej
+    // (dane sprzed wprowadzenia limitu).
+    const nadmiar = new Set(
+      wynik.filter((m) => m.powod === 'konflikt-kart').slice(0, -LIMIT_MIGAWEK_KONFLIKTU),
+    );
+    wynik = wynik.filter((m) => !nadmiar.has(m));
   }
   return wynik.slice(-LIMIT_MIGAWEK);
 }
