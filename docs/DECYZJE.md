@@ -206,3 +206,30 @@ Nowa granica w całości (`setBoundary`, np. narysowana ręcznie) usuwa wskazani
 boki nie odpowiadają starym; bok od drogi wskazuje się ponownie operacją `setRoad`
 (5. recenzja, W4). Operacje insertVertex, removeVertex i setRoad weszły w schemacie 2
 (migracja 1 → 2 zmienia tylko numer wersji).
+
+## ADR-012 Model ścian domu
+
+**Data:** 2026-10-28 · **Status:** przyjęta
+
+W pliku projektu zapisujemy **obrys** domu (`pos`, `rot`, `size`) i **otwory** na ścianach
+(`walls[].openings`); położenie, długość i normalna zewnętrzna każdej ściany są
+**wyliczane** z obrysu (`src/projekt/sciany.ts`, `scianyDomu`). Dzięki temu ściany nie mogą
+rozjechać się z obrysem, a zmiana rozmiaru czy obrót nie wymagają poprawiania ścian.
+
+- Obrys prostokątny ma zawsze cztery ściany S, E, N, W (kolejność: przeciwnie do ruchu
+  wskazówek zegara od S); identyfikator ściany to `<id domu>/<strona>`, np. `dom-1/N`.
+- `at` otworu mierzymy od narożnika ściany o mniejszej współrzędnej lokalnej (S, N: od x = 0;
+  E, W: od y = 0) — jak w schemacie od wersji 1.
+- Ściana „z otworami” = ma co najmniej jeden otwór w `walls` (okno **lub drzwi**); tej flagi
+  nie zapisujemy (dane dla reguły 3 m / 4 m, E2-08 i etap 4 — tam sprawdzić z tekstem WT,
+  czy drzwi liczą się tak samo jak okna).
+- Brak `height` / `sill` otworu znaczy „nie podano” (walidacja liczy je jako 0). Wartości
+  domyślne dla 3D i reguł ustali E2-08; zaostrzenie wymagań to nowa wersja schematu.
+- Poprawność otworów (w obrębie ściany, bez nachodzenia, nie wyżej niż ściana) sprawdza
+  schemat po każdej operacji — więc także `resize` i `setHeight`, które psułyby istniejące
+  otwory, są odrzucane.
+
+**Obrys wielokątny (później):** nowa wersja schematu doda obrys jako listę wierzchołków;
+ściany będą wtedy identyfikowane numerem boku obrysu (`<id domu>/<numer>`), a migracja
+zamieni S/E/N/W prostokąta na numery 0–3 w tej samej kolejności. Do tego czasu API
+`scianyDomu` jest jedynym miejscem, z którego widoki i reguły czytają ściany.

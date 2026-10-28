@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { czyProsty } from '@/geometria/wielokat';
 import { MAKS_WSPOLRZEDNA, PELNY_KAT } from '@/wspolne/jednostki';
+import { dlugoscSciany } from './sciany';
 
 /**
  * Schemat pliku projektu (docs/DECYZJE.md: ADR-001, ADR-002, ADR-004).
@@ -89,7 +90,7 @@ export const DomSchemat = z
         });
       }
       strony.add(sciana.side);
-      const dlugosc = sciana.side === 'N' || sciana.side === 'S' ? dom.size[0] : dom.size[1];
+      const dlugosc = dlugoscSciany(dom.size, sciana.side);
       const posortowane = sciana.openings.map((o, j) => ({ o, j })).sort((a, b) => a.o.at - b.o.at);
       let koniecPoprzedniego = -1;
       for (const { o, j } of posortowane) {

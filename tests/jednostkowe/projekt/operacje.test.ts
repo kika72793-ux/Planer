@@ -153,6 +153,97 @@ describe('zastosuj', () => {
     });
   });
 
+  describe('kryterium E2-01: otwór poza ścianą lub nachodzący na inny jest odrzucany', () => {
+    const okno = (at: number, width: number, id = 'okno-1') => ({
+      id,
+      kind: 'window',
+      at,
+      width,
+      sill: 900,
+      height: 1200,
+    });
+    // Dom demo 10 × 10 m, wysokość 3 m, drzwi „drzwi-1” na ścianie N: 4,00–5,00 m.
+    it.each([
+      ['wychodzi poza ścianę E', { side: 'E', opening: okno(9500, 600) }, /poza ścianę E/],
+      ['zaczyna się za końcem ściany', { side: 'S', opening: okno(10_000, 100) }, /poza ścianę S/],
+      ['nachodzi na drzwi', { side: 'N', opening: okno(4900, 600) }, /nachodzą na siebie/],
+      ['zawiera drzwi', { side: 'N', opening: okno(3000, 3000) }, /nachodzą na siebie/],
+      ['wyższy niż ściana', { side: 'W', opening: { ...okno(0, 600), height: 2200 } }, /wyższy/],
+    ])('setOpening: %s', (_, zmiana, komunikat) => {
+      const wejscie = projektDemo();
+      const w = zastosuj(wejscie, { type: 'setOpening', objectId: 'dom-1', ...zmiana }, CZAS);
+      expect(w.ok).toBe(false);
+      if (!w.ok) {
+        expect(w.blad.kod).toBe('niepoprawny-wynik');
+        expect(w.blad.komunikaty.join('; ')).toMatch(komunikat);
+      }
+      expect(wejscie).toEqual(projektDemo());
+    });
+
+    it('otwory stykające się i dosunięte do końca ściany są przyjmowane', () => {
+      let p = ok(projektDemo(), {
+        type: 'setOpening',
+        objectId: 'dom-1',
+        side: 'N',
+        opening: okno(5000, 1000),
+      });
+      p = ok(p, {
+        type: 'setOpening',
+        objectId: 'dom-1',
+        side: 'N',
+        opening: okno(9000, 1000, 'okno-2'),
+      });
+      expect(dom(p).walls.find((s) => s.side === 'N')?.openings).toHaveLength(3);
+    });
+
+    it('przeniesienie otworu na miejsce zajęte przez inny jest odrzucane', () => {
+      const p = ok(projektDemo(), {
+        type: 'setOpening',
+        objectId: 'dom-1',
+        side: 'S',
+        opening: okno(0, 1000),
+      });
+      const w = zastosuj(
+        p,
+        { type: 'setOpening', objectId: 'dom-1', side: 'N', opening: okno(4500, 1000) },
+        CZAS,
+      );
+      expect(!w.ok && w.blad.kod).toBe('niepoprawny-wynik');
+    });
+
+    it.each([
+      [
+        'resize: ściana N krótsza niż koniec drzwi',
+        { type: 'resize', id: 'dom-1', size: [4999, 10_000] },
+      ],
+      ['setHeight: ściana niższa niż drzwi', { type: 'setHeight', id: 'dom-1', height: 2000 }],
+    ])('%s — odrzucone, projekt bez zmian', (_, op) => {
+      const wejscie = projektDemo();
+      const w = zastosuj(wejscie, op, CZAS);
+      expect(!w.ok && w.blad.kod).toBe('niepoprawny-wynik');
+      expect(wejscie).toEqual(projektDemo());
+    });
+
+    it('granice: ściana dokładnie do końca drzwi i dokładnie ich wysokości — przyjęte', () => {
+      expect(
+        dom(ok(projektDemo(), { type: 'resize', id: 'dom-1', size: [5000, 10_000] })).size,
+      ).toEqual([5000, 10_000]);
+      expect(dom(ok(projektDemo(), { type: 'setHeight', id: 'dom-1', height: 2100 })).height).toBe(
+        2100,
+      );
+    });
+
+    it('otwór na całą długość ściany jest przyjmowany', () => {
+      const p = ok(projektDemo(), {
+        type: 'setOpening',
+        objectId: 'dom-1',
+        side: 'E',
+        opening: okno(0, 10_000),
+      });
+      expect(dom(p).walls.find((s) => s.side === 'E')?.openings).toHaveLength(1);
+    });
+  });
+
   it('wynik każdej udanej operacji przechodzi walidację', () => {
     const p = ok(projektDemo(), { type: 'addObject', object: nowyDom });
     expect(ProjektSchemat.safeParse(p).success).toBe(true);

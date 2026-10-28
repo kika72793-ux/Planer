@@ -11,11 +11,17 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2–7                  | ⬜                                                                                    |
+| 2 Obiekty i edytor   | ✅ E2-01 · ⬜ E2-02 … E2-11                                                           |
+| 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
 (`docs/WDROZENIE.md`).
+
+**Bramka etapu 1:** działka demo w 2D z wymiarami i polem, edycja liczbowa i ręczne rysowanie
+z testami precyzji ✅ (po 5. recenzji) · „opublikowana aplikacja” ⬜ — jak w etapie 0, czeka
+na hosting. **Odstępstwo:** etap 2 rozpoczęty na wyraźne polecenie właściciela (2026-10-28)
+przed publikacją; kod nie zależy od hostingu.
 
 ## Otwarte sprawy
 
@@ -27,6 +33,24 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E2-01 Dom z modelem ścian — ✅
+
+- `src/projekt/sciany.ts`: `scianyDomu(dom)` — cztery ściany S, E, N, W wyliczane z obrysu
+  (`pos`, `rot`, `size`) z identyfikatorami `<dom>/<strona>`, końcami, długością, normalną
+  zewnętrzną, otworami w układzie działki i flagą „z otworami”; `dlugoscSciany` wspólna ze
+  schematem. ADR-012 (zapisujemy obrys i otwory, geometria ścian jest wyliczana).
+- Kryterium: otwór poza ścianą, za jej końcem, nachodzący na inny lub wyższy niż ściana jest
+  odrzucany przez walidację operacji — także `resize` i `setHeight`, które psułyby istniejące
+  otwory ✅ (testy operacji); stykające się i na całą długość ściany — przyjmowane.
+- Test własności: dla dowolnego położenia, obrotu (setne stopnia) i rozmiaru końce ścian to
+  narożniki obrysu, normalne na zewnątrz, `at` liczone od początku ściany.
+- Format pliku bez zmian (bez nowej `schemaVersion`).
+- Recenzja: ZATWIERDZONE; drobne uwagi uwzględnione (testy granic, otwór na całą ścianę,
+  znaczenie brakującego `height`/`sill` w ADR-012). Obrys wielokątny przeniesiony do nowego
+  zadania **E2-11** w planie.
+- Otwarte: domyślne `height`/`sill` i drzwi z parapetem — E2-08; czy drzwi liczą się jak
+  okna w regule 3 m / 4 m — sprawdzić z tekstem WT (etap 4).
 
 ### 2026-10-28 · Piąta recenzja (E1-06, E1-07, E1-08 + poprawki 4. rundy) — DO POPRAWY → poprawione
 

@@ -239,6 +239,13 @@ Cel: obiekty z prawdziwym modelem ścian i edycja z dokładnością 1 cm (dawne 
 - **Zakres:** 20 projektów wzorcowych w `tests/wzorcowe/` (wąskie działki, działka w „L”, dom przy granicy, wiata z samochodem, szambo + studnia) z oczekiwanymi wymiarami.
 - **Gotowe, gdy:** wszystkie wczytują się, przechodzą walidację i test „zapis = odczyt”.
 
+### E2-11 Obrys domu wielokątny
+
+- **Agent:** inzynier-geometrii
+- **Zależy od:** E2-01, E2-08
+- **Zakres:** obrys domu jako wielokąt (np. „L”); ściany numerowane bokami obrysu (ADR-012); nowa `schemaVersion` z migracją S/E/N/W → 0–3 i plikiem wzorcowym w starym formacie; otwory na ścianach wielokąta.
+- **Gotowe, gdy:** dom w kształcie „L” ma 6 ścian z identyfikatorami; projekt z prostokątnym domem w starym formacie wczytuje się z tymi samymi otworami na tych samych ścianach.
+
 **Bramka etapu 2:** opublikowany edytor 2D z domem (ściany, otwory, dach), wiatą i garażem; testy precyzji z sekcji „Testy akceptacyjne” 1 i 2 przechodzą.
 
 ---

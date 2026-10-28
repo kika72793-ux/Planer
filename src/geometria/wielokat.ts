@@ -133,7 +133,7 @@ export function odlegloscWielokatow(a: Wielokat, b: Wielokat): number {
 }
 
 /** Dokładny cosinus i sinus dla wielokrotności 90°, żeby prostokąty ustawione prosto miały całkowite narożniki. */
-function cosSin(kat: SetneStopnia): [number, number] {
+export function cosSin(kat: SetneStopnia): [number, number] {
   const k = ((kat % 36_000) + 36_000) % 36_000;
   if (k === 0) return [1, 0];
   if (k === 9000) return [0, 1];
