@@ -12,6 +12,7 @@ import type { Punkt } from '@/geometria/odcinki';
 import { obwiednia, type Wielokat } from '@/geometria/wielokat';
 import type { SetneStopnia } from '@/wspolne/jednostki';
 import { dopasuj, przesun, przybliz, swiatNaEkran, type Kamera, type Rozmiar } from './kamera';
+import { prostokatWidoku, przytnijOdcinek, przytnijWielokat, czyWProstokacie } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
 import { katyNaroznikow, wymiaryBokow } from './wymiary';
 
@@ -26,15 +27,16 @@ export interface WlasciwosciRzutu {
 const KROK_PRZYBLIZENIA = 1.25;
 const KROK_PRZESUNIECIA = 50; // px
 
-/** Ścieżka SVG wielokąta w pikselach ekranu. */
+/** Ścieżka SVG wielokąta w pikselach ekranu, przycięta do widoku (ostrość przy dużych działkach). */
 function sciezka(w: Wielokat, k: Kamera, r: Rozmiar): string {
+  const punkty = przytnijWielokat(
+    w.map((p) => swiatNaEkran(k, r, p)),
+    prostokatWidoku(r),
+  );
+  if (punkty.length === 0) return '';
   return (
-    w
-      .map((p, i) => {
-        const [x, y] = swiatNaEkran(k, r, p);
-        return `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`;
-      })
-      .join(' ') + ' Z'
+    punkty.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ') +
+    ' Z'
   );
 }
 
@@ -87,36 +89,45 @@ function Wymiary({
   const halo = 'paint-order-stroke fill-stone-800 stroke-white text-[11px]';
   return (
     <g data-testid="wymiary">
-      {wymiaryBokow(granica, kamera, rozmiar).map((w) => (
-        <g key={w.indeks} data-testid="wymiar" data-etykieta={w.etykieta}>
-          <line
-            x1={w.od[0]}
-            y1={w.od[1]}
-            x2={w.do[0]}
-            y2={w.do[1]}
-            className="stroke-stone-500"
-            strokeWidth={1}
-          />
-          <circle cx={w.od[0]} cy={w.od[1]} r={2} className="fill-stone-500" />
-          <circle cx={w.do[0]} cy={w.do[1]} r={2} className="fill-stone-500" />
-          {w.widoczna && (
-            <text
-              x={w.srodek[0]}
-              y={w.srodek[1]}
-              transform={`rotate(${w.obrot} ${w.srodek[0]} ${w.srodek[1]})`}
-              textAnchor="middle"
-              dominantBaseline="central"
-              strokeWidth={3}
-              className={halo}
-              data-testid="etykieta-wymiaru"
-            >
-              {w.etykieta}
-            </text>
-          )}
-        </g>
-      ))}
+      {wymiaryBokow(granica, kamera, rozmiar).flatMap((w) => {
+        const widok = prostokatWidoku(rozmiar);
+        const linia = przytnijOdcinek(w.od, w.do, widok);
+        if (!linia) return [];
+        return [
+          <g key={w.indeks} data-testid="wymiar" data-etykieta={w.etykieta}>
+            <line
+              x1={linia[0][0]}
+              y1={linia[0][1]}
+              x2={linia[1][0]}
+              y2={linia[1][1]}
+              className="stroke-stone-500"
+              strokeWidth={1}
+            />
+            {czyWProstokacie(w.od, widok) && (
+              <circle cx={w.od[0]} cy={w.od[1]} r={2} className="fill-stone-500" />
+            )}
+            {czyWProstokacie(w.do, widok) && (
+              <circle cx={w.do[0]} cy={w.do[1]} r={2} className="fill-stone-500" />
+            )}
+            {w.widoczna && czyWProstokacie(w.srodek, widok) && (
+              <text
+                x={w.srodek[0]}
+                y={w.srodek[1]}
+                transform={`rotate(${w.obrot} ${w.srodek[0]} ${w.srodek[1]})`}
+                textAnchor="middle"
+                dominantBaseline="central"
+                strokeWidth={3}
+                className={halo}
+                data-testid="etykieta-wymiaru"
+              >
+                {w.etykieta}
+              </text>
+            )}
+          </g>,
+        ];
+      })}
       {katyNaroznikow(granica, kamera, rozmiar)
-        .filter((k) => k.widoczna)
+        .filter((k) => k.widoczna && czyWProstokacie(k.pozycja, prostokatWidoku(rozmiar)))
         .map((k) => (
           <text
             key={k.indeks}
@@ -287,10 +298,11 @@ export function Rzut({ granica, north, bokDrogi, kluczDopasowania = 0 }: Wlasciw
   const droga = bokDrogi === undefined ? undefined : opisy[bokDrogi];
   const liniaDrogi =
     droga && kamera && rozmiar
-      ? [
+      ? przytnijOdcinek(
           swiatNaEkran(kamera, rozmiar, granica[droga.indeks] as Punkt),
           swiatNaEkran(kamera, rozmiar, granica[(droga.indeks + 1) % granica.length] as Punkt),
-        ]
+          prostokatWidoku(rozmiar),
+        )
       : null;
 
   return (
