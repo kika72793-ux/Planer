@@ -294,3 +294,33 @@ describe('etykiety nie nachodzą na linie ani na siebie (recenzja 4)', () => {
     expect(swiatNaEkran(k, R, [10_400, 0])[0]).toBeGreaterThan(R.szerokosc);
   });
 });
+
+// E2-07: etykiety granicy omijają linie obiektów (otwarta sprawa z E2-04).
+describe('etykiety granicy a linie obiektów', () => {
+  it('podjazd wychodzący do drogi pod etykietą dolnego boku — etykieta ukryta', () => {
+    const k = dopasuj(obwiednia(DEMO), R);
+    const bez = opisyRzutu(DEMO, k, R).wymiary[0];
+    expect(bez?.widoczna).toBe(true);
+    // Podjazd x 9–12 m, y od −4 m do 2 m: jego boki przechodzą przez etykietę „20,80 m”.
+    const naEkran = (p: Punkt) => swiatNaEkran(k, R, p);
+    const podjazd: Punkt[] = [
+      [9000, -4000],
+      [12_000, -4000],
+      [12_000, 2000],
+      [9000, 2000],
+    ];
+    const odcinki = podjazd.map((p, i): [Punkt, Punkt] => [
+      naEkran(p),
+      naEkran(podjazd[(i + 1) % 4] as Punkt),
+    ]);
+    expect(odcinki.some(([a, b]) => odcinekPrzecinaProstokat(a, b, bez?.prostokat ?? []))).toBe(
+      true,
+    );
+    const z = opisyRzutu(DEMO, k, R, [], odcinki).wymiary[0];
+    expect(z?.widoczna).toBe(false);
+    // Inne etykiety bez zmian (prawy bok nie styka się z podjazdem).
+    expect(z && opisyRzutu(DEMO, k, R, [], odcinki).wymiary[1]?.widoczna).toBe(
+      opisyRzutu(DEMO, k, R).wymiary[1]?.widoczna,
+    );
+  });
+});

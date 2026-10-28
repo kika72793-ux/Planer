@@ -248,6 +248,61 @@ describe('zastosuj', () => {
     });
   });
 
+  describe('E2-07: wymiary ręczne (addDimension / removeDimension)', () => {
+    const wymiar = { id: 'wymiar-1', a: [5400, 12_000], b: [15_400, 12_000] };
+
+    it('addDimension dodaje wymiar i zapisuje operację w historii', () => {
+      const op = { type: 'addDimension', dimension: wymiar };
+      const p = ok(projektDemo(), op);
+      expect(p.dimensions).toEqual([wymiar]);
+      expect(p.history).toEqual([{ op, time: '2026-10-27T12:00:00.000Z' }]);
+      expect(ProjektSchemat.safeParse(p).success).toBe(true);
+    });
+
+    it('removeDimension usuwa tylko wskazany wymiar', () => {
+      let p = ok(projektDemo(), { type: 'addDimension', dimension: wymiar });
+      p = ok(p, { type: 'addDimension', dimension: { ...wymiar, id: 'wymiar-2', b: [5400, 0] } });
+      p = ok(p, { type: 'removeDimension', id: 'wymiar-1' });
+      expect(p.dimensions.map((w) => w.id)).toEqual(['wymiar-2']);
+    });
+
+    it('cofnięcie dodania wymiaru jest możliwe jedną operacją odwrotną (removeDimension)', () => {
+      const p = ok(projektDemo(), { type: 'addDimension', dimension: wymiar });
+      expect(ok(p, { type: 'removeDimension', id: 'wymiar-1' }).dimensions).toEqual([]);
+    });
+
+    it.each([
+      ['powtórzone id', { type: 'addDimension', dimension: wymiar }, 'obiekt-istnieje'],
+      [
+        'a = b',
+        { type: 'addDimension', dimension: { id: 'w-2', a: [1, 2], b: [1, 2] } },
+        'niepoprawna-operacja',
+      ],
+      [
+        'ułamek w mm',
+        { type: 'addDimension', dimension: { id: 'w-2', a: [1.5, 2], b: [10, 2] } },
+        'niepoprawna-operacja',
+      ],
+      ['brak wymiaru', { type: 'removeDimension', id: 'nie-ma' }, 'brak-obiektu'],
+    ])('odrzuca: %s', (_opis, op, kod) => {
+      const wejscie = ok(projektDemo(), { type: 'addDimension', dimension: wymiar });
+      const kopia = structuredClone(wejscie);
+      const w = zastosuj(wejscie, op, CZAS);
+      expect(w.ok).toBe(false);
+      if (!w.ok) {
+        expect(w.blad.kod).toBe(kod);
+        expect(w.blad.komunikaty.length).toBeGreaterThan(0);
+      }
+      expect(wejscie).toEqual(kopia);
+    });
+
+    it('schemat: dwa wymiary o tym samym id nie przechodzą walidacji projektu', () => {
+      const p = projektDemo();
+      p.dimensions = [wymiar, { ...wymiar, b: [0, 0] }] as typeof p.dimensions;
+      expect(ProjektSchemat.safeParse(p).success).toBe(false);
+    });
+  });
+
   it('wynik każdej udanej operacji przechodzi walidację', () => {
     const p = ok(projektDemo(), { type: 'addObject', object: nowyDom });
     expect(ProjektSchemat.safeParse(p).success).toBe(true);

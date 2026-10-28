@@ -42,7 +42,10 @@ przed publikacją; kod nie zależy od hostingu.
   4 → 5, wzorzec `wszystkie-obiekty` w formacie v4 jako stary format); tryb „Dodaj wymiar”
   (dwa kliknięcia, przyciąganie do narożników, Esc kończy).
 - Etykiety wymiarów i kątów granicy omijają linie obiektów — zamyka otwartą sprawę z E2-04.
-- Testy kryterium (≥ 30 kl./s przy 30 obiektach) i reszty zakresu pisze agent `tester`.
+- Testy (agent `tester`): kryterium w przeglądarce ≥ 30 kl./s przy 30 obiektach — zmierzone
+  60 kl./s; wymiary zmieniają się w trakcie gestu; łańcuch; wymiary ręczne (zapis, wczytanie,
+  usunięcie, Esc). Świadoma zmiana testu: próg jednostkowego testu wydajności 5 → 12 ms (pod
+  instrumentacją pokrycia średnio 5,04 ms — test był niestabilny; budżet klatki 33 ms bez zmian).
 
 ### 2026-10-28 · E2-06 Wpisywanie odległości z klawiatury — ✅
 
