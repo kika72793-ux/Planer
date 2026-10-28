@@ -31,18 +31,21 @@ const WSZYSTKIE = Object.keys(WARSTWY);
 const ZAKAZANE_PAKIETY =
   '^(react|react-dom)(/.*)?$|^three(-[^/]+)?(/.*)?$|^@react-three/.+$|^zustand(?!/vanilla$)(/.*)?$';
 
-/** Ścieżka do jednej z warstw: alias „@/…”, względna „../…” albo przez „src/…”. */
+/**
+ * Ścieżka do jednej z warstw: alias „@/…”, względna „../…” albo przez „src/…”. Ścieżki „../”
+ * są i tak zakazane w src (SCIEZKA_NIEZNORMALIZOWANA) — ten wzorzec daje czytelniejszy komunikat.
+ */
 const sciezkaDoWarstw = (warstwy) => `^(@/|(\\.\\./)+(src/)?)(${warstwy.join('|')})(/.*)?$`;
 
 /**
- * Ścieżka nieznormalizowana — wszystko, co nie jest „[./ | ../…]segment/segment”:
- * ścieżka od korzenia („/src/…”), pusty segment („..//app”, „@//app”), „./..”, „.././”,
- * albo segment „.”/„..” po zwykłym segmencie („../geometria/../ui”, „@/geometria/../ui”).
- * TypeScript i Vite takie ścieżki rozwiązują, a reguła warstw sprawdza tekst ścieżki —
- * więc są zakazane wszędzie w src.
+ * Ścieżka niedozwolona w src — wszystko, co nie jest „@/warstwa/…” ani „./plik”:
+ * wyjście w górę („../…” — także poza repozytorium, np. „../../../Planer/src/app/App”),
+ * ścieżka od korzenia („/src/…”), pusty segment („@//app”), „./..”, albo segment „.”/„..” po
+ * zwykłym segmencie („./geometria/../ui”, „@/geometria/../ui”). TypeScript i Vite takie
+ * ścieżki rozwiązują, a reguła warstw sprawdza tekst ścieżki — więc inne warstwy importujemy
+ * tylko przez alias „@/…”.
  */
-const SCIEZKA_NIEZNORMALIZOWANA =
-  '^/|//|^\\./\\.\\.?/|^(\\.\\./)+\\./|(^|/)[^./][^/]*/(.*/)?\\.\\.?(/|$)';
+const SCIEZKA_NIEZNORMALIZOWANA = '^\\.\\./|^/|//|^\\./\\.\\.?/|(^|/)[^./][^/]*/(.*/)?\\.\\.?(/|$)';
 
 /** Rozszerzenia plików objętych regułami warstw. */
 const PLIKI = '{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
@@ -60,7 +63,7 @@ const skladniaNormalizacji = () => {
 };
 
 const KOMUNIKAT_SCIEZKI =
-  'Ścieżka importu musi być znormalizowana (bez „./..” i „..” w środku) — inaczej omija reguły warstw.';
+  'Importuj przez „@/warstwa/…” albo „./plik” — bez „../” i bez „.”/„..” w środku ścieżki (ADR-003).';
 
 /** @param {string} nazwa */
 function regulyWarstwy(nazwa) {

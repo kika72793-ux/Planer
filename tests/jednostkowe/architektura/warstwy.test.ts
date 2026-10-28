@@ -29,8 +29,11 @@ describe('granice warstw', () => {
   });
 
   it('geometria nie importuje warstw wyższych (alias i ścieżka względna)', async () => {
-    const kod = `import { a } from '@/projekt/schemat';\nimport { b } from '../app/App';\nexport const x = [a, b];\n`;
-    expect(await bledyImportu('src/geometria/plik.ts', kod)).toHaveLength(2);
+    const alias = `import { a } from '@/projekt/schemat';\nexport const x = a;\n`;
+    const wzgledna = `import { b } from '../app/App';\nexport const x = b;\n`;
+    expect(await bledyImportu('src/geometria/plik.ts', alias)).toHaveLength(1);
+    // „../” jest zakazane samo w sobie, a dodatkowo wskazuje warstwę wyższą — dwa komunikaty.
+    expect(await bledyImportu('src/geometria/plik.ts', wzgledna)).toHaveLength(2);
   });
 
   it('wspolne nie importuje żadnej innej warstwy', async () => {
@@ -154,9 +157,26 @@ describe('granice warstw', () => {
     expect(await bledyImportu('src/geometria/plik.ts', kod)).toHaveLength(1);
   });
 
-  it('zwykłe ścieżki względne w obrębie warstwy są dozwolone', async () => {
-    const kod = `import { a } from './odcinki';\nimport { b } from '../wspolne/jednostki';\nexport const x = [a, b];\n`;
+  it('ścieżki „./” w obrębie warstwy i alias do warstwy niższej są dozwolone', async () => {
+    const kod = `import { a } from './odcinki';\nimport { c } from './pod/plik';\nimport { b } from '@/wspolne/jednostki';\nexport const x = [a, b, c];\n`;
     expect(await bledyImportu('src/geometria/plik.ts', kod)).toHaveLength(0);
+  });
+
+  // 5. recenzja (W1): „../” wychodzące ponad repozytorium omijało wzorzec warstw.
+  it.each([
+    ['../wspolne/jednostki'],
+    ['../../../Planer/src/app/App'],
+    ['../../Planer/src/app/App'],
+    ['../../src/app/App'],
+  ])('ścieżka „%s” jest zakazana w każdej warstwie (także w app)', async (sciezka) => {
+    const statyczny = `import { a } from '${sciezka}';\nexport const x = a;\n`;
+    const dynamiczny = `export const a = () => import('${sciezka}');\n`;
+    const typu = `export type T = import('${sciezka}').A;\n`;
+    for (const plik of ['src/geometria/plik.ts', 'src/ui/a.tsx', 'src/app/x.tsx']) {
+      expect(await bledyImportu(plik, statyczny)).not.toHaveLength(0);
+      expect(await bledyImportu(plik, dynamiczny)).not.toHaveLength(0);
+      expect(await bledyImportu(plik, typu)).not.toHaveLength(0);
+    }
   });
 
   it('app może importować wszystko', async () => {
