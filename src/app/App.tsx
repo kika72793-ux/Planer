@@ -411,9 +411,13 @@ export function App({
                 ? {
                     naKlik: (strona, t) => {
                       const op = operacjaDodajOtwor(zaznaczony, strona, dodawanieOtworu, t);
-                      // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie.
+                      // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie; na telefonie
+                      // panel bywa zwinięty (rzut potrzebny do klikania), więc go rozwijamy.
                       if (op.ok) magazyn.getState().wykonaj(op.wartosc);
-                      else ustawKomunikat({ rodzaj: 'blad', tresc: op.blad });
+                      else {
+                        ustawKomunikat({ rodzaj: 'blad', tresc: op.blad });
+                        ustawPanelOtwarty(true);
+                      }
                     },
                   }
                 : null
