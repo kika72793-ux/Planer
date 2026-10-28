@@ -28,6 +28,34 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 
 ## Wpisy
 
+### 2026-10-28 · Piąta recenzja (E1-06, E1-07, E1-08 + poprawki 4. rundy) — DO POPRAWY → poprawione
+
+Uwagi 1–8 z czwartej recenzji potwierdzone. Nowe: 6 ważnych, 8 drobnych.
+
+| #   | Uwaga                                                    | Stan                                                                                                    |
+| --- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| W1  | „../../../Planer/src/app/App” omijało reguły warstw      | ✅ w src zakaz każdej ścieżki „../” (tylko „@/…” i „./…”), import statyczny, dynamiczny i typu + testy  |
+| W2  | insertVertex/removeVertex bez nowej `schemaVersion`      | ✅ schemat 2, migracja 1 → 2 (tylko numer), wzorzec `stary-format-v1-historia`                          |
+| W3  | „Zakończ granicę” bez migawki                            | ✅ migawka „przed narysowaniem nowej granicy”; bez niej — pytanie o zgodę                               |
+| W4  | `road.edge` po setBoundary wskazuje przypadkowy bok      | ✅ setBoundary zawsze usuwa `road`; nowa operacja `setRoad` i lista „Bok od drogi” w panelu             |
+| W5  | Bok samą długością zawsze w prawo (kursor poza rzutem)   | ✅ skręt o 90° w lewo od poprzedniego boku (pierwszy w prawo); podpowiedź zmieniona                     |
+| W6  | Etykiety pod strzałką północy, podziałką i przyciskami   | ✅ nakładki jako przeszkody (`nakladkiRzutu`, stałe `NAKLADKI`); e2e mierzy nakładki z DOM              |
+| D1  | E2e bez działki zgodnej z zegarem, porównanie po tekście | ✅ działka „L” zgodnie z zegarem, porównanie po `data-indeks`; własność dla obu obiegów, uczciwe tytuły |
+| D2  | Widoczność etykiety po środku, nie po całym prostokącie  | ✅ cały prostokąt w widoku (jednostkowo i e2e)                                                          |
+| D3  | Prawy/środkowy przycisk dodaje narożnik                  | ✅ tylko lewy (button 0)                                                                                |
+| D4  | Powtórzony narożnik                                      | ✅ kliknięcie w ostatni narożnik nic nie dodaje; wpis x;y daje powód                                    |
+| D5  | Escape od razu anuluje; Ctrl+Z w rysowaniu cofa projekt  | ✅ Escape czyści wpis, drugi anuluje (także poza polem); Ctrl+Z cofa narożnik, ponawianie wstrzymane    |
+| D6  | Podwójny komunikat błędu (przy polu i ogólny ze ścieżką) | ✅ `sprobuj()` w magazynie — błąd wraca do pola; ogólny komunikat bez ścieżek                           |
+| D7  | Link „Przejdź do panelu” nie rozwija arkusza             | ✅                                                                                                      |
+| D8  | Brak `+0` w operacjaWstawWierzcholek                     | ✅ `doMm`                                                                                               |
+
+Świadome zmiany testów: oczekiwane wyniki wzorców `demo-20x48` i `stary-format-v0-metry`
+mają teraz `schemaVersion: 2` (W2); test „zwykłe ścieżki względne są dozwolone” zastąpiony
+testem „./ i alias są dozwolone” (W1); test setBoundary oczekuje usunięcia drogi zawsze (W4).
+Każdy nowy test sprawdzony na starym kodzie — nie przechodził.
+
+Przy okazji: `tsconfig.tsbuildinfo` (artefakt `tsc -b`) dodany do `.gitignore`.
+
 ### 2026-10-28 · E1-08 Układ aplikacji 2D + panel — ✅
 
 - Komputer (≥ 1024 px): pasek narzędzi, rzut na całą wysokość, panel obok (własne

@@ -202,3 +202,7 @@ niepoprawny (samoprzecięcie) odrzuca walidacja operacji, z komunikatem w panelu
 
 Bok drogi przy zmianie liczby wierzchołków: przy podziale boku droga zostaje na pierwszej
 części, dalsze boki zmieniają numer; przy scaleniu droga przechodzi na scalony bok.
+Nowa granica w całości (`setBoundary`, np. narysowana ręcznie) usuwa wskazanie drogi — jej
+boki nie odpowiadają starym; bok od drogi wskazuje się ponownie operacją `setRoad`
+(5. recenzja, W4). Operacje insertVertex, removeVertex i setRoad weszły w schemacie 2
+(migracja 1 → 2 zmienia tylko numer wersji).
