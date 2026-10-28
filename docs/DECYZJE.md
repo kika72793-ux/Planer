@@ -171,7 +171,9 @@ lub dylatacja wielokąta kołem o promieniu X. Przy wklęsłym narożniku dział
 
 - Liczymy biblioteką **`clipper-lib` 6.4.2** (port Clippera Angusa Johnsona): arytmetyka
   całkowita, `ClipperOffset` z `jtRound`, licencja BSL, bez zależności. Współrzędne w µm.
-- Łuki: tolerancja 0,05 mm (`TOLERANCJA_LUKU`), odcinki proste dokładne.
+- Łuki: tolerancja 0,05 mm (`TOLERANCJA_LUKU`, mierzona w testach na środkach cięciw), odcinki
+  proste dokładne. Clipper może przekroczyć zadaną tolerancję do 2,25 ×, więc dostaje ją
+  podzieloną przez 2,25. Odległość strefy niebędąca liczbą skończoną to błąd programisty.
 - Odrzucone: `clipper2-js` (zależność od `@angular/core` ze znanymi podatnościami),
   `@countertype/clipper2-ts` (tylko wersje przedpremierowe, jeden autor),
   `polygon-clipping` (błędy „Unable to find segment / complete output ring” na prostych

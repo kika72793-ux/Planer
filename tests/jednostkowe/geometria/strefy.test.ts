@@ -148,6 +148,40 @@ describe('otoczenie', () => {
   });
 });
 
+describe('dokładność łuków (TOLERANCJA_LUKU)', () => {
+  const kwadrat = prostokat([0, 0], [10_000, 10_000], 0);
+  /** Najmniejsza odległość od kwadratu wierzchołków i środków krawędzi wyniku. */
+  const minOdleglosc = (o: Obszar, od: Wielokat) =>
+    Math.min(
+      ...o.flatMap(([obrys]) =>
+        (obrys ?? []).flatMap((p, i, w) => {
+          const q = w[(i + 1) % w.length] as Punkt;
+          const srodek: Punkt = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+          return [odlegloscOdBrzegu(p, od), odlegloscOdBrzegu(srodek, od)];
+        }),
+      ),
+    );
+
+  it.each([4000, 15_000, 50_000])('otoczenie %i mm: łuki odchylone najwyżej o tolerancję', (d) => {
+    expect(minOdleglosc(otoczenie(kwadrat, d), kwadrat)).toBeGreaterThanOrEqual(
+      d - TOLERANCJA_LUKU,
+    );
+  });
+
+  it('erozja L przy wklęsłym narożniku: punkty strefy najwyżej o tolerancję bliżej granicy', () => {
+    const d = 2000;
+    expect(minOdleglosc(obszarOdsuniety(L, d), L)).toBeGreaterThanOrEqual(d - TOLERANCJA_LUKU);
+  });
+});
+
+describe('niepoprawna odległość', () => {
+  it.each([Number.NaN, Infinity, -Infinity])('d = %s to błąd programisty', (d) => {
+    expect(() => obszarOdsuniety(DEMO, d)).toThrow(RangeError);
+    expect(() => pasPrzyBrzegu(DEMO, d)).toThrow(RangeError);
+    expect(() => otoczenie(DEMO, d)).toThrow(RangeError);
+  });
+});
+
 describe('poleObszaru i czyWObszarze', () => {
   it('obszar z otworem i pusty obszar', () => {
     const obrys = prostokat([0, 0], [10, 10], 0);

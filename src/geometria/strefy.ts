@@ -21,6 +21,13 @@ export const TOLERANCJA_LUKU = 0.05;
 
 const SKALA = 1000; // mm → µm
 
+/**
+ * Clipper zaokrągla liczbę kroków łuku, więc ostatnia cięciwa może objąć do 1,5 kroku,
+ * a ugięcie rośnie z kwadratem kąta — odchylenie sięga 1,5² = 2,25 × zadanej tolerancji.
+ * Przekazujemy więc tolerancję podzieloną przez 2,25, żeby dotrzymać TOLERANCJA_LUKU.
+ */
+const TOLERANCJA_DLA_CLIPPERA = (TOLERANCJA_LUKU / 2.25) * SKALA;
+
 const doClippera = (w: Wielokat): ClipperLib.Path =>
   w.map(([x, y]) => ({ X: Math.round(x * SKALA), Y: Math.round(y * SKALA) }));
 
@@ -35,9 +42,14 @@ function zDrzewa(drzewo: ClipperLib.PolyTree): Obszar {
 }
 
 function przesuniecie(w: Wielokat): ClipperLib.ClipperOffset {
-  const offset = new ClipperLib.ClipperOffset(2, TOLERANCJA_LUKU * SKALA);
+  const offset = new ClipperLib.ClipperOffset(2, TOLERANCJA_DLA_CLIPPERA);
   offset.AddPath(doClippera(w), ClipperLib.JoinType.jtRound, ClipperLib.EndType.etClosedPolygon);
   return offset;
+}
+
+/** Odległość strefy musi być liczbą skończoną — NaN dałby po cichu „cała działka w strefie”. */
+function sprawdzOdleglosc(d: number): void {
+  if (!Number.isFinite(d)) throw new RangeError(`Niepoprawna odległość strefy: ${d}`);
 }
 
 /** Przesunięcie brzegu o `delta` mm: dodatnie — na zewnątrz, ujemne — do środka. */
@@ -49,16 +61,19 @@ function odsun(w: Wielokat, delta: number): Obszar {
 
 /** Część wielokąta w odległości ≥ d od brzegu (np. obszar, gdzie wolno stawiać ścianę z oknami). */
 export function obszarOdsuniety(w: Wielokat, d: number): Obszar {
+  sprawdzOdleglosc(d);
   return d <= 0 ? [[[...w]]] : odsun(w, -d);
 }
 
 /** Wielokąt wraz z otoczeniem do odległości d (np. strefa 15 m wokół szamba). */
 export function otoczenie(w: Wielokat, d: number): Obszar {
+  sprawdzOdleglosc(d);
   return d <= 0 ? [[[...w]]] : odsun(w, d);
 }
 
 /** Pas wewnątrz wielokąta w odległości ≤ d od jego brzegu (np. strefa 4 m przy granicy). */
 export function pasPrzyBrzegu(w: Wielokat, d: number): Obszar {
+  sprawdzOdleglosc(d);
   if (d <= 0) return [];
   const wnetrze: ClipperLib.Paths = [];
   przesuniecie(w).Execute(wnetrze, -d * SKALA);
