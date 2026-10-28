@@ -98,9 +98,12 @@ export function uruchomAutozapis(magazyn: Magazyn, opcje: OpcjeAutozapisu): Auto
     const czas = zegar();
     const znany = znacznik;
     const numer = numerZapisu++;
+    // Poprzedni zapis tej karty mógł się nie udać — wtedy w pamięci jest potwierdzony albo
+    // któryś z wysłanych. Tylko zapis spoza tej listy pochodzi z innej karty.
+    const znane = [znany, potwierdzony, ...wTrakcie];
     znacznik = nowy;
     wTrakcie.add(nowy);
-    void zapiszBiezacy(projekt, znany, czas, undefined, nowy).then((wynik) => {
+    void zapiszBiezacy(projekt, znane, czas, undefined, nowy).then((wynik) => {
       wTrakcie.delete(nowy);
       if (!wynik.ok) {
         // Nic nie zapisano — w pamięci został poprzedni zapis.

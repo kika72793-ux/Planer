@@ -175,6 +175,45 @@ describe('uruchomAutozapis', () => {
     a.zatrzymaj();
   });
 
+  it('nieudany zapis A, gdy B już wysłany (recenzja 3/5): bez fałszywego konfliktu', async () => {
+    const start = await zapiszBiezacy(projektDemo(), null);
+    if (!start.ok) throw new Error(start.blad);
+    const magazyn = utworzMagazyn(projektDemo());
+    const put = IDBObjectStore.prototype.put;
+    let pierwszy = true;
+    IDBObjectStore.prototype.put = function (wartosc: unknown, klucz?: IDBValidKey) {
+      if (pierwszy && klucz === 'biezacy') {
+        pierwszy = false;
+        throw new Error('QuotaExceededError');
+      }
+      return put.call(this, wartosc, klucz);
+    };
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const a = uruchomAutozapis(magazyn, {
+      znacznik: start.wartosc.znacznik,
+      opoznienie: 5,
+      okresMigawki: 60_000,
+    });
+    try {
+      // A i B wysłane jedno po drugim, zanim A się zakończy (niepowodzeniem).
+      magazyn.getState().wykonaj({ type: 'rotate', id: 'dom-1', rot: 100 });
+      vi.advanceTimersByTime(5);
+      magazyn.getState().wykonaj({ type: 'rotate', id: 'dom-1', rot: 200 });
+      vi.advanceTimersByTime(5);
+      vi.useRealTimers();
+      await vi.waitFor(async () => {
+        const w = await wczytajBiezacy();
+        expect(w.ok && w.wartosc.wczytany?.projekt.objects[0]?.rot).toBe(200);
+      });
+      expect(a.status.getState().stan).not.toBe('konflikt');
+      expect(await listaMigawek()).toEqual({ ok: true, wartosc: [] });
+    } finally {
+      vi.useRealTimers();
+      IDBObjectStore.prototype.put = put;
+      a.zatrzymaj();
+    }
+  });
+
   it('błąd zapisu daje status „blad”', async () => {
     await set('biezacy', { zapisano: 'cudzy', tekst: 'x' }, magazynAutozapisu());
     const magazyn = utworzMagazyn(projektDemo());

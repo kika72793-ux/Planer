@@ -88,10 +88,24 @@ function nowaMigawka(tekst: string, powod: PowodMigawki, czas: Date): Migawka {
   };
 }
 
-/** Dopisuje migawkę do pierścienia, chyba że ostatnia ma identyczną treść (bez zapychania). */
+/** Najwięcej migawek „z innej karty” — naprzemienna praca w dwóch kartach nie wypiera innych kopii. */
+export const LIMIT_MIGAWEK_KONFLIKTU = 5;
+
+/**
+ * Dopisuje migawkę do pierścienia, chyba że ostatnia ma identyczną treść (bez zapychania).
+ * Nadmiarowe migawki „konflikt-kart” wypierają najstarszą migawkę tego samego rodzaju.
+ */
 function dopiszMigawke(migawki: Migawka[], nowa: Migawka): Migawka[] {
   if (migawki.at(-1)?.tekst === nowa.tekst) return migawki;
-  return [...migawki, nowa].slice(-LIMIT_MIGAWEK);
+  let wynik = [...migawki, nowa];
+  if (nowa.powod === 'konflikt-kart') {
+    const konflikty = wynik.filter((m) => m.powod === 'konflikt-kart');
+    if (konflikty.length > LIMIT_MIGAWEK_KONFLIKTU) {
+      const najstarszy = konflikty[0];
+      wynik = wynik.filter((m) => m !== najstarszy);
+    }
+  }
+  return wynik.slice(-LIMIT_MIGAWEK);
 }
 
 const opisBledu = (e: unknown) =>
@@ -153,9 +167,10 @@ export interface WynikZapisu {
 /**
  * Zapisuje bieżący projekt.
  *
- * `znanyZnacznik` to znacznik ostatniego zapisu, który ta karta zna (wczytała albo wysłała;
- * `null` — w pamięci nic nie było). Jeśli w pamięci jest inny zapis — np. z drugiej karty —
- * jego kopia trafia do migawek.
+ * `znane` to znaczniki zapisów, które mogą być w pamięci, jeśli nikt inny nie pisał: ostatnio
+ * wysłany, ostatnio potwierdzony i wysłane w toku (poprzedni zapis tej karty mógł się nie
+ * udać); `null` — w pamięci nic nie było. Jeśli w pamięci jest inny zapis — np. z drugiej
+ * karty — jego kopia trafia do migawek.
  *
  * Odczyt, kopia i zapis to **jedna transakcja**: albo wszystko, albo nic (np. przy braku
  * miejsca na kopię nic nie zostaje nadpisane). Kolejne wywołania wykonują się w kolejności
@@ -164,16 +179,17 @@ export interface WynikZapisu {
  */
 export async function zapiszBiezacy(
   projekt: Projekt,
-  znanyZnacznik: string | null,
+  znane: string | null | readonly (string | null)[],
   czas: Date = new Date(),
   magazyn: UseStore = magazynAutozapisu(),
   nowyZnacznik: string = utworzZnacznik(czas),
 ): Promise<Wynik<WynikZapisu>> {
   const zapis = nowyZapis(serializuj(projekt), czas, nowyZnacznik);
+  const lista: readonly (string | null)[] = Array.isArray(znane) ? znane : [znane];
   let konflikt = false;
   try {
     await wTransakcji(magazyn, async (sklep, obecny) => {
-      if (obecny && znacznikZapisu(obecny) !== znanyZnacznik && obecny.tekst !== zapis.tekst) {
+      if (obecny && !lista.includes(znacznikZapisu(obecny)) && obecny.tekst !== zapis.tekst) {
         konflikt = true;
         await dodajMigawkeWTransakcji(sklep, nowaMigawka(obecny.tekst, 'konflikt-kart', czas));
       }

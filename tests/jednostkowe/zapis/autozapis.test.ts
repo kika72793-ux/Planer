@@ -5,6 +5,7 @@ import { projektDemo } from '@/projekt/demo';
 import type { Projekt } from '@/projekt/schemat';
 import {
   LIMIT_MIGAWEK,
+  LIMIT_MIGAWEK_KONFLIKTU,
   listaMigawek,
   magazynAutozapisu,
   pamiecAwaryjna,
@@ -206,6 +207,33 @@ describe('zapiszBiezacy — ochrona przed nadpisaniem', () => {
     const id = lista.ok ? (lista.wartosc[0]?.id ?? '') : '';
     const kopia = await wczytajMigawke(id, m);
     expect(kopia.ok && kopia.wartosc.projekt).toEqual(pracaA);
+  });
+
+  it('lista znanych zapisów: potwierdzony zamiast ostatnio wysłanego to nie konflikt', async () => {
+    const m = nowyMagazyn();
+    const k0 = await znacznikPo(wersja(0), m);
+    // Zapis „A” się nie udał — w pamięci został K0, a karta wysyła B ze znanymi [A, K0].
+    const b = await zapiszBiezacy(wersja(200), ['A', k0], czas(2), m);
+    expect(b.ok && b.wartosc.konflikt).toBe(false);
+    expect(await powody(m)).toEqual([]);
+  });
+
+  it(`migawek „z innej karty” najwyżej ${LIMIT_MIGAWEK_KONFLIKTU} — nie wypierają innych kopii`, async () => {
+    const m = nowyMagazyn();
+    await utworzMigawke(wersja(999), 'przed-wczytaniem', czas(0), m);
+    for (let i = 1; i <= LIMIT_MIGAWEK + 5; i++) {
+      await set(
+        'biezacy',
+        { zapisano: 'x', znacznik: `cudzy-${i}`, tekst: serializuj(wersja(i)) },
+        m,
+      );
+      await zapiszBiezacy(wersja(10_000 + i), 'nasz', czas(i), m);
+    }
+    const p = await powody(m);
+    expect(Array.isArray(p) && p.filter((x) => x === 'konflikt-kart')).toHaveLength(
+      LIMIT_MIGAWEK_KONFLIKTU,
+    );
+    expect(p).toContain('przed-wczytaniem');
   });
 
   it('identyczna treść u innej karty — bez kopii i bez konfliktu', async () => {
