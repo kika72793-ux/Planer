@@ -383,3 +383,20 @@ się do kierunku najbliższego boku granicy (bok obiektu równoległy lub prosto
   obiektów (nie „przykleja się” do nich przy przesuwaniu) — prostsze i przewidywalne;
   wiązanie z obiektami można dodać później nową wersją schematu.
 - **Etykiety wymiarów i kątów granicy** omijają linie obiektów (zamyka otwartą sprawę z E2-04).
+
+## ADR-018 Edycja otworów w ścianach
+
+**Data:** 2026-10-28 · **Status:** przyjęta
+
+- Otwory edytujemy istniejącymi operacjami `setOpening` / `removeOpening` (format pliku bez
+  zmian). Logika panelu — `src/projekt/otwory.ts`: wartości domyślne (okno 1,20 × 1,50 m,
+  parapet 0,90 m; drzwi 0,90 × 2,10 m, parapet 0), identyfikatory „okno-N” / „drzwi-N”
+  unikalne w budynku (z oknami dachowymi), pierwsze wolne miejsce od narożnika albo
+  wyśrodkowanie na klikniętym miejscu ściany (do 1 cm, dosunięte do ściany).
+- Otwór dodany z panelu ma zawsze `height` i `sill` (zamyka otwartą sprawę z E2-01: brak
+  pola znaczy „nie podano” tylko w plikach z zewnątrz). Drzwi z parapetem > 0 (np. na taras)
+  są dozwolone.
+- Flaga „ściana z otworami” (dla reguły 3 m / 4 m) wynika z otworów — usunięcie ostatniego
+  zmienia ją na „bez otworów” (ADR-012).
+- Okna dachowe nadal zmienia `setRoof` (ADR-013); osobny edytor okien dachowych — razem
+  z regułą 4 m dla połaci (etap 4).

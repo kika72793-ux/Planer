@@ -28,8 +28,15 @@ import {
   przytnijWielokat,
 } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
-import { czyOkragly, maPolozenie, srodekObiektu, type ObiektProstokatny } from '@/projekt/obiekty';
-import type { Obiekt, Operacja, WymiarReczny } from '@/projekt/schemat';
+import {
+  czyOkragly,
+  jestBudynkiem,
+  maPolozenie,
+  srodekObiektu,
+  type ObiektProstokatny,
+} from '@/projekt/obiekty';
+import type { Obiekt, Operacja, StronaSciany, WymiarReczny } from '@/projekt/schemat';
+import { scianyDomu } from '@/projekt/sciany';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
 import { formatujKat, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
 import {
@@ -84,6 +91,11 @@ export interface WlasciwosciRzutu {
    * inaczej do 1 cm) wywołują `naDodaj` z punktami w mm.
    */
   dodawanieWymiaru?: { naDodaj: (a: Punkt, b: Punkt) => void } | null;
+  /**
+   * Dodawanie otworu kliknięciem w ścianę zaznaczonego budynku (E2-08): strona ściany
+   * i odległość klikniętego miejsca od jej początku (mm).
+   */
+  dodawanieOtworu?: { naKlik: (strona: StronaSciany, t: number) => void } | null;
 }
 
 /** Promień przyciągania do narożników i krawędzi (px ekranu). */
@@ -820,6 +832,7 @@ export function Rzut({
   lancuch = false,
   wymiaryReczne = [],
   dodawanieWymiaru = null,
+  dodawanieOtworu = null,
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
@@ -952,7 +965,16 @@ export function Rzut({
     // Drugi palec (albo inny przycisk) przerywa gest na obiekcie — podgląd znika od razu.
     anulujGest();
     ostatniaPozycja.current = p;
-    if (!pierwszy || rysowanie || dodawanieWymiaru || !naOperacje || !kamera || !rozmiar) return;
+    if (
+      !pierwszy ||
+      rysowanie ||
+      dodawanieWymiaru ||
+      dodawanieOtworu ||
+      !naOperacje ||
+      !kamera ||
+      !rozmiar
+    )
+      return;
     // Uchwyt obrotu zaznaczonego obiektu — przed trafieniem w obiekt.
     const uchwyt = zaznaczonyObiekt && uchwytObrotu(zaznaczonyObiekt, kamera, rozmiar);
     if (zaznaczonyObiekt && maPolozenie(zaznaczonyObiekt) && uchwyt) {
@@ -1151,6 +1173,29 @@ export function Rzut({
       return;
     }
     const swiat = ekranNaSwiat(kamera, rozmiar, gest.p);
+    if (dodawanieOtworu) {
+      // Ściana zaznaczonego budynku najbliżej kliknięcia (w promieniu przyciągania).
+      if (zaznaczonyObiekt && jestBudynkiem(zaznaczonyObiekt)) {
+        const tol = TOLERANCJA_PRZYCIAGANIA / kamera.skala;
+        let trafiona: { strona: StronaSciany; t: number; d: number } | null = null;
+        for (const s of scianyDomu(zaznaczonyObiekt)) {
+          const dx = s.do[0] - s.od[0];
+          const dy = s.do[1] - s.od[1];
+          const u = Math.max(
+            0,
+            Math.min(
+              1,
+              ((swiat[0] - s.od[0]) * dx + (swiat[1] - s.od[1]) * dy) / (dx * dx + dy * dy),
+            ),
+          );
+          const d = Math.hypot(s.od[0] + dx * u - swiat[0], s.od[1] + dy * u - swiat[1]);
+          if (d <= tol && (!trafiona || d < trafiona.d))
+            trafiona = { strona: s.strona, t: u * s.dlugosc, d };
+        }
+        if (trafiona) dodawanieOtworu.naKlik(trafiona.strona, trafiona.t);
+      }
+      return;
+    }
     if (dodawanieWymiaru) {
       const p = punktWymiaru(swiat);
       if (!pierwszyPunktWymiaru) ustawPierwszyPunktWymiaru(p);

@@ -19,6 +19,8 @@ import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
 import { ListaObiektow, najblizszyBok, PanelObiektu } from './PanelObiektu';
 import { noweIdWymiaru, PanelWymiarow } from './PanelWymiarow';
+import { operacjaDodajOtwor, type RodzajOtworu } from '@/projekt/otwory';
+import { jestBudynkiem } from '@/projekt/obiekty';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
 interface Komunikat {
@@ -173,6 +175,8 @@ export function App({
   /** Łańcuch wymiarów zaznaczonego obiektu i tryb dodawania wymiaru ręcznego (E2-07). */
   const [lancuch, ustawLancuch] = useState(false);
   const [dodawanieWymiaru, ustawDodawanieWymiaru] = useState(false);
+  /** Dodawanie okna/drzwi kliknięciem w ścianę zaznaczonego budynku (E2-08). */
+  const [dodawanieOtworu, ustawDodawanieOtworu] = useState<RodzajOtworu | null>(null);
   /** Bok granicy w polu „odległość od granicy” (null — najbliższy zaznaczonemu obiektowi). */
   const [bokOdleglosci, ustawBokOdleglosci] = useState<number | null>(null);
   const bok =
@@ -182,7 +186,11 @@ export function App({
         ? bokOdleglosci
         : najblizszyBok(zaznaczony, projekt.site.boundary);
   const zaznacz = (id: string | null) => {
-    if (id !== zaznaczony?.id) ustawBokOdleglosci(null);
+    if (id !== zaznaczony?.id) {
+      ustawBokOdleglosci(null);
+      // Tryb dodawania otworu dotyczy jednego budynku — przy zmianie zaznaczenia się kończy.
+      ustawDodawanieOtworu(null);
+    }
     ustawZaznaczenie(id ? { id, wczytanie: numerWczytania } : null);
     // Na telefonie zaznaczenie otwiera arkusz z panelem obiektu.
     if (id) ustawPanelOtwarty(true);
@@ -190,7 +198,7 @@ export function App({
 
   const rysuje = rysowanie !== null;
   const cosZaznaczone = zaznaczony !== null;
-  const dodajeWymiar = dodawanieWymiaru;
+  const dodajeWymiar = dodawanieWymiaru || dodawanieOtworu !== null;
   useEffect(() => {
     const naKlawisz = (e: KeyboardEvent) => {
       if (czyPoleTekstowe(e.target)) return;
@@ -208,6 +216,7 @@ export function App({
       }
       if (klawisz === 'escape' && dodajeWymiar) {
         ustawDodawanieWymiaru(false);
+        ustawDodawanieOtworu(null);
         e.preventDefault();
         return;
       }
@@ -397,6 +406,18 @@ export function App({
                   }
                 : null
             }
+            dodawanieOtworu={
+              dodawanieOtworu && zaznaczony && jestBudynkiem(zaznaczony) && !rysowanie
+                ? {
+                    naKlik: (strona, t) => {
+                      const op = operacjaDodajOtwor(zaznaczony, strona, dodawanieOtworu, t);
+                      // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie.
+                      if (op.ok) magazyn.getState().wykonaj(op.wartosc);
+                      else ustawKomunikat({ rodzaj: 'blad', tresc: op.blad });
+                    },
+                  }
+                : null
+            }
           />
         </section>
 
@@ -468,6 +489,8 @@ export function App({
                 naBok={ustawBokOdleglosci}
                 lancuch={lancuch}
                 naLancuch={ustawLancuch}
+                dodawanieOtworu={dodawanieOtworu}
+                naDodawanieOtworu={ustawDodawanieOtworu}
                 naOdznacz={() => zaznacz(null)}
               />
             )}
@@ -479,6 +502,7 @@ export function App({
                 naRysuj={() => {
                   // Rysowanie granicy wyłącza tryb dodawania wymiaru (nie wraca po nim sam).
                   ustawDodawanieWymiaru(false);
+                  ustawDodawanieOtworu(null);
                   ustawRysowanie({ punkty: [], kursor: null });
                 }}
               />

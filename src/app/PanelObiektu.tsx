@@ -3,6 +3,7 @@ import { opisyBokow } from '@/geometria/kierunki';
 import {
   czyOkragly,
   dlugoscOgrodzenia,
+  jestBudynkiem,
   maPolozenie,
   maWysokosc,
   NAZWA_TYPU,
@@ -18,7 +19,9 @@ import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import { PoleKata } from '@/ui/PoleKata';
 import { formatujM, formatujPole } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
+import type { RodzajOtworu } from '@/projekt/otwory';
 import { opisBledu } from './bledy';
+import { PanelOtworow } from './PanelOtworow';
 import { useMagazyn } from './kontekst';
 
 /** Bok granicy najbliższy obiektowi — domyślny wybór w polu odległości. */
@@ -47,6 +50,8 @@ export function PanelObiektu({
   naBok,
   lancuch,
   naLancuch,
+  dodawanieOtworu,
+  naDodawanieOtworu,
   naOdznacz,
 }: {
   obiekt: Obiekt;
@@ -57,6 +62,9 @@ export function PanelObiektu({
   /** Łańcuch wymiarów na rzucie (E2-07). */
   lancuch: boolean;
   naLancuch: (wlaczony: boolean) => void;
+  /** Dodawanie otworu kliknięciem w ścianę na rzucie (E2-08). */
+  dodawanieOtworu: RodzajOtworu | null;
+  naDodawanieOtworu: (rodzaj: RodzajOtworu | null) => void;
   naOdznacz: () => void;
 }) {
   const magazyn = useMagazyn();
@@ -185,6 +193,15 @@ export function PanelObiektu({
             />
           )}
         </div>
+      )}
+
+      {jestBudynkiem(obiekt) && (
+        <PanelOtworow
+          budynek={obiekt}
+          north={dzialka.north}
+          dodawanieKliknieciem={dodawanieOtworu}
+          naDodawanieKliknieciem={naDodawanieOtworu}
+        />
       )}
 
       <label className="mt-3 flex items-center gap-2 text-sm">

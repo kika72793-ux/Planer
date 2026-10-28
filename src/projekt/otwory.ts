@@ -1,0 +1,125 @@
+import { azymut, kierunek, przymiotnikKierunku } from '@/geometria/kierunki';
+import type { Mm, SetneStopnia } from '@/wspolne/jednostki';
+import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
+import type { Budynek } from './obiekty';
+import type { Operacja, Otwor, StronaSciany } from './schemat';
+import { dlugoscSciany, scianyDomu } from './sciany';
+
+/**
+ * Edycja otworów w ścianach budynku (E2-08, ADR-018): wartości domyślne, wolne miejsce na
+ * ścianie, operacje dodania, zmiany i usunięcia. Poprawność (w obrębie ściany, bez nachodzenia,
+ * nie wyżej niż ściana) sprawdza schemat po operacji — tu dajemy czytelne powody wcześniej.
+ */
+
+export type RodzajOtworu = Otwor['kind'];
+
+/** Wartości domyślne: okno 1,20 × 1,50 m z parapetem 0,90 m; drzwi 0,90 × 2,10 m od posadzki. */
+export const DOMYSLNY_OTWOR: Readonly<Record<RodzajOtworu, Omit<Otwor, 'id' | 'kind' | 'at'>>> = {
+  window: { width: 1200, height: 1500, sill: 900 },
+  door: { width: 900, height: 2100, sill: 0 },
+};
+
+const PREFIKS: Readonly<Record<RodzajOtworu, string>> = { window: 'okno', door: 'drzwi' };
+
+/** Pierwszy wolny identyfikator „okno-N” / „drzwi-N” w budynku (z oknami dachowymi). */
+export function noweIdOtworu(b: Budynek, rodzaj: RodzajOtworu): string {
+  const zajete = new Set([
+    ...b.walls.flatMap((s) => s.openings.map((o) => o.id)),
+    ...b.roof.windows.map((o) => o.id),
+  ]);
+  let n = 1;
+  while (zajete.has(`${PREFIKS[rodzaj]}-${n}`)) n++;
+  return `${PREFIKS[rodzaj]}-${n}`;
+}
+
+/** Otwory na ścianie (bez pominiętego id), posortowane od narożnika. */
+function otworyNaScianie(b: Budynek, strona: StronaSciany, pomin?: string): Otwor[] {
+  return [...(b.walls.find((s) => s.side === strona)?.openings ?? [])]
+    .filter((o) => o.id !== pomin)
+    .sort((x, y) => x.at - y.at);
+}
+
+/**
+ * Położenie otworu o szerokości `szer` na ścianie: przy `srodek` — wyśrodkowany na nim
+ * (zaokrąglony do 1 cm i dosunięty do ściany), inaczej pierwsze wolne miejsce od narożnika.
+ * null — brak miejsca.
+ */
+export function wolneMiejsce(
+  b: Budynek,
+  strona: StronaSciany,
+  szer: Mm,
+  srodek?: number,
+  pomin?: string,
+): Mm | null {
+  const dl = dlugoscSciany(b.size, strona);
+  if (szer > dl) return null;
+  const otwory = otworyNaScianie(b, strona, pomin);
+  const wolne = (at: Mm) => otwory.every((o) => at + szer <= o.at || at >= o.at + o.width);
+  if (srodek !== undefined) {
+    const at = Math.min(Math.max(Math.round((srodek - szer / 2) / 10) * 10, 0), dl - szer) + 0;
+    return wolne(at) ? at : null;
+  }
+  for (const at of [0, ...otwory.map((o) => o.at + o.width)]) {
+    if (at + szer <= dl && wolne(at)) return at;
+  }
+  return null;
+}
+
+/** Dodanie okna lub drzwi z wartościami domyślnymi (`srodek` — kliknięte miejsce na ścianie). */
+export function operacjaDodajOtwor(
+  b: Budynek,
+  strona: StronaSciany,
+  rodzaj: RodzajOtworu,
+  srodek?: number,
+): Wynik<Operacja> {
+  const d = DOMYSLNY_OTWOR[rodzaj];
+  if ((d.sill ?? 0) + (d.height ?? 0) > b.height) {
+    return porazka(
+      `Ściana ma ${b.height / 1000} m — za niska na ${rodzaj === 'door' ? 'drzwi' : 'okno'} domyślne`,
+    );
+  }
+  const at = wolneMiejsce(b, strona, d.width, srodek);
+  if (at === null) {
+    return porazka(
+      srodek === undefined
+        ? 'Na tej ścianie nie ma miejsca na nowy otwór'
+        : 'W tym miejscu jest już otwór',
+    );
+  }
+  return sukces({
+    type: 'setOpening',
+    objectId: b.id,
+    side: strona,
+    opening: { id: noweIdOtworu(b, rodzaj), kind: rodzaj, at, ...d },
+  });
+}
+
+/** Zmiana otworu (rodzaj, położenie, wymiary, parapet) — na tej samej ścianie. */
+export function operacjaZmienOtwor(
+  b: Budynek,
+  idOtworu: string,
+  zmiany: Partial<Omit<Otwor, 'id'>>,
+): Wynik<Operacja> {
+  const sciana = b.walls.find((s) => s.openings.some((o) => o.id === idOtworu));
+  const otwor = sciana?.openings.find((o) => o.id === idOtworu);
+  if (!sciana || !otwor) return porazka(`Nie ma otworu „${idOtworu}”`);
+  return sukces({
+    type: 'setOpening',
+    objectId: b.id,
+    side: sciana.side,
+    opening: { ...otwor, ...zmiany },
+  });
+}
+
+export const operacjaUsunOtwor = (b: Budynek, idOtworu: string): Operacja => ({
+  type: 'removeOpening',
+  objectId: b.id,
+  openingId: idOtworu,
+});
+
+/** Nazwa ściany dla użytkownika: „ściana S (południowa)” — kierunek geograficzny normalnej. */
+export function nazwaSciany(b: Budynek, strona: StronaSciany, north: SetneStopnia): string {
+  const s = scianyDomu(b).find((x) => x.strona === strona);
+  if (!s) return `ściana ${strona}`;
+  return `ściana ${strona} (${przymiotnikKierunku(kierunek(azymut(s.normalna, north)))})`;
+}

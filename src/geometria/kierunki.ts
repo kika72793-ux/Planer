@@ -22,6 +22,9 @@ const PRZYMIOTNIK: Record<Kierunek, string> = {
   NW: 'północno-zachodnia',
 };
 
+/** Przymiotnik kierunku dla ściany lub granicy, np. „południowa”. */
+export const przymiotnikKierunku = (k: Kierunek): string => PRZYMIOTNIK[k];
+
 /** Azymut geograficzny wektora v (stopnie, 0 = północ, 90 = wschód). */
 export function azymut(v: Punkt, north: SetneStopnia): number {
   const lokalny = (Math.atan2(v[0], v[1]) * 180) / Math.PI; // od +y, zgodnie z zegarem

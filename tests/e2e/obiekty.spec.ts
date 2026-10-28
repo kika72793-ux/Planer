@@ -165,8 +165,8 @@ test('kliknięcie zaznacza obiekt i otwiera panel; kliknięcie obok i Escape odz
   const panel = page.getByTestId('panel-obiektu');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText('garaż');
-  await expect(panel.getByLabel('Szerokość')).toHaveValue('3,00 m');
-  await expect(panel.getByLabel('Głębokość')).toHaveValue('6,00 m');
+  await expect(panel.getByLabel('Szerokość', { exact: true })).toHaveValue('3,00 m');
+  await expect(panel.getByLabel('Głębokość', { exact: true })).toHaveValue('6,00 m');
   await expect(panel).toContainText('18,00 m²');
 
   // Drugi obiekt: zaznaczenie przechodzi.
@@ -174,8 +174,8 @@ test('kliknięcie zaznacza obiekt i otwiera panel; kliknięcie obok i Escape odz
   await page.mouse.click(w.x, w.y);
   await expect(page.locator('[data-id="studnia-1"]')).toHaveAttribute('data-zaznaczony', 'true');
   await expect(garaz).not.toHaveAttribute('data-zaznaczony');
-  await expect(panel.getByLabel('Średnica')).toHaveValue('1,00 m');
-  await expect(panel.getByLabel('Szerokość')).toHaveCount(0);
+  await expect(panel.getByLabel('Średnica', { exact: true })).toHaveValue('1,00 m');
+  await expect(panel.getByLabel('Szerokość', { exact: true })).toHaveCount(0);
   await expect(panel).toContainText('nie wlicza się');
 
   // Kliknięcie poza obiektami (poza działką) odznacza.
