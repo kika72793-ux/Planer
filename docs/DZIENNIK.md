@@ -10,7 +10,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | Etap                 | Zadania                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
-| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ⬜ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ⬜ E1-06 · ⬜ E1-07 · ⬜ E1-08 |
 | 2–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -27,6 +27,16 @@ wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-28 · E1-05 Linie wymiarowe granic — ✅
+
+- `src/widok2d/wymiary.ts`: linie wymiarowe boków odsunięte na zewnątrz działki (22 px),
+  etykieta nad linią, zawsze czytelna (obrót w (−90°, 90°]); kąty w narożnikach wewnątrz
+  działki (także wklęsłe i współliniowe); pole działki w panelu.
+- Etykiety i opisy kątów, które nie mieszczą się przy danym przybliżeniu, są ukrywane.
+- Kryteria: wymiar każdego boku z dokładnością 0,01 m ✅; tekst nie nachodzi na linie ani
+  na inne etykiety przy żadnym przybliżeniu — e2e sprawdza geometrię etykiet przy
+  kilkunastu poziomach przybliżenia (desktop i telefon) ✅.
 
 ### 2026-10-27 · E1-04 Widok 2D — rzut działki — ✅
 

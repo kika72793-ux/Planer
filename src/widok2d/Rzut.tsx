@@ -13,6 +13,7 @@ import { obwiednia, type Wielokat } from '@/geometria/wielokat';
 import type { SetneStopnia } from '@/wspolne/jednostki';
 import { dopasuj, przesun, przybliz, swiatNaEkran, type Kamera, type Rozmiar } from './kamera';
 import { linieSiatki, podzialka } from './siatka';
+import { katyNaroznikow, wymiaryBokow } from './wymiary';
 
 export interface WlasciwosciRzutu {
   granica: Wielokat;
@@ -70,6 +71,66 @@ function Siatka({ kamera, rozmiar }: { kamera: Kamera; rozmiar: Rozmiar }) {
           />
         );
       })}
+    </g>
+  );
+}
+
+function Wymiary({
+  granica,
+  kamera,
+  rozmiar,
+}: {
+  granica: Wielokat;
+  kamera: Kamera;
+  rozmiar: Rozmiar;
+}) {
+  const halo = 'paint-order-stroke fill-stone-800 stroke-white text-[11px]';
+  return (
+    <g data-testid="wymiary">
+      {wymiaryBokow(granica, kamera, rozmiar).map((w) => (
+        <g key={w.indeks} data-testid="wymiar" data-etykieta={w.etykieta}>
+          <line
+            x1={w.od[0]}
+            y1={w.od[1]}
+            x2={w.do[0]}
+            y2={w.do[1]}
+            className="stroke-stone-500"
+            strokeWidth={1}
+          />
+          <circle cx={w.od[0]} cy={w.od[1]} r={2} className="fill-stone-500" />
+          <circle cx={w.do[0]} cy={w.do[1]} r={2} className="fill-stone-500" />
+          {w.widoczna && (
+            <text
+              x={w.srodek[0]}
+              y={w.srodek[1]}
+              transform={`rotate(${w.obrot} ${w.srodek[0]} ${w.srodek[1]})`}
+              textAnchor="middle"
+              dominantBaseline="central"
+              strokeWidth={3}
+              className={halo}
+              data-testid="etykieta-wymiaru"
+            >
+              {w.etykieta}
+            </text>
+          )}
+        </g>
+      ))}
+      {katyNaroznikow(granica, kamera, rozmiar)
+        .filter((k) => k.widoczna)
+        .map((k) => (
+          <text
+            key={k.indeks}
+            x={k.pozycja[0]}
+            y={k.pozycja[1]}
+            textAnchor="middle"
+            dominantBaseline="central"
+            strokeWidth={3}
+            className={`${halo} fill-stone-600 text-[10px]`}
+            data-testid="kat"
+          >
+            {k.etykieta}
+          </text>
+        ))}
     </g>
   );
 }
@@ -277,6 +338,7 @@ export function Rzut({ granica, north, bokDrogi, kluczDopasowania = 0 }: Wlasciw
               <title>Droga</title>
             </line>
           )}
+          <Wymiary granica={granica} kamera={kamera} rozmiar={rozmiar} />
           <StrzalkaPolnocy north={north} x={rozmiar.szerokosc - 32} y={32} />
           <Podzialka skala={kamera.skala} wysokosc={rozmiar.wysokosc} />
         </svg>

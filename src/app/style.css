@@ -9,3 +9,8 @@ body,
 #root {
   height: 100%;
 }
+
+/* Obwódka tekstu na rysunku (biała „aureola” pod literami). */
+@utility paint-order-stroke {
+  paint-order: stroke;
+}

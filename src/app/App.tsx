@@ -4,7 +4,8 @@ import type { StoreApi } from 'zustand/vanilla';
 import type { Projekt } from '@/projekt/schemat';
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import { Rzut } from '@/widok2d/Rzut';
-import { formatujM } from '@/wspolne/jednostki';
+import { pole } from '@/geometria/wielokat';
+import { formatujM, formatujPole } from '@/wspolne/jednostki';
 import {
   listaMigawek,
   utworzMigawke,
@@ -320,8 +321,9 @@ export function App({
         <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
           <h2 className="mb-2 font-semibold">Projekt</h2>
           <p className="text-sm text-stone-600">
-            Działka: {projekt.site.boundary.length} wierzchołków · obiekty: {projekt.objects.length}{' '}
-            · zmian w historii: {projekt.history.length}
+            Działka: {projekt.site.boundary.length} wierzchołków ·{' '}
+            <span data-testid="pole-dzialki">pole {formatujPole(pole(projekt.site.boundary))}</span>{' '}
+            · obiekty: {projekt.objects.length} · zmian w historii: {projekt.history.length}
           </p>
           {dom && (
             <div className="mt-4 grid max-w-md grid-cols-2 gap-3">
