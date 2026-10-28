@@ -84,6 +84,47 @@ describe('przyciąganie do narożników i krawędzi', () => {
   });
 });
 
+// Recenzja E2-05 (uwagi 1–2): przy zwykłej skali tolerancja to ok. 400 mm.
+describe('obiekt przy granicy: bez „lepkości”, krok siatki wzdłuż krawędzi', () => {
+  const garaz = obiektDomyslny('garage', 'g', [10_000, 0]); // dolna krawędź na granicy y = 0
+  const cele = celePrzyciagania([garaz], 'g', demo.site.boundary);
+
+  it('odsunięcie od granicy o jeden krok (5 cm) — nie wraca do styku', () => {
+    expect(przyciagnijPrzesuniecie(garaz, [0, 50], cele, 50, 400).przesuniecie).toEqual([0, 50]);
+    expect(przyciagnijPrzesuniecie(garaz, [0, 10], cele, 10, 400).przesuniecie).toEqual([0, 10]);
+    expect(przyciagnijPrzesuniecie(garaz, [0, 300], cele, 50, 400).przesuniecie).toEqual([0, 300]);
+  });
+
+  it('przesuwanie wzdłuż granicy: składowa równoległa to wielokrotność kroku', () => {
+    // 30 mm od granicy, przesunięty o (37, 5): prostopadle dosunięty do granicy, wzdłuż niej
+    // 37 mm → najbliższa wielokrotność kroku, 50 mm.
+    const g = obiektDomyslny('garage', 'g', [10_000, 30]);
+    const c = celePrzyciagania([g], 'g', demo.site.boundary);
+    const w = przyciagnijPrzesuniecie(g, [37, 5], c, 50, 400);
+    expect(w.przyciagniecie.rodzaj).toBe('krawedz');
+    expect(w.przesuniecie).toEqual([50, -30]);
+  });
+
+  it('przesunięcie wzdłuż granicy obiektu już na niej — po kroku siatki', () => {
+    const w = przyciagnijPrzesuniecie(garaz, [137, 3], cele, 50, 400);
+    expect(w.przesuniecie).toEqual([150, 0]);
+  });
+});
+
+describe('obiekty okrągłe jako cele', () => {
+  it('studnia daje środek i 4 punkty skrajne, nie 64 wierzchołki', () => {
+    const s = obiektDomyslny('well', 's', [0, 0]);
+    const c = celePrzyciagania([s], 'x', []);
+    expect(c.punkty).toEqual([
+      [500, 500],
+      [1000, 500],
+      [500, 1000],
+      [0, 500],
+      [500, 0],
+    ]);
+  });
+});
+
 describe('operacje i podgląd', () => {
   it('move dla obiektu z położeniem, setFencePath dla ogrodzenia', () => {
     expect(operacjaPrzesuniecia(dom, [10, -20])).toEqual({

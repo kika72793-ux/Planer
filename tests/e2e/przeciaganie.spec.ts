@@ -167,3 +167,52 @@ test('przeciąganie ogrodzenia przesuwa wszystkie punkty jedną operacją setFen
   expect(dx).toBeLessThan(0);
   expect(op.points).toEqual(przed.map(([x, y]) => [x + dx, y + dy]));
 });
+
+// Recenzja E2-05: Escape, znacznik przyciągnięcia, uchwyt bez ruchu, koło bez uchwytu.
+test('Escape w trakcie przeciągania anuluje — projekt bez zmian, zaznaczenie zostaje', async ({
+  page,
+}) => {
+  const s = await srodekDomu(page);
+  await page.mouse.click(s.x, s.y);
+  await page.mouse.move(s.x, s.y);
+  await page.mouse.down();
+  await page.mouse.move(s.x + 80, s.y, { steps: 5 });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(page.getByText('zmian w historii: 0')).toBeVisible();
+  await expect(page.locator('[data-id="dom-1"]')).toHaveAttribute('data-zaznaczony', 'true');
+});
+
+test('znacznik przyciągnięcia przy narożniku działki w trakcie przeciągania', async ({ page }) => {
+  // Narożnik domu (5400, 12 000) przeciągamy w stronę narożnika działki (0, 0).
+  const dom = await page
+    .locator('[data-testid="obiekt"][data-id="dom-1"] [data-testid="obrys-obiektu"]')
+    .boundingBox();
+  const dzialka = await page.getByTestId('dzialka').boundingBox();
+  if (!dom || !dzialka) throw new Error('brak geometrii');
+  const s = await srodekDomu(page);
+  const dx = dzialka.x - dom.x + 2;
+  const dy = dzialka.y + dzialka.height - (dom.y + dom.height) - 2;
+  await page.mouse.move(s.x, s.y);
+  await page.mouse.down();
+  await page.mouse.move(s.x + dx, s.y + dy, { steps: 10 });
+  await expect(page.getByTestId('przyciagniecie')).toHaveAttribute('data-rodzaj', 'naroznik');
+  await page.mouse.up();
+  const p = await projektZPliku(page);
+  expect(p.objects[0].pos).toEqual([0, 0]);
+});
+
+test('kliknięcie w uchwyt obrotu bez ruchu — bez operacji; studnia nie ma uchwytu', async ({
+  page,
+}) => {
+  const s = await srodekDomu(page);
+  await page.mouse.click(s.x, s.y);
+  const uchwyt = await page.getByTestId('uchwyt-obrotu').locator('circle').boundingBox();
+  if (!uchwyt) throw new Error('brak uchwytu');
+  await page.mouse.click(uchwyt.x + uchwyt.width / 2, uchwyt.y + uchwyt.height / 2);
+  await expect(page.getByText('zmian w historii: 0')).toBeVisible();
+  await expect(page.locator('[data-id="dom-1"]')).toHaveAttribute('data-zaznaczony', 'true');
+  await otworzWzorzec(page);
+  await page.getByRole('button', { name: 'studnia „studnia-1”' }).click();
+  await expect(page.getByTestId('uchwyt-obrotu')).toHaveCount(0);
+});

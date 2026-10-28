@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08 |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08 |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · 🟡 E2-05 · ⬜ E2-06 … E2-11               |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ⬜ E2-06 … E2-11               |
 | 3–7                  | ⬜                                                                                    |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -33,7 +33,25 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
-### 2026-10-28 · E2-05 Przesuwanie i obracanie z przyciąganiem — 🟡 (recenzja w toku)
+### 2026-10-28 · E2-05 Przesuwanie i obracanie z przyciąganiem — ✅
+
+Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                        | Stan                                                                                  |
+| --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| 1 (ważna) | „Lepkość”: obiektu przy granicy nie dało się odsunąć o krok  | ✅ cel dotykany na początku gestu nie przyciąga; testy (tolerancja 400 mm)            |
+| 2 (ważna) | Wzdłuż krawędzi przesunięcie w dowolnych mm                  | ✅ składowa równoległa po kroku siatki; testy                                         |
+| 3 (ważna) | Obrót koła przesuwał je po łuku                              | ✅ obiekty okrągłe bez uchwytu obrotu; e2e                                            |
+| 4 (ważna) | Telefon: palec na obiekcie przeciągał go; brak testów dotyku | ✅ dotyk przeciąga tylko zaznaczony obiekt; e2e przez CDP (stary kod nie przechodzi)  |
+| 5         | Drugi palec zostawiał podgląd                                | ✅ anulowanie przy drugim wskaźniku                                                   |
+| 6         | Brak Esc w trakcie gestu                                     | ✅ Esc anuluje (bez odznaczania); e2e                                                 |
+| 7         | Shift bez ruchu nie odświeżał podglądu                       | ✅                                                                                    |
+| 8         | Gest na nieaktualnym obiekcie (np. Ctrl+Z w trakcie)         | ✅ porzucany przy puszczeniu                                                          |
+| 9         | Błąd operacji ignorowany                                     | bez zmian — `wykonaj` ustawia `ostatniBlad`, App pokazuje komunikat                   |
+| 10        | Koło jako 64 cele                                            | ✅ środek i 4 punkty skrajne                                                          |
+| 11        | Siatka przesuwa o krok, nie do węzłów                        | świadomie (ADR-015): obiekt spoza siatki zostaje poza nią, przesuwa się o pełne kroki |
+| 12        | Luki w testach                                               | ✅ znacznik przyciągnięcia, uchwyt bez ruchu                                          |
+| 13        | Brak alternatywy klawiaturowej dla przeciągania              | otwarte → E2-06 (pozycja, wymiary i kąt wpisywane w panelu)                           |
 
 - ADR-015: podgląd w widoku, jedna operacja po puszczeniu (`move`, `rotate`, `setFencePath`)
   — zamyka otwartą sprawę „scalanie operacji przy przeciąganiu”.

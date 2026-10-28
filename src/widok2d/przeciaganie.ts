@@ -1,6 +1,12 @@
 import { najblizszyPunktNaOdcinku, odlegloscPunktow, type Punkt } from '@/geometria/odcinki';
 import { boki } from '@/geometria/wielokat';
-import { liniaOgrodzenia, maPolozenie, rzutObiektu } from '@/projekt/obiekty';
+import {
+  czyOkragly,
+  liniaOgrodzenia,
+  maPolozenie,
+  rzutObiektu,
+  srodekObiektu,
+} from '@/projekt/obiekty';
 import type { Obiekt, Operacja } from '@/projekt/schemat';
 import type { Mm, SetneStopnia } from '@/wspolne/jednostki';
 
@@ -37,9 +43,22 @@ export interface WynikPrzesuniecia {
   przyciagniecie: Przyciagniecie;
 }
 
-/** Punkty charakterystyczne obiektu (narożniki rzutu, punkty ogrodzenia). */
+/**
+ * Punkty charakterystyczne obiektu: narożniki rzutu, punkty ogrodzenia; koło — środek i 4
+ * punkty skrajne (nie wierzchołki 64-kąta, które nie są niczym dla użytkownika).
+ */
 export function punktyObiektu(o: Obiekt): Punkt[] {
-  return maPolozenie(o) ? rzutObiektu(o) : liniaOgrodzenia(o);
+  if (!maPolozenie(o)) return liniaOgrodzenia(o);
+  if (!czyOkragly(o)) return rzutObiektu(o);
+  const [x, y] = srodekObiektu(o);
+  const r = o.size[0] / 2;
+  return [
+    [x, y],
+    [x + r, y],
+    [x, y + r],
+    [x - r, y],
+    [x, y - r],
+  ];
 }
 
 /** Odcinki obiektu: boki rzutu (zamknięte) albo odcinki ogrodzenia (otwarte). */
@@ -71,6 +90,20 @@ const przesun = ([x, y]: Punkt, [dx, dy]: Punkt): Punkt => [x + dx, y + dy];
 const doMm = ([x, y]: Punkt): [number, number] => [Math.round(x) + 0, Math.round(y) + 0];
 
 /**
+ * Odległość (mm), poniżej której cel uznajemy za dotykany już na początku gestu — taki cel nie
+ * przyciąga (inaczej obiektu przy granicy czy ścianie nie dałoby się odsunąć o mały krok).
+ */
+const STYK = 0.5;
+
+const odlegloscOdOdcinka = (p: Punkt, [a, b]: [Punkt, Punkt]) =>
+  odlegloscPunktow(p, najblizszyPunktNaOdcinku(p, a, b));
+
+const jednostkowy = ([a, b]: [Punkt, Punkt]): Punkt => {
+  const d = odlegloscPunktow(a, b) || 1;
+  return [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
+};
+
+/**
  * Przyciągnięte przesunięcie obiektu. `surowe` — przesunięcie wskaźnika w mm świata;
  * `tolerancja` — promień przyciągania w mm (kilka px ekranu podzielone przez skalę).
  */
@@ -81,57 +114,71 @@ export function przyciagnijPrzesuniecie(
   krok: Mm,
   tolerancja: number,
 ): WynikPrzesuniecia {
-  const punkty = punktyObiektu(o).map((p) => przesun(p, surowe));
-  const odcinki = odcinkiObiektu(o).map(([a, b]): [Punkt, Punkt] => [
+  const doKroku = (v: number) => Math.round(v / krok) * krok + 0;
+  const poczatkowe = punktyObiektu(o);
+  const odcinkiPoczatkowe = odcinkiObiektu(o);
+  const punkty = poczatkowe.map((p) => przesun(p, surowe));
+  const odcinki = odcinkiPoczatkowe.map(([a, b]): [Punkt, Punkt] => [
     przesun(a, surowe),
     przesun(b, surowe),
   ]);
 
-  // 1. Narożnik do narożnika.
+  // 1. Narożnik do narożnika (z pominięciem par stykających się na początku gestu).
   let najlepszy: { korekta: Punkt; d: number; punkt: Punkt } | null = null;
-  for (const p of punkty) {
+  punkty.forEach((p, i) => {
     for (const c of cele.punkty) {
+      if (odlegloscPunktow(poczatkowe[i] as Punkt, c) <= STYK) continue;
       const d = odlegloscPunktow(p, c);
       if (d <= tolerancja && (!najlepszy || d < najlepszy.d)) {
         najlepszy = { korekta: [c[0] - p[0], c[1] - p[1]], d, punkt: c };
       }
     }
-  }
+  });
   if (najlepszy) {
+    const { korekta, punkt } = najlepszy;
     return {
-      przesuniecie: doMm(przesun(surowe, najlepszy.korekta)),
-      przyciagniecie: { rodzaj: 'naroznik', punkt: najlepszy.punkt },
+      przesuniecie: doMm(przesun(surowe, korekta)),
+      przyciagniecie: { rodzaj: 'naroznik', punkt },
     };
   }
 
-  // 2. Narożnik obiektu do krawędzi celu albo narożnik celu do krawędzi obiektu.
-  for (const p of punkty) {
-    for (const [a, b] of cele.odcinki) {
-      const q = najblizszyPunktNaOdcinku(p, a, b);
+  // 2. Narożnik obiektu do krawędzi celu albo narożnik celu do krawędzi obiektu. Korekta jest
+  //    prostopadła do krawędzi; wzdłuż krawędzi przesunięcie idzie po kroku siatki.
+  let krawedz: { korekta: Punkt; d: number; punkt: Punkt; kierunek: Punkt } | null = null;
+  punkty.forEach((p, i) => {
+    for (const odc of cele.odcinki) {
+      if (odlegloscOdOdcinka(poczatkowe[i] as Punkt, odc) <= STYK) continue;
+      const q = najblizszyPunktNaOdcinku(p, odc[0], odc[1]);
       const d = odlegloscPunktow(p, q);
-      if (d <= tolerancja && (!najlepszy || d < najlepszy.d)) {
-        najlepszy = { korekta: [q[0] - p[0], q[1] - p[1]], d, punkt: q };
+      if (d <= tolerancja && (!krawedz || d < krawedz.d)) {
+        krawedz = { korekta: [q[0] - p[0], q[1] - p[1]], d, punkt: q, kierunek: jednostkowy(odc) };
       }
     }
-  }
+  });
   for (const c of cele.punkty) {
-    for (const [a, b] of odcinki) {
-      const q = najblizszyPunktNaOdcinku(c, a, b);
+    odcinki.forEach((odc, j) => {
+      if (odlegloscOdOdcinka(c, odcinkiPoczatkowe[j] as [Punkt, Punkt]) <= STYK) return;
+      const q = najblizszyPunktNaOdcinku(c, odc[0], odc[1]);
       const d = odlegloscPunktow(c, q);
-      if (d <= tolerancja && (!najlepszy || d < najlepszy.d)) {
-        najlepszy = { korekta: [c[0] - q[0], c[1] - q[1]], d, punkt: c };
+      if (d <= tolerancja && (!krawedz || d < krawedz.d)) {
+        krawedz = { korekta: [c[0] - q[0], c[1] - q[1]], d, punkt: c, kierunek: jednostkowy(odc) };
       }
-    }
+    });
   }
-  if (najlepszy) {
+  if (krawedz) {
+    const { korekta, punkt, kierunek: u } = krawedz;
+    const wzdluz = surowe[0] * u[0] + surowe[1] * u[1];
+    const poprawka = doKroku(wzdluz) - wzdluz;
     return {
-      przesuniecie: doMm(przesun(surowe, najlepszy.korekta)),
-      przyciagniecie: { rodzaj: 'krawedz', punkt: najlepszy.punkt },
+      przesuniecie: doMm([
+        surowe[0] + korekta[0] + u[0] * poprawka,
+        surowe[1] + korekta[1] + u[1] * poprawka,
+      ]),
+      przyciagniecie: { rodzaj: 'krawedz', punkt },
     };
   }
 
   // 3. Siatka: przesunięcie o wielokrotność kroku.
-  const doKroku = (v: number) => Math.round(v / krok) * krok + 0;
   return {
     przesuniecie: [doKroku(surowe[0]), doKroku(surowe[1])],
     przyciagniecie: { rodzaj: 'siatka', punkt: null },

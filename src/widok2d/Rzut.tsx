@@ -28,7 +28,7 @@ import {
   przytnijWielokat,
 } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
-import { maPolozenie, srodekObiektu, type ObiektProstokatny } from '@/projekt/obiekty';
+import { czyOkragly, maPolozenie, srodekObiektu, type ObiektProstokatny } from '@/projekt/obiekty';
 import type { Obiekt, Operacja } from '@/projekt/schemat';
 import { formatujKat } from '@/wspolne/jednostki';
 import {
@@ -104,7 +104,8 @@ const punktOdniesienia = (o: Obiekt): Punkt => (maPolozenie(o) ? o.pos : (o.poin
 
 /** Uchwyt obrotu zaznaczonego obiektu (px): za środkiem ściany N, na zewnątrz. */
 function uchwytObrotu(o: Obiekt, k: Kamera, r: Rozmiar): Punkt | null {
-  if (!maPolozenie(o)) return null;
+  // Koło obraca się wokół narożnika `size`, więc obrót tylko by je przesunął — bez uchwytu.
+  if (!maPolozenie(o) || czyOkragly(o)) return null;
   // Narożniki prostokąta `size` (także dla obiektów okrągłych): (0,0), (w,0), (w,h), (0,h).
   const [, , c2, c3] = prostokat(o.pos, o.size, o.rot).map((p) => swiatNaEkran(k, r, p));
   if (!c2 || !c3) return null;
@@ -659,6 +660,13 @@ export function Rzut({
   const gestObiektu = useRef<GestObiektu | null>(null);
   const [podglad, ustawPodglad] = useState<Podglad | null>(null);
   const zaznaczonyObiekt = obiekty.find((o) => o.id === zaznaczony) ?? null;
+  /** Ostatnie położenie wskaźnika (px) — do odświeżenia podglądu po Shift. */
+  const ostatniaPozycja = useRef<Punkt | null>(null);
+
+  const anulujGest = () => {
+    gestObiektu.current = null;
+    ustawPodglad(null);
+  };
 
   const katWskaznika = (o: { pos: [number, number] }, p: Punkt) =>
     kamera && rozmiar
@@ -677,7 +685,9 @@ export function Rzut({
     // mogą przesuwać widok, ale nie rysują.
     const pierwszy = wskazniki.current.size === 1 && e.button === 0;
     poczatekGestu.current = pierwszy ? { id: e.pointerId, p, przesuniety: false } : null;
-    gestObiektu.current = null;
+    // Drugi palec (albo inny przycisk) przerywa gest na obiekcie — podgląd znika od razu.
+    anulujGest();
+    ostatniaPozycja.current = p;
     if (!pierwszy || rysowanie || !naOperacje || !kamera || !rozmiar) return;
     // Uchwyt obrotu zaznaczonego obiektu — przed trafieniem w obiekt.
     const uchwyt = zaznaczonyObiekt && uchwytObrotu(zaznaczonyObiekt, kamera, rozmiar);
@@ -694,7 +704,9 @@ export function Rzut({
     const swiat = ekranNaSwiat(kamera, rozmiar, p);
     const id = obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala);
     const obiekt = obiekty.find((o) => o.id === id);
-    if (obiekt) {
+    // Dotyk: przeciąga się tylko obiekt już zaznaczony — palec na innym obiekcie przesuwa widok
+    // (na telefonie dom zajmuje dużą część ekranu; przypadkowe przesunięcia byłyby uciążliwe).
+    if (obiekt && (e.pointerType !== 'touch' || obiekt.id === zaznaczony)) {
       gestObiektu.current = {
         rodzaj: 'przesun',
         obiekt,
@@ -727,6 +739,30 @@ export function Rzut({
     return { obiekt: { ...g.obiekt, rot: obrot.rot }, przyciagniecie: null, obrot };
   };
 
+  // W trakcie gestu: Escape anuluje (projekt bez zmian), Shift od razu zmienia krok podglądu.
+  const trwaGest = podglad !== null;
+  useEffect(() => {
+    if (!trwaGest) return;
+    const naKlawisz = (e: globalThis.KeyboardEvent) => {
+      const g = gestObiektu.current;
+      if (!g) return;
+      if (e.key === 'Escape' && e.type === 'keydown') {
+        // Faza przechwytywania na window — App nie odznaczy przy tym obiektu.
+        e.stopPropagation();
+        e.preventDefault();
+        anulujGest();
+      } else if (e.key === 'Shift' && ostatniaPozycja.current) {
+        ustawPodglad(podgladGestu(g, ostatniaPozycja.current, e.type === 'keydown'));
+      }
+    };
+    window.addEventListener('keydown', naKlawisz, true);
+    window.addEventListener('keyup', naKlawisz, true);
+    return () => {
+      window.removeEventListener('keydown', naKlawisz, true);
+      window.removeEventListener('keyup', naKlawisz, true);
+    };
+  });
+
   const naRuch = (e: PointerEvent<HTMLDivElement>) => {
     const mapa = wskazniki.current;
     const poprzedni = mapa.get(e.pointerId);
@@ -743,14 +779,10 @@ export function Rzut({
     // Przeciąganie obiektu: widok stoi, obiekt pokazuje podgląd.
     const g = gestObiektu.current;
     if (g && mapa.size === 1 && gest?.id === e.pointerId) {
+      ostatniaPozycja.current = teraz;
       ustawPodglad(podgladGestu(g, teraz, e.shiftKey));
       mapa.set(e.pointerId, teraz);
       return;
-    }
-    if (g && mapa.size > 1) {
-      // Drugi palec — gest na obiekcie anulowany, zostaje przybliżanie.
-      gestObiektu.current = null;
-      ustawPodglad(null);
     }
     if (mapa.size === 1) {
       ustawKamere((k) => (k ? przesun(k, teraz[0] - poprzedni[0], teraz[1] - poprzedni[1]) : k));
@@ -776,11 +808,6 @@ export function Rzut({
     mapa.set(e.pointerId, teraz);
   };
 
-  const anulujGest = () => {
-    gestObiektu.current = null;
-    ustawPodglad(null);
-  };
-
   const naPuszczenie = (e: PointerEvent<HTMLDivElement>) => {
     wskazniki.current.delete(e.pointerId);
     const gest = poczatekGestu.current;
@@ -790,8 +817,10 @@ export function Rzut({
     if (!kamera || !rozmiar || gest?.id !== e.pointerId) return;
     if (gest.przesuniety) {
       // Koniec przeciągnięcia obiektu: jedna operacja (ADR-015), tylko gdy coś się zmieniło.
-      const wynik = g && podgladGestu(g, pozycja(e), e.shiftKey);
-      if (!g || !wynik || !naOperacje) return;
+      // Projekt zmienił się w trakcie gestu (np. Ctrl+Z) — podgląd jest nieaktualny, porzucamy.
+      if (!g || obiekty.find((o) => o.id === g.obiekt.id) !== g.obiekt) return;
+      const wynik = podgladGestu(g, pozycja(e), e.shiftKey);
+      if (!wynik || !naOperacje) return;
       if (g.rodzaj === 'przesun') {
         const p = punktOdniesienia(wynik.obiekt);
         const q = punktOdniesienia(g.obiekt);
