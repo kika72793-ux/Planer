@@ -31,10 +31,10 @@ export function projektDemo(): Projekt {
         roof: { type: 'gable', ridge: 'x', pitch: 3500, overhang: 500, windows: [] },
         walls: [
           {
-            side: 'N',
-            openings: [{ id: 'drzwi-1', kind: 'door', at: 4000, width: 1000, height: 2100 }],
+            side: 2,
+            openings: [{ id: 'drzwi-1', kind: 'door', at: 5000, width: 1000, height: 2100 }],
           },
-          { side: 'E', openings: [] },
+          { side: 1, openings: [] },
         ],
       },
     ],

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "units": "mm",
   "site": {
     "source": "manual",
@@ -35,7 +35,7 @@
       },
       "walls": [
         {
-          "side": "S",
+          "side": 0,
           "openings": [
             {
               "id": "drzwi-1",
@@ -96,7 +96,7 @@
           },
           "walls": [
             {
-              "side": "S",
+              "side": 0,
               "openings": [
                 {
                   "id": "drzwi-1",

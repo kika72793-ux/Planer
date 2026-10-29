@@ -3,6 +3,7 @@ import { projektDemo } from '@/projekt/demo';
 import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
 import type { Obiekt } from '@/projekt/schemat';
 import type { Budynek } from '@/projekt/obiekty';
+import { obrysL } from '@/projekt/obrys';
 import { scianyDomu } from '@/projekt/sciany';
 import {
   obiektPodPunktem,
@@ -32,12 +33,13 @@ describe('wygląd typów (kryterium E2-04: rozróżnialne)', () => {
 });
 
 describe('rysunekObiektu', () => {
-  it('dom demo: obrys, okap 11 × 11 m przerywany, dwie połacie, drzwi na ścianie N', () => {
+  it('dom demo: obrys, okap 11 × 11 m przerywany, dwie połacie, drzwi na ścianie 2 (N)', () => {
     const r = rysunekObiektu(dom);
     expect(r.obrys).toHaveLength(4);
     expect(r.okap?.[0]).toEqual([4900, 11_500]);
     expect(r.polacie).toHaveLength(2);
-    expect(r.drzwi).toEqual([{ od: [9400, 22_000], do: [10_400, 22_000] }]);
+    // Ściana 2 biegnie od narożnika wschodniego (ADR-020): od = at 5000, do = at 6000.
+    expect(r.drzwi).toEqual([{ od: [10_400, 22_000], do: [9400, 22_000] }]);
     expect(r.okna).toEqual([]);
     expect(r.etykieta).toBe('dom');
     expect(r.pozycjaEtykiety).toEqual([10_400, 17_000]);
@@ -49,7 +51,7 @@ describe('rysunekObiektu', () => {
       rot: 9000,
       walls: [
         {
-          side: 'S' as const,
+          side: 0,
           openings: [{ id: 'o', kind: 'window' as const, at: 2000, width: 1500 }],
         },
       ],
@@ -159,8 +161,10 @@ describe('obiektPodPunktem (zaznaczanie kliknięciem)', () => {
 
 // Recenzja E2-08 (uwaga 7): trafienie w ścianę budynku, także obróconego.
 describe('scianaPodPunktem', () => {
-  it('dom bez obrotu: ściana S, t od narożnika o mniejszej współrzędnej', () => {
-    expect(scianaPodPunktem(dom as Budynek, [7400, 11_995], 10)).toEqual({ strona: 'S', t: 2000 });
+  it('dom bez obrotu: ściana 0 (S), t od początku ściany', () => {
+    expect(scianaPodPunktem(dom as Budynek, [7400, 11_995], 10)).toEqual({ bok: 0, t: 2000 });
+    // Ściana 2 (N) biegnie od (15 400, 22 000) na zachód.
+    expect(scianaPodPunktem(dom as Budynek, [7400, 22_005], 10)).toEqual({ bok: 2, t: 8000 });
     expect(scianaPodPunktem(dom as Budynek, [10_000, 17_000], 10)).toBeNull();
   });
 
@@ -168,7 +172,7 @@ describe('scianaPodPunktem', () => {
     'obrót %d: punkt na ścianie E, 2,5 m od jej początku',
     (rot) => {
       const b = { ...obiektDomyslny('garage', 'g', [1000, 2000]), rot };
-      const e = scianyDomu(b).find((s) => s.strona === 'E');
+      const e = scianyDomu(b).find((s) => s.bok === 1);
       if (!e) throw new Error('brak ściany E');
       const u = [(e.do[0] - e.od[0]) / e.dlugosc, (e.do[1] - e.od[1]) / e.dlugosc];
       // 2500 mm wzdłuż ściany, 3 mm na zewnątrz (wzdłuż normalnej).
@@ -177,8 +181,40 @@ describe('scianaPodPunktem', () => {
         e.od[1] + (u[1] ?? 0) * 2500 + e.normalna[1] * 3,
       ];
       const w = scianaPodPunktem(b, p, 10);
-      expect(w?.strona).toBe('E');
+      expect(w?.bok).toBe(1);
       expect(w?.t).toBeCloseTo(2500, 6);
     },
   );
+});
+
+describe('budynek „L” na rzucie (E2-11)', () => {
+  const domL = {
+    ...obiektDomyslny('house', 'dom-1', [0, 0]),
+    size: [12_000, 10_000] as [number, number],
+    outline: obrysL(12_000, 10_000, 5000, 4000),
+    roof: { type: 'flat' as const, pitch: 0, overhang: 500, windows: [] },
+    walls: [
+      {
+        side: 3,
+        openings: [{ id: 'okno-1', kind: 'window' as const, at: 1000, width: 1200 }],
+      },
+    ],
+  };
+
+  it('obrys i okap mają 6 wierzchołków, okno na ścianie wewnętrznej 3', () => {
+    const r = rysunekObiektu(domL);
+    expect(r.obrys).toEqual(obrysL(12_000, 10_000, 5000, 4000));
+    expect(r.okap).toHaveLength(6);
+    expect(r.okap?.[3]).toEqual([7500, 6500]);
+    expect(r.okna).toEqual([{ od: [7000, 7000], do: [7000, 8200] }]);
+    // Wycięcie nie należy do budynku.
+    expect(obiektPodPunktem([domL], [10_000, 8000], 0)).toBeNull();
+    expect(obiektPodPunktem([domL], [5000, 8000], 0)).toBe('dom-1');
+  });
+
+  it('scianaPodPunktem: ściana wewnętrzna 3 (x = 7000) i 4 (y = 10 000)', () => {
+    expect(scianaPodPunktem(domL, [7004, 8000], 10)).toEqual({ bok: 3, t: 2000 });
+    expect(scianaPodPunktem(domL, [3000, 10_002], 10)).toEqual({ bok: 4, t: 4000 });
+    expect(scianaPodPunktem(domL, [10_000, 8000], 10)).toBeNull();
+  });
 });

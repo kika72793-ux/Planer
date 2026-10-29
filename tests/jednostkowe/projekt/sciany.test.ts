@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { odlegloscPunktow, type Punkt } from '@/geometria/odcinki';
 import { polozeniePunktu, prostokat } from '@/geometria/wielokat';
 import { projektDemo } from '@/projekt/demo';
-import type { Dom } from '@/projekt/schemat';
-import { dlugoscSciany, scianyDomu, STRONY_SCIAN } from '@/projekt/sciany';
+import { obrysL } from '@/projekt/obrys';
+import { ProjektSchemat, type Dom } from '@/projekt/schemat';
+import { dlugoscSciany, idSciany, scianyDomu } from '@/projekt/sciany';
 
 const demo = (): Dom => {
   const d = projektDemo().objects[0];
@@ -13,9 +14,12 @@ const demo = (): Dom => {
 };
 
 describe('scianyDomu (E2-01)', () => {
-  it('dom demo: cztery ściany S, E, N, W z identyfikatorami i dokładnymi narożnikami', () => {
+  // E2-11 (ADR-020): ściany numerowane bokami obrysu; N i W biegną teraz w obiegu przeciwnym
+  // do ruchu wskazówek zegara — N: (w,d) → (0,d), W: (0,d) → (0,0) (świadoma zmiana testu).
+  it('dom demo: cztery ściany 0–3 (S, E, N, W) z identyfikatorami i dokładnymi narożnikami', () => {
     const s = scianyDomu(demo());
-    expect(s.map((x) => x.id)).toEqual(['dom-1/S', 'dom-1/E', 'dom-1/N', 'dom-1/W']);
+    expect(s.map((x) => x.id)).toEqual(['dom-1/0', 'dom-1/1', 'dom-1/2', 'dom-1/3']);
+    expect(s.map((x) => x.bok)).toEqual([0, 1, 2, 3]);
     expect(s.map((x) => [x.od, x.do])).toEqual([
       [
         [5400, 12_000],
@@ -26,12 +30,12 @@ describe('scianyDomu (E2-01)', () => {
         [15_400, 22_000],
       ],
       [
-        [5400, 22_000],
         [15_400, 22_000],
+        [5400, 22_000],
       ],
       [
-        [5400, 12_000],
         [5400, 22_000],
+        [5400, 12_000],
       ],
     ]);
     expect(s.map((x) => x.normalna)).toEqual([
@@ -42,10 +46,11 @@ describe('scianyDomu (E2-01)', () => {
     ]);
   });
 
-  it('otwór na ścianie N: położenie od narożnika o mniejszej współrzędnej; flaga „z otworami”', () => {
+  it('otwór na ścianie 2 (N): `at` od początku boku (narożnik wschodni); flaga „z otworami”', () => {
     const [S, E, N, W] = scianyDomu(demo());
+    // drzwi-1: at 5000 od (15 400, 22 000) w stronę zachodu — to samo miejsce co at 4000 w v6.
     expect(N?.otwory.map((o) => [o.otwor.id, o.od, o.do])).toEqual([
-      ['drzwi-1', [9400, 22_000], [10_400, 22_000]],
+      ['drzwi-1', [10_400, 22_000], [9400, 22_000]],
     ]);
     expect([S, E, N, W].map((x) => x?.zOtworami)).toEqual([false, false, true, false]);
   });
@@ -64,7 +69,7 @@ describe('scianyDomu (E2-01)', () => {
   it('otwory posortowane od początku ściany, niezależnie od kolejności w pliku', () => {
     const d = demo();
     d.walls.push({
-      side: 'S',
+      side: 0,
       openings: [
         { id: 'okno-2', kind: 'window', at: 6000, width: 1000 },
         { id: 'okno-1', kind: 'window', at: 1000, width: 1000 },
@@ -89,12 +94,13 @@ describe('scianyDomu (E2-01)', () => {
             pos,
             rot,
             size,
-            walls: [{ side: 'E', openings: [{ id: 'o', kind: 'window', at, width: 100 }] }],
+            walls: [{ side: 1, openings: [{ id: 'o', kind: 'window', at, width: 100 }] }],
           };
           const obrys = prostokat(pos, size, rot);
           const sciany = scianyDomu(d);
           sciany.forEach((s, i) => {
-            expect(s.dlugosc).toBe(dlugoscSciany(size, STRONY_SCIAN[i] ?? 'S'));
+            expect(s.dlugosc).toBe(dlugoscSciany(d, i));
+            expect(s.dlugosc).toBe(i % 2 === 0 ? size[0] : size[1]);
             expect(odlegloscPunktow(s.od, s.do)).toBeCloseTo(s.dlugosc, 6);
             // Końce ścian to narożniki obrysu.
             for (const p of [s.od, s.do]) {
@@ -118,5 +124,185 @@ describe('scianyDomu (E2-01)', () => {
       ),
       { numRuns: 300 },
     );
+  });
+
+  it('idSciany i dlugoscSciany: numer boku; bok spoza obrysu ma długość 0', () => {
+    expect(idSciany('dom-1', 5)).toBe('dom-1/5');
+    expect(dlugoscSciany({ size: [3000, 4000] }, 4)).toBe(0);
+    // Ściana ukośna: długość rzeczywista (trójkąt 3-4-5 → 5000, √(1000² + 1000²)).
+    const trojkat = { size: [4000, 3000] as [number, number], outline: obrysTrojkata };
+    expect(dlugoscSciany(trojkat, 1)).toBe(5000);
+    expect(
+      dlugoscSciany(
+        {
+          size: [1000, 1000],
+          outline: [
+            [0, 0],
+            [1000, 0],
+            [0, 1000],
+          ],
+        },
+        1,
+      ),
+    ).toBeCloseTo(Math.SQRT2 * 1000, 9);
+  });
+});
+
+const obrysTrojkata: [number, number][] = [
+  [0, 0],
+  [4000, 0],
+  [0, 3000],
+];
+
+/** Dom „L” 12 × 10 m z wycięciem 5 × 4 m i otworem 1 m od początku każdej ściany. */
+const domL = (pos: [number, number], rot: number): Dom => ({
+  ...demo(),
+  pos,
+  rot,
+  size: [12_000, 10_000],
+  outline: obrysL(12_000, 10_000, 5000, 4000),
+  roof: { type: 'flat', pitch: 0, overhang: 0, windows: [] },
+  walls: [0, 1, 2, 3, 4, 5].map((side) => ({
+    side,
+    openings: [{ id: `okno-${side + 1}`, kind: 'window' as const, at: 1000, width: 1000 }],
+  })),
+});
+
+describe('kryterium E2-11: dom w kształcie „L” ma 6 ścian z identyfikatorami', () => {
+  it('rot 0: ściany dom-1/0…5 — początki, końce, długości, normalne i otwory', () => {
+    const dom = domL([2000, 3000], 0);
+    const p = projektDemo();
+    expect(ProjektSchemat.safeParse({ ...p, objects: [dom] }).success).toBe(true);
+    const s = scianyDomu(dom);
+    expect(s.map((x) => x.id)).toEqual([
+      'dom-1/0',
+      'dom-1/1',
+      'dom-1/2',
+      'dom-1/3',
+      'dom-1/4',
+      'dom-1/5',
+    ]);
+    expect(s.map((x) => [x.od, x.do])).toEqual([
+      [
+        [2000, 3000],
+        [14_000, 3000],
+      ],
+      [
+        [14_000, 3000],
+        [14_000, 9000],
+      ],
+      [
+        [14_000, 9000],
+        [9000, 9000],
+      ],
+      [
+        [9000, 9000],
+        [9000, 13_000],
+      ],
+      [
+        [9000, 13_000],
+        [2000, 13_000],
+      ],
+      [
+        [2000, 13_000],
+        [2000, 3000],
+      ],
+    ]);
+    expect(s.map((x) => x.dlugosc)).toEqual([12_000, 6000, 5000, 4000, 7000, 10_000]);
+    expect(s.map((x) => x.normalna)).toEqual([
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ]);
+    expect(s.map((x) => x.otwory.map((o) => [o.otwor.id, o.od, o.do]))).toEqual([
+      [['okno-1', [3000, 3000], [4000, 3000]]],
+      [['okno-2', [14_000, 4000], [14_000, 5000]]],
+      [['okno-3', [13_000, 9000], [12_000, 9000]]],
+      [['okno-4', [9000, 10_000], [9000, 11_000]]],
+      [['okno-5', [8000, 13_000], [7000, 13_000]]],
+      [['okno-6', [2000, 12_000], [2000, 11_000]]],
+    ]);
+    expect(s.every((x) => x.zOtworami)).toBe(true);
+  });
+
+  it('rot 9000: te same identyfikatory i długości, narożniki i normalne obrócone (całkowite)', () => {
+    const s = scianyDomu(domL([20_000, 1000], 9000));
+    expect(s.map((x) => x.id)).toEqual([
+      'dom-1/0',
+      'dom-1/1',
+      'dom-1/2',
+      'dom-1/3',
+      'dom-1/4',
+      'dom-1/5',
+    ]);
+    expect(s.map((x) => x.od)).toEqual([
+      [20_000, 1000],
+      [20_000, 13_000],
+      [14_000, 13_000],
+      [14_000, 8000],
+      [10_000, 8000],
+      [10_000, 1000],
+    ]);
+    expect(s.map((x) => x.do)).toEqual([
+      [20_000, 13_000],
+      [14_000, 13_000],
+      [14_000, 8000],
+      [10_000, 8000],
+      [10_000, 1000],
+      [20_000, 1000],
+    ]);
+    expect(s.map((x) => x.dlugosc)).toEqual([12_000, 6000, 5000, 4000, 7000, 10_000]);
+    expect(s.map((x) => x.normalna)).toEqual([
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ]);
+    expect(s.map((x) => x.otwory.map((o) => [o.od, o.do]))).toEqual([
+      [
+        [
+          [20_000, 2000],
+          [20_000, 3000],
+        ],
+      ],
+      [
+        [
+          [19_000, 13_000],
+          [18_000, 13_000],
+        ],
+      ],
+      [
+        [
+          [14_000, 12_000],
+          [14_000, 11_000],
+        ],
+      ],
+      [
+        [
+          [13_000, 8000],
+          [12_000, 8000],
+        ],
+      ],
+      [
+        [
+          [10_000, 7000],
+          [10_000, 6000],
+        ],
+      ],
+      [
+        [
+          [11_000, 1000],
+          [12_000, 1000],
+        ],
+      ],
+    ]);
+    for (const x of s) {
+      for (const v of [...x.od, ...x.do, ...x.normalna]) expect(Object.is(v, -0)).toBe(false);
+    }
   });
 });

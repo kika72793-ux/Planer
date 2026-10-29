@@ -562,12 +562,13 @@ export function App({
             dodawanieOtworu={
               dodawanieOtworu && zaznaczony && jestBudynkiem(zaznaczony) && !rysowanie
                 ? {
-                    naKlik: (strona, t) => {
-                      if (!strona) {
+                    naKlik: (bok, t) => {
+                      // Bok 0 to ściana — brak trafienia to tylko null.
+                      if (bok === null) {
                         ustawKomunikat({ rodzaj: 'info', tresc: 'Kliknij bliżej ściany budynku' });
                         return;
                       }
-                      const op = operacjaDodajOtwor(zaznaczony, strona, dodawanieOtworu, t);
+                      const op = operacjaDodajOtwor(zaznaczony, bok, dodawanieOtworu, t);
                       // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie; na telefonie
                       // panel bywa zwinięty (rzut potrzebny do klikania), więc go rozwijamy.
                       if (op.ok) magazyn.getState().wykonaj(op.wartosc);

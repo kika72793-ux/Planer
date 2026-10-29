@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -41,19 +41,19 @@
       },
       "walls": [
         {
-          "side": "N",
+          "side": 2,
           "openings": [
             {
               "id": "drzwi-1",
               "kind": "door",
-              "at": 4000,
+              "at": 5000,
               "width": 1000,
               "height": 2100
             }
           ]
         },
         {
-          "side": "E",
+          "side": 1,
           "openings": []
         }
       ]
@@ -85,7 +85,7 @@
       "op": {
         "type": "setOpening",
         "objectId": "dom-1",
-        "side": "S",
+        "side": 0,
         "opening": {
           "id": "okno-s1",
           "kind": "window",
@@ -109,7 +109,7 @@
           "height": 2800,
           "roof": {
             "type": "shed",
-            "fall": "E",
+            "fall": 1,
             "pitch": 1500,
             "overhang": 300,
             "windows": []

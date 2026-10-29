@@ -1,4 +1,5 @@
 import { current, enablePatches, produceWithPatches, type Draft, type Patch } from 'immer';
+import { obwiednia } from '@/geometria/wielokat';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import {
   opiszBledy,
@@ -18,6 +19,7 @@ import {
   NAZWA_TYPU,
   type ObiektTypu,
 } from './obiekty';
+import { bledyObrysu, przeniesOtwory } from './obrys';
 
 enablePatches();
 
@@ -63,6 +65,27 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
         return { kod: 'brak-otworu', komunikaty: [`Nie ma otworu „${op.openingId}”`] };
       }
       return null;
+    }
+    case 'setOutline': {
+      const o = obiekt(op.id);
+      if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.id}”`] };
+      if (!jestBudynkiem(o)) return nieObsluguje(o, 'nie ma ścian — obrys mają tylko budynki');
+      if (op.outline) {
+        // `size` wyniku to obwiednia — tu sprawdzamy sam kształt (rozmiar zgodny z założenia).
+        const { max } = obwiednia(op.outline);
+        const bledy = bledyObrysu(op.outline, max);
+        if (bledy.length > 0) return { kod: 'niepoprawna-operacja', komunikaty: bledy };
+      }
+      const { nieprzeniesione } = przeniesOtwory(o, op.outline);
+      if (nieprzeniesione.length === 0) return null;
+      return {
+        kod: 'niepoprawna-operacja',
+        komunikaty: [
+          nieprzeniesione.length === 1
+            ? `Otwór ${nieprzeniesione[0]} nie leży na ścianie nowego obrysu`
+            : `Otwory ${nieprzeniesione.join(', ')} nie leżą na ścianach nowego obrysu`,
+        ],
+      };
     }
     case 'setGate':
     case 'removeGate': {
@@ -124,10 +147,17 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
       switch (op.type) {
         case 'move':
         case 'rotate':
-        case 'resize':
           return maPolozenie(o)
             ? null
             : nieObsluguje(o, 'nie ma położenia ani rozmiaru — zmień jego punkty');
+        case 'resize':
+          if (!maPolozenie(o)) {
+            return nieObsluguje(o, 'nie ma położenia ani rozmiaru — zmień jego punkty');
+          }
+          // Rozmiar budynku z obrysem to obwiednia obrysu (ADR-020) — zmienia go setOutline.
+          return jestBudynkiem(o) && o.outline
+            ? nieObsluguje(o, 'ma obrys wielokątny — zmień wymiary kształtu')
+            : null;
         case 'setHeight':
           return maWysokosc(o) ? null : nieObsluguje(o, 'nie ma wysokości');
         case 'setRoof':
@@ -232,6 +262,16 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
         sciana = dom.walls[dom.walls.length - 1];
       }
       sciana?.openings.push(op.opening);
+      return;
+    }
+    case 'setOutline': {
+      const b = znajdzZ(draft, op.id, jestBudynkiem);
+      const wynik = przeniesOtwory(current(b), op.outline);
+      if (wynik.outline) b.outline = wynik.outline;
+      else delete b.outline;
+      b.size = wynik.size;
+      b.walls = wynik.walls;
+      if (b.roof.type === 'shed' && wynik.fall !== undefined) b.roof.fall = wynik.fall;
       return;
     }
     case 'removeOpening': {

@@ -7,6 +7,7 @@ import { zastosuj } from '@/projekt/operacje';
 import {
   DOMYSLNY_OTWOR,
   nazwaSciany,
+  nazwyScian,
   noweIdOtworu,
   operacjaDodajOtwor,
   operacjaUsunOtwor,
@@ -14,7 +15,11 @@ import {
   wolneMiejsce,
 } from '@/projekt/otwory';
 import type { Operacja, Projekt } from '@/projekt/schemat';
-import { dlugoscSciany, scianyDomu, STRONY_SCIAN } from '@/projekt/sciany';
+import { obrysL } from '@/projekt/obrys';
+import { dlugoscSciany, scianyDomu } from '@/projekt/sciany';
+
+/** Ściany prostokąta (ADR-020): 0 = S, 1 = E, 2 = N, 3 = W. */
+const BOKI_PROSTOKATA = [0, 1, 2, 3] as const;
 
 const CZAS = new Date('2026-10-28T12:00:00.000Z');
 const dom = (p: Projekt = projektDemo()) => p.objects[0] as Budynek;
@@ -28,24 +33,25 @@ function ok(p: Projekt, op: Operacja): Projekt {
 describe('otwory (E2-08)', () => {
   it('kryterium: usunięcie ostatniego otworu ze ściany zmienia flagę „z otworami” na false', () => {
     const p = projektDemo();
-    expect(scianyDomu(dom(p)).find((s) => s.strona === 'N')?.zOtworami).toBe(true);
+    expect(scianyDomu(dom(p)).find((s) => s.bok === 2)?.zOtworami).toBe(true);
     const po = ok(p, operacjaUsunOtwor(dom(p), 'drzwi-1'));
-    expect(scianyDomu(dom(po)).find((s) => s.strona === 'N')?.zOtworami).toBe(false);
+    expect(scianyDomu(dom(po)).find((s) => s.bok === 2)?.zOtworami).toBe(false);
   });
 
   it('dodanie okna: wartości domyślne, id „okno-1”, pierwsze wolne miejsce', () => {
-    const op = operacjaDodajOtwor(dom(), 'S', 'window');
+    const op = operacjaDodajOtwor(dom(), 0, 'window');
     expect(op).toEqual({
       ok: true,
       wartosc: {
         type: 'setOpening',
         objectId: 'dom-1',
-        side: 'S',
+        side: 0,
         opening: { id: 'okno-1', kind: 'window', at: 0, ...DOMYSLNY_OTWOR.window },
       },
     });
-    // Na ścianie N są drzwi 4,00–5,00 m: pierwsze wolne miejsce od narożnika to 0.
-    const n = operacjaDodajOtwor(dom(), 'N', 'door');
+    // Na ścianie 2 (N) są drzwi 5,00–6,00 m od jej początku (narożnik wschodni): pierwsze
+    // wolne miejsce to 0.
+    const n = operacjaDodajOtwor(dom(), 2, 'door');
     expect(
       n.ok && n.wartosc.type === 'setOpening' && [n.wartosc.opening.id, n.wartosc.opening.at],
     ).toEqual(['drzwi-2', 0]);
@@ -54,7 +60,7 @@ describe('otwory (E2-08)', () => {
   it('wolne miejsce: kolejne okna obok siebie, brak miejsca, wyśrodkowanie na kliknięciu', () => {
     let p = projektDemo();
     for (let i = 0; i < 8; i++) {
-      const op = operacjaDodajOtwor(dom(p), 'S', 'window');
+      const op = operacjaDodajOtwor(dom(p), 0, 'window');
       if (!op.ok) break;
       p = ok(p, op.wartosc);
     }
@@ -62,15 +68,15 @@ describe('otwory (E2-08)', () => {
     expect(scianyDomu(dom(p))[0]?.otwory.map((o) => o.otwor.at)).toEqual([
       0, 1200, 2400, 3600, 4800, 6000, 7200, 8400,
     ]);
-    expect(operacjaDodajOtwor(dom(p), 'S', 'window')).toEqual({
+    expect(operacjaDodajOtwor(dom(p), 0, 'window')).toEqual({
       ok: false,
       blad: 'Na tej ścianie nie ma miejsca na nowy otwór',
     });
-    expect(wolneMiejsce(dom(), 'E', 1200, 5003)).toBe(4400);
-    expect(wolneMiejsce(dom(), 'E', 1200, 100)).toBe(0);
-    expect(wolneMiejsce(dom(), 'E', 1200, 9990)).toBe(8800);
-    expect(wolneMiejsce(dom(), 'N', 1200, 4500)).toBeNull();
-    expect(wolneMiejsce(dom(), 'N', 20_000)).toBeNull();
+    expect(wolneMiejsce(dom(), 1, 1200, 5003)).toBe(4400);
+    expect(wolneMiejsce(dom(), 1, 1200, 100)).toBe(0);
+    expect(wolneMiejsce(dom(), 1, 1200, 9990)).toBe(8800);
+    expect(wolneMiejsce(dom(), 2, 1200, 4500)).toBeNull();
+    expect(wolneMiejsce(dom(), 2, 20_000)).toBeNull();
   });
 
   it('zmiana i usunięcie; zmiana nieistniejącego — powód', () => {
@@ -78,15 +84,15 @@ describe('otwory (E2-08)', () => {
     expect(z.ok && z.wartosc).toEqual({
       type: 'setOpening',
       objectId: 'dom-1',
-      side: 'N',
-      opening: { id: 'drzwi-1', kind: 'door', at: 4000, width: 1100, height: 2100, sill: 0 },
+      side: 2,
+      opening: { id: 'drzwi-1', kind: 'door', at: 5000, width: 1100, height: 2100, sill: 0 },
     });
     expect(operacjaZmienOtwor(dom(), 'nie-ma', {}).ok).toBe(false);
   });
 
   it('niska ściana (altana jako budynek gospodarczy 2,00 m) — drzwi domyślne się nie mieszczą', () => {
     const b = { ...obiektDomyslny('outbuilding', 'b'), height: 2000 };
-    expect(operacjaDodajOtwor(b, 'S', 'door').ok).toBe(false);
+    expect(operacjaDodajOtwor(b, 0, 'door').ok).toBe(false);
   });
 
   it('identyfikatory unikalne z oknami dachowymi; nazwa ściany z kierunkiem geograficznym', () => {
@@ -100,9 +106,11 @@ describe('otwory (E2-08)', () => {
       },
     };
     expect(noweIdOtworu(b, 'window')).toBe('okno-2');
-    expect(nazwaSciany(dom(), 'S', 0)).toBe('ściana S (południowa)');
-    // Północ na lokalnej osi +x: ściana S (normalna −y) patrzy na wschód.
-    expect(nazwaSciany(dom(), 'S', 9000)).toBe('ściana S (wschodnia)');
+    // E2-11 (ADR-020): nazwy z kierunku geograficznego, bez litery strony (świadoma zmiana).
+    expect(nazwaSciany(dom(), 0, 0)).toBe('ściana południowa');
+    // Północ na lokalnej osi +x: ściana 0 (normalna −y) patrzy na wschód.
+    expect(nazwaSciany(dom(), 0, 9000)).toBe('ściana wschodnia');
+    expect(nazwaSciany(dom(), 7, 0)).toBe('ściana 7');
   });
 
   describe('przypadki brzegowe', () => {
@@ -115,38 +123,47 @@ describe('otwory (E2-08)', () => {
 
     it('wolneMiejsce: kliknięcie przy krawędziach dosuwa otwór do narożnika (do 1 cm)', () => {
       const b = pusty();
-      expect(wolneMiejsce(b, 'S', 1200, 0)).toBe(0);
-      expect(wolneMiejsce(b, 'S', 1200, 599)).toBe(0);
-      expect(wolneMiejsce(b, 'S', 1200, 10_000)).toBe(8800);
-      expect(wolneMiejsce(b, 'S', 1200, 100_000)).toBe(8800);
-      expect(wolneMiejsce(b, 'S', 1200, -500)).toBe(0);
+      expect(wolneMiejsce(b, 0, 1200, 0)).toBe(0);
+      expect(wolneMiejsce(b, 0, 1200, 599)).toBe(0);
+      expect(wolneMiejsce(b, 0, 1200, 10_000)).toBe(8800);
+      expect(wolneMiejsce(b, 0, 1200, 100_000)).toBe(8800);
+      expect(wolneMiejsce(b, 0, 1200, -500)).toBe(0);
       // Ściana E ma długość równą głębokości (8 m).
-      expect(wolneMiejsce(b, 'E', 1200, 8000)).toBe(6800);
+      expect(wolneMiejsce(b, 1, 1200, 8000)).toBe(6800);
     });
 
     it('wolneMiejsce: zaokrąglenie do 1 cm i otwór równy długości ściany', () => {
       const b = pusty();
-      expect(wolneMiejsce(b, 'S', 1200, 5004)).toBe(4400);
-      expect(wolneMiejsce(b, 'S', 1200, 5006)).toBe(4410);
-      expect(wolneMiejsce(b, 'S', 10_000)).toBe(0);
-      expect(wolneMiejsce(b, 'S', 10_001)).toBeNull();
-      expect(wolneMiejsce(b, 'S', 10_000, 3000)).toBe(0);
+      expect(wolneMiejsce(b, 0, 1200, 5004)).toBe(4400);
+      expect(wolneMiejsce(b, 0, 1200, 5006)).toBe(4410);
+      expect(wolneMiejsce(b, 0, 10_000)).toBe(0);
+      expect(wolneMiejsce(b, 0, 10_001)).toBeNull();
+      expect(wolneMiejsce(b, 0, 10_000, 3000)).toBe(0);
     });
 
     it('wolneMiejsce: stykanie się otworów jest dozwolone, nachodzenie nie; „pomin” zwalnia miejsce', () => {
-      const b = dom(); // drzwi-1: 4000–5000 na ścianie N
-      expect(wolneMiejsce(b, 'N', 1000, 3500)).toBe(3000); // kończy się dokładnie na 4000
-      expect(wolneMiejsce(b, 'N', 1000, 6500)).toBe(6000); // zaczyna się dokładnie na 5000
-      expect(wolneMiejsce(b, 'N', 1000, 3510)).toBeNull();
-      expect(wolneMiejsce(b, 'N', 1000, 4500)).toBeNull();
-      expect(wolneMiejsce(b, 'N', 1000, 4500, 'drzwi-1')).toBe(4000);
+      // drzwi-1 przesunięte na 4000–5000 od początku ściany 2 (N).
+      const b: Budynek = {
+        ...dom(),
+        walls: [
+          {
+            side: 2,
+            openings: [{ id: 'drzwi-1', kind: 'door', at: 4000, width: 1000, height: 2100 }],
+          },
+        ],
+      };
+      expect(wolneMiejsce(b, 2, 1000, 3500)).toBe(3000); // kończy się dokładnie na 4000
+      expect(wolneMiejsce(b, 2, 1000, 6500)).toBe(6000); // zaczyna się dokładnie na 5000
+      expect(wolneMiejsce(b, 2, 1000, 3510)).toBeNull();
+      expect(wolneMiejsce(b, 2, 1000, 4500)).toBeNull();
+      expect(wolneMiejsce(b, 2, 1000, 4500, 'drzwi-1')).toBe(4000);
       // Pierwsze wolne miejsce za otworem, gdy przed nim za ciasno.
-      expect(wolneMiejsce(b, 'N', 4500)).toBe(5000);
-      expect(wolneMiejsce(b, 'N', 5001)).toBeNull();
+      expect(wolneMiejsce(b, 2, 4500)).toBe(5000);
+      expect(wolneMiejsce(b, 2, 5001)).toBeNull();
     });
 
     it('operacjaDodajOtwor: puste miejsce przy kliknięciu w zajęte ma powód „już otwór”', () => {
-      expect(operacjaDodajOtwor(dom(), 'N', 'window', 4500)).toEqual({
+      expect(operacjaDodajOtwor(dom(), 2, 'window', 4500)).toEqual({
         ok: false,
         blad: 'W tym miejscu jest już otwór',
       });
@@ -154,21 +171,21 @@ describe('otwory (E2-08)', () => {
 
     it('ściana krótsza niż otwór domyślny: brak miejsca', () => {
       const b = pusty([1100, 1100]);
-      expect(operacjaDodajOtwor(b, 'S', 'window').ok).toBe(false);
-      expect(operacjaDodajOtwor(b, 'S', 'door').ok).toBe(true);
+      expect(operacjaDodajOtwor(b, 0, 'window').ok).toBe(false);
+      expect(operacjaDodajOtwor(b, 0, 'door').ok).toBe(true);
     });
 
     it('niskie ściany: okno 2,40 m i drzwi 2,10 m — granica wysokości ściany', () => {
-      expect(operacjaDodajOtwor(pusty([5000, 5000], 2400), 'S', 'window').ok).toBe(true);
-      expect(operacjaDodajOtwor(pusty([5000, 5000], 2399), 'S', 'window').ok).toBe(false);
-      expect(operacjaDodajOtwor(pusty([5000, 5000], 2100), 'S', 'door').ok).toBe(true);
-      expect(operacjaDodajOtwor(pusty([5000, 5000], 2099), 'S', 'door').ok).toBe(false);
+      expect(operacjaDodajOtwor(pusty([5000, 5000], 2400), 0, 'window').ok).toBe(true);
+      expect(operacjaDodajOtwor(pusty([5000, 5000], 2399), 0, 'window').ok).toBe(false);
+      expect(operacjaDodajOtwor(pusty([5000, 5000], 2100), 0, 'door').ok).toBe(true);
+      expect(operacjaDodajOtwor(pusty([5000, 5000], 2099), 0, 'door').ok).toBe(false);
     });
 
     it('garaż (2,50 m): okno domyślne mieści się, parapet 1,20 m — nie; brama ze wzorca jest otworem', () => {
       const g = { ...obiektDomyslny('garage', 'garaz-1') } as Budynek;
       expect(g.height).toBe(2500);
-      const op = operacjaDodajOtwor(g, 'N', 'window');
+      const op = operacjaDodajOtwor(g, 2, 'window');
       expect(op.ok).toBe(true);
       const p: Projekt = { ...projektDemo(), objects: [g] };
       const po = ok(p, op.ok ? op.wartosc : (undefined as never));
@@ -193,17 +210,17 @@ describe('otwory (E2-08)', () => {
       expect(scianyDomu(dom(po))[2]?.otwory[0]?.otwor).toMatchObject({
         id: 'drzwi-1',
         kind: 'window',
-        at: 4000,
+        at: 5000,
         width: 1000,
       });
-      // Ściana S nie ma wpisu w pliku, a mimo to jest w wyniku, bez otworów.
-      expect(scianyDomu(dom())[0]).toMatchObject({ strona: 'S', zOtworami: false, otwory: [] });
+      // Ściana 0 (S) nie ma wpisu w pliku, a mimo to jest w wyniku, bez otworów.
+      expect(scianyDomu(dom())[0]).toMatchObject({ bok: 0, zOtworami: false, otwory: [] });
     });
 
     it('zmiana poza ścianą / z nachodzeniem przechodzi operację, ale walidacja ją odrzuca', () => {
       let p = projektDemo();
-      p = ok(p, (operacjaDodajOtwor(dom(p), 'S', 'window') as { wartosc: Operacja }).wartosc);
-      p = ok(p, (operacjaDodajOtwor(dom(p), 'S', 'window') as { wartosc: Operacja }).wartosc);
+      p = ok(p, (operacjaDodajOtwor(dom(p), 0, 'window') as { wartosc: Operacja }).wartosc);
+      p = ok(p, (operacjaDodajOtwor(dom(p), 0, 'window') as { wartosc: Operacja }).wartosc);
       const poza = operacjaZmienOtwor(dom(p), 'okno-2', { at: 9500 });
       const nachodzi = operacjaZmienOtwor(dom(p), 'okno-2', { at: 600 });
       for (const [op, tekst] of [
@@ -225,7 +242,7 @@ describe('otwory (E2-08)', () => {
       wysokosc: fc.integer({ min: 2000, max: 4000 }),
     });
     const krokArb = fc.record({
-      strona: fc.constantFrom(...STRONY_SCIAN),
+      bok: fc.constantFrom(...BOKI_PROSTOKATA),
       rodzaj: fc.constantFrom('window' as const, 'door' as const),
       srodek: fc.option(fc.integer({ min: -2000, max: 22_000 }), { nil: undefined }),
     });
@@ -243,7 +260,7 @@ describe('otwory (E2-08)', () => {
           let p: Projekt = { ...projektDemo(), objects: [b] };
           const idy = new Set<string>();
           for (const k of kroki) {
-            const op = operacjaDodajOtwor(dom(p), k.strona, k.rodzaj, k.srodek);
+            const op = operacjaDodajOtwor(dom(p), k.bok, k.rodzaj, k.srodek);
             if (!op.ok) continue;
             const w = zastosuj(p, op.wartosc, CZAS);
             // Operacja z „ok” zawsze jest poprawna dla schematu.
@@ -255,7 +272,7 @@ describe('otwory (E2-08)', () => {
               idy.add(op.wartosc.opening.id);
               if (k.srodek !== undefined) {
                 const o = op.wartosc.opening;
-                const dl = dlugoscSciany(dom(p).size, k.strona);
+                const dl = dlugoscSciany(dom(p), k.bok);
                 const srodekOtworu = o.at + o.width / 2;
                 const doKlikniecia = Math.abs(srodekOtworu - k.srodek);
                 // Wyśrodkowany w kliknięciu (±5 mm), chyba że dosunięty do narożnika.
@@ -277,7 +294,7 @@ describe('otwory (E2-08)', () => {
             // Flaga dla reguły 3 m / 4 m zgadza się z danymi.
             expect(s.zOtworami).toBe(s.otwory.length > 0);
             expect(s.zOtworami).toBe(
-              (dom(p).walls.find((x) => x.side === s.strona)?.openings.length ?? 0) > 0,
+              (dom(p).walls.find((x) => x.side === s.bok)?.openings.length ?? 0) > 0,
             );
           }
         }),
@@ -288,7 +305,7 @@ describe('otwory (E2-08)', () => {
     it('usuwanie wszystkich otworów ściany po kolei zawsze kończy się flagą false', () => {
       fc.assert(
         fc.property(
-          fc.constantFrom(...STRONY_SCIAN),
+          fc.constantFrom(...BOKI_PROSTOKATA),
           fc.integer({ min: 1, max: 8 }),
           (strona, ile) => {
             let p = projektDemo();
@@ -296,14 +313,62 @@ describe('otwory (E2-08)', () => {
               const op = operacjaDodajOtwor(dom(p), strona, 'window');
               if (op.ok) p = ok(p, op.wartosc);
             }
-            const przed = scianyDomu(dom(p)).find((s) => s.strona === strona);
+            const przed = scianyDomu(dom(p)).find((s) => s.bok === strona);
             for (const { otwor } of przed?.otwory ?? [])
               p = ok(p, operacjaUsunOtwor(dom(p), otwor.id));
-            expect(scianyDomu(dom(p)).find((s) => s.strona === strona)?.zOtworami).toBe(false);
+            expect(scianyDomu(dom(p)).find((s) => s.bok === strona)?.zOtworami).toBe(false);
           },
         ),
         { numRuns: 60 },
       );
+    });
+  });
+
+  describe('obrys wielokątny (E2-11, ADR-020)', () => {
+    const plaski = { type: 'flat' as const, pitch: 0, overhang: 0, windows: [] };
+    const zObrysem = (outline: [number, number][], size: [number, number]): Budynek => ({
+      ...(obiektDomyslny('house', 'dom-1') as Budynek),
+      size,
+      outline,
+      roof: plaski,
+      walls: [],
+    });
+
+    it('nazwy ścian „L”: dwie wschodnie i dwie północne dostają numer (2)', () => {
+      const b = zObrysem(obrysL(12_000, 10_000, 5000, 4000), [12_000, 10_000]);
+      expect(nazwyScian(b, 0)).toEqual([
+        'ściana południowa',
+        'ściana wschodnia (1)',
+        'ściana północna (1)',
+        'ściana wschodnia (2)',
+        'ściana północna (2)',
+        'ściana zachodnia',
+      ]);
+      expect(nazwaSciany(b, 3, 0)).toBe('ściana wschodnia (2)');
+      // Obrót o 90°: ściana 3 patrzy na północ.
+      expect(nazwaSciany({ ...b, rot: 9000 }, 3, 0)).toBe('ściana północna (2)');
+    });
+
+    it('wolneMiejsce na ścianie ukośnej: długość rzeczywista, `at` całkowite', () => {
+      // Trójkąt prostokątny 3 × 3 m: ściana 1 ma √2 · 3000 ≈ 4242,64 mm.
+      const b = zObrysem(
+        [
+          [0, 0],
+          [3000, 0],
+          [0, 3000],
+        ],
+        [3000, 3000],
+      );
+      expect(dlugoscSciany(b, 1)).toBeCloseTo(4242.640687, 5);
+      expect(wolneMiejsce(b, 1, 1200)).toBe(0);
+      expect(wolneMiejsce(b, 1, 1200, 100_000)).toBe(3042);
+      expect(wolneMiejsce(b, 1, 4242)).toBe(0);
+      expect(wolneMiejsce(b, 1, 4243)).toBeNull();
+      const op = operacjaDodajOtwor(b, 1, 'window', 100_000);
+      expect(op.ok && op.wartosc.type === 'setOpening' && op.wartosc.opening.at).toBe(3042);
+      const p: Projekt = { ...projektDemo(), objects: [b] };
+      const po = ok(p, op.ok ? op.wartosc : (undefined as never));
+      expect(scianyDomu(dom(po))[1]?.otwory[0]?.otwor.at).toBe(3042);
     });
   });
 });

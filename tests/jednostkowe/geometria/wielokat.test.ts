@@ -4,12 +4,14 @@ import type { Punkt } from '@/geometria/odcinki';
 import {
   boki,
   czyProsty,
+  czyWielokatWWielokacie,
   dlugosciBokow,
   katyWewnetrzne,
   obwiednia,
   obwod,
   odlegloscOdBrzegu,
   odlegloscWielokatow,
+  odsunWielokat,
   orientacja,
   pole,
   poleZeZnakiem,
@@ -292,5 +294,141 @@ describe('prostokąt obiektu (ADR-004)', () => {
     expect(pole(p)).toBeCloseTo(80_000_000, 3);
     expect(dlugosciBokow(p).map((d) => Math.round(d))).toEqual([10_000, 8000, 10_000, 8000]);
     expect(p[1]?.[0]).toBeCloseTo(1000 + 10_000 * Math.cos(Math.PI / 6), 6);
+  });
+});
+
+const L6: Wielokat = [
+  [0, 0],
+  [12_000, 0],
+  [12_000, 6000],
+  [7000, 6000],
+  [7000, 10_000],
+  [0, 10_000],
+];
+const U8: Wielokat = [
+  [0, 0],
+  [12_000, 0],
+  [12_000, 8000],
+  [8000, 8000],
+  [8000, 4000],
+  [4000, 4000],
+  [4000, 8000],
+  [0, 8000],
+];
+
+describe('odsunWielokat (E2-11, ADR-020)', () => {
+  it('„L” o 500 mm: ostre naroża (także w narożniku wklęsłym), wierzchołki całkowite', () => {
+    expect(odsunWielokat(L6, 500)).toEqual([
+      [-500, -500],
+      [12_500, -500],
+      [12_500, 6500],
+      [7500, 6500],
+      [7500, 10_500],
+      [-500, 10_500],
+    ]);
+  });
+
+  it('o 0 — ten sam wielokąt; obieg zgodny z zegarem — też na zewnątrz', () => {
+    expect(odsunWielokat(L6, 0)).toEqual(L6);
+    const cw = [...L6].reverse();
+    expect(pole(odsunWielokat(cw, 500))).toBe(pole(odsunWielokat(L6, 500)));
+  });
+
+  it('bok k wyniku leży na prostej boku k przesuniętej o d (trójkąt z bokiem ukośnym)', () => {
+    const t: Wielokat = [
+      [0, 0],
+      [4000, 0],
+      [0, 3000],
+    ];
+    const o = odsunWielokat(t, 1000);
+    boki(t).forEach(([a, b], k) => {
+      const p = o[k] as Punkt;
+      const q = o[(k + 1) % o.length] as Punkt;
+      for (const x of [p, q]) {
+        // Odległość ze znakiem od prostej boku (na zewnątrz dodatnia).
+        const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const odl = ((b[1] - a[1]) * (x[0] - a[0]) - (b[0] - a[0]) * (x[1] - a[1])) / dl;
+        expect(odl).toBeCloseTo(1000, 6);
+      }
+    });
+  });
+
+  it('wąskie wcięcie „U” (4 m) przy odsunięciu > 2 m — wynik nie jest prosty', () => {
+    expect(czyProsty(odsunWielokat(U8, 1999))).toBe(true);
+    expect(czyProsty(odsunWielokat(U8, 2001))).toBe(false);
+  });
+
+  it('własność: prostokąt odsunięty o d to prostokąt powiększony o d z każdej strony', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 50_000 }),
+        fc.integer({ min: 1, max: 50_000 }),
+        fc.integer({ min: 0, max: 5000 }),
+        (w, h, d) => {
+          expect(odsunWielokat(prostokat([0, 0], [w, h], 0), d)).toEqual([
+            [0 - d, 0 - d],
+            [w + d, 0 - d],
+            [w + d, h + d],
+            [0 - d, h + d],
+          ]);
+        },
+      ),
+    );
+  });
+});
+
+describe('czyWielokatWWielokacie (E2-11, ADR-020)', () => {
+  const kw = (x: number, y: number, a: number, b = a): Wielokat => [
+    [x, y],
+    [x + a, y],
+    [x + a, y + b],
+    [x, y + b],
+  ];
+
+  it('w środku, na brzegu (styk), poza i częściowo poza', () => {
+    expect(czyWielokatWWielokacie(kw(1000, 1000, 1000), L6)).toBe(true);
+    expect(czyWielokatWWielokacie(kw(0, 0, 1000), L6)).toBe(true);
+    expect(czyWielokatWWielokacie(L6, L6)).toBe(true);
+    expect(czyWielokatWWielokacie(kw(8000, 7000, 1000), L6)).toBe(false);
+    expect(czyWielokatWWielokacie(kw(6000, 5000, 3000), L6)).toBe(false);
+  });
+
+  it('narożniki w ramionach „U”, ale wielokąt przykrywa wcięcie — nie', () => {
+    expect(czyWielokatWWielokacie(kw(1000, 5000, 10_000, 2000), U8)).toBe(false);
+    // Trójkąt w samym wcięciu: wierzchołki na brzegu „U”, boki tylko się stykają — rozstrzyga
+    // środek boku (4000, 8000)–(8000, 8000), który leży poza „U”.
+    const wWycieciu: Wielokat = [
+      [4000, 8000],
+      [6000, 4000],
+      [8000, 8000],
+    ];
+    expect(czyWielokatWWielokacie(wWycieciu, U8)).toBe(false);
+  });
+
+  it('wierzchołek b ściśle wewnątrz a — nie (a większy od b)', () => {
+    expect(czyWielokatWWielokacie(kw(-1000, -1000, 20_000), L6)).toBe(false);
+  });
+
+  it('wielokąt wklęsły w wypukłym i bok a nad wierzchołkiem wklęsłym b', () => {
+    expect(czyWielokatWWielokacie(L6, kw(0, 0, 12_000, 10_000))).toBe(true);
+    // Odcinek (4000, 8000)–(8000, 8000) jest otworem „U”: trójkąt z tym bokiem wychodzi poza.
+    const t: Wielokat = [
+      [3000, 8000],
+      [4000, 8000],
+      [8000, 8000],
+      [9000, 8000],
+      [6000, 2000],
+    ];
+    expect(czyWielokatWWielokacie(t, U8)).toBe(false);
+  });
+
+  it('a zdegenerowany (bok zerowy) nie psuje testu', () => {
+    const z: Wielokat = [
+      [1000, 1000],
+      [1000, 1000],
+      [2000, 1000],
+      [2000, 2000],
+    ];
+    expect(czyWielokatWWielokacie(z, L6)).toBe(true);
   });
 });

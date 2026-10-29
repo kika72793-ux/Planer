@@ -77,6 +77,18 @@ describe('opisyBokow', () => {
     ]);
   });
 
+  it('rzeczownik „ściana” (ADR-020): ten sam algorytm nazw dla ścian budynku', () => {
+    expect(opisyBokow(L, 0, undefined, 'ściana').map((o) => o.nazwa)).toEqual([
+      'ściana południowa',
+      'ściana wschodnia (1)',
+      'ściana północna (1)',
+      'ściana wschodnia (2)',
+      'ściana północna (2)',
+      'ściana zachodnia',
+    ]);
+    expect(opisyBokow(DEMO, 0, 0, 'ściana')[0]?.nazwa).toBe('ściana od drogi');
+  });
+
   it('bok ukośny: kierunek pośredni', () => {
     const trojkat: Wielokat = [
       [0, 0],

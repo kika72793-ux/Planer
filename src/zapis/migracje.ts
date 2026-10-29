@@ -171,6 +171,105 @@ function z5na6(dane: Dane): Dane {
   return { ...dane, schemaVersion: 6 };
 }
 
+/** Strona ściany ze schematów 1–6 → numer boku prostokąta (ADR-020). */
+const BOK_STRONY: Readonly<Record<string, number>> = { S: 0, E: 1, N: 2, W: 3 };
+
+const naBok = (strona: unknown) =>
+  typeof strona === 'string' && strona in BOK_STRONY ? BOK_STRONY[strona] : strona;
+
+/** Liczbowy rozmiar [w, d] albo undefined. */
+function rozmiar7(size: unknown): [number, number] | undefined {
+  if (!Array.isArray(size)) return undefined;
+  const [w, d] = size as unknown[];
+  return typeof w === 'number' && typeof d === 'number' ? [w, d] : undefined;
+}
+
+/**
+ * Otwór na ścianie N lub W: `at` liczony dotąd od narożnika o mniejszej współrzędnej, teraz od
+ * początku boku w obiegu przeciwnym do zegara — `at' = długość − at − width`. Bez liczbowych
+ * danych albo przy wyniku < 0 — bez zmian (odrzuci to walidacja).
+ */
+function otworNa7(otwor: unknown, strona: unknown, size: [number, number] | undefined): unknown {
+  if (!czyObiekt(otwor) || !size || (strona !== 'N' && strona !== 'W')) return otwor;
+  const { at, width } = otwor;
+  if (typeof at !== 'number' || typeof width !== 'number') return otwor;
+  const nowe = (strona === 'N' ? size[0] : size[1]) - at - width;
+  return nowe >= 0 ? { ...otwor, at: nowe } : otwor;
+}
+
+function scianaNa7(sciana: unknown, size: [number, number] | undefined): unknown {
+  if (!czyObiekt(sciana)) return sciana;
+  return {
+    ...sciana,
+    side: naBok(sciana.side),
+    ...(Array.isArray(sciana.openings) && {
+      openings: sciana.openings.map((o: unknown) => otworNa7(o, sciana.side, size)),
+    }),
+  };
+}
+
+const dachNa7 = (roof: unknown) =>
+  czyObiekt(roof) && roof.type === 'shed' ? { ...roof, fall: naBok(roof.fall) } : roof;
+
+function obiektNa7(o: unknown): unknown {
+  if (!czyObiekt(o)) return o;
+  const size = rozmiar7(o.size);
+  return {
+    ...o,
+    ...(o.roof !== undefined && { roof: dachNa7(o.roof) }),
+    ...(Array.isArray(o.walls) && { walls: o.walls.map((s: unknown) => scianaNa7(s, size)) }),
+  };
+}
+
+/**
+ * Wersja 6 → 7 (ADR-020): ściany numerowane bokami obrysu. W obiektach `walls[].side`
+ * S/E/N/W → 0–3, a dla N i W `at` liczony od drugiego końca (`at' = w − at − width` dla N,
+ * `d − at − width` dla W) — otwory zostają w tych samych miejscach. Jednospadowy `fall`
+ * S/E/N/W → 0–3. Historia: `addObject` jak obiekt, `setOpening` — strona i `at` według
+ * obecnego rozmiaru obiektu `objectId` (rozmiaru z chwili operacji plik nie zawiera; obiektu
+ * już nie ma — tylko strona), `setRoof` — `fall`, `batch` — te same reguły wewnątrz.
+ * `outline` nie powstaje.
+ */
+function z6na7(dane: Dane): Dane {
+  const obiekty = dane.objects;
+  const rozmiar = (id: unknown) =>
+    Array.isArray(obiekty)
+      ? rozmiar7(
+          (obiekty.find((o: unknown) => czyObiekt(o) && o.id === id) as Dane | undefined)?.size,
+        )
+      : undefined;
+  const operacjaNa7 = (op: unknown): unknown => {
+    if (!czyObiekt(op)) return op;
+    switch (op.type) {
+      case 'addObject':
+        return { ...op, object: obiektNa7(op.object) };
+      case 'setOpening':
+        return {
+          ...op,
+          side: naBok(op.side),
+          opening: otworNa7(op.opening, op.side, rozmiar(op.objectId)),
+        };
+      case 'setRoof':
+        return { ...op, roof: dachNa7(op.roof) };
+      case 'batch':
+        return Array.isArray(op.ops) ? { ...op, ops: op.ops.map(operacjaNa7) } : op;
+      default:
+        return op;
+    }
+  };
+  const historia = dane.history;
+  return {
+    ...dane,
+    schemaVersion: 7,
+    ...(Array.isArray(obiekty) && { objects: obiekty.map(obiektNa7) }),
+    ...(Array.isArray(historia) && {
+      history: historia.map((wpis: unknown) =>
+        czyObiekt(wpis) ? { ...wpis, op: operacjaNa7(wpis.op) } : wpis,
+      ),
+    }),
+  };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -178,6 +277,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   3: z3na4,
   4: z4na5,
   5: z5na6,
+  6: z6na7,
 };
 
 export interface WynikMigracji {

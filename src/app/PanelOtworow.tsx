@@ -1,14 +1,14 @@
 import { useId, useState } from 'react';
 import type { Budynek } from '@/projekt/obiekty';
 import {
-  nazwaSciany,
+  nazwyScian,
   operacjaDodajOtwor,
   operacjaUsunOtwor,
   operacjaZmienOtwor,
   type RodzajOtworu,
 } from '@/projekt/otwory';
-import type { Operacja, Otwor, StronaSciany } from '@/projekt/schemat';
-import { scianyDomu, STRONY_SCIAN } from '@/projekt/sciany';
+import type { Operacja, Otwor } from '@/projekt/schemat';
+import { scianyDomu } from '@/projekt/sciany';
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import type { SetneStopnia } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
@@ -35,7 +35,7 @@ export function PanelOtworow({
 }) {
   const magazyn = useMagazyn();
   /** Powód odrzucenia dodania — przy ścianie, której dotyczy. */
-  const [bledy, ustawBledy] = useState<Partial<Record<StronaSciany, string>>>({});
+  const [bledy, ustawBledy] = useState<Partial<Record<number, string>>>({});
   const wykonaj = (op: Wynik<Operacja> | Operacja): string | null => {
     const w = 'ok' in op ? op : { ok: true as const, wartosc: op };
     if (!w.ok) return w.blad;
@@ -45,6 +45,7 @@ export function PanelOtworow({
     return wynik.ok ? null : opisBledu(wynik.blad);
   };
   const sciany = scianyDomu(budynek);
+  const nazwy = nazwyScian(budynek, north);
 
   return (
     <section aria-label="Ściany i otwory" className="mt-3 rounded border border-stone-200 p-2">
@@ -70,24 +71,24 @@ export function PanelOtworow({
         </p>
       )}
       <ol className="flex flex-col gap-2">
-        {STRONY_SCIAN.map((strona) => {
-          const sciana = sciany.find((s) => s.strona === strona);
-          const nazwa = nazwaSciany(budynek, strona, north);
+        {sciany.map((sciana) => {
+          const bok = sciana.bok;
+          const nazwa = nazwy[bok] ?? `ściana ${bok}`;
           return (
             <li
-              key={strona}
+              key={bok}
               className="rounded border border-stone-100 p-2"
-              data-testid={`sciana-${strona}`}
+              data-testid={`sciana-${bok}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-1">
                 <span className="text-sm">
                   {nazwa}{' '}
                   <span
                     className="text-xs text-stone-500"
-                    data-testid={`flaga-${strona}`}
-                    data-z-otworami={sciana?.zOtworami ? 'true' : 'false'}
+                    data-testid={`flaga-${bok}`}
+                    data-z-otworami={sciana.zOtworami ? 'true' : 'false'}
                   >
-                    · {sciana?.zOtworami ? 'z otworami' : 'bez otworów'}
+                    · {sciana.zOtworami ? 'z otworami' : 'bez otworów'}
                   </span>
                 </span>
                 <span className="flex gap-1">
@@ -98,8 +99,8 @@ export function PanelOtworow({
                       aria-label={`Dodaj ${NAZWA[r]} — ${nazwa}`}
                       className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100"
                       onClick={() => {
-                        const blad = wykonaj(operacjaDodajOtwor(budynek, strona, r));
-                        ustawBledy((b) => ({ ...b, [strona]: blad ?? undefined }));
+                        const blad = wykonaj(operacjaDodajOtwor(budynek, bok, r));
+                        ustawBledy((b) => ({ ...b, [bok]: blad ?? undefined }));
                       }}
                     >
                       + {NAZWA[r]}
@@ -107,12 +108,12 @@ export function PanelOtworow({
                   ))}
                 </span>
               </div>
-              {bledy[strona] && (
+              {bledy[bok] && (
                 <p role="alert" className="text-xs text-red-700">
-                  {bledy[strona]}
+                  {bledy[bok]}
                 </p>
               )}
-              {sciana?.otwory.map(({ otwor }) => (
+              {sciana.otwory.map(({ otwor }) => (
                 <WierszOtworu
                   key={otwor.id}
                   otwor={otwor}

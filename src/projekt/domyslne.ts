@@ -41,7 +41,7 @@ const DOMYSLNE: Domyslne = {
     rot: 0,
     size: [3000, 4000],
     height: 2500,
-    roof: bezOkien({ type: 'shed', fall: 'N', pitch: 1000, overhang: 200 }),
+    roof: bezOkien({ type: 'shed', fall: 2, pitch: 1000, overhang: 200 }),
     walls: [],
   }),
   carport: (id, [x, y]) => ({

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -35,19 +35,19 @@
       },
       "walls": [
         {
-          "side": "N",
+          "side": 2,
           "openings": [
             {
               "id": "drzwi-1",
               "kind": "door",
-              "at": 4000,
+              "at": 5000,
               "width": 1000,
               "height": 2100
             }
           ]
         },
         {
-          "side": "E",
+          "side": 1,
           "openings": []
         }
       ]

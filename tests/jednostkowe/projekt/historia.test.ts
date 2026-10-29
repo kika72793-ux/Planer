@@ -10,6 +10,7 @@ import {
   wykonaj,
   type StanHistorii,
 } from '@/projekt/historia';
+import { obrysL } from '@/projekt/obrys';
 import { ProjektSchemat } from '@/projekt/schemat';
 import { pierwszyDom } from '../pomocnicze';
 
@@ -38,7 +39,7 @@ const operacja = fc.oneof(
     roof: fc
       .oneof(
         fc.record({ type: fc.constantFrom('flat', 'hip') }),
-        fc.record({ type: fc.constant('shed'), fall: fc.constantFrom('N', 'E', 'S', 'W') }),
+        fc.record({ type: fc.constant('shed'), fall: fc.integer({ min: 0, max: 6 }) }),
         fc.record({ type: fc.constant('gable'), ridge: fc.constantFrom('x', 'y') }),
       )
       .chain((r) =>
@@ -68,7 +69,7 @@ const operacja = fc.oneof(
   fc.record({
     type: fc.constant('setOpening'),
     objectId: id,
-    side: fc.constantFrom('N', 'E', 'S', 'W'),
+    side: fc.integer({ min: 0, max: 6 }),
     opening: fc.record({
       id: fc.constantFrom('okno-1', 'okno-2', 'drzwi-1'),
       kind: fc.constantFrom('window', 'door'),
@@ -123,6 +124,23 @@ const operacja = fc.oneof(
     type: fc.constant('setVertex'),
     index: fc.integer({ min: 0, max: 5 }),
     point: fc.tuple(mm, mm),
+  }),
+  // E2-11: obrys „L”, powrót do prostokąta i obrys niepoprawny (zgodnie z ruchem zegara).
+  fc.record({
+    type: fc.constant('setOutline'),
+    id,
+    outline: fc.oneof(
+      fc.constant(null),
+      fc
+        .tuple(dodatnie, dodatnie, dodatnie, dodatnie)
+        .filter(([w, d, a, b]) => a < w && b < d)
+        .map(([w, d, a, b]) => obrysL(w, d, a, b)),
+      fc.constant([
+        [0, 0],
+        [0, 1000],
+        [1000, 0],
+      ]),
+    ),
   }),
   // Śmieci: nieznany typ, ułamkowe milimetry.
   fc.record({ type: fc.constant('teleport'), id }),

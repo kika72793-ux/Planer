@@ -17,6 +17,7 @@ import {
   rzutObiektu,
   type TypObiektu,
 } from '@/projekt/obiekty';
+import { obrysL } from '@/projekt/obrys';
 import { zastosuj } from '@/projekt/operacje';
 import { wczytajTekst } from '@/zapis/plik';
 import { ObiektSchemat, opiszBledy, type Projekt } from '@/projekt/schemat';
@@ -270,7 +271,7 @@ describe('operacje na obiektach różnych typów', () => {
       {
         type: 'setOpening',
         objectId: 'x',
-        side: 'S',
+        side: 0,
         opening: { id: 'o', kind: 'door', at: 0, width: 900 },
       },
       /nie ma ścian/,
@@ -309,7 +310,7 @@ describe('operacje na obiektach różnych typów', () => {
     p = ok(p, {
       type: 'setOpening',
       objectId: 'g',
-      side: 'S',
+      side: 0,
       opening: { id: 'brama-g', kind: 'door', at: 250, width: 2500, height: 2125 },
     });
     p = ok(p, { type: 'setHeight', id: 'g', height: 2600 });
@@ -321,7 +322,7 @@ describe('operacje na obiektach różnych typów', () => {
       {
         type: 'setOpening',
         objectId: 'g',
-        side: 'S',
+        side: 0,
         opening: { id: 'brama-g', kind: 'door', at: 1000, width: 2500 },
       },
       CZAS,
@@ -432,5 +433,42 @@ describe('operacje na obiektach różnych typów', () => {
     expect(ok(p, { type: 'resize', id: 's', size: [1500, 1500] }).objects[1]).toMatchObject({
       size: [1500, 1500],
     });
+  });
+});
+
+describe('rzut, pole i zabudowa budynku „L” (E2-11, ADR-020)', () => {
+  const domL = (rot: number) => ({
+    ...(obiektDomyslny('house', 'dom-1', [2000, 3000]) as ObiektProstokatny & { type: 'house' }),
+    rot,
+    size: [12_000, 10_000] as [number, number],
+    outline: obrysL(12_000, 10_000, 5000, 4000),
+    roof: { type: 'flat' as const, pitch: 0, overhang: 0, windows: [] },
+  });
+
+  it('rzut = obrys w układzie działki (rot 0 i 9000), środek obwiedni bez zmian', () => {
+    expect(rzutObiektu(domL(0))).toEqual([
+      [2000, 3000],
+      [14_000, 3000],
+      [14_000, 9000],
+      [9000, 9000],
+      [9000, 13_000],
+      [2000, 13_000],
+    ]);
+    expect(rzutObiektu(domL(9000))).toEqual([
+      [2000, 3000],
+      [2000, 15_000],
+      [-4000, 15_000],
+      [-4000, 10_000],
+      [-8000, 10_000],
+      [-8000, 3000],
+    ]);
+    expect(srodekObiektu(domL(0))).toEqual([8000, 8000]);
+  });
+
+  it('pole i powierzchnia zabudowy: 120 − 20 = 100 m²', () => {
+    expect(poleRzutu(domL(0))).toBe(100_000_000);
+    expect(powierzchniaZabudowyObiektu(domL(3000))).toBe(100_000_000);
+    const p: Projekt = { ...projektDemo(), objects: [domL(0)] };
+    expect(powierzchniaZabudowy(p)).toBe(100_000_000);
   });
 });

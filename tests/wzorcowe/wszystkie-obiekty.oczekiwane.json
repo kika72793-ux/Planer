@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -41,23 +41,23 @@
       },
       "walls": [
         {
-          "side": "N",
+          "side": 2,
           "openings": [
             {
               "id": "drzwi-1",
               "kind": "door",
-              "at": 4000,
+              "at": 5000,
               "width": 1000,
               "height": 2100
             }
           ]
         },
         {
-          "side": "E",
+          "side": 1,
           "openings": []
         },
         {
-          "side": "S",
+          "side": 0,
           "openings": [
             {
               "id": "okno-s1",
@@ -86,7 +86,7 @@
       },
       "walls": [
         {
-          "side": "S",
+          "side": 0,
           "openings": [
             {
               "id": "brama-garazowa",
@@ -108,7 +108,7 @@
       "height": 2500,
       "roof": {
         "type": "shed",
-        "fall": "N",
+        "fall": 2,
         "pitch": 1000,
         "overhang": 200,
         "windows": []

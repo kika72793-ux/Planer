@@ -2,7 +2,8 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { iloczynWektorowy, odlegloscPunktow, type Punkt } from '@/geometria/odcinki';
 import { odlegloscOdBrzegu, orientacja, pole, polozeniePunktu } from '@/geometria/wielokat';
-import { obrysOkapu, polacieDachu, polacOkna } from '@/projekt/dach';
+import { bledyDachu, obrysOkapu, polacieDachu, polacOkna } from '@/projekt/dach';
+import { obrysL } from '@/projekt/obrys';
 import { projektDemo } from '@/projekt/demo';
 import { zastosuj } from '@/projekt/operacje';
 import type { Dach, Dom } from '@/projekt/schemat';
@@ -65,7 +66,7 @@ describe('połacie', () => {
 
   it('dwuspadowy z kalenicą wzdłuż x: połacie S i N, kalenica w połowie głębokości', () => {
     const p = polacieDachu(dach({ type: 'gable', ridge: 'x' }, [12_000, 8000]));
-    expect(p.map((x) => x.spadek)).toEqual(['S', 'N']);
+    expect(p.map((x) => x.spadek)).toEqual([0, 2]);
     expect(p[0]?.naDzialce).toEqual([
       [0, 0],
       [12_000, 0],
@@ -82,18 +83,18 @@ describe('połacie', () => {
   it('dwuspadowy z kalenicą wzdłuż y: połacie W i E', () => {
     const p = polacieDachu(dach({ type: 'gable', ridge: 'y' }));
     expect(p.map((x) => [x.id, x.spadek])).toEqual([
-      ['dom-1/dach-W', 'W'],
-      ['dom-1/dach-E', 'E'],
+      ['dom-1/dach-3', 3],
+      ['dom-1/dach-1', 1],
     ]);
   });
 
   it('czterospadowy 12 × 8 m: dwa trapezy, dwa trójkąty, kalenica 4 m wzdłuż x', () => {
     const p = polacieDachu(dach({ type: 'hip' }, [12_000, 8000]));
     expect(p.map((x) => [x.spadek, x.lokalnie.length])).toEqual([
-      ['S', 4],
-      ['E', 3],
-      ['N', 4],
-      ['W', 3],
+      [0, 4],
+      [1, 3],
+      [2, 4],
+      [3, 3],
     ]);
     expect(p[0]?.lokalnie).toEqual([
       [0, 0],
@@ -106,10 +107,10 @@ describe('połacie', () => {
   it('czterospadowy 8 × 12 m: kalenica wzdłuż y (trójkąty S i N)', () => {
     const p = polacieDachu(dach({ type: 'hip' }, [8000, 12_000]));
     expect(p.map((x) => [x.spadek, x.lokalnie.length])).toEqual([
-      ['S', 3],
-      ['E', 4],
-      ['N', 3],
-      ['W', 4],
+      [0, 3],
+      [1, 4],
+      [2, 3],
+      [3, 4],
     ]);
   });
 
@@ -120,8 +121,8 @@ describe('połacie', () => {
   });
 
   it('jednospadowy: jedna połać, okap po stronie spadku; płaski — bez spadku', () => {
-    const [s] = polacieDachu(dach({ type: 'shed', fall: 'E', overhang: 300 } as Dach));
-    expect(s?.spadek).toBe('E');
+    const [s] = polacieDachu(dach({ type: 'shed', fall: 1, overhang: 300 } as Dach));
+    expect(s?.spadek).toBe(1);
     expect(s?.kierunekSpadku).toEqual([1, 0]);
     expect(s?.okap).toEqual([
       [10_300, -300],
@@ -140,7 +141,7 @@ describe('połacie', () => {
     const dachy = fc.oneof(
       fc.constant({ type: 'flat' as const }),
       fc.constant({ type: 'hip' as const }),
-      fc.constantFrom('N', 'E', 'S', 'W').map((fall) => ({ type: 'shed' as const, fall })),
+      fc.constantFrom(0, 1, 2, 3).map((fall) => ({ type: 'shed' as const, fall })),
       fc.constantFrom('x', 'y').map((ridge) => ({ type: 'gable' as const, ridge })),
     );
     fc.assert(
@@ -198,7 +199,7 @@ describe('okna dachowe — kryterium: połać okna jest wyznaczalna (reguła 4 m
   it('okno na połaci S dachu dwuspadowego (demo): spadek S, okap połaci, kierunek w układzie działki', () => {
     const d = demo({ roof: { ...demo().roof, windows: [okno('okno-d1', [2000, 1000])] } });
     const p = polacOkna(d, 'okno-d1');
-    expect(p?.spadek).toBe('S');
+    expect(p?.spadek).toBe(0);
     expect(p?.okap).toEqual([
       [4900, 11_500],
       [15_900, 11_500],
@@ -210,7 +211,7 @@ describe('okna dachowe — kryterium: połać okna jest wyznaczalna (reguła 4 m
 
   it('okno na połaci N; okno w trójkącie W dachu czterospadowego; świetlik na dachu płaskim', () => {
     const n = demo({ roof: { ...demo().roof, windows: [okno('o', [2000, 7000])] } });
-    expect(polacOkna(n, 'o')?.spadek).toBe('N');
+    expect(polacOkna(n, 'o')?.spadek).toBe(2);
     const hip = demo({
       size: [12_000, 8000],
       roof: {
@@ -220,7 +221,7 @@ describe('okna dachowe — kryterium: połać okna jest wyznaczalna (reguła 4 m
         windows: [okno('o', [500, 3500], [600, 1000])],
       },
     });
-    expect(polacOkna(hip, 'o')?.spadek).toBe('W');
+    expect(polacOkna(hip, 'o')?.spadek).toBe(3);
     const plaski = demo({
       roof: { type: 'flat', pitch: 0, overhang: 0, windows: [okno('o', [1000, 1000])] },
     });
@@ -229,12 +230,12 @@ describe('okna dachowe — kryterium: połać okna jest wyznaczalna (reguła 4 m
   });
 
   it.each([
-    ['dwuspadowy, kalenica y', { type: 'gable', ridge: 'y' }, [10_000, 10_000], [1000, 4000], 'W'],
-    ['dwuspadowy, kalenica y', { type: 'gable', ridge: 'y' }, [10_000, 10_000], [8000, 4000], 'E'],
-    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [500, 5000], 'W'],
-    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [6500, 5000], 'E'],
-    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [3600, 300], 'S'],
-    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [3600, 10_500], 'N'],
+    ['dwuspadowy, kalenica y', { type: 'gable', ridge: 'y' }, [10_000, 10_000], [1000, 4000], 3],
+    ['dwuspadowy, kalenica y', { type: 'gable', ridge: 'y' }, [10_000, 10_000], [8000, 4000], 1],
+    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [500, 5000], 3],
+    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [6500, 5000], 1],
+    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [3600, 300], 0],
+    ['czterospadowy 8 × 12 m', { type: 'hip' }, [8000, 12_000], [3600, 10_500], 2],
   ] as const)(
     'okno na połaci: %s (%j), rozmiar %j, okno przy %j → %s',
     (_, roof, size, pos, strona) => {
@@ -319,5 +320,119 @@ describe('okna dachowe — kryterium: połać okna jest wyznaczalna (reguła 4 m
       CZAS,
     );
     expect(!hip.ok && hip.blad.komunikaty.join('; ')).toMatch(/dwóch połaciach/);
+  });
+});
+
+describe('dach budynku z obrysem wielokątnym (E2-11, ADR-020)', () => {
+  /** „L” 12 × 10 m z wycięciem 5 × 4 m w narożniku (w, d), dom w (0, 0). */
+  const domL = (roof: Partial<Dach> & Pick<Dach, 'type'>, rot = 0): Dom =>
+    demo({
+      pos: [0, 0],
+      rot,
+      size: [12_000, 10_000],
+      outline: obrysL(12_000, 10_000, 5000, 4000),
+      walls: [],
+      roof: { pitch: 1000, overhang: 500, windows: [], ...roof } as Dach,
+    });
+  /** „U” 12 × 8 m z wcięciem 4 × 4 m pośrodku górnego boku. */
+  const U: [number, number][] = [
+    [0, 0],
+    [12_000, 0],
+    [12_000, 8000],
+    [8000, 8000],
+    [8000, 4000],
+    [4000, 4000],
+    [4000, 8000],
+    [0, 8000],
+  ];
+  const domU = (roof: Partial<Dach> & Pick<Dach, 'type'>): Dom =>
+    demo({
+      pos: [0, 0],
+      size: [12_000, 8000],
+      outline: U,
+      walls: [],
+      roof: { pitch: 0, overhang: 0, windows: [], ...roof } as Dach,
+    });
+
+  it('okap „L”: obrys odsunięty o 500 mm z ostrymi narożami, bok k okapu przy ścianie k', () => {
+    expect(obrysOkapu(domL({ type: 'flat' }))).toEqual([
+      [-500, -500],
+      [12_500, -500],
+      [12_500, 6500],
+      [7500, 6500],
+      [7500, 10_500],
+      [-500, 10_500],
+    ]);
+  });
+
+  it('połać płaska i jednospadowa „L” = cały okap (wklęsły); okap dolny = bok `fall` okapu', () => {
+    const [plaska] = polacieDachu(domL({ type: 'flat' }));
+    expect(plaska).toMatchObject({ id: 'dom-1/dach', spadek: null });
+    expect(plaska?.lokalnie).toHaveLength(6);
+    expect(pole(plaska?.lokalnie ?? [])).toBe(13_000 * 11_000 - 5000 * 4000);
+    const [jedno] = polacieDachu(domL({ type: 'shed', fall: 4 } as Dach));
+    expect(jedno).toMatchObject({ id: 'dom-1/dach-4', spadek: 4, kierunekSpadku: [0, 1] });
+    expect(jedno?.okap).toEqual([
+      [7500, 10_500],
+      [-500, 10_500],
+    ]);
+    // Obrót o 90°: ściana 4 patrzy na zachód.
+    expect(polacieDachu(domL({ type: 'shed', fall: 4 } as Dach, 9000))[0]?.kierunekSpadku).toEqual([
+      -1, 0,
+    ]);
+    expect(bledyDachu(domL({ type: 'shed', fall: 4 } as Dach))).toEqual([]);
+  });
+
+  it('dwuspadowy i czterospadowy na „L” — błąd z prośbą o dach płaski albo jednospadowy', () => {
+    for (const roof of [{ type: 'gable', ridge: 'x' }, { type: 'hip' }] as const) {
+      expect(bledyDachu(domL(roof)).map((b) => [b.sciezka, b.komunikat])).toEqual([
+        [
+          ['roof', 'type'],
+          'Dach dwuspadowy i czterospadowy — tylko dla obrysu prostokątnego; wybierz płaski albo jednospadowy',
+        ],
+      ]);
+    }
+  });
+
+  it('jednospadowy w stronę ściany wewnętrznej (2, 3) albo nieistniejącej (6) — błąd', () => {
+    for (const fall of [2, 3]) {
+      expect(bledyDachu(domL({ type: 'shed', fall } as Dach))).toEqual([
+        {
+          sciezka: ['roof', 'fall'],
+          komunikat: 'Dach jednospadowy musi opadać w stronę ściany zewnętrznej',
+        },
+      ]);
+    }
+    for (const fall of [0, 1, 4, 5]) {
+      expect(bledyDachu(domL({ type: 'shed', fall } as Dach))).toEqual([]);
+    }
+    expect(bledyDachu(domL({ type: 'shed', fall: 6 } as Dach))[0]?.komunikat).toBe(
+      'Nie ma ściany 6 (liczba ścian budynku: 6)',
+    );
+  });
+
+  it('okap za duży dla wąskiego wcięcia „U” (4 m < 2 × 2,5 m) — błąd; 1,5 m — dobrze', () => {
+    expect(bledyDachu(domU({ type: 'flat', overhang: 2500 }))).toEqual([
+      { sciezka: ['roof', 'overhang'], komunikat: 'Okap za duży dla kształtu budynku' },
+    ]);
+    expect(bledyDachu(domU({ type: 'flat', overhang: 1500 }))).toEqual([]);
+  });
+
+  it('okno dachowe: w ramieniu „L” leży na połaci; nad wycięciem „U” (narożniki w ramionach) — poza dachem', () => {
+    const l = domL({
+      type: 'shed',
+      fall: 0,
+      windows: [okno('o', [1000, 7000], [5000, 2000])],
+    } as Dach);
+    expect(polacOkna(l, 'o')?.spadek).toBe(0);
+    expect(bledyDachu(l)).toEqual([]);
+    const wWycieciu = domL({ type: 'flat', windows: [okno('o', [8000, 7000], [1000, 1000])] });
+    expect(bledyDachu(wWycieciu)[0]?.komunikat).toMatch(/wychodzi poza dach/);
+    // Wszystkie narożniki okna leżą w ramionach „U”, ale okno przykrywa wcięcie.
+    const u = domU({ type: 'flat', windows: [okno('o', [1000, 5000], [10_000, 2000])] });
+    expect(polacOkna(u, 'o')).toBeNull();
+    expect(bledyDachu(u)).toEqual([
+      { sciezka: ['roof', 'windows', 0], komunikat: 'Okno dachowe „o” wychodzi poza dach' },
+    ]);
   });
 });

@@ -37,7 +37,7 @@ import {
   type ObiektProstokatny,
   type TypObiektu,
 } from '@/projekt/obiekty';
-import type { Obiekt, Operacja, StronaSciany, WymiarReczny } from '@/projekt/schemat';
+import type { Obiekt, Operacja, WymiarReczny } from '@/projekt/schemat';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
 import { formatujKat, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
 import {
@@ -105,10 +105,10 @@ export interface WlasciwosciRzutu {
    */
   dodawanieWymiaru?: { naDodaj: (a: Punkt, b: Punkt) => void } | null;
   /**
-   * Dodawanie otworu kliknięciem w ścianę zaznaczonego budynku (E2-08): strona ściany
-   * i odległość klikniętego miejsca od jej początku (mm).
+   * Dodawanie otworu kliknięciem w ścianę zaznaczonego budynku (E2-08): numer boku ściany
+   * (null — kliknięcie poza ścianami) i odległość klikniętego miejsca od jej początku (mm).
    */
-  dodawanieOtworu?: { naKlik: (strona: StronaSciany | null, t: number) => void } | null;
+  dodawanieOtworu?: { naKlik: (bok: number | null, t: number) => void } | null;
 }
 
 /** Promień przyciągania do narożników i krawędzi (px ekranu). */
@@ -1215,7 +1215,7 @@ export function Rzut({
           swiat,
           TOLERANCJA_PRZYCIAGANIA / kamera.skala,
         );
-        dodawanieOtworu.naKlik(trafiona?.strona ?? null, trafiona?.t ?? 0);
+        dodawanieOtworu.naKlik(trafiona?.bok ?? null, trafiona?.t ?? 0);
       }
       return;
     }

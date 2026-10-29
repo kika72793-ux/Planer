@@ -1,6 +1,8 @@
 import type { Punkt } from '@/geometria/odcinki';
-import { prostokat } from '@/geometria/wielokat';
+import { pole, prostokat } from '@/geometria/wielokat';
+import { obrysLokalny } from './obrys';
 import type { Obiekt, Projekt } from './schemat';
+import { ukladDomu } from './sciany';
 
 /**
  * Rodzaje obiektów (E2-03, ADR-014): co obiekt ma (położenie, wysokość, dach, ściany), jego
@@ -76,11 +78,13 @@ export const BOKI_KOLA = 64;
 
 /**
  * Rzut obiektu na teren w układzie działki (mm) — wielokąt zamknięty, obieg przeciwny do
- * ruchu wskazówek zegara: prostokąt `size` w `pos` z obrotem `rot`; koło — wielokąt foremny
+ * ruchu wskazówek zegara: prostokąt `size` w `pos` z obrotem `rot`; budynek z obrysem
+ * wielokątnym — obrys (ADR-020; wierzchołek k — początek ściany k); koło — wielokąt foremny
  * o BOKI_KOLA bokach opisany na kole (rzut z zapasem, nigdy mniejszy). Ogrodzenie nie ma
  * rzutu-wielokąta — jego linię daje `liniaOgrodzenia`.
  */
 export function rzutObiektu(o: ObiektProstokatny): Punkt[] {
+  if ('outline' in o && o.outline) return obrysLokalny(o).map(ukladDomu(o).naDzialke);
   const naroza = prostokat(o.pos, o.size, o.rot);
   if (!czyOkragly(o)) return naroza;
   const srodek = srodekObiektu(o);
@@ -92,7 +96,10 @@ export function rzutObiektu(o: ObiektProstokatny): Punkt[] {
   });
 }
 
-/** Środek prostokąta `size` obiektu (dla koła — środek koła) w układzie działki. */
+/**
+ * Środek prostokąta `size` obiektu (dla koła — środek koła, dla obrysu wielokątnego — środek
+ * obwiedni) w układzie działki.
+ */
 export function srodekObiektu(o: ObiektProstokatny): Punkt {
   const [a, , c] = prostokat(o.pos, o.size, o.rot) as [Punkt, Punkt, Punkt, Punkt];
   return [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
@@ -103,9 +110,10 @@ export function liniaOgrodzenia(o: ObiektTypu<'fence'>): Punkt[] {
   return o.points.map(([x, y]) => [x, y]);
 }
 
-/** Pole rzutu obiektu (mm²): prostokąt dokładnie, koło jako π r², ogrodzenie 0. */
+/** Pole rzutu obiektu (mm²): prostokąt i obrys wielokątny dokładnie, koło jako π r², ogrodzenie 0. */
 export function poleRzutu(o: Obiekt): number {
   if (!maPolozenie(o)) return 0;
+  if ('outline' in o && o.outline) return pole(obrysLokalny(o));
   if (czyOkragly(o)) return (Math.PI * o.size[0] * o.size[0]) / 4;
   return o.size[0] * o.size[1];
 }

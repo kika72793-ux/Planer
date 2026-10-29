@@ -1,8 +1,8 @@
-import { azymut, kierunek, przymiotnikKierunku } from '@/geometria/kierunki';
-import { formatujM, type Mm, type SetneStopnia } from '@/wspolne/jednostki';
+import { opisyBokow } from '@/geometria/kierunki';
+import { formatujM, TOLERANCJA_OBLICZEN, type Mm, type SetneStopnia } from '@/wspolne/jednostki';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import type { Budynek } from './obiekty';
-import type { Operacja, Otwor, StronaSciany } from './schemat';
+import type { Operacja, Otwor } from './schemat';
 import { dlugoscSciany, scianyDomu } from './sciany';
 
 /**
@@ -33,27 +33,29 @@ export function noweIdOtworu(b: Budynek, rodzaj: RodzajOtworu): string {
 }
 
 /** Otwory na ścianie (bez pominiętego id), posortowane od narożnika. */
-function otworyNaScianie(b: Budynek, strona: StronaSciany, pomin?: string): Otwor[] {
-  return [...(b.walls.find((s) => s.side === strona)?.openings ?? [])]
+function otworyNaScianie(b: Budynek, bok: number, pomin?: string): Otwor[] {
+  return [...(b.walls.find((s) => s.side === bok)?.openings ?? [])]
     .filter((o) => o.id !== pomin)
     .sort((x, y) => x.at - y.at);
 }
 
 /**
- * Położenie otworu o szerokości `szer` na ścianie: przy `srodek` — wyśrodkowany na nim
- * (zaokrąglony do 1 cm i dosunięty do ściany), inaczej pierwsze wolne miejsce od narożnika.
+ * Położenie otworu o szerokości `szer` na ścianie `bok`: przy `srodek` — wyśrodkowany na nim
+ * (zaokrąglony do 1 cm i dosunięty do ściany), inaczej pierwsze wolne miejsce od początku
+ * ściany. Długość ściany ukośnej jest rzeczywista — `at` zostaje całkowite (ADR-020).
  * null — brak miejsca.
  */
 export function wolneMiejsce(
   b: Budynek,
-  strona: StronaSciany,
+  bok: number,
   szer: Mm,
   srodek?: number,
   pomin?: string,
 ): Mm | null {
-  const dl = dlugoscSciany(b.size, strona);
+  // Ostatnie całkowite `at`, przy którym otwór mieści się na ścianie.
+  const dl = Math.floor(dlugoscSciany(b, bok) + TOLERANCJA_OBLICZEN);
   if (szer > dl) return null;
-  const otwory = otworyNaScianie(b, strona, pomin);
+  const otwory = otworyNaScianie(b, bok, pomin);
   const wolne = (at: Mm) => otwory.every((o) => at + szer <= o.at || at >= o.at + o.width);
   if (srodek !== undefined) {
     const at = Math.min(Math.max(Math.round((srodek - szer / 2) / 10) * 10, 0), dl - szer) + 0;
@@ -68,7 +70,7 @@ export function wolneMiejsce(
 /** Dodanie okna lub drzwi z wartościami domyślnymi (`srodek` — kliknięte miejsce na ścianie). */
 export function operacjaDodajOtwor(
   b: Budynek,
-  strona: StronaSciany,
+  bok: number,
   rodzaj: RodzajOtworu,
   srodek?: number,
 ): Wynik<Operacja> {
@@ -78,7 +80,7 @@ export function operacjaDodajOtwor(
       `Ściana ma ${formatujM(b.height)} — za niska na ${rodzaj === 'door' ? 'drzwi' : 'okno'} domyślne`,
     );
   }
-  const at = wolneMiejsce(b, strona, d.width, srodek);
+  const at = wolneMiejsce(b, bok, d.width, srodek);
   if (at === null) {
     return porazka(
       srodek === undefined
@@ -89,7 +91,7 @@ export function operacjaDodajOtwor(
   return sukces({
     type: 'setOpening',
     objectId: b.id,
-    side: strona,
+    side: bok,
     opening: { id: noweIdOtworu(b, rodzaj), kind: rodzaj, at, ...d },
   });
 }
@@ -117,9 +119,16 @@ export const operacjaUsunOtwor = (b: Budynek, idOtworu: string): Operacja => ({
   openingId: idOtworu,
 });
 
-/** Nazwa ściany dla użytkownika: „ściana S (południowa)” — kierunek geograficzny normalnej. */
-export function nazwaSciany(b: Budynek, strona: StronaSciany, north: SetneStopnia): string {
-  const s = scianyDomu(b).find((x) => x.strona === strona);
-  if (!s) return `ściana ${strona}`;
-  return `ściana ${strona} (${przymiotnikKierunku(kierunek(azymut(s.normalna, north)))})`;
+/**
+ * Nazwa ściany dla użytkownika z kierunku geograficznego normalnej zewnętrznej (ADR-020, jak
+ * boki granicy): „ściana południowa”, przy kilku w tym samym kierunku „ściana południowa (2)”.
+ */
+export function nazwaSciany(b: Budynek, bok: number, north: SetneStopnia): string {
+  return nazwyScian(b, north)[bok] ?? `ściana ${bok}`;
+}
+
+/** Nazwy wszystkich ścian budynku w kolejności boków (jak `nazwaSciany`). */
+export function nazwyScian(b: Budynek, north: SetneStopnia): string[] {
+  const obrys = scianyDomu(b).map((s) => s.od);
+  return opisyBokow(obrys, north, undefined, 'ściana').map((o) => o.nazwa);
 }

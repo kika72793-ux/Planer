@@ -37,6 +37,20 @@ przed publikacją; kod nie zależy od hostingu.
 
 ### 2026-10-29 · E2-11 Obrys domu wielokątny — 🟡 plan
 
+**Krok 1–3 (rdzeń, inzynier-geometrii) — zrobione.** `obrys.ts`, schemat 7, `sciany.ts`
+(n ścian), `dach.ts` (okap z odsunięcia, okna dachowe zawieraniem wielokąta), migracja
+`z6na7`, wzorzec `stary-format-v6-sciany` (końce otworów na działce i nazwy ścian jak w v6).
+Uzupełnienia ADR-020: `fall` bez skrajnego boku o tej samej normalnej → skrajny bok
+o najbliższej normalnej; zawieranie wielokąta sprawdza też środki krawędzi (wcięcie „U”);
+`setOutline` najpierw waliduje kształt.
+
+Świadome zmiany testów i wzorców: identyfikatory ścian `dom-1/S…W` → `dom-1/0…3`; ściany
+N i W liczone w obiegu CCW, więc wartości `at` w testach operacji, schematu i otworów
+przesunięte (to samo miejsce na działce); `drzwi-1` w demo: N at 4000 → ściana 2 at 5000;
+nazwy ścian „ściana południowa” zamiast „ściana S (południowa)”; `spadek`/`fall` jako
+numery 0–3; 8 plików `*.oczekiwane.json` z pełnym projektem podbitych ręcznie do v7;
+łańcuchy migracji w testach kończą się na 6; e2e — `schemaVersion` 7, `sciana-<k>`.
+
 Plan architekta; decyzje w **ADR-020** (odnośniki w ADR-012 i ADR-013). Schemat 7:
 opcjonalne `outline` budynku (lokalnie, CCW, `size` = obwiednia), `walls[].side` = numer boku
 0…n−1, `at` od początku boku w obiegu CCW (lewy narożnik z zewnątrz), `roof.fall` = numer

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
+import { obiektDomyslny } from '@/projekt/domyslne';
+import { cofnij, nowaHistoria, ponow, wykonaj } from '@/projekt/historia';
+import { obrysL } from '@/projekt/obrys';
 import { zastosuj } from '@/projekt/operacje';
+import { scianyDomu } from '@/projekt/sciany';
 import { ProjektSchemat, type Dom, type Projekt } from '@/projekt/schemat';
 
 const CZAS = new Date('2026-10-27T12:00:00.000Z');
@@ -72,21 +76,21 @@ describe('zastosuj', () => {
 
   it('setOpening dodaje otwór, tworzy brakującą ścianę i przenosi otwór o tym samym id', () => {
     const okno = { id: 'okno-1', kind: 'window', at: 1000, width: 1200, sill: 900, height: 1500 };
-    let p = ok(projektDemo(), { type: 'setOpening', objectId: 'dom-1', side: 'S', opening: okno });
-    expect(dom(p).walls.find((s) => s.side === 'S')?.openings).toEqual([okno]);
+    let p = ok(projektDemo(), { type: 'setOpening', objectId: 'dom-1', side: 0, opening: okno });
+    expect(dom(p).walls.find((s) => s.side === 0)?.openings).toEqual([okno]);
     p = ok(p, {
       type: 'setOpening',
       objectId: 'dom-1',
-      side: 'E',
+      side: 1,
       opening: { ...okno, at: 2000 },
     });
-    expect(dom(p).walls.find((s) => s.side === 'S')?.openings).toEqual([]);
-    expect(dom(p).walls.find((s) => s.side === 'E')?.openings).toEqual([{ ...okno, at: 2000 }]);
+    expect(dom(p).walls.find((s) => s.side === 0)?.openings).toEqual([]);
+    expect(dom(p).walls.find((s) => s.side === 1)?.openings).toEqual([{ ...okno, at: 2000 }]);
   });
 
   it('removeOpening: po usunięciu ostatniego otworu ściana jest bez otworów', () => {
     const p = ok(projektDemo(), { type: 'removeOpening', objectId: 'dom-1', openingId: 'drzwi-1' });
-    expect(dom(p).walls.find((s) => s.side === 'N')?.openings).toEqual([]);
+    expect(dom(p).walls.find((s) => s.side === 2)?.openings).toEqual([]);
   });
 
   it('setVertex: zmiana boku z 20,80 na 21,00 m daje dokładnie 21000 mm', () => {
@@ -166,13 +170,14 @@ describe('zastosuj', () => {
       sill: 900,
       height: 1200,
     });
-    // Dom demo 10 × 10 m, wysokość 3 m, drzwi „drzwi-1” na ścianie N: 4,00–5,00 m.
+    // Dom demo 10 × 10 m, wysokość 3 m, drzwi „drzwi-1” na ścianie 2 (N): 5,00–6,00 m od jej
+    // początku (narożnik wschodni, ADR-020) — to samo miejsce co 4,00–5,00 m w schemacie 6.
     it.each([
-      ['wychodzi poza ścianę E', { side: 'E', opening: okno(9500, 600) }, /poza ścianę E/],
-      ['zaczyna się za końcem ściany', { side: 'S', opening: okno(10_000, 100) }, /poza ścianę S/],
-      ['nachodzi na drzwi', { side: 'N', opening: okno(4900, 600) }, /nachodzą na siebie/],
-      ['zawiera drzwi', { side: 'N', opening: okno(3000, 3000) }, /nachodzą na siebie/],
-      ['wyższy niż ściana', { side: 'W', opening: { ...okno(0, 600), height: 2200 } }, /wyższy/],
+      ['wychodzi poza ścianę 1 (E)', { side: 1, opening: okno(9500, 600) }, /poza ścianę 1 /],
+      ['zaczyna się za końcem ściany', { side: 0, opening: okno(10_000, 100) }, /poza ścianę 0 /],
+      ['nachodzi na drzwi', { side: 2, opening: okno(4900, 600) }, /nachodzą na siebie/],
+      ['zawiera drzwi', { side: 2, opening: okno(3000, 3000) }, /nachodzą na siebie/],
+      ['wyższy niż ściana', { side: 3, opening: { ...okno(0, 600), height: 2200 } }, /wyższy/],
     ])('setOpening: %s', (_, zmiana, komunikat) => {
       const wejscie = projektDemo();
       const w = zastosuj(wejscie, { type: 'setOpening', objectId: 'dom-1', ...zmiana }, CZAS);
@@ -188,28 +193,28 @@ describe('zastosuj', () => {
       let p = ok(projektDemo(), {
         type: 'setOpening',
         objectId: 'dom-1',
-        side: 'N',
-        opening: okno(5000, 1000),
+        side: 2,
+        opening: okno(4000, 1000),
       });
       p = ok(p, {
         type: 'setOpening',
         objectId: 'dom-1',
-        side: 'N',
+        side: 2,
         opening: okno(9000, 1000, 'okno-2'),
       });
-      expect(dom(p).walls.find((s) => s.side === 'N')?.openings).toHaveLength(3);
+      expect(dom(p).walls.find((s) => s.side === 2)?.openings).toHaveLength(3);
     });
 
     it('przeniesienie otworu na miejsce zajęte przez inny jest odrzucane', () => {
       const p = ok(projektDemo(), {
         type: 'setOpening',
         objectId: 'dom-1',
-        side: 'S',
+        side: 0,
         opening: okno(0, 1000),
       });
       const w = zastosuj(
         p,
-        { type: 'setOpening', objectId: 'dom-1', side: 'N', opening: okno(4500, 1000) },
+        { type: 'setOpening', objectId: 'dom-1', side: 2, opening: okno(4500, 1000) },
         CZAS,
       );
       expect(!w.ok && w.blad.kod).toBe('niepoprawny-wynik');
@@ -217,8 +222,9 @@ describe('zastosuj', () => {
 
     it.each([
       [
+        // `at` liczone od narożnika wschodniego: drzwi kończą się 6,00 m od niego.
         'resize: ściana N krótsza niż koniec drzwi',
-        { type: 'resize', id: 'dom-1', size: [4999, 10_000] },
+        { type: 'resize', id: 'dom-1', size: [5999, 10_000] },
       ],
       ['setHeight: ściana niższa niż drzwi', { type: 'setHeight', id: 'dom-1', height: 2000 }],
     ])('%s — odrzucone, projekt bez zmian', (_, op) => {
@@ -230,8 +236,8 @@ describe('zastosuj', () => {
 
     it('granice: ściana dokładnie do końca drzwi i dokładnie ich wysokości — przyjęte', () => {
       expect(
-        dom(ok(projektDemo(), { type: 'resize', id: 'dom-1', size: [5000, 10_000] })).size,
-      ).toEqual([5000, 10_000]);
+        dom(ok(projektDemo(), { type: 'resize', id: 'dom-1', size: [6000, 10_000] })).size,
+      ).toEqual([6000, 10_000]);
       expect(dom(ok(projektDemo(), { type: 'setHeight', id: 'dom-1', height: 2100 })).height).toBe(
         2100,
       );
@@ -241,10 +247,10 @@ describe('zastosuj', () => {
       const p = ok(projektDemo(), {
         type: 'setOpening',
         objectId: 'dom-1',
-        side: 'E',
+        side: 1,
         opening: okno(0, 10_000),
       });
-      expect(dom(p).walls.find((s) => s.side === 'E')?.openings).toHaveLength(1);
+      expect(dom(p).walls.find((s) => s.side === 1)?.openings).toHaveLength(1);
     });
   });
 
@@ -367,5 +373,225 @@ describe('operacja zbiorcza batch (E2-09)', () => {
     };
     const w = zastosuj(projektDemo(), zagniezdzona, CZAS);
     expect(!w.ok && w.blad.kod).toBe('niepoprawna-operacja');
+  });
+});
+
+describe('E2-11: setOutline — obrys wielokątny (ADR-020)', () => {
+  const okno = (id: string, at: number, width = 1000) => ({
+    id,
+    kind: 'window' as const,
+    at,
+    width,
+    height: 1200,
+    sill: 900,
+  });
+  const L = obrysL(12_000, 10_000, 5000, 4000);
+  /** Prostokąt 12 × 10 m w (0, 0), dach płaski, otwory na każdej ścianie. */
+  const prostokat = (
+    walls: Dom['walls'] = [
+      { side: 0, openings: [okno('okno-1', 1000)] },
+      { side: 1, openings: [okno('okno-2', 1000)] },
+      // Ściana 2 (N) biegnie od (12 000, 10 000) na zachód: okno-3 na x 6000…5000.
+      { side: 2, openings: [okno('okno-3', 6000)] },
+      { side: 3, openings: [{ ...okno('drzwi-1', 2000, 900), kind: 'door' as const, sill: 0 }] },
+    ],
+    roof: Dom['roof'] = { type: 'flat', pitch: 0, overhang: 0, windows: [] },
+  ): Projekt => ({
+    ...projektDemo(),
+    objects: [{ ...dom(projektDemo()), pos: [0, 0], size: [12_000, 10_000], roof, walls }],
+  });
+
+  it('prostokąt → „L”: S zostaje 0, E w dolnej części → 1, N za wycięciem → 4 (at − a), W → 5', () => {
+    const p = ok(prostokat(), { type: 'setOutline', id: 'dom-1', outline: L });
+    expect(dom(p).outline).toEqual(L);
+    expect(dom(p).size).toEqual([12_000, 10_000]);
+    expect(dom(p).walls).toEqual([
+      { side: 0, openings: [okno('okno-1', 1000)] },
+      { side: 1, openings: [okno('okno-2', 1000)] },
+      { side: 4, openings: [okno('okno-3', 1000)] },
+      { side: 5, openings: [{ ...okno('drzwi-1', 2000, 900), kind: 'door', sill: 0 }] },
+    ]);
+    // Te same miejsca na działce przed i po zmianie.
+    const konce = (q: Projekt) =>
+      scianyDomu(dom(q))
+        .flatMap((s) => s.otwory.map((o) => [o.otwor.id, o.od, o.do] as const))
+        .sort((a, b) => a[0].localeCompare(b[0]));
+    expect(konce(p)).toEqual(konce(prostokat()));
+  });
+
+  it('otwory w wycięciu → odrzucenie z listą; batch [removeOpening…, setOutline] — jedno cofnij', () => {
+    const wejscie = prostokat([
+      { side: 1, openings: [okno('okno-2', 1000), okno('okno-5', 8000)] },
+      { side: 2, openings: [okno('okno-4', 1000), okno('okno-3', 6000)] },
+    ]);
+    const w = zastosuj(wejscie, { type: 'setOutline', id: 'dom-1', outline: L }, CZAS);
+    expect(!w.ok && w.blad).toEqual({
+      kod: 'niepoprawna-operacja',
+      komunikaty: ['Otwory okno-5, okno-4 nie leżą na ścianach nowego obrysu'],
+    });
+    const jeden = zastosuj(
+      prostokat([{ side: 2, openings: [okno('okno-4', 1000)] }]),
+      { type: 'setOutline', id: 'dom-1', outline: L },
+      CZAS,
+    );
+    expect(!jeden.ok && jeden.blad.komunikaty).toEqual([
+      'Otwór okno-4 nie leży na ścianie nowego obrysu',
+    ]);
+    const batch = {
+      type: 'batch',
+      ops: [
+        { type: 'removeOpening', objectId: 'dom-1', openingId: 'okno-5' },
+        { type: 'removeOpening', objectId: 'dom-1', openingId: 'okno-4' },
+        { type: 'setOutline', id: 'dom-1', outline: L },
+      ],
+    };
+    let stan = nowaHistoria(wejscie);
+    const po = wykonaj(stan, batch, CZAS);
+    if (!po.ok) throw new Error(po.blad.komunikaty.join('; '));
+    stan = po.wartosc;
+    expect(dom(stan.projekt).walls).toEqual([
+      { side: 1, openings: [okno('okno-2', 1000)] },
+      { side: 4, openings: [okno('okno-3', 1000)] },
+    ]);
+    const cofniety = cofnij(stan);
+    expect(cofniety.projekt.objects).toEqual(wejscie.objects);
+    expect(ponow(cofniety).projekt.objects).toEqual(stan.projekt.objects);
+  });
+
+  it('„L” → prostokąt (null i wielokąt kanoniczny): otwory wracają na ściany 0–3, bez `outline`', () => {
+    const zL = ok(prostokat(), { type: 'setOutline', id: 'dom-1', outline: L });
+    for (const outline of [
+      null,
+      [
+        [0, 0],
+        [12_000, 0],
+        [12_000, 10_000],
+        [0, 10_000],
+      ],
+    ]) {
+      const p = ok(zL, { type: 'setOutline', id: 'dom-1', outline });
+      expect('outline' in dom(p)).toBe(false);
+      expect(dom(p).walls).toEqual(prostokat().objects[0] && dom(prostokat()).walls);
+    }
+    // Otwór na ścianie wewnętrznej „L” (3) nie ma odpowiednika na prostokącie.
+    const zWewnetrzna = ok(zL, {
+      type: 'setOpening',
+      objectId: 'dom-1',
+      side: 3,
+      opening: okno('okno-9', 1000),
+    });
+    const w = zastosuj(zWewnetrzna, { type: 'setOutline', id: 'dom-1', outline: null }, CZAS);
+    expect(!w.ok && w.blad.komunikaty).toEqual(['Otwór okno-9 nie leży na ścianie nowego obrysu']);
+  });
+
+  it('zmiana wymiarów „L” (ta sama liczba boków): ściany po indeksie; otwór, który się nie mieści — odrzucony', () => {
+    let zL = ok(prostokat([]), { type: 'setOutline', id: 'dom-1', outline: L });
+    zL = ok(zL, {
+      type: 'setOpening',
+      objectId: 'dom-1',
+      side: 2,
+      opening: okno('okno-1', 3000, 1500),
+    });
+    zL = ok(zL, { type: 'setOpening', objectId: 'dom-1', side: 4, opening: okno('okno-2', 1000) });
+    const szerszy = obrysL(14_000, 10_000, 5000, 4000);
+    const p = ok(zL, { type: 'setOutline', id: 'dom-1', outline: szerszy });
+    expect(dom(p).size).toEqual([14_000, 10_000]);
+    expect(dom(p).walls).toEqual(dom(zL).walls);
+    // Wycięcie węższe (4 m): ściana 2 ma 4000 mm, okno-1 kończy się na 4500 mm.
+    const w = zastosuj(
+      zL,
+      { type: 'setOutline', id: 'dom-1', outline: obrysL(12_000, 10_000, 4000, 4000) },
+      CZAS,
+    );
+    expect(!w.ok && w.blad.kod).toBe('niepoprawny-wynik');
+    expect(!w.ok && w.blad.komunikaty.join('; ')).toMatch(/poza ścianę 2 \(długość 4000 mm\)/);
+  });
+
+  it('`fall` jednospadowego przechodzi na skrajny bok o tej samej normalnej', () => {
+    const shed = (fall: number) => ({
+      type: 'shed' as const,
+      fall,
+      pitch: 1000,
+      overhang: 300,
+      windows: [],
+    });
+    const naL = (fall: number) => {
+      const p = ok(prostokat([], shed(fall)), { type: 'setOutline', id: 'dom-1', outline: L });
+      const r = dom(p).roof;
+      return r.type === 'shed' ? r.fall : null;
+    };
+    expect([0, 1, 2, 3].map(naL)).toEqual([0, 1, 4, 5]);
+    const zL = ok(prostokat([], shed(2)), { type: 'setOutline', id: 'dom-1', outline: L });
+    const zpowrotem = ok(zL, { type: 'setOutline', id: 'dom-1', outline: null });
+    expect(dom(zpowrotem).roof).toMatchObject({ type: 'shed', fall: 2 });
+  });
+
+  it('dach dwuspadowy na „L” — odrzucony przez walidację; batch z dachem płaskim — przyjęty', () => {
+    const w = zastosuj(projektDemo(), { type: 'setOutline', id: 'dom-1', outline: L }, CZAS);
+    expect(!w.ok && w.blad.kod).toBe('niepoprawny-wynik');
+    expect(!w.ok && w.blad.komunikaty.join('; ')).toMatch(/tylko dla obrysu prostokątnego/);
+    const p = ok(projektDemo(), {
+      type: 'batch',
+      ops: [
+        {
+          type: 'setRoof',
+          id: 'dom-1',
+          roof: { type: 'flat', pitch: 0, overhang: 500, windows: [] },
+        },
+        { type: 'setOutline', id: 'dom-1', outline: obrysL(10_000, 10_000, 4000, 4000) },
+      ],
+    });
+    // drzwi-1 (ściana 2, x 5000…4000) leżą na ścianie 4 „L” od (6000, 10 000): at 1000.
+    expect(dom(p).walls).toEqual([
+      {
+        side: 4,
+        openings: [{ id: 'drzwi-1', kind: 'door', at: 1000, width: 1000, height: 2100 }],
+      },
+    ]);
+  });
+
+  it('nie-budynek, brak obiektu, obrys niepoprawny — odrzucone przed zmianą', () => {
+    const zWiata = ok(projektDemo(), {
+      type: 'addObject',
+      object: obiektDomyslny('carport', 'wiata-1', [0, 30_000]),
+    });
+    const wiata = zastosuj(zWiata, { type: 'setOutline', id: 'wiata-1', outline: L }, CZAS);
+    expect(!wiata.ok && wiata.blad).toEqual({
+      kod: 'niepoprawna-operacja',
+      komunikaty: ['Obiekt „wiata-1” (wiata) nie ma ścian — obrys mają tylko budynki'],
+    });
+    const brak = zastosuj(projektDemo(), { type: 'setOutline', id: 'nie-ma', outline: L }, CZAS);
+    expect(!brak.ok && brak.blad.kod).toBe('brak-obiektu');
+    const zgodnie = [...L].reverse();
+    const cw = zastosuj(prostokat(), { type: 'setOutline', id: 'dom-1', outline: zgodnie }, CZAS);
+    expect(!cw.ok && cw.blad).toEqual({
+      kod: 'niepoprawna-operacja',
+      komunikaty: ['Obrys budynku: wierzchołki w kolejności przeciwnej do ruchu wskazówek zegara'],
+    });
+    const ulamek = zastosuj(
+      prostokat(),
+      {
+        type: 'setOutline',
+        id: 'dom-1',
+        outline: [
+          [0, 0],
+          [1000.5, 0],
+          [0, 1000],
+        ],
+      },
+      CZAS,
+    );
+    expect(!ulamek.ok && ulamek.blad.kod).toBe('niepoprawna-operacja');
+  });
+
+  it('resize budynku z obrysem — odrzucony z prośbą o zmianę wymiarów kształtu', () => {
+    const zL = ok(prostokat(), { type: 'setOutline', id: 'dom-1', outline: L });
+    const w = zastosuj(zL, { type: 'resize', id: 'dom-1', size: [13_000, 10_000] }, CZAS);
+    expect(!w.ok && w.blad).toEqual({
+      kod: 'niepoprawna-operacja',
+      komunikaty: ['Obiekt „dom-1” (dom) ma obrys wielokątny — zmień wymiary kształtu'],
+    });
+    // Obrót i przesunięcie działają jak dla prostokąta.
+    expect(dom(ok(zL, { type: 'rotate', id: 'dom-1', rot: 9000 })).outline).toEqual(L);
   });
 });

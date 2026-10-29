@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -44,7 +44,7 @@
       "height": 3000,
       "roof": {
         "type": "shed",
-        "fall": "S",
+        "fall": 0,
         "pitch": 800,
         "overhang": 300,
         "windows": []
@@ -112,7 +112,7 @@
         "id": "garaz",
         "roof": {
           "type": "shed",
-          "fall": "S",
+          "fall": 0,
           "pitch": 800,
           "overhang": 300,
           "windows": []

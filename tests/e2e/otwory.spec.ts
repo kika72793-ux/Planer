@@ -8,6 +8,19 @@ const WZORZEC = readFileSync(
 
 const panel = (page: Page) => page.getByTestId('panel-obiektu');
 
+/**
+ * E2-11 (ADR-020): ściany prostokąta mają numery boków 0–3 (S, E, N, W), a w panelu nazwy
+ * z kierunku geograficznego. Budynki w tych testach nie są obrócone i działki mają north 0,
+ * więc S/E/N/W tutaj to kierunki geograficzne.
+ */
+const BOK: Readonly<Record<string, number>> = { S: 0, E: 1, N: 2, W: 3 };
+const NAZWA: Readonly<Record<string, string>> = {
+  S: 'ściana południowa',
+  E: 'ściana wschodnia',
+  N: 'ściana północna',
+  W: 'ściana zachodnia',
+};
+
 interface OtworPliku {
   id: string;
   kind: string;
@@ -17,7 +30,7 @@ interface OtworPliku {
   sill?: number;
 }
 interface Zapisany {
-  objects: { id: string; walls: { side: string; openings: OtworPliku[] }[] }[];
+  objects: { id: string; walls: { side: number; openings: OtworPliku[] }[] }[];
   history: unknown[];
 }
 
@@ -30,7 +43,7 @@ async function zapisz(page: Page): Promise<Zapisany> {
 
 /** Otwory ściany zapisanego budynku (brak ściany w pliku = brak otworów). */
 const otworyScianyPliku = (p: Zapisany, id: string, strona: string): OtworPliku[] =>
-  p.objects.find((o) => o.id === id)?.walls.find((s) => s.side === strona)?.openings ?? [];
+  p.objects.find((o) => o.id === id)?.walls.find((s) => s.side === BOK[strona])?.openings ?? [];
 
 async function wpisz(page: Page, etykieta: string, tekst: string) {
   const pole = panel(page).getByLabel(etykieta, { exact: true });
@@ -40,9 +53,10 @@ async function wpisz(page: Page, etykieta: string, tekst: string) {
 }
 
 const dodaj = (page: Page, rodzaj: 'okno' | 'drzwi', strona: string) =>
-  panel(page).getByRole('button', { name: new RegExp(`^Dodaj ${rodzaj} — ściana ${strona} \\(`) });
+  panel(page).getByRole('button', { name: `Dodaj ${rodzaj} — ${NAZWA[strona]}`, exact: true });
 
-const flaga = (page: Page, strona: string) => page.getByTestId(`flaga-${strona}`);
+const flaga = (page: Page, strona: string) => page.getByTestId(`flaga-${BOK[strona]}`);
+const sciana = (page: Page, strona: string) => page.getByTestId(`sciana-${BOK[strona]}`);
 
 /** Zwija panel na telefonie (arkusz zasłania rzut); na komputerze nic nie robi. */
 async function zwinPanel(page: Page) {
@@ -66,7 +80,7 @@ test('kryterium E2-08: usunięcie ostatniego otworu ściany N zmienia flagę na 
   page,
 }) => {
   const dom = page.locator('[data-testid="obiekt"][data-id="dom-1"]');
-  await expect(panel(page).getByTestId('sciana-N')).toContainText('ściana N (północna)');
+  await expect(panel(page).getByTestId('sciana-2')).toContainText('ściana północna');
   await expect(flaga(page, 'N')).toHaveAttribute('data-z-otworami', 'true');
   await expect(flaga(page, 'N')).toContainText('z otworami');
   await expect(flaga(page, 'S')).toHaveAttribute('data-z-otworami', 'false');
@@ -177,10 +191,10 @@ test('brak miejsca na ścianie: komunikat przy ścianie, kolejne dodawanie nic n
   page,
 }) => {
   for (let i = 1; i <= 8; i++) await dodaj(page, 'okno', 'S').click(); // 8 × 1,20 m = 9,60 m
-  await expect(page.getByTestId('sciana-S').getByRole('alert')).toHaveCount(0);
+  await expect(sciana(page, 'S').getByRole('alert')).toHaveCount(0);
   await dodaj(page, 'okno', 'S').click();
-  await expect(page.getByTestId('sciana-S').getByRole('alert')).toContainText('nie ma miejsca');
-  await expect(page.getByTestId('sciana-N').getByRole('alert')).toHaveCount(0);
+  await expect(sciana(page, 'S').getByRole('alert')).toContainText('nie ma miejsca');
+  await expect(sciana(page, 'N').getByRole('alert')).toHaveCount(0);
   const plik = await zapisz(page);
   expect(otworyScianyPliku(plik, 'dom-1', 'S')).toHaveLength(8);
   expect(plik.history).toHaveLength(8);
@@ -188,7 +202,7 @@ test('brak miejsca na ścianie: komunikat przy ścianie, kolejne dodawanie nic n
   // otworu czyści go.
   await panel(page).getByRole('button', { name: 'Usuń okno-8' }).click();
   await dodaj(page, 'okno', 'S').click();
-  await expect(page.getByTestId('sciana-S').getByRole('alert')).toHaveCount(0);
+  await expect(sciana(page, 'S').getByRole('alert')).toHaveCount(0);
 });
 
 test.describe('dodawanie kliknięciem na rzucie', () => {
@@ -341,9 +355,12 @@ test('„Dodaj wymiar” i „Okno kliknięciem” nie są włączone naraz', as
 });
 
 test('komunikat o braku miejsca znika po zmianie budynku i po udanej zmianie', async ({ page }) => {
-  const dodaj = panel(page).getByRole('button', { name: /^Dodaj okno — ściana S/ });
+  const dodaj = panel(page).getByRole('button', {
+    name: 'Dodaj okno — ściana południowa',
+    exact: true,
+  });
   for (let i = 0; i < 9; i++) await dodaj.click();
-  const alertS = page.getByTestId('sciana-S').getByRole('alert');
+  const alertS = sciana(page, 'S').getByRole('alert');
   await expect(alertS).toContainText('nie ma miejsca');
   // Udana zmiana (usunięcie okna) czyści komunikat.
   await panel(page).getByRole('button', { name: 'Usuń okno-1' }).click();
@@ -353,5 +370,5 @@ test('komunikat o braku miejsca znika po zmianie budynku i po udanej zmianie', a
   // Inny obiekt i powrót do domu — bez starego komunikatu.
   await page.getByRole('button', { name: 'Odznacz' }).click();
   await page.getByRole('button', { name: 'dom „dom-1”' }).click();
-  await expect(page.getByTestId('sciana-S').getByRole('alert')).toHaveCount(0);
+  await expect(sciana(page, 'S').getByRole('alert')).toHaveCount(0);
 });

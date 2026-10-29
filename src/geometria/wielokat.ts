@@ -160,3 +160,75 @@ export function prostokat(pos: Punkt, rozmiar: Punkt, rot: SetneStopnia): Punkt[
   // „+ 0” zamienia ujemne zero (np. 0 · −1) na 0.
   return lokalne.map(([x, y]) => [pos[0] + x * cos - y * sin + 0, pos[1] + x * sin + y * cos + 0]);
 }
+
+/**
+ * Wielokąt odsunięty o `d` na zewnątrz z ostrymi narożami (ADR-020: obrys okapu): każdy bok
+ * przesuwamy równolegle o `d`, a wierzchołek k to przecięcie przesuniętych prostych boków
+ * k − 1 i k — bok k wyniku odpowiada bokowi k wejścia. Działa dla obu orientacji (dla obiegu
+ * zgodnego z zegarem „na zewnątrz” to w lewo). Wynik nie musi być wielokątem prostym (wąskie
+ * wcięcie węższe niż 2d) — sprawdza to wywołujący (`czyProsty`).
+ *
+ * Dla boków prostopadłych równoległych do osi i całkowitego `d` wierzchołki są całkowite.
+ */
+export function odsunWielokat(w: Wielokat, d: number): Punkt[] {
+  const n = w.length;
+  const znak = orientacja(w) === 'zgodnie' ? -1 : 1;
+  // Jednostkowe normalne zewnętrzne boków (dla obiegu przeciwnego do zegara — w prawo).
+  const normalne = boki(w).map(([a, b]): Punkt => {
+    const dl = odlegloscPunktow(a, b);
+    if (dl === 0) return [0, 0];
+    return [(znak * (b[1] - a[1])) / dl, (znak * -(b[0] - a[0])) / dl];
+  });
+  return w.map((p, k): Punkt => {
+    const n1 = normalne[(k - 1 + n) % n] as Punkt;
+    const n2 = normalne[k] as Punkt;
+    const mianownik = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+    // Boki zawracające po sobie (mianownik ≈ 0) albo zerowe — przesuwamy wzdłuż normalnej boku k.
+    if (mianownik < 1e-9) return [p[0] + n2[0] * d + 0, p[1] + n2[1] * d + 0];
+    // Wierzchołek na dwusiecznej: p + d (n1 + n2) / (1 + n1 · n2).
+    const s = d / mianownik;
+    return [p[0] + (n1[0] + n2[0]) * s + 0, p[1] + (n1[1] + n2[1]) * s + 0];
+  });
+}
+
+/** Czy odcinki ab i cd przecinają się „właściwie” — wnętrzami, w jednym punkcie (bez styku). */
+function czyPrzecieciWlasciwe(a: Punkt, b: Punkt, c: Punkt, d: Punkt): boolean {
+  const o1 = Math.sign(iloczynWektorowy(a, b, c));
+  const o2 = Math.sign(iloczynWektorowy(a, b, d));
+  const o3 = Math.sign(iloczynWektorowy(c, d, a));
+  const o4 = Math.sign(iloczynWektorowy(c, d, b));
+  return o1 * o2 < 0 && o3 * o4 < 0;
+}
+
+/**
+ * Czy wielokąt `a` leży w całości w wielokącie `b` (brzeg dozwolony, ADR-020: okno dachowe
+ * w połaci, także wklęsłej). Warunki: żaden wierzchołek `a` nie jest na zewnątrz `b`, żaden
+ * wierzchołek `b` nie jest ściśle wewnątrz `a`, boki nie przecinają się właściwie, a boki `a`
+ * podzielone w wierzchołkach `b`, które na nich leżą, mają środki nie na zewnątrz `b` (bok
+ * `a` może przejść nad wcięciem `b` przez dwa jego wierzchołki bez właściwego przecięcia).
+ * `b` — wielokąt prosty.
+ */
+export function czyWielokatWWielokacie(a: Wielokat, b: Wielokat): boolean {
+  if (a.some((p) => polozeniePunktu(p, b) === 'na-zewnatrz')) return false;
+  if (b.some((q) => polozeniePunktu(q, a) === 'wewnatrz')) return false;
+  const bokiB = boki(b);
+  for (const [p, q] of boki(a)) {
+    if (bokiB.some(([c, d]) => czyPrzecieciWlasciwe(p, q, c, d))) return false;
+    const dx = q[0] - p[0];
+    const dy = q[1] - p[1];
+    const dl2 = dx * dx + dy * dy;
+    if (dl2 === 0) continue;
+    const t = [
+      0,
+      1,
+      ...b
+        .filter((v) => czyPunktNaOdcinku(v, p, q))
+        .map((v) => ((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / dl2),
+    ].sort((x, y) => x - y);
+    for (let i = 1; i < t.length; i++) {
+      const u = ((t[i - 1] as number) + (t[i] as number)) / 2;
+      if (polozeniePunktu([p[0] + dx * u, p[1] + dy * u], b) === 'na-zewnatrz') return false;
+    }
+  }
+  return true;
+}

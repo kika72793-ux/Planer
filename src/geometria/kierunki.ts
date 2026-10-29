@@ -43,15 +43,21 @@ export interface OpisBoku {
   /** Kierunek, w którą stronę bok „patrzy” na zewnątrz działki. */
   kierunek: Kierunek;
   przyDrodze: boolean;
-  /** Nazwa do komunikatów: „granica wschodnia”, „granica od drogi”. */
+  /** Nazwa do komunikatów: „granica wschodnia”, „granica od drogi”, „ściana południowa (2)”. */
   nazwa: string;
 }
 
 /**
  * Opisy boków granicy: kierunek normalnej zewnętrznej względem północy i bok przy drodze.
- * Dwa boki o tym samym kierunku dostają numer: „granica wschodnia (2)”.
+ * Dwa boki o tym samym kierunku dostają numer: „granica wschodnia (2)”. Ten sam algorytm
+ * nazywa ściany budynku (ADR-020): `rzeczownik` „ściana” → „ściana południowa (2)”.
  */
-export function opisyBokow(granica: Wielokat, north: SetneStopnia, bokDrogi?: number): OpisBoku[] {
+export function opisyBokow(
+  granica: Wielokat,
+  north: SetneStopnia,
+  bokDrogi?: number,
+  rzeczownik = 'granica',
+): OpisBoku[] {
   const znak = orientacja(granica) === 'zgodnie' ? -1 : 1;
   const opisy = boki(granica).map(([a, b], indeks) => {
     // Dla obiegu przeciwnego do zegara wnętrze jest po lewej, więc na zewnątrz — w prawo.
@@ -62,10 +68,10 @@ export function opisyBokow(granica: Wielokat, north: SetneStopnia, bokDrogi?: nu
   const liczniki = new Map<Kierunek, number>();
   const ile = (k: Kierunek) => opisy.filter((o) => !o.przyDrodze && o.kierunek === k).length;
   return opisy.map((o) => {
-    if (o.przyDrodze) return { ...o, nazwa: 'granica od drogi' };
+    if (o.przyDrodze) return { ...o, nazwa: `${rzeczownik} od drogi` };
     const nr = (liczniki.get(o.kierunek) ?? 0) + 1;
     liczniki.set(o.kierunek, nr);
     const sufiks = ile(o.kierunek) > 1 ? ` (${nr})` : '';
-    return { ...o, nazwa: `granica ${PRZYMIOTNIK[o.kierunek]}${sufiks}` };
+    return { ...o, nazwa: `${rzeczownik} ${PRZYMIOTNIK[o.kierunek]}${sufiks}` };
   });
 }

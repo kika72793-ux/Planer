@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { czyProsty } from '@/geometria/wielokat';
 import { MAKS_WSPOLRZEDNA, PELNY_KAT, TOLERANCJA_OBLICZEN } from '@/wspolne/jednostki';
-import { bledyOkienDachowych } from './dach';
+import { bledyDachu } from './dach';
+import { bledyObrysu, MAKS_BOKOW_OBRYSU, obrysLokalny } from './obrys';
 import { dlugoscSciany } from './sciany';
 
 /**
@@ -13,8 +14,10 @@ import { dlugoscSciany } from './sciany';
  *   `site.north` to kąt od osi +y do północy geograficznej, zgodnie z ruchem wskazówek zegara;
  * - `pos` obiektu to jego lokalny narożnik (0, 0) — obiekt obraca się o `rot` wokół tego
  *   punktu (przeciwnie do ruchu wskazówek zegara);
- * - ściany domu w układzie lokalnym: S (y = 0), E (x = szerokość), N (y = głębokość),
- *   W (x = 0); `at` otworu mierzymy od narożnika o mniejszej współrzędnej.
+ * - budynek ze ścianami może mieć obrys wielokątny `outline` (układ lokalny, obieg przeciwny
+ *   do ruchu wskazówek zegara, `size` = obwiednia); brak — prostokąt `size` (ADR-020);
+ * - ściana k to bok obrysu od wierzchołka k do k + 1 (prostokąt: 0 = S, 1 = E, 2 = N, 3 = W);
+ *   `at` otworu mierzymy od początku boku — od lewego narożnika, patrząc z zewnątrz.
  */
 
 z.config(z.locales.pl());
@@ -28,9 +31,12 @@ z.config(z.locales.pl());
  * - 4 — pozostałe obiekty (garaż, budynek gospodarczy, wiata, altana, taras, podjazd, miejsce
  *   postojowe, szambo, studnia, ogrodzenie) i ich operacje — E2-03, ADR-014;
  * - 5 — wymiary dodane ręcznie (`dimensions`) i ich operacje — E2-07, ADR-017;
- * - 6 — operacja zbiorcza `batch` w historii — E2-09, ADR-019.
+ * - 6 — operacja zbiorcza `batch` w historii — E2-09, ADR-019;
+ * - 7 — obrys wielokątny budynku (`outline`), ściany numerowane bokami (`walls[].side`
+ *   0…n−1, `at` od początku boku w obiegu przeciwnym do zegara), `roof.fall` jako numer boku,
+ *   operacja `setOutline` — E2-11, ADR-020.
  */
-export const WERSJA_SCHEMATU = 6;
+export const WERSJA_SCHEMATU = 7;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -50,12 +56,23 @@ export const IdSchemat = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]{0,63}$/, 'Identyfikator: małe litery, cyfry i myślniki');
 
-export const StronaScianySchemat = z.enum(['N', 'E', 'S', 'W']);
+/** Wierzchołek obrysu budynku w układzie lokalnym (ADR-020): 0…MAKS_WSPOLRZEDNA. */
+const PunktObrysuSchemat = z.tuple([
+  z.int().min(0).max(MAKS_WSPOLRZEDNA),
+  z.int().min(0).max(MAKS_WSPOLRZEDNA),
+]);
+const ObrysSchemat = z.array(PunktObrysuSchemat).min(3).max(MAKS_BOKOW_OBRYSU);
+
+/** Numer boku obrysu (ściany) albo rzutu (spadek dachu): 0…n−1. */
+const NumerBokuSchemat = z
+  .int()
+  .min(0)
+  .max(MAKS_BOKOW_OBRYSU - 1);
 
 export const OtworSchemat = z.strictObject({
   id: IdSchemat,
   kind: z.enum(['window', 'door']),
-  /** Odległość od narożnika ściany do krawędzi otworu. */
+  /** Odległość od początku ściany (lewy narożnik z zewnątrz) do krawędzi otworu. */
   at: mmNieujemne,
   width: mmDodatnie,
   height: mmDodatnie.optional(),
@@ -64,7 +81,8 @@ export const OtworSchemat = z.strictObject({
 });
 
 export const ScianaSchemat = z.strictObject({
-  side: StronaScianySchemat,
+  /** Numer boku obrysu (ADR-020). */
+  side: NumerBokuSchemat,
   openings: z.array(OtworSchemat),
 });
 
@@ -92,8 +110,11 @@ const wspolneDachu = {
  */
 export const DachSchemat = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('flat'), ...wspolneDachu }),
-  /** Jednospadowy: `fall` — ściana, w stronę której dach opada (tam jest okap dolny). */
-  z.strictObject({ type: z.literal('shed'), fall: StronaScianySchemat, ...wspolneDachu }),
+  /**
+   * Jednospadowy: `fall` — numer boku rzutu (ściany skrajnej), w stronę którego dach opada
+   * (tam jest okap dolny); prostokąt: 0 = S, 1 = E, 2 = N, 3 = W.
+   */
+  z.strictObject({ type: z.literal('shed'), fall: NumerBokuSchemat, ...wspolneDachu }),
   /** Dwuspadowy: `ridge` — oś lokalna, wzdłuż której biegnie kalenica (x: połacie S i N). */
   z.strictObject({ type: z.literal('gable'), ridge: z.enum(['x', 'y']), ...wspolneDachu }),
   z.strictObject({ type: z.literal('hip'), ...wspolneDachu }),
@@ -109,14 +130,20 @@ const prostokatny = {
 
 type BudynekDoWalidacji = {
   size: [number, number];
+  outline?: [number, number][] | undefined;
   height: number;
   walls: z.infer<typeof ScianaSchemat>[];
 };
-type ObiektZDachemDoWalidacji = Parameters<typeof bledyOkienDachowych>[0];
+type ObiektZDachemDoWalidacji = Parameters<typeof bledyDachu>[0];
 
-/** Otwory w ścianach: w obrębie ściany, bez nachodzenia, nie wyżej niż ściana, unikalne id. */
+/**
+ * Otwory w ścianach: ściana istnieje (numer < liczby boków), w obrębie ściany (długość
+ * rzeczywista — z tolerancją obliczeń, ADR-009), bez nachodzenia, nie wyżej niż ściana,
+ * unikalne id.
+ */
 function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow: Set<string>) {
-  const strony = new Set<string>();
+  const strony = new Set<number>();
+  const n = obrysLokalny(dom).length;
   dom.walls.forEach((sciana, i) => {
     if (strony.has(sciana.side)) {
       ctx.addIssue({
@@ -126,7 +153,15 @@ function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow:
       });
     }
     strony.add(sciana.side);
-    const dlugosc = dlugoscSciany(dom.size, sciana.side);
+    if (sciana.side >= n) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Nie ma ściany ${sciana.side} (liczba ścian budynku: ${n})`,
+        path: ['walls', i, 'side'],
+      });
+      return;
+    }
+    const dlugosc = dlugoscSciany(dom, sciana.side);
     const posortowane = sciana.openings.map((o, j) => ({ o, j })).sort((a, b) => a.o.at - b.o.at);
     let koniecPoprzedniego = -1;
     for (const { o, j } of posortowane) {
@@ -139,10 +174,10 @@ function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow:
         });
       }
       idOtworow.add(o.id);
-      if (o.at + o.width > dlugosc) {
+      if (o.at + o.width > dlugosc + TOLERANCJA_OBLICZEN) {
         ctx.addIssue({
           code: 'custom',
-          message: `Otwór wychodzi poza ścianę ${sciana.side} (długość ${dlugosc} mm)`,
+          message: `Otwór wychodzi poza ścianę ${sciana.side} (długość ${Math.floor(dlugosc + TOLERANCJA_OBLICZEN)} mm)`,
           path: [...sciezka, 'width'],
         });
       }
@@ -165,12 +200,11 @@ function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow:
   });
 }
 
-/** Okna dachowe: id unikalne w obiekcie, każde w całości na jednej połaci (ADR-013). */
-function walidujOknaDachowe(
-  dom: ObiektZDachemDoWalidacji,
-  ctx: z.RefinementCtx,
-  idOtworow: Set<string>,
-) {
+/**
+ * Dach: okna dachowe z id unikalnymi w obiekcie, każde w całości na jednej połaci (ADR-013);
+ * dach zgodny z obrysem — typ, spadek, okap (ADR-020).
+ */
+function walidujDach(dom: ObiektZDachemDoWalidacji, ctx: z.RefinementCtx, idOtworow: Set<string>) {
   // Okna dachowe: identyfikatory wspólne z otworami w ścianach (jeden budynek — jedna
   // przestrzeń nazw), każde w całości na jednej połaci.
   dom.roof.windows.forEach((okno, j) => {
@@ -184,8 +218,8 @@ function walidujOknaDachowe(
     }
     idOtworow.add(okno.id);
   });
-  for (const { indeks, komunikat } of bledyOkienDachowych(dom)) {
-    ctx.addIssue({ code: 'custom', message: komunikat, path: ['roof', 'windows', indeks] });
+  for (const { sciezka, komunikat } of bledyDachu(dom)) {
+    ctx.addIssue({ code: 'custom', message: komunikat, path: sciezka });
   }
 }
 
@@ -198,11 +232,19 @@ const budynek = <T extends 'house' | 'garage' | 'outbuilding'>(typ: T) =>
       height: mmDodatnie,
       roof: DachSchemat,
       walls: z.array(ScianaSchemat),
+      /** Obrys wielokątny (ADR-020); brak — prostokąt `size`. */
+      outline: ObrysSchemat.optional(),
     })
     .superRefine((b, ctx) => {
+      if (b.outline) {
+        const bledy = bledyObrysu(b.outline, b.size);
+        for (const message of bledy) ctx.addIssue({ code: 'custom', message, path: ['outline'] });
+        // Ściany i dach liczone z niepoprawnego obrysu dałyby tylko dalsze, mylące błędy.
+        if (bledy.length > 0) return;
+      }
       const id = new Set<string>();
       walidujSciany(b, ctx, id);
-      walidujOknaDachowe(b, ctx, id);
+      walidujDach(b, ctx, id);
     });
 
 export const DomSchemat = budynek('house');
@@ -218,7 +260,7 @@ export const WiataSchemat = z
     roof: DachSchemat,
     parking: z.boolean(),
   })
-  .superRefine((w, ctx) => walidujOknaDachowe(w, ctx, new Set()));
+  .superRefine((w, ctx) => walidujDach(w, ctx, new Set()));
 
 /** Altana: lekka budowla ogrodowa z dachem, bez ścian w modelu. */
 export const AltanaSchemat = z
@@ -228,7 +270,7 @@ export const AltanaSchemat = z
     height: mmDodatnie,
     roof: DachSchemat,
   })
-  .superRefine((a, ctx) => walidujOknaDachowe(a, ctx, new Set()));
+  .superRefine((a, ctx) => walidujDach(a, ctx, new Set()));
 
 /** Taras: nawierzchnia; `elevation` — wysokość posadzki nad terenem (0 — na gruncie). */
 export const TarasSchemat = z.strictObject({
@@ -447,9 +489,15 @@ const OPERACJE_POJEDYNCZE = [
   z.strictObject({
     type: z.literal('setOpening'),
     objectId: IdSchemat,
-    side: StronaScianySchemat,
+    side: NumerBokuSchemat,
     opening: OtworSchemat,
   }),
+  /**
+   * Obrys budynku (ADR-020): nowy wielokąt albo null — prostokąt obecnego `size`. `size` staje
+   * się obwiednią, otwory i spadek dachu są przenoszone (`przeniesOtwory`); otwory, których nie
+   * da się przenieść, odrzucają operację.
+   */
+  ObiektIdSchemat.extend({ type: z.literal('setOutline'), outline: ObrysSchemat.nullable() }),
   z.strictObject({ type: z.literal('removeOpening'), objectId: IdSchemat, openingId: IdSchemat }),
   z.strictObject({
     type: z.literal('setVertex'),
@@ -555,7 +603,6 @@ export const ProjektSchemat = z
   });
 
 export type Punkt = z.infer<typeof PunktSchemat>;
-export type StronaSciany = z.infer<typeof StronaScianySchemat>;
 export type Otwor = z.infer<typeof OtworSchemat>;
 export type Sciana = z.infer<typeof ScianaSchemat>;
 export type Dach = z.infer<typeof DachSchemat>;

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -59,7 +59,7 @@
       "height": 2500,
       "roof": {
         "type": "shed",
-        "fall": "N",
+        "fall": 2,
         "pitch": 1000,
         "overhang": 200,
         "windows": []
@@ -175,7 +175,7 @@
       "height": 2500,
       "roof": {
         "type": "shed",
-        "fall": "N",
+        "fall": 2,
         "pitch": 1000,
         "overhang": 200,
         "windows": []
@@ -291,7 +291,7 @@
       "height": 2500,
       "roof": {
         "type": "shed",
-        "fall": "N",
+        "fall": 2,
         "pitch": 1000,
         "overhang": 200,
         "windows": []
