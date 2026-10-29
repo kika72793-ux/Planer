@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo } from 'react';
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
 import type { Obiekt } from '@/projekt/schemat';
-import { maModel, siatkaObiektu } from './modele';
+import { siatkaObiektu } from './modele';
 import type { SiatkaObiektu } from './siatka';
 
 /**
@@ -28,12 +28,8 @@ function geometria(siatka: SiatkaObiektu): BufferGeometry {
  * Immer zostawia niezmienione obiekty) albo środka sceny; stara geometria jest zwalniana.
  */
 function ModelBez({ obiekt, x, y }: { obiekt: Obiekt; x: number; y: number }) {
-  const g = useMemo(() => {
-    const siatka = siatkaObiektu(obiekt, [x, y]);
-    return siatka ? geometria(siatka) : null;
-  }, [obiekt, x, y]);
-  useEffect(() => () => g?.dispose(), [g]);
-  if (!g) return null;
+  const g = useMemo(() => geometria(siatkaObiektu(obiekt, [x, y])), [obiekt, x, y]);
+  useEffect(() => () => g.dispose(), [g]);
   return (
     <mesh
       name={`obiekt:${obiekt.id}`}
@@ -48,11 +44,11 @@ function ModelBez({ obiekt, x, y }: { obiekt: Obiekt; x: number; y: number }) {
 
 const Model = memo(ModelBez);
 
-/** Modele proceduralne obiektów, które je mają (budynki, zadaszenia, ogrodzenia). */
+/** Modele proceduralne wszystkich obiektów projektu (ADR-023). */
 export function Modele({ obiekty, srodek }: { obiekty: readonly Obiekt[]; srodek: Punkt }) {
   return (
     <group name="modele">
-      {obiekty.filter(maModel).map((o) => (
+      {obiekty.map((o) => (
         <Model key={o.id} obiekt={o} x={srodek[0]} y={srodek[1]} />
       ))}
     </group>

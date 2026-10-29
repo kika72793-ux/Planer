@@ -3,10 +3,11 @@ import { projektDemo } from '@/projekt/demo';
 import { obiektDomyslny } from '@/projekt/domyslne';
 import { poleZeZnakiem } from '@/geometria/wielokat';
 import type { Projekt } from '@/projekt/schemat';
-import { brylyZastepcze } from '@/scena3d/bryly';
 import { profilJakosci } from '@/scena3d/jakosc';
 import { kameraPoczatkowa } from '@/scena3d/kamera';
 import { modelSceny } from '@/scena3d/model';
+import { siatkaObiektu } from '@/scena3d/modele';
+import { obwiedniaSiatki } from '@/scena3d/siatka';
 import { slonce } from '@/scena3d/oswietlenie';
 import { MARGINES_OTOCZENIA, modelTerenu } from '@/scena3d/teren';
 import {
@@ -84,25 +85,26 @@ describe('teren', () => {
   });
 });
 
-describe('bryly', () => {
-  it('wysokości według kategorii, ogrodzenie pominięte', () => {
-    const p = projektDemo();
-    const typy = ['house', 'terrace', 'driveway', 'well', 'fence', 'carport'] as const;
-    const obiekty = typy.map((t, i) => ({ ...obiektDomyslny(t, `o${i}`, [1000, 1000]) }));
-    const b = brylyZastepcze(obiekty, srodekSceny(p.site.boundary));
-    expect(b.map((x) => x.id)).not.toContain('o4');
-    const dom = obiekty[0];
-    const h = b.find((x) => x.id === 'o0')?.wysokosc;
-    expect(h).toBe((dom && 'height' in dom ? dom.height : 0) / 1000);
-    expect(b.find((x) => x.id === 'o1')?.wysokosc).toBe(0.05);
-    expect(b.find((x) => x.id === 'o2')?.wysokosc).toBe(0.05);
-    expect(b.find((x) => x.id === 'o3')?.kontur).toHaveLength(64);
+describe('wysokości nawierzchni i instalacji (ADR-023)', () => {
+  const wysokosc = (typ: Parameters<typeof obiektDomyslny>[0]) =>
+    obwiedniaSiatki(siatkaObiektu(obiektDomyslny(typ, 'o', [1000, 1000]), [0, 0])).max[1];
+  it('taras na gruncie 90 mm, podjazd 50 mm, miejsce postojowe 70 mm + auto', () => {
+    expect(wysokosc('terrace')).toBeCloseTo(0.09, 6);
+    expect(wysokosc('driveway')).toBeCloseTo(0.05, 6);
+    expect(wysokosc('parking')).toBeCloseTo(0.07 + 1.5, 6);
+  });
+  it('studnia kopana 800 mm, szambo 170 mm (właz)', () => {
+    const studnia = obiektDomyslny('well', 's', [1000, 1000]);
+    if (studnia.type !== 'well') throw new Error('typ');
+    const kopana = siatkaObiektu({ ...studnia, kind: 'dug' }, [0, 0]);
+    expect(obwiedniaSiatki(kopana).max[1]).toBeCloseTo(0.8, 6);
+    expect(wysokosc('septic')).toBeCloseTo(0.17, 6);
   });
   it('taras z podniesioną posadzką ma wysokość elevation', () => {
     const t = { ...obiektDomyslny('terrace', 't', [0, 0]) };
     if (t.type !== 'terrace') throw new Error('typ');
-    const b = brylyZastepcze([{ ...t, elevation: 300 }], [0, 0]);
-    expect(b[0]?.wysokosc).toBe(0.3);
+    const s = siatkaObiektu({ ...t, elevation: 300 }, [0, 0]);
+    expect(obwiedniaSiatki(s).max[1]).toBeCloseTo(0.3, 6);
   });
 });
 
@@ -153,14 +155,5 @@ describe('modelSceny', () => {
     const m = modelSceny(p);
     expect(JSON.stringify(p)).toBe(kopia);
     expect(m.teren.dzialka).toHaveLength(p.site.boundary.length);
-  });
-
-  it('bryły zastępcze tylko dla obiektów bez modelu (E3-02, ADR-022)', () => {
-    const p: Projekt = structuredClone(projektDemo());
-    // Dom ma model proceduralny — bryły zastępczej nie ma.
-    expect(modelSceny(p).bryly).toEqual([]);
-    p.objects.push(obiektDomyslny('terrace', 'taras-1', [1000, 1000]));
-    p.objects.push(obiektDomyslny('fence', 'ogrodzenie-1', [0, 0]));
-    expect(modelSceny(p).bryly.map((b) => b.id)).toEqual(['taras-1']);
   });
 });

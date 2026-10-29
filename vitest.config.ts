@@ -21,7 +21,7 @@ export default defineConfig({
         'src/geometria/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/projekt/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/zapis/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
-        'src/scena3d/{uklad,teren,bryly,kamera,oswietlenie,jakosc,model}.ts': {
+        'src/scena3d/{uklad,teren,kamera,oswietlenie,jakosc,model}.ts': {
           lines: 95,
           functions: 95,
           branches: 90,
@@ -30,6 +30,14 @@ export default defineConfig({
         // Modele proceduralne (E3-02, ADR-022): czyste pliki sceny bez Reacta i WebGL.
         'src/scena3d/{materialy,siatka,wielokaty2d,lico,budynki,dachy,zadaszenia,ogrodzenia,modele}.ts':
           { lines: 95, functions: 95, branches: 90, statements: 95 },
+        // Nawierzchnie, instalacje, zieleń i samochód (E3-03, ADR-023): progi na każdy plik.
+        'src/scena3d/{nawierzchnie,instalacje,zielen,samochod}.ts': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
       },
     },
   },

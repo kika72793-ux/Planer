@@ -1,7 +1,6 @@
 import { Component, Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import type { Projekt } from '@/projekt/schemat';
-import { Bryly } from './Bryly';
 import { HakTestowy } from './HakTestowy';
 import { profilJakosci } from './jakosc';
 import { Kamera } from './Kamera';
@@ -132,7 +131,6 @@ export default function Scena3D({
           <Swiatla slonce={model.slonce} rozmiarCieni={jakosc.rozmiarCieni} />
           <Teren teren={model.teren} />
           <Modele obiekty={projekt.objects} srodek={model.srodek} />
-          <Bryly bryly={model.bryly} />
           <Kamera
             obwiednia={model.obwiednia}
             srodek={model.srodek}

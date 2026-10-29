@@ -47,7 +47,7 @@ export interface ElementyOgrodzenia {
 interface Wezel {
   s: number;
   bok: Mm;
-  styczna: Punkt | null;
+  styczna: Punkt;
   brama: boolean;
 }
 
@@ -75,9 +75,13 @@ export function elementyOgrodzenia(o: ObiektTypu<'fence'>): ElementyOgrodzenia {
     const p = pts[i] as Punkt;
     return { p, q, u: jednostkowy(p, q), dlugosc: Math.hypot(q[0] - p[0], q[1] - p[1]) };
   });
+  // Linia ma co najmniej dwa różne punkty (schemat), więc odcinków jest co najmniej jeden.
   const poczatki: number[] = [0];
-  for (const od of odcinki) poczatki.push((poczatki.at(-1) ?? 0) + od.dlugosc);
-  const razem = poczatki.at(-1) ?? 0;
+  let razem = 0;
+  for (const od of odcinki) {
+    razem += od.dlugosc;
+    poczatki.push(razem);
+  }
   const pierwszy = pts[0] as Punkt;
   const ostatni = pts[pts.length - 1] as Punkt;
   const zamkniete = pts.length >= 3 && pierwszy[0] === ostatni[0] && pierwszy[1] === ostatni[1];
@@ -88,9 +92,9 @@ export function elementyOgrodzenia(o: ObiektTypu<'fence'>): ElementyOgrodzenia {
     return Math.max(0, (i < 0 ? odcinki.length : i) - 1);
   };
   const polozenie = (s: number): Punkt => {
-    const od = odcinki[odcinekNa(s)];
-    if (!od) return pierwszy;
-    const t = Math.min(od.dlugosc, Math.max(0, s - (poczatki[odcinekNa(s)] ?? 0)));
+    const k = odcinekNa(s);
+    const od = odcinki[k] as (typeof odcinki)[number];
+    const t = Math.min(od.dlugosc, Math.max(0, s - (poczatki[k] as number)));
     return [od.p[0] + od.u[0] * t, od.p[1] + od.u[1] * t];
   };
 
@@ -100,16 +104,16 @@ export function elementyOgrodzenia(o: ObiektTypu<'fence'>): ElementyOgrodzenia {
     const styczna =
       wczesniej && pozniej
         ? dwusieczna(wczesniej.u, pozniej.u)
-        : ((pozniej ?? wczesniej)?.u ?? null);
+        : (pozniej ?? (wczesniej as (typeof odcinki)[number])).u;
     return { s: poczatki[i] as number, bok: PRZEKROJ_SLUPKA, styczna, brama: false };
   });
   for (const b of o.gates) {
-    const odcinek = odcinki[odcinekNa(b.at + b.width / 2)];
+    const odcinek = odcinki[odcinekNa(b.at + b.width / 2)] as (typeof odcinki)[number];
     for (const s of [b.at, b.at + b.width]) {
       wezly.push({
         s: Math.min(razem, Math.max(0, s)),
         bok: PRZEKROJ_SLUPKA_BRAMY,
-        styczna: odcinek?.u ?? null,
+        styczna: odcinek.u,
         brama: true,
       });
     }
@@ -122,14 +126,14 @@ export function elementyOgrodzenia(o: ObiektTypu<'fence'>): ElementyOgrodzenia {
       ostatniWezel.bok = Math.max(ostatniWezel.bok, w.bok);
       ostatniWezel.brama ||= w.brama;
       // Wierzchołek ma dwusieczną; sam brzeg bramy — kierunek odcinka.
-      if (!w.brama) ostatniWezel.styczna = w.styczna ?? ostatniWezel.styczna;
+      if (!w.brama) ostatniWezel.styczna = w.styczna;
     } else polaczone.push({ ...w });
   }
 
   const slupki: SlupekOgrodzenia[] = [];
   const przesla: PrzesloOgrodzenia[] = [];
   const skrzydla: SkrzydloBramy[] = [];
-  const dodajSlupek = (s: number, bok: Mm, styczna: Punkt | null, brama: boolean) => {
+  const dodajSlupek = (s: number, bok: Mm, styczna: Punkt, brama: boolean) => {
     const srodek = polozenie(s);
     const inny = slupki.find(
       (k) => Math.hypot(k.srodek[0] - srodek[0], k.srodek[1] - srodek[1]) < 1,
@@ -143,7 +147,7 @@ export function elementyOgrodzenia(o: ObiektTypu<'fence'>): ElementyOgrodzenia {
     slupki.push({
       srodek,
       bok,
-      styczna: styczna ?? odcinki[odcinekNa(s)]?.u ?? [1, 0],
+      styczna,
       brama,
     });
   };
@@ -153,7 +157,6 @@ export function elementyOgrodzenia(o: ObiektTypu<'fence'>): ElementyOgrodzenia {
     const nastepny = polaczone[i + 1];
     if (!nastepny) return;
     const dlugosc = nastepny.s - w.s;
-    if (dlugosc < TOLERANCJA_S) return;
     const brama = o.gates.find(
       (b) =>
         Math.abs(b.at - w.s) < TOLERANCJA_S && Math.abs(b.at + b.width - nastepny.s) < TOLERANCJA_S,
@@ -170,7 +173,7 @@ export function elementyOgrodzenia(o: ObiektTypu<'fence'>): ElementyOgrodzenia {
       return;
     }
     const przeslo = Math.max(1, Math.ceil(dlugosc / MAKS_ROZSTAW_SLUPKOW - 1e-9));
-    const styczna = odcinki[odcinekNa(w.s + dlugosc / 2)]?.u ?? null;
+    const styczna = (odcinki[odcinekNa(w.s + dlugosc / 2)] as (typeof odcinki)[number]).u;
     for (let m = 0; m < przeslo; m++) {
       const od = w.s + (dlugosc * m) / przeslo;
       const doS = w.s + (dlugosc * (m + 1)) / przeslo;

@@ -17,7 +17,7 @@ import {
   PRZEKROJ_SLUPKA,
   PRZEKROJ_SLUPKA_BRAMY,
 } from '@/scena3d/ogrodzenia';
-import { maModel, siatkaObiektu } from '@/scena3d/modele';
+import { siatkaObiektu } from '@/scena3d/modele';
 import { liczbaTrojkatow, obwiedniaSiatki } from '@/scena3d/siatka';
 import { punktNaScene } from '@/scena3d/uklad';
 import { slupyZadaszenia } from '@/scena3d/zadaszenia';
@@ -398,17 +398,6 @@ describe('ogrodzenie', () => {
 });
 
 describe('siatkaObiektu', () => {
-  it('taras, podjazd, miejsce postojowe, szambo i studnia zostają bryłami zastępczymi', () => {
-    for (const typ of ['terrace', 'driveway', 'parking', 'septic', 'well'] as const) {
-      const o = obiektDomyslny(typ, 'x', [0, 0]);
-      expect(maModel(o)).toBe(false);
-      expect(siatkaObiektu(o, SRODEK)).toBeNull();
-    }
-    for (const typ of ['house', 'garage', 'outbuilding', 'carport', 'gazebo', 'fence'] as const) {
-      expect(maModel(obiektDomyslny(typ, 'x', [0, 0]))).toBe(true);
-    }
-  });
-
   it('obiekty domyślne: bez NaN, trójkątów zerowych; tyle kolorów co wierzchołków', () => {
     for (const typ of ['house', 'garage', 'outbuilding', 'carport', 'gazebo', 'fence'] as const) {
       const s = siatka(obiektDomyslny(typ, 'x', [3000, 2000]));

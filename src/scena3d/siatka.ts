@@ -14,7 +14,20 @@ export type V3 = readonly [number, number, number];
 
 /** Nazwane zakresy trójkątów siatki — do testów i późniejszego zaznaczania. */
 export type NazwaCzesci =
-  'sciany' | 'szyby' | 'dach' | 'okna-dachowe' | 'slupy' | 'przesla' | 'bramy';
+  | 'sciany'
+  | 'szyby'
+  | 'dach'
+  | 'okna-dachowe'
+  | 'slupy'
+  | 'przesla'
+  | 'bramy'
+  | 'nawierzchnia'
+  | 'pokrywa'
+  | 'wlazy'
+  | 'krag'
+  | 'pien'
+  | 'korona'
+  | 'samochod';
 
 export interface CzescSiatki {
   nazwa: NazwaCzesci;
@@ -187,10 +200,34 @@ export interface OpcjePudelka {
 }
 
 /**
- * Pudełko: pionowy graniastosłup nad czworokątem `rogi` (kolejno przeciwnie do ruchu
- * wskazówek zegara) od `z0` do `z1`; ściany boczne zwrócone na zewnątrz.
+ * Wielokąt wypukły leżący poziomo na wysokości `z` (wachlarz od pierwszego wierzchołka);
+ * `gora` — przodem do góry (obieg `rogi` przeciwny do zegara patrząc z góry), inaczej do dołu.
  */
-export function pudelko(
+export function wieko(
+  b: BudowniczySiatki,
+  czesc: NazwaCzesci,
+  kolor: Rgb,
+  rogi: readonly Punkt[],
+  z: number,
+  gora: boolean,
+): void {
+  const p = (r: Punkt): V3 => [r[0], r[1], z];
+  const pierwszy = rogi[0] as Punkt;
+  for (let i = 1; i < rogi.length - 1; i++) {
+    b.trojkat(czesc, p(pierwszy), p(rogi[i] as Punkt), p(rogi[i + 1] as Punkt), kolor, [
+      0,
+      0,
+      gora ? 1 : -1,
+    ]);
+  }
+}
+
+/**
+ * Graniastosłup pionowy nad wielokątem wypukłym `rogi` (kolejno przeciwnie do ruchu
+ * wskazówek zegara) od `z0` do `z1`; ściany boczne zwrócone na zewnątrz, góra opcjonalnie,
+ * dołu nie rysujemy nigdy.
+ */
+export function graniastoslup(
   b: BudowniczySiatki,
   czesc: NazwaCzesci,
   kolor: Rgb,
@@ -212,8 +249,19 @@ export function pudelko(
       0,
     ]);
   }
-  if (opcje.gora) {
-    const [a, c, d, e] = rogi as [Punkt, Punkt, Punkt, Punkt];
-    b.czworokat(czesc, wyzej(a), wyzej(c), wyzej(d), wyzej(e), kolor, [0, 0, 1]);
-  }
+  if (opcje.gora) wieko(b, czesc, kolor, rogi, z1, true);
+}
+
+/** Pudełko — graniastosłup nad czworokątem (prostokątem). */
+export const pudelko = graniastoslup;
+
+/**
+ * Wierzchołki wielokąta foremnego o `n` bokach wpisanego w okrąg (przeciwnie do zegara).
+ * `faza` (radiany) to kąt pierwszego wierzchołka w układzie, w którym leży `srodek`.
+ */
+export function okrag(srodek: Punkt, promien: number, n: number, faza: number): Punkt[] {
+  return Array.from({ length: n }, (_, i): Punkt => {
+    const t = faza + (2 * Math.PI * i) / n;
+    return [srodek[0] + promien * Math.cos(t), srodek[1] + promien * Math.sin(t)];
+  });
 }

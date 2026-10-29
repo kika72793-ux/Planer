@@ -5,9 +5,11 @@ import {
   wysokoscDachu,
   type ObiektZDachemIWysokoscia,
 } from '@/projekt/dach';
+import type { ObiektTypu } from '@/projekt/obiekty';
 import type { Mm } from '@/wspolne/jednostki';
 import { dodajDach } from './dachy';
 import { KOLORY_LINIOWE } from './materialy';
+import { dodajSamochod, miesciSieSamochod } from './samochod';
 import { pudelko, type BudowniczySiatki } from './siatka';
 import { przeciecia } from './wielokaty2d';
 
@@ -102,11 +104,8 @@ export function slupyZadaszenia(
   });
 }
 
-/** Wiata albo altana: słupy (część `slupy`) i dach. */
-export function dodajZadaszenie(
-  bld: BudowniczySiatki,
-  o: ObiektZDachemIWysokoscia & { type: 'carport' | 'gazebo' },
-): void {
+/** Wiata albo altana: słupy (część `slupy`), dach i — pod wiatą z `parking` — samochód. */
+export function dodajZadaszenie(bld: BudowniczySiatki, o: ObiektTypu<'carport' | 'gazebo'>): void {
   for (const slup of slupyZadaszenia(o)) {
     const pol = slup.przekroj / 2;
     const [cx, cy] = slup.srodek;
@@ -119,4 +118,5 @@ export function dodajZadaszenie(
     pudelko(bld, 'slupy', KOLORY_LINIOWE.drewno, rogi, 0, slup.wysokosc);
   }
   dodajDach(bld, o);
+  if (o.type === 'carport' && miesciSieSamochod(o)) dodajSamochod(bld, o.size, 0);
 }

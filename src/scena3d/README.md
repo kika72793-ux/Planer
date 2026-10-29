@@ -5,12 +5,14 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
 (`mmNaScene`); układ: działka (x, y, h) → scena (x, h, −y) względem `srodekSceny`.
 
 - **Właściciel:** `inzynier-3d`
-- Czyste (bez Reacta i WebGL, testy w Node): `uklad.ts`, `teren.ts`, `bryly.ts`, `kamera.ts`,
+- Czyste (bez Reacta i WebGL, testy w Node): `uklad.ts`, `teren.ts`, `kamera.ts`,
   `oswietlenie.ts`, `jakosc.ts`, `model.ts` (`modelSceny(projekt)`); modele proceduralne
   (E3-02, ADR-022): `materialy.ts`, `siatka.ts`, `wielokaty2d.ts`, `lico.ts`, `budynki.ts`,
-  `dachy.ts`, `zadaszenia.ts`, `ogrodzenia.ts`, `modele.ts` — z Three.js tylko `ShapeUtils`.
+  `dachy.ts`, `zadaszenia.ts`, `ogrodzenia.ts`, `modele.ts` — z Three.js tylko `ShapeUtils`;
+  nawierzchnie, instalacje, zieleń i samochód (E3-03, ADR-023): `nawierzchnie.ts`,
+  `instalacje.ts`, `zielen.ts`, `samochod.ts`.
 - Komponenty: `Scena3D.tsx` (eksport domyślny, ładowany leniwie z `src/app`), `Teren`, `Modele`,
-  `Bryly`, `Kamera` (OrbitControls, „Dopasuj widok”), `Swiatla`, `HakTestowy`.
+  `Kamera` (OrbitControls, „Dopasuj widok”), `Swiatla`, `HakTestowy`.
 - `frameloop="demand"`: rysowanie tylko po zmianie projektu, ruchu kamery i rozmiaru.
 - Brak WebGL i utrata kontekstu pokazują komunikat; rzut 2D działa dalej.
 - **Hak testowy** `window.__scena` (tylko build `--mode e2e`, tylko odczyt): `klatki` (ostatnie
@@ -19,17 +21,18 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   (`pozycja`, `cel`), `rysowania` (`gl.info.render.calls` ostatniej klatki, z przebiegiem
   cieni). Jeden bufor klatek na cały czas życia haka: numeracja rośnie bez przerw także po
   zmianie projektu; `teren`, `srodek`, `kamera` i `rysowania` czytane są na żądanie z ostatniego
-  stanu sceny. Modele i bryły zastępcze mają `name = obiekt:<id>`, `userData.idObiektu`
+  stanu sceny. Modele mają `name = obiekt:<id>`, `userData.idObiektu`
   (dokładnie jeden węzeł na obiekt).
 
 ## Modele proceduralne (E3-02, ADR-022)
 
-`siatkaObiektu(obiekt, srodek) → SiatkaObiektu | null` (`modele.ts`): trójkąty bez indeksów,
+`siatkaObiektu(obiekt, srodek) → SiatkaObiektu` (`modele.ts`; `switch` po `o.type` z gałęzią
+`never` — typ bez modelu to błąd kompilacji, nie ma brył zastępczych): trójkąty bez indeksów,
 `pozycje` i `kolory` jako `Float32Array` (metry w układzie sceny, liniowe RGB) i `czesci` —
 nazwane zakresy trójkątów (`sciany`, `szyby`, `dach`, `okna-dachowe`, `slupy`, `przesla`,
-`bramy`). Geometria powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu`
-oraz `punktNaScene` (metry tylko w `uklad.ts`). `null` dla tarasu, podjazdu, miejsca
-postojowego, szamba i studni — te zostają bryłami zastępczymi (`model.ts` filtruje `maModel`).
+`bramy`, `nawierzchnia`, `pokrywa`, `wlazy`, `krag`, `pien`, `korona`, `samochod`). Geometria
+powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `punktNaScene`
+(metry tylko w `uklad.ts`).
 
 - **Ściany** (`budynki.ts`, `lico.ts`): grubość `GRUBOSC_SCIANY` (dom 400, garaż i budynek
   gospodarczy 250 mm) do wnętrza od obrysu; ściana `k` to trapez (`trapezyScian`) między bokiem
@@ -60,6 +63,25 @@ postojowego, szamba i studni — te zostają bryłami zastępczymi (`model.ts` f
 - **Ogrodzenia** (`ogrodzenia.ts`): `elementyOgrodzenia` (słupki, przęsła, skrzydła) w układzie
   działki; słupki 80 mm w wierzchołkach i co ≤ 2500 mm, 120 mm na krawędziach bram, obrócone
   wzdłuż odcinka (w załamaniu — dwusieczna); zamknięte skrzydło bramy ze szczeliną 20 mm.
+- **Nawierzchnie** (`nawierzchnie.ts`): płyty rzutu bez spodu (ściany od h = 0, nic nie leży
+  w płaszczyźnie terenu): podjazd 50 mm, miejsce postojowe 70 mm, taras max(`elevation`, 90)
+  mm (taras na gruncie jest w 3D wyższy niż w danych — świadomie). Wierzchy różnią się o ≥ 20 mm,
+  więc nachodzące na siebie nawierzchnie nie migoczą. Budżet: płyta ≤ 12 trójkątów.
+- **Instalacje** (`instalacje.ts`): szambo — pokrywa (prostokąt rzutu albo 24-kąt) do 120 mm
+  i włazy (walec 12-kątny ø min(600, 0,6 × krótszy bok)) do 170 mm: `tank` jeden w środku,
+  `treatment` dwa w 1/3 i 2/3 osi x; studnia — pełny walec 24-kątny z pokrywą, `dug` do 800,
+  `drilled` do 300 mm.
+- **Zieleń** (`zielen.ts`): pień (walec 6-kątny, średnica z `pienDrzewa`, `projekt/obiekty.ts`,
+  bez denek, do środka korony) i korona — liściaste: elipsoida 12 × 6 pasów (pionowo
+  min(ø, 2/3 `height`), wierzchołek na `height`), iglaste: stożek 12-kątny z denkiem od
+  `height` / 6; krzew: elipsoida od 0 do `height`. Największy pierścień leży **na** okręgu
+  w kątach k · 30° od osi +x działki (faza kompensuje `rot`), więc obwiednia w rzucie to
+  dokładnie kwadrat koła. Budżety: drzewo 132 (≤ 200), krzew 120 (≤ 150).
+- **Samochód** (`samochod.ts`): 4500 × 1800 × 1500 mm z prostopadłościanów (nadwozie, kabina)
+  i czterech kół 8-kątnych; wzdłuż dłuższego boku, wyśrodkowany, tylko gdy się mieści
+  (`miesciSieSamochod`): na każdym miejscu postojowym (na płycie, +70 mm) i pod wiatą
+  z `parking: true` (po odjęciu słupów, `height` ≥ 1600). Część `samochod` ma 134 trójkąty
+  (≤ 300), miejsce postojowe z autem 144 (≤ 320). Nie jest polem w danych projektu.
 - **Materiał i wydajność**: `Modele.tsx` liczy siatkę w `useMemo` po referencji obiektu i
   środku sceny, zwalnia starą geometrię i używa jednego wspólnego `MeshStandardMaterial`
   z `vertexColors` — jeden węzeł (jedno wywołanie rysowania + cień) na obiekt.

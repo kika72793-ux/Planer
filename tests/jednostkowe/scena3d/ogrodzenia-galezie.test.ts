@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ObiektSchemat, type Obiekt } from '@/projekt/schemat';
+import type { Obiekt } from '@/projekt/schemat';
 import { elementyOgrodzenia } from '@/scena3d/ogrodzenia';
 import { siatkaObiektu } from '@/scena3d/modele';
 import { obiekt } from './pomocnicze-modele';
@@ -40,6 +40,24 @@ describe('ogrodzenia: gałęzie brzegowe', () => {
     expect(rog?.brama).toBe(true);
     expect(rog?.styczna[0]).toBeCloseTo(Math.SQRT1_2, 9);
     expect(e.skrzydla).toHaveLength(1);
+  });
+
+  it('koniec bramy tuż przed załamaniem (< 0,5 mm na ukosie): jeden słupek z dwusieczną wierzchołka', () => {
+    // Pierwszy odcinek ma długość 1414,2136 mm; brama kończy się na 1414 mm.
+    const e = elementy(
+      [
+        [0, 0],
+        [1000, 1000],
+        [2000, 0],
+      ],
+      [['gate', 1000, 414]],
+    );
+    const rog = e.slupki.filter((s) => Math.hypot(s.srodek[0] - 1000, s.srodek[1] - 1000) < 1);
+    expect(rog).toHaveLength(1);
+    expect(rog[0]?.bok).toBe(120);
+    expect(rog[0]?.brama).toBe(true);
+    // Dwusieczna kierunków (1, 1) i (1, −1) to (1, 0), a nie kierunek odcinka bramy.
+    expect(rog[0]?.styczna[0]).toBeCloseTo(1, 9);
   });
 
   it('brama zaczynająca się w załamaniu drugiego odcinka', () => {
@@ -144,18 +162,8 @@ describe('ogrodzenia: gałęzie brzegowe', () => {
 });
 
 describe('modele: dane niepoprawne wobec typu', () => {
-  it('budynek bez dachu (uszkodzone dane) — brak siatki zamiast wyjątku', () => {
-    const dane = ObiektSchemat.parse({
-      id: 'd',
-      type: 'house',
-      pos: [0, 0],
-      rot: 0,
-      size: [5000, 5000],
-      height: 2500,
-      roof: { type: 'flat', pitch: 0, overhang: 0, windows: [] },
-      walls: [],
-    });
-    const { roof: _roof, ...bezDachu } = dane as unknown as Record<string, unknown>;
-    expect(siatkaObiektu(bezDachu as unknown as Obiekt, [0, 0])).toBeNull();
+  it('typ spoza schematu — błąd programisty (gałąź never), nie cicha pusta siatka', () => {
+    const obcy = { id: 'x', type: 'basen', pos: [0, 0], rot: 0, size: [1000, 1000] };
+    expect(() => siatkaObiektu(obcy as unknown as Obiekt, [0, 0])).toThrow(/Brak modelu 3D/);
   });
 });

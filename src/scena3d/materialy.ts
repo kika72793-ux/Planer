@@ -13,10 +13,10 @@ function naLiniowy(c: number): number {
 
 /** Kolor „#rrggbb” (sRGB) → składowe liniowe 0–1. */
 export function kolorLiniowy(hex: string): Rgb {
-  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
-  if (!m) throw new Error(`Kolor musi mieć postać #rrggbb: ${hex}`);
-  const [r, g, b] = [m[1], m[2], m[3]].map((x) => naLiniowy(parseInt(x ?? '0', 16) / 255));
-  return [r ?? 0, g ?? 0, b ?? 0];
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`Kolor musi mieć postać #rrggbb: ${hex}`);
+  const wartosc = parseInt(hex.slice(1), 16);
+  const kanal = (przesuniecie: number) => naLiniowy(((wartosc >> przesuniecie) & 255) / 255);
+  return [kanal(16), kanal(8), kanal(0)];
 }
 
 /** Kolory elementów w sRGB. */
@@ -32,6 +32,18 @@ export const KOLORY = {
   drewno: '#9a7048',
   przeslo: '#b89466',
   brama: '#6d4c2f',
+  // Nawierzchnie, instalacje, zieleń i samochód (ADR-023).
+  kostka: '#9ca3af',
+  postoj: '#b8bcc4',
+  deski: '#a47c52',
+  beton: '#8d9299',
+  wlaz: '#4f5660',
+  kora: '#6b4a2f',
+  lisciaste: '#5f8f2f',
+  iglaste: '#2f6b45',
+  krzew: '#6f9f3f',
+  karoseria: '#b3262e',
+  opona: '#23262b',
 } as const;
 
 export type NazwaKoloru = keyof typeof KOLORY;
