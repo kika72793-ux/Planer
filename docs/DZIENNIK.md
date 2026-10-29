@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · 🟡 E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -44,8 +44,66 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 | Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                               | inzynier-geometrii                  | —              |
 | Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                               | inzynier-interfejsu                 | —              |
 | Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                              | inzynier-regul                      | —              |
+| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła              | inzynier-geometrii                  | —              |
 
 ## Wpisy
+
+### 2026-10-29 · E3-04 Spacer z kolizjami — 🟡 plan
+
+Plan architekta; decyzje w **ADR-024** (model przeszkód z tych samych funkcji co modele 3D,
+pieszy r = 250 mm, oczy 1650 mm, próg drzwi > 500 mm, granica nieprzekraczalna, niskie obiekty
+≤ 200 mm przechodnie, auto — przeszkoda (zmiana ADR-023), slide z podkrokami ≤ 100 mm, stały
+krok 1/60 s, start deterministyczny od boku drogi, Pointer Lock + przeciąganie, joystick na
+telefonie). Kolejność: 1 → 2 → 3; 4 równolegle z 1–3; 5 po 2–4; 6 na końcu.
+
+| #   | Kto                 | Pliki                                                                                                                                                                                                          | Zakres                                                                                                                                                                                                                                                                        |
+| --- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | inzynier-geometrii  | `src/geometria/kolizje.ts`, README warstwy                                                                                                                                                                     | `Przeszkoda`, `indeksPrzeszkod` (siatka 2000 mm), `przeszkodyWPoblizu`, `odlegloscOdPrzeszkody`, `czyWolne`, `przesunKolo` (podkroki ≤ 100 mm, 4 iteracje wypchnięcia, odrzucenie podkroku)                                                                                   |
+| 2   | inzynier-3d         | `src/scena3d/budynki.ts`, `samochod.ts`, nowe `przeszkody.ts`, `spacer.ts`; `vitest.config.ts` (progi 95/95/90/95 per plik)                                                                                    | eksport `otworyPrzelotowe` (model ścian z niego korzysta — bez zmiany siatki), obrys auta jedną funkcją; `przeszkodySpaceru(projekt)` wg tabeli ADR-024; `startPieszego`, `krokPieszego`, `obrocWidok`, `kameraPieszego`, `wyprowadzZPrzeszkody`; stałe ADR-024               |
+| 3   | inzynier-3d         | `src/scena3d/Spacer.tsx`, `Scena3D.tsx`, `Kamera.tsx`, `HakTestowy.tsx`, README sceny                                                                                                                          | tryb `orbita`/`spacer`, przyciski „Spacer” / „Zakończ spacer”, komunikat `role="status"`, klawisze na kontenerze ze `stopPropagation`, Pointer Lock + przeciąganie, akumulator kroku w `useFrame` + `invalidate`, odmontowanie `OrbitControls`, powrót pozy, `__scena.spacer` |
+| 4   | inzynier-interfejsu | `src/ui/JoystickWirtualny.tsx`, `src/ui/joystick.ts`, `src/app/Widok3D.tsx`, `App.tsx` (właściwość `widoczny`), `Paleta.tsx`                                                                                   | joystick (Pointer Events, `pointerId`, martwa strefa 10 %), `wychylenieJoysticka`; `widoczny` do sceny (ukrycie 3D kończy spacer); wiersze spaceru w `SKROTY`                                                                                                                 |
+| 5   | tester              | `tests/jednostkowe/geometria/kolizje.test.ts`, `tests/jednostkowe/scena3d/{przeszkody,spacer}.test.ts`, `tests/jednostkowe/ui/joystick.test.ts`, `tests/e2e/spacer.spec.ts`, wzorzec `tests/wzorcowe/spacer-*` | lista niżej                                                                                                                                                                                                                                                                   |
+| 6   | recenzent           | —                                                                                                                                                                                                              | zgodność kolizji z modelem 3D, brak operacji ze sceny, `grep __scena dist/assets` pusty, warstwy                                                                                                                                                                              |
+
+Testy (kryterium „Gotowe, gdy” w pogrubieniu):
+
+- `kolizje`: odległość od wielokąta (0 we wnętrzu), koła, odcinka; `czyWolne` na progu r;
+  slide — ruch ukośny do ściany zachowuje składową styczną, prostopadły zatrzymuje na
+  odległości r; naroże wypukłe i wklęsłe (dwie ściany pod 90° i 30°) — brak drgań i wejścia;
+  **tunelowanie**: przęsło 30 mm i odcinek granicy, ruch 10 m w jednym wywołaniu — zatrzymanie
+  przed przeszkodą; **własność (fast-check)**: losowe sceny odcinków/wielokątów/kół, losowy wolny
+  start, losowy ciąg ruchów (także długich) → każda pozycja wolna (≥ r − 1e-6) i żaden odcinek
+  między kolejnymi pozycjami nie przecina żadnej przeszkody; indeks zwraca te same kolizje co
+  pełne przeszukanie (własność) i sprawdza ≤ przeszkód z sąsiednich komórek (scena 2000
+  przeszkód — liczba, nie czas).
+- `przeszkody`: **ściana bez otworu nieprzechodnia**; **drzwi 800 przechodnie** (dom 400 mm
+  i garaż 250 mm, podejście w osi i z przesunięciem ± 100 mm); próg 502 przechodzi / 498 nie;
+  okno 1000 × `sill` 0 nieprzechodnie; drzwi z `sill` > 200 albo górą < 1750 nieprzechodnie;
+  **drzwi w narożnym klinie — ściana pełna, a model 3D też ich nie ma** (to samo
+  `otworyPrzelotowe`); ościeże ukośne przy narożniku — szerokość bi − ai; wąskie skrzydło →
+  cały obrys; obrót budynku 30°; **zamknięta brama i furtka nieprzechodnie** (szczelina 20 mm),
+  przęsła i słupki; wiata — tylko słupy (pod dachem wolno, z autem — auto blokuje); pień tak,
+  korona i krzew nie; taras 90 / 200 przechodni, 201 przeszkoda; studnia tak, szambo, podjazd,
+  postój nie; granica — nie da się wyjść (także granica wklęsła i o obiegu zgodnym z zegarem).
+- `spacer`: start — bok drogi, bez drogi bok „południowy”, odsunięcie 1500, kierunek do wnętrza,
+  zajęty środek → następny kandydat, brak miejsca → `Wynik` z błędem; `krokPieszego` — prędkość
+  1400 / 3000 mm/s, normalizacja ukośnego ruchu, obrót strzałkami 90°/s, `pochylenie` ± 80°;
+  `kameraPieszego` — wysokość 1,65 m, cel 1 m przed oczami; zmiana projektu z pieszym
+  w przeszkodzie → najbliższy wolny punkt; projekt nie jest mutowany (zamrożony obiekt).
+- `joystick`: martwa strefa, obcięcie do koła, kierunki osi.
+- e2e `spacer.spec.ts` (desktop i telefon, wzorce z drogą i domem naprzeciw startu):
+  wejście/wyjście przyciskiem i Esc, `__scena.kamera.pozycja[1]` = 1,65; **W prowadzi na
+  ścianę bez drzwi — pozycja zatrzymuje się ≥ r przed licem**; **drzwi 0,8 m na osi startu —
+  pozycja trafia do wnętrza domu**; **ogrodzenie z zamkniętą bramą na drodze — zatrzymanie**;
+  przeciąganie myszą zmienia `odchylenie`; Esc w spacerze nie odznacza obiektu; projekt
+  (numer historii, plik) bez zmian po spacerze; telefon — joystick (dotyk przez CDP
+  `Input.dispatchTouchEvent`) przesuwa pieszego, prawa połowa obraca; ukrycie 3D kończy spacer.
+
+Ryzyka: Pointer Lock w Chromium bez ekranu (e2e używają przeciągania); slide w ostrym narożu
+(< 30°) — możliwe zatrzymanie zamiast ślizgu (akceptowalne, test pilnuje braku wejścia);
+drzwi wprost na wysoki taras — z tarasu nieprzechodnie (świadomie, ADR-024); niski dach wiaty
+(< 1,75 m) — kamera przechodzi przez pokrycie (tylko słupy kolidują); dotyk w Playwright —
+gesty przez CDP, jak w `przeciaganie-dotyk.spec.ts`.
 
 ### 2026-10-29 · E3-03 Pozostałe obiekty i zieleń — ✅
 

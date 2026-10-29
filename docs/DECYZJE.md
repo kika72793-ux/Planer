@@ -884,7 +884,7 @@ więc obiekt zostaje jednym węzłem i jednym wywołaniem rysowania (ADR-022).
   o osi poprzecznej, środki 800 mm od przodu i tyłu, lico zewnętrzne 20 mm **wewnątrz** boku
   nadwozia (brak ścian współpłaszczyznowych). Na miejscu postojowym auto stoi na płycie
   (przesunięte o jej wysokość), pod wiatą — na terenie. Kolizje E3-04: auto — nie
-  (do ewentualnej zmiany w E3-04).
+  (do ewentualnej zmiany w E3-04) — **zmienione w ADR-024: auto jest przeszkodą**.
 
 **Modele pozostałych obiektów.** Wszystko w mm w układzie lokalnym, `ukladDomu` →
 `punktNaScene` (ADR-022). Ściany boczne płyt zaczynają się na h = 0, **bez spodu** (nic nie
@@ -945,3 +945,183 @@ importować); pole `car` w miejscu postojowym (zmiana schematu bez skutku w dany
 w garażu (niewidoczny); samochód jako osobny węzeł (dodatkowe wywołanie rysowania, dwa węzły
 na obiekt psują hak i zaznaczanie); płyty leżące na h = 0 ze spodem albo `polygonOffset`
 (migotanie, zależność od sprzętu); zostawienie brył zastępczych „na zapas” (martwy kod).
+
+## ADR-024 Spacer z kolizjami: model przeszkód, ruch pieszego i sterowanie
+
+**Data:** 2026-10-29 · **Status:** przyjęta (E3-04; uzupełnia ADR-021, ADR-022, ADR-023 —
+zmienia w ADR-023 tylko punkt „samochód: kolizje — nie”)
+
+**Zasada nadrzędna: kolizja zgadza się z tym, co widać.** Przeszkody powstają z **tych samych
+funkcji**, z których scena buduje modele (trapezy ścian, otwory przelotowe, słupy, elementy
+ogrodzenia, pień, samochód). Nie ma drugiej, „uproszczonej” kopii geometrii — gdy model 3D
+pomija otwór, ściana jest pełna także dla pieszego.
+
+**Gdzie leży model.** Dwie warstwy:
+
+- `src/geometria/kolizje.ts` (`inzynier-geometrii`) — czysta, ogólna geometria ruchu koła
+  wśród przeszkód, w mm (liczby rzeczywiste, ADR-009), bez wiedzy o projekcie:
+  ```ts
+  type Przeszkoda =
+    | { rodzaj: 'wielokat'; punkty: readonly Punkt[] } // wielokąt prosty, dowolny obieg
+    | { rodzaj: 'kolo'; srodek: Punkt; promien: number }
+    | { rodzaj: 'odcinek'; a: Punkt; b: Punkt };
+  interface IndeksPrzeszkod {
+    /* obwiednie + siatka komórek, tylko do odczytu */
+  }
+  function indeksPrzeszkod(
+    p: readonly Przeszkoda[],
+    komorka?: number /* 2000 mm */,
+  ): IndeksPrzeszkod;
+  function przeszkodyWPoblizu(i: IndeksPrzeszkod, p: Punkt, zasieg: number): readonly Przeszkoda[];
+  function odlegloscOdPrzeszkody(p: Punkt, o: Przeszkoda): number; // 0 we wnętrzu wielokąta/koła
+  function czyWolne(i: IndeksPrzeszkod, p: Punkt, r: number): boolean; // odległość ≥ r − 1e-6 od wszystkich
+  function przesunKolo(i: IndeksPrzeszkod, start: Punkt, ruch: Punkt, r: number): Punkt;
+  ```
+  Wyprowadzone z istniejących `odlegloscPunktOdcinek`, `najblizszyPunktNaOdcinku`,
+  `polozeniePunktu`, `obwiednia` — bez nowej zależności.
+- `src/scena3d/przeszkody.ts` i `src/scena3d/spacer.ts` (`inzynier-3d`) — czyste (bez Reacta
+  i WebGL): co w projekcie jest przeszkodą (potrzebuje stałych sceny: `GRUBOSC_SCIANY`,
+  `slupyZadaszenia`, `elementyOgrodzenia`, wymiary auta — warstwa `geometria` ich nie zobaczy,
+  a przenoszenie stałych modelu do `projekt` nic by nie dało) oraz stan i krok pieszego.
+  Komponenty: `Spacer.tsx` (pętla, klawisze, mysz, kamera), przycisk i komunikat w `Scena3D.tsx`.
+
+Odrzucone: wszystko w `scena3d` (ogólną geometrię koła warto mieć w warstwie testowanej
+progami 95/90 i użyć później, np. do ścieżek dojścia w regułach); wszystko w `geometria`
+(musiałaby znać stałe modeli 3D); fizyka z biblioteki (Rapier, cannon-es — nowa zależność,
+WASM, 3D zamiast 2D, a ruch po płaskim terenie to dwie współrzędne); raycasting po siatkach
+Three.js (zależny od WebGL-owych danych, nietestowalny w Node, wolny na telefonie).
+
+**Pieszy** — koło o promieniu `PROMIEN_PIESZEGO = 250` mm (barki ok. 0,5 m), środek
+w układzie działki w mm (liczby rzeczywiste — to stan sceny, nie dane projektu, ADR-001 nie
+dotyczy), kierunek patrzenia: `odchylenie` (rad, w rzucie, przeciwnie do zegara od +x
+działki) i `pochylenie` (rad, ± 80°). Oczy `WYSOKOSC_OCZU = 1650` mm nad płaskim terenem,
+zawsze (bez wchodzenia na taras, bez schodów). Promień > `near` kamery (0,1 m), więc kamera
+nigdy nie wchodzi w lico ściany.
+
+**Przepustowość otworów — próg wynika z promienia.** Szczelina jest przechodnia ⇔ jej
+najwęższa szerokość w rzucie > 2 · r = 500 mm (koło mieści się z zapasem; slide na narożu
+ościeża „wprowadza” pieszego w otwór). Drzwi 800 mm mają po 150 mm zapasu z każdej strony.
+Testy na progu: 502 mm przechodzi, 498 mm nie (± 2 mm, żeby nie badać szumu Float64).
+
+**Co jest przeszkodą** (wszystko w mm w układzie działki, `ukladDomu` dla obiektów):
+
+| Element                                                   | Przeszkoda                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ściany budynku (`house`, `garage`, `outbuilding`)         | trapez ściany (`trapezyScian`) pocięty na wypukłe czworokąty **między otworami przechodnimi**: kawałek = [zewn. s0 … s1] × [wewn. t0 … t1], na otworze zewnętrzny zakres [a, b], wewnętrzny [ai, bi] (dokładnie ościeża z 3D, także ukośne przy narożniku). Wnętrze budynku jest wolne — wchodzi się drzwiami. Wąskie skrzydło (`trapezyScian` = null) → cały obrys jako jeden wielokąt (bryła pełna jak w 3D). |
+| Otwór przechodni                                          | tylko `kind: 'door'` (także garażowe), który model 3D **rysuje jako przelotowy** (nie pominięty w narożnym klinie), z `dol ≤ PROG_STOPNIA` (200 mm) i `gora ≥ WYSOKOSC_OCZU + 100` (1750 mm — kamera mija nadproże). Okno — nigdy (szyba w połowie grubości, także przy `sill` 0). Szerokość szczeliny = bi − ai (po przycięciu do linii wewnętrznej).                                                          |
+| Wiata, altana                                             | tylko słupy (`slupyZadaszenia` — kwadraty przekroju); dach nad głową nie koliduje                                                                                                                                                                                                                                                                                                                               |
+| Ogrodzenie                                                | słupki (kwadraty obrócone wg `styczna`), przęsła (prostokąty `GRUBOSC_PRZESLA` wzdłuż od → do), skrzydła bram i furtek (prostokąty `GRUBOSC_SKRZYDLA`) — brama zawsze zamknięta (ADR-022); szczelina 20 mm przy słupku < 500 mm, więc nieprzechodnia                                                                                                                                                            |
+| Granica działki                                           | boki granicy jako odcinki — **nie da się wyjść poza działkę**                                                                                                                                                                                                                                                                                                                                                   |
+| Drzewo                                                    | pień: koło `pienDrzewa` (ADR-023); korona — nie                                                                                                                                                                                                                                                                                                                                                                 |
+| Samochód (miejsce postojowe, wiata z `parking`)           | **tak** — prostokąt nadwozia w rzucie (zmiana ADR-023: auto ma 1,5 m, przejście przez nie wyglądałoby jak błąd); obrys z jednej funkcji z `samochod.ts`, której używa też `dodajSamochod`                                                                                                                                                                                                                       |
+| Taras                                                     | gdy wierzch w 3D (`max(elevation, 90)`) > `PROG_STOPNIA` (200 mm) — rzut jako wielokąt (niski murek); niższy — przechodzimy po nim                                                                                                                                                                                                                                                                              |
+| Studnia                                                   | tak (800 / 300 mm > próg) — koło korony obiektu                                                                                                                                                                                                                                                                                                                                                                 |
+| Szambo (170), podjazd (50), miejsce postojowe (70), krzew | nie — niskie (≤ próg; krzew — ADR-023)                                                                                                                                                                                                                                                                                                                                                                          |
+
+Jedna reguła dla niskich obiektów: **przeszkoda ⇔ wierzch modelu 3D > `PROG_STOPNIA` = 200 mm**
+(wysokość zwykłego stopnia; pieszy nie zmienia wysokości oczu, więc nad niskimi płytami
+„przechodzi”, a w wyższe nie wchodzi). Wejście na taras i schody — dopiero, gdy dane będą
+miały stronę wejścia (ADR-023); do tego czasu drzwi domu prowadzące wprost na wysoki taras są
+od strony tarasu zablokowane — świadomie.
+
+**Spójność z 3D — jedno źródło otworów.** Filtr otworów z `przygotujScianeModelu`
+(`budynki.ts`: pusty, nachodzący na poprzedni, w całości w narożnym klinie → pominięty;
+przycięcie [ai, bi]) staje się eksportowaną funkcją `otworyPrzelotowe(b): OtworPrzelotowyBoku[]`
+(`{ bok, a, b, ai, bi, dol, gora, rodzaj }`); model ścian i `przeszkodySpaceru` wołają ją
+obie. Drzwi pominięte w 3D są ścianą pełną dla pieszego (ryzyko z ADR-022 zostaje:
+w narożniku ostrym drzwi z 2D bywają nieprzechodnie — ostrzeżenie w danych albo reguła,
+otwarta sprawa).
+
+**Ruch — `przesunKolo` (slide, bez tunelowania).** Niezmiennik: pozycja pieszego jest zawsze
+wolna (odległość od każdej przeszkody ≥ r). Ruch dzielony na podkroki ≤ `MAKS_PODKROK` = 100 mm
+(< r). Po każdym podkroku: do 4 iteracji wypchnięcia — dla każdej kolidującej przeszkody
+przesunięcie wzdłuż wektora od najbliższego punktu przeszkody do środka o (r − d); to daje
+ślizganie wzdłuż ściany (składowa styczna ruchu zostaje). Jeśli po iteracjach pozycja nie jest
+wolna, środek leży w przeszkodzie (d = 0, kierunek nieokreślony) albo przesunięcie w podkroku
+przekroczyło 0,9 r — **podkrok jest odrzucany** (pozycja z poprzedniego podkroku) i reszta ruchu
+w tym kroku przepada. Dowód braku tunelowania: start w odległości ≥ r od zbioru przeszkód
+i przesunięcie < r nie dosięga żadnego jego punktu, niezależnie od grubości przeszkody (przęsło
+30 mm, skrzydło 40 mm, odcinek granicy 0 mm).
+
+**Krok symulacji.** Stały `KROK_SYMULACJI` = 1/60 s z akumulatorem w `useFrame`; czas klatki
+ograniczony do 0,1 s, najwyżej 6 kroków na klatkę (karta w tle nie „teleportuje”). Czysta
+funkcja `krokPieszego(stan, wejscie, indeks, dt): StanPieszego`, `wejscie = { naprzod, wbok,
+obrot: −1…1, bieg: boolean }` (wektor ruchu normalizowany do długości ≤ 1). Prędkość chodu
+`PREDKOSC_CHODU` = 1400 mm/s, z Shift `PREDKOSC_BIEGU` = 3000 mm/s, obrót klawiszami 90°/s;
+bez bezwładności (stała prędkość przy wciśniętym klawiszu — przewidywalne testy).
+`obrocWidok(stan, dx, dy, czulosc)` — mysz 0,0025 rad/px, dotyk 0,005 rad/px.
+Kamera: `kameraPieszego(stan, srodek)` → `pozycja`, `cel` (punkt 1 m przed oczami) przez
+`punktNaScene` (metry tylko w `uklad.ts`, ADR-021).
+
+**Start pieszego** — `startPieszego(projekt, indeks): Wynik<StanPieszego>` (deterministycznie,
+żeby e2e mogły zaplanować trasę bez teleportu):
+
+1. bok startu = `site.road.edge`, a bez drogi — bok o normalnej zewnętrznej najbliższej
+   lokalnemu −y (od tej strony patrzy kamera orbitalna; remis — mniejszy indeks);
+2. punkt = środek boku + `ODSUNIECIE_STARTU` (1500 mm) wzdłuż normalnej **do wnętrza**
+   (z `orientacja` granicy — schemat nie wymusza obiegu), `odchylenie` = ta normalna,
+   `pochylenie` = 0;
+3. punkt zajęty (nie `wewnatrz` granicy albo `!czyWolne(r + 50)`) → kolejno odsunięcia
+   1500, 3000, 6000, 10 000 × położenia na boku t = 0,5; 0,4; 0,6; 0,3; 0,7; 0,2; 0,8; 0,1; 0,9;
+   dalej siatka co 500 mm po obwiedni granicy — wolny punkt najbliższy środka boku;
+4. brak wolnego miejsca → błąd „Na działce nie ma wolnego miejsca, żeby zacząć spacer”
+   (komunikat, tryb się nie włącza).
+
+Zmiana projektu w trakcie spaceru (np. widok 2D + 3D): przeszkody liczone w `useMemo` po
+projekcie; jeśli bieżąca pozycja przestaje być wolna — najbliższy wolny punkt w pierścieniach
+co 250 mm do 5 m, inaczej `startPieszego`, inaczej wyjście ze spaceru z komunikatem. Spacer
+**nigdy nie wysyła operacji**; pozycja, kierunek i tryb to stan sceny (nie trafiają do pliku,
+historii ani `localStorage`).
+
+**Tryby kamery** — stan `tryb: 'orbita' | 'spacer'` w `Scena3D`. Przycisk **„Spacer”**
+obok „Dopasuj widok” (`aria-pressed`), w trybie spaceru **„Zakończ spacer”**; „Dopasuj
+widok” ukryty w spacerze. Wejście: zapamiętanie pozy orbitalnej, `OrbitControls`
+**odmontowane** (nie `enabled=false` — drei wywołuje `update()` w pętli), fokus na kontenerze
+sceny. Wyjście: przywrócenie zapamiętanej pozy orbitalnej (nie dopasowanie). Ukrycie widoku 3D
+(przełącznik 2D, zakładka) kończy spacer: `Widok3D` dostaje od `App` właściwość `widoczny`
+i przekazuje ją do `Scena3D`.
+
+**Sterowanie — komputer.** `KeyW/KeyS` — naprzód/wstecz, `KeyA/KeyD` — krok w bok,
+`ArrowUp/ArrowDown` — naprzód/wstecz, `ArrowLeft/ArrowRight` — **obrót** (spacer bez myszy,
+dostępność), Shift — szybciej; po `e.code` (fizyczny klawisz, niezależny od układu).
+Obsługa w `onKeyDown/onKeyUp` kontenera sceny (`tabIndex={0}`, `role="application"`,
+`aria-label` z opisem klawiszy); obsłużone klawisze — `preventDefault` + `stopPropagation`
+(skróty `App` na `window` ich nie dostaną; przewijanie strony strzałkami też nie). Utrata
+fokusu (`blur`, `visibilitychange`) zeruje wciśnięte klawisze (brak „zaciętego” W).
+Rozglądanie: przeciąganie myszą z wciśniętym przyciskiem działa zawsze; kliknięcie sceny prosi
+o **Pointer Lock** (`requestPointerLock`; brak wsparcia albo odmowa — zostaje przeciąganie).
+**Esc:** przy aktywnym Pointer Lock przeglądarka zwalnia kursor (spacer trwa, komunikat
+„Kliknij scenę, aby rozglądać się myszą”); Esc bez blokady kończy spacer (`stopPropagation` —
+nie odznacza obiektu w `App`). Komunikat po wejściu (`role="status"`, `aria-live="polite"`):
+„Spacer: W A S D lub strzałki — ruch, przeciągnij lub kliknij scenę — rozglądanie, Esc —
+koniec spaceru”. Pomoc skrótów (`SKROTY` w `src/app/Paleta.tsx`) dostaje wiersze spaceru.
+
+**Sterowanie — telefon** (`(pointer: coarse)`, jak `profilJakosci`). Joystick wirtualny
+w lewym dolnym rogu (podstawa ø 120 px, wychylenie → `naprzod`/`wbok` −1…1, martwa strefa 10 %),
+prawa połowa sceny — przeciąganie jednym palcem rozgląda. Pointer Events z śledzeniem
+`pointerId` (joystick i rozglądanie jednocześnie, dwa palce), `touch-action: none` na
+nakładce. Komponent `JoystickWirtualny` (`src/ui`, czysty DOM, `naZmiane(x, y)`) z funkcją
+czystą `wychylenieJoysticka(srodek, punkt, promien, martwaStrefa)`.
+
+**Rysowanie na żądanie zostaje** (`frameloop="demand"`, ADR-021): `useFrame` spaceru woła
+`invalidate()`, dopóki jest wejście (klawisz, joystick, przeciąganie); bez wejścia scena stoi.
+
+**Wydajność.** `indeksPrzeszkod` — obwiednie + jednolita siatka komórek 2000 mm budowana raz
+na projekt (`useMemo`); zapytanie sprawdza tylko przeszkody z komórek obwiedni koła
+powiększonej o podkrok. Dom z 10 otworami ok. 20 czworokątów, ogrodzenie 100 m ok. 80
+prostokątów — typowy projekt < 500 przeszkód. Test wydajności liczy **sprawdzone przeszkody**
+(deterministycznie), nie milisekundy (otwarta sprawa niestabilnych testów czasowych).
+
+**Hak testowy** (ADR-021, tylko odczyt) dostaje `spacer: { pozycja: Punkt /* mm */,
+odchylenie: number, pochylenie: number } | null` (null w trybie orbity); `kamera.cel`
+w spacerze = punkt patrzenia. Bez funkcji ustawiających pozycję — e2e prowadzą pieszego
+klawiszami i dotykiem od deterministycznego startu.
+
+Odrzucone: granica jako luz kilku metrów (można by obejść ogrodzenie z zamkniętą bramą od
+zewnątrz; kryterium wymienia granicę); niskie obiekty jako przeszkody wszystkie (nie da się
+przejść przez podjazd) albo żadne (przenikanie przez studnię 0,8 m i wysoki taras); okna
+z niskim parapetem przechodnie (w 3D jest szyba); wysokość oczu zależna od nawierzchni
+(skoki kamery na krawędziach płyt bez schodów w modelu); `OrbitControls` z `enabled=false`;
+ruch zależny od czasu klatki bez stałego kroku (wynik zależy od kl./s, testy niestabilne);
+pozycja pieszego w magazynie albo w projekcie (scena tylko czyta, ADR-021); `frameloop="always"`
+w spacerze (bateria).
