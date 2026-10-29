@@ -212,7 +212,9 @@ describe('historia — cofnij i ponów', () => {
       }),
       { numRuns: 50 },
     );
-  });
+    // Limit czasu, nie asercje: 50 × 100 operacji trwa ok. 3 s, a pod obciążeniem (pokrycie,
+    // równoległe e2e) przekraczało domyślne 5 s — świadoma zmiana opisana w dzienniku.
+  }, 20_000);
 
   it('odrzucona operacja nie zmienia stanu (ta sama referencja) i zwraca błąd', () => {
     const stan = nowaHistoria(projektDemo());

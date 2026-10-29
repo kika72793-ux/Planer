@@ -1,9 +1,15 @@
 import type { Punkt } from '@/geometria/odcinki';
-import { wysokoscDachu, type ObiektZDachemIWysokoscia } from '@/projekt/dach';
+import {
+  GRUBOSC_DACHU,
+  polacieDachu,
+  wysokoscDachu,
+  type ObiektZDachemIWysokoscia,
+} from '@/projekt/dach';
 import type { Mm } from '@/wspolne/jednostki';
 import { dodajDach } from './dachy';
 import { KOLORY_LINIOWE } from './materialy';
 import { pudelko, type BudowniczySiatki } from './siatka';
+import { przeciecia } from './wielokaty2d';
 
 /** Przekrój słupa (mm): wiata 120 × 120, altana 100 × 100 (ADR-022). */
 export const PRZEKROJ_SLUPA: Readonly<Record<'carport' | 'gazebo', Mm>> = {
@@ -18,7 +24,10 @@ export interface SlupZadaszenia {
   /** Środek przekroju w układzie lokalnym obiektu (mm). */
   srodek: Punkt;
   przekroj: Mm;
-  /** Wysokość słupa: najwyższy punkt spodu dachu nad jego przekrojem (mm). */
+  /**
+   * Wysokość słupa (mm): najwyższy punkt spodu dachu nad przekrojem, ale nie wyżej niż spód
+   * w najniższym punkcie przekroju + `GRUBOSC_DACHU` (słup nie wystaje ponad pokrycie).
+   */
   wysokosc: number;
 }
 
@@ -58,6 +67,7 @@ export function slupyZadaszenia(
       .reverse()
       .map((y): Punkt => [x0, y]),
   ];
+  const polacie = polacieDachu(o).map((p) => p.lokalnie);
   return srodki.map((srodek) => {
     const rogi: Punkt[] = [
       [srodek[0] - pol, srodek[1] - pol],
@@ -65,10 +75,29 @@ export function slupyZadaszenia(
       [srodek[0] + pol, srodek[1] + pol],
       [srodek[0] - pol, srodek[1] + pol],
     ];
+    // Spód dachu to minimum płaszczyzn (wklęsły, kawałkami liniowy): maksimum leży w narożach
+    // przekroju, na przecięciach boków przekroju z krawędziami połaci albo w wierzchołku połaci.
+    const kandydaci: Punkt[] = [...rogi];
+    rogi.forEach((a, i) => {
+      const b = rogi[(i + 1) % 4] as Punkt;
+      const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (const t of przeciecia(a, b, polacie)) {
+        kandydaci.push([a[0] + ((b[0] - a[0]) * t) / dl, a[1] + ((b[1] - a[1]) * t) / dl]);
+      }
+    });
+    for (const w of polacie) {
+      for (const v of w) {
+        if (Math.abs(v[0] - srodek[0]) <= pol && Math.abs(v[1] - srodek[1]) <= pol)
+          kandydaci.push(v);
+      }
+    }
+    const najwyzej = Math.max(...kandydaci.map((k) => wysokoscDachu(o, k)));
+    // Minimum wklęsłej funkcji leży w narożu przekroju.
+    const najnizej = Math.min(...rogi.map((r) => wysokoscDachu(o, r)));
     return {
       srodek,
       przekroj,
-      wysokosc: Math.max(...rogi.map((r) => wysokoscDachu(o, r))),
+      wysokosc: Math.min(najwyzej, najnizej + GRUBOSC_DACHU),
     };
   });
 }

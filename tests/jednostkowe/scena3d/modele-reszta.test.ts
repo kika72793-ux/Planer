@@ -1,7 +1,9 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Punkt } from '@/geometria/odcinki';
 import { obwiednia } from '@/geometria/wielokat';
 import {
+  GRUBOSC_DACHU,
   wysokoscDachu,
   wysokoscPolaci,
   polacieDachu,
@@ -95,7 +97,7 @@ describe('okna dachowe (wycięcie w pokryciu)', () => {
     expect(promienOdleglosc(trojkaty(s), obok, [0, -1, 0])).toBeCloseTo(20 - wierzchObok / 1000, 4);
   });
 
-  it('okno węższe niż dwie ramy (100 mm) — tylko rama, bez wycięcia i szyby', () => {
+  it('okno węższe niż dwie ramy (100 mm) — pomijane w całości (ADR-022)', () => {
     const waskie = dom({
       roof: {
         type: 'gable',
@@ -195,6 +197,62 @@ describe('zadaszenia', () => {
     expect(b.max[2]).toBeCloseTo(a[2], 4);
     expect(b.min[2]).toBeCloseTo(c[2], 4);
     expect(b.min[1]).toBe(0);
+  });
+});
+
+describe('słupy a spód dachu (bez szczeliny, bez wystawania)', () => {
+  const nadSlupem = (o: unknown, s: { srodek: Punkt; przekroj: number }): number[] => {
+    const pol = s.przekroj / 2;
+    const wyniki: number[] = [];
+    for (let i = 0; i <= 20; i++)
+      for (let j = 0; j <= 20; j++)
+        wyniki.push(
+          wysokoscDachu(o as never, [
+            s.srodek[0] - pol + (s.przekroj * i) / 20,
+            s.srodek[1] - pol + (s.przekroj * j) / 20,
+          ]),
+        );
+    return wyniki;
+  };
+
+  it('wiata dwuspadowa 3 × 5 m, kalenica nad słupem pośrednim: wierzch = kalenica', () => {
+    const o = wiata({ roof: BEZ_OKIEN('gable', { ridge: 'x', pitch: 3500, overhang: 0 }) });
+    const posrednie = slupyZadaszenia(o as never).filter((s) => s.srodek[1] === 2500);
+    expect(posrednie).toHaveLength(2);
+    for (const s of posrednie) {
+      expect(s.wysokosc).toBeCloseTo(2500 + 2500 * Math.tan((35 * Math.PI) / 180), 6);
+      expect(s.wysokosc).toBeGreaterThanOrEqual(Math.max(...nadSlupem(o, s)) - 1e-6);
+    }
+  });
+
+  it('własność: słup nie wystaje ponad pokrycie, a przy różnicy ≤ grubości nie ma szczeliny', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom('flat', 'shed', 'gable', 'hip'),
+        fc.constantFrom('x', 'y'),
+        fc.integer({ min: 0, max: 8999 }),
+        fc.constantFrom('carport', 'gazebo'),
+        (rodzaj, kalenica, pitch, typ) => {
+          const dodatki =
+            rodzaj === 'flat'
+              ? {}
+              : rodzaj === 'shed'
+                ? { fall: 0, pitch }
+                : rodzaj === 'gable'
+                  ? { ridge: kalenica, pitch }
+                  : { pitch };
+          const roof = BEZ_OKIEN(rodzaj, { ...dodatki, overhang: 200 });
+          const o = typ === 'carport' ? wiata({ roof }) : altana({ roof });
+          for (const s of slupyZadaszenia(o as never)) {
+            const h = nadSlupem(o, s);
+            expect(s.wysokosc).toBeLessThanOrEqual(Math.min(...h) + GRUBOSC_DACHU + 1e-6);
+            if (Math.max(...h) - Math.min(...h) <= GRUBOSC_DACHU)
+              expect(s.wysokosc).toBeGreaterThanOrEqual(Math.max(...h) - 1e-6);
+          }
+        },
+      ),
+      { numRuns: 200 },
+    );
   });
 });
 

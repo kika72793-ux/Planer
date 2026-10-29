@@ -50,7 +50,13 @@ postojowego, szamba i studni — te zostają bryłami zastępczymi (`model.ts` f
   jest pomijane (ramy nie rysujemy — nie ma jak jej zrobić bez nakładki wystającej ponad
   pokrycie).
 - **Zadaszenia** (`zadaszenia.ts`): słupy 120 (wiata) / 100 mm (altana) w narożnikach licem
-  w obrysie i pośrednie co ≤ 3000 mm, do najwyższego punktu spodu dachu nad przekrojem.
+  w obrysie i pośrednie co ≤ 3000 mm, do najwyższego punktu spodu dachu nad przekrojem
+  (spód dwu-/czterospadowego jest wklęsły, więc maksimum liczymy też na przecięciach boków
+  przekroju z krawędziami połaci i w wierzchołkach połaci pod słupem — bez szczeliny pod
+  kalenicą). Wysokość jest ograniczona do spodu w najniższym punkcie przekroju +
+  `GRUBOSC_DACHU`: słup nigdy nie wystaje ponad pokrycie; przy bardzo dużym spadku (różnica
+  spodu nad przekrojem > 200 mm, ok. 60° i więcej) płaski wierzch słupa kończy się więc
+  poniżej najwyższego punktu spodu (wąski klin pod dachem), a nie nad pokryciem.
 - **Ogrodzenia** (`ogrodzenia.ts`): `elementyOgrodzenia` (słupki, przęsła, skrzydła) w układzie
   działki; słupki 80 mm w wierzchołkach i co ≤ 2500 mm, 120 mm na krawędziach bram, obrócone
   wzdłuż odcinka (w załamaniu — dwusieczna); zamknięte skrzydło bramy ze szczeliną 20 mm.
