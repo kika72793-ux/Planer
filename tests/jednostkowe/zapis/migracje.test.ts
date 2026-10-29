@@ -16,10 +16,10 @@ const staryPlik = (): unknown =>
   );
 
 describe('migruj', () => {
-  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → … → 7 daje projekt demo', () => {
+  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → … → 8 daje projekt demo', () => {
     const w = migruj(staryPlik());
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(w.wartosc.zastosowane).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
   });
 
@@ -248,11 +248,22 @@ describe('migracja 6 → 7 (E2-11, ADR-020): ściany numerowane bokami', () => {
     if (!z6na7) throw new Error('brak migracji 6');
     return z6na7(dane);
   };
+  /** 6 → 7, a potem 7 → 8 (tylko numer, ADR-023) — do walidacji aktualnym schematem. */
+  const m8 = (dane: Record<string, unknown>) => {
+    const z7na8 = MIGRACJE[7];
+    if (!z7na8) throw new Error('brak migracji 7');
+    return z7na8(m(dane));
+  };
 
-  it('plik wzorcowy v6 → oczekiwany projekt v7 (przeliczony ręcznie)', () => {
+  it('plik wzorcowy v6 → oczekiwany projekt v7 (przeliczony ręcznie; oczekiwany zapisany w v8)', () => {
     const wynik = m(wzorcowy('stary-format-v6-sciany.planer.json'));
-    expect(wynik).toEqual(wzorcowy('stary-format-v6-sciany.oczekiwane.json'));
-    expect(ProjektSchemat.safeParse(wynik).success).toBe(true);
+    expect(wynik).toEqual({
+      ...wzorcowy('stary-format-v6-sciany.oczekiwane.json'),
+      schemaVersion: 7,
+    });
+    expect(
+      ProjektSchemat.safeParse(m8(wzorcowy('stary-format-v6-sciany.planer.json'))).success,
+    ).toBe(true);
   });
 
   /** Para końców otworu na działce (bez kolejności) i nazwa ściany, na której leży. */
@@ -272,7 +283,7 @@ describe('migracja 6 → 7 (E2-11, ADR-020): ściany numerowane bokami', () => {
   }
 
   it('kryterium: otwory na tych samych miejscach działki i na ścianach o tych samych nazwach co w v6', () => {
-    const p = ProjektSchemat.parse(m(wzorcowy('stary-format-v6-sciany.planer.json')));
+    const p = ProjektSchemat.parse(m8(wzorcowy('stary-format-v6-sciany.planer.json')));
     // Wartości z v6 policzone ręcznie (docs/DZIENNIK.md, E2-11): dom-1 w (6000, 10 000),
     // 12 × 9 m; N — y = 19 000, `at` od x = 6000; W — x = 6000, `at` od y = 10 000.
     expect(otwory(p, 'dom-1')).toEqual({
@@ -433,5 +444,63 @@ describe('migracja 6 → 7 (E2-11, ADR-020): ściany numerowane bokami', () => {
       ok: true,
       wartosc: { dane: projektDemo(), zastosowane: [] },
     });
+  });
+});
+
+describe('migracja 7 → 8 (E3-03, ADR-023): zieleń', () => {
+  const plik = (nazwa: string): Record<string, unknown> =>
+    JSON.parse(readFileSync(new URL(`../../wzorcowe/${nazwa}`, import.meta.url), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+
+  it('zmienia tylko numer wersji — także na dziwnych danych', () => {
+    const m = MIGRACJE[7];
+    if (!m) throw new Error('brak migracji 7');
+    const v7 = { ...projektDemo(), schemaVersion: 7 };
+    expect(m(v7)).toEqual({ ...v7, schemaVersion: 8 });
+    expect(m({ schemaVersion: 7 })).toEqual({ schemaVersion: 8 });
+    expect(m({ schemaVersion: 7, objects: 'zle', history: 'zla' })).toEqual({
+      schemaVersion: 8,
+      objects: 'zle',
+      history: 'zla',
+    });
+  });
+
+  it('plik wzorcowy v7 (wszystkie 11 typów, historia) → ten sam projekt w v8', () => {
+    const v7 = plik('stary-format-v7-wszystkie-typy.planer.json');
+    expect(v7.schemaVersion).toBe(7);
+    const w = migruj(v7);
+    if (!w.ok) throw new Error(w.blad.komunikat);
+    expect(w.wartosc.zastosowane).toEqual([7]);
+    expect(w.wartosc.dane).toEqual(plik('stary-format-v7-wszystkie-typy.oczekiwane.json'));
+    expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
+  });
+
+  it('plik wersji 8 z drzewem dla aplikacji znającej schemat 7 — „nowsza-wersja”, nie „uszkodzony”', () => {
+    const v8 = {
+      ...projektDemo(),
+      objects: [{ id: 'drzewo-1', type: 'tree', pos: [0, 0], rot: 0, size: [4000, 4000] }],
+    };
+    const w = migruj(v8, MIGRACJE, 7);
+    expect(!w.ok && w.blad.kod).toBe('nowsza-wersja');
+  });
+
+  it('plik wersji 7 z drzewem jest niepoprawny po migracji tylko wtedy, gdy drzewo jest błędne', () => {
+    const z = (o: object) => {
+      const w = migruj({ ...projektDemo(), schemaVersion: 7, objects: [o] });
+      return w.ok && ProjektSchemat.safeParse(w.wartosc.dane).success;
+    };
+    const drzewo = {
+      id: 'drzewo-1',
+      type: 'tree',
+      pos: [1000, 1000],
+      rot: 0,
+      size: [4000, 4000],
+      kind: 'deciduous',
+      height: 6000,
+    };
+    expect(z(drzewo)).toBe(true);
+    expect(z({ ...drzewo, size: [4000, 3000] })).toBe(false);
   });
 });

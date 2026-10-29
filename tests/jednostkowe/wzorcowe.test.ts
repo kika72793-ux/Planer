@@ -144,6 +144,27 @@ describe('projekty wzorcowe', () => {
     expect(zWymiarami.length).toBeGreaterThanOrEqual(20);
   });
 
+  it('stary-format-v7-wszystkie-typy: 11 typów sprzed schematu 8, historia odtwarza projekt', () => {
+    const w = wczytajTekst(
+      readFileSync(KATALOG + 'stary-format-v7-wszystkie-typy.planer.json', 'utf8'),
+    );
+    if (!w.ok) throw new Error(w.blad.komunikat);
+    expect(w.wartosc.migracje).toEqual([7]);
+    const docelowy = w.wartosc.projekt;
+    expect(new Set(docelowy.objects.map((o) => o.type)).size).toBe(11);
+    expect(docelowy.objects.some((o) => KATEGORIA[o.type] === 'zielen')).toBe(false);
+    expect(new Set(docelowy.history.map((h) => h.op.type))).toEqual(
+      new Set(['addObject', 'setAttributes', 'batch']),
+    );
+    let stan = nowaHistoria({ ...docelowy, objects: [], history: [] });
+    for (const wpis of docelowy.history) {
+      const nastepny = wykonaj(stan, wpis.op, new Date(wpis.time));
+      if (!nastepny.ok) throw new Error(nastepny.blad.komunikaty.join('\n'));
+      stan = nastepny.wartosc;
+    }
+    expect(stan.projekt).toEqual(docelowy);
+  });
+
   it('stary-format-v6-batch: historia z operacjami batch odtwarza projekt, cofanie i ponawianie działają', () => {
     const w = wczytajTekst(readFileSync(KATALOG + 'stary-format-v6-batch.planer.json', 'utf8'));
     if (!w.ok) throw new Error(w.blad.komunikat);

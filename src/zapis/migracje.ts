@@ -270,6 +270,15 @@ function z6na7(dane: Dane): Dane {
   };
 }
 
+/**
+ * Wersja 7 → 8 (ADR-023): nowe typy obiektów — drzewo `tree` i krzew `shrub`. Plik wersji 7
+ * jest poprawnym plikiem wersji 8 — zmienia się tylko numer (starsza aplikacja zgłosi
+ * „nowsza-wersja” zamiast odrzucić plik z nieznanym obiektem jako uszkodzony).
+ */
+function z7na8(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 8 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -278,6 +287,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   4: z4na5,
   5: z5na6,
   6: z6na7,
+  7: z7na8,
 };
 
 export interface WynikMigracji {

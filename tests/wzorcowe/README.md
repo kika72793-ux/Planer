@@ -32,6 +32,13 @@ w pełnych mm w dół, odległości między obiektami, długość ogrodzenia, wy
 - `stary-format-v6-batch` — historia v6 z operacjami zbiorczymi `batch` (wklejenie z ogrodzeniem, usunięcie wielu obiektów)
 - `stary-format-v6-sciany` — ściany S/E/N/W i spadki w formacie v6 (dom, garaż obrócony o 90°, wiata, historia z `setOpening`/`setRoof`/`batch`) → numery boków i `at` od początku boku w v7 (E2-11, ADR-020); oczekiwany projekt przeliczony ręcznie
 
+## Zieleń — schemat 8 (E3-03)
+
+- `stary-format-v7-wszystkie-typy` — wszystkie 11 typów sprzed zieleni w wersji 7, z historią
+  (`addObject`, `setAttributes`, `batch`) → ten sam projekt w wersji 8 (migracja 7 → 8 zmienia
+  tylko numer, ADR-023). Przy tej zmianie pełne `.oczekiwane.json` starszych wzorców podbite
+  ręcznie z `schemaVersion` 7 na 8 (bez innych zmian).
+
 ## Modele 3D (E3-02)
 
 - `modele-3d` — dom dwuspadowy z oknem dachowym, dom „L” jednospadowy, dom czterospadowy,

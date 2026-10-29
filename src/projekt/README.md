@@ -16,3 +16,11 @@ jest płaszczyzną zakotwiczoną na prostej ściany k na wysokości `height`
 (`okap`, `kalenica`), `wysokoscCalkowita` (= `kalenica + GRUBOSC_DACHU`, 200 mm pionowo; bez
 dachu — `height`). Wyniki w mm, liczby rzeczywiste (wartości pochodne, nie zapisywane); układ
 lokalny, więc obrót nie zmienia wysokości.
+
+## Zieleń (E3-03, ADR-023)
+
+Drzewo `tree` (`kind` `deciduous`/`conifer`, `height` ≤ 60 000 mm) i krzew `shrub`
+(`height` ≤ 10 000 mm), kategoria `zielen`. Korona — koło wpisane w `size` (`czyOkragly`),
+więc rzut, pole, odległości i zaznaczanie liczą się od korony; zieleń nie wlicza się do
+zabudowy. Pień — `srednicaPnia` / `pienDrzewa` w `obiekty.ts` (założenie modelu, nie pole
+schematu): jedno źródło dla 2D, 3D i kolizji.

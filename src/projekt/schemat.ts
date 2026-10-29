@@ -34,9 +34,10 @@ z.config(z.locales.pl());
  * - 6 — operacja zbiorcza `batch` w historii — E2-09, ADR-019;
  * - 7 — obrys wielokątny budynku (`outline`), ściany numerowane bokami (`walls[].side`
  *   0…n−1, `at` od początku boku w obiegu przeciwnym do zegara), `roof.fall` jako numer boku,
- *   operacja `setOutline` — E2-11, ADR-020.
+ *   operacja `setOutline` — E2-11, ADR-020;
+ * - 8 — zieleń (`tree`, `shrub`) — E3-03, ADR-023.
  */
-export const WERSJA_SCHEMATU = 7;
+export const WERSJA_SCHEMATU = 8;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -288,7 +289,7 @@ export const MiejscePostojoweSchemat = z.strictObject({
   type: z.literal('parking'),
 });
 
-/** Obrys okrągły (`shape: 'circle'`, studnia) wpisany w kwadrat `size` — boki muszą być równe. */
+/** Obrys okrągły (`shape: 'circle'`, studnia, zieleń) wpisany w kwadrat `size` — boki muszą być równe. */
 function walidujKolo(o: { size: [number, number] }, ctx: z.RefinementCtx) {
   if (o.size[0] !== o.size[1]) {
     ctx.addIssue({
@@ -316,6 +317,28 @@ export const SzamboSchemat = z
 /** Studnia (kopana albo wiercona) — obrys okrągły wpisany w `size`. */
 export const StudniaSchemat = z
   .strictObject({ ...prostokatny, type: z.literal('well'), kind: z.enum(['dug', 'drilled']) })
+  .superRefine(walidujKolo);
+
+/**
+ * Drzewo (ADR-023): korona — koło wpisane w `size` (boki równe, jak studnia); `height` —
+ * wysokość całkowita od terenu do wierzchołka korony. `rot` nic nie zmienia.
+ */
+export const DrzewoSchemat = z
+  .strictObject({
+    ...prostokatny,
+    type: z.literal('tree'),
+    kind: z.enum(['deciduous', 'conifer']),
+    height: z.int().positive().max(60_000),
+  })
+  .superRefine(walidujKolo);
+
+/** Krzew (ADR-023): koło wpisane w `size`, `height` — wysokość całkowita. */
+export const KrzewSchemat = z
+  .strictObject({
+    ...prostokatny,
+    type: z.literal('shrub'),
+    height: z.int().positive().max(10_000),
+  })
   .superRefine(walidujKolo);
 
 /** Brama (wjazdowa) albo furtka w ogrodzeniu; `at` — odległość od pierwszego punktu wzdłuż linii. */
@@ -405,6 +428,8 @@ export const ObiektSchemat = z.discriminatedUnion('type', [
   MiejscePostojoweSchemat,
   SzamboSchemat,
   StudniaSchemat,
+  DrzewoSchemat,
+  KrzewSchemat,
   OgrodzenieSchemat,
 ]);
 
@@ -526,7 +551,7 @@ const OPERACJE_POJEDYNCZE = [
   z.strictObject({ type: z.literal('removeGate'), objectId: IdSchemat, gateId: IdSchemat }),
   /**
    * Atrybuty zależne od typu obiektu (wiata: `parking`, szambo: `kind`/`capacity`/`shape`,
-   * studnia: `kind`, taras: `elevation`). Atrybut, którego typ nie ma, odrzuca walidacja wyniku.
+   * studnia: `kind`, drzewo: `kind`, taras: `elevation`). Atrybut, którego typ nie ma, odrzuca walidacja wyniku.
    */
   z.strictObject({ type: z.literal('addDimension'), dimension: WymiarRecznySchemat }),
   z.strictObject({ type: z.literal('removeDimension'), id: IdSchemat }),
@@ -535,7 +560,8 @@ const OPERACJE_POJEDYNCZE = [
     attributes: z
       .strictObject({
         parking: z.boolean(),
-        kind: z.enum(['tank', 'treatment', 'dug', 'drilled']),
+        // Rodzaje drzewa (`deciduous`, `conifer`) — od schematu 8 (E3-03, ADR-023).
+        kind: z.enum(['tank', 'treatment', 'dug', 'drilled', 'deciduous', 'conifer']),
         capacity: z.int().positive().max(1_000_000),
         shape: z.enum(['rect', 'circle']),
         elevation: mmNieujemne,

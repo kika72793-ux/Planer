@@ -20,6 +20,8 @@ export const PRZEDROSTEK: Readonly<Record<TypObiektu, string>> = {
   parking: 'postoj',
   septic: 'szambo',
   well: 'studnia',
+  tree: 'drzewo',
+  shrub: 'krzew',
   fence: 'ogrodzenie',
 };
 

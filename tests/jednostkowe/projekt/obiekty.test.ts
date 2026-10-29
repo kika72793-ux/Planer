@@ -7,8 +7,14 @@ import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
 import { odlegloscPunktOdcinek, odlegloscPunktow, type Punkt } from '@/geometria/odcinki';
 import {
   dlugoscOgrodzenia,
+  ATRYBUTY_TYPU,
+  czyOkragly,
   KATEGORIA,
   liniaOgrodzenia,
+  NAZWA_TYPU,
+  pienDrzewa,
+  srednicaPnia,
+  type ObiektTypu,
   srodekObiektu,
   type ObiektProstokatny,
   poleRzutu,
@@ -42,8 +48,8 @@ const zObiektem = (typ: TypObiektu, id = 'x') =>
 const M2 = 1_000_000;
 
 describe('kryterium E2-03: każdy typ ma schemat, wartości domyślne i powierzchnię zabudowy', () => {
-  it('jest 11 typów, każdy z kategorią', () => {
-    expect(TYPY_OBIEKTOW).toHaveLength(11);
+  it('jest 13 typów (E3-03: drzewo i krzew), każdy z kategorią', () => {
+    expect(TYPY_OBIEKTOW).toHaveLength(13);
     for (const t of TYPY_OBIEKTOW) expect(KATEGORIA[t]).toBeTruthy();
   });
 
@@ -58,6 +64,8 @@ describe('kryterium E2-03: każdy typ ma schemat, wartości domyślne i powierzc
     ['parking', 0],
     ['septic', 0],
     ['well', 0],
+    ['tree', 0],
+    ['shrub', 0],
     ['fence', 0],
   ])('%s: domyślny przechodzi schemat i operację addObject; zabudowa %d m²', (typ, m2) => {
     const o = obiektDomyslny(typ, 'nowy-1', [2000, 3000]);
@@ -86,13 +94,17 @@ describe('kryterium E2-03: każdy typ ma schemat, wartości domyślne i powierzc
     );
     const w = wczytajTekst(tekst);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(new Set(w.wartosc.projekt.objects.map((o) => o.type))).toEqual(new Set(TYPY_OBIEKTOW));
+    // Plik w wersji 4 — sprzed zieleni (schemat 8, ADR-023).
+    expect(new Set(w.wartosc.projekt.objects.map((o) => o.type))).toEqual(
+      new Set(TYPY_OBIEKTOW.filter((t) => KATEGORIA[t] !== 'zielen')),
+    );
     expect(powierzchniaZabudowy(w.wartosc.projekt)).toBe((100 + 18 + 12 + 15 + 9) * M2);
   });
 
   it('rzut prostokąta ma pole size[0] · size[1] przy dowolnym obrocie; koło — π r² z zapasem', () => {
     const okragle = (typ: TypObiektu, rot: number): ObiektProstokatny | null => {
-      if (typ === 'well') return { ...obiektDomyslny('well', 'o', [1234, -567]), rot };
+      if (typ === 'well' || typ === 'tree' || typ === 'shrub')
+        return { ...obiektDomyslny(typ, 'o', [1234, -567]), rot };
       if (typ === 'septic')
         return {
           ...obiektDomyslny('septic', 'o', [1234, -567]),
@@ -433,6 +445,117 @@ describe('operacje na obiektach różnych typów', () => {
     expect(ok(p, { type: 'resize', id: 's', size: [1500, 1500] }).objects[1]).toMatchObject({
       size: [1500, 1500],
     });
+  });
+});
+
+describe('zieleń: drzewo i krzew (E3-03, ADR-023)', () => {
+  const drzewo = (d: number, zmiany: Partial<ObiektTypu<'tree'>> = {}): ObiektTypu<'tree'> => ({
+    ...obiektDomyslny('tree', 'd', [1000, 2000]),
+    size: [d, d],
+    ...zmiany,
+  });
+
+  it('kategoria, nazwy, atrybuty i wartości domyślne; kolejność palety: po studni, przed ogrodzeniem', () => {
+    expect(KATEGORIA.tree).toBe('zielen');
+    expect(KATEGORIA.shrub).toBe('zielen');
+    expect(NAZWA_TYPU.tree).toBe('drzewo');
+    expect(NAZWA_TYPU.shrub).toBe('krzew');
+    expect(ATRYBUTY_TYPU.tree).toEqual(['kind']);
+    expect(ATRYBUTY_TYPU.shrub).toBeUndefined();
+    expect(TYPY_OBIEKTOW.slice(-4)).toEqual(['well', 'tree', 'shrub', 'fence']);
+    expect(obiektDomyslny('tree', 'd')).toMatchObject({
+      size: [4000, 4000],
+      height: 6000,
+      kind: 'deciduous',
+      rot: 0,
+    });
+    expect(obiektDomyslny('shrub', 'k')).toMatchObject({ size: [1500, 1500], height: 1500 });
+    expect(czyOkragly(obiektDomyslny('tree', 'd'))).toBe(true);
+    expect(czyOkragly(obiektDomyslny('shrub', 'k'))).toBe(true);
+  });
+
+  it('korona jest kołem: pole π r², nie wlicza się do zabudowy', () => {
+    const d = obiektDomyslny('tree', 'd');
+    expect(poleRzutu(d)).toBeCloseTo(Math.PI * 2000 * 2000, 6);
+    expect(powierzchniaZabudowyObiektu(d)).toBe(0);
+    expect(powierzchniaZabudowyObiektu(obiektDomyslny('shrub', 'k'))).toBe(0);
+    const p = ok(zObiektem('tree', 'd'), {
+      type: 'addObject',
+      object: obiektDomyslny('shrub', 'k', [5000, 30_000]),
+    });
+    expect(powierzchniaZabudowy(p)).toBe(powierzchniaZabudowy(projektDemo()));
+  });
+
+  it.each([
+    [
+      'drzewo z nierównymi bokami',
+      { ...obiektDomyslny('tree', 'd'), size: [4000, 4100] },
+      /średnica/,
+    ],
+    [
+      'krzew z nierównymi bokami',
+      { ...obiektDomyslny('shrub', 'k'), size: [1500, 1400] },
+      /średnica/,
+    ],
+    ['drzewo wyższe niż 60 m', { ...obiektDomyslny('tree', 'd'), height: 60_001 }, /height/],
+    ['krzew wyższy niż 10 m', { ...obiektDomyslny('shrub', 'k'), height: 10_001 }, /height/],
+    ['drzewo o wysokości 0', { ...obiektDomyslny('tree', 'd'), height: 0 }, /height/],
+    ['drzewo o wysokości ułamkowej', { ...obiektDomyslny('tree', 'd'), height: 6000.5 }, /height/],
+    ['nieznany rodzaj drzewa', { ...obiektDomyslny('tree', 'd'), kind: 'palm' }, /kind/],
+    ['krzew z rodzajem', { ...obiektDomyslny('shrub', 'k'), kind: 'deciduous' }, /kind/],
+    ['drzewo bez rodzaju', { ...obiektDomyslny('tree', 'd'), kind: undefined }, /kind/],
+  ])('%s — odrzucone', (_, o, komunikat) => {
+    expect(bledy(o).join('; ')).toMatch(komunikat);
+  });
+
+  it('wartości graniczne wysokości przyjęte: drzewo 1 i 60 000, krzew 1 i 10 000; iglaste', () => {
+    for (const height of [1, 60_000]) expect(bledy(drzewo(4000, { height }))).toEqual([]);
+    for (const height of [1, 10_000]) {
+      expect(bledy({ ...obiektDomyslny('shrub', 'k'), height })).toEqual([]);
+    }
+    expect(bledy(drzewo(4000, { kind: 'conifer' }))).toEqual([]);
+  });
+
+  it('pień: 1/10 korony w granicach 100…400 mm, nie więcej niż pół korony; środek = środek korony', () => {
+    expect(srednicaPnia(drzewo(4000))).toBe(400);
+    expect(srednicaPnia(drzewo(10_000))).toBe(400);
+    expect(srednicaPnia(drzewo(2500))).toBe(250);
+    expect(srednicaPnia(drzewo(2504))).toBe(250);
+    expect(srednicaPnia(drzewo(2505))).toBe(251);
+    expect(srednicaPnia(drzewo(1000))).toBe(100);
+    expect(srednicaPnia(drzewo(200))).toBe(100);
+    expect(srednicaPnia(drzewo(150))).toBe(75);
+    const o = drzewo(3000, { rot: 3000 });
+    expect(pienDrzewa(o)).toEqual({ srodek: srodekObiektu(o), srednica: 300 });
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 100_000 }), (d) => {
+        const s = srednicaPnia(drzewo(d));
+        expect(s).toBeGreaterThan(0);
+        expect(s).toBeLessThanOrEqual(Math.min(400, d / 2));
+      }),
+    );
+  });
+
+  it('operacje: setHeight, resize do koła, setAttributes kind; atrybuty krzewu i obce — odrzucone', () => {
+    let p = zObiektem('tree');
+    p = ok(p, { type: 'setHeight', id: 'x', height: 12_000 });
+    p = ok(p, { type: 'resize', id: 'x', size: [6000, 6000] });
+    p = ok(p, { type: 'setAttributes', id: 'x', attributes: { kind: 'conifer' } });
+    expect(p.objects.at(-1)).toMatchObject({ height: 12_000, size: [6000, 6000], kind: 'conifer' });
+    const kod = (pr: Projekt, op: unknown) => {
+      const w = zastosuj(pr, op, CZAS);
+      return !w.ok && w.blad.kod;
+    };
+    expect(kod(p, { type: 'resize', id: 'x', size: [6000, 5000] })).toBe('niepoprawny-wynik');
+    expect(kod(p, { type: 'setHeight', id: 'x', height: 60_001 })).toBe('niepoprawny-wynik');
+    expect(kod(p, { type: 'setAttributes', id: 'x', attributes: { kind: 'dug' } })).toBe(
+      'niepoprawny-wynik',
+    );
+    const k = zObiektem('shrub');
+    expect(kod(k, { type: 'setHeight', id: 'x', height: 10_001 })).toBe('niepoprawny-wynik');
+    expect(kod(k, { type: 'setAttributes', id: 'x', attributes: { kind: 'conifer' } })).toBe(
+      'niepoprawna-operacja',
+    );
   });
 });
 

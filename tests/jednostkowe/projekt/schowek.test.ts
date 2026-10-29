@@ -24,6 +24,9 @@ describe('paleta i schowek (E2-09)', () => {
     expect(noweIdObiektu(new Set(['dom-1']), 'house')).toBe('dom-2');
     expect(noweIdObiektu(new Set(['garaz-1', 'garaz-3']), 'garage')).toBe('garaz-2');
     expect(noweIdObiektu(new Set(), 'well')).toBe('studnia-1');
+    // E3-03 (ADR-023): przedrostki zieleni.
+    expect(noweIdObiektu(new Set(['drzewo-1']), 'tree')).toBe('drzewo-2');
+    expect(noweIdObiektu(new Set(), 'shrub')).toBe('krzew-1');
   });
 
   it('obiekt z palety wyśrodkowany na punkcie (siatka 10 cm); ogrodzenie — środek odcinka', () => {

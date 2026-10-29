@@ -91,6 +91,23 @@ const DOMYSLNE: Domyslne = {
     size: [1000, 1000],
     kind: 'drilled',
   }),
+  tree: (id, [x, y]) => ({
+    id,
+    type: 'tree',
+    pos: [x, y],
+    rot: 0,
+    size: [4000, 4000],
+    kind: 'deciduous',
+    height: 6000,
+  }),
+  shrub: (id, [x, y]) => ({
+    id,
+    type: 'shrub',
+    pos: [x, y],
+    rot: 0,
+    size: [1500, 1500],
+    height: 1500,
+  }),
   fence: (id, [x, y]) => ({
     id,
     type: 'fence',

@@ -72,6 +72,9 @@ export const WYGLAD: Readonly<
   parking: { wypelnienie: 'fill-zinc-200', obrys: 'stroke-zinc-700', kreska: '10 4' },
   septic: { wypelnienie: 'fill-purple-100', obrys: 'stroke-purple-800' },
   well: { wypelnienie: 'fill-cyan-100', obrys: 'stroke-cyan-800' },
+  // Zieleń (E3-03): wygląd tymczasowy — pełny rysunek (pień, promienie) w kroku 2 (ADR-023).
+  tree: { wypelnienie: 'fill-green-200', obrys: 'stroke-green-800' },
+  shrub: { wypelnienie: 'fill-green-100', obrys: 'stroke-green-600', kreska: '3 2' },
   fence: { wypelnienie: 'fill-none', obrys: 'stroke-emerald-900', kreska: '12 3 2 3' },
 };
 

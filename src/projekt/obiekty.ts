@@ -1,4 +1,5 @@
 import type { Punkt } from '@/geometria/odcinki';
+import type { Mm } from '@/wspolne/jednostki';
 import { pole, prostokat } from '@/geometria/wielokat';
 import { obrysLokalny } from './obrys';
 import type { Obiekt, Projekt } from './schemat';
@@ -18,9 +19,11 @@ export type ObiektTypu<T extends TypObiektu> = Extract<Obiekt, { type: T }>;
  * - `zadaszenie` — wiata, altana (dach bez ścian);
  * - `nawierzchnia` — taras, podjazd, miejsce postojowe;
  * - `instalacja` — szambo / oczyszczalnia, studnia;
+ * - `zielen` — drzewo, krzew (ADR-023);
  * - `ogrodzenie`.
  */
-export type Kategoria = 'budynek' | 'zadaszenie' | 'nawierzchnia' | 'instalacja' | 'ogrodzenie';
+export type Kategoria =
+  'budynek' | 'zadaszenie' | 'nawierzchnia' | 'instalacja' | 'zielen' | 'ogrodzenie';
 
 export const KATEGORIA: Readonly<Record<TypObiektu, Kategoria>> = {
   house: 'budynek',
@@ -33,6 +36,8 @@ export const KATEGORIA: Readonly<Record<TypObiektu, Kategoria>> = {
   parking: 'nawierzchnia',
   septic: 'instalacja',
   well: 'instalacja',
+  tree: 'zielen',
+  shrub: 'zielen',
   fence: 'ogrodzenie',
 };
 
@@ -48,6 +53,8 @@ export const NAZWA_TYPU: Readonly<Record<TypObiektu, string>> = {
   parking: 'miejsce postojowe',
   septic: 'szambo / oczyszczalnia',
   well: 'studnia',
+  tree: 'drzewo',
+  shrub: 'krzew',
   fence: 'ogrodzenie',
 };
 
@@ -66,12 +73,16 @@ export const ATRYBUTY_TYPU: Readonly<Partial<Record<TypObiektu, readonly string[
   carport: ['parking'],
   septic: ['kind', 'capacity', 'shape'],
   well: ['kind'],
+  tree: ['kind'],
   terrace: ['elevation'],
 };
 
-/** Czy rzut obiektu jest kołem wpisanym w `size` (studnia, okrągłe szambo). */
+/** Czy rzut obiektu jest kołem wpisanym w `size` (studnia, okrągłe szambo, korona zieleni). */
 export const czyOkragly = (o: Obiekt): boolean =>
-  o.type === 'well' || (o.type === 'septic' && o.shape === 'circle');
+  o.type === 'well' ||
+  o.type === 'tree' ||
+  o.type === 'shrub' ||
+  (o.type === 'septic' && o.shape === 'circle');
 
 /** Liczba boków wielokąta przybliżającego koło przy rysowaniu i odległościach (ADR-014). */
 export const BOKI_KOLA = 64;
@@ -103,6 +114,21 @@ export function rzutObiektu(o: ObiektProstokatny): Punkt[] {
 export function srodekObiektu(o: ObiektProstokatny): Punkt {
   const [a, , c] = prostokat(o.pos, o.size, o.rot) as [Punkt, Punkt, Punkt, Punkt];
   return [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+}
+
+/**
+ * Średnica pnia drzewa (mm, ADR-023): 1/10 średnicy korony, nie mniej niż 100 mm i nie więcej
+ * niż 400 mm, ale nigdy więcej niż połowa korony. Założenie modelu, nie pole schematu —
+ * jedno źródło dla rysunku 2D, sceny 3D i kolizji.
+ */
+export function srednicaPnia(o: ObiektTypu<'tree'>): Mm {
+  const korona = o.size[0];
+  return Math.min(Math.max(Math.round(korona / 10), 100), 400, korona / 2);
+}
+
+/** Pień drzewa: środek (środek korony, układ działki) i średnica (mm). */
+export function pienDrzewa(o: ObiektTypu<'tree'>): { srodek: Punkt; srednica: Mm } {
+  return { srodek: srodekObiektu(o), srednica: srednicaPnia(o) };
 }
 
 /** Linia ogrodzenia — łamana otwarta (nie wielokąt: nie liczyć z niej pola). */

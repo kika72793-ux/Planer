@@ -7,6 +7,7 @@ const KOLOR: Record<BrylaZastepcza['kategoria'], string> = {
   zadaszenie: '#b08968',
   nawierzchnia: '#9ca3af',
   instalacja: '#64748b',
+  zielen: '#4d7c0f',
   ogrodzenie: '#78716c',
 };
 

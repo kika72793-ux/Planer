@@ -245,8 +245,7 @@ describe('DomSchemat — obrys wielokątny (E2-11, ADR-020)', () => {
     return w.success ? [] : opiszBledy(w.error);
   };
 
-  it('wersja schematu 7; „L” z otworem na każdej ścianie i dachem jednospadowym jest poprawny', () => {
-    expect(WERSJA_SCHEMATU).toBe(7);
+  it('„L” z otworem na każdej ścianie i dachem jednospadowym jest poprawny', () => {
     const d = domL({
       roof: { type: 'shed', fall: 4, pitch: 1000, overhang: 500, windows: [] },
       walls: [0, 1, 2, 3, 4, 5].map((side) => ({
@@ -468,6 +467,66 @@ describe('OperacjaSchemat', () => {
     );
     expect(
       OperacjaSchemat.safeParse({ type: 'move', id: 'dom-1', to: [0, 0], extra: true }).success,
+    ).toBe(false);
+  });
+});
+
+describe('schemat 8 — zieleń (E3-03, ADR-023)', () => {
+  const drzewo = {
+    id: 'drzewo-1',
+    type: 'tree',
+    pos: [5000, 30_000],
+    rot: 4500,
+    size: [4000, 4000],
+    kind: 'conifer',
+    height: 12_000,
+  };
+  const krzew = {
+    id: 'krzew-1',
+    type: 'shrub',
+    pos: [2000, 30_000],
+    rot: 0,
+    size: [1500, 1500],
+    height: 1500,
+  };
+
+  it('wersja schematu 8', () => {
+    expect(WERSJA_SCHEMATU).toBe(8);
+  });
+
+  it('projekt z drzewem i krzewem jest poprawny; addObject z drzewem w historii też', () => {
+    const p = zmien((x) => {
+      x.objects.push(drzewo as never, krzew as never);
+      x.history.push({
+        time: '2026-10-29T10:00:00.000Z',
+        op: { type: 'addObject', object: drzewo },
+      } as never);
+    });
+    expect(bledy(p)).toEqual([]);
+  });
+
+  it('drzewo i krzew: pola obce, ułamkowe mm i nierówne boki — odrzucone', () => {
+    const z = (o: object) => bledy(zmien((x) => void x.objects.push(o as never))).join('; ');
+    expect(z({ ...drzewo, roof: { type: 'flat' } })).toMatch(/roof/);
+    expect(z({ ...krzew, elevation: 0 })).toMatch(/elevation/);
+    expect(z({ ...drzewo, size: [4000.5, 4000.5] })).toMatch(/size/);
+    expect(z({ ...krzew, size: [1500, 2000] })).toMatch(/średnica/);
+    expect(z({ ...krzew, height: undefined })).toMatch(/height/);
+  });
+
+  it('setAttributes przyjmuje rodzaj drzewa; nieznany rodzaj — odrzucony', () => {
+    for (const kind of ['deciduous', 'conifer']) {
+      expect(
+        OperacjaSchemat.safeParse({ type: 'setAttributes', id: 'drzewo-1', attributes: { kind } })
+          .success,
+      ).toBe(true);
+    }
+    expect(
+      OperacjaSchemat.safeParse({
+        type: 'setAttributes',
+        id: 'drzewo-1',
+        attributes: { kind: 'palm' },
+      }).success,
     ).toBe(false);
   });
 });
