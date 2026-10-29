@@ -746,6 +746,8 @@ export function App({
 
             {zaznaczony && !rysowanie && (
               <PanelObiektu
+                // Inny obiekt — świeży stan błędów (bez alertu poprzedniego).
+                key={zaznaczony.id}
                 obiekt={zaznaczony}
                 dzialka={projekt.site}
                 bok={bok ?? 0}

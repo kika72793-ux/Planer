@@ -10,6 +10,7 @@ import {
   maWysokosc,
   NAZWA_TYPU,
   powierzchniaZabudowyObiektu,
+  srodekObiektu,
 } from '@/projekt/obiekty';
 import {
   odlegloscDoPokazania,
@@ -47,6 +48,28 @@ function etykietaWysokosci(typ: Obiekt['type']): string {
   if (typ === 'carport' || typ === 'gazebo') return 'Wysokość słupów';
   if (typ === 'house' || typ === 'garage' || typ === 'outbuilding') return 'Wysokość ścian';
   return 'Wysokość';
+}
+
+/**
+ * Zmiana średnicy okrągłego obiektu. Drzewo i krzew: `pos` to narożnik, więc samo `resize`
+ * przesunęłoby środek korony (pień) o Δd/2 — wysyłamy `batch` [resize, move] zachowujący środek
+ * (jedno cofnij). `pos` jest całkowite w mm, więc przy nieparzystej różnicy średnic (i obrocie)
+ * środek może się przesunąć o najwyżej 0,5 mm na oś. Studnia: samo `resize` (ADR-014).
+ */
+function zmianaSrednicy(
+  obiekt: Obiekt & { size: [number, number]; pos: [number, number] },
+  d: number,
+): Operacja {
+  const resize = { type: 'resize' as const, id: obiekt.id, size: [d, d] as [number, number] };
+  if (obiekt.type !== 'tree' && obiekt.type !== 'shrub') return resize;
+  const [cx, cy] = srodekObiektu(obiekt);
+  const [nx, ny] = srodekObiektu({ ...obiekt, size: [d, d] });
+  const to: [number, number] = [
+    Math.round(obiekt.pos[0] + cx - nx),
+    Math.round(obiekt.pos[1] + cy - ny),
+  ];
+  if (to[0] === obiekt.pos[0] && to[1] === obiekt.pos[1]) return resize;
+  return { type: 'batch', ops: [resize, { type: 'move', id: obiekt.id, to }] };
 }
 
 /**
@@ -176,7 +199,7 @@ export function PanelObiektu({
                 obiekt.type === 'tree' || obiekt.type === 'shrub' ? 'Średnica korony' : 'Średnica'
               }
               wartosc={obiekt.size[0]}
-              naZatwierdz={(d) => wykonaj({ type: 'resize', id: obiekt.id, size: [d, d] })}
+              naZatwierdz={(d) => wykonaj(zmianaSrednicy(obiekt, d))}
             />
           ) : (
             <>
@@ -223,6 +246,7 @@ export function PanelObiektu({
                 className="min-w-0 rounded border border-stone-300 bg-white px-2 py-1"
                 value={obiekt.kind}
                 aria-invalid={blad ? true : undefined}
+                aria-describedby={blad ? `${idRodzaju}-blad` : undefined}
                 onChange={(e) =>
                   ustawBlad(
                     wykonaj({
@@ -237,7 +261,7 @@ export function PanelObiektu({
                 <option value="conifer">iglaste</option>
               </select>
               {blad && (
-                <span role="alert" className="text-sm text-red-700">
+                <span id={`${idRodzaju}-blad`} role="alert" className="text-sm text-red-700">
                   {blad}
                 </span>
               )}

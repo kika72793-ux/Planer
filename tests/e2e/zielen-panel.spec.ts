@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 interface ObiektPliku {
   id: string;
   type: string;
+  pos?: [number, number];
   size?: [number, number];
   height?: number;
   kind?: string;
@@ -66,7 +67,7 @@ test('drzewo: średnica korony, wysokość i rodzaj — każda zmiana jedną ope
   const p = await zapisz(page);
   expect(p.history.map((h) => h.op.type)).toEqual([
     'addObject',
-    'resize',
+    'batch',
     'setHeight',
     'setAttributes',
   ]);
@@ -103,4 +104,43 @@ test('krzew: średnica korony i wysokość, bez rodzaju; zapis w mm całkowitych
 
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(panel(page).getByLabel('Wysokość', { exact: true })).toHaveValue('1,50 m');
+});
+
+test('zmiana średnicy korony zachowuje środek (pos ±1 mm), jedno cofnij przywraca', async ({
+  page,
+}) => {
+  await dodaj(page, 'drzewo').click();
+  await expect(historia(page, 1)).toBeVisible();
+  const przed = (await zapisz(page)).objects.find((o) => o.id === 'drzewo-1');
+  const [x0, y0] = przed?.pos ?? [0, 0];
+  const [d0] = przed?.size ?? [0, 0];
+
+  await wpisz(page, 'Średnica korony', '5,51');
+  // resize + move w jednej operacji: jeden wpis w historii.
+  await expect(historia(page, 2)).toBeVisible();
+  const po = await zapisz(page);
+  expect(po.history.map((h) => h.op.type)).toEqual(['addObject', 'batch']);
+  const drzewo = po.objects.find((o) => o.id === 'drzewo-1');
+  expect(drzewo?.size).toEqual([5510, 5510]);
+  const [x1, y1] = drzewo?.pos ?? [0, 0];
+  expect(Number.isInteger(x1) && Number.isInteger(y1)).toBe(true);
+  expect(Math.abs(x1 + 2755 - (x0 + d0 / 2))).toBeLessThanOrEqual(1);
+  expect(Math.abs(y1 + 2755 - (y0 + d0 / 2))).toBeLessThanOrEqual(1);
+
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(historia(page, 1)).toBeVisible();
+  await expect(panel(page).getByLabel('Średnica korony', { exact: true })).toHaveValue('4,00 m');
+  const wrocone = (await zapisz(page)).objects.find((o) => o.id === 'drzewo-1');
+  expect(wrocone?.pos).toEqual([x0, y0]);
+});
+
+test('zmiana zaznaczenia drzewa nie zostawia alertu z poprzedniego panelu', async ({ page }) => {
+  await dodaj(page, 'drzewo').click();
+  await dodaj(page, 'drzewo').click();
+  await page.getByRole('button', { name: /drzewo „drzewo-1”/ }).click();
+  await expect(panel(page)).toContainText('drzewo-1');
+  await expect(panel(page).getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: /drzewo „drzewo-2”/ }).click();
+  await expect(panel(page)).toContainText('drzewo-2');
+  await expect(panel(page).getByRole('alert')).toHaveCount(0);
 });
