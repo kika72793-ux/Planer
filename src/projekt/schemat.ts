@@ -499,6 +499,9 @@ const OPERACJE_POJEDYNCZE = [
 
 export const OperacjaPojedynczaSchemat = z.discriminatedUnion('type', [...OPERACJE_POJEDYNCZE]);
 
+/** Najwięcej operacji w jednej operacji `batch` (ADR-019). */
+export const MAKS_OPERACJI_ZBIORCZEJ = 1000;
+
 export const OperacjaSchemat = z.discriminatedUnion('type', [
   ...OPERACJE_POJEDYNCZE,
   /**
@@ -508,7 +511,7 @@ export const OperacjaSchemat = z.discriminatedUnion('type', [
    */
   z.strictObject({
     type: z.literal('batch'),
-    ops: z.array(OperacjaPojedynczaSchemat).min(1).max(1000),
+    ops: z.array(OperacjaPojedynczaSchemat).min(1).max(MAKS_OPERACJI_ZBIORCZEJ),
   }),
 ]);
 

@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type Ref } from 'react';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
-import type { Obiekt, Projekt } from '@/projekt/schemat';
+import {
+  MAKS_OPERACJI_ZBIORCZEJ,
+  type Obiekt,
+  type Operacja,
+  type Projekt,
+} from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
 import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
@@ -50,6 +55,8 @@ const OPIS_POWODU: Record<PowodMigawki, string> = {
   'konflikt-kart': 'z innej karty przeglądarki',
 };
 
+/** Największa operacja zbiorcza (`batch`) — jak w schemacie projektu (ADR-019). */
+
 const DOPISEK_KOPII = {
   'z-kopia': ' Poprzedni stan jest w historii wersji.',
   'bez-kopii': '',
@@ -71,11 +78,15 @@ function czyPoleTekstowe(cel: EventTarget | null): boolean {
   );
 }
 
-function Przycisk(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+function Przycisk({
+  ref,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <button
+      ref={ref}
       type="button"
-      className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100 disabled:opacity-40"
+      className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100 disabled:opacity-40 aria-pressed:border-stone-800 aria-pressed:bg-stone-800 aria-pressed:text-white"
       {...props}
     />
   );
@@ -167,6 +178,10 @@ export function App({
   const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
   /** Pomoc: skróty klawiaturowe (E2-09). */
   const [pomocOtwarta, ustawPomocOtwarta] = useState(false);
+  const idPomocy = useId();
+  const przyciskSkrotow = useRef<HTMLButtonElement>(null);
+  /** Tryb „Zaznacz wiele” (telefon bez Shifta): dotknięcie obiektu dokłada go do zaznaczenia albo zdejmuje. */
+  const [trybWielu, ustawTrybWielu] = useState(false);
   const [rysowanie, ustawRysowanie] = useState<StanRysowania | null>(null);
   /** Arkusz panelu na telefonie (na komputerze panel jest zawsze widoczny obok rzutu). */
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
@@ -217,26 +232,54 @@ export function App({
       : bokOdleglosci !== null && bokOdleglosci < projekt.site.boundary.length
         ? bokOdleglosci
         : najblizszyBok(zaznaczony, projekt.site.boundary);
-  /** Zaznacza obiekt; `przelacz` (Shift) dodaje go do zaznaczenia albo z niego usuwa. */
-  const zaznacz = (id: string | null, przelacz = false) => {
-    if (id !== zaznaczony?.id) {
+  /** Ustawia zaznaczenie; zmiana głównego obiektu kończy tryby dotyczące jednego obiektu. */
+  const ustawIds = (ids: string[]) => {
+    if ((ids.at(-1) ?? null) !== (zaznaczony?.id ?? null)) {
       ustawBokOdleglosci(null);
       // Tryb dodawania otworu dotyczy jednego budynku — przy zmianie zaznaczenia się kończy.
       ustawDodawanieOtworu(null);
     }
-    if (przelacz && id && zaznaczenie?.wczytanie === numerWczytania) {
-      const ids = zaznaczenie.ids.includes(id)
-        ? zaznaczenie.ids.filter((x) => x !== id)
-        : [...zaznaczenie.ids, id];
-      ustawZaznaczenie(ids.length > 0 ? { ids, wczytanie: numerWczytania } : null);
-    } else if (!przelacz || id) {
-      ustawZaznaczenie(id ? { ids: [id], wczytanie: numerWczytania } : null);
-    }
-    // Na telefonie zaznaczenie otwiera arkusz z panelem obiektu.
-    if (id) ustawPanelOtwarty(true);
-  };
-  const zaznaczWiele = (ids: string[]) =>
     ustawZaznaczenie(ids.length > 0 ? { ids, wczytanie: numerWczytania } : null);
+  };
+  /**
+   * Zaznacza obiekt; `przelacz` (Shift/Ctrl, tryb „Zaznacz wiele”) dodaje go do zaznaczenia
+   * albo z niego usuwa. Puste miejsce w trybie wielokrotnym niczego nie zmienia.
+   */
+  const zaznacz = (id: string | null, przelacz = false) => {
+    const wiele = przelacz || trybWielu;
+    if (id === null && wiele) return;
+    if (id !== null && wiele) {
+      const biezace = zaznaczone.map((o) => o.id);
+      ustawIds(biezace.includes(id) ? biezace.filter((x) => x !== id) : [...biezace, id]);
+    } else {
+      ustawIds(id ? [id] : []);
+    }
+    // Na telefonie zaznaczenie otwiera arkusz z panelem obiektu (w trybie wielokrotnym nie —
+    // zasłaniałby rzut przy kolejnych dotknięciach).
+    if (id && !trybWielu) ustawPanelOtwarty(true);
+  };
+  const zaznaczWiele = ustawIds;
+
+  /**
+   * Zbiorcza zmiana projektu; odrzucenie (także zbyt duża operacja) pokazuje powód w panelu,
+   * jak w polach wymiarów.
+   */
+  const wykonajZbiorczo = (op: Operacja): boolean => {
+    const blad = (tresc: string) => {
+      ustawKomunikat({ rodzaj: 'blad', tresc });
+      ustawPanelOtwarty(true);
+      return false;
+    };
+    if (op.type === 'batch' && op.ops.length > MAKS_OPERACJI_ZBIORCZEJ) {
+      return blad(
+        `Za dużo obiektów naraz (${op.ops.length}); jedna zmiana obejmuje najwyżej ${MAKS_OPERACJI_ZBIORCZEJ}. Zaznacz mniej obiektów.`,
+      );
+    }
+    const wynik = magazyn.getState().sprobuj(op);
+    if (!wynik.ok) return blad(`Nie wykonano zmiany: ${opisBledu(wynik.blad)}`);
+    ustawKomunikat((k) => (k?.rodzaj === 'blad' ? null : k));
+    return true;
+  };
 
   /** Kopiuj, wklej, powiel, usuń zaznaczone — każda zbiorcza zmiana jedną operacją. */
   const kopiuj = () => {
@@ -249,7 +292,7 @@ export function App({
       PRZESUNIECIE_WKLEJENIA[0] * n,
       PRZESUNIECIE_WKLEJENIA[1] * n,
     ]);
-    if (wynik && magazyn.getState().wykonaj(wynik.op)) {
+    if (wynik && wykonajZbiorczo(wynik.op)) {
       ustawSchowek({ ...z, wklejen: n });
       zaznaczWiele(wynik.ids);
     }
@@ -257,11 +300,11 @@ export function App({
   const powiel = () => {
     if (zaznaczone.length === 0) return;
     const wynik = operacjaWklej(zaznaczone, projekt.objects);
-    if (wynik && magazyn.getState().wykonaj(wynik.op)) zaznaczWiele(wynik.ids);
+    if (wynik && wykonajZbiorczo(wynik.op)) zaznaczWiele(wynik.ids);
   };
   const usunZaznaczone = () => {
     const op = operacjaUsunWiele(zaznaczone.map((o) => o.id));
-    if (op && magazyn.getState().wykonaj(op)) ustawZaznaczenie(null);
+    if (op && wykonajZbiorczo(op)) ustawZaznaczenie(null);
   };
   /** Dodanie z palety: kliknięcie — środek działki, przeciągnięcie — miejsce upuszczenia. */
   const dodajZPalety = (typ: TypObiektu, srodek?: Punkt) => {
@@ -317,6 +360,8 @@ export function App({
         return;
       }
       if (!ctrl) return;
+      // Zaznaczony tekst na stronie: Ctrl+C kopiuje go zwyczajnie (nie obiekty).
+      if (klawisz === 'c' && window.getSelection()?.toString()) return;
       if (klawisz === 'c' && cosZaznaczone) akcje.current.kopiuj();
       else if (klawisz === 'v') akcje.current.wklej();
       else if (klawisz === 'd' && cosZaznaczone) akcje.current.powiel();
@@ -458,7 +503,9 @@ export function App({
           Historia wersji
         </Przycisk>
         <Przycisk
+          ref={przyciskSkrotow}
           aria-expanded={pomocOtwarta}
+          aria-controls={pomocOtwarta ? idPomocy : undefined}
           onClick={() => {
             ustawPomocOtwarta((o) => !o);
             ustawPanelOtwarty(true);
@@ -588,7 +635,42 @@ export function App({
               </p>
             )}
 
-            {pomocOtwarta && <PomocSkrotow naZamknij={() => ustawPomocOtwarta(false)} />}
+            {pomocOtwarta && (
+              <PomocSkrotow
+                id={idPomocy}
+                naZamknij={() => {
+                  ustawPomocOtwarta(false);
+                  przyciskSkrotow.current?.focus();
+                }}
+              />
+            )}
+
+            {!rysowanie && (
+              <section
+                aria-label="Schowek i zaznaczanie"
+                className="flex flex-wrap items-center gap-1.5 rounded border border-stone-200 bg-white p-3 text-sm"
+              >
+                <Przycisk
+                  aria-pressed={trybWielu}
+                  title="Dotknięcie obiektu dokłada go do zaznaczenia albo zdejmuje"
+                  onClick={() => ustawTrybWielu((w) => !w)}
+                >
+                  Zaznacz wiele
+                </Przycisk>
+                <Przycisk onClick={kopiuj} disabled={!cosZaznaczone} title="Ctrl+C">
+                  Kopiuj
+                </Przycisk>
+                <Przycisk onClick={() => wklej()} disabled={!schowek} title="Ctrl+V">
+                  Wklej
+                </Przycisk>
+                <Przycisk onClick={powiel} disabled={!cosZaznaczone} title="Ctrl+D">
+                  Powiel
+                </Przycisk>
+                <span data-testid="stan-schowka" className="text-stone-500">
+                  {schowek ? `W schowku: ${schowek.obiekty.length}` : 'Schowek pusty'}
+                </span>
+              </section>
+            )}
 
             {zaznaczone.length > 1 && !rysowanie && (
               <section
@@ -599,8 +681,6 @@ export function App({
                   Zaznaczono obiektów: {zaznaczone.length}
                 </span>
                 <span className="flex gap-1">
-                  <Przycisk onClick={kopiuj}>Kopiuj</Przycisk>
-                  <Przycisk onClick={powiel}>Powiel</Przycisk>
                   <Przycisk onClick={usunZaznaczone}>Usuń zaznaczone</Przycisk>
                 </span>
               </section>
@@ -653,7 +733,7 @@ export function App({
             {!rysowanie && (
               <ListaObiektow
                 obiekty={projekt.objects}
-                zaznaczony={zaznaczony?.id ?? null}
+                zaznaczone={zaznaczone.map((o) => o.id)}
                 naZaznacz={zaznacz}
               />
             )}

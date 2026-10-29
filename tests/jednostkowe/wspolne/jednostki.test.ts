@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   czyMm,
   formatujKat,
+  formatujPojemnosc,
   formatujM,
   formatujMDokladnie,
   formatujMWDol,
@@ -72,6 +73,11 @@ describe('kąty', () => {
 
   it('formatuje bez zbędnych zer', () => {
     expect(formatujKat(3500)).toBe('35°');
+    expect(formatujPojemnosc(10_000)).toBe('10 m³');
+    expect(formatujPojemnosc(2500)).toBe('2,5 m³');
+    expect(formatujPojemnosc(100_000)).toBe('100 m³');
+    expect(formatujPojemnosc(0)).toBe('0 m³');
+    expect(formatujPojemnosc(1234)).toBe('1,234 m³');
     expect(formatujKat(1250)).toBe('12,5°');
     expect(formatujKat(1225)).toBe('12,25°');
     expect(formatujKat(10_000)).toBe('100°');

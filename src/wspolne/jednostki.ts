@@ -108,6 +108,11 @@ export function formatujPole(mm2: number): string {
   return `${dziesietnie(zaokraglij(mm2 / 10_000), 2)} m²`;
 }
 
+/** Formatuje pojemność w litrach jako metry sześcienne: 10000 → „10 m³”, 2500 → „2,5 m³”. */
+export function formatujPojemnosc(litry: number): string {
+  return `${dziesietnie(litry, 3).replace(/,?0+$/, '')} m³`;
+}
+
 /** Formatuje kąt: 3500 → „35°”, 1250 → „12,5°”. */
 export function formatujKat(kat: SetneStopnia): string {
   const tekst = dziesietnie(kat, 2).replace(/,?0+$/, '');

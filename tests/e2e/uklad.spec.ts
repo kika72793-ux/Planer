@@ -69,6 +69,9 @@ test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', as
   const link = page.getByRole('link', { name: 'Przejdź do panelu' });
   await expect(link).toBeFocused();
   await page.keyboard.press('Enter');
+  // Pierwszy w panelu jest pasek schowka (przyciski bez zaznaczenia są wyłączone — Tab je pomija).
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Zaznacz wiele' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Narysuj granicę od nowa' })).toBeFocused();
   await page.keyboard.press('Tab');

@@ -1,15 +1,22 @@
+import { useEffect, useRef } from 'react';
 import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
-import { czyOkragly, maPolozenie, NAZWA_TYPU, type TypObiektu } from '@/projekt/obiekty';
-import { formatujM } from '@/wspolne/jednostki';
+import {
+  czyOkragly,
+  dlugoscOgrodzenia,
+  maPolozenie,
+  NAZWA_TYPU,
+  type TypObiektu,
+} from '@/projekt/obiekty';
+import { formatujM, formatujPojemnosc } from '@/wspolne/jednostki';
 import { TYP_PRZECIAGANIA } from '@/widok2d/Rzut';
 
 /** Typowe wymiary do opisu w palecie: „3,00 × 6,00 m”, „ø 1,00 m”, „10,00 m”. */
 function opisWymiarow(typ: TypObiektu): string {
   const o = obiektDomyslny(typ, 'x');
-  if (!maPolozenie(o)) return formatujM(10_000);
+  if (!maPolozenie(o)) return formatujM(dlugoscOgrodzenia(o));
   if (czyOkragly(o)) return `ø ${formatujM(o.size[0])}`;
   const opis = `${formatujM(o.size[0]).replace(' m', '')} × ${formatujM(o.size[1])}`;
-  return o.type === 'septic' ? `${opis}, ${o.capacity / 1000} m³` : opis;
+  return o.type === 'septic' ? `${opis}, ${formatujPojemnosc(o.capacity)}` : opis;
 }
 
 /**
@@ -26,7 +33,6 @@ export function Paleta({ naDodaj }: { naDodaj: (typ: TypObiektu) => void }) {
             <button
               type="button"
               draggable
-              aria-label={`Dodaj: ${NAZWA_TYPU[typ]}`}
               data-typ={typ}
               className="flex w-full flex-col items-start rounded border border-stone-300 px-2 py-1 text-left text-sm hover:bg-stone-100"
               onClick={() => naDodaj(typ)}
@@ -35,7 +41,10 @@ export function Paleta({ naDodaj }: { naDodaj: (typ: TypObiektu) => void }) {
                 e.dataTransfer.effectAllowed = 'copy';
               }}
             >
-              <span>{NAZWA_TYPU[typ]}</span>
+              <span>
+                <span className="sr-only">Dodaj: </span>
+                {NAZWA_TYPU[typ]}
+              </span>
               <span className="text-xs text-stone-500">{opisWymiarow(typ)}</span>
             </button>
           </li>
@@ -55,6 +64,10 @@ export const SKROTY: readonly [string, string][] = [
   ['Ctrl/⌘ + A', 'zaznacz wszystkie obiekty'],
   ['Delete, Backspace', 'usuń zaznaczone'],
   ['Shift + kliknięcie', 'dodaj obiekt do zaznaczenia albo go z niego usuń'],
+  [
+    'Zaznacz wiele (przycisk)',
+    'dotknięcie obiektu dokłada go do zaznaczenia albo go z niego zdejmuje',
+  ],
   ['Esc', 'odznacz; zakończ tryb dodawania; przerwij przeciąganie'],
   ['Shift w trakcie przeciągania', 'siatka 1 cm zamiast 5 cm'],
   ['Liczba + Enter w trakcie przeciągania', 'przesuń dokładnie o tę długość'],
@@ -63,14 +76,20 @@ export const SKROTY: readonly [string, string][] = [
   ['0 (rzut)', 'dopasuj widok'],
 ];
 
-export function PomocSkrotow({ naZamknij }: { naZamknij: () => void }) {
+export function PomocSkrotow({ id, naZamknij }: { id: string; naZamknij: () => void }) {
+  const naglowek = useRef<HTMLHeadingElement>(null);
+  // Po otwarciu fokus trafia na nagłówek pomocy (czytnik ekranu zaczyna czytać od niej).
+  useEffect(() => naglowek.current?.focus(), []);
   return (
     <section
+      id={id}
       aria-label="Skróty klawiaturowe"
       className="rounded border border-sky-200 bg-sky-50 p-4"
     >
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-semibold">Skróty klawiaturowe</h2>
+        <h2 ref={naglowek} tabIndex={-1} className="font-semibold outline-none">
+          Skróty klawiaturowe
+        </h2>
         <button
           type="button"
           className="rounded border border-sky-300 bg-white px-2 py-1 text-sm"

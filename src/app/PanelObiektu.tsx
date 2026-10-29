@@ -231,15 +231,18 @@ export function PanelObiektu({
   );
 }
 
-/** Lista obiektów — zaznaczanie z klawiatury i czytnika ekranu (alternatywa dla kliknięcia). */
+/**
+ * Lista obiektów — zaznaczanie z klawiatury i czytnika ekranu (alternatywa dla kliknięcia).
+ * Shift/Ctrl/⌘ + kliknięcie dokłada obiekt do zaznaczenia (albo go z niego zdejmuje).
+ */
 export function ListaObiektow({
   obiekty,
-  zaznaczony,
+  zaznaczone,
   naZaznacz,
 }: {
   obiekty: readonly Obiekt[];
-  zaznaczony: string | null;
-  naZaznacz: (id: string) => void;
+  zaznaczone: readonly string[];
+  naZaznacz: (id: string, przelacz?: boolean) => void;
 }) {
   if (obiekty.length === 0) return null;
   return (
@@ -250,9 +253,9 @@ export function ListaObiektow({
           <li key={o.id}>
             <button
               type="button"
-              aria-pressed={o.id === zaznaczony}
+              aria-pressed={zaznaczone.includes(o.id)}
               className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100 aria-pressed:border-fuchsia-600 aria-pressed:bg-fuchsia-50"
-              onClick={() => naZaznacz(o.id)}
+              onClick={(e) => naZaznacz(o.id, e.shiftKey || e.ctrlKey || e.metaKey)}
             >
               {NAZWA_TYPU[o.type]} „{o.id}”
             </button>

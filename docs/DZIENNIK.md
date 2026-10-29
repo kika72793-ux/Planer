@@ -7,12 +7,12 @@ Nowe wpisy dopisujemy **na górze** sekcji „Wpisy”.
 
 Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 
-| Etap                 | Zadania                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                               |
-| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                               |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · 🟡 E2-09 · ⬜ E2-10 … E2-11 |
-| 3–7                  | ⬜                                                                                                                  |
+| Etap                 | Zadania                                                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ⬜ E2-11 |
+| 3–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -33,7 +33,43 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
-### 2026-10-29 · E2-09 Biblioteka obiektów i szablony — 🟡 (testy testera i recenzja w toku)
+### 2026-10-29 · E2-10 Projekty wzorcowe — pierwsza partia — ✅
+
+20 projektów w schemacie v6 (agent `tester`) z wymiarami policzonymi ręcznie (boki ukośne
+z trójek pitagorejskich, odległości od skosu z równania prostej): wąskie działki, „L”, trapez,
+trójkąt, pięciokąt z drogą na skos, dom przy granicy (0/3/4 m), obroty 45/90/180°, wiata
+z samochodem, szambo + studnia, ogrodzenie z bramą i furtką, dachy, wymiary ręczne.
+Test wzorcowych: wczytanie z walidacją, zapis = odczyt, boki i pole, zabudowa, odległości od
+granicy (wartość pokazana), między obiektami, ogrodzenie, wymiary ręczne. Rozbieżności
+z kodem: brak. Format `.oczekiwane.json` dla nowych plików: pole `wymiary` (stare pliki —
+pełny projekt, bez zmian).
+
+### 2026-10-29 · E2-09 Biblioteka obiektów i szablony — ✅
+
+Testy agenta `tester`: e2e kryterium (paleta kliknięciem i przeciągnięciem, każdy skrót
+z pomocy działa, skróty wyłączone w polach), własności `batch`. Recenzja: DO POPRAWY → poprawione.
+
+| #             | Uwaga                                                         | Stan                                                                              |
+| ------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 1 (blokująca) | Brak „Wklej”, kopiuj/powiel tylko przy ≥ 2 — nic na telefonie | ✅ sekcja „Schowek i zaznaczanie” (Kopiuj/Wklej/Powiel od 1 obiektu); e2e telefon |
+| 2 (ważna)     | Zaznaczanie wielu niedostępne na telefonie (`test.skip`)      | ✅ tryb „Zaznacz wiele”; `skip` usunięty, test w obu profilach                    |
+| 3 (ważna)     | Lista obiektów pokazywała tylko główny                        | ✅ `aria-pressed` dla wszystkich, Shift/Ctrl+klik dokłada                         |
+| 4 (ważna)     | Przeciągnięcie zwijało zaznaczenie wielu                      | ✅ bez zmiany zaznaczenia, gdy obiekt już zaznaczony; e2e                         |
+| 5 (ważna)     | Delete/Backspace w trakcie przeciągania usuwały obiekt        | ✅ przechwytywane przez cały gest; e2e                                            |
+| 6             | `zaznaczWiele` nie kasowało boku odległości i trybu otworu    | ✅ wspólne `ustawIds`                                                             |
+| 7             | Nieudane wklejenie/usunięcie bez komunikatu                   | ✅ `sprobuj` + komunikat; limit `MAKS_OPERACJI_ZBIORCZEJ` ze schematu             |
+| 8             | Ctrl+C przejmował kopiowanie zaznaczonego tekstu              | ✅ pomijany przy zaznaczonym tekście; e2e                                         |
+| 9             | `aria-label` palety zasłaniał wymiary                         | ✅ ukryty przedrostek „Dodaj:”                                                    |
+| 10            | Długość ogrodzenia na sztywno, „2.5 m³” z kropką              | ✅ z `obiektDomyslny`; `formatujPojemnosc`                                        |
+| 11            | „Skróty” bez `aria-controls` i zarządzania fokusem            | ✅                                                                                |
+| 12            | Stała między importami w Rzut.tsx                             | ✅                                                                                |
+| 13            | Przeciąganie z palety testowane myszą także na telefonie      | świadomie: na telefonie dodaje się kliknięciem (HTML5 DnD bez dotyku)             |
+| 14            | Nazwa testu migracji                                          | ✅                                                                                |
+| 15            | Brak wzorcowego v6 z `batch` w historii                       | ✅ `stary-format-v6-batch` + test cofania/ponawiania                              |
+
+Bez osobnego testu: komunikat przy > 1000 obiektach naraz (trudny do wytworzenia w e2e).
+
+Pozostałe z wpisu:
 
 - ADR-019. Operacja zbiorcza `batch` (schemat 6, migracja 5 → 6, wzorzec `30-obiektow` w v5).
 - `src/projekt/schowek.ts`: nowe id, obiekt z palety w punkcie, wklejanie i usuwanie wielu.

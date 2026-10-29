@@ -63,9 +63,10 @@ import {
 } from './przeciaganie';
 import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
 
+import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
+
 /** Typ MIME elementu palety przeciąganego na rzut (zgodny z src/app/Paleta.tsx). */
 export const TYP_PRZECIAGANIA = 'application/x-planer-typ';
-import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
 
 export interface WlasciwosciRzutu {
   granica: Wielokat;
@@ -1042,6 +1043,14 @@ export function Rzut({
     return { obiekt: { ...g.obiekt, rot: obrot.rot }, wskaznik: p, przyciagniecie: null, obrot };
   };
 
+  /**
+   * Po gestie na obiekcie zaznacza go — chyba że już był zaznaczony (jedno z wielu): wtedy
+   * zaznaczenie wielu zostaje.
+   */
+  const zaznaczPoGescie = (id: string) => {
+    if (id !== zaznaczony && !zaznaczoneDodatkowo.includes(id)) naZaznacz?.(id);
+  };
+
   /** Enter w trakcie przeciągania: przesunięcie dokładnie o wpisaną długość, koniec gestu. */
   const zatwierdzWpis = (g: Extract<GestObiektu, { rodzaj: 'przesun' }>, tekst: string) => {
     const dl = parsujDlugosc(tekst);
@@ -1063,7 +1072,7 @@ export function Rzut({
     gestZakonczony.current = true;
     if (!naOperacje || obiekty.find((o) => o.id === g.obiekt.id) !== g.obiekt) return;
     naOperacje(operacjaPrzesuniecia(g.obiekt, delta));
-    naZaznacz?.(g.obiekt.id);
+    zaznaczPoGescie(g.obiekt.id);
   };
 
   // W trakcie gestu: Escape anuluje (projekt bez zmian), Shift od razu zmienia krok podglądu.
@@ -1080,6 +1089,14 @@ export function Rzut({
         anulujGest();
       } else if (e.key === 'Shift' && ostatniaPozycja.current) {
         ustawPodglad(podgladGestu(g, ostatniaPozycja.current, e.type === 'keydown'));
+      } else if (
+        (e.key === 'Delete' || e.key === 'Backspace') &&
+        !(e.key === 'Backspace' && g.rodzaj === 'przesun' && wpis)
+      ) {
+        // Przez cały gest Delete/Backspace nie dochodzą do skrótów aplikacji — nie usuną
+        // przeciąganego obiektu (Backspace przy wpisanej długości kasuje ostatni znak, niżej).
+        e.stopPropagation();
+        e.preventDefault();
       } else if (
         g.rodzaj === 'przesun' &&
         e.type === 'keydown' &&
@@ -1185,7 +1202,7 @@ export function Rzut({
       } else if (wynik.obrot && wynik.obrot.rot !== g.obiekt.rot) {
         naOperacje({ type: 'rotate', id: g.obiekt.id, rot: wynik.obrot.rot });
       }
-      naZaznacz?.(g.obiekt.id);
+      zaznaczPoGescie(g.obiekt.id);
       return;
     }
     const swiat = ekranNaSwiat(kamera, rozmiar, gest.p);
