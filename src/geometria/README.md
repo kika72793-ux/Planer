@@ -6,3 +6,18 @@ Geometria 2D w czystym TypeScript: odległości, pola, przecięcia, bufory stref
 - **Zasada warstwy:** Importuje tylko `wspolne`. Bez Reacta i Three.js.
 
 Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
+
+## Moduły
+
+- `odcinki.ts` — punkty, odcinki, przecięcia, odległości (ADR-009).
+- `wielokat.ts` — pola, orientacja, położenie punktu, prostota, odsuwanie, prostokąty obiektów.
+- `kierunki.ts`, `strefy.ts` — kierunki świata i bufory stref.
+- `kolizje.ts` — ruch koła wśród przeszkód (ADR-024, spacer E3-04): `Przeszkoda`
+  (wielokąt prosty | koło | odcinek, mm), `indeksPrzeszkod` (obwiednie + siatka komórek
+  2000 mm), `przeszkodyWPoblizu`, `odlegloscOdPrzeszkody` (0 we wnętrzu i na brzegu —
+  nigdy ujemna), `czyWolne` (odległość ≥ r − 1e-6), `przesunKolo` / `torKola` (podkroki
+  ≤ min(100 mm, r / 2), do 4 rund wypchnięcia o r − d od najbliższego punktu, podkrok
+  odrzucany przy pozycji zajętej, środku w przeszkodzie albo przesunięciu > 0,9 r —
+  ślizganie bez tunelowania). Bez wiedzy o projekcie; co jest przeszkodą, ustala
+  `scena3d/przeszkody.ts`. Opcjonalny `LicznikSprawdzen` — liczba zapytań i sprawdzonych
+  przeszkód do testów wydajności (zamiast milisekund).
