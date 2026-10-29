@@ -1,0 +1,12 @@
+{
+  "opis": "Pięciokąt 1396 m² z drogą na skośnym boku 25 m (7-24-25); dom 5,76 m od drogi.",
+  "wymiary": {
+    "bokiDzialkiMm": [40000, 30000, 25000, 16000, 37000],
+    "poleDzialkiMm2": 1396000000,
+    "powierzchniaZabudowyMm2": 90000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 5760
+    },
+    "poleDzialkiM2": 1396
+  }
+}

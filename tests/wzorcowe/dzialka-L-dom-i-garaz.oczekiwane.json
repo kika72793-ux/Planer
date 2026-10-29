@@ -1,0 +1,13 @@
+{
+  "opis": "Działka w kształcie L (825 m²): dom w pionowym ramieniu 2 m od wewnętrznej granicy, garaż w poziomym.",
+  "wymiary": {
+    "bokiDzialkiMm": [30000, 15000, 15000, 25000, 15000, 40000],
+    "poleDzialkiMm2": 825000000,
+    "powierzchniaZabudowyMm2": 116000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 2000,
+      "garaz-1": 3000
+    },
+    "poleDzialkiM2": 825
+  }
+}

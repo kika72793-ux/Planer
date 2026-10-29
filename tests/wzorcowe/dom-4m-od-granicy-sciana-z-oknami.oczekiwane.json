@@ -1,0 +1,12 @@
+{
+  "opis": "Działka 20×30 m, dom 9×8 m w odległości 4 m od zachodniej granicy; ściana W z oknami.",
+  "wymiary": {
+    "bokiDzialkiMm": [20000, 30000, 20000, 30000],
+    "poleDzialkiMm2": 600000000,
+    "powierzchniaZabudowyMm2": 72000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 4000
+    },
+    "poleDzialkiM2": 600
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "opis": "Działka 25×35 m: dom z dachem czterospadowym i oknem dachowym, garaż z dachem płaskim i świetlikiem.",
+  "wymiary": {
+    "bokiDzialkiMm": [25000, 35000, 25000, 35000],
+    "poleDzialkiMm2": 875000000,
+    "powierzchniaZabudowyMm2": 110000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 5000,
+      "garaz-1": 3000
+    },
+    "poleDzialkiM2": 875
+  }
+}

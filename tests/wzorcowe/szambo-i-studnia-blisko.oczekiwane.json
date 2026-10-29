@@ -1,0 +1,21 @@
+{
+  "opis": "Działka 30×40 m: studnia (Ø1 m) i szambo (Ø2 m); osie 10 m od siebie, 8,5 m w świetle.",
+  "wymiary": {
+    "bokiDzialkiMm": [30000, 40000, 30000, 40000],
+    "poleDzialkiMm2": 1200000000,
+    "powierzchniaZabudowyMm2": 80000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 5000,
+      "studnia-1": 5500,
+      "szambo-1": 11000
+    },
+    "odlegloscMiedzyObiektamiMm": [
+      {
+        "a": "szambo-1",
+        "b": "studnia-1",
+        "mm": 8500
+      }
+    ],
+    "poleDzialkiM2": 1200
+  }
+}

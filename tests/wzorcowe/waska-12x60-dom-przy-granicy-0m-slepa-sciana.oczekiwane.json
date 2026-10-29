@@ -1,0 +1,12 @@
+{
+  "opis": "Wąska działka 12×60 m, dom 8×10 m przy granicy (0 m) ślepą ścianą zachodnią.",
+  "wymiary": {
+    "bokiDzialkiMm": [12000, 60000, 12000, 60000],
+    "poleDzialkiMm2": 720000000,
+    "powierzchniaZabudowyMm2": 80000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 0
+    },
+    "poleDzialkiM2": 720
+  }
+}

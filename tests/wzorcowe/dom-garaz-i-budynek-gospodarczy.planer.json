@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [26000, 0],
+      [26000, 35000],
+      [0, 35000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 6000],
+      "rot": 0,
+      "size": [10000, 9000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 3000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        },
+        {
+          "side": "N",
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 2000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [18000, 3000],
+      "rot": 0,
+      "size": [5000, 6000],
+      "height": 2800,
+      "roof": {
+        "type": "gable",
+        "ridge": "y",
+        "pitch": 2500,
+        "overhang": 300,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "brama-g",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gospodarczy-1",
+      "type": "outbuilding",
+      "pos": [6000, 26000],
+      "rot": 0,
+      "size": [6000, 4000],
+      "height": 2500,
+      "roof": {
+        "type": "shed",
+        "fall": "N",
+        "pitch": 1500,
+        "overhang": 300,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-gs",
+              "kind": "door",
+              "at": 500,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

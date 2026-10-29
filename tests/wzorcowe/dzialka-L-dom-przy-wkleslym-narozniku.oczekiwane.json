@@ -1,0 +1,12 @@
+{
+  "opis": "Działka L (825 m²): dom w „zakolu”, najbliżej wklęsłego wierzchołka (15 m, 15 m): hypot(2000, 3000) = 3605,55 → 3605.",
+  "wymiary": {
+    "bokiDzialkiMm": [30000, 15000, 15000, 25000, 15000, 40000],
+    "poleDzialkiMm2": 825000000,
+    "powierzchniaZabudowyMm2": 30000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 3605
+    },
+    "poleDzialkiM2": 825
+  }
+}

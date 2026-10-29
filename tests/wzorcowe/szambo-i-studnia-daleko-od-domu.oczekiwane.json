@@ -1,0 +1,26 @@
+{
+  "opis": "Działka 20×50 m: studnia i szambo 18,5 m w świetle; szambo 3 m od domu, studnia dalej.",
+  "wymiary": {
+    "bokiDzialkiMm": [20000, 50000, 20000, 50000],
+    "poleDzialkiMm2": 1000000000,
+    "powierzchniaZabudowyMm2": 54000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 6000,
+      "studnia-1": 3500,
+      "szambo-1": 3000
+    },
+    "odlegloscMiedzyObiektamiMm": [
+      {
+        "a": "szambo-1",
+        "b": "studnia-1",
+        "mm": 18500
+      },
+      {
+        "a": "szambo-1",
+        "b": "dom-1",
+        "mm": 3000
+      }
+    ],
+    "poleDzialkiM2": 1000
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "opis": "Działka 24×32 m: dom z dachem jednospadowym, budynek gospodarczy dwuspadowy z kalenicą wzdłuż y, altana z dachem czterospadowym.",
+  "wymiary": {
+    "bokiDzialkiMm": [24000, 32000, 24000, 32000],
+    "poleDzialkiMm2": 768000000,
+    "powierzchniaZabudowyMm2": 92000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 4500,
+      "gospodarczy-1": 3000,
+      "altana-1": 8000
+    },
+    "poleDzialkiM2": 768
+  }
+}

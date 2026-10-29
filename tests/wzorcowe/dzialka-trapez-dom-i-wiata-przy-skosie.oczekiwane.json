@@ -1,0 +1,13 @@
+{
+  "opis": "Trapez prostokątny 40/25×20 m ze skośnym bokiem 25 m (3-4-5): dom 4 m od lewej, wiata 1 m od skosu.",
+  "wymiary": {
+    "bokiDzialkiMm": [40000, 25000, 25000, 20000],
+    "poleDzialkiMm2": 650000000,
+    "powierzchniaZabudowyMm2": 104000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 4000,
+      "wiata-1": 1000
+    },
+    "poleDzialkiM2": 650
+  }
+}

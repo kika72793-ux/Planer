@@ -1,13 +1,102 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { dlugosciBokow, pole, odlegloscOdBrzegu, odlegloscWielokatow } from '@/geometria/wielokat';
+import {
+  czyOkragly,
+  dlugoscOgrodzenia,
+  KATEGORIA,
+  maPolozenie,
+  powierzchniaZabudowy,
+  rzutObiektu,
+  srodekObiektu,
+} from '@/projekt/obiekty';
+import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
+import type { Obiekt, Projekt } from '@/projekt/schemat';
+import { TOLERANCJA_OBLICZEN } from '@/wspolne/jednostki';
 import { serializuj, wczytajTekst } from '@/zapis/plik';
 
 // Każdy projekt wzorcowy musi się wczytać aktualną wersją aplikacji (z migracją), a zapis
 // i ponowny odczyt nie mogą niczego zmienić. Jeśli obok leży <nazwa>.oczekiwane.json,
-// wczytany projekt musi być mu równy.
+// wczytany projekt musi być mu równy (stare pliki), a gdy plik ma pole `wymiary` (E2-10) —
+// wymiary policzone z projektu muszą zgadzać się z wartościami wyliczonymi ręcznie.
 const KATALOG = fileURLToPath(new URL('../wzorcowe/', import.meta.url));
 const pliki = readdirSync(KATALOG).filter((p) => p.endsWith('.planer.json'));
+
+interface Wymiary {
+  bokiDzialkiMm: number[];
+  poleDzialkiMm2: number;
+  poleDzialkiM2: number;
+  powierzchniaZabudowyMm2: number;
+  /** Najmniejsza odległość obiektu od któregokolwiek boku granicy (wartość pokazana, floor mm). */
+  odlegloscOdGranicyMm: Record<string, number>;
+  odlegloscMiedzyObiektamiMm?: { a: string; b: string; mm: number }[];
+  dlugoscOgrodzeniaMm?: Record<string, number>;
+  wymiaryReczneMm?: Record<string, number>;
+}
+
+/** Obiekty, dla których oczekiwane wymiary muszą podawać odległość od granicy. */
+const maOdleglosc = (o: Obiekt) =>
+  ['budynek', 'zadaszenie', 'instalacja'].includes(KATEGORIA[o.type]);
+
+/** Odległość między dwoma obiektami (mm): koło liczone dokładnie (środek i promień). */
+function odlegloscObiektow(a: Obiekt, b: Obiekt): number {
+  if (!maPolozenie(a) || !maPolozenie(b)) throw new Error('Ogrodzenie nie ma rzutu');
+  const r = (o: { size: [number, number] }) => o.size[0] / 2;
+  if (czyOkragly(a) && czyOkragly(b)) {
+    const [s, t] = [srodekObiektu(a), srodekObiektu(b)];
+    return Math.hypot(s[0] - t[0], s[1] - t[1]) - r(a) - r(b);
+  }
+  if (czyOkragly(a)) return odlegloscOdBrzegu(srodekObiektu(a), rzutObiektu(b)) - r(a);
+  if (czyOkragly(b)) return odlegloscOdBrzegu(srodekObiektu(b), rzutObiektu(a)) - r(b);
+  return odlegloscWielokatow(rzutObiektu(a), rzutObiektu(b));
+}
+
+function sprawdzWymiary(projekt: Projekt, w: Wymiary) {
+  const granica = projekt.site.boundary;
+  const dlugosci = dlugosciBokow(granica);
+  expect(dlugosci).toHaveLength(w.bokiDzialkiMm.length);
+  dlugosci.forEach((d, i) => expect(d).toBeCloseTo(w.bokiDzialkiMm[i] as number, 3));
+  expect(pole(granica)).toBeCloseTo(w.poleDzialkiMm2, 3);
+  expect(w.poleDzialkiM2).toBe(w.poleDzialkiMm2 / 1_000_000);
+  expect(powierzchniaZabudowy(projekt)).toBeCloseTo(w.powierzchniaZabudowyMm2, 3);
+
+  const odpowiedzi = Object.keys(w.odlegloscOdGranicyMm).sort();
+  expect(odpowiedzi).toEqual(
+    projekt.objects
+      .filter(maOdleglosc)
+      .map((o) => o.id)
+      .sort(),
+  );
+  for (const o of projekt.objects.filter(maOdleglosc)) {
+    const odleglosci = granica.map(
+      (_, bok) => odlegloscOdBoku(o, granica, bok)?.odleglosc ?? Infinity,
+    );
+    expect(odlegloscDoPokazania(Math.min(...odleglosci)), `odległość ${o.id}`).toBe(
+      w.odlegloscOdGranicyMm[o.id],
+    );
+  }
+  for (const { a, b, mm } of w.odlegloscMiedzyObiektamiMm ?? []) {
+    const oa = projekt.objects.find((o) => o.id === a);
+    const ob = projekt.objects.find((o) => o.id === b);
+    if (!oa || !ob) throw new Error(`Brak obiektu ${a} lub ${b}`);
+    expect(odlegloscDoPokazania(odlegloscObiektow(oa, ob)), `${a} – ${b}`).toBe(mm);
+  }
+  for (const [id, mm] of Object.entries(w.dlugoscOgrodzeniaMm ?? {})) {
+    const o = projekt.objects.find((x) => x.id === id);
+    if (o?.type !== 'fence') throw new Error(`Brak ogrodzenia ${id}`);
+    expect(Math.floor(dlugoscOgrodzenia(o) + TOLERANCJA_OBLICZEN)).toBe(mm);
+  }
+  for (const [id, mm] of Object.entries(w.wymiaryReczneMm ?? {})) {
+    const d = projekt.dimensions.find((x) => x.id === id);
+    if (!d) throw new Error(`Brak wymiaru ${id}`);
+    const dlugosc = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]);
+    expect(Math.floor(dlugosc + TOLERANCJA_OBLICZEN), `wymiar ${id}`).toBe(mm);
+  }
+  expect(Object.keys(w.wymiaryReczneMm ?? {}).sort()).toEqual(
+    projekt.dimensions.map((d) => d.id).sort(),
+  );
+}
 
 describe('projekty wzorcowe', () => {
   it('katalog nie jest pusty', () => {
@@ -21,7 +110,20 @@ describe('projekty wzorcowe', () => {
     expect(ponownie.ok && ponownie.wartosc.projekt).toEqual(w.wartosc.projekt);
     const oczekiwane = KATALOG + plik.replace('.planer.json', '.oczekiwane.json');
     if (existsSync(oczekiwane)) {
-      expect(w.wartosc.projekt).toEqual(JSON.parse(readFileSync(oczekiwane, 'utf8')));
+      const tresc = JSON.parse(readFileSync(oczekiwane, 'utf8')) as Record<string, unknown>;
+      if ('schemaVersion' in tresc) {
+        expect(w.wartosc.projekt).toEqual(tresc);
+      } else {
+        sprawdzWymiary(w.wartosc.projekt, tresc.wymiary as Wymiary);
+      }
     }
+  });
+
+  it('pierwsza partia (E2-10): co najmniej 20 projektów ma oczekiwane wymiary', () => {
+    const zWymiarami = pliki.filter((p) => {
+      const o = KATALOG + p.replace('.planer.json', '.oczekiwane.json');
+      return existsSync(o) && 'wymiary' in JSON.parse(readFileSync(o, 'utf8'));
+    });
+    expect(zWymiarami.length).toBeGreaterThanOrEqual(20);
   });
 });

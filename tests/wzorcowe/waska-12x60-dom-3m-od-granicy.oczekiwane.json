@@ -1,0 +1,12 @@
+{
+  "opis": "Wąska działka 12×60 m, dom 6×9 m w odległości 3 m od obu długich granic.",
+  "wymiary": {
+    "bokiDzialkiMm": [12000, 60000, 12000, 60000],
+    "poleDzialkiMm2": 720000000,
+    "powierzchniaZabudowyMm2": 54000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 3000
+    },
+    "poleDzialkiM2": 720
+  }
+}

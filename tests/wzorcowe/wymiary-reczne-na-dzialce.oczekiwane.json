@@ -1,0 +1,18 @@
+{
+  "opis": "Działka 20×30 m z czterema wymiarami ręcznymi (poziomy, skośny 3-4-5, krótki po przekątnej, od narożnika domu do granicy).",
+  "wymiary": {
+    "bokiDzialkiMm": [20000, 30000, 20000, 30000],
+    "poleDzialkiMm2": 600000000,
+    "powierzchniaZabudowyMm2": 64000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 5000
+    },
+    "wymiaryReczneMm": {
+      "w-1": 20000,
+      "w-2": 20000,
+      "w-3": 1414,
+      "w-4": 5000
+    },
+    "poleDzialkiM2": 600
+  }
+}

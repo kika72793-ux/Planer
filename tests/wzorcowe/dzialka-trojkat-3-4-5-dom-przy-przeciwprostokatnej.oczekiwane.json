@@ -1,0 +1,12 @@
+{
+  "opis": "Trójkąt prostokątny 30×40×50 m (600 m²): dom 4,6 m od przeciwprostokątnej.",
+  "wymiary": {
+    "bokiDzialkiMm": [30000, 50000, 40000],
+    "poleDzialkiMm2": 600000000,
+    "powierzchniaZabudowyMm2": 30000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 4600
+    },
+    "poleDzialkiM2": 600
+  }
+}

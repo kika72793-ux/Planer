@@ -10,3 +10,22 @@ Zasady:
 - Plik musi przechodzić walidację aktualnego schematu (test `wzorcowe.test.ts`).
 - Oczekiwane wyniki zapisujemy obok: `<nazwa>.oczekiwane.json`.
 - Projektów wzorcowych nie zmieniamy po cichu — zmiana oczekiwanego wyniku wymaga wpisu w `docs/DZIENNIK.md`.
+
+## Pierwsza partia (E2-10)
+
+Format `<nazwa>.oczekiwane.json` nowych projektów: `{ "opis", "wymiary": { ... } }` — wartości
+policzone ręcznie (boki, pole, powierzchnia zabudowy, odległości od najbliższego boku granicy
+w pełnych mm w dół, odległości między obiektami, długość ogrodzenia, wymiary ręczne). Test
+`wzorcowe.test.ts` porównuje je z wynikami kodu. Starsze pliki zawierają cały projekt.
+
+- `waska-12x60-dom-3m-od-granicy`, `waska-14x45-dom-3m-od-granicy-garaz` — wąskie działki
+- `waska-12x60-dom-przy-granicy-0m-slepa-sciana`, `dom-4m-od-granicy-sciana-z-oknami` — dom przy granicy (0 m, 4 m)
+- `dzialka-L-dom-i-garaz`, `dzialka-L-dom-przy-wkleslym-narozniku` — działka w „L”
+- `dzialka-trapez-dom-i-wiata-przy-skosie`, `dzialka-trojkat-3-4-5-dom-przy-przeciwprostokatnej` — boki ukośne
+- `dzialka-nieregularna-droga-na-skos` — pięciokąt z drogą na skośnym boku
+- `dom-obrocony-45-stopni`, `obrot-90-i-180-stopni` — obroty (odległość niecałkowita → floor)
+- `ogrodzenie-z-brama-i-furtka` — ogrodzenie po obwodzie z bramą i furtką
+- `dom-garaz-i-budynek-gospodarczy`, `wiata-z-samochodem-podjazd-i-miejsce-postojowe` — zabudowa, wiata, podjazd
+- `szambo-i-studnia-blisko`, `szambo-i-studnia-daleko-od-domu`, `waska-12x60-dom-wiata-szambo-studnia` — instalacje
+- `dachy-czterospadowy-plaski-z-swietlikiem`, `dachy-jednospadowy-dwuspadowy-altana` — rodzaje dachów
+- `wymiary-reczne-na-dzialce` — wymiary dodane ręcznie

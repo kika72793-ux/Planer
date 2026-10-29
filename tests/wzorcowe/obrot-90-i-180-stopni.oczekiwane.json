@@ -1,0 +1,13 @@
+{
+  "opis": "Działka 25×35 m: dom obrócony o 90,00° (x 3000..9000) i garaż o 180,00° (x 17000..22000).",
+  "wymiary": {
+    "bokiDzialkiMm": [25000, 35000, 25000, 35000],
+    "poleDzialkiMm2": 875000000,
+    "powierzchniaZabudowyMm2": 90000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 3000,
+      "garaz-1": 3000
+    },
+    "poleDzialkiM2": 875
+  }
+}

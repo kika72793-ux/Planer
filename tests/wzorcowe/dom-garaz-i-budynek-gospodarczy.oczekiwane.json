@@ -1,0 +1,14 @@
+{
+  "opis": "Działka 26×35 m: dom, garaż 3 m od granic i budynek gospodarczy 5 m od północy.",
+  "wymiary": {
+    "bokiDzialkiMm": [26000, 35000, 26000, 35000],
+    "poleDzialkiMm2": 910000000,
+    "powierzchniaZabudowyMm2": 144000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 5000,
+      "garaz-1": 3000,
+      "gospodarczy-1": 5000
+    },
+    "poleDzialkiM2": 910
+  }
+}

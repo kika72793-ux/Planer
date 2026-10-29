@@ -1,0 +1,15 @@
+{
+  "opis": "Działka 25×40 m ogrodzona po obwodzie (130 m), brama 8 m od początku (południe) i furtka na wschodniej stronie.",
+  "wymiary": {
+    "bokiDzialkiMm": [25000, 40000, 25000, 40000],
+    "poleDzialkiMm2": 1000000000,
+    "powierzchniaZabudowyMm2": 72000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 6000
+    },
+    "dlugoscOgrodzeniaMm": {
+      "ogrodzenie-1": 130000
+    },
+    "poleDzialkiM2": 1000
+  }
+}

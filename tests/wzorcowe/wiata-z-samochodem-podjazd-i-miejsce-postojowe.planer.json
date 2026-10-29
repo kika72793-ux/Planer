@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [18000, 0],
+      [18000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [8000, 9000],
+      "rot": 0,
+      "size": [6500, 10000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 2000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        },
+        {
+          "side": "W",
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiata-1",
+      "type": "carport",
+      "pos": [3000, 9000],
+      "rot": 0,
+      "size": [3500, 6000],
+      "height": 2500,
+      "roof": {
+        "type": "shed",
+        "fall": "W",
+        "pitch": 500,
+        "overhang": 300,
+        "windows": []
+      },
+      "parking": true
+    },
+    {
+      "id": "podjazd-1",
+      "type": "driveway",
+      "pos": [3000, 0],
+      "rot": 0,
+      "size": [3500, 9000]
+    },
+    {
+      "id": "postojowe-1",
+      "type": "parking",
+      "pos": [8000, 1000],
+      "rot": 0,
+      "size": [2500, 5000]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

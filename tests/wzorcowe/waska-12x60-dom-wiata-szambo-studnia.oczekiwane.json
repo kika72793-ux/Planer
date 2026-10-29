@@ -1,0 +1,22 @@
+{
+  "opis": "Wąska działka 12×60 m: dom, wiata, studnia i szambo wzdłuż osi; szambo–studnia 13,5 m w świetle.",
+  "wymiary": {
+    "bokiDzialkiMm": [12000, 60000, 12000, 60000],
+    "poleDzialkiMm2": 720000000,
+    "powierzchniaZabudowyMm2": 72000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 3000,
+      "wiata-1": 2500,
+      "studnia-1": 5500,
+      "szambo-1": 5000
+    },
+    "odlegloscMiedzyObiektamiMm": [
+      {
+        "a": "szambo-1",
+        "b": "studnia-1",
+        "mm": 13500
+      }
+    ],
+    "poleDzialkiM2": 720
+  }
+}

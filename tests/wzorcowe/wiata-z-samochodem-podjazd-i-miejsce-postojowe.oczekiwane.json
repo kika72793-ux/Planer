@@ -1,0 +1,13 @@
+{
+  "opis": "Działka 18×30 m: wiata nad miejscem postojowym 3 m od granicy, podjazd od drogi i dodatkowe miejsce postojowe.",
+  "wymiary": {
+    "bokiDzialkiMm": [18000, 30000, 18000, 30000],
+    "poleDzialkiMm2": 540000000,
+    "powierzchniaZabudowyMm2": 86000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 3500,
+      "wiata-1": 3000
+    },
+    "poleDzialkiM2": 540
+  }
+}

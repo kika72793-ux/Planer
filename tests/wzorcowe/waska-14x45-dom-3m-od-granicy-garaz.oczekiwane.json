@@ -1,0 +1,13 @@
+{
+  "opis": "Wąska działka 14×45 m, dom 7×10 m (3 m od granicy) i garaż 3×6 m wzdłuż prawej granicy.",
+  "wymiary": {
+    "bokiDzialkiMm": [14000, 45000, 14000, 45000],
+    "poleDzialkiMm2": 630000000,
+    "powierzchniaZabudowyMm2": 88000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 3000,
+      "garaz-1": 0
+    },
+    "poleDzialkiM2": 630
+  }
+}
