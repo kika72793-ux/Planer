@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type Ref } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ButtonHTMLAttributes,
+  type Ref,
+} from 'react';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import {
@@ -8,6 +16,7 @@ import {
   type Projekt,
 } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
+import { Widok3D } from './Widok3D';
 import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
 import {
@@ -91,6 +100,16 @@ function Przycisk({
     />
   );
 }
+
+type WidokGlowny = '2d' | '3d' | '2d+3d';
+
+const SZEROKI_EKRAN = '(min-width: 1024px)';
+const naZmianeEkranu = (cb: () => void) => {
+  const m = window.matchMedia(SZEROKI_EKRAN);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
+};
+const czySzerokiEkran = () => window.matchMedia(SZEROKI_EKRAN).matches;
 
 function StatusZapisu({ status }: { status: StoreApi<StatusAutozapisu> }) {
   const s = useStore(status);
@@ -185,6 +204,16 @@ export function App({
   const [rysowanie, ustawRysowanie] = useState<StanRysowania | null>(null);
   /** Arkusz panelu na telefonie (na komputerze panel jest zawsze widoczny obok rzutu). */
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
+  // Widok to stan interfejsu, nie projektu (ADR-021). Scenę montujemy przy pierwszym wyborze 3D;
+  // rzut 2D zostaje zamontowany (ukryty), żeby nie tracił powiększenia.
+  const [widok, ustawWidok] = useState<WidokGlowny>('2d');
+  const [byl3d, ustawByl3d] = useState(false);
+  const szeroki = useSyncExternalStore(naZmianeEkranu, czySzerokiEkran);
+  const widokEfektywny: WidokGlowny = widok === '2d+3d' && !szeroki ? '3d' : widok;
+  const wybierzWidok = (w: WidokGlowny) => {
+    ustawWidok(w);
+    if (w !== '2d') ustawByl3d(true);
+  };
   const wyborPliku = useRef<HTMLInputElement>(null);
   /**
    * Zaznaczone obiekty (E2-04, E2-09) z numerem wczytania projektu; ostatni na liście jest
@@ -463,22 +492,25 @@ export function App({
           aria-label="Widok"
           className="flex overflow-hidden rounded border border-stone-300"
         >
-          <button
-            type="button"
-            aria-pressed="true"
-            className="bg-stone-800 px-2.5 py-1.5 text-sm text-white"
-          >
-            2D
-          </button>
-          <button
-            type="button"
-            aria-pressed="false"
-            disabled
-            title="Podgląd 3D i spacer — etap 3"
-            className="px-2.5 py-1.5 text-sm text-stone-400"
-          >
-            3D
-          </button>
+          {(
+            [
+              ['2d', '2D'],
+              ['3d', '3D'],
+              ['2d+3d', '2D + 3D'],
+            ] as const
+          ).map(([id, nazwa]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={widokEfektywny === id}
+              onClick={() => wybierzWidok(id)}
+              className={`px-2.5 py-1.5 text-sm aria-pressed:bg-stone-800 aria-pressed:text-white ${
+                id === '2d+3d' ? 'hidden lg:block' : ''
+              }`}
+            >
+              {nazwa}
+            </button>
+          ))}
         </div>
         <Przycisk
           onClick={() => magazyn.getState().cofnij()}
@@ -530,7 +562,11 @@ export function App({
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <section aria-label="Rzut 2D" className="relative min-h-[40vh] flex-1 lg:min-h-0">
+        <section
+          aria-label="Rzut 2D"
+          hidden={widokEfektywny === '3d'}
+          className="relative min-h-[40vh] flex-1 lg:min-h-0"
+        >
           <Rzut
             granica={projekt.site.boundary}
             north={projekt.site.north}
@@ -584,6 +620,18 @@ export function App({
             }
           />
         </section>
+
+        {byl3d && (
+          <div
+            data-testid="widok-3d"
+            hidden={widokEfektywny === '2d'}
+            className="relative min-h-[40vh] flex-1 lg:min-h-0"
+          >
+            <div className="absolute inset-0">
+              <Widok3D projekt={projekt} kluczDopasowania={numerWczytania} />
+            </div>
+          </div>
+        )}
 
         <aside
           id="panel"

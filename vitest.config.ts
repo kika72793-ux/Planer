@@ -21,6 +21,12 @@ export default defineConfig({
         'src/geometria/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/projekt/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/zapis/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        'src/scena3d/{uklad,teren,bryly,kamera,oswietlenie,jakosc,model}.ts': {
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
       },
     },
   },

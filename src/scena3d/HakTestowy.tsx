@@ -1,0 +1,97 @@
+import { useEffect } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Box3, type Object3D, type Vector3 } from 'three';
+import type { Punkt } from '@/geometria/odcinki';
+
+/** Prostopadłościan obiektu w metrach, w układzie sceny (x, y wzwyż, z). */
+export interface ProstopadloscianM {
+  min: [number, number, number];
+  max: [number, number, number];
+}
+
+export interface KlatkaTestowa {
+  numer: number;
+  /** `document.timeline.currentTime` — równe znacznikowi czasu `requestAnimationFrame` tej klatki. */
+  czas: number;
+  obiekty: Record<string, ProstopadloscianM>;
+}
+
+export interface HakScena {
+  readonly klatki: readonly KlatkaTestowa[];
+  /** Wierzchołki działki (x, y) w metrach względem środka sceny. */
+  readonly teren: readonly (readonly [number, number])[];
+  /** Środek sceny w mm w układzie działki. */
+  readonly srodek: Punkt;
+  readonly kamera: {
+    pozycja: [number, number, number];
+    cel: [number, number, number];
+  };
+}
+
+declare global {
+  interface Window {
+    __scena?: HakScena;
+  }
+}
+
+const MAKS_KLATEK = 20;
+
+/** Bufor bieżącego haka (jeden na stronę). */
+const klatkiAktywne: { current: KlatkaTestowa[] | null } = { current: null };
+
+const trojka = (v: Vector3): [number, number, number] => [v.x, v.y, v.z];
+
+/**
+ * Hak testowy (ADR-021) — montowany tylko w buildzie `--mode e2e`. Tylko odczyt: dane liczone
+ * w `useFrame` ze sceny, którą ta klatka rysuje. Niczego nie zmienia w projekcie ani w scenie.
+ */
+export function HakTestowy({
+  teren,
+  srodek,
+}: {
+  teren: readonly (readonly [number, number])[];
+  srodek: Punkt;
+}) {
+  const scena = useThree((s) => s.scene);
+  const kamera = useThree((s) => s.camera);
+  const sterowanie = useThree((s) => s.controls) as { target: Vector3 } | null;
+
+  useEffect(() => {
+    const klatki: KlatkaTestowa[] = [];
+    window.__scena = {
+      get klatki() {
+        return klatki.slice();
+      },
+      teren,
+      srodek,
+      get kamera() {
+        return {
+          pozycja: trojka(kamera.position),
+          cel: sterowanie ? trojka(sterowanie.target) : ([0, 0, 0] as [number, number, number]),
+        };
+      },
+    };
+    klatkiAktywne.current = klatki;
+    return () => {
+      klatkiAktywne.current = null;
+      delete window.__scena;
+    };
+  }, [teren, srodek, kamera, sterowanie]);
+
+  useFrame(() => {
+    const zapis = klatkiAktywne.current;
+    if (!zapis) return;
+    const obiekty: Record<string, ProstopadloscianM> = {};
+    scena.traverse((o: Object3D) => {
+      const id = o.userData['idObiektu'];
+      if (typeof id !== 'string') return;
+      const b = new Box3().setFromObject(o);
+      obiekty[id] = { min: trojka(b.min), max: trojka(b.max) };
+    });
+    const numer = (zapis.at(-1)?.numer ?? 0) + 1;
+    zapis.push({ numer, czas: Number(document.timeline.currentTime ?? 0), obiekty });
+    if (zapis.length > MAKS_KLATEK) zapis.shift();
+  });
+
+  return null;
+}

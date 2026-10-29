@@ -84,10 +84,13 @@ test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', as
   await expect(page.getByLabel('Kąt w wierzchołku 1')).toBeFocused();
 });
 
-test('podgląd 3D zaznaczony jako niedostępny do etapu 3', async ({ page }) => {
+test('przełącznik widoku: 2D aktywny na starcie, 3D dostępny (E3-01)', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: '2D' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: '3D' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '2D', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('button', { name: '3D', exact: true })).toBeEnabled();
 });
 
 // Pola wierzchołków w panelu (28rem) nie mogą na siebie nachodzić — kolumny zależały od
