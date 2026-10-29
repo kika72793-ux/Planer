@@ -32,6 +32,8 @@ const PALETA: Record<string, { id: string; nazwa: string; size?: [number, number
   parking: { id: 'postoj-1', nazwa: 'miejsce postojowe', size: [2500, 5000] },
   septic: { id: 'szambo-1', nazwa: 'szambo', size: [2000, 3000] },
   well: { id: 'studnia-1', nazwa: 'studnia', size: [1000, 1000] },
+  tree: { id: 'drzewo-1', nazwa: 'drzewo', size: [4000, 4000] },
+  shrub: { id: 'krzew-1', nazwa: 'krzew', size: [1500, 1500] },
   fence: { id: 'ogrodzenie-1', nazwa: 'ogrodzenie' },
 };
 

@@ -34,6 +34,12 @@ interface Wymiary {
   odlegloscOdGranicyMm: Record<string, number>;
   odlegloscMiedzyObiektamiMm?: { a: string; b: string; mm: number }[];
   dlugoscOgrodzeniaMm?: Record<string, number>;
+  /**
+   * E3-03: odległość korony zieleni (drzewo, krzew) od granicy. Osobne pole, bo `maOdleglosc`
+   * obejmuje tylko budynki, zadaszenia i instalacje (zieleń i nawierzchnie nie mają progów,
+   * ADR-023), więc starsze wzorce nie muszą jej podawać; gdy pole jest, klucze = cała zieleń.
+   */
+  odlegloscZielenOdGranicyMm?: Record<string, number>;
   wymiaryReczneMm?: Record<string, number>;
   /** E2-11: długości ścian budynku w kolejności boków obrysu (mm, liczone ręcznie). */
   dlugosciScianMm?: Record<string, number[]>;
@@ -81,6 +87,20 @@ function sprawdzWymiary(projekt: Projekt, w: Wymiary) {
     expect(odlegloscDoPokazania(Math.min(...odleglosci)), `odległość ${o.id}`).toBe(
       w.odlegloscOdGranicyMm[o.id],
     );
+  }
+  if (w.odlegloscZielenOdGranicyMm) {
+    const zielen = projekt.objects.filter((o) => KATEGORIA[o.type] === 'zielen');
+    expect(Object.keys(w.odlegloscZielenOdGranicyMm).sort()).toEqual(
+      zielen.map((o) => o.id).sort(),
+    );
+    for (const o of zielen) {
+      const odleglosci = granica.map(
+        (_, bok) => odlegloscOdBoku(o, granica, bok)?.odleglosc ?? Infinity,
+      );
+      expect(odlegloscDoPokazania(Math.min(...odleglosci)), `odległość korony ${o.id}`).toBe(
+        w.odlegloscZielenOdGranicyMm[o.id],
+      );
+    }
   }
   for (const { a, b, mm } of w.odlegloscMiedzyObiektamiMm ?? []) {
     const oa = projekt.objects.find((o) => o.id === a);

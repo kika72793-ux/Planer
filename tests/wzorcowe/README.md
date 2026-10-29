@@ -39,6 +39,14 @@ w pełnych mm w dół, odległości między obiektami, długość ogrodzenia, wy
   tylko numer, ADR-023). Przy tej zmianie pełne `.oczekiwane.json` starszych wzorców podbite
   ręcznie z `schemaVersion` 7 na 8 (bez innych zmian).
 
+- `zielen-i-samochody` (v8) — drzewo liściaste i iglaste, drzewo z koroną nad granicą, krzew, podjazd,
+  miejsca postojowe (z autem, za małe bez auta, obrócone o 90°), trzy wiaty (`parking` true z autem,
+  `parking` false, za niska), taras na gruncie i podniesiony, szambo `tank` prostokątne i `treatment`
+  okrągłe, studnia kopana i wiercona. Oczekiwane: `wymiary` (zabudowa tylko z wiat; odległości budynków,
+  zadaszeń i instalacji; **osobne pole `odlegloscZielenOdGranicyMm`** — odległość od korony, bo
+  `maOdleglosc` w `wzorcowe.test.ts` obejmuje tylko budynek / zadaszenie / instalację) i `obwiednie3dMm`
+  policzone ręcznie; czytają je `modele-wzorcowe-zielen.test.ts` i `scena3d-zielen.spec.ts`.
+
 ## Modele 3D (E3-02)
 
 - `modele-3d` — dom dwuspadowy z oknem dachowym, dom „L” jednospadowy, dom czterospadowy,
