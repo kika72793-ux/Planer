@@ -1,4 +1,4 @@
-import { Component, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Component, Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import type { Projekt } from '@/projekt/schemat';
 import { Bryly } from './Bryly';
@@ -24,19 +24,44 @@ function Komunikat({ tresc, dzialanie }: { tresc: string; dzialanie?: ReactNode 
   );
 }
 
-/** Łapie błąd tworzenia kontekstu WebGL (R3F rzuca go na zewnątrz `Canvas`). */
-class GranicaWebGL extends Component<{ children: ReactNode }, { blad: boolean }> {
-  override state = { blad: false };
-  static getDerivedStateFromError() {
-    return { blad: true };
+/** Błąd tworzenia kontekstu WebGL (R3F rzuca go z `Canvas`; treść zależy od przeglądarki). */
+function czyBladWebGL(blad: unknown): boolean {
+  const tresc = blad instanceof Error ? `${blad.name} ${blad.message}` : String(blad);
+  return /webgl|rendering context|graphics context/i.test(tresc);
+}
+
+/** Łapie błędy sceny: osobny komunikat dla braku WebGL i dla innych błędów (z ponowieniem). */
+class GranicaSceny extends Component<
+  { children: ReactNode },
+  { blad: unknown; jest: boolean; proba: number }
+> {
+  override state = { blad: null as unknown, jest: false, proba: 0 };
+  static getDerivedStateFromError(blad: unknown) {
+    return { blad, jest: true };
   }
   override render() {
-    if (this.state.blad) {
+    if (!this.state.jest) {
+      return <Fragment key={this.state.proba}>{this.props.children}</Fragment>;
+    }
+    if (czyBladWebGL(this.state.blad)) {
       return (
         <Komunikat tresc="Nie można uruchomić widoku 3D: przeglądarka lub urządzenie nie udostępnia WebGL. Rzut 2D działa dalej." />
       );
     }
-    return this.props.children;
+    return (
+      <Komunikat
+        tresc="Widok 3D przestał działać z powodu błędu. Rzut 2D działa dalej."
+        dzialanie={
+          <button
+            type="button"
+            onClick={() => this.setState((s) => ({ blad: null, jest: false, proba: s.proba + 1 }))}
+            className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100"
+          >
+            Spróbuj ponownie
+          </button>
+        }
+      />
+    );
   }
 }
 
@@ -86,7 +111,7 @@ export default function Scena3D({
   const [proba, ustawProbe] = useState(0);
 
   return (
-    <GranicaWebGL>
+    <GranicaSceny>
       <div
         role="region"
         aria-label="Widok 3D"
@@ -141,6 +166,6 @@ export default function Scena3D({
           />
         )}
       </div>
-    </GranicaWebGL>
+    </GranicaSceny>
   );
 }

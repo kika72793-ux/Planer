@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, type Object3D, type Vector3 } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
@@ -36,9 +36,6 @@ declare global {
 
 const MAKS_KLATEK = 20;
 
-/** Bufor bieżącego haka (jeden na stronę). */
-const klatkiAktywne: { current: KlatkaTestowa[] | null } = { current: null };
-
 const trojka = (v: Vector3): [number, number, number] => [v.x, v.y, v.z];
 
 /**
@@ -56,31 +53,41 @@ export function HakTestowy({
   const kamera = useThree((s) => s.camera);
   const sterowanie = useThree((s) => s.controls) as { target: Vector3 } | null;
 
+  // Jeden bufor na cały czas życia haka: numeracja klatek rośnie bez przerw, także gdy
+  // zmienia się projekt (klatka narysowana przed efektem pasywnym trafia do tego samego bufora).
+  const klatki = useRef<KlatkaTestowa[]>([]);
+  const dane = useRef({ teren, srodek, kamera, sterowanie });
+  useLayoutEffect(() => {
+    dane.current = { teren, srodek, kamera, sterowanie };
+  });
+
   useEffect(() => {
-    const klatki: KlatkaTestowa[] = [];
+    const bufor = klatki.current;
     window.__scena = {
       get klatki() {
-        return klatki.slice();
+        return bufor.slice();
       },
-      teren,
-      srodek,
+      get teren() {
+        return dane.current.teren;
+      },
+      get srodek() {
+        return dane.current.srodek;
+      },
       get kamera() {
+        const { kamera: k, sterowanie: st } = dane.current;
         return {
-          pozycja: trojka(kamera.position),
-          cel: sterowanie ? trojka(sterowanie.target) : ([0, 0, 0] as [number, number, number]),
+          pozycja: trojka(k.position),
+          cel: st ? trojka(st.target) : ([0, 0, 0] as [number, number, number]),
         };
       },
     };
-    klatkiAktywne.current = klatki;
     return () => {
-      klatkiAktywne.current = null;
       delete window.__scena;
     };
-  }, [teren, srodek, kamera, sterowanie]);
+  }, []);
 
   useFrame(() => {
-    const zapis = klatkiAktywne.current;
-    if (!zapis) return;
+    const zapis = klatki.current;
     const obiekty: Record<string, ProstopadloscianM> = {};
     scena.traverse((o: Object3D) => {
       const id = o.userData['idObiektu'];

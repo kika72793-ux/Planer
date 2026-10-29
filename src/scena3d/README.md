@@ -14,6 +14,8 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
 - **Hak testowy** `window.__scena` (tylko build `--mode e2e`, tylko odczyt): `klatki` (ostatnie
   20: `numer`, `czas`, `obiekty` — prostopadłościany `{min,max}` w metrach w układzie sceny),
   `teren` (wierzchołki działki `[x, y]` w m względem środka), `srodek` (mm), `kamera`
-  (`pozycja`, `cel`). Bryły zastępcze mają `name = obiekt:<id>`, `userData.idObiektu`.
+  (`pozycja`, `cel`). Jeden bufor klatek na cały czas życia haka: numeracja rośnie bez przerw
+  także po zmianie projektu; `teren`, `srodek` i `kamera` czytane są na żądanie z ostatniego
+  stanu sceny. Bryły zastępcze mają `name = obiekt:<id>`, `userData.idObiektu`.
 
 Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).

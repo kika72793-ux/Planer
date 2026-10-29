@@ -1,8 +1,8 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ComponentRef } from 'react';
+import { useEffectEvent, useLayoutEffect, useRef, type ComponentRef } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import type { PerspectiveCamera } from 'three';
-import { kameraPoczatkowa, MAKS_KAT_BIEGUNOWY } from './kamera';
+import { kameraPoczatkowa, MAKS_KAT_BIEGUNOWY, MIN_ODLEGLOSC } from './kamera';
 import type { ObwiedniaM } from './uklad';
 import type { Punkt } from '@/geometria/odcinki';
 import { mmNaScene } from './uklad';
@@ -31,7 +31,9 @@ export function Kamera({
   const invalidate = useThree((s) => s.invalidate);
   const proporcja = rozmiar.width > 0 && rozmiar.height > 0 ? rozmiar.width / rozmiar.height : 1;
 
+  const poprzedni = useRef(srodek);
   const ustaw = useEffectEvent(() => {
+    poprzedni.current = srodek;
     const kamera = pobierz().camera as PerspectiveCamera;
     const u = kameraPoczatkowa(obwiednia, kamera.fov, proporcja);
     kamera.position.set(...u.pozycja);
@@ -47,19 +49,23 @@ export function Kamera({
     invalidate();
   });
 
+  const ostatniKlucz = useRef(kluczDopasowania);
+
   // Pierwsze dopasowanie, „Dopasuj widok”, nowy plik.
   useLayoutEffect(() => {
     ustaw();
   }, [dopasowania, kluczDopasowania]);
 
-  // Przesunięcie środka sceny: kamera i cel jadą razem z działką.
-  const poprzedni = useRef(srodek);
-  useEffect(() => {
+  // Przesunięcie środka sceny: kamera i cel jadą razem z działką (przed malowaniem, bez
+  // przeskoku). Pomijane, gdy to samo odświeżenie dopasowuje kamerę do nowej działki.
+  useLayoutEffect(() => {
+    const kluczZmieniony = ostatniKlucz.current !== kluczDopasowania;
+    ostatniKlucz.current = kluczDopasowania;
     const kamera = pobierz().camera;
     const dx = mmNaScene(poprzedni.current[0] - srodek[0]);
     const dz = -mmNaScene(poprzedni.current[1] - srodek[1]);
     poprzedni.current = srodek;
-    if (dx === 0 && dz === 0) return;
+    if (kluczZmieniony || (dx === 0 && dz === 0)) return;
     kamera.position.x += dx;
     kamera.position.z += dz;
     const s = sterowanie.current;
@@ -69,7 +75,7 @@ export function Kamera({
       s.update();
     }
     invalidate();
-  }, [srodek, pobierz, invalidate]);
+  }, [srodek, kluczDopasowania, pobierz, invalidate]);
 
   return (
     <OrbitControls
@@ -77,7 +83,7 @@ export function Kamera({
       makeDefault
       enableDamping
       maxPolarAngle={MAKS_KAT_BIEGUNOWY}
-      minDistance={5}
+      minDistance={MIN_ODLEGLOSC}
     />
   );
 }

@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | 🟡 E3-01 (plan) · ⬜ E3-02 · ⬜ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                      |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ⬜ E3-02 · ⬜ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -42,7 +42,35 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 
 ## Wpisy
 
-### 2026-10-29 · E3-01 Scena 3D projektu — 🟡 plan
+### 2026-10-29 · E3-01 Scena 3D projektu — ✅
+
+Implementacja `inzynier-3d` wg ADR-021: zależności (osobny commit), czyste moduły sceny
+(100% pokrycia), komponenty R3F, przełącznik 2D / 3D / 2D + 3D. Start w 2D 460,7 kB (budżet
+520 kB), scena w osobnym kawałku 954 kB; `__scena` nieobecne w zwykłym buildzie. Testy
+`tester`: skaner architektury, e2e kryteriów (ta sama klatka po cofnij/ponów — `--repeat-each=5`
+zielone; ruch kamery myszą i dotykiem nie zmienia projektu). Świadoma zmiana testu:
+`uklad.spec.ts` — przycisk 3D był wymagany jako wyłączony, teraz dostępny. Sprostowanie opisu
+commitu zależności: nie wszystkie nowe pakiety są MIT — pośrednie zależności drei mają też
+Apache-2.0, BSD-3-Clause, ISC (liberalne, poza paczką). Recenzja: DO POPRAWY → poprawione.
+
+| #             | Uwaga                                                     | Stan                                                                                                                                                           |
+| ------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 (blokująca) | Hak testowy odtwarzany przy każdej zmianie, gubił klatki  | ✅ jeden bufor na czas życia, dane w refie                                                                                                                     |
+| 2 (blokująca) | Podwójne przesunięcie kamery po wczytaniu pliku           | ✅                                                                                                                                                             |
+| 3 (ważna)     | Przeskok widoku po edycji granicy                         | ✅ `useLayoutEffect`                                                                                                                                           |
+| 4 (ważna)     | „Spróbuj ponownie” nie działało (`lazy` + pamięć importu) | ✅ nowy komponent na próbę, ponowny import z `?proba=n` (tylko własny kawałek z `/assets/`); bez adresu — prośba o odświeżenie, bez samoczynnego przeładowania |
+| 5 (ważna)     | Brak testów kryteriów                                     | ✅ tester                                                                                                                                                      |
+| 6 (ważna)     | Brak testu brył z obrotem                                 | ✅                                                                                                                                                             |
+| 7             | Każdy błąd sceny jako „brak WebGL”                        | ✅ rozróżnienie (po treści błędu — inne przeglądarki: komunikat ogólny)                                                                                        |
+| 8             | `minDistance` na sztywno                                  | ✅ `MIN_ODLEGLOSC`                                                                                                                                             |
+| 9, 10         | Dziennik: zmiana testu, licencje                          | ✅ ten wpis                                                                                                                                                    |
+| 11            | `stats-gl` ma własne three 0.170                          | otwarte → E3-05 (pomiar klatek)                                                                                                                                |
+| 12            | `new Shape` i `JSON.stringify` przy renderze              | otwarte → E3-05                                                                                                                                                |
+
+Uwaga testera: nowy stan trafia do 3D w pierwszej narysowanej klatce po operacji (reconciler
+R3F jest asynchroniczny); żadna klatka po operacji nie pokazuje starego stanu.
+
+#### Plan (architekt)
 
 **Bramka etapu 2 — do potwierdzenia przed implementacją.** Część funkcjonalna spełniona
 (E2-01…E2-11 ✅, testy akceptacyjne 1 i 2: `tests/jednostkowe/akceptacyjne-etap2.test.ts`,
