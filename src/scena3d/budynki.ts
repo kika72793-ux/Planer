@@ -81,11 +81,16 @@ export function trapezyScian(b: Budynek): TrapezSciany[] | null {
   });
 }
 
-interface OtworSciany extends OtworPrzelotowy {
+export interface OtworSciany extends OtworPrzelotowy {
   rodzaj: 'window' | 'door';
 }
 
-interface ScianaModelu {
+/** Otwór, który model 3D rysuje jako przelotowy, z numerem boku obrysu (ADR-024). */
+export interface OtworPrzelotowyBoku extends OtworSciany {
+  bok: number;
+}
+
+export interface ScianaModelu {
   /** Początek boku (zewnętrzna linia), jednostkowy kierunek i zewnętrzna normalna. */
   p: Punkt;
   koniec: Punkt;
@@ -100,21 +105,38 @@ interface ScianaModelu {
   otwory: OtworSciany[];
 }
 
-function przygotujScianeModelu(
-  b: Budynek,
-  obrys: readonly Punkt[],
-  wewn: readonly Punkt[],
-  bok: number,
-): ScianaModelu {
+/**
+ * Otwory budynku, które model 3D rysuje jako przelotowe (ADR-024: jedno źródło dla modelu ścian
+ * i kolizji spaceru). Pomijane: pusty, nachodzący na poprzedni na tym samym boku, w całości
+ * w narożniku (bez przejścia na drugą stronę ściany); przycięcie do linii wewnętrznej daje
+ * [ai, bi]. Wąskie skrzydło (brak linii wewnętrznej) nie ma otworów — bryła jest pełna.
+ */
+export function otworyPrzelotowe(b: Budynek): OtworPrzelotowyBoku[] {
+  const obrys = obrysLokalny(b);
+  const wewn = liniaWewnetrzna(obrys, GRUBOSC_SCIANY[b.type]);
+  if (!wewn) return [];
+  return obrys.flatMap((_, bok) => otworyBoku(b, obrys, wewn, bok).map((o) => ({ ...o, bok })));
+}
+
+function zakresBoku(obrys: readonly Punkt[], wewn: readonly Punkt[], bok: number) {
   const p = obrys[bok] as Punkt;
   const koniec = obrys[(bok + 1) % obrys.length] as Punkt;
   const dlugosc = Math.hypot(koniec[0] - p[0], koniec[1] - p[1]);
   const u: Punkt = [(koniec[0] - p[0]) / dlugosc, (koniec[1] - p[1]) / dlugosc];
-  const n: Punkt = [u[1], -u[0]];
   const w0 = wewn[bok] as Punkt;
   const w1 = wewn[(bok + 1) % wewn.length] as Punkt;
   const sa = (w0[0] - p[0]) * u[0] + (w0[1] - p[1]) * u[1];
   const sb = (w1[0] - p[0]) * u[0] + (w1[1] - p[1]) * u[1];
+  return { p, koniec, dlugosc, u, w0, w1, sa, sb };
+}
+
+function otworyBoku(
+  b: Budynek,
+  obrys: readonly Punkt[],
+  wewn: readonly Punkt[],
+  bok: number,
+): OtworSciany[] {
+  const { dlugosc, sa, sb } = zakresBoku(obrys, wewn, bok);
   const otwory: OtworSciany[] = [];
   const zapisane = [...(b.walls.find((s) => s.side === bok)?.openings ?? [])].sort(
     (x, y) => x.at - y.at,
@@ -136,7 +158,21 @@ function przygotujScianeModelu(
     poprzedni = koniecOtworu;
     otwory.push({ a, b: koniecOtworu, ai, bi, dol, gora, rodzaj: o.kind });
   }
-  return { p, koniec, u, n, dlugosc, sa, sb, w0, w1, otwory };
+  return otwory;
+}
+
+/** Ściany budynku do modelu i kolizji; null — wąskie skrzydło (bryła pełna). */
+export function scianyModelu(b: Budynek): ScianaModelu[] | null {
+  const obrys = obrysLokalny(b);
+  const wewn = liniaWewnetrzna(obrys, GRUBOSC_SCIANY[b.type]);
+  if (!wewn) return null;
+  const wszystkie = otworyPrzelotowe(b);
+  return obrys.map((_, bok) => {
+    const { p, koniec, dlugosc, u, w0, w1, sa, sb } = zakresBoku(obrys, wewn, bok);
+    const n: Punkt = [u[1], -u[0]];
+    const otwory = wszystkie.filter((o) => o.bok === bok);
+    return { p, koniec, u, n, dlugosc, sa, sb, w0, w1, otwory };
+  });
 }
 
 const poziomyOtworow = (otwory: readonly OtworSciany[]) => otwory.flatMap((o) => [o.dol, o.gora]);
@@ -147,12 +183,11 @@ export function dodajSciany(bld: BudowniczySiatki, b: Budynek): void {
   const grubosc = GRUBOSC_SCIANY[b.type];
   const polacie = polacieDachu(b).map((p) => p.lokalnie);
   const wysokosc = (x: number, y: number) => wysokoscDachu(b, [x, y]);
-  const wewn = liniaWewnetrzna(obrys, grubosc);
-  if (!wewn) {
+  const sciany = scianyModelu(b);
+  if (!sciany) {
     dodajBryle(bld, b, obrys, polacie);
     return;
   }
-  const sciany = obrys.map((_, bok) => przygotujScianeModelu(b, obrys, wewn, bok));
   const n = sciany.length;
   sciany.forEach((s, bok) => {
     const poprzednia = sciany[(bok + n - 1) % n] as ScianaModelu;

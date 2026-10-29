@@ -104,18 +104,22 @@ export function slupyZadaszenia(
   });
 }
 
+/** Przekrój słupa (kwadrat) w układzie lokalnym obiektu; model i kolizje spaceru (ADR-024). */
+export function rogiSlupaZadaszenia(slup: SlupZadaszenia): Punkt[] {
+  const pol = slup.przekroj / 2;
+  const [cx, cy] = slup.srodek;
+  return [
+    [cx - pol, cy - pol],
+    [cx + pol, cy - pol],
+    [cx + pol, cy + pol],
+    [cx - pol, cy + pol],
+  ];
+}
+
 /** Wiata albo altana: słupy (część `slupy`), dach i — pod wiatą z `parking` — samochód. */
 export function dodajZadaszenie(bld: BudowniczySiatki, o: ObiektTypu<'carport' | 'gazebo'>): void {
   for (const slup of slupyZadaszenia(o)) {
-    const pol = slup.przekroj / 2;
-    const [cx, cy] = slup.srodek;
-    const rogi: Punkt[] = [
-      [cx - pol, cy - pol],
-      [cx + pol, cy - pol],
-      [cx + pol, cy + pol],
-      [cx - pol, cy + pol],
-    ];
-    pudelko(bld, 'slupy', KOLORY_LINIOWE.drewno, rogi, 0, slup.wysokosc);
+    pudelko(bld, 'slupy', KOLORY_LINIOWE.drewno, rogiSlupaZadaszenia(slup), 0, slup.wysokosc);
   }
   dodajDach(bld, o);
   if (o.type === 'carport' && miesciSieSamochod(o)) dodajSamochod(bld, o.size, 0);

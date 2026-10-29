@@ -185,8 +185,20 @@ export function elementyOgrodzenia(o: ObiektTypu<'fence'>): ElementyOgrodzenia {
   return { slupki, przesla, skrzydla };
 }
 
+/** Czworokąt przekroju słupka (obrócony wg `styczna`); model i kolizje spaceru (ADR-024). */
+export function rogiSlupka(s: SlupekOgrodzenia): Punkt[] {
+  const pol = s.bok / 2;
+  const [tx, ty] = s.styczna;
+  return [
+    [s.srodek[0] - tx * pol + ty * pol, s.srodek[1] - ty * pol - tx * pol],
+    [s.srodek[0] + tx * pol + ty * pol, s.srodek[1] + ty * pol - tx * pol],
+    [s.srodek[0] + tx * pol - ty * pol, s.srodek[1] + ty * pol + tx * pol],
+    [s.srodek[0] - tx * pol - ty * pol, s.srodek[1] - ty * pol + tx * pol],
+  ];
+}
+
 /** Czworokąt płyty o osi od → do i grubości `grubosc` (przeciwnie do ruchu wskazówek zegara). */
-function plyta(od: Punkt, doP: Punkt, grubosc: Mm): Punkt[] {
+export function plyta(od: Punkt, doP: Punkt, grubosc: Mm): Punkt[] {
   const u = jednostkowy(od, doP);
   const nx = (-u[1] * grubosc) / 2;
   const ny = (u[0] * grubosc) / 2;
@@ -203,15 +215,7 @@ export function dodajOgrodzenie(bld: BudowniczySiatki, o: ObiektTypu<'fence'>): 
   const { slupki, przesla, skrzydla } = elementyOgrodzenia(o);
   const dol = Math.min(PROSWIT_POD_PRZESLEM, o.height / 2);
   for (const s of slupki) {
-    const pol = s.bok / 2;
-    const [tx, ty] = s.styczna;
-    const rogi: Punkt[] = [
-      [s.srodek[0] - tx * pol + ty * pol, s.srodek[1] - ty * pol - tx * pol],
-      [s.srodek[0] + tx * pol + ty * pol, s.srodek[1] + ty * pol - tx * pol],
-      [s.srodek[0] + tx * pol - ty * pol, s.srodek[1] + ty * pol + tx * pol],
-      [s.srodek[0] - tx * pol - ty * pol, s.srodek[1] - ty * pol + tx * pol],
-    ];
-    pudelko(bld, 'slupy', KOLORY_LINIOWE.drewno, rogi, 0, o.height, { gora: true });
+    pudelko(bld, 'slupy', KOLORY_LINIOWE.drewno, rogiSlupka(s), 0, o.height, { gora: true });
   }
   for (const p of przesla) {
     pudelko(

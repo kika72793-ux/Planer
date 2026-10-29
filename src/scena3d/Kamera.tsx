@@ -7,22 +7,44 @@ import type { ObwiedniaM } from './uklad';
 import type { Punkt } from '@/geometria/odcinki';
 import { mmNaScene } from './uklad';
 
+/** Zapamiętana poza orbity na czas spaceru (ADR-024): kamera, cel i granice odległości. */
+export interface PozaOrbity {
+  pozycja: [number, number, number];
+  cel: [number, number, number];
+  minOdleglosc: number;
+  maxOdleglosc: number;
+}
+
+/** Uchwyt dla `Scena3D`: zapamiętanie pozy orbity tuż przed wejściem w spacer. */
+export interface UchwytKamery {
+  zapamietaj: () => void;
+}
+
 /**
  * Kamera orbitalna (ADR-021). Dopasowanie do działki przy montowaniu, po zmianie
  * `kluczDopasowania` (np. wczytanie pliku) i na żądanie (`dopasowania` rośnie po „Dopasuj
  * widok”). Gdy zmienia się środek sceny (edycja granicy), kamera przesuwa się razem z nim,
  * więc widok się nie przesuwa względem działki.
+ *
+ * W trybie `spacer` OrbitControls jest odmontowany (nie `enabled=false` — drei wywołuje
+ * `update()` w pętli), a kamerą steruje `PetlaSpaceru`. Po powrocie do `orbita` odtwarzana
+ * jest poza zapamiętana przez `rejestruj`ed `zapamietaj()` (nie dopasowanie).
  */
 export function Kamera({
   obwiednia,
   srodek,
   dopasowania,
   kluczDopasowania,
+  tryb,
+  rejestruj,
 }: {
   obwiednia: ObwiedniaM;
   srodek: Punkt;
   dopasowania: number;
   kluczDopasowania: number;
+  tryb: 'orbita' | 'spacer';
+  /** Rejestruje uchwyt kamery w `Scena3D` (`null` przy odmontowaniu). */
+  rejestruj: (uchwyt: UchwytKamery | null) => void;
 }) {
   const sterowanie = useRef<ComponentRef<typeof OrbitControls>>(null);
   // Kamerę bierzemy ze sklepu R3F dopiero w efektach — to obiekt Three.js, który wolno zmieniać.
@@ -32,10 +54,21 @@ export function Kamera({
   const proporcja = rozmiar.width > 0 && rozmiar.height > 0 ? rozmiar.width / rozmiar.height : 1;
 
   const poprzedni = useRef(srodek);
+  const poza = useRef<PozaOrbity | null>(null);
   const ustaw = useEffectEvent(() => {
     poprzedni.current = srodek;
     const kamera = pobierz().camera as PerspectiveCamera;
     const u = kameraPoczatkowa(obwiednia, kamera.fov, proporcja);
+    if (poza.current) {
+      // W spacerze kamerą steruje pieszy: nowe dopasowanie czeka na powrót do orbity.
+      poza.current = {
+        pozycja: u.pozycja,
+        cel: u.cel,
+        minOdleglosc: u.minOdleglosc,
+        maxOdleglosc: u.maxOdleglosc,
+      };
+      return;
+    }
     kamera.position.set(...u.pozycja);
     kamera.far = Math.max(1000, 2 * u.maxOdleglosc + 500);
     kamera.updateProjectionMatrix();
@@ -50,6 +83,37 @@ export function Kamera({
   });
 
   const ostatniKlucz = useRef(kluczDopasowania);
+
+  useLayoutEffect(() => {
+    rejestruj({
+      zapamietaj: () => {
+        const s = sterowanie.current;
+        if (!s) return;
+        const k = pobierz().camera;
+        poza.current = {
+          pozycja: [k.position.x, k.position.y, k.position.z],
+          cel: [s.target.x, s.target.y, s.target.z],
+          minOdleglosc: s.minDistance,
+          maxOdleglosc: s.maxDistance,
+        };
+      },
+    });
+    return () => rejestruj(null);
+  }, [rejestruj, pobierz]);
+
+  // Powrót ze spaceru: poza sprzed wejścia (OrbitControls właśnie się zamontował).
+  useLayoutEffect(() => {
+    const zapamietana = poza.current;
+    const s = sterowanie.current;
+    if (tryb !== 'orbita' || !zapamietana || !s) return;
+    poza.current = null;
+    pobierz().camera.position.set(...zapamietana.pozycja);
+    s.target.set(...zapamietana.cel);
+    s.minDistance = zapamietana.minOdleglosc;
+    s.maxDistance = zapamietana.maxOdleglosc;
+    s.update();
+    invalidate();
+  }, [tryb, pobierz, invalidate]);
 
   // Pierwsze dopasowanie, „Dopasuj widok”, nowy plik.
   useLayoutEffect(() => {
@@ -66,6 +130,15 @@ export function Kamera({
     const dz = -mmNaScene(poprzedni.current[1] - srodek[1]);
     poprzedni.current = srodek;
     if (kluczZmieniony || (dx === 0 && dz === 0)) return;
+    const zapamietana = poza.current;
+    if (zapamietana) {
+      // Spacer: przesuwamy zapamiętaną pozę, kamerę prowadzi pieszy.
+      zapamietana.pozycja[0] += dx;
+      zapamietana.pozycja[2] += dz;
+      zapamietana.cel[0] += dx;
+      zapamietana.cel[2] += dz;
+      return;
+    }
     kamera.position.x += dx;
     kamera.position.z += dz;
     const s = sterowanie.current;
@@ -77,6 +150,7 @@ export function Kamera({
     invalidate();
   }, [srodek, kluczDopasowania, pobierz, invalidate]);
 
+  if (tryb === 'spacer') return null;
   return (
     <OrbitControls
       ref={sterowanie}

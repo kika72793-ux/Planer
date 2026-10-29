@@ -38,6 +38,14 @@ export default defineConfig({
           branches: 90,
           statements: 95,
         },
+        // Spacer (E3-04, ADR-024): przeszkody i pieszy — czyste pliki, progi na każdy plik.
+        'src/scena3d/{przeszkody,spacer}.ts': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
       },
     },
   },

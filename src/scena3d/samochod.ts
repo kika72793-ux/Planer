@@ -44,6 +44,28 @@ export function miesciSieSamochod(o: ObiektTypu<'parking'> | ObiektTypu<'carport
   );
 }
 
+/** Ustawienie auta w prostokącie obiektu: oś jazdy (x albo y lokalnie) i przesunięcia. */
+function ustawienieSamochodu(rozmiar: readonly [Mm, Mm]) {
+  const wzdluzX = rozmiar[0] > rozmiar[1];
+  const [dl, szer] = wzdluzX ? [rozmiar[0], rozmiar[1]] : [rozmiar[1], rozmiar[0]];
+  return {
+    wzdluzX,
+    u0: (dl - WYMIARY_SAMOCHODU.dlugosc) / 2,
+    v0: (szer - WYMIARY_SAMOCHODU.szerokosc) / 2,
+  };
+}
+
+/**
+ * Obrys nadwozia auta w rzucie, w układzie lokalnym obiektu (4 wierzchołki). Jedyne miejsce,
+ * które wylicza położenie auta: używa go model (`dodajSamochod`) i kolizje spaceru (ADR-024).
+ */
+export function obrysSamochodu(rozmiar: readonly [Mm, Mm]): [Punkt, Punkt, Punkt, Punkt] {
+  const { wzdluzX, u0, v0 } = ustawienieSamochodu(rozmiar);
+  const { dlugosc: L, szerokosc: W } = WYMIARY_SAMOCHODU;
+  const p = (u: number, v: number): Punkt => (wzdluzX ? [u0 + u, v0 + v] : [v0 + v, u0 + u]);
+  return [p(0, 0), p(L, 0), p(L, W), p(0, W)];
+}
+
 /**
  * Samochód wyśrodkowany w prostokącie `rozmiar` obiektu, wzdłuż jego dłuższego boku (kwadrat —
  * wzdłuż lokalnego y), przodem w stronę rosnącej współrzędnej lokalnej; stoi na wysokości `z0`.
@@ -53,10 +75,7 @@ export function miesciSieSamochod(o: ObiektTypu<'parking'> | ObiektTypu<'carport
  */
 export function dodajSamochod(bld: BudowniczySiatki, rozmiar: readonly [Mm, Mm], z0: Mm): void {
   const { dlugosc: L, szerokosc: W, wysokosc: H } = WYMIARY_SAMOCHODU;
-  const wzdluzX = rozmiar[0] > rozmiar[1];
-  const [dl, szer] = wzdluzX ? [rozmiar[0], rozmiar[1]] : [rozmiar[1], rozmiar[0]];
-  const u0 = (dl - L) / 2;
-  const v0 = (szer - W) / 2;
+  const { wzdluzX, u0, v0 } = ustawienieSamochodu(rozmiar);
   // (u, v, h) w układzie auta → układ lokalny obiektu; zamiana osi jest odbiciem, ale
   // kierunek przodu trójkąta wyznacza normalna, którą przekształcamy tak samo.
   const punkt = (u: number, v: number, h: number): V3 =>

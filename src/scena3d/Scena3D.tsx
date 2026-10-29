@@ -1,15 +1,34 @@
-import { Component, Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  Component,
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import type { Projekt } from '@/projekt/schemat';
 import { HakTestowy } from './HakTestowy';
 import { profilJakosci } from './jakosc';
-import { Kamera } from './Kamera';
+import { Kamera, type UchwytKamery } from './Kamera';
 import { modelSceny } from './model';
 import { Modele } from './Modele';
+import {
+  KOMUNIKAT_DOTYK,
+  KOMUNIKAT_KLAWIATURA,
+  NakladkaDotyku,
+  PetlaSpaceru,
+  useZdarzeniaSpaceru,
+} from './Spacer';
+import { indeksSpaceru, SterowanieSpaceru, startPieszego, type StanPieszego } from './spacer';
 import { Swiatla } from './Swiatla';
 import { Teren } from './Teren';
 
 const FOV = 45;
+const PRZYCISK =
+  'rounded border border-stone-300 bg-white/90 px-3 py-1.5 text-sm hover:bg-stone-100';
 
 function Komunikat({ tresc, dzialanie }: { tresc: string; dzialanie?: ReactNode }) {
   return (
@@ -96,10 +115,13 @@ function ObslugaKontekstu({ naZmiane }: { naZmiane: (utracony: boolean) => void 
 export default function Scena3D({
   projekt,
   kluczDopasowania = 0,
+  widoczny = true,
 }: {
   projekt: Projekt;
-  /** Zmiana (np. wczytanie pliku) dopasowuje kamerę do nowej działki. */
+  /** Zmiana (np. wczytanie pliku) dopasowuje kamerę do nowej działki i kończy spacer. */
   kluczDopasowania?: number;
+  /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
+  widoczny?: boolean;
 }) {
   const model = useMemo(() => modelSceny(projekt), [projekt]);
   const jakosc = useMemo(
@@ -109,14 +131,64 @@ export default function Scena3D({
   const [dopasowania, ustawDopasowania] = useState(0);
   const [utracony, ustawUtracony] = useState(false);
   const [proba, ustawProbe] = useState(0);
+  // Spacer (ADR-024): tryb kamery, start pieszego (null poza spacerem) i komunikat.
+  const [start, ustawStart] = useState<StanPieszego | null>(null);
+  const [komunikat, ustawKomunikat] = useState('');
+  const tryb = start ? 'spacer' : 'orbita';
+  const kontener = useRef<HTMLDivElement>(null);
+  const uchwytKamery = useRef<UchwytKamery | null>(null);
+  const [sterowanie] = useState(() => new SterowanieSpaceru());
+  const rejestrujKamere = useCallback((u: UchwytKamery | null) => {
+    uchwytKamery.current = u;
+  }, []);
+  const dotyk = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
+
+  const zakoncz = useCallback((tresc = '') => {
+    ustawStart(null);
+    ustawKomunikat(tresc);
+  }, []);
+  const rozpocznij = () => {
+    const wynik = startPieszego(projekt, indeksSpaceru(projekt));
+    if (!wynik.ok) {
+      ustawKomunikat(wynik.blad);
+      return;
+    }
+    uchwytKamery.current?.zapamietaj();
+    sterowanie.zeruj();
+    ustawKomunikat(dotyk ? KOMUNIKAT_DOTYK : KOMUNIKAT_KLAWIATURA);
+    ustawStart(wynik.wartosc);
+  };
+  // Ukrycie widoku 3D albo nowy plik kończy spacer (dopasowanie stanu w trakcie renderu).
+  const [poprzedni, ustawPoprzedni] = useState({ widoczny, kluczDopasowania });
+  if (poprzedni.widoczny !== widoczny || poprzedni.kluczDopasowania !== kluczDopasowania) {
+    ustawPoprzedni({ widoczny, kluczDopasowania });
+    if (start) {
+      ustawStart(null);
+      ustawKomunikat('');
+    }
+  }
+  const zdarzenia = useZdarzeniaSpaceru({
+    aktywny: tryb === 'spacer',
+    kontener,
+    sterowanie,
+    zakoncz: () => zakoncz(),
+    komunikat: ustawKomunikat,
+  });
 
   return (
     <GranicaSceny>
       <div
-        role="region"
-        aria-label="Widok 3D"
+        ref={kontener}
+        role={tryb === 'spacer' ? 'application' : 'region'}
+        aria-label={
+          tryb === 'spacer'
+            ? 'Widok 3D — spacer: W A S D lub strzałki — ruch, Shift — szybciej, Esc — koniec'
+            : 'Widok 3D'
+        }
+        tabIndex={tryb === 'spacer' ? 0 : undefined}
         data-testid="scena-3d"
-        className="relative h-full w-full"
+        className="relative h-full w-full outline-none"
+        {...zdarzenia}
       >
         <Canvas
           key={proba}
@@ -136,18 +208,55 @@ export default function Scena3D({
             srodek={model.srodek}
             dopasowania={dopasowania}
             kluczDopasowania={kluczDopasowania}
+            tryb={tryb}
+            rejestruj={rejestrujKamere}
           />
+          {start && (
+            <PetlaSpaceru
+              projekt={projekt}
+              start={start}
+              srodek={model.srodek}
+              sterowanie={sterowanie}
+              naKoniec={zakoncz}
+            />
+          )}
           {import.meta.env.MODE === 'e2e' && (
-            <HakTestowy teren={model.teren.dzialka} srodek={model.srodek} />
+            <HakTestowy teren={model.teren.dzialka} srodek={model.srodek} spacer={sterowanie} />
           )}
         </Canvas>
-        <button
-          type="button"
-          onClick={() => ustawDopasowania((n) => n + 1)}
-          className="absolute top-2 right-2 rounded border border-stone-300 bg-white/90 px-3 py-1.5 text-sm hover:bg-stone-100"
-        >
-          Dopasuj widok
-        </button>
+        <div className="absolute top-2 right-2 z-20 flex gap-2">
+          {tryb === 'orbita' && (
+            <button
+              type="button"
+              onClick={() => ustawDopasowania((n) => n + 1)}
+              className={PRZYCISK}
+            >
+              Dopasuj widok
+            </button>
+          )}
+          {tryb === 'orbita' ? (
+            <button type="button" aria-pressed="false" onClick={rozpocznij} className={PRZYCISK}>
+              Spacer
+            </button>
+          ) : (
+            <button type="button" onClick={() => zakoncz()} className={PRZYCISK}>
+              Zakończ spacer
+            </button>
+          )}
+        </div>
+        {komunikat && (
+          // Element pojawia się razem z treścią (poza spacerem nie ma drugiego `role="status"`
+          // na stronie — istniejące testy szukają jednego w `main`).
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="scena-3d-status"
+            className="pointer-events-none absolute top-2 left-2 z-20 max-w-[60%] rounded bg-stone-900/70 px-3 py-1.5 text-sm text-white"
+          >
+            {komunikat}
+          </div>
+        )}
+        {tryb === 'spacer' && dotyk && <NakladkaDotyku sterowanie={sterowanie} />}
         {utracony && (
           <Komunikat
             tresc="Utracono kontekst grafiki (WebGL). Poczekaj chwilę albo odśwież widok."

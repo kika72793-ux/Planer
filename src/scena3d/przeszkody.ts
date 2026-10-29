@@ -1,0 +1,170 @@
+import type { Punkt } from '@/geometria/odcinki';
+import type { Przeszkoda } from '@/geometria/kolizje';
+import { boki } from '@/geometria/wielokat';
+import { pienDrzewa, srodekObiektu, type Budynek } from '@/projekt/obiekty';
+import { obrysLokalny } from '@/projekt/obrys';
+import type { Obiekt, Projekt } from '@/projekt/schemat';
+import { ukladDomu } from '@/projekt/sciany';
+import type { Mm } from '@/wspolne/jednostki';
+import { GRUBOSC_SCIANY, scianyModelu, type ScianaModelu } from './budynki';
+import { wysokoscNawierzchni } from './nawierzchnie';
+import {
+  elementyOgrodzenia,
+  GRUBOSC_SKRZYDLA,
+  GRUBOSC_PRZESLA,
+  plyta,
+  rogiSlupka,
+} from './ogrodzenia';
+import { miesciSieSamochod, obrysSamochodu } from './samochod';
+import { rogiSlupaZadaszenia, slupyZadaszenia } from './zadaszenia';
+
+/**
+ * Przeszkody spaceru (ADR-024): co w projekcie zatrzymuje pieszego. Powstają z tych samych
+ * funkcji, z których scena buduje modele (trapezy i otwory ścian, słupy, elementy ogrodzenia,
+ * obrys auta, pień), więc kolizja zgadza się z tym, co widać. Wszystko w mm w układzie
+ * działki; czyste (bez Reacta i WebGL), projektu nie zmienia.
+ */
+
+/** Promień pieszego (mm): barki ok. 0,5 m. Większy niż `near` kamery (0,1 m). */
+export const PROMIEN_PIESZEGO: Mm = 250;
+/** Wysokość oczu nad płaskim terenem (mm). */
+export const WYSOKOSC_OCZU: Mm = 1650;
+/** Wysokość zwykłego stopnia: niższe obiekty są przechodnie, wyższe — przeszkodą (mm). */
+export const PROG_STOPNIA: Mm = 200;
+/** Drzwi muszą mieć górę wyżej niż oczy + 100 mm, żeby kamera mijała nadproże (mm). */
+export const MIN_GORA_DRZWI: Mm = WYSOKOSC_OCZU + 100;
+
+const ZERO = 1e-6;
+
+/** Kopia wielokątu bez kolejnych powtórzeń wierzchołków (trójkąt zamiast zdegenerowanego czworokąta). */
+function bezPowtorzen(punkty: readonly Punkt[]): Punkt[] {
+  return punkty.filter((p, i) => {
+    const poprzedni = punkty[(i + punkty.length - 1) % punkty.length] as Punkt;
+    return Math.hypot(p[0] - poprzedni[0], p[1] - poprzedni[1]) > ZERO;
+  });
+}
+
+const wielokat = (punkty: readonly Punkt[]): Przeszkoda => ({
+  rodzaj: 'wielokat',
+  punkty: bezPowtorzen(punkty),
+});
+
+/** Czy otwór przepuszcza pieszego: drzwi niskie i wysokie, szczelina szersza niż 2 r. */
+function czyPrzechodni(o: ScianaModelu['otwory'][number]): boolean {
+  return (
+    o.rodzaj === 'door' &&
+    o.dol <= PROG_STOPNIA &&
+    o.gora >= MIN_GORA_DRZWI &&
+    o.bi - o.ai > 2 * PROMIEN_PIESZEGO
+  );
+}
+
+/** Ściany budynku: trapezy pocięte między otworami przechodnimi albo cały obrys (wąskie skrzydło). */
+function scianyBudynku(b: Budynek): Przeszkoda[] {
+  const { naDzialke } = ukladDomu(b);
+  const sciany = scianyModelu(b);
+  if (!sciany) return [wielokat(obrysLokalny(b).map(naDzialke))];
+  const grubosc = GRUBOSC_SCIANY[b.type];
+  const wynik: Przeszkoda[] = [];
+  for (const s of sciany) {
+    const zewn = (t: number): Punkt => [s.p[0] + s.u[0] * t, s.p[1] + s.u[1] * t];
+    const wewn = (t: number): Punkt => [
+      s.p[0] + s.u[0] * t - s.n[0] * grubosc,
+      s.p[1] + s.u[1] * t - s.n[1] * grubosc,
+    ];
+    /** Kawałek ściany: zewnętrzny zakres [s0, s1], wewnętrzny [t0, t1]. */
+    const kawalek = (s0: number, s1: number, t0: number, t1: number) => {
+      if (s1 - s0 <= ZERO && t1 - t0 <= ZERO) return;
+      wynik.push(wielokat([zewn(s0), zewn(s1), wewn(t1), wewn(t0)].map(naDzialke)));
+    };
+    let s0 = 0;
+    let t0 = s.sa;
+    for (const o of s.otwory.filter(czyPrzechodni)) {
+      kawalek(s0, o.a, t0, o.ai);
+      s0 = o.b;
+      t0 = o.bi;
+    }
+    kawalek(s0, s.dlugosc, t0, s.sb);
+  }
+  return wynik;
+}
+
+/** Prostokąt lokalny obiektu [0, w] × [0, d] w układzie działki. */
+function prostokatObiektu(o: Obiekt & { size: readonly [Mm, Mm] }): Punkt[] {
+  const { naDzialke } = ukladDomu(o as Pick<Budynek, 'pos' | 'rot'>);
+  const [w, d] = o.size;
+  return (
+    [
+      [0, 0],
+      [w, 0],
+      [w, d],
+      [0, d],
+    ] as Punkt[]
+  ).map(naDzialke);
+}
+
+function przeszkodyObiektu(o: Obiekt): Przeszkoda[] {
+  switch (o.type) {
+    case 'house':
+    case 'garage':
+    case 'outbuilding':
+      return scianyBudynku(o);
+    case 'carport':
+    case 'gazebo': {
+      const { naDzialke } = ukladDomu(o);
+      const wynik: Przeszkoda[] = slupyZadaszenia(o).map((s) =>
+        wielokat(rogiSlupaZadaszenia(s).map(naDzialke)),
+      );
+      if (o.type === 'carport' && miesciSieSamochod(o)) {
+        wynik.push(wielokat(obrysSamochodu(o.size).map(naDzialke)));
+      }
+      return wynik;
+    }
+    case 'parking': {
+      if (!miesciSieSamochod(o)) return [];
+      return [wielokat(obrysSamochodu(o.size).map(ukladDomu(o).naDzialke))];
+    }
+    case 'terrace':
+      return wysokoscNawierzchni(o) > PROG_STOPNIA ? [wielokat(prostokatObiektu(o))] : [];
+    case 'well':
+      // Kręg 800 mm (kopana) i obudowa 300 mm (wiercona) — oba wyżej niż próg stopnia.
+      return [{ rodzaj: 'kolo', srodek: srodekObiektu(o), promien: o.size[0] / 2 }];
+    case 'tree': {
+      const pien = pienDrzewa(o);
+      return [{ rodzaj: 'kolo', srodek: pien.srodek, promien: pien.srednica / 2 }];
+    }
+    case 'fence': {
+      const { slupki, przesla, skrzydla } = elementyOgrodzenia(o);
+      return [
+        ...slupki.map((s) => wielokat(rogiSlupka(s))),
+        ...przesla.map((p) => wielokat(plyta(p.od, p.do, GRUBOSC_PRZESLA))),
+        ...skrzydla.map((k) => wielokat(plyta(k.od, k.do, GRUBOSC_SKRZYDLA))),
+      ];
+    }
+    // Niskie (≤ PROG_STOPNIA): podjazd 50, szambo 170 i krzew (ADR-023) — przechodnie.
+    case 'driveway':
+    case 'septic':
+    case 'shrub':
+      return [];
+    default:
+      return brakPrzeszkody(o);
+  }
+}
+
+/** Typ bez decyzji o kolizji to błąd kompilacji (gałąź `never`). */
+function brakPrzeszkody(o: never): never {
+  throw new Error(`Brak decyzji o kolizji dla obiektu: ${JSON.stringify(o)}`);
+}
+
+/**
+ * Przeszkody spaceru w mm w układzie działki: obiekty (tabela w ADR-024) i boki granicy
+ * jako odcinki — z działki nie da się wyjść. Projektu nie zmienia.
+ */
+export function przeszkodySpaceru(projekt: Projekt): Przeszkoda[] {
+  const granica = boki(projekt.site.boundary as readonly Punkt[]).map(([a, b]): Przeszkoda => ({
+    rodzaj: 'odcinek',
+    a,
+    b,
+  }));
+  return [...projekt.objects.flatMap(przeszkodyObiektu), ...granica];
+}

@@ -12,7 +12,8 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   nawierzchnie, instalacje, zieleń i samochód (E3-03, ADR-023): `nawierzchnie.ts`,
   `instalacje.ts`, `zielen.ts`, `samochod.ts`.
 - Komponenty: `Scena3D.tsx` (eksport domyślny, ładowany leniwie z `src/app`), `Teren`, `Modele`,
-  `Kamera` (OrbitControls, „Dopasuj widok”), `Swiatla`, `HakTestowy`.
+  `Kamera` (OrbitControls, „Dopasuj widok”, powrót ze spaceru), `Spacer` (pętla pieszego,
+  zdarzenia, nakładka dotyku), `Swiatla`, `HakTestowy`.
 - `frameloop="demand"`: rysowanie tylko po zmianie projektu, ruchu kamery i rozmiaru.
 - Brak WebGL i utrata kontekstu pokazują komunikat; rzut 2D działa dalej.
 - **Hak testowy** `window.__scena` (tylko build `--mode e2e`, tylko odczyt): `klatki` (ostatnie
@@ -21,7 +22,8 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   (`pozycja`, `cel`), `rysowania` (`gl.info.render.calls` ostatniej klatki, z przebiegiem
   cieni). Jeden bufor klatek na cały czas życia haka: numeracja rośnie bez przerw także po
   zmianie projektu; `teren`, `srodek`, `kamera` i `rysowania` czytane są na żądanie z ostatniego
-  stanu sceny. Modele mają `name = obiekt:<id>`, `userData.idObiektu`
+  stanu sceny; `spacer` — `{ pozycja (mm), odchylenie, pochylenie } | null` (poza spacerem
+  `null`, w spacerze `kamera.cel` to punkt patrzenia). Modele mają `name = obiekt:<id>`, `userData.idObiektu`
   (dokładnie jeden węzeł na obiekt).
 
 ## Modele proceduralne (E3-02, ADR-022)
@@ -90,5 +92,47 @@ powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `
 - **Materiał i wydajność**: `Modele.tsx` liczy siatkę w `useMemo` po referencji obiektu i
   środku sceny, zwalnia starą geometrię i używa jednego wspólnego `MeshStandardMaterial`
   z `vertexColors` — jeden węzeł (jedno wywołanie rysowania + cień) na obiekt.
+
+## Spacer (E3-04, ADR-024)
+
+Spacer **nigdy nie wysyła operacji** i niczego nie zapisuje: pozycja, kierunek i tryb to stan
+sceny (`SterowanieSpaceru`), nie projektu, historii ani `localStorage`.
+
+- **Przeszkody** (`przeszkody.ts`, `przeszkodySpaceru(projekt) → Przeszkoda[]` w mm, układ
+  działki): z tych samych funkcji co modele — `scianyModelu` / `otworyPrzelotowe`
+  (`budynki.ts`), `slupyZadaszenia` + `rogiSlupaZadaszenia`, `elementyOgrodzenia` + `rogiSlupka`
+  - `plyta`, `obrysSamochodu` (`samochod.ts`), `pienDrzewa`, `wysokoscNawierzchni`. Ściana to
+    czworokąty [zewn. s0…s1] × [wewn. t0…t1] pocięte **między drzwiami przechodnimi** (`door`,
+    dół ≤ 200 mm, góra ≥ 1750 mm, szczelina `bi − ai` > 500 mm = 2 × promień). Okno — nigdy.
+    Drzwi pominięte w 3D (narożny klin) i wąskie skrzydło (bryła pełna) to ściana pełna. Wnętrze
+    budynku jest wolne. Dalej: słupy wiat i altan (dach nad głową nie koliduje), słupki, przęsła
+    i zamknięte skrzydła bram, pnie, auto (miejsce postojowe, wiata z `parking`), taras o wierzchu
+  > 200 mm, studnia, boki granicy jako odcinki. Nie: krzew, korona, szambo, podjazd, płyta
+  > miejsca postojowego. Reguła: przeszkoda ⇔ wierzch modelu > `PROG_STOPNIA` (200 mm).
+- **Pieszy** (`spacer.ts`): koło `PROMIEN_PIESZEGO` 250 mm, oczy `WYSOKOSC_OCZU` 1650 mm.
+  `krokPieszego(stan, wejscie, indeks, dt)` — chód 1400 / bieg (Shift) 3000 mm/s, obrót
+  strzałkami 90°/s (`obrot` > 0 — w lewo), ruch po skosie normalizowany, ślizg przez
+  `przesunKolo` (`src/geometria/kolizje.ts`). `akumulujCzas` — stały krok 1/60 s, czas klatki
+  ≤ 0,1 s, ≤ 6 kroków. `obrocWidok` (mysz 0,0025, dotyk 0,005 rad/px; ruch w prawo obraca
+  w prawo, pochylenie ± 80°), `kameraPieszego` (cel 1 m przed oczami, metry przez `uklad.ts`).
+- **Start** `startPieszego(projekt, indeks)`: bok drogi (bez drogi: normalna zewnętrzna
+  najbliższa lokalnemu −y), środek boku odsunięty o 1500 mm do wnętrza, patrzy do wnętrza.
+  Zajęte → odsunięcia 1500, 3000, 6000, 10 000 mm (pętla zewnętrzna) × położenia t = 0,5; 0,4;
+  0,6; … (wewnętrzna), potem siatka 500 mm najbliższa środka boku; brak miejsca → `Wynik` z błędem.
+  `wyprowadzZPrzeszkody` — po zmianie projektu: najbliższy wolny punkt w pierścieniach 250 mm
+  do 5 m, inaczej start, inaczej wyjście ze spaceru z komunikatem.
+- **Tryby** (`Scena3D.tsx`): przycisk „Spacer” (`aria-pressed="false"`) → „Zakończ spacer”;
+  „Dopasuj widok” ukryty w spacerze. Wejście zapamiętuje pozę orbity (`Kamera` → `rejestruj`),
+  odmontowuje `OrbitControls`, ustawia `role="application"` i fokus na kontenerze; wyjście
+  odtwarza pozę (nie dopasowanie). `widoczny=false`, nowy plik (`kluczDopasowania`) i brak
+  miejsca po zmianie projektu kończą spacer. Komunikat `role="status"` pojawia się razem z treścią.
+- **Sterowanie** (`Spacer.tsx`): klawisze po `e.code` na kontenerze (W A S D, strzałki, Shift);
+  **każdy** keydown w spacerze kończy na kontenerze (`stopPropagation`), więc skróty edytora
+  z `App` (Delete, Ctrl+Z, Esc) nie działają. Esc bez Pointer Lock kończy spacer; z blokadą
+  zwalnia kursor (komunikat „Kliknij scenę…”). Przeciąganie myszą rozgląda zawsze, krótkie
+  kliknięcie prosi o Pointer Lock. Utrata fokusu i ukrycie karty zerują klawisze. Telefon
+  (`(pointer: coarse)`): `JoystickWirtualny` + prawa połowa sceny do rozglądania (osobny
+  `pointerId`). `frameloop="demand"`: `invalidate()` tylko, gdy jest wejście; pierwsza klatka
+  po przerwie to jeden krok symulacji.
 
 Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
