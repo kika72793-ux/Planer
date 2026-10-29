@@ -119,7 +119,8 @@ export function srodekObiektu(o: ObiektProstokatny): Punkt {
 /**
  * Średnica pnia drzewa (mm, ADR-023): 1/10 średnicy korony, nie mniej niż 100 mm i nie więcej
  * niż 400 mm, ale nigdy więcej niż połowa korony. Założenie modelu, nie pole schematu —
- * jedno źródło dla rysunku 2D, sceny 3D i kolizji.
+ * jedno źródło dla rysunku 2D, sceny 3D i kolizji. Wartość pochodna (nie zapisywana): przy
+ * koronie < 200 mm o nieparzystej średnicy bywa ułamkowa (połowa korony).
  */
 export function srednicaPnia(o: ObiektTypu<'tree'>): Mm {
   const korona = o.size[0];

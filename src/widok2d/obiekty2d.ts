@@ -78,7 +78,7 @@ export const WYGLAD: Readonly<
   septic: { wypelnienie: 'fill-purple-100', obrys: 'stroke-purple-800' },
   well: { wypelnienie: 'fill-cyan-100', obrys: 'stroke-cyan-800' },
   // Zieleń (E3-03, ADR-023): korona to koło; drzewo ma pień (i promienie, gdy iglaste),
-  // krzew — falistą (kropkowaną) kreskę obrysu i brak pnia.
+  // krzew — przerywaną kreskę obrysu i brak pnia.
   tree: { wypelnienie: 'fill-green-300', obrys: 'stroke-green-900' },
   shrub: { wypelnienie: 'fill-emerald-200', obrys: 'stroke-emerald-700', kreska: '3 2' },
   fence: { wypelnienie: 'fill-none', obrys: 'stroke-emerald-900', kreska: '12 3 2 3' },

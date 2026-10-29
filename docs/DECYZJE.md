@@ -831,7 +831,9 @@ cień na dom i drzewo na trasie spaceru to dane projektu — tak jak studnia.
 - **Korona = koło wpisane w `size`** (boki równe — `walidujKolo`, jak studnia; ADR-014):
   `czyOkragly` obejmuje `tree` i `shrub`, więc rzut (64-kąt opisany), pole π r², odległości
   od granicy (ADR-016), zaznaczanie, przeciąganie i łańcuchy wymiarów działają bez zmian
-  i liczą się **od korony**. `rot` jest w danych (wspólne pola), ale nic nie zmienia.
+  i liczą się **od korony**. `rot` jest w danych (wspólne pola) i nie zmienia kształtu, ale —
+  jak dla studni — obraca obiekt wokół narożnika `pos`, więc przesuwa środek korony. Zmiana
+  średnicy korony w panelu wysyła `batch` [resize, move] zachowujący środek (po recenzji E3-03).
 - `height` to wysokość całkowita od terenu do wierzchołka korony; nazwa pola wspólna
   z budynkami, więc `maWysokosc`, operacja `setHeight` i pole w panelu działają bez nowych
   operacji. Średnica korony — istniejące `resize` z `[d, d]`. Rodzaj drzewa —

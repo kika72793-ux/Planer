@@ -556,6 +556,13 @@ describe('zieleń: drzewo i krzew (E3-03, ADR-023)', () => {
     expect(kod(k, { type: 'setAttributes', id: 'x', attributes: { kind: 'conifer' } })).toBe(
       'niepoprawna-operacja',
     );
+    // Rozszerzony enum `kind` nie otwiera rodzajów drzewa dla szamba i studni.
+    expect(
+      kod(zObiektem('septic'), { type: 'setAttributes', id: 'x', attributes: { kind: 'conifer' } }),
+    ).toBe('niepoprawny-wynik');
+    expect(
+      kod(zObiektem('well'), { type: 'setAttributes', id: 'x', attributes: { kind: 'deciduous' } }),
+    ).toBe('niepoprawny-wynik');
   });
 });
 
