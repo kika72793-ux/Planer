@@ -1,5 +1,6 @@
 import type { Punkt } from '@/geometria/odcinki';
 import { czyProsty, czyWielokatWWielokacie, odsunWielokat } from '@/geometria/wielokat';
+import type { Mm, SetneStopnia } from '@/wspolne/jednostki';
 import { czyBokSkrajny, czyObrysProstokatny, obrysLokalny } from './obrys';
 import type { Dom } from './schemat';
 import { normalnaBoku, ukladDomu } from './sciany';
@@ -265,4 +266,98 @@ export function bledyDachu(dom: ObiektZDachem): BladDachu[] {
     sciezka: ['roof', 'windows', indeks],
     komunikat,
   }));
+}
+
+/*
+ * Wysokości dachu (E3-02, ADR-022). Wartości pochodne w mm (liczby rzeczywiste, nie
+ * zapisywane, ADR-009). `height` obiektu to wysokość ścian (wiata, altana — słupów): spód
+ * dachu na zewnętrznej linii ściany. Płaszczyzna połaci o spadku k to **spód** pokrycia
+ * zakotwiczony na prostej ściany k obrysu (nie na okapie) na wysokości `height`:
+ * h(p) = height + tan(pitch) · d(p), d — odległość od prostej boku k mierzona do wnętrza
+ * budynku (ujemna na okapie). Wszystko w układzie lokalnym obiektu, więc obrót (`rot`)
+ * ani położenie (`pos`) nie zmieniają wysokości.
+ */
+
+/**
+ * Grubość pokrycia dachu mierzona pionowo (mm). Założenie modelu, nie przepis (ADR-022):
+ * przesunięcie pionowe zachowuje w rzucie linie kalenicy i naroży.
+ */
+export const GRUBOSC_DACHU: Mm = 200;
+
+/** Obiekt z dachem i wysokością ścian (słupów): dom, garaż, budynek gospodarczy, wiata, altana. */
+export type ObiektZDachemIWysokoscia = ObiektZDachem & { height: Mm };
+
+/** Tangens nachylenia podanego w setnych stopnia. */
+function tangens(pitch: SetneStopnia): number {
+  return pitch === 0 ? 0 : Math.tan((pitch / 100) * (Math.PI / 180));
+}
+
+/** Wysokość płaszczyzny spodu połaci opadającej w stronę boku `spadek` w punkcie lokalnym `p`. */
+function wysokoscPlaszczyzny(
+  o: ObiektZDachemIWysokoscia,
+  obrys: readonly Punkt[],
+  spadek: number | null,
+  p: Punkt,
+): number {
+  if (spadek === null || o.roof.type === 'flat') return o.height;
+  const a = obrys[spadek];
+  if (!a) return o.height;
+  const [nx, ny] = normalnaBoku(obrys, spadek);
+  // Normalna jest zewnętrzna — odległość do wnętrza ma znak przeciwny.
+  const d = -((p[0] - a[0]) * nx + (p[1] - a[1]) * ny);
+  return o.height + tangens(o.roof.pitch) * d + 0;
+}
+
+/**
+ * Wysokość spodu połaci `polac` (jej płaszczyzny) nad punktem `p` w układzie lokalnym obiektu
+ * (mm). Dach płaski albo połać bez spadku — `height`.
+ */
+export function wysokoscPolaci(
+  o: ObiektZDachemIWysokoscia,
+  polac: Pick<PolacDachu, 'spadek'>,
+  p: Punkt,
+): number {
+  return wysokoscPlaszczyzny(o, obrysLokalny(o), polac.spadek, p);
+}
+
+/**
+ * Spód dachu nad punktem `p` w układzie lokalnym (mm): płaski — `height`, jednospadowy —
+ * jedna płaszczyzna, dwu- i czterospadowy — minimum po płaszczyznach połaci (dla prostokąta
+ * to dokładnie powierzchnia dachu: kalenica i naroża leżą tam, gdzie płaszczyzny się
+ * przecinają).
+ */
+export function wysokoscDachu(o: ObiektZDachemIWysokoscia, p: Punkt): number {
+  const obrys = obrysLokalny(o);
+  const spadki = polacieLokalnie(o).map(([spadek]) => spadek);
+  return Math.min(...spadki.map((k) => wysokoscPlaszczyzny(o, obrys, k, p)));
+}
+
+export interface ZakresWysokosciDachu {
+  /** Najniższy wierzchołek spodu połaci (mm) — okap; może być ujemny przy dużym spadku. */
+  okap: number;
+  /** Najwyższy wierzchołek spodu połaci (mm) — kalenica (jednospadowy: górna krawędź). */
+  kalenica: number;
+}
+
+/** Najniższy i najwyższy wierzchołek spodu połaci (mm); dach płaski — oba równe `height`. */
+export function zakresWysokosciDachu(o: ObiektZDachemIWysokoscia): ZakresWysokosciDachu {
+  const obrys = obrysLokalny(o);
+  const h = polacieLokalnie(o).flatMap(([spadek, w]) =>
+    w.map((p) => wysokoscPlaszczyzny(o, obrys, spadek, p)),
+  );
+  return { okap: Math.min(...h), kalenica: Math.max(...h) };
+}
+
+/** Obiekt bez dachu z wysokością (np. ogrodzenie). */
+export interface ObiektZWysokoscia {
+  height: Mm;
+}
+
+/**
+ * Wysokość całkowita obiektu nad terenem (mm): z dachem — `kalenica + GRUBOSC_DACHU` (także
+ * dach płaski: `height + GRUBOSC_DACHU`, bo pokrycie leży na ścianach); bez dachu — `height`.
+ */
+export function wysokoscCalkowita(o: ObiektZDachemIWysokoscia | ObiektZWysokoscia): number {
+  if (!('roof' in o)) return o.height;
+  return zakresWysokosciDachu(o).kalenica + GRUBOSC_DACHU;
 }
