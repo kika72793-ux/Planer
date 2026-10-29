@@ -62,11 +62,20 @@ describe('wzorzec zielen-i-samochody: obwiednie 3D = wartości policzone ręczni
       'terrace',
       'septic:tank:rect',
       'septic:treatment:circle',
+      'septic:treatment:rect',
       'well:dug',
       'well:drilled',
     ])
       expect(warianty.has(v), v).toBe(true);
     expect(projekt.objects.filter((o) => o.type === 'parking' && o.rot !== 0)).toHaveLength(1);
+    const podjazd = projekt.objects.find((o) => o.type === 'driveway' && o.id === 'podjazd-1');
+    const postoj4 = projekt.objects.find((o) => o.type === 'parking' && o.id === 'postoj-4');
+    if (podjazd?.type !== 'driveway' || postoj4?.type !== 'parking') throw new Error('brak');
+    // postoj-4 leży w całości na podjeździe-1 (oba bez obrotu).
+    expect(postoj4.pos[0]).toBeGreaterThanOrEqual(podjazd.pos[0]);
+    expect(postoj4.pos[1]).toBeGreaterThanOrEqual(podjazd.pos[1]);
+    expect(postoj4.pos[0] + postoj4.size[0]).toBeLessThanOrEqual(podjazd.pos[0] + podjazd.size[0]);
+    expect(postoj4.pos[1] + postoj4.size[1]).toBeLessThanOrEqual(podjazd.pos[1] + podjazd.size[1]);
     expect(
       projekt.objects
         .filter((o) => o.type === 'terrace')
@@ -98,8 +107,17 @@ describe('wzorzec zielen-i-samochody: obwiednie 3D = wartości policzone ręczni
         projekt.objects.find((o) => o.id === id) ?? (null as never),
         srodek,
       ).czesci.some((c) => c.nazwa === 'samochod');
-    const z = ['postoj-1', 'postoj-3', 'wiata-1'];
-    const bez = ['postoj-2', 'wiata-2', 'wiata-3', 'podjazd-1', 'taras-1', 'szambo-1', 'drzewo-1'];
+    const z = ['postoj-1', 'postoj-3', 'postoj-4', 'wiata-1'];
+    const bez = [
+      'postoj-2',
+      'wiata-2',
+      'wiata-3',
+      'podjazd-1',
+      'taras-1',
+      'szambo-1',
+      'szambo-3',
+      'drzewo-1',
+    ];
     for (const id of z) expect(maAuto(id), id).toBe(true);
     for (const id of bez) expect(maAuto(id), id).toBe(false);
   });

@@ -67,10 +67,15 @@ powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `
   w płaszczyźnie terenu): podjazd 50 mm, miejsce postojowe 70 mm, taras max(`elevation`, 90)
   mm (taras na gruncie jest w 3D wyższy niż w danych — świadomie). Wierzchy różnią się o ≥ 20 mm,
   więc nachodzące na siebie nawierzchnie nie migoczą. Budżet: płyta ≤ 12 trójkątów.
+  Znane ryzyka (świadome): wierzch tarasu max(`elevation`, 90) może zrównać się z wysokością
+  innego obiektu pod nim lub obok (120 pokrywa szamba, 170 właz, 300 obudowa, 800 kręg) —
+  tylko tam, gdzie rzuty się nakładają, i wtedy możliwe migotanie; ściany boczne płyt o
+  wspólnej krawędzi (sąsiednie nawierzchnie) są współpłaszczyznowe. Cofnięcie ścian o 1 mm
+  do wewnątrz łamałoby kryterium „obwiednia 3D = 2D" (tolerancja 0,005 mm), więc go nie ma.
 - **Instalacje** (`instalacje.ts`): szambo — pokrywa (prostokąt rzutu albo 24-kąt) do 120 mm
   i włazy (walec 12-kątny ø min(600, 0,6 × krótszy bok)) do 170 mm: `tank` jeden w środku,
   `treatment` dwa w 1/3 i 2/3 osi x; studnia — pełny walec 24-kątny z pokrywą, `dug` do 800,
-  `drilled` do 300 mm.
+  `drilled` do 300 mm. Przy `treatment` średnica włazu ≤ 0,9 × w / 3 (włazy się nie nakładają).
 - **Zieleń** (`zielen.ts`): pień (walec 6-kątny, średnica z `pienDrzewa`, `projekt/obiekty.ts`,
   bez denek, do środka korony) i korona — liściaste: elipsoida 12 × 6 pasów (pionowo
   min(ø, 2/3 `height`), wierzchołek na `height`), iglaste: stożek 12-kątny z denkiem od

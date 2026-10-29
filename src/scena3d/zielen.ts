@@ -86,7 +86,8 @@ function stozek(
       promien * promien,
     ]);
   });
-  wieko(bld, 'korona', kolor, podstawa, z0, false);
+  // Przy z0 = 0 (height 1–2 mm) denko leżałoby w płaszczyźnie terenu (ADR-023) — pomijamy je.
+  if (z0 > 0) wieko(bld, 'korona', kolor, podstawa, z0, false);
 }
 
 /** Drzewo: pień (walec 6-kątny bez denek do środka korony) i korona wg `kind`. */

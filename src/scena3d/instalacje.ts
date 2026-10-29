@@ -33,9 +33,14 @@ export function srodkiWlazow(o: ObiektTypu<'septic'>): Punkt[] {
   ];
 }
 
-/** Średnica włazu (mm): 600, ale nie więcej niż 0,6 krótszego boku. */
-export const srednicaWlazu = (o: ObiektTypu<'septic'>): Mm =>
-  Math.min(MAKS_SREDNICA_WLAZU, 0.6 * Math.min(o.size[0], o.size[1]));
+/**
+ * Średnica włazu (mm): 600, ale nie więcej niż 0,6 krótszego boku; przy `treatment` także
+ * nie więcej niż 0,9 odstępu środków (w / 3), żeby dwa włazy nie nachodziły na siebie.
+ */
+export const srednicaWlazu = (o: ObiektTypu<'septic'>): Mm => {
+  const ograniczenie = Math.min(MAKS_SREDNICA_WLAZU, 0.6 * Math.min(o.size[0], o.size[1]));
+  return o.kind === 'treatment' ? Math.min(ograniczenie, (0.9 * o.size[0]) / 3) : ograniczenie;
+};
 
 /** Szambo: pokrywa (prostokąt rzutu albo 24-kąt) do 120 mm i włazy — walce 12-kątne do 170 mm. */
 export function dodajSzambo(bld: BudowniczySiatki, o: ObiektTypu<'septic'>): void {

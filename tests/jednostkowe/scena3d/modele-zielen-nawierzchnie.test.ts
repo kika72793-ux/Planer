@@ -13,7 +13,7 @@ import {
   type NazwaCzesci,
   type SiatkaObiektu,
 } from '@/scena3d/siatka';
-import { srednicaWlazu } from '@/scena3d/instalacje';
+import { srednicaWlazu, srodkiWlazow } from '@/scena3d/instalacje';
 import { BEZ_OKIEN, obiekt, poleTrojkatow, trojkaty } from './pomocnicze-modele';
 
 /** Środek sceny: przesunięty, żeby test sprawdzał przeliczenie, nie tylko przypadek (0, 0). */
@@ -66,6 +66,8 @@ describe('kryterium E3-03: każdy typ obiektu ma model 3D', () => {
   const warianty: [string, Obiekt][] = [
     ...TYPY_OBIEKTOW.map((t): [string, Obiekt] => [t, nad(t)]),
     ['tree:conifer', nad('tree', { kind: 'conifer' })],
+    ['tree:conifer:h1', nad('tree', { kind: 'conifer', height: 1 })],
+    ['tree:conifer:h2', nad('tree', { kind: 'conifer', height: 2 })],
     ['septic:circle', nad('septic', { shape: 'circle', size: [2000, 2000] })],
     ['septic:treatment', nad('septic', { kind: 'treatment' })],
     ['well:dug', nad('well', { kind: 'dug' })],
@@ -136,15 +138,18 @@ describe('nawierzchnie: obwiednie 3D = 2D', () => {
     ['taras 90 mm', () => nad('terrace', { elevation: 90 }), 90],
     ['taras 600 mm', () => nad('terrace', { elevation: 600 }), 600],
   ];
-  it.each(przypadki)('%s: rzut = obwiednia rzutu, pion [0, %#]', (_n, fabryka, wysokosc) => {
-    for (const rot of OBROTY) {
-      const o = { ...fabryka(), rot } as Obiekt & { pos: Punkt };
-      const { min, max } = rzutBox(o);
-      const p = pudloMm(siatka(o));
-      blisko(p.min, [...min, 0]);
-      blisko(p.max, [...max, wysokosc]);
-    }
-  });
+  it.each(przypadki)(
+    '%s: rzut = obwiednia rzutu, pion od 0 do wysokości nawierzchni',
+    (_n, fabryka, wysokosc) => {
+      for (const rot of OBROTY) {
+        const o = { ...fabryka(), rot } as Obiekt & { pos: Punkt };
+        const { min, max } = rzutBox(o);
+        const p = pudloMm(siatka(o));
+        blisko(p.min, [...min, 0]);
+        blisko(p.max, [...max, wysokosc]);
+      }
+    },
+  );
   it('wierzchy nawierzchni różnią się o ≥ 20 mm (brak migotania nakładek)', () => {
     const wysokosci = [
       wysokoscNawierzchni(nad('driveway')),
@@ -189,6 +194,25 @@ describe('instalacje: obwiednie 3D = 2D', () => {
     expect(srednicaWlazu(maly)).toBeCloseTo(300);
     const wm = pudloMm(siatka(maly), 'wlazy');
     expect(wm.max[0] - wm.min[0]).toBeCloseTo(300, 2);
+  });
+  it('włazy treatment nie nachodzą na siebie ani nie wychodzą poza szambo (małe szamba)', () => {
+    for (const shape of ['rect', 'circle'] as const) {
+      for (const szer of [300, 600, 1000, 1500, 1800, 3000]) {
+        const o = nad('septic', {
+          kind: 'treatment',
+          shape,
+          size: shape === 'circle' ? [szer, szer] : [szer, Math.round(szer / 2)],
+        });
+        const [a, b] = srodkiWlazow(o) as [Punkt, Punkt];
+        const promien = srednicaWlazu(o) / 2;
+        expect(b[0] - a[0] - 2 * promien).toBeGreaterThan(0);
+        const w = pudloMm(siatka(o), 'wlazy');
+        expect(w.min[0]).toBeGreaterThanOrEqual(pudloMm(siatka(o), 'pokrywa').min[0] - 0.01);
+        expect(w.max[0]).toBeLessThanOrEqual(pudloMm(siatka(o), 'pokrywa').max[0] + 0.01);
+        // Rozstaw skrajnych krawędzi = odstęp środków + średnica (dwa osobne walce).
+        expect(w.max[0] - w.min[0]).toBeCloseTo(b[0] - a[0] + 2 * promien, 1);
+      }
+    }
   });
   it('studnia kopana do 800, wiercona do 300; kwadrat koła', () => {
     for (const [kind, h] of [

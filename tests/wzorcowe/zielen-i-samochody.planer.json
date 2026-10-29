@@ -76,6 +76,13 @@
       "size": [2000, 3000]
     },
     {
+      "id": "postoj-4",
+      "type": "parking",
+      "pos": [10250, 15500],
+      "rot": 0,
+      "size": [2500, 5000]
+    },
+    {
       "id": "postoj-3",
       "type": "parking",
       "pos": [26000, 15000],
@@ -162,6 +169,16 @@
       "kind": "treatment",
       "capacity": 4000,
       "shape": "circle"
+    },
+    {
+      "id": "szambo-3",
+      "type": "septic",
+      "pos": [24000, 40000],
+      "rot": 0,
+      "size": [1500, 1000],
+      "kind": "treatment",
+      "capacity": 2000,
+      "shape": "rect"
     },
     {
       "id": "studnia-1",

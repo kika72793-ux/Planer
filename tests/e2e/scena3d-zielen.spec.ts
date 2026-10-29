@@ -194,13 +194,14 @@ test('ta sama klatka: średnica korony, wysokość i rodzaj drzewa w panelu zmie
       zgodne(id, klatka.obiekty[id], naScene(ma(OCZEKIWANE[id]), srodek));
   };
 
-  // Średnica 5 m: położenie (róg) bez zmian, korona rośnie w prawo i w górę rzutu.
+  // Średnica 5 m: środek korony (7000, 7000) bez zmian — panel wysyła batch [resize, move]
+  // (poprawka po recenzji E3-03), więc korona rośnie o 0,5 m na każdą stronę.
   const korona = await pierwszaKlatkaPoZmianie(page, 'Średnica korony', '5');
   expect(korona, 'brak klatki po zmianie średnicy').not.toBeNull();
   zgodne(
     'drzewo-1',
     ma(korona).klatka.obiekty['drzewo-1'],
-    naScene({ min: bazowa.min, max: [10_000, 10_000, 6000] }, srodek),
+    naScene({ min: [4500, 4500, bazowa.min[2]], max: [9500, 9500, 6000] }, srodek),
   );
   expect(ma(korona).klatka.czas - ma(korona).znacznik).toBeLessThan(100);
   innePoZmianie(ma(korona).klatka);
@@ -208,7 +209,10 @@ test('ta sama klatka: średnica korony, wysokość i rodzaj drzewa w panelu zmie
   // Wysokość 8 m: pion [0, 8000], rzut bez zmian.
   const wysokosc = await pierwszaKlatkaPoZmianie(page, 'Wysokość', '8');
   expect(wysokosc, 'brak klatki po zmianie wysokości').not.toBeNull();
-  const poWysokosci = naScene({ min: bazowa.min, max: [10_000, 10_000, 8000] }, srodek);
+  const poWysokosci = naScene(
+    { min: [4500, 4500, bazowa.min[2]], max: [9500, 9500, 8000] },
+    srodek,
+  );
   zgodne('drzewo-1', ma(wysokosc).klatka.obiekty['drzewo-1'], poWysokosci);
   expect(ma(wysokosc).klatka.czas - ma(wysokosc).znacznik).toBeLessThan(100);
   innePoZmianie(ma(wysokosc).klatka);

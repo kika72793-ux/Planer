@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · 🟡 E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -31,22 +31,59 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 
 ## Otwarte sprawy
 
-| Sprawa                                                                                        | Kto                                 | Blokuje        |
-| --------------------------------------------------------------------------------------------- | ----------------------------------- | -------------- |
-| Podłączyć Vercel (lub Netlify) do repozytorium                                                | właściciel                          | bramkę etapu 0 |
-| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                         | właściciel                          | bramkę etapu 0 |
-| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)    | tester                              | —              |
-| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik) | inzynier-3d                         | —              |
-| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                       | inzynier-geometrii                  | —              |
-| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                      | inzynier-interfejsu                 | —              |
-| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                  | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
-| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)        | inzynier-geometrii                  | —              |
-| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                        | inzynier-interfejsu                 | —              |
-| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)       | inzynier-regul                      | —              |
+| Sprawa                                                                                                                               | Kto                                 | Blokuje        |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | -------------- |
+| Podłączyć Vercel (lub Netlify) do repozytorium                                                                                       | właściciel                          | bramkę etapu 0 |
+| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                                | właściciel                          | bramkę etapu 0 |
+| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                                           | tester                              | —              |
+| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                                        | inzynier-3d                         | —              |
+| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                              | inzynier-geometrii                  | —              |
+| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                             | inzynier-interfejsu                 | —              |
+| E2e `otwory.spec.ts:224` (telefon) raz padło na widoczności panelu pod obciążeniem; 6/6 osobno i pełny przebieg zielony — obserwować | tester                              | —              |
+| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                                         | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                               | inzynier-geometrii                  | —              |
+| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                               | inzynier-interfejsu                 | —              |
+| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                              | inzynier-regul                      | —              |
 
 ## Wpisy
 
-### 2026-10-29 · E3-03 Pozostałe obiekty i zieleń — 🟡 plan
+### 2026-10-29 · E3-03 Pozostałe obiekty i zieleń — ✅
+
+Schemat 8 z `tree`/`shrub` (`inzynier-geometrii`; poza literą ADR: enum `setAttributes.kind`
+rozszerzony o `deciduous`/`conifer` — wartość nadal sprawdza walidacja wyniku), rzut 2D
+zieleni (`inzynier-widoku-2d`; odstępstwo: pola `pien`/`promienie` zamiast `symbol.rodzaj`,
+promienie 0,3–0,85 r), panel i paleta (`inzynier-interfejsu`), modele 3D wszystkich typów
+bez brył zastępczych (`inzynier-3d`; drzewo 132, krzew 120, samochód 134, szambo ≤ 138
+trójkątów — w budżetach). Testy `tester`: wzorce `stary-format-v7-wszystkie-typy`
+i `zielen-i-samochody` (obwiednie 3D policzone ręcznie, odległość zieleni od korony jako
+osobne pole), e2e każdego typu z palety w 2D i 3D.
+
+Świadome zmiany testów: pełne `*.oczekiwane.json` podbite do v8 (tylko `schemaVersion`);
+łańcuchy migracji i `schemaVersion` w e2e; test v6 → v7 porównuje z `{…, schemaVersion: 7}`;
+liczba typów 11 → 13 (`obiekty.test.ts`, `paleta.spec.ts`); usunięty `bryly-obrot.test.ts`
+(→ `obrot-nawierzchni.test.ts` na `siatkaObiektu`), przepisane `czyste.test.ts`,
+`modele-reszta.test.ts` (test `maModel`), `ogrodzenia-galezie.test.ts` (obcy typ rzuca
+„Brak modelu 3D”); `zielen-panel.spec.ts` i `scena3d-zielen.spec.ts` — zmiana średnicy korony
+zachowuje środek (`batch` zamiast `resize`, obwiednia 4500…9500 zamiast rogu stałego).
+
+Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                                        | Stan                                                                             |
+| --------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1 (ważna) | Test wydajności E2-07 bliżej progu (więcej kół)                              | ✅ wstępne odrzucenie w `odcinekPrzecinaProstokat`: 8,2 → 1,8 ms; próg bez zmian |
+| 2 (ważna) | Denko stożka iglastego na h = 0 przy `height` 1–2                            | ✅ pomijane; warianty h1, h2 w teście kryterium                                  |
+| 3 (ważna) | Dziennik bez wpisu realizacji                                                | ✅ ten wpis                                                                      |
+| 4         | Brak testu rodzaju drzewa dla szamba i studni                                | ✅                                                                               |
+| 5         | Włazy oczyszczalni nakładały się przy małej szerokości                       | ✅ średnica ≤ 0,9 × w/3; test                                                    |
+| 6         | Zrównanie wysokości płyt, współpłaszczyznowe ściany boczne                   | świadome ryzyko (README sceny) — cofnięcie łamałoby obwiednię 3D = 2D            |
+| 7         | Błąd „Rodzaj” przechodził na inne drzewo, brak `aria-describedby`            | ✅ `key` panelu, powiązanie                                                      |
+| 8         | `srednicaPnia` ułamkowa przy małej koronie                                   | ✅ opis w kodzie (wartość pochodna)                                              |
+| 9         | Komentarz o kresce krzewu                                                    | ✅                                                                               |
+| 10        | Drzewo „wędruje” przy zmianie średnicy                                       | ✅ `batch` [resize, move] zachowuje środek; ADR-023 doprecyzowany                |
+| 11        | Brak miejsca postojowego na podjeździe i prostokątnej oczyszczalni we wzorcu | ✅                                                                               |
+| 12        | Tytuł testu z `%#`                                                           | ✅                                                                               |
+
+#### Plan (architekt)
 
 #### Plan (architekt)
 
