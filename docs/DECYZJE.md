@@ -812,3 +812,134 @@ dotykające konturu); CSG (`three-bvh-csg` — nowa zależność, wolne przelicz
 operacji); okna dachowe jako nakładki; płaszczyzna dachu zakotwiczona na okapie (ściana nie
 trafia w spód dachu przy zmianie okapu); osobna siatka i materiał na każdą część (kilka
 razy więcej wywołań rysowania na telefonie); tekstury (rozmiar paczki, E3-05).
+
+## ADR-023 Zieleń jako obiekty projektu, samochód i modele pozostałych obiektów w 3D
+
+**Data:** 2026-10-29 · **Status:** przyjęta (E3-03; uzupełnia ADR-014, ADR-019, ADR-021, ADR-022)
+
+**Zieleń to nowe typy obiektów, nie dekoracja sceny** (schemat 8). Kryterium E3-03 brzmi
+„każdy typ obiektu ma reprezentację 3D”, a zakres wymienia drzewa i krzewy — dekoracja
+sceny (losowe drzewa poza danymi) nie byłaby ani w 2D, ani w pliku, użytkownik nie mógłby
+jej przesunąć, a etap 4 nie mógłby o nią zapytać. Drzewo przy granicy, korona nad sąsiadem,
+cień na dom i drzewo na trasie spaceru to dane projektu — tak jak studnia.
+
+| Typ     | Kategoria | Pola poza `id`, `type`, `pos`, `rot`, `size`                                          |
+| ------- | --------- | ------------------------------------------------------------------------------------- |
+| `tree`  | `zielen`  | `kind` (`deciduous` liściaste / `conifer` iglaste), `height` (1…60 000 mm, całkowita) |
+| `shrub` | `zielen`  | `height` (1…10 000 mm)                                                                |
+
+- **Korona = koło wpisane w `size`** (boki równe — `walidujKolo`, jak studnia; ADR-014):
+  `czyOkragly` obejmuje `tree` i `shrub`, więc rzut (64-kąt opisany), pole π r², odległości
+  od granicy (ADR-016), zaznaczanie, przeciąganie i łańcuchy wymiarów działają bez zmian
+  i liczą się **od korony**. `rot` jest w danych (wspólne pola), ale nic nie zmienia.
+- `height` to wysokość całkowita od terenu do wierzchołka korony; nazwa pola wspólna
+  z budynkami, więc `maWysokosc`, operacja `setHeight` i pole w panelu działają bez nowych
+  operacji. Średnica korony — istniejące `resize` z `[d, d]`. Rodzaj drzewa —
+  `setAttributes` (`ATRYBUTY_TYPU.tree = ['kind']`; krzew nie ma atrybutów).
+- **Pień — jedno źródło w `src/projekt/obiekty.ts`** (`srednicaPnia(o: ObiektTypu<'tree'>):
+Mm` = min(max(round(średnica korony / 10), 100), 400, średnica korony / 2) i
+  `pienDrzewa(o) → { srodek: Punkt; srednica: Mm }`, środek w `srodekObiektu`). Założenie
+  modelu, nie pole schematu (jak `GRUBOSC_DACHU`) — czytają je rysunek 2D, scena 3D i kolizje
+  E3-04, więc nie może leżeć w `scena3d`. Pole w schemacie dopiero, gdy użytkownik będzie
+  potrzebował go zmieniać (nowa wersja, wartość domyślna = ta funkcja).
+- **Zabudowa: nie** — kategoria `zielen` nie jest ani budynkiem, ani zadaszeniem, więc
+  `wliczaSieDoZabudowy` daje `false` bez zmiany funkcji.
+- **Reguły etapu 4 — otwarte:** czy i jakie odległości drzew od granicy, budynków, sieci,
+  studni (WT nie ma takiego progu; KC art. 150 — gałęzie nad granicą; ewentualnie MPZP,
+  powierzchnia biologicznie czynna). Do rozstrzygnięcia przez `inzynier-regul` z tekstem
+  jednolitym; do tego czasu żadnych komunikatów dla zieleni. Wpis w „Otwartych sprawach”.
+- **Kolizje E3-04:** pień drzewa — tak (koło `pienDrzewa`), korona — nie (przechodzimy pod
+  nią), krzew — nie (niska zieleń; ewentualnie później).
+- **Wartości domyślne** (`obiektDomyslny`): drzewo liściaste ø 4000, `height` 6000; krzew
+  ø 1500, `height` 1500. Przedrostki identyfikatorów (`PRZEDROSTEK`, ADR-019): `drzewo`,
+  `krzew`. Nazwy (`NAZWA_TYPU`): „drzewo”, „krzew”. Paleta dostaje oba typy automatycznie
+  (`TYPY_OBIEKTOW` z `DOMYSLNE`), opis: „ø 4,00 m, wys. 6,00 m”.
+- **Migracja 7 → 8 zmienia tylko numer** (jak 3 → 4 i 5 → 6): plik wersji 7 jest poprawnym
+  plikiem wersji 8. Nowa wersja jest potrzebna, bo plik z drzewem (także w historii
+  `addObject`) wczytany przez starszą aplikację ma dać „nowsza-wersja”, a nie „uszkodzony”.
+  Plik wzorcowy w starym formacie: `stary-format-v7-wszystkie-typy` (wszystkie 11 typów
+  w wersji 7, z historią) → ten sam projekt w wersji 8.
+
+**Samochód — element modelu, nie dane.** Bez pola w schemacie: samochód stoi **zawsze** na
+każdym miejscu postojowym (`parking`) i pod każdą wiatą z `parking: true` (pole już istnieje,
+ADR-014); w garażu — nie (ściany i zamknięta brama go zasłaniają, koszt bez efektu).
+Nie wpływa na 2D, odległości ani reguły, więc pole `car: boolean` byłoby zmianą schematu
+bez skutku w danych. Ukrywanie samochodów, jeśli kiedyś potrzebne — stan interfejsu (jak
+wybór widoku), nie projektu. Samochód jest **częścią siatki** obiektu (część `samochod`),
+więc obiekt zostaje jednym węzłem i jednym wywołaniem rysowania (ADR-022).
+
+- Wymiary stałe sceny `WYMIARY_SAMOCHODU` = 4500 × 1800 × 1500 mm (typowe auto osobowe
+  klasy kompakt). Ustawiony wzdłuż **dłuższego boku lokalnego** obiektu (kwadrat — wzdłuż
+  lokalnego y), wyśrodkowany, przód w stronę rosnącej współrzędnej lokalnej; przez
+  `ukladDomu` obraca się z `rot`.
+- Rysowany tylko, gdy się mieści: miejsce postojowe — krótszy bok ≥ 1800 i dłuższy ≥ 4500;
+  wiata — to samo po odjęciu dwóch słupów (2 × 120 mm) z każdego wymiaru i `height` ≥ 1600
+  (100 mm nad dachem auta). Inaczej sama nawierzchnia / sama wiata. Obwiednia auta w rzucie
+  leży zawsze wewnątrz rzutu obiektu, więc kryterium „3D = 2D” w rzucie się nie zmienia.
+- Bryła z prostopadłościanów i graniastosłupów (bez zaokrągleń): nadwozie [0, L] × [0, W] ×
+  [300, 900] (z dnem), kabina [0,25 L, 0,8 L] × [0,05 W, 0,95 W] × [900, 1500] (bez dna; boki
+  w kolorze szyby, dach w kolorze nadwozia), 4 koła — graniastosłupy 8-kątne ø 600 × 200 mm
+  o osi poprzecznej, środki 800 mm od przodu i tyłu, lico zewnętrzne 20 mm **wewnątrz** boku
+  nadwozia (brak ścian współpłaszczyznowych). Na miejscu postojowym auto stoi na płycie
+  (przesunięte o jej wysokość), pod wiatą — na terenie. Kolizje E3-04: auto — nie
+  (do ewentualnej zmiany w E3-04).
+
+**Modele pozostałych obiektów.** Wszystko w mm w układzie lokalnym, `ukladDomu` →
+`punktNaScene` (ADR-022). Ściany boczne płyt zaczynają się na h = 0, **bez spodu** (nic nie
+leży w płaszczyźnie terenu — brak migotania; kamera nie schodzi pod teren, ADR-021).
+Wysokości wierzchów różnią się o ≥ 20 mm, więc nachodzące na siebie nawierzchnie (miejsce
+postojowe na podjeździe, taras przy podjeździe, szambo pod podjazdem) nie migoczą
+(przy `near` 0,1 m różnica 20 mm jest rozróżnialna do ok. 150 m od kamery):
+
+| Typ        | Model                                                                                                                                                                                                                                                                                                                              | Pion obwiedni              |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `driveway` | płyta rzutu (kostka)                                                                                                                                                                                                                                                                                                               | [0, 50]                    |
+| `parking`  | płyta rzutu (jaśniejsza) + samochód, jeśli się mieści                                                                                                                                                                                                                                                                              | [0, 70] lub [0, 70 + 1500] |
+| `terrace`  | płyta rzutu (deski) o wierzchu max(`elevation`, 90); stopnie — później                                                                                                                                                                                                                                                             | [0, max(`elevation`, 90)]  |
+| `septic`   | pokrywa (prostokąt rzutu albo 24-kąt) do 120 + właz: walec 12-kątny ø min(600, 0,6 × krótszy bok) do 170; `tank` — 1 właz w środku, `treatment` — 2 włazy na lokalnej osi x w 1/3 i 2/3 (koło: ± ø/6 od środka)                                                                                                                    | [0, 170]                   |
+| `well`     | kręg — pełny walec 24-kątny z pokrywą; `dug` do 800, `drilled` (obudowa głowicy) do 300; daszek — później                                                                                                                                                                                                                          | [0, 800] / [0, 300]        |
+| `tree`     | pień: walec 6-kątny ø `srednicaPnia`, bez denek, od 0 do środka korony (kończy się w koronie); `deciduous` — elipsoida 12 × 6 pasów, średnica poziomo = korona, pionowo hk = min(ø, round(2 · `height` / 3)), wierzchołek na `height`; `conifer` — stożek 12-kątny z denkiem od round(`height` / 6) do `height`, podstawa = korona | [0, `height`]              |
+| `shrub`    | elipsoida 12 × 6 pasów: poziomo ø korony, pionowo od 0 do `height`                                                                                                                                                                                                                                                                 | [0, `height`]              |
+
+- **Koła i elipsoidy:** wierzchołki największego pierścienia leżą **na** okręgu (nie
+  opisane) w kątach k · 360° / N od osi +x działki, N podzielne przez 4 — obwiednia w rzucie
+  jest wtedy dokładnie kwadratem koła (środek ± ø / 2), niezależnie od `rot`. Pasy elipsoidy
+  parzyste — równik jest pierścieniem. 2D rysuje 64-kąt opisany (różnica ≤ 0,12 % promienia,
+  niewidoczna).
+- **Taras na gruncie** (`elevation` < 90) jest rysowany jako płyta 90 mm — świadomie, żeby
+  nie leżał w płaszczyźnie terenu; dane się nie zmieniają. Stopnie przy `elevation` > 0 —
+  poza E3-03 (wymagają strony wejścia w danych).
+- **Brak brył zastępczych.** Każdy typ ma model, więc `bryly.ts`, `Bryly.tsx`,
+  `WYSOKOSC_NAWIERZCHNI`, `maModel` i `ModelSceny.bryly` znikają. `siatkaObiektu(o, srodek):
+SiatkaObiektu` (bez `null`) rozdziela typy w `switch (o.type)` z gałęzią `never` — nowy typ
+  bez modelu to błąd kompilacji, a test (niżej) — błąd testu.
+- **Materiały** (`KOLORY`, sRGB): `kostka`, `postoj`, `deski`, `beton`, `wlaz`, `kora`,
+  `lisciaste`, `iglaste`, `krzew`, `karoseria`, `opona` (szyby auta — istniejące `szyba`).
+  Nadal jeden materiał, bez tekstur.
+- **Nowe części siatki** (`NazwaCzesci`): `nawierzchnia`, `pokrywa`, `wlazy`, `krag`, `pien`,
+  `korona`, `samochod`.
+
+**Kryterium i budżety.**
+
+- Lista typów do testu kryterium pochodzi **ze schematu** (wartości dyskryminatora `type`
+  w `ObiektSchemat`), a test sprawdza też, że jest równa `TYPY_OBIEKTOW` — dodanie typu bez
+  modelu, bez wartości domyślnej albo bez palety psuje test. Dla każdego typu obiekt domyślny
+  (i jego warianty `kind`/`shape`) → `siatkaObiektu` ma > 0 trójkątów, bez NaN, tyle kolorów
+  co wierzchołków.
+- Obwiednie 3D = 2D (ADR-022, tolerancja Float32 0,005 mm): nawierzchnie i szambo
+  prostokątne — rzut = obwiednia `rzutObiektu`; koła (szambo okrągłe, studnia, zieleń —
+  korona) — kwadrat środek ± ø / 2; pion — tabela wyżej. Część `samochod` — każdy
+  wierzchołek w rzucie wewnątrz rzutu obiektu; część `pien` — koło `pienDrzewa`.
+- Budżety trójkątów: drzewo ≤ 200 (liściaste ok. 132), krzew ≤ 150, samochód (część) ≤ 300
+  (ok. 134), miejsce postojowe z autem ≤ 320, szambo ≤ 150, studnia ≤ 120, płyta prostokątna
+  ≤ 12. Wywołania rysowania nadal ≤ 2 × (obiekty + 4) — mierzy hak; scena z 30 drzewami
+  dokłada 30 węzłów (instancjonowanie zieleni — dopiero, jeśli E3-05 pokaże potrzebę).
+
+Odrzucone: zieleń jako dekoracja sceny (nie spełnia kryterium, nie ma jej w 2D ani w regułach);
+jeden typ `plant` z polem rodzaju (krzew i drzewo różnią się pniem, kolizjami i — w etapie 4 —
+pewnie regułami; dwa typy czytelniejsze w palecie); korona jako osobne pole obok `size`
+(dwa wymiary rzutu — który liczy odległość?); pień w `scena3d` (2D i kolizje nie mogą go
+importować); pole `car` w miejscu postojowym (zmiana schematu bez skutku w danych); samochód
+w garażu (niewidoczny); samochód jako osobny węzeł (dodatkowe wywołanie rysowania, dwa węzły
+na obiekt psują hak i zaznaczanie); płyty leżące na h = 0 ze spodem albo `polygonOffset`
+(migotanie, zależność od sprzętu); zostawienie brył zastępczych „na zapas” (martwy kod).

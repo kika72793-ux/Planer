@@ -275,6 +275,7 @@ Cel: oglądanie i spacer — 3D tylko czyta projekt.
 - **Zależy od:** E3-01
 - **Zakres:** podjazd, taras, szambo, studnia, proste drzewa i krzewy, samochód na miejscu postojowym.
 - **Gotowe, gdy:** każdy typ obiektu ma reprezentację 3D.
+- **Decyzje:** ADR-023 (drzewo `tree` i krzew `shrub` jako nowe typy obiektów — schemat 8, migracja 7 → 8 tylko numer; korona = koło `size`, `height` całkowita, pień z `src/projekt/obiekty.ts`; zieleń nie wlicza się do zabudowy; samochód bez pola w danych — na każdym miejscu postojowym i pod wiatą z `parking: true`, gdy się mieści; płyty bez spodu z wierzchami co ≥ 20 mm; koniec brył zastępczych); w zakresie także rysunek zieleni w 2D, paleta i panel (średnica korony, wysokość, rodzaj drzewa).
 
 ### E3-04 Spacer z kolizjami
 

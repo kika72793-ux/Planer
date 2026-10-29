@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ⬜ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · 🟡 E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -42,8 +42,109 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                  | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 | Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)        | inzynier-geometrii                  | —              |
 | Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                        | inzynier-interfejsu                 | —              |
+| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)       | inzynier-regul                      | —              |
 
 ## Wpisy
+
+### 2026-10-29 · E3-03 Pozostałe obiekty i zieleń — 🟡 plan
+
+#### Plan (architekt)
+
+Decyzje w **ADR-023**; w `PLAN.md` dopisane „Decyzje” do E3-03. Zależność E3-01 ✅.
+**Zmiana formatu: schemat 8** — drzewo `tree` (`kind` `deciduous`/`conifer`, `height`) i krzew
+`shrub` (`height`) jako nowe typy obiektów (kategoria `zielen`, korona = koło `size`);
+migracja 7 → 8 zmienia tylko numer. Samochód — bez pola w danych: model na każdym `parking`
+i pod wiatą z `parking: true`, gdy się mieści. Po E3-03 każdy typ ma model — bryły
+zastępcze usuwamy.
+
+**Kroki i właściciele** (kolejność):
+
+1. **inzynier-geometrii — `src/projekt`, `src/zapis`:**
+   - `schemat.ts`: `DrzewoSchemat` (`...prostokatny`, `type: 'tree'`, `kind: enum(['deciduous',
+'conifer'])`, `height: z.int().positive().max(60_000)`, `superRefine(walidujKolo)`),
+     `KrzewSchemat` (`type: 'shrub'`, `height` ≤ 10 000, `walidujKolo`), oba w `ObiektSchemat`;
+     `WERSJA_SCHEMATU = 8` i wpis „8 — zieleń (`tree`, `shrub`) — E3-03, ADR-023” w historii wersji.
+   - `obiekty.ts`: `Kategoria` + `'zielen'`, `KATEGORIA`, `NAZWA_TYPU` („drzewo”, „krzew”),
+     `ATRYBUTY_TYPU.tree = ['kind']`, `czyOkragly` obejmuje `tree` i `shrub`;
+     `srednicaPnia(o: ObiektTypu<'tree'>): Mm` i `pienDrzewa(o) → { srodek: Punkt; srednica: Mm }`
+     (wzór w ADR-023). `wliczaSieDoZabudowy` bez zmian (zieleń → `false`).
+   - `domyslne.ts`: `tree` (ø 4000, `height` 6000, `deciduous`), `shrub` (ø 1500, `height` 1500),
+     w `DOMYSLNE` po `well`, przed `fence` (kolejność palety: zieleń po instalacjach).
+   - `schowek.ts`: `PRZEDROSTEK` `drzewo`, `krzew`.
+   - `zapis/migracje.ts`: `z7na8` = `{ ...dane, schemaVersion: 8 }`, `MIGRACJE[7]`; README warstw.
+2. **inzynier-widoku-2d — `src/widok2d/obiekty2d.ts`, `Rzut.tsx`:** `WYGLAD.tree`
+   (np. `fill-green-200` / `stroke-green-800`), `WYGLAD.shrub` (jaśniejsze, inna kreska);
+   `symbol.rodzaj` + `'drzewo' | 'drzewo-iglaste' | 'krzew'` z polem średnicy pnia
+   (`pienDrzewa`): drzewo — koło korony + koło pnia; iglaste — dodatkowo 8 promieni od pnia
+   do 0,8 r; krzew — bez pnia. Obrys = `rzutObiektu` (bez zmian w zaznaczaniu i przeciąganiu).
+3. **inzynier-interfejsu — `src/app/PanelObiektu.tsx`, `Paleta.tsx`:** etykieta „Średnica
+   korony” dla zieleni (pole „Średnica” już jest dla okrągłych), „Wysokość” (`setHeight`);
+   dla drzewa pole wyboru „Rodzaj” (liściaste / iglaste) → `setAttributes { kind }`; opis
+   w palecie „ø 4,00 m, wys. 6,00 m”. Zabudowa: „nie wlicza się” (bez zmian w kodzie).
+4. **inzynier-3d — `src/scena3d`:** `materialy.ts` (nowe kolory z ADR-023), `siatka.ts`
+   (nowe części), nowe czyste moduły `nawierzchnie.ts` (płyty bez spodu, wysokości 50 / 70 /
+   max(`elevation`, 90)), `instalacje.ts` (szambo: pokrywa + włazy; studnia: kręg), `zielen.ts`
+   (pień, elipsoida, stożek; pierścienie na okręgu, N podzielne przez 4), `samochod.ts`
+   (`WYMIARY_SAMOCHODU`, `miesciSieSamochod(o)`, `dodajSamochod(bld, …)`; użyty w
+   nawierzchni `parking` i w `zadaszenia.ts` dla wiaty z `parking: true`); `modele.ts` —
+   `siatkaObiektu(o, srodek): SiatkaObiektu` ze `switch` po `o.type` i gałęzią `never`,
+   bez `maModel`; usunąć `bryly.ts`, `Bryly.tsx`, `ModelSceny.bryly`; `Modele.tsx` bez
+   filtra; `Scena3D.tsx` bez `Bryly`; README.
+5. **tester:** testy niżej; wzorce `stary-format-v7-wszystkie-typy` (v7, 11 typów, historia
+   z `addObject`, `setAttributes`, `batch`) → `.oczekiwane.json` z tym samym projektem
+   w wersji 8; `zielen-i-samochody` (v8): drzewo liściaste i iglaste, krzew, drzewo
+   z koroną nad granicą, miejsce postojowe 2500 × 5000 (auto), 2000 × 3000 (bez auta)
+   i obrócone o 30°, miejsce postojowe na podjeździe, wiata z `parking` `true` i `false`,
+   wiata za niska na auto (`height` 1500), taras `elevation` 0 i 600, szambo prostokątne
+   `tank` i okrągłe `treatment`, studnia `dug` i `drilled`; `.oczekiwane.json` z `wymiary`
+   (zabudowa bez zieleni, odległości od korony) i `obwiednie3dMm` policzonymi ręcznie.
+   Wpisy w `tests/wzorcowe/README.md`.
+6. **recenzent:** warstwy (2D i scena czytają pień z `projekt`), metry tylko w `uklad.ts`,
+   brak `bryly` w kodzie, budżety, migracja tylko numer, wzorzec v7.
+
+**Testy (kryteria i przypadki brzegowe):**
+
+- **Kryterium** (Vitest `scena3d`): typy z dyskryminatora `ObiektSchemat` = `TYPY_OBIEKTOW`;
+  dla każdego typu (i wariantów `kind`, `shape`, `parking`) `siatkaObiektu(obiektDomyslny)`
+  ma > 0 trójkątów, bez NaN i trójkątów zerowych, tyle kolorów co wierzchołków. Test pada,
+  gdy ktoś doda typ bez modelu, wartości domyślnej albo wpisu w palecie.
+- Obwiednie 3D = 2D wg ADR-023 (tolerancja 0,005 mm): płyty, szambo, studnia, zieleń
+  (korona: środek ± ø / 2, także dla `rot` ≠ 0 i obiektu obróconego o 30°), pion z tabeli;
+  `samochod` wewnątrz rzutu; `pien` = `pienDrzewa`; auto nie wychodzi poza słupy wiaty i jest
+  pod spodem dachu.
+- Przypadki brzegowe: drzewo niższe niż korona (`height` 1000, ø 8000 — korona spłaszczona,
+  pień ≥ 1/3 wysokości), ø 200 (pień ≤ ø / 2), ø 30 000; iglaste `height` 1; taras
+  `elevation` 0, 89, 90, 600; miejsce postojowe 1800 × 4500 (auto mieści się dokładnie),
+  1799 × 4500 (bez auta), kwadrat 5000 × 5000 (auto wzdłuż lokalnego y); wiata 2040 × 4740
+  (mieści się po odjęciu słupów), `height` 1599 / 1600; szambo okrągłe ø 500 (właz
+  0,6 × 500), prostokątne obrócone; brak ścian współpłaszczyznowych z terenem (żaden
+  trójkąt nie leży w całości na h = 0) i między wierzchami nawierzchni (różnica ≥ 20 mm).
+- Budżety: drzewo ≤ 200, krzew ≤ 150, część `samochod` ≤ 300, miejsce postojowe z autem
+  ≤ 320, szambo ≤ 150, studnia ≤ 120, płyta prostokątna ≤ 12.
+- `projekt`: walidacja (`tree` z bokami różnymi, `height` 0 i 60 001, `shrub` z `kind` —
+  odrzucone); `setHeight`, `resize [d, d]`, `setAttributes { kind }` drzewa — tak;
+  `setAttributes` krzewu i `setRoof` drzewa — `niepoprawna-operacja`; powierzchnia zabudowy
+  bez zieleni; odległość od granicy liczona od korony; `pienDrzewa` dla skrajnych ø;
+  zamrożony obiekt bez zmian. `zapis`: migracja 7 → 8 tylko numer (pozostałe dane
+  identyczne), łańcuch 0 → 8, plik v9 → „nowsza-wersja”.
+- `widok2d`: symbole zieleni, zaznaczanie kliknięciem w koronę.
+- e2e (desktop + telefon, `scena3d-modele.spec.ts` i `paleta.spec.ts`): wzorzec
+  `zielen-i-samochody` — każdy obiekt ma prostopadłościan w `__scena` (żadnego brakującego
+  id), wartości = oczekiwane z dokładnością 1 mm; drzewo z palety → panel „Średnica korony”
+  i „Wysokość”, zmiana wysokości → nowa obwiednia w tej samej klatce (procedura ADR-021);
+  `rysowania` ≤ 2 × (obiekty + 4).
+- **Świadome zmiany testów** (opisać w dzienniku): `czyste.test.ts` i `bryly-obrot.test.ts`
+  testują usuwane `brylyZastepcze` — przenieść przypadki (obrót, taras z `elevation`) na
+  `siatkaObiektu`; `modele-reszta.test.ts:404` (`maModel` = `false` dla nawierzchni
+  i instalacji) — zastąpić testem kryterium; testy liczące typy w palecie (11 → 13) i liczbę
+  trójkątów wiaty z `parking: true` (dochodzi auto).
+
+**Ryzyka:** nachodzące nawierzchnie tego samego typu (dwa podjazdy) nadal migoczą — rzadkie,
+zostawiamy; drzewa wysokie poza obszarem cieni (`obszarCieni` = działka + 10 m) mają
+ucięty cień; wiele drzew = wiele wywołań rysowania (pomiar w E3-05, ewentualnie
+instancjonowanie); taras na gruncie wyższy w 3D niż w danych (90 mm, opisane w ADR-023);
+reguły dla zieleni w etapie 4 mogą wymagać pól (np. gatunek, pień w danych) — wtedy nowa
+wersja schematu.
 
 ### 2026-10-29 · E3-02 Modele proceduralne budynków — ✅
 
