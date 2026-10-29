@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { wysokoscCalkowita } from '@/projekt/dach';
 import { opisyBokow } from '@/geometria/kierunki';
 import {
@@ -81,6 +81,8 @@ export function PanelObiektu({
   const magazyn = useMagazyn();
   const idBoku = useId();
   const idCalkowitej = useId();
+  const idRodzaju = useId();
+  const [blad, ustawBlad] = useState<string | null>(null);
   const zabudowa = powierzchniaZabudowyObiektu(obiekt);
   const ref = useRef<HTMLElement>(null);
   // Zaznaczenie (np. z listy niżej w panelu) pokazuje panel obiektu.
@@ -170,7 +172,9 @@ export function PanelObiektu({
           />
           {okragly ? (
             <PoleDlugosci
-              etykieta="Średnica"
+              etykieta={
+                obiekt.type === 'tree' || obiekt.type === 'shrub' ? 'Średnica korony' : 'Średnica'
+              }
               wartosc={obiekt.size[0]}
               naZatwierdz={(d) => wykonaj({ type: 'resize', id: obiekt.id, size: [d, d] })}
             />
@@ -208,6 +212,36 @@ export function PanelObiektu({
               wartosc={obiekt.height}
               naZatwierdz={(height) => wykonaj({ type: 'setHeight', id: obiekt.id, height })}
             />
+          )}
+          {obiekt.type === 'tree' && (
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor={idRodzaju} className="text-sm text-stone-600">
+                Rodzaj
+              </label>
+              <select
+                id={idRodzaju}
+                className="min-w-0 rounded border border-stone-300 bg-white px-2 py-1"
+                value={obiekt.kind}
+                aria-invalid={blad ? true : undefined}
+                onChange={(e) =>
+                  ustawBlad(
+                    wykonaj({
+                      type: 'setAttributes',
+                      id: obiekt.id,
+                      attributes: { kind: e.target.value === 'conifer' ? 'conifer' : 'deciduous' },
+                    }),
+                  )
+                }
+              >
+                <option value="deciduous">liściaste</option>
+                <option value="conifer">iglaste</option>
+              </select>
+              {blad && (
+                <span role="alert" className="text-sm text-red-700">
+                  {blad}
+                </span>
+              )}
+            </div>
           )}
           {maWysokosc(obiekt) && maDach(obiekt) && (
             <div className="flex min-w-0 flex-col gap-1">

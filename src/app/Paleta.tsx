@@ -14,6 +14,8 @@ import { TYP_PRZECIAGANIA } from '@/widok2d/Rzut';
 function opisWymiarow(typ: TypObiektu): string {
   const o = obiektDomyslny(typ, 'x');
   if (!maPolozenie(o)) return formatujM(dlugoscOgrodzenia(o));
+  if (o.type === 'tree' || o.type === 'shrub')
+    return `ø ${formatujM(o.size[0])}, wys. ${formatujM(o.height)}`;
   if (czyOkragly(o)) return `ø ${formatujM(o.size[0])}`;
   const opis = `${formatujM(o.size[0]).replace(' m', '')} × ${formatujM(o.size[1])}`;
   return o.type === 'septic' ? `${opis}, ${formatujPojemnosc(o.capacity)}` : opis;
