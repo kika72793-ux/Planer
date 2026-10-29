@@ -1,0 +1,18 @@
+{
+  "opis": "Dom w kształcie „L” 12 × 10 m z wycięciem 5 × 4 m (pole 100 m², 6 ścian, po jednym otworze na każdej), dach jednospadowy spadkiem na ścianę 4; 5 m od lewej granicy działki 30 × 40 m.",
+  "wymiary": {
+    "bokiDzialkiMm": [30000, 40000, 30000, 40000],
+    "poleDzialkiMm2": 1200000000,
+    "poleDzialkiM2": 1200,
+    "powierzchniaZabudowyMm2": 100000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 5000
+    },
+    "dlugosciScianMm": {
+      "dom-1": [12000, 6000, 5000, 4000, 7000, 10000]
+    },
+    "otworyNaScianach": {
+      "dom-1": [["okno-1"], ["okno-2"], ["okno-3"], ["okno-4"], ["drzwi-1"], ["okno-5"]]
+    }
+  }
+}

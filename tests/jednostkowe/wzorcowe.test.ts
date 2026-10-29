@@ -13,6 +13,7 @@ import {
 } from '@/projekt/obiekty';
 import { cofnij, nowaHistoria, ponow, wykonaj } from '@/projekt/historia';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
+import { scianyDomu } from '@/projekt/sciany';
 import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { TOLERANCJA_OBLICZEN } from '@/wspolne/jednostki';
 import { serializuj, wczytajTekst } from '@/zapis/plik';
@@ -34,6 +35,10 @@ interface Wymiary {
   odlegloscMiedzyObiektamiMm?: { a: string; b: string; mm: number }[];
   dlugoscOgrodzeniaMm?: Record<string, number>;
   wymiaryReczneMm?: Record<string, number>;
+  /** E2-11: długości ścian budynku w kolejności boków obrysu (mm, liczone ręcznie). */
+  dlugosciScianMm?: Record<string, number[]>;
+  /** E2-11: identyfikatory otworów na kolejnych ścianach budynku. */
+  otworyNaScianach?: Record<string, string[][]>;
 }
 
 /** Obiekty, dla których oczekiwane wymiary muszą podawać odległość od granicy. */
@@ -93,6 +98,17 @@ function sprawdzWymiary(projekt: Projekt, w: Wymiary) {
     if (!d) throw new Error(`Brak wymiaru ${id}`);
     const dlugosc = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]);
     expect(Math.floor(dlugosc + TOLERANCJA_OBLICZEN), `wymiar ${id}`).toBe(mm);
+  }
+  for (const [id, dlugosci] of Object.entries(w.dlugosciScianMm ?? {})) {
+    const b = projekt.objects.find((x) => x.id === id);
+    if (b?.type !== 'house' && b?.type !== 'garage' && b?.type !== 'outbuilding') {
+      throw new Error(`Brak budynku ${id}`);
+    }
+    const sciany = scianyDomu(b);
+    expect(sciany.map((s) => s.id)).toEqual(dlugosci.map((_, k) => `${id}/${k}`));
+    sciany.forEach((s, k) => expect(s.dlugosc).toBeCloseTo(dlugosci[k] as number, 3));
+    const otwory = w.otworyNaScianach?.[id];
+    if (otwory) expect(sciany.map((s) => s.otwory.map((o) => o.otwor.id))).toEqual(otwory);
   }
   expect(Object.keys(w.wymiaryReczneMm ?? {}).sort()).toEqual(
     projekt.dimensions.map((d) => d.id).sort(),

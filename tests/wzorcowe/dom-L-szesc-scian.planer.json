@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 7,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [30000, 0],
+      [30000, 40000],
+      [0, 40000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [12000, 10000],
+      "outline": [
+        [0, 0],
+        [12000, 0],
+        [12000, 6000],
+        [7000, 6000],
+        [7000, 10000],
+        [0, 10000]
+      ],
+      "height": 3000,
+      "roof": {
+        "type": "shed",
+        "fall": 4,
+        "pitch": 1500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-2",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-3",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-4",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 4,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1000,
+              "width": 900,
+              "height": 2100,
+              "sill": 0
+            }
+          ]
+        },
+        {
+          "side": 5,
+          "openings": [
+            {
+              "id": "okno-5",
+              "kind": "window",
+              "at": 2000,
+              "width": 1500,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}
