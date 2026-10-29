@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 6000],
+      "rot": 0,
+      "size": [8000, 7000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 2000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ogrodzenie-1",
+      "type": "fence",
+      "points": [
+        [1000, 1000],
+        [19000, 1000],
+        [19000, 29000]
+      ],
+      "height": 1500,
+      "gates": [
+        {
+          "id": "brama-1",
+          "kind": "gate",
+          "at": 6000,
+          "width": 4000
+        }
+      ]
+    },
+    {
+      "id": "taras-1",
+      "type": "terrace",
+      "pos": [5000, 13500],
+      "rot": 0,
+      "size": [4000, 3000],
+      "elevation": 150
+    }
+  ],
+  "dimensions": [],
+  "history": [
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "dom-1",
+          "type": "house",
+          "pos": [4000, 5000],
+          "rot": 0,
+          "size": [8000, 7000],
+          "height": 3000,
+          "roof": {
+            "type": "gable",
+            "ridge": "x",
+            "pitch": 3500,
+            "overhang": 500,
+            "windows": []
+          },
+          "walls": [
+            {
+              "side": "S",
+              "openings": [
+                {
+                  "id": "drzwi-1",
+                  "kind": "door",
+                  "at": 2000,
+                  "width": 1000,
+                  "height": 2100
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "time": "2026-10-29T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "addObject",
+            "object": {
+              "id": "garaz-1",
+              "type": "garage",
+              "pos": [14000, 5000],
+              "rot": 0,
+              "size": [4000, 6000],
+              "height": 2800,
+              "roof": {
+                "type": "flat",
+                "pitch": 0,
+                "overhang": 200,
+                "windows": []
+              },
+              "walls": []
+            }
+          },
+          {
+            "type": "addObject",
+            "object": {
+              "id": "ogrodzenie-1",
+              "type": "fence",
+              "points": [
+                [1000, 1000],
+                [19000, 1000],
+                [19000, 29000]
+              ],
+              "height": 1500,
+              "gates": [
+                {
+                  "id": "brama-1",
+                  "kind": "gate",
+                  "at": 6000,
+                  "width": 4000
+                }
+              ]
+            }
+          },
+          {
+            "type": "addObject",
+            "object": {
+              "id": "studnia-1",
+              "type": "well",
+              "pos": [16000, 20000],
+              "rot": 0,
+              "size": [1000, 1000],
+              "kind": "dug"
+            }
+          }
+        ]
+      },
+      "time": "2026-10-29T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "move",
+        "id": "dom-1",
+        "to": [5000, 6000]
+      },
+      "time": "2026-10-29T10:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "removeObject",
+            "id": "garaz-1"
+          },
+          {
+            "type": "removeObject",
+            "id": "studnia-1"
+          }
+        ]
+      },
+      "time": "2026-10-29T10:04:00.000Z"
+    },
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "taras-1",
+          "type": "terrace",
+          "pos": [5000, 13500],
+          "rot": 0,
+          "size": [4000, 3000],
+          "elevation": 150
+        }
+      },
+      "time": "2026-10-29T10:05:00.000Z"
+    }
+  ]
+}

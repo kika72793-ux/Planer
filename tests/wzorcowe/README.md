@@ -29,3 +29,4 @@ w pełnych mm w dół, odległości między obiektami, długość ogrodzenia, wy
 - `szambo-i-studnia-blisko`, `szambo-i-studnia-daleko-od-domu`, `waska-12x60-dom-wiata-szambo-studnia` — instalacje
 - `dachy-czterospadowy-plaski-z-swietlikiem`, `dachy-jednospadowy-dwuspadowy-altana` — rodzaje dachów
 - `wymiary-reczne-na-dzialce` — wymiary dodane ręcznie
+- `stary-format-v6-batch` — historia v6 z operacjami zbiorczymi `batch` (wklejenie z ogrodzeniem, usunięcie wielu obiektów)

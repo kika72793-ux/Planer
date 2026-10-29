@@ -11,6 +11,7 @@ import {
   rzutObiektu,
   srodekObiektu,
 } from '@/projekt/obiekty';
+import { cofnij, nowaHistoria, ponow, wykonaj } from '@/projekt/historia';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
 import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { TOLERANCJA_OBLICZEN } from '@/wspolne/jednostki';
@@ -125,5 +126,38 @@ describe('projekty wzorcowe', () => {
       return existsSync(o) && 'wymiary' in JSON.parse(readFileSync(o, 'utf8'));
     });
     expect(zWymiarami.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('stary-format-v6-batch: historia z operacjami batch odtwarza projekt, cofanie i ponawianie działają', () => {
+    const w = wczytajTekst(readFileSync(KATALOG + 'stary-format-v6-batch.planer.json', 'utf8'));
+    if (!w.ok) throw new Error(w.blad.komunikat);
+    const docelowy = w.wartosc.projekt;
+    expect(docelowy.history.filter((h) => h.op.type === 'batch')).toHaveLength(2);
+    const pusty: Projekt = { ...docelowy, objects: [], history: [] };
+    let stan = nowaHistoria(pusty);
+    for (const wpis of docelowy.history) {
+      const nastepny = wykonaj(stan, wpis.op, new Date(wpis.time));
+      if (!nastepny.ok) throw new Error(nastepny.blad.komunikaty.join('\n'));
+      stan = nastepny.wartosc;
+    }
+    expect(stan.projekt).toEqual(docelowy);
+    expect(stan.cofnij).toHaveLength(5);
+    // Jedno cofnięcie na jedną operację zbiorczą: usunięcie dwóch obiektów wraca razem.
+    stan = cofnij(stan); // taras
+    stan = cofnij(stan); // batch usunięcia
+    expect(stan.projekt.objects.map((o) => o.id)).toEqual([
+      'dom-1',
+      'garaz-1',
+      'ogrodzenie-1',
+      'studnia-1',
+    ]);
+    stan = cofnij(cofnij(stan)); // przesunięcie, batch wklejenia
+    expect(stan.projekt.objects.map((o) => o.id)).toEqual(['dom-1']);
+    expect(stan.projekt.objects[0]).toMatchObject({ pos: [4000, 5000] });
+    stan = cofnij(stan);
+    expect(stan.projekt.objects).toEqual([]);
+    for (let i = 0; i < 5; i++) stan = ponow(stan);
+    expect(stan.projekt.objects).toEqual(docelowy.objects);
+    expect(stan.ponow).toHaveLength(0);
   });
 });
