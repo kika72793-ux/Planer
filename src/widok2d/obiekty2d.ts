@@ -7,6 +7,7 @@ import {
   maDach,
   maPolozenie,
   NAZWA_TYPU,
+  pienDrzewa,
   rzutObiektu,
   srodekObiektu,
   type TypObiektu,
@@ -43,6 +44,10 @@ export interface RysunekObiektu {
   bramy: OdcinekRysunku[];
   /** Symbol instalacji: studnia (koło z krzyżem), szambo/oczyszczalnia (koło lub prostokąt z literą). */
   symbol: { rodzaj: 'studnia' | 'szambo' | 'oczyszczalnia'; srodek: Punkt } | null;
+  /** Pień drzewa (koło u środka korony, ADR-023) — null dla pozostałych, także dla krzewu. */
+  pien: { srodek: Punkt; srednica: number } | null;
+  /** Promienie korony drzewa iglastego (od pnia ku brzegowi korony); puste dla pozostałych. */
+  promienie: OdcinekRysunku[];
   /** Etykieta i jej położenie (środek obiektu; dla ogrodzenia — środek pierwszego odcinka). */
   etykieta: string;
   pozycjaEtykiety: Punkt;
@@ -72,9 +77,10 @@ export const WYGLAD: Readonly<
   parking: { wypelnienie: 'fill-zinc-200', obrys: 'stroke-zinc-700', kreska: '10 4' },
   septic: { wypelnienie: 'fill-purple-100', obrys: 'stroke-purple-800' },
   well: { wypelnienie: 'fill-cyan-100', obrys: 'stroke-cyan-800' },
-  // Zieleń (E3-03): wygląd tymczasowy — pełny rysunek (pień, promienie) w kroku 2 (ADR-023).
-  tree: { wypelnienie: 'fill-green-200', obrys: 'stroke-green-800' },
-  shrub: { wypelnienie: 'fill-green-100', obrys: 'stroke-green-600', kreska: '3 2' },
+  // Zieleń (E3-03, ADR-023): korona to koło; drzewo ma pień (i promienie, gdy iglaste),
+  // krzew — falistą (kropkowaną) kreskę obrysu i brak pnia.
+  tree: { wypelnienie: 'fill-green-300', obrys: 'stroke-green-900' },
+  shrub: { wypelnienie: 'fill-emerald-200', obrys: 'stroke-emerald-700', kreska: '3 2' },
   fence: { wypelnienie: 'fill-none', obrys: 'stroke-emerald-900', kreska: '12 3 2 3' },
 };
 
@@ -96,6 +102,20 @@ export function punktNaLinii(linia: readonly Punkt[], t: number): Punkt {
   return (linia[0] as Punkt) ?? [0, 0];
 }
 
+const LICZBA_PROMIENI = 8;
+
+/** Promienie korony iglastej: od 30% do 85% promienia, równomiernie, niezależnie od obrotu. */
+function promieniePodKorona(srodek: Punkt, r: number): OdcinekRysunku[] {
+  return Array.from({ length: LICZBA_PROMIENI }, (_, i) => {
+    const t = (2 * Math.PI * i) / LICZBA_PROMIENI;
+    const [c, s] = [Math.cos(t), Math.sin(t)];
+    return {
+      od: [srodek[0] + 0.3 * r * c, srodek[1] + 0.3 * r * s] as Punkt,
+      do: [srodek[0] + 0.85 * r * c, srodek[1] + 0.85 * r * s] as Punkt,
+    };
+  });
+}
+
 /** Co narysować dla obiektu (w mm świata). */
 export function rysunekObiektu(o: Obiekt): RysunekObiektu {
   const etykieta = NAZWA_TYPU[o.type];
@@ -115,6 +135,8 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
         do: punktNaLinii(linia, b.at + b.width),
       })),
       symbol: null,
+      pien: null,
+      promienie: [],
       etykieta,
       pozycjaEtykiety: srodekOdcinka(linia[0] as Punkt, linia[1] as Punkt),
       miejsceEtykiety: null,
@@ -139,6 +161,9 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
       : o.type === 'septic'
         ? { rodzaj: o.kind === 'tank' ? ('szambo' as const) : ('oczyszczalnia' as const), srodek }
         : null;
+  const pien = o.type === 'tree' ? pienDrzewa(o) : null;
+  const promienie =
+    o.type === 'tree' && o.kind === 'conifer' ? promieniePodKorona(srodek, o.size[0] / 2) : [];
   return {
     id: o.id,
     typ: o.type,
@@ -150,6 +175,8 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
     drzwi: otwory.filter((x) => x.rodzaj === 'door').map(({ od, do: d }) => ({ od, do: d })),
     bramy: [],
     symbol,
+    pien,
+    promienie,
     etykieta,
     pozycjaEtykiety: miejsce ? miejsce.punkt : srodek,
     miejsceEtykiety: miejsce ? 2 * miejsce.promien : null,

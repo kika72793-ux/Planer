@@ -515,6 +515,29 @@ function Obiekty({
                 )}
               </g>
             )}
+            {r.promienie.length > 0 && (
+              <path
+                d={r.promienie
+                  .map((p) => {
+                    const [a, b] = [naEkran(p.od), naEkran(p.do)];
+                    return `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;
+                  })
+                  .join(' ')}
+                className={`fill-none ${w.obrys} opacity-70`}
+                strokeWidth={1}
+                data-testid="promienie-korony"
+              />
+            )}
+            {r.pien && (
+              <circle
+                cx={naEkran(r.pien.srodek)[0]}
+                cy={naEkran(r.pien.srodek)[1]}
+                r={Math.max(1.5, (r.pien.srednica / 2) * kamera.skala)}
+                className={`fill-amber-900 ${w.obrys}`}
+                strokeWidth={1}
+                data-testid="pien-drzewa"
+              />
+            )}
             {pokazEtykiete && !r.symbol && (
               <text
                 x={etykieta[0]}

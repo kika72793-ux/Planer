@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
 import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
 import type { Obiekt } from '@/projekt/schemat';
-import type { Budynek } from '@/projekt/obiekty';
+import { pienDrzewa, srodekObiektu, type Budynek } from '@/projekt/obiekty';
 import { obrysL } from '@/projekt/obrys';
 import { scianyDomu } from '@/projekt/sciany';
 import {
@@ -85,6 +85,78 @@ describe('rysunekObiektu', () => {
     const szambo = obiektDomyslny('septic', 's', [0, 0]);
     expect(rysunekObiektu(szambo).symbol?.rodzaj).toBe('szambo');
     expect(rysunekObiektu({ ...szambo, kind: 'treatment' }).symbol?.rodzaj).toBe('oczyszczalnia');
+  });
+
+  describe('zieleń (E3-03, ADR-023)', () => {
+    const drzewo = (kind: 'deciduous' | 'conifer', rot = 0) => ({
+      ...(obiektDomyslny('tree', 'd', [1000, 2000]) as Extract<Obiekt, { type: 'tree' }>),
+      kind,
+      rot,
+    });
+
+    it('drzewo liściaste: korona (koło) i pień w środku korony, bez promieni', () => {
+      const o = drzewo('deciduous');
+      const r = rysunekObiektu(o);
+      expect(r.obrys).toHaveLength(64);
+      expect(r.pien).toEqual({ srodek: [3000, 4000], srednica: 400 });
+      expect(r.pien).toEqual(pienDrzewa(o));
+      expect(r.promienie).toEqual([]);
+      expect(r.symbol).toBeNull();
+      expect(r.etykieta).toBe('drzewo');
+      expect(r.pozycjaEtykiety).toEqual([3000, 4000]);
+    });
+
+    it('drzewo iglaste: pień i promienie wewnątrz korony', () => {
+      const r = rysunekObiektu(drzewo('conifer'));
+      expect(r.pien?.srodek).toEqual([3000, 4000]);
+      expect(r.promienie).toHaveLength(8);
+      for (const p of r.promienie) {
+        const d0 = Math.hypot(p.od[0] - 3000, p.od[1] - 4000);
+        const d1 = Math.hypot(p.do[0] - 3000, p.do[1] - 4000);
+        expect(d0).toBeCloseTo(600, 6);
+        expect(d1).toBeCloseTo(1700, 6);
+      }
+    });
+
+    it('krzew: korona bez pnia i promieni, etykieta „krzew”', () => {
+      const r = rysunekObiektu(obiektDomyslny('shrub', 'k', [0, 0]));
+      expect(r.obrys).toHaveLength(64);
+      expect(r.pien).toBeNull();
+      expect(r.promienie).toEqual([]);
+      expect(r.etykieta).toBe('krzew');
+      expect(r.pozycjaEtykiety).toEqual([750, 750]);
+    });
+
+    it.each([0, 4500, 9000, 31_500])(
+      'obrót %d: pień pozostaje w środku korony, promienie te same względem środka',
+      (rot) => {
+        const o = drzewo('conifer', rot);
+        const r = rysunekObiektu(o);
+        const srodek = srodekObiektu(o);
+        expect(r.pien?.srodek).toEqual(srodek);
+        expect(r.pien?.srednica).toBe(400);
+        const a = rysunekObiektu(drzewo('conifer', 0));
+        const as = srodekObiektu(drzewo('conifer', 0));
+        r.promienie.forEach((p, i) => {
+          expect(p.do[0] - srodek[0]).toBeCloseTo((a.promienie[i]?.do[0] ?? NaN) - as[0], 6);
+          expect(p.do[1] - srodek[1]).toBeCloseTo((a.promienie[i]?.do[1] ?? NaN) - as[1], 6);
+        });
+      },
+    );
+
+    it('wygląd drzewa i krzewu różni się od siebie i od pozostałych typów', () => {
+      expect(WYGLAD.tree.wypelnienie).not.toBe(WYGLAD.shrub.wypelnienie);
+      expect(WYGLAD.shrub.kreska).toBeDefined();
+    });
+
+    it('trafienie w koronę (nie w róg kwadratu); drzewo na wierzchu zaznaczone', () => {
+      const o = drzewo('deciduous');
+      const k = obiektDomyslny('shrub', 'k', [10_000, 10_000]);
+      expect(obiektPodPunktem([o, k], [1700, 3000], 0)).toBe('d'); // w koronie, poza pniem
+      expect(obiektPodPunktem([o, k], [3000, 4000], 0)).toBe('d'); // w pniu
+      expect(obiektPodPunktem([o, k], [1050, 2050], 0)).toBeNull(); // róg kwadratu
+      expect(obiektPodPunktem([o, k], [10_750, 10_750], 0)).toBe('k');
+    });
   });
 
   it('ogrodzenie: linia i bramy wzdłuż niej (także za załamaniem)', () => {
