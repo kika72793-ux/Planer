@@ -169,7 +169,7 @@ function WierszOtworu({
         </button>
       </div>
       <PoleDlugosci
-        etykieta={`${otwor.id}: od narożnika`}
+        etykieta={`${otwor.id}: od lewego narożnika (z zewnątrz)`}
         wartosc={otwor.at}
         naZatwierdz={(at) => naZmien({ at })}
       />

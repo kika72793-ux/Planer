@@ -108,7 +108,7 @@ test('dodanie okna z panelu: wartości domyślne w polach i w pliku (mm), flaga 
   await dodaj(page, 'okno', 'S').click();
   const wiersz = page.getByTestId('otwor-okno-1');
   await expect(wiersz).toBeVisible();
-  await expect(wiersz.getByLabel('okno-1: od narożnika')).toHaveValue('0,00 m');
+  await expect(wiersz.getByLabel('okno-1: od lewego narożnika (z zewnątrz)')).toHaveValue('0,00 m');
   await expect(wiersz.getByLabel('okno-1: szerokość')).toHaveValue('1,20 m');
   await expect(wiersz.getByLabel('okno-1: wysokość')).toHaveValue('1,50 m');
   await expect(wiersz.getByLabel('okno-1: parapet')).toHaveValue('0,90 m');
@@ -126,21 +126,21 @@ test('dodanie okna z panelu: wartości domyślne w polach i w pliku (mm), flaga 
 
   // Drugie okno staje obok pierwszego.
   await dodaj(page, 'okno', 'S').click();
-  await expect(page.getByTestId('otwor-okno-2').getByLabel('okno-2: od narożnika')).toHaveValue(
-    '1,20 m',
-  );
+  await expect(
+    page.getByTestId('otwor-okno-2').getByLabel('okno-2: od lewego narożnika (z zewnątrz)'),
+  ).toHaveValue('1,20 m');
 });
 
 test('zmiana od narożnika, szerokości, wysokości i parapetu — każda jedną operacją, dokładne mm', async ({
   page,
 }) => {
   await dodaj(page, 'okno', 'S').click();
-  await wpisz(page, 'okno-1: od narożnika', '2,5');
+  await wpisz(page, 'okno-1: od lewego narożnika (z zewnątrz)', '2,5');
   await wpisz(page, 'okno-1: szerokość', '1,805');
   await wpisz(page, 'okno-1: wysokość', '1,35');
   await wpisz(page, 'okno-1: parapet', '80 cm');
   const wiersz = page.getByTestId('otwor-okno-1');
-  await expect(wiersz.getByLabel('okno-1: od narożnika')).toHaveValue('2,50 m');
+  await expect(wiersz.getByLabel('okno-1: od lewego narożnika (z zewnątrz)')).toHaveValue('2,50 m');
   await expect(wiersz.getByLabel('okno-1: szerokość')).toHaveValue('1,805 m');
   await expect(wiersz.getByLabel('okno-1: parapet')).toHaveValue('0,80 m');
   const plik = await zapisz(page);
@@ -170,11 +170,11 @@ test('odrzucenia: poza ścianą, nachodzenie, wyższy niż ściana — komunikat
   const wiersz = page.getByTestId('otwor-okno-2');
   const pole = (nazwa: string) => wiersz.getByLabel(`okno-2: ${nazwa}`, { exact: true });
 
-  await wpisz(page, 'okno-2: od narożnika', '9,5');
-  await expect(pole('od narożnika')).toHaveAccessibleDescription(/poza ścianę/);
+  await wpisz(page, 'okno-2: od lewego narożnika (z zewnątrz)', '9,5');
+  await expect(pole('od lewego narożnika (z zewnątrz)')).toHaveAccessibleDescription(/poza ścianę/);
 
-  await wpisz(page, 'okno-2: od narożnika', '0,5');
-  await expect(pole('od narożnika')).toHaveAccessibleDescription(/nachodzą/);
+  await wpisz(page, 'okno-2: od lewego narożnika (z zewnątrz)', '0,5');
+  await expect(pole('od lewego narożnika (z zewnątrz)')).toHaveAccessibleDescription(/nachodzą/);
 
   await wpisz(page, 'okno-2: wysokość', '2,5'); // 0,90 + 2,50 > 3,00
   await expect(pole('wysokość')).toHaveAccessibleDescription(/wyższy niż ściana/);

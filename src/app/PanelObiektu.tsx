@@ -20,7 +20,9 @@ import { PoleKata } from '@/ui/PoleKata';
 import { formatujM, formatujPole } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
 import type { RodzajOtworu } from '@/projekt/otwory';
+import { czyObrysProstokatny } from '@/projekt/obrys';
 import { opisBledu } from './bledy';
+import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
 import { useMagazyn } from './kontekst';
 
@@ -164,20 +166,25 @@ export function PanelObiektu({
             />
           ) : (
             <>
-              <PoleDlugosci
-                etykieta="Szerokość"
-                wartosc={obiekt.size[0]}
-                naZatwierdz={(w) =>
-                  wykonaj({ type: 'resize', id: obiekt.id, size: [w, obiekt.size[1]] })
-                }
-              />
-              <PoleDlugosci
-                etykieta="Głębokość"
-                wartosc={obiekt.size[1]}
-                naZatwierdz={(d) =>
-                  wykonaj({ type: 'resize', id: obiekt.id, size: [obiekt.size[0], d] })
-                }
-              />
+              {/* Budynek z obrysem wielokątnym: wymiary zmienia sekcja „Kształt” (resize jest odrzucany). */}
+              {(!jestBudynkiem(obiekt) || czyObrysProstokatny(obiekt)) && (
+                <>
+                  <PoleDlugosci
+                    etykieta="Szerokość"
+                    wartosc={obiekt.size[0]}
+                    naZatwierdz={(w) =>
+                      wykonaj({ type: 'resize', id: obiekt.id, size: [w, obiekt.size[1]] })
+                    }
+                  />
+                  <PoleDlugosci
+                    etykieta="Głębokość"
+                    wartosc={obiekt.size[1]}
+                    naZatwierdz={(d) =>
+                      wykonaj({ type: 'resize', id: obiekt.id, size: [obiekt.size[0], d] })
+                    }
+                  />
+                </>
+              )}
               <PoleKata
                 etykieta="Obrót"
                 wartosc={obiekt.rot}
@@ -193,6 +200,10 @@ export function PanelObiektu({
             />
           )}
         </div>
+      )}
+
+      {jestBudynkiem(obiekt) && (
+        <PanelKsztaltu key={`ksztalt-${obiekt.id}`} budynek={obiekt} north={dzialka.north} />
       )}
 
       {jestBudynkiem(obiekt) && (
