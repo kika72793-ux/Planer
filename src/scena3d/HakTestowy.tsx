@@ -26,6 +26,8 @@ export interface HakScena {
     pozycja: [number, number, number];
     cel: [number, number, number];
   };
+  /** Wywołania rysowania ostatniej klatki (`gl.info.render.calls`, z przebiegiem cieni). */
+  readonly rysowania: number;
 }
 
 declare global {
@@ -51,14 +53,15 @@ export function HakTestowy({
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
   const sterowanie = useThree((s) => s.controls) as { target: Vector3 } | null;
 
   // Jeden bufor na cały czas życia haka: numeracja klatek rośnie bez przerw, także gdy
   // zmienia się projekt (klatka narysowana przed efektem pasywnym trafia do tego samego bufora).
   const klatki = useRef<KlatkaTestowa[]>([]);
-  const dane = useRef({ teren, srodek, kamera, sterowanie });
+  const dane = useRef({ teren, srodek, kamera, sterowanie, gl });
   useLayoutEffect(() => {
-    dane.current = { teren, srodek, kamera, sterowanie };
+    dane.current = { teren, srodek, kamera, sterowanie, gl };
   });
 
   useEffect(() => {
@@ -79,6 +82,9 @@ export function HakTestowy({
           pozycja: trojka(k.position),
           cel: st ? trojka(st.target) : ([0, 0, 0] as [number, number, number]),
         };
+      },
+      get rysowania() {
+        return dane.current.gl.info.render.calls;
       },
     };
     return () => {

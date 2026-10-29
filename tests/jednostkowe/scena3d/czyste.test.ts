@@ -152,7 +152,15 @@ describe('modelSceny', () => {
     const kopia = JSON.stringify(p);
     const m = modelSceny(p);
     expect(JSON.stringify(p)).toBe(kopia);
-    expect(m.bryly.length).toBeGreaterThan(0);
     expect(m.teren.dzialka).toHaveLength(p.site.boundary.length);
+  });
+
+  it('bryły zastępcze tylko dla obiektów bez modelu (E3-02, ADR-022)', () => {
+    const p: Projekt = structuredClone(projektDemo());
+    // Dom ma model proceduralny — bryły zastępczej nie ma.
+    expect(modelSceny(p).bryly).toEqual([]);
+    p.objects.push(obiektDomyslny('terrace', 'taras-1', [1000, 1000]));
+    p.objects.push(obiektDomyslny('fence', 'ogrodzenie-1', [0, 0]));
+    expect(modelSceny(p).bryly.map((b) => b.id)).toEqual(['taras-1']);
   });
 });

@@ -100,17 +100,21 @@ async function ustawX(page: Page, metry: string) {
   await pole.press('Enter');
 }
 
-/** Oczekiwany prostopadłościan domu (pos = lewy dolny róg obrysu, rot 0) w metrach sceny (x, h, −y). */
-function pudloDomu(
-  pos: [number, number],
-  size: [number, number],
-  h: number,
-  srodek: [number, number],
-): Pudlo {
+/**
+ * Oczekiwany prostopadłościan domu demo (dwuspadowy, kalenica wzdłuż x, rot 0, ściany 3 m, 35°,
+ * okap 0,5 m) w metrach sceny (x, h, −y) — kryterium ADR-022: rzut = obrys okapu, pion od
+ * min(0, okap) do `wysokoscCalkowita` (kalenica + grubość pokrycia 200 mm).
+ */
+function pudloDomu(pos: [number, number], size: [number, number], srodek: [number, number]): Pudlo {
   const m = (v: number) => v / 1000;
+  const wysokoscScian = 3000;
+  const okap = 500;
+  const tangens = Math.tan((35 * Math.PI) / 180);
+  const nizej = Math.min(0, wysokoscScian - okap * tangens);
+  const calkowita = wysokoscScian + (size[1] / 2) * tangens + 200;
   return {
-    min: [m(pos[0] - srodek[0]), 0, -m(pos[1] + size[1] - srodek[1])],
-    max: [m(pos[0] + size[0] - srodek[0]), m(h), -m(pos[1] - srodek[1])],
+    min: [m(pos[0] - okap - srodek[0]), m(nizej), -m(pos[1] + size[1] + okap - srodek[1])],
+    max: [m(pos[0] + size[0] + okap - srodek[0]), m(calkowita), -m(pos[1] - okap - srodek[1])],
   };
 }
 
@@ -214,7 +218,7 @@ test('ta sama klatka: cofnij i ponów w 2D są widoczne w pierwszej klatce 3D od
   await ustawX(page, '6'); // dom: x = 6000 mm
   await wlacz3D(page);
   const srodek = await hak(page, (h) => h.srodek);
-  const dom = (x: number) => pudloDomu([x, 12_000], [10_000, 10_000], 3000, srodek);
+  const dom = (x: number) => pudloDomu([x, 12_000], [10_000, 10_000], srodek);
   await expect.poll(async () => await minXDomu(page)).toBeCloseTo(dom(6000).min[0], 4);
 
   const poCofnieciu = await pierwszaKlatkaPoSkrocie(page, 'cofnij');
@@ -245,7 +249,7 @@ test('widok 2D + 3D: zmiana w panelu daje nową klatkę z nowym położeniem', a
   const srodek = await hak(page, (h) => h.srodek);
   const czasPrzed = await hak(page, (h) => (h.klatki[h.klatki.length - 1] as Klatka).czas);
   await ustawX(page, '7,5');
-  const oczekiwane = pudloDomu([7500, 12_000], [10_000, 10_000], 3000, srodek);
+  const oczekiwane = pudloDomu([7500, 12_000], [10_000, 10_000], srodek);
   await expect.poll(async () => await minXDomu(page)).toBeCloseTo(oczekiwane.min[0], 4);
   const ostatnia = await hak(page, (h) => h.klatki[h.klatki.length - 1] as Klatka);
   // Nowa klatka (numeracja `numer` zaczyna się od 1 po każdej zmianie projektu, więc czas).

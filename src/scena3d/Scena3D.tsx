@@ -6,6 +6,7 @@ import { HakTestowy } from './HakTestowy';
 import { profilJakosci } from './jakosc';
 import { Kamera } from './Kamera';
 import { modelSceny } from './model';
+import { Modele } from './Modele';
 import { Swiatla } from './Swiatla';
 import { Teren } from './Teren';
 
@@ -130,6 +131,7 @@ export default function Scena3D({
           <color attach="background" args={['#dbeafe']} />
           <Swiatla slonce={model.slonce} rozmiarCieni={jakosc.rozmiarCieni} />
           <Teren teren={model.teren} />
+          <Modele obiekty={projekt.objects} srodek={model.srodek} />
           <Bryly bryly={model.bryly} />
           <Kamera
             obwiednia={model.obwiednia}

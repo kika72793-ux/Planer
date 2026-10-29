@@ -27,6 +27,9 @@ export default defineConfig({
           branches: 90,
           statements: 95,
         },
+        // Modele proceduralne (E3-02, ADR-022): czyste pliki sceny bez Reacta i WebGL.
+        'src/scena3d/{materialy,siatka,wielokaty2d,lico,budynki,dachy,zadaszenia,ogrodzenia,modele}.ts':
+          { lines: 95, functions: 95, branches: 90, statements: 95 },
       },
     },
   },

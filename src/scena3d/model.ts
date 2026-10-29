@@ -1,6 +1,7 @@
 import type { Projekt } from '@/projekt/schemat';
 import type { Punkt } from '@/geometria/odcinki';
 import { brylyZastepcze, type BrylaZastepcza } from './bryly';
+import { maModel } from './modele';
 import { slonce, type Slonce } from './oswietlenie';
 import { modelTerenu, type ModelTerenu } from './teren';
 import { obwiedniaSceny, srodekSceny, type ObwiedniaM } from './uklad';
@@ -22,7 +23,11 @@ export function modelSceny(projekt: Projekt): ModelSceny {
     srodek,
     obwiednia,
     teren: modelTerenu(projekt.site, srodek),
-    bryly: brylyZastepcze(projekt.objects, srodek),
+    // Bryły zastępcze tylko dla obiektów bez modelu proceduralnego (ADR-022).
+    bryly: brylyZastepcze(
+      projekt.objects.filter((o) => !maModel(o)),
+      srodek,
+    ),
     slonce: slonce(projekt.site.north, obwiednia),
   };
 }

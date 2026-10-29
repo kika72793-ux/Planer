@@ -1,0 +1,219 @@
+import type { Punkt } from '@/geometria/odcinki';
+import type { Rgb } from './materialy';
+
+/**
+ * Budowanie siatki trójkątów modelu (ADR-022). Geometrię liczymy w mm w układzie lokalnym
+ * obiektu (x, y w rzucie, h w górę — układ prawoskrętny); dopiero `Przeksztalcenie` (z
+ * `uklad.ts`) zamienia punkt na metry w układzie sceny. Przekształcenie jest obrotem, więc
+ * obieg trójkątów (przeciwny do ruchu wskazówek zegara patrząc z zewnątrz) zostaje taki sam.
+ * Bez indeksów: cieniowanie płaskie (`computeVertexNormals` na siatce bez indeksów).
+ */
+
+/** Punkt (x, y, h) w mm w układzie lokalnym obiektu. */
+export type V3 = readonly [number, number, number];
+
+/** Nazwane zakresy trójkątów siatki — do testów i późniejszego zaznaczania. */
+export type NazwaCzesci =
+  'sciany' | 'szyby' | 'dach' | 'okna-dachowe' | 'slupy' | 'przesla' | 'bramy';
+
+export interface CzescSiatki {
+  nazwa: NazwaCzesci;
+  /** Indeks pierwszego trójkąta części. */
+  od: number;
+  liczba: number;
+}
+
+export interface SiatkaObiektu {
+  /** Trzy wierzchołki na trójkąt, po trzy liczby (x, y, z) w metrach w układzie sceny. */
+  pozycje: Float32Array;
+  /** Liniowe RGB, tyle samo wierzchołków co w `pozycje`. */
+  kolory: Float32Array;
+  czesci: CzescSiatki[];
+}
+
+export type Przeksztalcenie = (p: V3) => readonly [number, number, number];
+
+/** Granica pola (podwojonego, mm²), poniżej której trójkąt uznajemy za zerowy i pomijamy. */
+const PROG_POLA = 1e-6;
+
+const roznica = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const wektorowy = (a: V3, b: V3): V3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const skalarny = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+export class BudowniczySiatki {
+  private readonly pozycje = new Map<NazwaCzesci, number[]>();
+  private readonly kolory = new Map<NazwaCzesci, number[]>();
+
+  constructor(private readonly przeksztalc: Przeksztalcenie) {}
+
+  /**
+   * Trójkąt częścią `czesc`. `normalna` to oczekiwany kierunek przodu (na zewnątrz bryły) —
+   * obieg wierzchołków dobieramy sami, więc wywołujący nie pilnuje kolejności. Trójkąty
+   * zerowe pomijamy.
+   */
+  trojkat(czesc: NazwaCzesci, a: V3, b: V3, c: V3, kolor: Rgb, normalna: V3): void {
+    const n = wektorowy(roznica(b, a), roznica(c, a));
+    if (Math.hypot(...n) < PROG_POLA) return;
+    const odwroc = skalarny(n, normalna) < 0;
+    const wierzcholki = odwroc ? [a, c, b] : [a, b, c];
+    let poz = this.pozycje.get(czesc);
+    let kol = this.kolory.get(czesc);
+    if (!poz || !kol) {
+      poz = [];
+      kol = [];
+      this.pozycje.set(czesc, poz);
+      this.kolory.set(czesc, kol);
+    }
+    for (const w of wierzcholki) {
+      poz.push(...this.przeksztalc(w));
+      kol.push(kolor[0], kolor[1], kolor[2]);
+    }
+  }
+
+  /** Czworokąt płaski (a, b, c, d po kolei po obwodzie) jako dwa trójkąty. */
+  czworokat(czesc: NazwaCzesci, a: V3, b: V3, c: V3, d: V3, kolor: Rgb, normalna: V3): void {
+    this.trojkat(czesc, a, b, c, kolor, normalna);
+    this.trojkat(czesc, a, c, d, kolor, normalna);
+  }
+
+  liczbaTrojkatow(): number {
+    let suma = 0;
+    for (const p of this.pozycje.values()) suma += p.length / 9;
+    return suma;
+  }
+
+  zbuduj(): SiatkaObiektu {
+    const czesci: CzescSiatki[] = [];
+    const wszystkie = this.liczbaTrojkatow() * 9;
+    const pozycje = new Float32Array(wszystkie);
+    const kolory = new Float32Array(wszystkie);
+    let od = 0;
+    for (const [nazwa, p] of this.pozycje) {
+      czesci.push({ nazwa, od: od / 9, liczba: p.length / 9 });
+      pozycje.set(p, od);
+      kolory.set(this.kolory.get(nazwa) ?? [], od);
+      od += p.length;
+    }
+    return { pozycje, kolory, czesci };
+  }
+}
+
+export interface ObwiedniaSiatki {
+  min: [number, number, number];
+  max: [number, number, number];
+}
+
+/**
+ * Prostopadłościan siatki (metry, układ sceny: x, y wzwyż, z) — całej albo jednej części.
+ * Siatka bez trójkątów daje zera.
+ */
+export function obwiedniaSiatki(siatka: SiatkaObiektu, czesc?: NazwaCzesci): ObwiedniaSiatki {
+  const zakresy = siatka.czesci.filter((c) => czesc === undefined || c.nazwa === czesc);
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  for (const z of zakresy) {
+    for (let i = z.od * 9; i < (z.od + z.liczba) * 9; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        const v = siatka.pozycje[i + k] as number;
+        if (v < (min[k] as number)) min[k] = v;
+        if (v > (max[k] as number)) max[k] = v;
+      }
+    }
+  }
+  if (!Number.isFinite(min[0])) return { min: [0, 0, 0], max: [0, 0, 0] };
+  return { min, max };
+}
+
+export function liczbaTrojkatow(siatka: SiatkaObiektu): number {
+  return siatka.pozycje.length / 9;
+}
+
+/** Punkt łańcucha: położenie w 3D i parametr, wzdłuż którego łańcuch rośnie. */
+export interface Wierzcholek {
+  p: V3;
+  t: number;
+}
+
+/** Tolerancja parametrów łańcuchów (mm). */
+export const EPS = 1e-6;
+
+/**
+ * „Zamek” — triangulacja pasa między dwoma łańcuchami wierzchołków o rosnącym parametrze:
+ * każdy punkt obu łańcuchów zostaje wierzchołkiem (brak węzłów T), a równe parametry
+ * (z tolerancją) zamykają czworokąt. Łańcuchy leżą na dwóch równoległych prostych, więc
+ * trójkąty są niezdegenerowane i nie nakładają się.
+ */
+export function szyj(
+  b: BudowniczySiatki,
+  czesc: NazwaCzesci,
+  a: readonly Wierzcholek[],
+  c: readonly Wierzcholek[],
+  kolor: Rgb,
+  normalna: V3,
+): void {
+  let i = 0;
+  let j = 0;
+  while (i < a.length - 1 || j < c.length - 1) {
+    const ta = i < a.length - 1 ? (a[i + 1] as Wierzcholek).t : Infinity;
+    const tc = j < c.length - 1 ? (c[j + 1] as Wierzcholek).t : Infinity;
+    const ai = (a[i] as Wierzcholek).p;
+    const cj = (c[j] as Wierzcholek).p;
+    if (Math.abs(ta - tc) <= EPS && ta !== Infinity) {
+      const an = (a[i + 1] as Wierzcholek).p;
+      const cn = (c[j + 1] as Wierzcholek).p;
+      b.trojkat(czesc, ai, an, cn, kolor, normalna);
+      b.trojkat(czesc, ai, cn, cj, kolor, normalna);
+      i++;
+      j++;
+    } else if (ta < tc) {
+      b.trojkat(czesc, ai, (a[i + 1] as Wierzcholek).p, cj, kolor, normalna);
+      i++;
+    } else {
+      b.trojkat(czesc, ai, (c[j + 1] as Wierzcholek).p, cj, kolor, normalna);
+      j++;
+    }
+  }
+}
+
+export interface OpcjePudelka {
+  /** Numery boków (krawędź i → i + 1 rzutu), które rysujemy; domyślnie wszystkie. */
+  boki?: readonly number[];
+  /** Czy rysować górną ścianę (dolnej nie rysujemy nigdy — leży na terenie albo pod dachem). */
+  gora?: boolean;
+}
+
+/**
+ * Pudełko: pionowy graniastosłup nad czworokątem `rogi` (kolejno przeciwnie do ruchu
+ * wskazówek zegara) od `z0` do `z1`; ściany boczne zwrócone na zewnątrz.
+ */
+export function pudelko(
+  b: BudowniczySiatki,
+  czesc: NazwaCzesci,
+  kolor: Rgb,
+  rogi: readonly Punkt[],
+  z0: number,
+  z1: number,
+  opcje: OpcjePudelka = {},
+): void {
+  const n = rogi.length;
+  const nizej = (r: Punkt): V3 => [r[0], r[1], z0];
+  const wyzej = (r: Punkt): V3 => [r[0], r[1], z1];
+  for (let i = 0; i < n; i++) {
+    if (opcje.boki && !opcje.boki.includes(i)) continue;
+    const p = rogi[i] as Punkt;
+    const q = rogi[(i + 1) % n] as Punkt;
+    b.czworokat(czesc, nizej(p), nizej(q), wyzej(q), wyzej(p), kolor, [
+      q[1] - p[1],
+      p[0] - q[0],
+      0,
+    ]);
+  }
+  if (opcje.gora) {
+    const [a, c, d, e] = rogi as [Punkt, Punkt, Punkt, Punkt];
+    b.czworokat(czesc, wyzej(a), wyzej(c), wyzej(d), wyzej(e), kolor, [0, 0, 1]);
+  }
+}
