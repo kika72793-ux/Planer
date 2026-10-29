@@ -400,3 +400,22 @@ się do kierunku najbliższego boku granicy (bok obiektu równoległy lub prosto
   zmienia ją na „bez otworów” (ADR-012).
 - Okna dachowe nadal zmienia `setRoof` (ADR-013); osobny edytor okien dachowych — razem
   z regułą 4 m dla połaci (etap 4).
+
+## ADR-019 Paleta, schowek, zaznaczanie wielu i operacja zbiorcza
+
+**Data:** 2026-10-29 · **Status:** przyjęta
+
+- **Operacja `batch`** (schemat 6; migracja 5 → 6 zmienia tylko numer): kilka operacji
+  pojedynczych jako jedna zmiana — po kolei, odniesienia sprawdzane na stanie po poprzednich,
+  walidacja wyniku po wszystkich, jedna pozycja w historii („cofnij” cofa całość). Bez
+  zagnieżdżania, do 1000 operacji.
+- **Paleta**: kliknięcie dodaje obiekt z wartościami domyślnymi (ADR-014) wyśrodkowany na
+  działce, przeciągnięcie na rzut — w miejscu upuszczenia (siatka 10 cm); nowy obiekt jest
+  zaznaczony. Identyfikatory „<typ>-N” (np. „garaz-2”).
+- **Zaznaczanie wielu**: Shift + kliknięcie, Ctrl/⌘ + A; ostatni zaznaczony jest główny
+  (panel, przeciąganie — przeciąga się tylko on). Kopiuj/wklej/powiel/usuń działa na całym
+  zaznaczeniu; schowek jest wewnątrz aplikacji (nie systemowy). Wklejenie przesuwa kopię
+  o 1 m w prawo i 1 m w dół, każde kolejne dalej.
+- **Pomoc**: przycisk „Skróty” w pasku pokazuje wszystkie skróty klawiaturowe.
+- **Wymiar ręczny z klawiatury**: pola „Punkt A/B (x;y)” w sekcji „Wymiary” (zamyka otwartą
+  sprawę z E2-07).

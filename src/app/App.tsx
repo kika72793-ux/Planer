@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
-import type { Projekt } from '@/projekt/schemat';
+import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
-import { pole } from '@/geometria/wielokat';
+import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
 import {
   listaMigawek,
@@ -19,6 +19,15 @@ import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
 import { ListaObiektow, najblizszyBok, PanelObiektu } from './PanelObiektu';
 import { noweIdWymiaru, PanelWymiarow } from './PanelWymiarow';
+import { Paleta, PomocSkrotow } from './Paleta';
+import {
+  operacjaUsunWiele,
+  operacjaWklej,
+  operacjaZPalety,
+  PRZESUNIECIE_WKLEJENIA,
+} from '@/projekt/schowek';
+import type { TypObiektu } from '@/projekt/obiekty';
+import type { Punkt } from '@/geometria/odcinki';
 import { operacjaDodajOtwor, type RodzajOtworu } from '@/projekt/otwory';
 import { jestBudynkiem } from '@/projekt/obiekty';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
@@ -156,22 +165,34 @@ export function App({
     komunikatStartowy ? { rodzaj: 'info', tresc: komunikatStartowy } : null,
   );
   const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
+  /** Pomoc: skróty klawiaturowe (E2-09). */
+  const [pomocOtwarta, ustawPomocOtwarta] = useState(false);
   const [rysowanie, ustawRysowanie] = useState<StanRysowania | null>(null);
   /** Arkusz panelu na telefonie (na komputerze panel jest zawsze widoczny obok rzutu). */
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
   const wyborPliku = useRef<HTMLInputElement>(null);
   /**
-   * Zaznaczony obiekt (E2-04) z numerem wczytania projektu. Zaznaczenie znika, gdy obiekt
-   * zniknął (cofnięcie dodania, usunięcie) — i nie wraca samo po „ponów” — albo gdy wczytano
-   * inny projekt (nie przechodzi na obiekt o tym samym id z innego pliku).
+   * Zaznaczone obiekty (E2-04, E2-09) z numerem wczytania projektu; ostatni na liście jest
+   * „główny” (jego panel jest pokazywany, jego przeciąga się na rzucie). Zaznaczenie znika,
+   * gdy obiekt zniknął (cofnięcie dodania, usunięcie) — i nie wraca samo po „ponów” — albo gdy
+   * wczytano inny projekt (nie przechodzi na obiekt o tym samym id z innego pliku).
    */
-  const [zaznaczenie, ustawZaznaczenie] = useState<{ id: string; wczytanie: number } | null>(null);
-  const zaznaczony =
+  const [zaznaczenie, ustawZaznaczenie] = useState<{ ids: string[]; wczytanie: number } | null>(
+    null,
+  );
+  const zaznaczone =
     zaznaczenie?.wczytanie === numerWczytania
-      ? (projekt.objects.find((o) => o.id === zaznaczenie.id) ?? null)
-      : null;
+      ? zaznaczenie.ids.flatMap((id) => projekt.objects.filter((o) => o.id === id))
+      : [];
+  const zaznaczony = zaznaczone.at(-1) ?? null;
   // Korekta stanu w trakcie renderu (wzorzec Reacta „adjusting state when a prop changes”).
-  if (zaznaczenie && !zaznaczony) ustawZaznaczenie(null);
+  if (zaznaczenie && zaznaczone.length !== zaznaczenie.ids.length) {
+    ustawZaznaczenie(
+      zaznaczone.length > 0 ? { ...zaznaczenie, ids: zaznaczone.map((o) => o.id) } : null,
+    );
+  }
+  /** Schowek (E2-09): kopie obiektów i liczba wklejeń (każde kolejne przesunięte dalej). */
+  const [schowek, ustawSchowek] = useState<{ obiekty: Obiekt[]; wklejen: number } | null>(null);
   /** Łańcuch wymiarów zaznaczonego obiektu i tryb dodawania wymiaru ręcznego (E2-07). */
   const [lancuch, ustawLancuch] = useState(false);
   const [dodawanieWymiaru, ustawDodawanieWymiaru] = useState(false);
@@ -196,16 +217,70 @@ export function App({
       : bokOdleglosci !== null && bokOdleglosci < projekt.site.boundary.length
         ? bokOdleglosci
         : najblizszyBok(zaznaczony, projekt.site.boundary);
-  const zaznacz = (id: string | null) => {
+  /** Zaznacza obiekt; `przelacz` (Shift) dodaje go do zaznaczenia albo z niego usuwa. */
+  const zaznacz = (id: string | null, przelacz = false) => {
     if (id !== zaznaczony?.id) {
       ustawBokOdleglosci(null);
       // Tryb dodawania otworu dotyczy jednego budynku — przy zmianie zaznaczenia się kończy.
       ustawDodawanieOtworu(null);
     }
-    ustawZaznaczenie(id ? { id, wczytanie: numerWczytania } : null);
+    if (przelacz && id && zaznaczenie?.wczytanie === numerWczytania) {
+      const ids = zaznaczenie.ids.includes(id)
+        ? zaznaczenie.ids.filter((x) => x !== id)
+        : [...zaznaczenie.ids, id];
+      ustawZaznaczenie(ids.length > 0 ? { ids, wczytanie: numerWczytania } : null);
+    } else if (!przelacz || id) {
+      ustawZaznaczenie(id ? { ids: [id], wczytanie: numerWczytania } : null);
+    }
     // Na telefonie zaznaczenie otwiera arkusz z panelem obiektu.
     if (id) ustawPanelOtwarty(true);
   };
+  const zaznaczWiele = (ids: string[]) =>
+    ustawZaznaczenie(ids.length > 0 ? { ids, wczytanie: numerWczytania } : null);
+
+  /** Kopiuj, wklej, powiel, usuń zaznaczone — każda zbiorcza zmiana jedną operacją. */
+  const kopiuj = () => {
+    if (zaznaczone.length > 0) ustawSchowek({ obiekty: structuredClone(zaznaczone), wklejen: 0 });
+  };
+  const wklej = (z: { obiekty: Obiekt[]; wklejen: number } | null = schowek) => {
+    if (!z) return;
+    const n = z.wklejen + 1;
+    const wynik = operacjaWklej(z.obiekty, projekt.objects, [
+      PRZESUNIECIE_WKLEJENIA[0] * n,
+      PRZESUNIECIE_WKLEJENIA[1] * n,
+    ]);
+    if (wynik && magazyn.getState().wykonaj(wynik.op)) {
+      ustawSchowek({ ...z, wklejen: n });
+      zaznaczWiele(wynik.ids);
+    }
+  };
+  const powiel = () => {
+    if (zaznaczone.length === 0) return;
+    const wynik = operacjaWklej(zaznaczone, projekt.objects);
+    if (wynik && magazyn.getState().wykonaj(wynik.op)) zaznaczWiele(wynik.ids);
+  };
+  const usunZaznaczone = () => {
+    const op = operacjaUsunWiele(zaznaczone.map((o) => o.id));
+    if (op && magazyn.getState().wykonaj(op)) ustawZaznaczenie(null);
+  };
+  /** Dodanie z palety: kliknięcie — środek działki, przeciągnięcie — miejsce upuszczenia. */
+  const dodajZPalety = (typ: TypObiektu, srodek?: Punkt) => {
+    const o = obwiednia(projekt.site.boundary);
+    const punkt: Punkt = srodek ?? [(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2];
+    const { op, id } = operacjaZPalety(projekt.objects, typ, punkt);
+    if (magazyn.getState().wykonaj(op)) zaznacz(id);
+  };
+  // Skróty czytają bieżący stan przez ref (obsługa klawiszy rejestrowana raz na zmianę trybu).
+  const akcje = useRef({ kopiuj, wklej, powiel, usunZaznaczone, zaznaczWszystko: () => {} });
+  useEffect(() => {
+    akcje.current = {
+      kopiuj,
+      wklej: () => wklej(),
+      powiel,
+      usunZaznaczone,
+      zaznaczWszystko: () => zaznaczWiele(projekt.objects.map((o) => o.id)),
+    };
+  });
 
   const rysuje = rysowanie !== null;
   const cosZaznaczone = zaznaczony !== null;
@@ -236,8 +311,17 @@ export function App({
         e.preventDefault();
         return;
       }
+      if ((klawisz === 'delete' || klawisz === 'backspace') && cosZaznaczone) {
+        akcje.current.usunZaznaczone();
+        e.preventDefault();
+        return;
+      }
       if (!ctrl) return;
-      if (klawisz === 'z' && !e.shiftKey) magazyn.getState().cofnij();
+      if (klawisz === 'c' && cosZaznaczone) akcje.current.kopiuj();
+      else if (klawisz === 'v') akcje.current.wklej();
+      else if (klawisz === 'd' && cosZaznaczone) akcje.current.powiel();
+      else if (klawisz === 'a') akcje.current.zaznaczWszystko();
+      else if (klawisz === 'z' && !e.shiftKey) magazyn.getState().cofnij();
       else if ((klawisz === 'z' && e.shiftKey) || klawisz === 'y') magazyn.getState().ponow();
       else return;
       e.preventDefault();
@@ -373,6 +457,15 @@ export function App({
         >
           Historia wersji
         </Przycisk>
+        <Przycisk
+          aria-expanded={pomocOtwarta}
+          onClick={() => {
+            ustawPomocOtwarta((o) => !o);
+            ustawPanelOtwarty(true);
+          }}
+        >
+          Skróty
+        </Przycisk>
         <input
           ref={wyborPliku}
           type="file"
@@ -397,7 +490,9 @@ export function App({
             rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
             obiekty={projekt.objects}
             zaznaczony={rysowanie ? null : (zaznaczony?.id ?? null)}
+            zaznaczoneDodatkowo={rysowanie ? [] : zaznaczone.slice(0, -1).map((o) => o.id)}
             naZaznacz={zaznacz}
+            naUpusc={rysowanie ? undefined : dodajZPalety}
             naOperacje={(op) => void magazyn.getState().wykonaj(op)}
             wymiarOdBoku={rysowanie ? null : bok}
             lancuch={lancuch}
@@ -493,6 +588,24 @@ export function App({
               </p>
             )}
 
+            {pomocOtwarta && <PomocSkrotow naZamknij={() => ustawPomocOtwarta(false)} />}
+
+            {zaznaczone.length > 1 && !rysowanie && (
+              <section
+                aria-label="Zaznaczenie wielu"
+                className="flex flex-wrap items-center justify-between gap-2 rounded border border-fuchsia-200 bg-fuchsia-50 p-3 text-sm"
+              >
+                <span data-testid="liczba-zaznaczonych">
+                  Zaznaczono obiektów: {zaznaczone.length}
+                </span>
+                <span className="flex gap-1">
+                  <Przycisk onClick={kopiuj}>Kopiuj</Przycisk>
+                  <Przycisk onClick={powiel}>Powiel</Przycisk>
+                  <Przycisk onClick={usunZaznaczone}>Usuń zaznaczone</Przycisk>
+                </span>
+              </section>
+            )}
+
             {historiaOtwarta && (
               <HistoriaWersji
                 naPrzywroc={(id) => void przywroc(id)}
@@ -526,6 +639,8 @@ export function App({
                 }}
               />
             )}
+
+            {!rysowanie && <Paleta naDodaj={(typ) => dodajZPalety(typ)} />}
 
             {!rysowanie && (
               <PanelWymiarow

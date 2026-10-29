@@ -33,7 +33,9 @@ import {
   jestBudynkiem,
   maPolozenie,
   srodekObiektu,
+  NAZWA_TYPU,
   type ObiektProstokatny,
+  type TypObiektu,
 } from '@/projekt/obiekty';
 import type { Obiekt, Operacja, StronaSciany, WymiarReczny } from '@/projekt/schemat';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
@@ -60,6 +62,9 @@ import {
   type Przyciagniecie,
 } from './przeciaganie';
 import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
+
+/** Typ MIME elementu palety przeciąganego na rzut (zgodny z src/app/Paleta.tsx). */
+export const TYP_PRZECIAGANIA = 'application/x-planer-typ';
 import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
 
 export interface WlasciwosciRzutu {
@@ -73,8 +78,15 @@ export interface WlasciwosciRzutu {
   /** Obiekty na działce (E2-04) i zaznaczony obiekt. */
   obiekty?: readonly Obiekt[];
   zaznaczony?: string | null;
-  /** Kliknięcie w obiekt (jego id) albo w puste miejsce (null) — poza trybem rysowania. */
-  naZaznacz?: (id: string | null) => void;
+  /** Pozostałe zaznaczone obiekty (E2-09) — podświetlone jak zaznaczony. */
+  zaznaczoneDodatkowo?: readonly string[];
+  /**
+   * Kliknięcie w obiekt (jego id) albo w puste miejsce (null) — poza trybem rysowania;
+   * `przelacz` — z Shiftem (dodanie do zaznaczenia albo usunięcie z niego).
+   */
+  naZaznacz?: (id: string | null, przelacz?: boolean) => void;
+  /** Upuszczenie elementu palety na rzut (E2-09): typ obiektu i punkt w mm. */
+  naUpusc?: (typ: TypObiektu, punkt: Punkt) => void;
   /**
    * Koniec przeciągnięcia lub obrotu obiektu (E2-05): jedna operacja na cały gest. Bez tej
    * funkcji obiektów nie da się przeciągać (widok tylko do oglądania).
@@ -371,11 +383,13 @@ const sciezkaOtwarta = (punkty: readonly Punkt[]) =>
 function Obiekty({
   obiekty,
   zaznaczony,
+  zaznaczoneDodatkowo,
   kamera,
   rozmiar,
 }: {
   obiekty: readonly Obiekt[];
   zaznaczony: string | null;
+  zaznaczoneDodatkowo: readonly string[];
   kamera: Kamera;
   rozmiar: Rozmiar;
 }) {
@@ -406,7 +420,7 @@ function Obiekty({
     <g data-testid="obiekty">
       {rysunki.map(({ o, r }) => {
         const w = WYGLAD[o.type];
-        const wybrany = o.id === zaznaczony;
+        const wybrany = o.id === zaznaczony || zaznaczoneDodatkowo.includes(o.id);
         const obrys = r.obrys ? sciezka(r.obrys, kamera, rozmiar) : '';
         const linia = r.linia
           ? przytnijLamana(r.linia.map(naEkran), widok).map(sciezkaOtwarta).join(' ')
@@ -826,7 +840,9 @@ export function Rzut({
   rysowanie,
   obiekty = [],
   zaznaczony = null,
+  zaznaczoneDodatkowo = [],
   naZaznacz,
+  naUpusc,
   naOperacje,
   wymiarOdBoku = null,
   lancuch = false,
@@ -1198,7 +1214,10 @@ export function Rzut({
     }
     if (rysowanie) rysowanie.naKlik(swiat, e.shiftKey);
     else if (g?.rodzaj !== 'obrot')
-      naZaznacz?.(obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala));
+      naZaznacz?.(
+        obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala),
+        e.shiftKey,
+      );
   };
 
   const naWyjscie = () => rysowanie?.naKursor(null, false);
@@ -1250,6 +1269,20 @@ export function Rzut({
       }}
       onPointerLeave={naWyjscie}
       onKeyDown={naKlawisz}
+      // Upuszczenie elementu palety (E2-09) — obiekt w miejscu upuszczenia.
+      onDragOver={(e) => {
+        if (naUpusc && e.dataTransfer.types.includes(TYP_PRZECIAGANIA)) e.preventDefault();
+      }}
+      onDrop={(e) => {
+        const typ = e.dataTransfer.getData(TYP_PRZECIAGANIA);
+        if (!naUpusc || !kamera || !rozmiar || !(typ in NAZWA_TYPU)) return;
+        e.preventDefault();
+        const r = e.currentTarget.getBoundingClientRect();
+        naUpusc(
+          typ as TypObiektu,
+          ekranNaSwiat(kamera, rozmiar, [e.clientX - r.left, e.clientY - r.top]),
+        );
+      }}
     >
       {rozmiar && kamera && (
         <svg
@@ -1284,6 +1317,7 @@ export function Rzut({
           <Obiekty
             obiekty={obiektyWidoku}
             zaznaczony={zaznaczony}
+            zaznaczoneDodatkowo={zaznaczoneDodatkowo}
             kamera={kamera}
             rozmiar={rozmiar}
           />

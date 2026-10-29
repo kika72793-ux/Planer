@@ -7,12 +7,12 @@ Nowe wpisy dopisujemy **na górze** sekcji „Wpisy”.
 
 Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 
-| Etap                 | Zadania                                                                                                  |
-| -------------------- | -------------------------------------------------------------------------------------------------------- |
-| 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                    |
-| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                    |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ⬜ E2-09 … E2-11 |
-| 3–7                  | ⬜                                                                                                       |
+| Etap                 | Zadania                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                               |
+| 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                               |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · 🟡 E2-09 · ⬜ E2-10 … E2-11 |
+| 3–7                  | ⬜                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -32,6 +32,14 @@ przed publikacją; kod nie zależy od hostingu.
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
 
 ## Wpisy
+
+### 2026-10-29 · E2-09 Biblioteka obiektów i szablony — 🟡 (testy testera i recenzja w toku)
+
+- ADR-019. Operacja zbiorcza `batch` (schemat 6, migracja 5 → 6, wzorzec `30-obiektow` w v5).
+- `src/projekt/schowek.ts`: nowe id, obiekt z palety w punkcie, wklejanie i usuwanie wielu.
+- Paleta obiektów (kliknięcie albo przeciągnięcie na rzut), zaznaczanie wielu (Shift,
+  Ctrl+A), kopiuj/wklej/powiel/usuń (Ctrl+C/V/D, Delete), pomoc „Skróty”.
+- Wymiar ręczny z klawiatury (zamyka otwartą sprawę z E2-07, uwaga 5).
 
 ### 2026-10-28 · E2-08 Edycja otworów — ✅
 

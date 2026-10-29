@@ -308,3 +308,64 @@ describe('zastosuj', () => {
     expect(ProjektSchemat.safeParse(p).success).toBe(true);
   });
 });
+
+describe('operacja zbiorcza batch (E2-09)', () => {
+  const garaz = { ...nowyDom, id: 'garaz-2' };
+  it('kilka operacji — jedna pozycja w historii; kolejne widzą wynik poprzednich', () => {
+    const p = ok(projektDemo(), {
+      type: 'batch',
+      ops: [
+        { type: 'addObject', object: garaz },
+        { type: 'move', id: 'garaz-2', to: [1000, 1000] },
+        { type: 'removeObject', id: 'dom-1' },
+      ],
+    });
+    expect(p.objects.map((o) => o.id)).toEqual(['garaz-2']);
+    expect(p.objects[0]).toMatchObject({ pos: [1000, 1000] });
+    expect(p.history).toHaveLength(1);
+    expect(p.history[0]?.op.type).toBe('batch');
+  });
+
+  it('błąd w środku — projekt bez zmian, komunikat wskazuje operację', () => {
+    const wejscie = projektDemo();
+    const w = zastosuj(
+      wejscie,
+      {
+        type: 'batch',
+        ops: [
+          { type: 'addObject', object: garaz },
+          { type: 'move', id: 'nie-ma', to: [0, 0] },
+        ],
+      },
+      CZAS,
+    );
+    expect(!w.ok && w.blad).toEqual({
+      kod: 'brak-obiektu',
+      komunikaty: ['Operacja 2: Nie ma obiektu „nie-ma”'],
+    });
+    expect(wejscie).toEqual(projektDemo());
+    // Wynik niepoprawny po całości (dwa obiekty o tym samym id) — też odrzucony.
+    const dwa = zastosuj(
+      wejscie,
+      {
+        type: 'batch',
+        ops: [
+          { type: 'addObject', object: garaz },
+          { type: 'addObject', object: garaz },
+        ],
+      },
+      CZAS,
+    );
+    expect(!dwa.ok && dwa.blad.kod).toBe('obiekt-istnieje');
+  });
+
+  it('pusta i zagnieżdżona — odrzucone przez schemat', () => {
+    expect(zastosuj(projektDemo(), { type: 'batch', ops: [] }, CZAS).ok).toBe(false);
+    const zagniezdzona = {
+      type: 'batch',
+      ops: [{ type: 'batch', ops: [{ type: 'removeObject', id: 'dom-1' }] }],
+    };
+    const w = zastosuj(projektDemo(), zagniezdzona, CZAS);
+    expect(!w.ok && w.blad.kod).toBe('niepoprawna-operacja');
+  });
+});

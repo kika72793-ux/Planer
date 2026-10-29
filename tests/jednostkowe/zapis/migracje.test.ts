@@ -16,7 +16,7 @@ describe('migruj', () => {
   it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → 3 → 4 daje projekt demo', () => {
     const w = migruj(staryPlik());
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([0, 1, 2, 3, 4]);
+    expect(w.wartosc.zastosowane).toEqual([0, 1, 2, 3, 4, 5]);
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
   });
 
@@ -127,11 +127,17 @@ describe('migruj', () => {
     expect(m(v3)).toEqual({ ...v3, schemaVersion: 4 });
   });
 
+  it('wersja 5 → 6 zmienia tylko numer wersji', () => {
+    const m = MIGRACJE[5];
+    if (!m) throw new Error('brak migracji 5');
+    expect(m({ ...projektDemo(), schemaVersion: 5 })).toEqual(projektDemo());
+  });
+
   it('wersja 4 → 5 dodaje pustą listę wymiarów ręcznych', () => {
     const m = MIGRACJE[4];
     if (!m) throw new Error('brak migracji 4');
     const { dimensions: _, ...bezWymiarow } = projektDemo();
-    expect(m({ ...bezWymiarow, schemaVersion: 4 })).toEqual(projektDemo());
+    expect(m({ ...bezWymiarow, schemaVersion: 4 })).toEqual({ ...projektDemo(), schemaVersion: 5 });
     expect(m({ schemaVersion: 4, dimensions: [{ id: 'w' }] }).dimensions).toEqual([]);
   });
 

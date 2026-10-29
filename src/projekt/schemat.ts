@@ -27,9 +27,10 @@ z.config(z.locales.pl());
  *   dachowe (`windows`) — E2-02, ADR-013;
  * - 4 — pozostałe obiekty (garaż, budynek gospodarczy, wiata, altana, taras, podjazd, miejsce
  *   postojowe, szambo, studnia, ogrodzenie) i ich operacje — E2-03, ADR-014;
- * - 5 — wymiary dodane ręcznie (`dimensions`) i ich operacje — E2-07, ADR-017.
+ * - 5 — wymiary dodane ręcznie (`dimensions`) i ich operacje — E2-07, ADR-017;
+ * - 6 — operacja zbiorcza `batch` w historii — E2-09, ADR-019.
  */
-export const WERSJA_SCHEMATU = 5;
+export const WERSJA_SCHEMATU = 6;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -434,7 +435,8 @@ export const WymiarRecznySchemat = z
   });
 
 /** Operacje zmieniające projekt — jedyna droga zmiany danych (ADR-005). */
-export const OperacjaSchemat = z.discriminatedUnion('type', [
+/** Operacje pojedyncze (wszystko poza `batch`). */
+const OPERACJE_POJEDYNCZE = [
   ObiektIdSchemat.extend({ type: z.literal('move'), to: PunktSchemat }),
   ObiektIdSchemat.extend({ type: z.literal('rotate'), rot: kat }),
   ObiektIdSchemat.extend({ type: z.literal('resize'), size: z.tuple([mmDodatnie, mmDodatnie]) }),
@@ -493,6 +495,21 @@ export const OperacjaSchemat = z.discriminatedUnion('type', [
       .partial()
       .refine((a) => Object.keys(a).length > 0, 'Podaj co najmniej jeden atrybut'),
   }),
+] as const;
+
+export const OperacjaPojedynczaSchemat = z.discriminatedUnion('type', [...OPERACJE_POJEDYNCZE]);
+
+export const OperacjaSchemat = z.discriminatedUnion('type', [
+  ...OPERACJE_POJEDYNCZE,
+  /**
+   * Kilka operacji jako jedna zmiana (E2-09, ADR-019): wykonywane po kolei, walidacja wyniku
+   * po wszystkich, jedna pozycja w historii — „cofnij” cofa całość (np. usunięcie albo
+   * wklejenie kilku obiektów). Bez zagnieżdżania.
+   */
+  z.strictObject({
+    type: z.literal('batch'),
+    ops: z.array(OperacjaPojedynczaSchemat).min(1).max(1000),
+  }),
 ]);
 
 export const WpisHistoriiSchemat = z.strictObject({
@@ -545,6 +562,7 @@ export type WymiarReczny = z.infer<typeof WymiarRecznySchemat>;
 export type Obiekt = z.infer<typeof ObiektSchemat>;
 export type Dzialka = z.infer<typeof DzialkaSchemat>;
 export type Operacja = z.infer<typeof OperacjaSchemat>;
+export type OperacjaPojedyncza = z.infer<typeof OperacjaPojedynczaSchemat>;
 export type WpisHistorii = z.infer<typeof WpisHistoriiSchemat>;
 export type Projekt = z.infer<typeof ProjektSchemat>;
 

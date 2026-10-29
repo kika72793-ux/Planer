@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "demo",
+    "boundary": [
+      [0, 0],
+      [40000, 0],
+      [40000, 60000],
+      [0, 60000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "house-1",
+      "type": "house",
+      "pos": [1500, 1500],
+      "rot": 0,
+      "size": [8000, 8000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "garage-2",
+      "type": "garage",
+      "pos": [9300, 1800],
+      "rot": 0,
+      "size": [3000, 6000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "outbuilding-3",
+      "type": "outbuilding",
+      "pos": [17100, 2100],
+      "rot": 0,
+      "size": [3000, 4000],
+      "height": 2500,
+      "roof": {
+        "type": "shed",
+        "fall": "N",
+        "pitch": 1000,
+        "overhang": 200,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "carport-4",
+      "type": "carport",
+      "pos": [24900, 1500],
+      "rot": 6000,
+      "size": [3000, 5000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "parking": true
+    },
+    {
+      "id": "gazebo-5",
+      "type": "gazebo",
+      "pos": [32700, 1800],
+      "rot": 0,
+      "size": [3000, 3000],
+      "height": 2500,
+      "roof": {
+        "type": "hip",
+        "pitch": 3000,
+        "overhang": 200,
+        "windows": []
+      }
+    },
+    {
+      "id": "terrace-6",
+      "type": "terrace",
+      "pos": [1900, 11000],
+      "rot": 0,
+      "size": [4000, 3000],
+      "elevation": 0
+    },
+    {
+      "id": "driveway-7",
+      "type": "driveway",
+      "pos": [9700, 11300],
+      "rot": 0,
+      "size": [3000, 6000]
+    },
+    {
+      "id": "parking-8",
+      "type": "parking",
+      "pos": [17500, 11600],
+      "rot": 0,
+      "size": [2500, 5000]
+    },
+    {
+      "id": "septic-9",
+      "type": "septic",
+      "pos": [25300, 11000],
+      "rot": 0,
+      "size": [2000, 3000],
+      "kind": "tank",
+      "capacity": 10000,
+      "shape": "rect"
+    },
+    {
+      "id": "well-10",
+      "type": "well",
+      "pos": [33100, 11300],
+      "rot": 0,
+      "size": [1000, 1000],
+      "kind": "drilled"
+    },
+    {
+      "id": "house-11",
+      "type": "house",
+      "pos": [1500, 20500],
+      "rot": 4500,
+      "size": [8000, 8000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "garage-12",
+      "type": "garage",
+      "pos": [9300, 20800],
+      "rot": 0,
+      "size": [3000, 6000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "outbuilding-13",
+      "type": "outbuilding",
+      "pos": [17100, 21100],
+      "rot": 0,
+      "size": [3000, 4000],
+      "height": 2500,
+      "roof": {
+        "type": "shed",
+        "fall": "N",
+        "pitch": 1000,
+        "overhang": 200,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "carport-14",
+      "type": "carport",
+      "pos": [24900, 20500],
+      "rot": 0,
+      "size": [3000, 5000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "parking": true
+    },
+    {
+      "id": "gazebo-15",
+      "type": "gazebo",
+      "pos": [32700, 20800],
+      "rot": 0,
+      "size": [3000, 3000],
+      "height": 2500,
+      "roof": {
+        "type": "hip",
+        "pitch": 3000,
+        "overhang": 200,
+        "windows": []
+      }
+    },
+    {
+      "id": "terrace-16",
+      "type": "terrace",
+      "pos": [1900, 30000],
+      "rot": 0,
+      "size": [4000, 3000],
+      "elevation": 0
+    },
+    {
+      "id": "driveway-17",
+      "type": "driveway",
+      "pos": [9700, 30300],
+      "rot": 0,
+      "size": [3000, 6000]
+    },
+    {
+      "id": "parking-18",
+      "type": "parking",
+      "pos": [17500, 30600],
+      "rot": 3000,
+      "size": [2500, 5000]
+    },
+    {
+      "id": "septic-19",
+      "type": "septic",
+      "pos": [25300, 30000],
+      "rot": 0,
+      "size": [2000, 3000],
+      "kind": "tank",
+      "capacity": 10000,
+      "shape": "rect"
+    },
+    {
+      "id": "well-20",
+      "type": "well",
+      "pos": [33100, 30300],
+      "rot": 0,
+      "size": [1000, 1000],
+      "kind": "drilled"
+    },
+    {
+      "id": "house-21",
+      "type": "house",
+      "pos": [1500, 39500],
+      "rot": 0,
+      "size": [8000, 8000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "garage-22",
+      "type": "garage",
+      "pos": [9300, 39800],
+      "rot": 0,
+      "size": [3000, 6000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "outbuilding-23",
+      "type": "outbuilding",
+      "pos": [17100, 40100],
+      "rot": 0,
+      "size": [3000, 4000],
+      "height": 2500,
+      "roof": {
+        "type": "shed",
+        "fall": "N",
+        "pitch": 1000,
+        "overhang": 200,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "carport-24",
+      "type": "carport",
+      "pos": [24900, 39500],
+      "rot": 0,
+      "size": [3000, 5000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "parking": true
+    },
+    {
+      "id": "gazebo-25",
+      "type": "gazebo",
+      "pos": [32700, 39800],
+      "rot": 1500,
+      "size": [3000, 3000],
+      "height": 2500,
+      "roof": {
+        "type": "hip",
+        "pitch": 3000,
+        "overhang": 200,
+        "windows": []
+      }
+    },
+    {
+      "id": "terrace-26",
+      "type": "terrace",
+      "pos": [1900, 49000],
+      "rot": 0,
+      "size": [4000, 3000],
+      "elevation": 0
+    },
+    {
+      "id": "driveway-27",
+      "type": "driveway",
+      "pos": [9700, 49300],
+      "rot": 0,
+      "size": [3000, 6000]
+    },
+    {
+      "id": "parking-28",
+      "type": "parking",
+      "pos": [17500, 49600],
+      "rot": 0,
+      "size": [2500, 5000]
+    },
+    {
+      "id": "septic-29",
+      "type": "septic",
+      "pos": [25300, 49000],
+      "rot": 0,
+      "size": [2000, 3000],
+      "kind": "tank",
+      "capacity": 10000,
+      "shape": "rect"
+    },
+    {
+      "id": "well-30",
+      "type": "well",
+      "pos": [33100, 49300],
+      "rot": 0,
+      "size": [1000, 1000],
+      "kind": "drilled"
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

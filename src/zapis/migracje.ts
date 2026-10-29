@@ -162,12 +162,22 @@ function z4na5(dane: Dane): Dane {
   return { ...dane, schemaVersion: 5, dimensions: [] };
 }
 
+/**
+ * Wersja 5 → 6 (ADR-019): w historii może wystąpić operacja zbiorcza `batch`. Plik wersji 5
+ * jest poprawnym plikiem wersji 6 — zmienia się tylko numer (starsza aplikacja zgłosi
+ * „nowsza-wersja” zamiast odrzucić plik z nieznaną operacją jako uszkodzony).
+ */
+function z5na6(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 6 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
   2: z2na3,
   3: z3na4,
   4: z4na5,
+  5: z5na6,
 };
 
 export interface WynikMigracji {

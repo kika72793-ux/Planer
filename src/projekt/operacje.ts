@@ -1,4 +1,4 @@
-import { enablePatches, produceWithPatches, type Draft, type Patch } from 'immer';
+import { current, enablePatches, produceWithPatches, type Draft, type Patch } from 'immer';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import {
   opiszBledy,
@@ -6,6 +6,7 @@ import {
   ProjektSchemat,
   type Obiekt,
   type Operacja,
+  type OperacjaPojedyncza,
   type Projekt,
 } from './schemat';
 import {
@@ -43,7 +44,7 @@ export interface Zmiana {
 }
 
 /** Sprawdza, czy operacja ma do czego się odnieść — przed zmianą, z czytelnym komunikatem. */
-function sprawdzOdniesienia(projekt: Projekt, op: Operacja): BladOperacji | null {
+function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOperacji | null {
   const obiekt = (id: string) => projekt.objects.find((o) => o.id === id);
   switch (op.type) {
     case 'addObject':
@@ -179,7 +180,7 @@ function znajdzZ<T extends Obiekt>(
 
 const jestOgrodzeniem = (o: Obiekt): o is ObiektTypu<'fence'> => o.type === 'fence';
 
-function wykonajNaSzkicu(draft: Draft<Projekt>, op: Operacja): void {
+function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
   switch (op.type) {
     case 'move':
       znajdzZ(draft, op.id, maPolozenie).pos = op.to;
@@ -298,13 +299,29 @@ export function zastosuj(
     return porazka({ kod: 'niepoprawna-operacja', komunikaty: opiszBledy(parsowanie.error) });
   }
   const op = parsowanie.data;
-  const odniesienia = sprawdzOdniesienia(projekt, op);
-  if (odniesienia) return porazka(odniesienia);
+  const pojedyncze = op.type === 'batch' ? op.ops : [op];
+  if (op.type !== 'batch') {
+    const odniesienia = sprawdzOdniesienia(projekt, op);
+    if (odniesienia) return porazka(odniesienia);
+  }
 
+  let bladPodczas: BladOperacji | null = null;
   const [nowy, latki, latkiOdwrotne] = produceWithPatches(projekt, (draft) => {
-    wykonajNaSzkicu(draft, op);
+    for (const [i, p] of pojedyncze.entries()) {
+      // W operacji zbiorczej odniesienia sprawdzamy na stanie po poprzednich operacjach.
+      const odniesienia = op.type === 'batch' ? sprawdzOdniesienia(current(draft), p) : null;
+      if (odniesienia) {
+        bladPodczas = {
+          ...odniesienia,
+          komunikaty: odniesienia.komunikaty.map((k) => `Operacja ${i + 1}: ${k}`),
+        };
+        return;
+      }
+      wykonajNaSzkicu(draft, p);
+    }
     draft.history.push({ op, time: czas.toISOString() });
   });
+  if (bladPodczas) return porazka(bladPodczas);
 
   const walidacja = ProjektSchemat.safeParse(nowy);
   if (!walidacja.success) {
