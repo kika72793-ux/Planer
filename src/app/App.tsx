@@ -628,7 +628,11 @@ export function App({
             className="relative min-h-[40vh] flex-1 lg:min-h-0"
           >
             <div className="absolute inset-0">
-              <Widok3D projekt={projekt} kluczDopasowania={numerWczytania} />
+              <Widok3D
+                projekt={projekt}
+                kluczDopasowania={numerWczytania}
+                widoczny={widokEfektywny !== '2d'}
+              />
             </div>
           </div>
         )}

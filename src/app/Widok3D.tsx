@@ -15,6 +15,8 @@ const sceny = new Map<number, ReturnType<typeof lazy<ComponentType<ScenaProps>>>
 interface ScenaProps {
   projekt: Projekt;
   kluczDopasowania: number;
+  /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
+  widoczny?: boolean;
 }
 
 let adresKawalka: string | null = null;
@@ -99,9 +101,11 @@ class GranicaBledu extends Component<
 export function Widok3D({
   projekt,
   kluczDopasowania,
+  widoczny = true,
 }: {
   projekt: Projekt;
   kluczDopasowania: number;
+  widoczny?: boolean;
 }) {
   const [proba, ustawProbe] = useState(0);
   return (
@@ -113,7 +117,7 @@ export function Widok3D({
           </p>
         }
       >
-        {createElement(sceneDlaProby(proba), { projekt, kluczDopasowania })}
+        {createElement(sceneDlaProby(proba), { projekt, kluczDopasowania, widoczny })}
       </Suspense>
     </GranicaBledu>
   );

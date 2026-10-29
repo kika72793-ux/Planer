@@ -76,6 +76,13 @@ export const SKROTY: readonly [string, string][] = [
   ['Strzałki (rzut)', 'przesuń widok'],
   ['+ / − (rzut)', 'przybliż / oddal'],
   ['0 (rzut)', 'dopasuj widok'],
+  ['W / S, ↑ / ↓ (spacer 3D)', 'idź naprzód / wstecz'],
+  ['A / D (spacer 3D)', 'krok w lewo / w prawo'],
+  ['← / → (spacer 3D)', 'obróć się w lewo / w prawo'],
+  ['Shift (spacer 3D)', 'idź szybciej (bieg)'],
+  ['Przeciąganie myszą, kliknięcie sceny (spacer 3D)', 'rozglądaj się'],
+  ['Joystick, przeciąganie palcem (spacer 3D, telefon)', 'ruch lewym kciukiem, rozglądanie prawym'],
+  ['Esc (spacer 3D)', 'zakończ spacer'],
 ];
 
 export function PomocSkrotow({ id, naZamknij }: { id: string; naZamknij: () => void }) {
