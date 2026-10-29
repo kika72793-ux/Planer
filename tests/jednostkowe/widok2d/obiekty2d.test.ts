@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
 import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
 import type { Obiekt } from '@/projekt/schemat';
-import { obiektPodPunktem, punktNaLinii, rysunekObiektu, WYGLAD } from '@/widok2d/obiekty2d';
+import type { Budynek } from '@/projekt/obiekty';
+import { scianyDomu } from '@/projekt/sciany';
+import {
+  obiektPodPunktem,
+  punktNaLinii,
+  rysunekObiektu,
+  scianaPodPunktem,
+  WYGLAD,
+} from '@/widok2d/obiekty2d';
 
 const dom = projektDemo().objects[0] as Obiekt;
 
@@ -147,4 +155,30 @@ describe('obiektPodPunktem (zaznaczanie kliknięciem)', () => {
     expect(obiektPodPunktem([obrocony], [-4000, 1000], 0)).toBe('m');
     expect(obiektPodPunktem([obrocony], [1000, 4000], 0)).toBeNull();
   });
+});
+
+// Recenzja E2-08 (uwaga 7): trafienie w ścianę budynku, także obróconego.
+describe('scianaPodPunktem', () => {
+  it('dom bez obrotu: ściana S, t od narożnika o mniejszej współrzędnej', () => {
+    expect(scianaPodPunktem(dom as Budynek, [7400, 11_995], 10)).toEqual({ strona: 'S', t: 2000 });
+    expect(scianaPodPunktem(dom as Budynek, [10_000, 17_000], 10)).toBeNull();
+  });
+
+  it.each([3000, 9000, 18_000, 27_000])(
+    'obrót %d: punkt na ścianie E, 2,5 m od jej początku',
+    (rot) => {
+      const b = { ...obiektDomyslny('garage', 'g', [1000, 2000]), rot };
+      const e = scianyDomu(b).find((s) => s.strona === 'E');
+      if (!e) throw new Error('brak ściany E');
+      const u = [(e.do[0] - e.od[0]) / e.dlugosc, (e.do[1] - e.od[1]) / e.dlugosc];
+      // 2500 mm wzdłuż ściany, 3 mm na zewnątrz (wzdłuż normalnej).
+      const p: [number, number] = [
+        e.od[0] + (u[0] ?? 0) * 2500 + e.normalna[0] * 3,
+        e.od[1] + (u[1] ?? 0) * 2500 + e.normalna[1] * 3,
+      ];
+      const w = scianaPodPunktem(b, p, 10);
+      expect(w?.strona).toBe('E');
+      expect(w?.t).toBeCloseTo(2500, 6);
+    },
+  );
 });

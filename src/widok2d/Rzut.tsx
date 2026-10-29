@@ -36,12 +36,12 @@ import {
   type ObiektProstokatny,
 } from '@/projekt/obiekty';
 import type { Obiekt, Operacja, StronaSciany, WymiarReczny } from '@/projekt/schemat';
-import { scianyDomu } from '@/projekt/sciany';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
 import { formatujKat, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
 import {
   obiektPodPunktem,
   rysunekObiektu,
+  scianaPodPunktem,
   WYGLAD,
   type OdcinekRysunku,
   type RysunekObiektu,
@@ -95,7 +95,7 @@ export interface WlasciwosciRzutu {
    * Dodawanie otworu kliknięciem w ścianę zaznaczonego budynku (E2-08): strona ściany
    * i odległość klikniętego miejsca od jej początku (mm).
    */
-  dodawanieOtworu?: { naKlik: (strona: StronaSciany, t: number) => void } | null;
+  dodawanieOtworu?: { naKlik: (strona: StronaSciany | null, t: number) => void } | null;
 }
 
 /** Promień przyciągania do narożników i krawędzi (px ekranu). */
@@ -1174,25 +1174,15 @@ export function Rzut({
     }
     const swiat = ekranNaSwiat(kamera, rozmiar, gest.p);
     if (dodawanieOtworu) {
-      // Ściana zaznaczonego budynku najbliżej kliknięcia (w promieniu przyciągania).
+      // Ściana zaznaczonego budynku najbliżej kliknięcia (w promieniu przyciągania); kliknięcie
+      // dalej od ścian — informacja zamiast cichego braku reakcji.
       if (zaznaczonyObiekt && jestBudynkiem(zaznaczonyObiekt)) {
-        const tol = TOLERANCJA_PRZYCIAGANIA / kamera.skala;
-        let trafiona: { strona: StronaSciany; t: number; d: number } | null = null;
-        for (const s of scianyDomu(zaznaczonyObiekt)) {
-          const dx = s.do[0] - s.od[0];
-          const dy = s.do[1] - s.od[1];
-          const u = Math.max(
-            0,
-            Math.min(
-              1,
-              ((swiat[0] - s.od[0]) * dx + (swiat[1] - s.od[1]) * dy) / (dx * dx + dy * dy),
-            ),
-          );
-          const d = Math.hypot(s.od[0] + dx * u - swiat[0], s.od[1] + dy * u - swiat[1]);
-          if (d <= tol && (!trafiona || d < trafiona.d))
-            trafiona = { strona: s.strona, t: u * s.dlugosc, d };
-        }
-        if (trafiona) dodawanieOtworu.naKlik(trafiona.strona, trafiona.t);
+        const trafiona = scianaPodPunktem(
+          zaznaczonyObiekt,
+          swiat,
+          TOLERANCJA_PRZYCIAGANIA / kamera.skala,
+        );
+        dodawanieOtworu.naKlik(trafiona?.strona ?? null, trafiona?.t ?? 0);
       }
       return;
     }

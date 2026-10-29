@@ -177,6 +177,17 @@ export function App({
   const [dodawanieWymiaru, ustawDodawanieWymiaru] = useState(false);
   /** Dodawanie okna/drzwi kliknięciem w ścianę zaznaczonego budynku (E2-08). */
   const [dodawanieOtworu, ustawDodawanieOtworu] = useState<RodzajOtworu | null>(null);
+  // Tryby klikania na rzucie wykluczają się — włączenie jednego wyłącza drugi.
+  const wlaczDodawanieWymiaru = (wl: boolean) => {
+    ustawDodawanieWymiaru(wl);
+    if (wl) ustawDodawanieOtworu(null);
+  };
+  const wlaczDodawanieOtworu = (r: RodzajOtworu | null) => {
+    ustawDodawanieOtworu(r);
+    if (r) ustawDodawanieWymiaru(false);
+  };
+  // Zaznaczony obiekt zniknął (cofnięcie, usunięcie) — tryb dodawania otworu też się kończy.
+  if (!zaznaczony && dodawanieOtworu) ustawDodawanieOtworu(null);
   /** Bok granicy w polu „odległość od granicy” (null — najbliższy zaznaczonemu obiektowi). */
   const [bokOdleglosci, ustawBokOdleglosci] = useState<number | null>(null);
   const bok =
@@ -410,6 +421,10 @@ export function App({
               dodawanieOtworu && zaznaczony && jestBudynkiem(zaznaczony) && !rysowanie
                 ? {
                     naKlik: (strona, t) => {
+                      if (!strona) {
+                        ustawKomunikat({ rodzaj: 'info', tresc: 'Kliknij bliżej ściany budynku' });
+                        return;
+                      }
                       const op = operacjaDodajOtwor(zaznaczony, strona, dodawanieOtworu, t);
                       // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie; na telefonie
                       // panel bywa zwinięty (rzut potrzebny do klikania), więc go rozwijamy.
@@ -494,7 +509,7 @@ export function App({
                 lancuch={lancuch}
                 naLancuch={ustawLancuch}
                 dodawanieOtworu={dodawanieOtworu}
-                naDodawanieOtworu={ustawDodawanieOtworu}
+                naDodawanieOtworu={wlaczDodawanieOtworu}
                 naOdznacz={() => zaznacz(null)}
               />
             )}
@@ -516,7 +531,7 @@ export function App({
               <PanelWymiarow
                 wymiary={projekt.dimensions}
                 dodawanie={dodawanieWymiaru}
-                naDodawanie={ustawDodawanieWymiaru}
+                naDodawanie={wlaczDodawanieWymiaru}
               />
             )}
 

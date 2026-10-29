@@ -40,6 +40,8 @@ export function PanelOtworow({
     const w = 'ok' in op ? op : { ok: true as const, wartosc: op };
     if (!w.ok) return w.blad;
     const wynik = magazyn.getState().sprobuj(w.wartosc);
+    // Udana zmiana budynku — wcześniejsze komunikaty o braku miejsca są nieaktualne.
+    if (wynik.ok) ustawBledy({});
     return wynik.ok ? null : opisBledu(wynik.blad);
   };
   const sciany = scianyDomu(budynek);
@@ -176,12 +178,13 @@ function WierszOtworu({
         naZatwierdz={(width) => naZmien({ width })}
       />
       <PoleDlugosci
-        etykieta={`${otwor.id}: wysokość`}
+        // Plik z zewnątrz może nie podawać wysokości/parapetu — mówimy to wprost, zamiast „0”.
+        etykieta={`${otwor.id}: wysokość${otwor.height === undefined ? ' (nie podano)' : ''}`}
         wartosc={otwor.height ?? 0}
         naZatwierdz={(height) => (height <= 0 ? 'Wysokość musi być dodatnia' : naZmien({ height }))}
       />
       <PoleDlugosci
-        etykieta={`${otwor.id}: parapet`}
+        etykieta={`${otwor.id}: parapet${otwor.sill === undefined ? ' (nie podano)' : ''}`}
         wartosc={otwor.sill ?? 0}
         naZatwierdz={(sill) => naZmien({ sill })}
       />

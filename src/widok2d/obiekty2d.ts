@@ -171,3 +171,31 @@ export function obiektPodPunktem(
   }
   return null;
 }
+
+/**
+ * Ściana budynku pod punktem (mm świata) w promieniu `tolerancja` (E2-08): strona i odległość
+ * rzutu punktu od początku ściany wzdłuż niej (jak `at` otworu — ADR-012); null — za daleko.
+ */
+export function scianaPodPunktem(
+  b: Parameters<typeof scianyDomu>[0],
+  p: Punkt,
+  tolerancja: number,
+): { strona: ReturnType<typeof scianyDomu>[number]['strona']; t: number } | null {
+  let trafiona: {
+    strona: ReturnType<typeof scianyDomu>[number]['strona'];
+    t: number;
+    d: number;
+  } | null = null;
+  for (const s of scianyDomu(b)) {
+    const dx = s.do[0] - s.od[0];
+    const dy = s.do[1] - s.od[1];
+    const u = Math.max(
+      0,
+      Math.min(1, ((p[0] - s.od[0]) * dx + (p[1] - s.od[1]) * dy) / (dx * dx + dy * dy)),
+    );
+    const d = Math.hypot(s.od[0] + dx * u - p[0], s.od[1] + dy * u - p[1]);
+    if (d <= tolerancja && (!trafiona || d < trafiona.d))
+      trafiona = { strona: s.strona, t: u * s.dlugosc, d };
+  }
+  return trafiona && { strona: trafiona.strona, t: trafiona.t };
+}

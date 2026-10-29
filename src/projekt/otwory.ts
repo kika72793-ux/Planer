@@ -1,5 +1,5 @@
 import { azymut, kierunek, przymiotnikKierunku } from '@/geometria/kierunki';
-import type { Mm, SetneStopnia } from '@/wspolne/jednostki';
+import { formatujM, type Mm, type SetneStopnia } from '@/wspolne/jednostki';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import type { Budynek } from './obiekty';
 import type { Operacja, Otwor, StronaSciany } from './schemat';
@@ -75,7 +75,7 @@ export function operacjaDodajOtwor(
   const d = DOMYSLNY_OTWOR[rodzaj];
   if ((d.sill ?? 0) + (d.height ?? 0) > b.height) {
     return porazka(
-      `Ściana ma ${b.height / 1000} m — za niska na ${rodzaj === 'door' ? 'drzwi' : 'okno'} domyślne`,
+      `Ściana ma ${formatujM(b.height)} — za niska na ${rodzaj === 'door' ? 'drzwi' : 'okno'} domyślne`,
     );
   }
   const at = wolneMiejsce(b, strona, d.width, srodek);

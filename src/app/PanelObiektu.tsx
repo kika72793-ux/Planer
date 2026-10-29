@@ -197,6 +197,8 @@ export function PanelObiektu({
 
       {jestBudynkiem(obiekt) && (
         <PanelOtworow
+          // Inny budynek — nowy stan komunikatów (bez alertów dotyczących poprzedniego).
+          key={obiekt.id}
           budynek={obiekt}
           north={dzialka.north}
           dodawanieKliknieciem={dodawanieOtworu}

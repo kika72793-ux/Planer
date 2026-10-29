@@ -326,3 +326,32 @@ test('zmiana zaznaczenia kończy tryb dodawania kliknięciem', async ({ page }) 
     'false',
   );
 });
+
+// Recenzja E2-08 (uwagi 1–2): tryby klikania wykluczają się; komunikaty nie przechodzą na inny budynek.
+test('„Dodaj wymiar” i „Okno kliknięciem” nie są włączone naraz', async ({ page }) => {
+  const wymiar = page.getByRole('button', { name: 'Dodaj wymiar' });
+  const okno = panel(page).getByRole('button', { name: 'Okno kliknięciem' });
+  await okno.click();
+  await wymiar.click();
+  await expect(wymiar).toHaveAttribute('aria-pressed', 'true');
+  await expect(okno).toHaveAttribute('aria-pressed', 'false');
+  await okno.click();
+  await expect(okno).toHaveAttribute('aria-pressed', 'true');
+  await expect(wymiar).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('komunikat o braku miejsca znika po zmianie budynku i po udanej zmianie', async ({ page }) => {
+  const dodaj = panel(page).getByRole('button', { name: /^Dodaj okno — ściana S/ });
+  for (let i = 0; i < 9; i++) await dodaj.click();
+  const alertS = page.getByTestId('sciana-S').getByRole('alert');
+  await expect(alertS).toContainText('nie ma miejsca');
+  // Udana zmiana (usunięcie okna) czyści komunikat.
+  await panel(page).getByRole('button', { name: 'Usuń okno-1' }).click();
+  await expect(alertS).toHaveCount(0);
+  for (let i = 0; i < 2; i++) await dodaj.click();
+  await expect(alertS).toContainText('nie ma miejsca');
+  // Inny obiekt i powrót do domu — bez starego komunikatu.
+  await page.getByRole('button', { name: 'Odznacz' }).click();
+  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await expect(page.getByTestId('sciana-S').getByRole('alert')).toHaveCount(0);
+});

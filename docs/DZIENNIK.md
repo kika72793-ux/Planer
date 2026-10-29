@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | -------------------------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                    |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                    |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · 🟡 E2-08 · ⬜ E2-09 … E2-11 |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ⬜ E2-09 … E2-11 |
 | 3–7                  | ⬜                                                                                                       |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -33,7 +33,24 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
-### 2026-10-28 · E2-08 Edycja otworów — 🟡 (testy testera i recenzja w toku)
+### 2026-10-28 · E2-08 Edycja otworów — ✅
+
+Testy agenta `tester`: e2e kryterium (flaga „bez otworów” na rzucie, w panelu i w pliku),
+dodawanie z panelu i kliknięciem, edycja pól w mm, odrzucenia, brak miejsca; własności
+fast-check. Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                   | Stan                                                            |
+| --------- | ------------------------------------------------------- | --------------------------------------------------------------- |
+| 1 (ważna) | „Dodaj wymiar” i „Okno kliknięciem” włączone naraz      | ✅ tryby się wykluczają; e2e                                    |
+| 2 (ważna) | Komunikaty o braku miejsca zostawały po zmianie budynku | ✅ `key` panelu, czyszczenie po udanej zmianie; e2e             |
+| 3         | „2.5 m” z kropką w komunikacie                          | ✅ `formatujM`                                                  |
+| 4         | Brak wysokości/parapetu pokazywany jako „0,00 m”        | ✅ etykieta „(nie podano)”                                      |
+| 5         | Kliknięcie daleko od ściany — brak informacji           | ✅ „Kliknij bliżej ściany budynku”                              |
+| 6         | Zmiana okno → drzwi zostawia id „okno-N”                | bez zmian (kosmetyka; id nie jest widoczne poza etykietami pól) |
+| 7         | Trafienie w ścianę obróconego budynku bez testu         | ✅ funkcja czysta `scianaPodPunktem` + testy dla 4 obrotów      |
+| 8         | Tryb otworu zostawał po zniknięciu zaznaczenia          | ✅ czyszczony razem z zaznaczeniem                              |
+
+Pozostałe z wpisu:
 
 - ADR-018. `src/projekt/otwory.ts`: wartości domyślne, wolne miejsce, operacje dodania,
   zmiany i usunięcia, nazwa ściany z kierunkiem geograficznym.
