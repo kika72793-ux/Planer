@@ -234,6 +234,11 @@ rozjechać się z obrysem, a zmiana rozmiaru czy obrót nie wymagają poprawiani
 zamieni S/E/N/W prostokąta na numery 0–3 w tej samej kolejności. Do tego czasu API
 `scianyDomu` jest jedynym miejscem, z którego widoki i reguły czytają ściany.
 
+**Zrealizowane w ADR-020 (schemat 7):** ściany numerowane bokami obrysu 0…n−1, `at` od
+początku boku w obiegu przeciwnym do ruchu wskazówek zegara — dla N i W zmienia się
+kierunek pomiaru (migracja przelicza `at`). Punkty o S/E/N/W i `at` „od mniejszej
+współrzędnej” powyżej dotyczą schematów 1–6.
+
 ## ADR-013 Dach: typy, kalenica, okap i okna dachowe
 
 **Data:** 2026-10-28 · **Status:** przyjęta
@@ -265,6 +270,8 @@ zamieni S/E/N/W prostokąta na numery 0–3 w tej samej kolejności. Do tego cza
 - Okna dachowe zmienia na razie `setRoof` (cały dach); osobne operacje dla okien rozstrzygnie
   E2-08.
 - Wysokość kalenicy i bryła dachu (3D) wynikają z `pitch` i połaci — liczone w etapie 3.
+- **Od schematu 7 (ADR-020):** `fall` to numer boku rzutu (S/E/N/W → 0–3); budynek
+  z obrysem wielokątnym może mieć tylko dach płaski albo jednospadowy.
 
 Odrzucone: kalenica jako dowolny kąt (komplikuje połacie bez potrzeby — dom obraca się
 `rot`); osobne pole kierunku kalenicy dla `hip` (prowadzi do niepoprawnych kombinacji).
@@ -419,3 +426,110 @@ się do kierunku najbliższego boku granicy (bok obiektu równoległy lub prosto
 - **Pomoc**: przycisk „Skróty” w pasku pokazuje wszystkie skróty klawiaturowe.
 - **Wymiar ręczny z klawiatury**: pola „Punkt A/B (x;y)” w sekcji „Wymiary” (zamyka otwartą
   sprawę z E2-07).
+
+## ADR-020 Obrys budynku wielokątny i numerowane ściany
+
+**Data:** 2026-10-29 · **Status:** przyjęta (E2-11; zastępuje część ADR-012 i ADR-013)
+
+**Reprezentacja (schemat 7).** Budynek ze ścianami (`house`, `garage`, `outbuilding`) ma
+opcjonalne `outline: [Mm, Mm][]` — wierzchołki w układzie lokalnym budynku (jak `pos`/`rot`,
+ADR-004). Brak `outline` = prostokąt `size` (wierzchołki (0,0), (w,0), (w,d), (0,d)).
+Wiata, altana i pozostałe obiekty obrysu nie dostają (później, gdy będzie potrzeba).
+
+- `size` zostaje obowiązkowe: przy `outline` to **obwiednia** obrysu (`[max x, max y]`),
+  zapisana i sprawdzana przez schemat — dzięki temu `pos`, środek, uchwyt obrotu, schowek
+  i wartości domyślne działają bez zmian. Operacja `resize` budynku z `outline` jest
+  odrzucana (`niepoprawna-operacja`: „ma obrys wielokątny — zmień wymiary kształtu”).
+- **Walidacja obrysu:** 3–64 wierzchołki (`MAKS_BOKOW_OBRYSU`), liczby całkowite mm
+  w zakresie 0…`MAKS_WSPOLRZEDNA`; najmniejsze x i y równe 0; `size` = obwiednia; brak
+  zerowych boków (kolejne wierzchołki różne, także ostatni–pierwszy); brak dwóch kolejnych
+  boków na jednej prostej (iloczyn wektorowy ≠ 0 — liczony dokładnie na liczbach
+  całkowitych); wielokąt prosty (`czyProsty`); obieg **przeciwny do ruchu wskazówek zegara**
+  (`poleZeZnakiem > 0`). Obrys równy prostokątowi kanonicznemu (te same 4 wierzchołki w tej
+  kolejności) jest poprawny i traktowany jak prostokąt; operacja `setOutline` zapisuje go
+  jako brak `outline` (jedna postać prostokąta w nowych danych).
+- Obrys jest dowolnym wielokątem prostym (także ze skosami) — kolejna wersja schematu nie
+  będzie potrzebna dla innych kształtów; interfejs w E2-11 daje tylko prostokąt i „L”.
+
+**Ściany.** Ściana `k` to bok obrysu od wierzchołka `k` do `k + 1` (mod n);
+`walls[].side` to liczba całkowita 0…n−1, identyfikator ściany `<id budynku>/<k>`,
+np. `dom-1/5`. `scianyDomu` zwraca zawsze n ścian w kolejności boków.
+
+- `at` otworu mierzymy **od początku boku w obiegu przeciwnym do ruchu wskazówek zegara**,
+  czyli od narożnika **lewego, patrząc na ścianę z zewnątrz** — jednakowo dla każdej ściany
+  (etykieta w panelu: „od lewego narożnika (z zewnątrz)”).
+- Prostokąt: 0 = S (0,0)→(w,0), 1 = E (w,0)→(w,d), 2 = N **(w,d)→(0,d)**, 3 = W
+  **(0,d)→(0,0)**. Dla S i E `at` się nie zmienia; dla N i W zmienia się kierunek pomiaru.
+- Długość boku ukośnego jest rzeczywista: „otwór w obrębie ściany” porównujemy z tolerancją
+  obliczeń (`TOLERANCJA_OBLICZEN`, ADR-009), jak bramy ogrodzenia.
+- `resize` prostokąta nie zmienia `at` — otwory trzymają się początku swojej ściany (dla N
+  i W to teraz narożnik wschodni / północny, a nie jak w schemacie 6 zachodni / południowy).
+  Otwór, który przestaje się mieścić, odrzuca walidacja (jak dotąd).
+- **Nazwy ścian** dla użytkownika z kierunku geograficznego normalnej zewnętrznej (jak boki
+  granicy, `opisyBokow`): „ściana południowa”, przy kilku w tym samym kierunku „ściana
+  południowa (2)”. Numer `k` jest tylko w danych i `data-testid`.
+
+**Migracja 6 → 7** (`z6na7`, na surowych danych): w każdym obiekcie z `walls` i liczbowym
+`size` = [w, d]: `side` S→0, E→1, N→2, W→3; dla N `at' = w − at − width`, dla W
+`at' = d − at − width` (gdy `at`, `width` nie są liczbami albo wynik < 0 — wartość bez
+zmian, odrzuci ją walidacja). Kolejność ścian i otworów bez zmian, `outline` nie powstaje.
+W każdym dachu jednospadowym (także wiaty i altany) `fall` S/E/N/W → 0–3. Historia:
+`addObject` jak obiekt; `setOpening` — strona i `at` według **obecnego** rozmiaru obiektu
+`objectId` (rozmiaru z chwili operacji plik nie zawiera — jak w migracji 2 → 3), a gdy
+obiektu już nie ma, tylko strona; `setRoof` — `fall`; `batch` — te same reguły dla operacji
+wewnątrz. Historia w pliku to dziennik (cofanie działa na łatkach w pamięci), więc
+przybliżenie w starych wpisach nie zmienia projektu.
+
+**Dach dla obrysu niewyprostokątnego — zakres E2-11:** tylko `flat` i `shed`.
+`gable` i `hip` wymagają obrysu prostokątnego (walidacja: „Dach dwuspadowy i czterospadowy
+— tylko dla obrysu prostokątnego; wybierz płaski albo jednospadowy”). Dachy złożone dla „L”
+(kalenice z koszem) — otwarta sprawa w dzienniku, przed E3-02.
+
+- `roof.fall` (jednospadowy, każdy obiekt z dachem) = numer boku rzutu, w stronę którego
+  dach opada; ściana musi być **skrajna** — cały obrys leży po wewnętrznej stronie prostej
+  tego boku (dla prostokąta każdy bok). Inaczej walidacja: „Dach jednospadowy musi opadać
+  w stronę ściany zewnętrznej”.
+- **Obrys okapu** wielokąta = obrys odsunięty o `overhang` na zewnątrz z ostrymi narożami
+  (przecięcia przesuniętych prostych boków; bok `k` okapu odpowiada ścianie `k`). Prostokąt
+  liczymy jak dotąd. Okap, który nie jest wielokątem prostym (np. wąskie wcięcie węższe niż
+  2 × okap), odrzuca walidacja: „Okap za duży dla kształtu budynku”.
+- Połać płaska/jednospadowa = cały obrys okapu (może być wklęsła), okap dolny
+  jednospadowego = bok `fall` obrysu okapu. Okno dachowe musi leżeć w całości w połaci —
+  sprawdzamy zawieraniem wielokąta w wielokącie (`czyWielokatWWielokacie`), nie tylko
+  narożnikami (połać wklęsła). `PolacDachu.spadek` to numer boku (`number | null`),
+  id połaci `<dom>/dach-<k>`; dla prostokąta S/E/N/W ↔ 0/1/2/3.
+
+**Operacja `setOutline`** `{ id, outline: Punkt[] | null }` (`null` = prostokąt obecnego
+`size`; tylko budynki ze ścianami — inaczej `niepoprawna-operacja`). Wynik: nowe `outline`
+(albo jego brak), `size` = obwiednia i przeniesione otwory (`przeniesOtwory`, `obrys.ts`):
+
+- **ta sama liczba boków** (np. zmiana wymiarów „L”) — ściana `k` zostaje ścianą `k`, `at`
+  bez zmian; otwór, który się nie mieści, odrzuca walidacja wyniku;
+- **inna liczba boków** (prostokąt ↔ „L”) — otwór zostaje w tym samym miejscu budynku, jeśli
+  leży na boku nowego obrysu o tym samym kierunku (nowe `side` i `at` z geometrii, `at`
+  zaokrąglone do mm); jednospadowy `fall` przechodzi na skrajny bok o tej samej normalnej;
+- otwory, których nie da się przenieść, **nie są usuwane po cichu**: operacja jest
+  odrzucana z listą („Otwory okno-3, drzwi-2 nie leżą na ścianach nowego obrysu”); panel
+  pyta o zgodę i wysyła `batch` [`removeOpening`…, `setOutline`] — jedno „cofnij” przywraca
+  wszystko;
+- puste wpisy `walls` po zmianie znikają (nie niosą danych); okna dachowe zostają, ich
+  położenie sprawdza walidacja; dach `gable`/`hip` przy przejściu na „L” panel zamienia na
+  płaski w tym samym `batch` (po zgodzie użytkownika).
+
+**Interfejs E2-11 (minimum):** w panelu budynku „Kształt: prostokąt / L”. „L” = szablon
+`obrysL(w, d, a, b)` — prostokąt w × d z wycięciem a × b w narożniku (w, d):
+(0,0), (w,0), (w,d−b), (w−a,d−b), (w−a,d), (0,d); 0 < a < w, 0 < b < d; inne położenia
+wycięcia — obrotem `rot`. Pola: szerokość, głębokość, szerokość i głębokość wycięcia. Obrys
+z pliku, który nie jest prostokątem ani „L” (`rozpoznajL` = null) — lista wierzchołków tylko
+do odczytu i przycisk „Zamień na prostokąt”. Edycja dowolnych wierzchołków — później.
+
+**Widoki** czytają obrys tylko przez `rzutObiektu`, `scianyDomu`, `obrysOkapu`,
+`polacieDachu` — rzut 2D, przyciąganie (narożniki i boki, także wewnętrzny narożnik „L”),
+wymiary obiektu, łańcuchy, odległości od granicy i powierzchnia zabudowy (`pole` wielokąta)
+nie potrzebują osobnej logiki dla „L”.
+
+Odrzucone: `outline` obowiązkowe zamiast `size` (zmienia każdy obiekt i każde miejsce
+czytające `size`, bez zysku dla prostokątów); identyfikatory ścian niezależne od boków
+(np. losowe) — trzeba by je utrzymywać przy każdej zmianie obrysu, a reguły i tak pytają
+o bok; ciche usuwanie otworów przy zmianie kształtu — utrata danych bez wiedzy użytkownika;
+dowolne dachy dla „L” już teraz — geometria połaci złożonych to osobne zadanie.

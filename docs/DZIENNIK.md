@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ⬜ E2-11 |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · 🟡 E2-11 |
 | 3–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -30,8 +30,121 @@ przed publikacją; kod nie zależy od hostingu.
 | Podłączyć Vercel (lub Netlify) do repozytorium               | właściciel                          | bramkę etapu 0 |
 | Ochrona gałęzi `main` (wymagane CI, zakaz force push)        | właściciel                          | bramkę etapu 0 |
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020)      | inzynier-geometrii                  | E3-02          |
+| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)       | inzynier-interfejsu                 | —              |
 
 ## Wpisy
+
+### 2026-10-29 · E2-11 Obrys domu wielokątny — 🟡 plan
+
+Plan architekta; decyzje w **ADR-020** (odnośniki w ADR-012 i ADR-013). Schemat 7:
+opcjonalne `outline` budynku (lokalnie, CCW, `size` = obwiednia), `walls[].side` = numer boku
+0…n−1, `at` od początku boku w obiegu CCW (lewy narożnik z zewnątrz), `roof.fall` = numer
+boku, `gable`/`hip` tylko dla prostokąta, nowa operacja `setOutline`.
+
+**Kroki i właściciele** (kolejność; jeden commit `E2-11 …` na całość, poprawki — kolejne):
+
+1. **inzynier-geometrii — `src/geometria/`:** `odsunWielokat(w, d): Punkt[]` (ostre naroża,
+   bok k → bok k), `czyWielokatWWielokacie(a, b): boolean` (wierzchołki a nie na zewnątrz b,
+   żaden wierzchołek b ściśle wewnątrz a, brak właściwych przecięć boków); `opisyBokow(…,
+rzeczownik = 'granica')` — ten sam algorytm nazw dla ścian.
+2. **inzynier-geometrii — `src/projekt/`:**
+   - nowy `obrys.ts`: `MAKS_BOKOW_OBRYSU = 64`, `obrysLokalny(b)`, `czyObrysProstokatny(b)`,
+     `bledyObrysu(outline, size)`, `czyBokSkrajny(obrys, k)`, `obrysL(w, d, a, b)`,
+     `rozpoznajL(outline)`, `przeniesOtwory(b, nowy | null) → { outline?, size, walls, fall?,
+nieprzeniesione: string[] }` (ta sama liczba boków — po indeksie; inna — geometrycznie);
+     tylko typy ze `schemat.ts` (bez cyklu importów);
+   - `schemat.ts`: `WERSJA_SCHEMATU = 7` + opis w historii wersji, `outline`, `side`/`fall`
+     jako liczby, walidacja z ADR-020 (obrys, `side < n`, dach dla obrysu, okap prosty),
+     operacja `setOutline`; usunąć `StronaScianySchemat`/`StronaSciany`;
+   - `sciany.ts`: `scianyDomu` z obrysu (`ScianaDomu.bok: number` zamiast `strona`),
+     `idSciany(id, bok)`, `dlugoscSciany(b, bok)` (rzeczywista); bez `STRONY_SCIAN`
+     i `NORMALNA_LOKALNA`;
+   - `dach.ts`: okap wielokąta (`odsunWielokat`), połać flat/shed = okap, `spadek: number |
+null`, id `<dom>/dach-<k>`, okna dachowe przez `czyWielokatWWielokacie`, `bledyDachu`;
+   - `obiekty.ts`: `rzutObiektu` i `poleRzutu` z obrysu; `otwory.ts`: `bok: number`,
+     `nazwaSciany(b, bok, north)` („ściana południowa (2)”), `wolneMiejsce` z długością
+     rzeczywistą; `operacje.ts`: `setOutline` (odniesienia + `przeniesOtwory` w
+     `sprawdzOdniesienia`, wykonanie w `wykonajNaSzkicu`), `resize` budynku z `outline` →
+     `niepoprawna-operacja`; `demo.ts` (drzwi-1: ściana 2, `at` 5000), `domyslne.ts`
+     (budynek gospodarczy `fall: 2`).
+3. **inzynier-geometrii — `src/zapis/migracje.ts`:** `z6na7` według ADR-020, `MIGRACJE[6]`.
+4. **inzynier-widoku-2d — `src/widok2d/`:** `scianaPodPunktem → { bok, t }`,
+   `Rzut.tsx` (`dodawanieOtworu.naKlik(bok: number | null, t)`); sprawdzić rysowanie obrysu,
+   okapu i połaci wielokąta, przyciąganie do wewnętrznego narożnika „L”, wymiary i łańcuch
+   dla „L” (środek obwiedni może leżeć na brzegu wycięcia — łańcuch nadal od granicy do
+   granicy). Bez nowej logiki „L” w widoku.
+5. **inzynier-interfejsu — `src/app/`:** `PanelObiektu.tsx` — sekcja „Kształt: prostokąt /
+   L” (pola szerokość, głębokość, wycięcie: szerokość, głębokość → `setOutline(obrysL(…))`;
+   obrys nierozpoznany — wierzchołki tylko do odczytu + „Zamień na prostokąt”); dla budynku
+   z `outline` bez pól `resize`; gdy `przeniesOtwory` zwraca `nieprzeniesione` albo dach to
+   `gable`/`hip` — `window.confirm` z listą i `batch` [`removeOpening`…, `setRoof` płaski,
+   `setOutline`]; `PanelOtworow.tsx` — ściany z `scianyDomu` (n sekcji), nazwy z
+   `nazwaSciany`, `data-testid` `sciana-<k>`/`flaga-<k>`, etykieta „od lewego narożnika
+   (z zewnątrz)”; `App.tsx` — `naKlik(bok, t)`.
+
+**Plik wzorcowy** `tests/wzorcowe/stary-format-v6-sciany.planer.json` (v6) + `.oczekiwane.json`
+(cały projekt v7). Działka 30 × 40 m, north 0.
+
+- `dom-1` (house) pos (6000, 10000), rot 0, size 12000 × 9000, wys. 3000, dach shed
+  `fall: 'N'`. Ściany w kolejności pliku N, W, S, E: N — okno-3 at 1000 w 1200, okno-4 at
+  8000 w 1500; W — drzwi-2 at 6000 w 900; S — okno-1 at 1000 w 1200, drzwi-1 at 5000 w 900;
+  E — okno-2 at 2000 w 1200. **Oczekiwane:** ściana 2: okno-3 at **9800**, okno-4 at
+  **2500**; ściana 3: drzwi-2 at **2100**; ściana 0 i 1 bez zmian; `fall: 2`. Na działce
+  (para końców bez kolejności): okno-3 x 7000–8200, y 19000; okno-4 x 14000–15500, y 19000;
+  drzwi-2 x 6000, y 16000–16900.
+- `garaz-1` (garage) pos (22000, 5000), **rot 9000**, size 3000 × 6000, wys. 2500, shed
+  `fall: 'W'`; W — okno-1 at 1000 w 800 (h 600, sill 1500); N — drzwi-1 at 200 w 2500
+  (h 2100). **Oczekiwane:** ściana 3: okno-1 at **4200**; ściana 2: drzwi-1 at **300**;
+  `fall: 3`. Na działce: okno-1 y 5000, x 20200–21000; drzwi-1 x 16000, y 5200–7700. Nazwy:
+  ściana 3 — południowa, ściana 2 — zachodnia (jak W i N w v6).
+- `wiata-1` (carport) shed `fall: 'E'` → `1`.
+- Historia: `addObject` `dom-stary` (8000 × 8000, N — okno-1 at 1000 w 1000) → ściana 2,
+  at **6000**; `setOpening` `dom-stary` N at 1000 (obiektu już nie ma) → ściana 2, at
+  **1000**; `removeObject` `dom-stary`; `setOpening` `dom-1` W drzwi-2 at 6000 → 3 / 2100;
+  `setRoof` `wiata-1` fall E → 1; `batch` [`setOpening` `dom-1` N okno-4 at 8000 → 2 /
+  2500, `setRoof` `garaz-1` fall W → 3].
+
+Nowy projekt v7 `dom-L-szesc-scian` (format `wymiary`): „L” 12000 × 10000, wycięcie 5000 ×
+4000: (0,0), (12000,0), (12000,6000), (7000,6000), (7000,10000), (0,10000); ściany
+12000/6000/5000/4000/7000/10000 mm, pole 100 m², otwór na każdej ścianie, shed `fall: 4`,
+okap 500 → (−500,−500), (12500,−500), (12500,6500), (7500,6500), (7500,10500), (−500,10500).
+
+**Testy (tester, `tests/`)** — kryterium „L ma 6 ścian z identyfikatorami”:
+`sciany.test` — „L” rot 0 i 9000: 6 ścian `dom-1/0…5`, początki, końce, długości, normalne,
+otwory na każdej; prostokąt: N (w,d)→(0,d), W (0,d)→(0,0). Kryterium „stary format — te same
+otwory na tych samych ścianach”: `migracje.test` — `z6na7` na pliku wzorcowym = oczekiwany;
+końce otworów na działce i nazwy geograficzne ścian jak w v6 (wartości wyżej); odporność na
+dziwne dane (brak/tekstowe `size`, nieznana strona, `walls` nie tablicą, `at` > długości);
+łańcuch 0 → 7 dla `stary-format-v0-metry`. Dalej:
+
+- `schemat.test`: obrys < 3 i > 64 wierzchołków, ułamki, zerowy bok (też ostatni–pierwszy),
+  boki współliniowe, samoprzecięcie, obieg zgodny z zegarem, min ≠ 0, `size` ≠ obwiednia,
+  `side ≥ n`, powtórzona ściana, `gable`/`hip` na „L”, `fall` na boku nieskrajnym (ściana 2
+  „L”), okno dachowe w wycięciu, okap za duży dla wąskiego wcięcia „U”, otwór na ścianie
+  ukośnej (tolerancja);
+- `operacje.test`: `setOutline` prostokąt → „L” (S zostaje 0, E w dolnej części → 1, N przy
+  at ≥ a → 4 z at − a, W → 5, otwór w wycięciu → odrzucenie z listą), „L” → prostokąt, zmiana
+  wymiarów „L” (po indeksie, przekroczenie → odrzucenie), `null`, prostokąt kanoniczny →
+  brak `outline`, `fall` przeniesiony, nie-budynek, `resize` budynku z obrysem, `batch`
+  [`removeOpening`, `setOutline`] i cofnij/ponów;
+- `dach.test`, `obiekty.test`, `otwory.test`, `geometria/wielokat.test`, `kierunki.test`:
+  okap i połać „L”, okap dolny `fall`, pole i zabudowa „L”, `wolneMiejsce` na ścianie
+  ukośnej, nazwy „(2)”, `odsunWielokat`, `czyWielokatWWielokacie`;
+- `widok2d`: obrys „L” w `obiekty2d`, `scianaPodPunktem` na ścianie wewnętrznej, przyciąganie
+  do wewnętrznego narożnika, wymiary „L”;
+- `wzorcowe`: aktualizacja oczekiwanych plików pełnego projektu (wersja 7, `side`/`at`/`fall`
+  — przeliczone ręcznie, nie wygenerowane) — świadoma zmiana, opisać w tym wpisie;
+- e2e (desktop + telefon): „L” w panelu → 6 ścian w „Otwory”, dodanie okna kliknięciem
+  w ścianę wewnętrzną, zmiana wycięcia, powrót do prostokąta z potwierdzeniem utraty otworów
+  i „cofnij”; wczytanie pliku v6 — otwory na tych samych ścianach (nazwy). Testy z `sciana-N`
+  itd. zmienić świadomie na numery.
+
+**Ryzyka:** błąd znaku w `at'` (N/W) przesuwa okna bez komunikatu — stąd porównanie
+współrzędnych na działce; obrót przy migracji (garaż rot 9000); długości ukośne niecałkowite;
+ostre naroża okapu przy kątach ostrych; wyrywkowa zmiana tekstów i `data-testid` psuje e2e;
+etykieta obiektu w środku obwiedni może wypaść na brzeg wycięcia (do poprawy, gdy przeszkadza);
+E3-02 i reguły etapu 4 muszą czytać ściany i okap tylko przez `scianyDomu`/`dach.ts`.
 
 ### 2026-10-29 · E2-10 Projekty wzorcowe — pierwsza partia — ✅
 
