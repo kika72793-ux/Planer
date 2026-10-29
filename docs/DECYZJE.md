@@ -725,7 +725,10 @@ w jej płaszczyźnie (s wzdłuż boku, h w górę):
 - **otwory przelotowe**: ościeża (boki, spód przy `sill` > 0, nadproże) łączą otwór na licu
   zewnętrznym z tym samym zakresem s na wewnętrznym; przy narożniku wypukłym zakres
   wewnętrzny przycinamy do linii wewnętrznej (ościeże ukośne, bryła nadal zamknięta).
-  Okno: szyba w połowie grubości, obie strony (dwa nawinięcia). Drzwi (także garażowe):
+  Otwór leżący w całości w narożnym klinie (po przycięciu nie przechodzi na drugą stronę
+  ściany) jest w 3D **pomijany**, choć 2D go pokazuje (poprawka po recenzji E3-02). Ryzyko
+  dla E3-04: przy narożniku ostrym klin bywa szerszy niż drzwi — takich drzwi nie da się
+  przejść; docelowo ostrzeżenie w danych lub reguła. Okno: szyba w połowie grubości, obie strony (dwa nawinięcia). Drzwi (także garażowe):
   pusty otwór — E3-04 przechodzi przez drzwi. Brak `height` / `sill` w pliku → `DOMYSLNY_OTWOR`
   (ADR-018), przycięte do wysokości ściany;
 - **wąskie skrzydło** (linia wewnętrzna niebędąca wielokątem prostym albo bok o odwróconym
@@ -743,8 +746,10 @@ na płaszczyznę jest dokładna.
   o ramę 50 mm z każdej strony jest dziurą w wierzchu połaci (leży ściśle wewnątrz połaci, bo
   okno leży w niej w całości), ościeża (kolor ramy) do szyby 50 mm pod wierzchem; spód połaci
   bez zmian (nie widać wnętrza). Nakładka nad dachem wystawałaby ponad kalenicę przy oknie
-  dotykającym kalenicy (zmienia obwiednię) i migotałaby. Okno węższe niż 2 × rama — tylko
-  rama (bez dziury). Dach płaski: świetlik tak samo.
+  dotykającym kalenicy (zmienia obwiednię) i migotałaby. Okno węższe niż 2 × rama (100 mm)
+  jest w 3D **pomijane** (poprawka po recenzji E3-02): sama rama byłaby nakładką ponad
+  pokryciem albo dziurą dotykającą konturu, której triangulacja nie obsługuje. Dach płaski:
+  świetlik tak samo.
 - Dachy dwu- i czterospadowe dla „L” **nie są potrzebne** w E3-02: schemat ich nie dopuszcza
   (ADR-020), a scena rysuje każdy poprawny projekt. Sprawa w dzienniku zostaje otwarta, ale
   nie blokuje etapu 3.
