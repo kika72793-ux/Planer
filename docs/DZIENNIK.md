@@ -12,7 +12,8 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3–7                  | ⬜                                                                                                                     |
+| 3 Scena 3D i spacer  | 🟡 E3-01 (plan) · ⬜ E3-02 · ⬜ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                      |
+| 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -23,17 +24,99 @@ z testami precyzji ✅ (po 5. recenzji) · „opublikowana aplikacja” ⬜ — 
 na hosting. **Odstępstwo:** etap 2 rozpoczęty na wyraźne polecenie właściciela (2026-10-28)
 przed publikacją; kod nie zależy od hostingu.
 
+**Bramka etapu 2:** edytor 2D z domem (ściany, otwory, dach), wiatą i garażem ✅ · testy
+akceptacyjne 1 i 2 ✅ (`akceptacyjne-etap2.spec.ts` w obu profilach + własności fast-check) ·
+„opublikowany” ⬜ — czeka na hosting. **Odstępstwo:** etap 3 rozpoczęty na polecenie
+właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją; kod nie zależy od hostingu.
+
 ## Otwarte sprawy
 
-| Sprawa                                                       | Kto                                 | Blokuje        |
-| ------------------------------------------------------------ | ----------------------------------- | -------------- |
-| Podłączyć Vercel (lub Netlify) do repozytorium               | właściciel                          | bramkę etapu 0 |
-| Ochrona gałęzi `main` (wymagane CI, zakaz force push)        | właściciel                          | bramkę etapu 0 |
-| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec) | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
-| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020)      | inzynier-geometrii                  | E3-02          |
-| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)       | inzynier-interfejsu                 | —              |
+| Sprawa                                                                                     | Kto                                 | Blokuje        |
+| ------------------------------------------------------------------------------------------ | ----------------------------------- | -------------- |
+| Podłączyć Vercel (lub Netlify) do repozytorium                                             | właściciel                          | bramkę etapu 0 |
+| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                      | właściciel                          | bramkę etapu 0 |
+| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms) | tester                              | —              |
+| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                               | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020)                                    | inzynier-geometrii                  | E3-02          |
+| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                     | inzynier-interfejsu                 | —              |
 
 ## Wpisy
+
+### 2026-10-29 · E3-01 Scena 3D projektu — 🟡 plan
+
+**Bramka etapu 2 — do potwierdzenia przed implementacją.** Część funkcjonalna spełniona
+(E2-01…E2-11 ✅, testy akceptacyjne 1 i 2: `tests/jednostkowe/akceptacyjne-etap2.test.ts`,
+`tests/e2e/akceptacyjne-etap2.spec.ts`); „opublikowany edytor” ⬜ — jak w etapach 0–1 czeka
+na hosting. Implementację E3-01 zaczynamy dopiero po zapisaniu tu **odstępstwa na polecenie
+właściciela** (jak dla etapu 2) albo po publikacji.
+
+Plan architekta; decyzje w **ADR-021**. W `PLAN.md` doprecyzowany zakres E3-01 (przełącznik
+2D / 3D, od 1024 px także 2D + 3D, bryły zastępcze) i E3-06 (to, co zostaje po E3-01).
+
+**Kroki i właściciele** (kolejność):
+
+1. **inzynier-3d — zależności:** `npm i -E three@0.186.1 @react-three/fiber@9.8.2
+@react-three/drei@10.7.9` i `npm i -E -D @types/three@0.186.0`; osobny commit `E3-01
+Zależności sceny 3D`; `npm audit` i licencje (MIT) w opisie commitu.
+2. **inzynier-3d — funkcje czyste w `src/scena3d/`** (bez Reacta; wejście w mm, wyjście
+   w metrach jako zwykłe tablice):
+   - `uklad.ts`: `mmNaScene(mm: Mm): number` (jedyne miejsce zamiany jednostek),
+     `srodekSceny(granica: readonly Punkt[]): Punkt` (mm, całkowite),
+     `punktRzutuNaScene(p: Punkt, srodek: Punkt): [number, number]` (współrzędne `Shape`),
+     `punktNaScene(p: Punkt, srodek: Punkt, h?: Mm): [number, number, number]` = (x, h, −y),
+     `katNaScene(rot: SetneStopnia): number` (radiany, `rotation.y`),
+     `kierunekGeograficzny(north: SetneStopnia, azymutStopnie: number): [number, number, number]`;
+   - `teren.ts`: `modelTerenu(site): { dzialka, otoczenie: { zewnatrz, otwor }, granica,
+bokDrogi: … | null }`, `MARGINES_OTOCZENIA = 100_000` mm;
+   - `bryly.ts`: `brylyZastepcze(obiekty, srodek): { id, kontur, wysokosc, kategoria }[]`
+     (z `rzutObiektu`; wysokość `height` / `elevation` / 50 mm; bez ogrodzeń);
+   - `kamera.ts`: `kameraPoczatkowa(obwiedniaM, fovStopnie, proporcja) → { pozycja, cel,
+minOdleglosc, maxOdleglosc }`; `oswietlenie.ts`: `slonce(north, obwiedniaM) → { pozycja,
+cel, obszarCieni }`; `jakosc.ts`: `profilJakosci(dotyk: boolean) → { dpr, rozmiarCieni }`;
+   - `model.ts`: `modelSceny(projekt): ModelSceny` — złożenie powyższych.
+3. **inzynier-3d — komponenty:** `Scena3D.tsx` (eksport domyślny pod `lazy`, właściwość
+   `projekt: Projekt`, bez magazynu), `Teren.tsx`, `Bryly.tsx`, `Kamera.tsx` (OrbitControls,
+   przycisk „Dopasuj widok”), `Swiatla.tsx`, `HakTestowy.tsx` (tylko gdy
+   `import.meta.env.MODE === 'e2e'`); `<Canvas frameloop="demand" shadows dpr={…}>`
+   z `fallback` (brak WebGL) i komunikatem po utracie kontekstu; `aria-label="Widok 3D"`,
+   `data-testid="scena-3d"`; aktualizacja `src/scena3d/README.md`.
+4. **inzynier-interfejsu — `src/app/App.tsx`:** stan `widok: '2d' | '3d' | '2d+3d'` (tylko
+   interfejs); aktywny przycisk „3D”, „2D + 3D” od `lg` (poniżej `lg` pokazywany jak 3D);
+   `lazy(() => import('@/scena3d/Scena3D'))` + `<Suspense>` („Wczytywanie widoku 3D…”)
+   - granica błędu (komunikat, 2D działa); rzut ukrywany, nie odmontowywany; scena
+     montowana przy pierwszym wyborze 3D.
+5. **tester — konfiguracja:** `playwright.config.ts`: `npm run build -- --mode e2e` w
+   `webServer`, `launchOptions.args: ['--enable-unsafe-swiftshader']`; `vitest.config.ts`:
+   progi 95/95/90/95 dla czystych plików sceny (`uklad`, `teren`, `bryly`, `kamera`,
+   `oswietlenie`, `jakosc`, `model`).
+6. **tester — testy** (kryteria „Gotowe, gdy”):
+   - Vitest `tests/jednostkowe/scena3d/`: `mmNaScene(20800) === 20.8`; odwzorowanie osi
+     i zachowanie obiegu (pole ze znakiem w (x, −z) > 0 dla granicy CCW); `katNaScene`;
+     słońce dla `north` 0 i 9000; teren: otwór = granica, otoczenie z marginesem, działka „L”;
+     bryły: wysokości według kategorii, obrót, ogrodzenie pominięte; kamera i obszar cieni
+     obejmują działkę (+10 m); `modelSceny` na zamrożonym (`Object.freeze` głęboko) projekcie
+     nie rzuca i nie zmienia go;
+   - statyczny `tests/jednostkowe/architektura/scena3d.test.ts`: w `src/scena3d` brak
+     importów wartości z `@/projekt/magazyn`, `operacje`, `historia` i wywołań
+     `wykonaj`/`sprobuj`/`setState`; `mmNaM` i `/ 1000` tylko w `uklad.ts`; poza
+     `src/scena3d` nikt nie importuje `three`/`@react-three/*`, a `src/app` tylko przez jeden
+     `import('@/scena3d/Scena3D')`;
+   - e2e `tests/e2e/scena3d.spec.ts` (desktop + telefon): start w 2D bez pobrania fragmentu
+     Three.js i JS ≤ 520 kB; po „3D” teren z `__scena.teren` = granica / 1000 − środek;
+     **ta sama klatka** (procedura z ADR-021: Ctrl+Z w `page.evaluate`, klatka o znaczniku
+     pierwszego `requestAnimationFrame` już po cofnięciu); **tylko odczyt**: obrót i
+     przybliżenie kamery (mysz / dotyk) nie zmieniają projektu („Cofnij” nieaktywne, plik
+     z „Zapisz plik” bez zmian); desktop 2D + 3D — przeciągnięcie na rzucie przesuwa bryłę
+     o tyle samo (mm / 1000); telefon — edycja w arkuszu widoczna w 3D, 360 px bez poziomego
+     przewijania; wczytanie pliku przy otwartym 3D; brak WebGL (`getContext` → `null`
+     w `addInitScript`) — komunikat, 2D działa.
+7. **recenzent:** `npm run build` (bez `--mode e2e`) i `grep -r __scena dist/assets` — pusto;
+   rozmiary fragmentów; warstwy; jednostki tylko w `uklad.ts`.
+
+**Ryzyka:** fiber 9.8 wymaga React < 19.4 (ADR-021); SwiftShader w CI wolny — testy
+sceny bez zrzutów pikselowych (zrzuty porównawcze w E3-07); Vite ostrzeże o fragmencie
+Three.js > 500 kB — tylko ostrzeżenie, nie podnosimy limitu bez potrzeby; e2e testują build
+`--mode e2e` (różni się od produkcyjnego tylko hakiem).
 
 ### 2026-10-29 · E2-11 Obrys domu wielokątny — ✅
 

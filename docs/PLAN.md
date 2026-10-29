@@ -259,6 +259,7 @@ Cel: oglądanie i spacer — 3D tylko czyta projekt.
 - **Agent:** inzynier-3d
 - **Zakres:** `src/scena3d/`: R3F + drei; teren działki z granicą, konwersja mm → m tylko w warstwie sceny, kamera orbitalna, oświetlenie, cienie.
 - **Gotowe, gdy:** zmiana w 2D jest widoczna w 3D w tej samej klatce; scena nie zapisuje niczego do projektu poza operacjami.
+- **Decyzje:** ADR-021 (biblioteki, układ osi, teren, kamera, cienie, ładowanie leniwe, hak testowy); w zakresie także przełącznik 2D / 3D (od 1024 px również 2D + 3D) i bryły zastępcze obiektów.
 
 ### E3-02 Modele proceduralne budynków
 
@@ -292,7 +293,7 @@ Cel: oglądanie i spacer — 3D tylko czyta projekt.
 
 - **Agent:** inzynier-interfejsu
 - **Zależy od:** E3-01
-- **Zakres:** widok 2D, 3D lub podzielony; zaznaczenie wspólne dla obu widoków; na telefonie przełącznik zakładek.
+- **Zakres:** widok 2D, 3D lub podzielony (podstawowy przełącznik i podział 50/50 są w E3-01, ADR-021 — tu: zmiana proporcji podziału, zapamiętanie wyboru); zaznaczenie wspólne dla obu widoków; na telefonie przełącznik zakładek.
 - **Gotowe, gdy:** zaznaczenie obiektu w 3D zaznacza go w 2D i odwrotnie.
 
 ### E3-07 Testy e2e 3D

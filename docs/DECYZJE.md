@@ -535,3 +535,124 @@ czytające `size`, bez zysku dla prostokątów); identyfikatory ścian niezależ
 (np. losowe) — trzeba by je utrzymywać przy każdej zmianie obrysu, a reguły i tak pytają
 o bok; ciche usuwanie otworów przy zmianie kształtu — utrata danych bez wiedzy użytkownika;
 dowolne dachy dla „L” już teraz — geometria połaci złożonych to osobne zadanie.
+
+## ADR-021 Scena 3D: biblioteki, układ osi, odczyt projektu i testowalność
+
+**Data:** 2026-10-29 · **Status:** przyjęta (E3-01; dotyczy całego etapu 3)
+
+**Biblioteki** (sprawdzone w rejestrze npm 2026-10-29, przypięte dokładnie, ADR-007):
+`three` **0.186.1**, `@react-three/fiber` **9.8.2** (peer: `react`/`react-dom` `>=19 <19.4`,
+`three >=0.156` — zgodne z React 19.3.1), `@react-three/drei` **10.7.9** (peer: React ^19,
+fiber ^9, `three >=0.159`), dev: `@types/three` **0.186.0**. Wersje `latest`; gałęzie
+`alpha`/`canary` (fiber 10, drei 11) odrzucone. Z drei używamy tylko nazwanych importów
+(`OrbitControls`, `Line`) — reszta pakietu odpada przy tree-shakingu. **Ryzyko:** fiber 9.8
+blokuje aktualizację Reacta do 19.4 — przy niej najpierw sprawdzić nowszą fiber.
+
+**Ładowanie leniwe.** Scena to osobny fragment pakietu: `src/app` ładuje ją przez
+`lazy(() => import('@/scena3d/Scena3D'))` w `<Suspense>` dopiero po wybraniu widoku 3D.
+Żaden moduł wczytywany na starcie (warstwy czyste, `ui`, `widok2d`, `app` poza tym importem)
+nie importuje `three` ani `@react-three/*`. Błąd wczytania fragmentu (np. brak sieci) albo
+brak WebGL (`fallback` w `<Canvas>`) pokazuje komunikat w miejscu sceny, rzut 2D działa dalej.
+Budżet: JavaScript pobrany przy starcie w 2D ≤ 520 kB bez kompresji (dziś ok. 457 kB) —
+sprawdza e2e; w CI nie było dotąd limitu rozmiaru.
+
+**Przełączanie widoków (E3-01, minimum).** Przycisk „3D” w pasku staje się aktywny; grupa
+„Widok”: **2D / 3D** na każdym ekranie i dodatkowo **2D + 3D** (podział 50/50) od 1024 px.
+Na telefonie jeden widok naraz, panel (arkusz) zostaje — edycja w panelu jest widoczna w 3D.
+Rzut 2D pozostaje zamontowany przy widoku 3D (ukryty — nie traci powiększenia); scena montuje
+się przy pierwszym wyborze 3D i zostaje (ukryta nic nie rysuje, patrz „klatki”). Wybór widoku
+to stan interfejsu, nie projektu (nie trafia do pliku ani historii). Zaznaczenie wspólne,
+zakładki na telefonie, zapamiętanie wyboru i zmiana proporcji podziału — E3-06.
+
+**Jednostki i układ osi — tylko `src/scena3d/uklad.ts`.** Jedyną funkcją zamieniającą mm na
+jednostki sceny jest `mmNaScene(mm: Mm): number` (= `mmNaM` z `wspolne`; 1 jednostka = 1 m).
+Pozostałe pliki sceny przeliczają przez funkcje z `uklad.ts` — nigdy `/ 1000` ani `mmNaM`
+bezpośrednio (test statyczny). Projekt w scenie pozostaje w mm; metry istnieją tylko w danych
+dla Three.js.
+
+- Działka (x — wschód, y — północ lokalna, ADR-004) i wysokość h → Three.js
+  (x, y, z) = (x, h, −y) w metrach, **względem środka sceny** `srodekSceny` = środek obwiedni
+  granicy zaokrąglony do mm (mniejsze liczby — lepsza dokładność float32 GPU i prostsza
+  kamera). To obrót (wyznacznik +1), bez lustra: obieg przeciwny do ruchu wskazówek zegara
+  w rzucie zostaje taki sam, patrząc na scenę z góry.
+- Kontury (teren, rzuty) budujemy jako `Shape` w płaszczyźnie (x, y) w metrach i obracamy
+  siatkę o −90° wokół osi X — daje dokładnie (x, 0, −y); wytłoczenia (`ExtrudeGeometry`)
+  rosną wtedy w górę (+y).
+- `rot` obiektu (przeciwnie do ruchu wskazówek w rzucie) → `rotation.y = +rot` w radianach
+  (`katNaScene`). Oś +y Three.js to góra.
+- **Północ:** scena nie obraca działki — lokalne +y to −z. Kierunek geograficzny o azymucie A
+  to w rzucie wektor (sin(north + A), cos(north + A)) (`site.north`, ADR-004), w scenie
+  (sin, 0, −cos). Służy do położenia słońca (i strzałki północy w E3-06, jeśli będzie).
+
+**Teren.** Dwie płaskie siatki na y = 0 **bez nachodzenia** (brak migotania głębi):
+działka = `Shape` z granicy (wielokąt prosty — gwarantuje schemat), otoczenie = kwadrat
+wokół obwiedni granicy powiększonej o 100 m z **otworem** w kształcie granicy (triangulacja
+earcut w Three.js obsługuje wielokąty wklęsłe). Granica — linia (`Line`) 2 cm nad terenem;
+bok drogi (`site.road`) innym kolorem. Obie siatki przyjmują cienie.
+
+**Obiekty w E3-01 — bryły zastępcze.** Każdy obiekt z położeniem = graniastosłup rzutu
+(`rzutObiektu`) o wysokości `height` (budynki, zadaszenia), `elevation` (taras) albo 50 mm
+(pozostałe nawierzchnie i instalacje); ogrodzenie pominięte. Wystarczy do cieni i do
+kryterium „zmiana w 2D widoczna w 3D”; modele właściwe zastępują je w E3-02 i E3-03.
+Siatki obiektów mają `name = obiekt:<id>` i `userData.idObiektu` (testy, zaznaczanie E3-06).
+
+**Odczyt projektu — scena tylko czyta.** `Scena3D` dostaje `projekt: Projekt` jako
+właściwość od `App` (który i tak subskrybuje `historia.projekt` w magazynie zustand) —
+**bez dostępu do magazynu i bez własnej kopii stanu**. Dane sceny są pochodną:
+`useMemo(() => modelSceny(projekt), [projekt])`; dzięki niezmienności (Immer) zmiana
+referencji = zmiana projektu. `modelSceny` i pozostałe funkcje modelu są czyste (wejście:
+projekt w mm, wyjście: zwykłe tablice liczb w metrach), nie mutują projektu. Scena w E3-01
+nie wysyła operacji; gdy będzie (np. E3-06 zaznaczenie to stan `app`, nie operacja),
+dostanie wywołanie zwrotne `naOperacje` jak `Rzut` — nigdy referencję do magazynu.
+
+**Ta sama klatka.** Zmiana projektu → `useSyncExternalStore` (zustand) renderuje `App`
+synchronicznie (mikrozadanie) → nowe właściwości w korzeniu R3F → nowa geometria → R3F
+unieważnia klatkę (`invalidate`). Najbliższe `requestAnimationFrame` po operacji rysuje już
+nowy stan. `frameloop="demand"`: scena rysuje się tylko po zmianie projektu, ruchu kamery
+(OrbitControls z tłumieniem wywołuje `invalidate`) i zmianie rozmiaru — ukryta scena nie
+zużywa GPU ani baterii. Podgląd przeciągania w 2D (ADR-015) nie zmienia projektu, więc w 3D
+obiekt przeskakuje po upuszczeniu — świadomie.
+
+**Kamera.** Perspektywiczna, fov 45°, start od strony południowej lokalnej (+z), pod kątem
+ok. 35° nad terenem, odległość dopasowana do obwiedni działki (`kameraPoczatkowa`).
+`OrbitControls`: cel = środek działki na y = 0, `maxPolarAngle` = 85° (nie schodzi pod
+teren), odległość 5 m … 3 × przekątna obwiedni, tłumienie. Dotyk: jeden palec — obrót, dwa —
+przybliżenie i przesuwanie (domyślne OrbitControls); `touch-action: none` tylko na płótnie.
+Przycisk „Dopasuj widok” wraca do kamery początkowej.
+
+**Oświetlenie i cienie.** `hemisphereLight` (niebo/ziemia) + jedno `directionalLight`
+(słońce) rzucające cień: azymut 180° (geograficzne południe), wysokość 40° — stałe w E3-01
+(pora dnia — później). Kamera cienia ortograficzna dopasowana do obwiedni działki + 10 m
+(`obszarCieni`), `shadow.bias`/`normalBias` dobrane na scenie demo. **Profil jakości**
+(`profilJakosci`, z `matchMedia('(pointer: coarse)')`): komputer — DPR [1, 2], mapa cieni
+2048; telefon — DPR [1, 1,5], mapa cieni 1024. Jedno światło z cieniem; siatki terenu tylko
+przyjmują cień, bryły rzucają i przyjmują. Dalsze uproszczenia i pomiar kl./s — E3-05.
+
+**Testowalność.**
+
+- Czyste funkcje (`uklad.ts`, `teren.ts`, `bryly.ts`, `kamera.ts`, `oswietlenie.ts`,
+  `jakosc.ts`) — Vitest w środowisku `node`, bez WebGL (Three.js można importować w Node do
+  matematyki); progi pokrycia dla tych plików jak dla `projekt` (95/95/90/95).
+- e2e (Playwright, Chromium headless): WebGL2 działa **domyślnie** przez SwiftShader
+  (sprawdzone 2026-10-29: renderer „ANGLE … SwiftShader”); Chromium wycofuje automatyczny
+  programowy WebGL, więc w `playwright.config.ts` jawnie `launchOptions.args:
+['--enable-unsafe-swiftshader']` (tylko testy).
+- **Hak testowy** `window.__scena` istnieje tylko w buildzie `--mode e2e`
+  (`import.meta.env.MODE === 'e2e'`; w zwykłym buildzie kod jest usuwany jako martwy —
+  sprawdza recenzent: `grep -r __scena dist/assets` po `npm run build` nic nie znajduje).
+  Tylko odczyt: `klatki` — ostatnie 20 zapisów `{ numer, czas, obiekty: Record<id,
+{ min: [x,y,z], max: [x,y,z] }> }` (prostopadłościany w metrach liczone w `useFrame`, czyli
+  ze stanu, który ta klatka rysuje; `czas` = `document.timeline.currentTime`, równy znacznikowi
+  czasu `requestAnimationFrame` tej klatki), `teren` (wierzchołki działki w metrach),
+  `kamera` (położenie, cel). Brak funkcji zmieniających cokolwiek.
+- Test „tej samej klatki”: zmiana w panelu → w jednym `page.evaluate` odczyt numeru ostatniej
+  klatki, synchroniczna operacja (zdarzenie Ctrl+Z na `window` — cofa zmianę), znacznik czasu
+  pierwszego `requestAnimationFrame` po niej; klatka o tym znaczniku musi już pokazywać stan
+  po cofnięciu.
+
+Odrzucone: scena bez R3F (czysty Three.js w `useEffect`) — więcej ręcznego sprzątania
+zasobów i ręczna synchronizacja ze stanem Reacta; własna kopia projektu w magazynie sceny —
+dwa źródła prawdy i ryzyko klatki opóźnienia; przekazanie magazynu do sceny — scena mogłaby
+wykonać operację poza kontrolą `app`; jedna płaszczyzna otoczenia pod działką (migotanie
+głębi albo sztuczne przesunięcie w pionie); `frameloop="always"` (bateria na telefonie);
+haki testowe włączane parametrem adresu w buildzie produkcyjnym.
