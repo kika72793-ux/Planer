@@ -11,7 +11,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
-| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · 🟡 E2-11 |
+| 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -35,7 +35,37 @@ przed publikacją; kod nie zależy od hostingu.
 
 ## Wpisy
 
-### 2026-10-29 · E2-11 Obrys domu wielokątny — 🟡 plan
+### 2026-10-29 · E2-11 Obrys domu wielokątny — ✅
+
+Kroki 4–5 (widok 2D, interfejs) zrobione: `PanelKsztaltu` (prostokąt / „L”, wybór typu dachu
+z dwu- i czterospadowym wyłączonym dla „L”), własne okno `Potwierdzenie` (`alertdialog`)
+zamiast `window.confirm` z planu — działa na telefonie i daje się testować; etykieta budynku
+w biegunie niedostępności (`miejsceEtykiety`) — jedyna nowa logika „L” w widoku, bo środek
+obwiedni wypadał w wycięciu. Świadoma zmiana testu: etykieta pola `at` „od lewego narożnika
+(z zewnątrz)” w `otwory.spec.ts`. Commity: rdzeń, panel, rzut, poprawki, testy (zamiast
+jednego „na całość” — prace równoległe). Testy agenta `tester`: własności migracji 6 → 7
+i `setOutline`, e2e pliku v6 przez interfejs, okno kliknięciem na ścianie wycięcia, wzorzec
+`dom-L-szesc-scian`. Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                         | Stan                                                                  |
+| --------- | ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 1 (ważna) | Okno potwierdzenia przepuszczało skróty (Delete, Ctrl+Z)      | ✅ skróty pomijane przy otwartym `alertdialog`; e2e                   |
+| 2 (ważna) | `resize` odrzucany także dla obrysu = prostokąt kanoniczny    | ✅ odrzucany tylko dla nieprostokątnego, kanoniczny `outline` usuwany |
+| 3 (ważna) | Dziennik bez kroków 4–5 i odstępstw                           | ✅ ten wpis                                                           |
+| 4         | Niejednoznaczny komunikat o obiegu obrysu                     | ✅                                                                    |
+| 5         | Fokus nie wracał po zamknięciu okna                           | ✅ wraca do wyzwalacza; e2e                                           |
+| 6         | Okna dachowe niemieszczące się w „L” bez ostrzeżenia          | ✅ na liście w oknie, usuwane w tym samym `batch`; e2e                |
+| 7         | Okap przy wcięciu dokładnie 2 × okap                          | ✅ ADR doprecyzowany, test granicy                                    |
+| 8         | Uchwyt obrotu nad wycięciem „L”                               | bez zmian (działa); komentarz poprawiony                              |
+| 9         | Brakujące e2e z planu                                         | ✅ tester                                                             |
+| 10        | Przenoszenie otworów po indeksie przy tej samej liczbie boków | ryzyko opisane w ADR-020 → przy edycji dowolnych wierzchołków         |
+
+Świadoma zmiana testu (E2-09, `batch.test.ts`): fast-check znalazł przykład `setHeight 1`
+→ `setHeight 2100` — batch przechodzi (ADR-019: walidowany tylko wynik), a po kolei pierwszy
+krok jest odrzucany. Własność „batch udany ⇒ każdy krok udany” była błędna; teraz: gdy po
+kolei się da — ten sam wynik, a udany batch daje projekt poprawny. Przykład utrwalony testem.
+
+#### Plan (architekt)
 
 **Krok 1–3 (rdzeń, inzynier-geometrii) — zrobione.** `obrys.ts`, schemat 7, `sciany.ts`
 (n ścian), `dach.ts` (okap z odsunięcia, okna dachowe zawieraniem wielokąta), migracja

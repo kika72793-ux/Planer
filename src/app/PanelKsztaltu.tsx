@@ -8,6 +8,7 @@ import {
   przeniesOtwory,
   rozpoznajL,
 } from '@/projekt/obrys';
+import { bledyOkienDachowych } from '@/projekt/dach';
 import type { Budynek } from '@/projekt/obiekty';
 import { nazwyScian } from '@/projekt/otwory';
 import type { Dach, Operacja } from '@/projekt/schemat';
@@ -106,12 +107,38 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
       );
       ops.push({ type: 'removeOpening', objectId: budynek.id, openingId: id });
     }
+    let dach: Dach = budynek.roof;
+    let dachZmieniony = false;
     if (!nowyProstokat && (budynek.roof.type === 'gable' || budynek.roof.type === 'hip')) {
       pozycje.push(
         `Zmiana dachu: ${NAZWA_DACHU[budynek.roof.type]} na płaski — dach dwu- i czterospadowy jest tylko dla obrysu prostokątnego`,
       );
-      ops.push({ type: 'setRoof', id: budynek.id, roof: dachTypu('flat', budynek) });
+      dach = dachTypu('flat', budynek);
+      dachZmieniony = true;
+    } else if (dach.type === 'shed' && przeniesienie.fall !== undefined) {
+      dach = { ...dach, fall: przeniesienie.fall };
     }
+    // Okna dachowe, które nie zmieszczą się w dachu na nowym obrysie, usuwamy razem ze zmianą.
+    const wynikowy = {
+      id: budynek.id,
+      pos: budynek.pos,
+      rot: budynek.rot,
+      size: przeniesienie.size,
+      outline: przeniesienie.outline,
+      roof: dach,
+    };
+    const zleOkna = new Set(bledyOkienDachowych(wynikowy).map((e) => e.indeks));
+    if (zleOkna.size > 0) {
+      for (const indeks of [...zleOkna].sort((x, y) => x - y)) {
+        const okno = dach.windows[indeks];
+        pozycje.push(
+          `Usunięcie: okno dachowe „${okno?.id ?? indeks}” — nie zmieści się w dachu na nowym obrysie`,
+        );
+      }
+      dach = { ...dach, windows: dach.windows.filter((_, i) => !zleOkna.has(i)) };
+      dachZmieniony = true;
+    }
+    if (dachZmieniony) ops.push({ type: 'setRoof', id: budynek.id, roof: dach });
     const setOutline: Pojedyncza = { type: 'setOutline', id: budynek.id, outline };
     if (ops.length === 0) return wyslij(setOutline);
     ustawOczekujaca({

@@ -331,6 +331,8 @@ export function App({
   useEffect(() => {
     const naKlawisz = (e: KeyboardEvent) => {
       if (czyPoleTekstowe(e.target)) return;
+      // Okno modalne (potwierdzenie) wstrzymuje skróty — działają dopiero po jego zamknięciu.
+      if (document.querySelector('[role="alertdialog"]')) return;
       const klawisz = e.key.toLowerCase();
       const ctrl = e.ctrlKey || e.metaKey;
       if (rysuje) {

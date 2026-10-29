@@ -51,9 +51,10 @@ describe('batch — własności (E2-09)', () => {
           po = w.wartosc.projekt;
         }
         if (zbiorcza.ok) {
-          // Skoro się udało, każdy krok po kolei też się udaje i daje ten sam projekt.
-          expect(wszystkieOk).toBe(true);
-          expect(tresc(zbiorcza.wartosc.projekt)).toEqual(tresc(po));
+          // Batch waliduje tylko wynik (ADR-019), więc stan pośredni może być niepoprawny
+          // (np. wysokość ściany chwilowo niższa niż drzwi) — wtedy po kolei się nie da.
+          // Gdy po kolei się da, wynik jest ten sam.
+          if (wszystkieOk) expect(tresc(zbiorcza.wartosc.projekt)).toEqual(tresc(po));
           expect(zbiorcza.wartosc.projekt.history).toHaveLength(start.history.length + 1);
           expect(ProjektSchemat.safeParse(zbiorcza.wartosc.projekt).success).toBe(true);
         } else {
@@ -66,6 +67,22 @@ describe('batch — własności (E2-09)', () => {
       }),
       { numRuns: 300 },
     );
+  });
+
+  it('batch dopuszcza niepoprawny stan pośredni — walidowany jest tylko wynik (ADR-019)', () => {
+    // Przykład znaleziony przez fast-check: wysokość 1 mm jest niższa niż drzwi domu demo.
+    const ops = [
+      { type: 'setHeight', id: 'dom-1', height: 1 },
+      { type: 'setHeight', id: 'dom-1', height: 2100 },
+    ] as const;
+    const start = projektDemo();
+    expect(zastosuj(start, ops[0], CZAS).ok).toBe(false);
+    const w = zastosuj(start, { type: 'batch', ops: [...ops] }, CZAS);
+    expect(w.ok).toBe(true);
+    if (w.ok)
+      expect(w.wartosc.projekt.objects.find((o) => o.id === 'dom-1')).toMatchObject({
+        height: 2100,
+      });
   });
 
   it('batch zawierający choć jedną niepoprawną operację nigdy nie zmienia projektu', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 /**
  * Okno potwierdzenia (rola `alertdialog`): lista skutków zmiany, „Anuluj” aktywne na starcie,
@@ -23,9 +23,14 @@ export function Potwierdzenie({
   const idOpisu = useId();
   const anuluj = useRef<HTMLButtonElement>(null);
   const okno = useRef<HTMLDivElement>(null);
+  // Element, który otworzył okno — po zamknięciu (Anuluj, Esc, zgoda) wraca na niego fokus.
+  const [otwierajacy] = useState(() => document.activeElement);
   useEffect(() => {
     anuluj.current?.focus();
-  }, []);
+    return () => {
+      if (otwierajacy instanceof HTMLElement && otwierajacy.isConnected) otwierajacy.focus();
+    };
+  }, [otwierajacy]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3">
@@ -38,8 +43,9 @@ export function Potwierdzenie({
         data-testid="potwierdzenie"
         className="max-h-full w-full max-w-md overflow-y-auto rounded bg-white p-4 shadow-lg"
         onKeyDown={(e) => {
+          // Klawisze nie wychodzą z okna: globalne skróty (Delete, Ctrl+Z…) nie działają pod nim.
+          e.stopPropagation();
           if (e.key === 'Escape') {
-            e.stopPropagation();
             naAnuluj();
           } else if (e.key === 'Tab') {
             const przyciski = [...(okno.current?.querySelectorAll('button') ?? [])];
