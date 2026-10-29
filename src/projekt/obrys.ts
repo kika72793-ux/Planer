@@ -83,7 +83,9 @@ export function bledyObrysu(outline: readonly Punkt[], size: readonly [Mm, Mm]):
   if (!czyProsty(outline)) {
     bledy.push('Obrys budynku przecina się sam ze sobą');
   } else if (poleZeZnakiem(outline) < 0) {
-    bledy.push('Obrys budynku: wierzchołki w kolejności przeciwnej do ruchu wskazówek zegara');
+    bledy.push(
+      'Obrys budynku: wierzchołki muszą być w kolejności przeciwnej do ruchu wskazówek zegara (są zgodnie z nim)',
+    );
   }
   return bledy;
 }

@@ -19,7 +19,7 @@ import {
   NAZWA_TYPU,
   type ObiektTypu,
 } from './obiekty';
-import { bledyObrysu, przeniesOtwory } from './obrys';
+import { bledyObrysu, czyObrysProstokatny, przeniesOtwory } from './obrys';
 
 enablePatches();
 
@@ -155,7 +155,8 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
             return nieObsluguje(o, 'nie ma położenia ani rozmiaru — zmień jego punkty');
           }
           // Rozmiar budynku z obrysem to obwiednia obrysu (ADR-020) — zmienia go setOutline.
-          return jestBudynkiem(o) && o.outline
+          // Obrys będący prostokątem kanonicznym `size` traktujemy jak prostokąt.
+          return jestBudynkiem(o) && !czyObrysProstokatny(o)
             ? nieObsluguje(o, 'ma obrys wielokątny — zmień wymiary kształtu')
             : null;
         case 'setHeight':
@@ -218,9 +219,13 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
     case 'rotate':
       znajdzZ(draft, op.id, maPolozenie).rot = op.rot;
       return;
-    case 'resize':
-      znajdzZ(draft, op.id, maPolozenie).size = op.size;
+    case 'resize': {
+      const o = znajdzZ(draft, op.id, maPolozenie);
+      o.size = op.size;
+      // Jedna postać prostokąta (ADR-020): kanoniczny `outline` znika przy zmianie rozmiaru.
+      if ('outline' in o) delete o.outline;
       return;
+    }
     case 'setHeight':
       znajdzZ(draft, op.id, maWysokosc).height = op.height;
       return;

@@ -491,8 +491,8 @@ przybliżenie w starych wpisach nie zmienia projektu.
   w stronę ściany zewnętrznej”.
 - **Obrys okapu** wielokąta = obrys odsunięty o `overhang` na zewnątrz z ostrymi narożami
   (przecięcia przesuniętych prostych boków; bok `k` okapu odpowiada ścianie `k`). Prostokąt
-  liczymy jak dotąd. Okap, który nie jest wielokątem prostym (np. wąskie wcięcie węższe niż
-  2 × okap), odrzuca walidacja: „Okap za duży dla kształtu budynku”.
+  liczymy jak dotąd. Okap, który nie jest wielokątem prostym (np. wąskie wcięcie nie szersze niż
+  2 × okap — przy równości boki okapu się stykają), odrzuca walidacja: „Okap za duży dla kształtu budynku”.
 - Połać płaska/jednospadowa = cały obrys okapu (może być wklęsła), okap dolny
   jednospadowego = bok `fall` obrysu okapu. Okno dachowe musi leżeć w całości w połaci —
   sprawdzamy zawieraniem wielokąta w wielokącie (`czyWielokatWWielokacie`), nie tylko
@@ -504,7 +504,9 @@ przybliżenie w starych wpisach nie zmienia projektu.
 (albo jego brak), `size` = obwiednia i przeniesione otwory (`przeniesOtwory`, `obrys.ts`):
 
 - **ta sama liczba boków** (np. zmiana wymiarów „L”) — ściana `k` zostaje ścianą `k`, `at`
-  bez zmian; otwór, który się nie mieści, odrzuca walidacja wyniku;
+  bez zmian; otwór, który się nie mieści, odrzuca walidacja wyniku. Ryzyko: obrys z pliku
+  o tej samej liczbie boków, ale innym kształcie, przenosi otwór „po indeksie” na inną ścianę,
+  jeśli się na niej mieści — przy edycji dowolnych wierzchołków przenosić geometrycznie;
 - **inna liczba boków** (prostokąt ↔ „L”) — otwór zostaje w tym samym miejscu budynku, jeśli
   leży na boku nowego obrysu o tym samym kierunku (nowe `side` i `at` z geometrii, `at`
   zaokrąglone do mm); jednospadowy `fall` przechodzi na skrajny bok o tej samej normalnej;

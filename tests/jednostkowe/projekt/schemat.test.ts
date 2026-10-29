@@ -330,7 +330,7 @@ describe('DomSchemat — obrys wielokątny (E2-11, ADR-020)', () => {
     [
       'obieg zgodny z zegarem',
       [...L].reverse(),
-      'outline: Obrys budynku: wierzchołki w kolejności przeciwnej do ruchu wskazówek zegara',
+      'outline: Obrys budynku: wierzchołki muszą być w kolejności przeciwnej do ruchu wskazówek zegara (są zgodnie z nim)',
     ],
     [
       'min ≠ 0',

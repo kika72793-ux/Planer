@@ -144,7 +144,8 @@ function rysunek(o: Obiekt): RysunekObiektu {
 /** Punkt, którego przesunięcie mierzymy: `pos` albo pierwszy punkt ogrodzenia. */
 const punktOdniesienia = (o: Obiekt): Punkt => (maPolozenie(o) ? o.pos : (o.points[0] ?? [0, 0]));
 
-/** Uchwyt obrotu zaznaczonego obiektu (px): za środkiem ściany N, na zewnątrz. */
+/** Uchwyt obrotu zaznaczonego obiektu (px): za środkiem górnego boku obwiedni `size` (dla „L” może
+ * wypaść nad wycięciem), na zewnątrz. */
 function uchwytObrotu(o: Obiekt, k: Kamera, r: Rozmiar): Punkt | null {
   // Koło obraca się wokół narożnika `size`, więc obrót tylko by je przesunął — bez uchwytu.
   if (!maPolozenie(o) || czyOkragly(o)) return null;

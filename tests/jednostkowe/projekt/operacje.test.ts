@@ -566,7 +566,9 @@ describe('E2-11: setOutline — obrys wielokątny (ADR-020)', () => {
     const cw = zastosuj(prostokat(), { type: 'setOutline', id: 'dom-1', outline: zgodnie }, CZAS);
     expect(!cw.ok && cw.blad).toEqual({
       kod: 'niepoprawna-operacja',
-      komunikaty: ['Obrys budynku: wierzchołki w kolejności przeciwnej do ruchu wskazówek zegara'],
+      komunikaty: [
+        'Obrys budynku: wierzchołki muszą być w kolejności przeciwnej do ruchu wskazówek zegara (są zgodnie z nim)',
+      ],
     });
     const ulamek = zastosuj(
       prostokat(),
