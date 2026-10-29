@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ⬜ E3-02 · ⬜ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · 🟡 E3-02 · ⬜ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -37,10 +37,81 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 | Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                      | właściciel                          | bramkę etapu 0 |
 | Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms) | tester                              | —              |
 | Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                               | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
-| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020)                                    | inzynier-geometrii                  | E3-02          |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)     | inzynier-geometrii                  | —              |
 | Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                     | inzynier-interfejsu                 | —              |
 
 ## Wpisy
+
+### 2026-10-29 · E3-02 Modele proceduralne budynków — 🟡 plan
+
+Plan architekta; decyzje w **ADR-022**, w `PLAN.md` dopisane „Decyzje” do E3-02. Format pliku
+bez zmian (schemat 7). Sprawa „dachy dwu- i czterospadowe dla L” nie blokuje już E3-02 —
+schemat ich nie dopuszcza, scena rysuje każdy poprawny projekt.
+
+**Kroki i właściciele** (kolejność):
+
+1. **inzynier-geometrii — `src/projekt/dach.ts`:** `GRUBOSC_DACHU = 200`,
+   `ObiektZDachemIWysokoscia`, `wysokoscPolaci(o, polac, p)`, `wysokoscDachu(o, p)`,
+   `zakresWysokosciDachu(o) → { okap, kalenica }`, `wysokoscCalkowita(o)` (spód połaci
+   zakotwiczony na prostej ściany spadku na wysokości `height`; README warstwy).
+2. **inzynier-3d — funkcje czyste w `src/scena3d/`:** `materialy.ts` (`KOLORY`, `kolorLiniowy`),
+   `siatka.ts` (budowanie trójkątów, `czesci`, `obwiedniaSiatki`), `budynki.ts`
+   (`GRUBOSC_SCIANY`, `trapezyScian(b) → … | null`, `siatkaBudynku`), `dachy.ts`
+   (`siatkaDachu` z oknami dachowymi), `zadaszenia.ts` (`slupyZadaszenia`,
+   `siatkaZadaszenia`), `ogrodzenia.ts` (`elementyOgrodzenia`, `siatkaOgrodzenia`),
+   `modele.ts` (`maModel`, `siatkaObiektu(o, srodek) → SiatkaObiektu | null`); `model.ts` —
+   bryły zastępcze tylko dla obiektów bez modelu (`brylyZastepcze` bez zmian).
+3. **inzynier-3d — komponenty:** `Modele.tsx` (siatka w `useMemo` po referencji obiektu
+   i środku, `dispose`, jeden wspólny materiał z `vertexColors`, jeden węzeł z
+   `userData.idObiektu` na obiekt, `castShadow`/`receiveShadow`), `Scena3D.tsx` (Modele +
+   Bryly), `HakTestowy.tsx` (`rysowania` tylko do odczytu), README.
+4. **inzynier-interfejsu — `src/app/PanelObiektu.tsx`:** etykieta „Wysokość ścian” (budynki) /
+   „Wysokość słupów” (wiata, altana), ogrodzenie bez zmian; „Wysokość całkowita” tylko do
+   odczytu (`wysokoscCalkowita`, `formatujM`).
+5. **tester:** wzorzec `tests/wzorcowe/modele-3d.planer.json` (dom 10 × 10 dwuspadowy z oknem
+   dachowym przy kalenicy, dom „L” jednospadowy z drzwiami w narożniku wklęsłym, garaż płaski,
+   budynek gospodarczy, wiata 3 × 5, altana czterospadowa, ogrodzenie z bramą i furtką, obiekt
+   obrócony o 30°); progi pokrycia 95/95/90/95 dla nowych czystych plików sceny; testy niżej.
+6. **recenzent:** warstwy, metry tylko w `uklad.ts`, `grep -r __scena dist/assets` po
+   zwykłym buildzie, budżety trójkątów i wywołań rysowania.
+
+**Testy (kryteria i przypadki brzegowe):**
+
+- Vitest `projekt`: dwuspadowy 10 × 10, 35°, okap 0,5 m, ściany 3 m — h na linii ściany
+  spadku = 3000, kalenica = 3000 + 5000 · tan 35°, okap = 3000 − 500 · tan 35°; czterospadowy
+  i namiotowy — wierzchołki wspólne połaci mają tę samą h (≤ 1e-6 mm), na liniach ścian
+  `height`; jednospadowy „L” — liniowo od ściany spadku; płaski i `pitch` 0 — wszędzie
+  `height`; obrót nie zmienia zakresu; zamrożony obiekt bez zmian.
+- Vitest `scena3d` — **kryterium**: dla każdego typu z modelem (także „L” i obrót 30°)
+  `obwiedniaSiatki` = wartości z ADR-022 (mm / 1000 względem środka, tolerancja 1e-6 m);
+  części `sciany` i `slupy` = obwiednia `rzutObiektu`; ogrodzenie: pion [0, `height`],
+  rzut z tolerancją 85 mm.
+- Vitest `scena3d` — poprawność: bryła ścian zamknięta (każda krawędź po zespawaniu do
+  0,01 mm w dokładnie dwóch trójkątach, poza krawędziami na h = 0; bez szyb); promień
+  prostopadły przez środek każdego otworu nie trafia w ściany, obok otworu trafia — drzwi
+  (`sill` 0), otwory stykające się, `at` 0 przy narożniku wypukłym, ściany narożnika
+  wklęsłego „L”, okno w szczycie; trapezy ścian bez nachodzenia (suma pól = pole obrysu − pole
+  linii wewnętrznej); brak `height`/`sill` → `DOMYSLNY_OTWOR` przycięty do ściany; wąskie
+  skrzydło — bryła pełna bez wyjątku; okno dachowe — promień pionowy w środku trafia szybę
+  50 mm pod wierzchem, okno przy kalenicy nie zmienia obwiedni, okno < 100 mm tylko rama,
+  świetlik na płaskim; wiata 3 × 5 → 6 słupów, altana 3 × 3 → 4, słupy sięgają spodu dachu
+  (jednospadowy — różne wysokości); ogrodzenie: rozstaw ≤ 2500 mm, brak przęsła w przerwie
+  bramy, skrzydło w przerwie, brama na końcu linii, linia zamknięta; brak NaN i trójkątów
+  zerowych, tyle kolorów co wierzchołków; budżety trójkątów; `siatkaObiektu` nie zmienia
+  zamrożonego projektu, dla tarasu/szamba/studni zwraca `null`.
+- e2e `tests/e2e/scena3d-modele.spec.ts` (desktop + telefon): wzorzec wczytany → dla każdego
+  obiektu `__scena` prostopadłościan = wartości oczekiwane (stałe liczby dla wzorca, `toBeCloseTo`
+  z dokładnością 1 mm); zmiana „Wysokość ścian” w panelu → nowa obwiednia w tej samej klatce
+  (procedura z ADR-021); `rysowania` ≤ 2 × (obiekty + 4); panel pokazuje „Wysokość całkowita”
+  równą górze prostopadłościanu.
+- **Świadome zmiany testów** (opisać w dzienniku): `scena3d.spec.ts` — `pudloDomu` z bryły
+  zastępczej 10 × 10 × 3 m na obwiednię okapu i wysokość całkowitą; testy e2e szukające pola
+  po etykiecie „Wysokość”.
+
+**Ryzyka:** okap poniżej terenu przy dużym spadku i okapie (rysujemy jak w danych); ostre
+kąty obrysu dają długie cięcia ukośne (bryła pełna, gdy linia wewnętrzna jest niepoprawna);
+koszt przeliczenia siatek przy zmianie granicy (zmienia się środek — wszystkie obiekty);
+cienie przy wielu obiektach na telefonie — pomiar w E3-05.
 
 ### 2026-10-29 · E3-01 Scena 3D projektu — ✅
 

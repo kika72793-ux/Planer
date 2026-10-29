@@ -267,6 +267,7 @@ Cel: oglądanie i spacer — 3D tylko czyta projekt.
 - **Zależy od:** E3-01, E2-02
 - **Zakres:** dom ze ścianami i otworami (wycięcia), dach według typu i okapu, okna dachowe; garaż, wiata, altana, ogrodzenie z bramą.
 - **Gotowe, gdy:** wymiary w 3D zgadzają się z 2D (test: odczyt bounding boxa w metrach = wymiary w mm / 1000).
+- **Decyzje:** ADR-022 (znaczenie `height`, wysokości dachu w `src/projekt/dach.ts`, grubość ścian jako stała sceny, ściany z cięciem ukośnym i otworami przelotowymi, okna dachowe jako wycięcia, słupy, ogrodzenie z zamkniętą bramą, jedna siatka na obiekt); w zakresie także etykiety „Wysokość ścian” / „Wysokość słupów” i „Wysokość całkowita” w panelu. Taras, podjazd, szambo, studnia — nadal bryły zastępcze (E3-03).
 
 ### E3-03 Pozostałe obiekty i zieleń
 

@@ -656,3 +656,154 @@ dwa źródła prawdy i ryzyko klatki opóźnienia; przekazanie magazynu do sceny
 wykonać operację poza kontrolą `app`; jedna płaszczyzna otoczenia pod działką (migotanie
 głębi albo sztuczne przesunięcie w pionie); `frameloop="always"` (bateria na telefonie);
 haki testowe włączane parametrem adresu w buildzie produkcyjnym.
+
+## ADR-022 Modele proceduralne budynków, zadaszeń i ogrodzeń w 3D
+
+**Data:** 2026-10-29 · **Status:** przyjęta (E3-02; uzupełnia ADR-012, ADR-013, ADR-020, ADR-021)
+
+**Format pliku bez zmian (schemat 7).** Wszystko, czego brakuje w danych, to stałe modelu
+z uzasadnieniem poniżej; żadna nie zmienia rzutu 2D, odległości ani powierzchni zabudowy.
+
+**Znaczenie `height`.** Walidacja już dziś wymaga `sill + height` otworu ≤ `height`
+(ADR-012), więc `height` budynku = **wysokość ścian**: górna krawędź ściany na jej
+zewnętrznej linii = spód dachu na tej linii. Wiata i altana: wysokość słupów (spód dachu na
+linii obrysu). Ogrodzenie: wysokość słupków i przęseł. Wszystko, co należy do dachu, jest
+powyżej.
+
+**Wysokości dachu — funkcje czyste w `src/projekt/dach.ts`** (`inzynier-geometrii`;
+wynik w mm, liczby rzeczywiste — wartości pochodne, nie zapisywane, ADR-009). Płaszczyzna
+połaci o spadku `k` to **spód** pokrycia, zakotwiczony na prostej ściany `k` obrysu (nie na
+okapie) na wysokości `height`: h(p) = `height` + tan(`pitch`) · d(p), d — odległość od
+prostej boku `k` mierzona do wnętrza (ujemna na okapie, więc okap leży niżej o
+`overhang` · tan). Dzięki temu ściany dochodzą dokładnie do spodu dachu bez względu na okap.
+
+- `GRUBOSC_DACHU: Mm = 200` — grubość pokrycia mierzona **pionowo** (przesunięcie pionowe
+  zachowuje w rzucie linie kalenicy i naroży, więc połacie nadal się stykają). Założenie
+  modelu, nie przepis; w `projekt`, bo wpływa na podawaną wysokość całkowitą.
+- `wysokoscPolaci(o, polac, p)` — h na płaszczyźnie połaci (p lokalnie; dach płaski: `height`);
+  `wysokoscDachu(o, p)` — spód dachu nad punktem: płaski — `height`, jednospadowy — jedna
+  płaszczyzna, dwu- i czterospadowy — minimum po połaciach (dla prostokąta to dokładnie
+  powierzchnia dachu); `zakresWysokosciDachu(o) → { okap, kalenica }` — najniższy i najwyższy
+  wierzchołek spodu połaci; `wysokoscCalkowita(o)` = `kalenica + GRUBOSC_DACHU`. Typ
+  `ObiektZDachemIWysokoscia = ObiektZDachem & { height: Mm }`.
+- Reguły etapu 4 (wysokość budynku, kąt dachu) czytają te same funkcje — sprawdzić wtedy
+  z WT § 6, czy grubość pokrycia liczy się do wysokości.
+- Okap o dużym spadku może zejść poniżej terenu (`okap` < 0) — scena rysuje to, co jest
+  w danych (bez obcinania); ostrzeżenie — ewentualnie reguła w etapie 4.
+
+**Grubość ścian — stała sceny, nie pole schematu.** `GRUBOSC_SCIANY` (`src/scena3d`):
+dom 400 mm (mur + ocieplenie), garaż i budynek gospodarczy 250 mm. Ściana leży **do wnętrza**
+od obrysu: obrys to zewnętrzna krawędź (tak liczą 2D, odległości i powierzchnia zabudowy,
+ADR-014), więc grubość nie zmienia żadnego wymiaru z 2D. Pole w schemacie (nowa
+`schemaVersion` + migracja) dopiero, gdy grubość wpłynie na dane — np. powierzchnia
+użytkowa, wnętrza; wtedy pole opcjonalne z wartością domyślną równą tej stałej (rysunek się
+nie zmieni). Kolizje E3-04 biorą trapezy ścian z tej samej funkcji (`trapezyScian`).
+
+**Ściany — trapezy z cięciem ukośnym, ściany z prostokątów.** Wewnętrzna linia ścian =
+obrys odsunięty o −grubość (`odsunWielokat`); ściana `k` w rzucie to czworokąt między bokiem
+`k` obrysu i bokiem `k` linii wewnętrznej — styk sąsiednich ścian po dwusiecznej, także
+w narożniku wklęsłym „L”, bez nachodzenia i bez szczeliny (prostopadłościany wzdłuż boków
+nachodzą na siebie w narożnikach wypukłych — migotanie współpłaszczyznowych ścian — i
+zostawiają szczelinę w narożniku wklęsłym; odrzucone). Lico zewnętrzne i wewnętrzne ściany
+w jej płaszczyźnie (s wzdłuż boku, h w górę):
+
+- część prostokątna [0, L] × [0, `height`] **rozbita na kolumny** w krawędziach otworów,
+  w każdej kolumnie prostokąty poza otworami (po 2 trójkąty). Odrzucone `Shape` z dziurami
+  (earcut): drzwi (`sill` 0), otwór od narożnika (`at` 0) i otwory stykające się (schemat na
+  to pozwala) dają dziurę dotykającą konturu, czego triangulacja nie obsługuje; kolumny są
+  odporne, mają przewidywalną liczbę trójkątów i nie potrzebują earcut;
+- **szczyt** nad `height` (dwuspadowy, jednospadowy) — wielokąt bez dziur między h = `height`
+  a profilem `wysokoscDachu` wzdłuż linii lica, z załamaniami tam, gdzie linia przecina
+  krawędzie połaci (otwory szczytu nie sięgają — walidacja); na licu zewnętrznym przy dachu
+  płaskim i czterospadowym go nie ma, na wewnętrznym jest zawsze przy spadku > 0 (spód dachu
+  nad linią wewnętrzną leży wyżej o grubość · tan);
+- lico wewnętrzne liczone na linii wewnętrznej (zakres s przycięty do jej długości, profil
+  z `wysokoscDachu` w punktach tej linii); wierzch ściany = trapez w rzucie (dla dwu-
+  i czterospadowego pocięty połaciami) podniesiony do `wysokoscDachu` — ściana dochodzi do
+  spodu dachu także od środka, narożniki się zgadzają, bryła ścian jest zamknięta (bez spodu
+  na terenie);
+- **otwory przelotowe**: ościeża (boki, spód przy `sill` > 0, nadproże) łączą otwór na licu
+  zewnętrznym z tym samym zakresem s na wewnętrznym; przy narożniku wypukłym zakres
+  wewnętrzny przycinamy do linii wewnętrznej (ościeże ukośne, bryła nadal zamknięta).
+  Okno: szyba w połowie grubości, obie strony (dwa nawinięcia). Drzwi (także garażowe):
+  pusty otwór — E3-04 przechodzi przez drzwi. Brak `height` / `sill` w pliku → `DOMYSLNY_OTWOR`
+  (ADR-018), przycięte do wysokości ściany;
+- **wąskie skrzydło** (linia wewnętrzna niebędąca wielokątem prostym albo bok o odwróconym
+  kierunku — skrzydło węższe niż 2 × grubość): bryła pełna (graniastosłup do spodu dachu)
+  bez otworów, bez wyjątku; kryterium wymiarów nadal spełnione.
+
+**Dach — scena tylko trianguluje `polacieDachu`.** Każda połać: spód = wielokąt połaci
+w rzucie podniesiony do `wysokoscPolaci` (kolor podbitki), wierzch = to samo + `GRUBOSC_DACHU`,
+czoła (pionowe pasy) tylko na krawędziach połaci, które leżą na obrysie okapu (krawędź
+wspólna dwóch połaci — kalenica, naroże — jest wewnątrz bryły). Połać płaska jest płaska
+w 3D, więc triangulacja rzutu (`ShapeUtils.triangulateShape`, także wklęsłe „L”) podniesiona
+na płaszczyznę jest dokładna.
+
+- **Okna dachowe — płytkie wycięcie w pokryciu**, nie nakładka: prostokąt okna zmniejszony
+  o ramę 50 mm z każdej strony jest dziurą w wierzchu połaci (leży ściśle wewnątrz połaci, bo
+  okno leży w niej w całości), ościeża (kolor ramy) do szyby 50 mm pod wierzchem; spód połaci
+  bez zmian (nie widać wnętrza). Nakładka nad dachem wystawałaby ponad kalenicę przy oknie
+  dotykającym kalenicy (zmienia obwiednię) i migotałaby. Okno węższe niż 2 × rama — tylko
+  rama (bez dziury). Dach płaski: świetlik tak samo.
+- Dachy dwu- i czterospadowe dla „L” **nie są potrzebne** w E3-02: schemat ich nie dopuszcza
+  (ADR-020), a scena rysuje każdy poprawny projekt. Sprawa w dzienniku zostaje otwarta, ale
+  nie blokuje etapu 3.
+
+**Zadaszenia.** Wiata: słupy 120 × 120 mm, altana 100 × 100 mm, w narożnikach rzutu
+**licem zewnętrznym w obrysie** (obwiednia słupów = rzut z 2D) i pośrednie na bokach tak,
+by rozstaw ≤ 3000 mm (wiata 3 × 5 m → 6 słupów). Słup sięga do najwyższego punktu spodu dachu
+nad swoim przekrojem (`wysokoscDachu` w czterech narożnikach — wchodzi w pokrycie, bez
+szczeliny); przy jednospadowym słupy mają różną wysokość. Dach jak w budynku, płaszczyzna
+zakotwiczona na boku rzutu. Altana prostokątna (schemat nie ma innego kształtu); okrągła
+albo wielokątna — nowa wersja schematu, poza E3-02.
+
+**Ogrodzenie** (linia łamana, ADR-014): słupki 80 × 80 mm w każdym wierzchołku, na
+krawędziach bram i pośrednio co ≤ 2500 mm; przęsła — płyty 30 mm od 100 mm nad terenem do
+`height`, między kolejnymi słupkami; słupki bram 120 × 120 mm. Słupki obrócone wzdłuż
+odcinka (w załamaniu — wzdłuż dwusiecznej), więc obwiednia w rzucie wychodzi poza obwiednię
+punktów najwyżej o połowę przekątnej słupka bramy (85 mm) — tolerancja testu wynika
+z definicji. Brama i furtka: **zamknięte skrzydło** w przerwie (inny kolor, szczelina 20 mm
+przy słupkach), bo dane nie mają stanu „otwarta” — kolizje E3-04 traktują bramę jako
+zamkniętą; otwieranie to stan interfejsu, później. Ogrodzenie nie ma już bryły zastępczej.
+
+**Poza E3-02:** taras, podjazd, miejsce postojowe, szambo i studnia zostają bryłami
+zastępczymi (ADR-021) — modele w E3-03.
+
+**Materiały.** Bez tekstur: kolory wierzchołków (`materialy.ts`: ściana, ościeże, szyba,
+dachówka — dach spadzisty, papa — płaski, podbitka, rama, drewno słupów, przęsło, brama),
+podane w sRGB i zamieniane na liniowe w funkcji czystej. **Jeden** wspólny
+`MeshStandardMaterial({ vertexColors: true })` dla wszystkich modeli.
+
+**Funkcje czyste i wydajność.** Model obiektu to `siatkaObiektu(o, srodek) → SiatkaObiektu
+| null` (`src/scena3d/modele.ts`): trójkąty bez indeksów (cieniowanie płaskie z
+`computeVertexNormals`), `pozycje` i `kolory` jako `Float32Array` w metrach w układzie sceny,
+`czesci` — nazwane zakresy trójkątów (`sciany`, `szyby`, `dach`, `okna-dachowe`, `slupy`,
+`przesla`, `bramy`) do testów. Geometria powstaje w mm w układzie lokalnym obiektu,
+przechodzi przez `ukladDomu` do układu działki i przez `punktNaScene` do sceny — metry tylko
+w `uklad.ts` (ADR-021). Testowalne w Node bez WebGL (z `three` tylko `ShapeUtils`).
+
+- **Jedna siatka = jedno wywołanie rysowania na obiekt** (+ przebieg cieni); części scalone
+  w jednym `BufferGeometry`. Komponent `Modele.tsx` liczy siatkę w `useMemo` po
+  **referencji obiektu** i środku sceny (Immer zostawia niezmienione obiekty — po operacji
+  przelicza się tylko zmieniony), zwalnia starą geometrię (`dispose`). Budżet: dom z 10 otworami
+  ≤ 1500 trójkątów, ogrodzenie 100 m ≤ 2000; wywołania rysowania w klatce ≤ 2 × (liczba
+  obiektów + 4) — mierzy hak. Scalanie wszystkich obiektów w jedną siatkę i instancjonowanie
+  słupków — dopiero, jeśli E3-05 pokaże potrzebę (utrudnia zaznaczanie z E3-06).
+- Każdy obiekt to **dokładnie jeden** węzeł z `userData.idObiektu` (`name = obiekt:<id>`) —
+  hak liczy z niego prostopadłościan. Hak dostaje tylko do odczytu `rysowania`
+  (`gl.info.render.calls` ostatniej klatki).
+
+**Kryterium „wymiary 3D = 2D”** (oczekiwane wartości z funkcji `projekt`, w metrach = mm /
+1000 względem `srodekSceny`): budynek i zadaszenie — rzut obwiedni = obwiednia `obrysOkapu`,
+pion [min(0, `okap`), `wysokoscCalkowita`]; część `sciany` / `slupy` — rzut = obwiednia
+`rzutObiektu`, pion od 0 do maksimum `wysokoscDachu` w wierzchołkach trapezów ścian
+i w punktach przecięcia z krawędziami połaci (dach płaski — dokładnie `height`); ogrodzenie — pion [0, `height`], rzut jak wyżej z tolerancją 85 mm. Panel obiektu
+pokazuje (tylko odczyt) „Wysokość całkowita”, a pole `height` nazywa się „Wysokość ścian”
+(budynki) / „Wysokość słupów” (wiata, altana) — liczbę z 2D da się porównać z 3D wprost.
+
+Odrzucone: grubość ścian w schemacie już teraz (migracja bez żadnego zysku w 2D); ściany jako
+prostopadłościany wzdłuż boków (narożniki); `Shape` z dziurami na licach ścian (otwory
+dotykające konturu); CSG (`three-bvh-csg` — nowa zależność, wolne przeliczanie po każdej
+operacji); okna dachowe jako nakładki; płaszczyzna dachu zakotwiczona na okapie (ściana nie
+trafia w spód dachu przy zmianie okapu); osobna siatka i materiał na każdą część (kilka
+razy więcej wywołań rysowania na telefonie); tekstury (rozmiar paczki, E3-05).
