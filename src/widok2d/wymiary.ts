@@ -132,8 +132,33 @@ export function prostokatTekstu(c: Punkt, w: number, h: number, obrot: number): 
   return narozniki.map(([a, b]) => [c[0] + a * ux[0] + b * uy[0], c[1] + a * ux[1] + b * uy[1]]);
 }
 
+const MARGINES_OBWIEDNI = 1e-6;
+
+function rozlaczneZObwiednia(a: Punkt, b: Punkt, p: Punkt[]): boolean {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const [x, y] of p) {
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  const m = MARGINES_OBWIEDNI;
+  return (
+    Math.max(a[0], b[0]) < x0 - m ||
+    Math.min(a[0], b[0]) > x1 + m ||
+    Math.max(a[1], b[1]) < y0 - m ||
+    Math.min(a[1], b[1]) > y1 + m
+  );
+}
+
 /** Czy odcinek ab ma punkt wspólny z wypukłym prostokątem p (przecina bok albo leży w środku). */
 export function odcinekPrzecinaProstokat(a: Punkt, b: Punkt, p: Punkt[]): boolean {
+  // Szybkie odrzucenie: odcinek w całości poza obwiednią prostokąta (z zapasem na błąd
+  // zmiennoprzecinkowy) nie ma z nim punktu wspólnego — wynik taki sam, bez pętli po bokach.
+  if (rozlaczneZObwiednia(a, b, p)) return false;
   if (polozeniePunktu(a, p) !== 'na-zewnatrz') return true;
   return boki(p).some(([c, d]) => czyOdcinkiSiePrzecinaja(a, b, c, d));
 }
