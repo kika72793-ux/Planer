@@ -12,7 +12,9 @@ import {
   type TypObiektu,
 } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
+import { czyObrysProstokatny } from '@/projekt/obrys';
 import { scianyDomu } from '@/projekt/sciany';
+import { miejsceEtykiety } from './etykieta';
 
 /**
  * Obiekty na rzucie (E2-04): co narysować dla każdego obiektu — w mm świata (układ działki).
@@ -44,6 +46,11 @@ export interface RysunekObiektu {
   /** Etykieta i jej położenie (środek obiektu; dla ogrodzenia — środek pierwszego odcinka). */
   etykieta: string;
   pozycjaEtykiety: Punkt;
+  /**
+   * Średnica największego koła w obrysie przy etykiecie (mm) — tylko dla obrysu wielokątnego
+   * (E2-11); null — wystarczy krótszy bok `size`.
+   */
+  miejsceEtykiety: number | null;
 }
 
 /**
@@ -107,6 +114,7 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
       symbol: null,
       etykieta,
       pozycjaEtykiety: srodekOdcinka(linia[0] as Punkt, linia[1] as Punkt),
+      miejsceEtykiety: null,
     };
   }
   const obrys = rzutObiektu(o);
@@ -118,6 +126,9 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
         s.otwory.map((x) => ({ rodzaj: x.otwor.kind, od: x.od, do: x.do })),
       )
     : [];
+  // Obrys wklęsły: środek obwiedni bywa w wycięciu — etykieta w biegunie niedostępności.
+  const wielokatny = jestBudynkiem(o) && !czyObrysProstokatny(o);
+  const miejsce = wielokatny ? miejsceEtykiety(obrys) : null;
   const srodek = srodekObiektu(o);
   const symbol =
     o.type === 'well'
@@ -137,7 +148,8 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
     bramy: [],
     symbol,
     etykieta,
-    pozycjaEtykiety: srodek,
+    pozycjaEtykiety: miejsce ? miejsce.punkt : srodek,
+    miejsceEtykiety: miejsce ? 2 * miejsce.promien : null,
   };
 }
 

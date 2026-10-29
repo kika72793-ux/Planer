@@ -429,7 +429,9 @@ function Obiekty({
         const etykieta = naEkran(r.pozycjaEtykiety);
         // Etykieta tylko, gdy mieści się w obiekcie: krótszy bok `size` na ekranie (niezależny
         // od obrotu, w przeciwieństwie do obwiedni rzutu).
-        const szerEkranu = maPolozenie(o) ? Math.min(...o.size) * kamera.skala : 0;
+        const szerEkranu = maPolozenie(o)
+          ? (r.miejsceEtykiety ?? Math.min(...o.size)) * kamera.skala
+          : 0;
         const pokazEtykiete =
           szerEkranu > r.etykieta.length * 6 + 8 && czyWProstokacie(etykieta, widok);
         const symbol = r.symbol ? naEkran(r.symbol.srodek) : null;
