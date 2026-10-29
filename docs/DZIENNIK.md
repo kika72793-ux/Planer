@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · 🟡 E3-02 · ⬜ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ⬜ E3-03 · ⬜ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -31,18 +31,53 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 
 ## Otwarte sprawy
 
-| Sprawa                                                                                     | Kto                                 | Blokuje        |
-| ------------------------------------------------------------------------------------------ | ----------------------------------- | -------------- |
-| Podłączyć Vercel (lub Netlify) do repozytorium                                             | właściciel                          | bramkę etapu 0 |
-| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                      | właściciel                          | bramkę etapu 0 |
-| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms) | tester                              | —              |
-| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                               | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
-| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)     | inzynier-geometrii                  | —              |
-| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                     | inzynier-interfejsu                 | —              |
+| Sprawa                                                                                        | Kto                                 | Blokuje        |
+| --------------------------------------------------------------------------------------------- | ----------------------------------- | -------------- |
+| Podłączyć Vercel (lub Netlify) do repozytorium                                                | właściciel                          | bramkę etapu 0 |
+| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                         | właściciel                          | bramkę etapu 0 |
+| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)    | tester                              | —              |
+| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik) | inzynier-3d                         | —              |
+| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                       | inzynier-geometrii                  | —              |
+| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                      | inzynier-interfejsu                 | —              |
+| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                  | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)        | inzynier-geometrii                  | —              |
+| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                        | inzynier-interfejsu                 | —              |
 
 ## Wpisy
 
-### 2026-10-29 · E3-02 Modele proceduralne budynków — 🟡 plan
+### 2026-10-29 · E3-02 Modele proceduralne budynków — ✅
+
+Wysokości dachu w `projekt/dach.ts` (`inzynier-geometrii`), modele w `src/scena3d`
+(`inzynier-3d`), etykiety „Wysokość ścian” / „Wysokość słupów” i „Wysokość całkowita”
+w panelu (`inzynier-interfejsu`). Demo: 78 trójkątów, 6 wywołań rysowania (limit 10); dom
+z 12 otworami 412 trójkątów (limit 1500), ogrodzenie 100 m 650 (limit 2000). Testy `tester`:
+wzorzec `modele-3d` z ręcznymi obwiedniami 3D (tolerancja 0,005 mm — Float32), własności
+fast-check 3D = 2D dla losowych domów i zamkniętość ścian, e2e w obu profilach (7 obiektów
+z dokładnością 1 mm, ta sama klatka po zmianie wysokości ścian, budżet wywołań).
+
+Świadome zmiany testów: `pudloDomu` w `scena3d.spec.ts` (obwiednia okapu i wysokość
+całkowita zamiast bryły 10×10×3 m — wartości liczone niezależnie); `czyste.test.ts` — dom
+bez bryły zastępczej; `odleglosci.spec.ts:87` — pole „Wysokość ścian” zamiast „Wysokość”;
+nazwa testu wąskiego okna dachowego (pomijane, ADR-022); `historia.test.ts` „100 losowych
+operacji” — limit czasu 5 → 20 s (asercje i 50 przebiegów bez zmian; pod obciążeniem
+przekraczał 5 s i blokował push).
+
+Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                  | Stan                                                                                   |
+| --------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| 1 (ważna) | Szczelina pod kalenicą nad słupami pośrednimi          | ✅ maksimum spodu z przecięć i wierzchołków połaci; test                               |
+| 2 (ważna) | Wąskie okno dachowe pomijane, ADR mówił „tylko rama”   | ✅ ADR-022 poprawiony, nazwa testu                                                     |
+| 3 (ważna) | Otwór w narożnym klinie pomijany bez opisu             | ✅ ADR-022 + ryzyko dla E3-04                                                          |
+| 4 (ważna) | Dziennik bez świadomych zmian testów                   | ✅ ten wpis                                                                            |
+| 5 (ważna) | E2e kryterium tylko dla domu demo                      | ✅ `scena3d-modele.spec.ts`                                                            |
+| 6         | `DOMYSLNE_WYMIARY_OTWORU` — kopia stałej z `otwory.ts` | otwarte → przenieść do `sciany.ts` (inzynier-geometrii), import w scenie               |
+| 7         | Słup wystawał ponad pokrycie przy dużym spadku         | ✅ ograniczony; przy > ok. 60° wąski klin pod dachem (README) — ścięty wierzch później |
+| 8         | Progi gałęzi liczone dla grupy, pojedyncze pliki < 90% | 🟡 testy dopisane (modele 93%); reszta to martwe `??` — otwarte (inzynier-3d)          |
+| 9         | Dopisek „tylko do odczytu” w opisie pola               | bez zmian (opcjonalne)                                                                 |
+| 10        | Panel: parapet „nie podano” = 0, a 3D rysuje 0,90 m    | otwarte → inzynier-interfejsu                                                          |
+
+#### Plan (architekt)
 
 Plan architekta; decyzje w **ADR-022**, w `PLAN.md` dopisane „Decyzje” do E3-02. Format pliku
 bez zmian (schemat 7). Sprawa „dachy dwu- i czterospadowe dla L” nie blokuje już E3-02 —

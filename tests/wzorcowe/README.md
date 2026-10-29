@@ -31,3 +31,11 @@ w pełnych mm w dół, odległości między obiektami, długość ogrodzenia, wy
 - `wymiary-reczne-na-dzialce` — wymiary dodane ręcznie
 - `stary-format-v6-batch` — historia v6 z operacjami zbiorczymi `batch` (wklejenie z ogrodzeniem, usunięcie wielu obiektów)
 - `stary-format-v6-sciany` — ściany S/E/N/W i spadki w formacie v6 (dom, garaż obrócony o 90°, wiata, historia z `setOpening`/`setRoof`/`batch`) → numery boków i `at` od początku boku w v7 (E2-11, ADR-020); oczekiwany projekt przeliczony ręcznie
+
+## Modele 3D (E3-02)
+
+- `modele-3d` — dom dwuspadowy z oknem dachowym, dom „L” jednospadowy, dom czterospadowy,
+  garaż obrócony o 30°, wiata, altana i ogrodzenie z bramą. Oczekiwane (`.oczekiwane.json`):
+  oprócz `wymiary` pole `obwiednie3dMm` — ręcznie policzone obwiednie 3D w mm (`min`/`max` jako
+  `[x, y, h]` w układzie działki); czytają je `modele-wzorcowe.test.ts` (Vitest) i
+  `scena3d-modele.spec.ts` (e2e).
