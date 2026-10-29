@@ -84,7 +84,7 @@ test('edycja położenia, wymiarów, obrotu i wysokości w panelu — każda jed
   await wpisz(page, 'Położenie x', '6');
   await wpisz(page, 'Szerokość', '12,5');
   await wpisz(page, 'Obrót', '15');
-  await wpisz(page, 'Wysokość', '3,5');
+  await wpisz(page, 'Wysokość ścian', '3,5');
   const { projekt } = await zapisz(page);
   expect(projekt.objects[0]).toMatchObject({
     pos: [6000, 12_000],
@@ -175,4 +175,29 @@ test('obiekt nie naprzeciw boku: powód przy polu, projekt bez zmian', async ({ 
   await expect(panel(page).getByRole('alert')).toContainText('naprzeciw');
   const { projekt } = await zapisz(page);
   expect(projekt.history).toHaveLength(1);
+});
+
+// E3-02 krok 4 (ADR-022): etykiety wysokości zależne od typu i wysokość całkowita (odczyt).
+test('dom: „Wysokość ścian” i „Wysokość całkowita” (tylko do odczytu, ≈ 6,70 m, z opisem)', async ({
+  page,
+}) => {
+  await expect(panel(page).getByLabel('Wysokość ścian', { exact: true })).toBeVisible();
+  const calkowita = panel(page).getByLabel('Wysokość całkowita', { exact: true });
+  await expect(calkowita).toHaveValue('6,70 m');
+  await expect(calkowita).toHaveJSProperty('readOnly', true);
+  await expect(calkowita).toHaveAccessibleDescription(/szczyt dachu łącznie z pokryciem/i);
+});
+
+test('zmiana wysokości ścian o 0,10 m zmienia wysokość całkowitą o 0,10 m', async ({ page }) => {
+  const sciany = panel(page).getByLabel('Wysokość ścian', { exact: true });
+  const calkowita = panel(page).getByLabel('Wysokość całkowita', { exact: true });
+  const przed = Number((await sciany.inputValue()).replace(',', '.').replace(/[^\d.]/g, ''));
+  await wpisz(page, 'Wysokość ścian', String(przed + 0.1).replace('.', ','));
+  await expect(calkowita).toHaveValue('6,80 m');
+});
+
+test('wiata: „Wysokość słupów”, bez „Wysokość ścian”', async ({ page }) => {
+  await page.getByRole('button', { name: 'Dodaj: wiata' }).click();
+  await expect(panel(page).getByLabel('Wysokość słupów', { exact: true })).toBeVisible();
+  await expect(panel(page).getByLabel('Wysokość ścian', { exact: true })).toHaveCount(0);
 });

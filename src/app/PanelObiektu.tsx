@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef } from 'react';
+import { wysokoscCalkowita } from '@/projekt/dach';
 import { opisyBokow } from '@/geometria/kierunki';
 import {
   czyOkragly,
   dlugoscOgrodzenia,
   jestBudynkiem,
+  maDach,
   maPolozenie,
   maWysokosc,
   NAZWA_TYPU,
@@ -40,6 +42,13 @@ export function najblizszyBok(o: Obiekt, granica: Dzialka['boundary']): number {
   return najlepszy;
 }
 
+/** Wiata i altana mają słupy, pozostałe budynki — ściany (ADR-022). */
+function etykietaWysokosci(typ: Obiekt['type']): string {
+  if (typ === 'carport' || typ === 'gazebo') return 'Wysokość słupów';
+  if (typ === 'house' || typ === 'garage' || typ === 'outbuilding') return 'Wysokość ścian';
+  return 'Wysokość';
+}
+
 /**
  * Panel zaznaczonego obiektu (E2-04, E2-06): rodzaj, powierzchnia zabudowy i edycja liczbowa —
  * położenie, wymiary, obrót, wysokość oraz „odległość od granicy [bok] = …”. Każda zmiana to
@@ -71,6 +80,7 @@ export function PanelObiektu({
 }) {
   const magazyn = useMagazyn();
   const idBoku = useId();
+  const idCalkowitej = useId();
   const zabudowa = powierzchniaZabudowyObiektu(obiekt);
   const ref = useRef<HTMLElement>(null);
   // Zaznaczenie (np. z listy niżej w panelu) pokazuje panel obiektu.
@@ -194,10 +204,27 @@ export function PanelObiektu({
           )}
           {maWysokosc(obiekt) && (
             <PoleDlugosci
-              etykieta="Wysokość"
+              etykieta={etykietaWysokosci(obiekt.type)}
               wartosc={obiekt.height}
               naZatwierdz={(height) => wykonaj({ type: 'setHeight', id: obiekt.id, height })}
             />
+          )}
+          {maWysokosc(obiekt) && maDach(obiekt) && (
+            <div className="flex min-w-0 flex-col gap-1">
+              <label htmlFor={idCalkowitej} className="text-sm text-stone-600">
+                Wysokość całkowita
+              </label>
+              <input
+                id={idCalkowitej}
+                readOnly
+                aria-describedby={`${idCalkowitej}-opis`}
+                className="min-w-0 rounded border border-stone-200 bg-stone-50 px-2 py-1"
+                value={formatujM(wysokoscCalkowita(obiekt))}
+              />
+              <span id={`${idCalkowitej}-opis`} className="sr-only">
+                Szczyt dachu łącznie z pokryciem, liczony od poziomu terenu. Tylko do odczytu.
+              </span>
+            </div>
           )}
         </div>
       )}
