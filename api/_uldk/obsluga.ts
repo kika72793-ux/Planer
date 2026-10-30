@@ -40,13 +40,21 @@ export function utworzObsluge(zal: Zaleznosci): (zadanie: Request) => Promise<Re
 
     if (zadanie.method === 'OPTIONS') return new Response(null, { status: 204, headers: naglowki });
     if (zadanie.method !== 'GET') {
-      return blad({ kod: 'niepoprawne-dane', komunikat: 'Dozwolona tylko metoda GET.' });
+      return odpowiedz(
+        405,
+        { ok: false, blad: { kod: 'niepoprawne-dane', komunikat: 'Dozwolona tylko metoda GET.' } },
+        { 'Cache-Control': 'no-store', Allow: 'GET, OPTIONS' },
+      );
     }
     const w = waliduj(new URL(zadanie.url).searchParams);
     if (!w.ok) return blad(w.blad);
 
+    // Na Vercelu platforma ustawia x-real-ip i nadpisuje x-forwarded-for (ADR-027); za innym
+    // pośrednikiem pierwszy wpis x-forwarded-for podaje klient — limit jest wtedy miękki.
     const ip =
-      (zadanie.headers.get('x-forwarded-for') ?? 'nieznany').split(',')[0]?.trim() ?? 'nieznany';
+      zadanie.headers.get('x-real-ip')?.trim() ||
+      zadanie.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      'nieznany';
     const lim = limiter(ip);
     if (!lim.dozwolone) {
       return blad(

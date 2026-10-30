@@ -13,7 +13,8 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
-| 4–7                  | ⬜                                                                                                                     |
+| 4 Reguły, ULDK       | 🟡 E4-01 · ⬜ E4-02 … E4-10                                                                                            |
+| 5–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -54,6 +55,19 @@ sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                    | właściciel                          | E3-05, bramkę etapu 3 |
 
 ## Wpisy
+
+### 2026-10-30 · E4-01 Proxy ULDK — 🟡 (kod, testy, recenzja gotowe; czeka na sprawdzenie na żywo)
+
+ADR-027, `inzynier-serwera` (tryb oszczędny, bez architekta). `api/uldk` + czyste
+`api/_uldk/*`, klient `src/uslugi/uldk.ts`. Testy na przykładowych odpowiedziach w formacie
+ULDK — **nie pobranych** (środowisko bez dostępu do `uldk.gugik.gov.pl`). Recenzja (zwięzła):
+DO POPRAWY → poprawione przez prowadzącego: identyfikatory z rodzajem jednostki 8 i 9
+(dzielnice Warszawy, delegatury), IP do limitu z `x-real-ip`, 405 z `Allow`, `redirect:
+'error'`, próg pokrycia dla `api/_uldk/**`, reguła ESLint dla `api/` (bez Reacta/Three.js,
+z `src/` tylko `wspolne`), klient przeniesiony do nowej warstwy `uslugi`. Otwarte: klient bez
+własnego limitu czasu i bez obsługi `limit`/`Retry-After` (→ E4-03). Do zrobienia przez
+właściciela: zapytanie na żywo (np. po wdrożeniu) i nagranie prawdziwych fikstur; zmienna
+`PLANER_ORIGIN` na Vercelu.
 
 ### 2026-10-30 · E3-07 Testy e2e 3D — ✅
 

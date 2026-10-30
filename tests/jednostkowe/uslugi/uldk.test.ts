@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { KOMUNIKAT_NIEDOSTEPNA, pobierzDzialke } from '@/katalog/uldk';
+import { KOMUNIKAT_NIEDOSTEPNA, pobierzDzialke } from '@/uslugi/uldk';
 
 const dzialka = {
   teryt: '141201_1.0001.1',

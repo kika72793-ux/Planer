@@ -17,6 +17,9 @@ describe('walidacja', () => {
   it('przyjmuje poprawne zapytania', () => {
     expect(waliduj(q(`zapytanie=id&id=${ID}`)).ok).toBe(true);
     expect(waliduj(q('zapytanie=nr&obreb=141201_1.0001&nr=12A')).ok).toBe(true);
+    // Rodzaj jednostki 8 (dzielnice Warszawy) i 9 (delegatury).
+    expect(waliduj(q('zapytanie=id&id=146501_8.0101.12')).ok).toBe(true);
+    expect(waliduj(q('zapytanie=nr&obreb=126101_9.0001&nr=7')).ok).toBe(true);
     expect(waliduj(q('zapytanie=xy&x=500000.5&y=400000'))).toEqual({
       ok: true,
       wartosc: { rodzaj: 'xy', x: 500000.5, y: 400000 },
@@ -154,6 +157,52 @@ describe('obsługa HTTP', () => {
     expect(op.headers.get('Access-Control-Allow-Origin')).toBe('https://planer.test');
     const bez = utworzObsluge({ pobierz: tekst(OK) });
     expect((await bez(zadanie(dobre))).headers.get('Access-Control-Allow-Origin')).toBeNull();
-    expect((await bez(zadanie(dobre, {}, 'POST'))).status).toBe(400);
+    const post = await bez(zadanie(dobre, {}, 'POST'));
+    expect(post.status).toBe(405);
+    expect(post.headers.get('Allow')).toBe('GET, OPTIONS');
+  });
+  it('limit po x-real-ip przed x-forwarded-for (ADR-027)', async () => {
+    const o = utworzObsluge({ pobierz: tekst(OK), limiter: utworzLimiter(1, 60_000) });
+    expect(
+      (await o(zadanie(dobre, { 'x-real-ip': '9.9.9.9', 'x-forwarded-for': '1.1.1.1' }))).status,
+    ).toBe(200);
+    // Podrobiony x-forwarded-for nie omija limitu, gdy platforma podaje x-real-ip.
+    expect(
+      (await o(zadanie(dobre, { 'x-real-ip': '9.9.9.9', 'x-forwarded-for': '5.5.5.5' }))).status,
+    ).toBe(429);
+    // Bez nagłówków — wspólny klucz „nieznany”.
+    expect((await o(zadanie(dobre))).status).toBe(200);
+    expect((await o(zadanie(dobre))).status).toBe(429);
+  });
+});
+
+describe('przypadki brzegowe (gałęzie)', () => {
+  it('brak parametrów daje błąd walidacji, nie wyjątek', () => {
+    for (const z of [
+      'zapytanie=id',
+      'zapytanie=nr',
+      'zapytanie=nr&obreb=141201_1.0001',
+      'zapytanie=xy',
+      'zapytanie=xy&x=500000',
+    ])
+      expect(waliduj(q(z)).ok).toBe(false);
+  });
+  it('pusta odpowiedź, sam status i brakujące pola → usługa niedostępna', () => {
+    for (const t of [
+      '',
+      '0',
+      '0\n',
+      `0\nSRID=2180;${WKT}`,
+      `0\nSRID=2180;${WKT}|141201_1.0001.1|1`,
+    ])
+      expect(parsujOdpowiedz(t)).toMatchObject({ ok: false, blad: { kod: 'usluga-niedostepna' } });
+  });
+  it('pamięć: zapis istniejącego klucza przy pełnej pamięci nie usuwa innych', () => {
+    const p = utworzPamiec<number>(60_000, 2, () => 0);
+    p.zapisz('a', 1);
+    p.zapisz('b', 2);
+    p.zapisz('a', 3);
+    expect(p.pobierz('a')).toBe(3);
+    expect(p.pobierz('b')).toBe(2);
   });
 });

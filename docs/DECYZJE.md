@@ -1503,7 +1503,7 @@ linia 2 = pola rozdzielone `|` w podanej kolejności; geometria WKT, opcjonalnie
 
 - Kod czysty w `api/_uldk/` (walidacja, klient, pamięć, obsługa; wstrzykiwany `fetch`), importuje
   tylko `src/wspolne/wynik.ts` ścieżką względną (Vercel nie rozwiązuje aliasu `@`). Handler:
-  `api/uldk.ts` (`export default { fetch }`). Klient przeglądarki: `src/katalog/uldk.ts`
+  `api/uldk.ts` (`export default { fetch }`). Klient przeglądarki: `src/uslugi/uldk.ts` (nowa warstwa `uslugi` — klienci usług zewnętrznych przez nasze `api/`, importuje tylko `wspolne`; po recenzji przeniesiony z `katalog`, który jest katalogiem firm)
   (warstwa `katalog` nie importuje `api/`; kontrakt JSON jest sprawdzany Zodem po stronie klienta).
 - Wejście: `zapytanie=id|nr|xy`; `id` = `WWPPGG_R.OOOO[.AR_n].NR[/n]`, `obreb` = `WWPPGG_R.OOOO`,
   `nr` = `\d{1,5}[A-Za-z]?(/\d{1,5})?`, `x`,`y` w 100 000–900 000 m (EPSG:2180). Host GUGiK
@@ -1512,7 +1512,7 @@ linia 2 = pola rozdzielone `|` w podanej kolejności; geometria WKT, opcjonalnie
   `usluga-niedostepna` (503: 5xx, sieć, timeout 8 s, odpowiedź w złym formacie), `limit` (429
   - `Retry-After`). Klient mapuje niedostępność na „Usługa GUGiK jest niedostępna — narysuj
     granicę ręcznie” i `proponujReczne: true`.
-- Limit 30 zapytań/min na IP (`x-forwarded-for`), okno przesuwne w pamięci instancji. Pamięć
+- Limit 30 zapytań/min na IP (najpierw `x-real-ip`, potem pierwszy wpis `x-forwarded-for` — wiarygodne na Vercelu, który je ustawia; za innym pośrednikiem do podrobienia), okno przesuwne w pamięci instancji. Pamięć
   podręczna: mapa z TTL 24 h, 500 wpisów; sukces dodatkowo `Cache-Control: public, s-maxage=86400`
   (CDN — główna, współdzielona warstwa); błędy `no-store`.
 - Ograniczenia serverless: limiter i mapa są per instancja (zimny start je zeruje, instancje się

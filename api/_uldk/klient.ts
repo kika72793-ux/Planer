@@ -16,7 +16,10 @@ export interface DzialkaUldk {
   wojewodztwo: string;
 }
 
-export type PobierzFn = (url: string, init: { signal: AbortSignal }) => Promise<Response>;
+export type PobierzFn = (
+  url: string,
+  init: { signal: AbortSignal; redirect: 'error' },
+) => Promise<Response>;
 
 const POLA = 'geom_wkt,teryt,parcel,region,commune,county,voivodeship';
 
@@ -81,7 +84,7 @@ export async function pobierzDzialke(
   const ac = new AbortController();
   const stoper = setTimeout(() => ac.abort(), czasMs);
   try {
-    const odp = await pobierz(zbudujAdres(z), { signal: ac.signal });
+    const odp = await pobierz(zbudujAdres(z), { signal: ac.signal, redirect: 'error' });
     if (!odp.ok) return porazka(niedostepna());
     return parsujOdpowiedz(await odp.text());
   } catch {

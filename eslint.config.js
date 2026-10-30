@@ -17,6 +17,8 @@ const WARSTWY = {
   reguly: ['wspolne', 'geometria', 'projekt'],
   doradca: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis'],
   katalog: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis'],
+  // Klienci usług zewnętrznych przez nasze api/ (ULDK — E4-01, ADR-027).
+  uslugi: ['wspolne'],
   widok2d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'ui'],
   scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'ui'],
   ui: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis'],
@@ -167,4 +169,22 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   ...warstwy,
+  // api/ (funkcje serwerowe): bez Reacta i Three.js, z src/ tylko wspólne (ADR-027).
+  {
+    files: ['api/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { regex: ZAKAZANE_PAKIETY, message: 'api/ nie używa Reacta ani Three.js (ADR-027).' },
+            {
+              regex: '^(@/|(\\.\\./)+src/)(?!wspolne/)',
+              message: 'api/ importuje z src/ tylko warstwę wspolne (ADR-027).',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

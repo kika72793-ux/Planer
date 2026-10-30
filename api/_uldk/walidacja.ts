@@ -14,9 +14,9 @@ export type ZapytanieUldk =
   | { rodzaj: 'nr'; obreb: string; nr: string }
   | { rodzaj: 'xy'; x: number; y: number };
 
-// Identyfikator TERYT: WWPPGG_R.OOOO[.AR_n].NR[/n], np. 141201_1.0001.123/4.
-const ID_DZIALKI = /^\d{6}_[1-5]\.\d{4}(\.AR_\d{1,3})?\.\d{1,5}[A-Za-z]?(\/\d{1,5})?$/;
-const OBREB = /^\d{6}_[1-5]\.\d{4}$/;
+// Identyfikator TERYT (R: rodzaj jednostki 1–9, m.in. 8 — dzielnice Warszawy, 9 — delegatury): WWPPGG_R.OOOO[.AR_n].NR[/n], np. 141201_1.0001.123/4.
+const ID_DZIALKI = /^\d{6}_[1-9]\.\d{4}(\.AR_\d{1,3})?\.\d{1,5}[A-Za-z]?(\/\d{1,5})?$/;
+const OBREB = /^\d{6}_[1-9]\.\d{4}$/;
 const NR_DZIALKI = /^\d{1,5}[A-Za-z]?(\/\d{1,5})?$/;
 const LICZBA = /^\d{1,7}(\.\d{1,2})?$/;
 
