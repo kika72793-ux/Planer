@@ -74,6 +74,13 @@ test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', as
   await expect(page.getByRole('button', { name: 'Zaznacz wiele' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Narysuj granicę od nowa' })).toBeFocused();
+  // Sekcja „Znajdź działkę” (E4-03): grupa radio (jeden przystanek), identyfikator, Szukaj.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('radio', { name: 'Pełny identyfikator' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Identyfikator działki')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Szukaj' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Bok od drogi')).toBeFocused();
   await page.keyboard.press('Tab');

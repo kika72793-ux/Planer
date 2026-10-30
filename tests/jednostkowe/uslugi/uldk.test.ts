@@ -46,4 +46,24 @@ describe('klient /api/uldk', () => {
     );
     expect(!w.ok && w.blad).toEqual({ kod: 'limit', komunikat: 'Za dużo', proponujReczne: false });
   });
+  it('limit z Retry-After podaje czas ponowienia', async () => {
+    const f = vi.fn(
+      async (_u: string) =>
+        new Response(JSON.stringify({ ok: false, blad: { kod: 'limit', komunikat: 'Za dużo' } }), {
+          status: 429,
+          headers: { 'Retry-After': '30' },
+        }),
+    );
+    const w = await pobierzDzialke({ rodzaj: 'id', id: 'x' }, f);
+    expect(!w.ok && w.blad.ponowZaSekund).toBe(30);
+  });
+  it('własny limit czasu przerywa zapytanie i proponuje ręczne rysowanie', async () => {
+    const wolny = (_u: string, sygnal: AbortSignal) =>
+      new Promise<Response>((_, odrzuc) =>
+        sygnal.addEventListener('abort', () => odrzuc(new Error('przerwano'))),
+      );
+    const w = await pobierzDzialke({ rodzaj: 'id', id: 'x' }, wolny, '/api/uldk', 20);
+    expect(!w.ok && w.blad.kod).toBe('usluga-niedostepna');
+    expect(!w.ok && w.blad.proponujReczne).toBe(true);
+  });
 });

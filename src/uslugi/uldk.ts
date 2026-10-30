@@ -34,14 +34,21 @@ export interface BladPobrania {
   komunikat: string;
   /** Prawda, gdy aplikacja ma zaproponować ręczne rysowanie granicy. */
   proponujReczne: boolean;
+  /** Przy kodzie `limit`: za ile sekund ponowić (nagłówek Retry-After), jeśli podany. */
+  ponowZaSekund?: number;
 }
+
+/** Własny limit czasu zapytania klienta (ms) — GUGiK bywa wolny (recenzja E4-01). */
+export const LIMIT_CZASU_MS = 10_000;
 
 const KODY = ['niepoprawne-dane', 'nie-znaleziono', 'usluga-niedostepna', 'limit'] as const;
 
 export async function pobierzDzialke(
   zapytanie: ZapytanieDzialki,
-  pobierz: (url: string) => Promise<Response> = (u) => fetch(u),
+  pobierz: (url: string, sygnal: AbortSignal) => Promise<Response> = (u, sygnal) =>
+    fetch(u, { signal: sygnal }),
   adres = '/api/uldk',
+  limitCzasuMs = LIMIT_CZASU_MS,
 ): Promise<Wynik<DzialkaUldk, BladPobrania>> {
   const p = new URLSearchParams({ zapytanie: zapytanie.rodzaj });
   if (zapytanie.rodzaj === 'id') p.set('id', zapytanie.id);
@@ -57,16 +64,31 @@ export async function pobierzDzialke(
     komunikat: KOMUNIKAT_NIEDOSTEPNA,
     proponujReczne: true,
   });
+  const kontroler = new AbortController();
+  const zegar = setTimeout(() => kontroler.abort(), limitCzasuMs);
   try {
-    const odp = await pobierz(`${adres}?${p.toString()}`);
+    const odp = await pobierz(`${adres}?${p.toString()}`, kontroler.signal);
     const dane = odpowiedzSchema.safeParse(await odp.json());
     if (!dane.success) return niedostepna;
     if (dane.data.ok) return sukces(dane.data.dzialka);
     const b = dane.data.blad;
     const kod = KODY.find((k) => k === b.kod);
     if (!kod || kod === 'usluga-niedostepna') return niedostepna;
+    if (kod === 'limit') {
+      const sekundy = Number(odp.headers.get('Retry-After'));
+      return porazka({
+        kod,
+        komunikat: b.komunikat,
+        proponujReczne: false,
+        ...(Number.isFinite(sekundy) && sekundy > 0 && odp.headers.has('Retry-After')
+          ? { ponowZaSekund: Math.ceil(sekundy) }
+          : {}),
+      });
+    }
     return porazka({ kod, komunikat: b.komunikat, proponujReczne: kod === 'nie-znaleziono' });
   } catch {
     return niedostepna;
+  } finally {
+    clearTimeout(zegar);
   }
 }

@@ -14,6 +14,7 @@ import { stopnieNaSetne } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
+import { ZnajdzDzialke } from './ZnajdzDzialke';
 
 /**
  * Panel działki (E1-06): wierzchołki edytowane liczbowo — współrzędne, długości boków, kąty,
@@ -51,6 +52,7 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
           Narysuj granicę od nowa
         </button>
       </div>
+      <ZnajdzDzialke naRysuj={naRysuj} />
       <div className="mb-3 flex flex-col gap-1">
         <label htmlFor={idDrogi} className="text-sm">
           Bok od drogi
