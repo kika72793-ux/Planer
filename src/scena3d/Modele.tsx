@@ -1,11 +1,13 @@
 import { memo, useEffect, useMemo } from 'react';
 import type { Punkt } from '@/geometria/odcinki';
 import type { Obiekt } from '@/projekt/schemat';
-import { geometriaZSiatki, MATERIAL_MODELI } from './geometriaSceny';
+import type { ThreeEvent } from '@react-three/fiber';
+import { geometriaZSiatki, MATERIAL_MODELI, MATERIAL_ZAZNACZONY } from './geometriaSceny';
 import { czyInstancjonowany } from './instancje';
 import { Instancje } from './Instancje';
 import { rzucaCien } from './jakosc';
 import { siatkaObiektu } from './modele';
+import { idTrafienia } from './zaznaczanie';
 
 /**
  * Model jednego obiektu: dokładnie jeden węzeł z `userData.idObiektu` (hak testowy liczy z niego
@@ -18,11 +20,13 @@ function ModelBez({
   x,
   y,
   rzuca,
+  zaznaczony,
 }: {
   obiekt: Obiekt;
   x: number;
   y: number;
   rzuca: boolean;
+  zaznaczony: boolean;
 }) {
   const g = useMemo(() => geometriaZSiatki(siatkaObiektu(obiekt, [x, y])), [obiekt, x, y]);
   useEffect(() => () => g.dispose(), [g]);
@@ -31,7 +35,7 @@ function ModelBez({
       name={`obiekt:${obiekt.id}`}
       userData={{ idObiektu: obiekt.id }}
       geometry={g}
-      material={MATERIAL_MODELI}
+      material={zaznaczony ? MATERIAL_ZAZNACZONY : MATERIAL_MODELI}
       castShadow={rzuca}
       receiveShadow
     />
@@ -39,6 +43,8 @@ function ModelBez({
 }
 
 const Model = memo(ModelBez);
+
+const BRAK: readonly string[] = [];
 
 /**
  * Modele proceduralne obiektów projektu (ADR-023). Zieleń (drzewa, krzewy) idzie przez
@@ -48,14 +54,29 @@ export function Modele({
   obiekty,
   srodek,
   poziom,
+  zaznaczone = BRAK,
+  naWybor,
 }: {
   obiekty: readonly Obiekt[];
   srodek: Punkt;
   /** Poziom jakości (`jakosc.ts`): od niego zależy, które modele rzucają cień. */
   poziom: number;
+  /** Id zaznaczonych obiektów (ADR-026): podświetlone zamianą materiału / kolorem instancji. */
+  zaznaczone?: readonly string[];
+  /** Wywoływane raz na kliknięcie, z najbliższym trafionym obiektem; brak → bez obsługi. */
+  naWybor?: (id: string, przelacz: boolean) => void;
 }) {
+  const zbior = useMemo(() => new Set(zaznaczone), [zaznaczone]);
+  // R3F woła obsługę grupy dla każdego trafienia od najbliższego: pierwsze kończy propagację.
+  const naKlik = naWybor
+    ? (e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation();
+        const id = idTrafienia(e.object.userData, e.instanceId);
+        if (id !== null) naWybor(id, e.nativeEvent.shiftKey);
+      }
+    : undefined;
   return (
-    <group name="modele">
+    <group name="modele" onClick={naKlik}>
       {obiekty.map(
         (o) =>
           !czyInstancjonowany(o) && (
@@ -65,10 +86,11 @@ export function Modele({
               x={srodek[0]}
               y={srodek[1]}
               rzuca={rzucaCien(o.type, poziom)}
+              zaznaczony={zbior.has(o.id)}
             />
           ),
       )}
-      <Instancje obiekty={obiekty} srodek={srodek} poziom={poziom} />
+      <Instancje obiekty={obiekty} srodek={srodek} poziom={poziom} zaznaczone={zbior} />
     </group>
   );
 }

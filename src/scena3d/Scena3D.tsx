@@ -28,8 +28,10 @@ import {
 import { indeksSpaceru, SterowanieSpaceru, startPieszego, type StanPieszego } from './spacer';
 import { Swiatla } from './Swiatla';
 import { Teren } from './Teren';
+import { RozpoznawanieKlikniecia } from './zaznaczanie';
 
 const FOV = 45;
+const BRAK_ZAZNACZONYCH: readonly string[] = [];
 const PRZYCISK =
   'rounded border border-stone-300 bg-white/90 px-3 py-1.5 text-sm hover:bg-stone-100';
 
@@ -122,12 +124,22 @@ export default function Scena3D({
   projekt,
   kluczDopasowania = 0,
   widoczny = true,
+  zaznaczone = BRAK_ZAZNACZONYCH,
+  naZaznacz,
 }: {
   projekt: Projekt;
   /** Zmiana (np. wczytanie pliku) dopasowuje kamerę do nowej działki i kończy spacer. */
   kluczDopasowania?: number;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
   widoczny?: boolean;
+  /** Id zaznaczonych obiektów (ADR-026), ostatni = główny; podświetlane w scenie. */
+  zaznaczone?: readonly string[];
+  /**
+   * Wybór obiektu kliknięciem (ADR-026): `(id, shift)`; klik w pustą przestrzeń daje `(null, shift)`.
+   * Decyzję (odznaczenie, tryb wielu) podejmuje wywołujący. Bez tego (i w spacerze) scena
+   * niczego nie podpina.
+   */
+  naZaznacz?: (id: string | null, przelacz: boolean) => void;
 }) {
   // Teren, słońce i kamera cienia zależą tylko od działki: zmiana obiektu ich nie przelicza.
   const model = useMemo(() => modelSceny(projekt.site), [projekt.site]);
@@ -187,6 +199,36 @@ export default function Scena3D({
     if (bylSpacer.current && tryb === 'orbita') przyciskSpaceru.current?.focus();
     bylSpacer.current = tryb === 'spacer';
   }, [tryb]);
+  // Klik a przeciąganie orbity (ADR-026): ocena przy puszczeniu wskaźnika (przed `click` R3F).
+  const [rozpoznawanie] = useState(() => new RozpoznawanieKlikniecia());
+  const bylKlik = useRef(false);
+  const zaznaczanie = tryb === 'orbita' ? naZaznacz : undefined;
+  const naWybor = useMemo(
+    () =>
+      zaznaczanie
+        ? (id: string, przelacz: boolean) => {
+            if (bylKlik.current) zaznaczanie(id, przelacz);
+          }
+        : undefined,
+    [zaznaczanie],
+  );
+  const naPudlo = zaznaczanie
+    ? (e: { shiftKey: boolean }) => {
+        if (bylKlik.current) zaznaczanie(null, e.shiftKey);
+      }
+    : undefined;
+  const zdarzeniaKlikniecia = zaznaczanie
+    ? {
+        onPointerDownCapture: (e: React.PointerEvent) => rozpoznawanie.dol(e),
+        onPointerUpCapture: (e: React.PointerEvent) => {
+          bylKlik.current = rozpoznawanie.gora(e);
+        },
+        onPointerCancelCapture: (e: React.PointerEvent) => {
+          rozpoznawanie.anuluj(e.pointerId);
+          bylKlik.current = false;
+        },
+      }
+    : {};
   const zdarzenia = useZdarzeniaSpaceru({
     aktywny: tryb === 'spacer',
     kontener,
@@ -209,6 +251,7 @@ export default function Scena3D({
         data-testid="scena-3d"
         className="relative h-full w-full outline-none"
         {...zdarzenia}
+        {...zdarzeniaKlikniecia}
       >
         <Canvas
           key={proba}
@@ -217,6 +260,7 @@ export default function Scena3D({
           dpr={Math.max(1, dprPoziomu(poziom, window.devicePixelRatio))}
           camera={{ fov: FOV, near: 0.1, far: 2000 }}
           style={{ touchAction: 'none' }}
+          onPointerMissed={naPudlo}
         >
           <ObslugaKontekstu naZmiane={ustawUtracony} />
           <color attach="background" args={['#dbeafe']} />
@@ -237,7 +281,13 @@ export default function Scena3D({
             site={projekt.site}
           />
           <Teren teren={model.teren} />
-          <Modele obiekty={projekt.objects} srodek={model.srodek} poziom={poziom} />
+          <Modele
+            obiekty={projekt.objects}
+            srodek={model.srodek}
+            poziom={poziom}
+            zaznaczone={zaznaczone}
+            naWybor={naWybor}
+          />
           <Kamera
             obwiednia={model.obwiednia}
             srodek={model.srodek}

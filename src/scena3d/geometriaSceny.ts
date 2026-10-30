@@ -17,3 +17,13 @@ export function geometriaZSiatki(siatka: SiatkaObiektu): BufferGeometry {
   g.computeBoundingSphere();
   return g;
 }
+
+/**
+ * Materiał zaznaczonego obiektu (ADR-026): jak wspólny, z emisją w kolorze obrysu zaznaczenia
+ * w rzucie (fuksja, `fuchsia-600`). Podmiana materiału nie zmienia geometrii ani obwiedni.
+ */
+export const MATERIAL_ZAZNACZONY = new MeshStandardMaterial({
+  vertexColors: true,
+  emissive: '#c026d3',
+  emissiveIntensity: 0.35,
+});

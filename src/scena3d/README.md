@@ -183,4 +183,23 @@ sceny (`SterowanieSpaceru`), nie projektu, historii ani `localStorage`.
   `pointerId`). `frameloop="demand"`: `invalidate()` tylko, gdy jest wejście; pierwsza klatka
   po przerwie to jeden krok symulacji.
 
+## Zaznaczanie w 3D (E3-06, ADR-026)
+
+- `zaznaczanie.ts` (czysty): `idTrafienia(userData, instanceId)`, `RozpoznawanieKlikniecia`
+  (przycisk główny, jeden wskaźnik, ≤ 6 px mysz/pióro, ≤ 10 px dotyk). `Scena3D` dostaje
+  `zaznaczone` i `naZaznacz(id | null, shift)`; scena nic nie zapisuje, decyduje `App`.
+- Jeden `onClick` na grupie `modele` (`stopPropagation` → wybór tylko najbliższego trafienia);
+  klik w pustkę → `onPointerMissed` → `naZaznacz(null, shift)`. Ocena „klik czy przeciągnięcie”
+  przy `pointerup` (capture na kontenerze), przed `click` R3F. W spacerze oraz bez `naZaznacz`
+  nic nie jest podpinane; bez `onPointerOver/Move` (brak raycastingu przy ruchu).
+- R3F 9.8.2: `onPointerMissed` działa tylko, gdy `click` nie trafił w nic **i** przesunięcie od
+  `pointerdown` ≤ 2 px (`offsetX/Y`, na sztywno w `events`); `onClick` obiektów nie ma progu (dostaje
+  `e.delta`). Nasz próg 6/10 px stosuje się więc do trafień, a dla pustego miejsca obowiązuje
+  ostrzejsze 2 px — skutek: rzadsze odznaczanie, nigdy fałszywe.
+- Podświetlenie: węzeł obiektu dostaje `MATERIAL_ZAZNACZONY` (emisja `#c026d3`, 0,35; siatki i
+  obwiednie bez zmian). Instancje: `instanceColor` biały od montażu (bez rekompilacji shadera),
+  zaznaczone mnożone przez `KOLOR_ZAZNACZENIA_INSTANCJI`; `useLayoutEffect` + `invalidate()`.
+- Hak: `klatki[].zaznaczone` (id narysowanych jako zaznaczone, posortowane) i
+  `punktEkranu(id)` (środek górnej ściany w px strony albo `null`).
+
 Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).

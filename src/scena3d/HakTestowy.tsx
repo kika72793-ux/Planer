@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Box3, Matrix4, Vector3, type InstancedMesh, type Object3D } from 'three';
+import { Box3, Matrix4, Vector3, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
+import { MATERIAL_ZAZNACZONY } from './geometriaSceny';
 import { cienieWKlatce as liczyCienie } from './cienie';
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
@@ -19,6 +20,8 @@ export interface KlatkaTestowa {
   /** `document.timeline.currentTime` — równe znacznikowi czasu `requestAnimationFrame` tej klatki. */
   czas: number;
   obiekty: Record<string, ProstopadloscianM>;
+  /** Id obiektów narysowanych jako zaznaczone (ze sceny tej klatki), posortowane. */
+  zaznaczone: string[];
 }
 
 /** Pomiar wydajności (ADR-025), tylko do odczytu. */
@@ -62,6 +65,11 @@ export interface HakScena {
    * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
    */
   ustawPoziom(poziom: number): void;
+  /**
+   * Środek górnej ściany prostopadłościanu obiektu (ostatnia klatka) we współrzędnych strony
+   * (px CSS); `null`, gdy obiektu nie ma albo punkt jest poza płótnem. Tylko odczyt.
+   */
+  punktEkranu(id: string): [number, number] | null;
 }
 
 declare global {
@@ -93,6 +101,17 @@ function dodajInstancje(o: InstancedMesh, obiekty: Record<string, Prostopadlosci
       b.union(new Box3(new Vector3(...poprzedni.min), new Vector3(...poprzedni.max)));
     }
     obiekty[id] = { min: trojka(b.min), max: trojka(b.max) };
+  }
+}
+
+/** Instancje z kolorem różnym od białego (mnożnik zaznaczenia) → id obiektów. */
+function dodajZaznaczoneInstancje(o: InstancedMesh, wynik: Set<string>): void {
+  const kolor = o.instanceColor;
+  if (!kolor) return;
+  const ids = o.userData['idObiektow'] as readonly string[];
+  for (let k = 0; k < Math.min(o.count, ids.length); k++) {
+    if (kolor.getX(k) !== 1 || kolor.getY(k) !== 1 || kolor.getZ(k) !== 1)
+      wynik.add(ids[k] as string);
   }
 }
 
@@ -168,6 +187,20 @@ export function HakTestowy({
         return dane.current.gl.info.render.calls;
       },
       ustawPoziom: wymusPoziom,
+      punktEkranu(id) {
+        const b = bufor.at(-1)?.obiekty[id];
+        if (!b) return null;
+        const { kamera: k, gl: g } = dane.current;
+        k.updateMatrixWorld();
+        const p = new Vector3((b.min[0] + b.max[0]) / 2, b.max[1], (b.min[2] + b.max[2]) / 2);
+        p.project(k);
+        if (p.z < -1 || p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) return null;
+        const r = g.domElement.getBoundingClientRect();
+        return [
+          Math.round(r.left + ((p.x + 1) / 2) * r.width),
+          Math.round(r.top + ((1 - p.y) / 2) * r.height),
+        ];
+      },
       get wydajnosc() {
         const d = dane.current;
         const instancje = Object.fromEntries(RODZAJE_INSTANCJI.map((r) => [r, 0])) as Record<
@@ -200,18 +233,26 @@ export function HakTestowy({
     cienieWKlatce.current = liczyCienie(gl.shadowMap, scena);
     const zapis = klatki.current;
     const obiekty: Record<string, ProstopadloscianM> = {};
+    const zaznaczone = new Set<string>();
     scena.traverse((o: Object3D) => {
       if (wInstancjach(o)) {
         dodajInstancje(o, obiekty);
+        dodajZaznaczoneInstancje(o, zaznaczone);
         return;
       }
       const id = o.userData['idObiektu'];
       if (typeof id !== 'string') return;
+      if ((o as Mesh).material === MATERIAL_ZAZNACZONY) zaznaczone.add(id);
       const b = new Box3().setFromObject(o);
       obiekty[id] = { min: trojka(b.min), max: trojka(b.max) };
     });
     const numer = (zapis.at(-1)?.numer ?? 0) + 1;
-    zapis.push({ numer, czas: Number(document.timeline.currentTime ?? 0), obiekty });
+    zapis.push({
+      numer,
+      czas: Number(document.timeline.currentTime ?? 0),
+      obiekty,
+      zaznaczone: [...zaznaczone].sort(),
+    });
     if (zapis.length > MAKS_KLATEK) zapis.shift();
   });
 
