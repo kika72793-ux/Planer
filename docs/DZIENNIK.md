@@ -13,7 +13,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
-| 4 Reguły, ULDK       | 🟡 E4-01 · ⬜ E4-02 … E4-10                                                                                            |
+| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · ⬜ E4-03 … E4-10                                                                                 |
 | 5–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -55,6 +55,22 @@ sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                    | właściciel                          | E3-05, bramkę etapu 3 |
 
 ## Wpisy
+
+### 2026-10-30 · E4-02 Import granicy do projektu — 🟡 (kod, testy, recenzja gotowe; czeka na działki z ewidencji)
+
+ADR-028, `inzynier-geometrii`: `importujGraniceUldk` (WKT → mm względem pierwszego narożnika,
+CCW, bez duplikatów i punktów współliniowych < 10 mm, `north` = −zbieżność południków
+z odwrotnego GK/GRS80), nowa operacja `setParcel` → **schemat 9** (migracja 8 → 9 tylko
+numer, wzorzec `stary-format-v8-uldk-historia`). Świadoma zmiana: 17 plików wzorcowych
+podbitych do v9 (tylko numer), oczekiwane wersje i listy migracji w testach `zapis/*`,
+`wzorcowe`, `schemat`, 2 testach `scena3d` i 3 plikach e2e. Testy na 10 **syntetycznych**
+działkach EPSG:2180 (nie z ewidencji). Recenzja (zwięzła): ZATWIERDZONE z uwagami —
+odwzorowanie GK sprawdzone niezależnie (zbieżność zgodna co do 0,00003°); poprawione przez
+prowadzącego: `setBoundary` na działce z ULDK ustawia `source = 'manual'` (parcelId
+i origin2180 zostają), `parcelId` w `setParcel` przycinany, 1–64 znaki. Otwarte (właściciel /
+E4-03): kryterium na 10 prawdziwych działkach z ewidencji; **kolejność osi WKT** (wschód,
+północ) — zamiana dałaby lustrzaną granicę przy tym samym polu, więc przy pierwszym imporcie
+na żywo porównać z `GetParcelByXY` / położeniem drogi.
 
 ### 2026-10-30 · E4-01 Proxy ULDK — 🟡 (kod, testy, recenzja gotowe; czeka na sprawdzenie na żywo)
 

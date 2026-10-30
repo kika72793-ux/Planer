@@ -316,6 +316,9 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       // Boki nowej granicy nie odpowiadają starym (inna liczba, kolejność, położenie), więc
       // stare wskazanie drogi wskazywałoby przypadkowy bok — użytkownik wskazuje go od nowa.
       delete draft.site.road;
+      // Granica narysowana ręcznie nie pochodzi już z ewidencji (recenzja E4-02). parcelId
+      // i origin2180 zostają: układ lokalny się nie przesuwa, numer działki jest informacją.
+      if (draft.site.source === 'uldk') draft.site.source = 'manual';
       return;
     case 'setParcel':
       draft.site.source = 'uldk';

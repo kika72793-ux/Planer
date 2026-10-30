@@ -261,3 +261,32 @@ describe('importujGraniceUldk — własności', () => {
     );
   });
 });
+
+describe('granica z ULDK a ręczna zmiana (recenzja E4-02)', () => {
+  it('setBoundary na działce z ULDK zmienia source na manual, zostawia parcelId i origin2180', () => {
+    const imp = zastosuj(projektDemo(), importuj(FIKSTURY[0]?.wkt ?? '').operacja);
+    if (!imp.ok) throw new Error('import');
+    const { origin2180, parcelId } = imp.wartosc.projekt.site;
+    const nowa = zastosuj(imp.wartosc.projekt, {
+      type: 'setBoundary',
+      boundary: [
+        [0, 0],
+        [20_000, 0],
+        [20_000, 30_000],
+        [0, 30_000],
+      ],
+    });
+    if (!nowa.ok) throw new Error('setBoundary');
+    expect(nowa.wartosc.projekt.site).toMatchObject({ source: 'manual', parcelId, origin2180 });
+  });
+  it('setBoundary na działce demo zostawia source bez zmian', () => {
+    const p = projektDemo();
+    const w = zastosuj(p, { type: 'setBoundary', boundary: p.site.boundary });
+    expect(w.ok && w.wartosc.projekt.site.source).toBe(p.site.source);
+  });
+  it('setParcel odrzuca pusty i zbyt długi identyfikator', () => {
+    const op = importuj(FIKSTURY[0]?.wkt ?? '').operacja;
+    expect(zastosuj(projektDemo(), { ...op, parcelId: '   ' }).ok).toBe(false);
+    expect(zastosuj(projektDemo(), { ...op, parcelId: 'x'.repeat(65) }).ok).toBe(false);
+  });
+});

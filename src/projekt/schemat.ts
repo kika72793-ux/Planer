@@ -552,7 +552,7 @@ const OPERACJE_POJEDYNCZE = [
   z.strictObject({
     type: z.literal('setParcel'),
     boundary: z.array(PunktSchemat).min(3),
-    parcelId: z.string().min(1),
+    parcelId: z.string().trim().min(1).max(64),
     origin2180: Punkt2180Schemat,
     north: kat,
   }),
