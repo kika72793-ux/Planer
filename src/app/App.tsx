@@ -54,11 +54,15 @@ import type { Punkt } from '@/geometria/odcinki';
 import { operacjaDodajOtwor, type RodzajOtworu } from '@/projekt/otwory';
 import { jestBudynkiem } from '@/projekt/obiekty';
 import type { OcenaProjektu } from '@/reguly/ocena';
-import type * as SilnikOceny_ from './ocenaApp';
-
-type SilnikOceny = typeof SilnikOceny_;
 import { utworzMagazynOceny } from './ocenaNaZywo';
-import { Doczytywane, useGotowe, PanelListyKontrolnej, PanelZgodnosci } from './Leniwe';
+import {
+  BladDoczytania,
+  Doczytywane,
+  panelListyKontrolnej,
+  panelZgodnosci,
+  useGotowe,
+  useSilnik,
+} from './Leniwe';
 import { dzisiaj } from './dzien';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
@@ -202,16 +206,8 @@ export function App({
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
   // Silnik oceny i zestaw przepisów doczytują się po pierwszym rysunku; strefy pojawiają się potem.
-  const [silnik, ustawSilnik] = useState<SilnikOceny | null>(null);
   const doczytaj = useGotowe();
-  useEffect(() => {
-    if (!doczytaj) return;
-    let zywy = true;
-    void import('./ocenaApp').then((m) => zywy && ustawSilnik(m));
-    return () => {
-      zywy = false;
-    };
-  }, [doczytaj]);
+  const { silnik, blad: bladSilnika, ponow: ponowSilnik } = useSilnik(doczytaj);
   const zestaw = useMemo(() => silnik?.zestawAplikacji() ?? null, [silnik]);
   const [dzien, ustawDzien] = useState(dzisiaj);
   useEffect(() => {
@@ -878,17 +874,28 @@ export function App({
 
             {!rysowanie && (
               <Doczytywane opis="zgodność z przepisami">
-                {ocena ? (
-                  <PanelZgodnosci ocena={ocena} magazyn={magazynOceny} />
-                ) : (
-                  <p className="mb-3 text-sm text-stone-500">Ładowanie: zgodność z przepisami…</p>
-                )}
+                {(proba) => {
+                  const PanelZ = panelZgodnosci(proba);
+                  if (bladSilnika) {
+                    return (
+                      <BladDoczytania opis="zgodność z przepisami" naPonowienie={ponowSilnik} />
+                    );
+                  }
+                  return ocena ? (
+                    <PanelZ ocena={ocena} magazyn={magazynOceny} />
+                  ) : (
+                    <p className="mb-3 text-sm text-stone-500">Ładowanie: zgodność z przepisami…</p>
+                  );
+                }}
               </Doczytywane>
             )}
 
             {!rysowanie && (
               <Doczytywane opis="lista kontrolna">
-                <PanelListyKontrolnej obiekty={projekt.objects} />
+                {(proba) => {
+                  const Lista = panelListyKontrolnej(proba);
+                  return <Lista obiekty={projekt.objects} />;
+                }}
               </Doczytywane>
             )}
 

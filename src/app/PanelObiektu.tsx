@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { wysokoscCalkowita } from '@/projekt/dach';
 import { opisyBokow } from '@/geometria/kierunki';
 import {
@@ -27,7 +27,7 @@ import { czyObrysProstokatny } from '@/projekt/obrys';
 import { opisBledu } from './bledy';
 import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
-import { SekcjaProcedury } from './Leniwe';
+import { Leniwie, sekcjaProcedury } from './Leniwe';
 import { useMagazyn } from './kontekst';
 
 /** Bok granicy najbliższy obiektowi — domyślny wybór w polu odległości. */
@@ -324,9 +324,12 @@ export function PanelObiektu({
         <dt className="text-stone-500">Zabudowa</dt>
         <dd>{zabudowa > 0 ? formatujPole(zabudowa) : 'nie wlicza się'}</dd>
       </dl>
-      <Suspense fallback={<p className="mb-3 text-sm text-stone-500">Ładowanie: procedura…</p>}>
-        <SekcjaProcedury obiekt={obiekt} />
-      </Suspense>
+      <Leniwie opis="procedura">
+        {(proba) => {
+          const Sekcja = sekcjaProcedury(proba);
+          return <Sekcja obiekt={obiekt} />;
+        }}
+      </Leniwie>
     </section>
   );
 }

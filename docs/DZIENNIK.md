@@ -58,6 +58,16 @@ sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 
 ## Wpisy
 
+### 2026-10-30 · E4-09 Recenzja i doczytywanie paneli — poprawki
+
+Recenzja E4-09 (zwięzła): kreator bez uwag (brak treści art. 29, „nie ustalono” przy pustym
+zestawie, schemat 11 poprawny, hak e2e poza kodem produkcyjnym). Poprawione: błąd doczytania
+silnika oceny i fragmentów paneli (granica błędu z ponowieniem — nowy `lazy` na próbę,
+komunikat zamiast wiecznego „Ładowanie…” i zamiast białego ekranu; e2e
+`doczytywanie.spec.ts` z zablokowanymi fragmentami); brak miary odległości w kreatorze →
+warunek niespełniony. Otwarte: mapy źródeł (`sourcemap: true`) zawierają źródła — przy
+publicznym wdrożeniu nie publikować `.map` (repo prywatne).
+
 ### 2026-10-30 · E4-09 Kreator procedury i lista kontrolna — 🟡 (maszyneria gotowa; czeka na art. 29 PB)
 
 ADR-033, `inzynier-regul`: `proceduryObiektow` (najłagodniejsza procedura spełniona przez
