@@ -53,8 +53,9 @@ import type { TypObiektu } from '@/projekt/obiekty';
 import type { Punkt } from '@/geometria/odcinki';
 import { operacjaDodajOtwor, type RodzajOtworu } from '@/projekt/otwory';
 import { jestBudynkiem } from '@/projekt/obiekty';
-import { ocenProjekt, type OcenaProjektu } from '@/reguly/ocena';
+import { ocenProjekt } from '@/reguly/ocena';
 import { szerokosciStref } from '@/widok2d/zgodnosc';
+import { utworzMagazynOceny } from './ocenaNaZywo';
 import { PanelZgodnosci } from './PanelZgodnosci';
 import { dzisiaj, zestawAplikacji } from './zestawAplikacji';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
@@ -199,7 +200,12 @@ export function App({
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
   const zestaw = useMemo(() => zestawAplikacji(), []);
-  const dzien = useMemo(() => dzisiaj(), []);
+  const [dzien, ustawDzien] = useState(dzisiaj);
+  useEffect(() => {
+    // Dzień oceny odświeżany raz na minutę (aplikacja może działać przez północ).
+    const t = setInterval(() => ustawDzien(dzisiaj()), 60_000);
+    return () => clearInterval(t);
+  }, []);
   const szerokosci = useMemo(() => szerokosciStref(zestaw, dzien), [zestaw, dzien]);
   // Ocena zatwierdzonego projektu — raz na referencję projektu (projekt jest niezmienny).
   const ocena = useMemo(() => ocenProjekt(projekt, zestaw, dzien), [projekt, zestaw, dzien]);
@@ -208,10 +214,10 @@ export function App({
       ocenProjekt({ ...projekt, objects: [...objects] }, zestaw, dzien),
     [projekt, zestaw, dzien],
   );
-  const [ocenaPodgladu, ustawOcenePodgladu] = useState<OcenaProjektu | null>(null);
+  const [magazynOceny] = useState(utworzMagazynOceny);
   const zgodnosc = useMemo(
-    () => ({ szerokosci, ocena, oceniaj, naPodglad: ustawOcenePodgladu }),
-    [szerokosci, ocena, oceniaj],
+    () => ({ szerokosci, ocena, oceniaj, naPodglad: magazynOceny.ustaw }),
+    [szerokosci, ocena, oceniaj, magazynOceny],
   );
   const moznaCofnac = useProjekt((s) => s.historia.cofnij.length > 0);
   const moznaPonowic = useProjekt((s) => s.historia.ponow.length > 0);
@@ -849,7 +855,7 @@ export function App({
               />
             )}
 
-            {!rysowanie && <PanelZgodnosci ocena={ocenaPodgladu ?? ocena} />}
+            {!rysowanie && <PanelZgodnosci ocena={ocena} magazyn={magazynOceny} />}
 
             <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
               <h2 className="mb-2 font-semibold">Projekt</h2>

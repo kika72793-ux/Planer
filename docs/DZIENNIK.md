@@ -13,7 +13,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
-| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · ⬜ E4-07 · ✅ E4-08 · ⬜ E4-09 · ⬜ E4-10            |
+| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · ⬜ E4-09 · ⬜ E4-10            |
 | 5–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -56,6 +56,20 @@ sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                     | właściciel                          | E3-05, bramkę etapu 3                    |
 
 ## Wpisy
+
+### 2026-10-30 · E4-07 Strefy i komunikaty w edytorze — 🟡 (gotowe na fikcyjnym zestawie; czeka na dane WT)
+
+ADR-032, `inzynier-widoku-2d`: pasy stref z progów reguł (pusty zestaw — brak pasów),
+podświetlenie naruszeń i linia wymiaru, ocena na żywo z podglądu przeciągania (mały magazyn
+`ocenaNaZywo` — `App` nie renderuje się co klatkę), panel „Zgodność z przepisami” z podstawą,
+cytatem, wersją, stanem prawnym i stałym zastrzeżeniem; pusty WT-2024 → „Zestaw przepisów
+niekompletny”. Fikcyjny zestaw tylko w trybie e2e (`__PLANER_ZESTAW__` nieobecny w zwykłym
+buildzie — sprawdzone). Recenzja (zwięzła): DO POPRAWY → poprawione: `role=status` tylko ze
+stanu zatwierdzonego, pasy przy wklęsłych narożnikach (wielokąt opisany na kole) + test L,
+testy czasowe w odpornej formie (najlepsza seria, 30 ms; e2e minimum z 5 klatek, 50 ms),
+„nie znaleziono naruszeń” tylko bez wyników „brak danych”. Kl./s w trakcie przeciągania
+niezmierzone na urządzeniu (kryterium) — jak E3-05. Otwarte: okap tylko z linią wymiaru,
+pasy bez nadpisań MPZP/WZ, dojazd i las bez rysunku.
 
 ### 2026-10-30 · E4-05 + E4-06 Silnik reguł — 🟡 (maszyneria gotowa; czeka na dane WT)
 

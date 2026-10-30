@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import { memo, useSyncExternalStore } from 'react';
+import type { MagazynOceny } from './ocenaNaZywo';
 import type { OcenaProjektu } from '@/reguly/ocena';
 import { komunikatWyniku, NAZWA_STATUSU } from '@/widok2d/zgodnosc';
 
@@ -17,10 +18,23 @@ export const ZASTRZEZENIE =
  * Sekcja „Zgodność z przepisami” (E4-07): lista wyników oceny (na żywo w trakcie przeciągania),
  * wersja zestawu, „stan prawny na” i stałe zastrzeżenie. Pusty zestaw nie udaje zgodności.
  */
-export const PanelZgodnosci = memo(function PanelZgodnosci({ ocena }: { ocena: OcenaProjektu }) {
+export const PanelZgodnosci = memo(function PanelZgodnosci({
+  ocena: zatwierdzona,
+  magazyn,
+}: {
+  /** Ocena zatwierdzonego projektu — z niej podsumowanie (`role="status"`). */
+  ocena: OcenaProjektu;
+  /** Ocena z podglądu przeciągania — z niej lista (bez roli, nie „gada” co klatkę). */
+  magazyn: MagazynOceny;
+}) {
+  const zywa = useSyncExternalStore(magazyn.subskrybuj, magazyn.pobierz);
+  const ocena = zywa ?? zatwierdzona;
   const { zestaw } = ocena;
-  const nieSpelnia = ocena.wyniki.filter((w) => w.status === 'nie-spelnia').length;
-  const sprawdzic = ocena.wyniki.filter((w) => w.status === 'wymaga-sprawdzenia').length;
+  const licz = (o: OcenaProjektu, st: string) => o.wyniki.filter((w) => w.status === st).length;
+  const nieSpelnia = licz(zatwierdzona, 'nie-spelnia');
+  const sprawdzic = licz(zatwierdzona, 'wymaga-sprawdzenia');
+  const brakDanych = licz(zatwierdzona, 'brak-danych');
+  const sprawdzone = licz(zatwierdzona, 'spelnia') > 0;
   return (
     <section
       aria-label="Zgodność z przepisami"
@@ -36,16 +50,16 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({ ocena }: { ocena: O
       ) : (
         <>
           <p role="status" className="text-sm" data-testid="podsumowanie-zgodnosci">
-            {nieSpelnia === 0 && sprawdzic === 0
+            {nieSpelnia === 0 && sprawdzic === 0 && brakDanych === 0 && sprawdzone
               ? 'Nie znaleziono naruszeń sprawdzonych reguł.'
-              : `Niespełnione: ${nieSpelnia}, do sprawdzenia: ${sprawdzic}.`}
+              : `Niespełnione: ${nieSpelnia}, do sprawdzenia: ${sprawdzic}, bez danych: ${brakDanych}.`}
           </p>
           {!zestaw.kompletny && (
             <p className="mt-1 text-xs text-orange-800">
               Zestaw przepisów niekompletny lub niezweryfikowany — wynik może pomijać reguły.
             </p>
           )}
-          <ul className="mt-2 space-y-2" data-testid="lista-zgodnosci">
+          <ul className="mt-2 space-y-2" data-testid="lista-zgodnosci" aria-live="off">
             {ocena.wyniki.map((w, i) => (
               <li
                 key={`${w.regulaId}/${w.element ?? w.obiektId ?? ''}/${w.bok ?? ''}/${i}`}

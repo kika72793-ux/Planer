@@ -1,5 +1,5 @@
 import type { Punkt } from '@/geometria/odcinki';
-import { boki, type Wielokat } from '@/geometria/wielokat';
+import { boki, orientacja, type Wielokat } from '@/geometria/wielokat';
 import { normalnaDoWnetrza } from '@/projekt/odleglosci';
 import { jestBudynkiem } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
@@ -23,14 +23,35 @@ export function szerokosciStref(zestaw: Zestaw, dzien: string): number[] {
   return [...new Set(szer)].sort((a, b) => b - a);
 }
 
-/** Pasy wzdłuż boków granicy, wewnątrz działki, o danej szerokości (czworokąty, mm). */
+const BOKI_KOLA = 24;
+
+/**
+ * Pasy wzdłuż boków granicy, wewnątrz działki, o danej szerokości (czworokąty, mm); przy
+ * wierzchołkach wklęsłych dodatkowo wielokąt opisany na kole o promieniu `szerokosc` (strefa
+ * nie jest mniejsza niż w rzeczywistości; nadmiar przycina się do działki).
+ */
 export function pasyStref(granica: Wielokat, szerokosc: number): Punkt[][] {
-  return boki(granica).map(([a, b]) => {
+  const pasy = boki(granica).map(([a, b]) => {
     const n = normalnaDoWnetrza(granica, [a, b]);
     const dx = n[0] * szerokosc;
     const dy = n[1] * szerokosc;
     return [a, b, [b[0] + dx, b[1] + dy], [a[0] + dx, a[1] + dy]] as Punkt[];
   });
+  const znak = orientacja(granica) === 'zgodnie' ? -1 : 1;
+  const r = szerokosc / Math.cos(Math.PI / BOKI_KOLA);
+  granica.forEach((v, i) => {
+    const p = granica[(i + granica.length - 1) % granica.length] as Punkt;
+    const n = granica[(i + 1) % granica.length] as Punkt;
+    const iloczyn = (v[0] - p[0]) * (n[1] - v[1]) - (v[1] - p[1]) * (n[0] - v[0]);
+    if (iloczyn * znak >= 0) return;
+    pasy.push(
+      Array.from({ length: BOKI_KOLA }, (_, k) => {
+        const f = ((k + 0.5) / BOKI_KOLA) * 2 * Math.PI;
+        return [v[0] + r * Math.cos(f), v[1] + r * Math.sin(f)] as Punkt;
+      }),
+    );
+  });
+  return pasy;
 }
 
 export type StylNaruszenia = 'naruszenie' | 'sprawdzenie';

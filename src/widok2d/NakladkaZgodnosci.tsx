@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { Punkt } from '@/geometria/odcinki';
 import type { Wielokat } from '@/geometria/wielokat';
 import { swiatNaEkran, type Kamera, type Rozmiar } from './kamera';
@@ -24,6 +25,7 @@ export function NakladkaZgodnosci({
   rozmiar: Rozmiar;
   pasyDane?: Record<string, string>;
 }) {
+  const idPrzyciecia = `przytnij-${useId().replace(/:/g, '')}`;
   const ekran = (p: Punkt) => swiatNaEkran(kamera, rozmiar, p);
   const wielokat = (w: readonly Punkt[]) =>
     w
@@ -32,10 +34,10 @@ export function NakladkaZgodnosci({
       .join(' ');
   return (
     <g data-testid="zgodnosc" {...pasyDane}>
-      <clipPath id="przytnij-do-dzialki">
+      <clipPath id={idPrzyciecia}>
         <polygon points={wielokat(granica)} />
       </clipPath>
-      <g clipPath="url(#przytnij-do-dzialki)" data-testid="strefy-zakazu" aria-hidden="true">
+      <g clipPath={`url(#${idPrzyciecia})`} data-testid="strefy-zakazu" aria-hidden="true">
         {szerokosci.flatMap((s) =>
           pasyStref(granica, s).map((p, i) => (
             <polygon
