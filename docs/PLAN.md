@@ -298,6 +298,7 @@ Cel: oglądanie i spacer — 3D tylko czyta projekt.
 - **Zależy od:** E3-01
 - **Zakres:** widok 2D, 3D lub podzielony (podstawowy przełącznik i podział 50/50 są w E3-01, ADR-021 — tu: zmiana proporcji podziału, zapamiętanie wyboru); zaznaczenie wspólne dla obu widoków; na telefonie przełącznik zakładek.
 - **Gotowe, gdy:** zaznaczenie obiektu w 3D zaznacza go w 2D i odwrotnie.
+- **Decyzje:** ADR-026 (zaznaczenie tylko w `App`, scena dostaje `zaznaczone` i `naZaznacz` — nie operacja; wybór w 3D: `onClick` na grupie modeli, `instanceId` → id, próg kliku 6 px mysz / 10 px dotyk, jeden wskaźnik, Shift jak w 2D, pusta przestrzeń odznacza, w spacerze wyłączone; podświetlenie: zamiana materiału / `instanceColor`, bez zmiany obwiedni; rozdzielacz `role="separator"` 20–80 %, krok 5; preferencje w `localStorage` `planer-dzialki:widok` i `planer-dzialki:podzial`; na telefonie istniejąca grupa „Widok” jako zakładki).
 
 ### E3-07 Testy e2e 3D
 

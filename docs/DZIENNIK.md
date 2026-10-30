@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · 🟡 E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -47,6 +47,123 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                    | właściciel                          | E3-05, bramkę etapu 3 |
 
 ## Wpisy
+
+### 2026-10-30 · E3-06 Przełączanie 2D / 3D / podział ekranu — 🟡 plan
+
+#### Plan (architekt)
+
+Decyzje w **ADR-026**; w `PLAN.md` dopisane „Decyzje” do E3-06. Zależność E3-01 ✅ (etap 3 —
+odstępstwo właściciela od bramki 2, jak dla całego etapu). **Bez zmiany formatu pliku**
+(schemat bez zmian, żadnych nowych operacji — zaznaczenie i preferencje to stan interfejsu).
+Kryterium „zaznaczenie w 3D zaznacza w 2D i odwrotnie” sprawdzają e2e w obu profilach.
+
+**Kroki i właściciele** (kolejność; 1 i 2 mogą iść równolegle, 3 po uzgodnieniu właściwości):
+
+1. **inzynier-3d — `src/scena3d`:**
+   - `zaznaczanie.ts` (nowy, czysty): `idTrafienia(userData: Readonly<Record<string, unknown>>, instanceId?: number): string | null`;
+     `PROG_KLIKU_PX = { mysz: 6, dotyk: 10 }`; klasa `RozpoznawanieKlikniecia` —
+     `wcisniecie(e: { pointerId; button; pointerType; clientX; clientY })`,
+     `puszczenie(e)`, `czyKlik(clientX, clientY): boolean` (przycisk główny, jeden wskaźnik
+     w geście, przesunięcie ≤ progu wg `pointerType`; `pen` jak mysz), `zeruj()`.
+   - `geometriaSceny.ts`: `MATERIAL_ZAZNACZONY` (fuksja, emisja; ADR-026),
+     `KOLOR_ZAZNACZENIA_INSTANCJI`.
+   - `Modele.tsx`: `zaznaczone: readonly string[]` → `Model` dostaje `zaznaczony: boolean`
+     (materiał), `onClick` na grupie `modele` (gdy przekazano `naKlik`):
+     `stopPropagation`, `idTrafienia(e.object.userData, e.instanceId)`, Shift z
+     `e.nativeEvent.shiftKey`, warunek `RozpoznawanieKlikniecia.czyKlik`.
+   - `Instancje.tsx`: `instanceColor` biały dla całej pojemności przy montażu / zmianie
+     pojemności; efekt po `zaznaczone.join('\n')` ustawia kolory, `needsUpdate`, `invalidate()`.
+   - `Scena3D.tsx`: właściwości `zaznaczone` (domyślnie `[]`) i `naZaznacz?`; śledzenie
+     wskaźników w `onPointerDownCapture`/`onPointerUpCapture` kontenera; `onPointerMissed` na
+     `Canvas` → `naZaznacz(null, shift)` po `czyKlik`; w spacerze (`tryb === 'spacer'`) bez
+     obsługi kliknięć i `onPointerMissed`.
+   - `HakTestowy.tsx`: `KlatkaTestowa.zaznaczone: string[]` (posortowane, ze stanu sceny
+     w `useFrame`), `punktEkranu(id)` (tylko odczyt; ADR-026).
+   - `README.md` sceny: sekcja „Zaznaczanie (E3-06, ADR-026)”, opis nowych pól haka, wynik
+     sprawdzenia progu `onPointerMissed` w R3F 9.8.2.
+2. **inzynier-interfejsu — `src/ui`, `src/app`:**
+   - `src/ui/rozdzielacz.ts` (nowy, czysty): `PODZIAL = { min: 20, max: 80, krok: 5, domyslny: 50 }`, `ograniczProcent(p: number): number` (zaokrąglenie do całości,
+     przycięcie; `NaN` → domyślny), `procentZPolozenia(x, lewa, prawa): number`
+     (`prawa ≤ lewa` → domyślny), `procentZKlawisza(klawisz: string, p: number): number | null`
+     (`null` — klawisz nieobsługiwany).
+   - `src/ui/Rozdzielacz.tsx` (nowy): `{ wartosc, naZmiane(p), naKoniec(p), etykieta, tekstWartosci(p) }` — ARIA, mysz/dotyk z `setPointerCapture`, zmiana stanu raz na
+     klatkę, dwuklik → 50, klawiatura (ADR-026).
+   - `src/app/preferencje.ts` (nowy, czysty): `WidokGlowny` (przeniesiony z `App.tsx`),
+     `PreferencjeWidoku { widok; podzial }`, `DOMYSLNE_PREFERENCJE`, `KLUCZ_WIDOKU =
+'planer-dzialki:widok'`, `KLUCZ_PODZIALU = 'planer-dzialki:podzial'`,
+     `wczytajPreferencje(pamiec?)`, `zapiszPreferencje(pamiec, zmiana): boolean`.
+   - `App.tsx`: stan `widok` i `podzial` z `wczytajPreferencje(pamiecAwaryjna())`, `byl3d`
+     startuje jako `widok !== '2d'`, zapis w `wybierzWidok` i w `naKoniec` rozdzielacza;
+     układ `flex: p 1 0%` / `flex: (100 − p) 1 0%` i `Rozdzielacz` między rzutem a sceną tylko
+     dla `widokEfektywny === '2d+3d'`; `Widok3D` dostaje `zaznaczone={rysowanie ? [] : ids}`
+     i `naZaznacz={rysowanie ? undefined : zaznacz}`.
+   - `Widok3D.tsx`: przekazanie `zaznaczone` i `naZaznacz` do `ScenaProps`.
+   - `src/app/README.md`, `src/ui/README.md`: preferencje i rozdzielacz.
+3. **tester — `tests/`, `vitest.config.ts`:** testy niżej; progi pokrycia dla nowych czystych
+   plików `src/scena3d/zaznaczanie.ts`, `src/ui/rozdzielacz.ts`, `src/app/preferencje.ts`
+   (`perFile`, 95/95/90/95) — dopisanie, nie obniżenie. Wzorzec do e2e: istniejący z domem,
+   garażem i co najmniej jednym drzewem niezasłoniętym z kamery początkowej (np.
+   `zielen-i-samochody`); jeśli żaden się nie nadaje — nowy `zaznaczanie-3d.planer.json`
+   z wpisem w `tests/wzorcowe/README.md`.
+4. **recenzent:** scena bez operacji i bez magazynu; brak raycastingu przy ruchu wskaźnika
+   (brak `onPointerMove/Over` w scenie); obwiednie haka bez zmian w istniejących e2e;
+   `grep -r __scena dist/assets` pusto; `localStorage` tylko przez `preferencje.ts` (poza
+   autozapisem); brak `skip`/`only`; `npm run e2e`.
+
+**Testy (kryteria i przypadki brzegowe):**
+
+- `tests/jednostkowe/scena3d/zaznaczanie.test.ts`: `idTrafienia` — `idObiektu`; `idObiektow`
+  z `instanceId` 0, ostatnim, równym długości (→ `null`), ujemnym, `undefined`; węzeł bez id;
+  `idObiektu` nie-napis; `RozpoznawanieKlikniecia` — mysz 0 / 6 / 7 px (klik / klik / nie),
+  dotyk 10 / 11 px, pióro jak mysz, przycisk 1 i 2 → nie, dwa wskaźniki w geście (szczypanie)
+  → nie, także po puszczeniu jednego; puszczenie bez wciśnięcia → nie; `zeruj`.
+- `tests/jednostkowe/ui/rozdzielacz.test.ts`: `ograniczProcent` (19,6 → 20, 80,4 → 80,
+  55,5 → 56, `NaN`, `±Infinity`); `procentZPolozenia` (środek → 50, poza lewą/prawą krawędzią
+  → 20/80, `prawa = lewa` → 50); `procentZKlawisza` (←/→ z 50, z 20 w lewo zostaje 20, z 80
+  w prawo 80, z 53: → 55, ← 50; Home → 20, End → 80, Enter → 50, „a” → `null`); test komponentu (jsdom, jak
+  `JoystickWirtualny.test.tsx`): atrybuty ARIA, strzałki wywołują `naZmiane` i `naKoniec`,
+  dwuklik → 50.
+- `tests/jednostkowe/app/preferencje.test.ts`: brak pamięci (`undefined`) → domyślne;
+  `getItem` rzuca (`SecurityError`) → domyślne; wartości `3d`, `2d+3d`, `2D`, `""`, `null`;
+  podział `"60"`, `"20"`, `"80"`, `"19"`, `"81"`, `"55.5"`, `"5e1"`, `" 50"`, `"abc"`;
+  jeden klucz uszkodzony nie psuje drugiego; zapis — wartości jako napisy, `setItem` rzuca
+  (`QuotaExceededError`) → `false` bez wyjątku; zapis częściowy dotyka tylko swojego klucza.
+- `tests/e2e/zaznaczanie-3d.spec.ts` (oba profile, `test.describe` bez `skip`):
+  1. **Kryterium 3D → 2D:** widok „2D + 3D” (desktop) / zakładka „3D” (telefon); klik
+     (`tap` na telefonie) w `__scena.punktEkranu('dom')` → panel obiektu domu, wiersz listy
+     zaznaczony, w rzucie `data-zaznaczony` na domu (telefon: po przełączeniu na „2D”),
+     ostatnia klatka `zaznaczone = ['dom']`.
+  2. **Kryterium 2D → 3D w tej samej klatce:** wybór na liście obiektów w jednym
+     `page.evaluate` (klik, znacznik czasu pierwszego `requestAnimationFrame`) — klatka o tym
+     znaczniku ma `zaznaczone` z tym id (wzorzec z ADR-021).
+  3. Drzewo (instancja): klik → zaznaczone drzewo, nie inne instancje tego rodzaju.
+  4. Shift + klik w drugi obiekt → oba zaznaczone (`liczba-zaznaczonych` = 2, hak ma oba);
+     Shift + klik ponownie → zdjęty; telefon: tryb „Zaznacz wiele” + dotknięcia.
+  5. Klik w teren / niebo → odznacza (hak `zaznaczone = []`, panel obiektu znika); z Shiftem
+     — bez zmiany.
+  6. Przeciągnięcie z obiektu o 40 px (mysz) / przesunięcie palcem → kamera zmieniła się,
+     zaznaczenie bez zmian; przesunięcie o 3 px → zaznacza.
+  7. Spacer: klik w miejscu obiektu nie zmienia zaznaczenia; podświetlenie zostaje.
+  8. Rysowanie granicy: hak `zaznaczone = []`.
+  9. Rozdzielacz (desktop): przeciągnięcie myszą zmienia `aria-valuenow` i szerokości
+     (rzut ~ p % obszaru ± 2 px), granice 20/80; klawiatura ←/→/Home/End/Enter; po zmianie
+     płótno sceny ma nowy rozmiar (hak: nowa klatka).
+  10. Zapamiętanie: wybór „3D” i podział 65 → `page.reload()` → aktywny „3D”, scena
+      zamontowana bez klikania; „2D + 3D” z 65 po przeładowaniu; uszkodzone wartości
+      w `localStorage` (`addInitScript`) → domyślne 2D / 50 bez błędu w konsoli.
+  11. Telefon: brak „2D + 3D” i rozdzielacza; przełączanie „2D”/„3D” zachowuje zaznaczenie;
+      zapamiętane `2d+3d` daje „3D”.
+- Istniejące e2e: sprawdzić testy, które przeładowują stronę po wyborze 3D (teraz widok
+  wraca) — ewentualna zmiana świadoma i opisana w dzienniku; obwiednie i budżety wywołań
+  rysowania bez zmian (podświetlenie nie dodaje węzłów).
+
+**Ryzyka:** (1) obsługa grupy wywoływana raz na trafienie — bez `stopPropagation` zaznaczy
+się obiekt najdalszy; (2) pierwsza zamiana materiału kompiluje drugi program shadera
+(jednorazowe szarpnięcie; ewentualnie `gl.compile` przy montażu — decyzja `inzynier-3d`);
+(3) przeciąganie rozdzielacza zmienia rozmiar płótna co klatkę — przy `frameloop="demand"`
+koszt tylko w trakcie gestu; (4) przywrócone „3D” pobiera fragment sceny przy starcie —
+budżet startu w 2D (≤ 520 kB) dotyczy tylko startu w 2D; (5) `punktEkranu` może trafić
+w obiekt zasłonięty — wzorzec dobrany tak, by obiekty testowe były widoczne.
 
 ### 2026-10-30 · E3-05 Wydajność na telefonie — 🟡 (kod, testy i recenzja gotowe; czeka na pomiar na urządzeniu)
 

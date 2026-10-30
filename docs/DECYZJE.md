@@ -1355,3 +1355,137 @@ wspólna siatka scalona dla całej zieleni (każda zmiana drzewa przebudowuje ws
 węzła na obiekt do haka i zaznaczania); obrót w macierzy instancji (prostopadłościan
 z obróconej obwiedni nie byłby dokładny); DPR < 1; `BasicShadowMap`; twardy próg kl./s
 w CI na SwiftShader; pomiar „na oko” bez procedury.
+
+## ADR-026 Zaznaczanie w 3D, wspólne zaznaczenie 2D/3D, proporcje podziału i zapamiętanie widoku
+
+**Data:** 2026-10-30 · **Status:** przyjęta (E3-06; uzupełnia ADR-019 — zaznaczanie wielu,
+ADR-021 — przełączanie widoków i „scena tylko czyta”, ADR-025 — instancje)
+
+**Jedno źródło zaznaczenia — `App`.** Stan `zaznaczenie` w `App` (ADR-019) obsługuje rzut,
+listę obiektów, panel i scenę. Zaznaczenie to stan interfejsu, **nie operacja** projektu (nie
+trafia do pliku ani historii), więc scena dostaje tylko wywołanie zwrotne — zgodnie z ADR-021
+(bez magazynu, bez `naOperacje`). Nowe właściwości `Widok3D` → `Scena3D`:
+`zaznaczone: readonly string[]` (kolejność jak w `App`, ostatni = główny) i
+`naZaznacz?: (id: string | null, przelacz: boolean) => void` — ta sama funkcja `zaznacz`, którą
+dostaje `Rzut`. W trybie rysowania granicy `App` przekazuje `zaznaczone = []`
+i `naZaznacz = undefined` (jak rzut). Logika Shift / „Zaznacz wiele” / pustego miejsca jest
+tylko w `App.zaznacz` — scena jej nie powtarza.
+
+**Wybór obiektu w 3D** (`src/scena3d/zaznaczanie.ts` czysty + obsługa w `Scena3D`/`Modele`):
+
+- Raycasting R3F: jeden `onClick` na grupie `modele` (teren, linie i światła nie mają
+  obsługi, więc nie są trafiane i nie zasłaniają). R3F wywołuje obsługę grupy dla **każdego**
+  trafienia od najbliższego — pierwsze wywołanie robi `e.stopPropagation()` i jest jedynym
+  wyborem. Id: `idTrafienia(userData, instanceId)` — `userData.idObiektu` (węzeł obiektu)
+  albo `userData.idObiektow[instanceId]` (instancje, ADR-025); węzeł bez id albo `instanceId`
+  poza zakresem → `null` (zignorowane, nie odznacza).
+- Klik w pustą przestrzeń (teren, niebo) — `onPointerMissed` na `Canvas` →
+  `naZaznacz(null, shift)`: odznacza jak w 2D; z Shiftem albo w trybie „Zaznacz wiele” nic nie
+  zmienia (reguła z `App`).
+- **Klik a przeciągnięcie orbity:** `RozpoznawanieKlikniecia` (czysta klasa) śledzi wskaźniki
+  z `onPointerDownCapture`/`onPointerUpCapture` kontenera sceny: kliknięcie tylko, gdy przycisk
+  główny (`button === 0`), w trakcie gestu był **jeden** wskaźnik (szczypanie dwoma palcami to
+  nie klik) i przesunięcie od wciśnięcia ≤ `PROG_KLIKU_PX` = **6 px** (mysz, pióro) albo
+  **10 px** (dotyk), w pikselach CSS. Ten sam test dla trafienia i dla pustego miejsca
+  (`onPointerMissed` dostaje zwykłe `MouseEvent` bez `delta`, więc nie polegamy na `e.delta`
+  R3F). Jeśli R3F 9.8.2 ma własny, ostrzejszy próg dla `onPointerMissed`, `inzynier-3d`
+  sprawdza to w źródle i opisuje w README sceny — ostrzejszy próg tylko rzadziej odznacza.
+- **Shift** = `przelacz` (spójnie z rzutem, który używa tylko `shiftKey`; Ctrl/⌘ + klik nie
+  przełącza — na macOS Ctrl + klik to menu kontekstowe).
+- **Spacer:** obsługa kliknięć i `onPointerMissed` nie są podpinane (`undefined`), gdy
+  `tryb === 'spacer'` — klik służy do Pointer Lock i sterowania; zaznaczenie zostaje bez zmian
+  i jest podświetlone.
+- Bez `onPointerOver`/`onPointerMove` — R3F nie robi raycastingu przy ruchu wskaźnika (koszt
+  na telefonie i przy obracaniu). Kursor się nie zmienia nad obiektem (świadomie).
+- Dostępność: z klawiatury zaznacza się na liście obiektów w panelu (jak dotąd); scena nie
+  dostaje własnej nawigacji klawiaturą po obiektach.
+
+**Podświetlenie zaznaczonych w 3D** — bez zmiany geometrii, bez dodatkowych węzłów (hak liczy
+`Box3.setFromObject` z dziećmi — obrys jako dziecko zepsułby obwiednie), bez rekompilacji przy
+każdym kliknięciu:
+
+- Węzeł obiektu: zamiana materiału na wspólny `MATERIAL_ZAZNACZONY`
+  (`geometriaSceny.ts`; `MeshStandardMaterial({ vertexColors: true, emissive: '#c026d3',
+emissiveIntensity: 0.35 })` — fuksja jak obrys zaznaczenia w rzucie, `fuchsia-600`;
+  natężenie dobiera `inzynier-3d` pod kontrast z dachem i zielenią). `Model` dostaje `zaznaczony: boolean`
+  (memo działa — zmiana zaznaczenia nie przelicza siatek). Główny i dodatkowe zaznaczone
+  wyglądają tak samo (w 3D panel pokazuje, który jest główny).
+- Instancje: `instanceColor` inicjowany **od razu przy montażu** na biały (1, 1, 1) dla całej
+  pojemności — shader z `USE_INSTANCING_COLOR` kompiluje się raz, pierwsze zaznaczenie nie
+  szarpie. Zaznaczona instancja dostaje mnożnik `KOLOR_ZAZNACZENIA_INSTANCJI` (np.
+  [1,5; 0,7; 1,5] — przesunięcie w stronę fuksji; `instanceColor` mnoży kolor
+  wierzchołków), po zmianie `instanceColor.needsUpdate = true` i `invalidate()`. Drzewo =
+  dwie instancje — obie podświetlone. Zależność efektu: `zaznaczone.join('\n')` (nie
+  referencja tablicy).
+- **Ta sama klatka:** zmiana zaznaczenia w 2D → `setState` w `App` → render → nowe
+  właściwości w korzeniu R3F; materiał zmienia się w zatwierdzeniu, kolory instancji
+  w `useLayoutEffect` z `invalidate()` — najbliższe `requestAnimationFrame` rysuje już
+  podświetlenie (jak zmiana projektu, ADR-021). Ukryta scena (widok „2D”) nie rysuje, ale po
+  pokazaniu pierwsza klatka ma bieżące zaznaczenie.
+
+**Hak testowy (`--mode e2e`, tylko odczyt).** `KlatkaTestowa` dostaje `zaznaczone: string[]`
+(posortowane) — odczytane w `useFrame` **ze sceny**, którą klatka rysuje (węzły z
+`material === MATERIAL_ZAZNACZONY` i instancje z kolorem ≠ biały → id), nie z właściwości —
+dowód, że podświetlenie jest narysowane. Nowa funkcja tylko do odczytu
+`punktEkranu(id): [number, number] | null` — środek górnej ściany prostopadłościanu obiektu
+rzutowany kamerą na współrzędne strony (px CSS, z `getBoundingClientRect` płótna); `null`, gdy
+obiektu nie ma albo punkt jest poza płótnem. Służy e2e do klikania w obiekt; wzorce testowe
+dobierają obiekt niezasłonięty z kamery początkowej.
+
+**Proporcje podziału „2D + 3D”** (tylko od 1024 px; na węższym ekranie podziału nie ma):
+
+- Wartość: **udział rzutu 2D w procentach, liczba całkowita 20…80**, domyślnie 50 (stan
+  interfejsu — ADR-001 dotyczy danych projektu, ale trzymamy się liczb całkowitych). Panel
+  boczny ma stałą szerokość; podział dotyczy obszaru 2D + 3D. Układ: `flex: p 1 0%` dla rzutu
+  i `flex: (100 − p) 1 0%` dla sceny.
+- Rozdzielacz `src/ui/Rozdzielacz.tsx` (ogólny, bez wiedzy o projekcie) + czysty
+  `src/ui/rozdzielacz.ts`: element `role="separator"`, `aria-orientation="vertical"`,
+  `aria-valuenow`/`aria-valuemin` (20)/`aria-valuemax` (80), `aria-valuetext` („Rzut 2D: 60 %”),
+  `aria-label="Proporcje widoków 2D i 3D"`, `tabIndex=0`, widoczny fokus. Pole chwytu ≥ 12 px
+  szerokości (linia 1 px), `cursor: col-resize`, `touch-action: none`.
+- Mysz/pióro/dotyk: `pointerdown` + `setPointerCapture`; procent =
+  `procentZPolozenia(x, lewa, prawa)` = zaokrąglenie `(x − lewa) / (prawa − lewa) · 100`
+  do całości, przycięte do 20…80 (`lewa` — lewa krawędź rzutu, `prawa` — prawa krawędź sceny
+  minus szerokość rozdzielacza). Zmiana stanu najwyżej raz na klatkę (`requestAnimationFrame`);
+  zapis do pamięci **raz** po puszczeniu (`pointerup`/`lostpointercapture`).
+  Dwuklik → 50.
+- Klawiatura (`procentZKlawisza(klawisz, p)`): ←/→ ∓/± 5 (wynik przycięty; z wartości
+  niebędącej wielokrotnością 5 — krok do najbliższej wielokrotności w danym kierunku), Home →
+  20, End → 80, Enter → 50; inne klawisze → bez zmiany (zdarzenie nie jest przechwytywane).
+  Każda zmiana z klawiatury od razu zapisywana.
+- Rzut (`ResizeObserver`) i `Canvas` (R3F mierzy rozmiar) dostosowują się same; przy
+  `frameloop="demand"` zmiana rozmiaru wywołuje klatkę.
+
+**Zapamiętanie widoku i proporcji** (`src/app/preferencje.ts`, czysty, wstrzykiwana pamięć):
+
+- `localStorage`, dwa klucze z prefiksem aplikacji: `planer-dzialki:widok` (`2d` | `3d` |
+  `2d+3d`) i `planer-dzialki:podzial` (napis liczby całkowitej 20…80). Osobne klucze —
+  uszkodzenie jednego nie kasuje drugiego. Prefiks `planer-dzialki:awaryjny:` (autozapis) się
+  nie pokrywa.
+- `wczytajPreferencje(pamiec?: Pick<Storage, 'getItem'>): PreferencjeWidoku` — każdy odczyt
+  w `try/catch` (`SecurityError` w trybie prywatnym, brak `localStorage`); wartość spoza
+  zbioru, nie-całkowita (`"55.5"`, `"5e1"`, `" 50"`) albo spoza 20…80 → wartość domyślna
+  (`2d`, 50) bez komunikatu. `zapiszPreferencje(pamiec, zmiana: Partial<…>): boolean` — `setItem`
+  w `try/catch` (`QuotaExceededError`), błąd = `false` i aplikacja działa dalej z wartością
+  w pamięci. Pamięć z `pamiecAwaryjna()` (`zapis/autozapis.ts`, już bezpieczne pobranie).
+- Odczyt raz przy montażu `App` (inicjalizator `useState`); `byl3d` startuje jako
+  `widok !== '2d'` — zapamiętane „3D” wczytuje scenę od razu. Zapis przy każdym wyborze widoku
+  i po zmianie proporcji. Zapamiętane `2d+3d` na wąskim ekranie daje „3D” (reguła z ADR-021),
+  ale w pamięci zostaje `2d+3d`. Bez synchronizacji między kartami (zdarzenie `storage`) —
+  każda karta czyta przy starcie. Preferencje nie są częścią projektu: plik, historia
+  i migawki bez zmian; nowy projekt ich nie resetuje.
+
+**Telefon — zakładki.** Istniejąca grupa „Widok” (przyciski „2D” / „3D” z `aria-pressed`,
+ADR-021) **jest** przełącznikiem zakładek: jeden widok naraz, oba zamontowane po pierwszym
+wyborze 3D. Nie zmieniamy ról na `tablist`/`tab` (wymagałyby nawigacji strzałkami i zmieniłyby
+role w istniejących e2e bez zysku dla użytkownika). Zaznaczenie przechodzi między zakładkami
+(stan w `App`); zaznaczenie w 3D otwiera arkusz panelu jak w 2D (`zaznacz` w `App`).
+
+Odrzucone: zaznaczenie jako operacja projektu albo w magazynie sceny (dwa źródła prawdy, wpis
+w historii); obrys (`EdgesGeometry`/powłoka `BackSide`) jako dziecko węzła — zmienia
+obwiednie haka i dokłada wywołania rysowania; `OutlinePass`/postprocessing — nowa zależność
+i koszt pełnoekranowego przebiegu na telefonie; zmiana koloru materiału wspólnego (podświetliłaby
+wszystko); `instanceColor` tworzony dopiero przy pierwszym zaznaczeniu (rekompilacja shadera);
+podświetlenie przy najechaniu (raycasting przy każdym ruchu); Ctrl/⌘ + klik jako przełącznik
+(niespójne z rzutem); proporcje ułamkowe lub w pikselach (zależne od szerokości okna); jeden
+klucz JSON na preferencje; `tablist` na telefonie; zapamiętanie w pliku projektu.
