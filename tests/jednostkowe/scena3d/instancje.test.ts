@@ -109,7 +109,7 @@ describe('instancjeZieleni', () => {
     if (!w.ok) throw new Error(w.blad.komunikat);
     expect(porownajZSiatka(w.wartosc.projekt.objects, [1000, 2000])).toBeGreaterThan(0);
   });
-  it('rot nie zmienia instancji; drzewo = pień + korona, krzew = jedna instancja', () => {
+  it('rot nie zmienia skal instancji; drzewo = pień + korona, krzew = jedna instancja', () => {
     const a = instancjeZieleni([drzewo()], [0, 0]);
     const b = instancjeZieleni([drzewo({ rot: 3000 })], [0, 0]);
     expect(b.map((g) => g.instancje.map((i) => i.skala))).toEqual(

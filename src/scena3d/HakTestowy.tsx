@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Matrix4, Vector3, type InstancedMesh, type Object3D } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
+import { cienieWKlatce as liczyCienie } from './cienie';
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
@@ -56,6 +57,11 @@ export interface HakScena {
   readonly rysowania: number;
   /** Pomiar klatek spaceru, poziom jakości i instancje (ADR-025). */
   readonly wydajnosc: WydajnoscTestowa;
+  /**
+   * Jedyna zmiana stanu w haku (ADR-025): wymusza poziom jakości, żeby e2e deterministycznie
+   * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
+   */
+  ustawPoziom(poziom: number): void;
 }
 
 declare global {
@@ -92,7 +98,8 @@ function dodajInstancje(o: InstancedMesh, obiekty: Record<string, Prostopadlosci
 
 /**
  * Hak testowy (ADR-021) — montowany tylko w buildzie `--mode e2e`. Tylko odczyt: dane liczone
- * w `useFrame` ze sceny, którą ta klatka rysuje. Niczego nie zmienia w projekcie ani w scenie.
+ * w `useFrame` ze sceny, którą ta klatka rysuje. Niczego nie zmienia w projekcie ani w scenie
+ * (wyjątek: `ustawPoziom` — poziom jakości widoku).
  */
 export function HakTestowy({
   teren,
@@ -101,6 +108,7 @@ export function HakTestowy({
   pomiar,
   poziom,
   poziomStartowy,
+  wymusPoziom,
 }: {
   teren: readonly (readonly [number, number])[];
   srodek: Punkt;
@@ -108,6 +116,7 @@ export function HakTestowy({
   pomiar: PomiarKlatek;
   poziom: number;
   poziomStartowy: number;
+  wymusPoziom: (poziom: number) => void;
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
@@ -158,6 +167,7 @@ export function HakTestowy({
       get rysowania() {
         return dane.current.gl.info.render.calls;
       },
+      ustawPoziom: wymusPoziom,
       get wydajnosc() {
         const d = dane.current;
         const instancje = Object.fromEntries(RODZAJE_INSTANCJI.map((r) => [r, 0])) as Record<
@@ -183,12 +193,11 @@ export function HakTestowy({
     return () => {
       delete window.__scena;
     };
-  }, [spacer, pomiar, scena]);
+  }, [spacer, pomiar, scena, wymusPoziom]);
 
   useFrame(() => {
     // Stan przed rysowaniem tej klatki: three zeruje `needsUpdate` dopiero po przebiegu cieni.
-    const m = gl.shadowMap;
-    cienieWKlatce.current = m.enabled && (m.autoUpdate || m.needsUpdate);
+    cienieWKlatce.current = liczyCienie(gl.shadowMap, scena);
     const zapis = klatki.current;
     const obiekty: Record<string, ProstopadloscianM> = {};
     scena.traverse((o: Object3D) => {

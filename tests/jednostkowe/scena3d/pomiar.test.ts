@@ -82,15 +82,15 @@ describe('PomiarKlatek: wartości graniczne (E3-05)', () => {
     p.dodaj(NAJDLUZSZA_KLATKA_MS);
     expect(p.probki).toBe(2);
   });
-  it('przepełnienie: 2401. próbka wypycha najstarszą (liczba próbek stoi na 2400)', () => {
+  it('przepełnienie: 4801. próbka wypycha najstarszą (liczba próbek stoi na 4800)', () => {
     const p = new PomiarKlatek();
     p.dodaj(999); // najstarsza
     for (let i = 0; i < POJEMNOSC_POMIARU - 1; i++) p.dodaj(10);
     expect(p.probki).toBe(POJEMNOSC_POMIARU);
-    expect(p.statystyki().klS).toBeCloseTo(1000 / ((999 + 2399 * 10) / 2400), 10);
-    p.dodaj(10); // 2401. — 999 wypada
+    expect(p.statystyki().klS).toBeCloseTo(1000 / ((999 + 4799 * 10) / 4800), 10);
+    p.dodaj(10); // 4801. — 999 wypada
     expect(p.probki).toBe(POJEMNOSC_POMIARU);
-    expect(p.statystyki()).toEqual({ probki: 2400, klS: 100, p50: 10, p95: 10 });
+    expect(p.statystyki()).toEqual({ probki: 4800, klS: 100, p50: 10, p95: 10 });
   });
   it('okno: 0, ujemne i ułamkowe; większe od liczby próbek daje wszystkie', () => {
     const p = new PomiarKlatek();

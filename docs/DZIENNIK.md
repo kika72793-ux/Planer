@@ -48,7 +48,29 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 
 ## Wpisy
 
-### 2026-10-30 · E3-05 Wydajność na telefonie — 🟡 plan
+### 2026-10-30 · E3-05 Wydajność na telefonie — 🟡 (kod, testy i recenzja gotowe; czeka na pomiar na urządzeniu)
+
+Implementacja `inzynier-3d` wg ADR-025: własny licznik klatek (`?diagnostyka=1`, panel
+zwijany w prawym górnym rogu), instancje zieleni, statyczna mapa cieni, poziomy jakości
+z adaptacją i blokadą powrotu (60 s, 120 s, potem do końca spaceru — bez oscylacji), teren
+w `useMemo`. `zielen-i-samochody` na telefonie: 42 → 26 wywołań rysowania; `wydajnosc-spacer`:
+≤ 34 z cieniami, ≤ 19 w spacerze. Pomiar zastępczy (CPU ×4, SwiftShader): komputer
+14,3 kl./s, telefon 16,6 kl./s, adaptacja zeszła na poziom 3 — **nie** jest wynikiem
+kryterium. Testy `tester` + poprawki: granice adaptacji, percentyle, instancje = siatki,
+budżety, przebieg cieni po zmianie projektu, działki, poziomu i odzyskaniu kontekstu,
+„Kopiuj wynik” bez schowka (HTTP w sieci lokalnej), układ panelu bez zasłaniania przycisków
+i komunikatu spaceru. Hak e2e dostał `ustawPoziom(n)` (tylko widok, tylko tryb e2e).
+CI: raport Playwrighta (z załącznikiem pomiaru) zawsze jako artefakt.
+
+Świadome zmiany testów: `czyste.test.ts` (sygnatura `profilJakosci`, `modelSceny(site)`),
+`pomiar.test.ts` (pojemność 2400 → 4800), `wydajnosc.spec.ts` (`toBeHidden` zamiast
+`toHaveCount(0)` — szczegóły panelu stale w DOM).
+
+Recenzja: DO POPRAWY → poprawione (schowek, układ panelu, oscylacja poziomów, testy cieni,
+`needsUpdate` na poziomie 4, bufor 120 Hz, dokumentacja, przyciski ≥ 32 px). Do zrobienia:
+**pomiar właściciela** na średnim Androidzie wg procedury w ADR-025 (otwarta sprawa).
+
+#### Plan (architekt)
 
 #### Plan (architekt)
 

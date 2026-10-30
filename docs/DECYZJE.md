@@ -1159,7 +1159,7 @@ Bez `overrides` w `package.json` (kod `stats-gl` jest martwy); recenzent sprawdz
 `npm run build`, że `grep -l "stats-gl" dist/assets/*.js` nic nie zwraca.
 
 - `src/scena3d/pomiar.ts` (czysty): `PomiarKlatek` — bufor pierścieniowy czasów klatek w ms
-  (pojemność 2400 — 40 s przy 60 Hz, cały pomiar właściciela), `dodaj(ms)` (odrzuca ≤ 0 i > 1000 ms), `zeruj()`, `statystyki(okno?)` (ostatnie `okno` próbek, domyślnie wszystkie) →
+  (pojemność 4800 — 40 s przy 120 Hz, cały pomiar właściciela także na ekranie 120 Hz), `dodaj(ms)` (odrzuca ≤ 0 i > 1000 ms), `zeruj()`, `statystyki(okno?)` (ostatnie `okno` próbek, domyślnie wszystkie) →
   `{ probki, klS, p50, p95 }` (`null` bez próbek; percentyl metodą najbliższej rangi:
   posortowane, indeks ⌈p · n⌉ − 1).
 - **Tylko klatki ciągłe.** Przy rysowaniu na żądanie odstęp między klatkami po przerwie to
@@ -1174,14 +1174,21 @@ Bez `overrides` w `package.json` (kod `stats-gl` jest martwy); recenzent sprawdz
   niczego nie zapisuje — ani w projekcie, ani w historii, ani w `localStorage`; bez parametru
   kod panelu się nie montuje. Bez przełącznika w pomocy (przypadkowe włączenie, więcej
   interfejsu dla jednej osoby).
-- **Panel** `Diagnostyka.tsx` (DOM nad płótnem, `data-testid="diagnostyka-3d"`, róg lewy
-  dolny, ponad nakładką dotyku spaceru, zwykły tekst, dostępny dla czytników): kl./s, czas klatki
+- **Panel** `Diagnostyka.tsx` (DOM nad płótnem, `data-testid="diagnostyka-3d"`, prawy górny
+  róg pod przyciskami sceny i nad joystickiem, szerokość do prawej połowy sceny — lewą zajmuje
+  komunikat spaceru `scena-3d-status`; zwykły tekst, dostępny dla czytników). **Domyślnie
+  zwinięty** do jednej linii: kl./s, p95, poziom i przycisk „Szczegóły” (`aria-expanded`,
+  `aria-controls="diag-szczegoly"`; zwinięte szczegóły są w DOM z atrybutem `hidden`; przyciski
+  min. 32 × 32 px). Rozwinięty (przewijany) pokazuje: kl./s, czas klatki
   p50 / p95 (ms), liczba próbek, wywołania rysowania i trójkąty ostatniej klatki
   (`gl.info.render`), czy ostatnia klatka liczyła mapę cieni, DPR rzeczywisty
   (`gl.getPixelRatio()`) i rozmiar bufora (px), poziom jakości (numer i opis), rozmiar mapy
   cieni albo „brak”, GPU (`WEBGL_debug_renderer_info` → `UNMASKED_RENDERER_WEBGL`, gdy
   dostępne, inaczej „nieznany”). Przyciski: „Zeruj pomiar”, „Kopiuj wynik” (jedna linia tekstu
-  do schowka — do wklejenia w zgłoszeniu) i przełącznik „Adaptacja jakości” (domyślnie wł.;
+  do schowka — do wklejenia w zgłoszeniu; **linia zawiera też `userAgent` przeglądarki i nazwę
+  GPU**, więc nie wklejamy jej publicznie bez przeglądu; bez schowka — `navigator.clipboard`
+  nie istnieje poza bezpiecznym kontekstem, np. `http://<IP>:4173` — linia pojawia się
+  w zaznaczonym polu `<textarea readonly>` z komunikatem „Zaznacz i skopiuj ręcznie”) i przełącznik „Adaptacja jakości” (domyślnie wł.;
   wył. trzyma bieżący poziom — do pomiaru porównawczego). Odświeżanie tekstu co 500 ms
   zegarem (`setInterval`), **bez** `invalidate()` — panel sam nie wymusza klatek.
 - Hak testowy (`--mode e2e`, tylko odczyt) dostaje `wydajnosc: { probki, klS, p50, p95,
@@ -1260,17 +1267,28 @@ w `AdaptacjaJakosci` wewnątrz `Canvas`):
 | 4      | 1         | brak       | —                    |                               |
 
 - DPR = min(DPR maks. poziomu, `devicePixelRatio`) (`dprPoziomu`); stosowany przez
-  `setDpr` z R3F. Poniżej 1 nie schodzimy (obraz rozmyty, mało zysku).
+  prop `dpr` komponentu `Canvas` (wewnętrznie R3F wywołuje `setDpr`; ręczne `setDpr` cofnąłby
+  najbliższy render). Poniżej 1 nie schodzimy (obraz rozmyty, mało zysku).
 - `nastepnyPoziom({ poziom, start, statystyki, odOstatniejZmianyMs })`: **w dół** (poziom + 1),
   gdy od ostatniej zmiany jest ≥ 30 próbek, p95 z ostatnich ≤ 120 próbek > 33,3 ms i minęło ≥ 2000 ms; **w górę** (poziom − 1, nie
   wyżej niż `start`), gdy próbek jest ≥ 180, p95 z ostatnich 180 < 20 ms i minęło ≥ 5000 ms (histereza — bez
-  oscylacji). Adaptacja ma **własny** `PomiarKlatek` (zerowany po każdej zmianie poziomu — próbki
+  oscylacji). **Blokada powrotu (poprawka po recenzji):** sama histereza nie wystarcza, gdy
+  poziom k jest szybki (p95 18 ms), a k−1 wolny (35 ms) — poziomy skakałyby co ~7 s (przeliczanie
+  cieni, DPR, rekompilacja shaderów). Po zejściu z poziomu k−1 powrót na niego jest zablokowany:
+  60 s po 1. zejściu, 120 s po 2., po 3. zejściu — do końca spaceru. Efekt: w żadnym oknie 60 s
+  nie więcej niż 2 zmiany poziomu, w 10 min najwyżej 5 (3 zejścia + 2 powroty). Historia
+  zejść (`HistoriaZejsc`, `poZejsciu`, `powrotZablokowany` w `jakosc.ts`) żyje w
+  `AdaptacjaJakosci` i zeruje się przy starcie nowego spaceru. Adaptacja ma **własny** `PomiarKlatek` (zerowany po każdej zmianie poziomu — próbki
   dotyczą tylko bieżącego poziomu); bufor panelu diagnostyki zeruje tylko „Zeruj pomiar”.
   `PetlaSpaceru` dodaje każdą próbkę do obu. Progi w `PROGI_ADAPTACJI` (stała; to nie przepis).
   Decyzja tylko z klatek spaceru (orbita nie ma próbek → poziom stoi).
 - Zmiana rozmiaru mapy: `shadow.map.dispose()`, `shadow.map = null`, `needsUpdate`. Przejście
   na poziom 4 wyłącza `castShadow` światła — jednorazowa rekompilacja shaderów (zauważalne
-  szarpnięcie raz; świadomie). Zmiana `castShadow` modeli nie rekompiluje.
+  szarpnięcie raz; świadomie). Zmiana `castShadow` modeli nie rekompiluje. Na poziomie 4
+  `needsUpdate` mapy cieni **nie** jest ustawiane (zostałoby `true` na stałe i diagnostyka
+  pokazywałaby „cienie w klatce: tak”), a `shadow.map` jest zwalniana (`dispose`, `null`);
+  „cienie w klatce” (`cienieWKlatce` w `cienie.ts`, wspólne dla panelu i haka) wymaga
+  dodatkowo światła z `castShadow` w scenie.
 - `profilJakosci(dotyk)` → `{ poziomStartowy, promienCieni }` (zmiana sygnatury z
   `{ dpr, rozmiarCieni }` — świadoma zmiana testu `jakosc`).
 
@@ -1285,8 +1303,12 @@ w JSX przy renderze). Zmiana obiektu nie przelicza terenu, słońca ani kamery c
 **W repozytorium (CI):** testy jednostkowe instancji, poziomów, adaptacji i pomiaru;
 e2e `wydajnosc.spec.ts` w obu profilach na wzorcu `wydajnosc-spacer` (30 obiektów, w tym
 12 drzew i 7 krzewów) z **asercjami deterministycznymi** (obwiednie, liczba instancji,
-budżet wywołań z cieniami i bez, brak przebiegu cieni w klatkach spaceru, poziom i DPR po
-dławieniu) oraz **pomiarem zastępczym**: CDP `Emulation.setCPUThrottlingRate` = 4 w profilu
+budżet wywołań z cieniami i bez, brak przebiegu cieni w klatkach spaceru, klatka z cieniami
+po zmianie poziomu — wymuszonej hakiem `ustawPoziom` (jedyna zmiana stanu w haku e2e, tylko
+ustawienie widoku) przy wyłączonej adaptacji — po zmianie działki (`setRoad` z panelu),
+po utracie i przywróceniu kontekstu WebGL (`WEBGL_lose_context`) i brak cieni na poziomie 4,
+rozłączność panelu z komunikatem spaceru, „Kopiuj wynik” bez `navigator.clipboard`, poziom
+i DPR po dławieniu) oraz **pomiarem zastępczym**: CDP `Emulation.setCPUThrottlingRate` = 4 w profilu
 `telefon` (Pixel 7) i `desktop`, trasa spaceru klawiszami, wynik (kl./s, p50, p95, poziom,
 DPR, rysowania, trójkąty, renderer) jako załącznik `pomiar-zastepczy.json` i adnotacja testu.
 **Bez progu kl./s w CI:** WebGL w CI to SwiftShader (rasteryzacja na CPU — inny profil kosztu
@@ -1304,7 +1326,10 @@ przy `probki ≥ 30` (twardo).
    inne karty i aplikacje zamknięte, telefon chłodny, orientacja pionowa.
 2. Aplikacja: adres publiczny, gdy będzie hosting; do tego czasu na komputerze
    `npm ci && npm run build && npm run preview -- --host` i w telefonie (ta sama sieć Wi-Fi)
-   `http://<IP komputera>:4173/?diagnostyka=1`. Zanotować `git rev-parse --short HEAD`.
+   `http://<IP komputera>:4173/?diagnostyka=1` (to nie jest bezpieczny kontekst — „Kopiuj
+   wynik” pokaże linię do ręcznego skopiowania). Wariant z bezpiecznym kontekstem i działającym
+   schowkiem: telefon kablem USB z włączonym debugowaniem, `adb reverse tcp:4173 tcp:4173`
+   i w telefonie `http://localhost:4173/?diagnostyka=1`. Zanotować `git rev-parse --short HEAD`.
 3. Projekt: przenieść na telefon `tests/wzorcowe/wydajnosc-spacer.planer.json` (e-mail, dysk,
    kabel) i wczytać „Otwórz plik” (zastąpienie projektu tworzy migawkę — istniejący przepływ).
 4. Widok 3D → „Spacer”. Rozgrzewka: 10 s joystick w pełni naprzód (adaptacja dobiera poziom).

@@ -73,7 +73,41 @@ export const PROGI_ADAPTACJI = {
   /** …p95 poniżej (ms; 50 kl./s)… */
   goraP95Ms: 20,
   goraMinCzasMs: 5000,
+  /**
+   * Blokada powrotu na poziom, z którego zeszliśmy (ms od zejścia): po 1. zejściu 60 s, po 2.
+   * — 120 s, po 3. — do końca spaceru. Zapobiega oscylacji (poziom k szybki, k−1 wolny).
+   */
+  blokadyPowrotuMs: [60_000, 120_000],
 } as const;
+
+/** Historia zejść w dół: dla każdego poziomu liczba zejść z niego i czas (ms), do kiedy powrót jest zablokowany. */
+export interface HistoriaZejsc {
+  readonly zejscia: readonly number[];
+  readonly odblokowanieMs: readonly number[];
+}
+
+export const PUSTA_HISTORIA: HistoriaZejsc = { zejscia: [], odblokowanieMs: [] };
+
+/** Czas blokady powrotu po `zejscia`-tym zejściu z poziomu (ms); po ostatniej pozycji tabeli — `Infinity`. */
+export function blokadaPowrotuMs(zejscia: number): number {
+  if (zejscia <= 0) return 0;
+  return PROGI_ADAPTACJI.blokadyPowrotuMs[zejscia - 1] ?? Infinity;
+}
+
+/** Zapisuje zejście z poziomu `z` w chwili `terazMs`: kolejna blokada powrotu na `z`. */
+export function poZejsciu(historia: HistoriaZejsc, z: number, terazMs: number): HistoriaZejsc {
+  const zejscia = historia.zejscia.slice();
+  const odblokowanie = historia.odblokowanieMs.slice();
+  const n = (zejscia[z] ?? 0) + 1;
+  zejscia[z] = n;
+  odblokowanie[z] = terazMs + blokadaPowrotuMs(n);
+  return { zejscia, odblokowanieMs: odblokowanie };
+}
+
+/** Czy powrót na poziom `na` jest w chwili `terazMs` zablokowany. */
+export function powrotZablokowany(historia: HistoriaZejsc, na: number, terazMs: number): boolean {
+  return terazMs < (historia.odblokowanieMs[na] ?? -Infinity);
+}
 
 /** Dane do decyzji o zmianie poziomu: z pomiaru adaptacji (zerowanego po każdej zmianie). */
 export interface StatystykiAdaptacji {
@@ -95,15 +129,22 @@ export function statystykiAdaptacji(pomiar: PomiarKlatek): StatystykiAdaptacji {
 
 /**
  * Następny poziom: w dół (+1), gdy klatki są wolne (p95 > 33,3 ms), w górę (−1, nie wyżej niż
- * `start`), gdy są wyraźnie szybkie (p95 < 20 ms) — z histerezą czasu i liczby próbek.
+ * `start`), gdy są wyraźnie szybkie (p95 < 20 ms) — z histerezą czasu i liczby próbek oraz
+ * blokadą powrotu na poziom, z którego zeszliśmy (`historia`, `terazMs`; ADR-025).
  */
 export function nastepnyPoziom(wejscie: {
   poziom: number;
   start: number;
   statystyki: StatystykiAdaptacji;
   odOstatniejZmianyMs: number;
+  /** Zejścia w dół dotąd (domyślnie brak). */
+  historia?: HistoriaZejsc;
+  /** Bieżący czas (ms) w tej samej skali co `historia`. */
+  terazMs?: number;
 }): number {
   const { poziom, start, statystyki: s, odOstatniejZmianyMs: ms } = wejscie;
+  const historia = wejscie.historia ?? PUSTA_HISTORIA;
+  const teraz = wejscie.terazMs ?? 0;
   const P = PROGI_ADAPTACJI;
   if (
     poziom < NAJNIZSZY_POZIOM &&
@@ -119,7 +160,8 @@ export function nastepnyPoziom(wejscie: {
     s.probki >= P.goraMinProbek &&
     s.p95Gora !== null &&
     s.p95Gora < P.goraP95Ms &&
-    ms >= P.goraMinCzasMs
+    ms >= P.goraMinCzasMs &&
+    !powrotZablokowany(historia, poziom - 1, teraz)
   ) {
     return poziom - 1;
   }

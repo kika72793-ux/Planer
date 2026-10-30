@@ -28,8 +28,9 @@ export const podstawaKoronyIglastej = (o: ObiektTypu<'tree'>): Mm => Math.round(
 /**
  * Wysokość (mm), do której sięga pień: do środka elipsoidy korony liściastej albo do połowy
  * między podstawą a wierzchołkiem stożka iglastego. Jedno źródło dla siatki obiektu i instancji.
+ * Wartość w mm, **może być ułamkiem** (połowa różnicy) — to wielkość pośrednia sceny, nie dana projektu.
  */
-export function wierzchPnia(o: ObiektTypu<'tree'>): Mm {
+export function wierzchPnia(o: ObiektTypu<'tree'>): number {
   return o.kind === 'deciduous'
     ? o.height - wysokoscKoronyLisciastej(o) / 2
     : (podstawaKoronyIglastej(o) + o.height) / 2;

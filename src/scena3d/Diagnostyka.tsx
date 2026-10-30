@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { WebGLRenderer } from 'three';
+import type { Object3D, WebGLRenderer } from 'three';
+import { cienieWKlatce } from './cienie';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
 
@@ -21,9 +22,8 @@ export class StanRenderera {
   }
 
   /** Zapisuje stan mapy cieni przed rysowaniem klatki. */
-  zapiszKlatke(gl: WebGLRenderer): void {
-    const m = gl.shadowMap;
-    this.cienieWKlatce = m.enabled && (m.autoUpdate || m.needsUpdate);
+  zapiszKlatke(gl: WebGLRenderer, scena: Object3D): void {
+    this.cienieWKlatce = cienieWKlatce(gl.shadowMap, scena);
   }
 }
 
@@ -41,11 +41,12 @@ const f1 = (v: number | null) => (v === null ? '—' : v.toFixed(1));
 /** Wewnątrz `Canvas`: oddaje panelowi renderer i zapisuje, czy klatka liczy cienie (przed rysowaniem). */
 export function SondaRenderera({ stan }: { stan: StanRenderera }) {
   const gl = useThree((s) => s.gl);
+  const scena = useThree((s) => s.scene);
   useEffect(() => {
     stan.podlacz(gl);
     return () => stan.podlacz(null);
   }, [gl, stan]);
-  useFrame(() => stan.zapiszKlatke(gl));
+  useFrame(() => stan.zapiszKlatke(gl, scena));
   return null;
 }
 
@@ -91,6 +92,9 @@ export function Diagnostyka({
   const [odczyt, ustawOdczyt] = useState<Odczyt | null>(null);
   const [komunikat, ustawKomunikat] = useState('');
   const [rozwiniety, ustawRozwiniety] = useState(false);
+  // Linia wyniku do ręcznego skopiowania, gdy schowek jest niedostępny (np. http://<IP>:4173).
+  const [reczna, ustawReczna] = useState<string | null>(null);
+  const poleRecznej = useRef<HTMLTextAreaElement>(null);
   const { rozmiarCieni } = poziomJakosci(poziom);
 
   const odczytaj = useCallback(() => {
@@ -115,11 +119,17 @@ export function Diagnostyka({
     return () => clearInterval(zegar);
   }, [odczytaj]);
 
+  useEffect(() => {
+    if (reczna === null) return;
+    poleRecznej.current?.focus();
+    poleRecznej.current?.select();
+  }, [reczna]);
+
   const o = odczyt;
   const opis = `poziom ${poziom} (${OPISY_POZIOMOW[poziom] ?? ''})`;
   const mapa = rozmiarCieni === null ? 'brak' : `${rozmiarCieni} px`;
 
-  const kopiuj = () => {
+  const kopiuj = async () => {
     if (!o) return;
     const linia = [
       `kl./s ${f1(o.klS)}`,
@@ -133,17 +143,24 @@ export function Diagnostyka({
       `rysowania ${o.rysowania ?? '—'}`,
       `trójkąty ${o.trojkaty ?? '—'}`,
       `adaptacja ${adaptacja ? 'wł.' : 'wył.'}`,
-      `GPU ${o?.gpu ?? 'nieznany'}`,
+      `GPU ${o.gpu}`,
       `przeglądarka ${navigator.userAgent}`,
     ].join('; ');
-    navigator.clipboard.writeText(linia).then(
-      () => ustawKomunikat('Skopiowano wynik.'),
-      () => ustawKomunikat('Nie udało się skopiować wyniku.'),
-    );
+    try {
+      // Poza bezpiecznym kontekstem (http://<IP>) `navigator.clipboard` nie istnieje.
+      const schowek = navigator.clipboard as Clipboard | undefined;
+      if (!schowek) throw new Error('brak schowka');
+      await schowek.writeText(linia);
+      ustawReczna(null);
+      ustawKomunikat('Skopiowano wynik.');
+    } catch {
+      ustawReczna(linia);
+      ustawKomunikat('Schowek niedostępny. Zaznacz i skopiuj ręcznie.');
+    }
   };
 
   const przycisk =
-    'rounded border border-stone-300 bg-white/90 px-2 py-1 text-xs text-stone-900 hover:bg-stone-100';
+    'min-h-8 min-w-8 rounded border border-stone-300 bg-white/90 px-2 py-1 text-xs text-stone-900 hover:bg-stone-100';
   return (
     <section
       aria-label="Diagnostyka widoku 3D"
@@ -154,9 +171,10 @@ export function Diagnostyka({
       onPointerMove={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
       // Zawsze wewnątrz sceny: pod przyciskami sceny (górny prawy róg, ok. 3,5 rem), nad pasem
-      // joysticka (120 px + 16 px marginesu → zostawiamy 9,5 rem od dołu). Rozwinięty panel się
-      // przewija; szerokość nie przekracza sceny (działa od 360 px).
-      className="pointer-events-auto absolute top-14 right-2 z-30 flex max-h-[calc(100%-3.5rem-9.5rem)] w-fit max-w-[calc(100%-1rem)] flex-col rounded bg-stone-900/80 p-2 text-xs text-white"
+      // joysticka (120 px + 16 px marginesu → zostawiamy 9,5 rem od dołu). Szerokość: prawa
+      // połowa sceny — lewą zajmuje komunikat spaceru (`scena-3d-status`), więc się nie
+      // zasłaniają. Rozwinięty panel się przewija (działa od 360 px).
+      className="pointer-events-auto absolute top-14 right-2 z-30 flex max-h-[calc(100%-3.5rem-9.5rem)] w-fit max-w-[calc(50%-0.75rem)] flex-col rounded bg-stone-900/80 p-2 text-xs text-white"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span data-testid="diag-skrot">
@@ -173,60 +191,69 @@ export function Diagnostyka({
           Szczegóły
         </button>
       </div>
-      {rozwiniety && (
-        <div id="diag-szczegoly" className="mt-2 min-h-0 overflow-y-auto">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-2">
-            <dt>Czas klatki p50</dt>
-            <dd data-testid="diag-p50">{f1(o?.p50 ?? null)} ms</dd>
-            <dt>Próbki</dt>
-            <dd data-testid="diag-probki">{o?.probki ?? 0}</dd>
-            <dt>Rysowania</dt>
-            <dd data-testid="diag-rysowania">{o?.rysowania ?? '—'}</dd>
-            <dt>Trójkąty</dt>
-            <dd data-testid="diag-trojkaty">{o?.trojkaty ?? '—'}</dd>
-            <dt>Cienie w klatce</dt>
-            <dd data-testid="diag-cienie">{o ? (o.cienie ? 'tak' : 'nie') : '—'}</dd>
-            <dt>DPR / bufor</dt>
-            <dd data-testid="diag-dpr">
-              {o?.dpr?.toFixed(2) ?? '—'} / {o?.bufor ?? '—'}
-            </dd>
-            <dt>Jakość</dt>
-            <dd data-testid="diag-poziom">
-              {opis}, mapa cieni: {mapa}
-            </dd>
-            <dt>GPU</dt>
-            <dd data-testid="diag-gpu" className="break-words">
-              {o?.gpu ?? 'nieznany'}
-            </dd>
-          </dl>
-          <div className="mt-2 flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              className={przycisk}
-              onClick={() => {
-                pomiar.zeruj();
-                odczytaj();
-              }}
-            >
-              Zeruj pomiar
-            </button>
-            <button type="button" className={przycisk} onClick={kopiuj}>
-              Kopiuj wynik
-            </button>
-            <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={adaptacja}
-                onChange={(e) => naAdaptacje(e.target.checked)}
-              />
-              Adaptacja jakości
-            </label>
-          </div>
-          <p aria-live="polite" className="mt-1 min-h-4">
-            {komunikat}
-          </p>
+      {/* Zawsze w DOM (aria-controls wskazuje istniejący element); zwinięty — `hidden`. */}
+      <div id="diag-szczegoly" hidden={!rozwiniety} className="mt-2 min-h-0 overflow-y-auto">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-2">
+          <dt>Czas klatki p50</dt>
+          <dd data-testid="diag-p50">{f1(o?.p50 ?? null)} ms</dd>
+          <dt>Próbki</dt>
+          <dd data-testid="diag-probki">{o?.probki ?? 0}</dd>
+          <dt>Rysowania</dt>
+          <dd data-testid="diag-rysowania">{o?.rysowania ?? '—'}</dd>
+          <dt>Trójkąty</dt>
+          <dd data-testid="diag-trojkaty">{o?.trojkaty ?? '—'}</dd>
+          <dt>Cienie w klatce</dt>
+          <dd data-testid="diag-cienie">{o ? (o.cienie ? 'tak' : 'nie') : '—'}</dd>
+          <dt>DPR / bufor</dt>
+          <dd data-testid="diag-dpr">
+            {o?.dpr?.toFixed(2) ?? '—'} / {o?.bufor ?? '—'}
+          </dd>
+          <dt>Jakość</dt>
+          <dd data-testid="diag-poziom">
+            {opis}, mapa cieni: {mapa}
+          </dd>
+          <dt>GPU</dt>
+          <dd data-testid="diag-gpu" className="break-words">
+            {o?.gpu ?? 'nieznany'}
+          </dd>
+        </dl>
+        <div className="mt-2 flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            className={przycisk}
+            onClick={() => {
+              pomiar.zeruj();
+              odczytaj();
+            }}
+          >
+            Zeruj pomiar
+          </button>
+          <button type="button" className={przycisk} onClick={() => void kopiuj()}>
+            Kopiuj wynik
+          </button>
+          <label className="flex min-h-8 items-center gap-1">
+            <input
+              type="checkbox"
+              checked={adaptacja}
+              onChange={(e) => naAdaptacje(e.target.checked)}
+            />
+            Adaptacja jakości
+          </label>
         </div>
-      )}
+        <p aria-live="polite" className="mt-1 min-h-4">
+          {komunikat}
+        </p>
+        {reczna !== null && (
+          <textarea
+            ref={poleRecznej}
+            readOnly
+            rows={4}
+            aria-label="Wynik pomiaru do skopiowania"
+            value={reczna}
+            className="mt-1 w-full rounded bg-white p-1 text-stone-900"
+          />
+        )}
+      </div>
     </section>
   );
 }

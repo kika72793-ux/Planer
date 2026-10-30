@@ -40,6 +40,7 @@ interface Haki {
   rysowania: number;
   wydajnosc: Wydajnosc;
   spacer: { pozycja: [number, number]; odchylenie: number } | null;
+  ustawPoziom(poziom: number): void;
 }
 interface ZapisKlatki {
   numer: number;
@@ -299,6 +300,87 @@ test.describe('wydajność sceny (E3-05)', () => {
     expect((await hak(page, (h) => h.wydajnosc)).cienieWKlatce).toBe(false);
   });
 
+  test('przebieg cieni po: zmianie poziomu, zmianie działki (site), utracie i przywróceniu kontekstu; poziom 4 bez cieni', async ({
+    page,
+  }) => {
+    // Poziom wymuszamy hakiem `ustawPoziom` (build e2e) przy wyłączonej adaptacji — tylko tak
+    // zmiana poziomu jest deterministyczna (adaptacja zależy od szybkości SwiftShadera).
+    await otworz3D(page, '/?diagnostyka=1');
+    await rozwinPanel(page);
+    await panelDiag(page).getByRole('checkbox', { name: 'Adaptacja jakości' }).uncheck();
+    await sceneSpokojna(page);
+    await zacznijNagrywac(page);
+    const numerKlatki = async () => ma(await hak(page, (h) => h.klatki.at(-1))).numer;
+    /** Po zdarzeniu `akcja` pojawia się klatka z przebiegiem cieni (w budżecie wywołań). */
+    const poZdarzeniuSaCienie = async (opis: string, akcja: () => Promise<void>) => {
+      const przed = await numerKlatki();
+      await akcja();
+      await expect
+        .poll(async () => (await nagranie(page)).some((z) => z.numer > przed && z.cienie), {
+          message: `${opis}: brak klatki z przebiegiem cieni`,
+        })
+        .toBe(true);
+      await sceneSpokojna(page);
+      for (const z of (await nagranie(page)).filter((x) => x.numer > przed && x.cienie)) {
+        expect(z.rysowania, `${opis}: klatka ${z.numer}`).toBeLessThanOrEqual(BUDZET_Z_CIENIAMI);
+      }
+    };
+
+    // 1. Zmiana poziomu (3: mapa 512 px — nowa mapa o innym rozmiarze).
+    await poZdarzeniuSaCienie('zmiana poziomu na 3', async () => {
+      await hak(page, (h) => h.ustawPoziom(3));
+    });
+    const w3 = await hak(page, (h) => h.wydajnosc);
+    expect(w3.poziom).toBe(3);
+    expect(w3.rozmiarCieni).toBe(512);
+
+    // 2. Zmiana działki (site): inny bok od drogi → inna operacja na `site`, nowe słońce/kamera cienia.
+    await poZdarzeniuSaCienie('zmiana działki (bok od drogi)', async () => {
+      await page.getByLabel('Bok od drogi').selectOption({ index: 2 });
+    });
+
+    // 3. Utrata i przywrócenie kontekstu WebGL.
+    const uchwyt = () =>
+      page.evaluate(() => {
+        const plotno = document.querySelector(
+          '[data-testid="scena-3d"] canvas',
+        ) as HTMLCanvasElement;
+        const gl = plotno.getContext('webgl2') ?? plotno.getContext('webgl');
+        const w = window as never as { __utrata?: WEBGL_lose_context | null };
+        w.__utrata = gl?.getExtension('WEBGL_lose_context') ?? null;
+        return Boolean(w.__utrata);
+      });
+    expect(await uchwyt(), 'brak rozszerzenia WEBGL_lose_context').toBe(true);
+    await page.evaluate(() =>
+      (window as never as { __utrata: WEBGL_lose_context }).__utrata.loseContext(),
+    );
+    await expect(page.getByTestId('scena-3d-komunikat')).toContainText('Utracono kontekst');
+    await poZdarzeniuSaCienie('przywrócenie kontekstu', async () => {
+      await page.evaluate(() =>
+        (window as never as { __utrata: WEBGL_lose_context }).__utrata.restoreContext(),
+      );
+      await expect(page.getByTestId('scena-3d-komunikat')).toHaveCount(0);
+    });
+
+    // 4. Poziom 4: bez cieni — także po zmianie projektu; powrót na 3 przywraca cienie.
+    await hak(page, (h) => h.ustawPoziom(4));
+    await sceneSpokojna(page);
+    const przed4 = await numerKlatki();
+    await zaznacz(page, 'drzewo-1');
+    await wpisz(page, 'Wysokość', '8');
+    await expect.poll(numerKlatki).toBeGreaterThan(przed4);
+    await sceneSpokojna(page);
+    const w4 = await hak(page, (h) => h.wydajnosc);
+    expect(w4.poziom).toBe(4);
+    expect(w4.rozmiarCieni).toBeNull();
+    expect(w4.cienieWKlatce).toBe(false);
+    expect((await nagranie(page)).filter((z) => z.numer > przed4 && z.cienie)).toEqual([]);
+    await expect(panelDiag(page).getByTestId('diag-cienie')).toHaveText('nie');
+    await poZdarzeniuSaCienie('powrót na poziom 3', async () => {
+      await hak(page, (h) => h.ustawPoziom(3));
+    });
+  });
+
   test('poziom startowy i DPR: telefon 1 (DPR ≤ 1,5), komputer 0; rozmiar mapy cieni z tabeli', async ({
     page,
     isMobile,
@@ -400,8 +482,13 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
     await expect(panel).toBeVisible();
     // Domyślnie zwinięty: tylko linia kl./s / p95 / poziom i „Szczegóły”.
     await expect(panel.getByTestId('diag-skrot')).toBeVisible();
-    await expect(panel.getByTestId('diag-probki')).toHaveCount(0);
-    await expect(panel.getByRole('button', { name: 'Zeruj pomiar' })).toHaveCount(0);
+    await expect(panel.getByTestId('diag-probki')).toBeHidden();
+    await expect(panel.getByRole('button', { name: 'Zeruj pomiar' })).toBeHidden();
+    await expect(panel.getByRole('button', { name: 'Szczegóły', exact: true })).toHaveAttribute(
+      'aria-controls',
+      'diag-szczegoly',
+    );
+    await expect(panel.locator('#diag-szczegoly')).toBeHidden();
     await rozwinPanel(page);
     for (const id of [
       'diag-kls',
@@ -516,6 +603,7 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
   }) => {
     await otworz3D(page, '/?diagnostyka=1');
     await wejdzWSpacer(page);
+    await expect(page.getByTestId('scena-3d-status')).not.toBeEmpty();
     const scena = ma(await page.getByTestId('scena-3d').boundingBox());
     const panel = panelDiag(page);
     const sprawdz = async (stan: string) => {
@@ -538,6 +626,10 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
         const b = await przycisk(page, nazwa).boundingBox();
         if (b) expect(rozlaczne(b), `${stan}: panel zachodzi na „${nazwa}”`).toBe(true);
       }
+      // Komunikat spaceru zajmuje lewą połowę sceny, panel — prawą.
+      const status = ma(await page.getByTestId('scena-3d-status').boundingBox());
+      expect(status.width, `${stan}: komunikat spaceru niewidoczny`).toBeGreaterThan(4);
+      expect(rozlaczne(status), `${stan}: panel zachodzi na komunikat spaceru`).toBe(true);
       if (isMobile) {
         const j = await page.getByTestId('joystick').boundingBox();
         if (j) expect(rozlaczne(j), `${stan}: panel zachodzi na joystick`).toBe(true);
@@ -549,6 +641,39 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
     // Przycisk „Zakończ spacer” pozostaje klikalny przy rozwiniętym panelu.
     await przycisk(page, 'Zakończ spacer').click();
     await expect(przycisk(page, 'Spacer')).toBeVisible();
+  });
+
+  test('„Kopiuj wynik” bez navigator.clipboard (http://<IP>): linia w polu tekstowym, zaznaczona, bez błędu', async ({
+    page,
+  }) => {
+    const bledy: string[] = [];
+    page.on('pageerror', (e) => bledy.push(e.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    });
+    await otworz3D(page, '/?diagnostyka=1');
+    expect(await page.evaluate(() => navigator.clipboard)).toBeUndefined();
+    await rozwinPanel(page);
+    const panel = panelDiag(page);
+    await panel.getByRole('button', { name: 'Kopiuj wynik', exact: true }).click();
+    await expect(panel).toContainText('Zaznacz i skopiuj ręcznie');
+    const pole = panel.getByRole('textbox', { name: 'Wynik pomiaru do skopiowania' });
+    await expect(pole).toBeVisible();
+    await expect(pole).toHaveJSProperty('readOnly', true);
+    const wartosc = await pole.inputValue();
+    expect(wartosc.split('\n')).toHaveLength(1);
+    for (const fragment of ['kl./s ', 'poziom ', 'GPU ', 'przeglądarka ']) {
+      expect(wartosc, fragment).toContain(fragment);
+    }
+    // Cała linia jest zaznaczona (Ctrl+C od razu ją skopiuje).
+    expect(
+      await pole.evaluate((el: HTMLTextAreaElement) => [
+        el.selectionStart,
+        el.selectionEnd,
+        el.value.length,
+      ]),
+    ).toEqual([0, wartosc.length, wartosc.length]);
+    expect(bledy).toEqual([]);
   });
 
   test('klik w panel w spacerze nie obraca pieszego (tap/klik nie przechodzi do sceny)', async ({

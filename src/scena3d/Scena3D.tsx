@@ -226,6 +226,7 @@ export default function Scena3D({
             aktywna={adaptacja}
             pomiar={pomiarAdaptacji}
             naZmiane={ustawPoziom}
+            sesja={start}
           />
           {diagnostyka && <SondaRenderera stan={stanRenderera} />}
           <Swiatla
@@ -264,6 +265,7 @@ export default function Scena3D({
               pomiar={pomiarPanelu}
               poziom={poziom}
               poziomStartowy={jakosc.poziomStartowy}
+              wymusPoziom={ustawPoziom}
             />
           )}
         </Canvas>
@@ -293,14 +295,15 @@ export default function Scena3D({
           )}
         </div>
         {/* Strefa komunikatów jest w DOM zawsze (czytniki odczytują zmianę treści); bez `role`,
-            bo istniejące testy szukają jednego `role="status"` w `main`. */}
+            bo istniejące testy szukają jednego `role="status"` w `main`. Z panelem diagnostycznym
+            komunikat zajmuje lewą połowę sceny (panel — prawą), więc się nie zasłaniają. */}
         <div
           aria-live="polite"
           aria-atomic="true"
           data-testid="scena-3d-status"
           className={
             komunikat
-              ? 'pointer-events-none absolute top-2 left-2 z-20 max-w-[60%] rounded bg-stone-900/70 px-3 py-1.5 text-sm text-white'
+              ? `pointer-events-none absolute top-2 left-2 z-20 rounded bg-stone-900/70 px-3 py-1.5 text-sm text-white ${diagnostyka ? 'max-w-[calc(50%-0.5rem)]' : 'max-w-[60%]'}`
               : 'sr-only'
           }
         >

@@ -3,8 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { KATEGORIA, type TypObiektu } from '@/projekt/obiekty';
 import {
   dprPoziomu,
+  blokadaPowrotuMs,
   nastepnyPoziom,
   NAJNIZSZY_POZIOM,
+  poZejsciu,
+  powrotZablokowany,
+  PUSTA_HISTORIA,
+  type HistoriaZejsc,
   poziomJakosci,
   POZIOMY_JAKOSCI,
   profilJakosci,
@@ -261,5 +266,101 @@ describe('statystykiAdaptacji i adaptacja w czasie (E3-05)', () => {
     }
     expect(zmiany).toEqual([5000, 10_000, 15_000]);
     expect(poziom).toBe(1);
+  });
+});
+
+describe('adaptacja: brak oscylacji poziomów (blokada powrotu)', () => {
+  /**
+   * Klatki naprzemienne: poziom ≥ `k` ma klatkę 18 ms (p95 < 20), poziom k−1 i niższe — 35 ms
+   * (p95 > 33,3). Bez blokady adaptacja skakałaby co ~7 s. Symulacja jak w `AdaptacjaJakosci`:
+   * sprawdzenie co 250 ms, zerowanie pomiaru po każdej zmianie, historia zejść.
+   */
+  function symuluj(czasS: number, k: number, startPoziom = k - 1) {
+    const pomiar = new PomiarKlatek();
+    let poziom = startPoziom;
+    let historia: HistoriaZejsc = PUSTA_HISTORIA;
+    let ostatniaZmiana = 0;
+    let nastepneSprawdzenie = 250;
+    const zmiany: number[] = [];
+    let t = 0;
+    while (t < czasS * 1000) {
+      const klatka = poziom >= k ? 18 : 35;
+      t += klatka;
+      pomiar.dodaj(klatka);
+      if (t < nastepneSprawdzenie) continue;
+      nastepneSprawdzenie = t + 250;
+      const nowy = nastepnyPoziom({
+        poziom,
+        start: 1,
+        statystyki: statystykiAdaptacji(pomiar),
+        odOstatniejZmianyMs: t - ostatniaZmiana,
+        historia,
+        terazMs: t,
+      });
+      if (nowy === poziom) continue;
+      if (nowy > poziom) historia = poZejsciu(historia, poziom, t);
+      zmiany.push(t);
+      poziom = nowy;
+      pomiar.zeruj();
+      ostatniaZmiana = t;
+    }
+    return { zmiany, poziom };
+  }
+
+  it('bez blokady poziomy oscylowałyby co kilka sekund (sprawdzenie symulacji)', () => {
+    // Ten sam przebieg z pustą historią w każdym kroku: wiele zmian w 60 s.
+    const pomiar = new PomiarKlatek();
+    let poziom = 1;
+    let ostatnia = 0;
+    let n = 0;
+    for (let t = 0; t < 60_000; t += 10) {
+      const klatka = poziom >= 2 ? 18 : 35;
+      for (let i = 0; i < klatka / 10; i++) pomiar.dodaj(klatka);
+      const nowy = nastepnyPoziom({
+        poziom,
+        start: 1,
+        statystyki: statystykiAdaptacji(pomiar),
+        odOstatniejZmianyMs: t - ostatnia,
+      });
+      if (nowy !== poziom) {
+        n++;
+        poziom = nowy;
+        pomiar.zeruj();
+        ostatnia = t;
+      }
+    }
+    expect(n).toBeGreaterThan(4);
+  });
+
+  it('w żadnym oknie 60 s po zmianie nie ma więcej niż 2 zmian, a w 10 min najwyżej 5', () => {
+    const { zmiany, poziom } = symuluj(600, 2);
+    expect(zmiany.length).toBeGreaterThanOrEqual(1);
+    expect(zmiany.length).toBeLessThanOrEqual(5);
+    for (const od of zmiany) {
+      const wOknie = zmiany.filter((c) => c >= od && c < od + 60_000).length;
+      expect(wOknie, `okno od ${od} ms`).toBeLessThanOrEqual(2);
+    }
+    // Po trzecim zejściu z poziomu 1 poziom 2 zostaje do końca spaceru.
+    expect(poziom).toBe(2);
+    expect(zmiany.filter((c) => c > 300_000)).toEqual([]);
+  });
+
+  it('blokada: 60 s, 120 s, potem do końca spaceru; nowa historia (nowy spacer) ją zdejmuje', () => {
+    expect([0, 1, 2, 3, 9].map(blokadaPowrotuMs)).toEqual([0, 60_000, 120_000, Infinity, Infinity]);
+    let h = poZejsciu(PUSTA_HISTORIA, 1, 1000);
+    expect(powrotZablokowany(h, 1, 60_999)).toBe(true);
+    expect(powrotZablokowany(h, 1, 61_000)).toBe(false);
+    expect(powrotZablokowany(h, 0, 1001)).toBe(false);
+    h = poZejsciu(poZejsciu(h, 1, 70_000), 1, 90_000);
+    expect(powrotZablokowany(h, 1, 1e12)).toBe(true);
+    expect(powrotZablokowany(PUSTA_HISTORIA, 1, 0)).toBe(false);
+  });
+
+  it('powrót w górę bez wcześniejszego zejścia nie jest blokowany', () => {
+    const wejscie = { poziom: 3, start: 1, odOstatniejZmianyMs: 5000, statystyki: st(180, 16) };
+    expect(nastepnyPoziom(wejscie)).toBe(2);
+    expect(
+      nastepnyPoziom({ ...wejscie, historia: poZejsciu(PUSTA_HISTORIA, 2, 0), terazMs: 5000 }),
+    ).toBe(3);
   });
 });

@@ -4,8 +4,8 @@
  * tylko `PetlaSpaceru`).
  */
 
-/** Pojemność bufora: 40 s przy 60 Hz — cały pomiar właściciela (ADR-025). */
-export const POJEMNOSC_POMIARU = 2400;
+/** Pojemność bufora: 40 s przy 120 Hz — cały pomiar właściciela także na ekranie 120 Hz (ADR-025). */
+export const POJEMNOSC_POMIARU = 4800;
 /** Próbki ≤ 0 i powyżej tego progu (ms) odrzucamy (błąd zegara, karta w tle). */
 export const NAJDLUZSZA_KLATKA_MS = 1000;
 

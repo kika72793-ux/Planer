@@ -28,7 +28,7 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   stanu sceny; `spacer` — `{ pozycja (mm), odchylenie, pochylenie } | null` (poza spacerem
   `null`, w spacerze `kamera.cel` to punkt patrzenia). Modele mają `name = obiekt:<id>`, `userData.idObiektu`
   (zwykły model: jeden węzeł na obiekt; zieleń: `InstancedMesh` z `userData.idObiektow`,
-  patrz „Wydajność”). `wydajnosc` (E3-05, tylko odczyt): `{ probki, klS, p50, p95, poziom,
+  patrz „Wydajność”). `ustawPoziom(n)` (e2e: wymusza poziom jakości); `wydajnosc` (E3-05, tylko odczyt): `{ probki, klS, p50, p95, poziom,
 poziomStartowy, dpr, rozmiarCieni, cienieWKlatce, trojkaty, instancje }`; `klatki[].obiekty` ma
   nadal dokładnie jeden wpis na obiekt (instancje pnia i korony łączone po id).
 
@@ -115,21 +115,26 @@ według procedury z ADR-025; do tego czasu zadanie ma status 🟡.
 - **Cienie statyczne** (`Swiatla.tsx`): `autoUpdate = false`, `needsUpdate` po montażu, zmianie
   `projekt.objects` / `site`, poziomu i `webglcontextrestored`; `PCFShadowMap`
   (`shadows="percentage"`), `shadow.radius` z profilu (komputer 3, telefon 1). Zmiana rozmiaru
-  mapy: `map.dispose()`, `map = null`. Poniżej poziomu 4 bez cieni (`castShadow` światła wył.).
+  mapy: `map.dispose()`, `map = null`. Na poziomie 4 bez cieni (`castShadow` światła wył.,
+  `needsUpdate` nie jest ustawiane, `shadow.map` zwolniona); `cienieWKlatce` (`cienie.ts`) wymaga
+  światła z `castShadow`.
 - **Poziomy jakości** (`jakosc.ts`): 0–4 (DPR maks., mapa cieni, kto rzuca cień); start 0 na
   komputerze, 1 na telefonie (`(pointer: coarse)`). DPR przekazuje `Scena3D` do `Canvas`
-  (`dprPoziomu`, nie mniej niż 1) — jedno źródło prawdy, bez `setDpr`, który `Canvas` cofnąłby
-  przy najbliższym renderze. `AdaptacjaJakosci` (priorytet `useFrame` 0) co 250 ms woła
-  `nastepnyPoziom` na własnym `PomiarKlatek`; progi w `PROGI_ADAPTACJI`.
-- **Pomiar** (`pomiar.ts`): `PomiarKlatek` (bufor 2400, p50/p95 najbliższej rangi, kl./s =
+  (`dprPoziomu`, nie mniej niż 1; wewnętrznie R3F wywołuje `setDpr`) — jedno źródło prawdy, bez
+  własnego `setDpr`, który `Canvas` cofnąłby przy najbliższym renderze. `AdaptacjaJakosci` (priorytet `useFrame` 0) co 250 ms woła
+  `nastepnyPoziom` na własnym `PomiarKlatek`; progi w `PROGI_ADAPTACJI`. Blokada powrotu na
+  poziom, z którego zeszliśmy: 60 s, 120 s, potem do końca spaceru (`HistoriaZejsc`) — bez
+  oscylacji poziomów.
+- **Pomiar** (`pomiar.ts`): `PomiarKlatek` (bufor 4800 (40 s przy 120 Hz), p50/p95 najbliższej rangi, kl./s =
   1000 / średnia); próbki dodaje tylko `PetlaSpaceru` w klatkach ciągłego ruchu. Bez `StatsGl`
   (druga kopia three) — w paczce nie ma `stats-gl`.
 - **Tryb diagnostyczny**: `?diagnostyka=1` (`czyDiagnostyka`, odczyt raz przy montażu) pokazuje
   panel `Diagnostyka.tsx` (`data-testid="diagnostyka-3d"`), zwinięty do jednej linii
-  (kl./s, p95, poziom) w prawym górnym rogu sceny pod przyciskami; „Szczegóły” rozwija go
-  (max-h, przewijanie, nie zachodzi na przyciski ani joystick; od 360 px): p50,
+  (kl./s, p95, poziom) w prawym górnym rogu sceny pod przyciskami (prawa połowa; lewa — komunikat
+  spaceru); „Szczegóły” (`aria-expanded`) rozwija go (max-h, przewijanie, nie zachodzi na
+  przyciski, komunikat ani joystick; od 360 px): p50,
   próbki, rysowania, trójkąty, cienie w klatce, DPR i bufor, poziom, GPU; „Zeruj pomiar”,
-  „Kopiuj wynik”, „Adaptacja jakości”. Odświeżanie co 500 ms, bez `invalidate()`; niczego nie
+  „Kopiuj wynik” (bez `navigator.clipboard` — zaznaczone pole tekstowe), „Adaptacja jakości”. Odświeżanie co 500 ms, bez `invalidate()`; niczego nie
   zapisuje. Bez parametru nie montuje się (`SondaRenderera` też nie).
 - **Teren**: `modelSceny(site)` w `useMemo` po `projekt.site`, `Teren` w `memo` po referencji,
   `ShapeGeometry` w `useMemo` ze zwalnianiem.

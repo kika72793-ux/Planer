@@ -11,6 +11,8 @@ import type { Slonce } from './oswietlenie';
  * Mapa cieni jest statyczna (ADR-025): kamera cienia nie zależy od kamery widoku, więc
  * `autoUpdate = false`, a `needsUpdate` ustawiamy po montażu, zmianie projektu (obiektów albo
  * działki), zmianie poziomu jakości i przywróceniu kontekstu WebGL — wtedy też prosimy o klatkę.
+ * Tylko gdy cienie są włączone: na poziomie bez cieni `needsUpdate` zostaje wyłączone, a mapa
+ * cieni (`shadow.map`) zwolniona.
  * W spacerze klatki rysują tylko przebieg główny. `PCFShadowMap` ustawia `Canvas shadows="percentage"`.
  */
 export function Swiatla({
@@ -58,7 +60,13 @@ export function Swiatla({
   // Rozmiar mapy: stara mapa jest zwalniana, three utworzy nową o nowym rozmiarze.
   useLayoutEffect(() => {
     const s = swiatlo.current;
-    if (!s || rozmiar === null) return;
+    if (!s) return;
+    if (rozmiar === null) {
+      // Poziom bez cieni: zwalniamy teksturę mapy (wraca dopiero po powrocie na wyższy poziom).
+      s.shadow.map?.dispose();
+      s.shadow.map = null;
+      return;
+    }
     if (s.shadow.mapSize.x !== rozmiar || s.shadow.mapSize.y !== rozmiar) {
       s.shadow.mapSize.set(rozmiar, rozmiar);
       s.shadow.map?.dispose();
@@ -68,14 +76,15 @@ export function Swiatla({
 
   // Montaż, zmiana projektu, poziomu i słońca (działka: `site`, `slonce`) → jedna mapa cieni.
   useLayoutEffect(() => {
-    pobierz().gl.shadowMap.needsUpdate = true;
+    pobierz().gl.shadowMap.needsUpdate = rozmiar !== null;
     invalidate();
-  }, [pobierz, invalidate, obiekty, site, slonce, poziom]);
+  }, [pobierz, invalidate, obiekty, site, slonce, poziom, rozmiar]);
 
   useEffect(() => {
     const el = gl.domElement;
     const powrot = () => {
-      pobierz().gl.shadowMap.needsUpdate = true;
+      // Bez światła rzucającego cień (poziom bez cieni) `needsUpdate` zostaje wyłączone.
+      pobierz().gl.shadowMap.needsUpdate = swiatlo.current?.castShadow === true;
       invalidate();
     };
     el.addEventListener('webglcontextrestored', powrot);
