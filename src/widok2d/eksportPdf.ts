@@ -181,12 +181,27 @@ const GR_GRANICA = 0.5;
 const GR_OBIEKT = 0.3;
 const GR_CIENKA = 0.15;
 const TEKST_ETYKIETA = 2.2;
-const TEKST_TABELKA = 2.6;
+const TEKST_TABELKA = 2.4;
 /** Przybliżona szerokość znaku (jako ułamek wysokości czcionki) — do decyzji o ukryciu opisu. */
-const SZEROKOSC_ZNAKU = 0.55;
+const SZEROKOSC_ZNAKU = 0.6;
 
 const szerokoscTekstu = (tekst: string, rozmiar: number) =>
   tekst.length * rozmiar * SZEROKOSC_ZNAKU;
+
+/** Łamie tekst na wiersze nieprzekraczające `szerokosc` (przybliżenie z zapasem, po słowach). */
+export function zawin(tekst: string, szerokosc: number, rozmiar: number): string[] {
+  const wiersze: string[] = [];
+  let biezacy = '';
+  for (const slowo of tekst.split(/\s+/).filter(Boolean)) {
+    const probny = biezacy ? `${biezacy} ${slowo}` : slowo;
+    if (biezacy && szerokoscTekstu(probny, rozmiar) > szerokosc) {
+      wiersze.push(biezacy);
+      biezacy = slowo;
+    } else biezacy = probny;
+  }
+  if (biezacy) wiersze.push(biezacy);
+  return wiersze;
+}
 
 /** Wszystkie punkty rzutu (mm świata), z których liczymy obwiednię. */
 function punktyRzutu(projekt: Projekt): Punkt[] {
@@ -431,18 +446,21 @@ export function opisRysunku(dane: DaneEksportu, uklad: Uklad): OpisRysunku {
   tekst('N', obroc([0, -9.6]), 2.6, 0);
 
   const xt = xl + KOLUMNA + 4;
+  const szerKolumny = xp - 3 - xt;
   const wiersze = [
-    `Działka: ${projekt.site.parcelId ?? '—'}      Pole działki: ${formatujPole(pole(granica))}`,
+    `Działka: ${projekt.site.parcelId ?? '—'} · Pole działki: ${formatujPole(pole(granica))}`,
     `Data wydruku: ${dataWydruku}`,
     zestaw
-      ? `Zestaw reguł: ${zestaw.nazwa}, wersja ${zestaw.wersja}` +
-        (zestaw.stanPrawnyNa ? `; stan prawny na ${zestaw.stanPrawnyNa}` : '') +
-        (zestaw.kompletny ? '' : ' — zestaw niekompletny')
-      : 'Zestaw reguł: zestaw niekompletny',
+      ? `Zestaw reguł: ${zestaw.id}, wersja ${zestaw.wersja}` +
+        (zestaw.stanPrawnyNa ? `; stan prawny na ${zestaw.stanPrawnyNa}` : '')
+      : null,
+    !zestaw || !zestaw.kompletny ? 'Zestaw niekompletny' : null,
     `Skala 1:${skala} — drukować w 100%, bez dopasowania do strony`,
     'Pomoc w planowaniu, nie projekt budowlany ani opinia projektanta',
-  ];
-  wiersze.forEach((w, i) => tekst(w, [xt, yTab + 6 + i * 5.5], TEKST_TABELKA, 0, 'lewo'));
+  ]
+    .filter((w): w is string => w !== null)
+    .flatMap((w) => zawin(w, szerKolumny, TEKST_TABELKA));
+  wiersze.forEach((w, i) => tekst(w, [xt, yTab + 5 + i * 4.2], TEKST_TABELKA, 0, 'lewo'));
 
   return { uklad, prymitywy, nazwaPliku: nazwaPlikuPdf(projekt, skala), uwagi };
 }

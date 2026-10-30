@@ -14,7 +14,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 2 Obiekty i edytor    | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3 Scena 3D i spacer   | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
 | 4 Reguły, ULDK        | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10            |
-| 5 Eksport, publikacja | 🟡 E5-01 · ⬜ E5-02 … E5-06                                                                                            |
+| 5 Eksport, publikacja | ✅ E5-01 · ⬜ E5-02 … E5-06                                                                                            |
 | 6–7                   | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -65,6 +65,18 @@ prawnych.
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                                                                          | właściciel                          | E3-05, bramkę etapu 3                    |
 
 ## Wpisy
+
+### 2026-10-30 · E5-01 Eksport PDF w skali — ✅
+
+ADR-034, `inzynier-widoku-2d` (bez architekta): pdf-lib 1.17.1 + fontkit (MIT), Roboto
+(OFL) — osobny commit zależności; jedna funkcja przeliczenia mm świata → pt; dobór 1:100 /
+1:200, A4 / A3, orientacja; prymitywy w mm papieru (czysty moduł) i leniwy moduł PDF
+(1,13 MB tylko po kliknięciu, JS startowy ≤ 520 kB). **Test akceptacyjny:** odcinki 10 m
+w wygenerowanym PDF mają 100 mm ± 0,1 mm przy 1:100. Recenzja (zwięzła): DO POPRAWY →
+poprawione: wiersz zestawu wychodził poza A4 pion i ucinał „zestaw niekompletny” — teraz id
+zestawu, osobny wiersz, łamanie tekstów tabelki (test metrykami Roboto); drobne (blokada
+w trakcie generowania, fokus, `res.ok`, lista pominiętych opisów). Otwarte: e2e eksportu na
+telefonie, etykieta „dom” może przecinać kalenicę.
 
 ### 2026-10-30 · E4-10 Projekty wzorcowe reguł — 🟡 (gotowe na fikcyjnym zestawie)
 

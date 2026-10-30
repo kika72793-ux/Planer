@@ -251,6 +251,7 @@ export function App({
   const [pomocOtwarta, ustawPomocOtwarta] = useState(false);
   const idPomocy = useId();
   const przyciskSkrotow = useRef<HTMLButtonElement>(null);
+  const przyciskEksportu = useRef<HTMLButtonElement>(null);
   /** Tryb „Zaznacz wiele” (telefon bez Shifta): dotknięcie obiektu dokłada go do zaznaczenia albo zdejmuje. */
   const [trybWielu, ustawTrybWielu] = useState(false);
   const [rysowanie, ustawRysowanie] = useState<StanRysowania | null>(null);
@@ -593,6 +594,7 @@ export function App({
         <Przycisk onClick={() => wyborPliku.current?.click()}>Otwórz plik</Przycisk>
         <Przycisk onClick={() => pobierzPlik(projekt)}>Zapisz plik</Przycisk>
         <Przycisk
+          ref={przyciskEksportu}
           aria-expanded={eksportOtwarty}
           onClick={() => {
             ustawEksportOtwarty((o) => !o);
@@ -834,7 +836,15 @@ export function App({
               <Leniwie opis="eksport PDF">
                 {(proba) => {
                   const Eksport = panelEksportuPdf(proba);
-                  return <Eksport projekt={projekt} naZamknij={() => ustawEksportOtwarty(false)} />;
+                  return (
+                    <Eksport
+                      projekt={projekt}
+                      naZamknij={() => {
+                        ustawEksportOtwarty(false);
+                        przyciskEksportu.current?.focus();
+                      }}
+                    />
+                  );
                 }}
               </Leniwie>
             )}

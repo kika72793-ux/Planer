@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { PDFDocument, PDFName, PDFRawStream, PDFRef, decodePDFRawStream } from 'pdf-lib';
+import { PDFDocument, PDFRawStream, PDFRef, decodePDFRawStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import fontkit from '@pdf-lib/fontkit';
+import { zestawAplikacji } from '@/app/zestawAplikacji';
+import { informacjaOZestawie } from '@/reguly/zestaw';
 import { projektDemo } from '@/projekt/demo';
 import type { Projekt } from '@/projekt/schemat';
 import type { InformacjaOZestawie } from '@/reguly/zestaw';
@@ -116,8 +119,8 @@ describe('opis rysunku', () => {
   });
   it('pusty zestaw: „zestaw niekompletny”', () => {
     const niepelny = { ...ZESTAW, kompletny: false, stanPrawnyNa: null, liczbaRegul: 0 };
-    expect(teksty(projektDemo(), niepelny).join('\n')).toContain('zestaw niekompletny');
-    expect(teksty(projektDemo(), null).join('\n')).toContain('zestaw niekompletny');
+    expect(teksty(projektDemo(), niepelny).join('\n')).toContain('Zestaw niekompletny');
+    expect(teksty(projektDemo(), null).join('\n')).toContain('Zestaw niekompletny');
   });
   it('granica: 4 linie o długości boku w skali; wymiar ręczny dostaje opis', () => {
     const p = kwadrat10m();
@@ -166,7 +169,6 @@ async function tresc(bajty: Uint8Array): Promise<{ tekst: string; szer: number; 
       tekst += `${Buffer.from(decodePDFRawStream(obiekt).decode()).toString('latin1')}\n`;
     }
   }
-  void PDFName;
   return { tekst, szer: strona.getWidth(), wys: strona.getHeight() };
 }
 
@@ -205,5 +207,31 @@ describe('test akceptacyjny: PDF w skali', () => {
     expect(szer).toBeCloseTo(mmPapieruNaPunkty(297), 0);
     expect(wys).toBeCloseTo(mmPapieruNaPunkty(420), 0);
     expect(bajty.length).toBeGreaterThan(5000);
+  });
+});
+
+describe('tabelka mieści się w kolumnie', () => {
+  it('A4 pion z prawdziwym zestawem: żaden tekst nie wychodzi poza stronę (metryki Roboto)', async () => {
+    const info = informacjaOZestawie(zestawAplikacji());
+    const p = kwadrat10m();
+    const u = uklad(p, { skala: 100, arkusz: 'A4' });
+    const opis = opisRysunku({ projekt: p, zestaw: info, dataWydruku: '2026-10-30' }, u);
+    const dok = await PDFDocument.create();
+    dok.registerFontkit(fontkit);
+    const c = czcionki();
+    const lac = await dok.embedFont(c.lacinska);
+    const ext = await dok.embedFont(c.rozszerzona);
+    const szer = (t: string, r: number) =>
+      [...t].reduce(
+        (s, z) => s + (/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/.test(z) ? ext : lac).widthOfTextAtSize(z, r),
+        0,
+      );
+    const lewe = opis.prymitywy.filter((x) => x.rodzaj === 'tekst' && x.kotwica === 'lewo');
+    expect(lewe.length).toBeGreaterThanOrEqual(5);
+    for (const x of lewe) {
+      if (x.rodzaj !== 'tekst') continue;
+      const mm = szer(x.tekst, x.rozmiar * (72 / 25.4)) / (72 / 25.4);
+      expect(x.pozycja[0] + mm, x.tekst).toBeLessThanOrEqual(u.szerokosc - 10);
+    }
   });
 });
