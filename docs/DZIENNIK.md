@@ -13,7 +13,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
-| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · ⬜ E4-04 … E4-10                                                                      |
+| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · ⬜ E4-05 … E4-10                                                           |
 | 5–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -39,22 +39,36 @@ sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 
 ## Otwarte sprawy
 
-| Sprawa                                                                                                                  | Kto                                 | Blokuje               |
-| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------- |
-| Podłączyć Vercel (lub Netlify) do repozytorium                                                                          | właściciel                          | bramkę etapu 0        |
-| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                   | właściciel                          | bramkę etapu 0        |
-| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                              | tester                              | —                     |
-| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                           | inzynier-3d                         | —                     |
-| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                 | inzynier-geometrii                  | —                     |
-| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                | inzynier-interfejsu                 | —                     |
-| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                            | inzynier-regul + przegląd człowieka | bramkę etapu 4        |
-| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                  | inzynier-geometrii                  | —                     |
-| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                  | inzynier-interfejsu                 | —                     |
-| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                 | inzynier-regul                      | —                     |
-| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła | inzynier-geometrii                  | —                     |
-| Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                    | właściciel                          | E3-05, bramkę etapu 3 |
+| Sprawa                                                                                                                   | Kto                                 | Blokuje                                  |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ---------------------------------------- |
+| Podłączyć Vercel (lub Netlify) do repozytorium                                                                           | właściciel                          | bramkę etapu 0                           |
+| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                    | właściciel                          | bramkę etapu 0                           |
+| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                               | tester                              | —                                        |
+| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                            | inzynier-3d                         | —                                        |
+| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                  | inzynier-geometrii                  | —                                        |
+| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                 | inzynier-interfejsu                 | —                                        |
+| Dostęp do `uldk.gugik.gov.pl`, `api.sejm.gov.pl`, `isap.sejm.gov.pl` (polityka sieci środowiska) albo wklejone teksty WT | właściciel                          | E4-01…E4-03 na żywo, E4-05, E4-06, E4-09 |
+| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                             | inzynier-regul + przegląd człowieka | bramkę etapu 4                           |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                   | inzynier-geometrii                  | —                                        |
+| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                   | inzynier-interfejsu                 | —                                        |
+| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                  | inzynier-regul                      | —                                        |
+| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła  | inzynier-geometrii                  | —                                        |
+| Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                     | właściciel                          | E3-05, bramkę etapu 3                    |
 
 ## Wpisy
+
+### 2026-10-30 · E4-04 Format pliku reguł — 🟡 (format gotowy; zestaw WT-2024 czeka na teksty)
+
+ADR-029, `inzynier-regul`: reguły jako JSON sprawdzany Zodem (`src/reguly/schemat.ts`,
+`zestaw.ts`: `wczytajZestaw`, `regulyNaDzien`, `informacjaOZestawie`, `opisPodstawy`,
+`zastosujNadpisania`); reguła bez cytatu, daty lub z progiem ułamkowym nie przechodzi;
+nakładające się wersje tej samej reguły odrzucane; status `niezweryfikowana` →
+„wymaga sprawdzenia”. Alias `@reguly-dane` → `reguly/` (vite, vitest, tsconfig). Próg pokrycia
+`src/reguly/**` 95/95/90/95. **`reguly/WT-2024.json` celowo bez reguł** (`stanPrawnyNa: null`,
+11 pozycji w `doUzupelnienia`): środowisko nie ma dostępu do `api.sejm.gov.pl`
+i `isap.sejm.gov.pl`, a cytatów i progów nie wpisujemy z pamięci. Fikstury testowe fikcyjne
+(„Akt TEST”). Do zrobienia: teksty jednolite od właściciela albo dostęp do domen → uzupełnić
+zestaw (E4-05/E4-06). Nadpisania MPZP/WZ w projekcie — E4-08 (nowa wersja schematu).
 
 ### 2026-10-30 · E4-03 Interfejs „znajdź działkę” — 🟡 (gotowe; czeka na sprawdzenie z GUGiK na żywo)
 

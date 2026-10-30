@@ -1,0 +1,45 @@
+{
+  "id": "WT-2024",
+  "nazwa": "Warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie",
+  "wersja": "0.1.0",
+  "stanPrawnyNa": null,
+  "tekstyJednolite": [],
+  "doUzupelnienia": [
+    {
+      "klucz": "wt-12-sciana-z-otworami",
+      "opis": "§ 12 — ściana z otworami od granicy działki",
+      "zadanie": "E4-05"
+    },
+    {
+      "klucz": "wt-12-sciana-bez-otworow",
+      "opis": "§ 12 — ściana bez otworów od granicy działki",
+      "zadanie": "E4-05"
+    },
+    {
+      "klucz": "wt-12-sciana-nierownolegla",
+      "opis": "§ 12 — ściana nierównoległa do granicy (wyjątek)",
+      "zadanie": "E4-05"
+    },
+    {
+      "klucz": "wt-12-okno-dachowe",
+      "opis": "§ 12 — okno dachowe od granicy działki",
+      "zadanie": "E4-05"
+    },
+    {
+      "klucz": "wt-12-okap-gzyms",
+      "opis": "§ 12 — okap, gzyms od granicy działki",
+      "zadanie": "E4-05"
+    },
+    {
+      "klucz": "wt-12-garaz-przy-granicy",
+      "opis": "§ 12 — garaż i budynek gospodarczy przy granicy",
+      "zadanie": "E4-05"
+    },
+    { "klucz": "wt-19-miejsca-postojowe", "opis": "§ 19 — miejsca postojowe", "zadanie": "E4-06" },
+    { "klucz": "wt-31-studnia", "opis": "§ 31 — studnia", "zadanie": "E4-06" },
+    { "klucz": "wt-36-szambo", "opis": "§ 36 — zbiornik bezodpływowy", "zadanie": "E4-06" },
+    { "klucz": "wt-271-273-las", "opis": "§ 271–273 — odległość od lasu", "zadanie": "E4-06" },
+    { "klucz": "wt-14-dojazd", "opis": "§ 14 — dojazd, szerokość", "zadanie": "E4-06" }
+  ],
+  "reguly": []
+}

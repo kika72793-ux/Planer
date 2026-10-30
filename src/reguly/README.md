@@ -6,3 +6,12 @@ Silnik reguł: przepisy jako dane z `reguly/`, wynik „spełnia / nie spełnia 
 - **Zasada warstwy:** Importuje `wspolne`, `geometria`, `projekt`. Bez Reacta i Three.js. Żadnych progów na sztywno w kodzie.
 
 Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
+
+## Moduły (E4-04, ADR-029)
+
+- `schemat.ts` — Zod: akt, jednostka redakcyjna, próg (mm / setne stopnia, całkowite), reguła,
+  zestaw, nadpisanie MPZP/WZ.
+- `zestaw.ts` — `wczytajZestaw` (Wynik z listą błędów), `regulyNaDzien`, `informacjaOZestawie`
+  (wersja, „stan prawny na”, kompletność — dla interfejsu), `opisPodstawy`,
+  `zastosujNadpisania`, typ `WynikReguly`.
+- Dane zestawu dołącza warstwa wyżej (import z `reguly/` wymaga aliasu — ADR-029).

@@ -5,6 +5,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Dane reguł prawnych (ADR-029) — kod w src/ nie importuje przez „../”.
+      '@reguly-dane': fileURLToPath(new URL('./reguly', import.meta.url)),
     },
   },
   test: {
@@ -23,6 +25,8 @@ export default defineConfig({
         'src/geometria/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/projekt/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/zapis/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        // Format reguł i silnik (E4-04, ADR-029).
+        'src/reguly/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/scena3d/{uklad,teren,kamera,oswietlenie,jakosc,model}.ts': {
           lines: 95,
           functions: 95,

@@ -1,0 +1,180 @@
+import { z } from 'zod';
+
+/**
+ * Schemat zestawu reguł (`reguly/*.json`, ADR-029). Przepisy to dane: każdy próg należy do
+ * reguły, która ma akt (Dz.U. rok/poz.), jednostkę redakcyjną, dosłowny cytat i daty
+ * obowiązywania. Długości w mm, kąty w setnych stopnia — liczby całkowite (ADR-001, ADR-002).
+ */
+
+z.config(z.locales.pl());
+
+/** Najkrótszy dopuszczalny cytat — odrzuca puste i zastępcze („…”, „TODO”). */
+export const MIN_DLUGOSC_CYTATU = 20;
+
+const KLUCZ = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const ID_ZESTAWU = /^[A-Z0-9]+(-[A-Z0-9]+)*$/;
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const NUMER_JEDNOSTKI = /^\d+[a-z]*$/;
+const ZADANIE = /^E\d+-\d{2}$/;
+
+const data = z.iso.date();
+const klucz = z.string().regex(KLUCZ, 'Oczekiwano klucza małymi literami z łącznikami.');
+const tekst = z.string().trim().min(1);
+
+export const schematAktu = z.strictObject({
+  publikator: z.literal('Dz.U.'),
+  rok: z.int().min(1918).max(2100),
+  pozycja: z.int().min(1),
+  tytul: tekst,
+});
+
+export const schematJednostkiRedakcyjnej = z
+  .strictObject({
+    artykul: z.string().regex(NUMER_JEDNOSTKI).optional(),
+    paragraf: z.string().regex(NUMER_JEDNOSTKI).optional(),
+    ustep: z.string().regex(NUMER_JEDNOSTKI).optional(),
+    punkt: z.string().regex(NUMER_JEDNOSTKI).optional(),
+    litera: z
+      .string()
+      .regex(/^[a-z]{1,2}$/)
+      .optional(),
+  })
+  .refine((j) => (j.artykul === undefined) !== (j.paragraf === undefined), {
+    message: 'Jednostka redakcyjna wymaga dokładnie jednego: artykułu albo paragrafu.',
+  });
+
+export const schematProgu = z.strictObject({
+  nazwa: klucz,
+  /** Całkowita liczba mm albo setnych stopnia — ułamki odrzucamy. */
+  wartosc: z.int().min(0),
+  jednostka: z.enum(['mm', 'setne-stopnia']),
+});
+
+const schematWeryfikacji = z.discriminatedUnion('status', [
+  z.strictObject({ status: z.literal('niezweryfikowana') }),
+  z.strictObject({
+    status: z.literal('zweryfikowana'),
+    data,
+    kto: tekst,
+    /** Tekst jednolity, z którym porównano cytat i progi. */
+    tekstJednolity: schematAktu,
+  }),
+]);
+
+export const schematReguly = z
+  .strictObject({
+    /** Unikalny w zestawie — jedna wersja reguły w czasie. */
+    id: klucz,
+    /** Reguła logiczna; jej wersje (różne daty) mają ten sam klucz. */
+    klucz,
+    nazwa: tekst,
+    akt: schematAktu,
+    jednostka: schematJednostkiRedakcyjnej,
+    /** Dosłowny fragment tekstu jednolitego. */
+    cytat: z.string().trim().min(MIN_DLUGOSC_CYTATU),
+    progi: z.array(schematProgu),
+    warunki: z.record(klucz, z.union([z.string(), z.boolean(), z.int()])).default({}),
+    obowiazujeOd: data,
+    /** Ostatni dzień obowiązywania (włącznie); `null` — bez końca. */
+    obowiazujeDo: data.nullable(),
+    weryfikacja: schematWeryfikacji,
+    uwagi: z.string().optional(),
+  })
+  .superRefine((r, ctx) => {
+    if (r.obowiazujeDo !== null && r.obowiazujeDo < r.obowiazujeOd) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['obowiazujeDo'],
+        message: 'Data „obowiązuje do” wcześniejsza niż „obowiązuje od”.',
+      });
+    }
+    const nazwy = new Set<string>();
+    for (const [i, p] of r.progi.entries()) {
+      if (nazwy.has(p.nazwa)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['progi', i, 'nazwa'],
+          message: `Powtórzony próg „${p.nazwa}”.`,
+        });
+      }
+      nazwy.add(p.nazwa);
+    }
+  });
+
+const schematDoUzupelnienia = z.strictObject({
+  klucz,
+  opis: tekst,
+  zadanie: z.string().regex(ZADANIE),
+});
+
+function nakladajaSie(a: Regula, b: Regula): boolean {
+  const koniecA = a.obowiazujeDo ?? '9999-12-31';
+  const koniecB = b.obowiazujeDo ?? '9999-12-31';
+  return a.obowiazujeOd <= koniecB && b.obowiazujeOd <= koniecA;
+}
+
+export const schematZestawu = z
+  .strictObject({
+    id: z.string().regex(ID_ZESTAWU),
+    nazwa: tekst,
+    wersja: z.string().regex(SEMVER, 'Oczekiwano wersji w formacie semver (np. 1.2.0).'),
+    /** Dzień stanu prawnego, według którego sprawdzono zestaw; `null` — nieustalony. */
+    stanPrawnyNa: data.nullable(),
+    /** Teksty jednolite, z których wzięto cytaty i progi. */
+    tekstyJednolite: z.array(schematAktu),
+    /** Reguły zaplanowane, jeszcze bez cytatów i progów — zestaw jest wtedy niekompletny. */
+    doUzupelnienia: z.array(schematDoUzupelnienia),
+    reguly: z.array(schematReguly),
+  })
+  .superRefine((zestaw, ctx) => {
+    const idy = new Set<string>();
+    for (const [i, r] of zestaw.reguly.entries()) {
+      if (idy.has(r.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['reguly', i, 'id'],
+          message: `Powtórzony identyfikator reguły „${r.id}”.`,
+        });
+      }
+      idy.add(r.id);
+      for (const wczesniejsza of zestaw.reguly.slice(0, i)) {
+        if (wczesniejsza.klucz === r.klucz && nakladajaSie(wczesniejsza, r)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['reguly', i, 'obowiazujeOd'],
+            message: `Wersje reguły „${r.klucz}” (${wczesniejsza.id}, ${r.id}) obowiązują w tym samym czasie.`,
+          });
+        }
+      }
+    }
+    const zweryfikowane = zestaw.reguly.some((r) => r.weryfikacja.status === 'zweryfikowana');
+    if (zweryfikowane && (zestaw.stanPrawnyNa === null || zestaw.tekstyJednolite.length === 0)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['stanPrawnyNa'],
+        message:
+          'Zestaw ze zweryfikowanymi regułami wymaga „stanu prawnego na” i tekstów jednolitych.',
+      });
+    }
+  });
+
+/** Nadpisanie progu wartością z wypisu MPZP albo decyzji WZ — tylko w danym projekcie. */
+export const schematNadpisania = z.strictObject({
+  klucz,
+  prog: klucz,
+  wartosc: z.int().min(0),
+  jednostka: z.enum(['mm', 'setne-stopnia']),
+  zrodlo: z.strictObject({
+    rodzaj: z.enum(['MPZP', 'WZ']),
+    /** Np. numer uchwały albo decyzji. */
+    oznaczenie: tekst,
+    data,
+  }),
+});
+
+export type Akt = z.infer<typeof schematAktu>;
+export type JednostkaRedakcyjna = z.infer<typeof schematJednostkiRedakcyjnej>;
+export type Prog = z.infer<typeof schematProgu>;
+export type Regula = z.infer<typeof schematReguly>;
+export type Zestaw = z.infer<typeof schematZestawu>;
+export type Nadpisanie = z.infer<typeof schematNadpisania>;

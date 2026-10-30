@@ -19,7 +19,8 @@
     "noEmit": true,
     "types": ["node", "vite/client"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@reguly-dane/*": ["./reguly/*"]
     }
   },
   "include": ["src", "tests", "api", "*.ts"]

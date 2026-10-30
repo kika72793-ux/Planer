@@ -1557,3 +1557,39 @@ Odrzucone: uproszczenie Douglasa-Peuckera z globalnym wyborem (wynik zależny od
 `batch` z `setBoundary` (brak operacji na `parcelId`/`origin2180`); `north` = 0.
 **Otwarte:** 10 prawdziwych działek z ULDK z polem z ewidencji (testy mają 10 syntetycznych —
 `tests/fikstury/uldk/README.md`); potwierdzenie kolejności osi w WKT na żywo (właściciel).
+
+## ADR-029 Format pliku reguł (E4-04)
+
+**Data:** 2026-10-30 · **Status:** przyjęta
+
+- **JSON** (`reguly/<ID>.json`), nie TS: dane bez logiki i bez wyliczanych liczb, czytelne
+  w diffie dla `straznik-przepisow`, wymienialne bez zmiany kodu; jedyną bramą jest Zod
+  (`src/reguly/schemat.ts`, `wczytajZestaw` → `Wynik` z listą błędów). Brak komentarzy → pole `uwagi`.
+- **Reguła:** `id` (unikalne w zestawie), `klucz` (reguła logiczna — wersje w czasie mają ten sam),
+  `nazwa`, `akt` {`publikator` „Dz.U.”, `rok`, `pozycja`, `tytul`}, `jednostka` {dokładnie jedno:
+  `artykul` | `paragraf`; opcjonalnie `ustep`, `punkt`, `litera`}, `cytat` (dosłowny z tekstu
+  jednolitego, ≥ 20 znaków), `progi` [{`nazwa`, `wartosc` całkowita ≥ 0, `jednostka` `mm` |
+  `setne-stopnia`}], `warunki` (np. `{"sciana": "z-otworami"}`), `obowiazujeOd`, `obowiazujeDo`
+  (ISO, ostatni dzień włącznie; `null` = bez końca), `weryfikacja`: `niezweryfikowana` albo
+  `zweryfikowana` z `data`, `kto` i `tekstJednolity` (akt). Niezweryfikowana → wynik „wymaga
+  sprawdzenia” (E4-05).
+- **Zestaw:** `id` (`WT-2024`), `nazwa`, `wersja` (semver: poprawka cytatu — patch, nowa reguła —
+  minor, zmiana progu — major), `stanPrawnyNa` (ISO | `null`), `tekstyJednolite` [akt],
+  `doUzupelnienia` [{`klucz`, `opis`, `zadanie`}] — plan reguł bez tekstu (żadnych cytatów ani
+  progów z pamięci). Zweryfikowana reguła wymaga `stanPrawnyNa` i tekstów jednolitych.
+- **Na dzień:** `regulyNaDzien(zestaw, 'RRRR-MM-DD')` — `od ≤ dzień ≤ do`; walidacja zabrania
+  nakładania się wersji jednego klucza, więc na dzień jest najwyżej jedna. Domyślny dzień
+  (data wniosku / dziś) wybiera interfejs.
+- **Dla interfejsu:** `informacjaOZestawie` (wersja, „stan prawny na”, `kompletny`, liczba
+  niezweryfikowanych, lista do uzupełnienia); `opisPodstawy` do komunikatów.
+- **Nadpisania MPZP/WZ:** `schematNadpisania` {`klucz`, `prog`, `wartosc`, `jednostka`, `zrodlo`
+  {`MPZP` | `WZ`, `oznaczenie`, `data`}} i `zastosujNadpisania` (pierwotna wartość i źródło
+  zostają). Zapis w projekcie (`overrides`) to zmiana schematu (ADR-006) — **E4-08**: nowa
+  `schemaVersion`, migracja tylko numeru, operacja `setOverrides`, wzorzec starego formatu.
+  Czy MPZP może łagodzić próg WT — do ustalenia w E4-08 z tekstem jednolitym.
+- **Dołączenie danych do aplikacji:** ESLint zabrania `../`, więc `src/` nie importuje `reguly/`;
+  potrzebny alias (np. `@reguly-dane` → `reguly/`) w `vite.config.ts`, `vitest.config.ts`
+  i `tsconfig.json` — do zrobienia przez architekta przy E4-05. Testy czytają plik wprost.
+
+Odrzucone: TS-dane (kusi logiką i stałymi w kodzie); YAML (dodatkowa zależność);
+szkielet reguł z pustym cytatem (łamie zasadę „bez cytatu nie przechodzi”).
