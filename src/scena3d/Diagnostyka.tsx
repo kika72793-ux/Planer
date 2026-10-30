@@ -90,6 +90,7 @@ export function Diagnostyka({
 }) {
   const [odczyt, ustawOdczyt] = useState<Odczyt | null>(null);
   const [komunikat, ustawKomunikat] = useState('');
+  const [rozwiniety, ustawRozwiniety] = useState(false);
   const { rozmiarCieni } = poziomJakosci(poziom);
 
   const odczytaj = useCallback(() => {
@@ -152,63 +153,80 @@ export function Diagnostyka({
       onPointerDown={(e) => e.stopPropagation()}
       onPointerMove={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
-      // Nad joystickiem (120 px + 16 px marginesu) i ponad nakładką dotyku spaceru.
-      className="pointer-events-auto absolute bottom-36 left-2 z-30 max-w-[18rem] rounded bg-stone-900/80 p-2 text-xs text-white"
+      // Zawsze wewnątrz sceny: pod przyciskami sceny (górny prawy róg, ok. 3,5 rem), nad pasem
+      // joysticka (120 px + 16 px marginesu → zostawiamy 9,5 rem od dołu). Rozwinięty panel się
+      // przewija; szerokość nie przekracza sceny (działa od 360 px).
+      className="pointer-events-auto absolute top-14 right-2 z-30 flex max-h-[calc(100%-3.5rem-9.5rem)] w-fit max-w-[calc(100%-1rem)] flex-col rounded bg-stone-900/80 p-2 text-xs text-white"
     >
-      <dl className="grid grid-cols-[auto_1fr] gap-x-2">
-        <dt>Klatki/s</dt>
-        <dd data-testid="diag-kls">{f1(o?.klS ?? null)}</dd>
-        <dt>Czas klatki p50</dt>
-        <dd data-testid="diag-p50">{f1(o?.p50 ?? null)} ms</dd>
-        <dt>Czas klatki p95</dt>
-        <dd data-testid="diag-p95">{f1(o?.p95 ?? null)} ms</dd>
-        <dt>Próbki</dt>
-        <dd data-testid="diag-probki">{o?.probki ?? 0}</dd>
-        <dt>Rysowania</dt>
-        <dd data-testid="diag-rysowania">{o?.rysowania ?? '—'}</dd>
-        <dt>Trójkąty</dt>
-        <dd data-testid="diag-trojkaty">{o?.trojkaty ?? '—'}</dd>
-        <dt>Cienie w klatce</dt>
-        <dd data-testid="diag-cienie">{o ? (o.cienie ? 'tak' : 'nie') : '—'}</dd>
-        <dt>DPR / bufor</dt>
-        <dd data-testid="diag-dpr">
-          {o?.dpr?.toFixed(2) ?? '—'} / {o?.bufor ?? '—'}
-        </dd>
-        <dt>Jakość</dt>
-        <dd data-testid="diag-poziom">
-          {opis}, mapa cieni: {mapa}
-        </dd>
-        <dt>GPU</dt>
-        <dd data-testid="diag-gpu" className="break-words">
-          {o?.gpu ?? 'nieznany'}
-        </dd>
-      </dl>
-      <div className="mt-2 flex flex-wrap items-center gap-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span data-testid="diag-skrot">
+          <span data-testid="diag-kls">{f1(o?.klS ?? null)}</span> kl./s · p95{' '}
+          <span data-testid="diag-p95">{f1(o?.p95 ?? null)} ms</span> · poz. {poziom}
+        </span>
         <button
           type="button"
           className={przycisk}
-          onClick={() => {
-            pomiar.zeruj();
-            odczytaj();
-          }}
+          aria-expanded={rozwiniety}
+          aria-controls="diag-szczegoly"
+          onClick={() => ustawRozwiniety((r) => !r)}
         >
-          Zeruj pomiar
+          Szczegóły
         </button>
-        <button type="button" className={przycisk} onClick={kopiuj}>
-          Kopiuj wynik
-        </button>
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={adaptacja}
-            onChange={(e) => naAdaptacje(e.target.checked)}
-          />
-          Adaptacja jakości
-        </label>
       </div>
-      <p aria-live="polite" className="mt-1 min-h-4">
-        {komunikat}
-      </p>
+      {rozwiniety && (
+        <div id="diag-szczegoly" className="mt-2 min-h-0 overflow-y-auto">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-2">
+            <dt>Czas klatki p50</dt>
+            <dd data-testid="diag-p50">{f1(o?.p50 ?? null)} ms</dd>
+            <dt>Próbki</dt>
+            <dd data-testid="diag-probki">{o?.probki ?? 0}</dd>
+            <dt>Rysowania</dt>
+            <dd data-testid="diag-rysowania">{o?.rysowania ?? '—'}</dd>
+            <dt>Trójkąty</dt>
+            <dd data-testid="diag-trojkaty">{o?.trojkaty ?? '—'}</dd>
+            <dt>Cienie w klatce</dt>
+            <dd data-testid="diag-cienie">{o ? (o.cienie ? 'tak' : 'nie') : '—'}</dd>
+            <dt>DPR / bufor</dt>
+            <dd data-testid="diag-dpr">
+              {o?.dpr?.toFixed(2) ?? '—'} / {o?.bufor ?? '—'}
+            </dd>
+            <dt>Jakość</dt>
+            <dd data-testid="diag-poziom">
+              {opis}, mapa cieni: {mapa}
+            </dd>
+            <dt>GPU</dt>
+            <dd data-testid="diag-gpu" className="break-words">
+              {o?.gpu ?? 'nieznany'}
+            </dd>
+          </dl>
+          <div className="mt-2 flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              className={przycisk}
+              onClick={() => {
+                pomiar.zeruj();
+                odczytaj();
+              }}
+            >
+              Zeruj pomiar
+            </button>
+            <button type="button" className={przycisk} onClick={kopiuj}>
+              Kopiuj wynik
+            </button>
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={adaptacja}
+                onChange={(e) => naAdaptacje(e.target.checked)}
+              />
+              Adaptacja jakości
+            </label>
+          </div>
+          <p aria-live="polite" className="mt-1 min-h-4">
+            {komunikat}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

@@ -107,7 +107,7 @@ według procedury z ADR-025; do tego czasu zadanie ma status 🟡.
 - **Instancje zieleni** (`instancje.ts`, `Instancje.tsx`): cztery rodzaje (`pien`,
   `korona-lisciasta`, `korona-iglasta`, `krzew`), każdy to jeden `InstancedMesh` z siatki
   jednostkowej (r = 1, wysokość 0…1 albo −1…1; zamiana osi bez jednostek) i macierzy
-  „przesunięcie + skala osi”, bez obrotu — wierzchołki zgodne z `siatkaObiektu` (0,005 mm).
+  „przesunięcie + skala osi”, bez obrotu instancji: `rot` drzewa nie zmienia skali, ale (jak dla każdego obiektu) obraca środek korony wokół `pos` — wierzchołki zgodne z `siatkaObiektu` (0,005 mm).
   `czyInstancjonowany`: `tree`, `shrub`, poza iglastym z `height` < 3 mm (zwykły model).
   Pojemność = potęga 2 (`pojemnoscInstancji`), `count`, `computeBoundingSphere()`,
   `userData.idObiektow[instanceId]` → id obiektu (zaznaczanie w E3-06). Puste rodzaje nie są
@@ -125,7 +125,9 @@ według procedury z ADR-025; do tego czasu zadanie ma status 🟡.
   1000 / średnia); próbki dodaje tylko `PetlaSpaceru` w klatkach ciągłego ruchu. Bez `StatsGl`
   (druga kopia three) — w paczce nie ma `stats-gl`.
 - **Tryb diagnostyczny**: `?diagnostyka=1` (`czyDiagnostyka`, odczyt raz przy montażu) pokazuje
-  panel `Diagnostyka.tsx` (`data-testid="diagnostyka-3d"`) nad joystickiem: kl./s, p50, p95,
+  panel `Diagnostyka.tsx` (`data-testid="diagnostyka-3d"`), zwinięty do jednej linii
+  (kl./s, p95, poziom) w prawym górnym rogu sceny pod przyciskami; „Szczegóły” rozwija go
+  (max-h, przewijanie, nie zachodzi na przyciski ani joystick; od 360 px): p50,
   próbki, rysowania, trójkąty, cienie w klatce, DPR i bufor, poziom, GPU; „Zeruj pomiar”,
   „Kopiuj wynik”, „Adaptacja jakości”. Odświeżanie co 500 ms, bez `invalidate()`; niczego nie
   zapisuje. Bez parametru nie montuje się (`SondaRenderera` też nie).

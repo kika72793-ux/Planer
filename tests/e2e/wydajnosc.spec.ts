@@ -73,6 +73,13 @@ const przycisk = (page: Page, nazwa: string) =>
 const panelObiektu = (page: Page) => page.getByTestId('panel-obiektu');
 const panelDiag = (page: Page) => page.getByTestId('diagnostyka-3d');
 
+/** Panel jest domyślnie zwinięty do jednej linii; „Szczegóły” rozwija pola i przyciski. */
+async function rozwinPanel(page: Page) {
+  const szczegoly = panelDiag(page).getByRole('button', { name: 'Szczegóły', exact: true });
+  if ((await szczegoly.getAttribute('aria-expanded')) !== 'true') await szczegoly.click();
+  await expect(szczegoly).toHaveAttribute('aria-expanded', 'true');
+}
+
 function ma<T>(v: T | null | undefined): T {
   if (v === null || v === undefined) throw new Error('brak wartości w teście');
   return v;
@@ -160,13 +167,8 @@ async function wpisz(page: Page, etykieta: string, tekst: string) {
   await pole.press('Enter');
 }
 
-/**
- * Na telefonie panel diagnostyczny (~330 px wysokości, `bottom-36`) wystaje ponad scenę i zakrywa
- * pasek narzędzi („Spacer”, „Zapisz plik”) — usterka układu, opisana w raporcie E3-05. Kliknięcie
- * przez `dispatchEvent` pomija test trafienia we wskaźnik, więc działa także pod panelem.
- */
 async function wejdzWSpacer(page: Page) {
-  await przycisk(page, 'Spacer').dispatchEvent('click');
+  await przycisk(page, 'Spacer').click();
   await expect(przycisk(page, 'Zakończ spacer')).toBeVisible();
   await page.waitForFunction(() =>
     Boolean((window as never as { __scena?: { spacer: unknown } }).__scena?.spacer),
@@ -192,7 +194,7 @@ async function trasaDo(page: Page, probek: number, maksMs: number) {
 
 async function zapiszPlik(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).dispatchEvent('click');
+  await page.getByRole('button', { name: 'Zapisz plik' }).click();
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 const liczbaZmian = async (page: Page) =>
@@ -247,6 +249,7 @@ test.describe('wydajność sceny (E3-05)', () => {
     // Adaptacja jakości wyłączona (panel diagnostyczny): zmiana poziomu legalnie przelicza cienie,
     // a SwiftShader jest na tyle wolny, że adaptacja zeszłaby w trakcie marszu.
     await otworz3D(page, '/?diagnostyka=1');
+    await rozwinPanel(page);
     await panelDiag(page).getByRole('checkbox', { name: 'Adaptacja jakości' }).uncheck();
     await sceneSpokojna(page);
     await zacznijNagrywac(page);
@@ -395,6 +398,11 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
     await otworz3D(page, '/?diagnostyka=1');
     const panel = panelDiag(page);
     await expect(panel).toBeVisible();
+    // Domyślnie zwinięty: tylko linia kl./s / p95 / poziom i „Szczegóły”.
+    await expect(panel.getByTestId('diag-skrot')).toBeVisible();
+    await expect(panel.getByTestId('diag-probki')).toHaveCount(0);
+    await expect(panel.getByRole('button', { name: 'Zeruj pomiar' })).toHaveCount(0);
+    await rozwinPanel(page);
     for (const id of [
       'diag-kls',
       'diag-p50',
@@ -502,11 +510,53 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
     expect(await liczbaZmian(page)).toBe(zmianPrzed);
   });
 
+  test('układ: panel (zwinięty i rozwinięty) mieści się w scenie i nie zachodzi na przyciski sceny ani joystick', async ({
+    page,
+    isMobile,
+  }) => {
+    await otworz3D(page, '/?diagnostyka=1');
+    await wejdzWSpacer(page);
+    const scena = ma(await page.getByTestId('scena-3d').boundingBox());
+    const panel = panelDiag(page);
+    const sprawdz = async (stan: string) => {
+      const p = ma(await panel.boundingBox());
+      expect(p.x, `${stan}: lewa krawędź`).toBeGreaterThanOrEqual(scena.x - 0.5);
+      expect(p.y, `${stan}: górna krawędź`).toBeGreaterThanOrEqual(scena.y - 0.5);
+      expect(p.x + p.width, `${stan}: prawa krawędź`).toBeLessThanOrEqual(
+        scena.x + scena.width + 0.5,
+      );
+      expect(p.y + p.height, `${stan}: dolna krawędź`).toBeLessThanOrEqual(
+        scena.y + scena.height + 0.5,
+      );
+      const rozlaczne = (b: { x: number; y: number; width: number; height: number }) =>
+        p.x + p.width <= b.x ||
+        b.x + b.width <= p.x ||
+        p.y + p.height <= b.y ||
+        b.y + b.height <= p.y;
+      // Przyciski sceny („Zakończ spacer”) i pasek narzędzi aplikacji („Zapisz plik”, 2D/3D).
+      for (const nazwa of ['Zakończ spacer', 'Zapisz plik', '2D', '3D']) {
+        const b = await przycisk(page, nazwa).boundingBox();
+        if (b) expect(rozlaczne(b), `${stan}: panel zachodzi na „${nazwa}”`).toBe(true);
+      }
+      if (isMobile) {
+        const j = await page.getByTestId('joystick').boundingBox();
+        if (j) expect(rozlaczne(j), `${stan}: panel zachodzi na joystick`).toBe(true);
+      }
+    };
+    await sprawdz('zwinięty');
+    await rozwinPanel(page);
+    await sprawdz('rozwinięty');
+    // Przycisk „Zakończ spacer” pozostaje klikalny przy rozwiniętym panelu.
+    await przycisk(page, 'Zakończ spacer').click();
+    await expect(przycisk(page, 'Spacer')).toBeVisible();
+  });
+
   test('klik w panel w spacerze nie obraca pieszego (tap/klik nie przechodzi do sceny)', async ({
     page,
   }) => {
     await otworz3D(page, '/?diagnostyka=1');
     await wejdzWSpacer(page);
+    await rozwinPanel(page);
     const przed = await hak(page, (h) => h.spacer);
     const panel = panelDiag(page);
     for (const nazwa of ['Zeruj pomiar', 'Kopiuj wynik']) {
@@ -521,6 +571,7 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
   test('adaptacja wyłączona trzyma poziom startowy mimo dławienia CPU ×6', async ({ page }) => {
     await otworz3D(page, '/?diagnostyka=1');
     await wejdzWSpacer(page);
+    await rozwinPanel(page);
     const panel = panelDiag(page);
     await panel.getByRole('checkbox', { name: 'Adaptacja jakości' }).uncheck();
     const cdp = await dlawienie(page, 6);
