@@ -1067,6 +1067,11 @@ Kamera: `kameraPieszego(stan, srodek)` → `pozycja`, `cel` (punkt 1 m przed ocz
 4. brak wolnego miejsca → błąd „Na działce nie ma wolnego miejsca, żeby zacząć spacer”
    (komunikat, tryb się nie włącza).
 
+Po recenzji E3-04: kandydaci startu (i `wyprowadzZPrzeszkody`) **wewnątrz obrysu budynku**
+(`house`, `garage`, `outbuilding`) są wykluczeni — wnętrze jest wolne dla ruchu, ale start
+w nim (budynek blisko boku drogi) bywał nieprzewidywalny, a w budynku bez drzwi przechodnich
+więził pieszego.
+
 Zmiana projektu w trakcie spaceru (np. widok 2D + 3D): przeszkody liczone w `useMemo` po
 projekcie; jeśli bieżąca pozycja przestaje być wolna — najbliższy wolny punkt w pierścieniach
 co 250 mm do 5 m, inaczej `startPieszego`, inaczej wyjście ze spaceru z komunikatem. Spacer
@@ -1074,7 +1079,8 @@ co 250 mm do 5 m, inaczej `startPieszego`, inaczej wyjście ze spaceru z komunik
 historii ani `localStorage`).
 
 **Tryby kamery** — stan `tryb: 'orbita' | 'spacer'` w `Scena3D`. Przycisk **„Spacer”**
-obok „Dopasuj widok” (`aria-pressed`), w trybie spaceru **„Zakończ spacer”**; „Dopasuj
+obok „Dopasuj widok”, w trybie spaceru **„Zakończ spacer”** (dwa przyciski bez `aria-pressed`
+— po recenzji E3-04; po wyjściu fokus wraca na „Spacer”); „Dopasuj
 widok” ukryty w spacerze. Wejście: zapamiętanie pozy orbitalnej, `OrbitControls`
 **odmontowane** (nie `enabled=false` — drei wywołuje `update()` w pętli), fokus na kontenerze
 sceny. Wyjście: przywrócenie zapamiętanej pozy orbitalnej (nie dopasowanie). Ukrycie widoku 3D
@@ -1085,8 +1091,11 @@ i przekazuje ją do `Scena3D`.
 `ArrowUp/ArrowDown` — naprzód/wstecz, `ArrowLeft/ArrowRight` — **obrót** (spacer bez myszy,
 dostępność), Shift — szybciej; po `e.code` (fizyczny klawisz, niezależny od układu).
 Obsługa w `onKeyDown/onKeyUp` kontenera sceny (`tabIndex={0}`, `role="application"`,
-`aria-label` z opisem klawiszy); obsłużone klawisze — `preventDefault` + `stopPropagation`
-(skróty `App` na `window` ich nie dostaną; przewijanie strony strzałkami też nie). Utrata
+`aria-label` z opisem klawiszy); obsłużone klawisze — `preventDefault`; **wszystkie**
+klawisze z fokusem na scenie w spacerze — `stopPropagation` (po recenzji E3-04: skróty `App`
+na `window` ich nie dostaną, więc w trakcie spaceru nie da się przypadkiem usunąć, wkleić ani
+cofnąć zmiany projektu; cofanie działa po wyjściu — Esc — albo po przeniesieniu fokusu Tab).
+Joystick i nakładka dotyku są `aria-hidden` — pełna alternatywa z klawiatury. Utrata
 fokusu (`blur`, `visibilitychange`) zeruje wciśnięte klawisze (brak „zaciętego” W).
 Rozglądanie: przeciąganie myszą z wciśniętym przyciskiem działa zawsze; kliknięcie sceny prosi
 o **Pointer Lock** (`requestPointerLock`; brak wsparcia albo odmowa — zostaje przeciąganie).
@@ -1094,7 +1103,8 @@ o **Pointer Lock** (`requestPointerLock`; brak wsparcia albo odmowa — zostaje 
 „Kliknij scenę, aby rozglądać się myszą”); Esc bez blokady kończy spacer (`stopPropagation` —
 nie odznacza obiektu w `App`). Komunikat po wejściu (`role="status"`, `aria-live="polite"`):
 „Spacer: W A S D lub strzałki — ruch, przeciągnij lub kliknij scenę — rozglądanie, Esc —
-koniec spaceru”. Pomoc skrótów (`SKROTY` w `src/app/Paleta.tsx`) dostaje wiersze spaceru.
+koniec spaceru” — region `aria-live` stale w DOM (pusty poza spacerem), żeby czytniki ogłaszały
+treść. Pomoc skrótów (`SKROTY` w `src/app/Paleta.tsx`) dostaje wiersze spaceru.
 
 **Sterowanie — telefon** (`(pointer: coarse)`, jak `profilJakosci`). Joystick wirtualny
 w lewym dolnym rogu (podstawa ø 120 px, wychylenie → `naprzod`/`wbok` −1…1, martwa strefa 10 %),
