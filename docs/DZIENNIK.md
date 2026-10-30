@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · 🟡 E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -48,7 +48,23 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 
 ## Wpisy
 
-### 2026-10-30 · E3-06 Przełączanie 2D / 3D / podział ekranu — 🟡 plan
+### 2026-10-30 · E3-06 Przełączanie 2D / 3D / podział ekranu — ✅
+
+Zaznaczanie w 3D (`inzynier-3d`: wybór kliknięciem z progiem 6/10 px, `onPointerMissed`
+R3F z własnym progiem 2 px, podświetlenie materiałem/kolorem instancji), rozdzielacz
+i preferencje (`inzynier-interfejsu`), e2e (`tester`, 11 przypadków w obu profilach).
+Recenzja (zwięzła): ZATWIERDZONE. Rzut 2D przy zapamiętanym widoku 3D jest zamontowany,
+ale svg powstaje dopiero po pierwszym pomiarze rozmiaru (zgodne z ADR-021). Świadoma zmiana
+testu: `wydajnosc.spec.ts` `otworz3D` czeka na gotowość aplikacji, nie na rzut 2D. Drobne
+(otwarte, bez wpływu): jednorazowa kompilacja shadera zaznaczenia, `pamiecPreferencji` vs
+`pamiecAwaryjna`, `bylKlik` nie zerowany, klik myszą w rozdzielacz nie daje fokusu.
+
+Od E3-06 tryb oszczędny (prośba właściciela): małe zadania planuje prowadzący bez
+architekta, jeden inżynier na zadanie, raporty agentów ≤ 15–20 linii, agenci uruchamiają
+tylko testy swojej zmiany, pełne weryfikuj + e2e raz przed pushem, drobne poprawki
+prowadzący robi sam; tester i niezależny recenzent zostają.
+
+#### Plan (architekt)
 
 #### Plan (architekt)
 
