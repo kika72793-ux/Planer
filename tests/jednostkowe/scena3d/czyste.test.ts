@@ -135,8 +135,9 @@ describe('kamera i oświetlenie', () => {
     expect(slonce(0, { min: [0, 3], max: [2, 5] }).cel).toEqual([1, 0, -4]);
   });
   it('profil jakości', () => {
-    expect(profilJakosci(true)).toEqual({ dpr: [1, 1.5], rozmiarCieni: 1024 });
-    expect(profilJakosci(false)).toEqual({ dpr: [1, 2], rozmiarCieni: 2048 });
+    // ADR-025: profil to poziom startowy i promień cienia; DPR i mapa wynikają z tabeli poziomów.
+    expect(profilJakosci(true)).toEqual({ poziomStartowy: 1, promienCieni: 1 });
+    expect(profilJakosci(false)).toEqual({ poziomStartowy: 0, promienCieni: 3 });
   });
 });
 
@@ -152,7 +153,7 @@ describe('modelSceny', () => {
   it('nie rzuca i nie zmienia zamrożonego projektu', () => {
     const p: Projekt = zamroz(structuredClone(projektDemo()));
     const kopia = JSON.stringify(p);
-    const m = modelSceny(p);
+    const m = modelSceny(p.site);
     expect(JSON.stringify(p)).toBe(kopia);
     expect(m.teren.dzialka).toHaveLength(p.site.boundary.length);
   });

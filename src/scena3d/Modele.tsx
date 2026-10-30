@@ -1,42 +1,38 @@
 import { memo, useEffect, useMemo } from 'react';
-import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
 import type { Obiekt } from '@/projekt/schemat';
+import { geometriaZSiatki, MATERIAL_MODELI } from './geometriaSceny';
+import { czyInstancjonowany } from './instancje';
+import { Instancje } from './Instancje';
+import { rzucaCien } from './jakosc';
 import { siatkaObiektu } from './modele';
-import type { SiatkaObiektu } from './siatka';
-
-/**
- * Jeden wspólny materiał wszystkich modeli (ADR-022): kolory niosą wierzchołki, więc kolejne
- * obiekty nie mnożą materiałów ani programów shadera.
- */
-const MATERIAL = new MeshStandardMaterial({ vertexColors: true });
-
-function geometria(siatka: SiatkaObiektu): BufferGeometry {
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(siatka.pozycje, 3));
-  g.setAttribute('color', new BufferAttribute(siatka.kolory, 3));
-  // Siatka bez indeksów: normalne są płaskie (jedna na trójkąt).
-  g.computeVertexNormals();
-  g.computeBoundingBox();
-  g.computeBoundingSphere();
-  return g;
-}
 
 /**
  * Model jednego obiektu: dokładnie jeden węzeł z `userData.idObiektu` (hak testowy liczy z niego
  * prostopadłościan, później zaznaczanie). Siatka liczy się tylko po zmianie obiektu (referencji —
  * Immer zostawia niezmienione obiekty) albo środka sceny; stara geometria jest zwalniana.
+ * Zmiana `rzuca` (poziom jakości) nie przelicza siatki.
  */
-function ModelBez({ obiekt, x, y }: { obiekt: Obiekt; x: number; y: number }) {
-  const g = useMemo(() => geometria(siatkaObiektu(obiekt, [x, y])), [obiekt, x, y]);
+function ModelBez({
+  obiekt,
+  x,
+  y,
+  rzuca,
+}: {
+  obiekt: Obiekt;
+  x: number;
+  y: number;
+  rzuca: boolean;
+}) {
+  const g = useMemo(() => geometriaZSiatki(siatkaObiektu(obiekt, [x, y])), [obiekt, x, y]);
   useEffect(() => () => g.dispose(), [g]);
   return (
     <mesh
       name={`obiekt:${obiekt.id}`}
       userData={{ idObiektu: obiekt.id }}
       geometry={g}
-      material={MATERIAL}
-      castShadow
+      material={MATERIAL_MODELI}
+      castShadow={rzuca}
       receiveShadow
     />
   );
@@ -44,13 +40,35 @@ function ModelBez({ obiekt, x, y }: { obiekt: Obiekt; x: number; y: number }) {
 
 const Model = memo(ModelBez);
 
-/** Modele proceduralne wszystkich obiektów projektu (ADR-023). */
-export function Modele({ obiekty, srodek }: { obiekty: readonly Obiekt[]; srodek: Punkt }) {
+/**
+ * Modele proceduralne obiektów projektu (ADR-023). Zieleń (drzewa, krzewy) idzie przez
+ * instancje (ADR-025) — jeden węzeł `InstancedMesh` na rodzaj; reszta to jeden węzeł na obiekt.
+ */
+export function Modele({
+  obiekty,
+  srodek,
+  poziom,
+}: {
+  obiekty: readonly Obiekt[];
+  srodek: Punkt;
+  /** Poziom jakości (`jakosc.ts`): od niego zależy, które modele rzucają cień. */
+  poziom: number;
+}) {
   return (
     <group name="modele">
-      {obiekty.map((o) => (
-        <Model key={o.id} obiekt={o} x={srodek[0]} y={srodek[1]} />
-      ))}
+      {obiekty.map(
+        (o) =>
+          !czyInstancjonowany(o) && (
+            <Model
+              key={o.id}
+              obiekt={o}
+              x={srodek[0]}
+              y={srodek[1]}
+              rzuca={rzucaCien(o.type, poziom)}
+            />
+          ),
+      )}
+      <Instancje obiekty={obiekty} srodek={srodek} poziom={poziom} />
     </group>
   );
 }

@@ -26,10 +26,20 @@ export const wysokoscKoronyLisciastej = (o: ObiektTypu<'tree'>): Mm =>
 export const podstawaKoronyIglastej = (o: ObiektTypu<'tree'>): Mm => Math.round(o.height / 6);
 
 /**
+ * Wysokość (mm), do której sięga pień: do środka elipsoidy korony liściastej albo do połowy
+ * między podstawą a wierzchołkiem stożka iglastego. Jedno źródło dla siatki obiektu i instancji.
+ */
+export function wierzchPnia(o: ObiektTypu<'tree'>): Mm {
+  return o.kind === 'deciduous'
+    ? o.height - wysokoscKoronyLisciastej(o) / 2
+    : (podstawaKoronyIglastej(o) + o.height) / 2;
+}
+
+/**
  * Elipsoida o osiach poziomych `promien` i pionowej półosi `polOs`, środek na wysokości `zc`
  * (12 × 6 pasów). Pierścienie zaczynają się w kącie `faza`; ściany zwrócone na zewnątrz.
  */
-function elipsoida(
+export function elipsoida(
   bld: BudowniczySiatki,
   srodek: Punkt,
   promien: number,
@@ -66,7 +76,7 @@ function elipsoida(
 }
 
 /** Stożek 12-kątny od `z0` (z denkiem) do wierzchołka na `z1`; podstawa = okrąg o promieniu `promien`. */
-function stozek(
+export function stozek(
   bld: BudowniczySiatki,
   srodek: Punkt,
   promien: number,
@@ -96,16 +106,12 @@ export function dodajDrzewo(bld: BudowniczySiatki, o: ObiektTypu<'tree'>): void 
   const srodek: Punkt = [w / 2, d / 2];
   const faza = fazaOkregu(o.rot);
   const promien = w / 2;
-  let wierzchPnia: number;
   if (o.kind === 'deciduous') {
     const wysokoscKorony = wysokoscKoronyLisciastej(o);
     const zc = o.height - wysokoscKorony / 2;
-    wierzchPnia = zc;
     elipsoida(bld, srodek, promien, wysokoscKorony / 2, zc, faza, KOLORY_LINIOWE.lisciaste);
   } else {
-    const podstawa = podstawaKoronyIglastej(o);
-    wierzchPnia = (podstawa + o.height) / 2;
-    stozek(bld, srodek, promien, podstawa, o.height, faza, KOLORY_LINIOWE.iglaste);
+    stozek(bld, srodek, promien, podstawaKoronyIglastej(o), o.height, faza, KOLORY_LINIOWE.iglaste);
   }
   graniastoslup(
     bld,
@@ -113,7 +119,7 @@ export function dodajDrzewo(bld: BudowniczySiatki, o: ObiektTypu<'tree'>): void 
     KOLORY_LINIOWE.kora,
     okrag(srodek, pienDrzewa(o).srednica / 2, BOKI_PNIA, faza),
     0,
-    wierzchPnia,
+    wierzchPnia(o),
   );
 }
 

@@ -12,6 +12,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import type { IndeksPrzeszkod } from '@/geometria/kolizje';
 import type { Punkt } from '@/geometria/odcinki';
 import type { Projekt } from '@/projekt/schemat';
+import type { PomiarKlatek } from './pomiar';
 import { JoystickWirtualny } from '@/ui/JoystickWirtualny';
 import {
   akumulujCzas,
@@ -52,6 +53,7 @@ export function PetlaSpaceru({
   srodek,
   sterowanie,
   naKoniec,
+  pomiary,
 }: {
   projekt: Projekt;
   /** Indeks przeszkód tego projektu (jeden na całą scenę, budowany w `Scena3D`). */
@@ -61,6 +63,8 @@ export function PetlaSpaceru({
   sterowanie: SterowanieSpaceru;
   /** Spacer nie może trwać dalej (np. po zmianie projektu nie ma wolnego miejsca). */
   naKoniec: (komunikat: string) => void;
+  /** Pomiary klatek (ADR-025): próbka tylko z klatki ciągłego ruchu (poprzednia też miała wejście). */
+  pomiary: readonly PomiarKlatek[];
 }) {
   const kamera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
@@ -113,6 +117,9 @@ export function PetlaSpaceru({
     const ruch = sterowanie.wejscie();
     const jestWejscie = czyJestWejscie(ruch);
     if (jestWejscie) {
+      // Odstęp od poprzedniej klatki jest kosztem klatki tylko w ciągłym ruchu; pierwsza klatka
+      // po przerwie (rysowanie na żądanie) mierzy bezczynność, nie rysowanie.
+      if (bylaAktywnosc.current) for (const p of pomiary) p.dodaj(delta * 1000);
       // Pierwsza klatka po przerwie (rysowanie na żądanie) to jeden krok, nie zaległy czas.
       const dt = bylaAktywnosc.current ? delta : KROK_SYMULACJI;
       const wynik = akumulujCzas(bylaAktywnosc.current ? akumulator.current : 0, dt);

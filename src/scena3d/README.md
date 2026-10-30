@@ -6,14 +6,15 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
 
 - **Właściciel:** `inzynier-3d`
 - Czyste (bez Reacta i WebGL, testy w Node): `uklad.ts`, `teren.ts`, `kamera.ts`,
-  `oswietlenie.ts`, `jakosc.ts`, `model.ts` (`modelSceny(projekt)`); modele proceduralne
+  `oswietlenie.ts`, `jakosc.ts`, `pomiar.ts`, `instancje.ts`, `model.ts` (`modelSceny(site)`); modele proceduralne
   (E3-02, ADR-022): `materialy.ts`, `siatka.ts`, `wielokaty2d.ts`, `lico.ts`, `budynki.ts`,
   `dachy.ts`, `zadaszenia.ts`, `ogrodzenia.ts`, `modele.ts` — z Three.js tylko `ShapeUtils`;
   nawierzchnie, instalacje, zieleń i samochód (E3-03, ADR-023): `nawierzchnie.ts`,
   `instalacje.ts`, `zielen.ts`, `samochod.ts`.
 - Komponenty: `Scena3D.tsx` (eksport domyślny, ładowany leniwie z `src/app`), `Teren`, `Modele`,
   `Kamera` (OrbitControls, „Dopasuj widok”, powrót ze spaceru), `Spacer` (pętla pieszego,
-  zdarzenia, nakładka dotyku), `Swiatla`, `HakTestowy`.
+  zdarzenia, nakładka dotyku), `Swiatla`, `Instancje`, `AdaptacjaJakosci`, `Diagnostyka`
+  (E3-05), `HakTestowy`; wspólny materiał i `geometriaZSiatki` — `geometriaSceny.ts`.
 - `frameloop="demand"`: rysowanie tylko po zmianie projektu, ruchu kamery i rozmiaru.
 - Brak WebGL i utrata kontekstu pokazują komunikat; rzut 2D działa dalej. Ponowny montaż
   `Canvas` („Odśwież widok 3D”, „Spróbuj ponownie”) kończy spacer; po spacerze fokus wraca na
@@ -26,7 +27,10 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   zmianie projektu; `teren`, `srodek`, `kamera` i `rysowania` czytane są na żądanie z ostatniego
   stanu sceny; `spacer` — `{ pozycja (mm), odchylenie, pochylenie } | null` (poza spacerem
   `null`, w spacerze `kamera.cel` to punkt patrzenia). Modele mają `name = obiekt:<id>`, `userData.idObiektu`
-  (dokładnie jeden węzeł na obiekt).
+  (zwykły model: jeden węzeł na obiekt; zieleń: `InstancedMesh` z `userData.idObiektow`,
+  patrz „Wydajność”). `wydajnosc` (E3-05, tylko odczyt): `{ probki, klS, p50, p95, poziom,
+poziomStartowy, dpr, rozmiarCieni, cienieWKlatce, trojkaty, instancje }`; `klatki[].obiekty` ma
+  nadal dokładnie jeden wpis na obiekt (instancje pnia i korony łączone po id).
 
 ## Modele proceduralne (E3-02, ADR-022)
 
@@ -91,9 +95,42 @@ powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `
   (`miesciSieSamochod`): na każdym miejscu postojowym (na płycie, +70 mm) i pod wiatą
   z `parking: true` (po odjęciu słupów, `height` ≥ 1600). Część `samochod` ma 134 trójkąty
   (≤ 300), miejsce postojowe z autem 144 (≤ 320). Nie jest polem w danych projektu.
-- **Materiał i wydajność**: `Modele.tsx` liczy siatkę w `useMemo` po referencji obiektu i
-  środku sceny, zwalnia starą geometrię i używa jednego wspólnego `MeshStandardMaterial`
-  z `vertexColors` — jeden węzeł (jedno wywołanie rysowania + cień) na obiekt.
+- **Materiał**: `Modele.tsx` liczy siatkę w `useMemo` po referencji obiektu i środku sceny,
+  zwalnia starą geometrię i używa jednego wspólnego `MeshStandardMaterial` z `vertexColors`
+  (`MATERIAL_MODELI`) — jeden węzeł (jedno wywołanie rysowania + cień) na obiekt, poza zielenią.
+
+## Wydajność (E3-05, ADR-025)
+
+Kryterium (≥ 30 kl./s na średnim telefonie z Androidem) sprawdza **właściciel na urządzeniu**
+według procedury z ADR-025; do tego czasu zadanie ma status 🟡.
+
+- **Instancje zieleni** (`instancje.ts`, `Instancje.tsx`): cztery rodzaje (`pien`,
+  `korona-lisciasta`, `korona-iglasta`, `krzew`), każdy to jeden `InstancedMesh` z siatki
+  jednostkowej (r = 1, wysokość 0…1 albo −1…1; zamiana osi bez jednostek) i macierzy
+  „przesunięcie + skala osi”, bez obrotu — wierzchołki zgodne z `siatkaObiektu` (0,005 mm).
+  `czyInstancjonowany`: `tree`, `shrub`, poza iglastym z `height` < 3 mm (zwykły model).
+  Pojemność = potęga 2 (`pojemnoscInstancji`), `count`, `computeBoundingSphere()`,
+  `userData.idObiektow[instanceId]` → id obiektu (zaznaczanie w E3-06). Puste rodzaje nie są
+  montowane. Słupki ogrodzeń i słupy wiat zostają w siatce obiektu.
+- **Cienie statyczne** (`Swiatla.tsx`): `autoUpdate = false`, `needsUpdate` po montażu, zmianie
+  `projekt.objects` / `site`, poziomu i `webglcontextrestored`; `PCFShadowMap`
+  (`shadows="percentage"`), `shadow.radius` z profilu (komputer 3, telefon 1). Zmiana rozmiaru
+  mapy: `map.dispose()`, `map = null`. Poniżej poziomu 4 bez cieni (`castShadow` światła wył.).
+- **Poziomy jakości** (`jakosc.ts`): 0–4 (DPR maks., mapa cieni, kto rzuca cień); start 0 na
+  komputerze, 1 na telefonie (`(pointer: coarse)`). DPR przekazuje `Scena3D` do `Canvas`
+  (`dprPoziomu`, nie mniej niż 1) — jedno źródło prawdy, bez `setDpr`, który `Canvas` cofnąłby
+  przy najbliższym renderze. `AdaptacjaJakosci` (priorytet `useFrame` 0) co 250 ms woła
+  `nastepnyPoziom` na własnym `PomiarKlatek`; progi w `PROGI_ADAPTACJI`.
+- **Pomiar** (`pomiar.ts`): `PomiarKlatek` (bufor 2400, p50/p95 najbliższej rangi, kl./s =
+  1000 / średnia); próbki dodaje tylko `PetlaSpaceru` w klatkach ciągłego ruchu. Bez `StatsGl`
+  (druga kopia three) — w paczce nie ma `stats-gl`.
+- **Tryb diagnostyczny**: `?diagnostyka=1` (`czyDiagnostyka`, odczyt raz przy montażu) pokazuje
+  panel `Diagnostyka.tsx` (`data-testid="diagnostyka-3d"`) nad joystickiem: kl./s, p50, p95,
+  próbki, rysowania, trójkąty, cienie w klatce, DPR i bufor, poziom, GPU; „Zeruj pomiar”,
+  „Kopiuj wynik”, „Adaptacja jakości”. Odświeżanie co 500 ms, bez `invalidate()`; niczego nie
+  zapisuje. Bez parametru nie montuje się (`SondaRenderera` też nie).
+- **Teren**: `modelSceny(site)` w `useMemo` po `projekt.site`, `Teren` w `memo` po referencji,
+  `ShapeGeometry` w `useMemo` ze zwalnianiem.
 
 ## Spacer (E3-04, ADR-024)
 

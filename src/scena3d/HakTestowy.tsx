@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Box3, type Object3D, type Vector3 } from 'three';
+import { Box3, Matrix4, Vector3, type InstancedMesh, type Object3D } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
+import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
+import { poziomJakosci } from './jakosc';
+import type { PomiarKlatek } from './pomiar';
 import { kameraPieszego, type SterowanieSpaceru } from './spacer';
 
 /** Prostopadłościan obiektu w metrach, w układzie sceny (x, y wzwyż, z). */
@@ -15,6 +18,25 @@ export interface KlatkaTestowa {
   /** `document.timeline.currentTime` — równe znacznikowi czasu `requestAnimationFrame` tej klatki. */
   czas: number;
   obiekty: Record<string, ProstopadloscianM>;
+}
+
+/** Pomiar wydajności (ADR-025), tylko do odczytu. */
+export interface WydajnoscTestowa {
+  probki: number;
+  klS: number | null;
+  p50: number | null;
+  p95: number | null;
+  poziom: number;
+  poziomStartowy: number;
+  /** Rzeczywisty DPR bufora (`gl.getPixelRatio()`). */
+  dpr: number;
+  /** Bok mapy cieni (px) albo `null` (poziom bez cieni). */
+  rozmiarCieni: number | null;
+  /** Czy ostatnia klatka liczyła mapę cieni (stan przed rysowaniem). */
+  cienieWKlatce: boolean;
+  trojkaty: number;
+  /** Liczba instancji w `InstancedMesh` każdego rodzaju. */
+  instancje: Record<RodzajInstancji, number>;
 }
 
 export interface HakScena {
@@ -32,6 +54,8 @@ export interface HakScena {
   readonly spacer: { pozycja: Punkt; odchylenie: number; pochylenie: number } | null;
   /** Wywołania rysowania ostatniej klatki (`gl.info.render.calls`, z przebiegiem cieni). */
   readonly rysowania: number;
+  /** Pomiar klatek spaceru, poziom jakości i instancje (ADR-025). */
+  readonly wydajnosc: WydajnoscTestowa;
 }
 
 declare global {
@@ -44,6 +68,28 @@ const MAKS_KLATEK = 20;
 
 const trojka = (v: Vector3): [number, number, number] => [v.x, v.y, v.z];
 
+const wInstancjach = (o: Object3D): o is InstancedMesh =>
+  Array.isArray(o.userData['idObiektow']) && 'instanceMatrix' in o;
+
+/** Prostopadłościany instancji (bez obrotu, więc dokładne), połączone w jeden na id obiektu. */
+function dodajInstancje(o: InstancedMesh, obiekty: Record<string, ProstopadloscianM>): void {
+  const ids = o.userData['idObiektow'] as readonly string[];
+  const obwiednia = o.geometry.boundingBox;
+  if (!obwiednia) return;
+  o.updateWorldMatrix(true, false);
+  const macierz = new Matrix4();
+  for (let k = 0; k < Math.min(o.count, ids.length); k++) {
+    const id = ids[k] as string;
+    o.getMatrixAt(k, macierz);
+    const b = obwiednia.clone().applyMatrix4(macierz.premultiply(o.matrixWorld));
+    const poprzedni = obiekty[id];
+    if (poprzedni) {
+      b.union(new Box3(new Vector3(...poprzedni.min), new Vector3(...poprzedni.max)));
+    }
+    obiekty[id] = { min: trojka(b.min), max: trojka(b.max) };
+  }
+}
+
 /**
  * Hak testowy (ADR-021) — montowany tylko w buildzie `--mode e2e`. Tylko odczyt: dane liczone
  * w `useFrame` ze sceny, którą ta klatka rysuje. Niczego nie zmienia w projekcie ani w scenie.
@@ -52,10 +98,16 @@ export function HakTestowy({
   teren,
   srodek,
   spacer,
+  pomiar,
+  poziom,
+  poziomStartowy,
 }: {
   teren: readonly (readonly [number, number])[];
   srodek: Punkt;
   spacer: SterowanieSpaceru;
+  pomiar: PomiarKlatek;
+  poziom: number;
+  poziomStartowy: number;
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
@@ -65,9 +117,10 @@ export function HakTestowy({
   // Jeden bufor na cały czas życia haka: numeracja klatek rośnie bez przerw, także gdy
   // zmienia się projekt (klatka narysowana przed efektem pasywnym trafia do tego samego bufora).
   const klatki = useRef<KlatkaTestowa[]>([]);
-  const dane = useRef({ teren, srodek, kamera, sterowanie, gl });
+  const dane = useRef({ teren, srodek, kamera, sterowanie, gl, poziom, poziomStartowy });
+  const cienieWKlatce = useRef(false);
   useLayoutEffect(() => {
-    dane.current = { teren, srodek, kamera, sterowanie, gl };
+    dane.current = { teren, srodek, kamera, sterowanie, gl, poziom, poziomStartowy };
   });
 
   useEffect(() => {
@@ -105,16 +158,44 @@ export function HakTestowy({
       get rysowania() {
         return dane.current.gl.info.render.calls;
       },
+      get wydajnosc() {
+        const d = dane.current;
+        const instancje = Object.fromEntries(RODZAJE_INSTANCJI.map((r) => [r, 0])) as Record<
+          RodzajInstancji,
+          number
+        >;
+        scena.traverse((o) => {
+          if (!wInstancjach(o) || !o.name.startsWith('instancje:')) return;
+          instancje[o.name.slice('instancje:'.length) as RodzajInstancji] = o.count;
+        });
+        return {
+          ...pomiar.statystyki(),
+          poziom: d.poziom,
+          poziomStartowy: d.poziomStartowy,
+          dpr: d.gl.getPixelRatio(),
+          rozmiarCieni: poziomJakosci(d.poziom).rozmiarCieni,
+          cienieWKlatce: cienieWKlatce.current,
+          trojkaty: d.gl.info.render.triangles,
+          instancje,
+        };
+      },
     };
     return () => {
       delete window.__scena;
     };
-  }, [spacer]);
+  }, [spacer, pomiar, scena]);
 
   useFrame(() => {
+    // Stan przed rysowaniem tej klatki: three zeruje `needsUpdate` dopiero po przebiegu cieni.
+    const m = gl.shadowMap;
+    cienieWKlatce.current = m.enabled && (m.autoUpdate || m.needsUpdate);
     const zapis = klatki.current;
     const obiekty: Record<string, ProstopadloscianM> = {};
     scena.traverse((o: Object3D) => {
+      if (wInstancjach(o)) {
+        dodajInstancje(o, obiekty);
+        return;
+      }
       const id = o.userData['idObiektu'];
       if (typeof id !== 'string') return;
       const b = new Box3().setFromObject(o);

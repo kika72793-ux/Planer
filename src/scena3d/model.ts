@@ -12,14 +12,17 @@ export interface ModelSceny {
   slonce: Slonce;
 }
 
-/** Dane sceny jako czysta pochodna projektu (mm → m). Nie zmienia projektu. */
-export function modelSceny(projekt: Projekt): ModelSceny {
-  const srodek = srodekSceny(projekt.site.boundary);
-  const obwiednia = obwiedniaSceny(projekt.site.boundary, srodek);
+/**
+ * Dane sceny jako czysta pochodna działki (mm → m). Zależy tylko od `site` — zmiana obiektu nie
+ * zmienia referencji `site` (Immer), więc wynik można pamiętać po tej referencji (ADR-025).
+ */
+export function modelSceny(site: Projekt['site']): ModelSceny {
+  const srodek = srodekSceny(site.boundary);
+  const obwiednia = obwiedniaSceny(site.boundary, srodek);
   return {
     srodek,
     obwiednia,
-    teren: modelTerenu(projekt.site, srodek),
-    slonce: slonce(projekt.site.north, obwiednia),
+    teren: modelTerenu(site, srodek),
+    slonce: slonce(site.north, obwiednia),
   };
 }

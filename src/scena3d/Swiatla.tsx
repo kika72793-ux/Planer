@@ -1,12 +1,42 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import type { DirectionalLight } from 'three';
+import type { Obiekt, Projekt } from '@/projekt/schemat';
+import { poziomJakosci } from './jakosc';
 import type { Slonce } from './oswietlenie';
 
-/** Niebo/ziemia + słońce z cieniem. Kamera cienia dopasowana do działki (`obszarCieni`). */
-export function Swiatla({ slonce, rozmiarCieni }: { slonce: Slonce; rozmiarCieni: number }) {
+/**
+ * Niebo/ziemia + słońce z cieniem. Kamera cienia dopasowana do działki (`obszarCieni`).
+ *
+ * Mapa cieni jest statyczna (ADR-025): kamera cienia nie zależy od kamery widoku, więc
+ * `autoUpdate = false`, a `needsUpdate` ustawiamy po montażu, zmianie projektu (obiektów albo
+ * działki), zmianie poziomu jakości i przywróceniu kontekstu WebGL — wtedy też prosimy o klatkę.
+ * W spacerze klatki rysują tylko przebieg główny. `PCFShadowMap` ustawia `Canvas shadows="percentage"`.
+ */
+export function Swiatla({
+  slonce,
+  poziom,
+  promienCieni,
+  obiekty,
+  site,
+}: {
+  slonce: Slonce;
+  poziom: number;
+  /** `shadow.radius` (miękkość krawędzi PCF). */
+  promienCieni: number;
+  obiekty: readonly Obiekt[];
+  site: Projekt['site'];
+}) {
   const swiatlo = useRef<DirectionalLight>(null);
+  const gl = useThree((s) => s.gl);
+  // Stan renderera czytamy przez `get()` — efekty zmieniają ustawienia mapy cieni renderera.
+  const pobierz = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
+  const rozmiar = poziomJakosci(poziom).rozmiarCieni;
+
+  useLayoutEffect(() => {
+    pobierz().gl.shadowMap.autoUpdate = false;
+  }, [pobierz]);
 
   useLayoutEffect(() => {
     const s = swiatlo.current;
@@ -23,8 +53,34 @@ export function Swiatla({ slonce, rozmiarCieni }: { slonce: Slonce; rozmiarCieni
     s.position.set(...slonce.pozycja);
     s.target.position.set(...slonce.cel);
     s.target.updateMatrixWorld();
+  }, [slonce]);
+
+  // Rozmiar mapy: stara mapa jest zwalniana, three utworzy nową o nowym rozmiarze.
+  useLayoutEffect(() => {
+    const s = swiatlo.current;
+    if (!s || rozmiar === null) return;
+    if (s.shadow.mapSize.x !== rozmiar || s.shadow.mapSize.y !== rozmiar) {
+      s.shadow.mapSize.set(rozmiar, rozmiar);
+      s.shadow.map?.dispose();
+      s.shadow.map = null;
+    }
+  }, [rozmiar]);
+
+  // Montaż, zmiana projektu, poziomu i słońca (działka: `site`, `slonce`) → jedna mapa cieni.
+  useLayoutEffect(() => {
+    pobierz().gl.shadowMap.needsUpdate = true;
     invalidate();
-  }, [slonce, invalidate]);
+  }, [pobierz, invalidate, obiekty, site, slonce, poziom]);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const powrot = () => {
+      pobierz().gl.shadowMap.needsUpdate = true;
+      invalidate();
+    };
+    el.addEventListener('webglcontextrestored', powrot);
+    return () => el.removeEventListener('webglcontextrestored', powrot);
+  }, [gl, pobierz, invalidate]);
 
   return (
     <>
@@ -32,8 +88,8 @@ export function Swiatla({ slonce, rozmiarCieni }: { slonce: Slonce; rozmiarCieni
       <directionalLight
         ref={swiatlo}
         intensity={2.2}
-        castShadow
-        shadow-mapSize={[rozmiarCieni, rozmiarCieni]}
+        castShadow={rozmiar !== null}
+        shadow-radius={promienCieni}
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}
       />

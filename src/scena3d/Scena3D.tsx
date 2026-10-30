@@ -10,11 +10,14 @@ import {
 } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import type { Projekt } from '@/projekt/schemat';
+import { AdaptacjaJakosci } from './AdaptacjaJakosci';
+import { Diagnostyka, SondaRenderera, StanRenderera } from './Diagnostyka';
 import { HakTestowy } from './HakTestowy';
-import { profilJakosci } from './jakosc';
+import { dprPoziomu, profilJakosci } from './jakosc';
 import { Kamera, type UchwytKamery } from './Kamera';
 import { modelSceny } from './model';
 import { Modele } from './Modele';
+import { czyDiagnostyka, PomiarKlatek } from './pomiar';
 import {
   KOMUNIKAT_DOTYK,
   KOMUNIKAT_KLAWIATURA,
@@ -126,11 +129,18 @@ export default function Scena3D({
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
   widoczny?: boolean;
 }) {
-  const model = useMemo(() => modelSceny(projekt), [projekt]);
-  const jakosc = useMemo(
-    () => profilJakosci(window.matchMedia?.('(pointer: coarse)').matches ?? false),
-    [],
-  );
+  // Teren, słońce i kamera cienia zależą tylko od działki: zmiana obiektu ich nie przelicza.
+  const model = useMemo(() => modelSceny(projekt.site), [projekt.site]);
+  const dotyk = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
+  const jakosc = useMemo(() => profilJakosci(dotyk), [dotyk]);
+  // Jakość (ADR-025): poziom startowy z profilu, dalej adaptacja po czasach klatek spaceru.
+  const [poziom, ustawPoziom] = useState(jakosc.poziomStartowy);
+  const [adaptacja, ustawAdaptacje] = useState(true);
+  const [pomiarPanelu] = useState(() => new PomiarKlatek());
+  const [pomiarAdaptacji] = useState(() => new PomiarKlatek());
+  const pomiary = useMemo(() => [pomiarPanelu, pomiarAdaptacji], [pomiarPanelu, pomiarAdaptacji]);
+  const [stanRenderera] = useState(() => new StanRenderera());
+  const diagnostyka = useMemo(() => czyDiagnostyka(window.location.search), []);
   const [dopasowania, ustawDopasowania] = useState(0);
   const [utracony, ustawUtracony] = useState(false);
   const [proba, ustawProbe] = useState(0);
@@ -147,7 +157,6 @@ export default function Scena3D({
   const rejestrujKamere = useCallback((u: UchwytKamery | null) => {
     uchwytKamery.current = u;
   }, []);
-  const dotyk = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
 
   const zakoncz = useCallback((tresc = '') => {
     ustawStart(null);
@@ -204,16 +213,30 @@ export default function Scena3D({
         <Canvas
           key={proba}
           frameloop="demand"
-          shadows
-          dpr={jakosc.dpr}
+          shadows="percentage"
+          dpr={Math.max(1, dprPoziomu(poziom, window.devicePixelRatio))}
           camera={{ fov: FOV, near: 0.1, far: 2000 }}
           style={{ touchAction: 'none' }}
         >
           <ObslugaKontekstu naZmiane={ustawUtracony} />
           <color attach="background" args={['#dbeafe']} />
-          <Swiatla slonce={model.slonce} rozmiarCieni={jakosc.rozmiarCieni} />
+          <AdaptacjaJakosci
+            poziom={poziom}
+            start={jakosc.poziomStartowy}
+            aktywna={adaptacja}
+            pomiar={pomiarAdaptacji}
+            naZmiane={ustawPoziom}
+          />
+          {diagnostyka && <SondaRenderera stan={stanRenderera} />}
+          <Swiatla
+            slonce={model.slonce}
+            poziom={poziom}
+            promienCieni={jakosc.promienCieni}
+            obiekty={projekt.objects}
+            site={projekt.site}
+          />
           <Teren teren={model.teren} />
-          <Modele obiekty={projekt.objects} srodek={model.srodek} />
+          <Modele obiekty={projekt.objects} srodek={model.srodek} poziom={poziom} />
           <Kamera
             obwiednia={model.obwiednia}
             srodek={model.srodek}
@@ -230,10 +253,18 @@ export default function Scena3D({
               srodek={model.srodek}
               sterowanie={sterowanie}
               naKoniec={zakoncz}
+              pomiary={pomiary}
             />
           )}
           {import.meta.env.MODE === 'e2e' && (
-            <HakTestowy teren={model.teren.dzialka} srodek={model.srodek} spacer={sterowanie} />
+            <HakTestowy
+              teren={model.teren.dzialka}
+              srodek={model.srodek}
+              spacer={sterowanie}
+              pomiar={pomiarPanelu}
+              poziom={poziom}
+              poziomStartowy={jakosc.poziomStartowy}
+            />
           )}
         </Canvas>
         <div className="absolute top-2 right-2 z-20 flex gap-2">
@@ -276,6 +307,15 @@ export default function Scena3D({
           {komunikat}
         </div>
         {tryb === 'spacer' && dotyk && <NakladkaDotyku sterowanie={sterowanie} />}
+        {diagnostyka && (
+          <Diagnostyka
+            pomiar={pomiarPanelu}
+            stan={stanRenderera}
+            poziom={poziom}
+            adaptacja={adaptacja}
+            naAdaptacje={ustawAdaptacje}
+          />
+        )}
         {utracony && (
           <Komunikat
             tresc="Utracono kontekst grafiki (WebGL). Poczekaj chwilę albo odśwież widok."
