@@ -66,4 +66,16 @@ describe('klient /api/uldk', () => {
     expect(!w.ok && w.blad.kod).toBe('usluga-niedostepna');
     expect(!w.ok && w.blad.proponujReczne).toBe(true);
   });
+  it('przerwanie z zewnątrz nie jest błędem usługi', async () => {
+    const wolny = (_u: string, sygnal: AbortSignal) =>
+      new Promise<Response>((_, odrzuc) =>
+        sygnal.addEventListener('abort', () => odrzuc(new Error('przerwano'))),
+      );
+    const k = new AbortController();
+    const obietnica = pobierzDzialke({ rodzaj: 'id', id: 'x' }, wolny, '/api/uldk', 5000, k.signal);
+    k.abort();
+    const w = await obietnica;
+    expect(!w.ok && w.blad.kod).toBe('przerwano');
+    expect(!w.ok && w.blad.proponujReczne).toBe(false);
+  });
 });

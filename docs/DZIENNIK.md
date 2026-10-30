@@ -13,7 +13,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
-| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · ⬜ E4-03 … E4-10                                                                                 |
+| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · ⬜ E4-04 … E4-10                                                                      |
 | 5–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -55,6 +55,19 @@ sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                    | właściciel                          | E3-05, bramkę etapu 3 |
 
 ## Wpisy
+
+### 2026-10-30 · E4-03 Interfejs „znajdź działkę” — 🟡 (gotowe; czeka na sprawdzenie z GUGiK na żywo)
+
+`inzynier-interfejsu`: sekcja w panelu działki (pełny identyfikator albo obręb + numer,
+podpowiedzi formatu, walidacja zgodna z `api/` pilnowana testem), podgląd kształtu, pola
+i ostrzeżeń, import: migawka (przy błędzie — `confirm`), potem jedna operacja `setParcel`
+(kryterium: cofnij przywraca poprzednią granicę — e2e). Klient ULDK: limit czasu 10 s,
+`Retry-After`, przerwanie z zewnątrz (kod `przerwano`, bez komunikatu). Recenzja (zwięzła):
+DO POPRAWY → poprawione: wyścig zapytań (zapytanie w `useEffect` przerywane przy nowym
+szukaniu, zmianie pola i odmontowaniu; pola zablokowane w trakcie), fokus na błędne pole
+i na podgląd, błąd pola w `aria-describedby`, e2e porażki migawki. Świadoma zmiana testu:
+`uklad.spec.ts` — kolejność Tab obejmuje nową sekcję. Poza zakresem: wyszukiwanie po
+współrzędnych i po nazwie miejscowości. E2e działa na przykładowej odpowiedzi API.
 
 ### 2026-10-30 · E4-02 Import granicy do projektu — 🟡 (kod, testy, recenzja gotowe; czeka na działki z ewidencji)
 

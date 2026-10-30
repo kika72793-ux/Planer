@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { importujGraniceUldk, type ImportUldk } from '@/projekt/importUldk';
 import {
   pobierzDzialke,
@@ -61,32 +61,59 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
   const [podglad, ustawPodglad] = useState<Podglad | null>(null);
   const [zaimportowano, ustawZaimportowano] = useState(false);
 
+  const [zapytanie, ustawZapytanie] = useState<ZapytanieDzialki | null>(null);
+  const naglowekPodgladu = useRef<HTMLHeadingElement>(null);
+  const [fokus, ustawFokus] = useState<'id' | 'obreb' | 'nr' | null>(null);
+  const zajety = szuka || importuje;
+
+  // Zapytanie żyje w efekcie: zmiana pola, nowe szukanie i odmontowanie przerywają je w sprzątaniu.
+  useEffect(() => {
+    if (!zapytanie) return;
+    const ten = new AbortController();
+    void pobierzDzialke(zapytanie, undefined, undefined, undefined, ten.signal).then((odp) => {
+      if (ten.signal.aborted) return;
+      ustawSzuka(false);
+      if (!odp.ok) return ustawBlad(odp.blad);
+      const imp = importujGraniceUldk(odp.wartosc.geometriaWkt, odp.wartosc.teryt);
+      if (!imp.ok) return ustawBlad({ komunikat: imp.blad });
+      ustawPodglad({ dzialka: odp.wartosc, import: imp.wartosc });
+    });
+    return () => ten.abort();
+  }, [zapytanie]);
+  useEffect(() => {
+    if (podglad) naglowekPodgladu.current?.focus();
+  }, [podglad]);
+  useEffect(() => {
+    if (fokus) document.getElementById(`${id}-${fokus}`)?.focus();
+  }, [fokus, bledyPol, id]);
+
   const zmiana = (f: () => void) => {
+    ustawZapytanie(null);
+    ustawSzuka(false);
     f();
     ustawPodglad(null);
     ustawBlad(null);
     ustawZaimportowano(false);
   };
 
-  const szukaj = async (e: React.SyntheticEvent) => {
+  const szukaj = (e: React.SyntheticEvent) => {
     e.preventDefault();
     const bledy = walidujFormularz(tryb === 'id' ? { tryb, id: idDzialki } : { tryb, obreb, nr });
     ustawBledyPol(bledy);
+    ustawFokus(null);
     ustawPodglad(null);
     ustawBlad(null);
     ustawZaimportowano(false);
-    if (Object.keys(bledy).length > 0) return;
-    const zapytanie: ZapytanieDzialki =
+    if (Object.keys(bledy).length > 0) {
+      ustawFokus((['id', 'obreb', 'nr'] as const).find((k) => bledy[k]) ?? null);
+      return;
+    }
+    ustawSzuka(true);
+    ustawZapytanie(
       tryb === 'id'
         ? { rodzaj: 'id', id: idDzialki.trim() }
-        : { rodzaj: 'nr', obreb: obreb.trim(), nr: nr.trim() };
-    ustawSzuka(true);
-    const odp = await pobierzDzialke(zapytanie);
-    ustawSzuka(false);
-    if (!odp.ok) return ustawBlad(odp.blad);
-    const imp = importujGraniceUldk(odp.wartosc.geometriaWkt, odp.wartosc.teryt);
-    if (!imp.ok) return ustawBlad({ komunikat: imp.blad });
-    ustawPodglad({ dzialka: odp.wartosc, import: imp.wartosc });
+        : { rodzaj: 'nr', obreb: obreb.trim(), nr: nr.trim() },
+    );
   };
 
   const importuj = async () => {
@@ -125,16 +152,16 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
         className="rounded border border-stone-300 px-2 py-1 font-mono"
         value={wartosc}
         autoComplete="off"
-        inputMode="text"
         aria-invalid={bledyPol[klucz] !== undefined}
-        aria-describedby={`${id}-${klucz}-op`}
+        disabled={zajety}
+        aria-describedby={`${id}-${klucz}-op${bledyPol[klucz] ? ` ${id}-${klucz}-bl` : ''}`}
         onChange={(e) => zmiana(() => ustaw(e.target.value))}
       />
       <p id={`${id}-${klucz}-op`} className="text-xs text-stone-600">
         {podpowiedz}
       </p>
       {bledyPol[klucz] && (
-        <p role="alert" className="text-sm text-red-700">
+        <p id={`${id}-${klucz}-bl`} role="alert" className="text-sm text-red-700">
           {bledyPol[klucz]}
         </p>
       )}
@@ -153,12 +180,13 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
       className="mb-4 rounded border border-stone-200 bg-stone-50 p-3"
     >
       <h3 className="mb-2 font-semibold">Znajdź działkę</h3>
-      <form onSubmit={(e) => void szukaj(e)} className="flex flex-col gap-2" noValidate>
+      <form onSubmit={szukaj} className="flex flex-col gap-2" noValidate>
         <fieldset className="flex flex-wrap gap-4 text-sm">
           <legend className="sr-only">Sposób wyszukiwania</legend>
           <label className="flex items-center gap-1">
             <input
               type="radio"
+              disabled={zajety}
               name={`${id}-tryb`}
               checked={tryb === 'id'}
               onChange={() => zmiana(() => (ustawTryb('id'), ustawBledyPol({})))}
@@ -168,6 +196,7 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
           <label className="flex items-center gap-1">
             <input
               type="radio"
+              disabled={zajety}
               name={`${id}-tryb`}
               checked={tryb === 'nr'}
               onChange={() => zmiana(() => (ustawTryb('nr'), ustawBledyPol({})))}
@@ -220,6 +249,9 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
 
       {podglad && (
         <div className="mt-3 flex flex-col gap-2" data-testid="podglad-dzialki">
+          <h4 ref={naglowekPodgladu} tabIndex={-1} className="font-semibold">
+            Podgląd działki
+          </h4>
           <ObrysSvg granica={podglad.import.operacja.boundary} />
           <p className="text-sm">
             Działka {podglad.dzialka.numer}, obręb {podglad.dzialka.obreb}, gmina{' '}

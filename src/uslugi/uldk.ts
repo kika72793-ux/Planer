@@ -30,7 +30,7 @@ const odpowiedzSchema = z.union([
 ]);
 
 export interface BladPobrania {
-  kod: 'niepoprawne-dane' | 'nie-znaleziono' | 'usluga-niedostepna' | 'limit';
+  kod: 'niepoprawne-dane' | 'nie-znaleziono' | 'usluga-niedostepna' | 'limit' | 'przerwano';
   komunikat: string;
   /** Prawda, gdy aplikacja ma zaproponować ręczne rysowanie granicy. */
   proponujReczne: boolean;
@@ -49,6 +49,8 @@ export async function pobierzDzialke(
     fetch(u, { signal: sygnal }),
   adres = '/api/uldk',
   limitCzasuMs = LIMIT_CZASU_MS,
+  /** Przerwanie przez wywołującego (nowe szukanie, zmiana pola) — to nie błąd usługi. */
+  zewnetrzny?: AbortSignal,
 ): Promise<Wynik<DzialkaUldk, BladPobrania>> {
   const p = new URLSearchParams({ zapytanie: zapytanie.rodzaj });
   if (zapytanie.rodzaj === 'id') p.set('id', zapytanie.id);
@@ -66,6 +68,11 @@ export async function pobierzDzialke(
   });
   const kontroler = new AbortController();
   const zegar = setTimeout(() => kontroler.abort(), limitCzasuMs);
+  const przerwij = () => kontroler.abort();
+  zewnetrzny?.addEventListener('abort', przerwij);
+  if (zewnetrzny?.aborted) kontroler.abort();
+  const przerwano = () =>
+    porazka<BladPobrania>({ kod: 'przerwano', komunikat: 'Przerwano', proponujReczne: false });
   try {
     const odp = await pobierz(`${adres}?${p.toString()}`, kontroler.signal);
     const dane = odpowiedzSchema.safeParse(await odp.json());
@@ -87,8 +94,9 @@ export async function pobierzDzialke(
     }
     return porazka({ kod, komunikat: b.komunikat, proponujReczne: kod === 'nie-znaleziono' });
   } catch {
-    return niedostepna;
+    return zewnetrzny?.aborted ? przerwano() : niedostepna;
   } finally {
     clearTimeout(zegar);
+    zewnetrzny?.removeEventListener('abort', przerwij);
   }
 }

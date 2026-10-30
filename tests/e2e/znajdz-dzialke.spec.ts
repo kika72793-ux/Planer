@@ -112,3 +112,60 @@ test('400 z serwera — komunikat błędu', async ({ page }) => {
   await page.getByRole('button', { name: 'Szukaj' }).click();
   await expect(page.getByRole('alert')).toContainText('Niepoprawny identyfikator działki.');
 });
+
+test('w trakcie wolnej odpowiedzi pola są zablokowane, podgląd pasuje do wpisu', async ({
+  page,
+}) => {
+  await page.route('**/api/uldk**', async (r) => {
+    await new Promise((ok) => setTimeout(ok, 800));
+    await r.fulfill({ json: PRZYKLADOWA_DZIALKA }).catch(() => undefined);
+  });
+  await page.getByLabel('Identyfikator działki').fill('146501_8.0101.12');
+  await page.getByRole('button', { name: 'Szukaj' }).click();
+  await expect(page.getByRole('region', { name: 'Znajdź działkę' })).toHaveAttribute(
+    'aria-busy',
+    'true',
+  );
+  await expect(page.getByLabel('Identyfikator działki')).toBeDisabled();
+  await expect(page.getByRole('radio', { name: 'Obręb i numer' })).toBeDisabled();
+  await expect(page.getByTestId('podglad-dzialki')).toBeVisible();
+  await expect(page.getByTestId('podglad-dzialki')).toContainText('Działka 12');
+});
+
+test('błąd walidacji ustawia fokus na pierwszym błędnym polu', async ({ page }) => {
+  await page.getByRole('button', { name: 'Szukaj' }).click();
+  await expect(page.getByLabel('Identyfikator działki')).toBeFocused();
+  await expect(page.getByLabel('Identyfikator działki')).toHaveAccessibleDescription(
+    /Niepoprawny identyfikator/,
+  );
+});
+
+test.describe('kopia przed importem się nie udaje', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (wartosc: unknown, klucz?: IDBValidKey) {
+        if (klucz === 'migawki') throw new DOMException('Brak miejsca', 'QuotaExceededError');
+        return put.call(this, wartosc, klucz);
+      };
+    });
+    await page.goto('/');
+    await odpowiedz(page, 200, PRZYKLADOWA_DZIALKA);
+    await page.getByLabel('Identyfikator działki').fill('146501_8.0101.12');
+    await page.getByRole('button', { name: 'Szukaj' }).click();
+    await expect(page.getByTestId('podglad-dzialki')).toBeVisible();
+  });
+
+  test('Anuluj — projekt bez zmian', async ({ page }) => {
+    const przed = await page.getByTestId('pole-dzialki').innerText();
+    page.once('dialog', (d) => d.dismiss());
+    await page.getByRole('button', { name: 'Importuj granicę' }).click();
+    await expect(page.getByTestId('pole-dzialki')).toHaveText(przed);
+  });
+
+  test('OK — import mimo braku kopii', async ({ page }) => {
+    page.once('dialog', (d) => d.accept());
+    await page.getByRole('button', { name: 'Importuj granicę' }).click();
+    await expect(page.getByTestId('pole-dzialki')).toContainText('600,00 m²');
+  });
+});
