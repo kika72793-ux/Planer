@@ -1,0 +1,49 @@
+import { describe, expect, it, vi } from 'vitest';
+import { KOMUNIKAT_NIEDOSTEPNA, pobierzDzialke } from '@/katalog/uldk';
+
+const dzialka = {
+  teryt: '141201_1.0001.1',
+  geometriaWkt: 'POLYGON((1 1,2 2,3 3,1 1))',
+  srid: 2180,
+  numer: '1',
+  obreb: 'o',
+  gmina: 'g',
+  powiat: 'p',
+  wojewodztwo: 'w',
+};
+const json = (o: unknown) => vi.fn(async (_u: string) => new Response(JSON.stringify(o)));
+
+describe('klient /api/uldk', () => {
+  it('zwraca działkę w EPSG:2180 i buduje zapytania', async () => {
+    const f = json({ ok: true, dzialka });
+    const w = await pobierzDzialke({ rodzaj: 'id', id: 'a/b' }, f);
+    expect(w.ok && w.wartosc.srid).toBe(2180);
+    expect(f.mock.calls[0]?.[0]).toBe('/api/uldk?zapytanie=id&id=a%2Fb');
+    await pobierzDzialke({ rodzaj: 'nr', obreb: 'o', nr: '1' }, f);
+    await pobierzDzialke({ rodzaj: 'xy', x: 5, y: 6 }, f);
+    expect(f.mock.calls[2]?.[0]).toBe('/api/uldk?zapytanie=xy&x=5&y=6');
+  });
+  it('błędy usługi i odpowiedzi → ręczne rysowanie', async () => {
+    const niedostepne = [
+      json({ ok: false, blad: { kod: 'usluga-niedostepna', komunikat: 'x' } }),
+      json({ zly: 1 }),
+      json({ ok: false, blad: { kod: 'inny', komunikat: 'x' } }),
+      vi.fn().mockRejectedValue(new Error('sieć')),
+    ];
+    for (const f of niedostepne) {
+      const w = await pobierzDzialke({ rodzaj: 'id', id: 'x' }, f);
+      expect(!w.ok && w.blad).toEqual({
+        kod: 'usluga-niedostepna',
+        komunikat: KOMUNIKAT_NIEDOSTEPNA,
+        proponujReczne: true,
+      });
+    }
+  });
+  it('przekazuje pozostałe kody', async () => {
+    const w = await pobierzDzialke(
+      { rodzaj: 'id', id: 'x' },
+      json({ ok: false, blad: { kod: 'limit', komunikat: 'Za dużo' } }),
+    );
+    expect(!w.ok && w.blad).toEqual({ kod: 'limit', komunikat: 'Za dużo', proponujReczne: false });
+  });
+});

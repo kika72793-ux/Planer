@@ -1489,3 +1489,38 @@ wszystko); `instanceColor` tworzony dopiero przy pierwszym zaznaczeniu (rekompil
 podświetlenie przy najechaniu (raycasting przy każdym ruchu); Ctrl/⌘ + klik jako przełącznik
 (niespójne z rzutem); proporcje ułamkowe lub w pikselach (zależne od szerokości okna); jeden
 klucz JSON na preferencje; `tablist` na telefonie; zapamiętanie w pliku projektu.
+
+## ADR-027 Proxy ULDK: format, walidacja, limity i pamięć podręczna (E4-01)
+
+**Kontekst.** Przeglądarka pobiera obrys działki z ULDK GUGiK przez własną funkcję serverless
+(bez kluczy; powód: CORS GUGiK, limity, ukrycie adresu, jedno miejsce na walidację).
+**Format ULDK (wg dokumentacji GUGiK — NIE zweryfikowany na żywo, brak dostępu z środowiska).**
+Zapytanie GET na `https://uldk.gugik.gov.pl/?request=…&id=…&result=geom_wkt,teryt,parcel,region,
+commune,county,voivodeship&srid=2180` (`GetParcelById`, `GetParcelByIdOrNr` z `id` = obręb.nr,
+`GetParcelByXY` z `xy=x,y,2180`). Odpowiedź tekstowa: linia 1 = status (`0` albo `-1 opis`),
+linia 2 = pola rozdzielone `|` w podanej kolejności; geometria WKT, opcjonalnie `SRID=2180;`.
+**Decyzje.**
+
+- Kod czysty w `api/_uldk/` (walidacja, klient, pamięć, obsługa; wstrzykiwany `fetch`), importuje
+  tylko `src/wspolne/wynik.ts` ścieżką względną (Vercel nie rozwiązuje aliasu `@`). Handler:
+  `api/uldk.ts` (`export default { fetch }`). Klient przeglądarki: `src/katalog/uldk.ts`
+  (warstwa `katalog` nie importuje `api/`; kontrakt JSON jest sprawdzany Zodem po stronie klienta).
+- Wejście: `zapytanie=id|nr|xy`; `id` = `WWPPGG_R.OOOO[.AR_n].NR[/n]`, `obreb` = `WWPPGG_R.OOOO`,
+  `nr` = `\d{1,5}[A-Za-z]?(/\d{1,5})?`, `x`,`y` w 100 000–900 000 m (EPSG:2180). Host GUGiK
+  stały; z wejścia trafiają do adresu tylko zwalidowane wzorcem wartości (brak SSRF).
+- Błędy jako `Wynik` z kodami `niepoprawne-dane` (400), `nie-znaleziono` (404),
+  `usluga-niedostepna` (503: 5xx, sieć, timeout 8 s, odpowiedź w złym formacie), `limit` (429
+  - `Retry-After`). Klient mapuje niedostępność na „Usługa GUGiK jest niedostępna — narysuj
+    granicę ręcznie” i `proponujReczne: true`.
+- Limit 30 zapytań/min na IP (`x-forwarded-for`), okno przesuwne w pamięci instancji. Pamięć
+  podręczna: mapa z TTL 24 h, 500 wpisów; sukces dodatkowo `Cache-Control: public, s-maxage=86400`
+  (CDN — główna, współdzielona warstwa); błędy `no-store`.
+- Ograniczenia serverless: limiter i mapa są per instancja (zimny start je zeruje, instancje się
+  nie widzą), więc limit jest miękki; twardy wymaga współdzielonego magazynu (np. KV) — odłożone.
+- CORS: nagłówki tylko, gdy ustawiono `PLANER_ORIGIN`; domyślnie wyłącznie ta sama domena.
+- Dane osobowe: żadnych; IP używane tylko jako klucz limitu w pamięci, nie jest zapisywane.
+
+Odrzucone: wywołanie ULDK prosto z przeglądarki (CORS, brak limitów); adres GUGiK z zapytania;
+nowa zależność HTTP; Redis/KV teraz (koszt, konto).
+**Otwarte:** weryfikacja formatu na żywo i nagranie prawdziwych fikstur (właściciel/hosting);
+konwersja WKT → obrys projektu w mm (E4-02/E4-03).
