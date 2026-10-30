@@ -31,7 +31,10 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 
 **Bramka etapu 3:** podgląd 3D i spacer z kolizjami ✅ (E3-01…E3-07, CI #62 zielone
 w profilach desktop i telefon) · „opublikowany” ⬜ — hosting · wynik ≥ 30 kl./s na telefonie ⬜
-— pomiar właściciela wg ADR-025 (E3-05 🟡). Etap 4 tylko z odstępstwem zapisanym tutaj.
+— pomiar właściciela wg ADR-025 (E3-05 🟡). **Odstępstwo:** etap 4 rozpoczęty na polecenie
+właściciela (2026-10-30: „działajmy dalej zgodnie z planem”) przed publikacją i pomiarem;
+kod nie zależy od hostingu. Środowisko sesji nie ma dostępu do `uldk.gugik.gov.pl` (polityka
+sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 
 ## Otwarte sprawy
 
