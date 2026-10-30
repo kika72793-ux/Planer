@@ -69,3 +69,19 @@ w pełnych mm w dół, odległości między obiektami, długość ogrodzenia, wy
   marsz joystickiem naprzód wzdłuż pasa x 18 000…22 000 mm (ok. 10 s w głąb), obrót o ok. 180°,
   marsz z powrotem (ok. 10 s), obrót, i tak do 30 s — pas jest wolny od przeszkód, więc
   kolizje nie przerywają ruchu.
+
+## Zrzuty sceny 3D (E3-07)
+
+Wzorce obrazów: `tests/e2e/scena3d-zrzuty.spec.ts-snapshots/*-{desktop,telefon}-linux.png`
+(tylko platforma linux — zgodna z CI ubuntu; nie generuj wzorców na macOS/Windows). Zrzuty są
+deterministyczne dzięki stałemu poziomowi jakości (`__scena.ustawPoziom`, adaptacja wyłączona),
+stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 0,02 (SwiftShader).
+
+Świadoma aktualizacja (zmiana wyglądu sceny, modeli, świateł, kadru):
+
+1. `npm run build -- --mode e2e`, potem
+   `npx playwright test tests/e2e/scena3d-zrzuty.spec.ts --update-snapshots` (tylko ten plik).
+2. Obejrzyj każdy zmieniony PNG (`git diff --stat`, podgląd obrazu) — zmiana ma być zamierzona.
+3. Uruchom plik jeszcze 2 razy bez `--update-snapshots`; muszą przejść.
+4. Zacommituj PNG razem ze zmianą kodu i dopisz wpis w `docs/DZIENNIK.md` (co i dlaczego).
+   Nie zwiększaj tolerancji, żeby przejść CI.
