@@ -285,14 +285,21 @@ export function PanelPlanuMiejscowego() {
             <label htmlFor={idDaty} className="text-sm text-stone-600">
               Data uchwały / decyzji
             </label>
+            {/* Zatwierdzenie na blur / Enter: wpisywanie roku z klawiatury daje po drodze
+                poprawne daty (0002-…, 0020-…), a każda zmiana to osobne „cofnij” (ADR-030). */}
             <input
+              key={plan.date ?? ''}
               id={idDaty}
               type="date"
               className="rounded border border-stone-300 px-2 py-1"
-              value={plan.date ?? ''}
-              onChange={(e) => {
+              defaultValue={plan.date ?? ''}
+              onBlur={(e) => {
                 const v = e.target.value;
+                if (v === (plan.date ?? '')) return;
                 ustawPlan(v === '' ? bezPola(plan, 'date') : { ...plan, date: v });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur();
               }}
             />
           </div>

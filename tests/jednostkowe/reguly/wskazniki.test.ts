@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
+import { obiektDomyslny } from '@/projekt/domyslne';
 import type { Obiekt, Projekt } from '@/projekt/schemat';
 import {
   formatujIntensywnosc,
@@ -149,5 +150,31 @@ describe('procent i intensywność — wpisywanie i pokazywanie', () => {
     expect(formatujProcent(3050)).toBe('30,5 %');
     expect(formatujProcent(3000)).toBe('30 %');
     expect(formatujProcent(1725)).toBe('17,25 %');
+  });
+});
+
+describe('pokazywana wartość nie przeczy statusowi na granicy (recenzja E4-08)', () => {
+  it('zabudowa 30,004 % → 30,01 % i „nie spełnia” przy ≤ 30 %; PBC 69,996 % → 69,99 % i „nie spełnia” przy ≥ 70 %', () => {
+    const dom = obiektDomyslny('house', 'dom-g', [0, 0]);
+    const p = zPlanem({ maxCoverage: 3000, minBiological: 7000 }, [
+      { ...dom, size: [30_004, 100_000], walls: [] } as Obiekt,
+    ]);
+    const kwadrat: Projekt = {
+      ...p,
+      site: {
+        ...p.site,
+        boundary: [
+          [0, 0],
+          [100_000, 0],
+          [100_000, 100_000],
+          [0, 100_000],
+        ],
+      },
+    };
+    const w = wskaznikiProjektu(kwadrat);
+    expect(w.udzialZabudowy).toBe(3001);
+    expect(w.udzialBiologicznieCzynnej).toBe(6999);
+    expect(status(kwadrat, 'zabudowa')).toEqual(['nie-spelnia']);
+    expect(status(kwadrat, 'biologicznie-czynna')).toEqual(['nie-spelnia']);
   });
 });

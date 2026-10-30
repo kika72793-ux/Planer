@@ -67,15 +67,20 @@ export function wskaznikiProjektu(projekt: Projekt): WskaznikiProjektu {
   const budynki = projekt.objects.filter(jestBudynkiem);
   const kondygnacje = budynki.reduce((s, o) => s + poleRzutu(o), 0);
   const biologicznie = Math.max(0, poleDzialki - zabudowa - utwardzone);
-  const udzial = (x: number) => Math.round((x * CALOSC) / poleDzialki);
+  // Pokazywana wartość zaokrąglona w stronę niekorzystną (jak odlegloscDoPokazania): progi
+  // maksymalne (zabudowa, intensywność) w górę, minimalne (biologicznie czynna) w dół — wtedy
+  // wartość na ekranie nie przeczy statusowi liczonemu z dokładnego udziału (recenzja E4-08).
+  const dokladny = (x: number) => (x * CALOSC) / poleDzialki;
+  const wGore = (x: number) => Math.ceil(dokladny(x) - TOLERANCJA_OBLICZEN);
+  const wDol = (x: number) => Math.floor(dokladny(x) + TOLERANCJA_OBLICZEN);
   return {
     poleDzialki,
     powierzchniaZabudowy: zabudowa,
     powierzchniaBiologicznieCzynna: biologicznie,
     powierzchniaKondygnacji: kondygnacje,
-    udzialZabudowy: udzial(zabudowa),
-    udzialBiologicznieCzynnej: udzial(biologicznie),
-    intensywnosc: udzial(kondygnacje),
+    udzialZabudowy: wGore(zabudowa),
+    udzialBiologicznieCzynnej: wDol(biologicznie),
+    intensywnosc: wGore(kondygnacje),
     budynki: budynki.map((o) => ({
       id: o.id,
       wysokosc: Math.ceil(wysokoscCalkowita(o) - TOLERANCJA_OBLICZEN),

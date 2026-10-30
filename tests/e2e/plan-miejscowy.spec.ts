@@ -51,3 +51,22 @@ test('linia zabudowy od boku drogi i błędna wartość', async ({ page }) => {
   await procent.press('Enter');
   await expect(sekcja.getByRole('alert')).toContainText('Podaj procent');
 });
+
+test('data uchwały z klawiatury to jedna zmiana — jedno cofnij (recenzja E4-08)', async ({
+  page,
+}) => {
+  const sekcja = page.getByRole('region', { name: 'Plan miejscowy / WZ' });
+  await sekcja.getByLabel('Rodzaj ustaleń').selectOption('MPZP');
+  const data = sekcja.getByLabel('Data uchwały / decyzji');
+  await data.scrollIntoViewIfNeeded();
+  await data.click();
+  // Wpisywanie cyfra po cyfrze — po drodze powstają poprawne daty (0002-…, 0020-…).
+  await data.pressSequentially('15032024');
+  await data.press('Enter');
+  // Kolejność pól daty zależy od ustawień regionalnych przeglądarki — liczy się, że data jest
+  // ustawiona i że cofnięcie jej to jeden krok.
+  await expect(data).toHaveValue(/^2024-\d{2}-\d{2}$/);
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(data).toHaveValue('');
+  await expect(sekcja.getByLabel('Rodzaj ustaleń')).toHaveValue('MPZP');
+});
