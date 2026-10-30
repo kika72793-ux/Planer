@@ -28,6 +28,20 @@ export interface OpisRodzaju {
   warunkiWymagane?: readonly string[];
 }
 
+/**
+ * Kierunek progu (ADR-031): „min” — wartość projektu ma być ≥ progu (albo próg dolny zakresu),
+ * więc nadpisanie mniejszą wartością łagodzi; „max” — odwrotnie.
+ */
+export const KIERUNEK_PROGU: Readonly<Record<string, 'min' | 'max'>> = {
+  odleglosc: 'min',
+  szerokosc: 'min',
+  'kat-min': 'min',
+  'kat-max': 'max',
+  'odleglosc-maks': 'max',
+  'dlugosc-maks': 'max',
+  'wysokosc-maks': 'max',
+};
+
 /** Warunek wspólny reguł „od granicy”: pomiń bok przy drodze (`site.road`). */
 const OD_GRANICY = { 'pomin-bok-drogi': 'logiczny' } as const;
 

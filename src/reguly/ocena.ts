@@ -1,10 +1,10 @@
-import { odlegloscOdcinkow, type Punkt } from '@/geometria/odcinki';
 import {
-  boki,
-  odlegloscOdBrzegu,
-  odlegloscWielokatow,
-  polozeniePunktu,
-} from '@/geometria/wielokat';
+  najblizszePunktyOdcinkow,
+  najblizszyPunktNaOdcinku,
+  odlegloscPunktow,
+  type Punkt,
+} from '@/geometria/odcinki';
+import { boki, polozeniePunktu } from '@/geometria/wielokat';
 import { obrysOkapu, wysokoscCalkowita } from '@/projekt/dach';
 import {
   czyOkragly,
@@ -20,7 +20,7 @@ import { normalnaDoWnetrza, odlegloscDoPokazania, odlegloscOdBoku } from '@/proj
 import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { scianyDomu, ukladDomu, type ScianaDomu } from '@/projekt/sciany';
 import { TOLERANCJA_OBLICZEN, type Mm } from '@/wspolne/jednostki';
-import type { RodzajReguly } from './rodzaje';
+import { KIERUNEK_PROGU, type RodzajReguly } from './rodzaje';
 import type { Akt, Regula, Zestaw } from './schemat';
 import { opisZrodla } from './wskazniki';
 import {
@@ -37,6 +37,11 @@ import {
  * w ocenianym projekcie.
  */
 
+/** Tolerancja wielkości bezwymiarowych (iloczyny skalarne wektorów jednostkowych). */
+const TOLERANCJA_KIERUNKU = 1e-9;
+/** Tolerancja kątów w setnych stopnia (wynik `acos` jest rzeczywisty). */
+const TOLERANCJA_KATA = 1e-6;
+
 export type StatusOceny = 'spelnia' | 'nie-spelnia' | 'wymaga-sprawdzenia' | 'brak-danych';
 
 export interface PodstawaPrawna {
@@ -47,11 +52,19 @@ export interface PodstawaPrawna {
   nazwaReguly: string;
 }
 
+/** Najbliższa para punktów (mm, układ działki) — do narysowania wymiaru (E4-07). */
+export interface PunktyPomiaru {
+  od: Punkt;
+  do: Punkt;
+}
+
 export interface WynikOceny {
   regulaId: string;
   rodzaj: RodzajReguly;
   obiektId: string | null;
-  /** Np. „dom-1/2” (ściana), „dom-1/okno-dachowe/o1”, „dom-1/okap”, „od szambo-1”. */
+  /** Drugi obiekt (reguły „obiekt od obiektu”). */
+  obiektDrugiId?: string;
+  /** Np. „dom-1/2” (ściana), „dom-1/okno-dachowe/o1”, „dom-1/okap”. */
   element: string | null;
   status: StatusOceny;
   waga: 'blad' | 'ostrzezenie';
@@ -63,8 +76,10 @@ export interface WynikOceny {
   wymagane: Mm | null;
   /** Bok granicy (reguły „od granicy”). */
   bok?: number;
+  /** Od obiektu (`od`) do granicy / drugiego obiektu (`do`); brak — nie ma czego rysować. */
+  punkty?: PunktyPomiaru;
   podstawa: PodstawaPrawna;
-  /** Próg nadpisany w projekcie: źródło i wartość z reguły. */
+  /** Próg tego wyniku nadpisany w projekcie: źródło i wartość z reguły. */
   nadpisanie?: { zrodlo: string; pierwotna: Mm };
   zestaw: { id: string; wersja: string; stanPrawnyNa: string | null };
 }
@@ -81,6 +96,7 @@ export interface OcenaProjektu {
 
 interface Surowy {
   obiektId: string | null;
+  obiektDrugiId?: string;
   element: string | null;
   status: StatusOceny;
   miara: WynikOceny['miara'];
@@ -89,6 +105,9 @@ interface Surowy {
   wartosc: number | null;
   wymagane: Mm | null;
   bok?: number;
+  punkty?: PunktyPomiaru;
+  /** Progi, od których zależy wynik; pierwszy — próg porównania (`wymagane`). */
+  progi: string[];
   /** Reguła, z której pochodzi wynik (wyjątki zastępują regułę ogólną). */
   regula: RegulaOceniana;
 }
@@ -137,52 +156,153 @@ const WAGA_STATUSU: Record<StatusOceny, number> = {
   spelnia: 0,
 };
 
-/** Gorszy z dwóch wyników; przy równym statusie — mniejszy zapas. */
+/** Zapas względem progu (ujemny — próg przekroczony), zgodnie z kierunkiem porównania. */
+const zapas = (s: Surowy) => {
+  const w = s.wartosc ?? 0;
+  const p = s.wymagane ?? 0;
+  return s.porownanie === 'min' ? w - p : p - w;
+};
+
+/**
+ * Gorszy z dwóch wyników tego samego elementu: wyższy status; przy remisie i tej samej mierze
+ * — mniejszy zapas; przy remisie i różnych miarach zostaje pierwszy.
+ */
 function gorszy(a: Surowy | null, b: Surowy): Surowy {
   if (!a) return b;
   if (WAGA_STATUSU[b.status] !== WAGA_STATUSU[a.status]) {
     return WAGA_STATUSU[b.status] > WAGA_STATUSU[a.status] ? b : a;
   }
-  const zapas = (s: Surowy) => (s.wartosc ?? 0) - (s.wymagane ?? 0);
+  if (a.miara !== b.miara) return a;
   return zapas(b) < zapas(a) ? b : a;
 }
 
+interface BokGranicy {
+  bok: number;
+  a: Punkt;
+  b: Punkt;
+}
+
 /** Boki granicy do oceny reguły (z pominięciem boku przy drodze, gdy reguła tak mówi). */
-function bokiGranicy(projekt: Projekt, r: Regula): { bok: number; a: Punkt; b: Punkt }[] {
+function bokiGranicy(projekt: Projekt, r: Regula): BokGranicy[] {
   const pomin = r.warunki['pomin-bok-drogi'] === true ? projekt.site.road?.edge : undefined;
   return boki(projekt.site.boundary)
     .map(([a, b], bok) => ({ bok, a, b }))
     .filter((k) => k.bok !== pomin);
 }
 
-/** Najmniejsza odległość wielokąta (obrysu okapu, okna) od boków; z numerem boku. */
-function wielokatOdGranicy(w: readonly Punkt[], boki_: { bok: number; a: Punkt; b: Punkt }[]) {
-  let najlepszy: { d: number; bok: number } | null = null;
+interface Para {
+  d: number;
+  punkty: PunktyPomiaru;
+}
+
+function paraOdcinkow(p: Punkt, q: Punkt, a: Punkt, b: Punkt): Para {
+  const [od, do_] = najblizszePunktyOdcinkow(p, q, a, b);
+  return { d: odlegloscPunktow(od, do_), punkty: { od, do: do_ } };
+}
+
+/** Najbliższa para brzeg wielokąta – bok granicy; z numerem boku. */
+function wielokatOdGranicy(w: readonly Punkt[], boki_: BokGranicy[]) {
+  let najlepszy: (Para & { bok: number }) | null = null;
   for (const k of boki_) {
     for (const [p, q] of boki(w)) {
-      const d = odlegloscOdcinkow(p, q, k.a, k.b);
-      if (!najlepszy || d < najlepszy.d) najlepszy = { d, bok: k.bok };
+      const para = paraOdcinkow(p, q, k.a, k.b);
+      if (!najlepszy || para.d < najlepszy.d) najlepszy = { ...para, bok: k.bok };
     }
   }
   return najlepszy;
 }
 
-/** Odległość między obiektami (mm): koło dokładnie (środek i promień). */
-export function odlegloscObiektow(a: ObiektProstokatny, b: ObiektProstokatny): number {
+/** Najbliższa para brzegów wielokątów (bez sprawdzania zawierania). */
+function paraWielokatow(a: readonly Punkt[], b: readonly Punkt[]): Para {
+  let najlepsza: Para | null = null;
+  for (const [p, q] of boki(a)) {
+    for (const [r, s] of boki(b)) {
+      const para = paraOdcinkow(p, q, r, s);
+      if (!najlepsza || para.d < najlepsza.d) najlepsza = para;
+    }
+  }
+  return najlepsza as Para;
+}
+
+/** Najbliższy punkt brzegu wielokąta. */
+function punktNaBrzegu(p: Punkt, w: readonly Punkt[]): Punkt {
+  let najlepszy: Punkt = p;
+  let min = Infinity;
+  for (const [a, b] of boki(w)) {
+    const q = najblizszyPunktNaOdcinku(p, a, b);
+    const d = odlegloscPunktow(p, q);
+    if (d < min) [min, najlepszy] = [d, q];
+  }
+  return najlepszy;
+}
+
+/**
+ * Odległość między obiektami (mm) i najbliższa para punktów: koło dokładnie (środek
+ * i promień). Obiekty nachodzące na siebie — 0 i brak pary.
+ */
+export function paraObiektow(
+  a: ObiektProstokatny,
+  b: ObiektProstokatny,
+): { d: number; punkty?: PunktyPomiaru } {
   const r = (o: ObiektProstokatny) => o.size[0] / 2;
+  const naOkregu = (s: Punkt, ku: Punkt, promien: number): Punkt => {
+    const d = odlegloscPunktow(s, ku);
+    return [s[0] + ((ku[0] - s[0]) / d) * promien, s[1] + ((ku[1] - s[1]) / d) * promien];
+  };
   if (czyOkragly(a) && czyOkragly(b)) {
     const [s, t] = [srodekObiektu(a), srodekObiektu(b)];
-    return Math.max(0, Math.hypot(s[0] - t[0], s[1] - t[1]) - r(a) - r(b));
+    const d = odlegloscPunktow(s, t) - r(a) - r(b);
+    if (d <= 0) return { d: 0 };
+    return { d, punkty: { od: naOkregu(s, t, r(a)), do: naOkregu(t, s, r(b)) } };
   }
-  const kolo = (k: ObiektProstokatny, w: ObiektProstokatny) => {
+  const kolo = (k: ObiektProstokatny, w: ObiektProstokatny, odKola: boolean) => {
     const srodek = srodekObiektu(k);
     const rzut = rzutObiektu(w);
-    if (polozeniePunktu(srodek, rzut) !== 'na-zewnatrz') return 0;
-    return Math.max(0, odlegloscOdBrzegu(srodek, rzut) - r(k));
+    if (polozeniePunktu(srodek, rzut) !== 'na-zewnatrz') return { d: 0 };
+    const q = punktNaBrzegu(srodek, rzut);
+    const d = odlegloscPunktow(srodek, q) - r(k);
+    if (d <= 0) return { d: 0 };
+    const p = naOkregu(srodek, q, r(k));
+    return { d, punkty: odKola ? { od: p, do: q } : { od: q, do: p } };
   };
-  if (czyOkragly(a)) return kolo(a, b);
-  if (czyOkragly(b)) return kolo(b, a);
-  return odlegloscWielokatow(rzutObiektu(a), rzutObiektu(b));
+  if (czyOkragly(a)) return kolo(a, b, true);
+  if (czyOkragly(b)) return kolo(b, a, false);
+  const [ra, rb] = [rzutObiektu(a), rzutObiektu(b)];
+  const pa = ra[0] as Punkt;
+  const pb = rb[0] as Punkt;
+  if (polozeniePunktu(pa, rb) !== 'na-zewnatrz' || polozeniePunktu(pb, ra) !== 'na-zewnatrz') {
+    return { d: 0 };
+  }
+  const para = paraWielokatow(ra, rb);
+  return para.d <= 0 ? { d: 0 } : para;
+}
+
+/** Odległość między obiektami (mm) — {@link paraObiektow} bez punktów. */
+export const odlegloscObiektow = (a: ObiektProstokatny, b: ObiektProstokatny): number =>
+  paraObiektow(a, b).d;
+
+/**
+ * Ściana zwrócona do boku: normalna zewnętrzna ściany przeciwna do normalnej boku (do
+ * wnętrza działki) **i** bok leży przed ścianą — wektor od najbliższego punktu ściany do
+ * najbliższego punktu boku ma dodatni iloczyn z normalną ściany (ściana dotykająca boku —
+ * zawsze). Zwraca kąt ściany do boku (setne stopnia) i najbliższą parę, albo null.
+ */
+function scianaPrzedBokiem(
+  s: ScianaDomu,
+  granica: Projekt['site']['boundary'],
+  odc: [Punkt, Punkt],
+): (Para & { kat: number }) | null {
+  const [nx, ny] = normalnaDoWnetrza(granica, odc);
+  const iloczyn = s.normalna[0] * nx + s.normalna[1] * ny;
+  if (iloczyn > -TOLERANCJA_KIERUNKU) return null;
+  const para = paraOdcinkow(s.od, s.do, odc[0], odc[1]);
+  if (para.d > TOLERANCJA_OBLICZEN) {
+    const vx = para.punkty.do[0] - para.punkty.od[0];
+    const vy = para.punkty.do[1] - para.punkty.od[1];
+    const przed = (vx * s.normalna[0] + vy * s.normalna[1]) / para.d;
+    if (przed <= TOLERANCJA_KIERUNKU) return null;
+  }
+  return { ...para, kat: (Math.acos(Math.min(1, -iloczyn)) * 18_000) / Math.PI };
 }
 
 /**
@@ -199,75 +319,43 @@ function ocenSciany(projekt: Projekt, reguly: RegulaOceniana[]): Surowy[] {
   const granica = projekt.site.boundary;
   const wynik: Surowy[] = [];
   for (const b of projekt.objects.filter(jestBudynkiem)) {
-    const wysokosc = () => wysokoscCalkowita(b);
     for (const s of scianyDomu(b)) {
       let najgorszy: Surowy | null = null;
       for (const [bok, odc] of boki(granica).entries()) {
-        const [nx, ny] = normalnaDoWnetrza(granica, odc);
-        const iloczyn = s.normalna[0] * nx + s.normalna[1] * ny;
-        // Ściana zwrócona do boku: normalna zewnętrzna ściany przeciwna do normalnej boku.
-        if (iloczyn > -TOLERANCJA_OBLICZEN) continue;
-        const kat = (Math.acos(Math.min(1, -iloczyn)) * 18_000) / Math.PI;
-        const d = odlegloscOdcinkow(s.od, s.do, odc[0], odc[1]);
+        const przed = scianaPrzedBokiem(s, granica, odc);
+        if (!przed) continue;
+        const { d, kat, punkty } = przed;
         const dotyczy = (r: RegulaOceniana) =>
           pasujeTyp(r.regula, b) &&
           pasujeOtwory(r.regula, s) &&
           !(r.regula.warunki['pomin-bok-drogi'] === true && projekt.site.road?.edge === bok);
-        const element = s.id;
+        const wspolne = { obiektId: b.id, element: s.id, bok, punkty };
         const przy = przyGranicy.find(
           (r) => dotyczy(r) && d <= wymaganyProg(r, 'odleglosc-maks') + TOLERANCJA_OBLICZEN,
         );
         let kandydat: Surowy | null = null;
         if (przy) {
-          const limitH = prog(przy, 'wysokosc-maks');
-          const dl = wymaganyProg(przy, 'dlugosc-maks');
-          const zaDluga = ocenMax(s.dlugosc, dl) === 'nie-spelnia';
-          const zaWysoki = limitH !== undefined && ocenMax(wysokosc(), limitH) === 'nie-spelnia';
-          kandydat =
-            !zaDluga && zaWysoki
-              ? {
-                  obiektId: b.id,
-                  element,
-                  status: 'nie-spelnia',
-                  miara: 'wysokosc',
-                  porownanie: 'max',
-                  wartosc: wysokosc(),
-                  wymagane: limitH ?? null,
-                  bok,
-                  regula: przy,
-                }
-              : {
-                  obiektId: b.id,
-                  element,
-                  status: zaDluga ? 'nie-spelnia' : 'spelnia',
-                  miara: 'dlugosc',
-                  porownanie: 'max',
-                  wartosc: s.dlugosc,
-                  wymagane: dl,
-                  bok,
-                  regula: przy,
-                };
+          kandydat = ocenPrzyGranicy(przy, s, b, d, wspolne);
         } else {
           const wyjatek = nierownolegle.find((r) => {
             const maks = prog(r, 'kat-max');
             return (
               dotyczy(r) &&
-              kat >= wymaganyProg(r, 'kat-min') - TOLERANCJA_OBLICZEN &&
-              (maks === undefined || kat <= maks + TOLERANCJA_OBLICZEN)
+              kat >= wymaganyProg(r, 'kat-min') - TOLERANCJA_KATA &&
+              (maks === undefined || kat <= maks + TOLERANCJA_KATA)
             );
           });
           const regula = wyjatek ?? ogolne.find(dotyczy);
           if (regula) {
             const wymagane = wymaganyProg(regula, 'odleglosc');
             kandydat = {
-              obiektId: b.id,
-              element,
+              ...wspolne,
               status: ocenMin(d, wymagane),
               miara: 'odleglosc',
               porownanie: 'min',
               wartosc: d,
               wymagane,
-              bok,
+              progi: wyjatek ? ['odleglosc', 'kat-min', 'kat-max'] : ['odleglosc'],
               regula,
             };
           }
@@ -278,6 +366,50 @@ function ocenSciany(projekt: Projekt, reguly: RegulaOceniana[]): Surowy[] {
     }
   }
   return wynik;
+}
+
+/**
+ * Budynek przy granicy: limit długości ściany i wysokości. Ściana nie stoi bezpośrednio przy
+ * granicy (0 < d ≤ `odleglosc-maks`) — „spełnia” zamieniamy na „wymaga sprawdzenia”
+ * (założenie do potwierdzenia z tekstem jednolitym, ADR-031).
+ */
+function ocenPrzyGranicy(
+  r: RegulaOceniana,
+  s: ScianaDomu,
+  b: Budynek,
+  d: number,
+  wspolne: Pick<Surowy, 'obiektId' | 'element' | 'bok' | 'punkty'>,
+): Surowy {
+  const limitH = prog(r, 'wysokosc-maks');
+  const dl = wymaganyProg(r, 'dlugosc-maks');
+  const zaDluga = ocenMax(s.dlugosc, dl) === 'nie-spelnia';
+  const wysokosc = limitH === undefined ? 0 : wysokoscCalkowita(b);
+  const zaWysoki = limitH !== undefined && ocenMax(wysokosc, limitH) === 'nie-spelnia';
+  const odsunieta = d > TOLERANCJA_OBLICZEN;
+  const status = (zle: boolean): StatusOceny =>
+    zle ? 'nie-spelnia' : odsunieta ? 'wymaga-sprawdzenia' : 'spelnia';
+  if (!zaDluga && zaWysoki) {
+    return {
+      ...wspolne,
+      status: status(true),
+      miara: 'wysokosc',
+      porownanie: 'max',
+      wartosc: wysokosc,
+      wymagane: limitH as Mm,
+      progi: ['wysokosc-maks', 'odleglosc-maks'],
+      regula: r,
+    };
+  }
+  return {
+    ...wspolne,
+    status: status(zaDluga),
+    miara: 'dlugosc',
+    porownanie: 'max',
+    wartosc: s.dlugosc,
+    wymagane: dl,
+    progi: ['dlugosc-maks', 'odleglosc-maks'],
+    regula: r,
+  };
 }
 
 function odGranicyWielokata(
@@ -299,6 +431,8 @@ function odGranicyWielokata(
     wartosc: najblizszy.d,
     wymagane,
     bok: najblizszy.bok,
+    punkty: najblizszy.punkty,
+    progi: ['odleglosc'],
     regula: r,
   };
 }
@@ -349,10 +483,12 @@ function ocenObiektyOdGranicy(projekt: Projekt, r: RegulaOceniana): Surowy[] {
   return projekt.objects
     .filter((o) => pasujeObiekt(r.regula, o, 'typy', 'rodzaje'))
     .flatMap((o): Surowy[] => {
-      let najblizszy: { d: number; bok: number } | null = null;
+      let najblizszy: (Para & { bok: number }) | null = null;
       for (const { bok } of boki_) {
-        const d = odlegloscOdBoku(o, granica, bok)?.odleglosc ?? Infinity;
-        if (!najblizszy || d < najblizszy.d) najblizszy = { d, bok };
+        const p = odlegloscOdBoku(o, granica, bok);
+        if (p && (!najblizszy || p.odleglosc < najblizszy.d)) {
+          najblizszy = { d: p.odleglosc, bok, punkty: { od: p.naObiekcie, do: p.naBoku } };
+        }
       }
       if (!najblizszy) return [];
       return [
@@ -365,6 +501,8 @@ function ocenObiektyOdGranicy(projekt: Projekt, r: RegulaOceniana): Surowy[] {
           wartosc: najblizszy.d,
           wymagane,
           bok: najblizszy.bok,
+          punkty: najblizszy.punkty,
+          progi: ['odleglosc'],
           regula: r,
         },
       ];
@@ -375,19 +513,26 @@ function ocenObiektyOdObiektow(projekt: Projekt, r: RegulaOceniana): Surowy[] {
   const wymagane = wymaganyProg(r, 'odleglosc');
   const a = projekt.objects.filter((o) => pasujeObiekt(r.regula, o, 'typy-a', 'rodzaje-a'));
   const b = projekt.objects.filter((o) => pasujeObiekt(r.regula, o, 'typy-b', 'rodzaje-b'));
+  const ocenione = new Set<string>();
   const wynik: Surowy[] = [];
   for (const oa of a) {
     for (const ob of b) {
-      if (oa.id === ob.id) continue;
-      const d = odlegloscObiektow(oa, ob);
+      // Para liczona raz, także gdy typy A i B się pokrywają.
+      const klucz = oa.id < ob.id ? `${oa.id}\n${ob.id}` : `${ob.id}\n${oa.id}`;
+      if (oa.id === ob.id || ocenione.has(klucz)) continue;
+      ocenione.add(klucz);
+      const para = paraObiektow(oa, ob);
       wynik.push({
         obiektId: oa.id,
-        element: `od ${ob.id}`,
-        status: ocenMin(d, wymagane),
+        obiektDrugiId: ob.id,
+        element: null,
+        status: ocenMin(para.d, wymagane),
         miara: 'odleglosc',
         porownanie: 'min',
-        wartosc: d,
+        wartosc: para.d,
         wymagane,
+        ...(para.punkty && { punkty: para.punkty }),
+        progi: ['odleglosc'],
         regula: r,
       });
     }
@@ -404,12 +549,15 @@ function ocenDojazd(projekt: Projekt, r: RegulaOceniana): Surowy[] {
     miara: 'szerokosc',
     porownanie: 'min',
     wymagane,
+    progi: ['szerokosc'],
     regula: r,
   } as const;
-  if (podjazdy.length === 0) return [{ ...bez, status: 'brak-danych', wartosc: null }];
+  if (podjazdy.length === 0)
+    return [{ ...bez, progi: [...bez.progi], status: 'brak-danych', wartosc: null }];
   // Model nie wie, którędy biegnie dojazd — podajemy szerokość podjazdu do sprawdzenia.
   return podjazdy.map((o) => ({
     ...bez,
+    progi: [...bez.progi],
     obiektId: o.id,
     status: 'wymaga-sprawdzenia',
     wartosc: Math.min(...o.size),
@@ -427,6 +575,7 @@ function ocenLas(r: RegulaOceniana): Surowy[] {
       porownanie: 'min',
       wartosc: null,
       wymagane: wymaganyProg(r, 'odleglosc'),
+      progi: ['odleglosc'],
       regula: r,
     },
   ];
@@ -476,19 +625,23 @@ const OCENIACZE: Record<
   'odleglosc-od-lasu': (_, r) => ocenLas(r),
 };
 
-/** Próg, który nadpisanie złagodziło (odległość mniejsza / limit „-maks” większy). */
-function zlagodzony(r: RegulaOceniana): boolean {
-  for (const [nazwa, pierwotna] of r.nadpisane) {
-    const nowa = r.progi.get(nazwa) as Mm;
-    if (nazwa.endsWith('-maks') ? nowa > pierwotna : nowa < pierwotna) return true;
-  }
-  return false;
+/**
+ * Czy któryś z progów wyniku został nadpisany łagodniej niż w regule (kierunek z
+ * `KIERUNEK_PROGU`). Zaostrzenie nie ogranicza wyniku.
+ */
+function zlagodzony(s: Surowy): boolean {
+  return s.progi.some((nazwa) => {
+    const pierwotna = s.regula.nadpisane.get(nazwa);
+    if (pierwotna === undefined) return false;
+    const nowa = s.regula.progi.get(nazwa) as Mm;
+    return KIERUNEK_PROGU[nazwa] === 'max' ? nowa > pierwotna : nowa < pierwotna;
+  });
 }
 
 /**
  * Ocena projektu według reguł zestawu obowiązujących w dniu `dzien` (RRRR-MM-DD).
  * Reguła niezweryfikowana z tekstem jednolitym daje co najwyżej „wymaga sprawdzenia”;
- * tak samo próg złagodzony nadpisaniem z projektu.
+ * tak samo wynik, którego próg złagodzono nadpisaniem z projektu.
  */
 export function ocenProjekt(projekt: Projekt, zestaw: Zestaw, dzien: string): OcenaProjektu {
   const obowiazujace = regulyNaDzien(zestaw, dzien);
@@ -508,18 +661,12 @@ export function ocenProjekt(projekt: Projekt, zestaw: Zestaw, dzien: string): Oc
     : 'nadpisanie w projekcie';
   const wyniki = surowe.map((s): WynikOceny => {
     const { regula } = s.regula;
-    const ograniczony = regula.weryfikacja.status === 'niezweryfikowana' || zlagodzony(s.regula);
+    const ograniczony = regula.weryfikacja.status === 'niezweryfikowana' || zlagodzony(s);
     const status: StatusOceny =
       ograniczony && (s.status === 'spelnia' || s.status === 'nie-spelnia')
         ? 'wymaga-sprawdzenia'
         : s.status;
-    const nazwaProgu =
-      s.miara === 'odleglosc'
-        ? 'odleglosc'
-        : s.miara === 'szerokosc'
-          ? 'szerokosc'
-          : `${s.miara}-maks`;
-    const pierwotna = s.regula.nadpisane.get(nazwaProgu);
+    const pierwotna = s.regula.nadpisane.get(s.progi[0] as string);
     const wartosc =
       s.wartosc === null
         ? null
@@ -530,6 +677,7 @@ export function ocenProjekt(projekt: Projekt, zestaw: Zestaw, dzien: string): Oc
       regulaId: regula.id,
       rodzaj: regula.rodzaj,
       obiektId: s.obiektId,
+      ...(s.obiektDrugiId !== undefined && { obiektDrugiId: s.obiektDrugiId }),
       element: s.element,
       status,
       waga: regula.waga,
@@ -538,6 +686,7 @@ export function ocenProjekt(projekt: Projekt, zestaw: Zestaw, dzien: string): Oc
       wartosc,
       wymagane: s.wymagane,
       ...(s.bok !== undefined && { bok: s.bok }),
+      ...(s.punkty && { punkty: s.punkty }),
       podstawa: {
         opis: opisPodstawy(regula),
         cytat: regula.cytat,

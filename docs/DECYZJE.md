@@ -1640,17 +1640,18 @@ Odrzucone: ułamki w danych; linie jako odcinki we współrzędnych; osobna licz
   `obiekt-od-obiektu` (`typy-a/b`), `szerokosc-dojazdu` (zawsze „wymaga sprawdzenia” — model
   nie zna dojazdu; bez podjazdu „brak danych”), `odleglosc-od-lasu` („brak danych” do czasu
   warstwy lasu). Warunek `pomin-bok-drogi` dla reguł „od granicy”.
-- **Ściany:** oceniamy pary (ściana, bok granicy), w których ściana jest zwrócona do boku
-  (normalne przeciwne); pierwszeństwo: przy granicy (d ≤ `odleglosc-maks`) → nierównoległa
-  (kąt ściany do boku w zakresie) → ogólna; wynik ściany = najgorszy z boków. **Semantyka
-  wyjątków do potwierdzenia z tekstem jednolitym** przy wpisywaniu danych.
-- **Wynik:** reguła, obiekt, element (`dom-1/3`, `…/okap`, `…/okno-dachowe/id`, `od <id>`),
-  status (spełnia / nie spełnia / wymaga sprawdzenia / brak danych), waga, miara i kierunek
-  porównania, wartość (odległość w dół — `odlegloscDoPokazania`; długość/wysokość w górę),
-  wymagane, bok, podstawa (`opisPodstawy`, cytat, akt), wersja zestawu i stan prawny.
-- **Status ograniczony:** reguła niezweryfikowana albo próg złagodzony nadpisaniem → spełnia /
-  nie spełnia zamieniamy na „wymaga sprawdzenia”.
-- **Nadpisania:** istniejące `site.rules.overrides`, klucz `<klucz reguły>/<próg>` → mm;
-  źródło = MPZP/WZ projektu (`rules.local`), inaczej „nadpisanie w projekcie”; błędne klucze
-  zgłaszane w `bledyNadpisan`. `ocenProjekt(projekt, zestaw, dzień)` bierze reguły
-  obowiązujące w dniu; pusty zestaw → `liczbaRegul` 0 i `zestaw.kompletny` false.
+- **Ściany:** para (ściana, bok) liczy się, gdy normalne są przeciwne **i** bok leży przed
+  ścianą (wektor najbliższej pary ma dodatni iloczyn z normalną ściany; styk — zawsze).
+  Pierwszeństwo: przy granicy (d ≤ `odleglosc-maks`) → nierównoległa → ogólna. Wynik ściany =
+  najgorszy status; remis — ta sama miara, mniejszy zapas (min: w − p, max: p − w). Założenie:
+  ściana przy granicy, ale nie bezpośrednio (d > 0) — „spełnia” → „wymaga sprawdzenia”.
+  **Semantyka wyjątków do potwierdzenia z tekstem jednolitym.**
+- **Wynik:** reguła, obiekt, `obiektDrugiId`, element (`dom-1/3`, `…/okap`, `…/okno-dachowe/id`),
+  status, waga, miara i porównanie, wartość (odległość w dół — `odlegloscDoPokazania`;
+  długość/wysokość w górę), wymagane, bok, `punkty` {od, do} (mm, działka — wymiar w E4-07),
+  podstawa (`opisPodstawy`, cytat, akt), wersja zestawu i stan prawny.
+- **Status ograniczony:** reguła niezweryfikowana → „wymaga sprawdzenia”; nadpisanie tylko
+  wtedy, gdy złagodzono próg, od którego zależy ten wynik (kierunek: `KIERUNEK_PROGU`);
+  zaostrzenie nie ogranicza.
+- **Nadpisania:** `site.rules.overrides`, `<klucz reguły>/<próg>` → mm; źródło = MPZP/WZ projektu;
+  błędne klucze w `bledyNadpisan`. Pusty zestaw → `liczbaRegul` 0, `kompletny` false.
