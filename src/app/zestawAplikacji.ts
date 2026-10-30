@@ -5,13 +5,7 @@ import { wczytajListe, type ListaKontrolna } from '@/reguly/listaKontrolna';
 import { wczytajZestaw } from '@/reguly/zestaw';
 import type { Zestaw } from '@/reguly/schemat';
 
-/** Dzień oceny (RRRR-MM-DD, czas lokalny). */
-export function dzisiaj(): string {
-  const d = new Date();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const dz = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${m}-${dz}`;
-}
+export { dzisiaj } from './dzien';
 
 function wczytaj(surowe: unknown): Zestaw | null {
   const w = wczytajZestaw(surowe);

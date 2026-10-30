@@ -53,12 +53,13 @@ import type { TypObiektu } from '@/projekt/obiekty';
 import type { Punkt } from '@/geometria/odcinki';
 import { operacjaDodajOtwor, type RodzajOtworu } from '@/projekt/otwory';
 import { jestBudynkiem } from '@/projekt/obiekty';
-import { ocenProjekt } from '@/reguly/ocena';
-import { szerokosciStref } from '@/widok2d/zgodnosc';
+import type { OcenaProjektu } from '@/reguly/ocena';
+import type * as SilnikOceny_ from './ocenaApp';
+
+type SilnikOceny = typeof SilnikOceny_;
 import { utworzMagazynOceny } from './ocenaNaZywo';
-import { PanelZgodnosci } from './PanelZgodnosci';
-import { PanelListyKontrolnej } from './Procedury';
-import { dzisiaj, zestawAplikacji } from './zestawAplikacji';
+import { Doczytywane, useGotowe, PanelListyKontrolnej, PanelZgodnosci } from './Leniwe';
+import { dzisiaj } from './dzien';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
 interface Komunikat {
@@ -200,24 +201,43 @@ export function App({
 }) {
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
-  const zestaw = useMemo(() => zestawAplikacji(), []);
+  // Silnik oceny i zestaw przepisów doczytują się po pierwszym rysunku; strefy pojawiają się potem.
+  const [silnik, ustawSilnik] = useState<SilnikOceny | null>(null);
+  const doczytaj = useGotowe();
+  useEffect(() => {
+    if (!doczytaj) return;
+    let zywy = true;
+    void import('./ocenaApp').then((m) => zywy && ustawSilnik(m));
+    return () => {
+      zywy = false;
+    };
+  }, [doczytaj]);
+  const zestaw = useMemo(() => silnik?.zestawAplikacji() ?? null, [silnik]);
   const [dzien, ustawDzien] = useState(dzisiaj);
   useEffect(() => {
     // Dzień oceny odświeżany raz na minutę (aplikacja może działać przez północ).
     const t = setInterval(() => ustawDzien(dzisiaj()), 60_000);
     return () => clearInterval(t);
   }, []);
-  const szerokosci = useMemo(() => szerokosciStref(zestaw, dzien), [zestaw, dzien]);
+  const szerokosci = useMemo(
+    () => (silnik && zestaw ? silnik.szerokosciStref(zestaw, dzien) : []),
+    [silnik, zestaw, dzien],
+  );
   // Ocena zatwierdzonego projektu — raz na referencję projektu (projekt jest niezmienny).
-  const ocena = useMemo(() => ocenProjekt(projekt, zestaw, dzien), [projekt, zestaw, dzien]);
+  const ocena = useMemo<OcenaProjektu | null>(
+    () => (silnik && zestaw ? silnik.ocenProjekt(projekt, zestaw, dzien) : null),
+    [silnik, projekt, zestaw, dzien],
+  );
   const oceniaj = useCallback(
-    (objects: readonly Obiekt[]) =>
-      ocenProjekt({ ...projekt, objects: [...objects] }, zestaw, dzien),
-    [projekt, zestaw, dzien],
+    (objects: readonly Obiekt[]) => {
+      if (!silnik || !zestaw) throw new Error('Silnik oceny nie jest jeszcze wczytany.');
+      return silnik.ocenProjekt({ ...projekt, objects: [...objects] }, zestaw, dzien);
+    },
+    [silnik, projekt, zestaw, dzien],
   );
   const [magazynOceny] = useState(utworzMagazynOceny);
   const zgodnosc = useMemo(
-    () => ({ szerokosci, ocena, oceniaj, naPodglad: magazynOceny.ustaw }),
+    () => (ocena ? { szerokosci, ocena, oceniaj, naPodglad: magazynOceny.ustaw } : undefined),
     [szerokosci, ocena, oceniaj, magazynOceny],
   );
   const moznaCofnac = useProjekt((s) => s.historia.cofnij.length > 0);
@@ -856,9 +876,21 @@ export function App({
               />
             )}
 
-            {!rysowanie && <PanelZgodnosci ocena={ocena} magazyn={magazynOceny} />}
+            {!rysowanie && (
+              <Doczytywane opis="zgodność z przepisami">
+                {ocena ? (
+                  <PanelZgodnosci ocena={ocena} magazyn={magazynOceny} />
+                ) : (
+                  <p className="mb-3 text-sm text-stone-500">Ładowanie: zgodność z przepisami…</p>
+                )}
+              </Doczytywane>
+            )}
 
-            {!rysowanie && <PanelListyKontrolnej obiekty={projekt.objects} />}
+            {!rysowanie && (
+              <Doczytywane opis="lista kontrolna">
+                <PanelListyKontrolnej obiekty={projekt.objects} />
+              </Doczytywane>
+            )}
 
             <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
               <h2 className="mb-2 font-semibold">Projekt</h2>

@@ -39,21 +39,22 @@ sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 
 ## Otwarte sprawy
 
-| Sprawa                                                                                                                   | Kto                                 | Blokuje                                  |
-| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ---------------------------------------- |
-| Podłączyć Vercel (lub Netlify) do repozytorium                                                                           | właściciel                          | bramkę etapu 0                           |
-| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                    | właściciel                          | bramkę etapu 0                           |
-| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                               | tester                              | —                                        |
-| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                            | inzynier-3d                         | —                                        |
-| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                  | inzynier-geometrii                  | —                                        |
-| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                 | inzynier-interfejsu                 | —                                        |
-| Dostęp do `uldk.gugik.gov.pl`, `api.sejm.gov.pl`, `isap.sejm.gov.pl` (polityka sieci środowiska) albo wklejone teksty WT | właściciel                          | E4-01…E4-03 na żywo, E4-05, E4-06, E4-09 |
-| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                             | inzynier-regul + przegląd człowieka | bramkę etapu 4                           |
-| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                   | inzynier-geometrii                  | —                                        |
-| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                   | inzynier-interfejsu                 | —                                        |
-| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                  | inzynier-regul                      | —                                        |
-| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła  | inzynier-geometrii                  | —                                        |
-| Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                     | właściciel                          | E3-05, bramkę etapu 3                    |
+| Sprawa                                                                                                                                                                        | Kto                                 | Blokuje                                  |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------- |
+| Podłączyć Vercel (lub Netlify) do repozytorium                                                                                                                                | właściciel                          | bramkę etapu 0                           |
+| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                                                                         | właściciel                          | bramkę etapu 0                           |
+| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                                                                                    | tester                              | —                                        |
+| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                                                                                 | inzynier-3d                         | —                                        |
+| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                                                                       | inzynier-geometrii                  | —                                        |
+| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                                                                      | inzynier-interfejsu                 | —                                        |
+| Dostęp do `uldk.gugik.gov.pl`, `api.sejm.gov.pl`, `isap.sejm.gov.pl` (polityka sieci środowiska) albo wklejone teksty WT                                                      | właściciel                          | E4-01…E4-03 na żywo, E4-05, E4-06, E4-09 |
+| Budżet JS startowego: 511 kB z 520 kB (po etapie 4) — każda nowa sekcja w starcie ładowana na żądanie; ewentualnie PanelPlanuMiejscowego odroczony z zarezerwowaną wysokością | inzynier-interfejsu                 | —                                        |
+| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                                                                                  | inzynier-regul + przegląd człowieka | bramkę etapu 4                           |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                                                                        | inzynier-geometrii                  | —                                        |
+| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                                                                        | inzynier-interfejsu                 | —                                        |
+| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                                                                       | inzynier-regul                      | —                                        |
+| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła                                                       | inzynier-geometrii                  | —                                        |
+| Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                                                                          | właściciel                          | E3-05, bramkę etapu 3                    |
 
 ## Wpisy
 
