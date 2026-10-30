@@ -74,8 +74,13 @@ export function obrysSamochodu(rozmiar: readonly [Mm, Mm]): [Punkt, Punkt, Punkt
  * boku nadwozia (brak ścian współpłaszczyznowych).
  */
 export function dodajSamochod(bld: BudowniczySiatki, rozmiar: readonly [Mm, Mm], z0: Mm): void {
-  const { dlugosc: L, szerokosc: W, wysokosc: H } = WYMIARY_SAMOCHODU;
-  const { wzdluzX, u0, v0 } = ustawienieSamochodu(rozmiar);
+  const H = WYMIARY_SAMOCHODU.wysokosc;
+  const { wzdluzX } = ustawienieSamochodu(rozmiar);
+  // Nadwozie z obrysu (jedno źródło prostokąta): początek (u0, v0) i wymiary L × W w osiach auta.
+  const [o00, oL0, , o0W] = obrysSamochodu(rozmiar);
+  const [u0, v0] = wzdluzX ? [o00[0], o00[1]] : [o00[1], o00[0]];
+  const L = wzdluzX ? oL0[0] - o00[0] : oL0[1] - o00[1];
+  const W = wzdluzX ? o0W[1] - o00[1] : o0W[0] - o00[0];
   // (u, v, h) w układzie auta → układ lokalny obiektu; zamiana osi jest odbiciem, ale
   // kierunek przodu trójkąta wyznacza normalna, którą przekształcamy tak samo.
   const punkt = (u: number, v: number, h: number): V3 =>

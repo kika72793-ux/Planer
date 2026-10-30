@@ -15,7 +15,9 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   `Kamera` (OrbitControls, „Dopasuj widok”, powrót ze spaceru), `Spacer` (pętla pieszego,
   zdarzenia, nakładka dotyku), `Swiatla`, `HakTestowy`.
 - `frameloop="demand"`: rysowanie tylko po zmianie projektu, ruchu kamery i rozmiaru.
-- Brak WebGL i utrata kontekstu pokazują komunikat; rzut 2D działa dalej.
+- Brak WebGL i utrata kontekstu pokazują komunikat; rzut 2D działa dalej. Ponowny montaż
+  `Canvas` („Odśwież widok 3D”, „Spróbuj ponownie”) kończy spacer; po spacerze fokus wraca na
+  przycisk „Spacer”.
 - **Hak testowy** `window.__scena` (tylko build `--mode e2e`, tylko odczyt): `klatki` (ostatnie
   20: `numer`, `czas`, `obiekty` — prostopadłościany `{min,max}` w metrach w układzie sceny),
   `teren` (wierzchołki działki `[x, y]` w m względem środka), `srodek` (mm), `kamera`
@@ -100,15 +102,16 @@ sceny (`SterowanieSpaceru`), nie projektu, historii ani `localStorage`.
 
 - **Przeszkody** (`przeszkody.ts`, `przeszkodySpaceru(projekt) → Przeszkoda[]` w mm, układ
   działki): z tych samych funkcji co modele — `scianyModelu` / `otworyPrzelotowe`
-  (`budynki.ts`), `slupyZadaszenia` + `rogiSlupaZadaszenia`, `elementyOgrodzenia` + `rogiSlupka`
-  - `plyta`, `obrysSamochodu` (`samochod.ts`), `pienDrzewa`, `wysokoscNawierzchni`. Ściana to
-    czworokąty [zewn. s0…s1] × [wewn. t0…t1] pocięte **między drzwiami przechodnimi** (`door`,
-    dół ≤ 200 mm, góra ≥ 1750 mm, szczelina `bi − ai` > 500 mm = 2 × promień). Okno — nigdy.
-    Drzwi pominięte w 3D (narożny klin) i wąskie skrzydło (bryła pełna) to ściana pełna. Wnętrze
-    budynku jest wolne. Dalej: słupy wiat i altan (dach nad głową nie koliduje), słupki, przęsła
-    i zamknięte skrzydła bram, pnie, auto (miejsce postojowe, wiata z `parking`), taras o wierzchu
-  > 200 mm, studnia, boki granicy jako odcinki. Nie: krzew, korona, szambo, podjazd, płyta
-  > miejsca postojowego. Reguła: przeszkoda ⇔ wierzch modelu > `PROG_STOPNIA` (200 mm).
+  (`budynki.ts`), `slupyZadaszenia` + `rogiSlupaZadaszenia`, `elementyOgrodzenia` + `rogiSlupka` i
+  `plyta`, `obrysSamochodu` (`samochod.ts`), `pienDrzewa`, `wysokoscNawierzchni`. Ściana to
+  czworokąty [zewn. s0…s1] × [wewn. t0…t1] pocięte **między drzwiami przechodnimi** (`door`,
+  dół ≤ 200 mm, góra ≥ 1750 mm, szczelina `bi − ai` > 500 mm = 2 × promień). Okno — nigdy.
+  Drzwi pominięte w 3D (narożny klin) i wąskie skrzydło (bryła pełna) to ściana pełna. Wnętrze
+  budynku jest wolne. Dalej: słupy wiat i altan (dach nad głową nie koliduje), słupki, przęsła
+  i zamknięte skrzydła bram, pnie, auto (miejsce postojowe, wiata z `parking`), taras o wierzchu
+  wyższym niż 200 mm, ogrodzenie wyższe niż 200 mm, studnia, boki granicy jako odcinki. Nie:
+  krzew, korona, szambo, podjazd, płyta miejsca postojowego. Reguła: przeszkoda, gdy wierzch
+  modelu jest wyżej niż `PROG_STOPNIA` (200 mm).
 - **Pieszy** (`spacer.ts`): koło `PROMIEN_PIESZEGO` 250 mm, oczy `WYSOKOSC_OCZU` 1650 mm.
   `krokPieszego(stan, wejscie, indeks, dt)` — chód 1400 / bieg (Shift) 3000 mm/s, obrót
   strzałkami 90°/s (`obrot` > 0 — w lewo), ruch po skosie normalizowany, ślizg przez
@@ -119,9 +122,10 @@ sceny (`SterowanieSpaceru`), nie projektu, historii ani `localStorage`.
   najbliższa lokalnemu −y), środek boku odsunięty o 1500 mm do wnętrza, patrzy do wnętrza.
   Zajęte → odsunięcia 1500, 3000, 6000, 10 000 mm (pętla zewnętrzna) × położenia t = 0,5; 0,4;
   0,6; … (wewnętrzna), potem siatka 500 mm najbliższa środka boku; brak miejsca → `Wynik` z błędem.
-  `wyprowadzZPrzeszkody` — po zmianie projektu: najbliższy wolny punkt w pierścieniach 250 mm
+  Punkt wewnątrz obrysu domu, garażu lub budynku gospodarczego (`obrysyBudynkow`) odpada.
+  `wyprowadzZPrzeszkody` — po zmianie projektu: najbliższy wolny punkt poza budynkami w pierścieniach 250 mm
   do 5 m, inaczej start, inaczej wyjście ze spaceru z komunikatem.
-- **Tryby** (`Scena3D.tsx`): przycisk „Spacer” (`aria-pressed="false"`) → „Zakończ spacer”;
+- **Tryby** (`Scena3D.tsx`): przycisk „Spacer” → „Zakończ spacer”;
   „Dopasuj widok” ukryty w spacerze. Wejście zapamiętuje pozę orbity (`Kamera` → `rejestruj`),
   odmontowuje `OrbitControls`, ustawia `role="application"` i fokus na kontenerze; wyjście
   odtwarza pozę (nie dopasowanie). `widoczny=false`, nowy plik (`kluczDopasowania`) i brak

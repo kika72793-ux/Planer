@@ -51,7 +51,7 @@ function czyBladWebGL(blad: unknown): boolean {
 
 /** Łapie błędy sceny: osobny komunikat dla braku WebGL i dla innych błędów (z ponowieniem). */
 class GranicaSceny extends Component<
-  { children: ReactNode },
+  { children: ReactNode; naPonowienie: () => void },
   { blad: unknown; jest: boolean; proba: number }
 > {
   override state = { blad: null as unknown, jest: false, proba: 0 };
@@ -73,7 +73,10 @@ class GranicaSceny extends Component<
         dzialanie={
           <button
             type="button"
-            onClick={() => this.setState((s) => ({ blad: null, jest: false, proba: s.proba + 1 }))}
+            onClick={() => {
+              this.props.naPonowienie();
+              this.setState((s) => ({ blad: null, jest: false, proba: s.proba + 1 }));
+            }}
             className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100"
           >
             Spróbuj ponownie
@@ -135,7 +138,10 @@ export default function Scena3D({
   const [start, ustawStart] = useState<StanPieszego | null>(null);
   const [komunikat, ustawKomunikat] = useState('');
   const tryb = start ? 'spacer' : 'orbita';
+  const indeks = useMemo(() => indeksSpaceru(projekt), [projekt]);
   const kontener = useRef<HTMLDivElement>(null);
+  const przyciskSpaceru = useRef<HTMLButtonElement>(null);
+  const bylSpacer = useRef(false);
   const uchwytKamery = useRef<UchwytKamery | null>(null);
   const [sterowanie] = useState(() => new SterowanieSpaceru());
   const rejestrujKamere = useCallback((u: UchwytKamery | null) => {
@@ -148,7 +154,7 @@ export default function Scena3D({
     ustawKomunikat(tresc);
   }, []);
   const rozpocznij = () => {
-    const wynik = startPieszego(projekt, indeksSpaceru(projekt));
+    const wynik = startPieszego(projekt, indeks);
     if (!wynik.ok) {
       ustawKomunikat(wynik.blad);
       return;
@@ -167,6 +173,11 @@ export default function Scena3D({
       ustawKomunikat('');
     }
   }
+  // Po spacerze fokus wraca na przycisk „Spacer” (kontener spaceru traci `tabIndex`).
+  useEffect(() => {
+    if (bylSpacer.current && tryb === 'orbita') przyciskSpaceru.current?.focus();
+    bylSpacer.current = tryb === 'spacer';
+  }, [tryb]);
   const zdarzenia = useZdarzeniaSpaceru({
     aktywny: tryb === 'spacer',
     kontener,
@@ -176,7 +187,7 @@ export default function Scena3D({
   });
 
   return (
-    <GranicaSceny>
+    <GranicaSceny naPonowienie={zakoncz}>
       <div
         ref={kontener}
         role={tryb === 'spacer' ? 'application' : 'region'}
@@ -214,6 +225,7 @@ export default function Scena3D({
           {start && (
             <PetlaSpaceru
               projekt={projekt}
+              indeks={indeks}
               start={start}
               srodek={model.srodek}
               sterowanie={sterowanie}
@@ -235,27 +247,34 @@ export default function Scena3D({
             </button>
           )}
           {tryb === 'orbita' ? (
-            <button type="button" aria-pressed="false" onClick={rozpocznij} className={PRZYCISK}>
+            <button ref={przyciskSpaceru} type="button" onClick={rozpocznij} className={PRZYCISK}>
               Spacer
             </button>
           ) : (
-            <button type="button" onClick={() => zakoncz()} className={PRZYCISK}>
+            <button
+              ref={przyciskSpaceru}
+              type="button"
+              onClick={() => zakoncz()}
+              className={PRZYCISK}
+            >
               Zakończ spacer
             </button>
           )}
         </div>
-        {komunikat && (
-          // Element pojawia się razem z treścią (poza spacerem nie ma drugiego `role="status"`
-          // na stronie — istniejące testy szukają jednego w `main`).
-          <div
-            role="status"
-            aria-live="polite"
-            data-testid="scena-3d-status"
-            className="pointer-events-none absolute top-2 left-2 z-20 max-w-[60%] rounded bg-stone-900/70 px-3 py-1.5 text-sm text-white"
-          >
-            {komunikat}
-          </div>
-        )}
+        {/* Strefa komunikatów jest w DOM zawsze (czytniki odczytują zmianę treści); bez `role`,
+            bo istniejące testy szukają jednego `role="status"` w `main`. */}
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="scena-3d-status"
+          className={
+            komunikat
+              ? 'pointer-events-none absolute top-2 left-2 z-20 max-w-[60%] rounded bg-stone-900/70 px-3 py-1.5 text-sm text-white'
+              : 'sr-only'
+          }
+        >
+          {komunikat}
+        </div>
         {tryb === 'spacer' && dotyk && <NakladkaDotyku sterowanie={sterowanie} />}
         {utracony && (
           <Komunikat
@@ -264,6 +283,8 @@ export default function Scena3D({
               <button
                 type="button"
                 onClick={() => {
+                  // Nowy `Canvas` zaczyna od orbity: kończymy spacer (ADR-024).
+                  zakoncz();
                   ustawUtracony(false);
                   ustawProbe((n) => n + 1);
                 }}

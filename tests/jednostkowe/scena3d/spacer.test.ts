@@ -152,6 +152,28 @@ describe('startPieszego', () => {
     expect(w.wartosc.odchylenie).toBeCloseTo(Math.PI);
   });
 
+  it('garaż 1 m od boku drogi: start poza budynkiem', () => {
+    const garaz = obiekt({
+      ...obiektDomyslny('garage', 'g1', [7400, 1000]),
+      size: [6000, 6000],
+      rot: 0,
+    });
+    const p = projektZ([garaz]);
+    const w = start(p);
+    if (!w.ok) throw new Error('start');
+    const [x, y] = w.wartosc.pozycja;
+    const wBudynku = x > 7400 && x < 13400 && y > 1000 && y < 7000;
+    expect(wBudynku).toBe(false);
+    expect(y).toBeGreaterThan(0);
+    // Po zmianie projektu pieszy z wnętrza zajętej przeszkody ląduje poza budynkiem.
+    const wyprowadzony = wyprowadzZPrzeszkody(
+      stan(0, 0),
+      projektZ([garaz, { ...garaz, id: 'g2' }]),
+      indeksSpaceru(p),
+    );
+    expect(wyprowadzony.ok).toBe(true);
+  });
+
   it('zajęty środek → następny kandydat na tym samym odsunięciu', () => {
     const drzewo = obiekt({ ...obiektDomyslny('tree', 't', [8900, 0]), size: [3000, 3000] });
     const w = start(projektZ([drzewo]));
@@ -165,7 +187,8 @@ describe('startPieszego', () => {
     const dom = domZ([], { pos: [0, 900], size: [20800, 4000] });
     const w = start(projektZ([dom]));
     if (!w.ok) throw new Error('start');
-    expect(w.wartosc.pozycja[1]).toBe(3000);
+    // 1500 i 3000 leżą we wnętrzu domu (y 900–4900) — wnętrze budynku odpada (ADR-024, poprawka E3-04).
+    expect(w.wartosc.pozycja[1]).toBe(6000);
     // Siatka: pojedynczy wolny punkt w kominie bez wolnych kandydatów z listy.
     const male = projektZ([], {
       boundary: [

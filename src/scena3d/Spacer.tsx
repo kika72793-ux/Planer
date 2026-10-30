@@ -3,13 +3,13 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
-  useMemo,
   useRef,
   type KeyboardEvent,
   type PointerEvent,
   type RefObject,
 } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import type { IndeksPrzeszkod } from '@/geometria/kolizje';
 import type { Punkt } from '@/geometria/odcinki';
 import type { Projekt } from '@/projekt/schemat';
 import { JoystickWirtualny } from '@/ui/JoystickWirtualny';
@@ -18,7 +18,6 @@ import {
   CZULOSC_DOTYKU,
   CZULOSC_MYSZY,
   czyJestWejscie,
-  indeksSpaceru,
   KODY_KLAWISZY_SPACERU,
   kameraPieszego,
   KROK_SYMULACJI,
@@ -48,19 +47,21 @@ export const KOMUNIKAT_ODBLOKOWANY = 'Kliknij scenę, aby rozglądać się mysz�
 /** Pętla spaceru wewnątrz `Canvas`. */
 export function PetlaSpaceru({
   projekt,
+  indeks,
   start,
   srodek,
   sterowanie,
   naKoniec,
 }: {
   projekt: Projekt;
+  /** Indeks przeszkód tego projektu (jeden na całą scenę, budowany w `Scena3D`). */
+  indeks: IndeksPrzeszkod;
   start: StanPieszego;
   srodek: Punkt;
   sterowanie: SterowanieSpaceru;
   /** Spacer nie może trwać dalej (np. po zmianie projektu nie ma wolnego miejsca). */
   naKoniec: (komunikat: string) => void;
 }) {
-  const indeks = useMemo(() => indeksSpaceru(projekt), [projekt]);
   const kamera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
   const akumulator = useRef(0);
@@ -133,6 +134,7 @@ export function PetlaSpaceru({
 
 /** Prośba o Pointer Lock; brak wsparcia albo odmowa — zostaje przeciąganie. */
 function poprosOBlokade(el: HTMLElement): void {
+  if (document.pointerLockElement === el) return;
   try {
     const wynik: unknown = el.requestPointerLock?.();
     if (wynik instanceof Promise) wynik.catch(() => undefined);
@@ -169,7 +171,8 @@ export function useZdarzeniaSpaceru({
     const el = kontener.current;
     el?.focus();
     const przyZmianieBlokady = () => {
-      if (document.pointerLockElement !== el) komunikat(KOMUNIKAT_ODBLOKOWANY);
+      // Przechwycenie kursora przywraca podpowiedź klawiatury, zwolnienie — „Kliknij scenę…”.
+      komunikat(document.pointerLockElement === el ? KOMUNIKAT_KLAWIATURA : KOMUNIKAT_ODBLOKOWANY);
     };
     const przyUkryciu = () => {
       if (document.visibilityState === 'hidden') zwolnijKlawisze();

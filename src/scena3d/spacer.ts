@@ -3,8 +3,8 @@ import type { Punkt } from '@/geometria/odcinki';
 import { obwiednia, orientacja, polozeniePunktu } from '@/geometria/wielokat';
 import type { Projekt } from '@/projekt/schemat';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
-import { PROMIEN_PIESZEGO, przeszkodySpaceru, WYSOKOSC_OCZU } from './przeszkody';
-import { mmNaScene, punktNaScene } from './uklad';
+import { obrysyBudynkow, PROMIEN_PIESZEGO, przeszkodySpaceru, WYSOKOSC_OCZU } from './przeszkody';
+import { punktNaScene } from './uklad';
 
 /**
  * Pieszy w scenie (ADR-024): stan, krok symulacji i start. Czyste (bez Reacta i WebGL).
@@ -126,23 +126,34 @@ export interface KameraPieszego {
 /** Kamera pieszego: oczy na wysokości `WYSOKOSC_OCZU`, cel 1 m przed nimi (metry przez `uklad`). */
 export function kameraPieszego(stan: StanPieszego, srodek: Punkt): KameraPieszego {
   const pozycja = punktNaScene(stan.pozycja, srodek, WYSOKOSC_OCZU);
-  const d = mmNaScene(ODLEGLOSC_CELU);
-  const poziomo = Math.cos(stan.pochylenie) * d;
-  return {
-    pozycja,
-    cel: [
-      pozycja[0] + Math.cos(stan.odchylenie) * poziomo,
-      pozycja[1] + Math.sin(stan.pochylenie) * d,
-      pozycja[2] - Math.sin(stan.odchylenie) * poziomo,
+  // Cel liczony w mm w układzie działki, do sceny dopiero przez `punktNaScene`.
+  const poziomo = Math.cos(stan.pochylenie) * ODLEGLOSC_CELU;
+  const cel = punktNaScene(
+    [
+      stan.pozycja[0] + Math.cos(stan.odchylenie) * poziomo,
+      stan.pozycja[1] + Math.sin(stan.odchylenie) * poziomo,
     ],
-  };
+    srodek,
+    WYSOKOSC_OCZU + Math.sin(stan.pochylenie) * ODLEGLOSC_CELU,
+  );
+  return { pozycja, cel };
 }
 
-/** Punkt leży na działce (wewnątrz granicy) i jest wolny z zapasem. */
-function czyMiejsce(projekt: Projekt, indeks: IndeksPrzeszkod, p: Punkt, zapas: number): boolean {
+/**
+ * Punkt leży na działce (wewnątrz granicy), jest wolny z zapasem i nie leży we wnętrzu
+ * (ani na krawędzi) żadnego z `obrysow` budynków — start nie wypada w domu.
+ */
+function czyMiejsce(
+  projekt: Projekt,
+  indeks: IndeksPrzeszkod,
+  p: Punkt,
+  zapas: number,
+  obrysy: readonly Punkt[][] = [],
+): boolean {
   return (
     polozeniePunktu(p, projekt.site.boundary as readonly Punkt[]) === 'wewnatrz' &&
-    czyWolne(indeks, p, PROMIEN_PIESZEGO + zapas)
+    czyWolne(indeks, p, PROMIEN_PIESZEGO + zapas) &&
+    obrysy.every((o) => polozeniePunktu(p, o) === 'na-zewnatrz')
   );
 }
 
@@ -155,6 +166,7 @@ function czyMiejsce(projekt: Projekt, indeks: IndeksPrzeszkod, p: Punkt, zapas: 
  */
 export function startPieszego(projekt: Projekt, indeks: IndeksPrzeszkod): Wynik<StanPieszego> {
   const granica = projekt.site.boundary as readonly Punkt[];
+  const obrysy = obrysyBudynkow(projekt);
   const znak = orientacja(granica) === 'zgodnie' ? -1 : 1;
   // Zewnętrzna normalna boku (a → b) przy obiegu przeciwnym do zegara: (dy, −dx).
   const normalna = (k: number): Punkt => {
@@ -186,7 +198,7 @@ export function startPieszego(projekt: Projekt, indeks: IndeksPrzeszkod): Wynik<
   for (const odsuniecie of ODSUNIECIA_ZAPASOWE) {
     for (const t of POLOZENIA_NA_BOKU) {
       const p = punktNaBoku(t, odsuniecie);
-      if (czyMiejsce(projekt, indeks, p, ZAPAS_STARTU)) return sukces(stan(p));
+      if (czyMiejsce(projekt, indeks, p, ZAPAS_STARTU, obrysy)) return sukces(stan(p));
     }
   }
   const srodekBoku = punktNaBoku(0.5, 0);
@@ -196,7 +208,7 @@ export function startPieszego(projekt: Projekt, indeks: IndeksPrzeszkod): Wynik<
   for (let x = min[0]; x <= max[0]; x += SIATKA_STARTU) {
     for (let y = min[1]; y <= max[1]; y += SIATKA_STARTU) {
       const d = Math.hypot(x - srodekBoku[0], y - srodekBoku[1]);
-      if (d < odleglosc && czyMiejsce(projekt, indeks, [x, y], ZAPAS_STARTU)) {
+      if (d < odleglosc && czyMiejsce(projekt, indeks, [x, y], ZAPAS_STARTU, obrysy)) {
         najblizszy = [x, y];
         odleglosc = d;
       }
@@ -206,7 +218,7 @@ export function startPieszego(projekt: Projekt, indeks: IndeksPrzeszkod): Wynik<
 }
 
 /**
- * Po zmianie projektu: pozycja nadal wolna — bez zmian; inaczej najbliższy wolny punkt
+ * Po zmianie projektu: pozycja nadal wolna — bez zmian; inaczej najbliższy wolny punkt poza budynkami
  * w pierścieniach co 250 mm do 5 m (kierunek patrzenia zostaje), inaczej `startPieszego`.
  * Błąd — brak jakiegokolwiek wolnego miejsca (wyjście ze spaceru z komunikatem).
  */
@@ -215,13 +227,15 @@ export function wyprowadzZPrzeszkody(
   projekt: Projekt,
   indeks: IndeksPrzeszkod,
 ): Wynik<StanPieszego> {
+  // Pieszy już stojący w budynku (wszedł drzwiami) zostaje; wyprowadzamy tylko z przeszkód.
   if (czyMiejsce(projekt, indeks, stan.pozycja, 0)) return sukces(stan);
+  const obrysy = obrysyBudynkow(projekt);
   for (let r = PIERSCIEN; r <= MAKS_PROMIEN_WYPROWADZENIA; r += PIERSCIEN) {
     const ile = Math.max(8, Math.ceil((2 * Math.PI * r) / PIERSCIEN));
     for (let k = 0; k < ile; k++) {
       const kat = (2 * Math.PI * k) / ile;
       const p: Punkt = [stan.pozycja[0] + r * Math.cos(kat), stan.pozycja[1] + r * Math.sin(kat)];
-      if (czyMiejsce(projekt, indeks, p, 0)) return sukces({ ...stan, pozycja: p });
+      if (czyMiejsce(projekt, indeks, p, 0, obrysy)) return sukces({ ...stan, pozycja: p });
     }
   }
   const start = startPieszego(projekt, indeks);

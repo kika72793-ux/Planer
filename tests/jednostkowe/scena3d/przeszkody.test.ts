@@ -160,7 +160,7 @@ describe('przeszkody — ściany', () => {
 });
 
 describe('przeszkody — pozostałe obiekty', () => {
-  const ogrodzenie = (gates: unknown[]) =>
+  const ogrodzenie = (gates: unknown[], height = 1500) =>
     obiekt({
       id: 'f1',
       type: 'fence',
@@ -168,7 +168,7 @@ describe('przeszkody — pozostałe obiekty', () => {
         [2000, 5000],
         [12000, 5000],
       ],
-      height: 1500,
+      height,
       gates,
     });
 
@@ -178,6 +178,13 @@ describe('przeszkody — pozostałe obiekty', () => {
       expect(idz(p, [x, 2000], POLNOC, 8).pozycja[1]).toBeLessThan(5000 - 15 - R + 1);
     }
     expect(idz(p, [13000, 2000], POLNOC, 8).pozycja[1]).toBeGreaterThan(9000);
+  });
+
+  it('niskie ogrodzenie (≤ 200 mm) jest przechodnie, wyższe blokuje', () => {
+    const niskie = projektZ([ogrodzenie([], 200)]);
+    expect(idz(niskie, [5000, 2000], POLNOC, 8).pozycja[1]).toBeGreaterThan(9000);
+    const wyzsze = projektZ([ogrodzenie([], 201)]);
+    expect(idz(wyzsze, [5000, 2000], POLNOC, 8).pozycja[1]).toBeLessThan(5000);
   });
 
   it('furtka i brama bez miejsca na skrzydło też blokują', () => {

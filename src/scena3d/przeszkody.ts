@@ -134,6 +134,8 @@ function przeszkodyObiektu(o: Obiekt): Przeszkoda[] {
       return [{ rodzaj: 'kolo', srodek: pien.srodek, promien: pien.srednica / 2 }];
     }
     case 'fence': {
+      // Niskie (≤ PROG_STOPNIA) ogrodzenie jest przechodnie — spójnie z regułą wysokości.
+      if (o.height <= PROG_STOPNIA) return [];
       const { slupki, przesla, skrzydla } = elementyOgrodzenia(o);
       return [
         ...slupki.map((s) => wielokat(rogiSlupka(s))),
@@ -167,4 +169,13 @@ export function przeszkodySpaceru(projekt: Projekt): Przeszkoda[] {
     b,
   }));
   return [...projekt.objects.flatMap(przeszkodyObiektu), ...granica];
+}
+
+/** Obrysy budynków (dom, garaż, budynek gospodarczy) w mm w układzie działki — do wyboru startu. */
+export function obrysyBudynkow(projekt: Projekt): Punkt[][] {
+  return projekt.objects.flatMap((o) => {
+    if (o.type !== 'house' && o.type !== 'garage' && o.type !== 'outbuilding') return [];
+    const { naDzialke } = ukladDomu(o);
+    return [obrysLokalny(o).map(naDzialke)];
+  });
 }
