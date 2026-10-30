@@ -1,5 +1,7 @@
 import {
+  useCallback,
   useEffect,
+  useMemo,
   useId,
   useRef,
   useState,
@@ -51,6 +53,10 @@ import type { TypObiektu } from '@/projekt/obiekty';
 import type { Punkt } from '@/geometria/odcinki';
 import { operacjaDodajOtwor, type RodzajOtworu } from '@/projekt/otwory';
 import { jestBudynkiem } from '@/projekt/obiekty';
+import { ocenProjekt, type OcenaProjektu } from '@/reguly/ocena';
+import { szerokosciStref } from '@/widok2d/zgodnosc';
+import { PanelZgodnosci } from './PanelZgodnosci';
+import { dzisiaj, zestawAplikacji } from './zestawAplikacji';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
 interface Komunikat {
@@ -192,6 +198,21 @@ export function App({
 }) {
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
+  const zestaw = useMemo(() => zestawAplikacji(), []);
+  const dzien = useMemo(() => dzisiaj(), []);
+  const szerokosci = useMemo(() => szerokosciStref(zestaw, dzien), [zestaw, dzien]);
+  // Ocena zatwierdzonego projektu — raz na referencję projektu (projekt jest niezmienny).
+  const ocena = useMemo(() => ocenProjekt(projekt, zestaw, dzien), [projekt, zestaw, dzien]);
+  const oceniaj = useCallback(
+    (objects: readonly Obiekt[]) =>
+      ocenProjekt({ ...projekt, objects: [...objects] }, zestaw, dzien),
+    [projekt, zestaw, dzien],
+  );
+  const [ocenaPodgladu, ustawOcenePodgladu] = useState<OcenaProjektu | null>(null);
+  const zgodnosc = useMemo(
+    () => ({ szerokosci, ocena, oceniaj, naPodglad: ustawOcenePodgladu }),
+    [szerokosci, ocena, oceniaj],
+  );
   const moznaCofnac = useProjekt((s) => s.historia.cofnij.length > 0);
   const moznaPonowic = useProjekt((s) => s.historia.ponow.length > 0);
   const ostatniBlad = useProjekt((s) => s.ostatniBlad);
@@ -616,6 +637,7 @@ export function App({
                   }
                 : null
             }
+            zgodnosc={rysowanie ? undefined : zgodnosc}
             dodawanieOtworu={
               dodawanieOtworu && zaznaczony && jestBudynkiem(zaznaczony) && !rysowanie
                 ? {
@@ -826,6 +848,8 @@ export function App({
                 naZaznacz={zaznacz}
               />
             )}
+
+            {!rysowanie && <PanelZgodnosci ocena={ocenaPodgladu ?? ocena} />}
 
             <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
               <h2 className="mb-2 font-semibold">Projekt</h2>

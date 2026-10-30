@@ -62,6 +62,9 @@ import {
   type Przyciagniecie,
 } from './przeciaganie';
 import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
+import { NakladkaZgodnosci } from './NakladkaZgodnosci';
+import { rysunkiWynikow } from './zgodnosc';
+import type { OcenaProjektu } from '@/reguly/ocena';
 
 import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
 
@@ -109,6 +112,17 @@ export interface WlasciwosciRzutu {
    * (null — kliknięcie poza ścianami) i odległość klikniętego miejsca od jej początku (mm).
    */
   dodawanieOtworu?: { naKlik: (bok: number | null, t: number) => void } | null;
+  /**
+   * Zgodność z przepisami (E4-07): pasy stref (`szerokosci`, mm), ocena zatwierdzonego projektu
+   * i funkcja oceny obiektów z podglądem przeciągania (przeliczana co klatkę); `naPodglad`
+   * dostaje ocenę na żywo w trakcie gestu, a po nim null.
+   */
+  zgodnosc?: {
+    szerokosci: readonly number[];
+    ocena: OcenaProjektu;
+    oceniaj: (obiekty: readonly Obiekt[]) => OcenaProjektu;
+    naPodglad: (ocena: OcenaProjektu | null) => void;
+  };
 }
 
 /** Promień przyciągania do narożników i krawędzi (px ekranu). */
@@ -128,6 +142,16 @@ interface Podglad {
   wskaznik: Punkt;
   przyciagniecie: Przyciagniecie | null;
   obrot: { rot: number; doGranicy: boolean } | null;
+}
+
+/** Ocena z pomiarem czasu (ms) — do diagnostyki klatki przeciągania. */
+function zmierz(
+  oceniaj: (o: readonly Obiekt[]) => OcenaProjektu,
+  obiekty: readonly Obiekt[],
+): [OcenaProjektu, number] {
+  const t0 = performance.now();
+  const ocena = oceniaj(obiekty);
+  return [ocena, performance.now() - t0];
 }
 
 /** Rysunki obiektów w pamięci — liczone raz na obiekt (obiekty są niezmienne). */
@@ -876,6 +900,7 @@ export function Rzut({
   wymiaryReczne = [],
   dodawanieWymiaru = null,
   dodawanieOtworu = null,
+  zgodnosc,
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
@@ -945,9 +970,27 @@ export function Rzut({
   const [podglad, ustawPodglad] = useState<Podglad | null>(null);
   const zaznaczonyObiekt = obiekty.find((o) => o.id === zaznaczony) ?? null;
   /** Obiekty do narysowania: z obiektem z podglądu w miejscu przeciąganego. */
-  const obiektyWidoku = podglad
-    ? obiekty.map((o) => (o.id === podglad.obiekt.id ? podglad.obiekt : o))
-    : obiekty;
+  const obiektyWidoku = useMemo(
+    () =>
+      podglad ? obiekty.map((o) => (o.id === podglad.obiekt.id ? podglad.obiekt : o)) : obiekty,
+    [podglad, obiekty],
+  );
+  const ocenaZgodnosci = zgodnosc?.ocena;
+  const oceniaj = zgodnosc?.oceniaj;
+  const naPodglad = zgodnosc?.naPodglad;
+  const trwaPodglad = podglad !== null;
+  const [ocenaWidoku, czasOceny] = useMemo((): [OcenaProjektu | null, number] => {
+    if (!ocenaZgodnosci || !oceniaj) return [null, 0];
+    if (!trwaPodglad) return [ocenaZgodnosci, 0];
+    return zmierz(oceniaj, obiektyWidoku);
+  }, [ocenaZgodnosci, oceniaj, trwaPodglad, obiektyWidoku]);
+  const rysunkiZgodnosci = useMemo(
+    () => (ocenaWidoku ? rysunkiWynikow(ocenaWidoku.wyniki, obiektyWidoku) : []),
+    [ocenaWidoku, obiektyWidoku],
+  );
+  useEffect(() => {
+    naPodglad?.(trwaPodglad ? ocenaWidoku : null);
+  }, [naPodglad, trwaPodglad, ocenaWidoku]);
   /** Ostatnie położenie wskaźnika (px) — do odświeżenia podglądu po Shift. */
   const ostatniaPozycja = useRef<Punkt | null>(null);
   /** Długość wpisywana z klawiatury w trakcie przeciągania (E2-06), np. „1,5”, i jej błąd. */
@@ -1356,6 +1399,16 @@ export function Rzut({
             >
               <title>Droga</title>
             </line>
+          )}
+          {zgodnosc && (
+            <NakladkaZgodnosci
+              granica={granica}
+              szerokosci={zgodnosc.szerokosci}
+              rysunki={rysunkiZgodnosci}
+              kamera={kamera}
+              rozmiar={rozmiar}
+              pasyDane={{ 'data-czas-oceny-ms': czasOceny.toFixed(2) }}
+            />
           )}
           <Obiekty
             obiekty={obiektyWidoku}

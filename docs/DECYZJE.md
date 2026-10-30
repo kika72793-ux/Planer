@@ -1655,3 +1655,25 @@ Odrzucone: ułamki w danych; linie jako odcinki we współrzędnych; osobna licz
   zaostrzenie nie ogranicza.
 - **Nadpisania:** `site.rules.overrides`, `<klucz reguły>/<próg>` → mm; źródło = MPZP/WZ projektu;
   błędne klucze w `bledyNadpisan`. Pusty zestaw → `liczbaRegul` 0, `kompletny` false.
+
+## ADR-032 Strefy i komunikaty w edytorze (E4-07)
+
+**Data:** 2026-10-30 · **Status:** przyjęta
+
+- **Ocena na żywo:** `Rzut` dostaje `zgodnosc` {`szerokosci`, `ocena`, `oceniaj`, `naPodglad`}. Bez
+  przeciągania rysuje zatwierdzoną ocenę (`useMemo` po referencji projektu w `App`); w trakcie
+  gestu woła `oceniaj(obiektyZPodgladem)` co klatkę (memo po obiekcie podglądu) i przekazuje
+  wynik do panelu (`naPodglad`; po gestach null). Czas oceny: atrybut `data-czas-oceny-ms`.
+- **Pasy stref:** szerokości = progi `odleglosc` reguł `sciana-od-granicy` obowiązujących w dniu
+  (z zestawu, nie z kodu); pas na każdym boku, przycięty do działki (`clipPath`). Pusty zestaw —
+  brak pasów i komunikat „Zestaw przepisów niekompletny”; brak komunikatów nie znaczy zgodności.
+- **Rysunek wyniku:** tylko „nie spełnia” (czerwona linia ciągła) i „wymaga sprawdzenia”
+  (pomarańczowa przerywana); linia wymiaru z `punkty`, krawędź ściany z `element` (`dom/N`).
+  Okap i inne elementy bez ściany — tylko linia wymiaru (podświetlenie obrysu: do zrobienia).
+- **Zestaw:** `src/app/zestawAplikacji.ts` — WT-2024 przez `@reguly-dane`; tylko przy
+  `MODE === 'e2e'` podmiana przez `window.__PLANER_ZESTAW__` (`addInitScript`); w produkcji
+  gałąź usuwana przy buildzie. Dzień oceny = dzisiaj (czas lokalny).
+- **Dostępność:** lista `ul`, status słowem i ikoną (nie samym kolorem), `role="status"` na
+  podsumowaniu (tylko stan zatwierdzony — bez „gadania” co klatkę), cytat w `details`.
+- **Zastrzeżenie** „Pomoc w planowaniu, nie opinia projektanta ani interpretacja przepisów.” oraz
+  wersja zestawu i „stan prawny na” są zawsze w panelu.
