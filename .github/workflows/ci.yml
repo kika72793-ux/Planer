@@ -50,8 +50,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      # Zawsze — raport zawiera też załącznik pomiaru zastępczego wydajności (ADR-025).
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: raport-playwright
           path: playwright-report/
