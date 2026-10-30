@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -28,6 +28,10 @@ przed publikacją; kod nie zależy od hostingu.
 akceptacyjne 1 i 2 ✅ (`akceptacyjne-etap2.spec.ts` w obu profilach + własności fast-check) ·
 „opublikowany” ⬜ — czeka na hosting. **Odstępstwo:** etap 3 rozpoczęty na polecenie
 właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją; kod nie zależy od hostingu.
+
+**Bramka etapu 3:** podgląd 3D i spacer z kolizjami ✅ (E3-01…E3-07, CI #62 zielone
+w profilach desktop i telefon) · „opublikowany” ⬜ — hosting · wynik ≥ 30 kl./s na telefonie ⬜
+— pomiar właściciela wg ADR-025 (E3-05 🟡). Etap 4 tylko z odstępstwem zapisanym tutaj.
 
 ## Otwarte sprawy
 
@@ -47,6 +51,15 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                    | właściciel                          | E3-05, bramkę etapu 3 |
 
 ## Wpisy
+
+### 2026-10-30 · E3-07 Testy e2e 3D — ✅
+
+Plan prowadzącego (tryb oszczędny, bez architekta). Przegląd: uruchomienie sceny
+(`scena3d.spec.ts`), proporcje (obwiednie domu demo i wzorców co do 1 mm), wejście w spacer
+i kolizja ze ścianą (`spacer.spec.ts`) były pokryte. Dopisane zrzuty porównawcze
+(`scena3d-zrzuty.spec.ts`, 3 ujęcia × 2 profile, stały poziom jakości, `maxDiffPixelRatio`
+0,02 — SwiftShader na krawędziach cieni; aktualizacja wzorców tylko świadomie, z wpisem
+tutaj). Kryterium: CI #62 (commit 20c38dd) zielone w profilach desktop i telefon.
 
 ### 2026-10-30 · E3-06 Przełączanie 2D / 3D / podział ekranu — ✅
 
