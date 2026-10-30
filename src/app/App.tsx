@@ -17,6 +17,13 @@ import {
 } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
 import { Widok3D } from './Widok3D';
+import { Rozdzielacz, SZEROKOSC_CHWYTU } from '@/ui/Rozdzielacz';
+import {
+  pamiecPreferencji,
+  wczytajPreferencje,
+  zapiszPreferencje,
+  type WidokGlowny,
+} from './preferencje';
 import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
 import {
@@ -100,8 +107,6 @@ function Przycisk({
     />
   );
 }
-
-type WidokGlowny = '2d' | '3d' | '2d+3d';
 
 const SZEROKI_EKRAN = '(min-width: 1024px)';
 const naZmianeEkranu = (cb: () => void) => {
@@ -206,13 +211,25 @@ export function App({
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
   // Widok to stan interfejsu, nie projektu (ADR-021). Scenę montujemy przy pierwszym wyborze 3D;
   // rzut 2D zostaje zamontowany (ukryty), żeby nie tracił powiększenia.
-  const [widok, ustawWidok] = useState<WidokGlowny>('2d');
-  const [byl3d, ustawByl3d] = useState(false);
+  // Zapamiętany widok i proporcje (ADR-026) czytamy raz, przy montażu.
+  const [preferencje] = useState(() => wczytajPreferencje());
+  const [widok, ustawWidok] = useState<WidokGlowny>(preferencje.widok);
+  const [podzial, ustawPodzial] = useState(preferencje.podzial);
+  const [byl3d, ustawByl3d] = useState(preferencje.widok !== '2d');
+  const sekcjaRzutu = useRef<HTMLElement>(null);
+  const sekcjaSceny = useRef<HTMLDivElement>(null);
   const szeroki = useSyncExternalStore(naZmianeEkranu, czySzerokiEkran);
   const widokEfektywny: WidokGlowny = widok === '2d+3d' && !szeroki ? '3d' : widok;
   const wybierzWidok = (w: WidokGlowny) => {
     ustawWidok(w);
+    zapiszPreferencje(pamiecPreferencji(), { widok: w });
     if (w !== '2d') ustawByl3d(true);
+  };
+  const podzielony = widokEfektywny === '2d+3d';
+  const zakresRozdzielacza = () => {
+    const r = sekcjaRzutu.current?.getBoundingClientRect();
+    const s = sekcjaSceny.current?.getBoundingClientRect();
+    return r && s ? { lewa: r.left, prawa: s.right - SZEROKOSC_CHWYTU } : null;
   };
   const wyborPliku = useRef<HTMLInputElement>(null);
   /**
@@ -563,8 +580,10 @@ export function App({
 
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <section
+          ref={sekcjaRzutu}
           aria-label="Rzut 2D"
           hidden={widokEfektywny === '3d'}
+          style={podzielony ? { flex: `${podzial} 1 0%` } : undefined}
           className="relative min-h-[40vh] flex-1 lg:min-h-0"
         >
           <Rzut
@@ -621,10 +640,21 @@ export function App({
           />
         </section>
 
+        {podzielony && (
+          <Rozdzielacz
+            wartosc={podzial}
+            naZmiane={ustawPodzial}
+            naZapis={(p) => zapiszPreferencje(pamiecPreferencji(), { podzial: p })}
+            zakres={zakresRozdzielacza}
+          />
+        )}
+
         {byl3d && (
           <div
+            ref={sekcjaSceny}
             data-testid="widok-3d"
             hidden={widokEfektywny === '2d'}
+            style={podzielony ? { flex: `${100 - podzial} 1 0%` } : undefined}
             className="relative min-h-[40vh] flex-1 lg:min-h-0"
           >
             <div className="absolute inset-0">
@@ -632,6 +662,8 @@ export function App({
                 projekt={projekt}
                 kluczDopasowania={numerWczytania}
                 widoczny={widokEfektywny !== '2d'}
+                zaznaczone={rysowanie ? [] : zaznaczone.map((o) => o.id)}
+                naZaznacz={rysowanie ? undefined : zaznacz}
               />
             </div>
           </div>

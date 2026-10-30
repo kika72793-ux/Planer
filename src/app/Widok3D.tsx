@@ -17,6 +17,9 @@ interface ScenaProps {
   kluczDopasowania: number;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
   widoczny?: boolean;
+  /** Zaznaczone obiekty, ostatni = główny (ADR-026). */
+  zaznaczone: readonly string[];
+  naZaznacz?: (id: string | null, przelacz: boolean) => void;
 }
 
 let adresKawalka: string | null = null;
@@ -102,10 +105,14 @@ export function Widok3D({
   projekt,
   kluczDopasowania,
   widoczny = true,
+  zaznaczone,
+  naZaznacz,
 }: {
   projekt: Projekt;
   kluczDopasowania: number;
   widoczny?: boolean;
+  zaznaczone: readonly string[];
+  naZaznacz?: (id: string | null, przelacz: boolean) => void;
 }) {
   const [proba, ustawProbe] = useState(0);
   return (
@@ -117,7 +124,13 @@ export function Widok3D({
           </p>
         }
       >
-        {createElement(sceneDlaProby(proba), { projekt, kluczDopasowania, widoczny })}
+        {createElement(sceneDlaProby(proba), {
+          projekt,
+          kluczDopasowania,
+          widoczny,
+          zaznaczone,
+          naZaznacz,
+        })}
       </Suspense>
     </GranicaBledu>
   );

@@ -96,7 +96,9 @@ function naScene(o: { min: Vec3; max: Vec3 }, srodek: [number, number]): Pudlo {
 
 async function otworz3D(page: Page, adres = '/') {
   await page.goto(adres);
-  await expect(page.getByTestId('dzialka')).toBeVisible();
+  // Aplikacja gotowa niezależnie od zapamiętanego widoku (ADR-026: drugie wejście w tej
+  // samej karcie wraca do widoku 3D, więc rzut 2D może być ukryty).
+  await expect(przycisk(page, '3D')).toBeVisible();
   await page.getByTestId('wybor-pliku').setInputFiles({
     name: `${NAZWA}.planer.json`,
     mimeType: 'application/json',
