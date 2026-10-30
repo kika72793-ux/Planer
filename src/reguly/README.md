@@ -21,3 +21,5 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
 - `rodzaje.ts` — rodzaje reguł: wymagane progi i warunki (ADR-031).
 - `ocena.ts` — `ocenProjekt(projekt, zestaw, dzień)`: wyniki reguł z podstawą prawną,
   nadpisania z `site.rules.overrides` (E4-05, E4-06, ADR-031).
+- `procedury.ts` — kreator procedury: `proceduryObiektow`, liczniki obiektów, ostrzeżenia
+  (E4-09, ADR-033); `listaKontrolna.ts` — schemat listy „od działki do odbioru” i postęp.

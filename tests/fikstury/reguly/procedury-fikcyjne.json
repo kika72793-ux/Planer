@@ -1,0 +1,308 @@
+{
+  "id": "TEST-PROCEDURY",
+  "nazwa": "Zestaw FIKCYJNY procedur do testów — warunki i cytaty zmyślone, nie są prawem",
+  "wersja": "9.9.8",
+  "stanPrawnyNa": "2026-01-01",
+  "tekstyJednolite": [
+    {
+      "publikator": "Dz.U.",
+      "rok": 2000,
+      "pozycja": 9999,
+      "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+    }
+  ],
+  "doUzupelnienia": [],
+  "reguly": [
+    {
+      "id": "t-dom-pozwolenie",
+      "klucz": "t-dom-pozwolenie",
+      "nazwa": "FIKCYJNA procedura t-dom-pozwolenie",
+      "rodzaj": "procedura-obiektu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "artykul": "1",
+        "ustep": "2",
+        "punkt": "3"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [],
+      "warunki": {
+        "typy": ["house"],
+        "procedura": "pozwolenie"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-dom-zgloszenie",
+      "klucz": "t-dom-zgloszenie",
+      "nazwa": "FIKCYJNA procedura t-dom-zgloszenie",
+      "rodzaj": "procedura-obiektu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "artykul": "1",
+        "ustep": "2",
+        "punkt": "3"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "powierzchnia-zabudowy-maks",
+          "wartosc": 70000000,
+          "jednostka": "mm2"
+        }
+      ],
+      "warunki": {
+        "typy": ["house"],
+        "procedura": "zgloszenie"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-wiata-bez",
+      "klucz": "t-wiata-bez",
+      "nazwa": "FIKCYJNA procedura t-wiata-bez",
+      "rodzaj": "procedura-obiektu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "artykul": "1",
+        "ustep": "2",
+        "punkt": "3"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "powierzchnia-zabudowy-maks",
+          "wartosc": 25500000,
+          "jednostka": "mm2"
+        },
+        {
+          "nazwa": "liczba-na-powierzchnie",
+          "wartosc": 2,
+          "jednostka": "szt"
+        },
+        {
+          "nazwa": "powierzchnia-dzialki-na",
+          "wartosc": 500000000,
+          "jednostka": "mm2"
+        }
+      ],
+      "warunki": {
+        "typy": ["carport"],
+        "procedura": "bez-formalnosci"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-szambo-zgloszenie",
+      "klucz": "t-szambo-zgloszenie",
+      "nazwa": "FIKCYJNA procedura t-szambo-zgloszenie",
+      "rodzaj": "procedura-obiektu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "artykul": "1",
+        "ustep": "2",
+        "punkt": "3"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc-od-granicy-min",
+          "wartosc": 2100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy": ["septic"],
+        "procedura": "zgloszenie",
+        "rodzaje": ["tank"]
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-ogrodzenie-bez",
+      "klucz": "t-ogrodzenie-bez",
+      "nazwa": "FIKCYJNA procedura t-ogrodzenie-bez",
+      "rodzaj": "procedura-obiektu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "artykul": "1",
+        "ustep": "2",
+        "punkt": "3"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "wysokosc-maks",
+          "wartosc": 2300,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy": ["fence"],
+        "procedura": "bez-formalnosci"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-taras-bez",
+      "klucz": "t-taras-bez",
+      "nazwa": "FIKCYJNA procedura t-taras-bez",
+      "rodzaj": "procedura-obiektu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "artykul": "1",
+        "ustep": "2",
+        "punkt": "3"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "wysokosc-maks",
+          "wartosc": 1100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy": ["terrace"],
+        "procedura": "bez-formalnosci"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-altana-bez",
+      "klucz": "t-altana-bez",
+      "nazwa": "FIKCYJNA procedura t-altana-bez",
+      "rodzaj": "procedura-obiektu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "artykul": "1",
+        "ustep": "2",
+        "punkt": "3"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "rozpietosc-maks",
+          "wartosc": 3100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy": ["gazebo"],
+        "procedura": "bez-formalnosci"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "niezweryfikowana"
+      }
+    }
+  ]
+}

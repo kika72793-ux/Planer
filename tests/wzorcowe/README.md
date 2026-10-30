@@ -101,3 +101,9 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
 - `plan-miejscowy-wskazniki` (v10) — działka 20 × 40 m z fikcyjnym MPZP; `.oczekiwane.json` ma
   `wymiary` i `wskazniki` (zabudowa, biologicznie czynna, intensywność, wysokości, kąty, linie
   zabudowy i wyniki porównania) policzone ręcznie — czyta je `reguly/wskazniki.test.ts`.
+
+## Procedury i lista kontrolna — schemat 11 (E4-09)
+
+- `stary-format-v10-plan` — projekt v10 (plan miejscowy) → ten sam w v11 (migracja 10 → 11
+  zmienia tylko numer, ADR-033). Przy tej zmianie pełne `.oczekiwane.json` i bieżące wzorce v10
+  podbite ręcznie z 10 na 11.

@@ -39,9 +39,11 @@ z.config(z.locales.pl());
  * - 9 — operacja `setParcel` (granica z ULDK: `boundary`, `parcelId`, `origin2180`, `north`
  *   jedną zmianą) — E4-02, ADR-028;
  * - 10 — ustalenia planu miejscowego / decyzji WZ (`site.rules.local`, opcjonalne) i operacja
- *   `setLocalPlan` — E4-08, ADR-030.
+ *   `setLocalPlan` — E4-08, ADR-030;
+ * - 11 — wybrane procedury obiektów (`procedures`) i postęp listy kontrolnej (`checklist`),
+ *   oba opcjonalne; operacje `setProcedure`, `setChecklistStep` — E4-09, ADR-033.
  */
-export const WERSJA_SCHEMATU = 10;
+export const WERSJA_SCHEMATU = 11;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -567,6 +569,9 @@ export const WymiarRecznySchemat = z
     path: ['b'],
   });
 
+/** Procedura obiektu (ADR-033): bez formalności / zgłoszenie / pozwolenie. */
+export const ProceduraSchemat = z.enum(['exempt', 'notification', 'permit']);
+
 /** Operacje zmieniające projekt — jedyna droga zmiany danych (ADR-005). */
 /** Operacje pojedyncze (wszystko poza `batch`). */
 const OPERACJE_POJEDYNCZE = [
@@ -622,6 +627,14 @@ const OPERACJE_POJEDYNCZE = [
   }),
   /** Ustalenia MPZP / WZ albo null — usunięcie (E4-08, ADR-030). Od schematu 10. */
   z.strictObject({ type: z.literal('setLocalPlan'), plan: PlanMiejscowySchemat.nullable() }),
+  /** Procedura wybrana przez użytkownika dla obiektu albo null — brak wyboru (E4-09). */
+  z.strictObject({
+    type: z.literal('setProcedure'),
+    objectId: IdSchemat,
+    procedure: ProceduraSchemat.nullable(),
+  }),
+  /** Krok listy kontrolnej oznaczony jako zrobiony albo nie (E4-09). */
+  z.strictObject({ type: z.literal('setChecklistStep'), step: IdSchemat, done: z.boolean() }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
   /** Ogrodzenie: nowa linia łamana (bramy zostają — poprawność sprawdza schemat). */
@@ -682,6 +695,10 @@ export const ProjektSchemat = z
     objects: z.array(ObiektSchemat),
     dimensions: z.array(WymiarRecznySchemat),
     history: z.array(WpisHistoriiSchemat),
+    /** Procedury wybrane przez użytkownika: id obiektu → procedura (od schematu 11). */
+    procedures: z.record(IdSchemat, ProceduraSchemat).optional(),
+    /** Identyfikatory zrobionych kroków listy kontrolnej, bez powtórzeń (od schematu 11). */
+    checklist: z.array(IdSchemat).optional(),
   })
   .superRefine((projekt, ctx) => {
     const id = new Set<string>();
@@ -706,6 +723,23 @@ export const ProjektSchemat = z
       }
       idWymiarow.add(w.id);
     });
+    for (const idObiektu of Object.keys(projekt.procedures ?? {})) {
+      if (!id.has(idObiektu)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Procedura dla nieistniejącego obiektu „${idObiektu}”`,
+          path: ['procedures', idObiektu],
+        });
+      }
+    }
+    const kroki = projekt.checklist ?? [];
+    if (new Set(kroki).size !== kroki.length) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Powtórzony krok listy kontrolnej',
+        path: ['checklist'],
+      });
+    }
   });
 
 export type Punkt = z.infer<typeof PunktSchemat>;
@@ -723,6 +757,7 @@ export type Operacja = z.infer<typeof OperacjaSchemat>;
 export type OperacjaPojedyncza = z.infer<typeof OperacjaPojedynczaSchemat>;
 export type WpisHistorii = z.infer<typeof WpisHistoriiSchemat>;
 export type Projekt = z.infer<typeof ProjektSchemat>;
+export type ProceduraProjektu = z.infer<typeof ProceduraSchemat>;
 
 /** Zamienia błędy Zod na czytelne komunikaty ze ścieżką pola, np. „site.boundary[1][0]: …”. */
 export function opiszBledy(blad: z.ZodError): string[] {

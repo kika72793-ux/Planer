@@ -36,3 +36,15 @@ jednolitego** (Dziennik Ustaw; z pamięci ani z omówień niczego nie wpisujemy)
 
 Numery jednostek redakcyjnych w tabeli pochodzą z PLAN.md i też wymagają potwierdzenia
 z tekstem jednolitym. Brak też aktu (Dz.U. rok/poz.) i „stanu prawnego na”.
+
+## PB-procedury i lista kontrolna (E4-09, ADR-033)
+
+- `PB-procedury.json` — reguły rodzaju `procedura-obiektu` (warunki `typy`, `rodzaje`,
+  `procedura`: `bez-formalnosci` | `zgloszenie` | `pozwolenie`; opcjonalne progi
+  `powierzchnia-zabudowy-maks` [mm2], `wysokosc-maks`, `rozpietosc-maks`,
+  `odleglosc-od-granicy-min` [mm], `liczba-na-powierzchnie` [szt] razem z
+  `powierzchnia-dzialki-na` [mm2]). **Pusty — czeka na tekst jednolity Prawa budowlanego**
+  (art. 29: ustęp, punkt, cytat i progi dla każdej pozycji z `doUzupelnienia`; bez tego kreator
+  pokazuje „nie ustalono — sprawdź z urzędem”).
+- `lista-kontrolna.json` — kroki procesu (nie progi prawne); `podstawa` opcjonalna, do dopisania
+  po weryfikacji z tekstem jednolitym.

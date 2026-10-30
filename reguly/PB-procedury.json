@@ -1,0 +1,55 @@
+{
+  "id": "PB-PROCEDURY",
+  "nazwa": "Procedury budowlane obiektów (Prawo budowlane, art. 29) — czeka na tekst jednolity",
+  "wersja": "0.1.0",
+  "stanPrawnyNa": null,
+  "tekstyJednolite": [],
+  "doUzupelnienia": [
+    {
+      "klucz": "pb-dom",
+      "opis": "Budynek mieszkalny jednorodzinny: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    },
+    {
+      "klucz": "pb-garaz",
+      "opis": "Garaż: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    },
+    {
+      "klucz": "pb-budynek-gospodarczy",
+      "opis": "Budynek gospodarczy: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    },
+    {
+      "klucz": "pb-wiata",
+      "opis": "Wiata: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    },
+    {
+      "klucz": "pb-altana",
+      "opis": "Altana: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    },
+    {
+      "klucz": "pb-nawierzchnie",
+      "opis": "Taras, podjazd, miejsce postojowe: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    },
+    {
+      "klucz": "pb-szambo-oczyszczalnia",
+      "opis": "Zbiornik bezodpływowy i przydomowa oczyszczalnia: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    },
+    {
+      "klucz": "pb-studnia",
+      "opis": "Studnia: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    },
+    {
+      "klucz": "pb-ogrodzenie",
+      "opis": "Ogrodzenie: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
+      "zadanie": "E4-09"
+    }
+  ],
+  "reguly": []
+}

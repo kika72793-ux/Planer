@@ -1,0 +1,35 @@
+{
+  "id": "LISTA-KONTROLNA",
+  "nazwa": "Od działki do odbioru",
+  "wersja": "0.1.0",
+  "kroki": [
+    {
+      "id": "wypis-mpzp-wz",
+      "nazwa": "Wypis i wyrys z MPZP albo decyzja o warunkach zabudowy"
+    },
+    {
+      "id": "mapa-do-celow-projektowych",
+      "nazwa": "Mapa do celów projektowych"
+    },
+    {
+      "id": "warunki-przylaczenia",
+      "nazwa": "Warunki przyłączenia mediów"
+    },
+    {
+      "id": "projekt",
+      "nazwa": "Projekt budowlany"
+    },
+    {
+      "id": "zgloszenie-lub-pozwolenie",
+      "nazwa": "Zgłoszenie albo pozwolenie na budowę"
+    },
+    {
+      "id": "rozpoczecie-budowy",
+      "nazwa": "Rozpoczęcie budowy"
+    },
+    {
+      "id": "odbior",
+      "nazwa": "Zakończenie budowy i odbiór"
+    }
+  ]
+}

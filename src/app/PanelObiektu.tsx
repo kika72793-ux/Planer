@@ -27,6 +27,7 @@ import { czyObrysProstokatny } from '@/projekt/obrys';
 import { opisBledu } from './bledy';
 import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
+import { SekcjaProcedury } from './Procedury';
 import { useMagazyn } from './kontekst';
 
 /** Bok granicy najbliższy obiektowi — domyślny wybór w polu odległości. */
@@ -323,6 +324,7 @@ export function PanelObiektu({
         <dt className="text-stone-500">Zabudowa</dt>
         <dd>{zabudowa > 0 ? formatujPole(zabudowa) : 'nie wlicza się'}</dd>
       </dl>
+      <SekcjaProcedury obiekt={obiekt} />
     </section>
   );
 }

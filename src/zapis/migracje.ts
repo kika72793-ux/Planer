@@ -296,6 +296,14 @@ function z9na10(dane: Dane): Dane {
   return { ...dane, schemaVersion: 10 };
 }
 
+/**
+ * Wersja 10 → 11 (ADR-033): opcjonalne `procedures` i `checklist` oraz operacje `setProcedure`,
+ * `setChecklistStep`. Plik wersji 10 jest poprawnym plikiem wersji 11 — zmienia się tylko numer.
+ */
+function z10na11(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 11 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -307,6 +315,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   7: z7na8,
   8: z8na9,
   9: z9na10,
+  10: z10na11,
 };
 
 export interface WynikMigracji {

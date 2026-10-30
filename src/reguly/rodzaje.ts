@@ -15,11 +15,16 @@ export const RODZAJE_REGUL = [
   'obiekt-od-obiektu',
   'szerokosc-dojazdu',
   'odleglosc-od-lasu',
+  'procedura-obiektu',
 ] as const;
 export type RodzajReguly = (typeof RODZAJE_REGUL)[number];
 
-type JednostkaProgu = 'mm' | 'setne-stopnia';
-type RodzajWarunku = 'otwory' | 'typy' | 'rodzaje' | 'logiczny';
+type JednostkaProgu = 'mm' | 'setne-stopnia' | 'mm2' | 'szt';
+type RodzajWarunku = 'otwory' | 'typy' | 'rodzaje' | 'logiczny' | 'procedura';
+
+/** Procedury w kolejności od najłagodniejszej (ADR-033). */
+export const PROCEDURY = ['bez-formalnosci', 'zgloszenie', 'pozwolenie'] as const;
+export type Procedura = (typeof PROCEDURY)[number];
 
 export interface OpisRodzaju {
   progi: Readonly<Record<string, JednostkaProgu>>;
@@ -38,6 +43,11 @@ export const KIERUNEK_PROGU: Readonly<Record<string, 'min' | 'max'>> = {
   'kat-min': 'min',
   'kat-max': 'max',
   'odleglosc-maks': 'max',
+  'powierzchnia-zabudowy-maks': 'max',
+  'rozpietosc-maks': 'max',
+  'odleglosc-od-granicy-min': 'min',
+  'liczba-na-powierzchnie': 'max',
+  'powierzchnia-dzialki-na': 'min',
   'dlugosc-maks': 'max',
   'wysokosc-maks': 'max',
 };
@@ -96,6 +106,24 @@ export const OPIS_RODZAJU: Readonly<Record<RodzajReguly, OpisRodzaju>> = {
   'szerokosc-dojazdu': { progi: { szerokosc: 'mm' }, warunki: {} },
   /** Las — warstwa ręczna, której model jeszcze nie ma: „brak danych”. */
   'odleglosc-od-lasu': { progi: { odleglosc: 'mm' }, warunki: { typy: 'typy' } },
+  /**
+   * Procedura dla obiektu (E4-09, ADR-033): `procedura` obowiązuje, gdy obiekt pasuje do
+   * `typy`/`rodzaje` i spełnia wszystkie podane progi. `liczba-na-powierzchnie` i
+   * `powierzchnia-dzialki-na` występują razem (limit obiektów na każde N mm² działki).
+   */
+  'procedura-obiektu': {
+    progi: {},
+    progiOpcjonalne: {
+      'powierzchnia-zabudowy-maks': 'mm2',
+      'wysokosc-maks': 'mm',
+      'rozpietosc-maks': 'mm',
+      'odleglosc-od-granicy-min': 'mm',
+      'liczba-na-powierzchnie': 'szt',
+      'powierzchnia-dzialki-na': 'mm2',
+    },
+    warunki: { typy: 'typy', rodzaje: 'rodzaje', procedura: 'procedura' },
+    warunkiWymagane: ['typy', 'procedura'],
+  },
 };
 
 const TYPY = new Set<string>(Object.keys(KATEGORIA));
@@ -126,6 +154,15 @@ export function bledyRodzaju(r: {
   for (const w of opis.warunkiWymagane ?? []) {
     if (!(w in r.warunki)) bledy.push({ sciezka: ['warunki'], komunikat: `Brak warunku „${w}”.` });
   }
+  const zLicznikiem = r.progi.filter((p) =>
+    ['liczba-na-powierzchnie', 'powierzchnia-dzialki-na'].includes(p.nazwa),
+  );
+  if (zLicznikiem.length === 1) {
+    bledy.push({
+      sciezka: ['progi'],
+      komunikat: 'Progi „liczba-na-powierzchnie” i „powierzchnia-dzialki-na” podaje się razem.',
+    });
+  }
   for (const [k, v] of Object.entries(r.warunki)) {
     const typ = opis.warunki[k];
     const poprawny =
@@ -135,7 +172,9 @@ export function bledyRodzaju(r: {
           ? Array.isArray(v) && v.length > 0 && v.every((t) => TYPY.has(t as string))
           : typ === 'rodzaje'
             ? Array.isArray(v) && v.length > 0
-            : typ === 'logiczny' && typeof v === 'boolean';
+            : typ === 'procedura'
+              ? typeof v === 'string' && (PROCEDURY as readonly string[]).includes(v)
+              : typ === 'logiczny' && typeof v === 'boolean';
     if (!poprawny) {
       bledy.push({
         sciezka: ['warunki', k],

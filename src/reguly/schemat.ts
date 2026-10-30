@@ -46,9 +46,9 @@ export const schematJednostkiRedakcyjnej = z
 
 export const schematProgu = z.strictObject({
   nazwa: klucz,
-  /** Całkowita liczba mm albo setnych stopnia — ułamki odrzucamy. */
+  /** Liczba całkowita: mm, setne stopnia, mm² albo sztuki — ułamki odrzucamy. */
   wartosc: z.int().min(0),
-  jednostka: z.enum(['mm', 'setne-stopnia']),
+  jednostka: z.enum(['mm', 'setne-stopnia', 'mm2', 'szt']),
 });
 
 const schematWeryfikacji = z.discriminatedUnion('status', [

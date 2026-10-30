@@ -1677,3 +1677,32 @@ Odrzucone: ułamki w danych; linie jako odcinki we współrzędnych; osobna licz
   podsumowaniu (tylko stan zatwierdzony — bez „gadania” co klatkę), cytat w `details`.
 - **Zastrzeżenie** „Pomoc w planowaniu, nie opinia projektanta ani interpretacja przepisów.” oraz
   wersja zestawu i „stan prawny na” są zawsze w panelu.
+
+## ADR-033 Kreator procedury i lista kontrolna (E4-09)
+
+**Data:** 2026-10-30 · **Status:** przyjęta (maszyneria; `PB-procedury` pusty — czeka na tekst
+jednolity Prawa budowlanego, art. 29)
+
+- **Dane:** osobny zestaw `reguly/PB-procedury.json` w formacie ADR-029; nowy rodzaj
+  `procedura-obiektu`: warunki `typy`, opcj. `rodzaje`, `procedura` (`bez-formalnosci` |
+  `zgloszenie` | `pozwolenie`); opcjonalne progi `powierzchnia-zabudowy-maks` [mm2],
+  `wysokosc-maks`, `rozpietosc-maks`, `odleglosc-od-granicy-min` [mm], para
+  `liczba-na-powierzchnie` [szt] + `powierzchnia-dzialki-na` [mm2]. Jednostki progów
+  rozszerzone o `mm2` i `szt` (liczby całkowite). Pusty zestaw ma listę `doUzupelnienia`.
+- **Propozycja** (`proceduryObiektow`): najłagodniejsza procedura z reguł, których warunki obiekt
+  spełnia; brak miary (np. wysokość tarasu) = warunek niespełniony; brak pasującej reguły →
+  „nie ustalono — sprawdź z urzędem”. Wynik: podstawa (`opisPodstawy`, cytat), wersja zestawu
+  i „stan prawny na”; reguła niezweryfikowana → `wymagaSprawdzenia`. **Założenia do
+  potwierdzenia z tekstem jednolitym:** rozpiętość = krótszy bok rzutu; limit liczby =
+  `liczba` × ⌊pole działki / N⌋ obiektów tej reguły w projekcie; zieleń bez procedury.
+- **Ostrzeżenia:** brak wyboru, wybór łagodniejszy niż proponowany, „nie ustalono”.
+- **Projekt — schemat 11** (migracja 10 → 11 tylko numer, wzorzec `stary-format-v10-plan`):
+  opcjonalne `procedures` (id obiektu → `exempt` | `notification` | `permit`) i `checklist`
+  (id zrobionych kroków, bez powtórzeń); operacje `setProcedure` (null = brak wyboru) i
+  `setChecklistStep` (`done`). Usunięcie obiektu usuwa jego procedurę; procedura nieistniejącego
+  obiektu to błąd walidacji.
+- **Lista kontrolna:** `reguly/lista-kontrolna.json` (kroki procesu, nie progi; `podstawa`
+  opcjonalna z cytatem). Postęp = zrobione kroki z listy; obce identyfikatory pomijane.
+- **UI:** sekcja „Procedura” w panelu obiektu, panel „Lista kontrolna” z `progress`, licznikiem
+  i listą obiektów bez procedury; zmiana = jedna operacja. W e2e zestaw podmienia
+  `window.__PLANER_ZESTAW_PROCEDUR__` (jak ADR-032).

@@ -128,7 +128,12 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
     case 'setBoundary':
     case 'setParcel':
     case 'setLocalPlan':
+    case 'setChecklistStep':
       return null;
+    case 'setProcedure':
+      return obiekt(op.objectId)
+        ? null
+        : { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.objectId}”`] };
     case 'addDimension':
       return projekt.dimensions.some((w) => w.id === op.dimension.id)
         ? { kod: 'obiekt-istnieje', komunikaty: [`Wymiar „${op.dimension.id}” już istnieje`] }
@@ -233,6 +238,14 @@ function scalLinieZabudowy(linie: LiniaZabudowy[], index: number, n: number): Li
   return [...wynik.values()].sort((a, b) => a.edge - b.edge);
 }
 
+/** Usuwa wybraną procedurę obiektu; puste `procedures` znika z projektu. */
+function usunProcedure(draft: Draft<Projekt>, id: string): void {
+  if (!draft.procedures) return;
+  const reszta = Object.entries(draft.procedures).filter(([k]) => k !== id);
+  if (reszta.length > 0) draft.procedures = Object.fromEntries(reszta);
+  else delete draft.procedures;
+}
+
 function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
   switch (op.type) {
     case 'move':
@@ -276,6 +289,8 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       return;
     case 'removeObject':
       draft.objects = draft.objects.filter((o) => o.id !== op.id);
+      // Wybrana procedura znika razem z obiektem (ADR-033).
+      usunProcedure(draft, op.id);
       return;
     case 'setOpening': {
       const dom = znajdzZ(draft, op.objectId, jestBudynkiem);
@@ -366,6 +381,20 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       if (op.edge === null) delete draft.site.road;
       else draft.site.road = { edge: op.edge };
       return;
+    case 'setProcedure':
+      if (op.procedure === null) {
+        usunProcedure(draft, op.objectId);
+      } else {
+        draft.procedures = { ...draft.procedures, [op.objectId]: op.procedure };
+      }
+      return;
+    case 'setChecklistStep': {
+      const kroki = (draft.checklist ?? []).filter((k) => k !== op.step);
+      if (op.done) kroki.push(op.step);
+      if (kroki.length > 0) draft.checklist = kroki;
+      else delete draft.checklist;
+      return;
+    }
     case 'addDimension':
       draft.dimensions.push(op.dimension);
       return;

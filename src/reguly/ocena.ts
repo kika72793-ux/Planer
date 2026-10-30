@@ -613,7 +613,10 @@ function przygotujReguly(
 const OCENIACZE: Record<
   Exclude<
     RodzajReguly,
-    'sciana-od-granicy' | 'sciana-nierownolegla-od-granicy' | 'budynek-przy-granicy'
+    | 'sciana-od-granicy'
+    | 'sciana-nierownolegla-od-granicy'
+    | 'budynek-przy-granicy'
+    | 'procedura-obiektu'
   >,
   (projekt: Projekt, r: RegulaOceniana) => Surowy[]
 > = {

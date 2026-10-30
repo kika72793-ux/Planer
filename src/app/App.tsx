@@ -57,6 +57,7 @@ import { ocenProjekt } from '@/reguly/ocena';
 import { szerokosciStref } from '@/widok2d/zgodnosc';
 import { utworzMagazynOceny } from './ocenaNaZywo';
 import { PanelZgodnosci } from './PanelZgodnosci';
+import { PanelListyKontrolnej } from './Procedury';
 import { dzisiaj, zestawAplikacji } from './zestawAplikacji';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
@@ -856,6 +857,8 @@ export function App({
             )}
 
             {!rysowanie && <PanelZgodnosci ocena={ocena} magazyn={magazynOceny} />}
+
+            {!rysowanie && <PanelListyKontrolnej obiekty={projekt.objects} />}
 
             <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
               <h2 className="mb-2 font-semibold">Projekt</h2>
