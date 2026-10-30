@@ -1202,7 +1202,9 @@ kątów jest symetryczny, więc instancja bez obrotu daje **te same wierzchołki
 `siatkaObiektu` (tolerancja 0,005 mm) i ten sam prostopadłościan. Skale przez `mmNaScene`
 (metry tylko w `uklad.ts`); pozycje przez `punktNaScene`; parametry z jednego źródła
 w `zielen.ts` (`wysokoscKoronyLisciastej`, `podstawaKoronyIglastej`, nowa `wierzchPnia(o)`)
-i `pienDrzewa`. Drzewo = dwie instancje (pień + korona), krzew = jedna.
+i `pienDrzewa`. Drzewo = dwie instancje (pień + korona), krzew = jedna. `rot` nie zmienia
+skali instancji, ale — jak dla każdego obiektu — obraca środek korony wokół `pos`, więc
+zmienia przesunięcie (doprecyzowanie po testach E3-05).
 
 - `czyInstancjonowany(o)`: `tree` i `shrub`, **poza** drzewem iglastym z
   `podstawaKoronyIglastej = 0` (`height` < 3 mm) — tam `siatkaObiektu` pomija denko na h = 0,
