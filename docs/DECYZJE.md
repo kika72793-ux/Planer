@@ -1593,3 +1593,34 @@ Odrzucone: uproszczenie Douglasa-Peuckera z globalnym wyborem (wynik zależny od
 
 Odrzucone: TS-dane (kusi logiką i stałymi w kodzie); YAML (dodatkowa zależność);
 szkielet reguł z pustym cytatem (łamie zasadę „bez cytatu nie przechodzi”).
+
+## ADR-030 Ustalenia MPZP/WZ w projekcie i wskaźniki zabudowy (E4-08)
+
+**Data:** 2026-10-30 · **Status:** przyjęta
+
+- **Zapis:** `site.rules.local` (opcjonalne) → **schemat 10**, migracja 9 → 10 zmienia tylko numer,
+  wzorzec `stary-format-v9-uldk`. Operacja `setLocalPlan` (`plan` albo `null`) — cały obiekt,
+  jedna zmiana pola = jedno „cofnij”. Dane w pliku projektu, więc działają tylko w nim.
+  Dotychczasowe `rules.overrides` (próg WT → mm) zostaje bez zmian, do E4-05.
+- **Pola:** `kind` (`MPZP` | `WZ`), `reference` (nr uchwały/decyzji, tekst), `date` (ISO, opcj.),
+  `maxCoverage`, `minBiological` (udziały), `minIntensity`, `maxIntensity`, `maxHeight` (mm),
+  `minRoofPitch`, `maxRoofPitch` (setne stopnia), `buildingLines` [{`edge`, `distance` mm}].
+  Brak pola = plan nie ustala. Min ≤ max; jedna linia na bok; bok musi istnieć.
+- **Udziały i intensywność w setnych procenta** (liczby całkowite): 30 % = 3000, intensywność
+  0,6 = 6000. Jedna jednostka dla obu; plany podają do 2 miejsc po przecinku w % i do 2–3
+  w intensywności — 1/10 000 wystarcza bez ułamków. Promile byłyby za grube (30,25 %).
+- **Linia zabudowy** = prosta równoległa do boku `edge` w odległości `distance` w głąb działki.
+  Wstawienie/usunięcie wierzchołka przenumerowuje boki jak drogę (scalone boki: zostaje dalsza
+  linia); `setBoundary`/`setParcel` czyszczą linie (wartości planu zostają).
+- **Wskaźniki** (`src/reguly/wskazniki.ts`, czyste): zabudowa = `powierzchniaZabudowy`
+  (ADR-014: rzuty budynków i zadaszeń bez okapów); **biologicznie czynna — założenie do
+  weryfikacji z przepisami i MPZP**, nie definicja ustawowa: działka − zabudowa − nawierzchnie −
+  instalacje (nakładanie liczone podwójnie, wynik ≥ 0); **intensywność — uproszczenie**: brak
+  kondygnacji w modelu, więc rzut budynków × 1; wynik ≤ rzeczywisty, dlatego „≤ maks.” daje
+  „wymaga sprawdzenia”, a „< min.” też. Wysokość = `wysokoscCalkowita` (teren płaski), w górę do mm.
+  Kąt = `roof.pitch` każdego budynku. Linia: min. odległość narożników rzutu budynku od prostej boku.
+- **Porównanie:** `spelnia` / `nie-spelnia` / `wymaga-sprawdzenia` / `brak-danych`, z wartością
+  projektu, progiem i źródłem (MPZP/WZ projektu, nie WT). Udziały porównujemy dokładnie
+  (z tolerancją obliczeń), pokazujemy zaokrąglone. UI: sekcja na końcu panelu działki.
+
+Odrzucone: ułamki w danych; linie jako odcinki we współrzędnych; osobna liczba kondygnacji.

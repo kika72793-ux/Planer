@@ -37,9 +37,11 @@ z.config(z.locales.pl());
  *   operacja `setOutline` — E2-11, ADR-020;
  * - 8 — zieleń (`tree`, `shrub`) — E3-03, ADR-023;
  * - 9 — operacja `setParcel` (granica z ULDK: `boundary`, `parcelId`, `origin2180`, `north`
- *   jedną zmianą) — E4-02, ADR-028.
+ *   jedną zmianą) — E4-02, ADR-028;
+ * - 10 — ustalenia planu miejscowego / decyzji WZ (`site.rules.local`, opcjonalne) i operacja
+ *   `setLocalPlan` — E4-08, ADR-030.
  */
-export const WERSJA_SCHEMATU = 9;
+export const WERSJA_SCHEMATU = 10;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -435,11 +437,64 @@ export const ObiektSchemat = z.discriminatedUnion('type', [
   OgrodzenieSchemat,
 ]);
 
+/** Udział (np. powierzchni zabudowy) albo wskaźnik intensywności w setnych procenta: 30 % = 3000, 0,6 = 6000. */
+const setneProcenta = z.int().min(0).max(10_000);
+const intensywnosc = z.int().min(0).max(1_000_000);
+
+/** Linia zabudowy: równoległa do boku granicy `edge`, w odległości `distance` w głąb działki. */
+export const LiniaZabudowySchemat = z.strictObject({
+  edge: z.int().nonnegative(),
+  distance: mmNieujemne.max(MAKS_WSPOLRZEDNA),
+});
+
+/**
+ * Ustalenia planu miejscowego (MPZP) albo decyzji o warunkach zabudowy (WZ) wpisane z wypisu
+ * (E4-08, ADR-030) — działają tylko w tym projekcie. Brak pola = plan nie ustala wartości.
+ */
+export const PlanMiejscowySchemat = z
+  .strictObject({
+    kind: z.enum(['MPZP', 'WZ']),
+    /** Numer uchwały albo decyzji (tekst z wypisu). */
+    reference: z.string().trim().max(200),
+    /** Data uchwały / decyzji (RRRR-MM-DD). */
+    date: z.iso.date().optional(),
+    maxCoverage: setneProcenta.optional(),
+    minBiological: setneProcenta.optional(),
+    minIntensity: intensywnosc.optional(),
+    maxIntensity: intensywnosc.optional(),
+    maxHeight: mmDodatnie.optional(),
+    minRoofPitch: nachylenieDachu.optional(),
+    maxRoofPitch: nachylenieDachu.optional(),
+    buildingLines: z.array(LiniaZabudowySchemat),
+  })
+  .superRefine((p, ctx) => {
+    const para = (min: number | undefined, max: number | undefined, sciezka: string) => {
+      if (min !== undefined && max !== undefined && min > max) {
+        ctx.addIssue({ code: 'custom', message: 'Minimum większe niż maksimum', path: [sciezka] });
+      }
+    };
+    para(p.minIntensity, p.maxIntensity, 'minIntensity');
+    para(p.minRoofPitch, p.maxRoofPitch, 'minRoofPitch');
+    const boki = new Set<number>();
+    p.buildingLines.forEach((l, i) => {
+      if (boki.has(l.edge)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Dwie linie zabudowy przy boku ${l.edge}`,
+          path: ['buildingLines', i, 'edge'],
+        });
+      }
+      boki.add(l.edge);
+    });
+  });
+
 export const ZasadyDzialkiSchemat = z.strictObject({
   /** Zestaw reguł, np. „WT-2024”. */
   preset: z.string().min(1),
   /** Nadpisania progów z MPZP/WZ: identyfikator reguły → próg w mm. */
   overrides: z.record(z.string(), mm),
+  /** Ustalenia MPZP / WZ (od schematu 10). */
+  local: PlanMiejscowySchemat.optional(),
 });
 
 export const DzialkaSchemat = z
@@ -484,6 +539,15 @@ export const DzialkaSchemat = z
         path: ['road', 'edge'],
       });
     }
+    dzialka.rules.local?.buildingLines.forEach((l, i) => {
+      if (l.edge >= n) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Działka ma ${n} boków — nie ma boku ${l.edge}`,
+          path: ['rules', 'local', 'buildingLines', i, 'edge'],
+        });
+      }
+    });
     if (dzialka.source === 'uldk' && (!dzialka.parcelId || !dzialka.origin2180)) {
       ctx.addIssue({
         code: 'custom',
@@ -556,6 +620,8 @@ const OPERACJE_POJEDYNCZE = [
     origin2180: Punkt2180Schemat,
     north: kat,
   }),
+  /** Ustalenia MPZP / WZ albo null — usunięcie (E4-08, ADR-030). Od schematu 10. */
+  z.strictObject({ type: z.literal('setLocalPlan'), plan: PlanMiejscowySchemat.nullable() }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
   /** Ogrodzenie: nowa linia łamana (bramy zostają — poprawność sprawdza schemat). */
@@ -651,6 +717,8 @@ export type Brama = z.infer<typeof BramaSchemat>;
 export type WymiarReczny = z.infer<typeof WymiarRecznySchemat>;
 export type Obiekt = z.infer<typeof ObiektSchemat>;
 export type Dzialka = z.infer<typeof DzialkaSchemat>;
+export type PlanMiejscowy = z.infer<typeof PlanMiejscowySchemat>;
+export type LiniaZabudowy = z.infer<typeof LiniaZabudowySchemat>;
 export type Operacja = z.infer<typeof OperacjaSchemat>;
 export type OperacjaPojedyncza = z.infer<typeof OperacjaPojedynczaSchemat>;
 export type WpisHistorii = z.infer<typeof WpisHistoriiSchemat>;

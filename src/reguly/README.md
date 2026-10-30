@@ -15,3 +15,6 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   (wersja, „stan prawny na”, kompletność — dla interfejsu), `opisPodstawy`,
   `zastosujNadpisania`, typ `WynikReguly`.
 - Dane zestawu dołącza warstwa wyżej (import z `reguly/` wymaga aliasu — ADR-029).
+- `wskazniki.ts` — wskaźniki zabudowy projektu i porównanie z ustaleniami MPZP/WZ
+  (`site.rules.local`): `wskaznikiProjektu`, `porownajZPlanem`, wpisywanie/pokazywanie
+  udziałów w setnych procenta (E4-08, ADR-030).

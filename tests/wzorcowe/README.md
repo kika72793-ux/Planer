@@ -92,3 +92,12 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
   `setBoundary`, `setRoad`, `addObject` → ten sam projekt w wersji 9 (migracja 8 → 9 zmienia tylko
   numer — nowa operacja `setParcel`, ADR-028). Przy tej zmianie pełne `.oczekiwane.json` i bieżące
   wzorce v8 (`spacer-*`, `wydajnosc-spacer`, `zielen-i-samochody`) podbite ręcznie z 8 na 9.
+
+## Plan miejscowy / WZ — schemat 10 (E4-08)
+
+- `stary-format-v9-uldk` — projekt v9 (działka z ULDK, historia) → ten sam w v10 (migracja 9 → 10
+  zmienia tylko numer, ADR-030). Przy tej zmianie pełne `.oczekiwane.json` i bieżące wzorce v9
+  (`spacer-*`, `wydajnosc-spacer`, `zielen-i-samochody`) podbite ręcznie z 9 na 10.
+- `plan-miejscowy-wskazniki` (v10) — działka 20 × 40 m z fikcyjnym MPZP; `.oczekiwane.json` ma
+  `wymiary` i `wskazniki` (zabudowa, biologicznie czynna, intensywność, wysokości, kąty, linie
+  zabudowy i wyniki porównania) policzone ręcznie — czyta je `reguly/wskazniki.test.ts`.

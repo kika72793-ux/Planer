@@ -5,6 +5,7 @@ import {
   opiszBledy,
   OperacjaSchemat,
   ProjektSchemat,
+  type LiniaZabudowy,
   type Obiekt,
   type Operacja,
   type OperacjaPojedyncza,
@@ -126,6 +127,7 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
           };
     case 'setBoundary':
     case 'setParcel':
+    case 'setLocalPlan':
       return null;
     case 'addDimension':
       return projekt.dimensions.some((w) => w.id === op.dimension.id)
@@ -212,6 +214,25 @@ function znajdzZ<T extends Obiekt>(
 
 const jestOgrodzeniem = (o: Obiekt): o is ObiektTypu<'fence'> => o.type === 'fence';
 
+/**
+ * Linie zabudowy po usunięciu wierzchołka `index` z granicy o `n` wierzchołkach: boki
+ * index − 1 i index łączą się (jak droga); gdy oba miały linię, zostaje dalsza od boku
+ * (bardziej wymagająca).
+ */
+function scalLinieZabudowy(linie: LiniaZabudowy[], index: number, n: number): LiniaZabudowy[] {
+  const nowyBok = (bok: number) => {
+    if (index === 0) return bok === 0 || bok === n - 1 ? n - 2 : bok - 1;
+    return bok >= index ? bok - 1 : bok;
+  };
+  const wynik = new Map<number, LiniaZabudowy>();
+  for (const l of linie) {
+    const edge = nowyBok(l.edge);
+    const poprzednia = wynik.get(edge);
+    if (!poprzednia || l.distance > poprzednia.distance) wynik.set(edge, { ...l, edge });
+  }
+  return [...wynik.values()].sort((a, b) => a.edge - b.edge);
+}
+
 function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
   switch (op.type) {
     case 'move':
@@ -296,6 +317,10 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       // dalsze boki przesuwają numerację o 1.
       const droga = draft.site.road;
       if (droga && droga.edge >= op.index) droga.edge += 1;
+      // Linie zabudowy (ADR-030) — tak samo jak droga.
+      for (const l of draft.site.rules.local?.buildingLines ?? []) {
+        if (l.edge >= op.index) l.edge += 1;
+      }
       return;
     }
     case 'removeVertex': {
@@ -309,6 +334,8 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
           droga.edge = droga.edge === 0 || droga.edge === n - 1 ? n - 2 : droga.edge - 1;
         else if (droga.edge >= op.index) droga.edge -= 1;
       }
+      const plan = draft.site.rules.local;
+      if (plan) plan.buildingLines = scalLinieZabudowy(plan.buildingLines, op.index, n);
       return;
     }
     case 'setBoundary':
@@ -319,6 +346,8 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       // Granica narysowana ręcznie nie pochodzi już z ewidencji (recenzja E4-02). parcelId
       // i origin2180 zostają: układ lokalny się nie przesuwa, numer działki jest informacją.
       if (draft.site.source === 'uldk') draft.site.source = 'manual';
+      // Linie zabudowy są przypięte do boków — jak droga, wskazuje się je od nowa (ADR-030).
+      if (draft.site.rules.local) draft.site.rules.local.buildingLines = [];
       return;
     case 'setParcel':
       draft.site.source = 'uldk';
@@ -327,6 +356,11 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       draft.site.boundary = op.boundary;
       draft.site.north = op.north;
       delete draft.site.road;
+      if (draft.site.rules.local) draft.site.rules.local.buildingLines = [];
+      return;
+    case 'setLocalPlan':
+      if (op.plan === null) delete draft.site.rules.local;
+      else draft.site.rules.local = op.plan;
       return;
     case 'setRoad':
       if (op.edge === null) delete draft.site.road;

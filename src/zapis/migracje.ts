@@ -288,6 +288,14 @@ function z8na9(dane: Dane): Dane {
   return { ...dane, schemaVersion: 9 };
 }
 
+/**
+ * Wersja 9 → 10 (ADR-030): opcjonalne `site.rules.local` (ustalenia MPZP/WZ) i operacja
+ * `setLocalPlan`. Plik wersji 9 jest poprawnym plikiem wersji 10 — zmienia się tylko numer.
+ */
+function z9na10(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 10 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -298,6 +306,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   6: z6na7,
   7: z7na8,
   8: z8na9,
+  9: z9na10,
 };
 
 export interface WynikMigracji {

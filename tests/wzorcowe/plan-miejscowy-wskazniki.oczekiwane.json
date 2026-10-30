@@ -1,0 +1,75 @@
+{
+  "opis": "Działka 20 × 40 m (800 m²) z fikcyjnym MPZP: dom 10 × 12 m (dach dwuspadowy 45°, ściany 3 m), garaż 3 × 6 m (płaski), taras 5 × 3 m, podjazd 3 × 7 m. Wskaźniki policzone ręcznie (ADR-030).",
+  "wymiary": {
+    "bokiDzialkiMm": [20000, 40000, 20000, 40000],
+    "poleDzialkiMm2": 800000000,
+    "poleDzialkiM2": 800,
+    "powierzchniaZabudowyMm2": 138000000,
+    "odlegloscOdGranicyMm": { "dom-1": 4000, "garaz-1": 2000 }
+  },
+  "wskazniki": {
+    "obliczenia": "zabudowa 120 + 18 = 138 m² → 138/800 = 17,25 %; nieczynne 138 + 15 (taras) + 21 (podjazd) = 174 m² → PBC 626 m² = 78,25 %; intensywność (1 kondygnacja) 138/800 = 0,1725; dom: kalenica 3000 + 6000 · tg 45° = 9000, + pokrycie 200 = 9200 mm; garaż 2500 + 200 = 2700 mm; linia od boku 0 (y = 0): dom i garaż 8000 mm; od boku 1 (x = 20 000): garaż 20 000 − 18 000 = 2000 mm",
+    "poleDzialkiMm2": 800000000,
+    "powierzchniaZabudowyMm2": 138000000,
+    "powierzchniaBiologicznieCzynnaMm2": 626000000,
+    "udzialZabudowy": 1725,
+    "udzialBiologicznieCzynnej": 7825,
+    "intensywnosc": 1725,
+    "budynki": [
+      { "id": "dom-1", "wysokosc": 9200, "katDachu": 4500 },
+      { "id": "garaz-1", "wysokosc": 2700, "katDachu": 0 }
+    ],
+    "porownanie": [
+      { "klucz": "zabudowa", "status": "spelnia", "wartosc": 1725, "max": 3000 },
+      { "klucz": "biologicznie-czynna", "status": "nie-spelnia", "wartosc": 7825, "min": 8000 },
+      { "klucz": "intensywnosc", "status": "wymaga-sprawdzenia", "wartosc": 1725, "max": 6000 },
+      {
+        "klucz": "wysokosc",
+        "obiektId": "dom-1",
+        "status": "nie-spelnia",
+        "wartosc": 9200,
+        "max": 9000
+      },
+      {
+        "klucz": "wysokosc",
+        "obiektId": "garaz-1",
+        "status": "spelnia",
+        "wartosc": 2700,
+        "max": 9000
+      },
+      {
+        "klucz": "kat-dachu",
+        "obiektId": "dom-1",
+        "status": "spelnia",
+        "wartosc": 4500,
+        "min": 3000,
+        "max": 4500
+      },
+      {
+        "klucz": "kat-dachu",
+        "obiektId": "garaz-1",
+        "status": "nie-spelnia",
+        "wartosc": 0,
+        "min": 3000,
+        "max": 4500
+      },
+      {
+        "klucz": "linia-zabudowy",
+        "bok": 0,
+        "obiektId": "dom-1",
+        "status": "spelnia",
+        "wartosc": 8000,
+        "min": 6000
+      },
+      {
+        "klucz": "linia-zabudowy",
+        "bok": 1,
+        "obiektId": "garaz-1",
+        "status": "nie-spelnia",
+        "wartosc": 2000,
+        "min": 4000
+      }
+    ],
+    "zrodlo": "MPZP Uchwała nr TEST/1/2026 (fikcyjna) z 2026-01-15"
+  }
+}
