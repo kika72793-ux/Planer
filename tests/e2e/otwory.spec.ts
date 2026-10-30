@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const WZORZEC = readFileSync(
   new URL('../wzorcowe/wszystkie-obiekty.planer.json', import.meta.url),
@@ -61,7 +61,33 @@ const sciana = (page: Page, strona: string) => page.getByTestId(`sciana-${BOK[st
 /** Zwija panel na telefonie (arkusz zasłania rzut); na komputerze nic nie robi. */
 async function zwinPanel(page: Page) {
   const zwin = page.getByRole('button', { name: 'Zwiń panel' });
-  if (await zwin.isVisible()) await zwin.click();
+  if (await zwin.isVisible()) {
+    await zwin.click();
+    await expect(page.getByRole('button', { name: 'Rozwiń panel' })).toBeVisible();
+  }
+}
+
+/**
+ * Prostokąt elementu po ustabilizowaniu układu: zwinięcie panelu zmienia rozmiar rzutu, a widok
+ * dopasowuje się dopiero w następnych klatkach (ResizeObserver). Pomiar tuż po kliknięciu
+ * „Zwiń panel” bywał nieaktualny — kliknięcie trafiało wtedy poza zasięg przyciągania do ściany
+ * i odznaczało dom (rzadki błąd „Okno kliknięciem”, telefon).
+ */
+async function ustabilizowanyProstokat(element: Locator) {
+  let poprzedni = JSON.stringify(await element.boundingBox());
+  for (let i = 0; i < 50; i++) {
+    await element.page().waitForTimeout(100);
+    const teraz = JSON.stringify(await element.boundingBox());
+    if (teraz === poprzedni && teraz !== 'null') return JSON.parse(teraz) as BoundingBox;
+    poprzedni = teraz;
+  }
+  throw new Error('układ rzutu nie ustabilizował się');
+}
+interface BoundingBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 async function rozwinPanel(page: Page) {
   const rozwin = page.getByRole('button', { name: 'Rozwiń panel' });
@@ -209,9 +235,8 @@ test.describe('dodawanie kliknięciem na rzucie', () => {
   /** Obrys zaznaczonego domu i położenie ściany S na ekranie (przeciwna do ściany z drzwiami N). */
   async function geometria(page: Page) {
     const dom = page.locator('[data-testid="obiekt"][data-id="dom-1"]');
-    const obrys = await dom.getByTestId('obrys-obiektu').boundingBox();
-    const drzwi = await dom.getByTestId('drzwi').boundingBox();
-    if (!obrys || !drzwi) throw new Error('brak geometrii domu');
+    const obrys = await ustabilizowanyProstokat(dom.getByTestId('obrys-obiektu'));
+    const drzwi = await ustabilizowanyProstokat(dom.getByTestId('drzwi'));
     const nDol = drzwi.y + drzwi.height / 2 > obrys.y + obrys.height / 2;
     return {
       obrys,

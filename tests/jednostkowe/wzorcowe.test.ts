@@ -150,7 +150,8 @@ describe('projekty wzorcowe', () => {
       const tresc = JSON.parse(readFileSync(oczekiwane, 'utf8')) as Record<string, unknown>;
       if ('schemaVersion' in tresc) {
         expect(w.wartosc.projekt).toEqual(tresc);
-      } else {
+      } else if ('wymiary' in tresc) {
+        // Wzorce bez `wymiary` (np. `spacer-*`, E3-04) mają własne testy oczekiwań.
         sprawdzWymiary(w.wartosc.projekt, tresc.wymiary as Wymiary);
       }
     }

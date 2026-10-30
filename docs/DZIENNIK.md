@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · 🟡 E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -31,24 +31,62 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 
 ## Otwarte sprawy
 
-| Sprawa                                                                                                                               | Kto                                 | Blokuje        |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | -------------- |
-| Podłączyć Vercel (lub Netlify) do repozytorium                                                                                       | właściciel                          | bramkę etapu 0 |
-| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                                | właściciel                          | bramkę etapu 0 |
-| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                                           | tester                              | —              |
-| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                                        | inzynier-3d                         | —              |
-| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                              | inzynier-geometrii                  | —              |
-| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                             | inzynier-interfejsu                 | —              |
-| E2e `otwory.spec.ts:224` (telefon) raz padło na widoczności panelu pod obciążeniem; 6/6 osobno i pełny przebieg zielony — obserwować | tester                              | —              |
-| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                                         | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
-| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                               | inzynier-geometrii                  | —              |
-| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                               | inzynier-interfejsu                 | —              |
-| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                              | inzynier-regul                      | —              |
-| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła              | inzynier-geometrii                  | —              |
+| Sprawa                                                                                                                  | Kto                                 | Blokuje        |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | -------------- |
+| Podłączyć Vercel (lub Netlify) do repozytorium                                                                          | właściciel                          | bramkę etapu 0 |
+| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                   | właściciel                          | bramkę etapu 0 |
+| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                              | tester                              | —              |
+| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                           | inzynier-3d                         | —              |
+| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                 | inzynier-geometrii                  | —              |
+| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                | inzynier-interfejsu                 | —              |
+| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                            | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                  | inzynier-geometrii                  | —              |
+| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                  | inzynier-interfejsu                 | —              |
+| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                 | inzynier-regul                      | —              |
+| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła | inzynier-geometrii                  | —              |
 
 ## Wpisy
 
-### 2026-10-29 · E3-04 Spacer z kolizjami — 🟡 plan
+### 2026-10-30 · E3-04 Spacer z kolizjami — ✅
+
+Kolizje w `src/geometria/kolizje.ts` (`inzynier-geometrii`; dodatki spoza ADR: `torKola`
+— pozycje po podkrokach, do testu toru — i `LicznikSprawdzen` do testów wydajności),
+joystick i skróty (`inzynier-interfejsu`), przeszkody, ruch pieszego i tryb spaceru
+(`inzynier-3d`; decyzje spoza litery ADR w README sceny: kolejność kandydatów startu, klasa
+`SterowanieSpaceru`, „pierwsza klatka = 1 krok”). Testy `tester`: 5 wzorców `spacer-*`
+z osiągalnością celów, e2e w obu profilach (ściana zatrzymuje ≥ 250 mm od lica, drzwi 0,8 m
+w domu i garażu przechodnie, zamknięta brama zatrzymuje, projekt bez zmian, skróty edytora
+nieaktywne w spacerze, wyprowadzenie z muru po zmianie projektu). Pointer Lock nietestowany
+(brak ekranu w e2e).
+
+Niestabilny e2e `otwory.spec.ts` „Okno kliknięciem” [telefon] (otwarta sprawa) — przyczyna
+w teście: pomiar rzutu tuż po „Zwiń panel”, zanim widok się dopasował; helper
+`ustabilizowanyProstokat` (dwa jednakowe pomiary), asercje bez zmian; 1/40 → 0/200.
+Dodatkowo: równoległe buildy podmieniają wspólny `dist/` serwerowi e2e — przy pracy kilku
+agentów e2e uruchamiać po przebudowie w trybie e2e.
+
+Świadome zmiany testów: `spacer.test.ts` „wszystko zajęte” — start przy odsunięciu 6000
+(1500 i 3000 wypadają w domu, start poza budynkami); `wzorcowe.test.ts` — sprawdzanie
+wymiarów tylko dla oczekiwań z polem `wymiary` (wzorce `spacer-*` mają inne pola).
+
+Recenzja: DO POPRAWY → poprawione.
+
+| #         | Uwaga                                                      | Stan                                                                  |
+| --------- | ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| 1 (ważna) | Komunikat `status` wstawiany razem z treścią               | ✅ region `aria-live` stale w DOM                                     |
+| 2 (ważna) | Fokus na `body` po wyjściu ze spaceru                      | ✅ wraca na „Spacer”                                                  |
+| 3 (ważna) | Start we wnętrzu budynku                                   | ✅ wykluczony (ADR-024); wyprowadzanie nie wyrzuca pieszego z domu    |
+| 4 (ważna) | `stopPropagation` dla wszystkich klawiszy ≠ ADR            | ✅ ADR-024 zaktualizowany (świadomie: bez edycji projektu w spacerze) |
+| 5 (ważna) | Brak e2e spaceru                                           | ✅ `spacer.spec.ts`                                                   |
+| 6         | `aria-pressed="false"` na stałe                            | ✅ usunięte                                                           |
+| 7, 8      | Komunikat po ponownej blokadzie, zbędny requestPointerLock | ✅                                                                    |
+| 9         | Dwa źródła prostokąta auta                                 | ✅ `obrysSamochodu`                                                   |
+| 10        | Ogrodzenie ≤ 200 mm blokowało                              | ✅ przeszkoda tylko powyżej progu                                     |
+| 11, 12    | Cel kamery w metrach, podwójny indeks                      | ✅                                                                    |
+| 13        | README zepsute przez prettier                              | ✅                                                                    |
+| 14        | Utrata kontekstu w spacerze gubiła pozę                    | ✅ ponowny montaż kończy spacer                                       |
+
+#### Plan (architekt)
 
 Plan architekta; decyzje w **ADR-024** (model przeszkód z tych samych funkcji co modele 3D,
 pieszy r = 250 mm, oczy 1650 mm, próg drzwi > 500 mm, granica nieprzekraczalna, niskie obiekty

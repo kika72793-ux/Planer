@@ -1,0 +1,23 @@
+{
+  "opis": "Dom 10×10 m (ściany 400 mm) z jedynym otworem — drzwiami 300 mm tuż przy narożniku, w całości w narożnym klinie (ADR-022): w 3D i w spacerze to ściana pełna.",
+  "spacer": {
+    "start": {
+      "pozycjaMm": [10000, 1500],
+      "odchylenieStopnie": 90
+    },
+    "cele": [
+      {
+        "nazwa": "wnetrze-domu",
+        "punktMm": [10000, 15000],
+        "osiagalny": false,
+        "opis": "drzwi w klinie nie przechodzą na drugą stronę"
+      },
+      {
+        "nazwa": "za-domem",
+        "punktMm": [10000, 30000],
+        "osiagalny": true,
+        "opis": "dookoła domu"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "opis": "Działka 12×30 m. Dwa tarasy tworzą pas na całą szerokość (y 6000…8000): lewy o wysokości 90 mm (przechodni, ≤ 200 mm), prawy 250 mm (przeszkoda, > 200 mm).",
+  "spacer": {
+    "start": {
+      "pozycjaMm": [6000, 1500],
+      "odchylenieStopnie": 90
+    },
+    "cele": [
+      {
+        "nazwa": "taras-90",
+        "punktMm": [3000, 7000],
+        "osiagalny": true,
+        "opis": "niski taras jest przechodni"
+      },
+      {
+        "nazwa": "taras-250",
+        "punktMm": [9000, 7000],
+        "osiagalny": false,
+        "opis": "taras 250 mm to przeszkoda"
+      },
+      {
+        "nazwa": "za-tarasami",
+        "punktMm": [3000, 12000],
+        "osiagalny": true,
+        "opis": "wejście po tarasie 90 mm"
+      }
+    ]
+  }
+}

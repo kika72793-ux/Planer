@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 8,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 40000],
+      [0, 40000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "ogrodzenie-1",
+      "type": "fence",
+      "points": [
+        [0, 10000],
+        [20000, 10000]
+      ],
+      "height": 1500,
+      "gates": [
+        {
+          "id": "brama-1",
+          "kind": "gate",
+          "at": 8000,
+          "width": 4000
+        },
+        {
+          "id": "furtka-1",
+          "kind": "wicket",
+          "at": 2000,
+          "width": 1000
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

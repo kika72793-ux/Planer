@@ -1,0 +1,29 @@
+{
+  "opis": "Działka 18×36 m, garaż 6×6 m (ściany 250 mm) z drzwiami 800 mm na osi startu (x = 9000) i budynek gospodarczy 3×3 m bez otworów (wnętrze nieosiągalne).",
+  "spacer": {
+    "start": {
+      "pozycjaMm": [9000, 1500],
+      "odchylenieStopnie": 90
+    },
+    "cele": [
+      {
+        "nazwa": "wnetrze-garazu",
+        "punktMm": [9000, 13000],
+        "osiagalny": true,
+        "opis": "przez drzwi 800 mm w ścianie 250 mm"
+      },
+      {
+        "nazwa": "za-garazem",
+        "punktMm": [9000, 25000],
+        "osiagalny": true,
+        "opis": "dookoła garażu"
+      },
+      {
+        "nazwa": "wnetrze-gospodarczego",
+        "punktMm": [15500, 21500],
+        "osiagalny": false,
+        "opis": "ściany bez otworów"
+      }
+    ]
+  }
+}

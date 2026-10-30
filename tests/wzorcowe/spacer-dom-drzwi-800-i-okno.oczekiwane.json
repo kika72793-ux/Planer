@@ -1,0 +1,29 @@
+{
+  "opis": "Działka 20×40 m, droga od południa. Dom 10×10 m (ściany 400 mm), drzwi 800 mm na osi startu pieszego (x = 10 000), obok okno 1000 mm od posadzki (nieprzechodnie), na wschodzie okno z parapetem. Budynek gospodarczy 3×3 m (ściany 250 mm) tylko z oknem od posadzki — wnętrze nieosiągalne.",
+  "spacer": {
+    "start": {
+      "pozycjaMm": [10000, 1500],
+      "odchylenieStopnie": 90
+    },
+    "cele": [
+      {
+        "nazwa": "wnetrze-domu",
+        "punktMm": [10000, 15000],
+        "osiagalny": true,
+        "opis": "przez drzwi 800 mm: 150 mm zapasu z każdej strony koła r = 250"
+      },
+      {
+        "nazwa": "za-domem",
+        "punktMm": [10000, 30000],
+        "osiagalny": true,
+        "opis": "dookoła domu"
+      },
+      {
+        "nazwa": "wnetrze-gospodarczego",
+        "punktMm": [17500, 26500],
+        "osiagalny": false,
+        "opis": "jedyny otwór to okno od posadzki"
+      }
+    ]
+  }
+}

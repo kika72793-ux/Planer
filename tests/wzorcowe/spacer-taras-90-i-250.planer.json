@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 8,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [12000, 0],
+      [12000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "taras-1",
+      "type": "terrace",
+      "pos": [0, 6000],
+      "rot": 0,
+      "size": [6000, 2000],
+      "elevation": 90
+    },
+    {
+      "id": "taras-2",
+      "type": "terrace",
+      "pos": [6000, 6000],
+      "rot": 0,
+      "size": [6000, 2000],
+      "elevation": 250
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}
