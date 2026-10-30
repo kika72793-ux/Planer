@@ -12,6 +12,9 @@ Plik JSON na zestaw (`WT-2024.json`), walidowany schematem `src/reguly/schemat.t
 ułamkowym albo z powtórzonym `id` nie przechodzi walidacji. Reguła wpisana bez porównania
 z tekstem jednolitym ma `weryfikacja.status = "niezweryfikowana"` (wynik: „wymaga sprawdzenia”).
 
+Każda reguła ma też `rodzaj` (oceniacz silnika, `src/reguly/rodzaje.ts` — wymagane progi
+i warunki) i opcjonalną `waga` (ADR-031).
+
 ## WT-2024 — stan: niekompletny, czeka na teksty
 
 `reguly` jest puste; plan w `doUzupelnienia`. **Wartości i cytaty do uzupełnienia z tekstu

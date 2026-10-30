@@ -17,11 +17,12 @@ function regula(zmiany: Record<string, unknown> = {}): Record<string, unknown> {
     id: 'test-odleglosc',
     klucz: 'test-odleglosc',
     nazwa: 'Reguła testowa',
+    rodzaj: 'sciana-od-granicy',
     akt: AKT_TESTOWY,
     jednostka: { paragraf: '1', ustep: '2', punkt: '3', litera: 'a' },
     cytat: 'Przykładowy tekst testowy, który nie jest przepisem prawa.',
     progi: [{ nazwa: 'odleglosc', wartosc: 1234, jednostka: 'mm' }],
-    warunki: { sciana: 'z-otworami' },
+    warunki: { otwory: 'z-otworami' },
     obowiazujeOd: '2001-01-01',
     obowiazujeDo: null,
     weryfikacja: { status: 'niezweryfikowana' },
@@ -148,7 +149,7 @@ describe('wczytajZestaw', () => {
 describe('regulyNaDzien', () => {
   const z = wczytaj(
     zestaw([
-      regula({ id: 'test-v1', obowiazujeDo: '2010-12-31', progi: [] }),
+      regula({ id: 'test-v1', obowiazujeDo: '2010-12-31' }),
       regula({ id: 'test-v2', obowiazujeOd: '2011-01-01' }),
     ]),
   );

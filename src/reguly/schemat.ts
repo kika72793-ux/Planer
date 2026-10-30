@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { bledyRodzaju, RODZAJE_REGUL } from './rodzaje';
 
 /**
  * Schemat zestawu reguł (`reguly/*.json`, ADR-029). Przepisy to dane: każdy próg należy do
@@ -68,12 +69,18 @@ export const schematReguly = z
     /** Reguła logiczna; jej wersje (różne daty) mają ten sam klucz. */
     klucz,
     nazwa: tekst,
+    /** Oceniacz silnika i wymagane progi/warunki (`rodzaje.ts`, ADR-031). */
+    rodzaj: z.enum(RODZAJE_REGUL),
+    /** Waga niespełnienia: błąd albo ostrzeżenie (np. miejsca postojowe). */
+    waga: z.enum(['blad', 'ostrzezenie']).default('blad'),
     akt: schematAktu,
     jednostka: schematJednostkiRedakcyjnej,
     /** Dosłowny fragment tekstu jednolitego. */
     cytat: z.string().trim().min(MIN_DLUGOSC_CYTATU),
     progi: z.array(schematProgu),
-    warunki: z.record(klucz, z.union([z.string(), z.boolean(), z.int()])).default({}),
+    warunki: z
+      .record(klucz, z.union([z.string(), z.boolean(), z.int(), z.array(z.string())]))
+      .default({}),
     obowiazujeOd: data,
     /** Ostatni dzień obowiązywania (włącznie); `null` — bez końca. */
     obowiazujeDo: data.nullable(),
@@ -98,6 +105,9 @@ export const schematReguly = z
         });
       }
       nazwy.add(p.nazwa);
+    }
+    for (const b of bledyRodzaju(r)) {
+      ctx.addIssue({ code: 'custom', path: b.sciezka, message: b.komunikat });
     }
   });
 

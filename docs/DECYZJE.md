@@ -1624,3 +1624,33 @@ szkielet reguł z pustym cytatem (łamie zasadę „bez cytatu nie przechodzi”
   (z tolerancją obliczeń), pokazujemy zaokrąglone. UI: sekcja na końcu panelu działki.
 
 Odrzucone: ułamki w danych; linie jako odcinki we współrzędnych; osobna liczba kondygnacji.
+
+## ADR-031 Silnik reguł: rodzaje, ocena projektu, nadpisania (E4-05, E4-06)
+
+**Data:** 2026-10-30 · **Status:** przyjęta (maszyneria; danych WT nadal brak — `WT-2024` pusty)
+
+- **Rozszerzenie ADR-029** (format `reguly/`, schemat projektu bez zmian): reguła ma `rodzaj`
+  (oceniacz) i `waga` (`blad` | `ostrzezenie`, domyślnie błąd); warunki mogą być listami.
+  `src/reguly/rodzaje.ts` opisuje dla rodzaju **nazwy** progów (z jednostką) i warunków —
+  walidacja odrzuca brak progu, próg obcy, zły warunek. Wartości tylko w danych.
+- **Rodzaje:** `sciana-od-granicy` (`otwory`: z/bez), `sciana-nierownolegla-od-granicy`
+  (`kat-min`, opcj. `kat-max`), `budynek-przy-granicy` (`odleglosc-maks`, `dlugosc-maks`,
+  opcj. `wysokosc-maks`; `typy`), `okno-dachowe-od-granicy`, `okap-od-granicy` (obrys okapu,
+  wysięg > 0), `obiekt-od-granicy` (`typy`, `rodzaje` = `kind`, `z-samochodem`),
+  `obiekt-od-obiektu` (`typy-a/b`), `szerokosc-dojazdu` (zawsze „wymaga sprawdzenia” — model
+  nie zna dojazdu; bez podjazdu „brak danych”), `odleglosc-od-lasu` („brak danych” do czasu
+  warstwy lasu). Warunek `pomin-bok-drogi` dla reguł „od granicy”.
+- **Ściany:** oceniamy pary (ściana, bok granicy), w których ściana jest zwrócona do boku
+  (normalne przeciwne); pierwszeństwo: przy granicy (d ≤ `odleglosc-maks`) → nierównoległa
+  (kąt ściany do boku w zakresie) → ogólna; wynik ściany = najgorszy z boków. **Semantyka
+  wyjątków do potwierdzenia z tekstem jednolitym** przy wpisywaniu danych.
+- **Wynik:** reguła, obiekt, element (`dom-1/3`, `…/okap`, `…/okno-dachowe/id`, `od <id>`),
+  status (spełnia / nie spełnia / wymaga sprawdzenia / brak danych), waga, miara i kierunek
+  porównania, wartość (odległość w dół — `odlegloscDoPokazania`; długość/wysokość w górę),
+  wymagane, bok, podstawa (`opisPodstawy`, cytat, akt), wersja zestawu i stan prawny.
+- **Status ograniczony:** reguła niezweryfikowana albo próg złagodzony nadpisaniem → spełnia /
+  nie spełnia zamieniamy na „wymaga sprawdzenia”.
+- **Nadpisania:** istniejące `site.rules.overrides`, klucz `<klucz reguły>/<próg>` → mm;
+  źródło = MPZP/WZ projektu (`rules.local`), inaczej „nadpisanie w projekcie”; błędne klucze
+  zgłaszane w `bledyNadpisan`. `ocenProjekt(projekt, zestaw, dzień)` bierze reguły
+  obowiązujące w dniu; pusty zestaw → `liczbaRegul` 0 i `zestaw.kompletny` false.
