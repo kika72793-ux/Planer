@@ -107,7 +107,8 @@ function spelniaWarunki(r: Regula, o: Obiekt, projekt: Projekt): boolean {
     prog === undefined || (wartosc !== null && wartosc <= prog + TOLERANCJA_OBLICZEN);
   const zabudowa = maPolozenie(o) ? poleRzutu(o) : null;
   const wysokosc = maDach(o) ? wysokoscCalkowita(o) : maWysokosc(o) ? o.height : null;
-  // Założenie (ADR-033): rozpiętość = krótszy bok rzutu.
+  // Założenie (ADR-033): rozpiętość = krótszy bok rzutu (obwiedni `size` — także dla obrysu
+  // nieprostokątnego „L”; do potwierdzenia z tekstem jednolitym).
   const rozpietosc = maPolozenie(o) ? Math.min(...o.size) : null;
   if (!maks(zabudowa, p.get('powierzchnia-zabudowy-maks'))) return false;
   if (!maks(wysokosc, p.get('wysokosc-maks'))) return false;
@@ -115,10 +116,13 @@ function spelniaWarunki(r: Regula, o: Obiekt, projekt: Projekt): boolean {
   const odGranicy = p.get('odleglosc-od-granicy-min');
   if (odGranicy !== undefined) {
     const granica = projekt.site.boundary;
-    const d = Math.min(
-      ...granica.map((_, bok) => odlegloscOdBoku(o, granica, bok)?.odleglosc ?? Infinity),
-    );
-    if (d < odGranicy - TOLERANCJA_OBLICZEN) return false;
+    const odleglosci = granica.flatMap((_, bok) => {
+      const w = odlegloscOdBoku(o, granica, bok);
+      return w ? [w.odleglosc] : [];
+    });
+    // Brak miary (żaden bok nie daje odległości) — warunek niespełniony (ADR-033).
+    if (odleglosci.length === 0) return false;
+    if (Math.min(...odleglosci) < odGranicy - TOLERANCJA_OBLICZEN) return false;
   }
   const l = licznik(r, projekt);
   return l === null || l.spelnia;
