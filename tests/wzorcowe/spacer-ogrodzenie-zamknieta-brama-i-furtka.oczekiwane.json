@@ -1,10 +1,7 @@
 {
   "opis": "Działka 20×40 m przedzielona ogrodzeniem od granicy do granicy na y = 10 000: brama 4 m na osi startu (x = 8000…12 000) i furtka 1 m (x = 2000…3000), obie zamknięte w 3D (szczelina 20 mm) — nie da się przejść na drugą stronę.",
   "spacer": {
-    "start": {
-      "pozycjaMm": [10000, 1500],
-      "odchylenieStopnie": 90
-    },
+    "start": { "pozycjaMm": [10000, 1500], "odchylenieStopnie": 90 },
     "cele": [
       {
         "nazwa": "przed-ogrodzeniem",
@@ -25,5 +22,21 @@
         "opis": "zamknięta furtka"
       }
     ]
-  }
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    }
+  ]
 }

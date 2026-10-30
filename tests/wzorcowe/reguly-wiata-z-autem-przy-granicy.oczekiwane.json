@@ -1,0 +1,54 @@
+{
+  "opis": "FIKCYJNE reguły: wiata z autem 3000 mm od granicy (próg fikcyjny 3100 — nie spełnia), 3100 mm (spełnia), wiata bez auta 500 mm (reguła jej nie dotyczy).",
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "wiata-1",
+      "element": "wiata-1/okap",
+      "status": "spelnia",
+      "wartosc": 2800
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "wiata-2",
+      "element": "wiata-2/okap",
+      "status": "spelnia",
+      "wartosc": 2900
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "wiata-3",
+      "element": "wiata-3/okap",
+      "status": "nie-spelnia",
+      "wartosc": 300
+    },
+    {
+      "regulaId": "t-postoj",
+      "obiektId": "wiata-1",
+      "element": null,
+      "status": "nie-spelnia",
+      "wartosc": 3000
+    },
+    {
+      "regulaId": "t-postoj",
+      "obiektId": "wiata-2",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 3100
+    }
+  ]
+}

@@ -71,5 +71,84 @@
       }
     ],
     "zrodlo": "MPZP Uchwała nr TEST/1/2026 (fikcyjna) z 2026-01-15"
-  }
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": "podjazd-1",
+      "element": null,
+      "status": "wymaga-sprawdzenia",
+      "wartosc": 3000
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "dom-1",
+      "element": "dom-1/okap",
+      "status": "spelnia",
+      "wartosc": 3500
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 8000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 6000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 20000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 4000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/0",
+      "status": "spelnia",
+      "wartosc": 8000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/1",
+      "status": "nie-spelnia",
+      "wartosc": 2000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/2",
+      "status": "spelnia",
+      "wartosc": 26000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/3",
+      "status": "spelnia",
+      "wartosc": 15000
+    }
+  ]
 }

@@ -1,0 +1,19 @@
+{
+  "opis": "Oczekiwane wyniki reguł (zestaw FIKCYJNY) — FIKCYJNY zestaw tests/fikstury/reguly/zestaw-fikcyjny.json, dzień 2026-06-01; progi zmyślone, nie są prawem.",
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    }
+  ]
+}

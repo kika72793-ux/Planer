@@ -1,0 +1,152 @@
+{
+  "opis": "Oczekiwane wyniki reguł (zestaw FIKCYJNY) — FIKCYJNY zestaw tests/fikstury/reguly/zestaw-fikcyjny.json, dzień 2026-06-01; progi zmyślone, nie są prawem.",
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "altana",
+      "element": "altana/okap",
+      "status": "spelnia",
+      "wartosc": 4400
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "dom-waski",
+      "element": "dom-waski/okap",
+      "status": "nie-spelnia",
+      "wartosc": 1400
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "garaz",
+      "element": "garaz/okap",
+      "status": "spelnia",
+      "wartosc": 1700
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "altana",
+      "element": "altana/0",
+      "status": "spelnia",
+      "wartosc": 20000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "altana",
+      "element": "altana/1",
+      "status": "spelnia",
+      "wartosc": 4800
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "altana",
+      "element": "altana/2",
+      "status": "spelnia",
+      "wartosc": 24100
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "altana",
+      "element": "altana/3",
+      "status": "spelnia",
+      "wartosc": 12000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-waski",
+      "element": "dom-waski/0",
+      "status": "nie-spelnia",
+      "wartosc": 2000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-waski",
+      "element": "dom-waski/1",
+      "status": "spelnia",
+      "wartosc": 10800
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-waski",
+      "element": "dom-waski/2",
+      "status": "spelnia",
+      "wartosc": 34100
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-waski",
+      "element": "dom-waski/3",
+      "status": "nie-spelnia",
+      "wartosc": 2000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz",
+      "element": "garaz/0",
+      "status": "nie-spelnia",
+      "wartosc": 2000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz",
+      "element": "garaz/1",
+      "status": "nie-spelnia",
+      "wartosc": 2800
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz",
+      "element": "garaz/2",
+      "status": "spelnia",
+      "wartosc": 43100
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz",
+      "element": "garaz/3",
+      "status": "spelnia",
+      "wartosc": 12000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "wiata",
+      "element": "wiata/0",
+      "status": "spelnia",
+      "wartosc": 30000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "wiata",
+      "element": "wiata/1",
+      "status": "spelnia",
+      "wartosc": 13800
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "wiata",
+      "element": "wiata/2",
+      "status": "spelnia",
+      "wartosc": 15100
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "wiata",
+      "element": "wiata/3",
+      "status": "nie-spelnia",
+      "wartosc": 2000
+    }
+  ]
+}

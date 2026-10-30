@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 11,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [40000, 0],
+      [40000, 40000],
+      [0, 40000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "szambo-1",
+      "type": "septic",
+      "pos": [3000, 20000],
+      "rot": 0,
+      "size": [2500, 1500],
+      "kind": "tank",
+      "capacity": 6000,
+      "shape": "rect"
+    },
+    {
+      "id": "studnia-1",
+      "type": "well",
+      "pos": [20599, 20000],
+      "rot": 0,
+      "size": [1000, 1000],
+      "kind": "dug"
+    },
+    {
+      "id": "szambo-2",
+      "type": "septic",
+      "pos": [3000, 5000],
+      "rot": 0,
+      "size": [2500, 1500],
+      "kind": "tank",
+      "capacity": 6000,
+      "shape": "rect"
+    },
+    {
+      "id": "studnia-2",
+      "type": "well",
+      "pos": [20600, 5000],
+      "rot": 0,
+      "size": [1000, 1000],
+      "kind": "dug"
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

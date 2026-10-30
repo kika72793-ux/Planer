@@ -4,18 +4,81 @@
     "bokiDzialkiMm": [30000, 40000, 30000, 40000],
     "poleDzialkiMm2": 1200000000,
     "powierzchniaZabudowyMm2": 80000000,
-    "odlegloscOdGranicyMm": {
-      "dom-1": 5000,
-      "studnia-1": 5500,
-      "szambo-1": 11000
-    },
-    "odlegloscMiedzyObiektamiMm": [
-      {
-        "a": "szambo-1",
-        "b": "studnia-1",
-        "mm": 8500
-      }
-    ],
+    "odlegloscOdGranicyMm": { "dom-1": 5000, "studnia-1": 5500, "szambo-1": 11000 },
+    "odlegloscMiedzyObiektamiMm": [{ "a": "szambo-1", "b": "studnia-1", "mm": 8500 }],
     "poleDzialkiM2": 1200
-  }
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "dom-1",
+      "element": "dom-1/okap",
+      "status": "spelnia",
+      "wartosc": 4500
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 27000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-studnia-granica",
+      "obiektId": "studnia-1",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 5500
+    },
+    {
+      "regulaId": "t-szambo-granica",
+      "obiektId": "szambo-1",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 11000
+    },
+    {
+      "regulaId": "t-szambo-studnia",
+      "obiektId": "szambo-1",
+      "obiektDrugiId": "studnia-1",
+      "element": null,
+      "status": "nie-spelnia",
+      "wartosc": 8500
+    }
+  ]
 }

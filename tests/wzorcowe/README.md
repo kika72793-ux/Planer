@@ -107,3 +107,26 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
 - `stary-format-v10-plan` — projekt v10 (plan miejscowy) → ten sam w v11 (migracja 10 → 11
   zmienia tylko numer, ADR-033). Przy tej zmianie pełne `.oczekiwane.json` i bieżące wzorce v10
   podbite ręcznie z 10 na 11.
+
+## Wyniki reguł i raport zmian (E4-10)
+
+Prawdziwe zestawy (`reguly/WT-2024.json`, `reguly/PB-procedury.json`) są puste (brak tekstów
+prawnych), więc oczekiwane wyniki reguł liczymy na **FIKCYJNYM** zestawie
+`tests/fikstury/reguly/zestaw-fikcyjny.json` (progi zmyślone, nie są prawem) na dzień 2026-06-01.
+Wszystkie 51 wzorców ma pole `regulyFikcyjne` (lista `{regulaId, obiektId, [obiektDrugiId],
+element, status, wartosc}` posortowana po regule/obiekcie/elemencie) w `.oczekiwane.json`; pełne
+projekty (13 plików v0–v10, których `.oczekiwane.json` jest projektem) mają je w
+`<nazwa>.reguly-fikcyjne.json`. Czyta je `tests/jednostkowe/reguly/wzorce-reguly.test.ts`.
+
+- Nowe wzorce `reguly-*` (8): ściana z oknem 4099/4100 mm (próg fikcyjny 4100), ściana bez okien
+  3100/3099, budynek przy granicy, ściana nierównoległa, okap i okno dachowe, wiata z autem przy
+  granicy, szambo przy studni, działka L z domem przy wcięciu. Wyniki przeliczone ręcznie
+  (m.in. progi, okap 3599/3600, okno dachowe 3000/4200, studnia–szambo 15099/15100, odległość
+  korony/okapu od narożnika L 1414/707, rotacja wokół `pos`: floor(10000 − 6000·cos 5°) = 4022).
+- Dla 43 starszych wzorców wyniki wygenerowane narzędziem; ręcznie sprawdzono kilka: dom 4 m od
+  granicy z oknami (ściana W 4000 < 4100), wąska działka z domem 3 m od granicy, garaż przy
+  granicy (0 m — reguła „przy granicy”), trójkąt 3-4-5 (przeciwprostokątna).
+- Raport: `npm run raport:reguly -- --stary <zestaw.json> --nowy <zestaw.json> [--wyjscie plik.md]`
+  (logika w `scripts/raport-regul.ts`, uruchamia ją Vite — bez nowych zależności). Wypisuje liczbę
+  zmienionych wyników, projekty i tabelę Markdown; kod wyjścia 0. W CI dopisuje się do
+  podsumowania zadania; w E6-06 „stary” = zestaw z gałęzi bazowej.

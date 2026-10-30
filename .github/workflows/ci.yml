@@ -29,6 +29,13 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:pokrycie
       - run: npm run build
+      # Raport zmian wyników reguł na wzorcach (E4-10; w E6-06 stary = zestaw z gałęzi bazowej).
+      # Na razie fikcyjny vs fikcyjny-zmieniony. Informacyjny: nie psuje CI.
+      - name: Raport zmian reguł
+        continue-on-error: true
+        run: |
+          npm run raport:reguly -- --stary tests/fikstury/reguly/zestaw-fikcyjny.json --nowy tests/fikstury/reguly/zestaw-fikcyjny-zmieniony.json --wyjscie raport-regul.md || true
+          if [ -f raport-regul.md ]; then cat raport-regul.md >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

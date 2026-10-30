@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 11,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [30000, 0],
+      [30000, 40000],
+      [0, 40000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [100, 8000],
+      "rot": 0,
+      "size": [4000, 6000],
+      "height": 2800,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "garaz-2",
+      "type": "garage",
+      "pos": [100, 18000],
+      "rot": 0,
+      "size": [4000, 7000],
+      "height": 2800,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "bud-1",
+      "type": "outbuilding",
+      "pos": [101, 28000],
+      "rot": 0,
+      "size": [3000, 5000],
+      "height": 2800,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

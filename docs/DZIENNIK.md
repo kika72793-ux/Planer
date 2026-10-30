@@ -13,7 +13,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
-| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · ⬜ E4-10            |
+| 4 Reguły, ULDK       | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10            |
 | 5–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -57,6 +57,17 @@ sieci) — wywołania na żywo sprawdza właściciel lub CI/hosting.
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                                                                          | właściciel                          | E3-05, bramkę etapu 3                    |
 
 ## Wpisy
+
+### 2026-10-30 · E4-10 Projekty wzorcowe reguł — 🟡 (gotowe na fikcyjnym zestawie)
+
+`tester` (tryb oszczędny, bez architekta): 51 wzorców (8 nowych `reguly-*` z wynikami
+policzonymi ręcznie, m.in. progi 4099/4100 i 3100/3099, działka L, obrót 5°), oczekiwane
+wyniki reguł w `regulyFikcyjne` (dla 13 starszych wzorców z pełnym projektem — osobny plik
+`<nazwa>.reguly-fikcyjne.json`), stały dzień oceny 2026-06-01; test ocena = oczekiwane.
+Raport `npm run raport:reguly -- --stary X --nowy Y` (Vite SSR, bez nowych zależności),
+krok w CI z wynikiem w podsumowaniu (informacyjny, nie psuje CI). Wszystko na
+**fikcyjnym** zestawie — po wpisaniu WT-2024 przeliczyć oczekiwane (świadoma zmiana
+z wpisem tutaj). Poza zakresem: procedury (`proceduryObiektow`) w raporcie.
 
 ### 2026-10-30 · E4-09 Recenzja i doczytywanie paneli — poprawki
 
