@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 8,
+  "units": "mm",
+  "site": {
+    "source": "uldk",
+    "parcelId": "146501_8.0101.123/4",
+    "origin2180": [637412350, 486215700],
+    "boundary": [
+      [0, 0],
+      [30000, 0],
+      [25000, 25000],
+      [5000, 25000]
+    ],
+    "north": 35842,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "drzewo-1",
+      "type": "tree",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [4000, 4000],
+      "kind": "deciduous",
+      "height": 6000
+    }
+  ],
+  "dimensions": [],
+  "history": [
+    {
+      "op": {
+        "type": "setBoundary",
+        "boundary": [
+          [0, 0],
+          [30000, 0],
+          [25000, 25000],
+          [5000, 25000]
+        ]
+      },
+      "time": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setRoad",
+        "edge": 0
+      },
+      "time": "2026-10-01T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "drzewo-1",
+          "type": "tree",
+          "pos": [5000, 10000],
+          "rot": 0,
+          "size": [4000, 4000],
+          "kind": "deciduous",
+          "height": 6000
+        }
+      },
+      "time": "2026-10-01T10:02:00.000Z"
+    }
+  ]
+}

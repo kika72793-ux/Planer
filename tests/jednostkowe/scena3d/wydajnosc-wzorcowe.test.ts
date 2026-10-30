@@ -42,8 +42,8 @@ const oczekiwane = JSON.parse(
 const srodek = srodekSceny(projekt.site.boundary);
 
 describe('wzorzec wydajnosc-spacer (E3-05)', () => {
-  it('schemat 8 bez migracji, działka 40 × 60 m, droga przy boku 0, środek (20000, 30000)', () => {
-    expect(projekt.schemaVersion).toBe(8);
+  it('schemat 9 bez migracji, działka 40 × 60 m, droga przy boku 0, środek (20000, 30000)', () => {
+    expect(projekt.schemaVersion).toBe(9);
     expect(w.ok && w.wartosc.migracje).toEqual([]);
     expect(projekt.site.boundary).toEqual([
       [0, 0],

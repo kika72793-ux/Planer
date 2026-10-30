@@ -336,7 +336,7 @@ test.describe('wymiar ręczny', () => {
     await expect(page.locator('[data-zaznaczony]')).toHaveCount(0);
 
     const p = await zapisz(page);
-    expect(p.schemaVersion).toBe(8);
+    expect(p.schemaVersion).toBe(9);
     expect(p.dimensions).toEqual([{ id: 'wymiar-1', a: [5400, 12_000], b: [15_400, 12_000] }]);
     expect(p.history).toHaveLength(1);
     expect(p.history[0].op.type).toBe('addDimension');

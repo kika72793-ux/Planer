@@ -16,10 +16,10 @@ const staryPlik = (): unknown =>
   );
 
 describe('migruj', () => {
-  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → … → 8 daje projekt demo', () => {
+  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → … → 9 daje projekt demo', () => {
     const w = migruj(staryPlik());
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(w.wartosc.zastosowane).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
   });
 
@@ -248,14 +248,15 @@ describe('migracja 6 → 7 (E2-11, ADR-020): ściany numerowane bokami', () => {
     if (!z6na7) throw new Error('brak migracji 6');
     return z6na7(dane);
   };
-  /** 6 → 7, a potem 7 → 8 (tylko numer, ADR-023) — do walidacji aktualnym schematem. */
+  /** 6 → 7, a potem 7 → 8 → 9 (tylko numer, ADR-023, ADR-028) — do walidacji aktualnym schematem. */
   const m8 = (dane: Record<string, unknown>) => {
     const z7na8 = MIGRACJE[7];
-    if (!z7na8) throw new Error('brak migracji 7');
-    return z7na8(m(dane));
+    const z8na9 = MIGRACJE[8];
+    if (!z7na8 || !z8na9) throw new Error('brak migracji 7 lub 8');
+    return z8na9(z7na8(m(dane)));
   };
 
-  it('plik wzorcowy v6 → oczekiwany projekt v7 (przeliczony ręcznie; oczekiwany zapisany w v8)', () => {
+  it('plik wzorcowy v6 → oczekiwany projekt v7 (przeliczony ręcznie; oczekiwany zapisany w v9)', () => {
     const wynik = m(wzorcowy('stary-format-v6-sciany.planer.json'));
     expect(wynik).toEqual({
       ...wzorcowy('stary-format-v6-sciany.oczekiwane.json'),
@@ -472,7 +473,8 @@ describe('migracja 7 → 8 (E3-03, ADR-023): zieleń', () => {
     expect(v7.schemaVersion).toBe(7);
     const w = migruj(v7);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([7]);
+    // 8 → 9 zmienia tylko numer (ADR-028); oczekiwany zapisany w v9.
+    expect(w.wartosc.zastosowane).toEqual([7, 8]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v7-wszystkie-typy.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -502,5 +504,55 @@ describe('migracja 7 → 8 (E3-03, ADR-023): zieleń', () => {
     };
     expect(z(drzewo)).toBe(true);
     expect(z({ ...drzewo, size: [4000, 3000] })).toBe(false);
+  });
+});
+
+describe('migracja 8 → 9 (E4-02, ADR-028): operacja setParcel', () => {
+  const plik = (nazwa: string): Record<string, unknown> =>
+    JSON.parse(readFileSync(new URL(`../../wzorcowe/${nazwa}`, import.meta.url), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+
+  it('zmienia tylko numer wersji — także na dziwnych danych', () => {
+    const m = MIGRACJE[8];
+    if (!m) throw new Error('brak migracji 8');
+    const v8 = { ...projektDemo(), schemaVersion: 8 };
+    expect(m(v8)).toEqual({ ...v8, schemaVersion: 9 });
+    expect(m({ schemaVersion: 8, history: 'zla' })).toEqual({ schemaVersion: 9, history: 'zla' });
+  });
+
+  it('plik wzorcowy v8 (działka z ULDK, historia) → ten sam projekt w v9', () => {
+    const v8 = plik('stary-format-v8-uldk-historia.planer.json');
+    expect(v8.schemaVersion).toBe(8);
+    const w = migruj(v8);
+    if (!w.ok) throw new Error(w.blad.komunikat);
+    expect(w.wartosc.zastosowane).toEqual([8]);
+    expect(w.wartosc.dane).toEqual(plik('stary-format-v8-uldk-historia.oczekiwane.json'));
+    expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
+  });
+
+  it('plik wersji 9 z setParcel dla aplikacji znającej schemat 8 — „nowsza-wersja”', () => {
+    const v9 = {
+      ...projektDemo(),
+      history: [
+        {
+          op: {
+            type: 'setParcel',
+            boundary: [
+              [0, 0],
+              [1000, 0],
+              [0, 1000],
+            ],
+            parcelId: 'x',
+            origin2180: [1, 2],
+            north: 0,
+          },
+          time: '2026-10-30T00:00:00.000Z',
+        },
+      ],
+    };
+    const w = migruj(v9, MIGRACJE, 8);
+    expect(!w.ok && w.blad.kod).toBe('nowsza-wersja');
   });
 });

@@ -1524,3 +1524,36 @@ Odrzucone: wywołanie ULDK prosto z przeglądarki (CORS, brak limitów); adres G
 nowa zależność HTTP; Redis/KV teraz (koszt, konto).
 **Otwarte:** weryfikacja formatu na żywo i nagranie prawdziwych fikstur (właściciel/hosting);
 konwersja WKT → obrys projektu w mm (E4-02/E4-03).
+
+## ADR-028 Import granicy z ULDK do projektu (E4-02)
+
+**Data:** 2026-10-30 · **Status:** przyjęta
+
+- Czysta funkcja `importujGraniceUldk(wkt, parcelId, kolejnosc?)` w `src/projekt/importUldk.ts`
+  (zna operacje projektu; nie importuje `uslugi` — E4-03 podaje jej `DzialkaUldk.geometriaWkt`
+  i `teryt`). Zbieżność południków PL-1992 w `src/geometria/uklad1992.ts`.
+- WKT: `POLYGON` / `MULTIPOLYGON` (opcjonalnie `SRID=2180;`), tylko 2D. Kilka części → błąd
+  („narysuj ręcznie”). Otwory **pomijamy z ostrzeżeniem** (model ma jedną granicę; wyłączenie
+  to inna działka — użytkownik ma o nim wiedzieć, ale import nie powinien się blokować).
+- Osie: WKT z ULDK/PostGIS w kolejności GIS **wschód, północ** (nie geodezyjne X = północ);
+  parametr `kolejnosc` na wypadek innej kolejności (niezweryfikowane na żywo, ADR-027).
+  Lokalnie x = wschód, y = północ siatki; `origin2180` = [wschód, północ] w mm.
+- Metry → mm: `Math.round(m · 1000)` każdej współrzędnej bezwzględnej, potem odejmowanie
+  liczb całkowitych (bez kumulacji błędów). Bez punktu zamykającego i kolejnych duplikatów;
+  obieg przeciwny do zegara (pierwszy punkt zostaje) **przed** upraszczaniem, więc CW i CCW
+  dają ten sam wynik.
+- Punkty współliniowe: zachłannie od pierwszego narożnika; wierzchołek znika, gdy wszystkie
+  pomijane punkty leżą < 10 mm od odcinka zastępczego (ULDK podaje cm → odchyłka prostej do
+  ~7 mm; dokładność punktów w ewidencji 0,1–0,3 m; zmiana pola ≤ 10 mm · bok / 2).
+- Punkt zerowy = pierwszy wierzchołek WKT, który jest narożnikiem (odchylony ≥ 10 mm od prostej
+  sąsiadów). Wynik: wielokąt prosty, |x|, |y| ≤ 10 km (ADR-009) — inaczej błąd.
+- `north` = −zbieżność południków w punkcie zerowym (odwrotny Gauss-Krüger GRS80, Snyder),
+  zaokrąglona do 0,01° — oś y to północ siatki, nie geograficzna (do ±4° w Polsce).
+- Nowa operacja `setParcel` (`boundary`, `parcelId`, `origin2180`, `north`; `source` = „uldk”,
+  `road` znika) → **schemat 9**, migracja 8 → 9 tylko zmienia numer, wzorzec
+  `stary-format-v8-uldk-historia`. Jedna operacja = jedno „cofnij” (E4-03).
+
+Odrzucone: uproszczenie Douglasa-Peuckera z globalnym wyborem (wynik zależny od obiegu);
+`batch` z `setBoundary` (brak operacji na `parcelId`/`origin2180`); `north` = 0.
+**Otwarte:** 10 prawdziwych działek z ULDK z polem z ewidencji (testy mają 10 syntetycznych —
+`tests/fikstury/uldk/README.md`); potwierdzenie kolejności osi w WKT na żywo (właściciel).

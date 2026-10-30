@@ -279,6 +279,15 @@ function z7na8(dane: Dane): Dane {
   return { ...dane, schemaVersion: 8 };
 }
 
+/**
+ * Wersja 8 → 9 (ADR-028): w historii może wystąpić operacja `setParcel` (import granicy
+ * z ULDK). Plik wersji 8 jest poprawnym plikiem wersji 9 — zmienia się tylko numer (starsza
+ * aplikacja zgłosi „nowsza-wersja” zamiast odrzucić plik z nieznaną operacją jako uszkodzony).
+ */
+function z8na9(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 9 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -288,6 +297,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   5: z5na6,
   6: z6na7,
   7: z7na8,
+  8: z8na9,
 };
 
 export interface WynikMigracji {

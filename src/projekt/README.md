@@ -24,3 +24,10 @@ Drzewo `tree` (`kind` `deciduous`/`conifer`, `height` ≤ 60 000 mm) i krzew `sh
 więc rzut, pole, odległości i zaznaczanie liczą się od korony; zieleń nie wlicza się do
 zabudowy. Pień — `srednicaPnia` / `pienDrzewa` w `obiekty.ts` (założenie modelu, nie pole
 schematu): jedno źródło dla 2D, 3D i kolizji.
+
+## Import granicy z ULDK (E4-02, ADR-028)
+
+`importUldk.ts`: `importujGraniceUldk(wkt, parcelId)` → operacja `setParcel` (schemat 9):
+granica w mm względem pierwszego narożnika, CCW, bez duplikatów i punktów współliniowych
+(< `TOLERANCJA_WSPOLLINIOWOSCI` = 10 mm), `origin2180` = [wschód, północ] w mm, `north` z
+zbieżności południków. Otwory — pominięte z ostrzeżeniem; kilka części — błąd.

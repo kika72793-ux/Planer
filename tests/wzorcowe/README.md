@@ -85,3 +85,10 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
 3. Uruchom plik jeszcze 2 razy bez `--update-snapshots`; muszą przejść.
 4. Zacommituj PNG razem ze zmianą kodu i dopisz wpis w `docs/DZIENNIK.md` (co i dlaczego).
    Nie zwiększaj tolerancji, żeby przejść CI.
+
+## Import z ULDK — schemat 9 (E4-02)
+
+- `stary-format-v8-uldk-historia` — działka z ULDK (`parcelId`, `origin2180`) w wersji 8, historia
+  `setBoundary`, `setRoad`, `addObject` → ten sam projekt w wersji 9 (migracja 8 → 9 zmienia tylko
+  numer — nowa operacja `setParcel`, ADR-028). Przy tej zmianie pełne `.oczekiwane.json` i bieżące
+  wzorce v8 (`spacer-*`, `wydajnosc-spacer`, `zielen-i-samochody`) podbite ręcznie z 8 na 9.

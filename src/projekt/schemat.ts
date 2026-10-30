@@ -35,9 +35,11 @@ z.config(z.locales.pl());
  * - 7 — obrys wielokątny budynku (`outline`), ściany numerowane bokami (`walls[].side`
  *   0…n−1, `at` od początku boku w obiegu przeciwnym do zegara), `roof.fall` jako numer boku,
  *   operacja `setOutline` — E2-11, ADR-020;
- * - 8 — zieleń (`tree`, `shrub`) — E3-03, ADR-023.
+ * - 8 — zieleń (`tree`, `shrub`) — E3-03, ADR-023;
+ * - 9 — operacja `setParcel` (granica z ULDK: `boundary`, `parcelId`, `origin2180`, `north`
+ *   jedną zmianą) — E4-02, ADR-028.
  */
-export const WERSJA_SCHEMATU = 8;
+export const WERSJA_SCHEMATU = 9;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -52,7 +54,7 @@ const nachylenieDachu = z.int().min(0).max(8999);
 
 export const PunktSchemat = z.tuple([wspolrzedna, wspolrzedna]);
 /** Punkt w układzie państwowym EPSG:2180 (mm) — bez limitu lokalnego. */
-const Punkt2180Schemat = z.tuple([mm, mm]);
+export const Punkt2180Schemat = z.tuple([mm, mm]);
 export const IdSchemat = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]{0,63}$/, 'Identyfikator: małe litery, cyfry i myślniki');
@@ -541,6 +543,18 @@ const OPERACJE_POJEDYNCZE = [
   z.strictObject({
     type: z.literal('setBoundary'),
     boundary: z.array(PunktSchemat).min(3),
+  }),
+  /**
+   * Działka z ewidencji (ULDK, E4-02, ADR-028): nowa granica, identyfikator, punkt zerowy
+   * w EPSG:2180 i północ — jedną zmianą; `source` = „uldk”, wskazanie drogi znika (jak
+   * w `setBoundary`). Od schematu 9.
+   */
+  z.strictObject({
+    type: z.literal('setParcel'),
+    boundary: z.array(PunktSchemat).min(3),
+    parcelId: z.string().min(1),
+    origin2180: Punkt2180Schemat,
+    north: kat,
   }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),

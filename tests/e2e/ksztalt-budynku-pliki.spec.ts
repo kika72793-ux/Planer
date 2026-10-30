@@ -93,7 +93,7 @@ test('projekt v6 z otworami na 4 ścianach: te same otwory na ścianach o tych s
 
   // Zapis daje plik w aktualnym formacie z numerami boków.
   const plik = await zapisz(page);
-  expect(plik.schemaVersion).toBe(8);
+  expect(plik.schemaVersion).toBe(9);
   expect(
     obiekt(plik, 'dom-1')
       ?.walls.map((s) => s.side)

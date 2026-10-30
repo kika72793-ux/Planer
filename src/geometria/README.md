@@ -21,3 +21,8 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   ślizganie bez tunelowania). Bez wiedzy o projekcie; co jest przeszkodą, ustala
   `scena3d/przeszkody.ts`. Opcjonalny `LicznikSprawdzen` — liczba zapytań i sprawdzonych
   przeszkód do testów wydajności (zamiast milisekund).
+
+## Układ PL-1992 (E4-02, ADR-028)
+
+`uklad1992.ts`: odwrotne odwzorowanie Gaussa-Krügera EPSG:2180 (`geograficzne1992`) i zbieżność
+południków (`zbieznoscPoludnikow1992`, stopnie, dodatnia na wschód od 19°).

@@ -125,6 +125,7 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
             komunikaty: ['Granica musi mieć co najmniej 3 wierzchołki'],
           };
     case 'setBoundary':
+    case 'setParcel':
       return null;
     case 'addDimension':
       return projekt.dimensions.some((w) => w.id === op.dimension.id)
@@ -314,6 +315,14 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       draft.site.boundary = op.boundary;
       // Boki nowej granicy nie odpowiadają starym (inna liczba, kolejność, położenie), więc
       // stare wskazanie drogi wskazywałoby przypadkowy bok — użytkownik wskazuje go od nowa.
+      delete draft.site.road;
+      return;
+    case 'setParcel':
+      draft.site.source = 'uldk';
+      draft.site.parcelId = op.parcelId;
+      draft.site.origin2180 = op.origin2180;
+      draft.site.boundary = op.boundary;
+      draft.site.north = op.north;
       delete draft.site.road;
       return;
     case 'setRoad':
