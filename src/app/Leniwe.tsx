@@ -101,6 +101,11 @@ export const panelListyKontrolnej = fabryka(
   () => import('./Procedury'),
   (m) => m.PanelListyKontrolnej,
 );
+export const panelEksportuPdf = fabryka(
+  'EksportPdf',
+  () => import('./EksportPdf'),
+  (m) => m.PanelEksportuPdf,
+);
 export const sekcjaProcedury = fabryka(
   'Procedury',
   () => import('./Procedury'),

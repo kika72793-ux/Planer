@@ -1706,3 +1706,35 @@ jednolity Prawa budowlanego, art. 29)
 - **UI:** sekcja „Procedura” w panelu obiektu, panel „Lista kontrolna” z `progress`, licznikiem
   i listą obiektów bez procedury; zmiana = jedna operacja. W e2e zestaw podmienia
   `window.__PLANER_ZESTAW_PROCEDUR__` (jak ADR-032).
+
+## ADR-034 Eksport PDF w skali (E5-01)
+
+**Data:** 2026-10-30 · **Status:** przyjęta
+
+- **Biblioteka:** `pdf-lib` 1.17.1 (MIT) + `@pdf-lib/fontkit` 1.1.1 (MIT; osadzanie czcionek TTF/WOFF).
+  Wektorowo (linie, wielokąty, okręgi, tekst), bez rasteryzacji. Kawałek `pdf` ≈ 1,1 MB
+  (≈ 0,5 MB gzip), ładowany dynamicznym `import()` dopiero po kliknięciu „Eksport PDF”
+  (razem z `EksportPdf` ≈ 3,4 kB); JS startowy nie rośnie o bibliotekę (ADR-021, budżet 520 kB).
+- **Czcionka:** Roboto 400 (SIL OFL 1.1, `@fontsource/roboto` 5.3.0, devDependency, pliki WOFF
+  pobierane przez `?url` dopiero przy eksporcie): podzbiór łaciński (21 kB) i łaciński rozszerzony
+  (14 kB, ą ć ę ł ń ś ź ż); znak wybiera podzbiór, tekst jest składany z odcinków. Podzbiór czcionki
+  w PDF (`subset`). Licencja OFL nie wymaga dopisku na wydruku.
+- **Przeliczenie:** jedna funkcja `mmNaPunktyPdf(mm, skala)` w `src/widok2d/eksportPdf.ts`:
+  mm świata ÷ skala → mm papieru × 72/25,4 (10 m przy 1:100 = 100 mm = 283,46 pt). Cały rysunek
+  (granica, obiekty, wymiary, podziałka, strzałka) liczy czysta `opisRysunku` w mm papieru (lista
+  prymitywów, testowalna bez PDF); `pdf.ts` tylko zamienia je na operatory PDF.
+- **Układ:** marginesy 10 mm, pas tabelki 34 mm u dołu, zapas 14 mm wokół obwiedni na wymiary;
+  rzut wyśrodkowany. Dobór: skala 1:100, potem 1:200; arkusz A4, potem A3; orientacja wg kształtu
+  rzutu. Wybór użytkownika, w którym rzut się nie mieści, daje komunikat z podpowiedzią (przycisk
+  „Pobierz” wyłączony); poza 1:200 A3 — komunikat o zmniejszeniu zakresu.
+- **Treść:** granica z wymiarami boków (`formatujM`, po stronie zewnętrznej, jak na ekranie),
+  obiekty (`rysunekObiektu`, etykieta tylko gdy mieści się w obiekcie), wymiary ręczne, podziałka
+  (5 m przy 1:100, 10 m przy 1:200, 5 przedziałów), strzałka północy wg `site.north` (ADR-002),
+  tabelka: numer działki (lub „—”), pole, data wydruku, wersja zestawu i „stan prawny na”
+  (`informacjaOZestawie`; brak/niekompletny → „zestaw niekompletny”), zastrzeżenie „Pomoc w
+  planowaniu, nie projekt budowlany ani opinia projektanta” i „drukować w 100%”. Za krótki bok
+  na opis jest pomijany (komunikat w `uwagi`). Nie rysujemy stref zgodności (to raport, E5-02).
+- **Plik:** `dzialka-<parcelId lub projekt>-1-<skala>.pdf` (projekt nie ma nazwy). Brak zmiany
+  schematu projektu i operacji — eksport tylko czyta.
+- **Test akceptacyjny:** wygenerowany PDF odczytany ponownie: odcinki granicy 10 m mają 100 mm
+  ± 0,1 mm, strona = A4 w pt.

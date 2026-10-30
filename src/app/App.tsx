@@ -58,6 +58,8 @@ import { utworzMagazynOceny } from './ocenaNaZywo';
 import {
   BladDoczytania,
   Doczytywane,
+  Leniwie,
+  panelEksportuPdf,
   panelListyKontrolnej,
   panelZgodnosci,
   useGotowe,
@@ -244,6 +246,7 @@ export function App({
     komunikatStartowy ? { rodzaj: 'info', tresc: komunikatStartowy } : null,
   );
   const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
+  const [eksportOtwarty, ustawEksportOtwarty] = useState(false);
   /** Pomoc: skróty klawiaturowe (E2-09). */
   const [pomocOtwarta, ustawPomocOtwarta] = useState(false);
   const idPomocy = useId();
@@ -590,6 +593,15 @@ export function App({
         <Przycisk onClick={() => wyborPliku.current?.click()}>Otwórz plik</Przycisk>
         <Przycisk onClick={() => pobierzPlik(projekt)}>Zapisz plik</Przycisk>
         <Przycisk
+          aria-expanded={eksportOtwarty}
+          onClick={() => {
+            ustawEksportOtwarty((o) => !o);
+            ustawPanelOtwarty(true);
+          }}
+        >
+          Eksport PDF
+        </Przycisk>
+        <Przycisk
           onClick={() => {
             ustawHistorieOtwarta((o) => !o);
             ustawPanelOtwarty(true);
@@ -816,6 +828,15 @@ export function App({
                   <Przycisk onClick={usunZaznaczone}>Usuń zaznaczone</Przycisk>
                 </span>
               </section>
+            )}
+
+            {eksportOtwarty && (
+              <Leniwie opis="eksport PDF">
+                {(proba) => {
+                  const Eksport = panelEksportuPdf(proba);
+                  return <Eksport projekt={projekt} naZamknij={() => ustawEksportOtwarty(false)} />;
+                }}
+              </Leniwie>
             )}
 
             {historiaOtwarta && (
