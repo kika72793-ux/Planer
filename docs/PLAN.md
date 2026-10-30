@@ -290,6 +290,7 @@ Cel: oglądanie i spacer — 3D tylko czyta projekt.
 - **Zależy od:** E3-04
 - **Zakres:** instancjonowanie, uproszczone cienie na telefonie, ograniczenie DPR, pomiar klatek w trybie diagnostycznym.
 - **Gotowe, gdy:** spacer ≥ 30 kl./s na średnim telefonie z Androidem (pomiar na urządzeniu, wynik w dzienniku).
+- **Decyzje:** ADR-025 (własny licznik klatek ciągłych zamiast `StatsGl`, tryb diagnostyczny `?diagnostyka=1` z panelem; instancje zieleni — 4 rodzaje, bez obrotu, obwiednie 3D bez zmian; słupki i słupy bez instancji; cienie statyczne — mapa tylko po zmianie projektu; `PCFShadowMap`, na telefonie cień tylko od budynków i zadaszeń; 5 poziomów jakości z adaptacją DPR i cieni po p95; teren liczony po `site`; procedura pomiaru dla właściciela, w CI pomiar zastępczy z dławieniem CPU bez progu kl./s). Bez pomiaru na urządzeniu zadanie zostaje 🟡 (otwarta sprawa właściciela).
 
 ### E3-06 Przełączanie 2D / 3D / podział ekranu
 

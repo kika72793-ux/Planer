@@ -1135,3 +1135,196 @@ z niskim parapetem przechodnie (w 3D jest szyba); wysokość oczu zależna od na
 ruch zależny od czasu klatki bez stałego kroku (wynik zależy od kl./s, testy niestabilne);
 pozycja pieszego w magazynie albo w projekcie (scena tylko czyta, ADR-021); `frameloop="always"`
 w spacerze (bateria).
+
+## ADR-025 Wydajność sceny na telefonie: instancje zieleni, cienie statyczne, adaptacja jakości i tryb diagnostyczny
+
+**Data:** 2026-10-30 · **Status:** przyjęta (E3-05; uzupełnia ADR-021 — profil jakości,
+cienie; ADR-022 — „jeden węzeł na obiekt”; ADR-023 — zieleń)
+
+**Cel i kryterium.** Spacer ≥ 30 kl./s na średnim telefonie z Androidem, zmierzone na
+urządzeniu (PLAN.md). Nie mamy urządzenia: pomiar wykonuje **właściciel** według procedury
+niżej, wynik trafia do dziennika. Do tego czasu E3-05 ma status 🟡 z otwartą sprawą dla
+właściciela (jak hosting) — pomiar zastępczy w CI **nie** zastępuje kryterium.
+Definicja: kl./s = 1000 / średni czas klatki (ms) z klatek **ciągłego**
+ruchu w spacerze (patrz „Pomiar”); rysowanie na żądanie (`frameloop="demand"`) zostaje — sceny
+stojącej nie mierzymy, bo niczego nie rysuje.
+
+### Pomiar klatek
+
+**Własny licznik, bez `StatsGl`.** `stats-gl` 2.4.2 (zależność drei) ciągnie własne
+`three` 0.170 (`npm ls three`: jedyna niededuplikowana kopia); dziś nie trafia do paczki, bo
+`StatsGl` nie jest importowany (sprawdzone: `dist/assets` bez `stats-gl`). Import dołożyłby
+drugą kopię three albo wymagał `overrides` na pakiet, którego nie potrzebujemy — odrzucone.
+Bez `overrides` w `package.json` (kod `stats-gl` jest martwy); recenzent sprawdza po
+`npm run build`, że `grep -l "stats-gl" dist/assets/*.js` nic nie zwraca.
+
+- `src/scena3d/pomiar.ts` (czysty): `PomiarKlatek` — bufor pierścieniowy czasów klatek w ms
+  (pojemność 2400 — 40 s przy 60 Hz, cały pomiar właściciela), `dodaj(ms)` (odrzuca ≤ 0 i > 1000 ms), `zeruj()`, `statystyki(okno?)` (ostatnie `okno` próbek, domyślnie wszystkie) →
+  `{ probki, klS, p50, p95 }` (`null` bez próbek; percentyl metodą najbliższej rangi:
+  posortowane, indeks ⌈p · n⌉ − 1).
+- **Tylko klatki ciągłe.** Przy rysowaniu na żądanie odstęp między klatkami po przerwie to
+  czas bezczynności, nie koszt klatki. Próbkę dodaje `PetlaSpaceru` (`Spacer.tsx`) — jedyne
+  miejsce, które wie, że poprzednia klatka też miała wejście (`bylaAktywnosc` &&
+  `jestWejscie`): `pomiar.dodaj(delta * 1000)`. Pierwsza klatka po przerwie nie jest
+  próbką. Orbity nie mierzymy (krótkie serie tłumienia; kryterium dotyczy spaceru).
+- **Tryb diagnostyczny** włącza parametr adresu `?diagnostyka=1` (odczyt raz przy montażu
+  `Scena3D`: `czyDiagnostyka(location.search)` w `pomiar.ts`, bez zmian w `src/app`). Działa
+  w zwykłym buildzie (właściciel mierzy wersję produkcyjną). **Nie** jest hakiem testowym
+  (ADR-021 odrzuca haki z parametru adresu): brak globalnych obiektów, tylko widoczny panel;
+  niczego nie zapisuje — ani w projekcie, ani w historii, ani w `localStorage`; bez parametru
+  kod panelu się nie montuje. Bez przełącznika w pomocy (przypadkowe włączenie, więcej
+  interfejsu dla jednej osoby).
+- **Panel** `Diagnostyka.tsx` (DOM nad płótnem, `data-testid="diagnostyka-3d"`, róg lewy
+  dolny, ponad nakładką dotyku spaceru, zwykły tekst, dostępny dla czytników): kl./s, czas klatki
+  p50 / p95 (ms), liczba próbek, wywołania rysowania i trójkąty ostatniej klatki
+  (`gl.info.render`), czy ostatnia klatka liczyła mapę cieni, DPR rzeczywisty
+  (`gl.getPixelRatio()`) i rozmiar bufora (px), poziom jakości (numer i opis), rozmiar mapy
+  cieni albo „brak”, GPU (`WEBGL_debug_renderer_info` → `UNMASKED_RENDERER_WEBGL`, gdy
+  dostępne, inaczej „nieznany”). Przyciski: „Zeruj pomiar”, „Kopiuj wynik” (jedna linia tekstu
+  do schowka — do wklejenia w zgłoszeniu) i przełącznik „Adaptacja jakości” (domyślnie wł.;
+  wył. trzyma bieżący poziom — do pomiaru porównawczego). Odświeżanie tekstu co 500 ms
+  zegarem (`setInterval`), **bez** `invalidate()` — panel sam nie wymusza klatek.
+- Hak testowy (`--mode e2e`, tylko odczyt) dostaje `wydajnosc: { probki, klS, p50, p95,
+poziom, poziomStartowy, dpr, rozmiarCieni, cienieWKlatce, trojkaty, instancje:
+Record<RodzajInstancji, number> }`; `rysowania` bez zmian.
+
+### Optymalizacje
+
+**1. Instancje zieleni** (`src/scena3d/instancje.ts` czysty, `Instancje.tsx`). Drzewa i krzewy
+to jedyne liczne małe obiekty — każdy był osobnym wywołaniem rysowania (i drugim w przebiegu
+cieni). Cztery **rodzaje instancji**, każdy = jedna siatka jednostkowa i jeden
+`InstancedMesh` z tym samym `MATERIAL` (`vertexColors`; kolor upieczony w siatce rodzaju):
+`pien` (graniastosłup 6-kątny r = 1, h 0…1), `korona-lisciasta` i `krzew` (elipsoida 12 × 6
+o półosiach 1, środek 0), `korona-iglasta` (stożek 12-kątny z denkiem, h 0…1, r = 1).
+Instancja = **tylko przesunięcie i skala wzdłuż osi** (bez obrotu): korona i pień mają pierścienie
+w kątach k · 30° / k · 60° od osi +x działki (ADR-023 — faza kompensuje `rot`), a zbiór tych
+kątów jest symetryczny, więc instancja bez obrotu daje **te same wierzchołki** co
+`siatkaObiektu` (tolerancja 0,005 mm) i ten sam prostopadłościan. Skale przez `mmNaScene`
+(metry tylko w `uklad.ts`); pozycje przez `punktNaScene`; parametry z jednego źródła
+w `zielen.ts` (`wysokoscKoronyLisciastej`, `podstawaKoronyIglastej`, nowa `wierzchPnia(o)`)
+i `pienDrzewa`. Drzewo = dwie instancje (pień + korona), krzew = jedna.
+
+- `czyInstancjonowany(o)`: `tree` i `shrub`, **poza** drzewem iglastym z
+  `podstawaKoronyIglastej = 0` (`height` < 3 mm) — tam `siatkaObiektu` pomija denko na h = 0,
+  a siatka jednostkowa go ma; taki obiekt zostaje zwykłym modelem. `siatkaObiektu` dla zieleni
+  zostaje (wzorzec odniesienia testów i ta ścieżka).
+- `instancjeZieleni(obiekty, srodek) → GrupaInstancji[]` (zawsze 4 grupy w stałej kolejności;
+  pusta grupa nie montuje `InstancedMesh` — nie ma wywołania rysowania). Pojemność
+  `InstancedMesh` = najbliższa potęga 2 ≥ n (zmiana `args` tylko przy przekroczeniu),
+  `count = n`; po zapisie macierzy `instanceMatrix.needsUpdate` i `computeBoundingSphere()`
+  (inaczej odrzucanie poza kadrem używa starej sfery).
+- **„Jeden węzeł na obiekt” (ADR-022) — rozszerzenie:** obiekt jest albo węzłem
+  z `userData.idObiektu`, albo instancją: `InstancedMesh` ma `name = instancje:<rodzaj>`
+  i `userData.idObiektow: readonly string[]` (indeks instancji → id). Hak testowy dla takiego
+  węzła liczy prostopadłościan instancji jako `geometry.boundingBox` × macierz instancji ×
+  `matrixWorld` (dokładne, bo bez obrotu) i łączy części tego samego id — `klatki[].obiekty`
+  ma nadal **dokładnie jeden** wpis na obiekt z tymi samymi wartościami co przed E3-05
+  (istniejące e2e zieleni przechodzą bez zmian). Zaznaczanie w 3D (E3-06): `instanceId` →
+  `idObiektow[instanceId]`.
+- **Nie instancjonujemy** słupków ogrodzenia ani słupów wiat i altan: są już scalone w jedną
+  siatkę obiektu (ADR-022), więc instancje nie zmniejszą liczby wywołań (przęsła i dach i tak
+  zostają osobnym węzłem), a rozbiłyby obiekt na dwa węzły. Samochód — część siatki
+  nawierzchni / wiaty, jak dotąd. Wraca do rozważenia, gdy pomiar pokaże koszt po stronie
+  wierzchołków (np. ogrodzenia setek metrów).
+- **Budżet wywołań rysowania** (U = obiekty rysowane zwykłym modelem, R = niepuste rodzaje
+  instancji ≤ 4, + 4 = dwie siatki terenu i dwie linie): klatka **bez** przebiegu cieni
+  ≤ U + R + 4; klatka z przebiegiem cieni ≤ 2 × (U + R) + 4. Dotychczasowy test
+  „≤ 2 × (obiekty + 4)” zostaje (jest luźniejszy).
+
+**2. Cienie statyczne.** Kamera cienia jest ortograficzna i stała względem działki (ADR-021),
+nie zależy od kamery widoku — przeliczanie mapy w każdej klatce spaceru jest zbędne.
+`gl.shadowMap.autoUpdate = false`; `needsUpdate = true` ustawia komponent cieni po: montażu
+`Canvas`, zmianie projektu (referencja `projekt.objects` albo `site`), zmianie poziomu jakości
+i przywróceniu kontekstu WebGL — i woła `invalidate()`. W spacerze klatki rysują tylko
+przebieg główny (około połowy wywołań). Działa w obu profilach.
+
+**3. Typ i zakres cieni.** three 0.186 **usunęło** `PCFSoftShadowMap` (ostrzeżenie i powrót do
+`PCFShadowMap`; dziś `<Canvas shadows>` je wywołuje) — obu profilom ustawiamy jawnie
+`PCFShadowMap` (`shadows="percentage"`); „miękkość” = `shadow.radius` (komputer 3, telefon 1;
+liczba próbek w PCF stała — 5). `BasicShadowMap` odrzucony (schodki przy mapie 512–1024 px).
+Na telefonie cień **rzucają tylko budynki i zadaszenia** (`house`, `garage`, `outbuilding`,
+`carport`, `gazebo`); zieleń, ogrodzenie, nawierzchnie, instalacje — tylko przyjmują
+(`rzucaCien(typ, poziom)` w `jakosc.ts`; instancje: `rzucaCien('tree' | 'shrub', …)`).
+
+**4. Poziomy jakości i adaptacja** (`jakosc.ts`, czysty; stan w `Scena3D`, zastosowanie
+w `AdaptacjaJakosci` wewnątrz `Canvas`):
+
+| Poziom | DPR maks. | Mapa cieni | Rzucają cień         | Start                         |
+| ------ | --------- | ---------- | -------------------- | ----------------------------- |
+| 0      | 2         | 2048       | wszystkie modele     | komputer                      |
+| 1      | 1,5       | 1024       | budynki i zadaszenia | telefon (`(pointer: coarse)`) |
+| 2      | 1,25      | 1024       | budynki i zadaszenia |                               |
+| 3      | 1         | 512        | budynki i zadaszenia |                               |
+| 4      | 1         | brak       | —                    |                               |
+
+- DPR = min(DPR maks. poziomu, `devicePixelRatio`) (`dprPoziomu`); stosowany przez
+  `setDpr` z R3F. Poniżej 1 nie schodzimy (obraz rozmyty, mało zysku).
+- `nastepnyPoziom({ poziom, start, statystyki, odOstatniejZmianyMs })`: **w dół** (poziom + 1),
+  gdy od ostatniej zmiany jest ≥ 30 próbek, p95 z ostatnich ≤ 120 próbek > 33,3 ms i minęło ≥ 2000 ms; **w górę** (poziom − 1, nie
+  wyżej niż `start`), gdy próbek jest ≥ 180, p95 z ostatnich 180 < 20 ms i minęło ≥ 5000 ms (histereza — bez
+  oscylacji). Adaptacja ma **własny** `PomiarKlatek` (zerowany po każdej zmianie poziomu — próbki
+  dotyczą tylko bieżącego poziomu); bufor panelu diagnostyki zeruje tylko „Zeruj pomiar”.
+  `PetlaSpaceru` dodaje każdą próbkę do obu. Progi w `PROGI_ADAPTACJI` (stała; to nie przepis).
+  Decyzja tylko z klatek spaceru (orbita nie ma próbek → poziom stoi).
+- Zmiana rozmiaru mapy: `shadow.map.dispose()`, `shadow.map = null`, `needsUpdate`. Przejście
+  na poziom 4 wyłącza `castShadow` światła — jednorazowa rekompilacja shaderów (zauważalne
+  szarpnięcie raz; świadomie). Zmiana `castShadow` modeli nie rekompiluje.
+- `profilJakosci(dotyk)` → `{ poziomStartowy, promienCieni }` (zmiana sygnatury z
+  `{ dpr, rozmiarCieni }` — świadoma zmiana testu `jakosc`).
+
+**5. Pamiętanie geometrii terenu.** `modelSceny` zależy tylko od `site` — liczony
+`useMemo(…, [projekt.site])` (Immer zostawia referencję `site` przy zmianie obiektów), `Teren`
+z `memo` po referencji (bez `JSON.stringify` przy każdej zmianie projektu), `ShapeGeometry`
+działki i otoczenia w `useMemo` po `teren` ze zwalnianiem w efekcie (bez `new Shape`
+w JSX przy renderze). Zmiana obiektu nie przelicza terenu, słońca ani kamery cieni.
+
+### Weryfikacja
+
+**W repozytorium (CI):** testy jednostkowe instancji, poziomów, adaptacji i pomiaru;
+e2e `wydajnosc.spec.ts` w obu profilach na wzorcu `wydajnosc-spacer` (30 obiektów, w tym
+12 drzew i 7 krzewów) z **asercjami deterministycznymi** (obwiednie, liczba instancji,
+budżet wywołań z cieniami i bez, brak przebiegu cieni w klatkach spaceru, poziom i DPR po
+dławieniu) oraz **pomiarem zastępczym**: CDP `Emulation.setCPUThrottlingRate` = 4 w profilu
+`telefon` (Pixel 7) i `desktop`, trasa spaceru klawiszami, wynik (kl./s, p50, p95, poziom,
+DPR, rysowania, trójkąty, renderer) jako załącznik `pomiar-zastepczy.json` i adnotacja testu.
+**Bez progu kl./s w CI:** WebGL w CI to SwiftShader (rasteryzacja na CPU — inny profil kosztu
+niż GPU telefonu), wynik zależy od obciążenia maszyny (otwarta sprawa niestabilnych testów
+czasowych); próg albo byłby niestabilny, albo tak luźny, że nic by nie znaczył. To **nowy**
+test, więc żaden istniejący próg nie jest osłabiany; kryterium kl./s jest sprawdzane tam,
+gdzie wskazuje plan — na urządzeniu. Twarda asercja zamiast progu: po trasie z dławieniem
+`poziom > poziomStartowy` **albo** `p95 ≤ 33,3 ms` (adaptacja zareagowała albo nie musiała),
+przy `probki ≥ 30` (twardo).
+
+**Procedura pomiaru dla właściciela** (wynik do `docs/DZIENNIK.md`, wpis E3-05):
+
+1. Urządzenie: średni telefon z Androidem (np. klasa Snapdragon 6/7 Gen x, Dimensity 7xxx,
+   Exynos 13xx; 4–8 GB RAM), aktualny Chrome. Bateria > 50 %, oszczędzanie energii wył.,
+   inne karty i aplikacje zamknięte, telefon chłodny, orientacja pionowa.
+2. Aplikacja: adres publiczny, gdy będzie hosting; do tego czasu na komputerze
+   `npm ci && npm run build && npm run preview -- --host` i w telefonie (ta sama sieć Wi-Fi)
+   `http://<IP komputera>:4173/?diagnostyka=1`. Zanotować `git rev-parse --short HEAD`.
+3. Projekt: przenieść na telefon `tests/wzorcowe/wydajnosc-spacer.planer.json` (e-mail, dysk,
+   kabel) i wczytać „Otwórz plik” (zastąpienie projektu tworzy migawkę — istniejący przepływ).
+4. Widok 3D → „Spacer”. Rozgrzewka: 10 s joystick w pełni naprzód (adaptacja dobiera poziom).
+   „Zeruj pomiar”. Właściwy pomiar: **30 s ciągłego ruchu** (joystick nie puszczony — przerwa
+   nie psuje wyniku, ale skraca próbę): ok. 10 s naprzód w głąb działki, drugim palcem obrót
+   o ok. 180° po prawej stronie ekranu, ok. 10 s z powrotem, obrót, dalej do końca 30 s.
+   „Kopiuj wynik”.
+5. Powtórzyć pomiar 3 razy (krok 4 bez rozgrzewki). Opcjonalnie raz z „Adaptacja jakości”
+   wył. na poziomie 1 (informacyjnie).
+6. Do dziennika: data, model telefonu, Android, Chrome, GPU z panelu, DPR urządzenia
+   i rozmiar bufora, commit, adres (preview/publiczny), trzy wyniki (kl./s, p50, p95, próbki,
+   poziom, mapa cieni, rysowania, trójkąty), **mediana kl./s**. Zaliczone, gdy mediana
+   ≥ 30 kl./s; na którym poziomie — zapisujemy (poziom 4 = zaliczone, ale z otwartą sprawą
+   „cienie na telefonie”). Niezaliczone → wynik i poziom do dziennika, zadanie zostaje 🟡,
+   `inzynier-3d` dostaje sprawę z danymi.
+
+Odrzucone: `StatsGl` / `stats.js` (druga kopia three lub nowa zależność; licznik całego rAF,
+nie klatek ciągłych); `PerformanceMonitor` z drei (zakłada ciągłą pętlę — przy rysowaniu na
+żądanie myli bezczynność z wolną klatką); przełącznik diagnostyki w pomocy albo
+w `localStorage`; `frameloop="always"` w spacerze lub w diagnostyce (bateria, a pomiar
+różniłby się od zwykłej pracy); instancje słupków i słupów (bez zysku wywołań, patrz wyżej);
+wspólna siatka scalona dla całej zieleni (każda zmiana drzewa przebudowuje wszystko, brak
+węzła na obiekt do haka i zaznaczania); obrót w macierzy instancji (prostopadłościan
+z obróconej obwiedni nie byłby dokładny); DPR < 1; `BasicShadowMap`; twardy próg kl./s
+w CI na SwiftShader; pomiar „na oko” bez procedury.

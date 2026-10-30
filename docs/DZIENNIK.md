@@ -12,7 +12,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 0 Fundamenty         | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                  |
 | 1 Działka i widok 2D | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                  |
 | 2 Obiekty i edytor   | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
-| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · ⬜ E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
+| 3 Scena 3D i spacer  | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ⬜ E3-06 · ⬜ E3-07                                             |
 | 4–7                  | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -31,21 +31,149 @@ właściciela (2026-10-29: „zgodnie z planem rób dalej”) przed publikacją;
 
 ## Otwarte sprawy
 
-| Sprawa                                                                                                                  | Kto                                 | Blokuje        |
-| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | -------------- |
-| Podłączyć Vercel (lub Netlify) do repozytorium                                                                          | właściciel                          | bramkę etapu 0 |
-| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                   | właściciel                          | bramkę etapu 0 |
-| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                              | tester                              | —              |
-| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                           | inzynier-3d                         | —              |
-| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                 | inzynier-geometrii                  | —              |
-| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                | inzynier-interfejsu                 | —              |
-| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                            | inzynier-regul + przegląd człowieka | bramkę etapu 4 |
-| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                  | inzynier-geometrii                  | —              |
-| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                  | inzynier-interfejsu                 | —              |
-| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                 | inzynier-regul                      | —              |
-| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła | inzynier-geometrii                  | —              |
+| Sprawa                                                                                                                  | Kto                                 | Blokuje               |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------- |
+| Podłączyć Vercel (lub Netlify) do repozytorium                                                                          | właściciel                          | bramkę etapu 0        |
+| Ochrona gałęzi `main` (wymagane CI, zakaz force push)                                                                   | właściciel                          | bramkę etapu 0        |
+| Testy czasowe niestabilne pod obciążeniem (`historia.test.ts` 5 s, `wymiaryObiektu` 12 ms)                              | tester                              | —                     |
+| Martwe zabezpieczenia `??` w `scena3d/ogrodzenia.ts` i `materialy.ts` (gałęzie < 90% na plik)                           | inzynier-3d                         | —                     |
+| `DOMYSLNE_WYMIARY_OTWORU` w scenie — jedno źródło w `projekt/sciany.ts`                                                 | inzynier-geometrii                  | —                     |
+| Panel otworów: brak parapetu w pliku pokazywany jako 0, 3D rysuje 0,90 m                                                | inzynier-interfejsu                 | —                     |
+| Weryfikacja progów WT z tekstem jednolitym (PLAN.md, koniec)                                                            | inzynier-regul + przegląd człowieka | bramkę etapu 4        |
+| Dachy dwuspadowe/czterospadowe dla obrysu „L” (ADR-020; ADR-022: niepotrzebne w E3-02)                                  | inzynier-geometrii                  | —                     |
+| Edycja dowolnych wierzchołków obrysu budynku (ADR-020)                                                                  | inzynier-interfejsu                 | —                     |
+| Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                 | inzynier-regul                      | —                     |
+| Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła | inzynier-geometrii                  | —                     |
+| Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                    | właściciel                          | E3-05, bramkę etapu 3 |
 
 ## Wpisy
+
+### 2026-10-30 · E3-05 Wydajność na telefonie — 🟡 plan
+
+#### Plan (architekt)
+
+Decyzje w **ADR-025**; w `PLAN.md` dopisane „Decyzje” do E3-05. Zależność E3-04 ✅; bramka
+etapu 2 — odstępstwo właściciela (jak dla całego etapu 3). **Bez zmiany formatu pliku**
+(schemat 8 bez zmian, żadnych nowych operacji — scena dalej tylko czyta). Zamyka otwarte
+uwagi 11 i 12 z recenzji E3-02 (`stats-gl` z three 0.170 — nie używamy `StatsGl`, bez
+`overrides`; `new Shape` / `JSON.stringify` przy renderze terenu) i ryzyko z E3-03 „wiele
+drzew = wiele wywołań rysowania”.
+
+**Status docelowy po implementacji: 🟡**, dopóki właściciel nie wykona pomiaru na telefonie
+według procedury z ADR-025 (otwarta sprawa w tabeli). Zielone CI nie wystarcza do ✅.
+
+**Kroki i właściciele** (kolejność):
+
+1. **inzynier-3d — czyste moduły `src/scena3d`:**
+   - `pomiar.ts` (nowy): `PomiarKlatek` (`dodaj(ms)`, `zeruj()`, `statystyki(okno?)` →
+     `StatystykiKlatek { probki; klS; p50; p95 }`, wartości `null` bez próbek), pojemność 2400;
+     `czyDiagnostyka(search: string): boolean` (`diagnostyka=1`).
+   - `jakosc.ts`: `PoziomJakosci` (`dprMaks`, `rozmiarCieni: number | null`, `rzucaja: 'wszystkie' | 'budynki'`), `POZIOMY_JAKOSCI` (tabela ADR-025), `profilJakosci(dotyk)` → `{ poziomStartowy, promienCieni }`, `dprPoziomu(poziom, dprUrzadzenia)`, `rzucaCien(typ: TypObiektu, poziom)`,
+     `PROGI_ADAPTACJI`, `nastepnyPoziom(…)` (wejście jak w ADR-025) → numer poziomu.
+   - `zielen.ts`: wydzielić `wierzchPnia(o: ObiektTypu<'tree'>): Mm` (używana w `dodajDrzewo`
+     i w instancjach).
+   - `instancje.ts` (nowy): `RodzajInstancji` (`pien`, `korona-lisciasta`, `korona-iglasta`, `krzew`), `RODZAJE_INSTANCJI`, `czyInstancjonowany(o: Obiekt): boolean`,
+     `siatkaJednostkowa(rodzaj): SiatkaObiektu` (liczona raz, w układzie sceny bez środka;
+     ściany na zewnątrz), `Instancja { id; przesuniecie: [x, y, z] /* m */; skala: [sx, sy, sz] }`,
+     `GrupaInstancji { rodzaj; siatka; instancje }`, `instancjeZieleni(obiekty, srodek)` → `GrupaInstancji[]` (4 grupy, stała kolejność). Przesunięcia przez `punktNaScene`, skale przez
+     `mmNaScene` — żadnego `/ 1000`.
+   - `model.ts`: `modelSceny(site)` zamiast `modelSceny(projekt)` (zależy tylko od działki).
+2. **inzynier-3d — komponenty:**
+   - `Instancje.tsx` (nowy): `InstancedMesh` na niepusty rodzaj, `name = instancje:<rodzaj>`,
+     `userData.idObiektow`, `MATERIAL` z `Modele.tsx` (wydzielić do wspólnego eksportu),
+     pojemność potęga 2, `count`, `needsUpdate`, `computeBoundingSphere()`, `castShadow` wg
+     `rzucaCien`, `receiveShadow`, zwalnianie geometrii przy odmontowaniu.
+   - `Modele.tsx`: pomija `czyInstancjonowany`; `castShadow={rzucaCien(o.type, poziom)}`.
+   - `Teren.tsx`: `memo` po referencji, `ShapeGeometry` w `useMemo` z `dispose`, bez
+     `JSON.stringify`.
+   - `Swiatla.tsx`: `rozmiarCieni` / `promienCieni` / `castShadow` z poziomu; zmiana rozmiaru —
+     `shadow.map.dispose()`, `map = null`. Nowy `CienieStatyczne` (lub w `Swiatla`):
+     `gl.shadowMap.autoUpdate = false`, `needsUpdate` po montażu, zmianie `projekt.objects` /
+     `site`, poziomu i po `webglcontextrestored`, potem `invalidate()`.
+   - `Scena3D.tsx`: `<Canvas shadows="percentage" dpr={dprPoziomu(…)}>`; `modelSceny(projekt.site)` w `useMemo` po `projekt.site`; stan `poziom`; dwa `PomiarKlatek` (panel,
+     adaptacja) w `useState`; `AdaptacjaJakosci` (w `Canvas`, `useFrame` z priorytetem 0 —
+     dodatni przejąłby rysowanie R3F) woła `nastepnyPoziom`, `setDpr`, zeruje pomiar adaptacji;
+     `diagnostyka = useMemo(() => czyDiagnostyka(location.search), [])` → `Diagnostyka.tsx`.
+   - `Spacer.tsx` (`PetlaSpaceru`): `pomiar.dodaj(delta * 1000)` dla obu pomiarów tylko, gdy
+     `bylaAktywnosc && jestWejscie`.
+   - `Diagnostyka.tsx` (nowy): panel z ADR-025 (`data-testid="diagnostyka-3d"`, pola z
+     `data-testid` `diag-kls`, `diag-p50`, `diag-p95`, `diag-probki`, `diag-rysowania`,
+     `diag-trojkaty`, `diag-dpr`, `diag-poziom`, `diag-cienie`, `diag-gpu`), „Zeruj pomiar”,
+     „Kopiuj wynik”, przełącznik „Adaptacja jakości”; odczyt `gl` przez mostek z wnętrza
+     `Canvas` (ref), odświeżanie co 500 ms bez `invalidate()`; nad `NakladkaDotyku`
+     (`z-30`, `pointer-events-auto`), żeby dotyk przycisków nie poruszał pieszym.
+   - `HakTestowy.tsx`: węzły z `userData.idObiektow` — prostopadłościan na instancję
+     (`boundingBox` × macierz instancji × `matrixWorld`), łączenie części jednego id; nowy
+     getter `wydajnosc` (ADR-025); `cienieWKlatce` odczytane w `useFrame` z
+     `gl.shadowMap.needsUpdate` przed rysowaniem.
+   - `README.md` sceny: sekcja „Wydajność (E3-05, ADR-025)”, zmiana zdania o „dokładnie jednym
+     węźle na obiekt”, opis `wydajnosc` w haku.
+3. **tester — `tests/`, `vitest.config.ts`:** testy niżej; wzorzec
+   `tests/wzorcowe/wydajnosc-spacer.planer.json` (v8, działka 40 × 60 m, droga bok 0,
+   **30 obiektów**: dom z dachem dwuspadowym, drzwiami 900, 6 oknami i oknem dachowym, garaż,
+   budynek gospodarczy, wiata z `parking: true`, altana, taras, podjazd, miejsce postojowe,
+   szambo, studnia, ogrodzenie po obwodzie z bramą i furtką — U = 11; 12 drzew (8 liściastych,
+   4 iglaste, dwa z `rot` 3000) i 7 krzewów, wszystkie na wolnej trasie od startu spaceru)
+   i `.oczekiwane.json` z `opis`, `instancje` (`pien` 12, `korona-lisciasta` 8,
+   `korona-iglasta` 4, `krzew` 7), `budzet` (`U` 11, `R` 4) i `obwiednie3dMm` zieleni
+   policzonymi ręcznie; wpis w `tests/wzorcowe/README.md`. Progi pokrycia dla nowych czystych
+   plików `pomiar.ts`, `instancje.ts` w `vitest.config.ts` jak dla `jakosc.ts` (95/95/90/95) —
+   dopisanie, nie obniżenie.
+4. **recenzent:** metry tylko w `uklad.ts`; scena bez operacji i zapisu (diagnostyka też);
+   `grep -l "stats-gl" dist/assets/*.js` i `grep -r __scena dist/assets` po `npm run build` —
+   pusto; panel nie montuje się bez parametru; brak `skip`/`only`; README sceny; `npm run e2e`.
+5. **właściciel:** pomiar na telefonie według procedury ADR-025, wynik do dziennika
+   (wpis wykona dowolna rola na podstawie wklejonego wyniku „Kopiuj wynik”).
+
+**Testy (kryteria i przypadki brzegowe):**
+
+- `tests/jednostkowe/scena3d/instancje.test.ts`: dla każdego drzewa i krzewu wzorców
+  `wydajnosc-spacer` i `zielen-i-samochody` oraz losowych (fast-check: ø 200…30 000, `height`
+  3…60 000, `rot` dowolny, oba `kind`) — wierzchołki instancji (siatka jednostkowa × skala +
+  przesunięcie) = wierzchołki części `pien` / `korona` z `siatkaObiektu` jako multizbiory
+  (tolerancja 0,005 mm), więc i obwiednie; liczba instancji na rodzaj; drzewo = 2 instancje,
+  krzew = 1; `rot` nie zmienia instancji; iglaste `height` 1 i 2 → `czyInstancjonowany` =
+  `false`, `height` 3 → `true`; obiekty innych typów → `false`; skale > 0 i bez NaN; siatki
+  jednostkowe: ściany na zewnątrz (normalna · (środek trójkąta − środek bryły) > 0), budżety
+  trójkątów jak ADR-023; pusta lista → 4 puste grupy; kolejność `id` = kolejność w projekcie.
+- `tests/jednostkowe/scena3d/jakosc.test.ts`: tabela poziomów; `profilJakosci` (telefon 1,
+  komputer 0); `dprPoziomu` (DPR urządzenia 1, 2,75, 0,8); `rzucaCien` dla wszystkich 13 typów
+  na poziomach 0, 1, 4; `nastepnyPoziom`: 29 / 30 próbek, p95 = 33,3 / 33,4, odstęp 1999 /
+  2000 ms, w górę 179 / 180 próbek, p95 19,9 / 20, 4999 / 5000 ms, nie powyżej `start`, nie
+  poniżej 4, brak próbek → bez zmiany, ciąg wolnych klatek schodzi o jeden poziom na okres.
+- `tests/jednostkowe/scena3d/pomiar.test.ts`: percentyle (1 próbka, 100 próbek 1…100 →
+  p50 = 50, p95 = 95), kl./s = 1000 / średnia, odrzucenie 0, ujemnych, > 1000, `NaN`;
+  przepełnienie bufora (2401 → najstarsza wypada), `okno`, `zeruj`; `czyDiagnostyka`
+  (`?diagnostyka=1`, `?a=2&diagnostyka=1`, `?diagnostyka=0`, brak, `?diagnostyka=1x`).
+- `czyste.test.ts`: test `profilJakosci` zmieniony na nową sygnaturę (świadoma zmiana —
+  opisać); `modelSceny(site)`: ten sam wynik co dawniej dla wzorców; zmiana obiektu
+  operacją (`addObject`, `move`) zostawia `projekt.site` tą samą referencją.
+- `tests/e2e/wydajnosc.spec.ts` (desktop + telefon, wzorzec wczytany przez „Otwórz plik”):
+  (a) każdy z 30 id ma jeden prostopadłościan w `__scena.klatki`, zieleń = `obwiednie3dMm`
+  ± 1 mm; `wydajnosc.instancje` = oczekiwane; (b) klatka z `cienieWKlatce` → `rysowania` ≤
+  2 × (U + R) + 4; w spacerze po 1 s ruchu klatka bez przebiegu cieni → `cienieWKlatce` =
+  `false` i `rysowania` ≤ U + R + 4; po zmianie projektu (Ctrl+Z / panel poza spacerem)
+  najbliższa klatka ma `cienieWKlatce` = `true`; (c) **pomiar zastępczy**: CDP
+  `Emulation.setCPUThrottlingRate { rate: 4 }`, spacer: W 4 s, strzałka w lewo 1 s, W do
+  `probki` ≥ 60 albo 30 s; twardo `probki ≥ 30` i (`poziom > poziomStartowy` albo p95 ≤ 33,3 ms), `dpr` = `dprPoziomu(poziom)` wg `devicePixelRatio` strony; raport
+  `test.info().attach('pomiar-zastepczy.json')` + adnotacja (kl./s, p50, p95, poziom, dpr,
+  rysowania, trójkąty, renderer, `rate`) — **bez progu kl./s** (uzasadnienie w ADR-025);
+  (d) `?diagnostyka=1` → panel z polami, po spacerze `diag-probki` > 0, „Zeruj pomiar” → 0;
+  projekt bez zmian (eksport przed = po, historia bez nowych wpisów); bez parametru panelu
+  nie ma.
+- Istniejące e2e bez zmian i zielone: `scena3d-zielen.spec.ts` (obwiednie zieleni z instancji,
+  budżet ≤ 2 × (obiekty + 4)), `scena3d-modele.spec.ts`, `scena3d.spec.ts` (ta sama klatka),
+  `spacer.spec.ts`, `joystick.spec.ts`.
+
+**Ryzyka:** instancje bez `computeBoundingSphere()` znikają przy krawędzi kadru (test:
+obwiednie w spacerze patrzącym w bok); zapomniany `needsUpdate` mapy cieni po zmianie
+projektu = cień w starym miejscu (test b); przejście na poziom 4 rekompiluje shadery (jedno
+szarpnięcie); `setDpr` zmienia rozmiar bufora i może zmylić testy zrzutów (E3-07 — porównywać
+przy wyłączonej adaptacji albo stałym poziomie); adaptacja tylko w spacerze — słaby telefon
+na orbicie zostaje na poziomie 1; telefony 90/120 Hz mają inną skalę kl./s (procedura
+zapisuje wynik, kryterium ≥ 30 dalej obowiązuje); SwiftShader w CI nie odzwierciedla GPU —
+pomiar zastępczy służy tylko do wykrywania regresji w raporcie; zmiana `three` może
+przywrócić lub zmienić typy cieni (sprawdzić przy aktualizacji, ADR-021).
 
 ### 2026-10-30 · E3-04 Spacer z kolizjami — ✅
 
