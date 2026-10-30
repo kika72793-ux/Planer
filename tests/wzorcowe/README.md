@@ -54,3 +54,18 @@ w pełnych mm w dół, odległości między obiektami, długość ogrodzenia, wy
   oprócz `wymiary` pole `obwiednie3dMm` — ręcznie policzone obwiednie 3D w mm (`min`/`max` jako
   `[x, y, h]` w układzie działki); czytają je `modele-wzorcowe.test.ts` (Vitest) i
   `scena3d-modele.spec.ts` (e2e).
+
+## Wydajność i pomiar spaceru (E3-05, ADR-025)
+
+- `wydajnosc-spacer` (v8) — działka 40 × 60 m, droga przy boku 0, **30 obiektów**: 11 zwykłych
+  (dom z dachem dwuspadowym, drzwiami 900 mm, sześcioma oknami i oknem dachowym, garaż, budynek
+  gospodarczy, wiata z `parking: true`, altana, taras, podjazd, miejsce postojowe, szambo, studnia,
+  ogrodzenie po obwodzie z bramą i furtką), 12 drzew (8 liściastych, 4 iglaste,
+  dwa z `rot` 3000) i 7 krzewów. Oczekiwane: `instancje` (pień 12, korona liściasta 8, iglasta 4,
+  krzew 7), `budzet` (`U` 11, `R` 4), `obwiednie3dMm` zieleni policzone ręcznie i `spacer`
+  (start oraz wolny pas x 18 000…22 000 mm, y 1500…58 000 mm). Czytają je `wydajnosc-wzorcowe.test.ts`
+  (Vitest) i `wydajnosc.spec.ts` (e2e). Jest też wzorcem do **pomiaru właściciela na telefonie**
+  (procedura w ADR-025): start pieszego (20 000, 1500) patrzy w głąb działki; trasa pomiaru to
+  marsz joystickiem naprzód wzdłuż pasa x 18 000…22 000 mm (ok. 10 s w głąb), obrót o ok. 180°,
+  marsz z powrotem (ok. 10 s), obrót, i tak do 30 s — pas jest wolny od przeszkód, więc
+  kolizje nie przerywają ruchu.

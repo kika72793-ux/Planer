@@ -46,6 +46,14 @@ export default defineConfig({
           branches: 90,
           statements: 95,
         },
+        // Wydajność (E3-05, ADR-025): pomiar klatek, instancje zieleni i poziomy jakości.
+        'src/scena3d/{pomiar,instancje,jakosc}.ts': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
       },
     },
   },

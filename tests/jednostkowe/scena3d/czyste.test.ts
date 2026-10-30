@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
 import { obiektDomyslny } from '@/projekt/domyslne';
 import { poleZeZnakiem } from '@/geometria/wielokat';
+import { cofnij, nowaHistoria, ponow, wykonaj, type StanHistorii } from '@/projekt/historia';
 import type { Projekt } from '@/projekt/schemat';
+import { wczytajTekst } from '@/zapis/plik';
 import { profilJakosci } from '@/scena3d/jakosc';
 import { kameraPoczatkowa } from '@/scena3d/kamera';
 import { modelSceny } from '@/scena3d/model';
@@ -156,5 +160,99 @@ describe('modelSceny', () => {
     const m = modelSceny(p.site);
     expect(JSON.stringify(p)).toBe(kopia);
     expect(m.teren.dzialka).toHaveLength(p.site.boundary.length);
+  });
+});
+
+describe('modelSceny(site) i referencja site (E3-05, ADR-025)', () => {
+  const wczytane = wczytajTekst(
+    readFileSync('tests/wzorcowe/wydajnosc-spacer.planer.json', 'utf8'),
+  );
+  if (!wczytane.ok) throw new Error(wczytane.blad.komunikat);
+  const wzorzec = wczytane.wartosc.projekt;
+  const stan = (): StanHistorii => nowaHistoria(wzorzec);
+  const wykonajOk = (st: StanHistorii, op: unknown): StanHistorii => {
+    const w = wykonaj(st, op);
+    if (!w.ok) throw new Error(w.blad.komunikaty.join('\n'));
+    return w.wartosc;
+  };
+
+  const OPERACJE_NA_OBIEKTACH: [string, unknown][] = [
+    ['move', { type: 'move', id: 'drzewo-1', to: [3000, 3000] }],
+    ['rotate', { type: 'rotate', id: 'drzewo-2', rot: 4500 }],
+    ['resize', { type: 'resize', id: 'krzew-1', size: [2000, 2000] }],
+    ['setHeight', { type: 'setHeight', id: 'drzewo-3', height: 7000 }],
+    ['removeObject', { type: 'removeObject', id: 'krzew-2' }],
+    [
+      'addObject',
+      {
+        type: 'addObject',
+        object: {
+          id: 'krzew-99',
+          type: 'shrub',
+          pos: [1000, 1000],
+          rot: 0,
+          size: [1500, 1500],
+          height: 1200,
+        },
+      },
+    ],
+    [
+      'batch',
+      {
+        type: 'batch',
+        ops: [
+          { type: 'move', id: 'drzewo-4', to: [31000, 49000] },
+          { type: 'setHeight', id: 'drzewo-5', height: 5000 },
+        ],
+      },
+    ],
+  ];
+
+  it.each(OPERACJE_NA_OBIEKTACH)(
+    'operacja %s zostawia projekt.site tą samą referencją',
+    (_, op) => {
+      const przed = stan();
+      const po = wykonajOk(przed, op);
+      expect(po.projekt.objects).not.toBe(przed.projekt.objects);
+      expect(po.projekt.site).toBe(przed.projekt.site);
+      // Cofnięcie i ponowienie też.
+      expect(cofnij(po).projekt.site).toBe(przed.projekt.site);
+      expect(ponow(cofnij(po)).projekt.site).toBe(przed.projekt.site);
+    },
+  );
+
+  it('własność: dowolny ciąg przesunięć obiektów nie zmienia referencji site ani modelu sceny', () => {
+    const ids = wzorzec.objects.filter((o) => 'pos' in o).map((o) => o.id);
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.tuple(
+            fc.constantFrom(...ids),
+            fc.integer({ min: 0, max: 39_000 }),
+            fc.integer({ min: 0, max: 59_000 }),
+          ),
+          { minLength: 1, maxLength: 6 },
+        ),
+        (przesuniecia) => {
+          let st = stan();
+          for (const [id, x, y] of przesuniecia) {
+            st = wykonajOk(st, { type: 'move', id, to: [x, y] });
+          }
+          expect(st.projekt.site).toBe(wzorzec.site);
+          expect(modelSceny(st.projekt.site)).toEqual(modelSceny(wzorzec.site));
+        },
+      ),
+      { numRuns: 40 },
+    );
+  });
+
+  it('operacje na działce zmieniają referencję site (model terenu liczymy od nowa)', () => {
+    const przed = stan();
+    const poDrodze = wykonajOk(przed, { type: 'setRoad', edge: 2 });
+    expect(poDrodze.projekt.site).not.toBe(przed.projekt.site);
+    expect(poDrodze.projekt.objects).toBe(przed.projekt.objects);
+    const poWierzcholku = wykonajOk(przed, { type: 'setVertex', index: 2, point: [41000, 60000] });
+    expect(poWierzcholku.projekt.site).not.toBe(przed.projekt.site);
+    expect(modelSceny(poWierzcholku.projekt.site)).not.toEqual(modelSceny(przed.projekt.site));
   });
 });

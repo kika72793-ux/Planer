@@ -1,0 +1,99 @@
+{
+  "opis": "Wzorzec wydajności i pomiaru spaceru (E3-05, ADR-025): działka 40×60 m, droga przy boku 0 (y = 0), 30 obiektów. U = 11 obiektów rysowanych zwykłym modelem (dom z dachem dwuspadowym, drzwiami 900 mm, sześcioma oknami i oknem dachowym, garaż, budynek gospodarczy, wiata z parking: true, altana, taras, podjazd, miejsce postojowe z autem, szambo, studnia, ogrodzenie po obwodzie z bramą i furtką), 12 drzew (8 liściastych, 4 iglaste; drzewo-5 i drzewo-8 z rot 3000) i 7 krzewów — 19 sztuk zieleni idzie przez instancje (R = 4 niepuste rodzaje: pień, korona liściasta, korona iglasta, krzew). Instancje: pień 12 (jeden na drzewo), korona-lisciasta 8, korona-iglasta 4, krzew 7. Obwiednie 3D zieleni (mm, [x, y, h], układ działki) policzone ręcznie: korona okrągła o średnicy ø wpisana w kwadrat pos .. pos + ø, pion [0, height]; obiekt z rot obraca się wokół pos (jak wszystkie obiekty), więc środek korony = pos + R(rot) · (ø/2, ø/2) — dla rot 3000 (30°) przesunięcie środka o (ø/2)·(cos30° − sin30°, sin30° + cos30°) = (549,04; 2049,04) mm przy ø 3000, a obwiednia to środek ± ø/2. Trasa spaceru: start (20000, 1500) patrzy w głąb działki (+y, 90°); pas x 18000…22000 od y = 1500 do 58000 jest wolny od wszystkich obiektów, więc marsz naprzód nie napotyka przeszkody (w tym drzew i krzewów — najbliższe krzewy kończą się na x = 17700 i zaczynają od x = 23000).",
+  "instancje": {
+    "pien": 12,
+    "korona-lisciasta": 8,
+    "korona-iglasta": 4,
+    "krzew": 7
+  },
+  "budzet": {
+    "U": 11,
+    "R": 4
+  },
+  "spacer": {
+    "start": {
+      "pozycjaMm": [20000, 1500],
+      "odchylenieStopnie": 90
+    },
+    "wolnyPasX": [18000, 22000],
+    "wolnyPasY": [1500, 58000]
+  },
+  "obwiednie3dMm": {
+    "drzewo-1": {
+      "min": [2000, 2000, 0],
+      "max": [6000, 6000, 6000]
+    },
+    "drzewo-2": {
+      "min": [34000, 20000, 0],
+      "max": [39000, 25000, 7500]
+    },
+    "drzewo-3": {
+      "min": [2000, 45000, 0],
+      "max": [8000, 51000, 9000]
+    },
+    "drzewo-4": {
+      "min": [30000, 50000, 0],
+      "max": [34000, 54000, 5000]
+    },
+    "drzewo-5": {
+      "min": [11049.04, 35549.04, 0],
+      "max": [14049.04, 38549.04, 4500]
+    },
+    "drzewo-6": {
+      "min": [34000, 34000, 0],
+      "max": [36400, 36400, 4000]
+    },
+    "drzewo-7": {
+      "min": [14000, 50000, 0],
+      "max": [17500, 53500, 6500]
+    },
+    "drzewo-8": {
+      "min": [35049.04, 12549.04, 0],
+      "max": [38049.04, 15549.04, 5200]
+    },
+    "drzewo-9": {
+      "min": [10000, 28000, 0],
+      "max": [13000, 31000, 9000]
+    },
+    "drzewo-10": {
+      "min": [36000, 44000, 0],
+      "max": [39000, 47000, 8000]
+    },
+    "drzewo-11": {
+      "min": [3000, 54000, 0],
+      "max": [5500, 56500, 7000]
+    },
+    "drzewo-12": {
+      "min": [24000, 54000, 0],
+      "max": [27000, 57000, 10000]
+    },
+    "krzew-1": {
+      "min": [16000, 3000, 0],
+      "max": [17500, 4500, 1200]
+    },
+    "krzew-2": {
+      "min": [23000, 4000, 0],
+      "max": [24200, 5200, 900]
+    },
+    "krzew-3": {
+      "min": [15500, 20000, 0],
+      "max": [17500, 22000, 1500]
+    },
+    "krzew-4": {
+      "min": [24000, 38000, 0],
+      "max": [25800, 39800, 1100]
+    },
+    "krzew-5": {
+      "min": [24000, 46000, 0],
+      "max": [25000, 47000, 600]
+    },
+    "krzew-6": {
+      "min": [15500, 44000, 0],
+      "max": [17700, 46200, 1800]
+    },
+    "krzew-7": {
+      "min": [32000, 52000, 0],
+      "max": [33600, 53600, 1000]
+    }
+  }
+}

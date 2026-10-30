@@ -1,12 +1,19 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { KATEGORIA, type TypObiektu } from '@/projekt/obiekty';
 import {
   dprPoziomu,
   nastepnyPoziom,
+  NAJNIZSZY_POZIOM,
+  poziomJakosci,
   POZIOMY_JAKOSCI,
+  profilJakosci,
+  PROGI_ADAPTACJI,
   rzucaCien,
+  statystykiAdaptacji,
   type StatystykiAdaptacji,
 } from '@/scena3d/jakosc';
+import { PomiarKlatek } from '@/scena3d/pomiar';
 
 const TYPY = Object.keys(KATEGORIA) as TypObiektu[];
 const st = (probki: number, p95Dol: number | null, p95Gora = p95Dol): StatystykiAdaptacji => ({
@@ -61,5 +68,198 @@ describe('nastepnyPoziom', () => {
   });
   it('bez próbek poziom stoi', () => {
     expect(nastepnyPoziom({ ...baza, statystyki: st(0, null) })).toBe(1);
+  });
+});
+
+describe('poziomy jakości: granice (E3-05)', () => {
+  it('profil startowy: telefon poziom 1 i promień 1, komputer poziom 0 i promień 3', () => {
+    expect(profilJakosci(true)).toEqual({ poziomStartowy: 1, promienCieni: 1 });
+    expect(profilJakosci(false)).toEqual({ poziomStartowy: 0, promienCieni: 3 });
+  });
+  it('poziom spoza zakresu i ułamek → najbliższy dozwolony', () => {
+    expect(poziomJakosci(-3)).toBe(POZIOMY_JAKOSCI[0]);
+    expect(poziomJakosci(1.9)).toBe(POZIOMY_JAKOSCI[1]);
+    expect(poziomJakosci(99)).toBe(POZIOMY_JAKOSCI[NAJNIZSZY_POZIOM]);
+    expect(NAJNIZSZY_POZIOM).toBe(4);
+  });
+  it('kto rzuca cień: wszystkie / budynki / nikt', () => {
+    expect(POZIOMY_JAKOSCI.map((p) => p.rzucaja)).toEqual([
+      'wszystkie',
+      'budynki',
+      'budynki',
+      'budynki',
+      'nikt',
+    ]);
+  });
+  it('dprPoziomu: DPR urządzenia 1 / 2,75 / 0,8 na wszystkich poziomach, nieprawidłowy → 1', () => {
+    expect([0, 1, 2, 3, 4].map((p) => dprPoziomu(p, 1))).toEqual([1, 1, 1, 1, 1]);
+    expect([0, 1, 2, 3, 4].map((p) => dprPoziomu(p, 2.75))).toEqual([2, 1.5, 1.25, 1, 1]);
+    // Dolnego ograniczenia nie ma w jakosc.ts (ADR-025: poniżej 1 nie schodzimy w Scena3D).
+    expect([0, 1, 2, 3, 4].map((p) => dprPoziomu(p, 0.8))).toEqual([0.8, 0.8, 0.8, 0.8, 0.8]);
+    for (const zly of [0, -2, NaN, Infinity]) expect(dprPoziomu(0, zly)).toBe(1);
+  });
+  it('własność: DPR ≤ min(maks. poziomu, urządzenia), dodatni i nierosnący z poziomem', () => {
+    fc.assert(
+      fc.property(fc.double({ min: 0.1, max: 6, noNaN: true }), (dpr) => {
+        let poprzedni = Infinity;
+        for (let p = 0; p <= 4; p++) {
+          const d = dprPoziomu(p, dpr);
+          expect(d).toBeGreaterThan(0);
+          expect(d).toBeLessThanOrEqual(Math.min(POZIOMY_JAKOSCI[p]?.dprMaks ?? 0, dpr));
+          expect(d).toBeLessThanOrEqual(poprzedni);
+          poprzedni = d;
+        }
+      }),
+    );
+  });
+});
+
+describe('nastepnyPoziom: wartości graniczne (E3-05)', () => {
+  const dol = { poziom: 1, start: 1, odOstatniejZmianyMs: 2000 };
+  const gora = { poziom: 3, start: 1, odOstatniejZmianyMs: 5000 };
+  it('progi stałe z ADR-025', () => {
+    expect(PROGI_ADAPTACJI).toMatchObject({
+      dolMinProbek: 30,
+      dolOknoProbek: 120,
+      dolMinCzasMs: 2000,
+      goraMinProbek: 180,
+      goraOknoProbek: 180,
+      goraP95Ms: 20,
+      goraMinCzasMs: 5000,
+    });
+    expect(PROGI_ADAPTACJI.dolP95Ms).toBeCloseTo(33.3333, 3);
+  });
+  it('w dół: 29 / 30 próbek, p95 33,3 / 33,4 ms, 1999 / 2000 ms', () => {
+    expect(nastepnyPoziom({ ...dol, statystyki: st(29, 50) })).toBe(1);
+    expect(nastepnyPoziom({ ...dol, statystyki: st(30, 50) })).toBe(2);
+    expect(nastepnyPoziom({ ...dol, statystyki: st(30, 33.3) })).toBe(1);
+    expect(nastepnyPoziom({ ...dol, statystyki: st(30, 33.4) })).toBe(2);
+    expect(nastepnyPoziom({ ...dol, statystyki: st(30, 1000 / 30) })).toBe(1); // dokładnie 30 kl./s
+    expect(nastepnyPoziom({ ...dol, odOstatniejZmianyMs: 1999, statystyki: st(30, 50) })).toBe(1);
+    expect(nastepnyPoziom({ ...dol, odOstatniejZmianyMs: 2000, statystyki: st(30, 50) })).toBe(2);
+  });
+  it('w dół: brak p95 mimo próbek nie schodzi; poziom 3 → 4; poziom 4 stoi', () => {
+    expect(nastepnyPoziom({ ...dol, statystyki: st(500, null, 50) })).toBe(1);
+    expect(nastepnyPoziom({ ...dol, poziom: 3, statystyki: st(30, 50) })).toBe(4);
+    expect(nastepnyPoziom({ ...dol, poziom: 4, statystyki: st(30, 50) })).toBe(4);
+  });
+  it('w górę: 179 / 180 próbek, p95 19,9 / 20 ms, 4999 / 5000 ms', () => {
+    expect(nastepnyPoziom({ ...gora, statystyki: st(179, 10) })).toBe(3);
+    expect(nastepnyPoziom({ ...gora, statystyki: st(180, 10) })).toBe(2);
+    expect(nastepnyPoziom({ ...gora, statystyki: st(180, 19.9) })).toBe(2);
+    expect(nastepnyPoziom({ ...gora, statystyki: st(180, 20) })).toBe(3);
+    expect(nastepnyPoziom({ ...gora, odOstatniejZmianyMs: 4999, statystyki: st(180, 10) })).toBe(3);
+    expect(nastepnyPoziom({ ...gora, odOstatniejZmianyMs: 5000, statystyki: st(180, 10) })).toBe(2);
+    expect(nastepnyPoziom({ ...gora, statystyki: st(500, 10, null) })).toBe(3);
+  });
+  it('w górę nie wyżej niż poziom startowy (start 0 pozwala na 0, start 1 nie)', () => {
+    expect(
+      nastepnyPoziom({ poziom: 1, start: 0, odOstatniejZmianyMs: 9999, statystyki: st(999, 5) }),
+    ).toBe(0);
+    expect(
+      nastepnyPoziom({ poziom: 0, start: 0, odOstatniejZmianyMs: 9999, statystyki: st(999, 5) }),
+    ).toBe(0);
+    expect(
+      nastepnyPoziom({ poziom: 1, start: 1, odOstatniejZmianyMs: 9999, statystyki: st(999, 5) }),
+    ).toBe(1);
+    expect(
+      nastepnyPoziom({ poziom: 4, start: 1, odOstatniejZmianyMs: 9999, statystyki: st(999, 5) }),
+    ).toBe(3);
+  });
+  it('gdy spełnione oba warunki (okna 120 i 180 różnią się), pierwszeństwo ma zejście w dół', () => {
+    expect(
+      nastepnyPoziom({
+        poziom: 2,
+        start: 1,
+        odOstatniejZmianyMs: 9999,
+        statystyki: st(500, 40, 10),
+      }),
+    ).toBe(3);
+  });
+  it('własność: wynik różni się o ≤ 1, zostaje w 0…4 i nigdy nie przekracza startu w górę', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 4 }),
+        fc.integer({ min: 0, max: 4 }),
+        fc.integer({ min: 0, max: 400 }),
+        fc.option(fc.double({ min: 0, max: 100, noNaN: true }), { nil: null }),
+        fc.option(fc.double({ min: 0, max: 100, noNaN: true }), { nil: null }),
+        fc.integer({ min: 0, max: 20_000 }),
+        (poziom, start, probki, p95Dol, p95Gora, ms) => {
+          const w = nastepnyPoziom({
+            poziom,
+            start,
+            statystyki: { probki, p95Dol, p95Gora },
+            odOstatniejZmianyMs: ms,
+          });
+          expect(Math.abs(w - poziom)).toBeLessThanOrEqual(1);
+          expect(w).toBeGreaterThanOrEqual(0);
+          expect(w).toBeLessThanOrEqual(4);
+          if (w < poziom) expect(w).toBeGreaterThanOrEqual(start);
+        },
+      ),
+    );
+  });
+});
+
+describe('statystykiAdaptacji i adaptacja w czasie (E3-05)', () => {
+  it('okna: p95Dol z ostatnich 120 próbek, p95Gora z ostatnich 180', () => {
+    const p = new PomiarKlatek();
+    for (let i = 0; i < 180; i++) p.dodaj(50);
+    for (let i = 0; i < 120; i++) p.dodaj(10);
+    expect(statystykiAdaptacji(p)).toEqual({ probki: 300, p95Dol: 10, p95Gora: 50 });
+    expect(statystykiAdaptacji(new PomiarKlatek())).toEqual({
+      probki: 0,
+      p95Dol: null,
+      p95Gora: null,
+    });
+  });
+  it('ciąg wolnych klatek (50 ms) schodzi o jeden poziom na okres 2 s, aż do poziomu 4', () => {
+    const p = new PomiarKlatek();
+    let poziom = 0;
+    let odZmiany = 0;
+    const zmiany: number[] = [];
+    for (let t = 50; t <= 12_000; t += 50) {
+      p.dodaj(50);
+      odZmiany += 50;
+      const nowy = nastepnyPoziom({
+        poziom,
+        start: 0,
+        statystyki: statystykiAdaptacji(p),
+        odOstatniejZmianyMs: odZmiany,
+      });
+      if (nowy !== poziom) {
+        zmiany.push(t);
+        poziom = nowy;
+        p.zeruj();
+        odZmiany = 0;
+      }
+    }
+    expect(zmiany).toEqual([2000, 4000, 6000, 8000]);
+    expect(poziom).toBe(4);
+  });
+  it('szybkie klatki (10 ms) wracają o jeden poziom na 5 s, do startu i nie wyżej', () => {
+    const p = new PomiarKlatek();
+    let poziom = 4;
+    let odZmiany = 0;
+    const zmiany: number[] = [];
+    for (let t = 10; t <= 20_000; t += 10) {
+      p.dodaj(10);
+      odZmiany += 10;
+      const nowy = nastepnyPoziom({
+        poziom,
+        start: 1,
+        statystyki: statystykiAdaptacji(p),
+        odOstatniejZmianyMs: odZmiany,
+      });
+      if (nowy !== poziom) {
+        zmiany.push(t);
+        poziom = nowy;
+        p.zeruj();
+        odZmiany = 0;
+      }
+    }
+    expect(zmiany).toEqual([5000, 10_000, 15_000]);
+    expect(poziom).toBe(1);
   });
 });

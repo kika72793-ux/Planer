@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 8,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [40000, 0],
+      [40000, 60000],
+      [0, 60000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [4000, 15000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 4500,
+        "overhang": 500,
+        "windows": [
+          {
+            "id": "okno-d1",
+            "pos": [4000, 3000],
+            "size": [1000, 900]
+          }
+        ]
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1000,
+              "width": 900,
+              "height": 2100,
+              "sill": 0
+            },
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 3000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            },
+            {
+              "id": "okno-2",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-3",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            },
+            {
+              "id": "okno-4",
+              "kind": "window",
+              "at": 4500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-5",
+              "kind": "window",
+              "at": 2000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-6",
+              "kind": "window",
+              "at": 2500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [26000, 15000],
+      "rot": 0,
+      "size": [6000, 3000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 200,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "gospodarczy-1",
+      "type": "outbuilding",
+      "pos": [26000, 25000],
+      "rot": 0,
+      "size": [3000, 4000],
+      "height": 2500,
+      "roof": {
+        "type": "shed",
+        "fall": 0,
+        "pitch": 1000,
+        "overhang": 200,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "wiata-1",
+      "type": "carport",
+      "pos": [30000, 5000],
+      "rot": 0,
+      "size": [3000, 5000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 200,
+        "windows": []
+      },
+      "parking": true
+    },
+    {
+      "id": "altana-1",
+      "type": "gazebo",
+      "pos": [6000, 35000],
+      "rot": 0,
+      "size": [3000, 3000],
+      "height": 2500,
+      "roof": {
+        "type": "hip",
+        "pitch": 4500,
+        "overhang": 200,
+        "windows": []
+      }
+    },
+    {
+      "id": "taras-1",
+      "type": "terrace",
+      "pos": [4000, 25000],
+      "rot": 0,
+      "size": [4000, 3000],
+      "elevation": 450
+    },
+    {
+      "id": "podjazd-1",
+      "type": "driveway",
+      "pos": [10000, 0],
+      "rot": 0,
+      "size": [3000, 12000]
+    },
+    {
+      "id": "postoj-1",
+      "type": "parking",
+      "pos": [14000, 2000],
+      "rot": 0,
+      "size": [2500, 5000]
+    },
+    {
+      "id": "szambo-1",
+      "type": "septic",
+      "pos": [10000, 40000],
+      "rot": 0,
+      "size": [2000, 2000],
+      "kind": "tank",
+      "capacity": 10000,
+      "shape": "circle"
+    },
+    {
+      "id": "studnia-1",
+      "type": "well",
+      "pos": [30000, 40000],
+      "rot": 0,
+      "size": [1000, 1000],
+      "kind": "drilled"
+    },
+    {
+      "id": "ogrodzenie-1",
+      "type": "fence",
+      "points": [
+        [0, 0],
+        [40000, 0],
+        [40000, 60000],
+        [0, 60000],
+        [0, 0]
+      ],
+      "height": 1500,
+      "gates": [
+        {
+          "id": "brama-1",
+          "kind": "gate",
+          "at": 5000,
+          "width": 3000
+        },
+        {
+          "id": "furtka-1",
+          "kind": "wicket",
+          "at": 33000,
+          "width": 1000
+        }
+      ]
+    },
+    {
+      "id": "drzewo-1",
+      "type": "tree",
+      "pos": [2000, 2000],
+      "rot": 0,
+      "size": [4000, 4000],
+      "kind": "deciduous",
+      "height": 6000
+    },
+    {
+      "id": "drzewo-2",
+      "type": "tree",
+      "pos": [34000, 20000],
+      "rot": 0,
+      "size": [5000, 5000],
+      "kind": "deciduous",
+      "height": 7500
+    },
+    {
+      "id": "drzewo-3",
+      "type": "tree",
+      "pos": [2000, 45000],
+      "rot": 0,
+      "size": [6000, 6000],
+      "kind": "deciduous",
+      "height": 9000
+    },
+    {
+      "id": "drzewo-4",
+      "type": "tree",
+      "pos": [30000, 50000],
+      "rot": 0,
+      "size": [4000, 4000],
+      "kind": "deciduous",
+      "height": 5000
+    },
+    {
+      "id": "drzewo-5",
+      "type": "tree",
+      "pos": [12000, 35000],
+      "rot": 3000,
+      "size": [3000, 3000],
+      "kind": "deciduous",
+      "height": 4500
+    },
+    {
+      "id": "drzewo-6",
+      "type": "tree",
+      "pos": [34000, 34000],
+      "rot": 0,
+      "size": [2400, 2400],
+      "kind": "deciduous",
+      "height": 4000
+    },
+    {
+      "id": "drzewo-7",
+      "type": "tree",
+      "pos": [14000, 50000],
+      "rot": 0,
+      "size": [3500, 3500],
+      "kind": "deciduous",
+      "height": 6500
+    },
+    {
+      "id": "drzewo-8",
+      "type": "tree",
+      "pos": [36000, 12000],
+      "rot": 3000,
+      "size": [3000, 3000],
+      "kind": "deciduous",
+      "height": 5200
+    },
+    {
+      "id": "drzewo-9",
+      "type": "tree",
+      "pos": [10000, 28000],
+      "rot": 0,
+      "size": [3000, 3000],
+      "kind": "conifer",
+      "height": 9000
+    },
+    {
+      "id": "drzewo-10",
+      "type": "tree",
+      "pos": [36000, 44000],
+      "rot": 0,
+      "size": [3000, 3000],
+      "kind": "conifer",
+      "height": 8000
+    },
+    {
+      "id": "drzewo-11",
+      "type": "tree",
+      "pos": [3000, 54000],
+      "rot": 0,
+      "size": [2500, 2500],
+      "kind": "conifer",
+      "height": 7000
+    },
+    {
+      "id": "drzewo-12",
+      "type": "tree",
+      "pos": [24000, 54000],
+      "rot": 0,
+      "size": [3000, 3000],
+      "kind": "conifer",
+      "height": 10000
+    },
+    {
+      "id": "krzew-1",
+      "type": "shrub",
+      "pos": [16000, 3000],
+      "rot": 0,
+      "size": [1500, 1500],
+      "height": 1200
+    },
+    {
+      "id": "krzew-2",
+      "type": "shrub",
+      "pos": [23000, 4000],
+      "rot": 0,
+      "size": [1200, 1200],
+      "height": 900
+    },
+    {
+      "id": "krzew-3",
+      "type": "shrub",
+      "pos": [15500, 20000],
+      "rot": 0,
+      "size": [2000, 2000],
+      "height": 1500
+    },
+    {
+      "id": "krzew-4",
+      "type": "shrub",
+      "pos": [24000, 38000],
+      "rot": 0,
+      "size": [1800, 1800],
+      "height": 1100
+    },
+    {
+      "id": "krzew-5",
+      "type": "shrub",
+      "pos": [24000, 46000],
+      "rot": 0,
+      "size": [1000, 1000],
+      "height": 600
+    },
+    {
+      "id": "krzew-6",
+      "type": "shrub",
+      "pos": [15500, 44000],
+      "rot": 0,
+      "size": [2200, 2200],
+      "height": 1800
+    },
+    {
+      "id": "krzew-7",
+      "type": "shrub",
+      "pos": [32000, 52000],
+      "rot": 0,
+      "size": [1600, 1600],
+      "height": 1000
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}
