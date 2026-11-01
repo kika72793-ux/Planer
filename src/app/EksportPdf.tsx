@@ -11,7 +11,7 @@ import {
 import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?url';
 import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
 import { dzisiaj } from './dzien';
-import { zestawAplikacji } from './zestawAplikacji';
+import { listaKontrolna, zestawAplikacji, zestawProcedur } from './zestawAplikacji';
 
 /**
  * Eksport rzutu do PDF w skali (E5-01, ADR-034). Cały moduł (z pdf-lib i czcionkami) ładuje
@@ -22,6 +22,27 @@ const pobierzBajty = async (url: string) => {
   if (!res.ok) throw new Error(`Nie udało się pobrać czcionki (${res.status}).`);
   return new Uint8Array(await res.arrayBuffer());
 };
+
+/** Strony raportu zgodności (E5-02) — silnik reguł doczytywany razem z PDF. */
+async function stronyRaportuProjektu(projekt: Projekt) {
+  const [{ ocenProjekt }, { porownajZPlanem }, { proceduryObiektow }, { postepListy }, raport] =
+    await Promise.all([
+      import('@/reguly/ocena'),
+      import('@/reguly/wskazniki'),
+      import('@/reguly/procedury'),
+      import('@/reguly/listaKontrolna'),
+      import('@/widok2d/raportZgodnosci'),
+    ]);
+  const dzien = dzisiaj();
+  return raport.stronyRaportu({
+    projekt,
+    dataWydruku: dzien,
+    ocena: ocenProjekt(projekt, zestawAplikacji(), dzien),
+    wskazniki: porownajZPlanem(projekt),
+    procedury: proceduryObiektow(projekt, zestawProcedur(), dzien),
+    lista: postepListy(listaKontrolna(), projekt),
+  });
+}
 
 export function PanelEksportuPdf({
   projekt,
@@ -38,6 +59,7 @@ export function PanelEksportuPdf({
   const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
   const uklad = useMemo(() => dobierzUklad(obw, { skala, arkusz }), [obw, skala, arkusz]);
   const [zajety, ustawZajety] = useState(false);
+  const [zRaportem, ustawZRaportem] = useState(true);
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => panelRef.current?.focus(), []);
   const opis = useMemo(
@@ -60,12 +82,13 @@ export function PanelEksportuPdf({
     ustawZajety(true);
     ustawStan({ blad: false, tekst: 'Generowanie PDF…' });
     try {
-      const [{ zbudujPdf }, lacinska, rozszerzona] = await Promise.all([
+      const [{ zbudujPdf }, lacinska, rozszerzona, raport] = await Promise.all([
         import('@/widok2d/pdf'),
         pobierzBajty(lacUrl),
         pobierzBajty(ekstUrl),
+        zRaportem ? stronyRaportuProjektu(projekt) : Promise.resolve([]),
       ]);
-      const bajty = await zbudujPdf(opis, { lacinska, rozszerzona });
+      const bajty = await zbudujPdf(opis, { lacinska, rozszerzona }, raport);
       const url = URL.createObjectURL(new Blob([bajty as BlobPart], { type: 'application/pdf' }));
       const a = document.createElement('a');
       a.href = url;
@@ -117,6 +140,14 @@ export function PanelEksportuPdf({
             <option value="A4">A4</option>
             <option value="A3">A3</option>
           </select>
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={zRaportem}
+            onChange={(e) => ustawZRaportem(e.target.checked)}
+          />
+          Dołącz raport zgodności
         </label>
         <button
           type="button"

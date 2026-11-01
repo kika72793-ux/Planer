@@ -1,6 +1,7 @@
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, degrees, grayscale, type PDFFont, type PDFPage } from 'pdf-lib';
 import { mmPapieruNaPunkty, type OpisRysunku, type Prymityw } from './eksportPdf';
+import type { StronaRaportu } from './raportZgodnosci';
 
 /**
  * Zamiana opisu rysunku (mm papieru) na PDF — wektorowo, bez rasteryzacji (E5-01, ADR-034).
@@ -30,91 +31,105 @@ function odcinki(tekst: string, lac: PDFFont, ext: PDFFont): Odcinek[] {
   return wynik;
 }
 
-export async function zbudujPdf(opis: OpisRysunku, czcionki: Czcionki): Promise<Uint8Array> {
+/** Rysunek na pierwszej stronie, potem opcjonalne strony raportu zgodności (E5-02). */
+export async function zbudujPdf(
+  opis: OpisRysunku,
+  czcionki: Czcionki,
+  raport: readonly StronaRaportu[] = [],
+): Promise<Uint8Array> {
   const dok = await PDFDocument.create();
   dok.registerFontkit(fontkit);
   dok.setTitle(opis.nazwaPliku);
   dok.setCreator('Planer Działki');
   const lac = await dok.embedFont(czcionki.lacinska, { subset: true });
   const ext = await dok.embedFont(czcionki.rozszerzona, { subset: true });
-  const { szerokosc, wysokosc } = opis.uklad;
-  const strona: PDFPage = dok.addPage([mmPapieruNaPunkty(szerokosc), mmPapieruNaPunkty(wysokosc)]);
-  const wys = mmPapieruNaPunkty(wysokosc);
-  /** Punkt papieru (mm, y w dół) → punkt PDF (pt, y w górę). */
-  const pt = ([x, y]: readonly [number, number]) => ({
-    x: mmPapieruNaPunkty(x),
-    y: wys - mmPapieruNaPunkty(y),
-  });
   const czarny = grayscale(0);
+  const rysujStrone = (szerokosc: number, wysokosc: number, prymitywy: readonly Prymityw[]) => {
+    const strona: PDFPage = dok.addPage([
+      mmPapieruNaPunkty(szerokosc),
+      mmPapieruNaPunkty(wysokosc),
+    ]);
+    const wys = mmPapieruNaPunkty(wysokosc);
+    /** Punkt papieru (mm, y w dół) → punkt PDF (pt, y w górę). */
+    const pt = ([x, y]: readonly [number, number]) => ({
+      x: mmPapieruNaPunkty(x),
+      y: wys - mmPapieruNaPunkty(y),
+    });
 
-  const rysuj = (p: Prymityw) => {
-    switch (p.rodzaj) {
-      case 'linia':
-        strona.drawLine({
-          start: pt(p.od),
-          end: pt(p.do),
-          thickness: mmPapieruNaPunkty(p.grubosc),
-          color: czarny,
-          ...(p.kreska ? { dashArray: p.kreska.map(mmPapieruNaPunkty) } : {}),
-        });
-        return;
-      case 'wielokat': {
-        const [pierwszy, ...reszta] = p.punkty.map(pt);
-        if (!pierwszy) return;
-        // Ścieżka zamknięta: M x y L ... Z (pozycje w układzie strony, bez przesunięcia SVG).
-        const sciezka = `M ${pierwszy.x} ${-pierwszy.y} ${reszta
-          .map((q) => `L ${q.x} ${-q.y}`)
-          .join(' ')} Z`;
-        strona.drawSvgPath(sciezka, {
-          x: 0,
-          y: 0,
-          borderWidth: mmPapieruNaPunkty(p.grubosc),
-          borderColor: czarny,
-          ...(p.wypelnienie === null ? {} : { color: grayscale(p.wypelnienie) }),
-        });
-        return;
-      }
-      case 'okrag':
-        strona.drawCircle({
-          ...pt(p.srodek),
-          size: mmPapieruNaPunkty(p.promien),
-          borderWidth: mmPapieruNaPunkty(p.grubosc),
-          borderColor: czarny,
-          ...(p.wypelnienie === null ? {} : { color: grayscale(p.wypelnienie) }),
-        });
-        return;
-      case 'tekst': {
-        const rozmiar = mmPapieruNaPunkty(p.rozmiar);
-        const czesci = odcinki(p.tekst, lac, ext);
-        const szer = czesci.reduce((s, c) => s + c.czcionka.widthOfTextAtSize(c.tekst, rozmiar), 0);
-        const f = (p.kat * Math.PI) / 180;
-        const [cos, sin] = [Math.cos(f), Math.sin(f)];
-        // Początek linii bazowej na papierze (y w dół): kotwica, a w pionie środek wysokości liter.
-        const wstecz = p.kotwica === 'srodek' ? szer / 2 : 0;
-        const pionowo = (0.35 * rozmiar) / mmPapieruNaPunkty(1);
-        const baza: [number, number] = [
-          p.pozycja[0] - (wstecz / mmPapieruNaPunkty(1)) * cos - pionowo * sin,
-          p.pozycja[1] - (wstecz / mmPapieruNaPunkty(1)) * sin + pionowo * cos,
-        ];
-        let przesuniecie = 0;
-        for (const c of czesci) {
-          const s = pt([
-            baza[0] + (przesuniecie / mmPapieruNaPunkty(1)) * cos,
-            baza[1] + (przesuniecie / mmPapieruNaPunkty(1)) * sin,
-          ]);
-          strona.drawText(c.tekst, {
-            ...s,
-            size: rozmiar,
-            font: c.czcionka,
+    const rysuj = (p: Prymityw) => {
+      switch (p.rodzaj) {
+        case 'linia':
+          strona.drawLine({
+            start: pt(p.od),
+            end: pt(p.do),
+            thickness: mmPapieruNaPunkty(p.grubosc),
             color: czarny,
-            rotate: degrees(-p.kat),
+            ...(p.kreska ? { dashArray: p.kreska.map(mmPapieruNaPunkty) } : {}),
           });
-          przesuniecie += c.czcionka.widthOfTextAtSize(c.tekst, rozmiar);
+          return;
+        case 'wielokat': {
+          const [pierwszy, ...reszta] = p.punkty.map(pt);
+          if (!pierwszy) return;
+          // Ścieżka zamknięta: M x y L ... Z (pozycje w układzie strony, bez przesunięcia SVG).
+          const sciezka = `M ${pierwszy.x} ${-pierwszy.y} ${reszta
+            .map((q) => `L ${q.x} ${-q.y}`)
+            .join(' ')} Z`;
+          strona.drawSvgPath(sciezka, {
+            x: 0,
+            y: 0,
+            borderWidth: mmPapieruNaPunkty(p.grubosc),
+            borderColor: czarny,
+            ...(p.wypelnienie === null ? {} : { color: grayscale(p.wypelnienie) }),
+          });
+          return;
         }
-        return;
+        case 'okrag':
+          strona.drawCircle({
+            ...pt(p.srodek),
+            size: mmPapieruNaPunkty(p.promien),
+            borderWidth: mmPapieruNaPunkty(p.grubosc),
+            borderColor: czarny,
+            ...(p.wypelnienie === null ? {} : { color: grayscale(p.wypelnienie) }),
+          });
+          return;
+        case 'tekst': {
+          const rozmiar = mmPapieruNaPunkty(p.rozmiar);
+          const czesci = odcinki(p.tekst, lac, ext);
+          const szer = czesci.reduce(
+            (s, c) => s + c.czcionka.widthOfTextAtSize(c.tekst, rozmiar),
+            0,
+          );
+          const f = (p.kat * Math.PI) / 180;
+          const [cos, sin] = [Math.cos(f), Math.sin(f)];
+          // Początek linii bazowej na papierze (y w dół): kotwica, a w pionie środek wysokości liter.
+          const wstecz = p.kotwica === 'srodek' ? szer / 2 : 0;
+          const pionowo = (0.35 * rozmiar) / mmPapieruNaPunkty(1);
+          const baza: [number, number] = [
+            p.pozycja[0] - (wstecz / mmPapieruNaPunkty(1)) * cos - pionowo * sin,
+            p.pozycja[1] - (wstecz / mmPapieruNaPunkty(1)) * sin + pionowo * cos,
+          ];
+          let przesuniecie = 0;
+          for (const c of czesci) {
+            const s = pt([
+              baza[0] + (przesuniecie / mmPapieruNaPunkty(1)) * cos,
+              baza[1] + (przesuniecie / mmPapieruNaPunkty(1)) * sin,
+            ]);
+            strona.drawText(c.tekst, {
+              ...s,
+              size: rozmiar,
+              font: c.czcionka,
+              color: czarny,
+              rotate: degrees(-p.kat),
+            });
+            przesuniecie += c.czcionka.widthOfTextAtSize(c.tekst, rozmiar);
+          }
+          return;
+        }
       }
-    }
+    };
+    prymitywy.forEach(rysuj);
   };
-  opis.prymitywy.forEach(rysuj);
+  rysujStrone(opis.uklad.szerokosc, opis.uklad.wysokosc, opis.prymitywy);
+  for (const r of raport) rysujStrone(r.szerokosc, r.wysokosc, r.prymitywy);
   return dok.save();
 }

@@ -1738,3 +1738,10 @@ jednolity Prawa budowlanego, art. 29)
   schematu projektu i operacji — eksport tylko czyta.
 - **Test akceptacyjny:** wygenerowany PDF odczytany ponownie: odcinki granicy 10 m mają 100 mm
   ± 0,1 mm, strona = A4 w pt.
+
+**Dopisek E5-02 (raport zgodności):** raport to kolejne strony A4 pionowe tego samego PDF
+(`stronyRaportu` w `src/widok2d/raportZgodnosci.ts` — czyste prymitywy, render przez
+`zbudujPdf(opis, czcionki, raport)`); silnik reguł, wskaźniki i procedury doczytywane razem
+z PDF po kliknięciu (JS startowy bez zmian). Status zawsze słowem; przy niekompletnym zestawie
+nagłówek „raport NIE potwierdza zgodności”; cytaty łamane do szerokości, strony numerowane.
+Opcja „Dołącz raport zgodności” w panelu eksportu, domyślnie włączona.
