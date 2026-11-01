@@ -558,6 +558,30 @@ Cel: „przymierz dom do swojej działki”. Start dopiero przy stałym ruchu u�
 
 ---
 
+## Etap 8 — Tryb osobisty właściciela (dopisany 2026-11-01)
+
+Cel: właściciel planuje działkę i wnętrze domu dla siebie, zanim planer wyjdzie na świat.
+Zadania dopisane na polecenie właściciela (poza kolejnością etapów; publikacja publiczna —
+na końcu).
+
+### E8-01 Ściany działowe (wnętrze domu)
+
+- **Agent:** inzynier-geometrii (+ widok 2D, scena 3D)
+- **Zakres:** typ obiektu `partition` (łamana, grubość, wysokość, przerwy na drzwi), schemat 12 z migracją; rysunek 2D, model 3D, przeszkody w spacerze, panel.
+- **Gotowe, gdy:** ściana działowa dodana z palety jest widoczna na rzucie, w 3D i blokuje spacer (drzwi przechodnie).
+
+### E8-02 Podkład obrazu i zdjęcie domu
+
+- **Agent:** inzynier-interfejsu (+ widok 2D, scena 3D)
+- **Zakres:** obraz rzutu wnętrza pod rzutem 2D i na podłodze w 3D (kalibracja skali dwoma punktami, przezroczystość, obrót); zdjęcie elewacji jako tablica w 3D przy ścianie budynku; przechowywanie lokalnie w przeglądarce (poza plikiem projektu).
+- **Gotowe, gdy:** wczytany obraz po kalibracji pokrywa się wymiarami z rzutem; widoczny w 2D i 3D.
+
+### E8-03 Wdrożenie osobiste na Netlify
+
+- **Agent:** prowadzący
+- **Zakres:** `netlify.toml` (build Vite, `dist`, Node 22, bez publicznych map źródeł, nagłówki cache dla service workera i zasobów); funkcje `api/` nie działają na Netlify (format Vercela) — świadomie.
+- **Gotowe, gdy:** właściciel podłączył repozytorium na Netlify i aplikacja działa pod adresem Netlify.
+
 ## Do weryfikacji przed wdrożeniem reguł
 
 - Limit garażu/budynku gospodarczego przy granicy: 6,5 × 3 m czy 7 × 3,5 m — według tekstu jednolitego WT.

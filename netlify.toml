@@ -1,0 +1,26 @@
+# Netlify (tryb osobisty właściciela, E8-03). Statyczny build Vite; funkcje api/ (ULDK,
+# analityka, zgłoszenia) są w formacie Vercela i na Netlify nie działają — aplikacja
+# pokazuje wtedy komunikaty „narysuj granicę ręcznie” i działa w pełni offline/lokalnie.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Mapy źródeł nie powinny być publiczne (repo prywatne, ADR-034/recenzja E4-09).
+[[redirects]]
+  from = "/assets/*.map"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
