@@ -145,6 +145,7 @@ export function PanelEksportuPdf({
           <input
             type="checkbox"
             checked={zRaportem}
+            disabled={zajety}
             onChange={(e) => ustawZRaportem(e.target.checked)}
           />
           Dołącz raport zgodności

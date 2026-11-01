@@ -74,7 +74,11 @@ wyniki reguł ze statusem słowem, podstawą i cytatem, wskaźniki MPZP/WZ, proc
 lista kontrolna; łamanie tekstu i stron, numeracja. Kryterium: test generuje raport dla
 wszystkich 51 projektów wzorcowych z pustym i z fikcyjnymi zestawami (bez błędów, teksty
 w marginesie, PDF z rysunkiem + raportem dla co 10. wzorca). Bez niezależnej recenzji —
-do przejrzenia przez recenzenta po resecie limitu.
+recenzja (zwięzła) po resecie limitu: ZATWIERDZONE z uwagami do testu → poprawione:
+test marginesu mierzy metrykami Roboto (nie tym samym przybliżeniem co `zawin`) i sprawdza
+dół strony nad stopką; `zawin` tnie słowa dłuższe niż wiersz i szacuje szerokie / wielkie
+litery z zapasem; osobny komunikat, gdy żadna reguła nie obowiązuje w dniu oceny lub nie
+dotyczy obiektów; checkbox raportu zablokowany w trakcie generowania.
 
 ### 2026-10-30 · E5-01 Eksport PDF w skali — ✅
 

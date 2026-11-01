@@ -144,18 +144,30 @@ export function stronyRaportu(d: DaneRaportu): StronaRaportu[] {
   tekst(
     `Zestaw przepisów: ${z.id}, wersja ${z.wersja}; stan prawny na: ${z.stanPrawnyNa ?? 'nie ustalono'}.`,
   );
-  if (!z.kompletny || d.ocena.liczbaRegul === 0) {
+  if (!z.kompletny) {
     y += 1;
     tekst(
       'UWAGA: zestaw przepisów jest niekompletny — raport NIE potwierdza zgodności projektu ' +
         'z przepisami. Brakujące reguły nie zostały sprawdzone.',
       T_SEKCJA,
     );
+  } else if (d.ocena.liczbaRegul === 0) {
+    y += 1;
+    tekst(
+      `UWAGA: w dniu oceny (${d.ocena.dzien}) nie obowiązuje żadna reguła zestawu — raport NIE ` +
+        'potwierdza zgodności projektu z przepisami.',
+      T_SEKCJA,
+    );
   }
   tekst(ZASTRZEZENIE);
 
   sekcja('Wyniki reguł');
-  if (d.ocena.wyniki.length === 0) tekst('Brak wyników — żadna reguła nie została sprawdzona.');
+  if (d.ocena.wyniki.length === 0)
+    tekst(
+      d.ocena.liczbaRegul === 0
+        ? 'Brak wyników — żadna reguła nie została sprawdzona.'
+        : 'Brak wyników — żadna z obowiązujących reguł nie dotyczy obiektów projektu.',
+    );
   for (const w of d.ocena.wyniki) {
     tekst(opisWyniku(w));
     if (w.nadpisanie)

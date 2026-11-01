@@ -182,17 +182,42 @@ const GR_OBIEKT = 0.3;
 const GR_CIENKA = 0.15;
 const TEKST_ETYKIETA = 2.2;
 const TEKST_TABELKA = 2.4;
-/** Przybliżona szerokość znaku (jako ułamek wysokości czcionki) — do decyzji o ukryciu opisu. */
-const SZEROKOSC_ZNAKU = 0.6;
+/**
+ * Przybliżona szerokość znaku jako ułamek wysokości czcionki (Roboto z zapasem): szerokie
+ * M W m w @ %, wielkie litery szerzej, reszta 0,6 — górne ograniczenie metryk (recenzja E5-02).
+ */
+const szerokoscZnaku = (z: string): number =>
+  /[MWmw@%]/.test(z) ? 0.95 : z !== z.toLowerCase() ? 0.75 : 0.6;
 
-const szerokoscTekstu = (tekst: string, rozmiar: number) =>
-  tekst.length * rozmiar * SZEROKOSC_ZNAKU;
+const szerokoscTekstu = (tekst: string, rozmiar: number) => {
+  let w = 0;
+  for (const z of tekst) w += szerokoscZnaku(z);
+  return w * rozmiar;
+};
+
+/** Tnie słowo dłuższe niż wiersz (identyfikator, adres w cytacie) na kawałki po znakach. */
+function potnij(slowo: string, szerokosc: number, rozmiar: number): string[] {
+  const kawalki: string[] = [];
+  let biezacy = '';
+  for (const z of slowo) {
+    if (biezacy && szerokoscTekstu(biezacy + z, rozmiar) > szerokosc) {
+      kawalki.push(biezacy);
+      biezacy = z;
+    } else biezacy += z;
+  }
+  if (biezacy) kawalki.push(biezacy);
+  return kawalki;
+}
 
 /** Łamie tekst na wiersze nieprzekraczające `szerokosc` (przybliżenie z zapasem, po słowach). */
 export function zawin(tekst: string, szerokosc: number, rozmiar: number): string[] {
   const wiersze: string[] = [];
   let biezacy = '';
-  for (const slowo of tekst.split(/\s+/).filter(Boolean)) {
+  const slowa = tekst
+    .split(/\s+/)
+    .filter(Boolean)
+    .flatMap((s) => potnij(s, szerokosc, rozmiar));
+  for (const slowo of slowa) {
     const probny = biezacy ? `${biezacy} ${slowo}` : slowo;
     if (biezacy && szerokoscTekstu(probny, rozmiar) > szerokosc) {
       wiersze.push(biezacy);

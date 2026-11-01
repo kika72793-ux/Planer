@@ -9,7 +9,15 @@ import { proceduryObiektow } from '@/reguly/procedury';
 import { porownajZPlanem } from '@/reguly/wskazniki';
 import type { Zestaw } from '@/reguly/schemat';
 import { wczytajZestaw } from '@/reguly/zestaw';
-import { ARKUSZE, MARGINES, dobierzUklad, obwiedniaRzutu, opisRysunku } from '@/widok2d/eksportPdf';
+import fontkit from '@pdf-lib/fontkit';
+import {
+  ARKUSZE,
+  MARGINES,
+  PUNKTOW_NA_MM,
+  dobierzUklad,
+  obwiedniaRzutu,
+  opisRysunku,
+} from '@/widok2d/eksportPdf';
 import { zbudujPdf } from '@/widok2d/pdf';
 import { stronyRaportu, type StronaRaportu } from '@/widok2d/raportZgodnosci';
 import { informacjaOZestawie } from '@/reguly/zestaw';
@@ -53,30 +61,52 @@ const raport = (p: Projekt, reguly: Zestaw, procedury: Zestaw) =>
 const teksty = (strony: readonly StronaRaportu[]) =>
   strony.flatMap((s) => s.prymitywy.flatMap((x) => (x.rodzaj === 'tekst' ? [x] : [])));
 
-/** Przybliżona szerokość tekstu jak w `zawin` (0,6 wysokości na znak) — z zapasem. */
-const wMarginesie = (strony: readonly StronaRaportu[]) =>
-  teksty(strony).every((t) =>
-    t.kotwica === 'lewo'
-      ? t.pozycja[0] + t.tekst.length * t.rozmiar * 0.6 <= ARKUSZE.A4.szerokosc - MARGINES
-      : true,
-  );
+/** Szerokość tekstu z metryk Roboto (łacińska + rozszerzona, jak `odcinki` w pdf.ts), mm. */
+const POLSKIE = /[ąćęłńśźżĄĆĘŁŃŚŹŻ]/;
+const metryki = (async () => {
+  const dok = await PDFDocument.create();
+  dok.registerFontkit(fontkit);
+  return {
+    lac: await dok.embedFont(czcionki.lacinska),
+    ext: await dok.embedFont(czcionki.rozszerzona),
+  };
+})();
+async function szerokoscMm(tekst: string, rozmiarMm: number): Promise<number> {
+  const { lac, ext } = await metryki;
+  const pt = rozmiarMm * PUNKTOW_NA_MM;
+  let w = 0;
+  for (const znak of tekst) w += (POLSKIE.test(znak) ? ext : lac).widthOfTextAtSize(znak, pt);
+  return w / PUNKTOW_NA_MM;
+}
+const PRAWA = ARKUSZE.A4.szerokosc - MARGINES;
+const DOL_TRESCI = ARKUSZE.A4.wysokosc - MARGINES - 8;
+const STOPKA = 'Raport zgodności — strona';
+
+/** Każdy tekst w poziomie mieści się do prawego marginesu, a w pionie — nad stopką. */
+async function wMarginesie(strony: readonly StronaRaportu[]): Promise<boolean> {
+  for (const t of teksty(strony)) {
+    const szer = await szerokoscMm(t.tekst, t.rozmiar);
+    const x0 = t.kotwica === 'lewo' ? t.pozycja[0] : t.pozycja[0] - szer / 2;
+    if (x0 + szer > PRAWA + 0.01) return false;
+    const dol = t.tekst.startsWith(STOPKA) ? ARKUSZE.A4.wysokosc : DOL_TRESCI;
+    if (t.pozycja[1] + 0.5 * t.rozmiar > dol + 0.01) return false;
+  }
+  return true;
+}
 
 describe('raport zgodności — wszystkie projekty wzorcowe (E5-02)', () => {
   it('jest co najmniej 50 projektów wzorcowych', () => {
     expect(WZORCE.length).toBeGreaterThanOrEqual(50);
   });
 
-  it.each(WZORCE)('%s: pusty zestaw i fikcyjne zestawy — strony w marginesie', (plik) => {
+  it.each(WZORCE)('%s: pusty zestaw i fikcyjne zestawy — strony w marginesie', async (plik) => {
     const p = projekt(plik);
     const pusty = raport(p, zestawAplikacji(), zestawProcedur());
     expect(pusty.length).toBeGreaterThanOrEqual(1);
     expect(teksty(pusty).some((t) => t.tekst.includes('NIE potwierdza zgodności'))).toBe(true);
-    expect(wMarginesie(pusty)).toBe(true);
+    expect(await wMarginesie(pusty)).toBe(true);
     const fikcyjny = raport(p, zestaw('zestaw-fikcyjny.json'), zestaw('procedury-fikcyjne.json'));
-    expect(wMarginesie(fikcyjny)).toBe(true);
-    for (const s of [...pusty, ...fikcyjny])
-      for (const t of s.prymitywy.flatMap((x) => (x.rodzaj === 'tekst' ? [x] : [])))
-        expect(t.pozycja[1]).toBeLessThanOrEqual(ARKUSZE.A4.wysokosc - MARGINES + 0.01);
+    expect(await wMarginesie(fikcyjny)).toBe(true);
   });
 
   it('PDF z rysunkiem i raportem: nagłówek %PDF, strony = 1 + strony raportu (wybrane wzorce)', async () => {
@@ -97,7 +127,7 @@ describe('raport zgodności — wszystkie projekty wzorcowe (E5-02)', () => {
     }
   }, 60_000);
 
-  it('długa lista wyników łamie się na kolejne strony z numeracją', () => {
+  it('długa lista wyników łamie się na kolejne strony z numeracją', async () => {
     const p = projekt('reguly-szambo-przy-studni.planer.json');
     const z = zestaw('zestaw-fikcyjny.json');
     const ocena = ocenProjekt(p, z, DZIEN);
@@ -115,6 +145,27 @@ describe('raport zgodności — wszystkie projekty wzorcowe (E5-02)', () => {
     expect(stopki.map((t) => t.tekst)).toEqual(
       strony.map((_, i) => `Raport zgodności — strona ${i + 1} z ${strony.length}`),
     );
-    expect(wMarginesie(strony)).toBe(true);
+    expect(await wMarginesie(strony)).toBe(true);
+  });
+});
+
+describe('zawin — długie słowa (recenzja E5-02)', () => {
+  it('słowo dłuższe niż wiersz jest cięte i mieści się w marginesie', async () => {
+    const p = projekt('reguly-szambo-przy-studni.planer.json');
+    const ocena = ocenProjekt(p, zestaw('zestaw-fikcyjny.json'), DZIEN);
+    const dlugie = 'https://przyklad.test/' + 'WWWWWWWWWW'.repeat(20);
+    const z = {
+      ...ocena,
+      wyniki: ocena.wyniki.map((w) => ({ ...w, podstawa: { ...w.podstawa, cytat: dlugie } })),
+    };
+    const strony = stronyRaportu({
+      projekt: p,
+      dataWydruku: DZIEN,
+      ocena: z,
+      wskazniki: [],
+      procedury: null,
+      lista: null,
+    });
+    expect(await wMarginesie(strony)).toBe(true);
   });
 });
