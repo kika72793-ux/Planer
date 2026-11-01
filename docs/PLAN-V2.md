@@ -43,7 +43,7 @@ Etapy 10, 11, 12, 18 wymagają rzeczy spoza kodu (hosting, klucze, dostęp do us
 
 ## Etap 9 — Grafika 3D „maksimum w przeglądarce” (agent: `grafik-3d`, ADR-038)
 
-Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-04 → E9-10 → E9-05 → E9-07 → E9-06.
+Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-11 → E9-04 → E9-10 → E9-05 → E9-07 → E9-06.
 
 - **E9-01 Materiały PBR i tekstury proceduralne** — rodzaje powierzchni z parametrami PBR,
   generator tekstur, mapowanie trójpłaszczyznowe. _Gotowe, gdy:_ każdy typ obiektu ma materiał PBR;
@@ -65,6 +65,12 @@ Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-04 → 
 - **E9-10 Szczegóły architektury** — szyby z odbiciem i przezroczystością, parapety, rynny, kominy, obróbki,
   faktura dachówki w geometrii (normalna), światła we wnętrzu wieczorem. _Gotowe, gdy:_ dom ze wzorca ma
   wszystkie elementy; liczba wywołań rysowania w budżecie (test).
+- **E9-11 Odświeżenie wyglądu interfejsu** — system wyglądu (tokeny kolorów, odstępów, promieni, cieni
+  w Tailwind 4 `@theme`), krój Inter (lokalnie, `@fontsource-variable`, tylko latin + latin-ext), ikony
+  (lucide, importy pojedyncze) przy przyciskach paska i palety, karty paneli, tryb ciemny wg systemu
+  z przełącznikiem, spójne stany fokus/hover/aktywny. Tylko wygląd: nazwy i role kontrolek bez zmian
+  (testy e2e wyszukują po rolach). _Gotowe, gdy:_ wszystkie e2e zielone bez zmian testów; kontrast
+  WCAG AA w obu motywach (test jednostkowy tokenów); JS startowy ≤ 520 kB; zrzuty przed/po w dzienniku.
 - **E9-05 Tryb prezentacji** — przelot kamery, głębia ostrości, PNG 4K, porównanie wariantów.
   _Gotowe, gdy:_ eksport PNG 4K z widoku 3D.
 - **E9-07 Zdjęcie fotorealistyczne (path tracing)** — kadr z bieżącej kamery, próbki narastające, zapis
