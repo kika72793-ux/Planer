@@ -1757,9 +1757,11 @@ Opcja „Dołącz raport zgodności” w panelu eksportu, domyślnie włączona.
 - **Strategie:** nawigacja sieć-pierwsza z powłoką z cache offline; zasoby z precache cache-pierwsze;
   `/api/*` i obce originy zawsze z sieci (ULDK offline → istniejący komunikat „narysuj ręcznie”).
 - **Wersjonowanie:** cache `planer-<skrót listy>`; nowy SW czeka (bez `skipWaiting`), UI pokazuje
-  „Nowa wersja — odśwież” (`role=status`); klik → `SKIP_WAITING` + przeładowanie. Stare cache usuwa `activate`.
+  „Nowa wersja — odśwież” (`aria-live (bez role=status — stopka ma już status autozapisu)`); klik → `SKIP_WAITING` + przeładowanie. Stare cache usuwa `activate`.
 - **Rejestracja** (`src/app/sw.ts`, kilkanaście linii): tylko `import.meta.env.PROD`; w trybie `e2e` tylko
   gdy `localStorage['planer-sw']=1` (ustawia `offline.spec.ts`), by inne testy nie dostały cache.
-- **Offline w UI:** `useOnline` (`navigator.onLine` + zdarzenia) → komunikat w stopce, `role=status`.
+- **Offline w UI:** `useOnline` (`navigator.onLine` + zdarzenia) → komunikat w stopce, `aria-live (bez role=status — stopka ma już status autozapisu)`.
 - **Zapis lokalny** (IndexedDB) działa bez zmian offline. Ikony: `scripts/generuj-ikony.mjs` (PNG 192/512
   i maskowalna 512, bez narzędzi zewnętrznych).
+
+Po recenzji E5-03: precache z `cache: 'reload'` (bez starego `index.html` z cache HTTP); przycisk „odśwież” przeładowuje od razu, gdy nowa wersja jest już aktywna (inna karta); zapis runtime cache przez `waitUntil`. Po każdym wdrożeniu `activate` usuwa runtime cache, więc 3D i PDF offline działają znów dopiero po ponownym użyciu z siecią.

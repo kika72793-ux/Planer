@@ -8,7 +8,13 @@ const ZESTAW = new Set(PRECACHE);
 
 self.addEventListener('install', (e) => {
   // Bez skipWaiting: nowa wersja czeka, aż użytkownik kliknie „odśwież” (komunikat w UI).
-  e.waitUntil(caches.open(NAZWA).then((c) => c.addAll(PRECACHE)));
+  // cache: 'reload' — pomija cache HTTP przeglądarki, żeby nie zapisać starego index.html
+  // wskazującego kawałki spoza nowej listy (recenzja E5-03).
+  e.waitUntil(
+    caches
+      .open(NAZWA)
+      .then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -28,7 +34,7 @@ self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
-async function zCache(zadanie, sciezka) {
+async function zCache(sciezka) {
   const c = await caches.open(NAZWA);
   return c.match(sciezka);
 }
@@ -37,17 +43,21 @@ async function nawigacja(zadanie) {
   try {
     return await fetch(zadanie);
   } catch (blad) {
-    const powloka = await zCache(zadanie, '/index.html');
+    const powloka = await zCache('/index.html');
     if (powloka) return powloka;
     throw blad;
   }
 }
 
-async function runtime(zadanie, sciezka) {
-  const trafienie = await zCache(zadanie, sciezka);
+async function runtime(zadanie, sciezka, czekaj) {
+  const trafienie = await zCache(sciezka);
   if (trafienie) return trafienie;
   const odp = await fetch(zadanie);
-  if (odp.ok) (await caches.open(NAZWA)).put(sciezka, odp.clone());
+  if (odp.ok) {
+    const kopia = odp.clone();
+    // waitUntil — zapis do cache nie zostanie przerwany po wysłaniu odpowiedzi.
+    czekaj(caches.open(NAZWA).then((c) => c.put(sciezka, kopia)));
+  }
   return odp;
 }
 
@@ -63,5 +73,5 @@ self.addEventListener('fetch', (e) => {
   });
   if (d === 'siec') return;
   if (d === 'nawigacja') e.respondWith(nawigacja(z));
-  else e.respondWith(runtime(z, u.pathname));
+  else e.respondWith(runtime(z, u.pathname, (p) => e.waitUntil(p)));
 });
