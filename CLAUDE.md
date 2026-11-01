@@ -5,7 +5,8 @@ Repozytorium **prywatne**. Nie publikuj kodu ani jego fragmentów poza nim.
 ## Zanim zaczniesz
 
 1. Przeczytaj `docs/PLAN.md` (zadania, kryteria „Gotowe, gdy”, bramki etapów),
-   `docs/DZIENNIK.md` (stan i otwarte sprawy) i `docs/DECYZJE.md` (ADR).
+   `docs/DZIENNIK.md` (stan i otwarte sprawy) i `docs/DECYZJE.md` (ADR). Etapy 9–20
+   (wizja „od działki do mebli”) i proces oszczędny: `docs/PLAN-V2.md`.
 2. Pracuj **tylko nad zadaniem z planu**, z jego ID (np. `E1-04`). Zadanie spoza planu →
    najpierw dopisz je do planu (rola `architekt`), potem realizuj.
 3. Nie zaczynaj etapu N+1, dopóki bramka etapu N nie jest spełniona w dzienniku.

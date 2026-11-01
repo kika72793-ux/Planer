@@ -17,6 +17,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                        |
 | 6–7                   | ⬜                                                                                                                     |
 | 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                         |
+| 9–20 Plan v2          | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -1671,3 +1672,11 @@ Kosmetyka (akcje CI przypięte tagiem, nie SHA) — bez zmian, do decyzji przy o
 
 - Vite + React + TS strict + Tailwind; katalogi warstw z README (właściciel, zasady).
 - ESLint blokuje importy między warstwami i Reacta/Three.js w warstwach czystych (ADR-003).
+
+## 2026-11-01 — Plan v2 („od działki do mebli”)
+
+Wizja właściciela zapisana jako etapy 9–20 w `docs/PLAN-V2.md` (grafika premium, konta i pulpit,
+geoportal i teren, asystent, kondygnacje i pokoje, kreator domu, meble, plan budowy A–Z,
+kosztorys, ceny, poradniki, mobilne). Dodano 9 agentów w `.claude/agents/`. Kolejność:
+9 → 13 → 15 → 16 → 17 → 14 → 19 → 11 → 10 → 12 → 18 → 20. Decyzje właściciela blokujące
+etapy 10, 11, 12, 18, 20 — tabela w planie.
