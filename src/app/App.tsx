@@ -66,6 +66,8 @@ import {
   useSilnik,
 } from './Leniwe';
 import { dzisiaj } from './dzien';
+import { useOnline } from './siec';
+import { odswiezNaNowaWersje, useNowaWersja } from './sw';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
 
 interface Komunikat {
@@ -130,6 +132,32 @@ const naZmianeEkranu = (cb: () => void) => {
   return () => m.removeEventListener('change', cb);
 };
 const czySzerokiEkran = () => window.matchMedia(SZEROKI_EKRAN).matches;
+
+/**
+ * „Offline” i „Nowa wersja” (E5-03): region aria-live stale w DOM (ogłaszany przez czytniki),
+ * bez role=status — stopka ma już jeden status (autozapis), na który wskazują testy i czytniki.
+ */
+function StanSieci() {
+  const online = useOnline();
+  const nowa = useNowaWersja();
+  return (
+    <span
+      aria-live="polite"
+      data-testid="stan-sieci"
+      className="flex flex-wrap gap-x-3 text-amber-800"
+    >
+      {!online && <span>Offline — zapis lokalny działa, wyszukiwanie działki wymaga sieci</span>}
+      {nowa && (
+        <span>
+          Nowa wersja —{' '}
+          <button type="button" className="underline" onClick={odswiezNaNowaWersje}>
+            odśwież
+          </button>
+        </span>
+      )}
+    </span>
+  );
+}
 
 function StatusZapisu({ status }: { status: StoreApi<StatusAutozapisu> }) {
   const s = useStore(status);
@@ -946,6 +974,7 @@ export function App({
 
       <footer className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-stone-200 bg-white px-3 py-1.5 text-xs sm:px-4">
         <StatusZapisu status={statusAutozapisu} />
+        <StanSieci />
         <span className="text-stone-500">
           Narzędzie poglądowe — wiążące są projekt, MPZP/WZ i decyzje urzędu.
         </span>

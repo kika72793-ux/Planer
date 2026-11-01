@@ -1745,3 +1745,21 @@ jednolity Prawa budowlanego, art. 29)
 z PDF po kliknięciu (JS startowy bez zmian). Status zawsze słowem; przy niekompletnym zestawie
 nagłówek „raport NIE potwierdza zgodności”; cytaty łamane do szerokości, strony numerowane.
 Opcja „Dołącz raport zgodności” w panelu eksportu, domyślnie włączona.
+
+## ADR-035 PWA i tryb offline (E5-03)
+
+- **Service worker bez zależności:** `sw/logika.js` (czyste: `listaPrecache`, `decyzja`, `wersjaPrecache`,
+  testy w `tests/jednostkowe/sw/`) + `sw/sw.js`; wtyczka w `vite.config.ts` skleja je w `dist/sw.js` z listą
+  precache z paczki Vite. `vite-plugin-pwa` (Workbox) odrzucony: ciężka zależność, a potrzeby są małe.
+- **Precache:** powłoka, JS/CSS/czcionki, ikony, manifest (ok. 0,6 MB). Duże kawałki na żądanie (Scena3D
+  ~1 MB, PDF ~1,1 MB; `isDynamicEntry` i > 300 kB) — runtime cache przy pierwszym użyciu: instalacja na
+  telefonie nie ściąga 2 MB, a 2D działa offline od razu. 3D/PDF offline tylko po wcześniejszym użyciu.
+- **Strategie:** nawigacja sieć-pierwsza z powłoką z cache offline; zasoby z precache cache-pierwsze;
+  `/api/*` i obce originy zawsze z sieci (ULDK offline → istniejący komunikat „narysuj ręcznie”).
+- **Wersjonowanie:** cache `planer-<skrót listy>`; nowy SW czeka (bez `skipWaiting`), UI pokazuje
+  „Nowa wersja — odśwież” (`role=status`); klik → `SKIP_WAITING` + przeładowanie. Stare cache usuwa `activate`.
+- **Rejestracja** (`src/app/sw.ts`, kilkanaście linii): tylko `import.meta.env.PROD`; w trybie `e2e` tylko
+  gdy `localStorage['planer-sw']=1` (ustawia `offline.spec.ts`), by inne testy nie dostały cache.
+- **Offline w UI:** `useOnline` (`navigator.onLine` + zdarzenia) → komunikat w stopce, `role=status`.
+- **Zapis lokalny** (IndexedDB) działa bez zmian offline. Ikony: `scripts/generuj-ikony.mjs` (PNG 192/512
+  i maskowalna 512, bez narzędzi zewnętrznych).

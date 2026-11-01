@@ -4,6 +4,7 @@ import { utworzMagazyn } from '@/projekt/magazyn';
 import { App } from './App';
 import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
 import { DostawcaMagazynu } from './kontekst';
+import { zarejestrujSw } from './sw';
 import { projektStartowy } from './start';
 import './style.css';
 
@@ -15,6 +16,8 @@ const magazyn = utworzMagazyn(start.projekt);
 const autozapis = start.autozapisDozwolony
   ? uruchomAutozapis(magazyn, { znacznik: start.znacznik })
   : autozapisWylaczony('wyłączony, by nie nadpisać poprzedniego stanu');
+
+zarejestrujSw();
 
 createRoot(korzen).render(
   <StrictMode>

@@ -14,7 +14,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 2 Obiekty i edytor    | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11 |
 | 3 Scena 3D i spacer   | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                             |
 | 4 Reguły, ULDK        | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10            |
-| 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ⬜ E5-03 … E5-06                                                                                 |
+| 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ⬜ E5-04 … E5-06                                                                      |
 | 6–7                   | ⬜                                                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -65,6 +65,17 @@ prawnych.
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                                                                          | właściciel                          | E3-05, bramkę etapu 3                    |
 
 ## Wpisy
+
+### 2026-11-01 · E5-03 PWA i tryb offline — ✅
+
+ADR-035, `inzynier-interfejsu`: własny service worker bez nowych zależności (wtyczka Vite
+skleja `sw/logika.js` + `sw/sw.js`, lista precache z paczki — powłoka, JS/CSS, czcionki,
+ikony ≈ 0,6 MB; Scena3D i PDF do cache przy pierwszym użyciu; `/api/*` zawsze z sieci),
+aktualizacja przez „Nowa wersja — odśwież” (bez `skipWaiting` samoczynnie), manifest
+i ikony 192/512/maskowalna, wskaźnik „Offline” w stopce. Rejestracja tylko w produkcji
+(w e2e tylko w `offline.spec.ts`). Kryterium: e2e offline (oba profile) — przeładowanie bez
+sieci, edycja, zapis w przeglądarce, ponowne przeładowanie z projektem; ULDK offline →
+„Narysuj granicę ręcznie”. 3D i PDF offline działają dopiero po wcześniejszym użyciu.
 
 ### 2026-11-01 · E5-02 Raport zgodności — ✅
 

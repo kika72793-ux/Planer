@@ -71,11 +71,18 @@ const metryki = (async () => {
     ext: await dok.embedFont(czcionki.rozszerzona),
   };
 })();
+/** Odcinki tekstu tą samą czcionką (jak `odcinki` w pdf.ts) — mierzone w całości, nie znak po znaku. */
+const zmierzone = new Map<string, number>();
 async function szerokoscMm(tekst: string, rozmiarMm: number): Promise<number> {
+  const klucz = `${rozmiarMm}|${tekst}`;
+  const znana = zmierzone.get(klucz);
+  if (znana !== undefined) return znana;
   const { lac, ext } = await metryki;
   const pt = rozmiarMm * PUNKTOW_NA_MM;
   let w = 0;
-  for (const znak of tekst) w += (POLSKIE.test(znak) ? ext : lac).widthOfTextAtSize(znak, pt);
+  for (const kawalek of tekst.match(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]+|[^ąćęłńśźżĄĆĘŁŃŚŹŻ]+/g) ?? [])
+    w += (POLSKIE.test(kawalek) ? ext : lac).widthOfTextAtSize(kawalek, pt);
+  zmierzone.set(klucz, w / PUNKTOW_NA_MM);
   return w / PUNKTOW_NA_MM;
 }
 const PRAWA = ARKUSZE.A4.szerokosc - MARGINES;

@@ -23,5 +23,5 @@
       "@reguly-dane/*": ["./reguly/*"]
     }
   },
-  "include": ["src", "tests", "api", "*.ts"]
+  "include": ["src", "tests", "api", "sw", "*.ts"]
 }
