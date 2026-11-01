@@ -123,7 +123,11 @@ export function Widok3D({
     <GranicaBledu key={proba} naPonowienie={() => ustawProbe((n) => n + 1)}>
       <Suspense
         fallback={
-          <p role="status" className="p-6 text-center text-stone-600">
+          <p
+            aria-live="polite"
+            data-testid="wczytywanie-3d"
+            className="p-6 text-center text-stone-600"
+          >
             Wczytywanie widoku 3D…
           </p>
         }
