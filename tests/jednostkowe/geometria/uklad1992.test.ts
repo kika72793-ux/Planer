@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { geograficzne1992, zbieznoscPoludnikow1992 } from '@/geometria/uklad1992';
+import { geograficzne1992, stopnie1992, zbieznoscPoludnikow1992 } from '@/geometria/uklad1992';
 
 // Odwzorowanie wprost (Snyder 8-9…8-11) — tylko w teście, do sprawdzenia odwrotnego.
 const A = 6_378_137;
@@ -72,5 +72,19 @@ describe('układ PL-1992 (EPSG:2180)', () => {
         expect(Math.abs(-zbieznoscPoludnikow1992(e0, n0) - kierunek)).toBeLessThan(1e-3);
       }),
     );
+  });
+
+  it('stopnie1992: południk 19° i punkt w obie strony w granicy 1 m', () => {
+    const [e, n] = wprost(st(52), st(19));
+    const g = stopnie1992(e, n);
+    expect(Math.abs(g.dlugosc - 19)).toBeLessThan(0.001);
+    expect(Math.abs(g.szerokosc - 52)).toBeLessThan(0.001);
+    // Warszawa (Pałac Kultury i Nauki) 52,2319°N 21,0067°E: w obie strony ≤ 1 m (≈ 1e-5°).
+    const [e2, n2] = wprost(st(52.2319), st(21.0067));
+    expect(e2).toBeGreaterThan(630_000);
+    expect(e2).toBeLessThan(650_000);
+    const w = stopnie1992(e2, n2);
+    expect(Math.abs(w.szerokosc - 52.2319)).toBeLessThan(1e-5);
+    expect(Math.abs(w.dlugosc - 21.0067)).toBeLessThan(1e-5);
   });
 });

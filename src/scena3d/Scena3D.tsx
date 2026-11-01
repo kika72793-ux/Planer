@@ -29,13 +29,21 @@ import {
 } from './Spacer';
 import { indeksSpaceru, SterowanieSpaceru, startPieszego, type StanPieszego } from './spacer';
 import { Swiatla } from './Swiatla';
+import { AZYMUT_SLONCA, slonce as obliczSlonce, WYSOKOSC_SLONCA } from './oswietlenie';
+import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
 import { Teren } from './Teren';
+import { Niebo } from './grafika/Niebo';
+import { parametrySwiatla } from './grafika/niebo';
+import { polozenieDzialki, polozenieSloncaWarszawa } from './grafika/polozenieSlonca';
 import { Powierzchnie } from './grafika/Powierzchnie';
 import { fabrykaRenderera } from './grafika/renderer';
 import { RozpoznawanieKlikniecia } from './zaznaczanie';
 
 const FOV = 45;
 const BRAK_ZAZNACZONYCH: readonly string[] = [];
+/** Zwłoka (ms) między ruchem suwaka godziny a przeliczeniem nieba i cieni. */
+const ZWLOKA_SLONCA_MS = 250;
+
 const PRZYCISK =
   'rounded border border-stone-300 bg-white/90 px-3 py-1.5 text-sm hover:bg-stone-100';
 
@@ -160,6 +168,38 @@ export default function Scena3D({
     [jakosc.poziomStartowy],
   );
   const [adaptacja, ustawAdaptacje] = useState(true);
+  // Słońce (E9-02): data i godzina z nakładki + położenie działki → azymut i wysokość.
+  const [czas, ustawCzas] = useState<CzasSlonca>(() => czasPoczatkowy(import.meta.env.MODE));
+  const origin2180 = projekt.site.origin2180;
+  // Scena (niebo PMREM, mapa cieni) przelicza się dopiero, gdy suwak chwilę postoi.
+  const [czasSceny, ustawCzasSceny] = useState(czas);
+  useEffect(() => {
+    const t = setTimeout(() => ustawCzasSceny(czas), ZWLOKA_SLONCA_MS);
+    return () => clearTimeout(t);
+  }, [czas]);
+  const miejsce = useMemo(() => polozenieDzialki({ origin2180 }), [origin2180]);
+  const polozenie = useMemo(
+    () =>
+      polozenieSloncaWarszawa(czasSceny.data, czasSceny.minuty, miejsce.szerokosc, miejsce.dlugosc),
+    [czasSceny, miejsce],
+  );
+  // Nieprawidłowa data (np. puste pole) → ostatnie stałe położenie z E3-01.
+  const polozenieSlonca = polozenie ?? { azymut: AZYMUT_SLONCA, wysokosc: WYSOKOSC_SLONCA };
+  const slonceSceny = useMemo(
+    () =>
+      obliczSlonce(
+        projekt.site.north,
+        model.obwiednia,
+        polozenieSlonca.azymut,
+        polozenieSlonca.wysokosc,
+      ),
+    [projekt.site.north, model.obwiednia, polozenieSlonca.azymut, polozenieSlonca.wysokosc],
+  );
+  const swiatloSceny = useMemo(
+    () => parametrySwiatla(polozenieSlonca.wysokosc),
+    [polozenieSlonca.wysokosc],
+  );
+
   const [pomiarPanelu] = useState(() => new PomiarKlatek());
   const [pomiarAdaptacji] = useState(() => new PomiarKlatek());
   const pomiary = useMemo(() => [pomiarPanelu, pomiarAdaptacji], [pomiarPanelu, pomiarAdaptacji]);
@@ -276,7 +316,6 @@ export default function Scena3D({
           onPointerMissed={naPudlo}
         >
           <ObslugaKontekstu naZmiane={ustawUtracony} />
-          <color attach="background" args={['#dbeafe']} />
           <AdaptacjaJakosci
             poziom={poziom}
             start={jakosc.poziomStartowy}
@@ -286,8 +325,15 @@ export default function Scena3D({
             sesja={start}
           />
           {diagnostyka && <SondaRenderera stan={stanRenderera} />}
+          <Niebo
+            azymut={polozenieSlonca.azymut}
+            wysokosc={polozenieSlonca.wysokosc}
+            north={projekt.site.north}
+            poziom={poziom}
+          />
           <Swiatla
-            slonce={model.slonce}
+            slonce={slonceSceny}
+            swiatlo={swiatloSceny}
             poziom={poziom}
             promienCieni={jakosc.promienCieni}
             obiekty={projekt.objects}
@@ -331,6 +377,7 @@ export default function Scena3D({
               poziom={poziom}
               poziomStartowy={jakosc.poziomStartowy}
               wymusPoziom={ustawPoziom}
+              slonce={polozenieSlonca}
             />
           )}
         </Canvas>
@@ -374,6 +421,14 @@ export default function Scena3D({
         >
           {komunikat}
         </div>
+        {tryb === 'orbita' && (
+          <PanelSlonca
+            czas={czas}
+            naZmiane={ustawCzas}
+            azymut={polozenieSlonca.azymut}
+            wysokosc={polozenieSlonca.wysokosc}
+          />
+        )}
         {tryb === 'spacer' && dotyk && <NakladkaDotyku sterowanie={sterowanie} />}
         {diagnostyka && (
           <Diagnostyka

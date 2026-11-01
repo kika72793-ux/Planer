@@ -9,6 +9,7 @@ import { zastosujPowierzchnie } from './grafika/materialPowierzchni';
  */
 export const MATERIAL_MODELI = zastosujPowierzchnie(
   new MeshStandardNodeMaterial({ vertexColors: true }),
+  { srodowisko: true },
 );
 
 /** `BufferGeometry` z siatki (bez indeksów: normalne płaskie, jedna na trójkąt). */
@@ -33,4 +34,5 @@ export const MATERIAL_ZAZNACZONY = zastosujPowierzchnie(
     emissive: '#c026d3',
     emissiveIntensity: 0.35,
   }),
+  { srodowisko: true },
 );

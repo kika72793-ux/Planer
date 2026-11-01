@@ -1,7 +1,7 @@
 import { WebGPURenderer } from 'three/webgpu';
 
 interface BackendRysowania {
-  draw: (obiekt: { object: { isQuadMesh?: boolean } }, info: unknown) => void;
+  draw: (obiekt: { object: { isQuadMesh?: boolean; name?: string } }, info: unknown) => void;
 }
 
 const rysowaniaSceny = new WeakMap<object, number>();
@@ -39,11 +39,11 @@ export function fabrykaRenderera(wymusWebGL: boolean) {
     // Pętla animacji renderera zerowałaby `info` co klatkę przeglądarki, także bez rysowania.
     renderer.info.autoReset = false;
     // Licznik rysowań geometrii sceny: renderer dokłada pełnoekranowy przebieg „Output Color
-    // Transform” (QuadMesh), którego nie liczymy jako rysowania obiektów projektu.
+    // Transform” (QuadMesh) i siatka tła nieba (`Background.mesh`), których nie liczymy jako rysowania obiektów projektu.
     const backend = (renderer as unknown as { backend: BackendRysowania }).backend;
     const rysujObiekt = backend.draw.bind(backend);
     backend.draw = (obiekt, info) => {
-      if (obiekt.object.isQuadMesh !== true)
+      if (obiekt.object.isQuadMesh !== true && obiekt.object.name !== 'Background.mesh')
         rysowaniaSceny.set(renderer, (rysowaniaSceny.get(renderer) ?? 0) + 1);
       rysujObiekt(obiekt, info);
     };

@@ -59,3 +59,15 @@ export function zbieznoscPoludnikow1992(wschod: number, polnoc: number): number 
   const { fi, lambda } = geograficzne1992(wschod, polnoc);
   return (Math.atan(Math.tan(lambda - LAMBDA0) * Math.sin(fi)) * 180) / Math.PI;
 }
+
+/**
+ * Szerokość i długość geograficzna w stopniach (elipsoida GRS80 ≈ WGS84; różnica < 1 mm)
+ * punktu PL-1992 podanego w metrach — dla obliczeń astronomicznych (położenie słońca, E9-02).
+ */
+export function stopnie1992(
+  wschod: number,
+  polnoc: number,
+): { szerokosc: number; dlugosc: number } {
+  const { fi, lambda } = geograficzne1992(wschod, polnoc);
+  return { szerokosc: (fi * 180) / Math.PI, dlugosc: (lambda * 180) / Math.PI };
+}

@@ -59,6 +59,8 @@ export interface HakScena {
   readonly spacer: { pozycja: Punkt; odchylenie: number; pochylenie: number } | null;
   /** Wywołania rysowania ostatniej klatki (`gl.info.render.calls`, z przebiegiem cieni). */
   readonly rysowania: number;
+  /** Położenie słońca w scenie (E9-02): azymut (° od północy) i wysokość (°). */
+  readonly slonce: { readonly azymut: number; readonly wysokosc: number };
   /** Pomiar klatek spaceru, poziom jakości i instancje (ADR-025). */
   readonly wydajnosc: WydajnoscTestowa;
   /**
@@ -129,6 +131,7 @@ export function HakTestowy({
   poziom,
   poziomStartowy,
   wymusPoziom,
+  slonce,
 }: {
   teren: readonly (readonly [number, number])[];
   srodek: Punkt;
@@ -137,6 +140,8 @@ export function HakTestowy({
   poziom: number;
   poziomStartowy: number;
   wymusPoziom: (poziom: number) => void;
+  /** Położenie słońca (E9-02): azymut i wysokość w stopniach. */
+  slonce: { azymut: number; wysokosc: number };
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
@@ -146,10 +151,10 @@ export function HakTestowy({
   // Jeden bufor na cały czas życia haka: numeracja klatek rośnie bez przerw, także gdy
   // zmienia się projekt (klatka narysowana przed efektem pasywnym trafia do tego samego bufora).
   const klatki = useRef<KlatkaTestowa[]>([]);
-  const dane = useRef({ teren, srodek, kamera, sterowanie, gl, poziom, poziomStartowy });
+  const dane = useRef({ teren, srodek, kamera, sterowanie, gl, poziom, poziomStartowy, slonce });
   const cienieWKlatce = useRef(false);
   useLayoutEffect(() => {
-    dane.current = { teren, srodek, kamera, sterowanie, gl, poziom, poziomStartowy };
+    dane.current = { teren, srodek, kamera, sterowanie, gl, poziom, poziomStartowy, slonce };
   });
 
   useEffect(() => {
@@ -183,6 +188,9 @@ export function HakTestowy({
               pochylenie: p.pochylenie,
             }
           : null;
+      },
+      get slonce() {
+        return dane.current.slonce;
       },
       get rysowania() {
         return wywolaniaRysowania(dane.current.gl);

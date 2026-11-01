@@ -17,7 +17,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                        |
 | 6–7                   | ⬜                                                                                                                     |
 | 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                         |
-| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · 🔵 E9-02 · ⬜ E9-09, E9-03, E9-04, E9-10, E9-05, E9-07, E9-06                                    |
+| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ⬜ E9-03, E9-04, E9-10, E9-05, E9-07, E9-06                       |
 | 10–20 Plan v2         | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -1698,3 +1698,20 @@ etapy 10, 11, 12, 18, 20 — tabela w planie.
   kl./s na telefonie; ostrzeżenie Chrome „GPU stall due to ReadPixels” — do zbadania w E9-03.
 - **Proces:** push z czystego worktree (`git worktree`), żeby weryfikacja przed pushem nie łapała
   pracy agenta w toku.
+
+## 2026-11-01 — E9-02 Niebo, słońce i oświetlenie obrazem
+
+- `grafika/polozenieSlonca.ts` (NOAA, czas Warszawy z DST), położenie działki z `origin2180`
+  (`stopnie1992`) albo środek Polski; testy: południe słoneczne ±1° (przesilenia, równonoc),
+  wschód/zachód ±6 min wg tablic dla Warszawy (wartości z tablic wpisane ręcznie — sprawdzone z
+  timeanddate: 21.06 4:14/21:01, 21.12 7:41/15:25).
+- SkyMesh → mapa sześcienna 256 px (tło) + PMREM (oświetlenie obrazem tylko dla modeli; teren bez —
+  koszt). Noc: słabe niebieskie światło, bez ostrych cieni. Poziom jakości `niebo` (wyłączone na 4).
+- `PanelSlonca.tsx`: data + suwak godziny co 15 min (dziś 12:00; e2e: 2026-06-21). Hak `__scena.slonce`.
+- **Świadoma zmiana testów:** 6 zrzutów `scena3d-zrzuty` zaktualizowanych (nowe niebo, słońce,
+  nakładka) po obejrzeniu. Nowy `tests/e2e/slonce.spec.ts` (8 przypadków).
+- Pełne e2e: 505 zielonych, 2 niestabilne (przeszły w powtórce: `wydajnosc:477` desktop,
+  `spacer:269` telefon) — klatka na SwiftShader ~1 s po dodaniu nieba. Do obserwacji w E9-03; jeśli
+  wrócą — skrócić koszt sceny w trybie e2e, nie wydłużać limitów.
+- E9-09 (tekstury zdjęciowe) czeka na odblokowanie domen `ambientcg.com`/`polyhaven.com` — idziemy
+  dalej z E9-03.

@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber';
 import type { DirectionalLight } from 'three';
 import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { poziomJakosci } from './jakosc';
+import type { ParametrySwiatla } from './grafika/niebo';
 import type { Slonce } from './oswietlenie';
 
 /**
@@ -17,12 +18,15 @@ import type { Slonce } from './oswietlenie';
  */
 export function Swiatla({
   slonce,
+  swiatlo: parametry,
   poziom,
   promienCieni,
   obiekty,
   site,
 }: {
   slonce: Slonce;
+  /** Kolory i natężenia wg wysokości słońca (E9-02): dzień, zmierzch, noc. */
+  swiatlo: ParametrySwiatla;
   poziom: number;
   /** `shadow.radius` (miękkość krawędzi PCF). */
   promienCieni: number;
@@ -35,6 +39,8 @@ export function Swiatla({
   const pobierz = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
   const rozmiar = poziomJakosci(poziom).rozmiarCieni;
+  // Noc i słońce tuż nad horyzontem: bez ostrych cieni.
+  const rzucaCien = rozmiar !== null && parametry.cien;
 
   // WebGPURenderer (E9-08) nie ma `shadowMap.autoUpdate/needsUpdate` — odświeżeniem cieni steruje
   // `light.shadow`: ręcznie (autoUpdate = false), a `needsUpdate` zamawia jedną mapę.
@@ -80,9 +86,9 @@ export function Swiatla({
   // Montaż, zmiana projektu, poziomu i słońca (działka: `site`, `slonce`) → jedna mapa cieni.
   useLayoutEffect(() => {
     const s = swiatlo.current;
-    if (s) s.shadow.needsUpdate = rozmiar !== null;
+    if (s) s.shadow.needsUpdate = rzucaCien;
     invalidate();
-  }, [invalidate, obiekty, site, slonce, poziom, rozmiar]);
+  }, [invalidate, obiekty, site, slonce, poziom, rzucaCien]);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -97,11 +103,16 @@ export function Swiatla({
 
   return (
     <>
-      <hemisphereLight args={['#dbeafe', '#6b7280', 1.1]} />
+      <hemisphereLight
+        color={parametry.hemisfera.niebo}
+        groundColor={parametry.hemisfera.grunt}
+        intensity={parametry.hemisfera.natezenie}
+      />
       <directionalLight
         ref={swiatlo}
-        intensity={2.2}
-        castShadow={rozmiar !== null}
+        color={parametry.slonce.kolor}
+        intensity={parametry.slonce.natezenie}
+        castShadow={rzucaCien}
         shadow-radius={promienCieni}
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}

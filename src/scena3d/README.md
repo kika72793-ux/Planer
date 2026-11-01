@@ -233,3 +233,25 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   zerowanie na początku `render()`; `wywolaniaRysowania` nie liczy przebiegu „Output Color Transform”.
 - Linie: `drei <Line>` (ShaderMaterial) zastąpione `grafika/Linia.tsx` (`Line2NodeMaterial`).
   Nie używać w scenie `ShaderMaterial`/`onBeforeCompile` — tylko materiały węzłowe.
+
+## Niebo, słońce i oświetlenie obrazem (E9-02)
+
+- `grafika/polozenieSlonca.ts` (czysty): algorytm NOAA — azymut (° od północy) i wysokość słońca
+  dla daty ISO i godziny zegarowej w Warszawie (z czasem letnim) oraz położenia WGS84.
+  `polozenieDzialki(site)`: z `origin2180` (PL-1992 → WGS84, `stopnie1992` w `geometria/uklad1992.ts`)
+  albo środek Polski 52°N 19°E.
+- `oswietlenie.ts`: `slonce(north, obwiednia, azymut, wysokosc)`; `grafika/niebo.ts` (czysty):
+  kolor i natężenie słońca, półkuli i środowiska wg wysokości słońca; noc = słaby niebieski
+  „księżyc” bez ostrych cieni (`cien` = wysokość ≥ 3°), światło nie niżej niż 5° nad horyzontem.
+- `grafika/Niebo.tsx`: `SkyMesh` (TSL) renderowany `CubeCamera` do mapy sześciennej 256 px →
+  `scene.background` (jedno próbkowanie na piksel) oraz PMREM (`fromCubemap`) → oświetlenie obrazem
+  (bez pobierania HDRI). Środowisko dostają tylko materiały modeli (`envNode`, `ustawSrodowisko`
+  w `materialPowierzchni.ts`), nie teren: PBR z mapą środowiska to ok. +50% czasu klatki na
+  programowym GL, a teren to większość pikseli (ambient daje mu światło półkuli). Tło z PMREM
+  (cubeUV) kosztowało +34%, PMREM 512 px bywał kilka razy wolniejszy. Zasoby wspólne, zmienia się
+  tylko `sunPosition`; przeliczane przy zmianie kierunku słońca (nie co klatkę).
+  `PoziomJakosci.niebo = false` (najniższy) — płaskie tło, bez środowiska.
+- `PanelSlonca.tsx`: nakładka (data + suwak godziny co 15 min, klawiatura i dotyk), widoczna w orbicie.
+  Scena dostaje czas z 250 ms zwłoki (`ZWLOKA_SLONCA_MS`). Domyślnie dziś 12:00; w buildzie `e2e`
+  stała data 2026-06-21. Hak e2e: `window.__scena.slonce = { azymut, wysokosc, deklinacja }`.
+- Chmur w `SkyMesh` nie używamy (zależą od czasu — psułyby powtarzalność zrzutów).

@@ -25,12 +25,12 @@ export const RODZAJE = [
   { nazwa: 'cegla', roughness: 0.85, metalness: 0, skalaM: 1.0, normalna: 1.0 },
   { nazwa: 'drewno', roughness: 0.7, metalness: 0, skalaM: 0.8, normalna: 0.6 },
   { nazwa: 'dachowka', roughness: 0.65, metalness: 0, skalaM: 0.9, normalna: 1.2 },
-  { nazwa: 'blacha', roughness: 0.45, metalness: 0.25, skalaM: 1.0, normalna: 0.5 },
+  { nazwa: 'blacha', roughness: 0.45, metalness: 0.6, skalaM: 1.0, normalna: 0.5 },
   { nazwa: 'kostka', roughness: 0.8, metalness: 0, skalaM: 1.0, normalna: 1.0 },
   { nazwa: 'beton', roughness: 0.9, metalness: 0, skalaM: 1.5, normalna: 0.5 },
   { nazwa: 'trawa', roughness: 0.95, metalness: 0, skalaM: 2.0, normalna: 0.7 },
   { nazwa: 'szklo', roughness: 0.1, metalness: 0, skalaM: 1.0, normalna: 0 },
-  { nazwa: 'metal', roughness: 0.4, metalness: 0.3, skalaM: 0.5, normalna: 0.2 },
+  { nazwa: 'metal', roughness: 0.4, metalness: 0.8, skalaM: 0.5, normalna: 0.2 },
 ] as const satisfies readonly RodzajPowierzchni[];
 
 export type NazwaRodzaju = (typeof RODZAJE)[number]['nazwa'];

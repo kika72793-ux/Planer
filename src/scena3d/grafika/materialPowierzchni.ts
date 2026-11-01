@@ -8,6 +8,7 @@ import {
   RGBAFormat,
   UnsignedByteType,
   Vector4,
+  type Texture,
 } from 'three';
 import type { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
@@ -17,6 +18,7 @@ import {
   materialColor,
   normalize,
   normalView,
+  pmremTexture,
   normalWorld,
   positionWorld,
   texture,
@@ -102,7 +104,11 @@ const tsl = {
   vec4,
   clamp,
   normalize,
-} as unknown as Record<'attribute' | 'texture' | 'vec3' | 'vec4' | 'clamp' | 'normalize', W>;
+  pmremTexture,
+} as unknown as Record<
+  'attribute' | 'texture' | 'vec3' | 'vec4' | 'clamp' | 'normalize' | 'pmremTexture',
+  W
+>;
 const wezelTsl = {
   normalWorld,
   normalView,
@@ -149,6 +155,39 @@ function wezly(t: TrybSzczegolu, bazowaTekstura: DataArrayTexture) {
     normalna = tsl.normalize(wezelTsl.normalView.sub(pertWidok.mul(par.w)));
   }
   return { kolor, roughness, metalness, normalna };
+}
+
+/**
+ * Oświetlenie obrazem (E9-02) dostają tylko materiały zarejestrowane z `srodowisko: true`
+ * (modele: szyby, blacha, metal), przez `material.envNode`, a nie `scene.environment`: tryb
+ * PBR z mapą środowiska to ok. +50% czasu klatki na programowym GL, a teren zajmuje większość
+ * pikseli i nie potrzebuje odbić (ambient daje mu światło półkuli).
+ */
+let wezelPmrem: W | null = null;
+let teksturaSrodowiska: Texture | null = null;
+const zSrodowiskiem = new Set<MeshStandardNodeMaterial>();
+
+function zastosujSrodowisko(m: MeshStandardNodeMaterial): void {
+  m.envNode = wezelPmrem as never;
+  m.needsUpdate = true;
+}
+
+/**
+ * Ustawia mapę PMREM nieba jako środowisko modeli (`null` — brak środowiska). Zmiana samej
+ * tekstury nie rekompiluje shaderów; pierwsze ustawienie i wyłączenie — tak.
+ */
+export function ustawSrodowisko(tekstura: Texture | null): void {
+  if (tekstura === teksturaSrodowiska) return;
+  const bylo = wezelPmrem !== null;
+  teksturaSrodowiska = tekstura;
+  if (tekstura === null) {
+    wezelPmrem = null;
+  } else if (wezelPmrem === null) {
+    wezelPmrem = tsl.pmremTexture(tekstura as never);
+  } else {
+    (wezelPmrem as unknown as { value: Texture }).value = tekstura;
+  }
+  if (bylo !== (wezelPmrem !== null)) for (const m of zSrodowiskiem) zastosujSrodowisko(m);
 }
 
 function przebuduj(m: MeshStandardNodeMaterial): void {
@@ -212,12 +251,20 @@ export function dodajPowierzchnie(g: BufferGeometry, indeks: number): void {
  * Rejestruje materiał węzłowy w bibliotece powierzchni: dostaje węzły zgodne z bieżącym trybem
  * szczegółu. Geometria musi mieć atrybut `powierzchnia`. Zwraca ten sam materiał.
  */
-export function zastosujPowierzchnie<M extends MeshStandardNodeMaterial>(material: M): M {
+export function zastosujPowierzchnie<M extends MeshStandardNodeMaterial>(
+  material: M,
+  opcje: { srodowisko?: boolean } = {},
+): M {
   materialy.add(material);
   przebuduj(material);
+  if (opcje.srodowisko) {
+    zSrodowiskiem.add(material);
+    if (wezelPmrem) zastosujSrodowisko(material);
+  }
   const zwolnij = material.dispose.bind(material);
   material.dispose = () => {
     materialy.delete(material);
+    zSrodowiskiem.delete(material);
     zwolnij();
   };
   return material;
