@@ -17,7 +17,8 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                        |
 | 6–7                   | ⬜                                                                                                                     |
 | 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                         |
-| 9–20 Plan v2          | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                     |
+| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · 🔵 E9-02 · ⬜ E9-09, E9-03, E9-04, E9-10, E9-05, E9-07, E9-06                                    |
+| 10–20 Plan v2         | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -1680,3 +1681,20 @@ geoportal i teren, asystent, kondygnacje i pokoje, kreator domu, meble, plan bud
 kosztorys, ceny, poradniki, mobilne). Dodano 9 agentów w `.claude/agents/`. Kolejność:
 9 → 13 → 15 → 16 → 17 → 14 → 19 → 11 → 10 → 12 → 18 → 20. Decyzje właściciela blokujące
 etapy 10, 11, 12, 18, 20 — tabela w planie.
+
+## 2026-11-01 — E9-01 Materiały PBR, E9-08 Renderer WebGPU
+
+- **E9-01:** rodzaje powierzchni (`src/scena3d/grafika/powierzchnie.ts`), deterministyczny generator
+  tekstur (tablica 256×256×11), atrybut wierzchołka `powierzchnia`, mapowanie trójpłaszczyznowe; poziom
+  jakości `szczegol` 0 = dawny wygląd. Bez flagi w `src/wspolne/flagi.ts` (plik nie istnieje) —
+  wyłącznikiem jest tabela poziomów jakości.
+- **E9-08 (ADR-038):** `WebGPURenderer` z rezerwą WebGL2 (`grafika/renderer.ts`), materiały TSL,
+  drei `<Line>` zastąpiony `grafika/Linia.tsx` (Line2NodeMaterial), cienie przez `light.shadow`,
+  licznik wywołań rysowania bez przebiegu wyjściowego. Kawałek `Scena3D` 1,01 → 1,69 MB (leniwy);
+  JS startowy 2D bez zmian (362 kB).
+- **Poprawka e2e (telefon):** napis „Wczytywanie widoku 3D…” miał `role=status` i kolidował z
+  komunikatem „Otwarto plik” przy dłuższym wczytywaniu → `aria-live` + `data-testid`. Testy bez zmian.
+- **Do sprawdzenia przez właściciela:** prawdziwe WebGPU (e2e testuje tylko WebGL2 na SwiftShader),
+  kl./s na telefonie; ostrzeżenie Chrome „GPU stall due to ReadPixels” — do zbadania w E9-03.
+- **Proces:** push z czystego worktree (`git worktree`), żeby weryfikacja przed pushem nie łapała
+  pracy agenta w toku.
