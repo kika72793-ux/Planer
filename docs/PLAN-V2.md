@@ -57,6 +57,17 @@ Etapy 10, 11, 12, 18 wymagają rzeczy spoza kodu (hosting, klucze, dostęp do us
   cienie miękkie. _Gotowe, gdy:_ 50 drzew bez spadku poniżej progu kl./s.
 - **E9-05 Tryb prezentacji** — kamera „przelot”, zdjęcie wysokiej rozdzielczości (PNG),
   porównanie wariantów obok siebie. _Gotowe, gdy:_ eksport PNG 4K z widoku 3D.
+- **E9-06 Eksport do Unreal Engine 5 / Twinmotion / Blendera** — działka, dom, wnętrze i meble
+  do glTF 2.0 (`.glb`, metry, oś Y w górę, materiały PBR, nazwy obiektów = ID z projektu);
+  opcjonalnie USD. Rendery filmowe i przeloty robi się w UE5/Twinmotion. _Gotowe, gdy:_ plik
+  przechodzi glTF Validator bez błędów; wymiary w Blenderze zgodne z projektem ±1 mm.
+- **E9-07 Zdjęcie fotorealistyczne (ray tracing w przeglądarce)** — tryb „zdjęcie”: path
+  tracing kadru z bieżącej kamery (próbki narastające, przerwanie w każdej chwili), zapis PNG;
+  ładowany leniwie, poza budżetem startowym. _Gotowe, gdy:_ render 1920×1080 na wzorcu kończy
+  się w przeglądarce desktop; telefon dostaje komunikat zamiast zawieszenia.
+
+Na później (poza planem, po monetyzacji): Pixel Streaming UE5 jako płatny tryb premium —
+koszt GPU w chmurze na użytkownika, bez offline; decyzja właściciela.
 
 ## Etap 10 — Konta i pulpit (agenci: `inzynier-backendu`, `inzynier-interfejsu`)
 
