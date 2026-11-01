@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cienieWKlatce } from '@/scena3d/cienie';
+import { cienieWKlatce, stanCieni } from '@/scena3d/cienie';
 
 const swiatlo = (castShadow: boolean) => ({ isLight: true, castShadow });
 const siatka = { isMesh: true, castShadow: true };
@@ -23,5 +23,26 @@ describe('cienieWKlatce', () => {
     expect(cienieWKlatce(mapa(false, true, true), scena(swiatlo(true)))).toBe(false);
     expect(cienieWKlatce(mapa(true, true, true), scena(siatka))).toBe(false);
     expect(cienieWKlatce(mapa(true, true, true), scena())).toBe(false);
+  });
+});
+
+describe('stanCieni (WebGPURenderer: odświeżanie przez light.shadow)', () => {
+  const swiatloZCieniem = (autoUpdate: boolean, needsUpdate: boolean) => ({
+    isLight: true,
+    castShadow: true,
+    shadow: { autoUpdate, needsUpdate },
+  });
+  it('czyta flagi z pierwszego światła rzucającego cień', () => {
+    const s = scena({ isLight: true, castShadow: false }, swiatloZCieniem(false, true));
+    expect(stanCieni({ enabled: true }, s)).toEqual({
+      enabled: true,
+      autoUpdate: false,
+      needsUpdate: true,
+    });
+    expect(cienieWKlatce(stanCieni({ enabled: true }, s), s)).toBe(true);
+  });
+  it('bez światła rzucającego cień: brak odświeżenia', () => {
+    const s = scena(siatka);
+    expect(cienieWKlatce(stanCieni({ enabled: true }, s), s)).toBe(false);
   });
 });

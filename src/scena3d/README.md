@@ -213,9 +213,23 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   koloru — bez UV, bez zmian w budowniczych modeli.
 - `grafika/tekstury.ts` (czysty, deterministyczny): jedna `DataArrayTexture` 256×256×rodzaje,
   RGBA = szczegół, szorstkość, gradient normalnej (x, y). Bez plików, więc bez licencji.
-- `grafika/materialPowierzchni.ts`: `onBeforeCompile` — mapowanie trójpłaszczyznowe po
-  współrzędnych świata (m ÷ skala rodzaju); kolor wierzchołka zostaje barwą (zaznaczanie,
-  instancje bez zmian). Uniform `uSzczegol` (0/1/2) przełącza bez rekompilacji; 0 = dawny wygląd.
+- `grafika/materialPowierzchni.ts`: węzły TSL (E9-08; `onBeforeCompile` usunięty) na
+  `MeshStandardNodeMaterial` — mapowanie trójpłaszczyznowe po współrzędnych świata (m ÷ skala
+  rodzaju); kolor wierzchołka zostaje barwą. Zmiana trybu szczegółu (0/1/2) przebudowuje węzły
+  zarejestrowanych materiałów (jedna rekompilacja); 0 = dawny wygląd, bez próbkowania tekstury.
 - Jakość: `PoziomJakosci.szczegol` (2,2,1,1,0). Teksturę tworzy `grafika/Powierzchnie.tsx` dopiero
   w chunku `Scena3D` przy pierwszym szczególe > 0 (JS startowy 2D bez zmian) i zwalnia przy wyjściu.
 - Brak `src/wspolne/flagi.ts` w repozytorium — wyłączenie = poziom `szczegol: 0`.
+
+## Renderer WebGPU z rezerwą WebGL2 (E9-08, ADR-038)
+
+- `grafika/renderer.ts`: `fabrykaRenderera(wymusWebGL)` → `gl` dla `Canvas` (`WebGPURenderer`,
+  `await init()`); bez `navigator.gpu` sam schodzi na backend WebGL2. Wybór wg
+  `PoziomJakosci.renderer` poziomu **startowego** (adaptacja w trakcie nie przełącza backendu).
+  `three/webgpu` jest tylko w chunku `Scena3D`.
+- Cienie: `WebGPURenderer` nie ma `shadowMap.autoUpdate/needsUpdate` — steruje `light.shadow`
+  (`Swiatla.tsx`, `stanCieni` w `cienie.ts`).
+- `info`: pętla animacji renderera zerowałaby licznik co klatkę, więc `autoReset = false` i własne
+  zerowanie na początku `render()`; `wywolaniaRysowania` nie liczy przebiegu „Output Color Transform”.
+- Linie: `drei <Line>` (ShaderMaterial) zastąpione `grafika/Linia.tsx` (`Line2NodeMaterial`).
+  Nie używać w scenie `ShaderMaterial`/`onBeforeCompile` — tylko materiały węzłowe.

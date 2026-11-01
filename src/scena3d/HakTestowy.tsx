@@ -3,7 +3,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Matrix4, Vector3, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
 import { MATERIAL_ZAZNACZONY } from './geometriaSceny';
-import { cienieWKlatce as liczyCienie } from './cienie';
+import { trojkatyKlatki, wywolaniaRysowania } from './grafika/renderer';
+import { cienieWKlatce as liczyCienie, stanCieni } from './cienie';
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
@@ -184,7 +185,7 @@ export function HakTestowy({
           : null;
       },
       get rysowania() {
-        return dane.current.gl.info.render.calls;
+        return wywolaniaRysowania(dane.current.gl);
       },
       ustawPoziom: wymusPoziom,
       punktEkranu(id) {
@@ -218,7 +219,7 @@ export function HakTestowy({
           dpr: d.gl.getPixelRatio(),
           rozmiarCieni: poziomJakosci(d.poziom).rozmiarCieni,
           cienieWKlatce: cienieWKlatce.current,
-          trojkaty: d.gl.info.render.triangles,
+          trojkaty: trojkatyKlatki(d.gl),
           instancje,
         };
       },
@@ -230,7 +231,7 @@ export function HakTestowy({
 
   useFrame(() => {
     // Stan przed rysowaniem tej klatki: three zeruje `needsUpdate` dopiero po przebiegu cieni.
-    cienieWKlatce.current = liczyCienie(gl.shadowMap, scena);
+    cienieWKlatce.current = liczyCienie(stanCieni(gl.shadowMap, scena), scena);
     const zapis = klatki.current;
     const obiekty: Record<string, ProstopadloscianM> = {};
     const zaznaczone = new Set<string>();

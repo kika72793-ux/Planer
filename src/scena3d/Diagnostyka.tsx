@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { Object3D, WebGLRenderer } from 'three';
-import { cienieWKlatce } from './cienie';
+import { cienieWKlatce, stanCieni } from './cienie';
+import { nazwaBackendu, trojkatyKlatki, wywolaniaRysowania } from './grafika/renderer';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
 
@@ -23,7 +24,7 @@ export class StanRenderera {
 
   /** Zapisuje stan mapy cieni przed rysowaniem klatki. */
   zapiszKlatke(gl: WebGLRenderer, scena: Object3D): void {
-    this.cienieWKlatce = cienieWKlatce(gl.shadowMap, scena);
+    this.cienieWKlatce = cienieWKlatce(stanCieni(gl.shadowMap, scena), scena);
   }
 }
 
@@ -64,16 +65,9 @@ interface Odczyt {
 }
 
 function gpu(gl: WebGLRenderer | null): string {
-  try {
-    const kontekst = gl?.getContext();
-    const rozszerzenie = kontekst?.getExtension('WEBGL_debug_renderer_info');
-    if (kontekst && rozszerzenie) {
-      return String(kontekst.getParameter(rozszerzenie.UNMASKED_RENDERER_WEBGL));
-    }
-  } catch {
-    // Brak dostępu do informacji o GPU — zostaje „nieznany”.
-  }
-  return 'nieznany';
+  // `WebGPURenderer` (E9-08) nie udostępnia kontekstu GL — podajemy użyty backend.
+  const backend = gl ? nazwaBackendu(gl) : 'nieznany';
+  return backend === 'nieznany' ? 'nieznany' : `backend ${backend}`;
 }
 
 export function Diagnostyka({
@@ -105,8 +99,8 @@ export function Diagnostyka({
       p50: s.p50,
       p95: s.p95,
       probki: s.probki,
-      rysowania: gl ? gl.info.render.calls : null,
-      trojkaty: gl ? gl.info.render.triangles : null,
+      rysowania: gl ? wywolaniaRysowania(gl) : null,
+      trojkaty: gl ? trojkatyKlatki(gl) : null,
       cienie: cienieWKlatce,
       dpr: gl ? gl.getPixelRatio() : null,
       bufor: gl ? `${gl.domElement.width} × ${gl.domElement.height}` : '—',

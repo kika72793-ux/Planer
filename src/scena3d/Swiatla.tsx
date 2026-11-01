@@ -36,9 +36,12 @@ export function Swiatla({
   const invalidate = useThree((s) => s.invalidate);
   const rozmiar = poziomJakosci(poziom).rozmiarCieni;
 
+  // WebGPURenderer (E9-08) nie ma `shadowMap.autoUpdate/needsUpdate` — odświeżeniem cieni steruje
+  // `light.shadow`: ręcznie (autoUpdate = false), a `needsUpdate` zamawia jedną mapę.
   useLayoutEffect(() => {
-    pobierz().gl.shadowMap.autoUpdate = false;
-  }, [pobierz]);
+    const s = swiatlo.current;
+    if (s) s.shadow.autoUpdate = false;
+  }, []);
 
   useLayoutEffect(() => {
     const s = swiatlo.current;
@@ -76,15 +79,16 @@ export function Swiatla({
 
   // Montaż, zmiana projektu, poziomu i słońca (działka: `site`, `slonce`) → jedna mapa cieni.
   useLayoutEffect(() => {
-    pobierz().gl.shadowMap.needsUpdate = rozmiar !== null;
+    const s = swiatlo.current;
+    if (s) s.shadow.needsUpdate = rozmiar !== null;
     invalidate();
-  }, [pobierz, invalidate, obiekty, site, slonce, poziom, rozmiar]);
+  }, [invalidate, obiekty, site, slonce, poziom, rozmiar]);
 
   useEffect(() => {
     const el = gl.domElement;
     const powrot = () => {
       // Bez światła rzucającego cień (poziom bez cieni) `needsUpdate` zostaje wyłączone.
-      pobierz().gl.shadowMap.needsUpdate = swiatlo.current?.castShadow === true;
+      if (swiatlo.current) swiatlo.current.shadow.needsUpdate = swiatlo.current.castShadow === true;
       invalidate();
     };
     el.addEventListener('webglcontextrestored', powrot);

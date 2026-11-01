@@ -13,7 +13,7 @@ import type { Projekt } from '@/projekt/schemat';
 import { AdaptacjaJakosci } from './AdaptacjaJakosci';
 import { Diagnostyka, SondaRenderera, StanRenderera } from './Diagnostyka';
 import { HakTestowy } from './HakTestowy';
-import { dprPoziomu, profilJakosci } from './jakosc';
+import { dprPoziomu, poziomJakosci, profilJakosci } from './jakosc';
 import { Kamera, type UchwytKamery } from './Kamera';
 import { modelSceny } from './model';
 import { Modele } from './Modele';
@@ -31,6 +31,7 @@ import { indeksSpaceru, SterowanieSpaceru, startPieszego, type StanPieszego } fr
 import { Swiatla } from './Swiatla';
 import { Teren } from './Teren';
 import { Powierzchnie } from './grafika/Powierzchnie';
+import { fabrykaRenderera } from './grafika/renderer';
 import { RozpoznawanieKlikniecia } from './zaznaczanie';
 
 const FOV = 45;
@@ -153,6 +154,11 @@ export default function Scena3D({
   const jakosc = useMemo(() => profilJakosci(dotyk), [dotyk]);
   // Jakość (ADR-025): poziom startowy z profilu, dalej adaptacja po czasach klatek spaceru.
   const [poziom, ustawPoziom] = useState(jakosc.poziomStartowy);
+  // Renderer (E9-08) wybieramy raz, wg poziomu startowego: zmiana backendu wymagałaby nowego `Canvas`.
+  const fabryka = useMemo(
+    () => fabrykaRenderera(poziomJakosci(jakosc.poziomStartowy).renderer === 'webgl'),
+    [jakosc.poziomStartowy],
+  );
   const [adaptacja, ustawAdaptacje] = useState(true);
   const [pomiarPanelu] = useState(() => new PomiarKlatek());
   const [pomiarAdaptacji] = useState(() => new PomiarKlatek());
@@ -262,6 +268,7 @@ export default function Scena3D({
         <Canvas
           key={proba}
           frameloop="demand"
+          gl={fabryka}
           shadows="percentage"
           dpr={Math.max(1, dprPoziomu(poziom, window.devicePixelRatio))}
           camera={{ fov: FOV, near: 0.1, far: 2000 }}

@@ -1,4 +1,5 @@
-import { BufferAttribute, BufferGeometry, MeshStandardMaterial } from 'three';
+import { BufferAttribute, BufferGeometry } from 'three';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
 import type { SiatkaObiektu } from './siatka';
 import { zastosujPowierzchnie } from './grafika/materialPowierzchni';
 
@@ -7,7 +8,7 @@ import { zastosujPowierzchnie } from './grafika/materialPowierzchni';
  * obiekty nie mnożą materiałów ani programów shadera. Wspólny dla zwykłych modeli i instancji.
  */
 export const MATERIAL_MODELI = zastosujPowierzchnie(
-  new MeshStandardMaterial({ vertexColors: true }),
+  new MeshStandardNodeMaterial({ vertexColors: true }),
 );
 
 /** `BufferGeometry` z siatki (bez indeksów: normalne płaskie, jedna na trójkąt). */
@@ -27,7 +28,7 @@ export function geometriaZSiatki(siatka: SiatkaObiektu): BufferGeometry {
  * w rzucie (fuksja, `fuchsia-600`). Podmiana materiału nie zmienia geometrii ani obwiedni.
  */
 export const MATERIAL_ZAZNACZONY = zastosujPowierzchnie(
-  new MeshStandardMaterial({
+  new MeshStandardNodeMaterial({
     vertexColors: true,
     emissive: '#c026d3',
     emissiveIntensity: 0.35,

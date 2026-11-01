@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo } from 'react';
-import { Line } from '@react-three/drei';
+import { Linia } from './grafika/Linia';
 import { Path, Shape, ShapeGeometry, Vector2 } from 'three';
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { dodajPowierzchnie, zastosujPowierzchnie } from './grafika/materialPowierzchni';
 import { indeksRodzaju } from './grafika/powierzchnie';
 import type { ModelTerenu, Punkt2M } from './teren';
@@ -36,8 +36,8 @@ function TerenBez({ teren }: { teren: ModelTerenu }) {
   );
   const materialy = useMemo(
     () => ({
-      dzialka: zastosujPowierzchnie(new MeshStandardMaterial({ color: '#8fb56b' })),
-      otoczenie: zastosujPowierzchnie(new MeshStandardMaterial({ color: '#b9c9a3' })),
+      dzialka: zastosujPowierzchnie(new MeshStandardNodeMaterial({ color: '#8fb56b' })),
+      otoczenie: zastosujPowierzchnie(new MeshStandardNodeMaterial({ color: '#b9c9a3' })),
     }),
     [],
   );
@@ -64,8 +64,8 @@ function TerenBez({ teren }: { teren: ModelTerenu }) {
         geometry={geometrie.otoczenie}
         material={materialy.otoczenie}
       />
-      <Line points={teren.granica} color="#1f2937" lineWidth={2} />
-      {teren.bokDrogi && <Line points={teren.bokDrogi} color="#dc2626" lineWidth={4} />}
+      <Linia punkty={teren.granica} kolor="#1f2937" grubosc={2} />
+      {teren.bokDrogi && <Linia punkty={teren.bokDrogi} kolor="#dc2626" grubosc={4} />}
     </group>
   );
 }
