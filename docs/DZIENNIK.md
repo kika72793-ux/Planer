@@ -79,7 +79,12 @@ opis w bloku kodu, limit, honeypot). Klient tylko w produkcji; panel `/panel/` s
 Redis. Do ustawienia na Vercelu: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`,
 `PLANER_PANEL_TOKEN`, `GITHUB_TOKEN` (Issues: write, tylko to repo), `GITHUB_REPO`,
 opcjonalnie `PLANER_ORIGIN`. Kryterium (liczby 30 dni w panelu, issue w repo) — po
-wdrożeniu.
+wdrożeniu. Recenzja bezpieczeństwa (zwięzła): ZATWIERDZONE (sekrety tylko w env, token panelu
+porównywany w stałym czasie, blok kodu w issue nie do opuszczenia, liczniki bez danych
+identyfikujących, panel przez `textContent`); poprawione: `regulaId` tylko w formacie klucza
+reguły (bez `/` i `:` — bez wstrzyknięcia linku), identyfikatory w treści issue jako kod.
+Drobne otwarte: honeypot zwraca 200 zamiast 201, `czytajJson` liczy znaki zamiast bajtów,
+minimalna długość `PLANER_PANEL_TOKEN` tylko w dokumentacji.
 
 ### 2026-11-01 · E5-04 Strona produktu i SEO — ✅ (lokalnie; po publikacji powtórzyć)
 

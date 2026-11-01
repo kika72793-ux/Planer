@@ -277,6 +277,9 @@ describe('POST /api/zgloszenie', () => {
       { opis: ok.opis },
       { ...ok, zestaw: { id: 'a b', wersja: '1' } },
       { ...ok, regulaId: 'a\nb' },
+      // Recenzja bezpieczeństwa: link w identyfikatorze reguły (byłby klikalny w issue).
+      { ...ok, regulaId: 'https://zla-domena.example/x' },
+      { ...ok, regulaId: 'Wt_12' },
       { ...ok, projekt: { objects: [] } },
       '{',
     ];

@@ -11,7 +11,10 @@ import {
 const schemat = z.strictObject({
   regulaId: z
     .string()
-    .regex(/^[\w.:/-]{1,100}$/)
+    // Format identyfikatora reguły z ADR-029 (małe litery i łączniki) — bez „/” i „:”, więc
+    // nie da się wstrzyknąć linku do treści issue (recenzja bezpieczeństwa E5-05).
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .max(100)
     .optional(),
   zestaw: z.strictObject({
     id: z.string().regex(/^[\w.-]{1,60}$/),
@@ -42,8 +45,8 @@ export function trescIssue(d: z.infer<typeof schemat>): string {
   const maks = Math.max(0, ...[...d.opis.matchAll(/`+/g)].map((m) => m[0].length));
   const plot = '`'.repeat(Math.max(3, maks + 1));
   return [
-    `Zestaw przepisów: ${d.zestaw.id}, wersja ${d.zestaw.wersja}`,
-    `Reguła: ${d.regulaId ?? 'ogólnie (panel zgodności)'}`,
+    `Zestaw przepisów: \`${d.zestaw.id}\`, wersja \`${d.zestaw.wersja}\``,
+    `Reguła: ${d.regulaId ? `\`${d.regulaId}\`` : 'ogólnie (panel zgodności)'}`,
     '',
     'Opis zgłoszenia (od użytkownika):',
     plot,
