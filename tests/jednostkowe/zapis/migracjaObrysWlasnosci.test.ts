@@ -129,11 +129,14 @@ describe('własność: migracja 6 → 7 prostokątnych domów (E2-11)', () => {
     const z8na9 = MIGRACJE[8];
     const z9na10 = MIGRACJE[9];
     const z10na11 = MIGRACJE[10];
-    if (!z6na7 || !z7na8 || !z8na9 || !z9na10 || !z10na11) throw new Error('brak migracji 6–10');
+    const z11na12 = MIGRACJE[11];
+    if (!z6na7 || !z7na8 || !z8na9 || !z9na10 || !z10na11 || !z11na12) {
+      throw new Error('brak migracji 6–11');
+    }
     fc.assert(
       fc.property(wejscie, (z) => {
-        // 7 → 8 … 10 → 11 zmieniają tylko numer (ADR-023, ADR-028, ADR-030, ADR-033) — do walidacji aktualnym schematem.
-        const v8 = z10na11(z9na10(z8na9(z7na8(z6na7(projektV6(z))))));
+        // 7 → 8 … 11 → 12 zmieniają tylko numer (ADR-023, ADR-028, ADR-030, ADR-033, E8-01) — do walidacji aktualnym schematem.
+        const v8 = z11na12(z10na11(z9na10(z8na9(z7na8(z6na7(projektV6(z)))))));
         const p = ProjektSchemat.parse(v8);
         const dom = p.objects[0] as Dom;
         expect(dom.outline).toBeUndefined();

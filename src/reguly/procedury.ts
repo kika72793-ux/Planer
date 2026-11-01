@@ -34,8 +34,9 @@ export const PROCEDURA_DO_PROJEKTU: Readonly<Record<Procedura, ProceduraProjektu
 
 const surowosc = (p: Procedura) => PROCEDURY.indexOf(p);
 
-/** Obiekty, dla których wybiera się procedurę — wszystko poza zielenią. */
-export const wymagaProcedury = (o: Obiekt): boolean => KATEGORIA[o.type] !== 'zielen';
+/** Obiekty, dla których wybiera się procedurę — wszystko poza zielenią i wnętrzem (E8-01). */
+export const wymagaProcedury = (o: Obiekt): boolean =>
+  KATEGORIA[o.type] !== 'zielen' && KATEGORIA[o.type] !== 'wnetrze';
 
 export type OstrzezenieProcedury = 'nie-ustalono' | 'brak-wyboru' | 'wybor-lagodniejszy';
 

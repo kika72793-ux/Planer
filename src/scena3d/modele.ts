@@ -6,6 +6,7 @@ import { dodajDach } from './dachy';
 import { dodajStudnie, dodajSzambo } from './instalacje';
 import { dodajNawierzchnie } from './nawierzchnie';
 import { dodajOgrodzenie } from './ogrodzenia';
+import { dodajScianeDzialowa } from './scianyDzialowe';
 import { BudowniczySiatki, type Przeksztalcenie, type SiatkaObiektu } from './siatka';
 import { punktNaScene } from './uklad';
 import { dodajDrzewo, dodajKrzew } from './zielen';
@@ -23,9 +24,10 @@ function brakModelu(o: never): never {
  * `punktNaScene` do sceny (metry tylko tam, ADR-021). Niczego nie zmienia w obiekcie.
  */
 export function siatkaObiektu(o: Obiekt, srodek: Punkt): SiatkaObiektu {
-  if (o.type === 'fence') {
+  if (o.type === 'fence' || o.type === 'partition') {
     const bld = new BudowniczySiatki(([x, y, h]) => punktNaScene([x, y], srodek, h));
-    dodajOgrodzenie(bld, o);
+    if (o.type === 'fence') dodajOgrodzenie(bld, o);
+    else dodajScianeDzialowa(bld, o);
     return bld.zbuduj();
   }
   const { naDzialke } = ukladDomu(o);

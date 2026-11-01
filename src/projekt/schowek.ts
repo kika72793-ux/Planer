@@ -23,6 +23,7 @@ export const PRZEDROSTEK: Readonly<Record<TypObiektu, string>> = {
   tree: 'drzewo',
   shrub: 'krzew',
   fence: 'ogrodzenie',
+  partition: 'sciana',
 };
 
 /** Pierwszy wolny identyfikator dla typu (z pominięciem `zajete`). */

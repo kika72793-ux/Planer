@@ -7,6 +7,12 @@ import type { Dach } from './schemat';
  * Obiekt domyślny przechodzi walidację schematu; użytkownik zmienia go operacjami.
  */
 
+/** Ściana działowa (E8-01): typowa grubość 12 cm i wysokość kondygnacji 2,7 m. */
+export const GRUBOSC_SCIANY_DZIALOWEJ = 120;
+export const WYSOKOSC_SCIANY_DZIALOWEJ = 2700;
+/** Domyślna szerokość drzwi w ścianie działowej (mm). */
+export const SZEROKOSC_DRZWI_WEWNETRZNYCH = 900;
+
 const bezOkien = <T extends Omit<Dach, 'windows'>>(d: T) => ({ ...d, windows: [] });
 
 const plaski = bezOkien({ type: 'flat', pitch: 0, overhang: 0 } as const);
@@ -118,9 +124,20 @@ const DOMYSLNE: Domyslne = {
     height: 1500,
     gates: [],
   }),
+  partition: (id, [x, y]) => ({
+    id,
+    type: 'partition',
+    points: [
+      [x, y],
+      [x + 4000, y],
+    ],
+    thickness: GRUBOSC_SCIANY_DZIALOWEJ,
+    height: WYSOKOSC_SCIANY_DZIALOWEJ,
+    doors: [],
+  }),
 };
 
-/** Nowy obiekt danego typu z wartościami domyślnymi; `pos` — narożnik (ogrodzenie: początek). */
+/** Nowy obiekt danego typu z wartościami domyślnymi; `pos` — narożnik (ogrodzenie, ściana działowa: początek). */
 export function obiektDomyslny<T extends TypObiektu>(
   typ: T,
   id: string,

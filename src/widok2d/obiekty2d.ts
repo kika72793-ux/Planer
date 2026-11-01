@@ -15,6 +15,7 @@ import {
 import type { Obiekt } from '@/projekt/schemat';
 import { czyObrysProstokatny } from '@/projekt/obrys';
 import { scianyDomu } from '@/projekt/sciany';
+import { drzwiScianyDzialowej, kawalkiScianyDzialowej, pasSciany } from '@/projekt/scianyDzialowe';
 import { miejsceEtykiety } from './etykieta';
 
 /**
@@ -25,6 +26,14 @@ import { miejsceEtykiety } from './etykieta';
 export interface OdcinekRysunku {
   od: Punkt;
   do: Punkt;
+}
+
+/** Łuk skrzydła drzwi: zawias w `srodek`, skrzydło od `od` (zamknięte) do `do` (otwarte). */
+export interface LukDrzwi {
+  srodek: Punkt;
+  od: Punkt;
+  do: Punkt;
+  promien: number;
 }
 
 export interface RysunekObiektu {
@@ -44,6 +53,12 @@ export interface RysunekObiektu {
   bramy: OdcinekRysunku[];
   /** Symbol instalacji: studnia (koło z krzyżem), szambo/oczyszczalnia (koło lub prostokąt z literą). */
   symbol: { rodzaj: 'studnia' | 'szambo' | 'oczyszczalnia'; srodek: Punkt } | null;
+  /**
+   * Ściana działowa: pasy o grubości ściany (wielokąty zamknięte, od terenu — bez przerw na
+   * drzwi) i łuki skrzydeł drzwi; puste dla pozostałych.
+   */
+  pasy: Punkt[][];
+  luki: LukDrzwi[];
   /** Pień drzewa (koło u środka korony, ADR-023) — null dla pozostałych, także dla krzewu. */
   pien: { srodek: Punkt; srednica: number } | null;
   /** Promienie korony drzewa iglastego (od pnia ku brzegowi korony); puste dla pozostałych. */
@@ -82,6 +97,8 @@ export const WYGLAD: Readonly<
   tree: { wypelnienie: 'fill-green-300', obrys: 'stroke-green-900' },
   shrub: { wypelnienie: 'fill-emerald-200', obrys: 'stroke-emerald-700', kreska: '3 2' },
   fence: { wypelnienie: 'fill-none', obrys: 'stroke-emerald-900', kreska: '12 3 2 3' },
+  // Ściana działowa (E8-01): pełny pas o grubości ściany, przerwy na drzwi.
+  partition: { wypelnienie: 'fill-stone-400', obrys: 'stroke-stone-800' },
 };
 
 const srodekOdcinka = (a: Punkt, b: Punkt): Punkt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -100,6 +117,33 @@ export function punktNaLinii(linia: readonly Punkt[], t: number): Punkt {
     reszta -= d;
   }
   return (linia[0] as Punkt) ?? [0, 0];
+}
+
+/** Wymiar odcinka łamanej: środek odcinka (mm), długość (mm) i kierunek (jednostkowy). */
+export interface DlugoscOdcinka {
+  srodek: Punkt;
+  dlugosc: number;
+  kierunek: Punkt;
+}
+
+/** Długości kolejnych odcinków łamanej (ściana działowa, ogrodzenie) — do opisu na rzucie. */
+export function dlugosciOdcinkow(linia: readonly Punkt[]): DlugoscOdcinka[] {
+  return linia.slice(1).map((q, i) => {
+    const p = linia[i] as Punkt;
+    const dlugosc = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return {
+      srodek: srodekOdcinka(p, q),
+      dlugosc,
+      kierunek: [(q[0] - p[0]) / dlugosc, (q[1] - p[1]) / dlugosc],
+    };
+  });
+}
+
+/** Łuk drzwi: zawias na początku przerwy, skrzydło otwarte o 90° w lewo od osi. */
+function lukDrzwi({ od, do: d }: OdcinekRysunku): LukDrzwi {
+  const promien = Math.hypot(d[0] - od[0], d[1] - od[1]);
+  const u: Punkt = [(d[0] - od[0]) / promien, (d[1] - od[1]) / promien];
+  return { srodek: od, od: d, do: [od[0] - u[1] * promien, od[1] + u[0] * promien], promien };
 }
 
 const LICZBA_PROMIENI = 8;
@@ -121,6 +165,8 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
   const etykieta = NAZWA_TYPU[o.type];
   if (!maPolozenie(o)) {
     const linia = liniaOgrodzenia(o);
+    const sciana = o.type === 'partition';
+    const drzwi = sciana ? drzwiScianyDzialowej(o) : [];
     return {
       id: o.id,
       typ: o.type,
@@ -129,11 +175,19 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
       okap: null,
       polacie: [],
       okna: [],
-      drzwi: [],
-      bramy: o.gates.map((b) => ({
-        od: punktNaLinii(linia, b.at),
-        do: punktNaLinii(linia, b.at + b.width),
-      })),
+      drzwi,
+      bramy: sciana
+        ? []
+        : o.gates.map((b) => ({
+            od: punktNaLinii(linia, b.at),
+            do: punktNaLinii(linia, b.at + b.width),
+          })),
+      pasy: sciana
+        ? kawalkiScianyDzialowej(o)
+            .filter((k) => !k.nadproze)
+            .map((k) => pasSciany(k.od, k.do, o.thickness))
+        : [],
+      luki: drzwi.map(lukDrzwi),
       symbol: null,
       pien: null,
       promienie: [],
@@ -174,6 +228,8 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
     okna: otwory.filter((x) => x.rodzaj === 'window').map(({ od, do: d }) => ({ od, do: d })),
     drzwi: otwory.filter((x) => x.rodzaj === 'door').map(({ od, do: d }) => ({ od, do: d })),
     bramy: [],
+    pasy: [],
+    luki: [],
     symbol,
     pien,
     promienie,
@@ -181,6 +237,15 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
     pozycjaEtykiety: miejsce ? miejsce.punkt : srodek,
     miejsceEtykiety: miejsce ? 2 * miejsce.promien : null,
   };
+}
+
+function bliskoLamanej(p: Punkt, linia: readonly Punkt[], tolerancja: number): boolean {
+  for (let j = 0; j + 1 < linia.length; j++) {
+    if (odlegloscPunktOdcinek(p, linia[j] as Punkt, linia[j + 1] as Punkt) <= tolerancja) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -205,7 +270,9 @@ export function obiektPodPunktem(
       return false;
     };
     if (!maPolozenie(o)) {
-      if (blisko(liniaOgrodzenia(o), false)) return o.id;
+      // Ściana działowa jest gruba — trafienie w cały pas, nie tylko w oś.
+      const zapas = o.type === 'partition' ? o.thickness / 2 : 0;
+      if (bliskoLamanej(p, liniaOgrodzenia(o), tolerancja + zapas)) return o.id;
       continue;
     }
     const obrys = rzutObiektu(o);

@@ -5,6 +5,7 @@ import { pienDrzewa, srodekObiektu, type Budynek } from '@/projekt/obiekty';
 import { obrysLokalny } from '@/projekt/obrys';
 import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { ukladDomu } from '@/projekt/sciany';
+import { kawalkiScianyDzialowej, pasSciany } from '@/projekt/scianyDzialowe';
 import type { Mm } from '@/wspolne/jednostki';
 import { GRUBOSC_SCIANY, scianyModelu, type ScianaModelu } from './budynki';
 import { wysokoscNawierzchni } from './nawierzchnie';
@@ -142,6 +143,20 @@ function przeszkodyObiektu(o: Obiekt): Przeszkoda[] {
         ...przesla.map((p) => wielokat(plyta(p.od, p.do, GRUBOSC_PRZESLA))),
         ...skrzydla.map((k) => wielokat(plyta(k.od, k.do, GRUBOSC_SKRZYDLA))),
       ];
+    }
+    case 'partition': {
+      // Ściana działowa (E8-01): kawałki od terenu; drzwi przechodnie, gdy szersze niż
+      // pieszy (2 r) — węższe zamykamy jak ścianę. Nadproże (≥ MIN_GORA_DRZWI) nie blokuje.
+      if (o.height <= PROG_STOPNIA) return [];
+      const wynik: Przeszkoda[] = [];
+      for (const k of kawalkiScianyDzialowej(o)) {
+        const waskie = k.szerokoscDrzwi <= 2 * PROMIEN_PIESZEGO;
+        // Nadproże niżej niż oczy + zapas zatrzymuje pieszego (puste nadproże — nie).
+        const niskie = k.z1 > k.z0 && k.z0 < MIN_GORA_DRZWI;
+        if (!k.nadproze || waskie || niskie)
+          wynik.push(wielokat(pasSciany(k.od, k.do, o.thickness)));
+      }
+      return wynik;
     }
     // Niskie (≤ PROG_STOPNIA): podjazd 50, szambo 170 i krzew (ADR-023) — przechodnie.
     case 'driveway':

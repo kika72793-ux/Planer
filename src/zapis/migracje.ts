@@ -304,6 +304,14 @@ function z10na11(dane: Dane): Dane {
   return { ...dane, schemaVersion: 11 };
 }
 
+/**
+ * Wersja 11 → 12 (E8-01): ściana działowa (`partition`) i operacje `setDoor`, `removeDoor`.
+ * Plik wersji 11 jest poprawnym plikiem wersji 12 — zmienia się tylko numer.
+ */
+function z11na12(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 12 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -316,6 +324,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   8: z8na9,
   9: z9na10,
   10: z10na11,
+  11: z11na12,
 };
 
 export interface WynikMigracji {

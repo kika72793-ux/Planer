@@ -35,6 +35,7 @@ const PALETA: Record<string, { id: string; nazwa: string; size?: [number, number
   tree: { id: 'drzewo-1', nazwa: 'drzewo', size: [4000, 4000] },
   shrub: { id: 'krzew-1', nazwa: 'krzew', size: [1500, 1500] },
   fence: { id: 'ogrodzenie-1', nazwa: 'ogrodzenie' },
+  partition: { id: 'sciana-1', nazwa: 'ściana działowa' },
 };
 
 const panel = (page: Page) => page.getByTestId('panel-obiektu');
@@ -143,6 +144,10 @@ for (const [typ, opis] of Object.entries(PALETA)) {
       expect(o?.points?.length).toBe(2);
       const [a, b] = o?.points ?? [];
       expect((b?.[0] ?? 0) - (a?.[0] ?? 0)).toBe(10_000);
+    }
+    if (typ === 'partition') {
+      const [a, b] = o?.points ?? [];
+      expect((b?.[0] ?? 0) - (a?.[0] ?? 0)).toBe(4000);
     }
     expect(p.history).toHaveLength(1);
   });

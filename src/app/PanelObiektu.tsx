@@ -27,7 +27,7 @@ import { czyObrysProstokatny } from '@/projekt/obrys';
 import { opisBledu } from './bledy';
 import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
-import { Leniwie, sekcjaProcedury } from './Leniwe';
+import { Leniwie, panelScianyDzialowej, sekcjaProcedury } from './Leniwe';
 import { useMagazyn } from './kontekst';
 
 /** Bok granicy najbliższy obiektowi — domyślny wybór w polu odległości. */
@@ -288,6 +288,15 @@ export function PanelObiektu({
         </div>
       )}
 
+      {obiekt.type === 'partition' && (
+        <Leniwie opis="ściana działowa">
+          {(proba) => {
+            const Panel = panelScianyDzialowej(proba);
+            return <Panel key={`sciana-${obiekt.id}`} sciana={obiekt} wykonaj={wykonaj} />;
+          }}
+        </Leniwie>
+      )}
+
       {jestBudynkiem(obiekt) && (
         <PanelKsztaltu key={`ksztalt-${obiekt.id}`} budynek={obiekt} north={dzialka.north} />
       )}
@@ -315,7 +324,7 @@ export function PanelObiektu({
             <dd data-testid="wymiary-obiektu">{formatujM(dlugoscOgrodzenia(obiekt))}</dd>
           </>
         )}
-        {!maPolozenie(obiekt) && maWysokosc(obiekt) && (
+        {!maPolozenie(obiekt) && maWysokosc(obiekt) && obiekt.type !== 'partition' && (
           <>
             <dt className="text-stone-500">Wysokość</dt>
             <dd>{formatujM(obiekt.height)}</dd>

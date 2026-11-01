@@ -8,12 +8,14 @@ import {
   type ReactNode,
 } from 'react';
 import type { Projekt } from '@/projekt/schemat';
+import type { StanPodkladow } from '@/ui/podklad';
 
 // Jedyny import sceny: osobny fragment pakietu, pobierany po pierwszym wyborze 3D (ADR-021).
 const sceny = new Map<number, ReturnType<typeof lazy<ComponentType<ScenaProps>>>>();
 
 interface ScenaProps {
   projekt: Projekt;
+  podklady?: StanPodkladow;
   kluczDopasowania: number;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
   widoczny?: boolean;
@@ -107,7 +109,9 @@ export function Widok3D({
   widoczny = true,
   zaznaczone,
   naZaznacz,
+  podklady,
 }: {
+  podklady?: StanPodkladow;
   projekt: Projekt;
   kluczDopasowania: number;
   widoczny?: boolean;
@@ -130,6 +134,7 @@ export function Widok3D({
           widoczny,
           zaznaczone,
           naZaznacz,
+          podklady,
         })}
       </Suspense>
     </GranicaBledu>

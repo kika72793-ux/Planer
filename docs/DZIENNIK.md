@@ -16,6 +16,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 4 Reguły, ULDK        | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10            |
 | 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                        |
 | 6–7                   | ⬜                                                                                                                     |
+| 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                         |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -67,6 +68,22 @@ prawnych.
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                                                                              | właściciel                          | E3-05, bramkę etapu 3                    |
 
 ## Wpisy
+
+### 2026-11-01 · Etap 8 — tryb osobisty właściciela (E8-01, E8-02, E8-03)
+
+Na polecenie właściciela (planowanie dla siebie teraz, publikacja na świat na końcu) —
+etap 8 dopisany do planu. **E8-01** (`inzynier-geometrii`): typ `partition` (ściana działowa:
+łamana, grubość, wysokość, drzwi), schemat 12 z migracją 11 → 12 (tylko numer, wzorzec
+`stary-format-v11-procedury`), operacje `setDoor`/`removeDoor`, wspólna geometria
+`src/projekt/scianyDzialowe.ts` dla 2D, 3D i spaceru (drzwi > 500 mm przechodnie), panel
+ściany; kategoria `wnetrze` bez zabudowy, reguł i procedur. **E8-02**
+(`inzynier-interfejsu`): podkład obrazu (kalibracja dwoma punktami, przezroczystość, obrót,
+położenie) pod rzutem 2D i na podłodze w 3D; zdjęcie elewacji jako tablica przy ścianie
+budynku w 3D; przechowywane lokalnie w IndexedDB (poza plikiem projektu). **E8-03**:
+`netlify.toml` — czeka na podłączenie repozytorium przez właściciela. Świadome zmiany: pełne
+wzorce i wersje w testach podbite do v12; „Plan miejscowy / WZ” przeniesiony pod paletę
+i doczytywany (budżet JS startowego: 528 → poniżej 520 kB, palety nie przesuwa). Bez
+niezależnej recenzji (tempo na prośbę właściciela) — do zrobienia.
 
 ### 2026-11-01 · E5-05 Analityka bez śledzenia — 🟡 (kod i testy; działa po wdrożeniu z sekretami)
 

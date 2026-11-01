@@ -20,10 +20,12 @@ export type ObiektTypu<T extends TypObiektu> = Extract<Obiekt, { type: T }>;
  * - `nawierzchnia` — taras, podjazd, miejsce postojowe;
  * - `instalacja` — szambo / oczyszczalnia, studnia;
  * - `zielen` — drzewo, krzew (ADR-023);
- * - `ogrodzenie`.
+ * - `ogrodzenie`;
+ * - `wnetrze` — ściana działowa (E8-01): planowanie środka domu, nie liczy się do zabudowy
+ *   ani do reguł.
  */
 export type Kategoria =
-  'budynek' | 'zadaszenie' | 'nawierzchnia' | 'instalacja' | 'zielen' | 'ogrodzenie';
+  'budynek' | 'zadaszenie' | 'nawierzchnia' | 'instalacja' | 'zielen' | 'ogrodzenie' | 'wnetrze';
 
 export const KATEGORIA: Readonly<Record<TypObiektu, Kategoria>> = {
   house: 'budynek',
@@ -39,6 +41,7 @@ export const KATEGORIA: Readonly<Record<TypObiektu, Kategoria>> = {
   tree: 'zielen',
   shrub: 'zielen',
   fence: 'ogrodzenie',
+  partition: 'wnetrze',
 };
 
 /** Nazwy w interfejsie. */
@@ -56,14 +59,18 @@ export const NAZWA_TYPU: Readonly<Record<TypObiektu, string>> = {
   tree: 'drzewo',
   shrub: 'krzew',
   fence: 'ogrodzenie',
+  partition: 'ściana działowa',
 };
 
-export type ObiektProstokatny = Exclude<Obiekt, { type: 'fence' }>;
+/** Obiekt opisany łamaną `points` (bez `pos`/`rot`): ogrodzenie, ściana działowa. */
+export type ObiektLiniowy = Extract<Obiekt, { points: unknown }>;
+export type ObiektProstokatny = Exclude<Obiekt, ObiektLiniowy>;
 export type ObiektZWysokoscia = Extract<Obiekt, { height: number }>;
 export type ObiektZDachemTypu = Extract<Obiekt, { roof: unknown }>;
 export type Budynek = Extract<Obiekt, { walls: unknown }>;
 
-export const maPolozenie = (o: Obiekt): o is ObiektProstokatny => o.type !== 'fence';
+export const maPolozenie = (o: Obiekt): o is ObiektProstokatny => !('points' in o);
+export const jestLiniowy = (o: Obiekt): o is ObiektLiniowy => 'points' in o;
 export const maWysokosc = (o: Obiekt): o is ObiektZWysokoscia => 'height' in o;
 export const maDach = (o: Obiekt): o is ObiektZDachemTypu => 'roof' in o;
 export const jestBudynkiem = (o: Obiekt): o is Budynek => 'walls' in o;
@@ -75,6 +82,7 @@ export const ATRYBUTY_TYPU: Readonly<Partial<Record<TypObiektu, readonly string[
   well: ['kind'],
   tree: ['kind'],
   terrace: ['elevation'],
+  partition: ['thickness'],
 };
 
 /** Czy rzut obiektu jest kołem wpisanym w `size` (studnia, okrągłe szambo, korona zieleni). */
@@ -132,8 +140,8 @@ export function pienDrzewa(o: ObiektTypu<'tree'>): { srodek: Punkt; srednica: Mm
   return { srodek: srodekObiektu(o), srednica: srednicaPnia(o) };
 }
 
-/** Linia ogrodzenia — łamana otwarta (nie wielokąt: nie liczyć z niej pola). */
-export function liniaOgrodzenia(o: ObiektTypu<'fence'>): Punkt[] {
+/** Linia ogrodzenia / ściany działowej — łamana otwarta (nie wielokąt: nie liczyć z niej pola). */
+export function liniaOgrodzenia(o: ObiektLiniowy): Punkt[] {
   return o.points.map(([x, y]) => [x, y]);
 }
 
@@ -162,8 +170,8 @@ export function powierzchniaZabudowy(projekt: Projekt): number {
   return projekt.objects.reduce((s, o) => s + powierzchniaZabudowyObiektu(o), 0);
 }
 
-/** Długość ogrodzenia (mm) wzdłuż linii łamanej. */
-export function dlugoscOgrodzenia(o: ObiektTypu<'fence'>): number {
+/** Długość ogrodzenia / ściany działowej (mm) wzdłuż linii łamanej. */
+export function dlugoscOgrodzenia(o: ObiektLiniowy): number {
   let d = 0;
   for (let i = 1; i < o.points.length; i++) {
     const a = o.points[i - 1] as Punkt;

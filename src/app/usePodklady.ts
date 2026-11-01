@@ -1,0 +1,48 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Punkt } from '@/geometria/odcinki';
+import { PUSTE_PODKLADY, type StanPodkladow } from '@/ui/podklad';
+
+/**
+ * Stan podkładów (lokalny, poza projektem): odczyt przy starcie, zapis z opóźnieniem po
+ * zmianie. Kalibracja skali: `kalibracja` to kliknięte dotąd punkty (mm świata) albo null.
+ */
+export function usePodklady(gotowe: boolean) {
+  const [podklady, ustawStan] = useState<StanPodkladow>(PUSTE_PODKLADY);
+  const [kalibracja, ustawKalibracje] = useState<Punkt[] | null>(null);
+  const zmieniono = useRef(false);
+
+  useEffect(() => {
+    if (!gotowe) return;
+    let aktywny = true;
+    // Moduł magazynu doczytujemy dopiero po starcie (budżet pakietu startowego).
+    void import('./podklady').then(async (m) => {
+      const s = await m.wczytajPodklady();
+      if (aktywny && !zmieniono.current) ustawStan(s);
+    });
+    return () => {
+      aktywny = false;
+    };
+  }, [gotowe]);
+
+  useEffect(() => {
+    if (!zmieniono.current) return;
+    const t = setTimeout(
+      () => void import('./podklady').then((m) => m.zapiszPodklady(podklady)),
+      300,
+    );
+    return () => clearTimeout(t);
+  }, [podklady]);
+
+  const zmien = useCallback((f: (s: StanPodkladow) => StanPodkladow) => {
+    zmieniono.current = true;
+    ustawStan(f);
+  }, []);
+
+  const dodajPunktKalibracji = useCallback((p: Punkt) => {
+    ustawKalibracje((k) => (k && k.length < 2 ? [...k, p] : k));
+  }, []);
+
+  return { podklady, zmien, kalibracja, ustawKalibracje, dodajPunktKalibracji };
+}
+
+export type StanUsePodklady = ReturnType<typeof usePodklady>;

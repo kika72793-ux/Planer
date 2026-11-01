@@ -108,6 +108,15 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
   zmienia tylko numer, ADR-033). Przy tej zmianie pełne `.oczekiwane.json` i bieżące wzorce v10
   podbite ręcznie z 10 na 11.
 
+## Ściana działowa — schemat 12 (E8-01)
+
+- `stary-format-v11-procedury` — projekt v11 (plan miejscowy, procedury, lista kontrolna) → ten sam
+  w v12 (migracja 11 → 12 zmienia tylko numer). Przy tej zmianie pełne `.oczekiwane.json`
+  i bieżące wzorce v11 podbite ręcznie z 11 na 12.
+- `sciana-dzialowa-w-domu` (v12) — `reguly-budynek-przy-granicy` z dwiema ścianami działowymi
+  (łamana z drzwiami 900 mm; prosta 2,0 m z wąskimi drzwiami 400 mm). Wyniki reguł identyczne
+  jak bez ścian — ściana działowa (kategoria `wnetrze`) nie wchodzi do reguł ani zabudowy.
+
 ## Wyniki reguł i raport zmian (E4-10)
 
 Prawdziwe zestawy (`reguly/WT-2024.json`, `reguly/PB-procedury.json`) są puste (brak tekstów

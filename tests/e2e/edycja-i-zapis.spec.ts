@@ -113,7 +113,7 @@ test('zapis pliku: w JSON jest dokładnie 4000 mm', async ({ page }) => {
   expect(plik.suggestedFilename()).toMatch(/^dzialka-projekt-\d{4}-\d{2}-\d{2}\.planer\.json$/);
   const projekt = JSON.parse(readFileSync((await plik.path()) ?? '', 'utf8'));
   expect(projekt.objects[0].pos).toEqual([4000, 12000]);
-  expect(projekt.schemaVersion).toBe(11);
+  expect(projekt.schemaVersion).toBe(12);
 });
 
 test('otwarcie pliku w starym formacie i przywrócenie poprzedniej wersji', async ({ page }) => {

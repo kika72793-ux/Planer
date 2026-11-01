@@ -48,8 +48,8 @@ const zObiektem = (typ: TypObiektu, id = 'x') =>
 const M2 = 1_000_000;
 
 describe('kryterium E2-03: każdy typ ma schemat, wartości domyślne i powierzchnię zabudowy', () => {
-  it('jest 13 typów (E3-03: drzewo i krzew), każdy z kategorią', () => {
-    expect(TYPY_OBIEKTOW).toHaveLength(13);
+  it('jest 14 typów (E3-03: drzewo i krzew, E8-01: ściana działowa), każdy z kategorią', () => {
+    expect(TYPY_OBIEKTOW).toHaveLength(14);
     for (const t of TYPY_OBIEKTOW) expect(KATEGORIA[t]).toBeTruthy();
   });
 
@@ -94,9 +94,9 @@ describe('kryterium E2-03: każdy typ ma schemat, wartości domyślne i powierzc
     );
     const w = wczytajTekst(tekst);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    // Plik w wersji 4 — sprzed zieleni (schemat 8, ADR-023).
+    // Plik w wersji 4 — sprzed zieleni (schemat 8, ADR-023) i ściany działowej (schemat 12).
     expect(new Set(w.wartosc.projekt.objects.map((o) => o.type))).toEqual(
-      new Set(TYPY_OBIEKTOW.filter((t) => KATEGORIA[t] !== 'zielen')),
+      new Set(TYPY_OBIEKTOW.filter((t) => KATEGORIA[t] !== 'zielen' && t !== 'partition')),
     );
     expect(powierzchniaZabudowy(w.wartosc.projekt)).toBe((100 + 18 + 12 + 15 + 9) * M2);
   });
@@ -116,7 +116,7 @@ describe('kryterium E2-03: każdy typ ma schemat, wartości domyślne i powierzc
     };
     fc.assert(
       fc.property(
-        fc.constantFrom(...TYPY_OBIEKTOW.filter((t) => t !== 'fence')),
+        fc.constantFrom(...TYPY_OBIEKTOW.filter((t) => t !== 'fence' && t !== 'partition')),
         fc.integer({ min: 0, max: 35_999 }),
         (typ, rot) => {
           const kolo = okragle(typ, rot);
@@ -462,7 +462,7 @@ describe('zieleń: drzewo i krzew (E3-03, ADR-023)', () => {
     expect(NAZWA_TYPU.shrub).toBe('krzew');
     expect(ATRYBUTY_TYPU.tree).toEqual(['kind']);
     expect(ATRYBUTY_TYPU.shrub).toBeUndefined();
-    expect(TYPY_OBIEKTOW.slice(-4)).toEqual(['well', 'tree', 'shrub', 'fence']);
+    expect(TYPY_OBIEKTOW.slice(-5)).toEqual(['well', 'tree', 'shrub', 'fence', 'partition']);
     expect(obiektDomyslny('tree', 'd')).toMatchObject({
       size: [4000, 4000],
       height: 6000,

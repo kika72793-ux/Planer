@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -40,6 +42,7 @@ import type { StatusAutozapisu } from './autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
+import { usePodklady } from './usePodklady';
 import { ListaObiektow, najblizszyBok, PanelObiektu } from './PanelObiektu';
 import { noweIdWymiaru, PanelWymiarow } from './PanelWymiarow';
 import { Paleta, PomocSkrotow } from './Paleta';
@@ -61,6 +64,7 @@ import {
   Leniwie,
   panelEksportuPdf,
   panelListyKontrolnej,
+  panelPlanuMiejscowego,
   panelZgodnosci,
   useGotowe,
   useSilnik,
@@ -124,6 +128,9 @@ function Przycisk({
     />
   );
 }
+
+// E8-02: panel podkładów jest leniwy (poza pakietem startowym).
+const PanelPodkladu = lazy(() => import('./PanelPodkladu'));
 
 const SZEROKI_EKRAN = '(min-width: 1024px)';
 const naZmianeEkranu = (cb: () => void) => {
@@ -332,6 +339,7 @@ export function App({
   const [schowek, ustawSchowek] = useState<{ obiekty: Obiekt[]; wklejen: number } | null>(null);
   /** Łańcuch wymiarów zaznaczonego obiektu i tryb dodawania wymiaru ręcznego (E2-07). */
   const [lancuch, ustawLancuch] = useState(false);
+  const podkladyLokalne = usePodklady(doczytaj); // E8-02
   const [dodawanieWymiaru, ustawDodawanieWymiaru] = useState(false);
   /** Dodawanie okna/drzwi kliknięciem w ścianę zaznaczonego budynku (E2-08). */
   const [dodawanieOtworu, ustawDodawanieOtworu] = useState<RodzajOtworu | null>(null);
@@ -703,6 +711,15 @@ export function App({
                 : null
             }
             zgodnosc={rysowanie ? undefined : zgodnosc}
+            podklad={podkladyLokalne.podklady.rzut}
+            kalibracja={
+              podkladyLokalne.kalibracja && !rysowanie
+                ? {
+                    punkty: podkladyLokalne.kalibracja,
+                    naKlik: podkladyLokalne.dodajPunktKalibracji,
+                  }
+                : null
+            }
             dodawanieOtworu={
               dodawanieOtworu && zaznaczony && jestBudynkiem(zaznaczony) && !rysowanie
                 ? {
@@ -751,6 +768,7 @@ export function App({
                 widoczny={widokEfektywny !== '2d'}
                 zaznaczone={rysowanie ? [] : zaznaczone.map((o) => o.id)}
                 naZaznacz={rysowanie ? undefined : zaznacz}
+                podklady={podkladyLokalne.podklady}
               />
             </div>
           </div>
@@ -929,6 +947,22 @@ export function App({
                 zaznaczone={zaznaczone.map((o) => o.id)}
                 naZaznacz={zaznacz}
               />
+            )}
+
+            {!rysowanie && (
+              <Doczytywane opis="plan miejscowy / WZ">
+                {(proba) => {
+                  const Plan = panelPlanuMiejscowego(proba);
+                  return <Plan />;
+                }}
+              </Doczytywane>
+            )}
+
+            {/* E8-02: pod paletą i listą — doczytany panel nie przesuwa palety (przeciąganie). */}
+            {!rysowanie && doczytaj && (
+              <Suspense fallback={null}>
+                <PanelPodkladu stan={podkladyLokalne} />
+              </Suspense>
             )}
 
             {!rysowanie && (

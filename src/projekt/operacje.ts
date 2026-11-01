@@ -14,6 +14,7 @@ import {
 import {
   ATRYBUTY_TYPU,
   jestBudynkiem,
+  jestLiniowy,
   maDach,
   maPolozenie,
   maWysokosc,
@@ -30,6 +31,7 @@ export type KodBleduOperacji =
   | 'obiekt-istnieje'
   | 'brak-otworu'
   | 'brak-bramy'
+  | 'brak-drzwi'
   | 'brak-wierzcholka'
   | 'niepoprawny-wynik';
 
@@ -95,6 +97,16 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
       if (o.type !== 'fence') return nieObsluguje(o, 'nie jest ogrodzeniem');
       if (op.type === 'removeGate' && !o.gates.some((b) => b.id === op.gateId)) {
         return { kod: 'brak-bramy', komunikaty: [`Nie ma bramy „${op.gateId}”`] };
+      }
+      return null;
+    }
+    case 'setDoor':
+    case 'removeDoor': {
+      const o = obiekt(op.objectId);
+      if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.objectId}”`] };
+      if (o.type !== 'partition') return nieObsluguje(o, 'nie jest ścianą działową');
+      if (op.type === 'removeDoor' && !o.doors.some((d) => d.id === op.doorId)) {
+        return { kod: 'brak-drzwi', komunikaty: [`Nie ma drzwi „${op.doorId}”`] };
       }
       return null;
     }
@@ -172,7 +184,9 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
         case 'setRoof':
           return maDach(o) ? null : nieObsluguje(o, 'nie ma dachu');
         case 'setFencePath':
-          return o.type === 'fence' ? null : nieObsluguje(o, 'nie jest ogrodzeniem');
+          return jestLiniowy(o)
+            ? null
+            : nieObsluguje(o, 'nie jest ogrodzeniem ani ścianą działową');
         case 'setAttributes': {
           const ma = ATRYBUTY_TYPU[o.type] ?? [];
           const obce = Object.keys(op.attributes).filter((k) => !ma.includes(k));
@@ -218,6 +232,7 @@ function znajdzZ<T extends Obiekt>(
 }
 
 const jestOgrodzeniem = (o: Obiekt): o is ObiektTypu<'fence'> => o.type === 'fence';
+const jestScianaDzialowa = (o: Obiekt): o is ObiektTypu<'partition'> => o.type === 'partition';
 
 /**
  * Linie zabudowy po usunięciu wierzchołka `index` z granicy o `n` wierzchołkach: boki
@@ -268,7 +283,7 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       znajdzZ(draft, op.id, maDach).roof = op.roof;
       return;
     case 'setFencePath':
-      znajdzZ(draft, op.id, jestOgrodzeniem).points = op.points;
+      znajdzZ(draft, op.id, jestLiniowy).points = op.points;
       return;
     case 'setGate': {
       const o = znajdzZ(draft, op.objectId, jestOgrodzeniem);
@@ -278,6 +293,16 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
     case 'removeGate': {
       const o = znajdzZ(draft, op.objectId, jestOgrodzeniem);
       o.gates = o.gates.filter((b) => b.id !== op.gateId);
+      return;
+    }
+    case 'setDoor': {
+      const o = znajdzZ(draft, op.objectId, jestScianaDzialowa);
+      o.doors = [...o.doors.filter((d) => d.id !== op.door.id), op.door];
+      return;
+    }
+    case 'removeDoor': {
+      const o = znajdzZ(draft, op.objectId, jestScianaDzialowa);
+      o.doors = o.doors.filter((d) => d.id !== op.doorId);
       return;
     }
     case 'setAttributes':

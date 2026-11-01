@@ -14,7 +14,6 @@ import { stopnieNaSetne } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
-import { PanelPlanuMiejscowego } from './PanelPlanuMiejscowego';
 import { ZnajdzDzialke } from './ZnajdzDzialke';
 
 /**
@@ -145,7 +144,6 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
           );
         })}
       </ol>
-      <PanelPlanuMiejscowego />
     </section>
   );
 }

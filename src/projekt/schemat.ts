@@ -41,9 +41,11 @@ z.config(z.locales.pl());
  * - 10 — ustalenia planu miejscowego / decyzji WZ (`site.rules.local`, opcjonalne) i operacja
  *   `setLocalPlan` — E4-08, ADR-030;
  * - 11 — wybrane procedury obiektów (`procedures`) i postęp listy kontrolnej (`checklist`),
- *   oba opcjonalne; operacje `setProcedure`, `setChecklistStep` — E4-09, ADR-033.
+ *   oba opcjonalne; operacje `setProcedure`, `setChecklistStep` — E4-09, ADR-033;
+ * - 12 — ściana działowa (`partition`: łamana `points`, `thickness`, `height`, drzwi `doors`)
+ *   i operacje `setDoor`, `removeDoor`; `setFencePath` działa też na ścianie działowej — E8-01.
  */
-export const WERSJA_SCHEMATU = 11;
+export const WERSJA_SCHEMATU = 12;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -355,6 +357,87 @@ export const BramaSchemat = z.strictObject({
   width: mmDodatnie,
 });
 
+interface Przerwa {
+  id: string;
+  at: number;
+  width: number;
+}
+
+/** Nazwy w komunikatach walidacji przerw w łamanej (brama w ogrodzeniu, drzwi w ścianie). */
+interface NazwyLamanej {
+  pole: string;
+  kolejnePunkty: string;
+  /** Np. „bramy” w „Powtórzony identyfikator bramy”. */
+  przerwyDopelniacz: string;
+  /** Np. „Brama wychodzi poza ogrodzenie”. */
+  wychodzi: string;
+  zalamanie: string;
+  nachodza: string;
+}
+
+/**
+ * Wspólna walidacja łamanej z przerwami (ogrodzenie z bramami, ściana działowa z drzwiami):
+ * brak powtórzonych punktów, przerwa w granicach linii, na jednym odcinku, bez nakładania.
+ */
+function walidujLamana(
+  points: readonly (readonly [number, number])[],
+  przerwy: readonly Przerwa[],
+  ctx: z.RefinementCtx,
+  n: NazwyLamanej,
+): void {
+  // Początki odcinków wzdłuż linii: [0, d1, d1 + d2, …, długość].
+  const naroza = [0];
+  points.forEach((p, i) => {
+    const q = points[i + 1];
+    if (!q) return;
+    if (p[0] === q[0] && p[1] === q[1]) {
+      ctx.addIssue({ code: 'custom', message: n.kolejnePunkty, path: ['points', i + 1] });
+    }
+    naroza.push((naroza.at(-1) ?? 0) + Math.hypot(q[0] - p[0], q[1] - p[1]));
+  });
+  const dlugosc = naroza.at(-1) ?? 0;
+  const id = new Set<string>();
+  const posortowane = przerwy.map((b, j) => ({ b, j })).sort((a, b) => a.b.at - b.b.at);
+  let koniec = -1;
+  for (const { b, j } of posortowane) {
+    if (id.has(b.id)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Powtórzony identyfikator ${n.przerwyDopelniacz} „${b.id}”`,
+        path: [n.pole, j, 'id'],
+      });
+    }
+    id.add(b.id);
+    // Długość linii jest rzeczywista (ADR-009): porównujemy z tolerancją obliczeń.
+    if (b.at + b.width > dlugosc + TOLERANCJA_OBLICZEN) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `${n.wychodzi} (długość ${Math.floor(dlugosc)} mm)`,
+        path: [n.pole, j, 'width'],
+      });
+    }
+    // Przerwa jest prosta — nie może przechodzić przez załamanie linii (ADR-014).
+    const nadZalamaniem = naroza.some(
+      (k) => k > b.at + TOLERANCJA_OBLICZEN && k < b.at + b.width - TOLERANCJA_OBLICZEN,
+    );
+    if (nadZalamaniem && b.at + b.width <= dlugosc + TOLERANCJA_OBLICZEN) {
+      ctx.addIssue({
+        code: 'custom',
+        message: n.zalamanie,
+        path: [n.pole, j, 'at'],
+      });
+    }
+    if (b.at < koniec) {
+      ctx.addIssue({
+        code: 'custom',
+        message: n.nachodza,
+        path: [n.pole, j, 'at'],
+      });
+    }
+    koniec = Math.max(koniec, b.at + b.width);
+  }
+}
+
 /** Ogrodzenie: linia łamana w układzie działki (bez `pos`/`rot`), z bramami i furtkami. */
 export const OgrodzenieSchemat = z
   .strictObject({
@@ -364,63 +447,48 @@ export const OgrodzenieSchemat = z
     height: mmDodatnie,
     gates: z.array(BramaSchemat),
   })
-  .superRefine((o, ctx) => {
-    // Początki odcinków wzdłuż linii: [0, d1, d1 + d2, …, długość].
-    const naroza = [0];
-    o.points.forEach((p, i) => {
-      const q = o.points[i + 1];
-      if (!q) return;
-      if (p[0] === q[0] && p[1] === q[1]) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'Dwa kolejne punkty ogrodzenia w tym samym miejscu',
-          path: ['points', i + 1],
-        });
-      }
-      naroza.push((naroza.at(-1) ?? 0) + Math.hypot(q[0] - p[0], q[1] - p[1]));
-    });
-    const dlugosc = naroza.at(-1) ?? 0;
-    const id = new Set<string>();
-    const posortowane = o.gates.map((b, j) => ({ b, j })).sort((a, b) => a.b.at - b.b.at);
-    let koniec = -1;
-    for (const { b, j } of posortowane) {
-      if (id.has(b.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `Powtórzony identyfikator bramy „${b.id}”`,
-          path: ['gates', j, 'id'],
-        });
-      }
-      id.add(b.id);
-      // Długość linii jest rzeczywista (ADR-009): porównujemy z tolerancją obliczeń.
-      if (b.at + b.width > dlugosc + TOLERANCJA_OBLICZEN) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `Brama wychodzi poza ogrodzenie (długość ${Math.floor(dlugosc)} mm)`,
-          path: ['gates', j, 'width'],
-        });
-      }
-      // Brama jest prosta — nie może przechodzić przez załamanie linii (ADR-014).
-      const nadZalamaniem = naroza.some(
-        (n) => n > b.at + TOLERANCJA_OBLICZEN && n < b.at + b.width - TOLERANCJA_OBLICZEN,
-      );
-      if (nadZalamaniem && b.at + b.width <= dlugosc + TOLERANCJA_OBLICZEN) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'Brama przechodzi przez załamanie ogrodzenia — musi leżeć na jednym odcinku',
-          path: ['gates', j, 'at'],
-        });
-      }
-      if (b.at < koniec) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'Bramy nachodzą na siebie',
-          path: ['gates', j, 'at'],
-        });
-      }
-      koniec = Math.max(koniec, b.at + b.width);
-    }
-  });
+  .superRefine((o, ctx) =>
+    walidujLamana(o.points, o.gates, ctx, {
+      pole: 'gates',
+      kolejnePunkty: 'Dwa kolejne punkty ogrodzenia w tym samym miejscu',
+      przerwyDopelniacz: 'bramy',
+      wychodzi: 'Brama wychodzi poza ogrodzenie',
+      zalamanie: 'Brama przechodzi przez załamanie ogrodzenia — musi leżeć na jednym odcinku',
+      nachodza: 'Bramy nachodzą na siebie',
+    }),
+  );
+
+/** Drzwi w ścianie działowej (E8-01): przerwa `width` od `at` mm wzdłuż łamanej. */
+export const DrzwiSchemat = z.strictObject({
+  id: IdSchemat,
+  at: mmNieujemne,
+  width: mmDodatnie,
+});
+
+/**
+ * Ściana działowa (E8-01) — wnętrze domu: łamana w układzie działki (jak ogrodzenie, bez
+ * `pos`/`rot`), grubość i wysokość w mm, drzwi jako przerwy. Nie wlicza się do zabudowy
+ * ani do reguł (kategoria `wnetrze`).
+ */
+export const ScianaDzialowaSchemat = z
+  .strictObject({
+    id: IdSchemat,
+    type: z.literal('partition'),
+    points: z.array(PunktSchemat).min(2),
+    thickness: z.int().positive().max(1000),
+    height: mmDodatnie,
+    doors: z.array(DrzwiSchemat),
+  })
+  .superRefine((o, ctx) =>
+    walidujLamana(o.points, o.doors, ctx, {
+      pole: 'doors',
+      kolejnePunkty: 'Dwa kolejne punkty ściany działowej w tym samym miejscu',
+      przerwyDopelniacz: 'drzwi',
+      wychodzi: 'Drzwi wychodzą poza ścianę',
+      zalamanie: 'Drzwi przechodzą przez załamanie ściany — muszą leżeć na jednym odcinku',
+      nachodza: 'Drzwi nachodzą na siebie',
+    }),
+  );
 
 /** Wszystkie rodzaje obiektów (ADR-014). */
 export const ObiektSchemat = z.discriminatedUnion('type', [
@@ -437,6 +505,7 @@ export const ObiektSchemat = z.discriminatedUnion('type', [
   DrzewoSchemat,
   KrzewSchemat,
   OgrodzenieSchemat,
+  ScianaDzialowaSchemat,
 ]);
 
 /** Udział (np. powierzchni zabudowy) albo wskaźnik intensywności w setnych procenta: 30 % = 3000, 0,6 = 6000. */
@@ -637,11 +706,17 @@ const OPERACJE_POJEDYNCZE = [
   z.strictObject({ type: z.literal('setChecklistStep'), step: IdSchemat, done: z.boolean() }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
-  /** Ogrodzenie: nowa linia łamana (bramy zostają — poprawność sprawdza schemat). */
+  /**
+   * Ogrodzenie albo ściana działowa (od schematu 12): nowa linia łamana (bramy / drzwi
+   * zostają — poprawność sprawdza schemat).
+   */
   ObiektIdSchemat.extend({ type: z.literal('setFencePath'), points: z.array(PunktSchemat).min(2) }),
   /** Brama/furtka: dodaje albo zastępuje (to samo `id`). */
   z.strictObject({ type: z.literal('setGate'), objectId: IdSchemat, gate: BramaSchemat }),
   z.strictObject({ type: z.literal('removeGate'), objectId: IdSchemat, gateId: IdSchemat }),
+  /** Drzwi w ścianie działowej: dodaje albo zastępuje (to samo `id`). Od schematu 12. */
+  z.strictObject({ type: z.literal('setDoor'), objectId: IdSchemat, door: DrzwiSchemat }),
+  z.strictObject({ type: z.literal('removeDoor'), objectId: IdSchemat, doorId: IdSchemat }),
   /**
    * Atrybuty zależne od typu obiektu (wiata: `parking`, szambo: `kind`/`capacity`/`shape`,
    * studnia: `kind`, drzewo: `kind`, taras: `elevation`). Atrybut, którego typ nie ma, odrzuca walidacja wyniku.
@@ -658,6 +733,8 @@ const OPERACJE_POJEDYNCZE = [
         capacity: z.int().positive().max(1_000_000),
         shape: z.enum(['rect', 'circle']),
         elevation: mmNieujemne,
+        // Grubość ściany działowej — od schematu 12 (E8-01).
+        thickness: z.int().positive().max(1000),
       })
       .partial()
       .refine((a) => Object.keys(a).length > 0, 'Podaj co najmniej jeden atrybut'),
@@ -748,6 +825,7 @@ export type Sciana = z.infer<typeof ScianaSchemat>;
 export type Dach = z.infer<typeof DachSchemat>;
 export type Dom = z.infer<typeof DomSchemat>;
 export type Brama = z.infer<typeof BramaSchemat>;
+export type Drzwi = z.infer<typeof DrzwiSchemat>;
 export type WymiarReczny = z.infer<typeof WymiarRecznySchemat>;
 export type Obiekt = z.infer<typeof ObiektSchemat>;
 export type Dzialka = z.infer<typeof DzialkaSchemat>;

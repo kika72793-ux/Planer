@@ -106,6 +106,20 @@ export const panelEksportuPdf = fabryka(
   () => import('./EksportPdf'),
   (m) => m.PanelEksportuPdf,
 );
+/** Plan miejscowy / WZ (E4-08) — doczytywany pod paletą (nie przesuwa jej; budżet JS). */
+export const panelPlanuMiejscowego = fabryka(
+  'PanelPlanuMiejscowego',
+  () => import('./PanelPlanuMiejscowego'),
+  (m) => m.PanelPlanuMiejscowego,
+);
+
+/** Panel ściany działowej (E8-01) — tylko po zaznaczeniu ściany (budżet JS startowego). */
+export const panelScianyDzialowej = fabryka(
+  'PanelScianyDzialowej',
+  () => import('./PanelScianyDzialowej'),
+  (m) => m.PanelScianyDzialowej,
+);
+
 export const sekcjaProcedury = fabryka(
   'Procedury',
   () => import('./Procedury'),

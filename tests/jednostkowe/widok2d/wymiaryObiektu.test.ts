@@ -134,7 +134,7 @@ describe('lancuchWymiarow', () => {
 describe('własności', () => {
   const obiektLosowy = fc
     .record({
-      typ: fc.constantFrom(...TYPY_OBIEKTOW.filter((t) => t !== 'fence')),
+      typ: fc.constantFrom(...TYPY_OBIEKTOW.filter((t) => t !== 'fence' && t !== 'partition')),
       x: fc.integer({ min: 0, max: 18_000 }),
       y: fc.integer({ min: 0, max: 44_000 }),
       rot: fc.integer({ min: 0, max: 35_999 }),
@@ -219,7 +219,7 @@ describe('wydajność (kryterium E2-07: ≥ 30 kl./s przy 30 obiektach)', () => 
     [40_000, 60_000],
     [0, 60_000],
   ];
-  const typy = TYPY_OBIEKTOW.filter((t) => t !== 'fence');
+  const typy = TYPY_OBIEKTOW.filter((t) => t !== 'fence' && t !== 'partition');
   const obiekty: Obiekt[] = Array.from({ length: 30 }, (_, i) =>
     obiektDomyslny(typy[i % typy.length] as (typeof typy)[number], `o-${i}`, [
       2000 + (i % 5) * 7500,

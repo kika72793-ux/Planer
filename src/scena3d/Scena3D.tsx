@@ -17,6 +17,8 @@ import { dprPoziomu, profilJakosci } from './jakosc';
 import { Kamera, type UchwytKamery } from './Kamera';
 import { modelSceny } from './model';
 import { Modele } from './Modele';
+import { Podklady3D } from './Podklad3D';
+import type { StanPodkladow } from '@/ui/podklad';
 import { czyDiagnostyka, PomiarKlatek } from './pomiar';
 import {
   KOMUNIKAT_DOTYK,
@@ -126,8 +128,11 @@ export default function Scena3D({
   widoczny = true,
   zaznaczone = BRAK_ZAZNACZONYCH,
   naZaznacz,
+  podklady,
 }: {
   projekt: Projekt;
+  /** Podkłady lokalne (rzut wnętrza, zdjęcie domu) — poza projektem. */
+  podklady?: StanPodkladow;
   /** Zmiana (np. wczytanie pliku) dopasowuje kamerę do nowej działki i kończy spacer. */
   kluczDopasowania?: number;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
@@ -288,6 +293,7 @@ export default function Scena3D({
             zaznaczone={zaznaczone}
             naWybor={naWybor}
           />
+          {podklady && <Podklady3D podklady={podklady} srodek={model.srodek} />}
           <Kamera
             obwiednia={model.obwiednia}
             srodek={model.srodek}

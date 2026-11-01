@@ -39,8 +39,9 @@ import {
 } from '@/projekt/obiekty';
 import type { Obiekt, Operacja, WymiarReczny } from '@/projekt/schemat';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
-import { formatujKat, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
+import { formatujKat, formatujM, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
 import {
+  dlugosciOdcinkow,
   obiektPodPunktem,
   rysunekObiektu,
   scianaPodPunktem,
@@ -66,6 +67,7 @@ import { NakladkaZgodnosci } from './NakladkaZgodnosci';
 import { rysunkiWynikow } from './zgodnosc';
 import type { OcenaProjektu } from '@/reguly/ocena';
 
+import { macierzObrazu, type Podklad } from '@/ui/podklad';
 import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
 
 /** Typ MIME elementu palety przeciąganego na rzut (zgodny z src/app/Paleta.tsx). */
@@ -123,6 +125,13 @@ export interface WlasciwosciRzutu {
     oceniaj: (obiekty: readonly Obiekt[]) => OcenaProjektu;
     naPodglad: (ocena: OcenaProjektu | null) => void;
   };
+  /** Podkład: obraz rzutu wnętrza pod granicą i obiektami (E8-02). */
+  podklad?: Podklad | null;
+  /**
+   * Kalibracja skali podkładu: kliknięcia nie zaznaczają obiektów, tylko trafiają do `naKlik`
+   * (mm świata); `punkty` to już wskazane punkty.
+   */
+  kalibracja?: { punkty: readonly Punkt[]; naKlik: (p: Punkt) => void } | null;
 }
 
 /** Promień przyciągania do narożników i krawędzi (px ekranu). */
@@ -497,7 +506,57 @@ function Obiekty({
                 strokeWidth={0.75}
               />
             ))}
-            {linia && (
+            {r.pasy.map((p, i) => (
+              <path
+                key={`pas-${i}`}
+                d={sciezka(p, kamera, rozmiar)}
+                className={`${w.wypelnienie} ${wybrany ? 'stroke-fuchsia-600' : w.obrys}`}
+                strokeWidth={wybrany ? 2 : 1}
+                strokeLinejoin="round"
+                data-testid="pas-sciany"
+              />
+            ))}
+            {r.luki.map((l, i) => {
+              const [a, b, c] = [naEkran(l.srodek), naEkran(l.od), naEkran(l.do)];
+              const rEkr = l.promien * kamera.skala;
+              return (
+                <path
+                  key={`luk-${i}`}
+                  d={`M${a[0]} ${a[1]} L${b[0]} ${b[1]} A${rEkr} ${rEkr} 0 0 1 ${c[0]} ${c[1]} Z`}
+                  className={`fill-none ${w.obrys} opacity-60`}
+                  strokeWidth={0.75}
+                  data-testid="luk-drzwi"
+                />
+              );
+            })}
+            {wybrany &&
+              o.type === 'partition' &&
+              dlugosciOdcinkow(o.points).map((d, i) => {
+                const c = naEkran(d.srodek);
+                // Na ekranie y rośnie w dół: kierunek (x, −y); etykieta obok pasa, czytelnie.
+                let kat = (Math.atan2(-d.kierunek[1], d.kierunek[0]) * 180) / Math.PI;
+                if (kat > 90) kat -= 180;
+                if (kat <= -90) kat += 180;
+                const odsuniecie = (o.thickness / 2) * kamera.skala + 10;
+                const rad = (kat * Math.PI) / 180;
+                const x = c[0] + Math.sin(rad) * odsuniecie;
+                const y = c[1] - Math.cos(rad) * odsuniecie;
+                return (
+                  <text
+                    key={`dl-${i}`}
+                    x={x}
+                    y={y}
+                    transform={`rotate(${kat} ${x} ${y})`}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className="fill-stone-800 stroke-none text-[11px]"
+                    data-testid="dlugosc-odcinka"
+                  >
+                    {formatujM(d.dlugosc)}
+                  </text>
+                );
+              })}
+            {linia && r.pasy.length === 0 && r.luki.length === 0 && (
               <path
                 d={linia}
                 className={`fill-none ${wybrany ? 'stroke-fuchsia-600' : w.obrys}`}
@@ -901,6 +960,8 @@ export function Rzut({
   dodawanieWymiaru = null,
   dodawanieOtworu = null,
   zgodnosc,
+  podklad = null,
+  kalibracja = null,
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
@@ -1056,6 +1117,7 @@ export function Rzut({
       rysowanie ||
       dodawanieWymiaru ||
       dodawanieOtworu ||
+      kalibracja ||
       !naOperacje ||
       !kamera ||
       !rozmiar
@@ -1275,6 +1337,10 @@ export function Rzut({
       return;
     }
     const swiat = ekranNaSwiat(kamera, rozmiar, gest.p);
+    if (kalibracja) {
+      kalibracja.naKlik([Math.round(swiat[0]), Math.round(swiat[1])]);
+      return;
+    }
     if (dodawanieOtworu) {
       // Ściana zaznaczonego budynku najbliżej kliknięcia (w promieniu przyciągania); kliknięcie
       // dalej od ścian — informacja zamiast cichego braku reakcji.
@@ -1386,6 +1452,45 @@ export function Rzut({
             strokeLinejoin="round"
             data-testid="dzialka"
           />
+          {podklad?.widoczny && (
+            <image
+              href={podklad.obraz}
+              width={podklad.szerokoscPx}
+              height={podklad.wysokoscPx}
+              transform={`matrix(${macierzObrazu(podklad, (p) => swiatNaEkran(kamera, rozmiar, p)).join(' ')})`}
+              opacity={podklad.przezroczystosc}
+              preserveAspectRatio="none"
+              pointerEvents="none"
+              data-testid="podklad-rzutu"
+              data-skala={podklad.skala}
+            />
+          )}
+          {kalibracja && (
+            <g data-testid="kalibracja" pointerEvents="none">
+              {kalibracja.punkty.length === 2 && (
+                <line
+                  x1={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[0] as Punkt)[0]}
+                  y1={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[0] as Punkt)[1]}
+                  x2={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[1] as Punkt)[0]}
+                  y2={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[1] as Punkt)[1]}
+                  className="stroke-rose-600"
+                  strokeWidth={2}
+                />
+              )}
+              {kalibracja.punkty.map((p, i) => {
+                const e = swiatNaEkran(kamera, rozmiar, p);
+                return (
+                  <circle
+                    key={i}
+                    cx={e[0]}
+                    cy={e[1]}
+                    r={5}
+                    className="fill-rose-600 stroke-white"
+                  />
+                );
+              })}
+            </g>
+          )}
           {liniaDrogi && (
             <line
               x1={liniaDrogi[0]?.[0]}
