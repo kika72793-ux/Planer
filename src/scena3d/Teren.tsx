@@ -1,6 +1,9 @@
 import { memo, useEffect, useMemo } from 'react';
 import { Line } from '@react-three/drei';
 import { Path, Shape, ShapeGeometry, Vector2 } from 'three';
+import { MeshStandardMaterial } from 'three';
+import { dodajPowierzchnie, zastosujPowierzchnie } from './grafika/materialPowierzchni';
+import { indeksRodzaju } from './grafika/powierzchnie';
 import type { ModelTerenu, Punkt2M } from './teren';
 
 const wektory = (punkty: readonly Punkt2M[]) => punkty.map(([x, y]) => new Vector2(x, y));
@@ -17,19 +20,33 @@ function ksztalt(zewnetrzny: readonly Punkt2M[], otwor?: readonly Punkt2M[]): Sh
  * Geometrie liczą się raz na `teren` (referencja z `modelSceny(site)`, ADR-025) i są zwalniane.
  */
 function TerenBez({ teren }: { teren: ModelTerenu }) {
-  const geometrie = useMemo(
-    () => ({
-      dzialka: new ShapeGeometry(ksztalt(teren.dzialka)),
-      otoczenie: new ShapeGeometry(ksztalt(teren.otoczenie.zewnatrz, teren.otoczenie.otwor)),
-    }),
-    [teren],
-  );
+  const geometrie = useMemo(() => {
+    const dzialka = new ShapeGeometry(ksztalt(teren.dzialka));
+    const otoczenie = new ShapeGeometry(ksztalt(teren.otoczenie.zewnatrz, teren.otoczenie.otwor));
+    dodajPowierzchnie(dzialka, indeksRodzaju('trawa'));
+    dodajPowierzchnie(otoczenie, indeksRodzaju('trawa'));
+    return { dzialka, otoczenie };
+  }, [teren]);
   useEffect(
     () => () => {
       geometrie.dzialka.dispose();
       geometrie.otoczenie.dispose();
     },
     [geometrie],
+  );
+  const materialy = useMemo(
+    () => ({
+      dzialka: zastosujPowierzchnie(new MeshStandardMaterial({ color: '#8fb56b' })),
+      otoczenie: zastosujPowierzchnie(new MeshStandardMaterial({ color: '#b9c9a3' })),
+    }),
+    [],
+  );
+  useEffect(
+    () => () => {
+      materialy.dzialka.dispose();
+      materialy.otoczenie.dispose();
+    },
+    [materialy],
   );
   return (
     <group name="teren">
@@ -38,17 +55,15 @@ function TerenBez({ teren }: { teren: ModelTerenu }) {
         receiveShadow
         name="dzialka"
         geometry={geometrie.dzialka}
-      >
-        <meshStandardMaterial color="#8fb56b" />
-      </mesh>
+        material={materialy.dzialka}
+      />
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         receiveShadow
         name="otoczenie"
         geometry={geometrie.otoczenie}
-      >
-        <meshStandardMaterial color="#b9c9a3" />
-      </mesh>
+        material={materialy.otoczenie}
+      />
       <Line points={teren.granica} color="#1f2937" lineWidth={2} />
       {teren.bokDrogi && <Line points={teren.bokDrogi} color="#dc2626" lineWidth={4} />}
     </group>

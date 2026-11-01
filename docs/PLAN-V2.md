@@ -41,30 +41,38 @@ Etapy 10, 11, 12, 18 wymagają rzeczy spoza kodu (hosting, klucze, dostęp do us
 
 ---
 
-## Etap 9 — Grafika 3D „premium” (agent: `grafik-3d`)
+## Etap 9 — Grafika 3D „maksimum w przeglądarce” (agent: `grafik-3d`, ADR-038)
 
-- **E9-01 Materiały PBR i tekstury proceduralne** — tynk, cegła, drewno, dachówka, blacha,
-  kostka, trawa (normal/roughness, tekstury generowane lub CC0 z Poly Haven / ambientCG —
-  licencja CC0 zapisana przy pliku), kafelkowanie w metrach, wspólna biblioteka materiałów.
-  _Gotowe, gdy:_ każdy typ obiektu ma materiał PBR; JS startowy 2D bez zmian (tekstury leniwie).
-- **E9-02 Niebo, światło i pora dnia** — niebo fizyczne, słońce wg daty, godziny i położenia
-  działki (cień o 9:00 / 12:00 / 17:00 — przydatne do planowania tarasu i okien), HDRI CC0.
-  _Gotowe, gdy:_ suwak godziny zmienia cień; azymut słońca zgodny z obliczeniem astronomicznym ±1°.
-- **E9-03 Postprocessing z jakością adaptacyjną** — SSAO, tone mapping, antyaliasing, lekki bloom;
-  poziomy jakości z ADR-025 (telefon bez SSAO). _Gotowe, gdy:_ desktop ≥ 60 kl./s na wzorcu,
-  telefon ≥ 30 kl./s (pomiar właściciela), zrzuty porównawcze zielone.
-- **E9-04 Teren i roślinność** — trawa instancjonowana, ścieżki, drzewa niskopoligonowe z LOD,
-  cienie miękkie. _Gotowe, gdy:_ 50 drzew bez spadku poniżej progu kl./s.
-- **E9-05 Tryb prezentacji** — kamera „przelot”, zdjęcie wysokiej rozdzielczości (PNG),
-  porównanie wariantów obok siebie. _Gotowe, gdy:_ eksport PNG 4K z widoku 3D.
-- **E9-06 Eksport do Unreal Engine 5 / Twinmotion / Blendera** — działka, dom, wnętrze i meble
-  do glTF 2.0 (`.glb`, metry, oś Y w górę, materiały PBR, nazwy obiektów = ID z projektu);
-  opcjonalnie USD. Rendery filmowe i przeloty robi się w UE5/Twinmotion. _Gotowe, gdy:_ plik
-  przechodzi glTF Validator bez błędów; wymiary w Blenderze zgodne z projektem ±1 mm.
-- **E9-07 Zdjęcie fotorealistyczne (ray tracing w przeglądarce)** — tryb „zdjęcie”: path
-  tracing kadru z bieżącej kamery (próbki narastające, przerwanie w każdej chwili), zapis PNG;
-  ładowany leniwie, poza budżetem startowym. _Gotowe, gdy:_ render 1920×1080 na wzorcu kończy
-  się w przeglądarce desktop; telefon dostaje komunikat zamiast zawieszenia.
+Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-04 → E9-10 → E9-05 → E9-07 → E9-06.
+
+- **E9-01 Materiały PBR i tekstury proceduralne** — rodzaje powierzchni z parametrami PBR,
+  generator tekstur, mapowanie trójpłaszczyznowe. _Gotowe, gdy:_ każdy typ obiektu ma materiał PBR;
+  JS startowy 2D bez zmian (tekstury leniwie).
+- **E9-08 Renderer WebGPU z rezerwą WebGL2** — `WebGPURenderer`, materiały węzłowe TSL (przeniesienie
+  E9-01), przełącznik renderera w poziomach jakości. _Gotowe, gdy:_ wszystkie e2e zielone na ścieżce
+  WebGL2; scena wygląda jak przed zmianą (zrzut porównawczy); budżet startowy bez zmian.
+- **E9-02 Niebo, słońce i oświetlenie obrazem** — niebo fizyczne, słońce wg daty, godziny i położenia
+  działki, HDRI CC0 + PMREM (odbicia w szybach i metalu), suwak godziny. _Gotowe, gdy:_ azymut i wysokość
+  słońca zgodne z obliczeniem astronomicznym ±1°; cień o 9:00/12:00/17:00 na wzorcu.
+- **E9-09 Tekstury zdjęciowe PBR (KTX2)** — tynk, cegła, drewno, dachówka, blacha, kostka, beton, trawa,
+  kora: albedo/normalna/szorstkość/AO CC0, 1K/2K, cache SW, licencje w `public/tekstury/LICENCJE.md`.
+  _Gotowe, gdy:_ wszystkie powierzchnie z E9-01 mają tekstury zdjęciowe; offline działa (zapas proceduralny).
+- **E9-03 Efekty: GTAO, SSGI, SSR, TRAA, bloom, AgX, cienie kaskadowe** — poziomy Ultra/Wysoka/Średnia/Niska
+  z automatycznym doborem. _Gotowe, gdy:_ desktop ≥ 60 kl./s na „Wysoka”, telefon ≥ 30 kl./s na „Niska”
+  (pomiar właściciela); przełącznik jakości w interfejsie.
+- **E9-04 Roślinność i teren** — modele drzew i krzewów CC0 z LOD i impostorami, ruch na wietrze, trawa
+  źdźbłami blisko kamery, ścieżki i obrzeża. _Gotowe, gdy:_ 50 drzew bez spadku poniżej progu kl./s.
+- **E9-10 Szczegóły architektury** — szyby z odbiciem i przezroczystością, parapety, rynny, kominy, obróbki,
+  faktura dachówki w geometrii (normalna), światła we wnętrzu wieczorem. _Gotowe, gdy:_ dom ze wzorca ma
+  wszystkie elementy; liczba wywołań rysowania w budżecie (test).
+- **E9-05 Tryb prezentacji** — przelot kamery, głębia ostrości, PNG 4K, porównanie wariantów.
+  _Gotowe, gdy:_ eksport PNG 4K z widoku 3D.
+- **E9-07 Zdjęcie fotorealistyczne (path tracing)** — kadr z bieżącej kamery, próbki narastające, zapis
+  PNG; leniwie, poza budżetem startowym. _Gotowe, gdy:_ render 1920×1080 na wzorcu kończy się na desktopie;
+  telefon dostaje komunikat zamiast zawieszenia.
+- **E9-06 Eksport do Unreal Engine 5 / Twinmotion / Blendera** — glTF 2.0 (`.glb`, metry, Y w górę,
+  materiały PBR, nazwy = ID z projektu), opcjonalnie USD. _Gotowe, gdy:_ glTF Validator bez błędów;
+  wymiary w Blenderze zgodne z projektem ±1 mm.
 
 Na później (poza planem, po monetyzacji): Pixel Streaming UE5 jako płatny tryb premium —
 koszt GPU w chmurze na użytkownika, bez offline; decyzja właściciela.
@@ -237,14 +245,15 @@ Nowi (pliki w `.claude/agents/`):
 
 ## Decyzje właściciela (blokują etapy)
 
-| Decyzja / akcja                                                                      | Blokuje                | Rekomendacja     |
-| ------------------------------------------------------------------------------------ | ---------------------- | ---------------- |
-| Backend kont: Supabase (darmowy plan, UE)                                            | 10, 12 (AI), 18, 19-03 | Supabase         |
-| Odblokować domeny GUGiK (`uldk`, `mapy.geoportal.gov.pl`, `integracja.gugik.gov.pl`) | 11, E4 na żywo         | tak              |
-| Klucz API Claude (serwer, limit kosztów)                                             | 12-02                  | po etapie 12-01  |
-| Model biznesowy cen (partnerzy sklepów)                                              | 18-03                  | później          |
-| Konta deweloperskie Google Play / App Store                                          | 20-02                  | na końcu         |
-| Prawnik: regulamin, prywatność, treści z forów                                       | publikację, 19         | przed publikacją |
+| Decyzja / akcja                                                                       | Blokuje                                                              | Rekomendacja     |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------- |
+| Backend kont: Supabase (darmowy plan, UE)                                             | 10, 12 (AI), 18, 19-03                                               | Supabase         |
+| Odblokować domeny GUGiK (`uldk`, `mapy.geoportal.gov.pl`, `integracja.gugik.gov.pl`)  | 11, E4 na żywo                                                       | tak              |
+| Odblokować `ambientcg.com`, `polyhaven.com`, `dl.polyhaven.org` (tekstury i HDRI CC0) | E9-09, HDRI w E9-02 (bez tego: niebo proceduralne jako źródło odbić) | tak              |
+| Klucz API Claude (serwer, limit kosztów)                                              | 12-02                                                                | po etapie 12-01  |
+| Model biznesowy cen (partnerzy sklepów)                                               | 18-03                                                                | później          |
+| Konta deweloperskie Google Play / App Store                                           | 20-02                                                                | na końcu         |
+| Prawnik: regulamin, prywatność, treści z forów                                        | publikację, 19                                                       | przed publikacją |
 
 ## Szacunek
 

@@ -1,5 +1,14 @@
 import type { Punkt } from '@/geometria/odcinki';
-import type { Rgb } from './materialy';
+import { KOLORY_LINIOWE, type Rgb } from './materialy';
+import { powierzchniaKoloru } from './grafika/powierzchnie';
+
+/** Indeks rodzaju powierzchni po składowych koloru (0 — neutralna, gdy kolor spoza `KOLORY`). */
+const POWIERZCHNIA_PO_KOLORZE = new Map<string, number>(
+  (Object.keys(KOLORY_LINIOWE) as (keyof typeof KOLORY_LINIOWE)[]).map((n) => [
+    KOLORY_LINIOWE[n].join(','),
+    powierzchniaKoloru(n),
+  ]),
+);
 
 /**
  * Budowanie siatki trójkątów modelu (ADR-022). Geometrię liczymy w mm w układzie lokalnym
@@ -41,6 +50,8 @@ export interface SiatkaObiektu {
   pozycje: Float32Array;
   /** Liniowe RGB, tyle samo wierzchołków co w `pozycje`. */
   kolory: Float32Array;
+  /** Indeks rodzaju powierzchni (`grafika/powierzchnie`) dla każdego wierzchołka. */
+  powierzchnie: Float32Array;
   czesci: CzescSiatki[];
 }
 
@@ -60,6 +71,7 @@ const skalarny = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export class BudowniczySiatki {
   private readonly pozycje = new Map<NazwaCzesci, number[]>();
   private readonly kolory = new Map<NazwaCzesci, number[]>();
+  private readonly powierzchnie = new Map<NazwaCzesci, number[]>();
 
   constructor(private readonly przeksztalc: Przeksztalcenie) {}
 
@@ -75,15 +87,20 @@ export class BudowniczySiatki {
     const wierzcholki = odwroc ? [a, c, b] : [a, b, c];
     let poz = this.pozycje.get(czesc);
     let kol = this.kolory.get(czesc);
-    if (!poz || !kol) {
+    let pow = this.powierzchnie.get(czesc);
+    if (!poz || !kol || !pow) {
       poz = [];
       kol = [];
+      pow = [];
       this.pozycje.set(czesc, poz);
       this.kolory.set(czesc, kol);
+      this.powierzchnie.set(czesc, pow);
     }
+    const rodzaj = POWIERZCHNIA_PO_KOLORZE.get(kolor.join(',')) ?? 0;
     for (const w of wierzcholki) {
       poz.push(...this.przeksztalc(w));
       kol.push(kolor[0], kolor[1], kolor[2]);
+      pow.push(rodzaj);
     }
   }
 
@@ -104,14 +121,16 @@ export class BudowniczySiatki {
     const wszystkie = this.liczbaTrojkatow() * 9;
     const pozycje = new Float32Array(wszystkie);
     const kolory = new Float32Array(wszystkie);
+    const powierzchnie = new Float32Array(wszystkie / 3);
     let od = 0;
     for (const [nazwa, p] of this.pozycje) {
       czesci.push({ nazwa, od: od / 9, liczba: p.length / 9 });
       pozycje.set(p, od);
       kolory.set(this.kolory.get(nazwa) ?? [], od);
+      powierzchnie.set(this.powierzchnie.get(nazwa) ?? [], od / 3);
       od += p.length;
     }
-    return { pozycje, kolory, czesci };
+    return { pozycje, kolory, powierzchnie, czesci };
   }
 }
 

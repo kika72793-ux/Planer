@@ -13,14 +13,16 @@ export interface PoziomJakosci {
   rozmiarCieni: number | null;
   /** Które obiekty rzucają cień: wszystkie modele, tylko budynki i zadaszenia, albo nikt. */
   rzucaja: 'wszystkie' | 'budynki' | 'nikt';
+  /** Szczegół powierzchni (E9-01): 0 — płaskie kolory, 1 — tekstury + PBR, 2 — dodatkowo normalna. */
+  szczegol: 0 | 1 | 2;
 }
 
 export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
-  { dprMaks: 2, rozmiarCieni: 2048, rzucaja: 'wszystkie' },
-  { dprMaks: 1.5, rozmiarCieni: 1024, rzucaja: 'budynki' },
-  { dprMaks: 1.25, rozmiarCieni: 1024, rzucaja: 'budynki' },
-  { dprMaks: 1, rozmiarCieni: 512, rzucaja: 'budynki' },
-  { dprMaks: 1, rozmiarCieni: null, rzucaja: 'nikt' },
+  { dprMaks: 2, rozmiarCieni: 2048, rzucaja: 'wszystkie', szczegol: 2 },
+  { dprMaks: 1.5, rozmiarCieni: 1024, rzucaja: 'budynki', szczegol: 2 },
+  { dprMaks: 1.25, rozmiarCieni: 1024, rzucaja: 'budynki', szczegol: 1 },
+  { dprMaks: 1, rozmiarCieni: 512, rzucaja: 'budynki', szczegol: 1 },
+  { dprMaks: 1, rozmiarCieni: null, rzucaja: 'nikt', szczegol: 0 },
 ];
 
 export const NAJNIZSZY_POZIOM = POZIOMY_JAKOSCI.length - 1;

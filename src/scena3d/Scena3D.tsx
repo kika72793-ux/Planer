@@ -30,6 +30,7 @@ import {
 import { indeksSpaceru, SterowanieSpaceru, startPieszego, type StanPieszego } from './spacer';
 import { Swiatla } from './Swiatla';
 import { Teren } from './Teren';
+import { Powierzchnie } from './grafika/Powierzchnie';
 import { RozpoznawanieKlikniecia } from './zaznaczanie';
 
 const FOV = 45;
@@ -285,6 +286,7 @@ export default function Scena3D({
             obiekty={projekt.objects}
             site={projekt.site}
           />
+          <Powierzchnie poziom={poziom} />
           <Teren teren={model.teren} />
           <Modele
             obiekty={projekt.objects}

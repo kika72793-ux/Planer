@@ -203,3 +203,19 @@ sceny (`SterowanieSpaceru`), nie projektu, historii ani `localStorage`.
   `punktEkranu(id)` (środek górnej ściany w px strony albo `null`).
 
 Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
+
+## Materiały PBR i tekstury proceduralne (E9-01)
+
+- `grafika/powierzchnie.ts` (czysty): rodzaje powierzchni (tynk, cegła, drewno, dachówka, blacha,
+  kostka, beton, trawa, szkło, metal; 0 = neutralna) z roughness, metalness, skalą kafelka w m i
+  siłą normalnej; `POWIERZCHNIA_KOLORU` mapuje każdą nazwę z `KOLORY` na rodzaj.
+- `BudowniczySiatki` wpisuje w wierzchołek atrybut `powierzchnia` (indeks rodzaju) na podstawie
+  koloru — bez UV, bez zmian w budowniczych modeli.
+- `grafika/tekstury.ts` (czysty, deterministyczny): jedna `DataArrayTexture` 256×256×rodzaje,
+  RGBA = szczegół, szorstkość, gradient normalnej (x, y). Bez plików, więc bez licencji.
+- `grafika/materialPowierzchni.ts`: `onBeforeCompile` — mapowanie trójpłaszczyznowe po
+  współrzędnych świata (m ÷ skala rodzaju); kolor wierzchołka zostaje barwą (zaznaczanie,
+  instancje bez zmian). Uniform `uSzczegol` (0/1/2) przełącza bez rekompilacji; 0 = dawny wygląd.
+- Jakość: `PoziomJakosci.szczegol` (2,2,1,1,0). Teksturę tworzy `grafika/Powierzchnie.tsx` dopiero
+  w chunku `Scena3D` przy pierwszym szczególe > 0 (JS startowy 2D bez zmian) i zwalnia przy wyjściu.
+- Brak `src/wspolne/flagi.ts` w repozytorium — wyłączenie = poziom `szczegol: 0`.

@@ -1803,3 +1803,27 @@ Po recenzji E5-03: precache z `cache: 'reload'` (bez starego `index.html` z cach
   z ogólnym komunikatem; token i treść błędu nie wychodzą. Wysłanie formularza jest świadomą zgodą (RODO);
   formularz prosi, by nie wpisywać danych osobowych. Label `przepisy` musi istnieć w repo (inaczej GitHub utworzy ją sam).
 - **Prywatność:** `/prywatnosc/` opisuje analitykę i zgłoszenia; nazwa dostawcy magazynu do uzupełnienia przez prawnika.
+
+## ADR-038 Grafika „maksimum w przeglądarce”: WebGPU z rezerwą WebGL2 (etap 9)
+
+- **Cel właściciela:** najlepszy wygląd możliwy w przeglądarce, ale nadal płynnie na telefonie.
+- **Renderer:** `WebGPURenderer` z three.js (0.186, już w zależnościach) z automatycznym zapasowym
+  backendem WebGL2. Materiały jako węzły TSL (`MeshStandardNodeMaterial`/`MeshPhysicalNodeMaterial`),
+  bo `onBeforeCompile` nie działa w rendererze węzłowym — mapowanie trójpłaszczyznowe z E9-01 przechodzi
+  na `triplanarTexture` TSL; dane powierzchni i generator tekstur z E9-01 zostają.
+- **Efekty (dodatki three `tsl/display`):** GTAO (cienie kontaktowe), SSGI (światło odbite) i SSR (odbicia
+  w szybach i mokrej kostce) tylko na poziomie „Ultra”; TRAA/SMAA, bloom, tone mapping AgX, głębia ostrości
+  w trybie prezentacji. Cienie kaskadowe (CSM) z miękkimi krawędziami. Oświetlenie obrazem (HDRI CC0 z Poly
+  Haven, PMREM) + niebo fizyczne ze słońcem wg daty/godziny/położenia.
+- **Tekstury:** zdjęciowe PBR CC0 (ambientCG/Poly Haven: albedo, normalna, szorstkość, AO) w KTX2 (Basis),
+  1K na telefon / 2K na desktop, ładowane leniwie i cache'owane przez service worker; generator proceduralny
+  z E9-01 jest zapasem (offline, poziom niski). Licencja i źródło każdego pliku w `public/tekstury/LICENCJE.md`.
+- **Poziomy jakości:** Ultra (WebGPU, desktop) → Wysoka → Średnia → Niska (telefon: bez SSGI/SSR/GTAO,
+  cienie 1 kaskada, tekstury 1K) z automatycznym doborem po krótkim pomiarze i ręcznym przełącznikiem.
+- **Granice:** budżet JS startowego 2D (520 kB) bez zmian — wszystko w leniwym kawałku 3D. Zdjęcia
+  „jak z renderu” (path tracing, E9-07) osobnym, leniwym rendererem WebGL. Unreal Engine 5 tylko przez eksport
+  glTF (E9-06); Pixel Streaming — nie teraz (koszt GPU na użytkownika, brak offline).
+- **Wycofanie:** przełącznik renderera (`webgpu` | `webgl`) w poziomach jakości; poziom „Niska” = ścieżka WebGL2
+  bez efektów; zmiana w jednym commicie na zadanie → `git revert`.
+- **Ryzyka:** API TSL młode (zmiany między wersjami three) — wersja three przypięta, aktualizacje osobnym zadaniem;
+  e2e na SwiftShader testuje tylko backend WebGL2 — WebGPU sprawdza właściciel na swoim sprzęcie.
