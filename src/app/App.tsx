@@ -976,8 +976,24 @@ export function App({
         <StatusZapisu status={statusAutozapisu} />
         <StanSieci />
         <span className="text-stone-500">
-          Narzędzie poglądowe — wiążące są projekt, MPZP/WZ i decyzje urzędu.
+          Narzędzie poglądowe
+          {/* Na wąskim ekranie skrót (pełne zastrzeżenie — „O Planerze”), żeby stopka miała
+              jeden wiersz i nie zabierała wysokości rzutowi. */}
+          <span className="hidden sm:inline"> — wiążące są projekt, MPZP/WZ i decyzje urzędu</span>.
         </span>
+        <nav aria-label="Informacje" className="flex gap-3">
+          <a className="text-green-800 underline" href="/o-planerze/">
+            O Planerze
+          </a>
+          {/* Na wąskim ekranie tylko „O Planerze” (stamtąd prowadzą linki do prywatności
+              i regulaminu) — stopka w jednym wierszu nie zabiera miejsca rzutowi. */}
+          <a className="hidden text-green-800 underline sm:inline" href="/prywatnosc/">
+            Prywatność
+          </a>
+          <a className="hidden text-green-800 underline sm:inline" href="/regulamin/">
+            Regulamin
+          </a>
+        </nav>
       </footer>
     </div>
   );

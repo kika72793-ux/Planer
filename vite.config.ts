@@ -2,7 +2,8 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { ADRES_DOMYSLNY, STRONY, metaTagi, robots, sitemap, stronaHtml } from './strony.js';
 import { listaPrecache, wersjaPrecache } from './sw/logika.js';
 
 /** Service worker (E5-03, ADR-035): dist/sw.js = sw/logika.js + sw/sw.js z listą precache z paczki. */
@@ -29,8 +30,43 @@ function serviceWorker(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), serviceWorker()],
+/** Strona produktu i SEO (E5-04, ADR-036): strony statyczne, robots.txt, sitemap.xml, meta w index.html. */
+function stronyProduktu(adres: string): Plugin {
+  return {
+    name: 'planer-strony',
+    transformIndexHtml(html) {
+      const meta = metaTagi(adres, {
+        tytul: 'Planer Działki',
+        opis: 'Planer Działki — zaplanuj zabudowę działki z dokładnością do centymetra.',
+        sciezka: '/',
+      });
+      return html.replace(/<meta\s+name="description"[\s\S]*?\/>/, meta);
+    },
+    generateBundle() {
+      const pliki: Record<string, string> = {
+        'robots.txt': robots(adres),
+        'sitemap.xml': sitemap(adres),
+      };
+      for (const s of STRONY) pliki[`${s.sciezka.slice(1)}index.html`] = stronaHtml(adres, s);
+      for (const [fileName, source] of Object.entries(pliki)) {
+        this.emitFile({ type: 'asset', fileName, source });
+      }
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    serviceWorker(),
+    stronyProduktu(
+      (loadEnv(mode, process.cwd(), 'VITE_').VITE_ADRES_STRONY ?? ADRES_DOMYSLNY).replace(
+        /\/$/,
+        '',
+      ),
+    ),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -41,4 +77,4 @@ export default defineConfig({
   build: {
     sourcemap: true,
   },
-});
+}));

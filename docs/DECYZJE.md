@@ -1765,3 +1765,17 @@ Opcja „Dołącz raport zgodności” w panelu eksportu, domyślnie włączona.
   i maskowalna 512, bez narzędzi zewnętrznych).
 
 Po recenzji E5-03: precache z `cache: 'reload'` (bez starego `index.html` z cache HTTP); przycisk „odśwież” przeładowuje od razu, gdy nowa wersja jest już aktywna (inna karta); zapis runtime cache przez `waitUntil`. Po każdym wdrożeniu `activate` usuwa runtime cache, więc 3D i PDF offline działają znów dopiero po ponownym użyciu z siecią.
+
+## ADR-036 Strona produktu i SEO (E5-04)
+
+- **Bez przenoszenia aplikacji:** aplikacja zostaje pod `/` (przeniesienie zmieniłoby ścieżki, service worker i
+  wszystkie e2e). Strony `/o-planerze/`, `/prywatnosc/`, `/regulamin/` to statyczny HTML bez Reacta, 0 kB w
+  JS startowym; treść i szablon w `strony.ts`, emitowane przez wtyczkę `planer-strony` w `vite.config.ts`.
+- **Domena:** `VITE_ADRES_STRONY` (domyślnie placeholder `https://planer-dzialki.example`; brak publikacji).
+  Z niej canonical, Open Graph, `sitemap.xml` i `robots.txt` (generowane w buildzie). Przed publikacją ustawić zmienną.
+- **Metadane aplikacji:** `index.html` dostaje canonical i Open Graph z tej samej wtyczki (`transformIndexHtml`).
+  Stopka aplikacji linkuje do trzech stron (`nav` „Informacje”).
+- **Polityka i regulamin to SZKIELETY** z ostrzeżeniem „wymaga weryfikacji przez prawnika przed publikacją” i
+  polami `[do uzupełnienia]`; nie zawierają danych firmy ani podstaw prawnych. Do uzupełnienia po E5-05.
+- **Lighthouse** (lokalnie, build produkcyjny, `lighthouse` uruchamiany jednorazowo — nie jest zależnością projektu): SEO i dostępność 100 dla
+  `/` i trzech stron. Uwaga: offline SW zwróci powłokę aplikacji także dla tych stron (nawigacja sieć-pierwsza).
