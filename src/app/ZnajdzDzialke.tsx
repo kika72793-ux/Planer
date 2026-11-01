@@ -14,6 +14,7 @@ import {
   type BledyFormularza,
 } from '@/uslugi/uldkWalidacja';
 import { formatujPole } from '@/wspolne/jednostki';
+import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { utworzMigawke } from '@/zapis/autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
@@ -134,6 +135,7 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
     if (!wynik.ok) return ustawBlad({ komunikat: opisBledu(wynik.blad) });
     ustawPodglad(null);
     ustawZaimportowano(true);
+    wyslijZdarzenie('import-uldk');
   };
 
   const pole = (

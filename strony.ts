@@ -48,7 +48,8 @@ ${SZABLON_PRAWNY}
 <ul>
 <li><strong>Projekt</strong> jest zapisywany lokalnie w przeglądarce (IndexedDB) i nie jest wysyłany na nasz serwer.</li>
 <li><strong>Wyszukiwanie działki</strong>: zapytania o granicę (np. identyfikator działki) trafiają do ULDK przez nasz serwer. [do uzupełnienia: czy i jak długo przechowujemy logi]</li>
-<li><strong>Analityka bez śledzenia</strong>: [do uzupełnienia po wdrożeniu E5-05 — zakres, brak identyfikatorów użytkownika]</li>
+<li><strong>Analityka bez śledzenia</strong>: zliczamy wyłącznie, ile razy wystąpiło zdarzenie — utworzenie nowego projektu, import granicy z ULDK, eksport PDF. Zapisujemy sam dzienny licznik danego rodzaju zdarzenia. Nie stosujemy ciasteczek, identyfikatorów użytkownika ani odcisku przeglądarki, nie zapisujemy adresu IP ani treści projektu; z liczników nie da się ustalić, kim jest użytkownik. Liczniki wygasają po 40 dniach. [do uzupełnienia: nazwa dostawcy magazynu liczników i lokalizacja danych]</li>
+<li><strong>Zgłoszenie błędu w przepisie</strong>: dane wysyłamy tylko po kliknięciu „Wyślij zgłoszenie”. Trafia do nas wpisany przez Ciebie opis, numer reguły i wersja zestawu przepisów, jako zgłoszenie (issue) w naszym repozytorium. Projekt nie jest wysyłany. Prosimy nie wpisywać w opisie danych osobowych.</li>
 </ul>
 <h2>Prawa użytkownika (RODO)</h2>
 <p>Przysługuje Ci prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia, sprzeciwu oraz skargi do organu nadzorczego. [do uzupełnienia: podstawy prawne przetwarzania, okresy przechowywania, odbiorcy danych]</p>

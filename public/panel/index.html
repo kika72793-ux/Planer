@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Panel statystyk — Planer Działki</title>
+    <style>
+      body {
+        margin: 0 auto;
+        max-width: 46rem;
+        padding: 1rem;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        color: #1c1917;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #d6d3d1;
+        padding: 0.25rem 0.5rem;
+        text-align: left;
+      }
+      td.n,
+      th.n {
+        text-align: right;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 0.4rem 0.6rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Panel statystyk</h1>
+      <p>
+        Liczby zdarzeń z ostatnich 30 dni (bez śledzenia użytkowników). Token nie jest zapisywany w
+        przeglądarce.
+      </p>
+      <form id="formularz">
+        <label for="token">Token panelu</label>
+        <input id="token" type="password" autocomplete="off" required />
+        <button type="submit">Pokaż</button>
+      </form>
+      <p id="stan" role="status"></p>
+      <table id="tabela" hidden>
+        <caption>
+          Sumy z 30 dni
+        </caption>
+        <thead>
+          <tr>
+            <th>Zdarzenie</th>
+            <th class="n">Liczba</th>
+          </tr>
+        </thead>
+        <tbody id="sumy"></tbody>
+      </table>
+      <table id="szereg" hidden>
+        <caption>
+          Liczby dzienne (UTC)
+        </caption>
+        <thead>
+          <tr>
+            <th>Dzień</th>
+            <th class="n">Nowe projekty</th>
+            <th class="n">Importy ULDK</th>
+            <th class="n">Eksporty PDF</th>
+          </tr>
+        </thead>
+        <tbody id="dni"></tbody>
+      </table>
+    </main>
+    <script>
+      const NAZWY = {
+        'projekt-nowy': 'Nowe projekty',
+        'import-uldk': 'Importy ULDK',
+        'eksport-pdf': 'Eksporty PDF',
+      };
+      const $ = (id) => document.getElementById(id);
+      const komorka = (tekst, klasa) => {
+        const td = document.createElement('td');
+        td.textContent = String(tekst);
+        if (klasa) td.className = klasa;
+        return td;
+      };
+      $('formularz').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('stan').textContent = 'Ładowanie…';
+        try {
+          const r = await fetch('/api/statystyki', {
+            headers: { Authorization: 'Bearer ' + $('token').value },
+            credentials: 'omit',
+          });
+          if (r.status === 401) {
+            $('stan').textContent = 'Niepoprawny token.';
+            return;
+          }
+          if (!r.ok) {
+            $('stan').textContent = 'Statystyki są chwilowo niedostępne.';
+            return;
+          }
+          const d = await r.json();
+          $('sumy').replaceChildren(
+            ...Object.keys(NAZWY).map((k) => {
+              const tr = document.createElement('tr');
+              tr.append(komorka(NAZWY[k]), komorka(d.sumy[k], 'n'));
+              return tr;
+            }),
+          );
+          $('dni').replaceChildren(
+            ...d.szereg.map((w) => {
+              const tr = document.createElement('tr');
+              tr.append(komorka(w.dzien), ...Object.keys(NAZWY).map((k) => komorka(w[k], 'n')));
+              return tr;
+            }),
+          );
+          $('tabela').hidden = false;
+          $('szereg').hidden = false;
+          $('stan').textContent = 'Dane z ostatnich ' + d.dni + ' dni.';
+        } catch {
+          $('stan').textContent = 'Nie udało się połączyć z serwerem.';
+        }
+      });
+    </script>
+  </body>
+</html>

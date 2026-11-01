@@ -1,5 +1,6 @@
 import { projektDemo } from '@/projekt/demo';
 import type { Projekt } from '@/projekt/schemat';
+import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { wczytajBiezacy } from '@/zapis/autozapis';
 
 export interface Start {
@@ -27,6 +28,8 @@ export async function projektStartowy(): Promise<Start> {
     };
   }
   const { wczytany, znacznik, komunikat } = autozapis.wartosc;
+  // „Nowy projekt” = start bez zapisanego projektu (nie wysyłamy nic poza rodzajem zdarzenia).
+  if (!wczytany) wyslijZdarzenie('projekt-nowy');
   return {
     projekt: wczytany?.projekt ?? projektDemo(),
     komunikat,

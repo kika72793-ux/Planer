@@ -10,6 +10,7 @@ import {
 } from '@/widok2d/eksportPdf';
 import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?url';
 import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
+import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { dzisiaj } from './dzien';
 import { listaKontrolna, zestawAplikacji, zestawProcedur } from './zestawAplikacji';
 
@@ -95,6 +96,7 @@ export function PanelEksportuPdf({
       a.download = opis.nazwaPliku;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      wyslijZdarzenie('eksport-pdf');
       ustawStan({
         blad: false,
         tekst: `Zapisano ${opis.nazwaPliku}. Drukuj w 100%, bez dopasowania do strony.`,

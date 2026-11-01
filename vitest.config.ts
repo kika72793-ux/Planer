@@ -21,6 +21,8 @@ export default defineConfig({
       thresholds: {
         // Proxy ULDK (E4-01, ADR-027).
         'api/_uldk/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        // Analityka i zgłoszenia (E5-05, ADR-037).
+        'api/_analityka/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/wspolne/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'src/geometria/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/projekt/**': { lines: 95, functions: 95, branches: 90, statements: 95 },

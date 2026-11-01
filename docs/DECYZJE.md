@@ -1779,3 +1779,27 @@ Po recenzji E5-03: precache z `cache: 'reload'` (bez starego `index.html` z cach
   polami `[do uzupełnienia]`; nie zawierają danych firmy ani podstaw prawnych. Do uzupełnienia po E5-05.
 - **Lighthouse** (lokalnie, build produkcyjny, `lighthouse` uruchamiany jednorazowo — nie jest zależnością projektu): SEO i dostępność 100 dla
   `/` i trzech stron. Uwaga: offline SW zwróci powłokę aplikacji także dla tych stron (nawigacja sieć-pierwsza).
+
+## ADR-037 Analityka bez śledzenia i zgłoszenia błędów (E5-05)
+
+- **Zdarzenia:** `POST /api/zdarzenie {rodzaj: projekt-nowy|import-uldk|eksport-pdf}` zwiększa dzienny licznik
+  (klucz = rodzaj + dzień UTC). Brak identyfikatorów, IP, ciasteczek i pamięci lokalnej; IP służy tylko do
+  limitu zapytań w pamięci instancji (jak ULDK). „Nowy projekt” = start bez zapisanego projektu (brak przycisku „Nowy”).
+- **Magazyn:** interfejs `MagazynLicznikow`; w testach w pamięci, produkcyjnie **Upstash Redis REST**
+  (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`; `INCR`+`EXPIRE` 40 dni, odczyt `MGET`), na wstrzykiwanym
+  `fetch`, bez nowych zależności. Bez zmiennych funkcje odpowiadają 503, a klient milczy.
+- **Klient:** `src/uslugi/analityka.ts`, `fetch` z `keepalive`, ciche błędy. Aktywny tylko w buildzie produkcyjnym;
+  w dev i e2e wyłączony, test e2e włącza `window.__PLANER_ANALITYKA__ = true`.
+- **Statystyki:** `GET /api/statystyki` (sumy i szereg z 30 dni, dziś + 29 wstecz, UTC), nagłówek
+  `Authorization: Bearer $PLANER_PANEL_TOKEN`, porównanie stałoczasowe, limit zapytań. Panel: statyczne
+  `/panel/` (`public/panel/`, noindex, bez Reacta), token wpisywany ręcznie, nigdzie nie zapisywany.
+  **Ryzyka:** jeden wspólny token (wyciek = odczyt liczników, nie danych osobowych — ich nie ma); limit
+  miękki (per instancja), więc zgadywanie tokenu jest spowolnione, nie wykluczone — token ≥ 32 losowe znaki,
+  rotacja przez zmianę zmiennej. Zliczanie nie jest odporne na fałszowanie (każdy może wysłać POST): liczby orientacyjne.
+- **Zgłoszenia:** `POST /api/zgloszenie {regulaId?, zestaw{id,wersja}, opis 10–2000, www}` tworzy issue
+  z etykietą `przepisy` (`GITHUB_TOKEN` z prawem „Issues: write” do jednego repo, `GITHUB_REPO=owner/repo`).
+  Opis trafia do bloku kodu (bez linków, `@` i `#n`); projektu nie wysyłamy. Ochrona: limit 5/h na adres i 60/h
+  globalnie (miękkie), honeypot `www` (bot dostaje „ok”), limit rozmiaru ciała 8 kB. Błędy GitHuba → 502
+  z ogólnym komunikatem; token i treść błędu nie wychodzą. Wysłanie formularza jest świadomą zgodą (RODO);
+  formularz prosi, by nie wpisywać danych osobowych. Label `przepisy` musi istnieć w repo (inaczej GitHub utworzy ją sam).
+- **Prywatność:** `/prywatnosc/` opisuje analitykę i zgłoszenia; nazwa dostawcy magazynu do uzupełnienia przez prawnika.

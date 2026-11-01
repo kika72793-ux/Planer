@@ -1,4 +1,5 @@
-import { memo, useSyncExternalStore } from 'react';
+import { memo, useState, useSyncExternalStore } from 'react';
+import { ZglosBlad } from './ZglosBlad';
 import type { MagazynOceny } from './ocenaNaZywo';
 import type { OcenaProjektu } from '@/reguly/ocena';
 import { komunikatWyniku, NAZWA_STATUSU } from '@/widok2d/zgodnosc';
@@ -28,6 +29,8 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
   magazyn: MagazynOceny;
 }) {
   const zywa = useSyncExternalStore(magazyn.subskrybuj, magazyn.pobierz);
+  /** Otwarty formularz zgłoszenia: reguła (albo brak = ogólnie). */
+  const [zgloszenie, ustawZgloszenie] = useState<{ regulaId?: string } | null>(null);
   const ocena = zywa ?? zatwierdzona;
   const { zestaw } = ocena;
   const licz = (o: OcenaProjektu, st: string) => o.wyniki.filter((w) => w.status === st).length;
@@ -77,6 +80,14 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
                     {w.podstawa.cytat}
                   </blockquote>
                 </details>
+                <button
+                  type="button"
+                  className="mt-1 text-xs text-stone-700 underline"
+                  aria-label={`Zgłoś błąd w przepisie: ${w.regulaId}`}
+                  onClick={() => ustawZgloszenie({ regulaId: w.regulaId })}
+                >
+                  Zgłoś błąd w przepisie
+                </button>
               </li>
             ))}
           </ul>
@@ -89,6 +100,22 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
       <p className="mt-1 text-xs font-medium text-stone-700" data-testid="zastrzezenie">
         {ZASTRZEZENIE}
       </p>
+      {zgloszenie ? (
+        <ZglosBlad
+          key={zgloszenie.regulaId ?? 'ogolnie'}
+          regulaId={zgloszenie.regulaId}
+          zestaw={{ id: zestaw.id, wersja: zestaw.wersja }}
+          naZamknij={() => ustawZgloszenie(null)}
+        />
+      ) : (
+        <button
+          type="button"
+          className="mt-2 text-xs text-stone-700 underline"
+          onClick={() => ustawZgloszenie({})}
+        >
+          Zgłoś błąd w przepisie
+        </button>
+      )}
     </section>
   );
 });
