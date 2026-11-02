@@ -5,6 +5,7 @@ import {
   czyRendererProgramowy,
   dprPoziomu,
   blokadaPowrotuMs,
+  bezOdbic,
   efektyPoziomu,
   cienieOgraniczone,
   kaskadyPoziomu,
@@ -121,6 +122,20 @@ describe('efekty obrazu (E9-03)', () => {
       ['brak', false, 'msaa'],
     ]);
   });
+  it('SSR i SSGI (E9-03d, ADR-038): tylko na poziomie Ultra', () => {
+    expect(POZIOMY_JAKOSCI.map((p) => [p.ssr, p.ssgi])).toEqual([
+      [true, true],
+      [false, false],
+      [false, false],
+      [false, false],
+      [false, false],
+    ]);
+  });
+  it('SSGI daje okluzję, więc poziom z SSGI ma też AO (zastępuje GTAO, nie dubluje go)', () => {
+    for (const p of POZIOMY_JAKOSCI) {
+      if (p.ssgi) expect(p.ao).not.toBe('brak');
+    }
+  });
   it('każdy poziom ma nie więcej efektów niż poprzedni (adaptacja w dół tylko je zdejmuje)', () => {
     const ranga = { brak: 0, polowa: 1, pelna: 2 } as const;
     for (let p = 1; p <= NAJNIZSZY_POZIOM; p++) {
@@ -130,6 +145,8 @@ describe('efekty obrazu (E9-03)', () => {
       expect(Number(nizszy.bloom), `bloom na poziomie ${p}`).toBeLessThanOrEqual(
         Number(wyzszy.bloom),
       );
+      expect(Number(nizszy.ssr), `SSR na poziomie ${p}`).toBeLessThanOrEqual(Number(wyzszy.ssr));
+      expect(Number(nizszy.ssgi), `SSGI na poziomie ${p}`).toBeLessThanOrEqual(Number(wyzszy.ssgi));
     }
   });
   it('komputer: łańcuch na poziomach 0–1, bez niego na 2–4 (bezpośredni render, MSAA)', () => {
@@ -144,12 +161,16 @@ describe('efekty obrazu (E9-03)', () => {
       ao: 'pelna',
       bloom: true,
       aa: 'smaa',
+      ssr: true,
+      ssgi: true,
       lancuch: true,
     });
     expect(efektyPoziomu(1, false)).toEqual({
       ao: 'polowa',
       bloom: false,
       aa: 'fxaa',
+      ssr: false,
+      ssgi: false,
       lancuch: true,
     });
     for (const p of [2, 3, 4]) {
@@ -157,16 +178,20 @@ describe('efekty obrazu (E9-03)', () => {
         ao: 'brak',
         bloom: false,
         aa: 'msaa',
+        ssr: false,
+        ssgi: false,
         lancuch: false,
       });
     }
   });
-  it('urządzenie ograniczone (telefon, render programowy): nigdy AO, bloomu ani łańcucha', () => {
+  it('urządzenie ograniczone (telefon, render programowy): nigdy AO, bloomu, SSR, SSGI ani łańcucha', () => {
     for (let p = 0; p <= NAJNIZSZY_POZIOM; p++) {
       expect(efektyPoziomu(p, true), `poziom ${p}`).toEqual({
         ao: 'brak',
         bloom: false,
         aa: 'msaa',
+        ssr: false,
+        ssgi: false,
         lancuch: false,
       });
     }
@@ -175,14 +200,30 @@ describe('efekty obrazu (E9-03)', () => {
     expect(poziomJakosci(start).ao).not.toBe('brak');
     expect(efektyPoziomu(start, true).ao).toBe('brak');
   });
-  it('spójność: łańcuch ⇔ AO lub bloom; antyaliasing sprzętowy dokładnie wtedy, gdy łańcucha nie ma', () => {
+  it('spójność: łańcuch ⇔ AO, bloom, SSR lub SSGI; antyaliasing sprzętowy dokładnie wtedy, gdy łańcucha nie ma', () => {
     for (const ograniczone of [false, true]) {
       for (let p = -1; p <= NAJNIZSZY_POZIOM + 1; p++) {
         const e = efektyPoziomu(p, ograniczone);
-        expect(e.lancuch).toBe(e.ao !== 'brak' || e.bloom);
+        expect(e.lancuch).toBe(e.ao !== 'brak' || e.bloom || e.ssr || e.ssgi);
         expect(e.aa === 'msaa').toBe(!e.lancuch);
+        if (e.ssgi) expect(e.ao).not.toBe('brak');
       }
     }
+  });
+  it('bez odbić (awaria łańcucha z SSR / SSGI): te same AO, bloom i antyaliasing, bez SSR i SSGI', () => {
+    expect(bezOdbic(efektyPoziomu(0, false))).toEqual({
+      ao: 'pelna',
+      bloom: true,
+      aa: 'smaa',
+      ssr: false,
+      ssgi: false,
+      lancuch: true,
+    });
+    // Poziom 1 nie ma odbić — nic się nie zmienia; bez AO i bloomu łańcucha nie ma (MSAA wprost).
+    expect(bezOdbic(efektyPoziomu(1, false))).toEqual(efektyPoziomu(1, false));
+    expect(
+      bezOdbic({ ao: 'brak', bloom: false, aa: 'smaa', ssr: true, ssgi: true, lancuch: true }),
+    ).toEqual({ ao: 'brak', bloom: false, aa: 'msaa', ssr: false, ssgi: false, lancuch: false });
   });
   it('poziom spoza zakresu i ułamek → jak najbliższy dozwolony', () => {
     expect(efektyPoziomu(-2, false)).toEqual(efektyPoziomu(0, false));

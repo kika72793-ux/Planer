@@ -32,6 +32,17 @@ export interface PoziomJakosci {
    */
   aa: Antyaliasing;
   /**
+   * Odbicia w ekranie SSR (E9-03d, ADR-038): szyby i metal (powierzchnie o niskiej szorstkości)
+   * odbijają to, co widać na ekranie. Tylko Ultra; wymaga łańcucha efektów i przebiegu sceny z MRT.
+   */
+  ssr: boolean;
+  /**
+   * Światło odbite SSGI (E9-03d, ADR-038): kolor sąsiednich powierzchni „przecieka” na oświetlone
+   * miejsca. Daje też okluzję otoczenia, więc zastępuje wtedy GTAO (`ao` nadal oznacza „AO włączone”).
+   * Tylko Ultra; wymaga łańcucha efektów i przebiegu sceny z MRT.
+   */
+  ssgi: boolean;
+  /**
    * Cienie kaskadowe (E9-03c): łączna liczba kaskad — 1 to pojedyncza mapa całej działki, 2 i 3
    * dokładają okna bliskie wokół kamery (ostre blisko, szersze daleko). Bez cieni
    * (`rozmiarCieni: null`) pole nic nie znaczy; na urządzeniu ograniczonym patrz `kaskadyPoziomu`.
@@ -55,6 +66,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'pelna',
     bloom: true,
     aa: 'smaa',
+    ssr: true,
+    ssgi: true,
     kaskady: 3,
     miekkie: true,
   },
@@ -68,6 +81,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'polowa',
     bloom: false,
     aa: 'fxaa',
+    ssr: false,
+    ssgi: false,
     kaskady: 2,
     miekkie: true,
   },
@@ -81,6 +96,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'brak',
     bloom: false,
     aa: 'msaa',
+    ssr: false,
+    ssgi: false,
     kaskady: 1,
     miekkie: true,
   },
@@ -94,6 +111,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'brak',
     bloom: false,
     aa: 'msaa',
+    ssr: false,
+    ssgi: false,
     kaskady: 1,
     miekkie: false,
   },
@@ -107,6 +126,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'brak',
     bloom: false,
     aa: 'msaa',
+    ssr: false,
+    ssgi: false,
     kaskady: 1,
     miekkie: false,
   },
@@ -178,10 +199,14 @@ export interface EfektyPoziomu {
   ao: Okluzja;
   bloom: boolean;
   aa: Antyaliasing;
+  /** Odbicia w ekranie (E9-03d): tylko w łańcuchu, razem z przebiegiem sceny z MRT. */
+  ssr: boolean;
+  /** Światło odbite SSGI (E9-03d); zastępuje GTAO jako źródło okluzji. */
+  ssgi: boolean;
   /**
    * Czy scena idzie przez łańcuch efektów (render do bufora + przebiegi pełnoekranowe). `false` —
-   * renderer rysuje wprost (MSAA); tak jest na poziomach bez AO i bloomu oraz na urządzeniach
-   * ograniczonych.
+   * renderer rysuje wprost (MSAA); tak jest na poziomach bez AO, bloomu, SSR i SSGI oraz na
+   * urządzeniach ograniczonych.
    */
   lancuch: boolean;
 }
@@ -189,16 +214,28 @@ export interface EfektyPoziomu {
 /**
  * Efekty poziomu. Urządzenie ograniczone (`ograniczone`: telefon i tablet — wskaźnik dotykowy,
  * ADR-025 — albo renderowanie programowe, patrz `czyRendererProgramowy`) nigdy nie dostaje
- * łańcucha: bez AO i bloomu, sprzętowy MSAA; poziom startowy telefonu (1) ma w tabeli AO, ale nie
- * dla niego. Łańcuch istnieje tylko wtedy, gdy jest AO albo bloom (sam antyaliasing nie uzasadnia
- * bufora pośredniego, bo MSAA rysuje wprost); wtedy `aa` pochodzi z tabeli, inaczej to `msaa`.
+ * łańcucha: bez AO, bloomu, SSR i SSGI, sprzętowy MSAA; poziom startowy telefonu (1) ma w tabeli AO,
+ * ale nie dla niego. Łańcuch istnieje tylko wtedy, gdy jest AO, bloom, SSR albo SSGI (sam
+ * antyaliasing nie uzasadnia bufora pośredniego, bo MSAA rysuje wprost); wtedy `aa` pochodzi z
+ * tabeli, inaczej to `msaa`. SSR i SSGI wymagają łańcucha (przebieg sceny z MRT), nawet bez AO.
  */
 export function efektyPoziomu(numer: number, ograniczone: boolean): EfektyPoziomu {
-  const { ao, bloom, aa } = poziomJakosci(numer);
-  if (ograniczone || (ao === 'brak' && !bloom)) {
-    return { ao: 'brak', bloom: false, aa: 'msaa', lancuch: false };
+  const { ao, bloom, aa, ssr, ssgi } = poziomJakosci(numer);
+  if (ograniczone || (ao === 'brak' && !bloom && !ssr && !ssgi)) {
+    return { ao: 'brak', bloom: false, aa: 'msaa', ssr: false, ssgi: false, lancuch: false };
   }
-  return { ao, bloom, aa, lancuch: true };
+  return { ao, bloom, aa, ssr, ssgi, lancuch: true };
+}
+
+/**
+ * Te same efekty bez SSR i SSGI (E9-03d): wracamy do nich, gdy łańcuch z odbiciami przestał rysować.
+ * Okluzja wraca do GTAO (`ao` zostaje); bez AO i bloomu łańcucha już nie ma (MSAA, rysowanie wprost).
+ */
+export function bezOdbic(efekty: EfektyPoziomu): EfektyPoziomu {
+  if (efekty.ao === 'brak' && !efekty.bloom) {
+    return { ao: 'brak', bloom: false, aa: 'msaa', ssr: false, ssgi: false, lancuch: false };
+  }
+  return { ...efekty, ssr: false, ssgi: false };
 }
 
 /** Fragment `WebGL2RenderingContext`, którego używa `opisGpu` (bez typów DOM — warstwa czysta). */

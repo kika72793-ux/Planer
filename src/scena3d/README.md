@@ -271,7 +271,7 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   zostaje (klatka tylko po `invalidate()`); subskrypcje o priorytecie 0 (adaptacja, hak, spacer)
   wykonują się wcześniej. Moduł `lancuch` ładuje się dynamicznie (osobny kawałek ~69 kB, ok. 41 kB gzip) dopiero przy
   pierwszym poziomie z łańcuchem — telefon go nie pobiera, JS startowy 2D bez zmian.
-- **Tabela** (`PoziomJakosci.ao | bloom | aa`): 0 — AO pełne + bloom + SMAA; 1 — AO w połowie rozdzielczości
+- **Tabela** (`PoziomJakosci.ao | bloom | aa`; SSR i SSGI poziomu 0 — część d, niżej): 0 — AO pełne + bloom + SMAA; 1 — AO w połowie rozdzielczości
   - FXAA; 2–4 — bez łańcucha (rysowanie wprost z MSAA). `efektyPoziomu(poziom, ograniczone)` zwraca to, co
     faktycznie działa: **telefon i tablet (`(pointer: coarse)`) oraz renderowanie programowe**
     (`czyRendererProgramowy`: SwiftShader, llvmpipe… z `UNMASKED_RENDERER_WEBGL`, `opisGpu`) nie dostają
@@ -368,6 +368,48 @@ Cel: ostre cienie blisko kamery (spacer), szersze daleko — bez regresu orbity 
 - **Nie sprawdzone:** backend WebGPU (w środowisku jest tylko WebGL2/SwiftShader); `If` wokół próbkowania
   cieni działa tak jak w `CSMShadowNode` z dodatków three, ale na GPU właściciel powinien obejrzeć spacer na
   poziomach 0–1 (granice okien, pływanie krawędzi) i sprawdzić ≥ 60 kl./s (komputer) / ≥ 30 kl./s (telefon).
+
+## SSR i SSGI — odbicia w szybach i światło odbite (E9-03, część d)
+
+ADR-038: oba efekty tylko na poziomie Ultra (`PoziomJakosci.ssr | ssgi`; `efektyPoziomu` zwraca je obok `ao`, a
+`lancuch` = AO, bloom, SSR albo SSGI). Telefon i renderowanie programowe w trybie Auto ich nie dostają (jak całego łańcucha);
+ręczny wybór Ultra znosi to ograniczenie, `?efekty=0` je wyłącza. Kod: `grafika/odbicia.ts` (osobny kawałek JS
+`odbicia-*.js`, ok. 37 kB / 12,5 kB gzip, doczytywany z `lancuch.ts` dopiero na poziomie z SSR / SSGI — `lancuch-*.js`
+i JS startowy bez zmian; poziom 1 go nie pobiera) oraz `lancuch.ts`, `Efekty.tsx`.
+
+- **MRT w przebiegu sceny:** `pass` dostaje `mrt({ output, normal, material })` — nadal jedno rysowanie obiektów, ale trzy
+  bufory: kolor (HDR), `normal` = normalna widoku (RGB, 8 bit) + szorstkość (A), `material` = kolor bazowy (RGB, `DiffuseColor`)
+  - „odbijalność” (A). Bufory MRT bez filtrowania (`NearestFilter`: SSR/SSGI próbkują głębię między pikselami). Bez SSR/SSGI
+    przebieg jest jak dotąd (bez MRT, filtrowanie domyślne).
+- **SSGI:** `SSGINode` bez filtra czasowego (`useTemporalFiltering = false`) + przestrzenny `DenoiseNode` osobno dla GI i AO —
+  jedna klatka jest zbieżna, nic się nie akumuluje. Obliczany w **połowie rozdzielczości** (biblioteka nie ma
+  `resolutionScale`, więc `zmniejszSsgi` podmienia `setSize` instancji; głębia i normalne zostają pełne): 2 warstwy × 6 kroków,
+  zasięg 3 m, grubość 0,8 m, siła GI 3 (domyślne 10 zalewałoby jasną scenę). Wynik: `kolor · AO + kolorBazowy · GI`. SSGI daje
+  też okluzję, więc **zastępuje GTAO** (nie liczymy AO podwójnie); pole `ao` nadal włącza okluzję (`ao: 'brak'` — tylko GI).
+  Bez SSGI na poziomie z MRT GTAO bierze normalne z bufora `normal` zamiast z głębi. Efekt: kolorowe „przecieki” przy ścianach
+  (zielony na dole tynku od trawy, jasne podbicie trawy przy ścianie) i nieco mocniejsza okluzja niż GTAO (flat: −2…4% jasności).
+- **SSR:** `SSRNode` w trybie nie-stochastycznym (jeden promień zwierciadlany, rozmycie mipami wg szorstkości; w połowie
+  rozdzielczości, `reflectNonMetals = false`). Odbija się to, co jest na ekranie; promień, który nie trafi (niebo, poza kadrem),
+  nie dodaje nic — niebo odbijają modele przez `envNode` (E9-02). „Odbijalność” (`material.a`) =
+  `max(metalness, 0,6 · (1 − smoothstep(0,15; 0,4; roughness)))`: szyba (0,1) odbija w 60%, blacha i metal wg metaliczności,
+  a trawa, tynk, kostka i beton (szorstkość ≥ 0,65) wcale — SSR odrzuca takie piksele na początku shadera (tanio) i dodatkowo
+  maskujemy wynik w pełnej rozdzielczości (bez „wylewania” odbicia na krawędzie ram okien). Zasięg 12 m od płaszczyzny odbijającej,
+  grubość trafienia 0,5 m, jakość marszu 0,35. Nie zmieniamy materiałów; **mokra kostka nie jest zrobiona** — kostka ma
+  szorstkość 0,8, więc nie odbija (wymagałaby materiału z niższą szorstkością przy deszczu).
+- **Bez klatek „na zbieżność”:** nic nie jest czasowe, więc rysowanie na żądanie zostaje: pomiar na SwiftShader (Ultra ręcznie)
+  — jeden krok kółka myszy = 1 klatka, „Dopasuj widok” = 1 klatka, potem spokój (test `efekty.spec.ts`, limit ≤ 12).
+- **Koszt (SwiftShader, scena 650 × 720, Ultra ręcznie, mediana czasu klatki w marszu):** łańcuch bez SSR/SSGI 750 ms;
+  - SSR 883 ms; + SSGI w połowie rozdzielczości 1133 ms; oba 1267 ms (SSGI w pełnej rozdzielczości: 1350 / 1550 ms). Na GPU koszt
+    jest o rząd mniejszy (liczy go CPU); gdy Ultra nie utrzyma 30 kl./s, adaptacja (ADR-025) zejdzie na poziom 1, który ich nie ma.
+- **Gdy się nie uda:** WebGPU bez formatu `rg11b10ufloat-renderable` → `ssgiDostepne` pomija SSGI (zostaje SSR i GTAO). Błąd
+  rysowania łańcucha z SSR / SSGI → `Efekty.tsx` buduje łańcuch od nowa bez tych dwóch efektów (`bezOdbic`, do końca sesji
+  sceny), a nie traci AO, bloomu i antyaliasingu. WebGL2 (rezerwa) działa — sprawdzone na SwiftShader.
+- **Znaczniki:** `performance.mark('scena3d:efekty-ssr' | 'scena3d:efekty-ssgi')` po zbudowaniu łańcucha (faktycznie użyte
+  efekty). Test: `tests/e2e/efekty.spec.ts` (Ultra z przełącznika: kawałek `odbicia-*.js`, oba znaczniki, klatki po ruchu kamery,
+  brak błędów konsoli).
+- **Nie sprawdzone:** backend WebGPU i wydajność na prawdziwym GPU (≥ 60 kl./s komputer); wygląd odbić w szybach jest
+  subtelny (odbijają jasną trawę przed ścianą przy widoku z góry) — właściciel powinien ocenić siłę (`PARAMETRY_SSR.sila`,
+  `silaSzkla`) i GI (`PARAMETRY_SSGI.gi`) na własnym sprzęcie.
 
 ## Szybsze wejście w 3D (E9-12)
 

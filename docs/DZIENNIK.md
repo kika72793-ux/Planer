@@ -7,18 +7,18 @@ Nowe wpisy dopisujemy **na górze** sekcji „Wpisy”.
 
 Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 
-| Etap                  | Zadania                                                                                                                      |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 0 Fundamenty          | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                        |
-| 1 Działka i widok 2D  | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                        |
-| 2 Obiekty i edytor    | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11       |
-| 3 Scena 3D i spacer   | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                                   |
-| 4 Reguły, ULDK        | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10                  |
-| 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                              |
-| 6–7                   | ⬜                                                                                                                           |
-| 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                               |
-| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · 🔵 E9-03 (a ✅ b ✅ c ✅) · ✅ E9-12, E9-04, E9-10, E9-05, E9-07, E9-06 |
-| 10–20 Plan v2         | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                           |
+| Etap                  | Zadania                                                                                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Fundamenty          | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                                         |
+| 1 Działka i widok 2D  | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                                         |
+| 2 Obiekty i edytor    | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11                        |
+| 3 Scena 3D i spacer   | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                                                    |
+| 4 Reguły, ULDK        | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10                                   |
+| 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                                               |
+| 6–7                   | ⬜                                                                                                                                            |
+| 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                |
+| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · 🔵 E9-03 (a–d ✅, poprawki po recenzji 🔵) · ✅ E9-12, E9-04, E9-10, E9-05, E9-07, E9-06 |
+| 10–20 Plan v2         | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                            |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -1762,3 +1762,17 @@ etapy 10, 11, 12, 18, 20 — tabela w planie.
 - **Decyzja prowadzącego:** w trybie Auto telefon/tablet (`dotyk`) i render programowy mają jedną mapę
   (ADR-038: „telefon: 1 kaskada”); wybór ręczny (Ultra/Wysoka) włącza kaskady.
 - Hak `__scena.cienie`, nowy `tests/e2e/cienie.spec.ts` (3 × 2). Pełne e2e: 553 zielonych, 0 niestabilnych.
+
+## 2026-11-02 — E9-03d SSR i SSGI (Ultra) + recenzja etapu 9
+
+- Poziom 0: przebieg sceny z MRT (normalne, metalness/roughness), SSR (tylko gładkie: szkło, metal),
+  SSGI w ½ rozdzielczości bez filtra czasowego (zastępuje GTAO). Kawałek `odbicia-*.js` (37 kB) tylko na
+  Ultra; po ruchu kamery 1 klatka (bez akumulacji). Błąd łańcucha z SSR/SSGI → przebudowa bez nich.
+  SwiftShader (Ultra ręcznie): klatka 750 → 1267 ms; na GPU — pomiar właściciela. „Mokra kostka” — nie
+  (wymaga zmiany materiału). Nowy test Ultra w `efekty.spec.ts`. Pełne e2e: 555 zielonych.
+- **Recenzja etapu 9 (E9-01…E9-03d): DO POPRAWY** — (1, blokujące) po utracie kontekstu/urządzenia
+  `WebGPURenderer` nie odzyskuje sceny (`_isDeviceLost` na stałe), a test e2e liczy klatki haka zamiast
+  rysowań; (2) materiały terenu rejestrowane w `useMemo` — w StrictMode (dev) teren bez tekstur;
+  (3) SMAA wczytuje tekstury asynchronicznie bez `invalidate()`; (4) brak progów pokrycia dla nowych
+  czystych modułów. Zasoby GPU, pętle klatek, warstwy, NOAA/DST i `localStorage` — bez zastrzeżeń.
+  Poprawki: następny commit E9-03.

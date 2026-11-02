@@ -1,3 +1,4 @@
+import { NearestFilter } from 'three';
 import {
   RenderPipeline,
   type Camera,
@@ -12,6 +13,7 @@ import { depthAwareBlur } from 'three/addons/tsl/display/depthAwareBlur.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import { smaa } from 'three/addons/tsl/display/SMAANode.js';
 import type { EfektyPoziomu } from '@/scena3d/jakosc';
+import type * as Odbicia from './odbicia';
 
 /**
  * Łańcuch postprocessingu (E9-03, ADR-038): scena → GTAO → bloom → antyaliasing → tone mapping
@@ -21,6 +23,10 @@ import type { EfektyPoziomu } from '@/scena3d/jakosc';
  * Scena rysuje się do bufora **raz** (bez MSAA — antyaliasing robi FXAA/SMAA); GTAO czyta jej
  * bufor głębi (normalne z głębi, bez MRT), więc liczba wywołań rysowania obiektów jest taka sama
  * jak przy rysowaniu wprost. Przebiegi pełnoekranowe to `QuadMesh` — `renderer.ts` ich nie liczy.
+ *
+ * Poziom Ultra dokłada SSGI i SSR (E9-03d, `odbicia.ts`, doczytywany osobno): przebieg sceny rysuje
+ * wtedy do MRT (normalne, kolor bazowy, odbijalność) — nadal jeden przebieg obiektów. SSGI daje
+ * też okluzję, więc zastępuje GTAO; bez SSGI GTAO bierze normalne z MRT, jeśli istnieje.
  *
  * TRAA (antyaliasing czasowy) pominięty: wymaga kolejnych klatek z drganiem kamery i wektorów
  * ruchu, a scena rysuje się tylko na żądanie (`frameloop="demand"`) — po ruchu kamery wyszłaby
@@ -36,7 +42,17 @@ export const PARAMETRY_AO = { promien: 0.9, grubosc: 1, probki: 12, sila: 0.9 } 
  */
 export const PARAMETRY_BLOOM = { sila: 0.12, promien: 0.3, prog: 1.5 } as const;
 
+/** Moduł SSR / SSGI (osobny kawałek JS); `null` — poziom bez tych efektów. */
+export type ModulOdbic = typeof Odbicia;
+
+/** Doczytuje moduł SSR / SSGI (dynamiczny import; kawałek nie jest pobierany na poziomach bez tych efektów). */
+export function wczytajOdbicia(): Promise<ModulOdbic> {
+  return import('./odbicia');
+}
+
 export interface Lancuch {
+  /** Efekty ekranowe, które faktycznie działają (SSGI bywa niedostępne na danym backendzie). */
+  readonly uzyte: { readonly ssr: boolean; readonly ssgi: boolean };
   /** Rysuje klatkę (zastępuje `gl.render`). */
   render(): void;
   /** Zwalnia bufory i materiały; wielokrotne wywołanie jest bezpieczne. */
@@ -48,17 +64,43 @@ export function zbudujLancuch(
   scena: Scene,
   kamera: Camera,
   efekty: EfektyPoziomu,
+  odbicia: ModulOdbic | null = null,
 ): Lancuch {
   const potok = new RenderPipeline(renderer);
-  const przebieg = pass(scena, kamera, { samples: 0 });
+  // MRT tylko, gdy poziom ma SSR albo SSGI (i moduł jest wczytany). Bufory przebiegu bez filtrowania:
+  // SSR i SSGI próbkują głębię i normalne w punktach pośrednich, a interpolacja skleja je na krawędziach.
+  const modul = odbicia !== null && (efekty.ssr || efekty.ssgi) ? odbicia : null;
+  const przebieg = pass(
+    scena,
+    kamera,
+    modul !== null
+      ? { samples: 0, minFilter: NearestFilter, magFilter: NearestFilter }
+      : { samples: 0 },
+  );
   const glebia = przebieg.getTextureNode('depth');
-  let kolor: Node<'vec4'> = przebieg.getTextureNode('output');
+  const kolorSceny: Node<'vec4'> = przebieg.getTextureNode('output');
+  let kolor = kolorSceny;
   const doZwolnienia: { dispose(): void }[] = [];
 
-  if (efekty.ao !== 'brak') {
+  const mrtSceny = modul !== null ? modul.wlaczMrt(przebieg) : null;
+  const ssgi = modul !== null && mrtSceny !== null && efekty.ssgi && modul.ssgiDostepne(renderer);
+
+  if (ssgi) {
+    // SSGI: okluzja i światło odbite z jednego przebiegu, odszumione przestrzennie (bez akumulacji
+    // między klatkami). Światło odbite dostaje kolor bazowy powierzchni.
+    const wynik = modul.zbudujSsgi(kolorSceny, glebia, mrtSceny, kamera);
+    doZwolnienia.push(...wynik.doZwolnienia);
+    // Okluzja z SSGI zastępuje GTAO, ale nadal podlega polu `ao` poziomu (`brak` — tylko światło odbite).
+    const oswietlenie =
+      efekty.ao === 'brak'
+        ? kolor.rgb
+        : kolor.rgb.mul(mix(1, wynik.zasloniecie, PARAMETRY_AO.sila));
+    kolor = vec4(oswietlenie.add(mrtSceny.albedo.mul(wynik.swiatlo)), kolor.a);
+  } else if (efekty.ao !== 'brak') {
     const skala = efekty.ao === 'polowa' ? 0.5 : 1;
-    // Normalne rekonstruowane z głębi (drugi argument `null`): bez MRT, bez materiałów z normalną.
-    const gtao = new GTAONode(glebia, null as never, kamera);
+    // Normalne z MRT, jeśli przebieg je zapisuje (Ultra bez SSGI); inaczej rekonstruowane z głębi
+    // (drugi argument `null`): bez MRT, bez materiałów z normalną.
+    const gtao = new GTAONode(glebia, (mrtSceny?.normalne ?? null) as never, kamera);
     gtao.resolutionScale = skala;
     gtao.radius.value = PARAMETRY_AO.promien;
     gtao.thickness.value = PARAMETRY_AO.grubosc;
@@ -84,6 +126,14 @@ export function zbudujLancuch(
     );
     // Tylko RGB: przezroczystość płótna (alfa) zostaje z rysowania sceny.
     kolor = vec4(kolor.rgb.mul(mix(1, zasloniecie, PARAMETRY_AO.sila)), kolor.a);
+  }
+
+  if (modul !== null && mrtSceny !== null && efekty.ssr) {
+    // SSR: odbicia szyb i metalu (odbijalność z MRT; reszta powierzchni wychodzi z przebiegu od razu).
+    // Odbija kolor sceny sprzed okluzji; dodawane po niej, więc okluzja nie przyciemnia odbicia.
+    const wynik = modul.zbudujSsr(kolorSceny, glebia, mrtSceny, kamera);
+    doZwolnienia.push(...wynik.doZwolnienia);
+    kolor = vec4(kolor.rgb.add(wynik.odbicie), kolor.a);
   }
 
   if (efekty.bloom) {
@@ -119,6 +169,7 @@ export function zbudujLancuch(
 
   let zwolniony = false;
   return {
+    uzyte: { ssr: modul !== null && efekty.ssr, ssgi },
     render: () => potok.render(),
     dispose: () => {
       if (zwolniony) return;

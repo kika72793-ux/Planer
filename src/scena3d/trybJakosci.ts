@@ -22,7 +22,7 @@ export interface OpcjaJakosci {
 /** Kolejność na liście: Auto, potem od najwyższej jakości (poziom 0) do najniższej (4). */
 export const OPCJE_JAKOSCI: readonly OpcjaJakosci[] = [
   { tryb: 'auto', nazwa: 'Auto', opis: 'Dobór do wydajności urządzenia' },
-  { tryb: 0, nazwa: 'Ultra', opis: 'Cienie kontaktowe, SMAA; mocne komputery' },
+  { tryb: 0, nazwa: 'Ultra', opis: 'Odbicia, światło odbite, SMAA; mocne komputery' },
   { tryb: 1, nazwa: 'Wysoka', opis: 'Lżejsze cienie kontaktowe, FXAA' },
   { tryb: 2, nazwa: 'Średnia', opis: 'Tekstury i cienie, bez efektów ekranowych' },
   { tryb: 3, nazwa: 'Niska', opis: 'Mniejsze cienie i rozdzielczość obrazu' },

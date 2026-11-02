@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { AgXToneMapping } from 'three';
 import type { Camera, Scene, WebGPURenderer } from 'three/webgpu';
 import {
+  bezOdbic,
   czyRendererProgramowy,
   efektyPoziomu,
   opisGpu,
@@ -10,6 +11,7 @@ import {
   wymuszenieEfektow,
   type EfektyPoziomu,
 } from '@/scena3d/jakosc';
+import { znacznik } from '@/scena3d/znaczniki';
 import type { Lancuch } from './lancuch';
 
 /** Ekspozycja tone mappingu AgX (1 — bez korekty); AgX jest ciemniejszy od ACES, który był domyślny w R3F. */
@@ -38,6 +40,8 @@ export function Tonowanie() {
  * W trybie Auto telefon (`dotyk`) i renderowanie programowe (SwiftShader, llvmpipe — m.in. e2e)
  * łańcucha nie dostają; poziom wybrany ręcznie w interfejsie (`reczny`, E9-03b) włącza go według
  * tabeli także tam; `?efekty=1` / `?efekty=0` wymusza decyzję zawsze (odczyt raz przy montażu).
+ * Gdy łańcuch z SSR / SSGI (E9-03d) przestanie rysować, budujemy go od nowa bez tych dwóch efektów
+ * (do końca sesji sceny), zamiast tracić AO, bloom i antyaliasing.
  */
 export function Efekty({
   poziom,
@@ -52,9 +56,17 @@ export function Efekty({
   const programowy = useMemo(() => czyRendererProgramowy(opisGpu(gl)), [gl]);
   const wymuszenie = useMemo(() => wymuszenieEfektow(window.location.search), []);
   const ograniczone = urzadzenieOgraniczone({ dotyk, programowy, wymuszenie, reczny });
-  const efekty = efektyPoziomu(poziom, ograniczone);
+  const [bezOdbicia, ustawBezOdbic] = useState(false);
+  const tabela = efektyPoziomu(poziom, ograniczone);
+  const efekty = bezOdbicia ? bezOdbic(tabela) : tabela;
   if (!efekty.lancuch) return null;
-  return <LancuchEfektow key={`${efekty.ao}-${efekty.bloom}-${efekty.aa}`} efekty={efekty} />;
+  return (
+    <LancuchEfektow
+      key={`${efekty.ao}-${efekty.bloom}-${efekty.aa}-${efekty.ssr}-${efekty.ssgi}`}
+      efekty={efekty}
+      naAwarieOdbic={() => ustawBezOdbic(true)}
+    />
+  );
 }
 
 /**
@@ -65,22 +77,38 @@ export function Efekty({
  * zostaje — klatka powstaje tylko na `invalidate()`. Subskrypcje o priorytecie 0 (adaptacja,
  * hak testowy, spacer) wykonują się przed nim, więc czytają scenę tej samej klatki.
  */
-function LancuchEfektow({ efekty }: { efekty: EfektyPoziomu }) {
+function LancuchEfektow({
+  efekty,
+  naAwarieOdbic,
+}: {
+  efekty: EfektyPoziomu;
+  naAwarieOdbic: () => void;
+}) {
   const gl = useThree((s) => s.gl) as unknown as WebGPURenderer;
   const scena = useThree((s) => s.scene) as Scene;
   const kamera = useThree((s) => s.camera) as Camera;
   const invalidate = useThree((s) => s.invalidate);
   const [lancuch, ustawLancuch] = useState<Lancuch | null>(null);
-  const { ao, bloom, aa, lancuch: potrzebny } = efekty;
+  const { ao, bloom, aa, ssr, ssgi, lancuch: potrzebny } = efekty;
 
   useEffect(() => {
     let uniewazniony = false;
     let zbudowany: Lancuch | null = null;
     void import('./lancuch')
-      .then(({ zbudujLancuch }) => {
+      .then(async ({ zbudujLancuch, wczytajOdbicia }) => {
+        // SSR / SSGI (E9-03d) to osobny kawałek JS, pobierany tylko na poziomie, który je ma.
+        const odbicia = ssr || ssgi ? await wczytajOdbicia() : null;
         if (uniewazniony) return;
-        zbudowany = zbudujLancuch(gl, scena, kamera, { ao, bloom, aa, lancuch: potrzebny });
+        zbudowany = zbudujLancuch(
+          gl,
+          scena,
+          kamera,
+          { ao, bloom, aa, ssr, ssgi, lancuch: potrzebny },
+          odbicia,
+        );
         ustawLancuch(zbudowany);
+        if (zbudowany.uzyte.ssr) znacznik('efekty-ssr');
+        if (zbudowany.uzyte.ssgi) znacznik('efekty-ssgi');
       })
       .catch((blad: unknown) => {
         // Bez łańcucha scena rysuje się wprost — efekty to dodatek, nie warunek działania.
@@ -92,14 +120,15 @@ function LancuchEfektow({ efekty }: { efekty: EfektyPoziomu }) {
       zbudowany?.dispose();
       invalidate();
     };
-  }, [gl, scena, kamera, ao, bloom, aa, potrzebny, invalidate]);
+  }, [gl, scena, kamera, ao, bloom, aa, ssr, ssgi, potrzebny, invalidate]);
 
   useEffect(() => {
     if (lancuch) invalidate();
   }, [lancuch, invalidate]);
 
   // Priorytet 0 bez łańcucha: nie zabieramy R3F rysowania, zanim nie ma czym je zastąpić. Błąd
-  // rysowania (np. shader) zdejmuje łańcuch: przywracamy cel rysowania i wracamy do rysowania wprost.
+  // rysowania (np. shader) zdejmuje łańcuch: przywracamy cel rysowania i wracamy do rysowania wprost
+  // (z SSR / SSGI — do łańcucha bez nich).
   useFrame(
     () => {
       if (!lancuch) return;
@@ -111,6 +140,7 @@ function LancuchEfektow({ efekty }: { efekty: EfektyPoziomu }) {
         gl.setMRT(null);
         lancuch.dispose();
         ustawLancuch(null);
+        if (ssr || ssgi) naAwarieOdbic();
         invalidate();
       }
     },
