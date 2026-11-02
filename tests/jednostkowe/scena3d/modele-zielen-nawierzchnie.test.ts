@@ -4,6 +4,7 @@ import { wysokoscDachu } from '@/projekt/dach';
 import { obiektDomyslny, TYPY_OBIEKTOW } from '@/projekt/domyslne';
 import { pienDrzewa, rzutObiektu, srodekObiektu, type ObiektTypu } from '@/projekt/obiekty';
 import { ObiektSchemat, type Obiekt } from '@/projekt/schemat';
+import { KOLORY_LINIOWE } from '@/scena3d/materialy';
 import { siatkaObiektu } from '@/scena3d/modele';
 import { MIN_WYSOKOSC_TARASU, wysokoscNawierzchni } from '@/scena3d/nawierzchnie';
 import { miesciSieSamochod, WYMIARY_SAMOCHODU } from '@/scena3d/samochod';
@@ -159,6 +160,37 @@ describe('nawierzchnie: obwiednie 3D = 2D', () => {
     expect((wysokosci[1] as number) - (wysokosci[0] as number)).toBeGreaterThanOrEqual(20);
     expect((wysokosci[2] as number) - (wysokosci[1] as number)).toBeGreaterThanOrEqual(20);
   });
+});
+
+describe('nawierzchnie: krawędź (E9-04)', () => {
+  it.each([
+    ['podjazd', () => nad('driveway', { size: [3000, 6000] }), 'kostka'],
+    ['miejsce postojowe', () => nad('parking', { size: [1500, 3000] }), 'postoj'],
+    ['taras', () => nad('terrace'), 'deski'],
+  ] as const)(
+    '%s: boki płyty w kolorze krawędzi, wierzch w kolorze nawierzchni',
+    (_n, fabryka, kolor) => {
+      const s = siatka(fabryka());
+      const plyta = s.czesci.find((c) => c.nazwa === 'nawierzchnia');
+      expect(plyta).toBeDefined();
+      const f32 = (k: readonly number[]) => k.map(Math.fround);
+      let boki = 0;
+      let wierzch = 0;
+      for (let t = plyta?.od ?? 0; t < (plyta?.od ?? 0) + (plyta?.liczba ?? 0); t++) {
+        const y = [0, 1, 2].map((i) => s.pozycje[t * 9 + i * 3 + 1] as number);
+        const kol = [0, 1, 2].map((k) => s.kolory[t * 9 + k] as number);
+        if (y.every((v) => v === y[0] && v > 0)) {
+          expect(kol).toEqual(f32(KOLORY_LINIOWE[kolor]));
+          wierzch++;
+        } else {
+          expect(kol).toEqual(f32(KOLORY_LINIOWE.krawedz));
+          boki++;
+        }
+      }
+      // Prostokąt: 4 ściany po 2 trójkąty i wierzch z 2 trójkątów.
+      expect([boki, wierzch]).toEqual([8, 2]);
+    },
+  );
 });
 
 describe('instalacje: obwiednie 3D = 2D', () => {

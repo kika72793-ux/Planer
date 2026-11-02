@@ -13,7 +13,13 @@ import type { Projekt } from '@/projekt/schemat';
 import { AdaptacjaJakosci } from './AdaptacjaJakosci';
 import { Diagnostyka, SondaRenderera, StanRenderera } from './Diagnostyka';
 import { HakTestowy } from './HakTestowy';
-import { dprPoziomu, poziomJakosci, profilJakosci, promienCieniPoziomu } from './jakosc';
+import {
+  dprPoziomu,
+  poziomJakosci,
+  profilJakosci,
+  promienCieniPoziomu,
+  wymuszenieTrawy,
+} from './jakosc';
 import { Kamera, type UchwytKamery } from './Kamera';
 import { modelSceny } from './model';
 import { Modele } from './Modele';
@@ -47,6 +53,8 @@ import { Niebo } from './grafika/Niebo';
 import { parametrySwiatla } from './grafika/niebo';
 import { polozenieDzialki, polozenieSloncaWarszawa } from './grafika/polozenieSlonca';
 import { Powierzchnie } from './grafika/Powierzchnie';
+import { Trawa } from './grafika/Trawa';
+import { Wiatr } from './grafika/Wiatr';
 import { PrzygotowanieSceny } from './grafika/Przygotowanie';
 import { fabrykaRenderera } from './grafika/renderer';
 import { RozpoznawanieKlikniecia } from './zaznaczanie';
@@ -197,6 +205,8 @@ export default function Scena3D({
   const model = useMemo(() => modelSceny(projekt.site), [projekt.site]);
   const dotyk = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
   const jakosc = useMemo(() => profilJakosci(dotyk), [dotyk]);
+  // `?trawa=1|0` (E9-04): wymuszenie trawy mimo ograniczenia renderowania programowego albo jej wyłączenie.
+  const trawaWymuszona = useMemo(() => wymuszenieTrawy(window.location.search), []);
   // Jakość (ADR-025, E9-03b): tryb wybrany w interfejsie i zapamiętany w `localStorage` (brak → Auto).
   // Auto: poziom startowy z profilu, dalej adaptacja po czasach klatek spaceru; inaczej stały poziom.
   const [wybor, ustawWybor] = useState<TrybJakosci>(() => wczytajTryb());
@@ -445,7 +455,7 @@ export default function Scena3D({
           />
           <Powierzchnie poziom={poziom} />
           <Efekty poziom={poziom} dotyk={dotyk} reczny={wybor !== 'auto'} />
-          <Teren teren={model.teren} />
+          <Teren teren={model.teren} poziom={poziom} />
           <Modele
             obiekty={projekt.objects}
             srodek={model.srodek}
@@ -454,6 +464,18 @@ export default function Scena3D({
             naWybor={naWybor}
           />
           {podklady && <Podklady3D podklady={podklady} srodek={model.srodek} />}
+          {/* Roślinność (E9-04): wiatr tylko w spacerze (poziomy 0–2), trawa wokół pieszego (0–1). */}
+          <Wiatr aktywny={tryb === 'spacer' && poziomJakosci(poziom).roslinnosc.wiatr} />
+          {tryb === 'spacer' && poziomJakosci(poziom).roslinnosc.trawaPromienM > 0 && (
+            <Trawa
+              boundary={projekt.site.boundary}
+              obiekty={projekt.objects}
+              srodek={model.srodek}
+              poziom={poziom}
+              reczny={wybor !== 'auto'}
+              wymuszenie={trawaWymuszona}
+            />
+          )}
           <Kamera
             obwiednia={model.obwiednia}
             srodek={model.srodek}

@@ -61,6 +61,8 @@ let tekstura: DataArrayTexture | null = null;
 let zastepcza: DataArrayTexture | null = null;
 let tryb: TrybSzczegolu = 0;
 const materialy = new Set<MeshStandardNodeMaterial>();
+/** Dodatkowy mnożnik koloru materiału (np. odcień drzewa, łaty trawy), niezależny od trybu szczegółu. */
+const mnozniki = new WeakMap<MeshStandardNodeMaterial, () => W>();
 
 const parametry = uniformArray(
   RODZAJE.map((r) => new Vector4(r.roughness, r.metalness, r.skalaM, r.normalna)),
@@ -192,15 +194,19 @@ export function ustawSrodowisko(tekstura: Texture | null): void {
 }
 
 function przebuduj(m: MeshStandardNodeMaterial): void {
+  const mnoznik = mnozniki.get(m);
   if (tryb === 0) {
-    m.colorNode = null;
+    // Bez szczegółu kolor to nadal kolor wierzchołka; jedynie mnożnik (jeśli jest) zostaje.
+    m.colorNode = mnoznik
+      ? (tsl.vec4(wezelTsl.materialColor.rgb.mul(mnoznik()), 1) as never)
+      : null;
     m.roughnessNode = null;
     m.metalnessNode = null;
     m.normalNode = null;
   } else {
     if (!zastepcza) zastepcza = pustaTekstura();
     const w = wezly(tryb, tekstura ?? zastepcza);
-    m.colorNode = w.kolor as never;
+    m.colorNode = (mnoznik ? tsl.vec4(w.kolor.rgb.mul(mnoznik()), 1) : w.kolor) as never;
     m.roughnessNode = w.roughness as never;
     m.metalnessNode = w.metalness as never;
     m.normalNode = w.normalna as never;
@@ -250,6 +256,18 @@ export function dodajPowierzchnie(g: BufferGeometry, indeks: number): void {
   g.setAttribute('powierzchnia', new BufferAttribute(new Float32Array(n).fill(indeks), 1));
 }
 
+/** Opcje rejestracji materiału w bibliotece powierzchni. */
+export interface OpcjePowierzchni {
+  /** Materiał dostaje oświetlenie obrazem z nieba (szyby, metal, zieleń). */
+  srodowisko?: boolean;
+  /**
+   * Mnożnik koloru (węzeł TSL vec3) nakładany na kolor powierzchni w każdym trybie szczegółu — np.
+   * odcień drzewa z id obiektu albo makro szum koloru trawy (E9-04). Fabryka jest wołana przy
+   * każdej przebudowie węzłów materiału.
+   */
+  mnoznik?: () => unknown;
+}
+
 /**
  * Rejestruje materiał węzłowy w bibliotece powierzchni: dostaje węzły zgodne z bieżącym trybem
  * szczegółu. Geometria musi mieć atrybut `powierzchnia`. Zwraca funkcję wyrejestrowującą (nie
@@ -258,9 +276,10 @@ export function dodajPowierzchnie(g: BufferGeometry, indeks: number): void {
  */
 export function zarejestrujPowierzchnie(
   material: MeshStandardNodeMaterial,
-  opcje: { srodowisko?: boolean } = {},
+  opcje: OpcjePowierzchni = {},
 ): () => void {
   materialy.add(material);
+  if (opcje.mnoznik) mnozniki.set(material, opcje.mnoznik as () => W);
   przebuduj(material);
   if (opcje.srodowisko) {
     zSrodowiskiem.add(material);
@@ -269,6 +288,7 @@ export function zarejestrujPowierzchnie(
   return () => {
     materialy.delete(material);
     zSrodowiskiem.delete(material);
+    mnozniki.delete(material);
   };
 }
 
@@ -278,7 +298,7 @@ export function zarejestrujPowierzchnie(
  */
 export function zastosujPowierzchnie<M extends MeshStandardNodeMaterial>(
   material: M,
-  opcje: { srodowisko?: boolean } = {},
+  opcje: OpcjePowierzchni = {},
 ): M {
   const wyrejestruj = zarejestrujPowierzchnie(material, opcje);
   const zwolnij = material.dispose.bind(material);

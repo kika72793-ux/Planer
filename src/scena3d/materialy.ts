@@ -44,6 +44,10 @@ export const KOLORY = {
   krzew: '#6f9f3f',
   karoseria: '#b3262e',
   opona: '#23262b',
+  // Obrzeże działki i krawędzie nawierzchni (E9-04).
+  obrzeze: '#4b5563',
+  krawezniki: '#b4b8bf',
+  krawedz: '#7a7f87',
 } as const;
 
 export type NazwaKoloru = keyof typeof KOLORY;

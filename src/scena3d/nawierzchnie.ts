@@ -3,11 +3,11 @@ import type { ObiektTypu } from '@/projekt/obiekty';
 import type { Mm } from '@/wspolne/jednostki';
 import { KOLORY_LINIOWE } from './materialy';
 import { dodajSamochod, miesciSieSamochod } from './samochod';
-import { graniastoslup, type BudowniczySiatki } from './siatka';
+import { graniastoslup, wieko, type BudowniczySiatki } from './siatka';
 
 /**
  * Nawierzchnie (ADR-023): płyty rzutu bez spodu (ściany boczne od h = 0, nic nie leży
- * w płaszczyźnie terenu). Wierzchy różnią się o co najmniej 20 mm, więc nachodzące na siebie
+ * w płaszczyźnie terenu), z ciemniejszą krawędzią (boki w kolorze `krawedz`). Wierzchy różnią się o co najmniej 20 mm, więc nachodzące na siebie
  * nawierzchnie nie migoczą.
  */
 
@@ -46,6 +46,9 @@ export function dodajNawierzchnie(bld: BudowniczySiatki, o: Nawierzchnia): void 
     [0, d],
   ];
   const wysokosc = wysokoscNawierzchni(o);
-  graniastoslup(bld, 'nawierzchnia', KOLOR[o.type], rogi, 0, wysokosc, { gora: true });
+  // Krawędź (E9-04): boki płyty w kolorze betonowego obrzeża, wierzch w kolorze nawierzchni —
+  // ta sama bryła i liczba trójkątów, tylko podział koloru.
+  graniastoslup(bld, 'nawierzchnia', KOLORY_LINIOWE.krawedz, rogi, 0, wysokosc);
+  wieko(bld, 'nawierzchnia', KOLOR[o.type], rogi, wysokosc, true);
   if (o.type === 'parking' && miesciSieSamochod(o)) dodajSamochod(bld, o.size, wysokosc);
 }

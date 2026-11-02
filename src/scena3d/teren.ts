@@ -1,6 +1,8 @@
 import type { Dzialka } from '@/projekt/schemat';
 import type { Punkt } from '@/geometria/odcinki';
 import { obwiednia } from '@/geometria/wielokat';
+import { siatkaObrzeza } from './grafika/obrzeze';
+import type { SiatkaObiektu } from './siatka';
 import { punktNaScene, punktRzutuNaScene, srodekSceny } from './uklad';
 
 /** Margines otoczenia wokół obwiedni granicy (ADR-021): 100 m. */
@@ -21,6 +23,8 @@ export interface ModelTerenu {
   granica: Punkt3M[];
   /** Bok przy drodze (dwa punkty na wysokości linii granicy) albo `null`. */
   bokDrogi: [Punkt3M, Punkt3M] | null;
+  /** Obrzeże działki (E9-04): niski pas wzdłuż granicy, krawężnik przy drodze; metry względem środka. */
+  obrzeze: SiatkaObiektu;
 }
 
 /** Teren działki i otoczenia jako zwykłe tablice liczb (metry). Nie zmienia `site`. */
@@ -45,5 +49,6 @@ export function modelTerenu(site: Pick<Dzialka, 'boundary' | 'road'>, srodek?: P
     otoczenie: { zewnatrz: zewnatrz.map((p) => punktRzutuNaScene(p, s)), otwor: dzialka },
     granica: [...linia, ...linia.slice(0, 1)],
     bokDrogi: a && b ? [a, b] : null,
+    obrzeze: siatkaObrzeza(granica, droga?.edge, s),
   };
 }

@@ -50,6 +50,35 @@ export interface PoziomJakosci {
   kaskady: 1 | 2 | 3;
   /** Miękkie krawędzie cieni (E9-03c): promień filtru PCF nie mniejszy niż `PROMIEN_MIEKKI`. */
   miekkie: boolean;
+  /** Roślinność i teren (E9-04). */
+  roslinnosc: RoslinnoscPoziomu;
+}
+
+/**
+ * Roślinność i teren (E9-04). Każde pole to osobny przełącznik: poziom może wyłączyć dowolny efekt,
+ * a poziom 4 wraca do wyglądu sprzed E9-04 (jedna elipsoida / stożek, linia granicy, płaski kolor trawy).
+ */
+export interface RoslinnoscPoziomu {
+  /**
+   * Bogate bryły drzew i krzewów: korona z kilku płatów (liściaste, krzewy) albo z pięter stożków
+   * (iglaste), każda z własnym zestawem losowym z id obiektu. `false` — dawna bryła (132 trójkąty).
+   */
+  bogate: boolean;
+  /**
+   * LOD: pełna bryła, gdy średnica korony / odległość od kamery ≥ tej wartości (z histerezą);
+   * dalej — uproszczona bryła bazowa. 0 — zawsze uproszczona (nie dotyczy poziomów bez `bogate`).
+   */
+  lodProg: number;
+  /** Ruch koron na wietrze — tylko w spacerze (tam rysujemy klatki przy ruchu); wymaga `bogate`. */
+  wiatr: boolean;
+  /** Promień (m) wokół pieszego, w którym rysujemy kępki trawy; 0 — bez trawy. */
+  trawaPromienM: number;
+  /** Bok komórki rozmieszczenia kępek (m): jedna kępka na komórkę, więc mniej = gęściej. */
+  trawaKomorkaM: number;
+  /** Makro szum koloru trawy terenu (łaty ciemniejsze i jaśniejsze). */
+  makro: boolean;
+  /** Obrzeże działki jako niski pas w 3D (zamiast cienkiej linii granicy). */
+  obrzeze: boolean;
 }
 
 export type Okluzja = 'brak' | 'polowa' | 'pelna';
@@ -70,6 +99,15 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ssgi: true,
     kaskady: 3,
     miekkie: true,
+    roslinnosc: {
+      bogate: true,
+      lodProg: 0.02,
+      wiatr: true,
+      trawaPromienM: 15,
+      trawaKomorkaM: 0.55,
+      makro: true,
+      obrzeze: true,
+    },
   },
   {
     dprMaks: 1.5,
@@ -85,6 +123,15 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ssgi: false,
     kaskady: 2,
     miekkie: true,
+    roslinnosc: {
+      bogate: true,
+      lodProg: 0.035,
+      wiatr: true,
+      trawaPromienM: 10,
+      trawaKomorkaM: 0.7,
+      makro: true,
+      obrzeze: true,
+    },
   },
   {
     dprMaks: 1.25,
@@ -100,6 +147,15 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ssgi: false,
     kaskady: 1,
     miekkie: true,
+    roslinnosc: {
+      bogate: true,
+      lodProg: 0.06,
+      wiatr: true,
+      trawaPromienM: 0,
+      trawaKomorkaM: 0,
+      makro: true,
+      obrzeze: true,
+    },
   },
   {
     dprMaks: 1,
@@ -115,6 +171,15 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ssgi: false,
     kaskady: 1,
     miekkie: false,
+    roslinnosc: {
+      bogate: false,
+      lodProg: 0,
+      wiatr: false,
+      trawaPromienM: 0,
+      trawaKomorkaM: 0,
+      makro: false,
+      obrzeze: true,
+    },
   },
   {
     dprMaks: 1,
@@ -130,6 +195,15 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ssgi: false,
     kaskady: 1,
     miekkie: false,
+    roslinnosc: {
+      bogate: false,
+      lodProg: 0,
+      wiatr: false,
+      trawaPromienM: 0,
+      trawaKomorkaM: 0,
+      makro: false,
+      obrzeze: false,
+    },
   },
 ];
 
@@ -157,6 +231,34 @@ export function promienCieniPoziomu(numer: number, profil: ProfilJakosci): numbe
   return poziomJakosci(numer).miekkie
     ? Math.max(profil.promienCieni, PROMIEN_MIEKKI)
     : profil.promienCieni;
+}
+
+/**
+ * Wymuszenie trawy parametrem adresu (E9-04): `?trawa=1` — kępki trawy według tabeli poziomu mimo
+ * ograniczenia renderowania programowego (diagnostyka, testy), `?trawa=0` — bez trawy; brak parametru
+ * lub inna wartość → `null` (decyduje urządzenie).
+ */
+export function wymuszenieTrawy(search: string): boolean | null {
+  const wartosc = new URLSearchParams(search).get('trawa');
+  if (wartosc === '1') return true;
+  if (wartosc === '0') return false;
+  return null;
+}
+
+/**
+ * Promień trawy (m) faktycznie używany na poziomie (E9-04): z tabeli, ale **renderowanie programowe
+ * (SwiftShader, llvmpipe — m.in. e2e) w trybie Auto jej nie rysuje**: tysiące kępek kosztują tam
+ * jedną czwartą czasu klatki spaceru (zmierzone), a ADR-025 pilnuje klatek, nie wyglądu. Jak przy łańcuchu
+ * efektów i kaskadach cieni ręczny wybór poziomu (`reczny`, E9-03b) znosi ograniczenie, a `wymuszenie`
+ * (`?trawa=`) ma pierwszeństwo przed wszystkim.
+ */
+export function promienTrawy(
+  numer: number,
+  wejscie: { programowy: boolean; reczny: boolean; wymuszenie: boolean | null },
+): number {
+  if (wejscie.wymuszenie === false) return 0;
+  const ograniczona = wejscie.programowy && !wejscie.reczny && wejscie.wymuszenie !== true;
+  return ograniczona ? 0 : poziomJakosci(numer).roslinnosc.trawaPromienM;
 }
 
 /** Tryb cieni w scenie: kaskady wokół kamery, jedna mapa działki albo brak cieni. */

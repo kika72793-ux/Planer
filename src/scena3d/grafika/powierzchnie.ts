@@ -66,6 +66,9 @@ export const POWIERZCHNIA_KOLORU: Readonly<Record<NazwaKoloru, NazwaRodzaju>> = 
   krzew: 'trawa',
   karoseria: 'metal',
   opona: 'metal',
+  obrzeze: 'beton',
+  krawezniki: 'beton',
+  krawedz: 'beton',
 };
 
 /** Indeks rodzaju powierzchni dla nazwy koloru. */

@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Matrix4, Vector3, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
 import { MATERIAL_ZAZNACZONY } from './geometriaSceny';
+import { WIATR } from './grafika/materialRoslin';
 import { trojkatyKlatki, wywolaniaRysowania } from './grafika/renderer';
 import { cienieWKlatce as liczyCienie, opisCieni, stanCieni, type OpisCieni } from './cienie';
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
@@ -45,6 +46,33 @@ export interface WydajnoscTestowa {
   instancje: Record<RodzajInstancji, number>;
 }
 
+/** Korona drzewa albo krzew (E9-04): macierz instancji, losowość z id obiektu i LOD (tylko bogate bryły). */
+export interface KoronaTestowa {
+  rodzaj: RodzajInstancji;
+  /** Macierz instancji (16 liczb, kolumnami, układ sceny). */
+  macierz: number[];
+  /** Ziarna a, b, faza wiatru, odcień — `null` na poziomach bez bogatych brył. */
+  losowe: [number, number, number, number] | null;
+  /** 1 — pełna bryła (blisko kamery), 0 — uproszczona; `null` bez bogatych brył. */
+  lod: 0 | 1 | null;
+}
+
+/** Roślinność i teren (E9-04), tylko odczyt. */
+export interface RoslinnoscTestowa {
+  /** Poziom jakości ma bogate bryły drzew i krzewów. */
+  bogate: boolean;
+  /** Liczba koron w pełnej bryle (blisko) i uproszczonej (daleko), po wszystkich rodzajach. */
+  lod: { blisko: number; daleko: number };
+  /** Korony po id obiektu. */
+  korony: Record<string, KoronaTestowa>;
+  /** Trawa: liczba kępek i ich środki (x, z w metrach, układ sceny); poza spacerem 0. */
+  trawa: { liczba: number; kepki: [number, number][] };
+  /** Wiatr: siła (0 poza spacerem) i czas uniformów (s). */
+  wiatr: { sila: number; czas: number };
+  /** Granica działki to pas obrzeża (`true`) albo cienka linia (poziom bez obrzeża). */
+  obrzeze: boolean;
+}
+
 export interface HakScena {
   readonly klatki: readonly KlatkaTestowa[];
   /** Wierzchołki działki (x, y) w metrach względem środka sceny. */
@@ -71,6 +99,8 @@ export interface HakScena {
    * (jedna mapa działki) albo `brak`; `aktywne` — ile okien bliskich działa teraz.
    */
   readonly cienie: OpisCieni;
+  /** Roślinność i teren (E9-04): LOD i losowość koron, kępki trawy, wiatr. */
+  readonly roslinnosc: RoslinnoscTestowa;
   /**
    * Jedyna zmiana stanu w haku (ADR-025): wymusza poziom jakości, żeby e2e deterministycznie
    * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
@@ -124,6 +154,49 @@ function dodajZaznaczoneInstancje(o: InstancedMesh, wynik: Set<string>): void {
     if (kolor.getX(k) !== 1 || kolor.getY(k) !== 1 || kolor.getZ(k) !== 1)
       wynik.add(ids[k] as string);
   }
+}
+
+/** Roślinność ze sceny: korony z atrybutów instancji, trawa z macierzy kępek. */
+function odczytajRoslinnosc(scena: Object3D, poziom: number): RoslinnoscTestowa {
+  const wynik: RoslinnoscTestowa = {
+    bogate: poziomJakosci(poziom).roslinnosc.bogate,
+    lod: { blisko: 0, daleko: 0 },
+    korony: {},
+    trawa: { liczba: 0, kepki: [] },
+    wiatr: { sila: WIATR.sila.value, czas: WIATR.czas.value },
+    obrzeze: scena.getObjectByName('obrzeze') !== undefined,
+  };
+  const macierz = new Matrix4();
+  scena.traverse((o) => {
+    if (o.name === 'trawa' && 'instanceMatrix' in o) {
+      const m = o as InstancedMesh;
+      const t = m.instanceMatrix.array;
+      wynik.trawa.liczba = m.visible ? m.count : 0;
+      for (let k = 0; m.visible && k < m.count; k++) {
+        wynik.trawa.kepki.push([t[k * 16 + 12] as number, t[k * 16 + 14] as number]);
+      }
+      return;
+    }
+    if (!wInstancjach(o) || !o.name.startsWith('instancje:')) return;
+    const rodzaj = o.name.slice('instancje:'.length) as RodzajInstancji;
+    if (rodzaj === 'pien') return;
+    const ids = o.userData['idObiektow'] as readonly string[];
+    const skalaLod = o.geometry.getAttribute('instSkalaLod');
+    const losowe = o.geometry.getAttribute('instLosowe');
+    for (let k = 0; k < Math.min(o.count, ids.length); k++) {
+      o.getMatrixAt(k, macierz);
+      const lod = skalaLod ? (skalaLod.getW(k) === 1 ? 1 : 0) : null;
+      if (lod === 1) wynik.lod.blisko++;
+      else if (lod === 0) wynik.lod.daleko++;
+      wynik.korony[ids[k] as string] = {
+        rodzaj,
+        macierz: macierz.toArray(),
+        losowe: losowe ? [losowe.getX(k), losowe.getY(k), losowe.getZ(k), losowe.getW(k)] : null,
+        lod,
+      };
+    }
+  });
+  return wynik;
 }
 
 /**
@@ -231,6 +304,9 @@ export function HakTestowy({
       },
       get rysowania() {
         return wywolaniaRysowania(dane.current.gl);
+      },
+      get roslinnosc() {
+        return odczytajRoslinnosc(scena, dane.current.poziom);
       },
       ustawPoziom: wymusPoziom,
       punktEkranu(id) {

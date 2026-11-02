@@ -30,7 +30,8 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   (zwykły model: jeden węzeł na obiekt; zieleń: `InstancedMesh` z `userData.idObiektow`,
   patrz „Wydajność”). `ustawPoziom(n)` (e2e: wymusza poziom jakości); `wydajnosc` (E3-05, tylko odczyt): `{ probki, klS, p50, p95, poziom,
 poziomStartowy, dpr, rozmiarCieni, cienieWKlatce, trojkaty, instancje }`; `klatki[].obiekty` ma
-  nadal dokładnie jeden wpis na obiekt (instancje pnia i korony łączone po id).
+  nadal dokładnie jeden wpis na obiekt (instancje pnia i korony łączone po id); `roslinnosc` (E9-04, tylko odczyt):
+  `{ bogate, lod: { blisko, daleko }, korony: { id → { rodzaj, macierz, losowe, lod } }, trawa: { liczba, kepki }, wiatr: { sila, czas }, obrzeze }`.
 
 ## Modele proceduralne (E3-02, ADR-022)
 
@@ -474,3 +475,60 @@ kompilacja, pierwsza-klatka) trafiają do raportu, a w Chrome do panelu Performa
   60 ms z lokalnego serwera — pobranie nie jest tu wąskim gardłem), generowanie tekstur po pierwszej klatce
   (ok. 220 ms JS nakłada się z pracą GPU nad PMREM, więc nie leży na ścieżce krytycznej; odroczenie wymagałoby
   rekompilacji lub podmiany danych tekstury po pierwszej klatce i zmieniłoby wygląd pierwszej klatki).
+
+## Roślinność i teren (E9-04)
+
+Bez modeli CC0 (domeny zablokowane) — wszystko proceduralnie, więc bez plików i licencji. Każdy efekt to pole
+`PoziomJakosci.roslinnosc` (`jakosc.ts`): `bogate`, `lodProg`, `wiatr`, `trawaPromienM`, `trawaKomorkaM`, `makro`,
+`obrzeze`; poziom 4 (Oszczędna) = wygląd sprzed E9-04 (jedna elipsoida / stożek, linia granicy, płaski kolor trawy),
+poziom 3 (Niska, cel telefonu ≥ 30 kl./s) ma tylko obrzeże. Tabela: 0 — bryły bogate, LOD od 0,02, wiatr, trawa 15 m
+(komórka 0,55 m), makro, obrzeże; 1 — LOD 0,035, trawa 10 m (0,7 m); 2 — LOD 0,06, bez trawy; 3 — tylko obrzeże; 4 — nic.
+
+- **Bryły i LOD w jednym wywołaniu rysowania** (`grafika/roslinnosc.ts`, `materialRoslin.ts`, `Instancje.tsx`): siatka
+  bazowa korony (`instancje.ts`: elipsoida 12 × 6, stożek 12-kątny, krzew) zostaje **daleką bryłą LOD** i jedynym źródłem
+  obwiedni (3D = 2D, test „obwiednie 1 mm” bez zmian). Bogata siatka dokłada do niej płaty — kule 8 × 3 (liściaste: 5 wokół
+  i 2 u góry, krzew: 4 + 1) albo cztery piętra stożków (iglaste) — wszystkie w obwiedni bazowej (test sprawdza rogi
+  zakresu parametrów). Atrybuty wierzchołka: `plat` (0 = rdzeń) i `srodekPlata`; atrybuty instancji: `instSkalaLod`
+  (skala osi + LOD) i `instLosowe` (ziarna a, b, faza wiatru, odcień — z `losoweZId(id)`: FNV-1a + mulberry32, bez
+  `Math.random`). `positionNode` (TSL): LOD blisko = rdzeń zmniejszony + płaty o skali i przesunięciu zależnych od ziarna
+  (każde drzewo ma inny kształt), daleko = płaty zwinięte do punktu (trójkąty zerowe), rdzeń 1:1. Rdzeń leży w siatce na
+  końcu — płaty rysują się pierwsze. **Liczba wywołań rysowania się nie zmienia** (4 `InstancedMesh` jak dotąd; budżet
+  `wydajnosc.spec.ts` bez zmian). Koszt: wierzchołki zwiniętych płatów są nadal cieniowane (na GPU pomijalne; na SwiftShader
+  ok. +15% względem dawnych brył). LOD liczy `Instancje.tsx` w `useFrame` (rysowanie na żądanie: tylko w klatkach, które i
+  tak powstają): pełna bryła, gdy średnica korony / odległość od kamery ≥ `lodProg` (histereza 0,85), zapis atrybutu tylko
+  przy zmianie. Cień (`castShadowPositionNode`) ma ten sam kształt, ale bez wiatru — statyczna mapa nie zapamięta wychylenia.
+  Odcień drzewa: mnożnik koloru (`mnoznik` w `zarejestrujPowierzchnie`) z `instLosowe.w`, niezależny od zaznaczenia
+  (`instanceColor`).
+- **Wiatr** (`grafika/Wiatr.tsx`): uniformy `WIATR.czas` i `WIATR.sila` (1 tylko w spacerze na poziomach z `wiatr`; poza
+  spacerem 0 → orbita deterministyczna, zrzuty bez zmian). Przesunięcie koron rośnie z kwadratem wysokości w koronie (pień
+  nieruchomy), amplituda 3,5% półwysokości korony; kępki trawy kołyszą się tak samo. **Wybór:** wiatr NIE zamawia klatek
+  (`frameloop="demand"`) — porusza się tylko tyle, ile klatek powstaje przy ruchu pieszego; w bezruchu scena stoi (test:
+  numer klatki się nie zmienia, orbita po zoomie się uspokaja). Opcja „stałe klatki przy wietrze” świadomie pominięta
+  (kosztowałaby baterię telefonu i łamałaby „scena spokojna”). Sprawdzone zrzutami przy 10-krotnej amplitudzie.
+- **Trawa** (`grafika/trawa.ts` czysty, `Trawa.tsx`, tylko w spacerze na poziomach 0–1): `RozmieszczenieTrawy` — komórki o
+  boku `trawaKomorkaM` zakotwiczone w układzie działki, jedna kępka na komórkę w położeniu z numeru komórki (bez losowości
+  czasu; ruch pieszego nie zmienia istniejących kępek), pamięć komórek. Wykluczenia: poza działką i 220 mm od granicy,
+  rzuty obiektów (`rzutObiektu`, odsunięte o 150 mm — jak w 2D), pień drzewa, krzew, studnia, szambo, 150 mm od linii
+  ogrodzeń i ścian działowych. Zestaw w promieniu + 2 m buduje się, gdy pieszy odejdzie o 1,5 m (w `useFrame`); jeden
+  `InstancedMesh` (kępka = 6 źdźbeł po 1 trójkącie, 18 wierzchołków — na SwiftShader koszt rośnie z liczbą wierzchołków),
+  materiał Lambert (dwustronny, normalna w górę, kolor wierzchołka × makro szum terenu), `receiveShadow`, bez cienia i
+  raycastu. Zanikanie z odległością w shaderze (kępki kurczą się do ziemi — bez „wyskakiwania” przy wymianie zestawu).
+  Daleko zostaje tekstura trawy terenu (E9-01). +1 wywołanie rysowania tylko w spacerze na poziomach 0–1.
+  **Ograniczenie jak przy łańcuchu efektów i kaskadach:** renderowanie programowe (SwiftShader — e2e) w trybie Auto trawy
+  nie rysuje (`promienTrawy` w `jakosc.ts`; tysiące kępek to tam ok. +25% czasu klatki spaceru, więc zmieniłyby budżety
+  istniejących testów); ręczny wybór poziomu w przełączniku jakości je znosi, `?trawa=1` wymusza trawę (diagnostyka,
+  testy), `?trawa=0` ją wyłącza. Telefon z GPU trawę w Auto dostaje (poziom startowy 1: 10 m).
+- **Teren** (`grafika/obrzeze.ts`, `Teren.tsx`, `nawierzchnie.ts`): obrzeże działki to pas (60 mm na zewnątrz, 90 mm do
+  wnętrza granicy; opaska 30 mm, krawężnik przy drodze 120 mm, stopnie na styku, ścianki dzielone na wysokościach sąsiadów
+  — siatka szczelna) **zamiast** linii granicy: to samo jedno wywołanie rysowania; linia boku drogi leży na wierzchu
+  krawężnika. Makro szum koloru trawy działki: `mnoznik` = `wariacjaTrawy` (4 × `sin`, ±10%, tylko poziomy 0–2). Nawierzchnie
+  (podjazd, miejsce postojowe, taras) mają krawędź: boki płyty w kolorze `krawedz`, wierzch w kolorze nawierzchni (ta sama
+  bryła i liczba trójkątów).
+- **Pomiary na SwiftShader** (orbita 640 × 720, `roslinnosc.spec.ts`): 50 drzew (liściaste i iglaste, wszystkie w pełnej bryle,
+  poziom 0) = czas klatki +33…+50% względem sceny bez drzew (6 pomiarów, desktop i telefon), +21% z dawnymi bryłami;
+  wywołania rysowania 15 → 18 (pień + 2 rodzaje koron). Próg testu +75% (ok. 1,5 × najgorszy pomiar). Spacer poziom 0:
+  mediana czasu klatki ok. +25% względem sprzed E9-04 (głównie trawa). Kryterium planu (≥ 30 kl./s przy 50 drzewach)
+  na urządzeniu mierzy właściciel (ADR-025).
+- **Nie sprawdzone:** backend WebGPU (tylko WebGL2/SwiftShader); wygląd i wydajność na prawdziwym GPU i telefonie
+  (właściciel: spacer na poziomach 0–1 — gęstość i wysokość trawy, siła wiatru `AMPLITUDA_WIATRU`, skoki LOD, próg
+  `lodProg`).
