@@ -6,6 +6,7 @@ import {
   czyRendererProgramowy,
   efektyPoziomu,
   opisGpu,
+  urzadzenieOgraniczone,
   wymuszenieEfektow,
   type EfektyPoziomu,
 } from '@/scena3d/jakosc';
@@ -34,14 +35,23 @@ export function Tonowanie() {
 /**
  * Efekty obrazu (E9-03): na poziomach z łańcuchem montuje `LancuchEfektow`, na pozostałych nic —
  * wtedy rysuje R3F (`gl.render`, MSAA). Zmiana ustawień efektów buduje łańcuch od nowa (`key`).
- * Telefon (`dotyk`) i renderowanie programowe (SwiftShader, llvmpipe — m.in. e2e) łańcucha nie
- * dostają; `?efekty=1` / `?efekty=0` wymusza decyzję (odczyt raz przy montażu).
+ * W trybie Auto telefon (`dotyk`) i renderowanie programowe (SwiftShader, llvmpipe — m.in. e2e)
+ * łańcucha nie dostają; poziom wybrany ręcznie w interfejsie (`reczny`, E9-03b) włącza go według
+ * tabeli także tam; `?efekty=1` / `?efekty=0` wymusza decyzję zawsze (odczyt raz przy montażu).
  */
-export function Efekty({ poziom, dotyk }: { poziom: number; dotyk: boolean }) {
+export function Efekty({
+  poziom,
+  dotyk,
+  reczny = false,
+}: {
+  poziom: number;
+  dotyk: boolean;
+  reczny?: boolean;
+}) {
   const gl = useThree((s) => s.gl);
   const programowy = useMemo(() => czyRendererProgramowy(opisGpu(gl)), [gl]);
   const wymuszenie = useMemo(() => wymuszenieEfektow(window.location.search), []);
-  const ograniczone = wymuszenie === null ? dotyk || programowy : !wymuszenie;
+  const ograniczone = urzadzenieOgraniczone({ dotyk, programowy, wymuszenie, reczny });
   const efekty = efektyPoziomu(poziom, ograniczone);
   if (!efekty.lancuch) return null;
   return <LancuchEfektow key={`${efekty.ao}-${efekty.bloom}-${efekty.aa}`} efekty={efekty} />;

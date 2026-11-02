@@ -184,6 +184,24 @@ export function wymuszenieEfektow(search: string): boolean | null {
   return null;
 }
 
+/**
+ * Czy urządzenie jest „ograniczone” dla łańcucha efektów (argument `efektyPoziomu`). Kolejność:
+ * 1. `?efekty=` (`wymuszenie`) ma zawsze pierwszeństwo (`1` — nieograniczone, `0` — ograniczone);
+ * 2. ręczny wybór poziomu w interfejsie (E9-03b, `reczny`) to świadoma decyzja użytkownika —
+ *    telefon i renderowanie programowe dostają wtedy łańcuch, jeśli poziom go ma w tabeli;
+ * 3. w trybie Auto decyduje urządzenie (wskaźnik dotykowy albo renderowanie programowe).
+ */
+export function urzadzenieOgraniczone(wejscie: {
+  dotyk: boolean;
+  programowy: boolean;
+  wymuszenie: boolean | null;
+  reczny: boolean;
+}): boolean {
+  if (wejscie.wymuszenie !== null) return !wejscie.wymuszenie;
+  if (wejscie.reczny) return false;
+  return wejscie.dotyk || wejscie.programowy;
+}
+
 /** DPR bufora na poziomie: min(DPR maks. poziomu, DPR urządzenia); nieprawidłowy DPR urządzenia → 1. */
 export function dprPoziomu(numer: number, dprUrzadzenia: number): number {
   const urzadzenia = Number.isFinite(dprUrzadzenia) && dprUrzadzenia > 0 ? dprUrzadzenia : 1;

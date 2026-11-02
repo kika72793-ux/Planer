@@ -8,6 +8,7 @@ import { cienieWKlatce as liczyCienie, stanCieni } from './cienie';
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
+import type { TrybJakosci } from './trybJakosci';
 import { kameraPieszego, type SterowanieSpaceru } from './spacer';
 
 /** Prostopadłościan obiektu w metrach, w układzie sceny (x, y wzwyż, z). */
@@ -63,6 +64,8 @@ export interface HakScena {
   readonly slonce: { readonly azymut: number; readonly wysokosc: number };
   /** Pomiar klatek spaceru, poziom jakości i instancje (ADR-025). */
   readonly wydajnosc: WydajnoscTestowa;
+  /** Przełącznik jakości (E9-03b): wybrany tryb (`'auto'` albo poziom 0–4) i bieżący poziom. */
+  readonly jakosc: { readonly tryb: TrybJakosci; readonly poziom: number };
   /**
    * Jedyna zmiana stanu w haku (ADR-025): wymusza poziom jakości, żeby e2e deterministycznie
    * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
@@ -130,6 +133,7 @@ export function HakTestowy({
   pomiar,
   poziom,
   poziomStartowy,
+  wybor,
   wymusPoziom,
   slonce,
 }: {
@@ -139,6 +143,8 @@ export function HakTestowy({
   pomiar: PomiarKlatek;
   poziom: number;
   poziomStartowy: number;
+  /** Tryb jakości wybrany w interfejsie (E9-03b). */
+  wybor: TrybJakosci;
   wymusPoziom: (poziom: number) => void;
   /** Położenie słońca (E9-02): azymut i wysokość w stopniach. */
   slonce: { azymut: number; wysokosc: number };
@@ -151,10 +157,30 @@ export function HakTestowy({
   // Jeden bufor na cały czas życia haka: numeracja klatek rośnie bez przerw, także gdy
   // zmienia się projekt (klatka narysowana przed efektem pasywnym trafia do tego samego bufora).
   const klatki = useRef<KlatkaTestowa[]>([]);
-  const dane = useRef({ teren, srodek, kamera, sterowanie, gl, poziom, poziomStartowy, slonce });
+  const dane = useRef({
+    teren,
+    srodek,
+    kamera,
+    sterowanie,
+    gl,
+    poziom,
+    poziomStartowy,
+    wybor,
+    slonce,
+  });
   const cienieWKlatce = useRef(false);
   useLayoutEffect(() => {
-    dane.current = { teren, srodek, kamera, sterowanie, gl, poziom, poziomStartowy, slonce };
+    dane.current = {
+      teren,
+      srodek,
+      kamera,
+      sterowanie,
+      gl,
+      poziom,
+      poziomStartowy,
+      wybor,
+      slonce,
+    };
   });
 
   useEffect(() => {
@@ -191,6 +217,9 @@ export function HakTestowy({
       },
       get slonce() {
         return dane.current.slonce;
+      },
+      get jakosc() {
+        return { tryb: dane.current.wybor, poziom: dane.current.poziom };
       },
       get rysowania() {
         return wywolaniaRysowania(dane.current.gl);

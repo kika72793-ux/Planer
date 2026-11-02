@@ -31,7 +31,15 @@ import { indeksSpaceru, SterowanieSpaceru, startPieszego, type StanPieszego } fr
 import { Swiatla } from './Swiatla';
 import { AZYMUT_SLONCA, slonce as obliczSlonce, WYSOKOSC_SLONCA } from './oswietlenie';
 import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
+import { PrzelacznikJakosci } from './PrzelacznikJakosci';
 import { Teren } from './Teren';
+import {
+  pamiecJakosci,
+  poziomDlaTrybu,
+  wczytajTryb,
+  zapiszTryb,
+  type TrybJakosci,
+} from './trybJakosci';
 import { Efekty, Tonowanie } from './grafika/Efekty';
 import { Niebo } from './grafika/Niebo';
 import { parametrySwiatla } from './grafika/niebo';
@@ -48,7 +56,7 @@ const BRAK_ZAZNACZONYCH: readonly string[] = [];
 const ZWLOKA_SLONCA_MS = 250;
 
 const PRZYCISK =
-  'rounded border border-stone-300 bg-white/90 px-3 py-1.5 text-sm hover:bg-stone-100';
+  'rounded border border-stone-300 bg-white/90 px-2 py-1.5 text-sm whitespace-nowrap hover:bg-stone-100 sm:px-3';
 
 function Komunikat({ tresc, dzialanie }: { tresc: string; dzialanie?: ReactNode }) {
   return (
@@ -164,14 +172,34 @@ export default function Scena3D({
   const model = useMemo(() => modelSceny(projekt.site), [projekt.site]);
   const dotyk = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
   const jakosc = useMemo(() => profilJakosci(dotyk), [dotyk]);
-  // Jakość (ADR-025): poziom startowy z profilu, dalej adaptacja po czasach klatek spaceru.
-  const [poziom, ustawPoziom] = useState(jakosc.poziomStartowy);
-  // Renderer (E9-08) wybieramy raz, wg poziomu startowego: zmiana backendu wymagałaby nowego `Canvas`.
-  const fabryka = useMemo(
-    () => fabrykaRenderera(poziomJakosci(jakosc.poziomStartowy).renderer === 'webgl'),
-    [jakosc.poziomStartowy],
-  );
+  // Jakość (ADR-025, E9-03b): tryb wybrany w interfejsie i zapamiętany w `localStorage` (brak → Auto).
+  // Auto: poziom startowy z profilu, dalej adaptacja po czasach klatek spaceru; inaczej stały poziom.
+  const [wybor, ustawWybor] = useState<TrybJakosci>(() => wczytajTryb());
+  const [poziom, ustawPoziom] = useState(() => poziomDlaTrybu(wybor, jakosc.poziomStartowy));
+  // Renderer (E9-08) wybieramy raz, wg poziomu na starcie (zapamiętany wybór albo profil): zmiana
+  // backendu wymagałaby nowego `Canvas`, więc późniejszy wybór poziomu go nie przełącza.
+  const [rendererWebGL] = useState(() => poziomJakosci(poziom).renderer === 'webgl');
+  const fabryka = useMemo(() => fabrykaRenderera(rendererWebGL), [rendererWebGL]);
+  // Wyłączenie adaptacji w panelu diagnostycznym (nie jest zapamiętywane); ręczny wybór trybu też ją wyłącza.
   const [adaptacja, ustawAdaptacje] = useState(true);
+  const adaptacjaAktywna = adaptacja && wybor === 'auto';
+  const wybierzJakosc = useCallback(
+    (nowy: TrybJakosci) => {
+      if (nowy === 'auto') ustawAdaptacje(true);
+      // Auto z Auto nie cofa poziomu wybranego przez adaptację; Auto po ręcznym — poziom startowy.
+      if (nowy === wybor && nowy === 'auto') return;
+      ustawWybor(nowy);
+      ustawPoziom(poziomDlaTrybu(nowy, jakosc.poziomStartowy));
+      zapiszTryb(pamiecJakosci(), nowy);
+    },
+    [wybor, jakosc.poziomStartowy],
+  );
+  // Przełącznik adaptacji w panelu diagnostycznym: wyłączenie jest tymczasowe (bez zapisu), włączenie
+  // to wybór „Auto” (po ręcznym wyborze wraca poziom startowy).
+  const naAdaptacje = useCallback(
+    (wlaczona: boolean) => (wlaczona ? wybierzJakosc('auto') : ustawAdaptacje(false)),
+    [wybierzJakosc],
+  );
   // Słońce (E9-02): data i godzina z nakładki + położenie działki → azymut i wysokość.
   const [czas, ustawCzas] = useState<CzasSlonca>(() => czasPoczatkowy(import.meta.env.MODE));
   const origin2180 = projekt.site.origin2180;
@@ -331,7 +359,7 @@ export default function Scena3D({
           <AdaptacjaJakosci
             poziom={poziom}
             start={jakosc.poziomStartowy}
-            aktywna={adaptacja}
+            aktywna={adaptacjaAktywna}
             pomiar={pomiarAdaptacji}
             naZmiane={ustawPoziom}
             sesja={start}
@@ -352,7 +380,7 @@ export default function Scena3D({
             site={projekt.site}
           />
           <Powierzchnie poziom={poziom} />
-          <Efekty poziom={poziom} dotyk={dotyk} />
+          <Efekty poziom={poziom} dotyk={dotyk} reczny={wybor !== 'auto'} />
           <Teren teren={model.teren} />
           <Modele
             obiekty={projekt.objects}
@@ -390,6 +418,7 @@ export default function Scena3D({
               pomiar={pomiarPanelu}
               poziom={poziom}
               poziomStartowy={jakosc.poziomStartowy}
+              wybor={wybor}
               wymusPoziom={ustawPoziom}
               slonce={polozenieSlonca}
             />
@@ -406,7 +435,10 @@ export default function Scena3D({
         >
           Przygotowuję scenę…
         </p>
-        <div className="absolute top-2 right-2 z-20 flex gap-2">
+        <div className="absolute top-2 right-2 z-40 flex max-w-[calc(100%-0.5rem)] flex-wrap justify-end gap-1.5 sm:gap-2">
+          {tryb === 'orbita' && (
+            <PrzelacznikJakosci tryb={wybor} naWybor={wybierzJakosc} kontener={kontener} />
+          )}
           {tryb === 'orbita' && (
             <button
               type="button"
@@ -460,8 +492,8 @@ export default function Scena3D({
             pomiar={pomiarPanelu}
             stan={stanRenderera}
             poziom={poziom}
-            adaptacja={adaptacja}
-            naAdaptacje={ustawAdaptacje}
+            adaptacja={adaptacjaAktywna}
+            naAdaptacje={naAdaptacje}
           />
         )}
         {utracony && (

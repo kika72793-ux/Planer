@@ -276,7 +276,8 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
     (`czyRendererProgramowy`: SwiftShader, llvmpipe… z `UNMASKED_RENDERER_WEBGL`, `opisGpu`) nie dostają
     łańcucha. Powód: charakter ADR-025 („telefon bez SSAO”; poziom startowy telefonu to 1, który w tabeli ma
     AO) i koszt — na SwiftShader (e2e) klatka na poziomie 0 rośnie z ok. 235 do ok. 650 ms (×2,8).
-    `?efekty=1` wymusza łańcuch według tabeli (diagnostyka, testy), `?efekty=0` go wyłącza.
+    `?efekty=1` wymusza łańcuch według tabeli (diagnostyka, testy), `?efekty=0` go wyłącza. Poziom wybrany
+    ręcznie w przełączniku jakości (E9-03b) znosi to ograniczenie — patrz niżej (`?efekty=` zostaje ważniejsze).
 - **Wyłączanie:** każdy efekt = pole w tabeli poziomów (`ao: 'brak'`, `bloom: false`, `aa: 'msaa'`);
   całość — `?efekty=0`. Flagi `src/wspolne/flagi.ts` w repozytorium nadal nie ma.
 - **TRAA pominięty:** potrzebuje kolejnych klatek z drganiem kamery i wektorów ruchu; przy rysowaniu na
@@ -290,6 +291,40 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
 - **„GPU stall due to ReadPixels”:** to artefakt Chrome w trybie programowym (SwiftShader, headless) —
   pojawia się też w pustej stronie z jednym `getContext('webgl2')` i nie pochodzi z kodu aplikacji
   (nikt nie woła `readPixels`; sprawdzone przechwyceniem `readPixels`). Nic do naprawienia.
+
+## Przełącznik jakości (E9-03b)
+
+- **Nakładka** `PrzelacznikJakosci.tsx`: przycisk „Jakość: Auto” jako pierwszy w prawym górnym rzędzie sceny
+  (przed „Dopasuj widok” i „Spacer”; rząd zawija się, a na telefonie przyciski mają `px-2`, więc z najdłuższą
+  etykietą „Jakość: Oszczędna” mieszczą się w jednej linii od 360 px). Otwiera listę: Auto, Ultra, Wysoka, Średnia,
+  Niska, Oszczędna (= `auto`, poziomy 0–4) z jednoliniowym opisem pod nazwą (`OPCJE_JAKOSCI` w `trybJakosci.ts`).
+  W spacerze nakładki nie ma (jak panelu słońca). Lista jest pod rzędem, równo z jego prawą krawędzią; jej wysokość i
+  szerokość mieszczą się w scenie (przewijanie), więc na niskiej scenie telefonu widać kilka opcji naraz.
+- **ARIA i klawiatura:** przycisk ma `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls`; lista `role="listbox"`
+  z `aria-activedescendant`, opcje `role="option"` + `aria-selected` (nazwa z `aria-labelledby`, opis z
+  `aria-describedby`). ↓ / ↑ na przycisku otwiera, na liście ↑ ↓ Home End poruszają się bez zawijania, Enter / spacja
+  zatwierdza, Esc zamyka i oddaje fokus przyciskowi, Tab zamyka. Obsłużone klawisze mają `stopPropagation`, więc Esc
+  nie odznacza obiektu (skróty edytora słuchają `window`). Klik i dotyk w opcję; klik poza listą i utrata fokusu ją
+  zamykają. Bez `role="status"` i `<output>` (testy szukają jednego `status` w `main`).
+- **Stan** (`Scena3D.tsx`): `wybor: TrybJakosci` (`'auto' | 0…4`). Auto = poziom startowy profilu + adaptacja
+  (`AdaptacjaJakosci`); stały poziom = adaptacja wyłączona i ten poziom. Powrót do Auto po wyborze ręcznym ustawia
+  poziom startowy (w orbicie adaptacja nie ma próbek, więc inaczej poziom zostałby ręczny); „Auto” przy Auto nie
+  cofa poziomu wybranego przez adaptację. Przełącznik „Adaptacja jakości” w panelu diagnostycznym dzieli ten stan:
+  `aktywna = adaptacja && wybor === 'auto'`; wyłączenie w panelu jest tymczasowe i niczego nie zapisuje (jak dotąd),
+  włączenie to wybór „Auto”.
+- **Zapis:** `localStorage`, klucz `planer-dzialki-jakosc-3d` (`auto` albo `0`…`4`), odczyt przy montażu sceny,
+  zapis przy wyborze (`wczytajTryb` / `zapiszTryb`; brak dostępu, wyjątek, zła wartość → Auto). To ustawienie
+  widoku — nie ma go w pliku projektu, historii ani operacjach.
+- **Łańcuch efektów a wybór ręczny:** `urzadzenieOgraniczone` (`jakosc.ts`): `?efekty=` > wybór ręczny > urządzenie.
+  Ultra i Wysoka wybrane ręcznie włączają łańcuch także na telefonie i renderze programowym (świadoma decyzja;
+  na SwiftShader klatka kosztuje wtedy ok. ×2,8). Średnia, Niska i Oszczędna nie mają łańcucha w tabeli.
+- **Renderer:** backend (WebGPU / WebGL2) wybierany jest raz przy montażu wg poziomu na starcie (zapamiętany wybór
+  albo profil); późniejszy wybór poziomu go nie przełącza (wymagałby nowego `Canvas`). Poziom 0 nadal może pracować
+  na WebGL2 po wyborze z poziomu 1+ — łańcuch efektów działa na obu backendach.
+- **Hak e2e:** `window.__scena.jakosc = { tryb, poziom }` (`tryb`: `'auto'` albo 0–4); `ustawPoziom` bez zmian
+  (nie zmienia trybu, więc nie włącza łańcucha). Test: `tests/e2e/jakosc.spec.ts`.
+- **Zrzuty** `scena3d-zrzuty` (telefon: `demo-orbita`, `modele-3d-orbita`) odświeżone po obejrzeniu: różnica to wyłącznie
+  nowy przycisk w górnym rzędzie i węższe wypełnienie przycisków na telefonie.
 
 ## Szybsze wejście w 3D (E9-12)
 
