@@ -28,6 +28,7 @@ import {
 } from 'three/tsl';
 import { LICZBA_RODZAJOW, RODZAJE } from './powierzchnie';
 import { generujTekstury, ROZMIAR_TEKSTURY } from './tekstury';
+import { znacznik } from '@/scena3d/znaczniki';
 
 /**
  * Materiał powierzchni (E9-01, przeniesiony na węzły TSL w E9-08): mapowanie trójpłaszczyznowe
@@ -210,6 +211,7 @@ function przebuduj(m: MeshStandardNodeMaterial): void {
 /** Ustawia tryb szczegółu; teksturę generuje dopiero przy pierwszym trybie > 0. */
 export function ustawSzczegol(nowy: TrybSzczegolu): void {
   if (nowy > 0 && !tekstura) {
+    znacznik('tekstury-start');
     tekstura = new DataArrayTexture(
       generujTekstury(1, ROZMIAR_TEKSTURY),
       ROZMIAR_TEKSTURY,
@@ -223,6 +225,7 @@ export function ustawSzczegol(nowy: TrybSzczegolu): void {
     tekstura.minFilter = LinearMipmapLinearFilter;
     tekstura.generateMipmaps = true;
     tekstura.needsUpdate = true;
+    znacznik('tekstury-koniec');
   }
   if (nowy === tryb) return;
   tryb = nowy;

@@ -244,7 +244,8 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   kolor i natężenie słońca, półkuli i środowiska wg wysokości słońca; noc = słaby niebieski
   „księżyc” bez ostrych cieni (`cien` = wysokość ≥ 3°), światło nie niżej niż 5° nad horyzontem.
 - `grafika/Niebo.tsx`: `SkyMesh` (TSL) renderowany `CubeCamera` do mapy sześciennej 256 px →
-  `scene.background` (jedno próbkowanie na piksel) oraz PMREM (`fromCubemap`) → oświetlenie obrazem
+  `scene.background` (jedno próbkowanie na piksel) oraz do drugiej, 64 px (E9-12), z której powstaje
+  PMREM (`fromCubemap`) → oświetlenie obrazem
   (bez pobierania HDRI). Środowisko dostają tylko materiały modeli (`envNode`, `ustawSrodowisko`
   w `materialPowierzchni.ts`), nie teren: PBR z mapą środowiska to ok. +50% czasu klatki na
   programowym GL, a teren to większość pikseli (ambient daje mu światło półkuli). Tło z PMREM
@@ -289,3 +290,40 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
 - **„GPU stall due to ReadPixels”:** to artefakt Chrome w trybie programowym (SwiftShader, headless) —
   pojawia się też w pustej stronie z jednym `getContext('webgl2')` i nie pochodzi z kodu aplikacji
   (nikt nie woła `readPixels`; sprawdzone przechwyceniem `readPixels`). Nic do naprawienia.
+
+## Szybsze wejście w 3D (E9-12)
+
+Pomiar: `tests/e2e/wejscie3d.spec.ts` (3 powtórzenia, każde w nowym kontekście; raport `wejscie-3d.json` w
+załączniku testu; rzetelne liczby przy `--workers=1`). Czas od kliknięcia „3D” do pierwszej klatki na
+SwiftShader (mediana z 3): **desktop 3665 → 2147 ms (−41%), telefon 3418 → 1993 ms (−42%)**; widoczny
+`scena-3d` 320/400 → 190 ms. Znaczniki `performance.mark('scena3d:…')` (import, renderer, niebo, tekstury,
+kompilacja, pierwsza-klatka) trafiają do raportu, a w Chrome do panelu Performance.
+
+- **Gdzie szedł czas (przed):** ok. 300 ms czekania Reacta (`Suspense` odsłania wczytaną treść najwcześniej
+  300 ms po fallbacku), 110 ms parsowania kawałka, ok. 300 ms montażu sceny, 220 ms tekstur (JS), a potem
+  ok. 2,4 s w procesie GPU: **filtrowanie PMREM nieba ok. 1,6 s** (GGX; koszt ∝ bok²), reszta to pierwsze
+  rysowanie i kompilacja potoków. Główny wątek stoi wtedy w `ReadPixels` kompozytora (artefakt trybu
+  programowego), więc test „widzi” klatkę dopiero po zakończeniu pracy GPU. Wyłączenie nieba skracało
+  pierwszą klatkę o ok. 2 s, cieni i szczegółu po ok. 0,3 s.
+- **PMREM z mapy 64 px** (wcześniej 256): tło zostaje 256 px (osobna, tania mapa). Zmierzone (desktop):
+  256 px → 3,9 s, 128 px → 2,7 s, 64 px → 2,35 s, 32 px → 2,3 s (bez PMREM 1,85 s). Niebo bez tarczy słońca
+  i chmur jest gładkie, więc odbiciom wystarcza 64 px; zrzuty `scena3d-zrzuty` bez zmian wzorców.
+- **`Widok3D` bez `Suspense`:** kawałek wczytuje stan komponentu (`useEffect` → `import()`), więc scena
+  pojawia się zaraz po imporcie, bez 300 ms zwłoki. Błąd wczytania nadal trafia do `GranicaBledu` (komunikat
+  `widok-3d-blad` i „Spróbuj ponownie” z `?proba=n`).
+- **Wstępne doczytanie:** przyciski „3D” i „2D + 3D” w `App.tsx` wołają `przedladujScene3D()`
+  (`pointerenter`, `pointerdown`, `focus`) i zaczynają ten sam `import()` (jedno pobranie, wspólne z montażem).
+  NIE przy starcie: budżet JS 2D i test `scena3d.spec.ts:138` bez zmian. Nieudane pobranie przy najechaniu
+  jest ciche; widoczny błąd (z ponowieniem) daje dopiero montaż.
+- **`compileAsync` przed pierwszą klatką** (`grafika/Przygotowanie.tsx`): `Canvas` startuje z
+  `frameloop="never"`; po `renderer.compileAsync(scene, camera)` komponent przełącza pętlę na `demand`
+  (`setFrameloop`) i woła `invalidate()`. Napis „Przygotowuję scenę…” (`aria-live`, bez `role="status"`)
+  znika po pierwszej klatce (bez stanu Reacta: ponowne renderowanie sceny w trakcie startu rodziło trzy
+  dodatkowe klatki i psuło testy „pierwsza klatka po zmianie”). Zabezpieczenie: po 20 s scena rysuje się
+  mimo niedokończonej kompilacji. Na SwiftShader zysk jest niewielki (potoki powstają przy pierwszym
+  rysowaniu w procesie GPU, `compileAsync` kończy się po ok. 150 ms); na sprzęcie z równoległą kompilacją
+  i na WebGPU chroni wątek strony przed zamrożeniem na czas łączenia shaderów.
+- **Nie zrobione:** podział kawałka (`three.tsl` 1,07 MB i `Scena3D` 0,64 MB ładują się równolegle w ok.
+  60 ms z lokalnego serwera — pobranie nie jest tu wąskim gardłem), generowanie tekstur po pierwszej klatce
+  (ok. 220 ms JS nakłada się z pracą GPU nad PMREM, więc nie leży na ścieżce krytycznej; odroczenie wymagałoby
+  rekompilacji lub podmiany danych tekstury po pierwszej klatce i zmieniłoby wygląd pierwszej klatki).

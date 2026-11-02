@@ -1,17 +1,13 @@
 import {
   Component,
   createElement,
-  lazy,
-  Suspense,
+  useEffect,
   useState,
   type ComponentType,
   type ReactNode,
 } from 'react';
 import type { Projekt } from '@/projekt/schemat';
 import type { StanPodkladow } from '@/ui/podklad';
-
-// Jedyny import sceny: osobny fragment pakietu, pobierany po pierwszym wyborze 3D (ADR-021).
-const sceny = new Map<number, ReturnType<typeof lazy<ComponentType<ScenaProps>>>>();
 
 interface ScenaProps {
   projekt: Projekt;
@@ -24,28 +20,57 @@ interface ScenaProps {
   naZaznacz?: (id: string | null, przelacz: boolean) => void;
 }
 
+type ModulSceny = { default: ComponentType<ScenaProps> };
+
+/** Wczytana scena (po udanym imporcie): kolejne montaże nie migają napisem wczytywania. */
+let scenaGotowa: ComponentType<ScenaProps> | null = null;
+/** Trwający (albo zakończony powodzeniem) import; po błędzie czyszczony, żeby ponowić. */
+let wczytywanie: Promise<ModulSceny> | null = null;
+/** Liczba nieudanych wczytań widocznych dla użytkownika (montaż sceny) = numer kolejnej próby. */
+let nieudane = 0;
 let adresKawalka: string | null = null;
 
+/** Znacznik czasu wejścia w 3D (odczyt w `tests/e2e/wejscie3d.spec.ts` i w panelu Performance). */
+function znacznik(nazwa: string): void {
+  if (typeof performance !== 'undefined') performance.mark(`scena3d:${nazwa}`);
+}
+
 /**
+ * Jedyny import sceny: osobny fragment pakietu, pobierany po pierwszym wyborze 3D albo wcześniej,
+ * przy najechaniu/dotknięciu przycisku widoku 3D (ADR-021, E9-12). Import jest wspólny dla obu wejść.
+ *
  * Przeglądarka zapamiętuje nieudany dynamiczny import danego adresu (specyfikacja modułów),
- * więc samo nowe `lazy` nie wystarcza. Adres kawałka bierzemy z komunikatu błędu (Chromium go
- * podaje) i ponawiamy z parametrem `?proba=n`, co wymusza nowe żądanie. Gdy adresu nie znamy
- * (inne przeglądarki), komunikat prosi o odświeżenie strony.
+ * więc samo ponowne `import()` nie wystarcza. Adres kawałka bierzemy z komunikatu błędu
+ * (Chromium go podaje) i ponawiamy z parametrem `?proba=n`, co wymusza nowe żądanie. Gdy adresu
+ * nie znamy (inne przeglądarki), komunikat prosi o odświeżenie strony.
  */
-function wczytaj(proba: number): Promise<{ default: ComponentType<ScenaProps> }> {
+function wczytaj(): Promise<ModulSceny> {
+  if (wczytywanie) return wczytywanie;
   const zapamietaj = (blad: unknown): never => {
     const adres = /https?:\/\/[^\s'"]+\.js/.exec(blad instanceof Error ? blad.message : '');
     // Tylko własny kawałek pakietu: ten sam origin i katalog zasobów.
     if (adres && czyWlasnyKawalek(adres[0])) adresKawalka = adres[0];
+    wczytywanie = null;
     throw blad;
   };
-  if (proba === 0) return import('@/scena3d/Scena3D').catch(zapamietaj);
-  if (adresKawalka) {
-    return import(/* @vite-ignore */ `${adresKawalka}?proba=${proba}`).catch(zapamietaj);
+  znacznik('import-start');
+  const proba = nieudane;
+  let ladowanie: Promise<ModulSceny>;
+  if (proba === 0) {
+    ladowanie = import('@/scena3d/Scena3D');
+  } else if (adresKawalka) {
+    ladowanie = import(/* @vite-ignore */ `${adresKawalka}?proba=${proba}`) as Promise<ModulSceny>;
+  } else {
+    // Bez znanego adresu nie przeładowujemy strony sami (mogłoby to zgubić niezapisaną pracę):
+    // komunikat błędu prosi o odświeżenie.
+    ladowanie = Promise.reject(new Error('Odśwież stronę, aby ponowić wczytanie widoku 3D.'));
   }
-  // Bez znanego adresu nie przeładowujemy strony sami (mogłoby to zgubić niezapisaną pracę):
-  // komunikat błędu prosi o odświeżenie.
-  return Promise.reject(new Error('Odśwież stronę, aby ponowić wczytanie widoku 3D.'));
+  wczytywanie = ladowanie.then((m) => {
+    scenaGotowa = m.default;
+    znacznik('import-gotowy');
+    return m;
+  }, zapamietaj);
+  return wczytywanie;
 }
 
 function czyWlasnyKawalek(adres: string): boolean {
@@ -57,14 +82,14 @@ function czyWlasnyKawalek(adres: string): boolean {
   }
 }
 
-/** `lazy` zapamiętuje odrzuconą obietnicę, więc każda próba dostaje własny komponent. */
-function sceneDlaProby(proba: number) {
-  let scena = sceny.get(proba);
-  if (!scena) {
-    scena = lazy(() => wczytaj(proba));
-    sceny.set(proba, scena);
-  }
-  return scena;
+/**
+ * Wstępne doczytanie sceny (E9-12): przyciski „3D” i „2D + 3D” wołają to po najechaniu,
+ * dotknięciu albo fokusie, zanim padnie kliknięcie. NIE przy starcie: budżet JS startowego 2D
+ * (ADR-021). Błąd pobrania jest tu ignorowany — właściwa próba przy montażu sceny pokaże
+ * komunikat z ponowieniem.
+ */
+export function przedladujScene3D(): void {
+  if (!scenaGotowa) wczytaj().catch(() => undefined);
 }
 
 /** Błąd wczytania fragmentu sceny (np. brak sieci) — komunikat, rzut 2D działa dalej. */
@@ -103,6 +128,39 @@ class GranicaBledu extends Component<
   }
 }
 
+/** Napis do czasu wczytania kawałka (bez `Suspense`: jego reveal czekałby co najmniej 300 ms). */
+function Wczytywanie() {
+  return (
+    <p aria-live="polite" data-testid="wczytywanie-3d" className="p-6 text-center text-stone-600">
+      Wczytywanie widoku 3D…
+    </p>
+  );
+}
+
+/** Wczytuje kawałek sceny i ją montuje; błąd wczytania trafia do `GranicaBledu`. */
+function WczytanaScena(props: ScenaProps) {
+  const [stan, ustawStan] = useState<{ scena: ComponentType<ScenaProps> | null; blad?: unknown }>({
+    scena: scenaGotowa,
+  });
+  useEffect(() => {
+    if (stan.scena) return;
+    let zywy = true;
+    wczytaj().then(
+      (m) => zywy && ustawStan({ scena: m.default }),
+      (blad: unknown) => {
+        nieudane++;
+        if (zywy) ustawStan({ scena: null, blad });
+      },
+    );
+    return () => {
+      zywy = false;
+    };
+  }, [stan.scena]);
+  if (stan.blad !== undefined) throw stan.blad;
+  if (!stan.scena) return <Wczytywanie />;
+  return createElement(stan.scena, props);
+}
+
 export function Widok3D({
   projekt,
   kluczDopasowania,
@@ -121,26 +179,14 @@ export function Widok3D({
   const [proba, ustawProbe] = useState(0);
   return (
     <GranicaBledu key={proba} naPonowienie={() => ustawProbe((n) => n + 1)}>
-      <Suspense
-        fallback={
-          <p
-            aria-live="polite"
-            data-testid="wczytywanie-3d"
-            className="p-6 text-center text-stone-600"
-          >
-            Wczytywanie widoku 3D…
-          </p>
-        }
-      >
-        {createElement(sceneDlaProby(proba), {
-          projekt,
-          kluczDopasowania,
-          widoczny,
-          zaznaczone,
-          naZaznacz,
-          podklady,
-        })}
-      </Suspense>
+      <WczytanaScena
+        projekt={projekt}
+        kluczDopasowania={kluczDopasowania}
+        widoczny={widoczny}
+        zaznaczone={zaznaczone}
+        naZaznacz={naZaznacz}
+        podklady={podklady}
+      />
     </GranicaBledu>
   );
 }

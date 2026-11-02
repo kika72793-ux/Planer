@@ -37,8 +37,10 @@ import { Niebo } from './grafika/Niebo';
 import { parametrySwiatla } from './grafika/niebo';
 import { polozenieDzialki, polozenieSloncaWarszawa } from './grafika/polozenieSlonca';
 import { Powierzchnie } from './grafika/Powierzchnie';
+import { PrzygotowanieSceny } from './grafika/Przygotowanie';
 import { fabrykaRenderera } from './grafika/renderer';
 import { RozpoznawanieKlikniecia } from './zaznaczanie';
+import { znacznik } from './znaczniki';
 
 const FOV = 45;
 const BRAK_ZAZNACZONYCH: readonly string[] = [];
@@ -157,6 +159,7 @@ export default function Scena3D({
    */
   naZaznacz?: (id: string | null, przelacz: boolean) => void;
 }) {
+  znacznik('scena-render');
   // Teren, słońce i kamera cienia zależą tylko od działki: zmiana obiektu ich nie przelicza.
   const model = useMemo(() => modelSceny(projekt.site), [projekt.site]);
   const dotyk = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
@@ -209,6 +212,12 @@ export default function Scena3D({
   const [dopasowania, ustawDopasowania] = useState(0);
   const [utracony, ustawUtracony] = useState(false);
   const [proba, ustawProbe] = useState(0);
+  // Napis „Przygotowuję scenę…” (E9-12) chowa `PrzygotowanieSceny` po pierwszej klatce — bez stanu
+  // Reacta: ponowne renderowanie sceny w trakcie startu kosztowałoby kolejne klatki.
+  const nakladka = useRef<HTMLParagraphElement>(null);
+  const naNarysowana = useCallback(() => {
+    if (nakladka.current) nakladka.current.style.display = 'none';
+  }, []);
   // Spacer (ADR-024): tryb kamery, start pieszego (null poza spacerem) i komunikat.
   const [start, ustawStart] = useState<StanPieszego | null>(null);
   const [komunikat, ustawKomunikat] = useState('');
@@ -308,7 +317,8 @@ export default function Scena3D({
       >
         <Canvas
           key={proba}
-          frameloop="demand"
+          // Pierwsza klatka czeka na wstępną kompilację shaderów; `PrzygotowanieSceny` włącza `demand`.
+          frameloop="never"
           gl={fabryka}
           shadows="percentage"
           dpr={Math.max(1, dprPoziomu(poziom, window.devicePixelRatio))}
@@ -371,6 +381,7 @@ export default function Scena3D({
               pomiary={pomiary}
             />
           )}
+          <PrzygotowanieSceny naNarysowana={naNarysowana} />
           {import.meta.env.MODE === 'e2e' && (
             <HakTestowy
               teren={model.teren.dzialka}
@@ -384,6 +395,17 @@ export default function Scena3D({
             />
           )}
         </Canvas>
+        {/* Stan do pierwszej klatki (kompilacja shaderów trwa sekundę lub więcej). `aria-live`, ale bez
+            `role="status"`: istniejące testy szukają jednego `role="status"` w `main`. */}
+        <p
+          key={proba}
+          ref={nakladka}
+          aria-live="polite"
+          data-testid="scena-3d-przygotowanie"
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-stone-100/70 text-stone-700"
+        >
+          Przygotowuję scenę…
+        </p>
         <div className="absolute top-2 right-2 z-20 flex gap-2">
           {tryb === 'orbita' && (
             <button

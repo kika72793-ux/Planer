@@ -6,13 +6,21 @@ import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { poziomJakosci } from '@/scena3d/jakosc';
 import { kierunekGeograficzny } from '@/scena3d/uklad';
 import type { SetneStopnia } from '@/wspolne/jednostki';
+import { znacznik } from '@/scena3d/znaczniki';
 import { ustawSrodowisko } from './materialPowierzchni';
 import { kolorTla, parametrySwiatla, WYSOKOSC_NOCNEGO_TLA } from './niebo';
 
 /** Odległość „słońca” w jednostkach `SkyMesh` (jego `sunfade` jest skalowany do 450 000). */
 const ODLEGLOSC_SLONCA = 400_000;
-/** Bok ściany mapy PMREM (px). 512 było kilka razy wolniejsze na programowym GL, a niebo to gładki gradient. */
+/** Bok ściany mapy sześciennej tła (px): jedno próbkowanie na piksel, więc rozdzielczość jest tania. */
 const ROZMIAR_NIEBA = 256;
+/**
+ * Bok ściany mapy, z której powstaje PMREM (px). Koszt filtrowania GGX rośnie z kwadratem boku
+ * (programowy GL, pomiar E9-12: 256 px = ok. 1,6 s pierwszej klatki, 128 px = 0,85 s, 64 px = 0,5 s),
+ * a niebo bez tarczy słońca i chmur to gładki gradient, więc odbiciom wystarcza mała mapa.
+ * (Wcześniej: 512 było kilka razy wolniejsze od 256.)
+ */
+const ROZMIAR_SRODOWISKA = 64;
 
 interface ZasobyNieba {
   niebo: SkyMesh;
@@ -21,7 +29,10 @@ interface ZasobyNieba {
   /** Niebo jako zwykła mapa sześcienna: tło (jedno próbkowanie na piksel, tanie). */
   szescian: CubeRenderTarget;
   kamera: CubeCamera;
-  /** Ta sama mapa po PMREM: oświetlenie obrazem (odbicia). */
+  /** Niebo w małej rozdzielczości: źródło PMREM (patrz `ROZMIAR_SRODOWISKA`). */
+  szescianSrodowiska: CubeRenderTarget;
+  kameraSrodowiska: CubeCamera;
+  /** Mała mapa po PMREM: oświetlenie obrazem (odbicia). */
   cel: RenderTarget | null;
 }
 
@@ -67,7 +78,18 @@ export function Niebo({
     const generator = new PMREMGenerator(gl as unknown as WebGPURenderer);
     const szescian = new CubeRenderTarget(ROZMIAR_NIEBA, { type: HalfFloatType });
     const kamera = new CubeCamera(0.1, 1000, szescian);
-    const z: ZasobyNieba = { niebo, kulisy, generator, szescian, kamera, cel: null };
+    const szescianSrodowiska = new CubeRenderTarget(ROZMIAR_SRODOWISKA, { type: HalfFloatType });
+    const kameraSrodowiska = new CubeCamera(0.1, 1000, szescianSrodowiska);
+    const z: ZasobyNieba = {
+      niebo,
+      kulisy,
+      generator,
+      szescian,
+      kamera,
+      szescianSrodowiska,
+      kameraSrodowiska,
+      cel: null,
+    };
     zasoby.current = z;
     return () => {
       const { scene } = pobierz();
@@ -76,6 +98,7 @@ export function Niebo({
       ustawSrodowisko(null);
       z.cel?.dispose();
       szescian.dispose();
+      szescianSrodowiska.dispose();
       generator.dispose();
       niebo.geometry.dispose();
       niebo.material.dispose();
@@ -102,8 +125,11 @@ export function Niebo({
       Math.sin(w) * ODLEGLOSC_SLONCA,
       kz * Math.cos(w) * ODLEGLOSC_SLONCA,
     );
+    znacznik('niebo-start');
     z.kamera.update(gl as unknown as WebGPURenderer, z.kulisy);
-    z.cel = z.generator.fromCubemap(z.szescian.texture, z.cel);
+    z.kameraSrodowiska.update(gl as unknown as WebGPURenderer, z.kulisy);
+    z.cel = z.generator.fromCubemap(z.szescianSrodowiska.texture, z.cel);
+    znacznik('niebo-gotowe');
     scena.background =
       wysokosc < WYSOKOSC_NOCNEGO_TLA ? new Color(kolorTla(wysokosc)) : z.szescian.texture;
     // Środowisko trafia tylko do materiałów modeli (`envNode`), nie do terenu: patrz `ustawSrodowisko`.

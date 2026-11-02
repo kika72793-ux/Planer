@@ -20,7 +20,7 @@ import {
   type Projekt,
 } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
-import { Widok3D } from './Widok3D';
+import { Widok3D, przedladujScene3D } from './Widok3D';
 import { Rozdzielacz, SZEROKOSC_CHWYTU } from '@/ui/Rozdzielacz';
 import {
   pamiecPreferencji,
@@ -605,6 +605,13 @@ export function App({
               type="button"
               aria-pressed={widokEfektywny === id}
               onClick={() => wybierzWidok(id)}
+              {...(id === '2d'
+                ? {}
+                : {
+                    onPointerEnter: przedladujScene3D,
+                    onPointerDown: przedladujScene3D,
+                    onFocus: przedladujScene3D,
+                  })}
               className={`px-2.5 py-1.5 text-sm aria-pressed:bg-stone-800 aria-pressed:text-white ${
                 id === '2d+3d' ? 'hidden lg:block' : ''
               }`}

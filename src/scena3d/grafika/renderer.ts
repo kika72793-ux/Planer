@@ -1,4 +1,5 @@
 import { WebGPURenderer } from 'three/webgpu';
+import { znacznik } from '@/scena3d/znaczniki';
 
 interface BackendRysowania {
   draw: (obiekt: { object: { isQuadMesh?: boolean; name?: string } }, info: unknown) => void;
@@ -24,8 +25,10 @@ export function fabrykaRenderera(wymusWebGL: boolean) {
       powerPreference: domyslne.powerPreference === 'low-power' ? 'low-power' : 'high-performance',
       forceWebGL: wymusWebGL,
     });
+    znacznik('renderer-init-start');
     try {
       await renderer.init();
+      znacznik('renderer-init-koniec');
     } catch (blad) {
       // Ani WebGPU, ani rezerwa WebGL2 nie ruszyły: komunikat jak przy braku WebGL (GranicaSceny).
       const tresc = blad instanceof Error ? blad.message : String(blad);
