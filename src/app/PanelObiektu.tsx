@@ -31,20 +31,6 @@ import { Leniwie, panelScianyDzialowej, sekcjaProcedury } from './Leniwe';
 import { useMagazyn } from './kontekst';
 import { Przycisk } from '@/ui/Przycisk';
 
-/** Bok granicy najbliższy obiektowi — domyślny wybór w polu odległości. */
-export function najblizszyBok(o: Obiekt, granica: Dzialka['boundary']): number {
-  let najlepszy = 0;
-  let dMin = Infinity;
-  granica.forEach((_, i) => {
-    const d = odlegloscOdBoku(o, granica, i)?.odleglosc ?? Infinity;
-    if (d < dMin) {
-      dMin = d;
-      najlepszy = i;
-    }
-  });
-  return najlepszy;
-}
-
 /** Wiata i altana mają słupy, pozostałe budynki — ściany (ADR-022). */
 function etykietaWysokosci(typ: Obiekt['type']): string {
   if (typ === 'carport' || typ === 'gazebo') return 'Wysokość słupów';
@@ -336,43 +322,6 @@ export function PanelObiektu({
           return <Sekcja obiekt={obiekt} />;
         }}
       </Leniwie>
-    </section>
-  );
-}
-
-/**
- * Lista obiektów — zaznaczanie z klawiatury i czytnika ekranu (alternatywa dla kliknięcia).
- * Shift/Ctrl/⌘ + kliknięcie dokłada obiekt do zaznaczenia (albo go z niego zdejmuje).
- */
-export function ListaObiektow({
-  obiekty,
-  zaznaczone,
-  naZaznacz,
-}: {
-  obiekty: readonly Obiekt[];
-  zaznaczone: readonly string[];
-  naZaznacz: (id: string, przelacz?: boolean) => void;
-}) {
-  if (obiekty.length === 0) return null;
-  return (
-    <section
-      aria-label="Obiekty"
-      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
-    >
-      <h2 className="mb-2 font-semibold">Obiekty na działce</h2>
-      <ul className="flex flex-wrap gap-1.5">
-        {obiekty.map((o) => (
-          <li key={o.id}>
-            <Przycisk
-              aria-pressed={zaznaczone.includes(o.id)}
-              rozmiar="s"
-              onClick={(e) => naZaznacz(o.id, e.shiftKey || e.ctrlKey || e.metaKey)}
-            >
-              {NAZWA_TYPU[o.type]} „{o.id}”
-            </Przycisk>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

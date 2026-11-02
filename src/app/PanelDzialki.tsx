@@ -42,10 +42,7 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
   };
 
   return (
-    <section
-      aria-label="Działka"
-      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
-    >
+    <section aria-label="Działka" className="karta p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Działka — wierzchołki i boki</h2>
         <Przycisk onClick={naRysuj}>Narysuj granicę od nowa</Przycisk>

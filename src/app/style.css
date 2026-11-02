@@ -251,6 +251,11 @@ body,
     @apply p-2.5;
   }
 
+  /* Karta panelu: sekcje w panelu bocznym (odstępy ustawia wołający, np. `karta p-4`). */
+  .karta {
+    @apply rounded-karta border border-obramowanie bg-powierzchnia shadow-karta;
+  }
+
   /* Grupa segmentów (widok 2D/3D, motyw): wspólna ramka, linie między segmentami. */
   .segmenty {
     @apply flex overflow-hidden rounded-przycisk border border-obramowanie-mocne bg-powierzchnia;

@@ -116,7 +116,7 @@ export function PanelEksportuPdf({
       tabIndex={-1}
       aria-label="Eksport PDF"
       data-testid="panel-eksportu-pdf"
-      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta text-sm"
+      className="karta p-4 text-sm"
     >
       <h2 className="mb-2 font-semibold">Eksport PDF w skali</h2>
       <div className="flex flex-wrap items-end gap-3">

@@ -1,42 +1,11 @@
 import { useId, useState } from 'react';
-import type { Punkt } from '@/geometria/odcinki';
 import { formatujM } from '@/wspolne/jednostki';
 import { utworzMigawke } from '@/zapis/autozapis';
-import {
-  dodajKlik,
-  dodajWpis,
-  KROK_PRZYCIAGANIA,
-  KROK_PRZYCIAGANIA_DOKLADNY,
-  parsujWpis,
-  przyciagnij,
-  zakonczRysowanie,
-} from '@/widok2d/rysowanie';
-import type { TrybRysowania } from '@/widok2d/Rzut';
+import { dodajWpis, parsujWpis, zakonczRysowanie } from '@/widok2d/rysowanie';
 import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
 import { Przycisk } from '@/ui/Przycisk';
-
-export interface StanRysowania {
-  punkty: Punkt[];
-  kursor: Punkt | null;
-}
-
-const krok = (dokladnie: boolean) => (dokladnie ? KROK_PRZYCIAGANIA_DOKLADNY : KROK_PRZYCIAGANIA);
-
-/** Tryb rysowania dla rzutu: kliknięcia i kursor z przyciąganiem do siatki 5 cm (Shift: 1 cm). */
-export function trybRysowania(
-  stan: StanRysowania,
-  ustaw: (f: (s: StanRysowania | null) => StanRysowania | null) => void,
-): TrybRysowania {
-  return {
-    punkty: stan.punkty,
-    kursor: stan.kursor,
-    naKlik: (p, dokladnie) =>
-      ustaw((s) => s && { ...s, punkty: dodajKlik(s.punkty, przyciagnij(p, krok(dokladnie))) }),
-    naKursor: (p, dokladnie) =>
-      ustaw((s) => s && { ...s, kursor: p && przyciagnij(p, krok(dokladnie)) }),
-  };
-}
+import type { StanRysowania } from './stanRysowania';
 
 /**
  * Panel rysowania granicy (E1-07): wpisy z klawiatury („x;y”, „długość”, „długość<kąt”),

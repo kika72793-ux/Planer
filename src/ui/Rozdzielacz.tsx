@@ -5,10 +5,10 @@ import {
   PODZIAL_MIN,
   procentZKlawisza,
   procentZPolozenia,
+  SZEROKOSC_CHWYTU,
 } from './rozdzielacz';
 
-/** Szerokość pola chwytu (px); linia widoczna ma 1 px. */
-export const SZEROKOSC_CHWYTU = 12;
+export { SZEROKOSC_CHWYTU };
 
 /**
  * Pionowy rozdzielacz dwóch widoków (ADR-026). Ogólny — nie wie nic o projekcie.

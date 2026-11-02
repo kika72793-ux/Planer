@@ -1,0 +1,58 @@
+import { useEffect, useState } from 'react';
+import { listaMigawek, type OpisMigawki, type PowodMigawki } from '@/zapis/autozapis';
+import { Przycisk } from '@/ui/Przycisk';
+
+const OPIS_POWODU: Record<PowodMigawki, string> = {
+  reczna: 'zapisana ręcznie',
+  okresowa: 'automatyczna',
+  'przed-wczytaniem': 'przed otwarciem pliku',
+  'przed-przywroceniem': 'przed przywróceniem wersji',
+  'przed-migracja': 'sprzed aktualizacji aplikacji',
+  'przed-importem': 'przed importem działki',
+  'przed-rysowaniem-granicy': 'przed narysowaniem nowej granicy',
+  'uszkodzony-autozapis': 'uszkodzony autozapis',
+  'konflikt-kart': 'z innej karty przeglądarki',
+};
+
+/**
+ * Panel „Historia wersji” — osobny plik, doczytywany dopiero po kliknięciu przycisku w pasku
+ * (budżet JS startowego, E9-11b).
+ */
+export function HistoriaWersji({
+  naPrzywroc,
+  naZamknij,
+}: {
+  naPrzywroc: (id: string) => void;
+  naZamknij: () => void;
+}) {
+  const [migawki, ustawMigawki] = useState<OpisMigawki[] | string | null>(null);
+  useEffect(() => {
+    void listaMigawek().then((w) => ustawMigawki(w.ok ? w.wartosc : w.blad));
+  }, []);
+  return (
+    <section aria-label="Historia wersji" className="karta p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="font-semibold">Historia wersji</h2>
+        <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
+      </div>
+      {migawki === null && <p className="text-tekst-slaby">Wczytywanie…</p>}
+      {typeof migawki === 'string' && <p className="text-blad">{migawki}</p>}
+      {Array.isArray(migawki) && migawki.length === 0 && (
+        <p className="text-tekst-slaby">Brak zapisanych wersji.</p>
+      )}
+      {Array.isArray(migawki) && migawki.length > 0 && (
+        <ul className="divide-y divide-obramowanie">
+          {migawki.map((m) => (
+            <li key={m.id} className="flex items-center justify-between gap-2 py-2">
+              <span>
+                {new Date(m.zapisano).toLocaleString('pl-PL')} —{' '}
+                <span className="text-tekst-slaby">{OPIS_POWODU[m.powod]}</span>
+              </span>
+              <Przycisk onClick={() => naPrzywroc(m.id)}>Przywróć</Przycisk>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

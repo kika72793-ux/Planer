@@ -121,6 +121,37 @@ export const panelScianyDzialowej = fabryka(
   (m) => m.PanelScianyDzialowej,
 );
 
+/**
+ * Rzadko otwierane panele i dialogi (E9-11b, budżet JS startowego): panel zaznaczonego obiektu
+ * (po pierwszym zaznaczeniu), rysowanie granicy, skróty klawiaturowe, historia wersji.
+ */
+export const panelObiektu = fabryka(
+  'PanelObiektu',
+  () => import('./PanelObiektu'),
+  (m) => m.PanelObiektu,
+);
+export const panelRysowania = fabryka(
+  'PanelRysowania',
+  () => import('./PanelRysowania'),
+  (m) => m.PanelRysowania,
+);
+export const pomocSkrotow = fabryka(
+  'PomocSkrotow',
+  () => import('./PomocSkrotow'),
+  (m) => m.PomocSkrotow,
+);
+/** Rozdzielacz widoków „2D + 3D” — tylko w tym układzie (od 1024 px). */
+export const rozdzielacz = fabryka(
+  'Rozdzielacz',
+  () => import('@/ui/Rozdzielacz'),
+  (m) => m.Rozdzielacz,
+);
+export const historiaWersji = fabryka(
+  'HistoriaWersji',
+  () => import('./HistoriaWersji'),
+  (m) => m.HistoriaWersji,
+);
+
 export const sekcjaProcedury = fabryka(
   'Procedury',
   () => import('./Procedury'),
@@ -169,7 +200,7 @@ export function BladDoczytania({ opis, naPonowienie }: { opis: string; naPonowie
 }
 
 class GranicaBledu extends Component<
-  { opis: string; naPonowienie: () => void; children: ReactNode },
+  { opis: string; naPonowienie: () => void; cicho?: boolean; children: ReactNode },
   { blad: boolean }
 > {
   override state = { blad: false };
@@ -178,6 +209,7 @@ class GranicaBledu extends Component<
   }
   override render() {
     if (!this.state.blad) return this.props.children;
+    if (this.props.cicho) return null;
     return (
       <BladDoczytania
         opis={this.props.opis}
@@ -190,18 +222,35 @@ class GranicaBledu extends Component<
   }
 }
 
-/** Suspense + granica błędu; dzieci dostają numer próby (nowy `lazy` przy ponowieniu). */
+/**
+ * Suspense + granica błędu; dzieci dostają numer próby (nowy `lazy` przy ponowieniu).
+ * `zastepczy` zastępuje napis „Ładowanie” (np. pusty element o stałych wymiarach, by układ nie
+ * skakał), a `cicho` zamiast komunikatu błędu pokazuje nic (element opcjonalny, jak rozdzielacz).
+ */
 export function Leniwie({
   opis,
   children,
+  zastepczy,
+  cicho,
 }: {
   opis: string;
   children: (proba: number) => ReactNode;
+  zastepczy?: ReactNode;
+  cicho?: boolean;
 }) {
   const [proba, ustawProbe] = useState(0);
   return (
-    <GranicaBledu opis={opis} naPonowienie={() => ustawProbe((p) => p + 1)}>
-      <Suspense fallback={<p className="mb-3 text-sm text-tekst-slaby">Ładowanie: {opis}…</p>}>
+    <GranicaBledu opis={opis} cicho={cicho} naPonowienie={() => ustawProbe((p) => p + 1)}>
+      {/* aria-live (nie role=status — w panelu jest jeden status, autozapis): czytnik ogłosi stan. */}
+      <Suspense
+        fallback={
+          zastepczy ?? (
+            <p aria-live="polite" className="mb-3 text-sm text-tekst-slaby">
+              Ładowanie: {opis}…
+            </p>
+          )
+        }
+      >
         {children(proba)}
       </Suspense>
     </GranicaBledu>

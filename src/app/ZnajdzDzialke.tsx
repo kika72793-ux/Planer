@@ -1,11 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { importujGraniceUldk, type ImportUldk } from '@/projekt/importUldk';
-import {
-  pobierzDzialke,
-  type BladPobrania,
-  type DzialkaUldk,
-  type ZapytanieDzialki,
-} from '@/uslugi/uldk';
+import type { BladPobrania, ZapytanieDzialki } from '@/uslugi/uldk';
 import {
   PODPOWIEDZ_ID,
   PODPOWIEDZ_NUMERU,
@@ -13,40 +7,21 @@ import {
   walidujFormularz,
   type BledyFormularza,
 } from '@/uslugi/uldkWalidacja';
-import { formatujPole } from '@/wspolne/jednostki';
-import { wyslijZdarzenie } from '@/uslugi/analityka';
-import { utworzMigawke } from '@/zapis/autozapis';
-import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
+import { wczytajKawalek } from './Leniwe';
+import type { Podglad } from './PodgladDzialki';
+import type * as KlientUldk from './uldkKlient';
 import { Przycisk } from '@/ui/Przycisk';
 
-type Tryb = 'id' | 'nr';
-interface Podglad {
-  dzialka: DzialkaUldk;
-  import: ImportUldk;
-}
+/** Numer próby wczytania kawałka z klientem ULDK (nowy adres po błędzie, jak w `Leniwe`). */
+let probaUldk = 0;
+const wczytajUldk = () =>
+  wczytajKawalek('uldkKlient', () => import('./uldkKlient'), probaUldk).catch((e: unknown) => {
+    probaUldk++;
+    throw e;
+  });
 
-function ObrysSvg({ granica }: { granica: readonly (readonly [number, number])[] }) {
-  const xs = granica.map((p) => p[0]);
-  const ys = granica.map((p) => p[1]);
-  const x0 = Math.min(...xs);
-  const y0 = Math.min(...ys);
-  const w = Math.max(...xs) - x0 || 1;
-  const h = Math.max(...ys) - y0 || 1;
-  const m = Math.max(w, h) * 0.05;
-  const punkty = granica.map((p) => `${p[0] - x0},${h - (p[1] - y0)}`).join(' ');
-  return (
-    <svg
-      role="img"
-      aria-label="Podgląd kształtu działki"
-      data-testid="podglad-ksztaltu"
-      viewBox={`${-m} ${-m} ${w + 2 * m} ${h + 2 * m}`}
-      className="h-40 w-full max-w-xs rounded-pole border border-obramowanie bg-tlo"
-    >
-      <polygon points={punkty} fill="#d6e9c6" stroke="#3f6212" strokeWidth={Math.max(w, h) / 100} />
-    </svg>
-  );
-}
+type Tryb = 'id' | 'nr';
 
 /** Sekcja „Znajdź działkę” (E4-03): wyszukanie w ULDK, podgląd kształtu, import jedną operacją. */
 export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
@@ -61,6 +36,8 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
   const [importuje, ustawImportuje] = useState(false);
   const [blad, ustawBlad] = useState<BladPobrania | { komunikat: string } | null>(null);
   const [podglad, ustawPodglad] = useState<Podglad | null>(null);
+  /** Doczytany kawałek ULDK (klient, import, podgląd) — po pierwszym szukaniu. */
+  const [klient, ustawKlienta] = useState<typeof KlientUldk | null>(null);
   const [zaimportowano, ustawZaimportowano] = useState(false);
 
   const [zapytanie, ustawZapytanie] = useState<ZapytanieDzialki | null>(null);
@@ -69,17 +46,39 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
   const zajety = szuka || importuje;
 
   // Zapytanie żyje w efekcie: zmiana pola, nowe szukanie i odmontowanie przerywają je w sprzątaniu.
+  // Klient ULDK i import granicy (wraz z przeliczeniem układu 1992) doczytują się dopiero przy
+  // pierwszym szukaniu — poza budżetem JS startowego (E9-11b); stan „szukam” obejmuje wczytanie.
   useEffect(() => {
     if (!zapytanie) return;
     const ten = new AbortController();
-    void pobierzDzialke(zapytanie, undefined, undefined, undefined, ten.signal).then((odp) => {
+    void (async () => {
+      let moduly;
+      try {
+        moduly = await wczytajUldk();
+      } catch {
+        if (ten.signal.aborted) return;
+        ustawSzuka(false);
+        return ustawBlad({
+          komunikat:
+            'Nie udało się wczytać modułu wyszukiwania działki (brak sieci?). Odśwież stronę albo narysuj granicę ręcznie.',
+        });
+      }
+      if (ten.signal.aborted) return;
+      ustawKlienta(moduly);
+      const odp = await moduly.pobierzDzialke(
+        zapytanie,
+        undefined,
+        undefined,
+        undefined,
+        ten.signal,
+      );
       if (ten.signal.aborted) return;
       ustawSzuka(false);
       if (!odp.ok) return ustawBlad(odp.blad);
-      const imp = importujGraniceUldk(odp.wartosc.geometriaWkt, odp.wartosc.teryt);
+      const imp = moduly.importujGraniceUldk(odp.wartosc.geometriaWkt, odp.wartosc.teryt);
       if (!imp.ok) return ustawBlad({ komunikat: imp.blad });
       ustawPodglad({ dzialka: odp.wartosc, import: imp.wartosc });
-    });
+    })();
     return () => ten.abort();
   }, [zapytanie]);
   useEffect(() => {
@@ -119,24 +118,14 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
   };
 
   const importuj = async () => {
-    if (!podglad) return;
+    if (!podglad || !klient) return;
     ustawImportuje(true);
-    const kopia = await utworzMigawke(magazyn.getState().historia.projekt, 'przed-importem');
+    const wynik = await klient.importujDzialke(podglad.import.operacja, magazyn);
     ustawImportuje(false);
-    if (
-      !kopia.ok &&
-      !window.confirm(
-        `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
-          'Nową granicę można cofnąć (Cofnij), ale kopii w historii wersji nie będzie. Kontynuować?',
-      )
-    ) {
-      return;
-    }
-    const wynik = magazyn.getState().sprobuj(podglad.import.operacja);
-    if (!wynik.ok) return ustawBlad({ komunikat: opisBledu(wynik.blad) });
+    if (wynik.rodzaj === 'anulowano') return;
+    if (wynik.rodzaj === 'blad') return ustawBlad({ komunikat: wynik.komunikat });
     ustawPodglad(null);
     ustawZaimportowano(true);
-    wyslijZdarzenie('import-uldk');
   };
 
   const pole = (
@@ -242,32 +231,13 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
         </p>
       )}
 
-      {podglad && (
-        <div className="mt-3 flex flex-col gap-2" data-testid="podglad-dzialki">
-          <h4 ref={naglowekPodgladu} tabIndex={-1} className="font-semibold">
-            Podgląd działki
-          </h4>
-          <ObrysSvg granica={podglad.import.operacja.boundary} />
-          <p className="text-sm">
-            Działka {podglad.dzialka.numer}, obręb {podglad.dzialka.obreb}, gmina{' '}
-            {podglad.dzialka.gmina}
-            <br />
-            <span data-testid="podglad-pole">pole {formatujPole(podglad.import.poleMm2)}</span>
-          </p>
-          {podglad.import.ostrzezenia.map((o) => (
-            <p key={o} role="note" className="text-sm text-ostrzezenie">
-              {o}
-            </p>
-          ))}
-          <p className="text-sm text-tekst-slaby">
-            Import zastąpi obecną granicę (kopia trafi do historii wersji).
-          </p>
-          <div>
-            <Przycisk disabled={importuje} onClick={() => void importuj()}>
-              Importuj granicę
-            </Przycisk>
-          </div>
-        </div>
+      {podglad && klient && (
+        <klient.PodgladDzialki
+          podglad={podglad}
+          importuje={importuje}
+          naImportuj={() => void importuj()}
+          naglowek={naglowekPodgladu}
+        />
       )}
     </section>
   );

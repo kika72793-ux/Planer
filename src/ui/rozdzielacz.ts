@@ -7,6 +7,8 @@ export const PODZIAL_MIN = 20;
 export const PODZIAL_MAX = 80;
 export const PODZIAL_DOMYSLNY = 50;
 export const KROK_PODZIALU = 5;
+/** Szerokość pola chwytu rozdzielacza (px); linia widoczna ma 1 px. */
+export const SZEROKOSC_CHWYTU = 12;
 
 /** Przycina do 20…80 i zaokrągla do całości; wartość nieskończona lub NaN → domyślna. */
 export function przytnijPodzial(p: number): number {

@@ -1,0 +1,100 @@
+import type { Magazyn } from '@/projekt/magazyn';
+import type { Projekt } from '@/projekt/schemat';
+import { utworzMigawke, wczytajMigawke, type PowodMigawki } from '@/zapis/autozapis';
+import { MAKS_ROZMIAR_PLIKU, wczytajTekst } from '@/zapis/plik';
+
+/*
+ * Otwieranie pliku projektu i przywracanie wersji z historii — osobny kawałek, doczytywany przy
+ * pierwszym użyciu (poza budżetem JS startowego, E9-11b). Każda podmiana projektu najpierw
+ * tworzy migawkę obecnego (CLAUDE.md: akcja nadpisująca projekt).
+ */
+
+/** Komunikat w panelu (informacja albo błąd ze szczegółami). */
+export interface Komunikat {
+  rodzaj: 'info' | 'blad';
+  tresc: string;
+  szczegoly?: string[];
+}
+
+export interface Zaleznosci {
+  magazyn: Magazyn;
+  ustawKomunikat: (komunikat: Komunikat | null) => void;
+}
+
+const DOPISEK_KOPII = {
+  'z-kopia': ' Poprzedni stan jest w historii wersji.',
+  'bez-kopii': '',
+} as const;
+
+/**
+ * Podmienia projekt, zostawiając kopię obecnego w historii wersji. Gdy kopii nie da się
+ * zrobić (np. pamięć przeglądarki niedostępna), pyta o zgodę — bez niej nic nie zmienia.
+ */
+async function podmien(
+  { magazyn }: Zaleznosci,
+  nowy: Projekt,
+  powod: PowodMigawki,
+): Promise<'z-kopia' | 'bez-kopii' | 'anulowano'> {
+  const obecny = magazyn.getState().historia.projekt;
+  const kopia = await utworzMigawke(obecny, powod);
+  if (
+    !kopia.ok &&
+    !window.confirm(
+      `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
+        'Jeśli chcesz go zachować, anuluj i użyj „Zapisz plik”. Kontynuować i zastąpić projekt?',
+    )
+  ) {
+    return 'anulowano';
+  }
+  magazyn.getState().wczytaj(nowy);
+  return kopia.ok ? 'z-kopia' : 'bez-kopii';
+}
+
+export async function otworzPlik(plik: File, z: Zaleznosci): Promise<void> {
+  if (plik.size > MAKS_ROZMIAR_PLIKU) {
+    z.ustawKomunikat({ rodzaj: 'blad', tresc: 'Plik jest za duży, by był projektem działki' });
+    return;
+  }
+  let tekst: string;
+  try {
+    tekst = await plik.text();
+  } catch (e) {
+    z.ustawKomunikat({
+      rodzaj: 'blad',
+      tresc: `Nie udało się odczytać pliku ${plik.name}`,
+      szczegoly: [e instanceof Error ? e.message : String(e)],
+    });
+    return;
+  }
+  const wynik = wczytajTekst(tekst);
+  if (!wynik.ok) {
+    z.ustawKomunikat({
+      rodzaj: 'blad',
+      tresc: wynik.blad.komunikat,
+      szczegoly: wynik.blad.szczegoly,
+    });
+    return;
+  }
+  if (wynik.wartosc.migracje.length > 0) await utworzMigawke(tekst, 'przed-migracja');
+  const podmiana = await podmien(z, wynik.wartosc.projekt, 'przed-wczytaniem');
+  if (podmiana === 'anulowano') return;
+  z.ustawKomunikat({
+    rodzaj: 'info',
+    tresc: `Otwarto plik ${plik.name}.${DOPISEK_KOPII[podmiana]}`,
+  });
+}
+
+export async function przywrocWersje(
+  id: string,
+  z: Zaleznosci & { zamknijHistorie: () => void },
+): Promise<void> {
+  const wynik = await wczytajMigawke(id);
+  if (!wynik.ok) {
+    z.ustawKomunikat({ rodzaj: 'blad', tresc: wynik.blad });
+    return;
+  }
+  const podmiana = await podmien(z, wynik.wartosc.projekt, 'przed-przywroceniem');
+  if (podmiana === 'anulowano') return;
+  z.zamknijHistorie();
+  z.ustawKomunikat({ rodzaj: 'info', tresc: `Przywrócono wersję.${DOPISEK_KOPII[podmiana]}` });
+}

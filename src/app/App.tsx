@@ -20,7 +20,7 @@ import {
 import { Rzut } from '@/widok2d/Rzut';
 import { Widok3D, przedladujScene3D } from './Widok3D';
 import { Ikona, type NazwaIkony } from '@/ui/Ikona';
-import { Rozdzielacz, SZEROKOSC_CHWYTU } from '@/ui/Rozdzielacz';
+import { SZEROKOSC_CHWYTU } from '@/ui/rozdzielacz';
 import {
   KLASY_GRUPY_SEGMENTOW,
   KLASY_SEGMENTU,
@@ -35,22 +35,15 @@ import {
 } from './preferencje';
 import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
-import {
-  listaMigawek,
-  utworzMigawke,
-  wczytajMigawke,
-  type OpisMigawki,
-  type PowodMigawki,
-} from '@/zapis/autozapis';
-import { MAKS_ROZMIAR_PLIKU, nazwaPliku, serializuj, wczytajTekst } from '@/zapis/plik';
+import { nazwaPliku, serializuj } from '@/zapis/plik';
 import type { StatusAutozapisu } from './autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
 import { usePodklady } from './usePodklady';
-import { ListaObiektow, najblizszyBok, PanelObiektu } from './PanelObiektu';
+import { ListaObiektow, najblizszyBok } from './ListaObiektow';
 import { noweIdWymiaru, PanelWymiarow } from './PanelWymiarow';
-import { Paleta, PomocSkrotow } from './Paleta';
+import { Paleta } from './Paleta';
 import {
   operacjaUsunWiele,
   operacjaWklej,
@@ -67,43 +60,26 @@ import {
   BladDoczytania,
   Doczytywane,
   Leniwie,
+  historiaWersji,
   panelEksportuPdf,
+  panelObiektu,
+  panelRysowania,
   panelListyKontrolnej,
   panelPlanuMiejscowego,
   panelZgodnosci,
+  pomocSkrotow,
+  rozdzielacz,
   useGotowe,
   useSilnik,
+  wczytajKawalek,
 } from './Leniwe';
 import { dzisiaj } from './dzien';
 import { useOnline } from './siec';
 import { odswiezNaNowaWersje, useNowaWersja } from './sw';
-import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
+import type * as PlikProjektu from './plikProjektu';
+import type { Komunikat } from './plikProjektu';
+import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
-
-interface Komunikat {
-  rodzaj: 'info' | 'blad';
-  tresc: string;
-  szczegoly?: string[];
-}
-
-const OPIS_POWODU: Record<PowodMigawki, string> = {
-  reczna: 'zapisana ręcznie',
-  okresowa: 'automatyczna',
-  'przed-wczytaniem': 'przed otwarciem pliku',
-  'przed-przywroceniem': 'przed przywróceniem wersji',
-  'przed-migracja': 'sprzed aktualizacji aplikacji',
-  'przed-importem': 'przed importem działki',
-  'przed-rysowaniem-granicy': 'przed narysowaniem nowej granicy',
-  'uszkodzony-autozapis': 'uszkodzony autozapis',
-  'konflikt-kart': 'z innej karty przeglądarki',
-};
-
-/** Największa operacja zbiorcza (`batch`) — jak w schemacie projektu (ADR-019). */
-
-const DOPISEK_KOPII = {
-  'z-kopia': ' Poprzedni stan jest w historii wersji.',
-  'bez-kopii': '',
-} as const;
 
 function pobierzPlik(projekt: Projekt) {
   const url = URL.createObjectURL(new Blob([serializuj(projekt)], { type: 'application/json' }));
@@ -200,48 +176,6 @@ function StatusZapisu({ status }: { status: StoreApi<StatusAutozapisu> }) {
   );
 }
 
-function HistoriaWersji({
-  naPrzywroc,
-  naZamknij,
-}: {
-  naPrzywroc: (id: string) => void;
-  naZamknij: () => void;
-}) {
-  const [migawki, ustawMigawki] = useState<OpisMigawki[] | string | null>(null);
-  useEffect(() => {
-    void listaMigawek().then((w) => ustawMigawki(w.ok ? w.wartosc : w.blad));
-  }, []);
-  return (
-    <section
-      aria-label="Historia wersji"
-      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
-    >
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-semibold">Historia wersji</h2>
-        <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
-      </div>
-      {migawki === null && <p className="text-tekst-slaby">Wczytywanie…</p>}
-      {typeof migawki === 'string' && <p className="text-blad">{migawki}</p>}
-      {Array.isArray(migawki) && migawki.length === 0 && (
-        <p className="text-tekst-slaby">Brak zapisanych wersji.</p>
-      )}
-      {Array.isArray(migawki) && migawki.length > 0 && (
-        <ul className="divide-y divide-obramowanie">
-          {migawki.map((m) => (
-            <li key={m.id} className="flex items-center justify-between gap-2 py-2">
-              <span>
-                {new Date(m.zapisano).toLocaleString('pl-PL')} —{' '}
-                <span className="text-tekst-slaby">{OPIS_POWODU[m.powod]}</span>
-              </span>
-              <Przycisk onClick={() => naPrzywroc(m.id)}>Przywróć</Przycisk>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 export function App({
   komunikatStartowy,
   statusAutozapisu,
@@ -290,6 +224,8 @@ export function App({
     komunikatStartowy ? { rodzaj: 'info', tresc: komunikatStartowy } : null,
   );
   const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
+  /** Numer próby doczytania `plikProjektu` (nowy adres kawałka po błędzie, jak w `Leniwe`). */
+  const probaPliku = useRef(0);
   const [eksportOtwarty, ustawEksportOtwarty] = useState(false);
   /** Pomoc: skróty klawiaturowe (E2-09). */
   const [pomocOtwarta, ustawPomocOtwarta] = useState(false);
@@ -517,73 +453,31 @@ export function App({
   }, [magazyn, rysuje, cosZaznaczone, dodajeWymiar]);
 
   /**
-   * Podmienia projekt, zostawiając kopię obecnego w historii wersji. Gdy kopii nie da się
-   * zrobić (np. pamięć przeglądarki niedostępna), pyta o zgodę — bez niej nic nie zmienia.
+   * Otwieranie pliku i przywracanie wersji (z kopią obecnego projektu) doczytują się przy
+   * pierwszym użyciu — poza budżetem JS startowego (E9-11b); logika w `plikProjektu.ts`.
    */
-  const podmien = async (
-    nowy: Projekt,
-    powod: PowodMigawki,
-  ): Promise<'z-kopia' | 'bez-kopii' | 'anulowano'> => {
-    const obecny = magazyn.getState().historia.projekt;
-    const kopia = await utworzMigawke(obecny, powod);
-    if (
-      !kopia.ok &&
-      !window.confirm(
-        `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
-          'Jeśli chcesz go zachować, anuluj i użyj „Zapisz plik”. Kontynuować i zastąpić projekt?',
-      )
-    ) {
-      return 'anulowano';
-    }
-    magazyn.getState().wczytaj(nowy);
-    return kopia.ok ? 'z-kopia' : 'bez-kopii';
+  const zPlikiemProjektu = (dzialanie: (m: typeof PlikProjektu) => Promise<void>) => {
+    wczytajKawalek('plikProjektu', () => import('./plikProjektu'), probaPliku.current).then(
+      dzialanie,
+      () => {
+        probaPliku.current++;
+        ustawKomunikat({
+          rodzaj: 'blad',
+          tresc: 'Nie udało się wczytać modułu obsługi plików (brak sieci?). Spróbuj ponownie.',
+        });
+      },
+    );
   };
-
-  const otworzPlik = async (plik: File) => {
-    if (plik.size > MAKS_ROZMIAR_PLIKU) {
-      ustawKomunikat({ rodzaj: 'blad', tresc: 'Plik jest za duży, by był projektem działki' });
-      return;
-    }
-    let tekst: string;
-    try {
-      tekst = await plik.text();
-    } catch (e) {
-      ustawKomunikat({
-        rodzaj: 'blad',
-        tresc: `Nie udało się odczytać pliku ${plik.name}`,
-        szczegoly: [e instanceof Error ? e.message : String(e)],
-      });
-      return;
-    }
-    const wynik = wczytajTekst(tekst);
-    if (!wynik.ok) {
-      ustawKomunikat({
-        rodzaj: 'blad',
-        tresc: wynik.blad.komunikat,
-        szczegoly: wynik.blad.szczegoly,
-      });
-      return;
-    }
-    if (wynik.wartosc.migracje.length > 0) await utworzMigawke(tekst, 'przed-migracja');
-    const podmiana = await podmien(wynik.wartosc.projekt, 'przed-wczytaniem');
-    if (podmiana === 'anulowano') return;
-    ustawKomunikat({
-      rodzaj: 'info',
-      tresc: `Otwarto plik ${plik.name}.${DOPISEK_KOPII[podmiana]}`,
-    });
-  };
-
-  const przywroc = async (id: string) => {
-    const wynik = await wczytajMigawke(id);
-    if (!wynik.ok) {
-      ustawKomunikat({ rodzaj: 'blad', tresc: wynik.blad });
-      return;
-    }
-    const podmiana = await podmien(wynik.wartosc.projekt, 'przed-przywroceniem');
-    if (podmiana === 'anulowano') return;
-    ustawHistorieOtwarta(false);
-    ustawKomunikat({ rodzaj: 'info', tresc: `Przywrócono wersję.${DOPISEK_KOPII[podmiana]}` });
-  };
+  const otworzPlik = (plik: File) =>
+    zPlikiemProjektu((m) => m.otworzPlik(plik, { magazyn, ustawKomunikat }));
+  const przywroc = (id: string) =>
+    zPlikiemProjektu((m) =>
+      m.przywrocWersje(id, {
+        magazyn,
+        ustawKomunikat,
+        zamknijHistorie: () => ustawHistorieOtwarta(false),
+      }),
+    );
 
   return (
     <div className="flex h-full flex-col bg-tlo text-tekst">
@@ -687,7 +581,7 @@ export function App({
           onChange={(e) => {
             const plik = e.target.files?.[0];
             e.target.value = '';
-            if (plik) void otworzPlik(plik);
+            if (plik) otworzPlik(plik);
           }}
         />
       </header>
@@ -765,12 +659,27 @@ export function App({
         </section>
 
         {podzielony && (
-          <Rozdzielacz
-            wartosc={podzial}
-            naZmiane={ustawPodzial}
-            naZapis={(p) => zapiszPreferencje(pamiecPreferencji(), { podzial: p })}
-            zakres={zakresRozdzielacza}
-          />
+          // Rozdzielacz doczytuje się dopiero w układzie „2D + 3D”; do tego czasu puste pole
+          // chwytu o tej samej szerokości (układ nie skacze); bez kawałka widoki działają bez uchwytu.
+          <Leniwie
+            opis="rozdzielacz widoków"
+            cicho
+            zastepczy={
+              <div aria-hidden="true" className="shrink-0" style={{ width: SZEROKOSC_CHWYTU }} />
+            }
+          >
+            {(proba) => {
+              const Dzielnik = rozdzielacz(proba);
+              return (
+                <Dzielnik
+                  wartosc={podzial}
+                  naZmiane={ustawPodzial}
+                  naZapis={(p) => zapiszPreferencje(pamiecPreferencji(), { podzial: p })}
+                  zakres={zakresRozdzielacza}
+                />
+              );
+            }}
+          </Leniwie>
         )}
 
         {byl3d && (
@@ -851,19 +760,26 @@ export function App({
             )}
 
             {pomocOtwarta && (
-              <PomocSkrotow
-                id={idPomocy}
-                naZamknij={() => {
-                  ustawPomocOtwarta(false);
-                  przyciskSkrotow.current?.focus();
+              <Leniwie opis="skróty klawiaturowe">
+                {(proba) => {
+                  const Pomoc = pomocSkrotow(proba);
+                  return (
+                    <Pomoc
+                      id={idPomocy}
+                      naZamknij={() => {
+                        ustawPomocOtwarta(false);
+                        przyciskSkrotow.current?.focus();
+                      }}
+                    />
+                  );
                 }}
-              />
+              </Leniwie>
             )}
 
             {!rysowanie && (
               <section
                 aria-label="Schowek i zaznaczanie"
-                className="flex flex-wrap items-center gap-1.5 rounded-karta border border-obramowanie bg-powierzchnia p-3 shadow-karta text-sm"
+                className="flex flex-wrap items-center gap-1.5 karta p-3 text-sm"
               >
                 <Przycisk
                   aria-pressed={trybWielu}
@@ -919,30 +835,47 @@ export function App({
             )}
 
             {historiaOtwarta && (
-              <HistoriaWersji
-                naPrzywroc={(id) => void przywroc(id)}
-                naZamknij={() => ustawHistorieOtwarta(false)}
-              />
+              <Leniwie opis="historia wersji">
+                {(proba) => {
+                  const Historia = historiaWersji(proba);
+                  return (
+                    <Historia naPrzywroc={przywroc} naZamknij={() => ustawHistorieOtwarta(false)} />
+                  );
+                }}
+              </Leniwie>
             )}
 
             {zaznaczony && !rysowanie && (
-              <PanelObiektu
-                // Inny obiekt — świeży stan błędów (bez alertu poprzedniego).
-                key={zaznaczony.id}
-                obiekt={zaznaczony}
-                dzialka={projekt.site}
-                bok={bok ?? 0}
-                naBok={ustawBokOdleglosci}
-                lancuch={lancuch}
-                naLancuch={ustawLancuch}
-                dodawanieOtworu={dodawanieOtworu}
-                naDodawanieOtworu={wlaczDodawanieOtworu}
-                naOdznacz={() => zaznacz(null)}
-              />
+              // Panel obiektu doczytuje się przy pierwszym zaznaczeniu (budżet JS startowego).
+              <Leniwie opis="panel obiektu">
+                {(proba) => {
+                  const Panel = panelObiektu(proba);
+                  return (
+                    <Panel
+                      // Inny obiekt — świeży stan błędów (bez alertu poprzedniego).
+                      key={zaznaczony.id}
+                      obiekt={zaznaczony}
+                      dzialka={projekt.site}
+                      bok={bok ?? 0}
+                      naBok={ustawBokOdleglosci}
+                      lancuch={lancuch}
+                      naLancuch={ustawLancuch}
+                      dodawanieOtworu={dodawanieOtworu}
+                      naDodawanieOtworu={wlaczDodawanieOtworu}
+                      naOdznacz={() => zaznacz(null)}
+                    />
+                  );
+                }}
+              </Leniwie>
             )}
 
             {rysowanie ? (
-              <PanelRysowania stan={rysowanie} ustaw={ustawRysowanie} />
+              <Leniwie opis="rysowanie granicy">
+                {(proba) => {
+                  const Rysowanie = panelRysowania(proba);
+                  return <Rysowanie stan={rysowanie} ustaw={ustawRysowanie} />;
+                }}
+              </Leniwie>
             ) : (
               <PanelDzialki
                 naRysuj={() => {
@@ -1017,10 +950,7 @@ export function App({
               </Doczytywane>
             )}
 
-            <section
-              aria-label="Projekt"
-              className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
-            >
+            <section aria-label="Projekt" className="karta p-4">
               <h2 className="mb-2 font-semibold">Projekt</h2>
               <p className="text-sm text-tekst-slaby">
                 Działka: {projekt.site.boundary.length} wierzchołków ·{' '}

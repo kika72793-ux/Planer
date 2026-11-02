@@ -120,10 +120,7 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
   };
 
   return (
-    <section
-      aria-label="Podkład (rzut wnętrza)"
-      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
-    >
+    <section aria-label="Podkład (rzut wnętrza)" className="karta p-4">
       <h2 className="mb-2 font-semibold">Podkład (rzut wnętrza)</h2>
       <p className="mb-2 text-xs text-tekst-slaby">
         Obrazy są tylko w tej przeglądarce — nie trafiają do pliku projektu.

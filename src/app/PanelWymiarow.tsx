@@ -65,10 +65,7 @@ export function PanelWymiarow({
     }
   };
   return (
-    <section
-      aria-label="Wymiary"
-      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
-    >
+    <section aria-label="Wymiary" className="karta p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="font-semibold">Wymiary</h2>
         <Przycisk aria-pressed={dodawanie} rozmiar="s" onClick={() => naDodawanie(!dodawanie)}>
