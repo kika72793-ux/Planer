@@ -3,11 +3,13 @@ import type { Obiekt } from '@/projekt/schemat';
 import { ukladDomu } from '@/projekt/sciany';
 import { dodajSciany } from './budynki';
 import { dodajDach } from './dachy';
+import { ARCHITEKTURA_BRAK, type ArchitekturaPoziomu } from './jakosc';
 import { dodajStudnie, dodajSzambo } from './instalacje';
 import { dodajNawierzchnie } from './nawierzchnie';
 import { dodajOgrodzenie } from './ogrodzenia';
 import { dodajScianeDzialowa } from './scianyDzialowe';
 import { BudowniczySiatki, type Przeksztalcenie, type SiatkaObiektu } from './siatka';
+import { dodajSzczegoly, opcjeSzyb } from './szczegoly';
 import { punktNaScene } from './uklad';
 import { dodajDrzewo, dodajKrzew } from './zielen';
 import { dodajZadaszenie } from './zadaszenia';
@@ -22,8 +24,15 @@ function brakModelu(o: never): never {
  * model (ADR-023); nowy typ bez modelu nie przechodzi kompilacji. Geometria powstaje w mm
  * w układzie lokalnym obiektu, przechodzi przez `ukladDomu` do układu działki i przez
  * `punktNaScene` do sceny (metry tylko tam, ADR-021). Niczego nie zmienia w obiekcie.
+ *
+ * `architektura` (E9-10): szczegóły budynków (ramy, parapety, rynny, komin, cokół…) w części `szczegoly`;
+ * domyślnie bez nich — siatka jak dotąd (poziom jakości 4, testy modeli).
  */
-export function siatkaObiektu(o: Obiekt, srodek: Punkt): SiatkaObiektu {
+export function siatkaObiektu(
+  o: Obiekt,
+  srodek: Punkt,
+  architektura: ArchitekturaPoziomu = ARCHITEKTURA_BRAK,
+): SiatkaObiektu {
   if (o.type === 'fence' || o.type === 'partition') {
     const bld = new BudowniczySiatki(([x, y, h]) => punktNaScene([x, y], srodek, h));
     if (o.type === 'fence') dodajOgrodzenie(bld, o);
@@ -37,10 +46,16 @@ export function siatkaObiektu(o: Obiekt, srodek: Punkt): SiatkaObiektu {
   switch (o.type) {
     case 'house':
     case 'garage':
-    case 'outbuilding':
-      dodajSciany(bld, o);
-      dodajDach(bld, o);
-      break;
+    case 'outbuilding': {
+      const szyby = opcjeSzyb(o, architektura);
+      dodajSciany(bld, o, szyby);
+      dodajDach(bld, o, szyby?.kolor);
+      const liczby = dodajSzczegoly(bld, o, architektura);
+      const siatka = bld.zbuduj();
+      return Object.values(architektura).some(Boolean)
+        ? { ...siatka, szczegoly: { ...liczby } }
+        : siatka;
+    }
     case 'carport':
     case 'gazebo':
       dodajZadaszenie(bld, o);

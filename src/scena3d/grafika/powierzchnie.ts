@@ -16,6 +16,11 @@ export interface RodzajPowierzchni {
   skalaM: number;
   /** Siła normalnej (0 — bez wypukłości). */
   normalna: number;
+  /**
+   * Moc światła własnego nocą (E9-10), liniowo przed tone mappingiem; brak = 0. Mnoży ją uniform
+   * nocy (`SWIATLO_NOCNE`), więc w dzień powierzchnia nie świeci.
+   */
+  emisja?: number;
 }
 
 /** Kolejność = indeks w atrybucie `powierzchnia` i numer warstwy tekstury. 0 = neutralna. */
@@ -31,6 +36,10 @@ export const RODZAJE = [
   { nazwa: 'trawa', roughness: 0.95, metalness: 0, skalaM: 2.0, normalna: 0.7 },
   { nazwa: 'szklo', roughness: 0.1, metalness: 0, skalaM: 1.0, normalna: 0 },
   { nazwa: 'metal', roughness: 0.4, metalness: 0.8, skalaM: 0.5, normalna: 0.2 },
+  // Szczegóły architektury (E9-10): szyba okna oświetlonego od wewnątrz i klosz lampy przy drzwiach
+  // — te same parametry PBR co szkło, ale świecą nocą (bloom na Ultra podchwytuje luminancję > 1,5).
+  { nazwa: 'szklo-swiatlo', roughness: 0.1, metalness: 0, skalaM: 1.0, normalna: 0, emisja: 2.7 },
+  { nazwa: 'lampa', roughness: 0.35, metalness: 0, skalaM: 1.0, normalna: 0, emisja: 4.2 },
 ] as const satisfies readonly RodzajPowierzchni[];
 
 export type NazwaRodzaju = (typeof RODZAJE)[number]['nazwa'];
@@ -69,7 +78,16 @@ export const POWIERZCHNIA_KOLORU: Readonly<Record<NazwaKoloru, NazwaRodzaju>> = 
   obrzeze: 'beton',
   krawezniki: 'beton',
   krawedz: 'beton',
+  szybaCiemna: 'szklo',
+  parapet: 'blacha',
+  rynna: 'blacha',
+  komin: 'cegla',
+  cokol: 'beton',
+  lampa: 'lampa',
 };
+
+/** Moc światła własnego rodzaju nocą (0 — nie świeci). */
+export const emisjaRodzaju = (r: RodzajPowierzchni): number => r.emisja ?? 0;
 
 /** Indeks rodzaju powierzchni dla nazwy koloru. */
 export function powierzchniaKoloru(nazwa: NazwaKoloru): number {

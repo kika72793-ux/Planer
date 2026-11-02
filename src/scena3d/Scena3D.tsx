@@ -53,6 +53,7 @@ import { Niebo } from './grafika/Niebo';
 import { parametrySwiatla } from './grafika/niebo';
 import { polozenieDzialki, polozenieSloncaWarszawa } from './grafika/polozenieSlonca';
 import { Powierzchnie } from './grafika/Powierzchnie';
+import { SwiatloNocne } from './grafika/SwiatloNocne';
 import { Trawa } from './grafika/Trawa';
 import { Wiatr } from './grafika/Wiatr';
 import { PrzygotowanieSceny } from './grafika/Przygotowanie';
@@ -454,6 +455,9 @@ export default function Scena3D({
             site={projekt.site}
           />
           <Powierzchnie poziom={poziom} />
+          <SwiatloNocne
+            aktywne={swiatloSceny.noc && poziomJakosci(poziom).architektura.swiatloNocne}
+          />
           <Efekty poziom={poziom} dotyk={dotyk} reczny={wybor !== 'auto'} />
           <Teren teren={model.teren} poziom={poziom} />
           <Modele

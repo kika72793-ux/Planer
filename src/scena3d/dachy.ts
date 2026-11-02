@@ -8,7 +8,7 @@ import {
   type PolacDachu,
 } from '@/projekt/dach';
 import type { Mm } from '@/wspolne/jednostki';
-import { KOLORY_LINIOWE } from './materialy';
+import { KOLORY_LINIOWE, type Rgb } from './materialy';
 import type { BudowniczySiatki, V3 } from './siatka';
 import { triangulacja } from './wielokaty2d';
 
@@ -49,8 +49,13 @@ function narozniki(pos: Punkt, size: readonly [number, number], margines: number
  * bokach leżących na obrysie okapu i okna dachowe jako płytkie wycięcia w wierzchu (część
  * `okna-dachowe`: ościeża w kolorze ramy i szyba 50 mm pod wierzchem). Połać jest płaska
  * w 3D, więc triangulacja jej rzutu podniesiona na płaszczyznę jest dokładna.
+ * `kolorSzyby` — szyba okien dachowych (domyślnie `szyba`; szczegóły architektury E9-10 dają ciemne szkło).
  */
-export function dodajDach(bld: BudowniczySiatki, o: ObiektZDachemIWysokoscia): void {
+export function dodajDach(
+  bld: BudowniczySiatki,
+  o: ObiektZDachemIWysokoscia,
+  kolorSzyby: Rgb = KOLORY_LINIOWE.szyba,
+): void {
   const polacie = polacieDachu(o);
   const kolorPokrycia = o.roof.type === 'flat' ? KOLORY_LINIOWE.papa : KOLORY_LINIOWE.dachowka;
   const okna = o.roof.windows.filter(
@@ -135,15 +140,7 @@ export function dodajDach(bld: BudowniczySiatki, o: ObiektZDachemIWysokoscia): v
       });
       const [a, b, c, d] = dziura as [Punkt, Punkt, Punkt, Punkt];
       const szyba = (p: Punkt) => wysoko(p, GRUBOSC_DACHU - GLEBOKOSC_SZYBY);
-      bld.czworokat(
-        'okna-dachowe',
-        szyba(a),
-        szyba(b),
-        szyba(c),
-        szyba(d),
-        KOLORY_LINIOWE.szyba,
-        [0, 0, 1],
-      );
+      bld.czworokat('okna-dachowe', szyba(a), szyba(b), szyba(c), szyba(d), kolorSzyby, [0, 0, 1]);
     }
   });
 }

@@ -251,8 +251,8 @@ Nowi (pliki w `.claude/agents/`):
    (ma kontekst — taniej).
 6. **Dane zamiast kodu**: scenariusze asystenta, etapy budowy, ceny, poradniki, meble, gotowce —
    pliki danych ze schematem Zod (jak reguły). Łatwo dopisywać bez programisty.
-7. **Wycofywanie (rollback)**: jedno zadanie = commity z ID → `git revert`; nowe funkcje za
-   flagą (`src/wspolne/flagi.ts`) — wyłączenie bez wdrożenia; migracje schematu nieodwracalne
+7. **Wycofywanie (rollback)**: jedno zadanie = commity z ID → `git revert`; nowe funkcje z
+   wyłącznikiem bez wdrożenia (scena 3D: tabela poziomów jakości; reszta: parametr adresu/stała); migracje schematu nieodwracalne
    w danych, ale stary plik wzorcowy + migawka przed każdą zmianą projektu (już jest); Netlify —
    „Publish deploy” poprzedniej wersji jednym kliknięciem.
 8. **Budżety jakości w CI**: JS startowy ≤ 520 kB, kl./s (pomiar zastępczy), zrzuty 3D,

@@ -108,6 +108,8 @@ function wysokoscRodzaju(nazwa: string, ziarno: number): Wysokosc {
     case 'metal':
       return (u, v) => 0.8 + 0.2 * polysk(u, v);
     case 'szklo':
+    case 'szklo-swiatlo':
+    case 'lampa':
     case 'neutralna':
       return () => 0.5;
     default: // tynk
@@ -120,6 +122,8 @@ function amplitudaJasnosci(nazwa: string): number {
   switch (nazwa) {
     case 'neutralna':
     case 'szklo':
+    case 'szklo-swiatlo':
+    case 'lampa':
       return 0;
     case 'cegla':
     case 'kostka':

@@ -24,6 +24,6 @@ poziomem jakości. Licencja każdej tekstury/modelu w pliku obok.
 - Edytuj **tylko** swoje katalogi. Potrzebujesz zmiany gdzie indziej → napisz, czego i od kogo.
 - Długości w mm (liczby całkowite), kąty w setnych stopnia, zmiany projektu tylko przez operacje.
 - Oszczędnie: uruchamiaj tylko testy swojego obszaru; pełne `npm run weryfikuj` i e2e robi prowadzący przed pushem.
-- Nowa funkcja za flagą w `src/wspolne/flagi.ts` (wyłączenie bez wdrożenia = rollback).
+- Nowa funkcja musi mieć wyłącznik bez wdrożenia (rollback): w scenie 3D pole w tabeli poziomów jakości (`src/scena3d/jakosc.ts`), gdzie indziej parametr adresu lub stała w module funkcji. Nie twórz `src/wspolne/flagi.ts` bez decyzji architekta.
 - Nie oceniasz własnej pracy jako ukończonej — robią to `tester` i `recenzent`.
 - Na koniec raport ≤ 10 linii: co zmieniono, decyzje, co zostało.

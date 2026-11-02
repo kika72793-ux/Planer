@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import type { SiatkaObiektu } from './siatka';
+import { obwiedniaBryly, type SiatkaObiektu } from './siatka';
 import { zastosujPowierzchnie } from './grafika/materialPowierzchni';
 
 /**
@@ -9,7 +9,7 @@ import { zastosujPowierzchnie } from './grafika/materialPowierzchni';
  */
 export const MATERIAL_MODELI = zastosujPowierzchnie(
   new MeshStandardNodeMaterial({ vertexColors: true }),
-  { srodowisko: true },
+  { srodowisko: true, swiecenie: true },
 );
 
 /** `BufferGeometry` z siatki (bez indeksów: normalne płaskie, jedna na trójkąt). */
@@ -21,6 +21,12 @@ export function geometriaZSiatki(siatka: SiatkaObiektu): BufferGeometry {
   g.computeVertexNormals();
   g.computeBoundingBox();
   g.computeBoundingSphere();
+  if (siatka.szczegoly) {
+    // Szczegóły architektury (E9-10) wystają poza rzut i ponad pokrycie: pełna obwiednia geometrii
+    // służy do obcinania i trafień, a obwiednia obiektu (hak testowy, ADR-023) liczy się bez nich.
+    g.userData['szczegoly'] = siatka.szczegoly;
+    g.userData['obwiednia'] = obwiedniaBryly(siatka);
+  }
   return g;
 }
 
@@ -34,5 +40,5 @@ export const MATERIAL_ZAZNACZONY = zastosujPowierzchnie(
     emissive: '#c026d3',
     emissiveIntensity: 0.35,
   }),
-  { srodowisko: true },
+  { srodowisko: true, swiecenie: true },
 );

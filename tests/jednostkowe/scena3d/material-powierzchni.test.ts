@@ -2,6 +2,7 @@ import { Texture } from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  SWIATLO_NOCNE,
   ustawSrodowisko,
   ustawSzczegol,
   zarejestrujPowierzchnie,
@@ -78,5 +79,37 @@ describe('rejestr materiałów powierzchni (E9-01, poprawka po recenzji)', () =>
     expect(pozniej.envNode).toBeNull();
     wyrejestrujBez();
     wyrejestrujPozniej();
+  });
+});
+
+describe('światło własne nocą (E9-10)', () => {
+  it('uniform nocy zaczyna od 0 (dzień), a materiał ze `swiecenie` dostaje węzeł emisji w każdym trybie', () => {
+    expect(SWIATLO_NOCNE.value).toBe(0);
+    const swieci = nowy();
+    const zwykly = nowy();
+    const wyrejestruj = zarejestrujPowierzchnie(swieci, { swiecenie: true });
+    const wyrejestrujZwykly = zarejestrujPowierzchnie(zwykly);
+    for (const tryb of [0, 1, 2] as const) {
+      ustawSzczegol(tryb);
+      expect(swieci.emissiveNode, `tryb ${tryb}`).not.toBeNull();
+      expect(zwykly.emissiveNode, `tryb ${tryb}`).toBeNull();
+    }
+    wyrejestruj();
+    wyrejestrujZwykly();
+  });
+
+  it('wyrejestrowany materiał zostaje z dotychczasowym węzłem emisji (nie jest już przebudowywany)', () => {
+    const m = nowy();
+    const wyrejestruj = zarejestrujPowierzchnie(m, { swiecenie: true });
+    const przed = m.emissiveNode;
+    wyrejestruj();
+    ustawSzczegol(1);
+    expect(m.emissiveNode).toBe(przed);
+  });
+
+  it('materiał modułowy ze `swiecenie` (zastosujPowierzchnie) ma emisję od razu', () => {
+    const m = zastosujPowierzchnie(nowy(), { swiecenie: true });
+    expect(m.emissiveNode).not.toBeNull();
+    m.dispose();
   });
 });

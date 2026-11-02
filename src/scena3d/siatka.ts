@@ -36,7 +36,8 @@ export type NazwaCzesci =
   | 'krag'
   | 'pien'
   | 'korona'
-  | 'samochod';
+  | 'samochod'
+  | 'szczegoly';
 
 export interface CzescSiatki {
   nazwa: NazwaCzesci;
@@ -53,6 +54,11 @@ export interface SiatkaObiektu {
   /** Indeks rodzaju powierzchni (`grafika/powierzchnie`) dla każdego wierzchołka. */
   powierzchnie: Float32Array;
   czesci: CzescSiatki[];
+  /**
+   * Liczby elementów szczegółów architektury budynku (E9-10: parapety, rynny, kominy…) — tylko dla
+   * siatki zbudowanej ze szczegółami; hak testowy je odczytuje. Szczegóły to część `szczegoly`.
+   */
+  szczegoly?: Readonly<Record<string, number>>;
 }
 
 export type Przeksztalcenie = (p: V3) => readonly [number, number, number];
@@ -78,9 +84,18 @@ export class BudowniczySiatki {
   /**
    * Trójkąt częścią `czesc`. `normalna` to oczekiwany kierunek przodu (na zewnątrz bryły) —
    * obieg wierzchołków dobieramy sami, więc wywołujący nie pilnuje kolejności. Trójkąty
-   * zerowe pomijamy.
+   * zerowe pomijamy. `rodzaj` — indeks rodzaju powierzchni zamiast wynikającego z koloru
+   * (np. szyba świecąca nocą ma ten sam kolor co zwykła).
    */
-  trojkat(czesc: NazwaCzesci, a: V3, b: V3, c: V3, kolor: Rgb, normalna: V3): void {
+  trojkat(
+    czesc: NazwaCzesci,
+    a: V3,
+    b: V3,
+    c: V3,
+    kolor: Rgb,
+    normalna: V3,
+    rodzaj?: number,
+  ): void {
     const n = wektorowy(roznica(b, a), roznica(c, a));
     if (Math.hypot(...n) < PROG_POLA) return;
     const odwroc = skalarny(n, normalna) < 0;
@@ -96,18 +111,27 @@ export class BudowniczySiatki {
       this.kolory.set(czesc, kol);
       this.powierzchnie.set(czesc, pow);
     }
-    const rodzaj = POWIERZCHNIA_PO_KOLORZE.get(kolor.join(',')) ?? 0;
+    const indeks = rodzaj ?? POWIERZCHNIA_PO_KOLORZE.get(kolor.join(',')) ?? 0;
     for (const w of wierzcholki) {
       poz.push(...this.przeksztalc(w));
       kol.push(kolor[0], kolor[1], kolor[2]);
-      pow.push(rodzaj);
+      pow.push(indeks);
     }
   }
 
   /** Czworokąt płaski (a, b, c, d po kolei po obwodzie) jako dwa trójkąty. */
-  czworokat(czesc: NazwaCzesci, a: V3, b: V3, c: V3, d: V3, kolor: Rgb, normalna: V3): void {
-    this.trojkat(czesc, a, b, c, kolor, normalna);
-    this.trojkat(czesc, a, c, d, kolor, normalna);
+  czworokat(
+    czesc: NazwaCzesci,
+    a: V3,
+    b: V3,
+    c: V3,
+    d: V3,
+    kolor: Rgb,
+    normalna: V3,
+    rodzaj?: number,
+  ): void {
+    this.trojkat(czesc, a, b, c, kolor, normalna, rodzaj);
+    this.trojkat(czesc, a, c, d, kolor, normalna, rodzaj);
   }
 
   liczbaTrojkatow(): number {
@@ -158,6 +182,19 @@ export function obwiedniaSiatki(siatka: SiatkaObiektu, czesc?: NazwaCzesci): Obw
   }
   if (!Number.isFinite(min[0])) return { min: [0, 0, 0], max: [0, 0, 0] };
   return { min, max };
+}
+
+/**
+ * Prostopadłościan bryły bez szczegółów architektury (część `szczegoly`: rynny, parapety, komin,
+ * cokół wystają poza rzut i ponad pokrycie, więc nie należą do obwiedni obiektu — ADR-023: obwiednia
+ * 3D = rzut 2D). Siatka bez szczegółów daje to samo co `obwiedniaSiatki(siatka)`.
+ */
+export function obwiedniaBryly(siatka: SiatkaObiektu): ObwiedniaSiatki {
+  const reszta: SiatkaObiektu = {
+    ...siatka,
+    czesci: siatka.czesci.filter((c) => c.nazwa !== 'szczegoly'),
+  };
+  return obwiedniaSiatki(reszta);
 }
 
 export function liczbaTrojkatow(siatka: SiatkaObiektu): number {

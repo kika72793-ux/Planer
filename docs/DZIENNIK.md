@@ -7,18 +7,18 @@ Nowe wpisy dopisujemy **na górze** sekcji „Wpisy”.
 
 Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 
-| Etap                  | Zadania                                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 0 Fundamenty          | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                          |
-| 1 Działka i widok 2D  | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                          |
-| 2 Obiekty i edytor    | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11         |
-| 3 Scena 3D i spacer   | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                                     |
-| 4 Reguły, ULDK        | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10                    |
-| 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                                |
-| 6–7                   | ⬜                                                                                                                             |
-| 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                 |
-| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ⬜ E9-10, E9-05, E9-07, E9-06 |
-| 10–20 Plan v2         | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                             |
+| Etap                  | Zadania                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Fundamenty          | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                              |
+| 1 Działka i widok 2D  | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                              |
+| 2 Obiekty i edytor    | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11             |
+| 3 Scena 3D i spacer   | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                                         |
+| 4 Reguły, ULDK        | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10                        |
+| 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                                    |
+| 6–7                   | ⬜                                                                                                                                 |
+| 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                     |
+| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ⬜ E9-05, E9-07, E9-06 |
+| 10–20 Plan v2         | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                 |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -1845,3 +1845,20 @@ etapy 10, 11, 12, 18, 20 — tabela w planie.
 - Pełne: weryfikuj 2149 testów, e2e 596 zielonych (19 min). Znany niestabilny: `wydajnosc:784`
   (CPU ×6, ≥ 30 próbek) przy 2 równoległych ciężkich testach — przechodzi solo i na bazie zachowuje się
   tak samo; do rozważenia osobny projekt Playwright `wydajnosc` z `workers: 1`.
+
+## 2026-11-02 — E9-10 Szczegóły architektury
+
+- Nowa część siatki `szczegoly` (0 nowych wywołań rysowania): ramy okien, ościeżnica i próg drzwi
+  (bez skrzydła — przechodnie w spacerze), parapety 4 cm ze spadkiem, ciemne szkło, półokrągłe rynny,
+  rury spustowe z kolankiem, pas podokapowy, gąsiory, komin (pozycja z ID), cokół 30 cm, lampa przy
+  drzwiach. Noc: emisja szyb i lampy (`SWIATLO_NOCNE`), bez świateł punktowych; bloom na Ultra.
+- Pole `architektura` w poziomach (0–3 szczegóły, 4 = dawny wygląd). Obwiednia testowa z bryły bez
+  szczegółów (`userData.obwiednia`) — test 1 mm bez zmian. Wzorzec: 285 → 1095 trójkątów.
+- **Błąd znaleziony przez test właściwości (istniał przed E9-10):** otwór pod samym stropem przy dachu
+  ~0,01° dawał pas lica < 0,01 mm (krawędź zerowej długości). Poprawka w `budynki.ts` (przyciąganie
+  spodu dachu do `height` w 0,05 mm) + `modele-plaski-dach.test.ts` z oboma kontrprzykładami.
+- Pominięte: przezroczystość szkła, LOD drobnych elementów (wymagałby osobnych wywołań), rzędy
+  dachówki wzdłuż okapu; szczelina rynien w narożach dachu czterospadowego (kosmetyka — do E9-05+).
+- Proces: wyłącznik nowej funkcji = tabela poziomów jakości (scena 3D) albo parametr/stała — zapis
+  w agentach i PLAN-V2 (bez `src/wspolne/flagi.ts`).
+- Pełne: weryfikuj 2218 testów, e2e 606 zielonych, 0 niestabilnych.

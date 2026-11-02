@@ -52,6 +52,32 @@ export interface PoziomJakosci {
   miekkie: boolean;
   /** Roślinność i teren (E9-04). */
   roslinnosc: RoslinnoscPoziomu;
+  /** Szczegóły architektury budynków (E9-10). */
+  architektura: ArchitekturaPoziomu;
+}
+
+/**
+ * Szczegóły architektury budynków (E9-10). Każde pole to osobny przełącznik, a poziom 4 (Oszczędna)
+ * to dawny wygląd (gołe ściany, dach i szyby). Elementy powstają w siatce budynku (część `szczegoly`),
+ * więc włączone nie dokładają wywołań rysowania — tylko trójkąty (kilkaset na dom).
+ */
+export interface ArchitekturaPoziomu {
+  /**
+   * Okna i drzwi: rama z grubością, parapet zewnętrzny (okna), ościeżnica drzwi z progiem i ciemne,
+   * odbijające szkło (SSR na Ultra je odbija).
+   */
+  okna: boolean;
+  /** Rynny wzdłuż okapów, rury spustowe, pas podokapowy (obróbka) i gąsiory na kalenicy i narożach. */
+  rynny: boolean;
+  /** Komin w kalenicy domu z dachem spadzistym (pozycja z id budynku). */
+  komin: boolean;
+  /** Pas cokołu (30 cm) u dołu ścian — inna powierzchnia niż tynk. */
+  cokol: boolean;
+  /**
+   * Nocą (słońce pod horyzontem) okna świecą ciepłym światłem, a przy drzwiach wejściowych domu jest lampa
+   * (sama emisja — bez świateł punktowych). Bloom z E9-03 podchwytuje je na Ultra.
+   */
+  swiatloNocne: boolean;
 }
 
 /**
@@ -84,6 +110,24 @@ export interface RoslinnoscPoziomu {
 export type Okluzja = 'brak' | 'polowa' | 'pelna';
 export type Antyaliasing = 'msaa' | 'fxaa' | 'smaa';
 
+/** Wszystkie szczegóły architektury (poziomy 0–3: ta sama referencja, więc zmiana poziomu nie przelicza siatek). */
+export const ARCHITEKTURA_PELNA: ArchitekturaPoziomu = {
+  okna: true,
+  rynny: true,
+  komin: true,
+  cokol: true,
+  swiatloNocne: true,
+};
+
+/** Bez szczegółów — wygląd sprzed E9-10 (poziom 4). */
+export const ARCHITEKTURA_BRAK: ArchitekturaPoziomu = {
+  okna: false,
+  rynny: false,
+  komin: false,
+  cokol: false,
+  swiatloNocne: false,
+};
+
 export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
   {
     dprMaks: 2,
@@ -108,6 +152,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       makro: true,
       obrzeze: true,
     },
+    architektura: ARCHITEKTURA_PELNA,
   },
   {
     dprMaks: 1.5,
@@ -132,6 +177,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       makro: true,
       obrzeze: true,
     },
+    architektura: ARCHITEKTURA_PELNA,
   },
   {
     dprMaks: 1.25,
@@ -156,6 +202,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       makro: true,
       obrzeze: true,
     },
+    architektura: ARCHITEKTURA_PELNA,
   },
   {
     dprMaks: 1,
@@ -180,6 +227,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       makro: false,
       obrzeze: true,
     },
+    architektura: ARCHITEKTURA_PELNA,
   },
   {
     dprMaks: 1,
@@ -204,6 +252,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       makro: false,
       obrzeze: false,
     },
+    architektura: ARCHITEKTURA_BRAK,
   },
 ];
 

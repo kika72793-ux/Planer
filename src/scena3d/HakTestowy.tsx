@@ -3,13 +3,16 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Matrix4, Vector3, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
 import { MATERIAL_ZAZNACZONY } from './geometriaSceny';
+import { SWIATLO_NOCNE } from './grafika/materialPowierzchni';
 import { WIATR } from './grafika/materialRoslin';
+import { emisjaRodzaju, indeksRodzaju, RODZAJE } from './grafika/powierzchnie';
 import { trojkatyKlatki, wywolaniaRysowania } from './grafika/renderer';
 import { cienieWKlatce as liczyCienie, opisCieni, stanCieni, type OpisCieni } from './cienie';
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
 import type { TrybJakosci } from './trybJakosci';
+import type { ObwiedniaSiatki } from './siatka';
 import { kameraPieszego, type SterowanieSpaceru } from './spacer';
 
 /** Prostopadłościan obiektu w metrach, w układzie sceny (x, y wzwyż, z). */
@@ -73,6 +76,19 @@ export interface RoslinnoscTestowa {
   obrzeze: boolean;
 }
 
+/** Szczegóły architektury budynków (E9-10), tylko odczyt. */
+export interface SzczegolyTestowe {
+  /**
+   * Liczby elementów po id budynku (okna, drzwi, parapety, rynny, rury, obrobki, gasiory, kominy, cokol,
+   * lampy, oknaSwiecace); tylko budynki zbudowane ze szczegółami (poziomy 0–3), poziom 4 — pusty słownik.
+   */
+  budynki: Record<string, Record<string, number>>;
+  /** Moc emisji świecących okien teraz: uniform nocy × emisja rodzaju; 0 w dzień i na poziomie bez światła. */
+  emisjaSzyb: number;
+  /** To samo dla lampy przy drzwiach. */
+  emisjaLampy: number;
+}
+
 export interface HakScena {
   readonly klatki: readonly KlatkaTestowa[];
   /** Wierzchołki działki (x, y) w metrach względem środka sceny. */
@@ -101,6 +117,8 @@ export interface HakScena {
   readonly cienie: OpisCieni;
   /** Roślinność i teren (E9-04): LOD i losowość koron, kępki trawy, wiatr. */
   readonly roslinnosc: RoslinnoscTestowa;
+  /** Szczegóły architektury budynków (E9-10): liczby elementów i emisja szyb. */
+  readonly szczegoly: SzczegolyTestowe;
   /**
    * Jedyna zmiana stanu w haku (ADR-025): wymusza poziom jakości, żeby e2e deterministycznie
    * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
@@ -197,6 +215,23 @@ function odczytajRoslinnosc(scena: Object3D, poziom: number): RoslinnoscTestowa 
     }
   });
   return wynik;
+}
+
+/** Szczegóły architektury (E9-10) ze scen modeli i bieżąca emisja świecących rodzajów powierzchni. */
+function odczytajSzczegoly(scena: Object3D, poziom: number): SzczegolyTestowe {
+  const budynki: Record<string, Record<string, number>> = {};
+  scena.traverse((o) => {
+    const id = o.userData['idObiektu'];
+    const liczby = (o as Mesh).geometry?.userData['szczegoly'] as
+      Record<string, number> | undefined;
+    if (typeof id === 'string' && liczby) budynki[id] = { ...liczby };
+  });
+  const moc = (nazwa: 'szklo-swiatlo' | 'lampa') =>
+    poziomJakosci(poziom).architektura.swiatloNocne
+      ? SWIATLO_NOCNE.value *
+        emisjaRodzaju(RODZAJE[indeksRodzaju(nazwa)] as (typeof RODZAJE)[number])
+      : 0;
+  return { budynki, emisjaSzyb: moc('szklo-swiatlo'), emisjaLampy: moc('lampa') };
 }
 
 /**
@@ -308,6 +343,9 @@ export function HakTestowy({
       get roslinnosc() {
         return odczytajRoslinnosc(scena, dane.current.poziom);
       },
+      get szczegoly() {
+        return odczytajSzczegoly(scena, dane.current.poziom);
+      },
       ustawPoziom: wymusPoziom,
       punktEkranu(id) {
         const b = bufor.at(-1)?.obiekty[id];
@@ -365,7 +403,12 @@ export function HakTestowy({
       const id = o.userData['idObiektu'];
       if (typeof id !== 'string') return;
       if ((o as Mesh).material === MATERIAL_ZAZNACZONY) zaznaczone.add(id);
-      const b = new Box3().setFromObject(o);
+      // Szczegóły architektury (E9-10) wystają poza rzut i ponad pokrycie — obwiednia obiektu jest bez nich.
+      const bez = (o as Mesh).geometry?.userData['obwiednia'] as ObwiedniaSiatki | undefined;
+      if (bez) o.updateWorldMatrix(true, false);
+      const b = bez
+        ? new Box3(new Vector3(...bez.min), new Vector3(...bez.max)).applyMatrix4(o.matrixWorld)
+        : new Box3().setFromObject(o);
       obiekty[id] = { min: trojka(b.min), max: trojka(b.max) };
     });
     const numer = (zapis.at(-1)?.numer ?? 0) + 1;

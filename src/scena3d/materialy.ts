@@ -48,6 +48,13 @@ export const KOLORY = {
   obrzeze: '#4b5563',
   krawezniki: '#b4b8bf',
   krawedz: '#7a7f87',
+  // Szczegóły architektury (E9-10).
+  szybaCiemna: '#2f4152',
+  parapet: '#5a5f66',
+  rynna: '#4a3d36',
+  komin: '#9a5a45',
+  cokol: '#6d6a64',
+  lampa: '#eee8d8',
 } as const;
 
 export type NazwaKoloru = keyof typeof KOLORY;

@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { KOLORY, KOLORY_LINIOWE } from '@/scena3d/materialy';
 import {
+  emisjaRodzaju,
+  indeksRodzaju,
   LICZBA_RODZAJOW,
   POWIERZCHNIA_KOLORU,
   powierzchniaKoloru,
   RODZAJE,
 } from '@/scena3d/grafika/powierzchnie';
+import { BARWA_SWIATLA_NOCNEGO } from '@/scena3d/grafika/materialPowierzchni';
 import { generujTekstury } from '@/scena3d/grafika/tekstury';
 import { BudowniczySiatki, pudelko } from '@/scena3d/siatka';
 import { POZIOMY_JAKOSCI } from '@/scena3d/jakosc';
@@ -50,6 +53,30 @@ describe('powierzchnie (E9-01)', () => {
     expect(s.powierzchnie.length).toBe(s.pozycje.length / 3);
     expect(new Set(s.powierzchnie)).toEqual(new Set([powierzchniaKoloru('dachowka')]));
   });
+  it('szczegóły architektury (E9-10): szkło świecące i lampa mają emisję, reszta nie; szkło ciemne = szkło', () => {
+    const swiecace = RODZAJE.filter((r) => emisjaRodzaju(r) > 0).map((r) => r.nazwa);
+    expect(swiecace).toEqual(['szklo-swiatlo', 'lampa']);
+    expect(emisjaRodzaju(RODZAJE[indeksRodzaju('szklo')] as (typeof RODZAJE)[number])).toBe(0);
+    // Szkło świecące zachowuje parametry PBR szkła (SSR odbija je tak samo, gdy nie świeci).
+    const szklo = RODZAJE[indeksRodzaju('szklo')];
+    const swiatlo = RODZAJE[indeksRodzaju('szklo-swiatlo')];
+    expect(swiatlo?.roughness).toBe(szklo?.roughness);
+    expect(swiatlo?.metalness).toBe(szklo?.metalness);
+    expect(POWIERZCHNIA_KOLORU.szybaCiemna).toBe('szklo');
+    expect(POWIERZCHNIA_KOLORU.lampa).toBe('lampa');
+    expect(POWIERZCHNIA_KOLORU.parapet).toBe('blacha');
+    expect(POWIERZCHNIA_KOLORU.rynna).toBe('blacha');
+    expect(POWIERZCHNIA_KOLORU.komin).toBe('cegla');
+    expect(POWIERZCHNIA_KOLORU.cokol).toBe('beton');
+  });
+  it('emisja nocna przekracza próg bloomu (luminancja > 1,5 liniowo, `PARAMETRY_BLOOM.prog`)', () => {
+    const [r, g, b] = BARWA_SWIATLA_NOCNEGO;
+    const luminancja = (rodzaj: 'szklo-swiatlo' | 'lampa') =>
+      emisjaRodzaju(RODZAJE[indeksRodzaju(rodzaj)] as (typeof RODZAJE)[number]) *
+      (0.2126 * r + 0.7152 * g + 0.0722 * b);
+    expect(luminancja('szklo-swiatlo')).toBeGreaterThan(1.5);
+    expect(luminancja('lampa')).toBeGreaterThan(luminancja('szklo-swiatlo'));
+  });
   it('najniższy poziom jakości bez tekstur, najwyższy z normalną', () => {
     expect(POZIOMY_JAKOSCI[POZIOMY_JAKOSCI.length - 1]?.szczegol).toBe(0);
     expect(POZIOMY_JAKOSCI[0]?.szczegol).toBe(2);
@@ -72,7 +99,7 @@ describe('generujTekstury', () => {
       for (let i = 0; i < n * n; i++) suma += a[(w * n * n + i) * 4] as number;
       const srednia = suma / (n * n) / 255;
       expect(Math.abs(srednia - 0.5)).toBeLessThan(0.05);
-      if (r.nazwa === 'szklo' || r.nazwa === 'neutralna') {
+      if (['szklo', 'szklo-swiatlo', 'lampa', 'neutralna'].includes(r.nazwa)) {
         expect(a[w * n * n * 4]).toBe(a[(w * n * n + 7) * 4]);
       }
     });

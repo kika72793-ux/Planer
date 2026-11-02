@@ -16,17 +16,19 @@ import {
   cameraViewMatrix,
   clamp,
   materialColor,
+  materialEmissive,
   normalize,
   normalView,
   pmremTexture,
   normalWorld,
   positionWorld,
   texture,
+  uniform,
   uniformArray,
   vec3,
   vec4,
 } from 'three/tsl';
-import { LICZBA_RODZAJOW, RODZAJE } from './powierzchnie';
+import { emisjaRodzaju, LICZBA_RODZAJOW, RODZAJE } from './powierzchnie';
 import { generujTekstury, ROZMIAR_TEKSTURY } from './tekstury';
 import { znacznik } from '@/scena3d/znaczniki';
 
@@ -68,6 +70,21 @@ const parametry = uniformArray(
   RODZAJE.map((r) => new Vector4(r.roughness, r.metalness, r.skalaM, r.normalna)),
   'vec4',
 );
+
+/** Moc światła własnego rodzaju (x) — tylko rodzaje z `emisja` (świecące okna, lampa), reszta 0. */
+const emisje = uniformArray(
+  RODZAJE.map((r) => new Vector4(emisjaRodzaju(r), 0, 0, 0)),
+  'vec4',
+);
+
+/**
+ * Noc (E9-10): 0 — dzień, 1 — słońce pod horyzontem. Mnoży emisję rodzajów z `emisja`, więc w dzień nic
+ * nie świeci. Ustawia ją `SwiatloNocne` (komponent sceny); jedna wartość dla wszystkich materiałów.
+ */
+export const SWIATLO_NOCNE = uniform(0);
+
+/** Barwa światła własnego (liniowe RGB): ciepłe światło żarówki / LED 2700 K. */
+export const BARWA_SWIATLA_NOCNEGO = [1, 0.5, 0.15] as const;
 
 /**
  * Węzły TSL traktujemy luźno (`W`): typy `three/tsl` nie wyrażają mieszania skalarów i wektorów
@@ -117,15 +134,21 @@ const wezelTsl = {
   normalView,
   positionWorld,
   materialColor,
+  materialEmissive,
   cameraViewMatrix,
   parametry,
+  emisje,
+  swiatloNocne: SWIATLO_NOCNE,
 } as unknown as Record<
   | 'normalWorld'
   | 'normalView'
   | 'positionWorld'
   | 'materialColor'
+  | 'materialEmissive'
   | 'cameraViewMatrix'
-  | 'parametry',
+  | 'parametry'
+  | 'emisje'
+  | 'swiatloNocne',
   W
 >;
 
@@ -169,6 +192,18 @@ function wezly(t: TrybSzczegolu, bazowaTekstura: DataArrayTexture) {
 let wezelPmrem: W | null = null;
 let teksturaSrodowiska: Texture | null = null;
 const zSrodowiskiem = new Set<MeshStandardNodeMaterial>();
+/** Materiały ze światłem własnym rodzajów nocą (modele budynków i ich zaznaczenie). */
+const zSwieceniem = new Set<MeshStandardNodeMaterial>();
+
+/**
+ * Emisja materiału: własna emisja materiału (np. fiolet zaznaczenia) + światło własne rodzaju powierzchni
+ * (indeks z atrybutu `powierzchnia`) × noc × ciepła barwa. Nie zależy od trybu szczegółu.
+ */
+function wezelSwiecenia(): W {
+  const warstwa = tsl.attribute('powierzchnia', 'float').add(0.5).floor().toInt();
+  const moc = wezelTsl.emisje.element(warstwa).x.mul(wezelTsl.swiatloNocne);
+  return wezelTsl.materialEmissive.add(tsl.vec3(...BARWA_SWIATLA_NOCNEGO).mul(moc));
+}
 
 function zastosujSrodowisko(m: MeshStandardNodeMaterial): void {
   m.envNode = wezelPmrem as never;
@@ -211,6 +246,7 @@ function przebuduj(m: MeshStandardNodeMaterial): void {
     m.metalnessNode = w.metalness as never;
     m.normalNode = w.normalna as never;
   }
+  m.emissiveNode = zSwieceniem.has(m) ? (wezelSwiecenia() as never) : null;
   m.needsUpdate = true;
 }
 
@@ -261,6 +297,11 @@ export interface OpcjePowierzchni {
   /** Materiał dostaje oświetlenie obrazem z nieba (szyby, metal, zieleń). */
   srodowisko?: boolean;
   /**
+   * Materiał pokazuje światło własne rodzajów powierzchni nocą (`emisja` w `RODZAJE`, uniform
+   * `SWIATLO_NOCNE`; E9-10). Geometria musi mieć atrybut `powierzchnia`.
+   */
+  swiecenie?: boolean;
+  /**
    * Mnożnik koloru (węzeł TSL vec3) nakładany na kolor powierzchni w każdym trybie szczegółu — np.
    * odcień drzewa z id obiektu albo makro szum koloru trawy (E9-04). Fabryka jest wołana przy
    * każdej przebudowie węzłów materiału.
@@ -280,6 +321,7 @@ export function zarejestrujPowierzchnie(
 ): () => void {
   materialy.add(material);
   if (opcje.mnoznik) mnozniki.set(material, opcje.mnoznik as () => W);
+  if (opcje.swiecenie) zSwieceniem.add(material);
   przebuduj(material);
   if (opcje.srodowisko) {
     zSrodowiskiem.add(material);
@@ -288,6 +330,7 @@ export function zarejestrujPowierzchnie(
   return () => {
     materialy.delete(material);
     zSrodowiskiem.delete(material);
+    zSwieceniem.delete(material);
     mnozniki.delete(material);
   };
 }

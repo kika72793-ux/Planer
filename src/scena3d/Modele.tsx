@@ -5,7 +5,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { geometriaZSiatki, MATERIAL_MODELI, MATERIAL_ZAZNACZONY } from './geometriaSceny';
 import { czyInstancjonowany } from './instancje';
 import { Instancje } from './Instancje';
-import { rzucaCien } from './jakosc';
+import { poziomJakosci, rzucaCien, type ArchitekturaPoziomu } from './jakosc';
 import { siatkaObiektu } from './modele';
 import { idTrafienia } from './zaznaczanie';
 
@@ -13,7 +13,8 @@ import { idTrafienia } from './zaznaczanie';
  * Model jednego obiektu: dokładnie jeden węzeł z `userData.idObiektu` (hak testowy liczy z niego
  * prostopadłościan, później zaznaczanie). Siatka liczy się tylko po zmianie obiektu (referencji —
  * Immer zostawia niezmienione obiekty) albo środka sceny; stara geometria jest zwalniana.
- * Zmiana `rzuca` (poziom jakości) nie przelicza siatki.
+ * Zmiana `rzuca` (poziom jakości) nie przelicza siatki; zmiana szczegółów architektury (E9-10: poziom
+ * 3 → 4) — tak (poziomy 0–3 dzielą jedną referencję, więc ich zmiana siatek nie rusza).
  */
 function ModelBez({
   obiekt,
@@ -21,14 +22,19 @@ function ModelBez({
   y,
   rzuca,
   zaznaczony,
+  architektura,
 }: {
   obiekt: Obiekt;
   x: number;
   y: number;
   rzuca: boolean;
   zaznaczony: boolean;
+  architektura: ArchitekturaPoziomu;
 }) {
-  const g = useMemo(() => geometriaZSiatki(siatkaObiektu(obiekt, [x, y])), [obiekt, x, y]);
+  const g = useMemo(
+    () => geometriaZSiatki(siatkaObiektu(obiekt, [x, y], architektura)),
+    [obiekt, x, y, architektura],
+  );
   useEffect(() => () => g.dispose(), [g]);
   return (
     <mesh
@@ -67,6 +73,7 @@ export function Modele({
   naWybor?: (id: string, przelacz: boolean) => void;
 }) {
   const zbior = useMemo(() => new Set(zaznaczone), [zaznaczone]);
+  const architektura = poziomJakosci(poziom).architektura;
   // R3F woła obsługę grupy dla każdego trafienia od najbliższego: pierwsze kończy propagację.
   const naKlik = naWybor
     ? (e: ThreeEvent<MouseEvent>) => {
@@ -87,6 +94,7 @@ export function Modele({
               y={srodek[1]}
               rzuca={rzucaCien(o.type, poziom)}
               zaznaczony={zbior.has(o.id)}
+              architektura={architektura}
             />
           ),
       )}

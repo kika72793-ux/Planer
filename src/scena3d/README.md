@@ -8,7 +8,8 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
 - Czyste (bez Reacta i WebGL, testy w Node): `uklad.ts`, `teren.ts`, `kamera.ts`,
   `oswietlenie.ts`, `jakosc.ts`, `pomiar.ts`, `instancje.ts`, `model.ts` (`modelSceny(site)`); modele proceduralne
   (E3-02, ADR-022): `materialy.ts`, `siatka.ts`, `wielokaty2d.ts`, `lico.ts`, `budynki.ts`,
-  `dachy.ts`, `zadaszenia.ts`, `ogrodzenia.ts`, `modele.ts` — z Three.js tylko `ShapeUtils`;
+  `dachy.ts`, `zadaszenia.ts`, `ogrodzenia.ts`, `modele.ts` — z Three.js tylko `ShapeUtils`; szczegóły architektury
+  budynków (E9-10): `szczegoly.ts`, `szczegolyOkna.ts`, `szczegolyDach.ts`, `szczegolyCokol.ts`, `szczegolyBryly.ts`;
   nawierzchnie, instalacje, zieleń i samochód (E3-03, ADR-023): `nawierzchnie.ts`,
   `instalacje.ts`, `zielen.ts`, `samochod.ts`.
 - Komponenty: `Scena3D.tsx` (eksport domyślny, ładowany leniwie z `src/app`), `Teren`, `Modele`,
@@ -31,7 +32,9 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   patrz „Wydajność”). `ustawPoziom(n)` (e2e: wymusza poziom jakości); `wydajnosc` (E3-05, tylko odczyt): `{ probki, klS, p50, p95, poziom,
 poziomStartowy, dpr, rozmiarCieni, cienieWKlatce, trojkaty, instancje }`; `klatki[].obiekty` ma
   nadal dokładnie jeden wpis na obiekt (instancje pnia i korony łączone po id); `roslinnosc` (E9-04, tylko odczyt):
-  `{ bogate, lod: { blisko, daleko }, korony: { id → { rodzaj, macierz, losowe, lod } }, trawa: { liczba, kepki }, wiatr: { sila, czas }, obrzeze }`.
+  `{ bogate, lod: { blisko, daleko }, korony: { id → { rodzaj, macierz, losowe, lod } }, trawa: { liczba, kepki }, wiatr: { sila, czas }, obrzeze }`;
+  `szczegoly` (E9-10, tylko odczyt): `{ budynki: { id → liczby elementów }, emisjaSzyb, emisjaLampy }` (patrz „Szczegóły architektury”);
+  prostopadłościan w `klatki[].obiekty` budynku liczony jest **bez** szczegółów (`geometry.userData.obwiednia`).
 
 ## Modele proceduralne (E3-02, ADR-022)
 
@@ -56,6 +59,8 @@ powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `
   `height` / `sill` → `DOMYSLNE_WYMIARY_OTWORU` (kopia ADR-018; test pilnuje zgodności
   z `DOMYSLNY_OTWOR`, bo architektura sceny zabrania importu `projekt/otwory`).
   Linia wewnętrzna niepoprawna (skrzydło węższe niż 2 × grubość) → bryła pełna bez otworów.
+  Spód dachu różniący się od `height` o mniej niż `PRZYCIAGANIE_WYSOKOSCI_SCIAN` (0,05 mm) lico traktuje jak `height` —
+  przy nachyleniu 0,01° otwór sięgający stropu dawał pas cieńszy niż 0,01 mm (trójkąty zdegenerowane po zaokrągleniu).
 - **Dach** (`dachy.ts`): z `polacieDachu` i `wysokoscPolaci`; spód, wierzch (+ `GRUBOSC_DACHU`),
   czoła tylko na bokach leżących na obrysie okapu. Okno dachowe — wycięcie w wierzchu (rama 50
   mm), ościeża i szyba 50 mm pod wierzchem w części `okna-dachowe`; okno węższe niż 100 mm
@@ -532,3 +537,59 @@ poziom 3 (Niska, cel telefonu ≥ 30 kl./s) ma tylko obrzeże. Tabela: 0 — bry
 - **Nie sprawdzone:** backend WebGPU (tylko WebGL2/SwiftShader); wygląd i wydajność na prawdziwym GPU i telefonie
   (właściciel: spacer na poziomach 0–1 — gęstość i wysokość trawy, siła wiatru `AMPLITUDA_WIATRU`, skoki LOD, próg
   `lodProg`).
+
+## Szczegóły architektury (E9-10)
+
+Wszystko wynika z istniejących danych (otwory, dach, wysokości, id budynku) — bez zmiany schematu projektu.
+Elementy powstają **w siatce budynku** (nowa część `szczegoly`, `BudowniczySiatki`), więc nie ma nowych
+węzłów ani wywołań rysowania (budżet `2 × (obiekty + 4)` bez zmian; sprawdza go też `szczegoly-3d.spec.ts` nocą).
+
+- **Tabela** (`PoziomJakosci.architektura`, `jakosc.ts`): `okna`, `rynny`, `komin`, `cokol`, `swiatloNocne` — każde pole
+  wyłącza osobny element. Poziomy 0–3 = `ARCHITEKTURA_PELNA` (jedna referencja, więc zmiana poziomu 0 ↔ 3 nie przelicza
+  siatek), poziom 4 = `ARCHITEKTURA_BRAK` = dawny wygląd (gołe ściany, dach, jasna szyba). `siatkaObiektu(o, srodek,
+architektura)`; domyślnie bez szczegółów (testy modeli bez zmian). `Modele.tsx` przelicza siatkę tylko przy zmianie tej
+  referencji. Flagi `src/wspolne/flagi.ts` w repozytorium nie ma — wyłączenie = pole w tabeli.
+- **Okna i drzwi** (`szczegolyOkna.ts`): rama okna to cztery pręty (60 × 70 mm) w płaszczyźnie szyby — w połowie grubości
+  ściany, więc szyba jest cofnięta o 200 mm w ościeże (tak było od E3-02); rysowane przód, tył i krawędź od strony szyby
+  (reszta leży w ościeżu), 24 trójkąty na okno. Parapet zewnętrzny: klin z blachy, wysunięty o 40 mm przed lico, spadek 8 mm,
+  zwis 30 mm po bokach (przycięty do ściany), 10 trójkątów; tylko okno z dolną krawędzią ≥ 300 mm (balkonowe go nie ma).
+  Drzwi: ościeżnica (dwa słupki, nadproże) z progiem 25 mm — **bez skrzydła**: drzwi są przechodnie w spacerze (ADR-024),
+  skrzydło wchodziłoby w kamerę. Szprosów nie ma. Szkło: kolor `szybaCiemna` (rodzaj `szklo`, szorstkość 0,1 — SSR z E9-03d
+  odbija je jak dotąd), tak samo szyby okien dachowych; przezroczystość **nie** (jeden materiał, nieprzezroczysty).
+- **Dach** (`szczegolyDach.ts`, tylko spadzisty; płaski nie ma rynien): rynna półokrągła ø 110 mm (łuk 4 × 45°, powierzchnia
+  zewnętrzna i wewnętrzna + denka, 24 trójkąty) na całym okapie połaci, odsunięta o 12 mm od czoła i zawieszona 15 mm pod
+  krawędzią pokrycia; rynny niżej niż 600 mm nad ziemią pomijane. Rura spustowa (sześciokąt ø 90 mm) przy końcu ściany
+  (przy początku, gdy tam jest otwór; bez miejsca — brak rury): pion spod rynny poniżej podbitki, kolanko 45° do ściany
+  i pion do ziemi (kolanko niżej niż 300 mm nad ziemią → brak rury). Pas podokapowy: blacha na czole i 100 mm na pokryciu
+  (przy dachu czterospadowym przycięta na narożach). Gąsiory: trójkątny pas (± 110 mm, 70 mm nad pokryciem) na każdej
+  krawędzi wspólnej dwóch połaci — kalenica i naroża (dolny koniec skośnego naroża odsunięty od okapu). Komin — tylko `house`
+  z dachem spadzistym (dwu-, cztero-, jednospadowy): trzon z cegły 500 × 500 mm wpuszczony 60 mm w pokrycie, 700 mm nad
+  najwyższym punktem pokrycia, czapka z betonu 600 × 600 × 70 mm z ciemnym otworem. Położenie deterministyczne z id
+  (`skrot` — FNV-1a; 25–75% długości kalenicy, dalej próby co 10%), przekrój musi mieścić się w obrysie okapu i nie dotykać
+  okien dachowych (+ 200 mm); inaczej brak komina. Jednospadowy: 800 mm poniżej górnej krawędzi.
+- **Faktura dachówki**: bez zmian względem E9-01 (rodzaj `dachowka`: rzędy w teksturze i normalna 1,2, mapowanie
+  trójpłaszczyznowe po współrzędnych świata). Rzędy nie biegną wzdłuż okapu, tylko wzdłuż osi świata — świadomie: UV
+  połaci wymagałyby atrybutu poza `powierzchnia`, a rzędy w geometrii (piłokształt co 35 cm) komplikują wycięcia okien dachowych.
+- **Cokół** (`szczegolyCokol.ts`): pas 300 mm wysunięty o 20 mm przed lico (obrys odsunięty z ostrymi narożami, półka na
+  górze), rodzaj `beton`; przerwany w otworach sięgających poniżej 300 mm (drzwi) z czołami w przerwie. Wszystkie budynki.
+- **Noc** (`swiatloNocne`; słońce < 0° z E9-02): rodzaje powierzchni `szklo-swiatlo` (okno świecące) i `lampa` mają pole
+  `emisja` w `RODZAJE`; `MATERIAL_MODELI` i `MATERIAL_ZAZNACZONY` (`swiecenie: true`) dostają `emissiveNode` = własna emisja
+  materiału (fiolet zaznaczenia) + `BARWA_SWIATLA_NOCNEGO` × `emisja[powierzchnia]` × uniform `SWIATLO_NOCNE` (0 dzień /
+  1 noc, ustawia `grafika/SwiatloNocne.tsx` i zamawia klatkę). Bez świateł punktowych i bez nowych materiałów. Dwa pierwsze
+  okna budynku świecą zawsze, dalej co trzecie jest ciemne (`oknoSwieci`, z id). Lampa (korpus `lampa` + daszek z ramy) przy
+  pierwszych drzwiach **domu**, po prawej stronie otworu (gdy brak miejsca — po lewej). Moc: okno 2,7, lampa 4,2 (ciepła
+  barwa ≈ luminancja 1,6 / 2,6) — powyżej progu bloomu 1,5 z E9-03, więc na Ultra świecą poświatą (test pilnuje progu).
+- **Obwiednia**: szczegóły wystają poza rzut (rynny, parapety, cokół) i ponad pokrycie (komin, gąsior), więc **nie należą do
+  obwiedni obiektu** (ADR-023: obwiednia 3D = rzut 2D). Pełna `geometry.boundingBox` i `boundingSphere` (obcinanie, trafienia)
+  obejmują je, a `geometriaZSiatki` zapisuje `userData.obwiednia` (= `obwiedniaBryly(siatka)`, bez części `szczegoly`) i
+  `userData.szczegoly` (liczby). Hak testowy liczy prostopadłościan budynku z `userData.obwiednia`; test „obwiednie 1 mm”
+  (`scena3d-modele.spec.ts`) bez zmian.
+- **Hak e2e**: `__scena.szczegoly = { budynki: { id → { okna, drzwi, parapety, rynny, rury, obrobki, gasiory, kominy, cokol,
+lampy, oknaSwiecace } }, emisjaSzyb, emisjaLampy }` — liczby z geometrii węzłów (poziom 4: `budynki` puste), emisja = uniform
+  nocy × `emisja` rodzaju (0 w dzień i na poziomie bez światła nocnego). Test: `tests/e2e/szczegoly-3d.spec.ts`.
+- **Koszt**: przyrost trójkątów na budynek ok. 130–350 (dom z oknami, rynnami i kominem ≈ 400 zamiast 130); ≤ 700 na budynek
+  (test). Wzorzec `modele-3d`: 4 budynki 285 → 1095 trójkątów, 0 dodatkowych wywołań rysowania.
+- **Nie zrobione**: LOD (drobne elementy są scalone w siatkę budynku — zniknięcie daleko wymagałoby osobnego węzła, czyli
+  dodatkowych wywołań rysowania, albo atrybutu wierzchołka i zwijania w shaderze); skrzydła drzwi, szprosy, przezroczystość
+  szyb; rzędy dachówek wzdłuż okapu; zaokrąglone narożniki rynien (narożniki dachu czterospadowego mają szczelinę po przekątnej);
+  światło wpadające z okien na teren. Backend WebGPU i wygląd na prawdziwym GPU nie były sprawdzane (tylko WebGL2 / SwiftShader).

@@ -6,7 +6,8 @@ import { obrysLokalny } from '@/projekt/obrys';
 import { ukladDomu } from '@/projekt/sciany';
 import type { Mm } from '@/wspolne/jednostki';
 import { Lico, osciezaOtworu, wierzchSciany, type OtworPrzelotowy } from './lico';
-import { KOLORY_LINIOWE } from './materialy';
+import { indeksRodzaju } from './grafika/powierzchnie';
+import { KOLORY_LINIOWE, type Rgb } from './materialy';
 import { EPS, type BudowniczySiatki, type V3 } from './siatka';
 import { przeciecia, przytnijDoWypuklego, triangulacja } from './wielokaty2d';
 
@@ -46,6 +47,15 @@ export function liniaWewnetrzna(obrys: readonly Punkt[], grubosc: Mm): Punkt[] |
   });
   return zgodne ? w : null;
 }
+
+/**
+ * Spód dachu różniący się od wysokości ścian o mniej niż tyle (mm) przyjmujemy za tę wysokość. Otwór
+ * sięgający stropu kończy się na `height`, a spód dachu przy bardzo płaskim dachu (nachylenie 0,01°)
+ * jest nad ścianą wyższy o ułamki mm — powstawały pasy cieńsze od 0,01 mm (wierzchołki prawie
+ * w jednym punkcie, trójkąty zdegenerowane po zaokrągleniu), widoczne jako otwarte krawędzie siatki.
+ * Zmiana wysokości ściany o 0,05 mm jest niewidoczna.
+ */
+export const PRZYCIAGANIE_WYSOKOSCI_SCIAN: Mm = 0.05;
 
 export interface TrapezSciany {
   /** Numer boku obrysu (ściany). */
@@ -177,18 +187,32 @@ export function scianyModelu(b: Budynek): ScianaModelu[] | null {
 
 const poziomyOtworow = (otwory: readonly OtworSciany[]) => otwory.flatMap((o) => [o.dol, o.gora]);
 
+/**
+ * Szyby okien ze szczegółami architektury (E9-10): kolor szkła i to, czy okno o danym numerze (po
+ * kolei: ściany w kolejności boków, otwory po `at`) świeci nocą — wtedy ma rodzaj powierzchni
+ * `szklo-swiatlo` zamiast `szklo`. Bez opcji: dawna szyba (kolor `szyba`).
+ */
+export interface OpcjeSzyb {
+  kolor: Rgb;
+  swieci: (numerOkna: number) => boolean;
+}
+
 /** Model ścian budynku: lica, ościeża, szyby i wierzch (części `sciany` i `szyby`). */
-export function dodajSciany(bld: BudowniczySiatki, b: Budynek): void {
+export function dodajSciany(bld: BudowniczySiatki, b: Budynek, szyby?: OpcjeSzyb): void {
   const obrys = obrysLokalny(b);
   const grubosc = GRUBOSC_SCIANY[b.type];
   const polacie = polacieDachu(b).map((p) => p.lokalnie);
-  const wysokosc = (x: number, y: number) => wysokoscDachu(b, [x, y]);
+  const wysokosc = (x: number, y: number) => {
+    const h = wysokoscDachu(b, [x, y]);
+    return Math.abs(h - b.height) < PRZYCIAGANIE_WYSOKOSCI_SCIAN ? b.height : h;
+  };
   const sciany = scianyModelu(b);
   if (!sciany) {
     dodajBryle(bld, b, obrys, polacie);
     return;
   }
   const n = sciany.length;
+  let numerOkna = 0;
   sciany.forEach((s, bok) => {
     const poprzednia = sciany[(bok + n - 1) % n] as ScianaModelu;
     const nastepna = sciany[(bok + 1) % n] as ScianaModelu;
@@ -269,8 +293,11 @@ export function dodajSciany(bld: BudowniczySiatki, b: Budynek): void {
           punkt(prawo, o.gora),
           punkt(lewo, o.gora),
         ] as [V3, V3, V3, V3];
-        bld.czworokat('szyby', ...naroza, KOLORY_LINIOWE.szyba, normalna);
-        bld.czworokat('szyby', ...naroza, KOLORY_LINIOWE.szyba, [-nz[0], -nz[1], 0]);
+        const kolorSzyby = szyby?.kolor ?? KOLORY_LINIOWE.szyba;
+        const rodzaj = szyby?.swieci(numerOkna) ? indeksRodzaju('szklo-swiatlo') : undefined;
+        numerOkna++;
+        bld.czworokat('szyby', ...naroza, kolorSzyby, normalna, rodzaj);
+        bld.czworokat('szyby', ...naroza, kolorSzyby, [-nz[0], -nz[1], 0], rodzaj);
       }
     });
     wierzchSciany(bld, zewn, lWewn, KOLORY_LINIOWE.sciana, zakryte);
