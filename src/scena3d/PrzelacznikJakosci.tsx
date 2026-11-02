@@ -10,7 +10,7 @@ import {
 import { OPCJE_JAKOSCI, opcjaTrybu, type TrybJakosci } from './trybJakosci';
 
 const PRZYCISK =
-  'rounded border border-stone-300 bg-white/90 px-2 py-1.5 text-sm whitespace-nowrap hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-sky-600 sm:px-3';
+  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 focus-visible:outline-2 focus-visible:outline-fokus sm:px-3';
 
 /** Odstęp (px) listy od krawędzi sceny (dołu i lewej strony). */
 const MARGINES = 8;
@@ -165,7 +165,7 @@ export function PrzelacznikJakosci({
           tabIndex={-1}
           data-testid="jakosc-lista"
           onKeyDown={naKlawiszListy}
-          className="absolute top-full right-0 z-10 mt-1 w-84 overflow-y-auto rounded border border-stone-300 bg-white py-1 text-sm text-stone-900 shadow-lg outline-none"
+          className="absolute top-full right-0 z-10 mt-1 w-84 overflow-y-auto rounded border border-obramowanie-mocne bg-powierzchnia py-1 text-sm text-tekst shadow-wyskakujace outline-none"
         >
           {OPCJE_JAKOSCI.map((opcja, i) => {
             const wybrana = opcja.tryb === tryb;
@@ -183,10 +183,10 @@ export function PrzelacznikJakosci({
                 onMouseMove={() => ustawAktywna(i)}
                 onClick={() => wybierz(i)}
                 className={`flex min-h-11 cursor-pointer touch-manipulation items-start gap-2 px-3 py-1.5 ${
-                  i === aktywna ? 'bg-sky-100 outline-2 -outline-offset-2 outline-sky-600' : ''
+                  i === aktywna ? 'bg-powierzchnia-2 outline-2 -outline-offset-2 outline-fokus' : ''
                 }`}
               >
-                <span aria-hidden="true" className="w-4 shrink-0 text-sky-700">
+                <span aria-hidden="true" className="w-4 shrink-0 text-akcent">
                   {wybrana ? '✓' : ''}
                 </span>
                 <span className="min-w-0">
@@ -196,7 +196,7 @@ export function PrzelacznikJakosci({
                   >
                     {opcja.nazwa}
                   </span>
-                  <span id={`${idOpcji(i)}-opis`} className="block text-xs text-stone-600">
+                  <span id={`${idOpcji(i)}-opis`} className="block text-xs text-tekst-slaby">
                     {opcja.opis}
                   </span>
                 </span>

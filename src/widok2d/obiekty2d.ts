@@ -74,31 +74,33 @@ export interface RysunekObiektu {
 }
 
 /**
- * Wygląd typów: wypełnienie, obrys i kreska (klasy Tailwind dla SVG). Każdy typ ma inne
- * wypełnienie i inną parę wypełnienie/obrys; zadaszenia, nawierzchnie i ogrodzenie mają też
- * własny wzór kreski (ogrodzenie różni się od granicy działki wzorem, nie tylko kolorem),
- * instalacje — symbol. Budynki (dom, garaż, gospodarczy) rozróżnia kolor i etykieta.
+ * Wygląd typów: wypełnienie, obrys i kreska (klasy Tailwind dla SVG na tokenach rzutu
+ * `--color-rzut-*` z `app/style.css`, osobne wartości w motywie jasnym i ciemnym — E9-11b).
+ * Każdy typ ma inne wypełnienie i inną parę wypełnienie/obrys; zadaszenia, nawierzchnie i
+ * ogrodzenie mają też własny wzór kreski (ogrodzenie różni się od granicy działki wzorem, nie
+ * tylko kolorem), instalacje — symbol. Budynki (dom, garaż, gospodarczy) rozróżnia kolor i
+ * etykieta. Eksport PDF (druk) tych kolorów nie używa — rysuje w skali szarości.
  */
 export const WYGLAD: Readonly<
   Record<TypObiektu, { wypelnienie: string; obrys: string; kreska?: string }>
 > = {
-  house: { wypelnienie: 'fill-orange-200', obrys: 'stroke-orange-900' },
-  garage: { wypelnienie: 'fill-slate-300', obrys: 'stroke-slate-800' },
-  outbuilding: { wypelnienie: 'fill-yellow-200', obrys: 'stroke-yellow-900' },
-  carport: { wypelnienie: 'fill-sky-100', obrys: 'stroke-sky-800', kreska: '6 3' },
-  gazebo: { wypelnienie: 'fill-lime-100', obrys: 'stroke-lime-800', kreska: '2 3' },
-  terrace: { wypelnienie: 'fill-amber-100', obrys: 'stroke-amber-700', kreska: '8 2 2 2' },
-  driveway: { wypelnienie: 'fill-stone-300', obrys: 'stroke-stone-600', kreska: '1 3' },
-  parking: { wypelnienie: 'fill-zinc-200', obrys: 'stroke-zinc-700', kreska: '10 4' },
-  septic: { wypelnienie: 'fill-purple-100', obrys: 'stroke-purple-800' },
-  well: { wypelnienie: 'fill-cyan-100', obrys: 'stroke-cyan-800' },
+  house: { wypelnienie: 'fill-rzut-dom', obrys: 'stroke-rzut-dom-obrys' },
+  garage: { wypelnienie: 'fill-rzut-garaz', obrys: 'stroke-rzut-garaz-obrys' },
+  outbuilding: { wypelnienie: 'fill-rzut-gospodarczy', obrys: 'stroke-rzut-gospodarczy-obrys' },
+  carport: { wypelnienie: 'fill-rzut-wiata', obrys: 'stroke-rzut-wiata-obrys', kreska: '6 3' },
+  gazebo: { wypelnienie: 'fill-rzut-altana', obrys: 'stroke-rzut-altana-obrys', kreska: '2 3' },
+  terrace: { wypelnienie: 'fill-rzut-taras', obrys: 'stroke-rzut-taras-obrys', kreska: '8 2 2 2' },
+  driveway: { wypelnienie: 'fill-rzut-dojazd', obrys: 'stroke-rzut-dojazd-obrys', kreska: '1 3' },
+  parking: { wypelnienie: 'fill-rzut-parking', obrys: 'stroke-rzut-parking-obrys', kreska: '10 4' },
+  septic: { wypelnienie: 'fill-rzut-szambo', obrys: 'stroke-rzut-szambo-obrys' },
+  well: { wypelnienie: 'fill-rzut-studnia', obrys: 'stroke-rzut-studnia-obrys' },
   // Zieleń (E3-03, ADR-023): korona to koło; drzewo ma pień (i promienie, gdy iglaste),
   // krzew — przerywaną kreskę obrysu i brak pnia.
-  tree: { wypelnienie: 'fill-green-300', obrys: 'stroke-green-900' },
-  shrub: { wypelnienie: 'fill-emerald-200', obrys: 'stroke-emerald-700', kreska: '3 2' },
-  fence: { wypelnienie: 'fill-none', obrys: 'stroke-emerald-900', kreska: '12 3 2 3' },
+  tree: { wypelnienie: 'fill-rzut-drzewo', obrys: 'stroke-rzut-drzewo-obrys' },
+  shrub: { wypelnienie: 'fill-rzut-krzew', obrys: 'stroke-rzut-krzew-obrys', kreska: '3 2' },
+  fence: { wypelnienie: 'fill-none', obrys: 'stroke-rzut-ogrodzenie-obrys', kreska: '12 3 2 3' },
   // Ściana działowa (E8-01): pełny pas o grubości ściany, przerwy na drzwi.
-  partition: { wypelnienie: 'fill-stone-400', obrys: 'stroke-stone-800' },
+  partition: { wypelnienie: 'fill-rzut-dzialowa', obrys: 'stroke-rzut-dzialowa-obrys' },
 };
 
 const srodekOdcinka = (a: Punkt, b: Punkt): Punkt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];

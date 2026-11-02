@@ -5,8 +5,8 @@ import { swiatNaEkran, type Kamera, type Rozmiar } from './kamera';
 import { pasyStref, type RysunekWyniku } from './zgodnosc';
 
 const KLASA: Record<RysunekWyniku['styl'], { linia: string; tekst: string; dash: string }> = {
-  naruszenie: { linia: 'stroke-red-600', tekst: 'fill-red-700', dash: '' },
-  sprawdzenie: { linia: 'stroke-orange-500', tekst: 'fill-orange-700', dash: '6 4' },
+  naruszenie: { linia: 'stroke-blad', tekst: 'fill-blad', dash: '' },
+  sprawdzenie: { linia: 'stroke-ostrzezenie', tekst: 'fill-ostrzezenie', dash: '6 4' },
 };
 
 /** Pasy stref zakazu i podświetlenia wyników oceny (E4-07); pasy przycięte do działki. */
@@ -43,7 +43,7 @@ export function NakladkaZgodnosci({
             <polygon
               key={`${s}/${i}`}
               points={wielokat(p)}
-              className="fill-red-500/15"
+              className="fill-blad/15"
               data-szerokosc={s}
             />
           )),
@@ -87,7 +87,7 @@ export function NakladkaZgodnosci({
                 y={srodek[1] - 7}
                 textAnchor="middle"
                 strokeWidth={3}
-                className={`paint-order-stroke stroke-white text-[11px] font-semibold ${k.tekst}`}
+                className={`paint-order-stroke stroke-rzut-etykieta-obwodka text-[11px] font-semibold ${k.tekst}`}
                 data-testid="etykieta-zgodnosci"
               >
                 {r.etykieta}

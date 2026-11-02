@@ -226,9 +226,13 @@ function sciezka(w: Wielokat, k: Kamera, r: Rozmiar): string {
   );
 }
 
+/** Napis na rysunku: „aureola” pod literami w kolorze tła rzutu (biała; w ciemnym motywie ciemna). */
+const OBWODKA = 'paint-order-stroke stroke-rzut-etykieta-obwodka';
+
 function Siatka({ kamera, rozmiar }: { kamera: Kamera; rozmiar: Rozmiar }) {
   const s = linieSiatki(kamera, rozmiar);
-  const glowna = (v: number) => Math.round(v / s.krok) % s.glowneCo === 0;
+  const klasa = (v: number) =>
+    Math.round(v / s.krok) % s.glowneCo === 0 ? 'stroke-rzut-siatka-glowna' : 'stroke-rzut-siatka';
   return (
     <g aria-hidden="true">
       {s.pionowe.map((x) => {
@@ -240,7 +244,7 @@ function Siatka({ kamera, rozmiar }: { kamera: Kamera; rozmiar: Rozmiar }) {
             x2={ex}
             y1={0}
             y2={rozmiar.wysokosc}
-            className={glowna(x) ? 'stroke-stone-300' : 'stroke-stone-200'}
+            className={klasa(x)}
             strokeWidth={1}
           />
         );
@@ -254,7 +258,7 @@ function Siatka({ kamera, rozmiar }: { kamera: Kamera; rozmiar: Rozmiar }) {
             x2={rozmiar.szerokosc}
             y1={ey}
             y2={ey}
-            className={glowna(y) ? 'stroke-stone-300' : 'stroke-stone-200'}
+            className={klasa(y)}
             strokeWidth={1}
           />
         );
@@ -274,7 +278,6 @@ function Wymiary({
   kamera: Kamera;
   rozmiar: Rozmiar;
 }) {
-  const halo = 'paint-order-stroke fill-stone-800 stroke-white text-[11px]';
   const widok = prostokatWidoku(rozmiar);
   const { wymiary, katy } = opisyRzutu(
     granica,
@@ -301,14 +304,14 @@ function Wymiary({
               y1={linia[0][1]}
               x2={linia[1][0]}
               y2={linia[1][1]}
-              className="stroke-stone-500"
+              className="stroke-rzut-linia-wymiaru"
               strokeWidth={1}
             />
             {czyWProstokacie(w.od, widok) && (
-              <circle cx={w.od[0]} cy={w.od[1]} r={2} className="fill-stone-500" />
+              <circle cx={w.od[0]} cy={w.od[1]} r={2} className="fill-rzut-linia-wymiaru" />
             )}
             {czyWProstokacie(w.do, widok) && (
-              <circle cx={w.do[0]} cy={w.do[1]} r={2} className="fill-stone-500" />
+              <circle cx={w.do[0]} cy={w.do[1]} r={2} className="fill-rzut-linia-wymiaru" />
             )}
             {w.widoczna && czyWProstokacie(w.srodek, widok) && (
               <text
@@ -318,7 +321,7 @@ function Wymiary({
                 textAnchor="middle"
                 dominantBaseline="central"
                 strokeWidth={3}
-                className={halo}
+                className={`${OBWODKA} fill-rzut-etykieta text-[11px]`}
                 data-testid="etykieta-wymiaru"
                 data-indeks={w.indeks}
               >
@@ -338,7 +341,7 @@ function Wymiary({
             textAnchor="middle"
             dominantBaseline="central"
             strokeWidth={3}
-            className={`${halo} fill-stone-600 text-[10px]`}
+            className={`${OBWODKA} fill-rzut-etykieta-slaby text-[10px]`}
             data-testid="kat"
           >
             {k.etykieta}
@@ -374,7 +377,7 @@ function PodgladRysowania({
               y1={o[0][1]}
               x2={o[1][0]}
               y2={o[1][1]}
-              className="stroke-sky-700"
+              className="stroke-info"
               strokeWidth={2}
             />
           ),
@@ -385,7 +388,7 @@ function PodgladRysowania({
           y1={gumka[0][1]}
           x2={gumka[1][0]}
           y2={gumka[1][1]}
-          className="stroke-sky-700"
+          className="stroke-info"
           strokeWidth={1.5}
           strokeDasharray="6 4"
           data-testid="gumka"
@@ -399,14 +402,14 @@ function PodgladRysowania({
               cx={p[0]}
               cy={p[1]}
               r={i === 0 ? 6 : 4}
-              className={i === 0 ? 'fill-white stroke-sky-700' : 'fill-sky-700'}
+              className={i === 0 ? 'fill-rzut-tlo stroke-info' : 'fill-info'}
               strokeWidth={2}
               data-testid="punkt-rysowania"
             />
           ),
       )}
       {kursor && czyWProstokacie(kursor, widok) && (
-        <circle cx={kursor[0]} cy={kursor[1]} r={3} className="fill-sky-500" data-testid="kursor" />
+        <circle cx={kursor[0]} cy={kursor[1]} r={3} className="fill-info" data-testid="kursor" />
       )}
     </g>
   );
@@ -491,7 +494,7 @@ function Obiekty({
             {obrys && (
               <path
                 d={obrys}
-                className={`${w.wypelnienie} ${wybrany ? 'stroke-fuchsia-600' : w.obrys}`}
+                className={`${w.wypelnienie} ${wybrany ? 'stroke-zaznaczenie' : w.obrys}`}
                 strokeWidth={wybrany ? 3 : 1.5}
                 strokeDasharray={w.kreska}
                 strokeLinejoin="round"
@@ -510,7 +513,7 @@ function Obiekty({
               <path
                 key={`pas-${i}`}
                 d={sciezka(p, kamera, rozmiar)}
-                className={`${w.wypelnienie} ${wybrany ? 'stroke-fuchsia-600' : w.obrys}`}
+                className={`${w.wypelnienie} ${wybrany ? 'stroke-zaznaczenie' : w.obrys}`}
                 strokeWidth={wybrany ? 2 : 1}
                 strokeLinejoin="round"
                 data-testid="pas-sciany"
@@ -549,7 +552,7 @@ function Obiekty({
                     transform={`rotate(${kat} ${x} ${y})`}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    className="fill-stone-800 stroke-none text-[11px]"
+                    className="fill-rzut-etykieta stroke-none text-[11px]"
                     data-testid="dlugosc-odcinka"
                   >
                     {formatujM(d.dlugosc)}
@@ -559,16 +562,16 @@ function Obiekty({
             {linia && r.pasy.length === 0 && r.luki.length === 0 && (
               <path
                 d={linia}
-                className={`fill-none ${wybrany ? 'stroke-fuchsia-600' : w.obrys}`}
+                className={`fill-none ${wybrany ? 'stroke-zaznaczenie' : w.obrys}`}
                 strokeWidth={wybrany ? 4 : 2.5}
                 strokeDasharray={w.kreska}
                 strokeLinejoin="round"
                 data-testid="linia-ogrodzenia"
               />
             )}
-            {odcinki(r.okna, 'stroke-sky-500', 4, 'okno')}
-            {odcinki(r.drzwi, 'stroke-amber-800', 5, 'drzwi')}
-            {odcinki(r.bramy, 'stroke-white', 4, 'brama')}
+            {odcinki(r.okna, 'stroke-rzut-okno', 4, 'okno')}
+            {odcinki(r.drzwi, 'stroke-rzut-drzwi', 5, 'drzwi')}
+            {odcinki(r.bramy, 'stroke-rzut-tlo', 4, 'brama')}
             {symbol && czyWProstokacie(symbol, widok) && (
               <g data-testid={`symbol-${r.symbol?.rodzaj}`} className={w.obrys}>
                 {r.symbol?.rodzaj === 'studnia' ? (
@@ -591,7 +594,7 @@ function Obiekty({
                     y={symbol[1]}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    className="fill-purple-900 stroke-none text-[11px] font-bold"
+                    className="fill-rzut-szambo-obrys stroke-none text-[11px] font-bold"
                   >
                     {r.symbol?.rodzaj === 'szambo' ? 'S' : 'O'}
                   </text>
@@ -616,7 +619,7 @@ function Obiekty({
                 cx={naEkran(r.pien.srodek)[0]}
                 cy={naEkran(r.pien.srodek)[1]}
                 r={Math.max(1.5, (r.pien.srednica / 2) * kamera.skala)}
-                className={`fill-amber-900 ${w.obrys}`}
+                className={`fill-rzut-pien ${w.obrys}`}
                 strokeWidth={1}
                 data-testid="pien-drzewa"
               />
@@ -628,7 +631,7 @@ function Obiekty({
                 textAnchor="middle"
                 dominantBaseline="central"
                 strokeWidth={3}
-                className="paint-order-stroke fill-stone-800 stroke-white text-[11px]"
+                className={`${OBWODKA} fill-rzut-etykieta text-[11px]`}
                 data-testid="etykieta-obiektu"
               >
                 {r.etykieta}
@@ -708,7 +711,7 @@ function LiniaWymiaru({
           textAnchor="middle"
           dominantBaseline="central"
           strokeWidth={3}
-          className={`paint-order-stroke stroke-white text-[11px] font-semibold ${klasaTekstu}`}
+          className={`${OBWODKA} text-[11px] font-semibold ${klasaTekstu}`}
           data-testid={testidEtykiety}
         >
           {tekst}
@@ -759,8 +762,8 @@ function WymiaryZaznaczonego({
           key={`g-${w.cel.rodzaj === 'granica' ? w.cel.bok : ''}`}
           {...w}
           {...wspolne}
-          klasaLinii="stroke-teal-600"
-          klasaTekstu="fill-teal-800"
+          klasaLinii="stroke-rzut-do-granicy"
+          klasaTekstu="fill-rzut-do-granicy-tekst"
           testid="wymiar-do-granicy"
           dane={{ kierunek: w.kierunek, bok: w.cel.rodzaj === 'granica' ? w.cel.bok : -1 }}
         />
@@ -770,8 +773,8 @@ function WymiaryZaznaczonego({
           key={`o-${w.cel.rodzaj === 'obiekt' ? w.cel.id : ''}`}
           {...w}
           {...wspolne}
-          klasaLinii="stroke-indigo-500"
-          klasaTekstu="fill-indigo-800"
+          klasaLinii="stroke-rzut-do-obiektu"
+          klasaTekstu="fill-rzut-do-obiektu-tekst"
           testid="wymiar-do-obiektu"
           testidEtykiety="etykieta-do-obiektu"
           dane={{ kierunek: w.kierunek, cel: w.cel.rodzaj === 'obiekt' ? w.cel.id : '' }}
@@ -782,8 +785,8 @@ function WymiaryZaznaczonego({
           key={`l-${i}`}
           {...w}
           {...wspolne}
-          klasaLinii="stroke-stone-500"
-          klasaTekstu="fill-stone-700"
+          klasaLinii="stroke-rzut-linia-wymiaru"
+          klasaTekstu="fill-rzut-etykieta-slaby"
           testid="ogniwo-lancucha"
           testidEtykiety="etykieta-lancucha"
           znaczniki
@@ -795,8 +798,8 @@ function WymiaryZaznaczonego({
           do={wybrany.naBoku}
           dlugosc={wybrany.odleglosc}
           {...wspolne}
-          klasaLinii="stroke-fuchsia-600"
-          klasaTekstu="fill-fuchsia-800"
+          klasaLinii="stroke-zaznaczenie"
+          klasaTekstu="fill-rzut-zaznaczenie-tekst"
           testid="wymiar-odleglosci"
           testidEtykiety="etykieta-odleglosci"
           dane={{ bok }}
@@ -827,8 +830,8 @@ function WymiaryReczne({
           dlugosc={Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])}
           kamera={kamera}
           rozmiar={rozmiar}
-          klasaLinii="stroke-rose-600"
-          klasaTekstu="fill-rose-800"
+          klasaLinii="stroke-wymiar"
+          klasaTekstu="fill-wymiar"
           testid="wymiar-reczny"
           testidEtykiety="etykieta-wymiaru-recznego"
           dane={{ id: w.id }}
@@ -863,7 +866,7 @@ function UchwytIPrzyciagniecie({
             cx={uchwyt[0]}
             cy={uchwyt[1]}
             r={7}
-            className="fill-white stroke-fuchsia-600"
+            className="fill-rzut-tlo stroke-zaznaczenie"
             strokeWidth={2}
           />
           {podglad?.obrot && obiekt && maPolozenie(obiekt) && (
@@ -872,7 +875,7 @@ function UchwytIPrzyciagniecie({
               y={uchwyt[1]}
               dominantBaseline="central"
               strokeWidth={3}
-              className="paint-order-stroke fill-fuchsia-800 stroke-white text-[11px] font-semibold"
+              className={`${OBWODKA} fill-rzut-zaznaczenie-tekst text-[11px] font-semibold`}
               data-testid="kat-obrotu"
               data-do-granicy={podglad.obrot.doGranicy || undefined}
             >
@@ -887,7 +890,7 @@ function UchwytIPrzyciagniecie({
           cx={p[0]}
           cy={p[1]}
           r={5}
-          className="fill-none stroke-fuchsia-600"
+          className="fill-none stroke-zaznaczenie"
           strokeWidth={2}
           data-testid="przyciagniecie"
           data-rodzaj={podglad.przyciagniecie.rodzaj}
@@ -901,9 +904,9 @@ function StrzalkaPolnocy({ north, x, y }: { north: SetneStopnia; x: number; y: n
   return (
     <g transform={`translate(${x} ${y}) rotate(${north / 100})`} data-testid="polnoc">
       <title>Północ</title>
-      <circle r={NAKLADKI.polnoc.promien} className="fill-white/90 stroke-stone-300" />
-      <path d="M0 -14 L6 4 L0 0 L-6 4 Z" className="fill-stone-800" />
-      <text y={14} textAnchor="middle" className="fill-stone-700 text-[9px] font-semibold">
+      <circle r={NAKLADKI.polnoc.promien} className="fill-rzut-tlo/90 stroke-rzut-siatka-glowna" />
+      <path d="M0 -14 L6 4 L0 0 L-6 4 Z" className="fill-rzut-etykieta" />
+      <text y={14} textAnchor="middle" className="fill-rzut-etykieta text-[9px] font-semibold">
         N
       </text>
     </g>
@@ -927,10 +930,14 @@ function Podzialka({ skala, wysokosc }: { skala: number; wysokosc: number }) {
         width={p.px + 2 * zapasPoziomy}
         height={h}
         rx={3}
-        className="fill-white/85"
+        className="fill-rzut-tlo/85"
       />
-      <path d={`M0 -4 V0 H${p.px} V-4`} className="fill-none stroke-stone-800" strokeWidth={1.5} />
-      <text x={p.px / 2} y={-6} textAnchor="middle" className="fill-stone-800 text-[11px]">
+      <path
+        d={`M0 -4 V0 H${p.px} V-4`}
+        className="fill-none stroke-rzut-etykieta"
+        strokeWidth={1.5}
+      />
+      <text x={p.px / 2} y={-6} textAnchor="middle" className="fill-rzut-etykieta text-[11px]">
         {p.etykieta}
       </text>
     </g>
@@ -1409,7 +1416,7 @@ export function Rzut({
       tabIndex={0}
       data-testid="rzut"
       data-skala={kamera?.skala}
-      className="relative h-full w-full touch-none overflow-hidden bg-white outline-none select-none focus-visible:ring-2 focus-visible:ring-green-600"
+      className="relative h-full w-full touch-none overflow-hidden bg-rzut-tlo outline-none select-none focus-visible:ring-2 focus-visible:ring-fokus"
       onPointerDown={naWcisniecie}
       onPointerMove={naRuch}
       onPointerUp={naPuszczenie}
@@ -1447,7 +1454,7 @@ export function Rzut({
           <Siatka kamera={kamera} rozmiar={rozmiar} />
           <path
             d={sciezka(granica, kamera, rozmiar)}
-            className="fill-green-100/70 stroke-green-800"
+            className="fill-rzut-dzialka/70 stroke-rzut-granica"
             strokeWidth={2}
             strokeLinejoin="round"
             data-testid="dzialka"
@@ -1473,7 +1480,7 @@ export function Rzut({
                   y1={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[0] as Punkt)[1]}
                   x2={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[1] as Punkt)[0]}
                   y2={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[1] as Punkt)[1]}
-                  className="stroke-rose-600"
+                  className="stroke-wymiar"
                   strokeWidth={2}
                 />
               )}
@@ -1485,7 +1492,7 @@ export function Rzut({
                     cx={e[0]}
                     cy={e[1]}
                     r={5}
-                    className="fill-rose-600 stroke-white"
+                    className="fill-wymiar stroke-rzut-tlo"
                   />
                 );
               })}
@@ -1497,7 +1504,7 @@ export function Rzut({
               y1={liniaDrogi[0]?.[1]}
               x2={liniaDrogi[1]?.[0]}
               y2={liniaDrogi[1]?.[1]}
-              className="stroke-amber-700"
+              className="stroke-rzut-droga"
               strokeWidth={6}
               strokeDasharray="10 6"
               data-testid="droga"
@@ -1537,8 +1544,8 @@ export function Rzut({
               }
               kamera={kamera}
               rozmiar={rozmiar}
-              klasaLinii="stroke-rose-400"
-              klasaTekstu="fill-rose-700"
+              klasaLinii="stroke-wymiar/60"
+              klasaTekstu="fill-wymiar"
               testid="podglad-wymiaru"
               znaczniki
             />
@@ -1559,7 +1566,7 @@ export function Rzut({
               x={podglad.wskaznik[0] + 14}
               y={podglad.wskaznik[1] - 14}
               strokeWidth={3}
-              className="paint-order-stroke fill-fuchsia-800 stroke-white text-[12px] font-semibold"
+              className={`${OBWODKA} fill-rzut-zaznaczenie-tekst text-[12px] font-semibold`}
               data-testid="wpis-dlugosci"
               data-blad={bladWpisu ?? undefined}
             >
@@ -1609,7 +1616,7 @@ export function Rzut({
             title={etykieta}
             onClick={akcja}
             style={{ width: NAKLADKI.przyciski.bok, height: NAKLADKI.przyciski.bok }}
-            className="rounded border border-stone-300 bg-white/95 text-lg leading-none shadow-sm hover:bg-stone-100"
+            className="rounded border border-obramowanie-mocne bg-powierzchnia/95 text-lg leading-none shadow-sm hover:bg-powierzchnia-2"
           >
             {znak}
           </button>

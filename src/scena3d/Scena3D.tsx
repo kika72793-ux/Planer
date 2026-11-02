@@ -60,14 +60,14 @@ const ZWLOKA_SLONCA_MS = 250;
 const CZAS_INFORMACJI_MS = 10_000;
 
 const PRZYCISK =
-  'rounded border border-stone-300 bg-white/90 px-2 py-1.5 text-sm whitespace-nowrap hover:bg-stone-100 sm:px-3';
+  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 sm:px-3';
 
 function Komunikat({ tresc, dzialanie }: { tresc: string; dzialanie?: ReactNode }) {
   return (
     <div
       role="alert"
       data-testid="scena-3d-komunikat"
-      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-stone-100 p-6 text-center text-stone-800"
+      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-powierzchnia-2 p-6 text-center text-tekst"
     >
       <p>{tresc}</p>
       {dzialanie}
@@ -109,7 +109,7 @@ class GranicaSceny extends Component<
               this.props.naPonowienie();
               this.setState((s) => ({ blad: null, jest: false, proba: s.proba + 1 }));
             }}
-            className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100"
+            className="rounded border border-obramowanie-mocne bg-powierzchnia px-3 py-1.5 text-sm text-tekst hover:bg-powierzchnia-2"
           >
             Spróbuj ponownie
           </button>
@@ -495,7 +495,7 @@ export default function Scena3D({
           ref={nakladka}
           aria-live="polite"
           data-testid="scena-3d-przygotowanie"
-          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-stone-100/70 text-stone-700"
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-tlo/80 text-tekst"
         >
           Przygotowuję scenę…
         </p>
@@ -536,7 +536,7 @@ export default function Scena3D({
           data-testid="scena-3d-status"
           className={
             komunikat || informacja
-              ? `pointer-events-none absolute top-2 left-2 z-20 rounded bg-stone-900/70 px-3 py-1.5 text-sm text-white ${diagnostyka ? 'max-w-[calc(50%-0.5rem)]' : 'max-w-[60%]'}`
+              ? `pointer-events-none absolute top-2 left-2 z-20 rounded border border-obramowanie-mocne bg-powierzchnia/90 px-3 py-1.5 text-sm text-tekst ${diagnostyka ? 'max-w-[calc(50%-0.5rem)]' : 'max-w-[60%]'}`
               : 'sr-only'
           }
         >
@@ -567,7 +567,7 @@ export default function Scena3D({
               <button
                 type="button"
                 onClick={odtworz}
-                className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100"
+                className="rounded border border-obramowanie-mocne bg-powierzchnia px-3 py-1.5 text-sm text-tekst hover:bg-powierzchnia-2"
               >
                 Odśwież widok 3D
               </button>

@@ -592,7 +592,7 @@ export function App({
           aria-label="Rzut 2D"
           hidden={widokEfektywny === '3d'}
           style={podzielony ? { flex: `${podzial} 1 0%` } : undefined}
-          className="arkusz-jasny relative min-h-[40vh] flex-1 lg:min-h-0"
+          className="relative min-h-[40vh] flex-1 lg:min-h-0"
         >
           <Rzut
             granica={projekt.site.boundary}
@@ -688,7 +688,7 @@ export function App({
             data-testid="widok-3d"
             hidden={widokEfektywny === '2d'}
             style={podzielony ? { flex: `${100 - podzial} 1 0%` } : undefined}
-            className="arkusz-jasny relative min-h-[40vh] flex-1 lg:min-h-0"
+            className="relative min-h-[40vh] flex-1 lg:min-h-0"
           >
             <div className="absolute inset-0">
               <Widok3D

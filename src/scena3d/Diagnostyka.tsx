@@ -154,7 +154,7 @@ export function Diagnostyka({
   };
 
   const przycisk =
-    'min-h-8 min-w-8 rounded border border-stone-300 bg-white/90 px-2 py-1 text-xs text-stone-900 hover:bg-stone-100';
+    'min-h-8 min-w-8 rounded border border-obramowanie-mocne bg-powierzchnia px-2 py-1 text-xs text-tekst hover:bg-powierzchnia-2';
   return (
     <section
       aria-label="Diagnostyka widoku 3D"
@@ -168,7 +168,7 @@ export function Diagnostyka({
       // joysticka (120 px + 16 px marginesu → zostawiamy 9,5 rem od dołu). Szerokość: prawa
       // połowa sceny — lewą zajmuje komunikat spaceru (`scena-3d-status`), więc się nie
       // zasłaniają. Rozwinięty panel się przewija (działa od 360 px).
-      className="pointer-events-auto absolute top-14 right-2 z-30 flex max-h-[calc(100%-3.5rem-9.5rem)] w-fit max-w-[calc(50%-0.75rem)] flex-col rounded bg-stone-900/80 p-2 text-xs text-white"
+      className="pointer-events-auto absolute top-14 right-2 z-30 flex max-h-[calc(100%-3.5rem-9.5rem)] w-fit max-w-[calc(50%-0.75rem)] flex-col rounded border border-obramowanie-mocne bg-powierzchnia/90 p-2 text-xs text-tekst"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span data-testid="diag-skrot">
@@ -244,7 +244,7 @@ export function Diagnostyka({
             rows={4}
             aria-label="Wynik pomiaru do skopiowania"
             value={reczna}
-            className="mt-1 w-full rounded bg-white p-1 text-stone-900"
+            className="mt-1 w-full rounded border border-obramowanie-mocne bg-powierzchnia p-1 text-tekst"
           />
         )}
       </div>

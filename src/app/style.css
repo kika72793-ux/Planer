@@ -9,6 +9,10 @@
  * „systemowy” o wyglądzie decyduje `prefers-color-scheme`. Wartości ciemne występują poniżej
  * dwa razy (media query i ręczny wybór) — test tests/jednostkowe/app/tokeny.test.ts pilnuje,
  * że oba bloki są identyczne i że każda para kolorów ma kontrast WCAG AA.
+ *
+ * Rzut 2D (`--color-rzut-*`, E9-11b) ma własne tokeny w obu motywach: płótno, siatka, granica,
+ * obiekty wg typu, napisy z obwódką. Nakładki sceny 3D używają zwykłych tokenów (powierzchnia
+ * z lekką przezroczystością, tekst, obramowanie). Eksport PDF (druk) tych tokenów nie czyta.
  */
 
 /* Krój Inter, lokalnie — tylko latin i latin-ext (polskie znaki leżą w latin-ext). */
@@ -77,6 +81,56 @@
   --color-wymiar: #be123c;
   --color-wymiar-tlo: #fff1f2;
 
+  /* Rzut 2D (E9-11b): płótno, siatka, granica i działka. */
+  --color-rzut-tlo: #ffffff;
+  --color-rzut-siatka: #e7e5e4;
+  --color-rzut-siatka-glowna: #d6d3d1;
+  --color-rzut-granica: #166534;
+  --color-rzut-dzialka: #dcfce7;
+  /* Rzut: napisy (etykiety wymiarów i obiektów), ich obwódka i linie wymiarów. */
+  --color-rzut-etykieta: #292524;
+  --color-rzut-etykieta-slaby: #44403c;
+  --color-rzut-etykieta-obwodka: #ffffff;
+  --color-rzut-linia-wymiaru: #78716c;
+  --color-rzut-do-granicy: #0d9488;
+  --color-rzut-do-granicy-tekst: #115e59;
+  --color-rzut-do-obiektu: #6366f1;
+  --color-rzut-do-obiektu-tekst: #3730a3;
+  --color-rzut-zaznaczenie-tekst: #86198f;
+  /* Rzut: okna, drzwi, droga, pień drzewa. */
+  --color-rzut-okno: #0369a1;
+  --color-rzut-drzwi: #92400e;
+  --color-rzut-droga: #b45309;
+  --color-rzut-pien: #78350f;
+  /* Rzut: obiekty wg typu — wypełnienie i obrys (ogrodzenie ma tylko obrys). */
+  --color-rzut-dom: #fed7aa;
+  --color-rzut-dom-obrys: #7c2d12;
+  --color-rzut-garaz: #cbd5e1;
+  --color-rzut-garaz-obrys: #1e293b;
+  --color-rzut-gospodarczy: #fef08a;
+  --color-rzut-gospodarczy-obrys: #713f12;
+  --color-rzut-wiata: #e0f2fe;
+  --color-rzut-wiata-obrys: #075985;
+  --color-rzut-altana: #ecfccb;
+  --color-rzut-altana-obrys: #3f6212;
+  --color-rzut-taras: #fef3c7;
+  --color-rzut-taras-obrys: #b45309;
+  --color-rzut-dojazd: #d6d3d1;
+  --color-rzut-dojazd-obrys: #57534e;
+  --color-rzut-parking: #e4e4e7;
+  --color-rzut-parking-obrys: #3f3f46;
+  --color-rzut-szambo: #f3e8ff;
+  --color-rzut-szambo-obrys: #6b21a8;
+  --color-rzut-studnia: #cffafe;
+  --color-rzut-studnia-obrys: #155e75;
+  --color-rzut-drzewo: #86efac;
+  --color-rzut-drzewo-obrys: #14532d;
+  --color-rzut-krzew: #a7f3d0;
+  --color-rzut-krzew-obrys: #047857;
+  --color-rzut-ogrodzenie-obrys: #064e3b;
+  --color-rzut-dzialowa: #a8a29e;
+  --color-rzut-dzialowa-obrys: #292524;
+
   /* Promienie i cienie. */
   --radius-przycisk: 0.375rem;
   --radius-pole: 0.375rem;
@@ -122,6 +176,51 @@
     --color-zaznaczenie-obw: #86198f;
     --color-wymiar: #fb7185;
     --color-wymiar-tlo: #4c0519;
+    --color-rzut-tlo: #1c1917;
+    --color-rzut-siatka: #292524;
+    --color-rzut-siatka-glowna: #44403c;
+    --color-rzut-granica: #4ade80;
+    --color-rzut-dzialka: #0a3d20;
+    --color-rzut-etykieta: #fafaf9;
+    --color-rzut-etykieta-slaby: #d6d3d1;
+    --color-rzut-etykieta-obwodka: #1c1917;
+    --color-rzut-linia-wymiaru: #a8a29e;
+    --color-rzut-do-granicy: #2dd4bf;
+    --color-rzut-do-granicy-tekst: #5eead4;
+    --color-rzut-do-obiektu: #818cf8;
+    --color-rzut-do-obiektu-tekst: #a5b4fc;
+    --color-rzut-zaznaczenie-tekst: #f0abfc;
+    --color-rzut-okno: #7dd3fc;
+    --color-rzut-drzwi: #fbbf24;
+    --color-rzut-droga: #fbbf24;
+    --color-rzut-pien: #f59e0b;
+    --color-rzut-dom: #7c2d12;
+    --color-rzut-dom-obrys: #fdba74;
+    --color-rzut-garaz: #334155;
+    --color-rzut-garaz-obrys: #cbd5e1;
+    --color-rzut-gospodarczy: #713f12;
+    --color-rzut-gospodarczy-obrys: #fde047;
+    --color-rzut-wiata: #0c4a6e;
+    --color-rzut-wiata-obrys: #7dd3fc;
+    --color-rzut-altana: #365314;
+    --color-rzut-altana-obrys: #bef264;
+    --color-rzut-taras: #78350f;
+    --color-rzut-taras-obrys: #fbbf24;
+    --color-rzut-dojazd: #44403c;
+    --color-rzut-dojazd-obrys: #a8a29e;
+    --color-rzut-parking: #3f3f46;
+    --color-rzut-parking-obrys: #d4d4d8;
+    --color-rzut-szambo: #581c87;
+    --color-rzut-szambo-obrys: #d8b4fe;
+    --color-rzut-studnia: #164e63;
+    --color-rzut-studnia-obrys: #67e8f9;
+    --color-rzut-drzewo: #166534;
+    --color-rzut-drzewo-obrys: #86efac;
+    --color-rzut-krzew: #064e3b;
+    --color-rzut-krzew-obrys: #34d399;
+    --color-rzut-ogrodzenie-obrys: #6ee7b7;
+    --color-rzut-dzialowa: #57534e;
+    --color-rzut-dzialowa-obrys: #d6d3d1;
   }
 }
 
@@ -157,6 +256,51 @@
   --color-zaznaczenie-obw: #86198f;
   --color-wymiar: #fb7185;
   --color-wymiar-tlo: #4c0519;
+  --color-rzut-tlo: #1c1917;
+  --color-rzut-siatka: #292524;
+  --color-rzut-siatka-glowna: #44403c;
+  --color-rzut-granica: #4ade80;
+  --color-rzut-dzialka: #0a3d20;
+  --color-rzut-etykieta: #fafaf9;
+  --color-rzut-etykieta-slaby: #d6d3d1;
+  --color-rzut-etykieta-obwodka: #1c1917;
+  --color-rzut-linia-wymiaru: #a8a29e;
+  --color-rzut-do-granicy: #2dd4bf;
+  --color-rzut-do-granicy-tekst: #5eead4;
+  --color-rzut-do-obiektu: #818cf8;
+  --color-rzut-do-obiektu-tekst: #a5b4fc;
+  --color-rzut-zaznaczenie-tekst: #f0abfc;
+  --color-rzut-okno: #7dd3fc;
+  --color-rzut-drzwi: #fbbf24;
+  --color-rzut-droga: #fbbf24;
+  --color-rzut-pien: #f59e0b;
+  --color-rzut-dom: #7c2d12;
+  --color-rzut-dom-obrys: #fdba74;
+  --color-rzut-garaz: #334155;
+  --color-rzut-garaz-obrys: #cbd5e1;
+  --color-rzut-gospodarczy: #713f12;
+  --color-rzut-gospodarczy-obrys: #fde047;
+  --color-rzut-wiata: #0c4a6e;
+  --color-rzut-wiata-obrys: #7dd3fc;
+  --color-rzut-altana: #365314;
+  --color-rzut-altana-obrys: #bef264;
+  --color-rzut-taras: #78350f;
+  --color-rzut-taras-obrys: #fbbf24;
+  --color-rzut-dojazd: #44403c;
+  --color-rzut-dojazd-obrys: #a8a29e;
+  --color-rzut-parking: #3f3f46;
+  --color-rzut-parking-obrys: #d4d4d8;
+  --color-rzut-szambo: #581c87;
+  --color-rzut-szambo-obrys: #d8b4fe;
+  --color-rzut-studnia: #164e63;
+  --color-rzut-studnia-obrys: #67e8f9;
+  --color-rzut-drzewo: #166534;
+  --color-rzut-drzewo-obrys: #86efac;
+  --color-rzut-krzew: #064e3b;
+  --color-rzut-krzew-obrys: #34d399;
+  --color-rzut-ogrodzenie-obrys: #6ee7b7;
+  --color-rzut-dzialowa: #57534e;
+  --color-rzut-dzialowa-obrys: #d6d3d1;
 }
 
 html,
@@ -265,18 +409,7 @@ body,
   }
 }
 
-/* Obwódka tekstu na rysunku (biała „aureola” pod literami). */
+/* Obwódka tekstu na rysunku („aureola” pod literami w kolorze tła rzutu). */
 @utility paint-order-stroke {
   paint-order: stroke;
-}
-
-/*
- * Rzut 2D i scena 3D mają własną, jasną paletę (białe tła, ciemne napisy z klas Tailwinda w
- * widok2d/ i scena3d/) — w motywie ciemnym zostają jasnymi „arkuszami”. Tekst dziedziczony przez
- * ich przyciski i pola nie może być jasny, bo zniknąłby na białym tle; `color-scheme: light`
- * zostawia też jasne pola formularzy. Do przejścia na tokeny w osobnym zadaniu.
- */
-@utility arkusz-jasny {
-  color-scheme: light;
-  color: #1c1917;
 }

@@ -32,7 +32,7 @@ export function czasPoczatkowy(tryb: string, teraz: Date = new Date()): CzasSlon
 }
 
 const POLE =
-  'rounded border border-stone-300 bg-white px-2 py-1 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-sky-600';
+  'rounded border border-obramowanie-mocne bg-powierzchnia px-2 py-1 text-sm text-tekst focus-visible:outline-2 focus-visible:outline-fokus';
 
 /**
  * Nakładka sceny 3D: data i godzina → położenie słońca i cień (planowanie tarasu, okien).
@@ -56,7 +56,7 @@ export function PanelSlonca({
       role="group"
       aria-label="Słońce i cień"
       data-testid="slonce-panel"
-      className="absolute bottom-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded border border-stone-300 bg-white/90 px-3 py-1.5 text-sm text-stone-800 sm:py-2"
+      className="absolute bottom-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded border border-obramowanie-mocne bg-powierzchnia/90 px-3 py-1.5 text-sm text-tekst sm:py-2"
     >
       <label htmlFor={`${id}-data`} className="flex items-center gap-1.5">
         Data
@@ -92,10 +92,13 @@ export function PanelSlonca({
           value={czas.minuty}
           aria-valuetext={formatGodziny(czas.minuty)}
           onChange={(e) => naZmiane({ ...czas, minuty: Number(e.target.value) })}
-          className="h-8 min-w-24 flex-1 touch-pan-x accent-sky-600"
+          className="h-8 min-w-24 flex-1 touch-pan-x accent-akcent"
         />
       </label>
-      <p data-testid="slonce-opis" className="sr-only w-full text-xs text-stone-600 sm:not-sr-only">
+      <p
+        data-testid="slonce-opis"
+        className="sr-only w-full text-xs text-tekst-slaby sm:not-sr-only"
+      >
         {nad
           ? `Słońce: wysokość ${Math.round(wysokosc)}°, azymut ${Math.round(azymut)}°`
           : 'Słońce pod horyzontem (noc)'}
