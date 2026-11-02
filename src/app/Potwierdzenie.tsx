@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Przycisk } from '@/ui/Przycisk';
 
 /**
  * Okno potwierdzenia (rola `alertdialog`): lista skutków zmiany, „Anuluj” aktywne na starcie,
@@ -41,7 +42,7 @@ export function Potwierdzenie({
         aria-labelledby={idTytulu}
         aria-describedby={idOpisu}
         data-testid="potwierdzenie"
-        className="max-h-full w-full max-w-md overflow-y-auto rounded bg-white p-4 shadow-lg"
+        className="max-h-full w-full max-w-md overflow-y-auto rounded-karta bg-powierzchnia p-4 shadow-wyskakujace"
         onKeyDown={(e) => {
           // Klawisze nie wychodzą z okna: globalne skróty (Delete, Ctrl+Z…) nie działają pod nim.
           e.stopPropagation();
@@ -64,7 +65,7 @@ export function Potwierdzenie({
         <h2 id={idTytulu} className="font-semibold">
           {tytul}
         </h2>
-        <p id={idOpisu} className="mt-1 text-sm text-stone-700">
+        <p id={idOpisu} className="mt-1 text-sm text-tekst-slaby">
           {opis}
         </p>
         <ul className="mt-2 list-disc pl-5 text-sm">
@@ -73,21 +74,12 @@ export function Potwierdzenie({
           ))}
         </ul>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button
-            ref={anuluj}
-            type="button"
-            className="rounded border border-stone-300 px-3 py-1.5 hover:bg-stone-100"
-            onClick={naAnuluj}
-          >
+          <Przycisk ref={anuluj} onClick={naAnuluj}>
             Anuluj
-          </button>
-          <button
-            type="button"
-            className="rounded border border-red-700 bg-red-700 px-3 py-1.5 text-white hover:bg-red-800"
-            onClick={naZgode}
-          >
+          </Przycisk>
+          <Przycisk wariant="niebezpieczny" onClick={naZgode}>
             {zatwierdz}
-          </button>
+          </Przycisk>
         </div>
       </div>
     </div>

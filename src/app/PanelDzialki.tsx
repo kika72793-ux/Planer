@@ -15,6 +15,7 @@ import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { ZnajdzDzialke } from './ZnajdzDzialke';
+import { Przycisk } from '@/ui/Przycisk';
 
 /**
  * Panel działki (E1-06): wierzchołki edytowane liczbowo — współrzędne, długości boków, kąty,
@@ -41,16 +42,13 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
   };
 
   return (
-    <section aria-label="Działka" className="rounded border border-stone-200 bg-white p-4">
+    <section
+      aria-label="Działka"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Działka — wierzchołki i boki</h2>
-        <button
-          type="button"
-          className="rounded border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100"
-          onClick={naRysuj}
-        >
-          Narysuj granicę od nowa
-        </button>
+        <Przycisk onClick={naRysuj}>Narysuj granicę od nowa</Przycisk>
       </div>
       <ZnajdzDzialke naRysuj={naRysuj} />
       <div className="mb-3 flex flex-col gap-1">
@@ -59,7 +57,7 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
         </label>
         <select
           id={idDrogi}
-          className="rounded border border-stone-300 bg-white px-2 py-1"
+          className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
           value={dzialka.road?.edge ?? ''}
           aria-invalid={bladDrogi !== null}
           onChange={(e) => {
@@ -80,7 +78,7 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
           ))}
         </select>
         {bladDrogi && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-blad">
             {bladDrogi}
           </p>
         )}
@@ -92,7 +90,7 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
           return (
             <li
               key={i}
-              className="grid grid-cols-2 gap-2 rounded border border-stone-100 p-2"
+              className="grid grid-cols-2 gap-2 rounded-pole border border-obramowanie p-2"
               data-testid={`wierzcholek-${nr}`}
             >
               <PoleDlugosci
@@ -120,25 +118,23 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
                 naZatwierdz={(mm) => wykonaj(operacjaDlugosciBoku(dzialka, i, mm))}
               />
               <div className="col-span-2 flex items-end gap-1">
-                <button
-                  type="button"
-                  className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100"
+                <Przycisk
+                  rozmiar="s"
                   title={`Wstaw wierzchołek w środku boku ${nr}–${nastepny}`}
                   aria-label={`Wstaw wierzchołek w środku boku ${nr}–${nastepny}`}
                   onClick={() => wykonaj(operacjaWstawWierzcholek(dzialka, i))}
                 >
                   + wierzchołek
-                </button>
-                <button
-                  type="button"
-                  className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100 disabled:opacity-40"
+                </Przycisk>
+                <Przycisk
+                  rozmiar="s"
                   title={`Usuń wierzchołek ${nr}`}
                   aria-label={`Usuń wierzchołek ${nr}`}
                   disabled={n <= 3}
                   onClick={() => wykonaj(operacjaUsunWierzcholek(dzialka, i))}
                 >
                   ×
-                </button>
+                </Przycisk>
               </div>
             </li>
           );

@@ -14,6 +14,7 @@ import type { SetneStopnia } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
+import { Przycisk } from '@/ui/Przycisk';
 
 const NAZWA: Readonly<Record<RodzajOtworu, string>> = { window: 'okno', door: 'drzwi' };
 
@@ -48,25 +49,27 @@ export function PanelOtworow({
   const nazwy = nazwyScian(budynek, north);
 
   return (
-    <section aria-label="Ściany i otwory" className="mt-3 rounded border border-stone-200 p-2">
+    <section
+      aria-label="Ściany i otwory"
+      className="mt-3 rounded-pole border border-obramowanie p-2"
+    >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Ściany i otwory</h3>
         <div className="flex gap-1">
           {(['window', 'door'] as const).map((r) => (
-            <button
+            <Przycisk
               key={r}
-              type="button"
               aria-pressed={dodawanieKliknieciem === r}
-              className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100 aria-pressed:border-sky-600 aria-pressed:bg-sky-50"
+              rozmiar="xs"
               onClick={() => naDodawanieKliknieciem(dodawanieKliknieciem === r ? null : r)}
             >
               {r === 'window' ? 'Okno kliknięciem' : 'Drzwi kliknięciem'}
-            </button>
+            </Przycisk>
           ))}
         </div>
       </div>
       {dodawanieKliknieciem && (
-        <p role="status" className="mb-2 text-xs text-sky-800">
+        <p role="status" className="mb-2 text-xs text-info">
           Kliknij ścianę zaznaczonego budynku na rzucie. Esc kończy.
         </p>
       )}
@@ -77,14 +80,14 @@ export function PanelOtworow({
           return (
             <li
               key={bok}
-              className="rounded border border-stone-100 p-2"
+              className="rounded-pole border border-obramowanie p-2"
               data-testid={`sciana-${bok}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-1">
                 <span className="text-sm">
                   {nazwa}{' '}
                   <span
-                    className="text-xs text-stone-500"
+                    className="text-xs text-tekst-slaby"
                     data-testid={`flaga-${bok}`}
                     data-z-otworami={sciana.zOtworami ? 'true' : 'false'}
                   >
@@ -93,23 +96,22 @@ export function PanelOtworow({
                 </span>
                 <span className="flex gap-1">
                   {(['window', 'door'] as const).map((r) => (
-                    <button
+                    <Przycisk
                       key={r}
-                      type="button"
                       aria-label={`Dodaj ${NAZWA[r]} — ${nazwa}`}
-                      className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100"
+                      rozmiar="xs"
                       onClick={() => {
                         const blad = wykonaj(operacjaDodajOtwor(budynek, bok, r));
                         ustawBledy((b) => ({ ...b, [bok]: blad ?? undefined }));
                       }}
                     >
                       + {NAZWA[r]}
-                    </button>
+                    </Przycisk>
                   ))}
                 </span>
               </div>
               {bledy[bok] && (
-                <p role="alert" className="text-xs text-red-700">
+                <p role="alert" className="text-xs text-blad">
                   {bledy[bok]}
                 </p>
               )}
@@ -141,17 +143,17 @@ function WierszOtworu({
   const idRodzaju = useId();
   return (
     <div
-      className="mt-2 grid grid-cols-2 gap-2 border-t border-stone-100 pt-2"
+      className="mt-2 grid grid-cols-2 gap-2 border-t border-obramowanie pt-2"
       data-testid={`otwor-${otwor.id}`}
     >
       <div className="col-span-2 flex items-end justify-between gap-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor={idRodzaju} className="text-sm text-stone-600">
+          <label htmlFor={idRodzaju} className="text-sm text-tekst-slaby">
             {otwor.id}: rodzaj
           </label>
           <select
             id={idRodzaju}
-            className="rounded border border-stone-300 bg-white px-2 py-1"
+            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
             value={otwor.kind}
             onChange={(e) => naZmien({ kind: e.target.value as RodzajOtworu })}
           >
@@ -159,14 +161,9 @@ function WierszOtworu({
             <option value="door">drzwi</option>
           </select>
         </div>
-        <button
-          type="button"
-          aria-label={`Usuń ${otwor.id}`}
-          className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100"
-          onClick={naUsun}
-        >
+        <Przycisk aria-label={`Usuń ${otwor.id}`} rozmiar="s" onClick={naUsun}>
           ×
-        </button>
+        </Przycisk>
       </div>
       <PoleDlugosci
         etykieta={`${otwor.id}: od lewego narożnika (z zewnątrz)`}

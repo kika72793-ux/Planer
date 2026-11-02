@@ -65,6 +65,10 @@ Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-12 → 
 - **E9-10 Szczegóły architektury** — szyby z odbiciem i przezroczystością, parapety, rynny, kominy, obróbki,
   faktura dachówki w geometrii (normalna), światła we wnętrzu wieczorem. _Gotowe, gdy:_ dom ze wzorca ma
   wszystkie elementy; liczba wywołań rysowania w budżecie (test).
+- **E9-11b Wygląd cz. 2 i odchudzenie startu** — leniwe doczytywanie rzadko używanych paneli i dialogów
+  (Historia wersji, Skróty, Eksport PDF, kreatory), aż JS startowy ≤ 490 kB; rzut 2D i nakładki sceny 3D
+  na tokenach (tryb ciemny bez „jasnych arkuszy”); ikony palety obiektów. _Gotowe, gdy:_ budżet ≤ 490 kB
+  (test e2e bez zmiany progu 520 kB, zapas w dzienniku); kontrast AA rzutu w obu motywach; e2e zielone.
 - **E9-12 Szybsze wejście w 3D** — podział kawałka `Scena3D` (1,7 MB: renderer, niebo, efekty, linie
   osobno), kompilacja shaderów asynchroniczna (`compileAsync`) z czytelnym stanem „Przygotowuję scenę…”,
   wstępne doczytanie przy najechaniu/dotknięciu przycisku „3D” (nie przy starcie — budżet 2D).

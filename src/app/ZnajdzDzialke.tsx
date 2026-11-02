@@ -18,6 +18,7 @@ import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { utworzMigawke } from '@/zapis/autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
+import { Przycisk } from '@/ui/Przycisk';
 
 type Tryb = 'id' | 'nr';
 interface Podglad {
@@ -40,7 +41,7 @@ function ObrysSvg({ granica }: { granica: readonly (readonly [number, number])[]
       aria-label="Podgląd kształtu działki"
       data-testid="podglad-ksztaltu"
       viewBox={`${-m} ${-m} ${w + 2 * m} ${h + 2 * m}`}
-      className="h-40 w-full max-w-xs rounded border border-stone-200 bg-stone-50"
+      className="h-40 w-full max-w-xs rounded-pole border border-obramowanie bg-tlo"
     >
       <polygon points={punkty} fill="#d6e9c6" stroke="#3f6212" strokeWidth={Math.max(w, h) / 100} />
     </svg>
@@ -151,7 +152,7 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
       </label>
       <input
         id={`${id}-${klucz}`}
-        className="rounded border border-stone-300 px-2 py-1 font-mono"
+        className="rounded-pole border border-obramowanie-mocne px-2 py-1 font-mono"
         value={wartosc}
         autoComplete="off"
         aria-invalid={bledyPol[klucz] !== undefined}
@@ -159,11 +160,11 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
         aria-describedby={`${id}-${klucz}-op${bledyPol[klucz] ? ` ${id}-${klucz}-bl` : ''}`}
         onChange={(e) => zmiana(() => ustaw(e.target.value))}
       />
-      <p id={`${id}-${klucz}-op`} className="text-xs text-stone-600">
+      <p id={`${id}-${klucz}-op`} className="text-xs text-tekst-slaby">
         {podpowiedz}
       </p>
       {bledyPol[klucz] && (
-        <p id={`${id}-${klucz}-bl`} role="alert" className="text-sm text-red-700">
+        <p id={`${id}-${klucz}-bl`} role="alert" className="text-sm text-blad">
           {bledyPol[klucz]}
         </p>
       )}
@@ -179,7 +180,7 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
     <section
       aria-label="Znajdź działkę"
       aria-busy={szuka || importuje}
-      className="mb-4 rounded border border-stone-200 bg-stone-50 p-3"
+      className="mb-4 rounded-pole border border-obramowanie bg-tlo p-3"
     >
       <h3 className="mb-2 font-semibold">Znajdź działkę</h3>
       <form onSubmit={szukaj} className="flex flex-col gap-2" noValidate>
@@ -215,36 +216,28 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
           </>
         )}
         <div>
-          <button
-            type="submit"
-            disabled={szuka}
-            className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100 disabled:opacity-50"
-          >
+          <Przycisk type="submit" disabled={szuka}>
             {szuka ? 'Szukam…' : 'Szukaj'}
-          </button>
+          </Przycisk>
         </div>
       </form>
 
       {blad && (
-        <div role="alert" className="mt-2 text-sm text-red-700">
+        <div role="alert" className="mt-2 text-sm text-blad">
           <p>
             {blad.komunikat}
             {ponow}
           </p>
           {'proponujReczne' in blad && blad.proponujReczne && (
-            <button
-              type="button"
-              className="mt-1 rounded border border-stone-300 bg-white px-3 py-1.5 text-stone-900 hover:bg-stone-100"
-              onClick={naRysuj}
-            >
+            <Przycisk className="mt-1" onClick={naRysuj}>
               Narysuj granicę ręcznie
-            </button>
+            </Przycisk>
           )}
         </div>
       )}
 
       {zaimportowano && (
-        <p role="status" className="mt-2 text-sm text-green-800">
+        <p role="status" className="mt-2 text-sm text-sukces">
           Granica zaimportowana. Cofnij przywróci poprzednią.
         </p>
       )}
@@ -262,22 +255,17 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
             <span data-testid="podglad-pole">pole {formatujPole(podglad.import.poleMm2)}</span>
           </p>
           {podglad.import.ostrzezenia.map((o) => (
-            <p key={o} role="note" className="text-sm text-amber-800">
+            <p key={o} role="note" className="text-sm text-ostrzezenie">
               {o}
             </p>
           ))}
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-tekst-slaby">
             Import zastąpi obecną granicę (kopia trafi do historii wersji).
           </p>
           <div>
-            <button
-              type="button"
-              disabled={importuje}
-              className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100 disabled:opacity-50"
-              onClick={() => void importuj()}
-            >
+            <Przycisk disabled={importuje} onClick={() => void importuj()}>
               Importuj granicę
-            </button>
+            </Przycisk>
           </div>
         </div>
       )}

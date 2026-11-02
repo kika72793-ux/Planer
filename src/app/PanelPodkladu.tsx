@@ -15,8 +15,8 @@ import { formatujM } from '@/wspolne/jednostki';
 import { useProjekt } from './kontekst';
 import { wczytajObraz } from './podklady';
 import type { StanUsePodklady } from './usePodklady';
+import { Przycisk } from '@/ui/Przycisk';
 
-const PRZYCISK = 'rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100';
 const SZEROKOSC_DOMYSLNA = 10_000;
 
 let licznik = 0;
@@ -122,14 +122,14 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
   return (
     <section
       aria-label="Podkład (rzut wnętrza)"
-      className="rounded border border-stone-200 bg-white p-4"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
     >
       <h2 className="mb-2 font-semibold">Podkład (rzut wnętrza)</h2>
-      <p className="mb-2 text-xs text-stone-600">
+      <p className="mb-2 text-xs text-tekst-slaby">
         Obrazy są tylko w tej przeglądarce — nie trafiają do pliku projektu.
       </p>
       {blad && (
-        <p role="alert" className="mb-2 text-sm text-red-700">
+        <p role="alert" className="mb-2 text-sm text-blad">
           {blad}
         </p>
       )}
@@ -202,12 +202,10 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
             {formatujM(Math.round(rzut.szerokoscPx * rzut.skala))} szerokości)
           </p>
           {kalibracja === null ? (
-            <button type="button" className={PRZYCISK} onClick={() => ustawKalibracje([])}>
-              Kalibruj skalę
-            </button>
+            <Przycisk onClick={() => ustawKalibracje([])}>Kalibruj skalę</Przycisk>
           ) : (
             <div
-              className="flex flex-col gap-2 rounded bg-amber-50 p-2 text-sm"
+              className="flex flex-col gap-2 rounded-pole bg-ostrzezenie-tlo p-2 text-sm"
               role="group"
               aria-label="Kalibracja skali"
             >
@@ -223,21 +221,17 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
                   naZatwierdz={zastosujKalibracje}
                 />
               )}
-              <button type="button" className={PRZYCISK} onClick={() => ustawKalibracje(null)}>
-                Anuluj kalibrację
-              </button>
+              <Przycisk onClick={() => ustawKalibracje(null)}>Anuluj kalibrację</Przycisk>
             </div>
           )}
-          <button
-            type="button"
-            className={PRZYCISK}
+          <Przycisk
             onClick={() => {
               ustawKalibracje(null);
               zmien((s) => ({ ...s, rzut: null }));
             }}
           >
             Usuń podkład
-          </button>
+          </Przycisk>
         </div>
       )}
 
@@ -270,7 +264,7 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
               <label className="flex flex-col gap-1 text-sm">
                 Budynek
                 <select
-                  className="rounded border border-stone-300 bg-white px-2 py-1"
+                  className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
                   value={wybrany?.id ?? ''}
                   onChange={(e) => {
                     ustawBudynek(e.target.value);
@@ -287,7 +281,7 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
               <label className="flex flex-col gap-1 text-sm">
                 Ściana
                 <select
-                  className="rounded border border-stone-300 bg-white px-2 py-1"
+                  className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
                   value={bok}
                   onChange={(e) => ustawBok(Number(e.target.value))}
                 >
@@ -296,9 +290,7 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
                   ))}
                 </select>
               </label>
-              <button type="button" className={PRZYCISK} onClick={przyZscianie}>
-                Ustaw przy ścianie
-              </button>
+              <Przycisk onClick={przyZscianie}>Ustaw przy ścianie</Przycisk>
             </div>
           )}
           <div className="grid grid-cols-2 gap-2">
@@ -336,13 +328,7 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
               return null;
             }}
           />
-          <button
-            type="button"
-            className={PRZYCISK}
-            onClick={() => zmien((s) => ({ ...s, zdjecie: null }))}
-          >
-            Usuń zdjęcie
-          </button>
+          <Przycisk onClick={() => zmien((s) => ({ ...s, zdjecie: null }))}>Usuń zdjęcie</Przycisk>
         </div>
       )}
     </section>

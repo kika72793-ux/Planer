@@ -14,6 +14,7 @@ import {
 import type { TrybRysowania } from '@/widok2d/Rzut';
 import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
+import { Przycisk } from '@/ui/Przycisk';
 
 export interface StanRysowania {
   punkty: Punkt[];
@@ -106,7 +107,7 @@ export function PanelRysowania({
   return (
     <section
       aria-label="Rysowanie granicy"
-      className="rounded border border-sky-200 bg-sky-50 p-4 text-sky-950"
+      className="rounded-karta border border-info-obw bg-info-tlo p-4 text-tekst"
     >
       <h2 className="mb-1 font-semibold">Rysowanie granicy</h2>
       <p className="mb-3 text-sm">
@@ -126,7 +127,7 @@ export function PanelRysowania({
           </label>
           <input
             id={id}
-            className="rounded border border-sky-300 bg-white px-2 py-1 font-mono"
+            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 font-mono"
             value={tekst}
             aria-invalid={blad !== null}
             onChange={(e) => ustawTekst(e.target.value)}
@@ -157,32 +158,23 @@ export function PanelRysowania({
             }}
           />
         </div>
-        <button
-          type="button"
-          className="rounded border border-sky-300 bg-white px-3 py-1.5 text-sm"
+        <Przycisk
           disabled={stan.punkty.length === 0}
           onClick={() => ustaw((s) => s && { ...s, punkty: s.punkty.slice(0, -1) })}
         >
           Cofnij punkt
-        </button>
-        <button
-          type="button"
-          className="rounded border border-sky-700 bg-sky-700 px-3 py-1.5 text-sm text-white disabled:opacity-40"
+        </Przycisk>
+        <Przycisk
+          wariant="podstawowy"
           disabled={stan.punkty.length < 3 || zapisuje}
           onClick={() => void zakoncz()}
         >
           Zakończ granicę
-        </button>
-        <button
-          type="button"
-          className="rounded border border-sky-300 bg-white px-3 py-1.5 text-sm"
-          onClick={() => ustaw(() => null)}
-        >
-          Anuluj
-        </button>
+        </Przycisk>
+        <Przycisk onClick={() => ustaw(() => null)}>Anuluj</Przycisk>
       </div>
       {blad && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 text-sm text-blad">
           {blad}
         </p>
       )}

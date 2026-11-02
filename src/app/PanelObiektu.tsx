@@ -29,6 +29,7 @@ import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
 import { Leniwie, panelScianyDzialowej, sekcjaProcedury } from './Leniwe';
 import { useMagazyn } from './kontekst';
+import { Przycisk } from '@/ui/Przycisk';
 
 /** Bok granicy najbliższy obiektowi — domyślny wybór w polu odległości. */
 export function najblizszyBok(o: Obiekt, granica: Dzialka['boundary']): number {
@@ -132,31 +133,27 @@ export function PanelObiektu({
     <section
       ref={ref}
       aria-label="Zaznaczony obiekt"
-      className="rounded border border-fuchsia-200 bg-white p-4"
+      className="rounded-karta border border-zaznaczenie-obw bg-powierzchnia p-4"
       data-testid="panel-obiektu"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="font-semibold">
           {NAZWA_TYPU[obiekt.type]}{' '}
-          <span className="font-normal text-stone-500">„{obiekt.id}”</span>
+          <span className="font-normal text-tekst-slaby">„{obiekt.id}”</span>
         </h2>
-        <button
-          type="button"
-          className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100"
-          onClick={naOdznacz}
-        >
+        <Przycisk rozmiar="s" onClick={naOdznacz}>
           Odznacz
-        </button>
+        </Przycisk>
       </div>
 
-      <div className="mb-3 grid grid-cols-[minmax(0,1fr)_8rem] items-end gap-2 rounded border border-fuchsia-100 bg-fuchsia-50/50 p-2">
+      <div className="mb-3 grid grid-cols-[minmax(0,1fr)_8rem] items-end gap-2 rounded-karta border border-zaznaczenie-obw bg-zaznaczenie-tlo/50 p-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor={idBoku} className="text-sm text-stone-600">
+          <label htmlFor={idBoku} className="text-sm text-tekst-slaby">
             Odległość od granicy
           </label>
           <select
             id={idBoku}
-            className="min-w-0 rounded border border-stone-300 bg-white px-2 py-1"
+            className="min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
             value={bok}
             onChange={(e) => naBok(Number(e.target.value))}
           >
@@ -239,12 +236,12 @@ export function PanelObiektu({
           )}
           {obiekt.type === 'tree' && (
             <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor={idRodzaju} className="text-sm text-stone-600">
+              <label htmlFor={idRodzaju} className="text-sm text-tekst-slaby">
                 Rodzaj
               </label>
               <select
                 id={idRodzaju}
-                className="min-w-0 rounded border border-stone-300 bg-white px-2 py-1"
+                className="min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
                 value={obiekt.kind}
                 aria-invalid={blad ? true : undefined}
                 aria-describedby={blad ? `${idRodzaju}-blad` : undefined}
@@ -262,7 +259,7 @@ export function PanelObiektu({
                 <option value="conifer">iglaste</option>
               </select>
               {blad && (
-                <span id={`${idRodzaju}-blad`} role="alert" className="text-sm text-red-700">
+                <span id={`${idRodzaju}-blad`} role="alert" className="text-sm text-blad">
                   {blad}
                 </span>
               )}
@@ -270,14 +267,14 @@ export function PanelObiektu({
           )}
           {maWysokosc(obiekt) && maDach(obiekt) && (
             <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor={idCalkowitej} className="text-sm text-stone-600">
+              <label htmlFor={idCalkowitej} className="text-sm text-tekst-slaby">
                 Wysokość całkowita
               </label>
               <input
                 id={idCalkowitej}
                 readOnly
                 aria-describedby={`${idCalkowitej}-opis`}
-                className="min-w-0 rounded border border-stone-200 bg-stone-50 px-2 py-1"
+                className="min-w-0 rounded-pole border border-obramowanie bg-tlo px-2 py-1"
                 value={formatujM(wysokoscCalkowita(obiekt))}
               />
               <span id={`${idCalkowitej}-opis`} className="sr-only">
@@ -320,17 +317,17 @@ export function PanelObiektu({
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         {!maPolozenie(obiekt) && (
           <>
-            <dt className="text-stone-500">Długość</dt>
+            <dt className="text-tekst-slaby">Długość</dt>
             <dd data-testid="wymiary-obiektu">{formatujM(dlugoscOgrodzenia(obiekt))}</dd>
           </>
         )}
         {!maPolozenie(obiekt) && maWysokosc(obiekt) && obiekt.type !== 'partition' && (
           <>
-            <dt className="text-stone-500">Wysokość</dt>
+            <dt className="text-tekst-slaby">Wysokość</dt>
             <dd>{formatujM(obiekt.height)}</dd>
           </>
         )}
-        <dt className="text-stone-500">Zabudowa</dt>
+        <dt className="text-tekst-slaby">Zabudowa</dt>
         <dd>{zabudowa > 0 ? formatujPole(zabudowa) : 'nie wlicza się'}</dd>
       </dl>
       <Leniwie opis="procedura">
@@ -358,19 +355,21 @@ export function ListaObiektow({
 }) {
   if (obiekty.length === 0) return null;
   return (
-    <section aria-label="Obiekty" className="rounded border border-stone-200 bg-white p-4">
+    <section
+      aria-label="Obiekty"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
+    >
       <h2 className="mb-2 font-semibold">Obiekty na działce</h2>
       <ul className="flex flex-wrap gap-1.5">
         {obiekty.map((o) => (
           <li key={o.id}>
-            <button
-              type="button"
+            <Przycisk
               aria-pressed={zaznaczone.includes(o.id)}
-              className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100 aria-pressed:border-fuchsia-600 aria-pressed:bg-fuchsia-50"
+              rozmiar="s"
               onClick={(e) => naZaznacz(o.id, e.shiftKey || e.ctrlKey || e.metaKey)}
             >
               {NAZWA_TYPU[o.type]} „{o.id}”
-            </button>
+            </Przycisk>
           </li>
         ))}
       </ul>

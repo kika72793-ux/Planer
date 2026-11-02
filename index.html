@@ -11,6 +11,19 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/ikona-192.png" />
     <meta name="theme-color" content="#15803d" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Motyw (E9-11a): ustawiany przed pierwszym malowaniem, żeby wybrany ciemny/jasny wygląd
+         nie migotał. Ta sama logika co wczytajMotyw w src/app/motyw.ts (pilnuje jej test). -->
+    <script>
+      (function () {
+        var motyw = 'systemowy';
+        try {
+          var zapisany = localStorage.getItem('planer-dzialki-motyw');
+          if (zapisany === 'jasny' || zapisany === 'ciemny') motyw = zapisany;
+        } catch (e) {}
+        document.documentElement.setAttribute('data-motyw', motyw);
+      })();
+    </script>
     <title>Planer Działki</title>
   </head>
   <body>

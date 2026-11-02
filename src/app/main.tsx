@@ -4,9 +4,13 @@ import { utworzMagazyn } from '@/projekt/magazyn';
 import { App } from './App';
 import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
 import { DostawcaMagazynu } from './kontekst';
+import { wczytajMotyw, zastosujMotyw } from './motyw';
 import { zarejestrujSw } from './sw';
 import { projektStartowy } from './start';
 import './style.css';
+
+// Skrypt w index.html ustawił motyw przed malowaniem; tu tylko pewność, gdyby go zabrakło.
+zastosujMotyw(wczytajMotyw());
 
 const korzen = document.getElementById('root');
 if (!korzen) throw new Error('Brak elementu #root w index.html');

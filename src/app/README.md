@@ -15,3 +15,17 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
 - `App` dzieli obszar „2D + 3D” przez `flex` (`p 1 0%` / `(100−p) 1 0%`) z `Rozdzielacz` między
   widokami (tylko od 1024 px). Zaznaczenie w 3D używa tej samej funkcji `zaznacz` co rzut
   (`Widok3D`: `zaznaczone`, `naZaznacz`); podczas rysowania granicy `[]` i `undefined`.
+
+## Wygląd i motyw (E9-11a)
+
+- `style.css` — tokeny semantyczne w `@theme` (`bg-powierzchnia`, `text-tekst-slaby`,
+  `border-obramowanie`, `bg-akcent`, `ring-fokus`, `rounded-karta`, `shadow-karta` …), motyw
+  ciemny nadpisuje te same zmienne (media query systemu i `data-motyw="ciemny"`), klasy komponentów
+  (`.przycisk*`, `.segment*`), krój Inter (tylko latin i latin-ext). W kodzie nie używamy surowej
+  palety Tailwinda (`stone-*`, `sky-*`) — tylko tokenów; wyjątek: rzut 2D i scena 3D (`widok2d`,
+  `scena3d`) mają własną jasną paletę i w motywie ciemnym zostają jasnymi „arkuszami”
+  (`arkusz-jasny`).
+- `motyw.ts` — wybór `jasny | ciemny | systemowy` w `localStorage` (`planer-dzialki-motyw`),
+  `data-motyw` na `<html>`; skrypt w `index.html` ustawia go przed pierwszym malowaniem.
+  `PrzelacznikMotywu.tsx` — przełącznik w pasku. Kontrast tokenów (WCAG AA) pilnuje
+  `tests/jednostkowe/app/tokeny.test.ts` (czyta `style.css`).

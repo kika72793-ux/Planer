@@ -75,10 +75,10 @@ const STATUS: Record<StatusPorownania, string> = {
 };
 
 const KOLOR: Record<StatusPorownania, string> = {
-  spelnia: 'text-green-800',
-  'nie-spelnia': 'font-semibold text-red-700',
-  'wymaga-sprawdzenia': 'text-amber-800',
-  'brak-danych': 'text-stone-500',
+  spelnia: 'text-sukces',
+  'nie-spelnia': 'font-semibold text-blad',
+  'wymaga-sprawdzenia': 'text-ostrzezenie',
+  'brak-danych': 'text-tekst-slaby',
 };
 
 /**
@@ -124,14 +124,14 @@ function PoleOpcjonalne({
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm text-stone-600">
+      <label htmlFor={id} className="text-sm text-tekst-slaby">
         {etykieta}
       </label>
       <input
         id={id}
         inputMode="decimal"
         placeholder="nie ustala"
-        className="w-full min-w-0 rounded border border-stone-300 px-2 py-1 font-mono tabular-nums aria-invalid:border-red-600"
+        className="w-full min-w-0 rounded-pole border border-obramowanie-mocne px-2 py-1 tabular-nums aria-invalid:border-blad"
         value={tekst ?? biezacy}
         aria-invalid={blad !== null}
         aria-describedby={blad ? `${id}-blad` : undefined}
@@ -146,7 +146,7 @@ function PoleOpcjonalne({
         }}
       />
       {blad && (
-        <p id={`${id}-blad`} role="alert" className="text-sm text-red-700">
+        <p id={`${id}-blad`} role="alert" className="text-sm text-blad">
           {blad}
         </p>
       )}
@@ -222,13 +222,13 @@ export function PanelPlanuMiejscowego() {
   return (
     <section
       aria-labelledby={`${idRodzaju}-naglowek`}
-      className="mt-4 border-t border-stone-200 pt-3"
+      className="mt-4 border-t border-obramowanie pt-3"
       data-testid="plan-miejscowy"
     >
       <h3 id={`${idRodzaju}-naglowek`} className="mb-2 font-semibold">
         Plan miejscowy / WZ
       </h3>
-      <p className="mb-2 text-sm text-stone-600">
+      <p className="mb-2 text-sm text-tekst-slaby">
         Wartości z wypisu MPZP albo decyzji WZ — obowiązują tylko w tym projekcie.
       </p>
       <div className="mb-3 flex flex-col gap-1">
@@ -237,7 +237,7 @@ export function PanelPlanuMiejscowego() {
         </label>
         <select
           id={idRodzaju}
-          className="rounded border border-stone-300 bg-white px-2 py-1"
+          className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
           value={plan?.kind ?? ''}
           onChange={(e) => {
             const v = e.target.value;
@@ -254,19 +254,19 @@ export function PanelPlanuMiejscowego() {
         </select>
       </div>
       {blad && (
-        <p role="alert" className="mb-2 text-sm text-red-700">
+        <p role="alert" className="mb-2 text-sm text-blad">
           {blad}
         </p>
       )}
       {plan && (
         <div className="mb-3 grid grid-cols-2 gap-2">
           <div className="col-span-2 flex flex-col gap-1">
-            <label htmlFor={idNumeru} className="text-sm text-stone-600">
+            <label htmlFor={idNumeru} className="text-sm text-tekst-slaby">
               Numer uchwały / decyzji
             </label>
             <input
               id={idNumeru}
-              className="rounded border border-stone-300 px-2 py-1"
+              className="rounded-pole border border-obramowanie-mocne px-2 py-1"
               maxLength={200}
               value={numer ?? plan.reference}
               onChange={(e) => ustawNumer(e.target.value)}
@@ -282,7 +282,7 @@ export function PanelPlanuMiejscowego() {
             />
           </div>
           <div className="col-span-2 flex flex-col gap-1">
-            <label htmlFor={idDaty} className="text-sm text-stone-600">
+            <label htmlFor={idDaty} className="text-sm text-tekst-slaby">
               Data uchwały / decyzji
             </label>
             {/* Zatwierdzenie na blur / Enter: wpisywanie roku z klawiatury daje po drodze
@@ -291,7 +291,7 @@ export function PanelPlanuMiejscowego() {
               key={plan.date ?? ''}
               id={idDaty}
               type="date"
-              className="rounded border border-stone-300 px-2 py-1"
+              className="rounded-pole border border-obramowanie-mocne px-2 py-1"
               defaultValue={plan.date ?? ''}
               onBlur={(e) => {
                 const v = e.target.value;
@@ -344,7 +344,7 @@ export function PanelPlanuMiejscowego() {
             Wskaźniki projektu i ustalenia planu
           </caption>
           <thead>
-            <tr className="border-b border-stone-200">
+            <tr className="border-b border-obramowanie">
               <th scope="col" className="py-1 pr-2">
                 Wskaźnik
               </th>
@@ -363,14 +363,14 @@ export function PanelPlanuMiejscowego() {
             {wyniki.map((w) => {
               const id = [w.klucz, w.obiektId, w.bok].filter((x) => x !== undefined).join('-');
               return (
-                <tr key={id} className="border-b border-stone-100" data-testid={`wskaznik-${id}`}>
+                <tr key={id} className="border-b border-obramowanie" data-testid={`wskaznik-${id}`}>
                   <th scope="row" className="py-1 pr-2 font-normal">
                     {opisWiersza(w)}
                   </th>
-                  <td className="py-1 pr-2 font-mono tabular-nums">
+                  <td className="py-1 pr-2 tabular-nums">
                     {w.wartosc === null ? '—' : pokaz(w, w.wartosc)}
                   </td>
-                  <td className="py-1 pr-2 font-mono tabular-nums">{progPlanu(w)}</td>
+                  <td className="py-1 pr-2 tabular-nums">{progPlanu(w)}</td>
                   <td className={`py-1 ${KOLOR[w.status]}`}>{STATUS[w.status]}</td>
                 </tr>
               );
@@ -378,8 +378,8 @@ export function PanelPlanuMiejscowego() {
           </tbody>
         </table>
       </div>
-      {plan && <p className="mt-1 text-xs text-stone-500">Źródło progów: {wyniki[0]?.zrodlo}</p>}
-      <details className="mt-2 text-xs text-stone-600">
+      {plan && <p className="mt-1 text-xs text-tekst-slaby">Źródło progów: {wyniki[0]?.zrodlo}</p>}
+      <details className="mt-2 text-xs text-tekst-slaby">
         <summary>Założenia obliczeń</summary>
         <ul className="ml-4 list-disc">
           {Object.entries(UWAGI).map(([k, tekst]) => (

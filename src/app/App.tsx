@@ -8,8 +8,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ButtonHTMLAttributes,
-  type Ref,
 } from 'react';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
@@ -21,7 +19,14 @@ import {
 } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
 import { Widok3D, przedladujScene3D } from './Widok3D';
+import { Ikona, type NazwaIkony } from '@/ui/Ikona';
 import { Rozdzielacz, SZEROKOSC_CHWYTU } from '@/ui/Rozdzielacz';
+import {
+  KLASY_GRUPY_SEGMENTOW,
+  KLASY_SEGMENTU,
+  Przycisk,
+  type WlasciwosciPrzycisku,
+} from '@/ui/Przycisk';
 import {
   pamiecPreferencji,
   wczytajPreferencje,
@@ -73,6 +78,7 @@ import { dzisiaj } from './dzien';
 import { useOnline } from './siec';
 import { odswiezNaNowaWersje, useNowaWersja } from './sw';
 import { PanelRysowania, trybRysowania, type StanRysowania } from './PanelRysowania';
+import { PrzelacznikMotywu } from './PrzelacznikMotywu';
 
 interface Komunikat {
   rodzaj: 'info' | 'blad';
@@ -115,17 +121,20 @@ function czyPoleTekstowe(cel: EventTarget | null): boolean {
   );
 }
 
-function Przycisk({
-  ref,
+/**
+ * Przycisk paska górnego: ikona i tekst; na wąskim ekranie (poniżej `sm`) tylko ikona — nazwa
+ * dostępna zostaje w tekście dla czytników ekranu (`sr-only`), więc jest taka sama w obu układach.
+ */
+function PrzyciskPaska({
+  ikona,
+  children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> }) {
+}: WlasciwosciPrzycisku & { ikona: NazwaIkony }) {
   return (
-    <button
-      ref={ref}
-      type="button"
-      className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100 disabled:opacity-40 aria-pressed:border-stone-800 aria-pressed:bg-stone-800 aria-pressed:text-white"
-      {...props}
-    />
+    <Przycisk rozmiar="pasek" {...props}>
+      <Ikona nazwa={ikona} className="shrink-0" />
+      <span className="sr-only sm:not-sr-only">{children}</span>
+    </Przycisk>
   );
 }
 
@@ -151,7 +160,7 @@ function StanSieci() {
     <span
       aria-live="polite"
       data-testid="stan-sieci"
-      className="flex flex-wrap gap-x-3 text-amber-800"
+      className="flex flex-wrap gap-x-3 text-ostrzezenie"
     >
       {!online && <span>Offline — zapis lokalny działa, wyszukiwanie działki wymaga sieci</span>}
       {nowa && (
@@ -180,10 +189,10 @@ function StatusZapisu({ status }: { status: StoreApi<StatusAutozapisu> }) {
       role="status"
       className={
         s.stan === 'blad' || s.stan === 'wylaczony'
-          ? 'text-red-700'
+          ? 'text-blad'
           : s.stan === 'konflikt'
-            ? 'text-amber-700'
-            : 'text-stone-500'
+            ? 'text-ostrzezenie'
+            : 'text-tekst-slaby'
       }
     >
       {tekst}
@@ -205,24 +214,24 @@ function HistoriaWersji({
   return (
     <section
       aria-label="Historia wersji"
-      className="rounded border border-stone-200 bg-white p-4 shadow-sm"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
     >
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-semibold">Historia wersji</h2>
         <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
       </div>
-      {migawki === null && <p className="text-stone-500">Wczytywanie…</p>}
-      {typeof migawki === 'string' && <p className="text-red-700">{migawki}</p>}
+      {migawki === null && <p className="text-tekst-slaby">Wczytywanie…</p>}
+      {typeof migawki === 'string' && <p className="text-blad">{migawki}</p>}
       {Array.isArray(migawki) && migawki.length === 0 && (
-        <p className="text-stone-500">Brak zapisanych wersji.</p>
+        <p className="text-tekst-slaby">Brak zapisanych wersji.</p>
       )}
       {Array.isArray(migawki) && migawki.length > 0 && (
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-obramowanie">
           {migawki.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-2 py-2">
               <span>
                 {new Date(m.zapisano).toLocaleString('pl-PL')} —{' '}
-                <span className="text-stone-500">{OPIS_POWODU[m.powod]}</span>
+                <span className="text-tekst-slaby">{OPIS_POWODU[m.powod]}</span>
               </span>
               <Przycisk onClick={() => naPrzywroc(m.id)}>Przywróć</Przycisk>
             </li>
@@ -577,22 +586,18 @@ export function App({
   };
 
   return (
-    <div className="flex h-full flex-col bg-stone-50 text-stone-900">
+    <div className="flex h-full flex-col bg-tlo text-tekst">
       <a
         href="#panel"
         // Na telefonie panel może być zwinięty — link najpierw go rozwija (5. recenzja, D7).
         onClick={() => ustawPanelOtwarty(true)}
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-przycisk focus:bg-powierzchnia focus:px-3 focus:py-2 focus:shadow-wyskakujace"
       >
         Przejdź do panelu
       </a>
-      <header className="flex flex-wrap items-center gap-2 border-b border-stone-200 bg-white px-3 py-2 sm:px-4">
+      <header className="flex flex-wrap items-center gap-2 border-b border-obramowanie bg-powierzchnia px-3 py-2 sm:px-4">
         <h1 className="mr-auto text-base font-semibold sm:text-lg">Planer Działki</h1>
-        <div
-          role="group"
-          aria-label="Widok"
-          className="flex overflow-hidden rounded border border-stone-300"
-        >
+        <div role="group" aria-label="Widok" className={KLASY_GRUPY_SEGMENTOW}>
           {(
             [
               ['2d', '2D'],
@@ -612,31 +617,37 @@ export function App({
                     onPointerDown: przedladujScene3D,
                     onFocus: przedladujScene3D,
                   })}
-              className={`px-2.5 py-1.5 text-sm aria-pressed:bg-stone-800 aria-pressed:text-white ${
-                id === '2d+3d' ? 'hidden lg:block' : ''
-              }`}
+              className={`${KLASY_SEGMENTU} px-2.5 py-1.5 ${id === '2d+3d' ? 'hidden lg:block' : ''}`}
             >
               {nazwa}
             </button>
           ))}
         </div>
-        <Przycisk
+        <PrzelacznikMotywu />
+        <PrzyciskPaska
+          ikona="undo-2"
           onClick={() => magazyn.getState().cofnij()}
           disabled={!moznaCofnac}
           title="Ctrl+Z"
         >
           Cofnij
-        </Przycisk>
-        <Przycisk
+        </PrzyciskPaska>
+        <PrzyciskPaska
+          ikona="redo-2"
           onClick={() => magazyn.getState().ponow()}
           disabled={!moznaPonowic}
           title="Ctrl+Shift+Z"
         >
           Ponów
-        </Przycisk>
-        <Przycisk onClick={() => wyborPliku.current?.click()}>Otwórz plik</Przycisk>
-        <Przycisk onClick={() => pobierzPlik(projekt)}>Zapisz plik</Przycisk>
-        <Przycisk
+        </PrzyciskPaska>
+        <PrzyciskPaska ikona="folder-open" onClick={() => wyborPliku.current?.click()}>
+          Otwórz plik
+        </PrzyciskPaska>
+        <PrzyciskPaska ikona="save" onClick={() => pobierzPlik(projekt)}>
+          Zapisz plik
+        </PrzyciskPaska>
+        <PrzyciskPaska
+          ikona="file-text"
           ref={przyciskEksportu}
           aria-expanded={eksportOtwarty}
           onClick={() => {
@@ -645,16 +656,18 @@ export function App({
           }}
         >
           Eksport PDF
-        </Przycisk>
-        <Przycisk
+        </PrzyciskPaska>
+        <PrzyciskPaska
+          ikona="history"
           onClick={() => {
             ustawHistorieOtwarta((o) => !o);
             ustawPanelOtwarty(true);
           }}
         >
           Historia wersji
-        </Przycisk>
-        <Przycisk
+        </PrzyciskPaska>
+        <PrzyciskPaska
+          ikona="keyboard"
           ref={przyciskSkrotow}
           aria-expanded={pomocOtwarta}
           aria-controls={pomocOtwarta ? idPomocy : undefined}
@@ -664,7 +677,7 @@ export function App({
           }}
         >
           Skróty
-        </Przycisk>
+        </PrzyciskPaska>
         <input
           ref={wyborPliku}
           type="file"
@@ -685,7 +698,7 @@ export function App({
           aria-label="Rzut 2D"
           hidden={widokEfektywny === '3d'}
           style={podzielony ? { flex: `${podzial} 1 0%` } : undefined}
-          className="relative min-h-[40vh] flex-1 lg:min-h-0"
+          className="arkusz-jasny relative min-h-[40vh] flex-1 lg:min-h-0"
         >
           <Rzut
             granica={projekt.site.boundary}
@@ -766,7 +779,7 @@ export function App({
             data-testid="widok-3d"
             hidden={widokEfektywny === '2d'}
             style={podzielony ? { flex: `${100 - podzial} 1 0%` } : undefined}
-            className="relative min-h-[40vh] flex-1 lg:min-h-0"
+            className="arkusz-jasny relative min-h-[40vh] flex-1 lg:min-h-0"
           >
             <div className="absolute inset-0">
               <Widok3D
@@ -786,18 +799,18 @@ export function App({
           aria-label="Panel"
           tabIndex={-1}
           data-testid="panel"
-          className={`flex min-h-0 flex-col border-t border-stone-200 bg-stone-50 outline-none lg:max-h-none lg:w-[28rem] lg:border-t-0 lg:border-l ${
+          className={`flex min-h-0 flex-col border-t border-obramowanie bg-tlo outline-none lg:max-h-none lg:w-[28rem] lg:border-t-0 lg:border-l ${
             panelOtwarty ? 'max-h-[55vh]' : ''
           }`}
         >
           <button
             type="button"
-            className="flex items-center justify-center gap-2 border-b border-stone-200 bg-white py-1.5 text-sm text-stone-600 lg:hidden"
+            className="flex items-center justify-center gap-2 border-b border-obramowanie bg-powierzchnia py-1.5 text-sm text-tekst-slaby lg:hidden"
             aria-expanded={panelOtwarty}
             aria-controls="panel-tresc"
             onClick={() => ustawPanelOtwarty((o) => !o)}
           >
-            <span aria-hidden="true" className="h-1 w-10 rounded bg-stone-300" />
+            <span aria-hidden="true" className="h-1 w-10 rounded-full bg-obramowanie-mocne" />
             {panelOtwarty ? 'Zwiń panel' : 'Rozwiń panel'}
           </button>
           <div
@@ -809,10 +822,10 @@ export function App({
             {komunikat && (
               <div
                 role={komunikat.rodzaj === 'blad' ? 'alert' : 'status'}
-                className={`flex items-start justify-between gap-2 rounded border p-3 ${
+                className={`flex items-start justify-between gap-2 rounded-karta border p-3 ${
                   komunikat.rodzaj === 'blad'
-                    ? 'border-red-200 bg-red-50 text-red-900'
-                    : 'border-sky-200 bg-sky-50 text-sky-900'
+                    ? 'border-blad-obw bg-blad-tlo text-blad'
+                    : 'border-info-obw bg-info-tlo text-info'
                 }`}
               >
                 <div>
@@ -829,7 +842,10 @@ export function App({
               </div>
             )}
             {ostatniBlad && (
-              <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-red-900">
+              <p
+                role="alert"
+                className="rounded-karta border border-blad-obw bg-blad-tlo p-3 text-blad"
+              >
                 Nie wykonano zmiany: {opisBledu(ostatniBlad)}
               </p>
             )}
@@ -847,7 +863,7 @@ export function App({
             {!rysowanie && (
               <section
                 aria-label="Schowek i zaznaczanie"
-                className="flex flex-wrap items-center gap-1.5 rounded border border-stone-200 bg-white p-3 text-sm"
+                className="flex flex-wrap items-center gap-1.5 rounded-karta border border-obramowanie bg-powierzchnia p-3 shadow-karta text-sm"
               >
                 <Przycisk
                   aria-pressed={trybWielu}
@@ -865,7 +881,7 @@ export function App({
                 <Przycisk onClick={powiel} disabled={!cosZaznaczone} title="Ctrl+D">
                   Powiel
                 </Przycisk>
-                <span data-testid="stan-schowka" className="text-stone-500">
+                <span data-testid="stan-schowka" className="text-tekst-slaby">
                   {schowek ? `W schowku: ${schowek.obiekty.length}` : 'Schowek pusty'}
                 </span>
               </section>
@@ -874,7 +890,7 @@ export function App({
             {zaznaczone.length > 1 && !rysowanie && (
               <section
                 aria-label="Zaznaczenie wielu"
-                className="flex flex-wrap items-center justify-between gap-2 rounded border border-fuchsia-200 bg-fuchsia-50 p-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-karta border border-zaznaczenie-obw bg-zaznaczenie-tlo p-3 text-sm"
               >
                 <span data-testid="liczba-zaznaczonych">
                   Zaznaczono obiektów: {zaznaczone.length}
@@ -984,7 +1000,9 @@ export function App({
                   return ocena ? (
                     <PanelZ ocena={ocena} magazyn={magazynOceny} />
                   ) : (
-                    <p className="mb-3 text-sm text-stone-500">Ładowanie: zgodność z przepisami…</p>
+                    <p className="mb-3 text-sm text-tekst-slaby">
+                      Ładowanie: zgodność z przepisami…
+                    </p>
                   );
                 }}
               </Doczytywane>
@@ -999,9 +1017,12 @@ export function App({
               </Doczytywane>
             )}
 
-            <section aria-label="Projekt" className="rounded border border-stone-200 bg-white p-4">
+            <section
+              aria-label="Projekt"
+              className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
+            >
               <h2 className="mb-2 font-semibold">Projekt</h2>
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-tekst-slaby">
                 Działka: {projekt.site.boundary.length} wierzchołków ·{' '}
                 <span data-testid="pole-dzialki">
                   pole {formatujPole(pole(projekt.site.boundary))}
@@ -1013,25 +1034,25 @@ export function App({
         </aside>
       </main>
 
-      <footer className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-stone-200 bg-white px-3 py-1.5 text-xs sm:px-4">
+      <footer className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-obramowanie bg-powierzchnia px-3 py-1.5 text-xs sm:px-4">
         <StatusZapisu status={statusAutozapisu} />
         <StanSieci />
-        <span className="text-stone-500">
+        <span className="text-tekst-slaby">
           Narzędzie poglądowe
           {/* Na wąskim ekranie skrót (pełne zastrzeżenie — „O Planerze”), żeby stopka miała
               jeden wiersz i nie zabierała wysokości rzutowi. */}
           <span className="hidden sm:inline"> — wiążące są projekt, MPZP/WZ i decyzje urzędu</span>.
         </span>
         <nav aria-label="Informacje" className="flex gap-3">
-          <a className="text-green-800 underline" href="/o-planerze/">
+          <a className="text-akcent underline" href="/o-planerze/">
             O Planerze
           </a>
           {/* Na wąskim ekranie tylko „O Planerze” (stamtąd prowadzą linki do prywatności
               i regulaminu) — stopka w jednym wierszu nie zabiera miejsca rzutowi. */}
-          <a className="hidden text-green-800 underline sm:inline" href="/prywatnosc/">
+          <a className="hidden text-akcent underline sm:inline" href="/prywatnosc/">
             Prywatność
           </a>
-          <a className="hidden text-green-800 underline sm:inline" href="/regulamin/">
+          <a className="hidden text-akcent underline sm:inline" href="/regulamin/">
             Regulamin
           </a>
         </nav>

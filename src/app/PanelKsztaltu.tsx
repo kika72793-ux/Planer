@@ -17,6 +17,7 @@ import { formatujMDokladnie, type Mm, type SetneStopnia } from '@/wspolne/jednos
 import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
 import { Potwierdzenie } from './Potwierdzenie';
+import { Przycisk } from '@/ui/Przycisk';
 
 const NAZWA_DACHU: Readonly<Record<Dach['type'], string>> = {
   flat: 'płaski',
@@ -170,7 +171,7 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
   return (
     <section
       aria-label="Kształt i dach budynku"
-      className="mt-3 rounded border border-stone-200 p-2"
+      className="mt-3 rounded-pole border border-obramowanie p-2"
       data-testid="panel-ksztaltu"
     >
       <h3 className="mb-2 text-sm font-semibold">Kształt</h3>
@@ -179,7 +180,7 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
         aria-labelledby={idKsztaltu}
         className="flex flex-wrap items-center gap-3"
       >
-        <span id={idKsztaltu} className="text-sm text-stone-600">
+        <span id={idKsztaltu} className="text-sm text-tekst-slaby">
           Obrys:
         </span>
         <label className="flex items-center gap-1 text-sm">
@@ -203,7 +204,7 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
           />
           „L”
         </label>
-        {inny && <span className="text-sm text-stone-600">inny (z pliku)</span>}
+        {inny && <span className="text-sm text-tekst-slaby">inny (z pliku)</span>}
       </div>
 
       {l && (
@@ -228,7 +229,7 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
             wartosc={l.b}
             naZatwierdz={(b) => ustawL(l.w, l.d, l.a, b)}
           />
-          <p className="col-span-2 text-xs text-stone-500">
+          <p className="col-span-2 text-xs text-tekst-slaby">
             Wycięcie jest w narożniku najdalszym od początku budynku; inne położenie — obrotem.
           </p>
         </div>
@@ -236,7 +237,7 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
 
       {inny && (
         <div className="mt-2" data-testid="obrys-inny">
-          <p className="text-xs text-stone-600">
+          <p className="text-xs text-tekst-slaby">
             Obrys z pliku nie jest prostokątem ani „L” — wierzchołki tylko do odczytu.
           </p>
           <ol className="mt-1 grid grid-cols-2 gap-x-3 text-sm" aria-label="Wierzchołki obrysu">
@@ -246,29 +247,25 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
               </li>
             ))}
           </ol>
-          <button
-            type="button"
-            className="mt-2 rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100"
-            onClick={() => ustawBlad(zmienObrys(null))}
-          >
+          <Przycisk rozmiar="s" className="mt-2" onClick={() => ustawBlad(zmienObrys(null))}>
             Zamień na prostokąt
-          </button>
+          </Przycisk>
         </div>
       )}
 
       {blad && (
-        <p role="alert" className="mt-2 text-xs text-red-700" data-testid="blad-ksztaltu">
+        <p role="alert" className="mt-2 text-xs text-blad" data-testid="blad-ksztaltu">
           {blad}
         </p>
       )}
 
       <div className="mt-3 flex flex-col gap-1">
-        <label htmlFor={idDachu} className="text-sm text-stone-600">
+        <label htmlFor={idDachu} className="text-sm text-tekst-slaby">
           Typ dachu
         </label>
         <select
           id={idDachu}
-          className="rounded border border-stone-300 bg-white px-2 py-1"
+          className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
           value={budynek.roof.type}
           aria-describedby={prostokat ? undefined : idWyjasnienia}
           onChange={(e) => zmienDach(e.target.value as Dach['type'])}
@@ -284,7 +281,7 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
           ))}
         </select>
         {!prostokat && (
-          <p id={idWyjasnienia} className="text-xs text-stone-500">
+          <p id={idWyjasnienia} className="text-xs text-tekst-slaby">
             Dach dwu- i czterospadowy jest dostępny tylko dla obrysu prostokątnego.
           </p>
         )}

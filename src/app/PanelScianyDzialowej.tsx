@@ -3,6 +3,7 @@ import { SZEROKOSC_DRZWI_WEWNETRZNYCH } from '@/projekt/domyslne';
 import { dlugoscOgrodzenia, type ObiektTypu } from '@/projekt/obiekty';
 import type { Operacja } from '@/projekt/schemat';
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
+import { Przycisk } from '@/ui/Przycisk';
 
 /** Pierwszy wolny identyfikator drzwi („drzwi-1”, „drzwi-2”, …). */
 export function noweIdDrzwi(o: ObiektTypu<'partition'>): string {
@@ -75,11 +76,11 @@ export function PanelScianyDzialowej({
       </div>
       <h3 className="text-sm font-semibold">
         Drzwi{' '}
-        <span className="font-normal text-stone-500">
+        <span className="font-normal text-tekst-slaby">
           (ściana {(dlugoscOgrodzenia(sciana) / 1000).toFixed(2).replace('.', ',')} m)
         </span>
       </h3>
-      {drzwi.length === 0 && <p className="text-sm text-stone-500">Bez drzwi.</p>}
+      {drzwi.length === 0 && <p className="text-sm text-tekst-slaby">Bez drzwi.</p>}
       <ul className="flex flex-col gap-2">
         {drzwi.map((d) => (
           <li
@@ -101,27 +102,22 @@ export function PanelScianyDzialowej({
                 wykonaj({ type: 'setDoor', objectId: sciana.id, door: { ...d, width } })
               }
             />
-            <button
-              type="button"
-              className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100"
+            <Przycisk
+              rozmiar="s"
               onClick={() =>
                 ustawBlad(wykonaj({ type: 'removeDoor', objectId: sciana.id, doorId: d.id }))
               }
             >
               Usuń
-            </button>
+            </Przycisk>
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className="self-start rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100"
-        onClick={dodaj}
-      >
+      <Przycisk rozmiar="s" className="self-start" onClick={dodaj}>
         Dodaj drzwi
-      </button>
+      </Przycisk>
       {blad && (
-        <span role="alert" className="text-sm text-red-700">
+        <span role="alert" className="text-sm text-blad">
           {blad}
         </span>
       )}

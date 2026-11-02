@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { MAKS_OPIS, MIN_OPIS, wyslijZgloszenie } from '@/uslugi/zgloszenie';
+import { Przycisk } from '@/ui/Przycisk';
 
 /**
  * Formularz „Zgłoś błąd w przepisie” (E5-05). Wysyła wyłącznie wpisany opis, identyfikator
@@ -51,7 +52,7 @@ export function ZglosBlad({
       onSubmit={(e) => void wyslij(e)}
       aria-label="Zgłoś błąd w przepisie"
       data-testid="formularz-zgloszenia"
-      className="mt-3 rounded border border-stone-300 p-3 text-sm"
+      className="mt-3 rounded-pole border border-obramowanie-mocne p-3 text-sm"
     >
       <p className="mb-2 font-semibold">
         Zgłoś błąd w przepisie{regulaId ? ` (reguła ${regulaId})` : ''}
@@ -62,14 +63,14 @@ export function ZglosBlad({
       <textarea
         id={`${id}-opis`}
         ref={ref}
-        className="mt-1 w-full rounded border border-stone-300 bg-white p-2"
+        className="mt-1 w-full rounded-pole border border-obramowanie-mocne bg-powierzchnia p-2"
         rows={4}
         maxLength={MAKS_OPIS}
         value={opis}
         aria-describedby={`${id}-info`}
         onChange={(e) => ustawOpis(e.target.value)}
       />
-      <p id={`${id}-info`} className="mt-1 text-xs text-stone-600">
+      <p id={`${id}-info`} className="mt-1 text-xs text-tekst-slaby">
         Wysyłamy tylko ten opis, numer reguły i wersję zestawu ({zestaw.id} {zestaw.wersja}) — nie
         Twój projekt. Nie wpisuj danych osobowych.
       </p>
@@ -86,21 +87,10 @@ export function ZglosBlad({
         </label>
       </div>
       <div className="mt-2 flex gap-2">
-        <button
-          type="submit"
-          disabled={wysyla}
-          aria-busy={wysyla}
-          className="rounded border border-stone-800 bg-stone-800 px-3 py-1.5 text-white disabled:opacity-40"
-        >
+        <Przycisk type="submit" wariant="podstawowy" disabled={wysyla} aria-busy={wysyla}>
           Wyślij zgłoszenie
-        </button>
-        <button
-          type="button"
-          className="rounded border border-stone-300 bg-white px-3 py-1.5 hover:bg-stone-100"
-          onClick={naZamknij}
-        >
-          Zamknij
-        </button>
+        </Przycisk>
+        <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
       </div>
       {stan && (
         <p role={stan.blad ? 'alert' : 'status'} className="mt-2">

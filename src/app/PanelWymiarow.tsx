@@ -6,6 +6,7 @@ import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import { odlegloscDoPokazania } from '@/projekt/odleglosci';
 import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
+import { Przycisk } from '@/ui/Przycisk';
 
 /** Pierwszy wolny identyfikator „wymiar-N”. */
 export function noweIdWymiaru(wymiary: readonly WymiarReczny[]): string {
@@ -64,20 +65,18 @@ export function PanelWymiarow({
     }
   };
   return (
-    <section aria-label="Wymiary" className="rounded border border-stone-200 bg-white p-4">
+    <section
+      aria-label="Wymiary"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
+    >
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="font-semibold">Wymiary</h2>
-        <button
-          type="button"
-          aria-pressed={dodawanie}
-          className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100 aria-pressed:border-rose-600 aria-pressed:bg-rose-50"
-          onClick={() => naDodawanie(!dodawanie)}
-        >
+        <Przycisk aria-pressed={dodawanie} rozmiar="s" onClick={() => naDodawanie(!dodawanie)}>
           Dodaj wymiar
-        </button>
+        </Przycisk>
       </div>
       {dodawanie && (
-        <p className="mb-2 text-sm text-rose-800" role="status">
+        <p className="mb-2 text-sm text-wymiar" role="status">
           Kliknij dwa punkty na rzucie (przyciąganie do narożników, inaczej 1 cm). Esc kończy.
         </p>
       )}
@@ -89,38 +88,35 @@ export function PanelWymiarow({
         }}
       >
         <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor={idA} className="text-xs text-stone-600">
+          <label htmlFor={idA} className="text-xs text-tekst-slaby">
             Punkt A (x;y)
           </label>
           <input
             id={idA}
-            className="min-w-0 rounded border border-stone-300 px-2 py-1 font-mono text-sm"
+            className="min-w-0 rounded-pole border border-obramowanie-mocne px-2 py-1 font-mono text-sm"
             value={a}
             placeholder="0;0"
             onChange={(e) => ustawA(e.target.value)}
           />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor={idB} className="text-xs text-stone-600">
+          <label htmlFor={idB} className="text-xs text-tekst-slaby">
             Punkt B (x;y)
           </label>
           <input
             id={idB}
-            className="min-w-0 rounded border border-stone-300 px-2 py-1 font-mono text-sm"
+            className="min-w-0 rounded-pole border border-obramowanie-mocne px-2 py-1 font-mono text-sm"
             value={b}
             placeholder="4;0"
             onChange={(e) => ustawB(e.target.value)}
           />
         </div>
-        <button
-          type="submit"
-          className="rounded border border-stone-300 px-2 py-1 text-sm hover:bg-stone-100"
-        >
+        <Przycisk type="submit" rozmiar="s">
           Dodaj
-        </button>
+        </Przycisk>
       </form>
       {blad && (
-        <p role="alert" className="mb-2 text-sm text-red-700">
+        <p role="alert" className="mb-2 text-sm text-blad">
           {blad}
         </p>
       )}
@@ -134,17 +130,16 @@ export function PanelWymiarow({
                   odlegloscDoPokazania(Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])),
                 )}
               </span>
-              <button
-                type="button"
+              <Przycisk
                 aria-label={`Usuń ${w.id}`}
-                className="rounded border border-stone-300 px-2 py-0.5 hover:bg-stone-100"
+                rozmiar="xs"
                 onClick={() => {
                   const wynik = magazyn.getState().sprobuj({ type: 'removeDimension', id: w.id });
                   if (!wynik.ok) console.warn(opisBledu(wynik.blad));
                 }}
               >
                 ×
-              </button>
+              </Przycisk>
             </li>
           ))}
         </ul>

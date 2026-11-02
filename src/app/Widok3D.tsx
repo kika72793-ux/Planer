@@ -8,6 +8,7 @@ import {
 } from 'react';
 import type { Projekt } from '@/projekt/schemat';
 import type { StanPodkladow } from '@/ui/podklad';
+import { Przycisk } from '@/ui/Przycisk';
 
 interface ScenaProps {
   projekt: Projekt;
@@ -107,22 +108,20 @@ class GranicaBledu extends Component<
       <div
         role="alert"
         data-testid="widok-3d-blad"
-        className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"
+        className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-tekst"
       >
         <p>
           Nie udało się wczytać widoku 3D. Rzut 2D działa dalej. Jeśli ponowienie nie pomoże, zapisz
           projekt i odśwież stronę.
         </p>
-        <button
-          type="button"
-          className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100"
+        <Przycisk
           onClick={() => {
             this.props.naPonowienie();
             this.setState({ blad: false });
           }}
         >
           Spróbuj ponownie
-        </button>
+        </Przycisk>
       </div>
     );
   }
@@ -131,7 +130,7 @@ class GranicaBledu extends Component<
 /** Napis do czasu wczytania kawałka (bez `Suspense`: jego reveal czekałby co najmniej 300 ms). */
 function Wczytywanie() {
   return (
-    <p aria-live="polite" data-testid="wczytywanie-3d" className="p-6 text-center text-stone-600">
+    <p aria-live="polite" data-testid="wczytywanie-3d" className="p-6 text-center text-tekst-slaby">
       Wczytywanie widoku 3D…
     </p>
   );

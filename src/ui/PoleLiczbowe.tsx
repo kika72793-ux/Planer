@@ -66,13 +66,13 @@ export function PoleLiczbowe({
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className={etykietaWidoczna ? 'text-sm text-stone-600' : 'sr-only'}>
+      <label htmlFor={id} className={etykietaWidoczna ? 'text-sm text-tekst-slaby' : 'sr-only'}>
         {etykieta}
       </label>
       <input
         id={id}
         inputMode="decimal"
-        className="w-full min-w-0 rounded border border-stone-300 px-2 py-1 font-mono tabular-nums aria-invalid:border-red-600"
+        className="w-full min-w-0 rounded-pole border border-obramowanie-mocne px-2 py-1 tabular-nums aria-invalid:border-blad"
         value={tekst ?? formatuj(wartosc)}
         aria-invalid={blad !== null}
         aria-describedby={blad ? `${id}-blad` : undefined}
@@ -100,7 +100,7 @@ export function PoleLiczbowe({
         }}
       />
       {blad && (
-        <p id={`${id}-blad`} role="alert" className="text-sm text-red-700">
+        <p id={`${id}-blad`} role="alert" className="text-sm text-blad">
           {blad}
         </p>
       )}

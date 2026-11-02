@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import type * as SilnikOceny from './ocenaApp';
+import { Przycisk } from '@/ui/Przycisk';
 
 /** Opóźnienie doczytania sekcji, gdy użytkownik nic nie robi (po pierwszym rysunku). */
 const OPOZNIENIE_MS = 2000;
@@ -158,15 +159,11 @@ export function useSilnik(wlaczony: boolean) {
 /** Komunikat błędu wczytania z przyciskiem ponowienia. */
 export function BladDoczytania({ opis, naPonowienie }: { opis: string; naPonowienie: () => void }) {
   return (
-    <div role="alert" className="mb-3 rounded border border-red-300 bg-red-50 p-3 text-sm">
+    <div role="alert" className="mb-3 rounded-karta border border-blad-obw bg-blad-tlo p-3 text-sm">
       <p>Nie udało się wczytać: {opis} — odśwież</p>
-      <button
-        type="button"
-        className="mt-2 rounded border border-stone-300 bg-white px-3 py-1.5 hover:bg-stone-100"
-        onClick={naPonowienie}
-      >
+      <Przycisk className="mt-2" onClick={naPonowienie}>
         Spróbuj ponownie
-      </button>
+      </Przycisk>
     </div>
   );
 }
@@ -204,7 +201,7 @@ export function Leniwie({
   const [proba, ustawProbe] = useState(0);
   return (
     <GranicaBledu opis={opis} naPonowienie={() => ustawProbe((p) => p + 1)}>
-      <Suspense fallback={<p className="mb-3 text-sm text-stone-500">Ładowanie: {opis}…</p>}>
+      <Suspense fallback={<p className="mb-3 text-sm text-tekst-slaby">Ładowanie: {opis}…</p>}>
         {children(proba)}
       </Suspense>
     </GranicaBledu>
@@ -220,6 +217,6 @@ export function Doczytywane({
   children: (proba: number) => ReactNode;
 }) {
   const gotowe = useGotowe();
-  if (!gotowe) return <p className="mb-3 text-sm text-stone-500">Ładowanie: {opis}…</p>;
+  if (!gotowe) return <p className="mb-3 text-sm text-tekst-slaby">Ładowanie: {opis}…</p>;
   return <Leniwie opis={opis}>{children}</Leniwie>;
 }

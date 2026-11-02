@@ -13,6 +13,7 @@ import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
 import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { dzisiaj } from './dzien';
 import { listaKontrolna, zestawAplikacji, zestawProcedur } from './zestawAplikacji';
+import { Przycisk } from '@/ui/Przycisk';
 
 /**
  * Eksport rzutu do PDF w skali (E5-01, ADR-034). Cały moduł (z pdf-lib i czcionkami) ładuje
@@ -108,14 +109,14 @@ export function PanelEksportuPdf({
     }
   };
 
-  const pole = 'rounded border border-stone-300 bg-white px-2 py-1 text-sm';
+  const pole = 'rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 text-sm';
   return (
     <section
       ref={panelRef}
       tabIndex={-1}
       aria-label="Eksport PDF"
       data-testid="panel-eksportu-pdf"
-      className="rounded border border-stone-200 bg-white p-4 text-sm"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta text-sm"
     >
       <h2 className="mb-2 font-semibold">Eksport PDF w skali</h2>
       <div className="flex flex-wrap items-end gap-3">
@@ -152,35 +153,28 @@ export function PanelEksportuPdf({
           />
           Dołącz raport zgodności
         </label>
-        <button
-          type="button"
-          className="rounded border border-stone-800 bg-stone-800 px-3 py-1.5 text-white disabled:opacity-40"
+        <Przycisk
+          wariant="podstawowy"
           disabled={!uklad.ok || zajety}
           aria-busy={zajety}
           onClick={() => void pobierz()}
         >
           Pobierz PDF
-        </button>
-        <button
-          type="button"
-          className="rounded border border-stone-300 bg-white px-3 py-1.5 hover:bg-stone-100"
-          onClick={naZamknij}
-        >
-          Zamknij
-        </button>
+        </Przycisk>
+        <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
       </div>
       {uklad.ok ? (
-        <p className="mt-2 text-stone-600">
+        <p className="mt-2 text-tekst-slaby">
           Strona {uklad.wartosc.arkusz}, {uklad.wartosc.orientacja}. Skala 1:{skala} — drukuj w
           100%, bez dopasowania do strony.
         </p>
       ) : (
-        <p role="alert" className="mt-2 text-red-700">
+        <p role="alert" className="mt-2 text-blad">
           {uklad.blad}
         </p>
       )}
       {opis && opis.uwagi.length > 0 && (
-        <ul className="mt-2 list-disc pl-5 text-stone-600">
+        <ul className="mt-2 list-disc pl-5 text-tekst-slaby">
           {opis.uwagi.map((u) => (
             <li key={u}>{u}</li>
           ))}

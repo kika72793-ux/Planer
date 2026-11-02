@@ -1,7 +1,162 @@
 @import 'tailwindcss';
 
+/*
+ * System wyglądu (E9-11a). Komponenty używają TOKENÓW semantycznych (bg-powierzchnia,
+ * text-tekst-slaby, border-obramowanie, bg-akcent …), nie kolorów z palety Tailwinda.
+ *
+ * Motyw: `<html data-motyw="jasny | ciemny | systemowy">` (ustawiany przed pierwszym malowaniem
+ * przez skrypt w index.html, potem przez przełącznik w pasku). Bez atrybutu albo przy
+ * „systemowy” o wyglądzie decyduje `prefers-color-scheme`. Wartości ciemne występują poniżej
+ * dwa razy (media query i ręczny wybór) — test tests/jednostkowe/app/tokeny.test.ts pilnuje,
+ * że oba bloki są identyczne i że każda para kolorów ma kontrast WCAG AA.
+ */
+
+/* Krój Inter, lokalnie — tylko latin i latin-ext (polskie znaki leżą w latin-ext). */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tokeny — motyw jasny (domyślny). */
 @theme {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Tło strony, karty i wypełnienia. */
+  --color-tlo: #fafaf9;
+  --color-powierzchnia: #ffffff;
+  --color-powierzchnia-2: #f5f5f4;
+  /* Tekst i obramowania. */
+  --color-tekst: #1c1917;
+  --color-tekst-slaby: #57534e;
+  --color-obramowanie: #e7e5e4;
+  --color-obramowanie-mocne: #d6d3d1;
+  /* Akcent „działkowy” (zieleń): przyciski główne, włączone przełączniki, linki. */
+  --color-akcent: #047857;
+  --color-akcent-hover: #065f46;
+  --color-akcent-tekst: #ffffff;
+  --color-akcent-tlo: #ecfdf5;
+  /* Widoczny fokus klawiatury. */
+  --color-fokus: #1d4ed8;
+  /* Stany: tekst/ikona, tło komunikatu, obramowanie komunikatu. */
+  --color-sukces: #15803d;
+  --color-sukces-tlo: #f0fdf4;
+  --color-sukces-obw: #bbf7d0;
+  --color-ostrzezenie: #92400e;
+  --color-ostrzezenie-tlo: #fffbeb;
+  --color-ostrzezenie-obw: #fde68a;
+  --color-blad: #b91c1c;
+  --color-blad-tlo: #fef2f2;
+  --color-blad-obw: #fecaca;
+  --color-info: #0369a1;
+  --color-info-tlo: #f0f9ff;
+  --color-info-obw: #bae6fd;
+  /* Kolory rysunku powiązane z panelem: zaznaczenie (fuksja) i wymiary ręczne (róż). */
+  --color-zaznaczenie: #c026d3;
+  --color-zaznaczenie-tlo: #fdf4ff;
+  --color-zaznaczenie-obw: #f5d0fe;
+  --color-wymiar: #be123c;
+  --color-wymiar-tlo: #fff1f2;
+
+  /* Promienie i cienie. */
+  --radius-przycisk: 0.375rem;
+  --radius-pole: 0.375rem;
+  --radius-karta: 0.625rem;
+  --shadow-karta: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 1px 3px 0 rgb(0 0 0 / 0.08);
+  --shadow-wyskakujace: 0 10px 24px -4px rgb(0 0 0 / 0.22), 0 4px 8px -2px rgb(0 0 0 / 0.12);
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Motyw ciemny wg systemu (chyba że użytkownik wybrał jasny). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw='jasny']) {
+    color-scheme: dark;
+    --color-tlo: #0c0a09;
+    --color-powierzchnia: #1c1917;
+    --color-powierzchnia-2: #292524;
+    --color-tekst: #fafaf9;
+    --color-tekst-slaby: #a8a29e;
+    --color-obramowanie: #292524;
+    --color-obramowanie-mocne: #57534e;
+    --color-akcent: #34d399;
+    --color-akcent-hover: #6ee7b7;
+    --color-akcent-tekst: #022c22;
+    --color-akcent-tlo: #064e3b;
+    --color-fokus: #93c5fd;
+    --color-sukces: #4ade80;
+    --color-sukces-tlo: #052e16;
+    --color-sukces-obw: #166534;
+    --color-ostrzezenie: #fcd34d;
+    --color-ostrzezenie-tlo: #451a03;
+    --color-ostrzezenie-obw: #92400e;
+    --color-blad: #fca5a5;
+    --color-blad-tlo: #450a0a;
+    --color-blad-obw: #7f1d1d;
+    --color-info: #7dd3fc;
+    --color-info-tlo: #082f49;
+    --color-info-obw: #075985;
+    --color-zaznaczenie: #e879f9;
+    --color-zaznaczenie-tlo: #4a044e;
+    --color-zaznaczenie-obw: #86198f;
+    --color-wymiar: #fb7185;
+    --color-wymiar-tlo: #4c0519;
+  }
+}
+
+/* Motyw ciemny wybrany ręcznie. */
+:root[data-motyw='ciemny'] {
+  color-scheme: dark;
+  --color-tlo: #0c0a09;
+  --color-powierzchnia: #1c1917;
+  --color-powierzchnia-2: #292524;
+  --color-tekst: #fafaf9;
+  --color-tekst-slaby: #a8a29e;
+  --color-obramowanie: #292524;
+  --color-obramowanie-mocne: #57534e;
+  --color-akcent: #34d399;
+  --color-akcent-hover: #6ee7b7;
+  --color-akcent-tekst: #022c22;
+  --color-akcent-tlo: #064e3b;
+  --color-fokus: #93c5fd;
+  --color-sukces: #4ade80;
+  --color-sukces-tlo: #052e16;
+  --color-sukces-obw: #166534;
+  --color-ostrzezenie: #fcd34d;
+  --color-ostrzezenie-tlo: #451a03;
+  --color-ostrzezenie-obw: #92400e;
+  --color-blad: #fca5a5;
+  --color-blad-tlo: #450a0a;
+  --color-blad-obw: #7f1d1d;
+  --color-info: #7dd3fc;
+  --color-info-tlo: #082f49;
+  --color-info-obw: #075985;
+  --color-zaznaczenie: #e879f9;
+  --color-zaznaczenie-tlo: #4a044e;
+  --color-zaznaczenie-obw: #86198f;
+  --color-wymiar: #fb7185;
+  --color-wymiar-tlo: #4c0519;
 }
 
 html,
@@ -10,7 +165,113 @@ body,
   height: 100%;
 }
 
+@layer base {
+  body {
+    background-color: var(--color-tlo);
+    color: var(--color-tekst);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Jednolity, widoczny fokus klawiatury (przyciski mają własny pierścień — patrz Przycisk). */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-fokus);
+    outline-offset: 2px;
+  }
+
+  /* Pola formularzy na powierzchni motywu (Tailwind zeruje tło i kolor pól). */
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+  select,
+  textarea {
+    background-color: var(--color-powierzchnia);
+    color: var(--color-tekst);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: var(--color-akcent);
+  }
+
+  ::placeholder {
+    color: var(--color-tekst-slaby);
+    opacity: 0.8;
+  }
+
+  /* Cyfry tabelaryczne w polach liczbowych (wymiary wyrównują się w kolumnach). */
+  input[inputmode='decimal'],
+  input[type='number'] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Klasy komponentów (warstwa components: klasy narzędziowe w kodzie zawsze je przesłaniają).
+ * Zdefiniowane tu, a nie w tablicach klas w JS — krótsze JS startowy (budżet 520 kB).
+ */
+@layer components {
+  /* Przycisk: baza, warianty i rozmiary — patrz src/ui/Przycisk.tsx. */
+  .przycisk {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-przycisk border text-sm transition-colors select-none focus-visible:ring-2 focus-visible:ring-fokus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .przycisk-drugorzedny {
+    @apply border-obramowanie-mocne bg-powierzchnia text-tekst enabled:hover:bg-powierzchnia-2 enabled:active:bg-obramowanie aria-pressed:border-akcent aria-pressed:bg-akcent aria-pressed:text-akcent-tekst aria-pressed:enabled:hover:bg-akcent-hover aria-pressed:enabled:active:bg-akcent-hover;
+  }
+  .przycisk-podstawowy {
+    @apply border-akcent bg-akcent font-medium text-akcent-tekst enabled:hover:border-akcent-hover enabled:hover:bg-akcent-hover enabled:active:brightness-95;
+  }
+  .przycisk-niebezpieczny {
+    @apply border-blad bg-blad font-medium text-powierzchnia enabled:hover:opacity-90 enabled:active:opacity-80;
+  }
+  .przycisk-ikonowy {
+    @apply border-transparent bg-transparent text-tekst-slaby enabled:hover:bg-powierzchnia-2 enabled:hover:text-tekst enabled:active:bg-obramowanie aria-pressed:bg-akcent-tlo aria-pressed:text-akcent;
+  }
+  .przycisk-m {
+    @apply px-3 py-1.5;
+  }
+  .przycisk-s {
+    @apply px-2 py-1;
+  }
+  .przycisk-xs {
+    @apply px-2 py-0.5 text-xs;
+  }
+  .przycisk-pasek {
+    @apply p-2.5 sm:px-3 sm:py-1.5;
+  }
+  /* Sama ikona: odstępy kwadratowe niezależnie od rozmiaru tekstu. */
+  .przycisk-ikonowy.przycisk-m {
+    @apply p-2;
+  }
+  .przycisk-ikonowy.przycisk-s {
+    @apply p-1.5;
+  }
+  .przycisk-ikonowy.przycisk-xs {
+    @apply p-1;
+  }
+  .przycisk-ikonowy.przycisk-pasek {
+    @apply p-2.5;
+  }
+
+  /* Grupa segmentów (widok 2D/3D, motyw): wspólna ramka, linie między segmentami. */
+  .segmenty {
+    @apply flex overflow-hidden rounded-przycisk border border-obramowanie-mocne bg-powierzchnia;
+  }
+  .segment {
+    @apply border-obramowanie-mocne text-sm text-tekst transition-colors not-first:border-l hover:bg-powierzchnia-2 aria-pressed:bg-akcent aria-pressed:text-akcent-tekst aria-pressed:hover:bg-akcent-hover focus-visible:ring-2 focus-visible:ring-fokus focus-visible:outline-none focus-visible:ring-inset;
+  }
+}
+
 /* Obwódka tekstu na rysunku (biała „aureola” pod literami). */
 @utility paint-order-stroke {
   paint-order: stroke;
+}
+
+/*
+ * Rzut 2D i scena 3D mają własną, jasną paletę (białe tła, ciemne napisy z klas Tailwinda w
+ * widok2d/ i scena3d/) — w motywie ciemnym zostają jasnymi „arkuszami”. Tekst dziedziczony przez
+ * ich przyciski i pola nie może być jasny, bo zniknąłby na białym tle; `color-scheme: light`
+ * zostawia też jasne pola formularzy. Do przejścia na tokeny w osobnym zadaniu.
+ */
+@utility arkusz-jasny {
+  color-scheme: light;
+  color: #1c1917;
 }

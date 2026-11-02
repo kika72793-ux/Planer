@@ -54,7 +54,7 @@ export function SekcjaProcedury({ obiekt }: { obiekt: Obiekt }) {
   return (
     <section
       aria-labelledby={`${id}-naglowek`}
-      className="mt-3 border-t border-stone-200 pt-3 text-sm"
+      className="mt-3 border-t border-obramowanie pt-3 text-sm"
       data-testid="procedura-obiektu"
     >
       <h3 id={`${id}-naglowek`} className="mb-1 font-semibold">
@@ -72,12 +72,12 @@ export function SekcjaProcedury({ obiekt }: { obiekt: Obiekt }) {
         )}
       </p>
       {p.podstawa && (
-        <details className="text-xs text-stone-600">
+        <details className="text-xs text-tekst-slaby">
           <summary>Cytat</summary>
           <blockquote>{p.podstawa.cytat}</blockquote>
         </details>
       )}
-      <p className="text-xs text-stone-500" data-testid="wersja-procedur">
+      <p className="text-xs text-tekst-slaby" data-testid="wersja-procedur">
         {opisZestawu(kreator)}
       </p>
       <label htmlFor={id} className="mt-2 block">
@@ -85,7 +85,7 @@ export function SekcjaProcedury({ obiekt }: { obiekt: Obiekt }) {
       </label>
       <select
         id={id}
-        className="rounded border border-stone-300 bg-white px-2 py-1"
+        className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
         value={wybrana}
         onChange={(e) => {
           const v = e.target.value;
@@ -104,7 +104,7 @@ export function SekcjaProcedury({ obiekt }: { obiekt: Obiekt }) {
         <option value="permit">pozwolenie na budowę</option>
       </select>
       {p.ostrzezenia.length > 0 && (
-        <ul className="mt-2 text-amber-800" data-testid="ostrzezenia-procedury">
+        <ul className="mt-2 text-ostrzezenie" data-testid="ostrzezenia-procedury">
           {p.ostrzezenia.map((o) => (
             <li key={o}>⚠ Ostrzeżenie: {OSTRZEZENIE[o]}</li>
           ))}
@@ -131,7 +131,7 @@ export function PanelListyKontrolnej({ obiekty }: { obiekty: readonly Obiekt[] }
   return (
     <section
       aria-labelledby={idNaglowka}
-      className="rounded border border-stone-200 bg-white p-4"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
       data-testid="lista-kontrolna"
     >
       <h2 id={idNaglowka} className="mb-2 font-semibold">
@@ -167,11 +167,11 @@ export function PanelListyKontrolnej({ obiekty }: { obiekty: readonly Obiekt[] }
         ))}
       </ul>
       {bezWyboru.length > 0 && (
-        <p className="mt-2 text-sm text-amber-800" data-testid="bez-procedury">
+        <p className="mt-2 text-sm text-ostrzezenie" data-testid="bez-procedury">
           ⚠ Obiekty bez wybranej procedury: {bezWyboru.map((o) => nazwa(o.obiektId)).join(', ')}
         </p>
       )}
-      <p className="mt-1 text-xs text-stone-500">{opisZestawu(kreator)}</p>
+      <p className="mt-1 text-xs text-tekst-slaby">{opisZestawu(kreator)}</p>
     </section>
   );
 }

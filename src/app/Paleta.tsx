@@ -9,6 +9,7 @@ import {
 } from '@/projekt/obiekty';
 import { formatujM, formatujPojemnosc } from '@/wspolne/jednostki';
 import { TYP_PRZECIAGANIA } from '@/widok2d/Rzut';
+import { klasyPrzycisku, Przycisk } from '@/ui/Przycisk';
 
 /** Typowe wymiary do opisu w palecie: „3,00 × 6,00 m”, „ø 1,00 m”, „10,00 m”. */
 function opisWymiarow(typ: TypObiektu): string {
@@ -27,7 +28,10 @@ function opisWymiarow(typ: TypObiektu): string {
  */
 export function Paleta({ naDodaj }: { naDodaj: (typ: TypObiektu) => void }) {
   return (
-    <section aria-label="Paleta obiektów" className="rounded border border-stone-200 bg-white p-4">
+    <section
+      aria-label="Paleta obiektów"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
+    >
       <h2 className="mb-2 font-semibold">Dodaj obiekt</h2>
       <ul className="grid grid-cols-2 gap-1.5">
         {TYPY_OBIEKTOW.map((typ) => (
@@ -36,7 +40,7 @@ export function Paleta({ naDodaj }: { naDodaj: (typ: TypObiektu) => void }) {
               type="button"
               draggable
               data-typ={typ}
-              className="flex w-full flex-col items-start rounded border border-stone-300 px-2 py-1 text-left text-sm hover:bg-stone-100"
+              className={`${klasyPrzycisku('drugorzedny', 's')} w-full flex-col items-start text-left`}
               onClick={() => naDodaj(typ)}
               onDragStart={(e) => {
                 e.dataTransfer.setData(TYP_PRZECIAGANIA, typ);
@@ -47,7 +51,7 @@ export function Paleta({ naDodaj }: { naDodaj: (typ: TypObiektu) => void }) {
                 <span className="sr-only">Dodaj: </span>
                 {NAZWA_TYPU[typ]}
               </span>
-              <span className="text-xs text-stone-500">{opisWymiarow(typ)}</span>
+              <span className="text-xs text-tekst-slaby">{opisWymiarow(typ)}</span>
             </button>
           </li>
         ))}
@@ -93,25 +97,21 @@ export function PomocSkrotow({ id, naZamknij }: { id: string; naZamknij: () => v
     <section
       id={id}
       aria-label="Skróty klawiaturowe"
-      className="rounded border border-sky-200 bg-sky-50 p-4"
+      className="rounded-karta border border-info-obw bg-info-tlo p-4"
     >
       <div className="mb-2 flex items-center justify-between">
         <h2 ref={naglowek} tabIndex={-1} className="font-semibold outline-none">
           Skróty klawiaturowe
         </h2>
-        <button
-          type="button"
-          className="rounded border border-sky-300 bg-white px-2 py-1 text-sm"
-          onClick={naZamknij}
-        >
+        <Przycisk rozmiar="s" onClick={naZamknij}>
           Zamknij
-        </button>
+        </Przycisk>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         {SKROTY.map(([klawisze, opis]) => (
           <div key={klawisze} className="contents">
             <dt>
-              <kbd className="rounded border border-sky-300 bg-white px-1 font-mono text-xs">
+              <kbd className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-1 font-mono text-xs">
                 {klawisze}
               </kbd>
             </dt>

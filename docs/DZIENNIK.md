@@ -1789,3 +1789,20 @@ etapy 10, 11, 12, 18, 20 — tabela w planie.
 - (4) Progi pokrycia `perFile` 95/95/90/95 dla nowych czystych modułów sceny; dopisane testy.
 - Pełne: weryfikuj (1820) + e2e 557 zielonych, 0 niestabilnych. **Etap 9 część a–d zamknięta**;
   E9-09 czeka na domeny; dalej E9-11.
+
+## 2026-11-02 — E9-11a System wyglądu interfejsu
+
+- Tokeny semantyczne w `@theme` (`src/app/style.css`): tło, powierzchnie, tekst, obramowanie, akcent
+  (emerald 700 / 400 w ciemnym), stany, fokus, promienie, cienie; tryb ciemny wg systemu +
+  `html[data-motyw]`; przełącznik Jasny/Ciemny/Systemowy (`PrzelacznikMotywu.tsx`, `motyw.ts`,
+  `localStorage` `planer-dzialki-motyw`, skrypt w `index.html` przed pierwszym malowaniem).
+- Krój Inter (latin + latin-ext, woff2), cyfry tabelaryczne w polach liczb. `src/ui/Przycisk.tsx`
+  (4 warianty), klasy `stone/sky/…` zamienione na tokeny w `src/app` i `src/ui`.
+- **Odstępstwo:** ikony jako 10 znaczników SVG z Lucide w `src/ui/Ikona.tsx` (test zgodności
+  z oryginałem) zamiast runtime `lucide-react` (+10 kB > zapas budżetu). Na < 640 px pasek pokazuje same
+  ikony (nazwy dostępne bez zmian, `sr-only`); telefon: pasek 3 → 2 wiersze (+~40 px rzutu).
+- Testy: kontrast WCAG AA obu motywów (68 przypadków), `motyw`, `Przycisk`, `Ikona`, e2e `motyw.spec.ts`.
+  Pełne e2e: 567 zielonych, 1 niestabilny (`wydajnosc:784`, CPU ×6 — pada też na bazie przy obciążeniu).
+- **Uwaga — budżet JS startowego: 517,2 kB / 520 kB.** Zanim dołożymy cokolwiek do startu 2D, trzeba
+  odchudzić start (E9-11b: leniwe panele/dialogi). Rzut 2D i scena 3D w ciemnym motywie zostają jasnymi
+  „arkuszami” — przejście na tokeny w E9-11b.

@@ -117,7 +117,7 @@ export function Rozdzielacz({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-stone-300 group-hover:w-0.5 group-hover:bg-stone-500 group-focus-visible:w-1 group-focus-visible:bg-sky-600"
+        className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-obramowanie-mocne group-hover:w-0.5 group-hover:bg-tekst-slaby group-focus-visible:w-1 group-focus-visible:bg-fokus"
       />
     </div>
   );

@@ -6,10 +6,10 @@ import { komunikatWyniku, NAZWA_STATUSU } from '@/widok2d/zgodnosc';
 
 const IKONA = { spelnia: '✓', 'nie-spelnia': '✗', 'wymaga-sprawdzenia': '?', 'brak-danych': '–' };
 const KOLOR = {
-  spelnia: 'text-green-800',
-  'nie-spelnia': 'text-red-700',
-  'wymaga-sprawdzenia': 'text-orange-700',
-  'brak-danych': 'text-stone-600',
+  spelnia: 'text-sukces',
+  'nie-spelnia': 'text-blad',
+  'wymaga-sprawdzenia': 'text-ostrzezenie',
+  'brak-danych': 'text-tekst-slaby',
 };
 
 export const ZASTRZEZENIE =
@@ -42,11 +42,11 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
     <section
       aria-label="Zgodność z przepisami"
       data-testid="panel-zgodnosci"
-      className="rounded border border-stone-200 bg-white p-4"
+      className="rounded-karta border border-obramowanie bg-powierzchnia p-4 shadow-karta"
     >
       <h2 className="mb-2 font-semibold">Zgodność z przepisami</h2>
       {ocena.liczbaRegul === 0 ? (
-        <p className="text-sm font-medium text-orange-800" data-testid="zestaw-niekompletny">
+        <p className="text-sm font-medium text-ostrzezenie" data-testid="zestaw-niekompletny">
           Zestaw przepisów niekompletny — brak reguł do sprawdzenia. Brak komunikatów nie oznacza
           zgodności.
         </p>
@@ -58,7 +58,7 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
               : `Niespełnione: ${nieSpelnia}, do sprawdzenia: ${sprawdzic}, bez danych: ${brakDanych}.`}
           </p>
           {!zestaw.kompletny && (
-            <p className="mt-1 text-xs text-orange-800">
+            <p className="mt-1 text-xs text-ostrzezenie">
               Zestaw przepisów niekompletny lub niezweryfikowany — wynik może pomijać reguły.
             </p>
           )}
@@ -74,15 +74,15 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
                   {NAZWA_STATUSU[w.status]}:
                 </span>{' '}
                 {komunikatWyniku(w)}
-                <details className="text-xs text-stone-600">
+                <details className="text-xs text-tekst-slaby">
                   <summary className="cursor-pointer">Cytat z przepisu</summary>
-                  <blockquote className="mt-1 border-l-2 border-stone-300 pl-2">
+                  <blockquote className="mt-1 border-l-2 border-obramowanie-mocne pl-2">
                     {w.podstawa.cytat}
                   </blockquote>
                 </details>
                 <button
                   type="button"
-                  className="mt-1 text-xs text-stone-700 underline"
+                  className="mt-1 text-xs text-tekst-slaby underline"
                   aria-label={`Zgłoś błąd w przepisie: ${w.regulaId}`}
                   onClick={() => ustawZgloszenie({ regulaId: w.regulaId })}
                 >
@@ -93,11 +93,11 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
           </ul>
         </>
       )}
-      <p className="mt-2 text-xs text-stone-600" data-testid="wersja-zestawu">
+      <p className="mt-2 text-xs text-tekst-slaby" data-testid="wersja-zestawu">
         Zestaw {zestaw.id}, wersja {zestaw.wersja} · stan prawny na{' '}
         {zestaw.stanPrawnyNa ?? 'brak danych'}
       </p>
-      <p className="mt-1 text-xs font-medium text-stone-700" data-testid="zastrzezenie">
+      <p className="mt-1 text-xs font-medium text-tekst-slaby" data-testid="zastrzezenie">
         {ZASTRZEZENIE}
       </p>
       {zgloszenie ? (
@@ -110,7 +110,7 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
       ) : (
         <button
           type="button"
-          className="mt-2 text-xs text-stone-700 underline"
+          className="mt-2 text-xs text-tekst-slaby underline"
           onClick={() => ustawZgloszenie({})}
         >
           Zgłoś błąd w przepisie
