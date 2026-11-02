@@ -6,6 +6,8 @@ import {
   dprPoziomu,
   blokadaPowrotuMs,
   efektyPoziomu,
+  cienieOgraniczone,
+  kaskadyPoziomu,
   nastepnyPoziom,
   NAJNIZSZY_POZIOM,
   opisGpu,
@@ -17,9 +19,12 @@ import {
   POZIOMY_JAKOSCI,
   profilJakosci,
   PROGI_ADAPTACJI,
+  PROMIEN_MIEKKI,
+  promienCieniPoziomu,
   rzucaCien,
   statystykiAdaptacji,
   type StatystykiAdaptacji,
+  trybCieni,
   wymuszenieEfektow,
 } from '@/scena3d/jakosc';
 import { PomiarKlatek } from '@/scena3d/pomiar';
@@ -53,6 +58,56 @@ describe('poziomy jakości', () => {
     for (const p of [1, 2, 3]) expect(TYPY.filter((t) => rzucaCien(t, p))).toEqual(budynki);
     expect(budynki).toHaveLength(5);
     expect(TYPY.some((t) => rzucaCien(t, 4))).toBe(false);
+  });
+});
+
+describe('cienie kaskadowe i miękkie krawędzie (E9-03c)', () => {
+  it('tabela: kaskady 3, 2, 1, 1, 1; miękkie krawędzie tylko na poziomach 0–2', () => {
+    expect(POZIOMY_JAKOSCI.map((p) => [p.kaskady, p.miekkie])).toEqual([
+      [3, true],
+      [2, true],
+      [1, true],
+      [1, false],
+      [1, false],
+    ]);
+  });
+  it('każdy niższy poziom ma nie więcej kaskad i nie bardziej miękkie cienie (adaptacja w dół tylko je zdejmuje)', () => {
+    for (let p = 1; p <= NAJNIZSZY_POZIOM; p++) {
+      expect(poziomJakosci(p).kaskady, `kaskady na poziomie ${p}`).toBeLessThanOrEqual(
+        poziomJakosci(p - 1).kaskady,
+      );
+      expect(Number(poziomJakosci(p).miekkie), `miękkie na poziomie ${p}`).toBeLessThanOrEqual(
+        Number(poziomJakosci(p - 1).miekkie),
+      );
+    }
+  });
+  it('kaskadyPoziomu: komputer 3 / 2 / 1 / 1, poziom bez cieni 0', () => {
+    expect([0, 1, 2, 3, 4].map((p) => kaskadyPoziomu(p, false))).toEqual([3, 2, 1, 1, 0]);
+  });
+  it('urządzenie ograniczone ma pojedynczą mapę (tam, gdzie są cienie)', () => {
+    expect([0, 1, 2, 3, 4].map((p) => kaskadyPoziomu(p, true))).toEqual([1, 1, 1, 1, 0]);
+  });
+  it('ograniczone: renderowanie programowe w trybie Auto; wybór ręczny znosi ograniczenie; telefon nie jest ograniczony', () => {
+    expect(cienieOgraniczone({ programowy: true, reczny: false })).toBe(true);
+    expect(cienieOgraniczone({ programowy: true, reczny: true })).toBe(false);
+    expect(cienieOgraniczone({ programowy: false, reczny: false })).toBe(false);
+    expect(cienieOgraniczone({ programowy: false, reczny: true })).toBe(false);
+    // Telefon i tablet w trybie Auto: jedna mapa (ADR-038); wybór ręczny znosi ograniczenie.
+    expect(cienieOgraniczone({ programowy: false, reczny: false, dotyk: true })).toBe(true);
+    expect(cienieOgraniczone({ programowy: false, reczny: true, dotyk: true })).toBe(false);
+  });
+  it('trybCieni: 0 → brak, 1 → pojedyncza, 2–3 → kaskadowe', () => {
+    expect([0, 1, 2, 3].map(trybCieni)).toEqual(['brak', 'pojedyncza', 'kaskadowe', 'kaskadowe']);
+  });
+  it('promień PCF: poziomy 0–2 miękkie (≥ 3 także na telefonie), 3–4 jak z profilu', () => {
+    const telefon = profilJakosci(true);
+    const komputer = profilJakosci(false);
+    expect(PROMIEN_MIEKKI).toBe(3);
+    expect([0, 1, 2, 3, 4].map((p) => promienCieniPoziomu(p, telefon))).toEqual([3, 3, 3, 1, 1]);
+    expect([0, 1, 2, 3, 4].map((p) => promienCieniPoziomu(p, komputer))).toEqual([3, 3, 3, 3, 3]);
+  });
+  it('profil większy niż próg miękkości zostaje (miękkość to dolna granica)', () => {
+    expect(promienCieniPoziomu(0, { poziomStartowy: 0, promienCieni: 5 })).toBe(5);
   });
 });
 

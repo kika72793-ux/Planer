@@ -31,6 +31,14 @@ export interface PoziomJakosci {
    * w łańcuchu efektów (bufor sceny bez MSAA).
    */
   aa: Antyaliasing;
+  /**
+   * Cienie kaskadowe (E9-03c): łączna liczba kaskad — 1 to pojedyncza mapa całej działki, 2 i 3
+   * dokładają okna bliskie wokół kamery (ostre blisko, szersze daleko). Bez cieni
+   * (`rozmiarCieni: null`) pole nic nie znaczy; na urządzeniu ograniczonym patrz `kaskadyPoziomu`.
+   */
+  kaskady: 1 | 2 | 3;
+  /** Miękkie krawędzie cieni (E9-03c): promień filtru PCF nie mniejszy niż `PROMIEN_MIEKKI`. */
+  miekkie: boolean;
 }
 
 export type Okluzja = 'brak' | 'polowa' | 'pelna';
@@ -47,6 +55,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'pelna',
     bloom: true,
     aa: 'smaa',
+    kaskady: 3,
+    miekkie: true,
   },
   {
     dprMaks: 1.5,
@@ -58,6 +68,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'polowa',
     bloom: false,
     aa: 'fxaa',
+    kaskady: 2,
+    miekkie: true,
   },
   {
     dprMaks: 1.25,
@@ -69,6 +81,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'brak',
     bloom: false,
     aa: 'msaa',
+    kaskady: 1,
+    miekkie: true,
   },
   {
     dprMaks: 1,
@@ -80,6 +94,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'brak',
     bloom: false,
     aa: 'msaa',
+    kaskady: 1,
+    miekkie: false,
   },
   {
     dprMaks: 1,
@@ -91,6 +107,8 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     ao: 'brak',
     bloom: false,
     aa: 'msaa',
+    kaskady: 1,
+    miekkie: false,
   },
 ];
 
@@ -105,6 +123,48 @@ export interface ProfilJakosci {
 /** Profil startowy (ADR-021, ADR-025): telefon (wskaźnik dotykowy) — poziom 1, komputer — 0. */
 export function profilJakosci(dotyk: boolean): ProfilJakosci {
   return dotyk ? { poziomStartowy: 1, promienCieni: 1 } : { poziomStartowy: 0, promienCieni: 3 };
+}
+
+/** Najmniejszy promień filtru PCF (teksele) na poziomach z miękkimi krawędziami (E9-03c). */
+export const PROMIEN_MIEKKI = 3;
+
+/**
+ * Promień filtru PCF poziomu: poziomy z miękkimi krawędziami (0–2) mają co najmniej `PROMIEN_MIEKKI`
+ * (telefon z profilu miałby 1), pozostałe — wartość z profilu urządzenia, jak dotąd.
+ */
+export function promienCieniPoziomu(numer: number, profil: ProfilJakosci): number {
+  return poziomJakosci(numer).miekkie
+    ? Math.max(profil.promienCieni, PROMIEN_MIEKKI)
+    : profil.promienCieni;
+}
+
+/** Tryb cieni w scenie: kaskady wokół kamery, jedna mapa działki albo brak cieni. */
+export type TrybCieni = 'kaskadowe' | 'pojedyncza' | 'brak';
+
+/**
+ * Czy urządzenie jest „ograniczone” dla kaskad cieni: renderowanie programowe (SwiftShader, llvmpipe —
+ * m.in. e2e) w trybie Auto dostaje pojedynczą mapę, bo każde przeliczenie okien to kolejne przebiegi
+ * cieni liczone na CPU. Poziom wybrany ręcznie (`reczny`, E9-03b) znosi ograniczenie — jak przy
+ * łańcuchu efektów. Telefon i tablet (`dotyk`) w trybie Auto też mają jedną mapę (ADR-038).
+ */
+export function cienieOgraniczone(wejscie: {
+  programowy: boolean;
+  reczny: boolean;
+  dotyk?: boolean;
+}): boolean {
+  return (wejscie.programowy || wejscie.dotyk === true) && !wejscie.reczny;
+}
+
+/** Liczba kaskad cieni faktycznie używana na poziomie: 0 — bez cieni, 1 — pojedyncza, 2–3 — kaskadowe. */
+export function kaskadyPoziomu(numer: number, ograniczone: boolean): number {
+  const { rozmiarCieni, kaskady } = poziomJakosci(numer);
+  if (rozmiarCieni === null) return 0;
+  return ograniczone ? 1 : kaskady;
+}
+
+/** Tryb cieni dla liczby kaskad z `kaskadyPoziomu`. */
+export function trybCieni(kaskady: number): TrybCieni {
+  return kaskady <= 0 ? 'brak' : kaskady === 1 ? 'pojedyncza' : 'kaskadowe';
 }
 
 /** Poziom z zakresu tabeli (numer spoza zakresu albo ułamek → najbliższy dozwolony). */

@@ -114,7 +114,8 @@ według procedury z ADR-025; do tego czasu zadanie ma status 🟡.
   montowane. Słupki ogrodzeń i słupy wiat zostają w siatce obiektu.
 - **Cienie statyczne** (`Swiatla.tsx`): `autoUpdate = false`, `needsUpdate` po montażu, zmianie
   `projekt.objects` / `site`, poziomu i `webglcontextrestored`; `PCFShadowMap`
-  (`shadows="percentage"`), `shadow.radius` z profilu (komputer 3, telefon 1). Zmiana rozmiaru
+  (`shadows="percentage"`), `shadow.radius` z `promienCieniPoziomu` (poziomy 0–2 co najmniej 3, 3–4 z
+  profilu: komputer 3, telefon 1; patrz „Cienie kaskadowe”). Zmiana rozmiaru
   mapy: `map.dispose()`, `map = null`. Na poziomie 4 bez cieni (`castShadow` światła wył.,
   `needsUpdate` nie jest ustawiane, `shadow.map` zwolniona); `cienieWKlatce` (`cienie.ts`) wymaga
   światła z `castShadow`.
@@ -325,6 +326,48 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   (nie zmienia trybu, więc nie włącza łańcucha). Test: `tests/e2e/jakosc.spec.ts`.
 - **Zrzuty** `scena3d-zrzuty` (telefon: `demo-orbita`, `modele-3d-orbita`) odświeżone po obejrzeniu: różnica to wyłącznie
   nowy przycisk w górnym rzędzie i węższe wypełnienie przycisków na telefonie.
+
+## Cienie kaskadowe i miękkie krawędzie (E9-03, część c)
+
+Cel: ostre cienie blisko kamery (spacer), szersze daleko — bez regresu orbity i bez pętli klatek.
+
+- **Tabela** (`PoziomJakosci.kaskady | miekkie`): 0 — 3 kaskady, 1 — 2, 2–4 — jedna mapa działki (4 bez
+  cieni); krawędzie miękkie na 0–2 (`promienCieniPoziomu`: promień PCF ≥ `PROMIEN_MIEKKI` = 3 także na telefonie,
+  na 3–4 z profilu jak dotąd). `kaskadyPoziomu(poziom, ograniczone)` zwraca liczbę faktycznie używaną (0 — bez
+  cieni). **Ograniczone** (`cienieOgraniczone`): renderowanie programowe w trybie Auto (SwiftShader — e2e) dostaje
+  jedną mapę, jak łańcuch efektów; ręczny wybór poziomu w przełączniku jakości (E9-03b) znosi to. Telefon z GPU
+  kaskady dostaje (poziom startowy 1 = 2 kaskady); koszt pilnuje adaptacja (spadek na 2 = jedna mapa).
+- **Kaskada daleka** = dotychczasowa statyczna mapa całej działki (`light.shadow`, odświeżana jak dotąd).
+  **Kaskady bliskie** (`kaskady.ts` czysty, `grafika/kaskady.ts` węzeł TSL `WezelKaskad`): do dwóch mniejszych
+  okien ortograficznych wokół ogniska widoku (pieszy w spacerze, cel w orbicie), każde z własną mapą tego samego
+  boku — okno ma połowę boku 0,4R/0,15R (3 kaskady; z ograniczeniem 10–30 m i 4–9 m) albo 0,3R (2 kaskady; 6–14 m),
+  R = promień mapy dalekiej, a okno szersze niż 0,8R jest pomijane. Przy działce 20 × 48 m (R ≈ 36 m): teksel
+  mapy dalekiej 3,5 cm, pośredniej 1,4 cm, bliskiej 0,5 cm (poziom 0). Bias i `normalBias` skalują się z oknem.
+- **Węzeł** (`WezelKaskad extends ShadowBaseNode`, ustawiany jako `light.shadow.shadowNode`): wynik = cień daleki
+  zmieszany (`mix`) z bliskimi wg współrzędnych w oknie (pas 12% przy krawędzi okna → płynne przejście);
+  okna wyłączone mają wagę 0 i `If` je pomija. Zmiana trybu kaskadowe ↔ jedna mapa zmienia `key` światła
+  (shader materiałów zależy od id światła — przebudowa raz); 0 ↔ 1 (3 ↔ 2 kaskady) bez przebudowy.
+- **Przeliczanie** (`Swiatla.tsx`, `useFrame` z priorytetem −0,5 — po `OrbitControls`, przed resztą; ujemny
+  priorytet nie zabiera rysowania R3F): okno ma środek przyciągnięty do siatki tekseli (treść mapy nie „pływa”) i
+  zamawia przebieg (`shadow.needsUpdate`) tylko gdy ognisko odsunie się o ¼ połowy boku okna, przy włączeniu okna,
+  zmianie słońca / projektu / poziomu / rozmiaru mapy. Okna nie zależą od kierunku patrzenia, więc obrót kamery
+  niczego nie przelicza. Pętli klatek nie ma: przeliczenie dzieje się w klatce, która i tak powstała (ruch).
+  W orbicie okno działa dopiero przy zbliżeniu (odległość kamery od celu ≤ 2,5 połowy boku, wyłączenie > 3 —
+  histereza); w spacerze zawsze. Pomiar na SwiftShader (poziom 0 ręcznie): marsz 4 s z Shiftem = 21 klatek, z czego tylko 3 po starcie miały przebieg cieni.
+- **Dlaczego nie `CSMShadowNode`:** działa na WebGL2 i z rysowaniem na żądanie, ale dopasowuje kaskady do
+  ostrosłupa widzenia. Zmierzone w orbicie na demo 20 × 48 m (kamera 75 m od celu, 3 kaskady, `maxFar` 400):
+  okna 166–1018 m, teksel 8–50 cm wobec 3,5 cm dotychczasowej mapy całej działki — regres na zwartej działce;
+  dodatkowo `light.shadow.camera.far` trzeba mieć rzędu `maxFar`, a każdą zmianę kamery / proporcji ekranu
+  trzeba zgłaszać `updateFrustums()`. Przy ruchu kamery stały przebieg wszystkich kaskad w każdej klatce
+  łamałby też ADR-025 (spacer: tylko przebieg główny).
+- **Odczyt:** `opisCieni(scena)` (`cienie.ts`) czyta tryb ze światła; `stanCieni` liczy przebieg działającego okna
+  jako cienie w klatce (`wydajnosc.cienieWKlatce`). Hak e2e: `window.__scena.cienie = { tryb: 'kaskadowe' |
+'pojedyncza' | 'brak', kaskady, aktywne }`. Test: `tests/e2e/cienie.spec.ts`. Licznik `wywolaniaRysowania`
+  jak dotąd liczy rysowania z przebiegów cieni (budżet 2(U+R)+4 w `wydajnosc.spec.ts`; klatka z przebiegiem
+  okna bliskiego dokłada ok. 7–12 wywołań).
+- **Nie sprawdzone:** backend WebGPU (w środowisku jest tylko WebGL2/SwiftShader); `If` wokół próbkowania
+  cieni działa tak jak w `CSMShadowNode` z dodatków three, ale na GPU właściciel powinien obejrzeć spacer na
+  poziomach 0–1 (granice okien, pływanie krawędzi) i sprawdzić ≥ 60 kl./s (komputer) / ≥ 30 kl./s (telefon).
 
 ## Szybsze wejście w 3D (E9-12)
 

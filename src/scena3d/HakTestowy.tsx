@@ -4,7 +4,7 @@ import { Box3, Matrix4, Vector3, type InstancedMesh, type Mesh, type Object3D } 
 import type { Punkt } from '@/geometria/odcinki';
 import { MATERIAL_ZAZNACZONY } from './geometriaSceny';
 import { trojkatyKlatki, wywolaniaRysowania } from './grafika/renderer';
-import { cienieWKlatce as liczyCienie, stanCieni } from './cienie';
+import { cienieWKlatce as liczyCienie, opisCieni, stanCieni, type OpisCieni } from './cienie';
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
@@ -66,6 +66,11 @@ export interface HakScena {
   readonly wydajnosc: WydajnoscTestowa;
   /** Przełącznik jakości (E9-03b): wybrany tryb (`'auto'` albo poziom 0–4) i bieżący poziom. */
   readonly jakosc: { readonly tryb: TrybJakosci; readonly poziom: number };
+  /**
+   * Tryb cieni w scenie (E9-03c), odczytany ze światła: `kaskadowe` (2–3 kaskady), `pojedyncza`
+   * (jedna mapa działki) albo `brak`; `aktywne` — ile okien bliskich działa teraz.
+   */
+  readonly cienie: OpisCieni;
   /**
    * Jedyna zmiana stanu w haku (ADR-025): wymusza poziom jakości, żeby e2e deterministycznie
    * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
@@ -220,6 +225,9 @@ export function HakTestowy({
       },
       get jakosc() {
         return { tryb: dane.current.wybor, poziom: dane.current.poziom };
+      },
+      get cienie() {
+        return opisCieni(scena);
       },
       get rysowania() {
         return wywolaniaRysowania(dane.current.gl);

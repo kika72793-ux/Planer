@@ -13,7 +13,7 @@ import type { Projekt } from '@/projekt/schemat';
 import { AdaptacjaJakosci } from './AdaptacjaJakosci';
 import { Diagnostyka, SondaRenderera, StanRenderera } from './Diagnostyka';
 import { HakTestowy } from './HakTestowy';
-import { dprPoziomu, poziomJakosci, profilJakosci } from './jakosc';
+import { dprPoziomu, poziomJakosci, profilJakosci, promienCieniPoziomu } from './jakosc';
 import { Kamera, type UchwytKamery } from './Kamera';
 import { modelSceny } from './model';
 import { Modele } from './Modele';
@@ -375,7 +375,9 @@ export default function Scena3D({
             slonce={slonceSceny}
             swiatlo={swiatloSceny}
             poziom={poziom}
-            promienCieni={jakosc.promienCieni}
+            promienCieni={promienCieniPoziomu(poziom, jakosc)}
+            reczny={wybor !== 'auto'}
+            dotyk={dotyk}
             obiekty={projekt.objects}
             site={projekt.site}
           />
