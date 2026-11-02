@@ -22,9 +22,9 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   `border-obramowanie`, `bg-akcent`, `ring-fokus`, `rounded-karta`, `shadow-karta` …), motyw
   ciemny nadpisuje te same zmienne (media query systemu i `data-motyw="ciemny"`), klasy komponentów
   (`.przycisk*`, `.segment*`), krój Inter (tylko latin i latin-ext). W kodzie nie używamy surowej
-  palety Tailwinda (`stone-*`, `sky-*`) — tylko tokenów; wyjątek: rzut 2D i scena 3D (`widok2d`,
-  `scena3d`) mają własną jasną paletę i w motywie ciemnym zostają jasnymi „arkuszami”
-  (`arkusz-jasny`).
+  palety Tailwinda (`stone-*`, `sky-*`) — tylko tokenów; rzut 2D i nakładki sceny 3D też są na
+  tokenach (`--color-rzut-*` i wspólne, E9-11b), więc mają oba motywy; eksport PDF zostaje w kolorach
+  do druku.
 - `motyw.ts` — wybór `jasny | ciemny | systemowy` w `localStorage` (`planer-dzialki-motyw`),
   `data-motyw` na `<html>`; skrypt w `index.html` ustawia go przed pierwszym malowaniem.
   `PrzelacznikMotywu.tsx` — przełącznik w pasku. Kontrast tokenów (WCAG AA) pilnuje
