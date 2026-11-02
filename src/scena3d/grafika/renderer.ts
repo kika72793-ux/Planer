@@ -47,6 +47,14 @@ export function fabrykaRenderera(wymusWebGL: boolean) {
         rysowaniaSceny.set(renderer, (rysowaniaSceny.get(renderer) ?? 0) + 1);
       rysujObiekt(obiekt, info);
     };
+    // Trójkąty: też bez przebiegów pełnoekranowych (łańcuch efektów dokłada ich kilkanaście).
+    const info = renderer.info as unknown as {
+      update: (obiekt: { isQuadMesh?: boolean }, ...reszta: unknown[]) => void;
+    };
+    const aktualizujInfo = info.update.bind(info);
+    info.update = (obiekt, ...reszta) => {
+      if (obiekt.isQuadMesh !== true) aktualizujInfo(obiekt, ...reszta);
+    };
     const rysuj = renderer.render.bind(renderer);
     let glebokosc = 0;
     renderer.render = (...argumenty: Parameters<typeof rysuj>) => {

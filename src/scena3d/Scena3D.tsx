@@ -32,6 +32,7 @@ import { Swiatla } from './Swiatla';
 import { AZYMUT_SLONCA, slonce as obliczSlonce, WYSOKOSC_SLONCA } from './oswietlenie';
 import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
 import { Teren } from './Teren';
+import { Efekty, Tonowanie } from './grafika/Efekty';
 import { Niebo } from './grafika/Niebo';
 import { parametrySwiatla } from './grafika/niebo';
 import { polozenieDzialki, polozenieSloncaWarszawa } from './grafika/polozenieSlonca';
@@ -316,6 +317,7 @@ export default function Scena3D({
           onPointerMissed={naPudlo}
         >
           <ObslugaKontekstu naZmiane={ustawUtracony} />
+          <Tonowanie />
           <AdaptacjaJakosci
             poziom={poziom}
             start={jakosc.poziomStartowy}
@@ -340,6 +342,7 @@ export default function Scena3D({
             site={projekt.site}
           />
           <Powierzchnie poziom={poziom} />
+          <Efekty poziom={poziom} dotyk={dotyk} />
           <Teren teren={model.teren} />
           <Modele
             obiekty={projekt.objects}

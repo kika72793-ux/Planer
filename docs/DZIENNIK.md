@@ -17,7 +17,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 5 Eksport, publikacja | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                        |
 | 6–7                   | ⬜                                                                                                                     |
 | 8 Tryb osobisty       | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                         |
-| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ⬜ E9-03, E9-04, E9-10, E9-05, E9-07, E9-06                       |
+| 9 Grafika maksimum    | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · 🔵 E9-03 (a ✅) · ⬜ E9-12, E9-04, E9-10, E9-05, E9-07, E9-06     |
 | 10–20 Plan v2         | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                     |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -1715,3 +1715,17 @@ etapy 10, 11, 12, 18, 20 — tabela w planie.
   wrócą — skrócić koszt sceny w trybie e2e, nie wydłużać limitów.
 - E9-09 (tekstury zdjęciowe) czeka na odblokowanie domen `ambientcg.com`/`polyhaven.com` — idziemy
   dalej z E9-03.
+
+## 2026-11-02 — E9-03a Łańcuch efektów (GTAO, bloom, SMAA/FXAA, AgX)
+
+- `grafika/lancuch.ts` (osobny leniwy kawałek ~69 kB) + `Efekty.tsx`: `RenderPipeline` three 0.186 —
+  scena → GTAO → bloom → SMAA/FXAA → AgX (ekspozycja 1,2), podpięty `useFrame(…, 1)`, rysowanie na
+  żądanie zostaje; błąd łańcucha → rysowanie wprost. Poziom 0: AO pełne + bloom + SMAA; 1: AO ½ + FXAA;
+  2–4: wprost z MSAA. Telefon/tablet (`pointer: coarse`) i render programowy łańcucha nie dostają
+  (telefon bez SSAO wg ADR-025; SwiftShader ×2,8 wolniej); `?efekty=1|0` wymusza.
+- TRAA pominięte (drganie po ruchu kamery przy rysowaniu na żądanie). „GPU stall due to ReadPixels” —
+  artefakt Chrome w trybie programowym, nie nasz kod.
+- Nowy `tests/e2e/efekty.spec.ts` (łańcuch doczytany, kolejne klatki, brak błędów; `?efekty=0` bez łańcucha).
+- Pełne e2e: 510 zielonych, 1 niestabilny (`scena3d-zielen:157` telefon — „scena-3d widoczna” > 5 s).
+  Przyczyna: duży kawałek 3D i kompilacja shaderów węzłowych na SwiftShader. Nie wydłużamy limitów —
+  dopisano **E9-12 Szybsze wejście w 3D** (następne zadanie).

@@ -1,0 +1,131 @@
+import {
+  RenderPipeline,
+  type Camera,
+  type Node,
+  type Scene,
+  type WebGPURenderer,
+} from 'three/webgpu';
+import { convertToTexture, mix, pass, renderOutput, screenSize, vec2, vec4 } from 'three/tsl';
+import GTAONode from 'three/addons/tsl/display/GTAONode.js';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { depthAwareBlur } from 'three/addons/tsl/display/depthAwareBlur.js';
+import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
+import { smaa } from 'three/addons/tsl/display/SMAANode.js';
+import type { EfektyPoziomu } from '@/scena3d/jakosc';
+
+/**
+ * Łańcuch postprocessingu (E9-03, ADR-038): scena → GTAO → bloom → antyaliasing → tone mapping
+ * (AgX) i konwersja do sRGB. Ładowany dynamicznie z `Efekty.tsx` (osobny kawałek JS, którego
+ * telefon nie pobiera); importuje dodatki `three/addons/tsl/display`.
+ *
+ * Scena rysuje się do bufora **raz** (bez MSAA — antyaliasing robi FXAA/SMAA); GTAO czyta jej
+ * bufor głębi (normalne z głębi, bez MRT), więc liczba wywołań rysowania obiektów jest taka sama
+ * jak przy rysowaniu wprost. Przebiegi pełnoekranowe to `QuadMesh` — `renderer.ts` ich nie liczy.
+ *
+ * TRAA (antyaliasing czasowy) pominięty: wymaga kolejnych klatek z drganiem kamery i wektorów
+ * ruchu, a scena rysuje się tylko na żądanie (`frameloop="demand"`) — po ruchu kamery wyszłaby
+ * jedna klatka z niedoprowadzonym do zbieżności drganiem krawędzi.
+ */
+
+/** Okluzja otoczenia: promień (m, w jednostkach sceny), próbki i siła (0 — brak, 1 — pełne przyciemnienie). */
+export const PARAMETRY_AO = { promien: 0.9, grubosc: 1, probki: 12, sila: 0.9 } as const;
+/**
+ * Bloom: siła, promień i próg jasności (liniowo, przed tone mappingiem). Oświetlone słońcem ściany
+ * mają ok. 1,0–1,4: próg 1,0 zamglił je (welon na całej ścianie), 1,5 zostawia bloom na odblaskach
+ * i mocnych źródłach światła — w dziennych widokach wzorców różnica to 0 pikseli (pomiar).
+ */
+export const PARAMETRY_BLOOM = { sila: 0.12, promien: 0.3, prog: 1.5 } as const;
+
+export interface Lancuch {
+  /** Rysuje klatkę (zastępuje `gl.render`). */
+  render(): void;
+  /** Zwalnia bufory i materiały; wielokrotne wywołanie jest bezpieczne. */
+  dispose(): void;
+}
+
+export function zbudujLancuch(
+  renderer: WebGPURenderer,
+  scena: Scene,
+  kamera: Camera,
+  efekty: EfektyPoziomu,
+): Lancuch {
+  const potok = new RenderPipeline(renderer);
+  const przebieg = pass(scena, kamera, { samples: 0 });
+  const glebia = przebieg.getTextureNode('depth');
+  let kolor: Node<'vec4'> = przebieg.getTextureNode('output');
+  const doZwolnienia: { dispose(): void }[] = [];
+
+  if (efekty.ao !== 'brak') {
+    const skala = efekty.ao === 'polowa' ? 0.5 : 1;
+    // Normalne rekonstruowane z głębi (drugi argument `null`): bez MRT, bez materiałów z normalną.
+    const gtao = new GTAONode(glebia, null as never, kamera);
+    gtao.resolutionScale = skala;
+    gtao.radius.value = PARAMETRY_AO.promien;
+    gtao.thickness.value = PARAMETRY_AO.grubosc;
+    gtao.samples.value = PARAMETRY_AO.probki;
+    doZwolnienia.push(gtao);
+    // Szum GTAO usuwa rozmycie z uwzględnieniem głębi (dwa przebiegi: poziomo, pionowo); krok w uv
+    // = 1 piksel bufora AO. Krawędzie sylwet zostają ostre.
+    const krok = (x: number, y: number) => vec2(x, y).div(screenSize.mul(skala));
+    const poziomo = convertToTexture(
+      depthAwareBlur(gtao.getTextureNode(), glebia, krok(1, 0), kamera, 2, PARAMETRY_AO.promien),
+      null,
+      null,
+      { resolutionScale: skala },
+    );
+    doZwolnienia.push(poziomo);
+    const zasloniecie = depthAwareBlur(
+      poziomo,
+      glebia,
+      krok(0, 1),
+      kamera,
+      2,
+      PARAMETRY_AO.promien,
+    );
+    // Tylko RGB: przezroczystość płótna (alfa) zostaje z rysowania sceny.
+    kolor = vec4(kolor.rgb.mul(mix(1, zasloniecie, PARAMETRY_AO.sila)), kolor.a);
+  }
+
+  if (efekty.bloom) {
+    // Niebo (głębia 1) nie świeci: jest jaśniejsze od progu na całej powierzchni i zamgliłoby obraz.
+    const naGeometrii = glebia.r.lessThan(1).select(1, 0);
+    const swiecenie = bloom(
+      vec4(kolor.rgb.mul(naGeometrii), kolor.a),
+      PARAMETRY_BLOOM.sila,
+      PARAMETRY_BLOOM.promien,
+      PARAMETRY_BLOOM.prog,
+    );
+    doZwolnienia.push(swiecenie);
+    kolor = kolor.add(swiecenie);
+  }
+
+  if (efekty.aa === 'smaa') {
+    // SMAA działa przed konwersją do sRGB; tone mapping i sRGB dokłada `RenderPipeline`.
+    const wejscie = convertToTexture(kolor);
+    const wygladzony = smaa(wejscie);
+    doZwolnienia.push(wejscie, wygladzony);
+    potok.outputNode = wygladzony;
+  } else if (efekty.aa === 'fxaa') {
+    // FXAA wymaga sRGB na wejściu: tone mapping i sRGB robimy sami, przed antyaliasingiem.
+    potok.outputColorTransform = false;
+    const wejscie = convertToTexture(
+      renderOutput(kolor, renderer.toneMapping, renderer.outputColorSpace),
+    );
+    doZwolnienia.push(wejscie);
+    potok.outputNode = fxaa(wejscie);
+  } else {
+    potok.outputNode = kolor;
+  }
+
+  let zwolniony = false;
+  return {
+    render: () => potok.render(),
+    dispose: () => {
+      if (zwolniony) return;
+      zwolniony = true;
+      for (const w of doZwolnienia) w.dispose();
+      przebieg.dispose();
+      potok.dispose();
+    },
+  };
+}

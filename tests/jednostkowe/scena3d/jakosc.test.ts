@@ -2,10 +2,13 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { KATEGORIA, type TypObiektu } from '@/projekt/obiekty';
 import {
+  czyRendererProgramowy,
   dprPoziomu,
   blokadaPowrotuMs,
+  efektyPoziomu,
   nastepnyPoziom,
   NAJNIZSZY_POZIOM,
+  opisGpu,
   poZejsciu,
   powrotZablokowany,
   PUSTA_HISTORIA,
@@ -17,6 +20,7 @@ import {
   rzucaCien,
   statystykiAdaptacji,
   type StatystykiAdaptacji,
+  wymuszenieEfektow,
 } from '@/scena3d/jakosc';
 import { PomiarKlatek } from '@/scena3d/pomiar';
 
@@ -49,6 +53,138 @@ describe('poziomy jakości', () => {
     for (const p of [1, 2, 3]) expect(TYPY.filter((t) => rzucaCien(t, p))).toEqual(budynki);
     expect(budynki).toHaveLength(5);
     expect(TYPY.some((t) => rzucaCien(t, 4))).toBe(false);
+  });
+});
+
+describe('efekty obrazu (E9-03)', () => {
+  it('tabela: AO i bloom tylko na górze, FXAA/SMAA tylko w łańcuchu, poziomy 2–4 bez łańcucha', () => {
+    expect(POZIOMY_JAKOSCI.map((p) => [p.ao, p.bloom, p.aa])).toEqual([
+      ['pelna', true, 'smaa'],
+      ['polowa', false, 'fxaa'],
+      ['brak', false, 'msaa'],
+      ['brak', false, 'msaa'],
+      ['brak', false, 'msaa'],
+    ]);
+  });
+  it('każdy poziom ma nie więcej efektów niż poprzedni (adaptacja w dół tylko je zdejmuje)', () => {
+    const ranga = { brak: 0, polowa: 1, pelna: 2 } as const;
+    for (let p = 1; p <= NAJNIZSZY_POZIOM; p++) {
+      const wyzszy = poziomJakosci(p - 1);
+      const nizszy = poziomJakosci(p);
+      expect(ranga[nizszy.ao], `AO na poziomie ${p}`).toBeLessThanOrEqual(ranga[wyzszy.ao]);
+      expect(Number(nizszy.bloom), `bloom na poziomie ${p}`).toBeLessThanOrEqual(
+        Number(wyzszy.bloom),
+      );
+    }
+  });
+  it('komputer: łańcuch na poziomach 0–1, bez niego na 2–4 (bezpośredni render, MSAA)', () => {
+    expect([0, 1, 2, 3, 4].map((p) => efektyPoziomu(p, false).lancuch)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(efektyPoziomu(0, false)).toEqual({
+      ao: 'pelna',
+      bloom: true,
+      aa: 'smaa',
+      lancuch: true,
+    });
+    expect(efektyPoziomu(1, false)).toEqual({
+      ao: 'polowa',
+      bloom: false,
+      aa: 'fxaa',
+      lancuch: true,
+    });
+    for (const p of [2, 3, 4]) {
+      expect(efektyPoziomu(p, false)).toEqual({
+        ao: 'brak',
+        bloom: false,
+        aa: 'msaa',
+        lancuch: false,
+      });
+    }
+  });
+  it('urządzenie ograniczone (telefon, render programowy): nigdy AO, bloomu ani łańcucha', () => {
+    for (let p = 0; p <= NAJNIZSZY_POZIOM; p++) {
+      expect(efektyPoziomu(p, true), `poziom ${p}`).toEqual({
+        ao: 'brak',
+        bloom: false,
+        aa: 'msaa',
+        lancuch: false,
+      });
+    }
+    // Poziom startowy telefonu ma AO w tabeli, ale telefon go nie dostaje.
+    const start = profilJakosci(true).poziomStartowy;
+    expect(poziomJakosci(start).ao).not.toBe('brak');
+    expect(efektyPoziomu(start, true).ao).toBe('brak');
+  });
+  it('spójność: łańcuch ⇔ AO lub bloom; antyaliasing sprzętowy dokładnie wtedy, gdy łańcucha nie ma', () => {
+    for (const ograniczone of [false, true]) {
+      for (let p = -1; p <= NAJNIZSZY_POZIOM + 1; p++) {
+        const e = efektyPoziomu(p, ograniczone);
+        expect(e.lancuch).toBe(e.ao !== 'brak' || e.bloom);
+        expect(e.aa === 'msaa').toBe(!e.lancuch);
+      }
+    }
+  });
+  it('poziom spoza zakresu i ułamek → jak najbliższy dozwolony', () => {
+    expect(efektyPoziomu(-2, false)).toEqual(efektyPoziomu(0, false));
+    expect(efektyPoziomu(1.9, false)).toEqual(efektyPoziomu(1, false));
+    expect(efektyPoziomu(40, false)).toEqual(efektyPoziomu(NAJNIZSZY_POZIOM, false));
+  });
+  it('renderowanie programowe rozpoznane po opisie GPU', () => {
+    for (const opis of [
+      'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+      'llvmpipe (LLVM 15.0.7, 256 bits)',
+      'Mesa softpipe',
+      'Microsoft Basic Render Driver',
+      'Google SwiftShader',
+    ]) {
+      expect(czyRendererProgramowy(opis), opis).toBe(true);
+    }
+    for (const opis of [
+      '',
+      'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)',
+      'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)',
+      'Adreno (TM) 730',
+      'Mali-G710',
+    ]) {
+      expect(czyRendererProgramowy(opis), opis).toBe(false);
+    }
+  });
+  it('opis GPU z backendu WebGL: odmaskowany, zwykły, bez informacji, WebGPU i wyjątek', () => {
+    const kontekst = (zRozszerzeniem: boolean, blad = false) => ({
+      backend: {
+        gl: {
+          RENDERER: 7937,
+          getExtension: (n: string) =>
+            zRozszerzeniem && n === 'WEBGL_debug_renderer_info'
+              ? { UNMASKED_RENDERER_WEBGL: 37446 }
+              : null,
+          getParameter: (p: number) => {
+            if (blad) throw new Error('utrata kontekstu');
+            return p === 37446 ? 'ANGLE (Google, SwiftShader driver)' : 'WebKit WebGL';
+          },
+        },
+      },
+    });
+    expect(opisGpu(kontekst(true))).toBe('ANGLE (Google, SwiftShader driver)');
+    expect(opisGpu(kontekst(false))).toBe('WebKit WebGL');
+    expect(opisGpu(kontekst(true, true))).toBe('');
+    expect(opisGpu({ backend: { isWebGPUBackend: true } })).toBe('');
+    expect(opisGpu({})).toBe('');
+    expect(czyRendererProgramowy(opisGpu(kontekst(true)))).toBe(true);
+    expect(czyRendererProgramowy(opisGpu(kontekst(false)))).toBe(false);
+  });
+  it('?efekty=1 wymusza, ?efekty=0 wyłącza, reszta — decyduje urządzenie', () => {
+    expect(wymuszenieEfektow('?efekty=1')).toBe(true);
+    expect(wymuszenieEfektow('?diagnostyka=1&efekty=1')).toBe(true);
+    expect(wymuszenieEfektow('?efekty=0')).toBe(false);
+    for (const q of ['', '?', '?efekty=', '?efekty=2', '?efekty=tak', '?efekty=1x', '?inne=1']) {
+      expect(wymuszenieEfektow(q), q).toBeNull();
+    }
   });
 });
 

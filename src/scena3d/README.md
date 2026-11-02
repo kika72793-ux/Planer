@@ -255,3 +255,37 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   Scena dostaje czas z 250 ms zwłoki (`ZWLOKA_SLONCA_MS`). Domyślnie dziś 12:00; w buildzie `e2e`
   stała data 2026-06-21. Hak e2e: `window.__scena.slonce = { azymut, wysokosc, deklinacja }`.
 - Chmur w `SkyMesh` nie używamy (zależą od czasu — psułyby powtarzalność zrzutów).
+
+## Efekty obrazu (E9-03, część a)
+
+- **Tone mapping AgX + ekspozycja** (`grafika/Efekty.tsx`, `Tonowanie`, `EKSPOZYCJA` 1,2): na każdym
+  poziomie, także bez łańcucha (renderer stosuje go w przebiegu wyjściowym) — zmiana poziomu nie
+  zmienia kolorów. R3F ustawia ACES przy konfiguracji; nadpisujemy po niej. Zrzuty `scena3d-zrzuty`
+  (poziom 2, bez łańcucha) zmieniły się tylko przez AgX.
+- **Łańcuch** (`grafika/lancuch.ts`, `RenderPipeline` z `three/webgpu` — w 0.186 `PostProcessing` jest
+  przestarzałe): `pass(scena)` (bez MSAA, jedno rysowanie sceny) → GTAO (`GTAONode`, normalne z głębi,
+  bez MRT) z rozmyciem `depthAwareBlur` (poziomo + pionowo) → bloom → SMAA albo FXAA → tone mapping.
+  Podpięty do R3F przez `useFrame(…, 1)`: dodatni priorytet zabiera R3F rysowanie, a `frameloop="demand"`
+  zostaje (klatka tylko po `invalidate()`); subskrypcje o priorytecie 0 (adaptacja, hak, spacer)
+  wykonują się wcześniej. Moduł `lancuch` ładuje się dynamicznie (osobny kawałek ~69 kB, ok. 41 kB gzip) dopiero przy
+  pierwszym poziomie z łańcuchem — telefon go nie pobiera, JS startowy 2D bez zmian.
+- **Tabela** (`PoziomJakosci.ao | bloom | aa`): 0 — AO pełne + bloom + SMAA; 1 — AO w połowie rozdzielczości
+  - FXAA; 2–4 — bez łańcucha (rysowanie wprost z MSAA). `efektyPoziomu(poziom, ograniczone)` zwraca to, co
+    faktycznie działa: **telefon i tablet (`(pointer: coarse)`) oraz renderowanie programowe**
+    (`czyRendererProgramowy`: SwiftShader, llvmpipe… z `UNMASKED_RENDERER_WEBGL`, `opisGpu`) nie dostają
+    łańcucha. Powód: charakter ADR-025 („telefon bez SSAO”; poziom startowy telefonu to 1, który w tabeli ma
+    AO) i koszt — na SwiftShader (e2e) klatka na poziomie 0 rośnie z ok. 235 do ok. 650 ms (×2,8).
+    `?efekty=1` wymusza łańcuch według tabeli (diagnostyka, testy), `?efekty=0` go wyłącza.
+- **Wyłączanie:** każdy efekt = pole w tabeli poziomów (`ao: 'brak'`, `bloom: false`, `aa: 'msaa'`);
+  całość — `?efekty=0`. Flagi `src/wspolne/flagi.ts` w repozytorium nadal nie ma.
+- **TRAA pominięty:** potrzebuje kolejnych klatek z drganiem kamery i wektorów ruchu; przy rysowaniu na
+  żądanie po ruchu kamery powstaje jedna klatka z niezbieżnym drganiem krawędzi.
+- **Bloom:** próg 1,5 (liniowo, przed tone mappingiem), niebo (głębia 1) wyłączone z bloomu. Ściany w
+  słońcu mają ok. 1,0–1,4: próg 1,0 dawał welon na całej ścianie. W dziennych widokach wzorców bloom
+  jest więc praktycznie nieaktywny (0 pikseli różnicy) i zareaguje na odblaski oraz mocne światła (E9-10).
+- **Liczniki:** `wywolaniaRysowania` i `trojkatyKlatki` nie liczą `QuadMesh` (przebieg wyjściowy, GTAO,
+  rozmycie, bloom, SMAA) ani tła nieba — sama scena rysuje się raz, więc liczby są takie same z łańcuchem
+  i bez (sprawdzone: 11/11 rysowań wzorca `modele-3d` na poziomie 0, 6/6 w spacerze).
+- **„GPU stall due to ReadPixels”:** to artefakt Chrome w trybie programowym (SwiftShader, headless) —
+  pojawia się też w pustej stronie z jednym `getContext('webgl2')` i nie pochodzi z kodu aplikacji
+  (nikt nie woła `readPixels`; sprawdzone przechwyceniem `readPixels`). Nic do naprawienia.

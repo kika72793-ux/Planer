@@ -43,7 +43,7 @@ Etapy 10, 11, 12, 18 wymagają rzeczy spoza kodu (hosting, klucze, dostęp do us
 
 ## Etap 9 — Grafika 3D „maksimum w przeglądarce” (agent: `grafik-3d`, ADR-038)
 
-Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-11 → E9-04 → E9-10 → E9-05 → E9-07 → E9-06.
+Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-12 → E9-11 → E9-04 → E9-10 → E9-05 → E9-07 → E9-06.
 
 - **E9-01 Materiały PBR i tekstury proceduralne** — rodzaje powierzchni z parametrami PBR,
   generator tekstur, mapowanie trójpłaszczyznowe. _Gotowe, gdy:_ każdy typ obiektu ma materiał PBR;
@@ -65,6 +65,11 @@ Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-11 → 
 - **E9-10 Szczegóły architektury** — szyby z odbiciem i przezroczystością, parapety, rynny, kominy, obróbki,
   faktura dachówki w geometrii (normalna), światła we wnętrzu wieczorem. _Gotowe, gdy:_ dom ze wzorca ma
   wszystkie elementy; liczba wywołań rysowania w budżecie (test).
+- **E9-12 Szybsze wejście w 3D** — podział kawałka `Scena3D` (1,7 MB: renderer, niebo, efekty, linie
+  osobno), kompilacja shaderów asynchroniczna (`compileAsync`) z czytelnym stanem „Przygotowuję scenę…”,
+  wstępne doczytanie przy najechaniu/dotknięciu przycisku „3D” (nie przy starcie — budżet 2D).
+  _Gotowe, gdy:_ czas od kliknięcia „3D” do pierwszej klatki mierzony w e2e (raport w załączniku) spada
+  o ≥ 30% względem E9-03a; testy z „scena-3d widoczna” przestają być niestabilne na SwiftShader.
 - **E9-11 Odświeżenie wyglądu interfejsu** — system wyglądu (tokeny kolorów, odstępów, promieni, cieni
   w Tailwind 4 `@theme`), krój Inter (lokalnie, `@fontsource-variable`, tylko latin + latin-ext), ikony
   (lucide, importy pojedyncze) przy przyciskach paska i palety, karty paneli, tryb ciemny wg systemu

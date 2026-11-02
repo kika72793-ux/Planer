@@ -19,7 +19,22 @@ export interface PoziomJakosci {
   renderer: 'webgpu' | 'webgl';
   /** Niebo fizyczne + oświetlenie obrazem z nieba (E9-02); `false` — płaskie tło, bez środowiska. */
   niebo: boolean;
+  /**
+   * Okluzja otoczenia GTAO (E9-03): `brak`, `polowa` (obliczana w połowie rozdzielczości) albo
+   * `pelna`. Wymaga łańcucha efektów (patrz `efektyPoziomu`).
+   */
+  ao: Okluzja;
+  /** Lekki bloom (E9-03); wymaga łańcucha efektów. */
+  bloom: boolean;
+  /**
+   * Antyaliasing: `msaa` — sprzętowy, renderer rysuje wprost (bez łańcucha); `fxaa` i `smaa` —
+   * w łańcuchu efektów (bufor sceny bez MSAA).
+   */
+  aa: Antyaliasing;
 }
+
+export type Okluzja = 'brak' | 'polowa' | 'pelna';
+export type Antyaliasing = 'msaa' | 'fxaa' | 'smaa';
 
 export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
   {
@@ -29,6 +44,9 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     szczegol: 2,
     renderer: 'webgpu',
     niebo: true,
+    ao: 'pelna',
+    bloom: true,
+    aa: 'smaa',
   },
   {
     dprMaks: 1.5,
@@ -37,6 +55,9 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     szczegol: 2,
     renderer: 'webgl',
     niebo: true,
+    ao: 'polowa',
+    bloom: false,
+    aa: 'fxaa',
   },
   {
     dprMaks: 1.25,
@@ -45,6 +66,9 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     szczegol: 1,
     renderer: 'webgl',
     niebo: true,
+    ao: 'brak',
+    bloom: false,
+    aa: 'msaa',
   },
   {
     dprMaks: 1,
@@ -53,8 +77,21 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     szczegol: 1,
     renderer: 'webgl',
     niebo: true,
+    ao: 'brak',
+    bloom: false,
+    aa: 'msaa',
   },
-  { dprMaks: 1, rozmiarCieni: null, rzucaja: 'nikt', szczegol: 0, renderer: 'webgl', niebo: false },
+  {
+    dprMaks: 1,
+    rozmiarCieni: null,
+    rzucaja: 'nikt',
+    szczegol: 0,
+    renderer: 'webgl',
+    niebo: false,
+    ao: 'brak',
+    bloom: false,
+    aa: 'msaa',
+  },
 ];
 
 export const NAJNIZSZY_POZIOM = POZIOMY_JAKOSCI.length - 1;
@@ -74,6 +111,77 @@ export function profilJakosci(dotyk: boolean): ProfilJakosci {
 export function poziomJakosci(numer: number): PoziomJakosci {
   const i = Math.min(NAJNIZSZY_POZIOM, Math.max(0, Math.trunc(numer)));
   return POZIOMY_JAKOSCI[i] as PoziomJakosci;
+}
+
+/** Efekty obrazu faktycznie włączone na poziomie (E9-03): z tabeli i ograniczeń urządzenia. */
+export interface EfektyPoziomu {
+  ao: Okluzja;
+  bloom: boolean;
+  aa: Antyaliasing;
+  /**
+   * Czy scena idzie przez łańcuch efektów (render do bufora + przebiegi pełnoekranowe). `false` —
+   * renderer rysuje wprost (MSAA); tak jest na poziomach bez AO i bloomu oraz na urządzeniach
+   * ograniczonych.
+   */
+  lancuch: boolean;
+}
+
+/**
+ * Efekty poziomu. Urządzenie ograniczone (`ograniczone`: telefon i tablet — wskaźnik dotykowy,
+ * ADR-025 — albo renderowanie programowe, patrz `czyRendererProgramowy`) nigdy nie dostaje
+ * łańcucha: bez AO i bloomu, sprzętowy MSAA; poziom startowy telefonu (1) ma w tabeli AO, ale nie
+ * dla niego. Łańcuch istnieje tylko wtedy, gdy jest AO albo bloom (sam antyaliasing nie uzasadnia
+ * bufora pośredniego, bo MSAA rysuje wprost); wtedy `aa` pochodzi z tabeli, inaczej to `msaa`.
+ */
+export function efektyPoziomu(numer: number, ograniczone: boolean): EfektyPoziomu {
+  const { ao, bloom, aa } = poziomJakosci(numer);
+  if (ograniczone || (ao === 'brak' && !bloom)) {
+    return { ao: 'brak', bloom: false, aa: 'msaa', lancuch: false };
+  }
+  return { ao, bloom, aa, lancuch: true };
+}
+
+/** Fragment `WebGL2RenderingContext`, którego używa `opisGpu` (bez typów DOM — warstwa czysta). */
+interface KontekstGl {
+  getExtension(nazwa: string): { UNMASKED_RENDERER_WEBGL: number } | null;
+  getParameter(nazwa: number): unknown;
+  RENDERER: number;
+}
+
+/**
+ * Opis karty graficznej backendu WebGL2 (`UNMASKED_RENDERER_WEBGL`, gdy przeglądarka go ujawnia);
+ * `''` dla WebGPU i gdy brak informacji.
+ */
+export function opisGpu(renderer: unknown): string {
+  const gl = (renderer as { backend?: { gl?: KontekstGl | null } }).backend?.gl;
+  if (!gl) return '';
+  try {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Czy opis karty graficznej (`UNMASKED_RENDERER_WEBGL`) wskazuje na renderowanie programowe
+ * (SwiftShader, llvmpipe, Microsoft Basic Render Driver…). Bez GPU efekty ekranowe kosztowałyby
+ * kilka razy więcej niż cała scena (pomiar na SwiftShader: ×2,8 na poziomie 0), więc łańcucha tam nie ma.
+ */
+export function czyRendererProgramowy(opis: string): boolean {
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(opis);
+}
+
+/**
+ * Wymuszenie efektów parametrem adresu: `?efekty=1` — łańcuch według tabeli mimo ograniczeń
+ * urządzenia (telefon, renderowanie programowe; do diagnostyki i testów), `?efekty=0` — bez
+ * łańcucha; brak parametru lub inna wartość → `null` (decyduje urządzenie).
+ */
+export function wymuszenieEfektow(search: string): boolean | null {
+  const wartosc = new URLSearchParams(search).get('efekty');
+  if (wartosc === '1') return true;
+  if (wartosc === '0') return false;
+  return null;
 }
 
 /** DPR bufora na poziomie: min(DPR maks. poziomu, DPR urządzenia); nieprawidłowy DPR urządzenia → 1. */
