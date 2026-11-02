@@ -8,11 +8,13 @@ import {
 } from '@/scena3d/jakosc';
 import {
   czyTrybJakosci,
+  informacjaPoUtracie,
   KLUCZ_JAKOSCI_3D,
   OPCJE_JAKOSCI,
   opcjaTrybu,
   poziomDlaTrybu,
   tekstTrybu,
+  trybPoUtracieKontekstu,
   trybZTekstu,
   wczytajTryb,
   zapiszTryb,
@@ -160,5 +162,30 @@ describe('urzadzenieOgraniczone: pierwszeństwo ?efekty= > wybór ręczny > urz�
         }
       }
     }
+  });
+});
+
+describe('utrata kontekstu grafiki a tryb jakości', () => {
+  it('ręczne Ultra schodzi o poziom (Wysoka); pozostałe tryby bez zmiany', () => {
+    expect(trybPoUtracieKontekstu(0)).toBe(1);
+    for (const tryb of ['auto', 1, 2, 3, 4] as const) {
+      expect(trybPoUtracieKontekstu(tryb), String(tryb)).toBeNull();
+    }
+  });
+
+  it('niższy tryb jest prawidłowy, a zapamiętany wybór (Ultra) zostaje', () => {
+    const { p, dane } = pamiec({ [KLUCZ_JAKOSCI_3D]: '0' });
+    const nizszy = trybPoUtracieKontekstu(wczytajTryb(p));
+    expect(nizszy !== null && czyTrybJakosci(nizszy)).toBe(true);
+    // Funkcja niczego nie zapisuje — zmiana obowiązuje tylko w stanie sceny (sesja).
+    expect(dane.get(KLUCZ_JAKOSCI_3D)).toBe('0');
+    expect(wczytajTryb(p)).toBe(0);
+  });
+
+  it('informacja to jedno zdanie z nazwą nowego trybu', () => {
+    const tekst = informacjaPoUtracie(1);
+    expect(tekst).toContain('Ultra');
+    expect(tekst).toContain(opcjaTrybu(1).nazwa);
+    expect(tekst.match(/[.!?]/g)).toHaveLength(1);
   });
 });

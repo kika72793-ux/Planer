@@ -39,6 +39,7 @@ interface Haki {
   srodek: [number, number];
   rysowania: number;
   wydajnosc: Wydajnosc;
+  jakosc: { tryb: 'auto' | 0 | 1 | 2 | 3 | 4; poziom: number };
   spacer: { pozycja: [number, number]; odchylenie: number } | null;
   ustawPoziom(poziom: number): void;
 }
@@ -156,6 +157,54 @@ async function zacznijNagrywac(page: Page) {
 const nagranie = (page: Page) =>
   page.evaluate(() =>
     (window as never as { __nagranie: ZapisKlatki[] }).__nagranie.slice(),
+  ) as Promise<ZapisKlatki[]>;
+
+/**
+ * Utrata kontekstu WebGL (`WEBGL_lose_context`) i jego przywrócenie. Przed utratą zapamiętujemy
+ * obecny hak (`window.__starySceny`) i zaczynamy nagrywać klatki **nowego** haka
+ * (`window.__nagranieNowe`): po przywróceniu scena buduje nowy `Canvas`, a stary hak znika.
+ */
+async function utracKontekst(page: Page) {
+  const jest = await page.evaluate(() => {
+    const plotno = document.querySelector('[data-testid="scena-3d"] canvas') as HTMLCanvasElement;
+    const gl = plotno.getContext('webgl2') ?? plotno.getContext('webgl');
+    const w = window as never as { __utrata?: WEBGL_lose_context | null };
+    w.__utrata = gl?.getExtension('WEBGL_lose_context') ?? null;
+    return Boolean(w.__utrata);
+  });
+  expect(jest, 'brak rozszerzenia WEBGL_lose_context').toBe(true);
+  await page.evaluate(`(() => {
+    const stary = window.__scena;
+    window.__starySceny = stary;
+    const zapis = [];
+    window.__nagranieNowe = zapis;
+    const krok = () => {
+      const s = window.__scena;
+      const k = s && s !== stary ? s.klatki[s.klatki.length - 1] : null;
+      if (k && (zapis.length === 0 || zapis[zapis.length - 1].numer !== k.numer)) {
+        zapis.push({ numer: k.numer, cienie: s.wydajnosc.cienieWKlatce, rysowania: s.rysowania });
+      }
+      requestAnimationFrame(krok);
+    };
+    requestAnimationFrame(krok);
+  })()`);
+  await page.evaluate(() =>
+    (window as never as { __utrata: WEBGL_lose_context }).__utrata.loseContext(),
+  );
+}
+const przywrocKontekst = (page: Page) =>
+  page.evaluate(() =>
+    (window as never as { __utrata: WEBGL_lose_context }).__utrata.restoreContext(),
+  );
+/** Czeka na hak nowej sceny (inny obiekt niż przed utratą) z co najmniej jedną klatką. */
+const czekajNaNowaScene = (page: Page) =>
+  page.waitForFunction(() => {
+    const w = window as never as { __scena?: { klatki: unknown[] }; __starySceny?: unknown };
+    return Boolean(w.__scena && w.__scena !== w.__starySceny && w.__scena.klatki.length > 0);
+  });
+const nagranieNowe = (page: Page) =>
+  page.evaluate(() =>
+    (window as never as { __nagranieNowe: ZapisKlatki[] }).__nagranieNowe.slice(),
   ) as Promise<ZapisKlatki[]>;
 
 async function zaznacz(page: Page, id: string) {
@@ -341,28 +390,31 @@ test.describe('wydajność sceny (E3-05)', () => {
       await page.getByLabel('Bok od drogi').selectOption({ index: 2 });
     });
 
-    // 3. Utrata i przywrócenie kontekstu WebGL.
-    const uchwyt = () =>
-      page.evaluate(() => {
-        const plotno = document.querySelector(
-          '[data-testid="scena-3d"] canvas',
-        ) as HTMLCanvasElement;
-        const gl = plotno.getContext('webgl2') ?? plotno.getContext('webgl');
-        const w = window as never as { __utrata?: WEBGL_lose_context | null };
-        w.__utrata = gl?.getExtension('WEBGL_lose_context') ?? null;
-        return Boolean(w.__utrata);
-      });
-    expect(await uchwyt(), 'brak rozszerzenia WEBGL_lose_context').toBe(true);
-    await page.evaluate(() =>
-      (window as never as { __utrata: WEBGL_lose_context }).__utrata.loseContext(),
-    );
+    // 3. Utrata i przywrócenie kontekstu WebGL. Po utracie renderer już nie rysuje (WebGPURenderer:
+    //    `_isDeviceLost` na stałe), choć klatki haka dalej rosną, więc scena musi zbudować nowy `Canvas`
+    //    (nowy renderer i hak, numeracja klatek od 1). Sprawdzamy faktyczne rysowania nowego haka.
+    await utracKontekst(page);
     await expect(page.getByTestId('scena-3d-komunikat')).toContainText('Utracono kontekst');
-    await poZdarzeniuSaCienie('przywrócenie kontekstu', async () => {
-      await page.evaluate(() =>
-        (window as never as { __utrata: WEBGL_lose_context }).__utrata.restoreContext(),
-      );
-      await expect(page.getByTestId('scena-3d-komunikat')).toHaveCount(0);
-    });
+    await przywrocKontekst(page);
+    await expect(page.getByTestId('scena-3d-komunikat')).toHaveCount(0);
+    await czekajNaNowaScene(page);
+    // Stary `Canvas` jest usunięty z DOM (nie zostaje drugie płótno ze zepsutym rendererem).
+    await expect(page.locator('[data-testid="scena-3d"] canvas')).toHaveCount(1);
+    await expect
+      .poll(async () => (await nagranieNowe(page)).some((z) => z.cienie && z.rysowania > 0), {
+        message: 'po przywróceniu kontekstu scena nie narysowała klatki z przebiegiem cieni',
+      })
+      .toBe(true);
+    await sceneSpokojna(page);
+    const poOdtworzeniu = await nagranieNowe(page);
+    for (const z of poOdtworzeniu) {
+      expect(z.rysowania, `klatka ${z.numer}: scena nie rysuje po przywróceniu`).toBeGreaterThan(0);
+      if (z.cienie) expect(z.rysowania, `klatka ${z.numer}`).toBeLessThanOrEqual(BUDZET_Z_CIENIAMI);
+    }
+    // Poziom jakości przeżywa odtworzenie sceny (stan jest w `Scena3D`, nie w `Canvas`).
+    expect((await hak(page, (h) => h.wydajnosc)).poziom).toBe(3);
+    // Dalsze nagrywanie w teście dotyczy już nowego haka (numeracja od 1).
+    await zacznijNagrywac(page);
 
     // 4. Poziom 4: bez cieni — także po zmianie projektu; powrót na 3 przywraca cienie.
     await hak(page, (h) => h.ustawPoziom(4));
@@ -381,6 +433,40 @@ test.describe('wydajność sceny (E3-05)', () => {
     await poZdarzeniuSaCienie('powrót na poziom 3', async () => {
       await hak(page, (h) => h.ustawPoziom(3));
     });
+  });
+
+  test('utrata kontekstu przy ręcznym Ultra: po odtworzeniu poziom niżej (sesja), wybór w pamięci zostaje', async ({
+    page,
+  }) => {
+    await otworz3D(page);
+    await page.getByRole('button', { name: /^Jakość:/ }).click();
+    await page
+      .getByRole('listbox', { name: 'Jakość widoku 3D' })
+      .getByRole('option', { name: 'Ultra' })
+      .click();
+    await expect.poll(async () => (await hak(page, (h) => h.wydajnosc)).poziom).toBe(0);
+    await sceneSpokojna(page);
+    const klucz = 'planer-dzialki-jakosc-3d';
+    expect(await page.evaluate((k) => localStorage.getItem(k), klucz)).toBe('0');
+
+    await utracKontekst(page);
+    await expect(page.getByTestId('scena-3d-komunikat')).toContainText('Utracono kontekst');
+    await przywrocKontekst(page);
+    await expect(page.getByTestId('scena-3d-komunikat')).toHaveCount(0);
+    await czekajNaNowaScene(page);
+    await expect(page.locator('[data-testid="scena-3d"] canvas')).toHaveCount(1);
+
+    // Jednozdaniowa informacja, poziom 1 (Wysoka) i zapamiętane Ultra bez zmian.
+    await expect(page.getByTestId('scena-3d-status')).toContainText('Ultra');
+    await expect(page.getByTestId('scena-3d-status')).toContainText('Wysoka');
+    await expect(page.getByRole('button', { name: /^Jakość:/ })).toHaveText('Jakość: Wysoka');
+    await expect.poll(() => hak(page, (h) => h.jakosc)).toEqual({ tryb: 1, poziom: 1 });
+    expect(await page.evaluate((k) => localStorage.getItem(k), klucz)).toBe('0');
+    await expect
+      .poll(async () => (await nagranieNowe(page)).some((z) => z.rysowania > 0), {
+        message: 'po odtworzeniu scena nie rysuje',
+      })
+      .toBe(true);
   });
 
   test('poziom startowy i DPR: telefon 1 (DPR ≤ 1,5), komputer 0; rozmiar mapy cieni z tabeli', async ({

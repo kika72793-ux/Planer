@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  polozenieSlonca,
   polozenieSloncaWarszawa,
   przesuniecieWarszawaMin,
   rozbierzDate,
@@ -54,6 +55,8 @@ describe('czas lokalny Europe/Warsaw', () => {
     expect(rozbierzDate('2026-06-21')).toEqual({ rok: 2026, miesiac: 6, dzien: 21 });
     expect(rozbierzDate('2026-02-30')).toBeNull();
     expect(rozbierzDate('21.06.2026')).toBeNull();
+    // Przesunięcie dla nieprawidłowej daty to czas zimowy (nic nie liczymy z błędnej daty).
+    expect(przesuniecieWarszawaMin('21.06.2026', 720)).toBe(60);
     expect(polozenieSloncaWarszawa('zła', 0, 52, 19)).toBeNull();
   });
 });
@@ -108,5 +111,33 @@ describe('położenie słońca (NOAA)', () => {
     const b = przebieg('2024-03-20', 54, 19).maks;
     expect(a - b).toBeGreaterThan(3.5);
     expect(a - b).toBeLessThan(4.5);
+  });
+});
+
+describe('słońce w zenicie', () => {
+  it('azymut 180° (umownie południe), gdy słońce jest dokładnie nad głową', () => {
+    // Szerokość = deklinacja słońca, długość dobrana tak, by kąt godzinny wyniósł zero: wtedy zenit
+    // jest równy zeru z dokładnością rzędu 1e-9 rad i azymut nie jest określony. Długość szukamy
+    // (przeszukanie trójpodziałowe po wysokości, potem drobny skok), bo zależy od równania czasu.
+    const utc = Date.UTC(2026, 5, 21, 10, 0);
+    const szerokosc = polozenieSlonca(utc, 0, 0).deklinacja;
+    let lo = -20;
+    let hi = 60;
+    for (let i = 0; i < 200; i++) {
+      const a = lo + (hi - lo) / 3;
+      const b = hi - (hi - lo) / 3;
+      if (polozenieSlonca(utc, szerokosc, a).wysokosc < polozenieSlonca(utc, szerokosc, b).wysokosc)
+        lo = a;
+      else hi = b;
+    }
+    const srodek = (lo + hi) / 2;
+    let zenit: ReturnType<typeof polozenieSlonca> | null = null;
+    for (let k = -2000; k <= 2000 && zenit === null; k++) {
+      const p = polozenieSlonca(utc, szerokosc, srodek + k * 1e-9);
+      if (p.wysokosc === 90) zenit = p;
+    }
+    expect(zenit).not.toBeNull();
+    expect(zenit?.azymut).toBe(180);
+    expect(zenit?.wysokosc).toBe(90);
   });
 });

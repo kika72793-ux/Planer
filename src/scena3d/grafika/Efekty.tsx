@@ -105,6 +105,7 @@ function LancuchEfektow({
           kamera,
           { ao, bloom, aa, ssr, ssgi, lancuch: potrzebny },
           odbicia,
+          invalidate,
         );
         ustawLancuch(zbudowany);
         if (zbudowany.uzyte.ssr) znacznik('efekty-ssr');

@@ -252,22 +252,38 @@ export function dodajPowierzchnie(g: BufferGeometry, indeks: number): void {
 
 /**
  * Rejestruje materiał węzłowy w bibliotece powierzchni: dostaje węzły zgodne z bieżącym trybem
- * szczegółu. Geometria musi mieć atrybut `powierzchnia`. Zwraca ten sam materiał.
+ * szczegółu. Geometria musi mieć atrybut `powierzchnia`. Zwraca funkcję wyrejestrowującą (nie
+ * zwalnia materiału) — komponent rejestruje w efekcie, a wyrejestrowuje w jego sprzątaniu, więc
+ * podwójny montaż efektów (StrictMode) nie zostawia materiału w użyciu poza rejestrem.
  */
-export function zastosujPowierzchnie<M extends MeshStandardNodeMaterial>(
-  material: M,
+export function zarejestrujPowierzchnie(
+  material: MeshStandardNodeMaterial,
   opcje: { srodowisko?: boolean } = {},
-): M {
+): () => void {
   materialy.add(material);
   przebuduj(material);
   if (opcje.srodowisko) {
     zSrodowiskiem.add(material);
     if (wezelPmrem) zastosujSrodowisko(material);
   }
-  const zwolnij = material.dispose.bind(material);
-  material.dispose = () => {
+  return () => {
     materialy.delete(material);
     zSrodowiskiem.delete(material);
+  };
+}
+
+/**
+ * Rejestruje materiał na stałe (materiały modułowe) i zwraca ten sam materiał; jego `dispose`
+ * wyrejestrowuje go przed zwolnieniem. Materiały komponentów — `zarejestrujPowierzchnie` w efekcie.
+ */
+export function zastosujPowierzchnie<M extends MeshStandardNodeMaterial>(
+  material: M,
+  opcje: { srodowisko?: boolean } = {},
+): M {
+  const wyrejestruj = zarejestrujPowierzchnie(material, opcje);
+  const zwolnij = material.dispose.bind(material);
+  material.dispose = () => {
+    wyrejestruj();
     zwolnij();
   };
   return material;

@@ -1,8 +1,9 @@
 import { memo, useEffect, useMemo } from 'react';
+import { useThree } from '@react-three/fiber';
 import { Linia } from './grafika/Linia';
 import { Path, Shape, ShapeGeometry, Vector2 } from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import { dodajPowierzchnie, zastosujPowierzchnie } from './grafika/materialPowierzchni';
+import { dodajPowierzchnie, zarejestrujPowierzchnie } from './grafika/materialPowierzchni';
 import { indeksRodzaju } from './grafika/powierzchnie';
 import type { ModelTerenu, Punkt2M } from './teren';
 
@@ -34,20 +35,29 @@ function TerenBez({ teren }: { teren: ModelTerenu }) {
     },
     [geometrie],
   );
+  // Materiały powstają w `useMemo`, ale do biblioteki powierzchni trafiają w efekcie: StrictMode
+  // (dev) odtwarza efekty bez ponownego liczenia `useMemo`, więc rejestracja w pamiętanej wartości
+  // zostałaby cofnięta sprzątaniem i teren zostałby bez tekstur.
   const materialy = useMemo(
     () => ({
-      dzialka: zastosujPowierzchnie(new MeshStandardNodeMaterial({ color: '#8fb56b' })),
-      otoczenie: zastosujPowierzchnie(new MeshStandardNodeMaterial({ color: '#b9c9a3' })),
+      dzialka: new MeshStandardNodeMaterial({ color: '#8fb56b' }),
+      otoczenie: new MeshStandardNodeMaterial({ color: '#b9c9a3' }),
     }),
     [],
   );
-  useEffect(
-    () => () => {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const wyrejestruj = [
+      zarejestrujPowierzchnie(materialy.dzialka),
+      zarejestrujPowierzchnie(materialy.otoczenie),
+    ];
+    invalidate();
+    return () => {
+      for (const w of wyrejestruj) w();
       materialy.dzialka.dispose();
       materialy.otoczenie.dispose();
-    },
-    [materialy],
-  );
+    };
+  }, [materialy, invalidate]);
   return (
     <group name="teren">
       <mesh

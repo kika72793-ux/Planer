@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { DirectionalLight, Vector3 } from 'three';
 import type { Obiekt, Projekt } from '@/projekt/schemat';
@@ -18,7 +18,9 @@ import type { Slonce } from './oswietlenie';
  *
  * Mapa cieni jest statyczna (ADR-025): kamera cienia nie zależy od kamery widoku, więc
  * `autoUpdate = false`, a `needsUpdate` ustawiamy po montażu, zmianie projektu (obiektów albo
- * działki), zmianie poziomu jakości i przywróceniu kontekstu WebGL — wtedy też prosimy o klatkę.
+ * działki) i zmianie poziomu jakości — wtedy też prosimy o klatkę. Po utracie kontekstu grafiki
+ * `Scena3D` buduje nowy `Canvas` (nowy renderer), więc światło montuje się od nowa i mapa cieni
+ * powstaje jak przy pierwszym montażu — osobnego nasłuchu przywrócenia kontekstu nie ma.
  * Tylko gdy cienie są włączone: na poziomie bez cieni `needsUpdate` zostaje wyłączone, a mapa
  * cieni (`shadow.map`) zwolniona.
  *
@@ -153,18 +155,6 @@ export function Swiatla({
     });
     wymus.current = false;
   }, -0.5);
-
-  useEffect(() => {
-    const el = gl.domElement;
-    const powrot = () => {
-      // Bez światła rzucającego cień (poziom bez cieni) `needsUpdate` zostaje wyłączone.
-      if (swiatlo.current) swiatlo.current.shadow.needsUpdate = swiatlo.current.castShadow === true;
-      wymus.current = true;
-      invalidate();
-    };
-    el.addEventListener('webglcontextrestored', powrot);
-    return () => el.removeEventListener('webglcontextrestored', powrot);
-  }, [gl, pobierz, invalidate]);
 
   return (
     <>

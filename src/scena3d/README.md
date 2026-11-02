@@ -17,8 +17,8 @@ zapisuje i nie zna magazynu ani operacji. Konwersja mm → m **wyłącznie** w `
   (E3-05), `HakTestowy`; wspólny materiał i `geometriaZSiatki` — `geometriaSceny.ts`.
 - `frameloop="demand"`: rysowanie tylko po zmianie projektu, ruchu kamery i rozmiaru.
 - Brak WebGL i utrata kontekstu pokazują komunikat; rzut 2D działa dalej. Ponowny montaż
-  `Canvas` („Odśwież widok 3D”, „Spróbuj ponownie”) kończy spacer; po spacerze fokus wraca na
-  przycisk „Spacer”.
+  `Canvas` („Odśwież widok 3D”, „Spróbuj ponownie”, przywrócenie kontekstu) kończy spacer; po
+  spacerze fokus wraca na przycisk „Spacer”. Szczegóły utraty kontekstu — „Utrata kontekstu grafiki”.
 - **Hak testowy** `window.__scena` (tylko build `--mode e2e`, tylko odczyt): `klatki` (ostatnie
   20: `numer`, `czas`, `obiekty` — prostopadłościany `{min,max}` w metrach w układzie sceny),
   `teren` (wierzchołki działki `[x, y]` w m względem środka), `srodek` (mm), `kamera`
@@ -113,7 +113,7 @@ według procedury z ADR-025; do tego czasu zadanie ma status 🟡.
   `userData.idObiektow[instanceId]` → id obiektu (zaznaczanie w E3-06). Puste rodzaje nie są
   montowane. Słupki ogrodzeń i słupy wiat zostają w siatce obiektu.
 - **Cienie statyczne** (`Swiatla.tsx`): `autoUpdate = false`, `needsUpdate` po montażu, zmianie
-  `projekt.objects` / `site`, poziomu i `webglcontextrestored`; `PCFShadowMap`
+  `projekt.objects` / `site` i poziomu (po utracie kontekstu powstaje nowy `Canvas`); `PCFShadowMap`
   (`shadows="percentage"`), `shadow.radius` z `promienCieniPoziomu` (poziomy 0–2 co najmniej 3, 3–4 z
   profilu: komputer 3, telefon 1; patrz „Cienie kaskadowe”). Zmiana rozmiaru
   mapy: `map.dispose()`, `map = null`. Na poziomie 4 bez cieni (`castShadow` światła wył.,
@@ -139,6 +139,24 @@ według procedury z ADR-025; do tego czasu zadanie ma status 🟡.
   zapisuje. Bez parametru nie montuje się (`SondaRenderera` też nie).
 - **Teren**: `modelSceny(site)` w `useMemo` po `projekt.site`, `Teren` w `memo` po referencji,
   `ShapeGeometry` w `useMemo` ze zwalnianiem.
+
+## Utrata kontekstu grafiki (poprawki po recenzji etapu 9)
+
+- `ObslugaKontekstu` (`Scena3D.tsx`) podpina `gl.onDeviceLost` (oryginał zostaje wywołany) → komunikat „Utracono kontekst
+  grafiki” z przyciskiem „Odśwież widok 3D”. Działa na obu backendach: WebGL2 woła `onDeviceLost` po `webglcontextlost`,
+  a WebGPU nie wysyła zdarzenia na płótnie, tylko `device.lost`.
+- `WebGPURenderer` po utracie urządzenia nie wraca do pracy (three ustawia `_isDeviceLost` na stałe, `render` i
+  `compileAsync` nic nie robią), więc `webglcontextrestored` **nie** odświeża starego renderera: buduje nowy `Canvas`
+  (`proba + 1`), tak jak przycisk. Nowy `Canvas` = nowy renderer, światła, cienie i hak (numeracja klatek od 1);
+  poziom jakości zostaje, spacer się kończy.
+- `Canvas` i napis „Przygotowuję scenę…” mają **różne** klucze (`canvas-n`, `przygotowanie-n`). Wcześniej oba miały `key={proba}`:
+  zdublowany klucz rodzeństwa sprawiał, że React nie usuwał starego `Canvas` po `proba + 1` — w DOM zostawało drugie
+  `<canvas>` (na telefonie przesłaniało przyciski panelu), a stary renderer nie był zwalniany. E2E sprawdza jedno `<canvas>`.
+- Utrata przy **ręcznie wybranym Ultra** (poziom 0, `trybPoUtracieKontekstu`): po odtworzeniu tryb i poziom schodzą o jeden
+  (Wysoka), nowy `Canvas` dostaje renderer tego poziomu z tabeli (WebGL2 zamiast WebGPU — urządzenie WebGPU właśnie
+  padło) i widać jednozdaniową informację (10 s). To zmiana na tę sesję — nie ma `zapiszTryb`, więc w `localStorage`
+  zostaje wybór użytkownika. Auto i niższe poziomy bez zmian (adaptacja / lżejszy poziom).
+- Test: `tests/e2e/wydajnosc.spec.ts` (nowy hak po przywróceniu i faktyczne rysowania, `rysowania > 0`).
 
 ## Spacer (E3-04, ADR-024)
 
@@ -218,6 +236,9 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   `MeshStandardNodeMaterial` — mapowanie trójpłaszczyznowe po współrzędnych świata (m ÷ skala
   rodzaju); kolor wierzchołka zostaje barwą. Zmiana trybu szczegółu (0/1/2) przebudowuje węzły
   zarejestrowanych materiałów (jedna rekompilacja); 0 = dawny wygląd, bez próbkowania tekstury.
+  Materiały modułowe: `zastosujPowierzchnie` (`dispose` wyrejestrowuje); materiały komponentów (`Teren`):
+  `zarejestrujPowierzchnie` w **efekcie** z wyrejestrowaniem w sprzątaniu — StrictMode odtwarza efekty bez
+  ponownego `useMemo`, więc rejestracja w `useMemo` zostawiałaby materiał w użyciu poza rejestrem (teren bez tekstur).
 - Jakość: `PoziomJakosci.szczegol` (2,2,1,1,0). Teksturę tworzy `grafika/Powierzchnie.tsx` dopiero
   w chunku `Scena3D` przy pierwszym szczególe > 0 (JS startowy 2D bez zmian) i zwalnia przy wyjściu.
 - Brak `src/wspolne/flagi.ts` w repozytorium — wyłączenie = poziom `szczegol: 0`.
@@ -281,6 +302,11 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
     ręcznie w przełączniku jakości (E9-03b) znosi to ograniczenie — patrz niżej (`?efekty=` zostaje ważniejsze).
 - **Wyłączanie:** każdy efekt = pole w tabeli poziomów (`ao: 'brak'`, `bloom: false`, `aa: 'msaa'`);
   całość — `?efekty=0`. Flagi `src/wspolne/flagi.ts` w repozytorium nadal nie ma.
+- **SMAA a rysowanie na żądanie:** `SMAANode` wczytuje tekstury szukania i powierzchni asynchronicznie (`Image.onload`),
+  a nic nie zamawia wtedy klatki — statyczny obraz zostałby bez AA do ruchu kamery. `obrazy.ts`
+  (`poWczytaniuObrazow`) czeka na `load` obu obrazów (pola prywatne węzła; brak pola → bez czekania) i woła
+  `invalidate()` przekazane do `zbudujLancuch`; od razu, jeśli obrazy już są (zdarzenie `load` bywa wtedy jeszcze w
+  kolejce, więc klatka zamawiana jest ponownie).
 - **TRAA pominięty:** potrzebuje kolejnych klatek z drganiem kamery i wektorów ruchu; przy rysowaniu na
   żądanie po ruchu kamery powstaje jedna klatka z niezbieżnym drganiem krawędzi.
 - **Bloom:** próg 1,5 (liniowo, przed tone mappingiem), niebo (głębia 1) wyłączone z bloomu. Ściany w
@@ -320,7 +346,8 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   Ultra i Wysoka wybrane ręcznie włączają łańcuch także na telefonie i renderze programowym (świadoma decyzja;
   na SwiftShader klatka kosztuje wtedy ok. ×2,8). Średnia, Niska i Oszczędna nie mają łańcucha w tabeli.
 - **Renderer:** backend (WebGPU / WebGL2) wybierany jest raz przy montażu wg poziomu na starcie (zapamiętany wybór
-  albo profil); późniejszy wybór poziomu go nie przełącza (wymagałby nowego `Canvas`). Poziom 0 nadal może pracować
+  albo profil); późniejszy wybór poziomu go nie przełącza (wymagałby nowego `Canvas`);
+  wyjątek: odtworzenie sceny po utracie kontekstu przy Ultra (patrz „Utrata kontekstu grafiki”). Poziom 0 nadal może pracować
   na WebGL2 po wyborze z poziomu 1+ — łańcuch efektów działa na obu backendach.
 - **Hak e2e:** `window.__scena.jakosc = { tryb, poziom }` (`tryb`: `'auto'` albo 0–4); `ustawPoziom` bez zmian
   (nie zmienia trybu, więc nie włącza łańcucha). Test: `tests/e2e/jakosc.spec.ts`.

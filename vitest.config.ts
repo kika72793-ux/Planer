@@ -62,6 +62,21 @@ export default defineConfig({
           branches: 90,
           statements: 95,
         },
+        // Grafika (E9): czyste pliki sceny i grafiki, progi na każdy plik.
+        'src/scena3d/{kaskady,trybJakosci,cienie,znaczniki}.ts': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
+        'src/scena3d/grafika/{polozenieSlonca,niebo,tekstury,powierzchnie}.ts': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
         // Zaznaczanie i podział widoków (E3-06, ADR-026): czyste pliki, progi na każdy plik.
         'src/{scena3d/zaznaczanie,ui/rozdzielacz,app/preferencje}.ts': {
           perFile: true,

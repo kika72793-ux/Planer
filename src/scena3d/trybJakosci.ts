@@ -64,6 +64,21 @@ export function poziomDlaTrybu(tryb: TrybJakosci, poziomStartowy: number): numbe
   return tryb === 'auto' ? poziomStartowy : tryb;
 }
 
+/**
+ * Tryb po utracie kontekstu grafiki (urządzenie, pamięć GPU), gdy użytkownik wybrał ręcznie Ultra
+ * (poziom 0): o poziom niżej, żeby ponowna próba nie kończyła się tym samym. Inne tryby zostają
+ * (`null`) — Auto ma własną adaptację, niższe poziomy są lżejsze. To zmiana na czas sesji: nie
+ * trafia do `localStorage`, więc zapamiętany wybór użytkownika zostaje.
+ */
+export function trybPoUtracieKontekstu(tryb: TrybJakosci): TrybJakosci | null {
+  return tryb === 0 ? 1 : null;
+}
+
+/** Jednozdaniowa informacja po odtworzeniu widoku z obniżonym trybem jakości. */
+export function informacjaPoUtracie(nowy: TrybJakosci): string {
+  return `Karta graficzna przerwała pracę przy jakości Ultra — widok odtworzono na poziomie „${opcjaTrybu(nowy).nazwa}” (tylko w tej sesji).`;
+}
+
 /** Fragment `Storage`, którego używamy (bez typów DOM — warstwa czysta). */
 export interface PamiecJakosci {
   getItem(klucz: string): string | null;

@@ -13,6 +13,7 @@ import { depthAwareBlur } from 'three/addons/tsl/display/depthAwareBlur.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import { smaa } from 'three/addons/tsl/display/SMAANode.js';
 import type { EfektyPoziomu } from '@/scena3d/jakosc';
+import { czyObraz, poWczytaniuObrazow } from './obrazy';
 import type * as Odbicia from './odbicia';
 
 /**
@@ -59,12 +60,24 @@ export interface Lancuch {
   dispose(): void;
 }
 
+/** Obrazy tekstur `SMAANode` (pola prywatne three; brak pola → pusta lista, czyli bez czekania). */
+function obrazySmaa(wezel: unknown) {
+  const w = wezel as { _areaTexture?: { image?: unknown }; _searchTexture?: { image?: unknown } };
+  return [w._areaTexture?.image, w._searchTexture?.image].filter(czyObraz);
+}
+
+/**
+ * @param naTekstury wywoływane, gdy asynchronicznie wczytywane tekstury łańcucha (SMAA) są
+ *   gotowe — wywołujący zamawia wtedy klatkę (rysowanie na żądanie), bo inaczej statyczny obraz
+ *   zostałby bez antyaliasingu do pierwszego ruchu kamery.
+ */
 export function zbudujLancuch(
   renderer: WebGPURenderer,
   scena: Scene,
   kamera: Camera,
   efekty: EfektyPoziomu,
   odbicia: ModulOdbic | null = null,
+  naTekstury: () => void = () => undefined,
 ): Lancuch {
   const potok = new RenderPipeline(renderer);
   // MRT tylko, gdy poziom ma SSR albo SSGI (i moduł jest wczytany). Bufory przebiegu bez filtrowania:
@@ -81,6 +94,7 @@ export function zbudujLancuch(
   const kolorSceny: Node<'vec4'> = przebieg.getTextureNode('output');
   let kolor = kolorSceny;
   const doZwolnienia: { dispose(): void }[] = [];
+  let przestanCzekac: () => void = () => undefined;
 
   const mrtSceny = modul !== null ? modul.wlaczMrt(przebieg) : null;
   const ssgi = modul !== null && mrtSceny !== null && efekty.ssgi && modul.ssgiDostepne(renderer);
@@ -154,6 +168,7 @@ export function zbudujLancuch(
     const wejscie = convertToTexture(kolor);
     const wygladzony = smaa(wejscie);
     doZwolnienia.push(wejscie, wygladzony);
+    przestanCzekac = poWczytaniuObrazow(obrazySmaa(wygladzony), naTekstury);
     potok.outputNode = wygladzony;
   } else if (efekty.aa === 'fxaa') {
     // FXAA wymaga sRGB na wejściu: tone mapping i sRGB robimy sami, przed antyaliasingiem.
@@ -174,6 +189,7 @@ export function zbudujLancuch(
     dispose: () => {
       if (zwolniony) return;
       zwolniony = true;
+      przestanCzekac();
       for (const w of doZwolnienia) w.dispose();
       przebieg.dispose();
       potok.dispose();

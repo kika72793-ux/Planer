@@ -34,8 +34,10 @@ import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
 import { PrzelacznikJakosci } from './PrzelacznikJakosci';
 import { Teren } from './Teren';
 import {
+  informacjaPoUtracie,
   pamiecJakosci,
   poziomDlaTrybu,
+  trybPoUtracieKontekstu,
   wczytajTryb,
   zapiszTryb,
   type TrybJakosci,
@@ -54,6 +56,8 @@ const FOV = 45;
 const BRAK_ZAZNACZONYCH: readonly string[] = [];
 /** Zwłoka (ms) między ruchem suwaka godziny a przeliczeniem nieba i cieni. */
 const ZWLOKA_SLONCA_MS = 250;
+/** Jak długo widać informację o obniżeniu jakości po utracie kontekstu grafiki. */
+const CZAS_INFORMACJI_MS = 10_000;
 
 const PRZYCISK =
   'rounded border border-stone-300 bg-white/90 px-2 py-1.5 text-sm whitespace-nowrap hover:bg-stone-100 sm:px-3';
@@ -115,27 +119,48 @@ class GranicaSceny extends Component<
   }
 }
 
-/** Utrata kontekstu WebGL (np. brak pamięci GPU): komunikat i próba przywrócenia. */
-function ObslugaKontekstu({ naZmiane }: { naZmiane: (utracony: boolean) => void }) {
-  const gl = useThree((s) => s.gl);
-  const invalidate = useThree((s) => s.invalidate);
+/**
+ * Utrata kontekstu grafiki (np. brak pamięci GPU) → komunikat z przyciskiem; przywrócenie → nowy
+ * `Canvas`. Nasłuchujemy `onDeviceLost` renderera (oryginał zostaje wywołany): działa na obu
+ * backendach — WebGL2 woła go po `webglcontextlost`, a WebGPU nie wysyła żadnego zdarzenia na płótnie.
+ * `WebGPURenderer` po utracie urządzenia nie wraca do pracy (three ustawia `_isDeviceLost` na stałe;
+ * potem `render` nic nie robi), więc samo `webglcontextrestored` nie wystarcza: trzeba zbudować nowy
+ * renderer, czyli nowy `Canvas` (`naPrzywrocenie`, jak „Odśwież widok 3D”). Zdarzenia z już
+ * odmontowanego `Canvas` nie docierają: sprzątanie przywraca oryginalny `onDeviceLost`.
+ */
+function ObslugaKontekstu({
+  naUtrate,
+  naPrzywrocenie,
+}: {
+  naUtrate: () => void;
+  naPrzywrocenie: () => void;
+}) {
+  // Renderer czytamy ze stanu R3F (`get`) w efekcie: to jego `onDeviceLost` podmieniamy.
+  const pobierz = useThree((s) => s.get);
+  // Najnowsze funkcje przez ref: nasłuch nie jest zakładany od nowa przy każdym renderze sceny.
+  const utrata = useRef(naUtrate);
+  const przywrocenie = useRef(naPrzywrocenie);
   useEffect(() => {
-    const el = gl.domElement;
-    const utrata = (e: Event) => {
-      e.preventDefault();
-      naZmiane(true);
+    utrata.current = naUtrate;
+    przywrocenie.current = naPrzywrocenie;
+  });
+  useEffect(() => {
+    const renderer = pobierz().gl as unknown as {
+      onDeviceLost?: (info: unknown) => void;
+      domElement: HTMLCanvasElement;
     };
-    const powrot = () => {
-      naZmiane(false);
-      invalidate();
+    const oryginal = renderer.onDeviceLost;
+    renderer.onDeviceLost = (info) => {
+      oryginal?.call(renderer, info);
+      utrata.current();
     };
-    el.addEventListener('webglcontextlost', utrata);
-    el.addEventListener('webglcontextrestored', powrot);
+    const powrot = () => przywrocenie.current();
+    renderer.domElement.addEventListener('webglcontextrestored', powrot);
     return () => {
-      el.removeEventListener('webglcontextlost', utrata);
-      el.removeEventListener('webglcontextrestored', powrot);
+      renderer.onDeviceLost = oryginal;
+      renderer.domElement.removeEventListener('webglcontextrestored', powrot);
     };
-  }, [gl, invalidate, naZmiane]);
+  }, [pobierz]);
   return null;
 }
 
@@ -176,9 +201,12 @@ export default function Scena3D({
   // Auto: poziom startowy z profilu, dalej adaptacja po czasach klatek spaceru; inaczej stały poziom.
   const [wybor, ustawWybor] = useState<TrybJakosci>(() => wczytajTryb());
   const [poziom, ustawPoziom] = useState(() => poziomDlaTrybu(wybor, jakosc.poziomStartowy));
-  // Renderer (E9-08) wybieramy raz, wg poziomu na starcie (zapamiętany wybór albo profil): zmiana
-  // backendu wymagałaby nowego `Canvas`, więc późniejszy wybór poziomu go nie przełącza.
-  const [rendererWebGL] = useState(() => poziomJakosci(poziom).renderer === 'webgl');
+  // Renderer (E9-08) wybieramy wg poziomu na starcie (zapamiętany wybór albo profil): zmiana backendu
+  // wymaga nowego `Canvas`, więc późniejszy wybór poziomu go nie przełącza. Wyjątek: odtworzenie sceny
+  // po utracie kontekstu przy Ultra (`odtworz`) — nowy `Canvas` dostaje renderer niższego poziomu.
+  const [rendererWebGL, ustawRendererWebGL] = useState(
+    () => poziomJakosci(poziom).renderer === 'webgl',
+  );
   const fabryka = useMemo(() => fabrykaRenderera(rendererWebGL), [rendererWebGL]);
   // Wyłączenie adaptacji w panelu diagnostycznym (nie jest zapamiętywane); ręczny wybór trybu też ją wyłącza.
   const [adaptacja, ustawAdaptacje] = useState(true);
@@ -240,6 +268,15 @@ export default function Scena3D({
   const [dopasowania, ustawDopasowania] = useState(0);
   const [utracony, ustawUtracony] = useState(false);
   const [proba, ustawProbe] = useState(0);
+  // Jednozdaniowa informacja (znika po chwili), np. o obniżeniu jakości po utracie kontekstu grafiki.
+  const [informacja, ustawInformacje] = useState('');
+  useEffect(() => {
+    if (!informacja) return;
+    const t = setTimeout(() => ustawInformacje(''), CZAS_INFORMACJI_MS);
+    return () => clearTimeout(t);
+  }, [informacja]);
+  // Utrata kontekstu przy ręcznie wybranym Ultra: po odtworzeniu schodzimy o poziom (patrz `odtworz`).
+  const utrataPrzyUltra = useRef(false);
   // Napis „Przygotowuję scenę…” (E9-12) chowa `PrzygotowanieSceny` po pierwszej klatce — bez stanu
   // Reacta: ponowne renderowanie sceny w trakcie startu kosztowałoby kolejne klatki.
   const nakladka = useRef<HTMLParagraphElement>(null);
@@ -264,6 +301,28 @@ export default function Scena3D({
     ustawStart(null);
     ustawKomunikat(tresc);
   }, []);
+  const naUtrate = useCallback(() => {
+    utrataPrzyUltra.current = trybPoUtracieKontekstu(wybor) !== null;
+    ustawUtracony(true);
+  }, [wybor]);
+  // Nowy `Canvas` (nowy renderer): po przywróceniu kontekstu i z przycisku „Odśwież widok 3D”. Zaczyna od
+  // orbity, więc kończymy spacer (ADR-024). Utrata przy ręcznym Ultra: o poziom niżej na tę sesję — bez
+  // `zapiszTryb`, zapamiętany wybór użytkownika zostaje.
+  const odtworz = useCallback(() => {
+    const nizszy = utrataPrzyUltra.current ? trybPoUtracieKontekstu(wybor) : null;
+    utrataPrzyUltra.current = false;
+    if (nizszy !== null) {
+      const poziomNizszy = poziomDlaTrybu(nizszy, jakosc.poziomStartowy);
+      ustawWybor(nizszy);
+      ustawPoziom(poziomNizszy);
+      // Ultra to WebGPU (tabela poziomów); po utracie urządzenia wracamy na WebGL2, jak poziom niżej.
+      ustawRendererWebGL(poziomJakosci(poziomNizszy).renderer === 'webgl');
+    }
+    zakoncz();
+    ustawInformacje(nizszy !== null ? informacjaPoUtracie(nizszy) : '');
+    ustawUtracony(false);
+    ustawProbe((n) => n + 1);
+  }, [wybor, jakosc.poziomStartowy, zakoncz]);
   const rozpocznij = () => {
     const wynik = startPieszego(projekt, indeks);
     if (!wynik.ok) {
@@ -344,7 +403,10 @@ export default function Scena3D({
         {...zdarzeniaKlikniecia}
       >
         <Canvas
-          key={proba}
+          // Klucze rodzeństwa muszą się różnić: `Canvas` i napis niżej z tym samym kluczem (`proba`)
+          // dawały zdublowany klucz, więc React nie usuwał starego `Canvas` po odtworzeniu sceny
+          // (w DOM zostawał drugi `<canvas>`, a stary renderer nie był zwalniany).
+          key={`canvas-${proba}`}
           // Pierwsza klatka czeka na wstępną kompilację shaderów; `PrzygotowanieSceny` włącza `demand`.
           frameloop="never"
           gl={fabryka}
@@ -354,7 +416,7 @@ export default function Scena3D({
           style={{ touchAction: 'none' }}
           onPointerMissed={naPudlo}
         >
-          <ObslugaKontekstu naZmiane={ustawUtracony} />
+          <ObslugaKontekstu naUtrate={naUtrate} naPrzywrocenie={odtworz} />
           <Tonowanie />
           <AdaptacjaJakosci
             poziom={poziom}
@@ -429,7 +491,7 @@ export default function Scena3D({
         {/* Stan do pierwszej klatki (kompilacja shaderów trwa sekundę lub więcej). `aria-live`, ale bez
             `role="status"`: istniejące testy szukają jednego `role="status"` w `main`. */}
         <p
-          key={proba}
+          key={`przygotowanie-${proba}`}
           ref={nakladka}
           aria-live="polite"
           data-testid="scena-3d-przygotowanie"
@@ -473,12 +535,12 @@ export default function Scena3D({
           aria-atomic="true"
           data-testid="scena-3d-status"
           className={
-            komunikat
+            komunikat || informacja
               ? `pointer-events-none absolute top-2 left-2 z-20 rounded bg-stone-900/70 px-3 py-1.5 text-sm text-white ${diagnostyka ? 'max-w-[calc(50%-0.5rem)]' : 'max-w-[60%]'}`
               : 'sr-only'
           }
         >
-          {komunikat}
+          {komunikat || informacja}
         </div>
         {tryb === 'orbita' && (
           <PanelSlonca
@@ -504,12 +566,7 @@ export default function Scena3D({
             dzialanie={
               <button
                 type="button"
-                onClick={() => {
-                  // Nowy `Canvas` zaczyna od orbity: kończymy spacer (ADR-024).
-                  zakoncz();
-                  ustawUtracony(false);
-                  ustawProbe((n) => n + 1);
-                }}
+                onClick={odtworz}
                 className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100"
               >
                 Odśwież widok 3D
