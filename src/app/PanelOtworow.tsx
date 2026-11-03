@@ -8,6 +8,7 @@ import {
   type RodzajOtworu,
 } from '@/projekt/otwory';
 import type { Operacja, Otwor } from '@/projekt/schemat';
+import { parterKondygnacji } from '@/projekt/kondygnacje';
 import { scianyDomu } from '@/projekt/sciany';
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import type { SetneStopnia } from '@/wspolne/jednostki';
@@ -50,6 +51,9 @@ export function PanelOtworow({
   };
   const sciany = scianyDomu(budynek);
   const nazwy = nazwyScian(budynek, north);
+  // Dom z kondygnacjami (E13-01d): lista pokazuje otwory aktywnej kondygnacji (bez `floor` — parter).
+  const parter = 'floors' in budynek ? parterKondygnacji(budynek)?.id : undefined;
+  const naKondygnacji = (o: Otwor) => kondygnacja === null || (o.floor ?? parter) === kondygnacja;
 
   return (
     <section
@@ -120,14 +124,16 @@ export function PanelOtworow({
                   {bledy[bok]}
                 </p>
               )}
-              {sciana.otwory.map(({ otwor }) => (
-                <WierszOtworu
-                  key={otwor.id}
-                  otwor={otwor}
-                  naZmien={(zmiany) => wykonaj(operacjaZmienOtwor(budynek, otwor.id, zmiany))}
-                  naUsun={() => wykonaj(operacjaUsunOtwor(budynek, otwor.id))}
-                />
-              ))}
+              {sciana.otwory
+                .filter(({ otwor }) => naKondygnacji(otwor))
+                .map(({ otwor }) => (
+                  <WierszOtworu
+                    key={otwor.id}
+                    otwor={otwor}
+                    naZmien={(zmiany) => wykonaj(operacjaZmienOtwor(budynek, otwor.id, zmiany))}
+                    naUsun={() => wykonaj(operacjaUsunOtwor(budynek, otwor.id))}
+                  />
+                ))}
             </li>
           );
         })}

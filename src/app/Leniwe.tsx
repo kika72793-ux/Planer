@@ -130,6 +130,12 @@ export const panelObiektu = fabryka(
   () => import('./PanelObiektu'),
   (m) => m.PanelObiektu,
 );
+/** Panel kondygnacji domu (E13-01d) — tylko po zaznaczeniu domu. */
+export const panelKondygnacji = fabryka(
+  'PanelKondygnacji',
+  () => import('./PanelKondygnacji'),
+  (m) => m.PanelKondygnacji,
+);
 export const panelRysowania = fabryka(
   'PanelRysowania',
   () => import('./PanelRysowania'),

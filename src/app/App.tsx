@@ -885,6 +885,7 @@ export function App({
                       dodawanieOtworu={dodawanieOtworu}
                       kondygnacja={kondygnacjaOtworow}
                       naDodawanieOtworu={wlaczDodawanieOtworu}
+                      naKondygnacje={ustawAktywnaKondygnacje}
                       naOdznacz={() => zaznacz(null)}
                     />
                   );

@@ -18,7 +18,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 6–7                            | ⬜                                                                                                                                                                              |
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                  |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06 |
-| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · ⬜ reszta wg PLAN-V2                                                                                        |
+| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · ⬜ reszta wg PLAN-V2                                                                           |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                              |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -1970,3 +1970,15 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
 - JS startowy: `index` +7 kB (306 → 313 kB). Zapas do progu 520 kB maleje — przy następnym przyroście
   odchudzić start (kandydat: Zod ~96 kB, walidacja leniwa).
 - Do E13-01d: `PanelOtworow` listuje otwory wszystkich kondygnacji.
+
+## 2026-11-03 — E13-01d Panel kondygnacji
+
+- `PanelKondygnacji.tsx` (leniwy, stała `KONDYGNACJE_WLACZONE`): dodaj piętro/poddasze/piwnicę, nazwa,
+  wysokość w świetle, strop, usuń z potwierdzeniem (liczba otworów, ścian działowych, schodów,
+  pomieszczeń); parteru nie można usunąć. Dodanie piętra = jeden `batch` (`setFloor` + `setHeight`),
+  rzut przełącza się na nową kondygnację. Domyślne: piętro 2600/250, poddasze 2400/0, piwnica 2400/250 mm.
+- Ostrzeżenie `zgodnoscWysokosci` z przyciskiem „Ustaw wysokość ścian na …” (bez role=status/alert).
+  `PanelOtworow` pokazuje tylko otwory aktywnej kondygnacji. JS startowy bez zmian (313 kB).
+- Test `kondygnacje-panel:59` był niestabilny przez wyścig `fill()` z przełączeniem pola na tryb edycji
+  (test, nie kod): czeka teraz na wartość pola przed wpisem; 50/50 przebiegów.
+- Pełne: weryfikuj 2395, e2e 643 zielonych.

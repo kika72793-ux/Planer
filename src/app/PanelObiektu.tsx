@@ -27,7 +27,8 @@ import { czyObrysProstokatny } from '@/projekt/obrys';
 import { opisBledu } from './bledy';
 import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
-import { Leniwie, panelScianyDzialowej, sekcjaProcedury } from './Leniwe';
+import { Leniwie, panelKondygnacji, panelScianyDzialowej, sekcjaProcedury } from './Leniwe';
+import { jestDomem, KONDYGNACJE_WLACZONE } from './kondygnacjePanel';
 import { useMagazyn } from './kontekst';
 import { Przycisk } from '@/ui/Przycisk';
 
@@ -75,6 +76,7 @@ export function PanelObiektu({
   dodawanieOtworu,
   kondygnacja = null,
   naDodawanieOtworu,
+  naKondygnacje,
   naOdznacz,
 }: {
   obiekt: Obiekt;
@@ -90,6 +92,8 @@ export function PanelObiektu({
   /** Aktywna kondygnacja rzutu 2D (E13-01c) — dla nowych otworów. */
   kondygnacja?: string | null;
   naDodawanieOtworu: (rodzaj: RodzajOtworu | null) => void;
+  /** Dodano kondygnację domu (E13-01d) — rzut przełącza się na nią. */
+  naKondygnacje?: (id: string) => void;
   naOdznacz: () => void;
 }) {
   const magazyn = useMagazyn();
@@ -285,6 +289,15 @@ export function PanelObiektu({
 
       {jestBudynkiem(obiekt) && (
         <PanelKsztaltu key={`ksztalt-${obiekt.id}`} budynek={obiekt} north={dzialka.north} />
+      )}
+
+      {KONDYGNACJE_WLACZONE && jestDomem(obiekt) && (
+        <Leniwie opis="kondygnacje">
+          {(proba) => {
+            const Panel = panelKondygnacji(proba);
+            return <Panel key={`kondygnacje-${obiekt.id}`} dom={obiekt} naDodano={naKondygnacje} />;
+          }}
+        </Leniwie>
       )}
 
       {jestBudynkiem(obiekt) && (
