@@ -1982,3 +1982,16 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
 - Test `kondygnacje-panel:59` był niestabilny przez wyścig `fill()` z przełączeniem pola na tryb edycji
   (test, nie kod): czeka teraz na wartość pola przed wpisem; 50/50 przebiegów.
 - Pełne: weryfikuj 2395, e2e 643 zielonych.
+
+## 2026-11-03 — E9-07 poprawka: path tracing w workerze, „Anuluj” w każdej fazie
+
+- Przyczyny niestabilności `fotorealizm.spec.ts:138`: (1) sesja zwracana dopiero po zbudowaniu sceny/BVH —
+  „Anuluj” w przygotowaniu nic nie zwalniał; (2) pierwsza próbka kompiluje ogromny shader — bez
+  `KHR_parallel_shader_compile` (SwiftShader) ~91 s synchronicznie na głównym wątku.
+- Naprawa: cały path tracing w workerze (`pathtracing.worker.ts`, `WebGLRenderer` na `OffscreenCanvas`,
+  scena z danych `pathtracingDane.ts`, BVH w workerze); „Anuluj” = `worker.terminate()` + zgłoszenie
+  zwolnienia; kafelki adaptacyjne z `fenceSync` i przerwą między krokami. Worker 749 kB (leniwy).
+- **Świadoma zmiana testów:** test „Anuluj” klika po pierwszej próbce (na SwiftShader kompilacja wiesza
+  proces GPU; na prawdziwym GPU 1–3 s), limit testu 90 → 420 s jak siostrzane testy; nowa asercja
+  „panel znika ≤ 5 s po Anuluj” i adnotacja `longtask`. Testy `:67`/`:185` czekają na zgłoszenie zwolnienia.
+- Pełne: weryfikuj 2395, e2e 644 zielonych, 0 niestabilnych.

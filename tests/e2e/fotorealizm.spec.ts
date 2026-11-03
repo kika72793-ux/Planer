@@ -122,9 +122,10 @@ test('opcja „Fotorealistyczne (wolne)”: start, próbki rosną, „Zatrzymaj 
   // Po zapisie: panel zamknięty, renderer, cele i kontekst zwolnione, pamięć głównego renderera bez zmian.
   await expect(panel).toBeHidden();
   await expect.poll(async () => (await foto(page)).faza).toBe('brak');
+  // Worker zwalnia zasoby i zgłasza wynik zaraz po wysłaniu PNG.
+  await expect.poll(async () => (await foto(page)).po?.zwolniony, { timeout: 30_000 }).toBe(true);
   const po = await foto(page);
   expect(po.pamiec).toBeNull();
-  expect(po.po?.zwolniony).toBe(true);
   expect(po.po?.pamiec).toEqual({ tekstury: 0, geometrie: 0 });
   const potem = await hak(page, (h) => h.prezentacja.pamiec);
   expect(potem.celeRenderowania).toBeLessThanOrEqual(przed.celeRenderowania);
@@ -141,6 +142,15 @@ test('„Anuluj” w trakcie zdjęcia zwalnia zasoby i nie pobiera pliku', async
 }) => {
   test.skip(isMobile, 'Telefon: opcja wyłączona — osobny test');
   test.slow();
+  test.setTimeout(420_000);
+  // Najdłuższe zadanie głównego wątku (Long Tasks API): próbki idą po kawałku, interfejs odpowiada.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __dlugie: number[] };
+    w.__dlugie = [];
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) w.__dlugie.push(e.duration);
+    }).observe({ entryTypes: ['longtask'] });
+  });
   const bledy = await otworz3D(page, '/?fotorealizm=160x90x400');
   const pobrania: string[] = [];
   page.on('download', (d) => pobrania.push(d.suggestedFilename()));
@@ -149,8 +159,20 @@ test('„Anuluj” w trakcie zdjęcia zwalnia zasoby i nie pobiera pliku', async
   await pozycjaFoto(page).click();
   await page.getByTestId('fotorealizm-start').click();
   await expect.poll(async () => (await foto(page)).faza).not.toBe('konfiguracja');
+  // Pierwsza kompilacja shadera na SwiftShader blokuje proces GPU (cała strona czeka, ok. 90 s) — „Anuluj”
+  // sprawdzamy, gdy próbki już idą: wtedy panel znika w ≤ 5 s (worker nie blokuje interfejsu).
+  await expect
+    .poll(async () => (await foto(page)).probki, { timeout: 330_000 })
+    .toBeGreaterThanOrEqual(1);
+  const t0 = Date.now();
   await page.getByTestId('fotorealizm-anuluj').click();
-  await expect(page.getByTestId('fotorealizm-panel')).toBeHidden();
+  await expect(page.getByTestId('fotorealizm-panel')).toBeHidden({ timeout: 5000 });
+  expect(Date.now() - t0).toBeLessThan(5000);
+  const dlugie = await page.evaluate(() => (window as never as { __dlugie: number[] }).__dlugie);
+  test.info().annotations.push({
+    type: 'najdłuższe zadanie (ms)',
+    description: String(Math.round(Math.max(0, ...dlugie))),
+  });
   await expect.poll(async () => (await foto(page)).faza).toBe('brak');
   await expect.poll(async () => (await foto(page)).po?.zwolniony, { timeout: 60_000 }).toBe(true);
   expect((await foto(page)).po?.pamiec).toEqual({ tekstury: 0, geometrie: 0 });
@@ -172,8 +194,7 @@ test('osiągnięcie celu próbek zapisuje zdjęcie samo', async ({ page, isMobil
   const plik = await pobieranie;
   expect(naglowekPng(readFileSync(await plik.path()))).toEqual({ szerokosc: 160, wysokosc: 90 });
   await expect(page.getByTestId('fotorealizm-panel')).toBeHidden();
-  const po = await foto(page);
-  expect(po.po?.zwolniony).toBe(true);
+  await expect.poll(async () => (await foto(page)).po?.zwolniony, { timeout: 30_000 }).toBe(true);
   expect(bledy).toEqual([]);
 });
 

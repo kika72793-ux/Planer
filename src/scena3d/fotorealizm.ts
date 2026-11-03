@@ -22,10 +22,6 @@ export const MAKS_PIKSELI = 1920 * 1080;
 const PIKSELI_NA_KAFELEK = 400_000;
 /** Największy podział obrazu na kafelki w jednej osi. */
 const MAKS_KAFELKOW_W_OSI = 6;
-/** Krótszy odstęp klatek (ms) — pętla może rysować więcej kafelków na klatkę. */
-const ODSTEP_SZYBKI_MS = 22;
-/** Dłuższy odstęp klatek (ms) — interfejs przestaje być płynny, pętla rysuje mniej kafelków. */
-const ODSTEP_WOLNY_MS = 45;
 
 export type IdRozdzielczosciFoto = 'ekran' | 'fullhd';
 export const ROZDZIELCZOSCI_FOTO: readonly { id: IdRozdzielczosciFoto; nazwa: string }[] = [
@@ -63,6 +59,25 @@ export const BRAK_FOTOREALIZMU: InfoFotorealizmu = {
   pamiec: null,
   po: null,
 };
+
+/** Wynik zwolnienia, gdy anulowano zanim powstał jakikolwiek zasób (np. w trakcie ładowania modułu). */
+export const PO_BEZ_ZASOBOW: NonNullable<InfoFotorealizmu['po']> = {
+  pamiec: { tekstury: 0, geometrie: 0 },
+  zwolniony: true,
+};
+
+/** Stan po anulowaniu/zakończeniu: faza „brak”, bez renderera, z wynikiem zwolnienia (`po`). */
+export function stanPoZwolnieniu(
+  poprzedni: InfoFotorealizmu,
+  po: NonNullable<InfoFotorealizmu['po']> = PO_BEZ_ZASOBOW,
+): InfoFotorealizmu {
+  return { ...poprzedni, faza: 'brak', pamiec: null, po };
+}
+
+/** „Zatrzymaj i zapisz” działa tylko w próbkowaniu i dopiero po pierwszej próbce. */
+export function czyMoznaZapisac(faza: FazaFotorealizmu, probki: number): boolean {
+  return faza === 'probkowanie' && probki >= 1;
+}
 
 export type DostepnoscFotorealizmu = { dostepna: true } | { dostepna: false; powod: string };
 
@@ -128,15 +143,23 @@ export function kafelki(r: RozmiarPx): number {
   return Math.min(MAKS_KAFELKOW_W_OSI, Math.max(1, n));
 }
 
+/** Docelowy czas jednego kroku (jednego kafelka) na karcie graficznej, ms: między krokami interfejs oddycha. */
+export const CZAS_KROKU_MS = 40;
+/** Największy podział obrazu na kafelki w jednej osi przy adaptacji. */
+export const MAKS_KAFELKOW_ADAPTACJA = 16;
+
 /**
- * Ile kafelków narysować w następnej klatce: gdy odstęp między klatkami rośnie ponad `ODSTEP_WOLNY_MS`,
- * o połowę mniej (interfejs ma zostać responsywny); gdy jest krótszy niż `ODSTEP_SZYBKI_MS`, o jeden więcej.
+ * Nowy podział obrazu na kafelki (w osi) po zmierzeniu kroku: `czasKrokuMs` to czas jednego kafelka przy
+ * `biezace` × `biezace` kafelkach. Czas całej próbki ≈ czas kafelka × biezace²; dobieramy tyle kafelków, by krok
+ * trwał ok. `CZAS_KROKU_MS`. Wewnątrz pasma [1/3, 3/2] celu bez zmiany (brak oscylacji).
  */
-export function kolejnaLiczbaKafelkow(biezaca: number, odstepMs: number, maks: number): number {
-  const gorna = Math.max(1, maks);
-  if (odstepMs > ODSTEP_WOLNY_MS) return Math.max(1, Math.floor(biezaca / 2));
-  if (odstepMs < ODSTEP_SZYBKI_MS) return Math.min(gorna, biezaca + 1);
-  return Math.min(gorna, Math.max(1, biezaca));
+export function kafelkiDlaCzasu(biezace: number, czasKrokuMs: number): number {
+  const b = Math.max(1, Math.round(biezace));
+  if (!(czasKrokuMs >= 0)) return b;
+  if (czasKrokuMs <= CZAS_KROKU_MS * 1.5 && czasKrokuMs >= CZAS_KROKU_MS / 3) return b;
+  const calaProbka = czasKrokuMs * b * b;
+  const n = Math.ceil(Math.sqrt(calaProbka / CZAS_KROKU_MS));
+  return Math.min(MAKS_KAFELKOW_ADAPTACJA, Math.max(1, n));
 }
 
 /** Ułamek postępu 0…1 (`cel` ≤ 0 → 0). */

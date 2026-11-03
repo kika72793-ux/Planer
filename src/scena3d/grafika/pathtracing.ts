@@ -1,62 +1,61 @@
-import type { HemisphereLight, InstancedMesh, PerspectiveCamera } from 'three';
-import {
+import type {
   BufferAttribute,
   BufferGeometry,
-  Color,
   DirectionalLight,
-  DoubleSide,
-  Matrix3,
-  Matrix4,
+  HemisphereLight,
+  InstancedMesh,
+  Material,
   Mesh,
-  MeshPhysicalMaterial,
+  Object3D,
+  PerspectiveCamera,
   Scene,
-  Vector3,
-  WebGLRenderer,
-  type Material,
-  type Object3D,
-  type Texture,
 } from 'three';
-import { GradientEquirectTexture, WebGLPathTracer } from 'three-gpu-pathtracer';
+import { Color, Matrix3, Matrix4, Vector3 } from 'three';
 import {
-  kafelki,
-  kolejnaLiczbaKafelkow,
-  materialFoto,
-  natezenieNieba,
+  PO_BEZ_ZASOBOW,
   polacz,
   trojkatyWgRodzaju,
   zbierzTrojkaty,
   type InfoFotorealizmu,
   type PamiecFotorealizmu,
 } from '@/scena3d/fotorealizm';
+import PathtracingWorker from './pathtracing.worker?worker';
 import { kadrZdjecia } from '@/scena3d/prezentacja';
+import type {
+  DaneRodzaju,
+  DaneSceny,
+  DoWorkera,
+  PolecenieStart,
+  ZWorkera,
+} from './pathtracingDane';
 
 /**
- * Zdjęcie fotorealistyczne (E9-07, część 1–3): śledzenie ścieżek promieni z `three-gpu-pathtracer`
- * (WebGL2). Osobny kawałek JS — ani start, ani `Scena3D` go nie zawierają; doczytuje się po „Rozpocznij”.
+ * Zdjęcie fotorealistyczne (E9-07, część 1–3), strona wątku głównego: kopia sceny jako dane i sterowanie
+ * workerem `pathtracing.worker.ts` (śledzenie ścieżek `three-gpu-pathtracer` na WebGL2 w `OffscreenCanvas`).
+ * Osobny kawałek JS — ani start, ani `Scena3D` go nie zawierają; doczytuje się po „Rozpocznij”.
  *
  * Główny renderer sceny to `WebGPURenderer`, a śledzenie ścieżek działa na `WebGLRenderer`, więc na czas
- * zdjęcia powstaje OSOBNY, tymczasowy renderer z niewidocznym płótnem. Scena jest kopiowana:
+ * zdjęcia powstaje OSOBNY, tymczasowy renderer — w workerze, bo kompilacja ogromnego shadera blokuje wątek
+ * (na renderowaniu programowym ponad minutę, bez `KHR_parallel_shader_compile`), a „Anuluj” ma działać zawsze.
+ * Scena jest kopiowana:
  *  - modele i teren: trójkąty (po zastosowaniu macierzy świata, także każda instancja `InstancedMesh`)
- *    dzielone na rodzaje powierzchni (atrybut `powierzchnia`, `RODZAJE`) — jeden `MeshPhysicalMaterial` na
- *    rodzaj (szorstkość i metaliczność z tabeli, szyba przezroczysta), kolor z atrybutu `color`. Geometrii
- *    nie można współdzielić z głównym rendererem (kopie danych w rodzajach), ale nigdy nie trafiają one na GPU
- *    głównego renderera i są zwalniane razem z sesją;
+ *    dzielone na rodzaje powierzchni (atrybut `powierzchnia`, `RODZAJE`) — worker robi z nich jeden
+ *    `MeshPhysicalMaterial` na rodzaj (szorstkość i metaliczność z tabeli, szyba przezroczysta), kolor z
+ *    atrybutu `color`. Dane są przekazywane workerowi (przeniesienie buforów), nie współdzielone z rendererem sceny;
  *  - bez tekstur (wzory trójpłaszczyznowe E9-01 są węzłami TSL, których `WebGLRenderer` nie wykona): kolor
- *    i szorstkość, bez normalnych i bez emisji nocnej; linie, podkłady i cienie rastrowe pomijane;
- *  - słońce (kierunek, kolor, natężenie) i światło półkuli z kopii sceny; niebo to gradient jako tło
- *    i oświetlenie obrazem (`GradientEquirectTexture`), bez tarczy słońca.
- * Próbki liczą się po kawałku w pętli `requestAnimationFrame` (liczba kafelków na klatkę dopasowuje się do
- * płynności interfejsu), a po zakończeniu lub anulowaniu renderer, cele, tekstury BVH i kontekst są zwalniane.
+ *    i szorstkość, bez emisji nocnej; linie, podkłady i cienie rastrowe pomijane;
+ *  - słońce (kierunek, kolor, natężenie) i światło półkuli sceny; niebo to gradient jako tło
+ *    i oświetlenie obrazem, bez tarczy słońca.
  */
 
 /** Najwięcej trójkątów w kopii sceny (zabezpieczenie pamięci i czasu budowy BVH). */
 export const MAKS_TROJKATOW = 4_000_000;
-/** Co ile ms odświeżamy podgląd w panelu. */
-const ODSTEP_PODGLADU_MS = 600;
 /** Najdłuższy bok podglądu (px). */
 const BOK_PODGLADU = 640;
 
 const W_BIELI = '#ffffff';
+
+export type { DaneRodzaju, DaneSceny };
 
 export interface WejscieFotorealizmu {
   /** Scena główna (R3F): nie jest zmieniana. */
@@ -79,6 +78,11 @@ export interface SesjaFotorealizmu {
   zatrzymajIZapisz(): Promise<Blob>;
   /** Przerywa i zwalnia wszystko (wolno wołać wielokrotnie). */
   anuluj(): void;
+  /**
+   * Rozwiązuje się, gdy scena jest gotowa i ruszyło próbkowanie; odrzuca się przy błędzie albo anulowaniu
+   * (po zwolnieniu wszystkiego). Sesja jest używalna od razu: `anuluj` działa w każdej fazie.
+   */
+  gotowa: Promise<void>;
   /** Rozwiązuje się, gdy osiągnięto docelową liczbę próbek (pętla stoi, obraz czeka na zapis). */
   osiagnietoCel: Promise<void>;
 }
@@ -223,23 +227,16 @@ function dodajSiatke(
   if (g !== zrodlo) g.dispose();
 }
 
-export interface KopiaSceny {
-  scena: Scene;
-  trojkaty: number;
-  /** Elementy do zwolnienia po zdjęciu. */
-  zwolnij: () => void;
-  /** Kolor nieba (zenit) i gruntu z oświetlenia półkuli sceny. */
-  niebo: { zenit: Color; grunt: Color; hemisfera: number; srodowisko: number };
-}
-
 /** Domyślne niebo, gdy scena nie ma światła półkuli. */
 const NIEBO_DOMYSLNE = { zenit: '#dbeafe', grunt: '#6b7280', hemisfera: 0.5, srodowisko: 0.2 };
 
+const trojka = (c: Color): [number, number, number] => [c.r, c.g, c.b];
+
 /**
- * Kopia sceny dla śledzenia ścieżek (patrz opis modułu). `srodowisko` — `scene.environmentIntensity`
- * głównej sceny (oświetlenie obrazem z nieba, E9-02).
+ * Dane sceny dla śledzenia ścieżek (patrz opis modułu); scenę z nich składa worker. `srodowisko` —
+ * `scene.environmentIntensity` głównej sceny (oświetlenie obrazem z nieba, E9-02).
  */
-export function kopiaSceny(zrodlo: Object3D, srodowisko: number): KopiaSceny {
+export function daneSceny(zrodlo: Object3D, srodowisko: number): DaneSceny {
   zrodlo.updateWorldMatrix(true, true);
   const zbieracze = new Map<number, Zbieracz>();
   const licznik = { trojkaty: 0 };
@@ -255,351 +252,229 @@ export function kopiaSceny(zrodlo: Object3D, srodowisko: number): KopiaSceny {
     dodajSiatke(mesh, material, zbieracze, licznik);
   });
 
-  const scena = new Scene();
-  const geometrie: BufferGeometry[] = [];
-  const materialy: Material[] = [];
+  const rodzaje: DaneRodzaju[] = [];
   for (const [rodzaj, z] of zbieracze) {
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(polacz(z.pozycje), 3));
-    g.setAttribute('normal', new BufferAttribute(polacz(z.normalne), 3));
-    g.setAttribute('color', new BufferAttribute(polacz(z.kolory), 4));
-    const opis = materialFoto(rodzaj);
-    const m = new MeshPhysicalMaterial({
-      color: W_BIELI,
-      vertexColors: true,
-      roughness: opis.roughness,
-      metalness: opis.metalness,
-      opacity: opis.przezroczystosc,
-      transparent: opis.przezroczystosc < 1,
-      side: DoubleSide,
+    rodzaje.push({
+      rodzaj,
+      pozycje: polacz(z.pozycje),
+      normalne: polacz(z.normalne),
+      kolory: polacz(z.kolory),
     });
-    geometrie.push(g);
-    materialy.push(m);
-    scena.add(new Mesh(g, m));
   }
 
-  const kopiaSlonca = new DirectionalLight('#ffffff', 2.2);
   const s = slonce as DirectionalLight | null;
+  const pozycja = new Vector3(30, 40, 30);
+  const cel = new Vector3();
+  const kolor = new Color('#ffffff');
+  let natezenie = 2.2;
   if (s) {
-    kopiaSlonca.color.copy(s.color);
-    kopiaSlonca.intensity = s.intensity;
-    s.getWorldPosition(kopiaSlonca.position);
-    s.target.getWorldPosition(kopiaSlonca.target.position);
-  } else kopiaSlonca.position.set(30, 40, 30);
-  kopiaSlonca.castShadow = false;
-  scena.add(kopiaSlonca, kopiaSlonca.target);
-
+    kolor.copy(s.color);
+    natezenie = s.intensity;
+    s.getWorldPosition(pozycja);
+    s.target.getWorldPosition(cel);
+  }
   const p = polkula as HemisphereLight | null;
   const niebo = p
-    ? {
-        zenit: p.color.clone(),
-        grunt: p.groundColor.clone(),
-        hemisfera: p.intensity,
-        srodowisko,
-      }
+    ? { zenit: p.color, grunt: p.groundColor, hemisfera: p.intensity, srodowisko }
     : {
         zenit: new Color(NIEBO_DOMYSLNE.zenit),
         grunt: new Color(NIEBO_DOMYSLNE.grunt),
         hemisfera: NIEBO_DOMYSLNE.hemisfera,
         srodowisko: NIEBO_DOMYSLNE.srodowisko,
       };
-
-  scena.updateMatrixWorld(true);
   return {
-    scena,
+    rodzaje,
     trojkaty: licznik.trojkaty,
-    niebo,
-    zwolnij: () => {
-      for (const g of geometrie) g.dispose();
-      for (const m of materialy) m.dispose();
+    slonce: {
+      kolor: trojka(kolor),
+      natezenie,
+      pozycja: [pozycja.x, pozycja.y, pozycja.z],
+      cel: [cel.x, cel.y, cel.z],
+    },
+    niebo: {
+      zenit: trojka(niebo.zenit),
+      grunt: trojka(niebo.grunt),
+      hemisfera: niebo.hemisfera,
+      srodowisko: niebo.srodowisko,
     },
   };
 }
 
 // ---------------------------------------------------------------------------------------------
-// Sesja
-
-function pamiecRenderera(r: WebGLRenderer): PamiecFotorealizmu {
-  return { tekstury: r.info.memory.textures, geometrie: r.info.memory.geometries };
-}
+// Sesja (wątek główny): kopia sceny i obsługa workera
 
 /** Kamera kopii: proporcje zdjęcia, pole widzenia dobrane tak, by kadr z ekranu mieścił się w całości. */
-function kameraFoto(kamera: PerspectiveCamera, szer: number, wys: number): PerspectiveCamera {
+function kameraFoto(
+  kamera: PerspectiveCamera,
+  szer: number,
+  wys: number,
+): PolecenieStart['kamera'] {
   const k = kamera.clone();
   k.aspect = szer / wys;
   k.fov = kadrZdjecia(kamera.fov, kamera.aspect, szer / wys);
   k.updateProjectionMatrix();
   k.updateMatrixWorld(true);
-  return k;
-}
-
-/** Zwalnia obiekty z `dispose`, ukryte w uniformach materiału śledzenia (BVH, atrybuty, tekstury, światła). */
-function zwolnijUniformy(material: { uniforms?: Record<string, { value: unknown }> } | undefined) {
-  if (!material?.uniforms) return;
-  const zwolnij = (x: unknown) => {
-    const w = x as { dispose?: () => void } | null | undefined;
-    try {
-      if (w && typeof w.dispose === 'function') w.dispose();
-    } catch {
-      // Zasób już zwolniony.
-    }
+  return {
+    macierzSwiata: k.matrixWorld.toArray(),
+    fov: k.fov,
+    aspect: k.aspect,
+    blisko: k.near,
+    daleko: k.far,
   };
-  for (const u of Object.values(material.uniforms)) {
-    zwolnij(u.value);
-    // Struktury (BVH, atrybuty, światła) trzymają tekstury w polach: zwalniamy też je.
-    if (u.value && typeof u.value === 'object') {
-      for (const pole of Object.values(u.value as Record<string, unknown>)) {
-        if ((pole as { isTexture?: boolean } | null)?.isTexture) zwolnij(pole);
-      }
-    }
-  }
 }
-
-type Prywatne = {
-  _pathTracer?: { dispose(): void; material?: { dispose(): void; uniforms?: never } };
-  _lowResPathTracer?: { dispose(): void };
-  _generator?: { geometry?: BufferGeometry; bvh?: unknown };
-};
 
 /**
- * Rozpoczyna zdjęcie: tworzy tymczasowy renderer WebGL, kopiuje scenę, buduje BVH (w workerze, gdy się
- * da) i uruchamia pętlę próbek. Błąd na dowolnym etapie zwalnia to, co zdążyło powstać.
+ * Rozpoczyna zdjęcie. Dane sceny powstają tutaj (jednorazowo, bez GPU), a cała reszta — tymczasowy
+ * `WebGLRenderer` na `OffscreenCanvas`, BVH, kompilacja shadera (na renderowaniu programowym blokuje na
+ * dziesiątki sekund) i próbki — w workerze (`pathtracing.worker.ts`). Główny wątek zostaje wolny, a „Anuluj”
+ * w każdej fazie to `worker.terminate()`: natychmiast kończy też kompilację i zwalnia kontekst grafiki.
  */
-export async function rozpocznijFotorealizm(w: WejscieFotorealizmu): Promise<SesjaFotorealizmu> {
-  const plotno = document.createElement('canvas');
-  plotno.width = w.szerokosc;
-  plotno.height = w.wysokosc;
-  let renderer: WebGLRenderer | null = null;
-  let sladuj: WebGLPathTracer | null = null;
-  let kopia: KopiaSceny | null = null;
-  let niebo: GradientEquirectTexture | null = null;
-  let tlo: GradientEquirectTexture | null = null;
-  let robotnik: { dispose(): void } | null = null;
-  let uchwyt = 0;
-  let zakonczona = false;
-  let po: InfoFotorealizmu['po'] = null;
+export function rozpocznijFotorealizm(w: WejscieFotorealizmu): SesjaFotorealizmu {
   let faza: InfoFotorealizmu['faza'] = 'przygotowanie';
-  const cel = w.cel;
+  let probki = 0;
+  let pamiec: PamiecFotorealizmu | null = null;
+  let po: InfoFotorealizmu['po'] = null;
+  let zakonczona = false;
+  let worker: Worker | null = null;
+  let osiagnieto: () => void = () => undefined;
+  const osiagnietoCel = new Promise<void>((ok) => (osiagnieto = ok));
+  let gotowaOk: () => void = () => undefined;
+  let gotowaBlad: (e: Error) => void = () => undefined;
+  const gotowa = new Promise<void>((ok, blad) => {
+    gotowaOk = ok;
+    gotowaBlad = blad;
+  });
+  gotowa.catch(() => undefined);
+  let pngOk: (b: Blob) => void = () => undefined;
+  let pngBlad: (e: Error) => void = () => undefined;
+  let czekaNaPng: Promise<Blob> | null = null;
 
-  const info = (probki: number): InfoFotorealizmu => ({
+  const info = (): InfoFotorealizmu => ({
     faza,
     probki,
-    cel,
+    cel: w.cel,
     szerokosc: w.szerokosc,
     wysokosc: w.wysokosc,
-    pamiec: renderer && !zakonczona ? pamiecRenderera(renderer) : null,
+    pamiec: zakonczona ? null : pamiec,
     po,
   });
 
-  const zwolnij = () => {
+  /** Kończy sesję: zatrzymuje worker (kompilacja, BVH i próbki giną od razu) i zgłasza wynik zwolnienia. */
+  const zwolnij = (wynik: NonNullable<InfoFotorealizmu['po']> = PO_BEZ_ZASOBOW, blad?: Error) => {
     if (zakonczona) return;
     zakonczona = true;
-    cancelAnimationFrame(uchwyt);
-    const prywatne = sladuj as unknown as Prywatne | null;
-    try {
-      if (prywatne?._pathTracer) {
-        zwolnijUniformy(prywatne._pathTracer.material as never);
-        prywatne._pathTracer.material?.dispose();
-      }
-      prywatne?._lowResPathTracer?.dispose();
-      sladuj?.dispose();
-      prywatne?._generator?.geometry?.dispose();
-      if (prywatne?._generator) prywatne._generator.bvh = null;
-    } catch (blad) {
-      console.warn('Fotorealizm: błąd przy zwalnianiu śledzenia ścieżek', blad);
-    }
-    for (const t of [niebo, tlo] as (Texture | null)[]) t?.dispose();
-    kopia?.zwolnij();
-    robotnik?.dispose();
-    let zwolniony = false;
-    let pamiec: PamiecFotorealizmu = { tekstury: 0, geometrie: 0 };
-    if (renderer) {
-      pamiec = pamiecRenderera(renderer);
-      renderer.dispose();
-      renderer.forceContextLoss();
-      zwolniony = renderer.getContext().isContextLost();
-    }
-    po = { pamiec, zwolniony };
-    plotno.width = 0;
-    plotno.height = 0;
-    renderer = null;
-    sladuj = null;
-    w.naPostep({ ...info(0), faza: 'brak', cel, pamiec: null });
+    worker?.terminate();
+    worker = null;
+    po = wynik;
+    faza = 'brak';
+    const przerwanie = blad ?? new Error('Zdjęcie przerwano');
+    gotowaBlad(przerwanie);
+    pngBlad(przerwanie);
+    w.naPostep(info());
   };
 
+  const wyslij = (m: DoWorkera, przenies: Transferable[] = []) => worker?.postMessage(m, przenies);
+
+  const narysujPodglad = (bitmapa: ImageBitmap) => {
+    const p = w.podglad;
+    const ctx = p?.getContext('2d');
+    if (p && ctx) {
+      const skala = Math.min(1, BOK_PODGLADU / Math.max(w.szerokosc, w.wysokosc));
+      const szer = Math.max(1, Math.round(w.szerokosc * skala));
+      const wys = Math.max(1, Math.round(w.wysokosc * skala));
+      if (p.width !== szer || p.height !== wys) {
+        p.width = szer;
+        p.height = wys;
+      }
+      ctx.fillStyle = W_BIELI;
+      ctx.fillRect(0, 0, szer, wys);
+      ctx.drawImage(bitmapa, 0, 0, szer, wys);
+    }
+    bitmapa.close();
+  };
+
+  const naWiadomosc = (m: ZWorkera) => {
+    if (zakonczona) {
+      if (m.typ === 'podglad') m.bitmapa.close();
+      return;
+    }
+    switch (m.typ) {
+      case 'postep':
+        faza = m.faza;
+        probki = m.probki;
+        pamiec = m.pamiec;
+        w.naPostep(info());
+        break;
+      case 'gotowa':
+        gotowaOk();
+        break;
+      case 'podglad':
+        narysujPodglad(m.bitmapa);
+        break;
+      case 'cel':
+        osiagnieto();
+        break;
+      case 'png':
+        pngOk(m.blob);
+        break;
+      case 'po':
+        zwolnij({ pamiec: m.pamiec, zwolniony: m.zwolniony });
+        break;
+      case 'blad':
+        zwolnij(PO_BEZ_ZASOBOW, new Error(m.komunikat));
+        break;
+    }
+  };
+
+  w.naPostep(info());
   try {
-    w.naPostep(info(0));
-    renderer = new WebGLRenderer({
-      canvas: plotno,
-      antialias: false,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
-    if (!renderer.extensions.has('EXT_color_buffer_float')) {
-      throw new Error('Ta karta graficzna nie obsługuje zdjęcia fotorealistycznego');
-    }
-    renderer.setPixelRatio(1);
-    renderer.setSize(w.szerokosc, w.wysokosc, false);
-    renderer.toneMapping = w.toneMapping as WebGLRenderer['toneMapping'];
-    renderer.toneMappingExposure = w.ekspozycja;
-
-    // Kopia sceny: ciężka praca na głównym wątku, ale jednorazowa i bez GPU.
-    kopia = kopiaSceny(w.scena, (w.scena as Scene).environmentIntensity ?? 0.2);
-    if (kopia.trojkaty === 0) throw new Error('Scena jest pusta — nie ma czego fotografować');
-    const { niebo: ni } = kopia;
-    const gestoscNieba = natezenieNieba(ni.hemisfera, ni.srodowisko);
-    niebo = new GradientEquirectTexture(64);
-    niebo.topColor.copy(ni.zenit).multiplyScalar(gestoscNieba);
-    niebo.bottomColor.copy(ni.grunt).multiplyScalar(gestoscNieba);
-    niebo.update();
-    tlo = new GradientEquirectTexture(64);
-    tlo.topColor.copy(ni.zenit);
-    tlo.bottomColor.copy(ni.zenit).lerp(ni.grunt, 0.35);
-    tlo.update();
-    kopia.scena.environment = niebo;
-    kopia.scena.background = tlo;
-
-    const kamera = kameraFoto(w.kamera, w.szerokosc, w.wysokosc);
-    // `WebGLPathTracer` ostrzega o wycofaniu na rzecz wersji WebGPU; ta jest jedyną na WebGL.
-    const ostrzez = console.warn;
-    console.warn = (...argumenty: unknown[]) => {
-      if (String(argumenty[0] ?? '').startsWith('WebGLPathTracer: This class has been deprecated'))
-        return;
-      ostrzez.apply(console, argumenty);
-    };
-    try {
-      sladuj = new WebGLPathTracer(renderer);
-    } finally {
-      console.warn = ostrzez;
-    }
-    sladuj.renderDelay = 0;
-    sladuj.minSamples = 0;
-    sladuj.fadeDuration = 0;
-    sladuj.dynamicLowRes = false;
-    sladuj.rasterizeScene = false;
-    sladuj.renderToCanvas = false;
-    sladuj.bounces = 5;
-    sladuj.filterGlossyFactor = 0.5;
-    const rozmiarKafelkow = kafelki({ szerokosc: w.szerokosc, wysokosc: w.wysokosc });
-    sladuj.tiles.set(rozmiarKafelkow, rozmiarKafelkow);
-
-    // BVH w workerze (główny wątek zostaje wolny); bez workera — budowa na głównym wątku.
-    try {
-      const { GenerateMeshBVHWorker } = await import('three-mesh-bvh/worker');
-      const worker = new GenerateMeshBVHWorker();
-      robotnik = worker;
-      sladuj.setBVHWorker(worker as never);
-      await sladuj.setSceneAsync(kopia.scena, kamera);
-    } catch (blad) {
-      if (zakonczona) throw blad;
-      console.warn(
-        'Fotorealizm: budowa BVH w workerze nie powiodła się — budowa w głównym wątku',
-        blad,
-      );
-      sladuj.setScene(kopia.scena, kamera);
-    }
-    if (zakonczona) throw new Error('Zdjęcie przerwano');
+    const dane = daneSceny(w.scena, (w.scena as Scene).environmentIntensity ?? 0.2);
+    if (dane.trojkaty === 0) throw new Error('Scena jest pusta — nie ma czego fotografować');
+    worker = new PathtracingWorker();
+    worker.onmessage = (e: MessageEvent<ZWorkera>) => naWiadomosc(e.data);
+    worker.onerror = (e) => zwolnij(PO_BEZ_ZASOBOW, new Error(e.message || 'Błąd workera zdjęcia'));
+    const przenies = dane.rodzaje.flatMap((r) => [
+      r.pozycje.buffer,
+      r.normalne.buffer,
+      r.kolory.buffer,
+    ]);
+    wyslij(
+      {
+        typ: 'start',
+        dane,
+        kamera: kameraFoto(w.kamera, w.szerokosc, w.wysokosc),
+        szerokosc: w.szerokosc,
+        wysokosc: w.wysokosc,
+        cel: w.cel,
+        toneMapping: w.toneMapping,
+        ekspozycja: w.ekspozycja,
+      },
+      przenies,
+    );
   } catch (blad) {
-    zwolnij();
-    throw blad instanceof Error ? blad : new Error(String(blad));
+    zwolnij(PO_BEZ_ZASOBOW, blad instanceof Error ? blad : new Error(String(blad)));
   }
 
-  const trasa = sladuj as WebGLPathTracer & { isCompiling?: boolean };
-  const renderowanie = renderer as WebGLRenderer;
-  let osiagnieto: () => void = () => undefined;
-  const osiagnietoCel = new Promise<void>((ok) => (osiagnieto = ok));
-  let kroki = 1;
-  const maksKafelkow = kafelki({ szerokosc: w.szerokosc, wysokosc: w.wysokosc }) ** 2;
-  let ostatniaKlatka = 0;
-  let ostatniPodglad = 0;
-  let ostatnieProbki = -1;
-
-  /** Rysuje bieżący obraz na płótnie 2D (renderer rysuje kwadrat z celem śledzenia; kopiujemy w tym samym zadaniu). */
-  const narysujDo = (ctx: CanvasRenderingContext2D, szer: number, wys: number) => {
-    trasa.pausePathTracing = true;
-    trasa.renderToCanvas = true;
-    try {
-      trasa.renderSample();
-    } finally {
-      trasa.renderToCanvas = false;
-      trasa.pausePathTracing = false;
-    }
-    ctx.fillStyle = W_BIELI;
-    ctx.fillRect(0, 0, szer, wys);
-    ctx.drawImage(renderowanie.domElement, 0, 0, szer, wys);
-  };
-
-  const podglad = () => {
-    const p = w.podglad;
-    if (!p) return;
-    const skala = Math.min(1, BOK_PODGLADU / Math.max(w.szerokosc, w.wysokosc));
-    const szer = Math.max(1, Math.round(w.szerokosc * skala));
-    const wys = Math.max(1, Math.round(w.wysokosc * skala));
-    if (p.width !== szer || p.height !== wys) {
-      p.width = szer;
-      p.height = wys;
-    }
-    const ctx = p.getContext('2d');
-    if (ctx) narysujDo(ctx, szer, wys);
-  };
-
-  const klatka = (t: number) => {
-    if (zakonczona) return;
-    if (ostatniaKlatka > 0) kroki = kolejnaLiczbaKafelkow(kroki, t - ostatniaKlatka, maksKafelkow);
-    ostatniaKlatka = t;
-    if (trasa.isCompiling) {
-      uchwyt = requestAnimationFrame(klatka);
-      return;
-    }
-    faza = 'probkowanie';
-    for (let i = 0; i < kroki; i++) trasa.renderSample();
-    const probki = Math.floor(trasa.samples);
-    if (probki !== ostatnieProbki) {
-      ostatnieProbki = probki;
-      w.naPostep(info(probki));
-    }
-    if (probki >= 1 && t - ostatniPodglad > ODSTEP_PODGLADU_MS) {
-      ostatniPodglad = t;
-      podglad();
-    }
-    if (probki >= cel) {
-      podglad();
-      osiagnieto();
-      return;
-    }
-    uchwyt = requestAnimationFrame(klatka);
-  };
-  uchwyt = requestAnimationFrame(klatka);
-
   return {
+    gotowa,
     osiagnietoCel,
-    anuluj: zwolnij,
-    async zatrzymajIZapisz() {
-      if (zakonczona) throw new Error('Zdjęcie zostało już zakończone');
-      const probki = Math.floor(trasa.samples);
-      if (probki < 1) throw new Error('Za wcześnie: jeszcze nie ma żadnej próbki');
-      cancelAnimationFrame(uchwyt);
-      faza = 'zapis';
-      w.naPostep(info(probki));
-      try {
-        const wynik = document.createElement('canvas');
-        wynik.width = w.szerokosc;
-        wynik.height = w.wysokosc;
-        const ctx = wynik.getContext('2d');
-        if (!ctx) throw new Error('Brak kontekstu 2D do zapisu zdjęcia');
-        narysujDo(ctx, w.szerokosc, w.wysokosc);
-        const blob = await new Promise<Blob>((ok, blad) => {
-          wynik.toBlob(
-            (b) => (b ? ok(b) : blad(new Error('Nie udało się zapisać obrazu PNG'))),
-            'image/png',
-          );
-        });
-        wynik.width = 0;
-        wynik.height = 0;
-        return blob;
-      } finally {
-        zwolnij();
+    anuluj: () => zwolnij(),
+    zatrzymajIZapisz() {
+      if (zakonczona) return Promise.reject(new Error('Zdjęcie zostało już zakończone'));
+      if (faza !== 'probkowanie' || probki < 1) {
+        return Promise.reject(new Error('Za wcześnie: jeszcze nie ma żadnej próbki'));
       }
+      if (!czekaNaPng) {
+        czekaNaPng = new Promise<Blob>((ok, blad) => {
+          pngOk = ok;
+          pngBlad = blad;
+        });
+        faza = 'zapis';
+        w.naPostep(info());
+        wyslij({ typ: 'zapisz' });
+      }
+      // Worker odsyła PNG, potem zwalnia zasoby i zgłasza `po` (wtedy sesja się kończy).
+      return czekaNaPng;
     },
   };
 }

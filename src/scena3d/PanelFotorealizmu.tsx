@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   BRAK_FOTOREALIZMU,
+  czyMoznaZapisac,
   opisPostepu,
   parametryTestowe,
   PROBKI_DOMYSLNE,
   ROZDZIELCZOSCI_FOTO,
   rozmiarFoto,
+  stanPoZwolnieniu,
   ulamekPostepu,
   type IdRozdzielczosciFoto,
   type InfoFotorealizmu,
@@ -115,8 +117,13 @@ export function PanelFotorealizmu({
     });
     try {
       const { rozpocznijFotorealizm } = await import('./grafika/pathtracing');
-      if (!zyje.current) return;
-      const nowa = await rozpocznijFotorealizm({
+      if (!zyje.current) {
+        // Anulowano przed powstaniem sesji: nic nie powstało, ale scena dostaje wynik zwolnienia.
+        naStanRef.current(stanPoZwolnieniu(BRAK_FOTOREALIZMU));
+        return;
+      }
+      // Sesja jest używalna od razu: „Anuluj” w dowolnej fazie (kopia sceny, BVH, shader) zwalnia wszystko.
+      const nowa = rozpocznijFotorealizm({
         scena: zrodlo.scena,
         kamera: zrodlo.kamera,
         szerokosc: rozmiar.szerokosc,
@@ -125,19 +132,21 @@ export function PanelFotorealizmu({
         toneMapping: zrodlo.toneMapping,
         ekspozycja: zrodlo.ekspozycja,
         podglad: podglad.current,
-        naPostep: aktualizuj,
+        // Stan (także wynik zwolnienia `po`) dociera do sceny nawet po zamknięciu panelu.
+        naPostep: (nowy) => {
+          if (zyje.current) ustawInfo(nowy);
+          naStanRef.current(nowy);
+        },
       });
-      if (!zyje.current) {
-        nowa.anuluj();
-        return;
-      }
       sesja.current = nowa;
       void nowa.osiagnietoCel.then(() => {
         if (sesja.current === nowa && zyje.current) void zapisz();
       });
+      await nowa.gotowa;
     } catch (e) {
+      const anulowano = sesja.current === null;
       sesja.current = null;
-      if (!zyje.current) return;
+      if (!zyje.current || anulowano) return;
       aktualizuj({ ...BRAK_FOTOREALIZMU, faza: 'konfiguracja' });
       ustawBlad(
         `Nie udało się rozpocząć zdjęcia fotorealistycznego: ${e instanceof Error ? e.message : String(e)}`,
@@ -149,7 +158,7 @@ export function PanelFotorealizmu({
   const przygotowanie = info.faza === 'przygotowanie';
   const probkowanie = info.faza === 'probkowanie';
   const zapis = info.faza === 'zapis';
-  const mozeZapisac = probkowanie && info.probki >= 1;
+  const mozeZapisac = czyMoznaZapisac(info.faza, info.probki);
 
   return (
     <div
@@ -202,9 +211,11 @@ export function PanelFotorealizmu({
             data-testid="fotorealizm-podglad"
             aria-label="Podgląd zdjęcia"
             role="img"
-            className={`h-auto w-full rounded border border-obramowanie bg-tlo ${
-              probkowanie || zapis ? '' : 'hidden'
-            }`}
+            // Stała proporcja od początku: układ panelu (położenie przycisków) nie skacze przy pierwszym podglądzie.
+            style={{
+              aspectRatio: `${Math.max(1, info.szerokosc)} / ${Math.max(1, info.wysokosc)}`,
+            }}
+            className="h-auto w-full rounded border border-obramowanie bg-tlo"
           />
           <progress
             data-testid="fotorealizm-postep"

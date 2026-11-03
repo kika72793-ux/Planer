@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BRAK_FOTOREALIZMU,
+  czyMoznaZapisac,
   dostepnoscFotorealizmu,
+  PO_BEZ_ZASOBOW,
+  stanPoZwolnieniu,
   FOTOREALIZM_WLACZONA,
   kafelki,
-  kolejnaLiczbaKafelkow,
+  CZAS_KROKU_MS,
+  kafelkiDlaCzasu,
+  MAKS_KAFELKOW_ADAPTACJA,
   MAKS_PIKSELI,
   materialFoto,
   MIN_SZORSTKOSC,
@@ -89,14 +95,20 @@ describe('fotorealizm (E9-07) — pętla próbek', () => {
     expect(kafelki({ szerokosc: 0, wysokosc: 0 })).toBe(1);
   });
 
-  it('liczba kafelków na klatkę dopasowuje się do odstępu klatek', () => {
-    expect(kolejnaLiczbaKafelkow(4, 100, 9)).toBe(2);
-    expect(kolejnaLiczbaKafelkow(1, 100, 9)).toBe(1);
-    expect(kolejnaLiczbaKafelkow(2, 10, 9)).toBe(3);
-    expect(kolejnaLiczbaKafelkow(9, 10, 9)).toBe(9);
-    expect(kolejnaLiczbaKafelkow(3, 30, 9)).toBe(3);
-    expect(kolejnaLiczbaKafelkow(20, 30, 9)).toBe(9);
-    expect(kolejnaLiczbaKafelkow(0, 30, 0)).toBe(1);
+  it('kafelki dopasowują się do czasu kroku, z pasmem bez zmian', () => {
+    // Krok 4× za długi przy 2×2: całość 4 · 160 ms = 640 ms → 4×4 kafelki (40 ms).
+    expect(kafelkiDlaCzasu(2, 4 * CZAS_KROKU_MS)).toBe(4);
+    // W paśmie [1/3, 3/2] celu bez zmian.
+    expect(kafelkiDlaCzasu(3, CZAS_KROKU_MS)).toBe(3);
+    expect(kafelkiDlaCzasu(3, CZAS_KROKU_MS * 1.5)).toBe(3);
+    expect(kafelkiDlaCzasu(3, CZAS_KROKU_MS / 3)).toBe(3);
+    // Za szybki krok: mniej kafelków, ale co najmniej 1.
+    expect(kafelkiDlaCzasu(4, 1)).toBe(1);
+    expect(kafelkiDlaCzasu(1, 0)).toBe(1);
+    // Granica górna i wartości niepoprawne.
+    expect(kafelkiDlaCzasu(6, 100000)).toBe(MAKS_KAFELKOW_ADAPTACJA);
+    expect(kafelkiDlaCzasu(0, 10)).toBe(1);
+    expect(kafelkiDlaCzasu(5, Number.NaN)).toBe(5);
   });
 
   it('postęp: ułamek ograniczony do 0…1 i opis', () => {
@@ -164,5 +176,34 @@ describe('fotorealizm (E9-07) — kopia sceny', () => {
   it('natężenie nieba: półkula jako luminancja plus oświetlenie obrazem, nigdy ujemne', () => {
     expect(natezenieNieba(Math.PI, 0.2)).toBeCloseTo(1.2);
     expect(natezenieNieba(-1, -1)).toBe(0);
+  });
+});
+
+describe('fotorealizm (E9-07) — fazy i anulowanie', () => {
+  it('stan po zwolnieniu: faza „brak”, bez renderera, z wynikiem zwolnienia — z każdej fazy', () => {
+    for (const faza of ['konfiguracja', 'przygotowanie', 'probkowanie', 'zapis'] as const) {
+      const w = stanPoZwolnieniu({
+        ...BRAK_FOTOREALIZMU,
+        faza,
+        probki: 3,
+        cel: 9,
+        pamiec: { tekstury: 4, geometrie: 2 },
+      });
+      expect(w.faza).toBe('brak');
+      expect(w.pamiec).toBeNull();
+      expect(w.po).toEqual(PO_BEZ_ZASOBOW);
+      expect(w.cel).toBe(9);
+    }
+    const inne = { pamiec: { tekstury: 1, geometrie: 0 }, zwolniony: false };
+    expect(stanPoZwolnieniu(BRAK_FOTOREALIZMU, inne).po).toBe(inne);
+    expect(PO_BEZ_ZASOBOW.zwolniony).toBe(true);
+  });
+
+  it('zapis tylko w próbkowaniu po pierwszej próbce', () => {
+    expect(czyMoznaZapisac('probkowanie', 1)).toBe(true);
+    expect(czyMoznaZapisac('probkowanie', 0)).toBe(false);
+    for (const faza of ['brak', 'konfiguracja', 'przygotowanie', 'zapis'] as const) {
+      expect(czyMoznaZapisac(faza, 50)).toBe(false);
+    }
   });
 });
