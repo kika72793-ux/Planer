@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -33,7 +33,19 @@
         "overhang": 600,
         "windows": []
       },
-      "walls": []
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-waski-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
     },
     {
       "id": "garaz",
@@ -49,7 +61,19 @@
         "overhang": 300,
         "windows": []
       },
-      "walls": []
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "garaz-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
     },
     {
       "id": "altana",
@@ -64,7 +88,19 @@
         "overhang": 400,
         "windows": []
       },
-      "walls": []
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "altana-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
     },
     {
       "id": "wiata",
@@ -79,7 +115,19 @@
         "overhang": 0,
         "windows": []
       },
-      "walls": []
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "wiata-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
     }
   ],
   "dimensions": [],
@@ -101,7 +149,19 @@
             "overhang": 200,
             "windows": []
           },
-          "walls": []
+          "walls": [],
+          "wallThickness": 400,
+          "floors": [
+            {
+              "id": "szopa-parter",
+              "name": "Parter",
+              "kind": "ground",
+              "height": 2500,
+              "slab": 0,
+              "rooms": [],
+              "stairs": []
+            }
+          ]
         }
       },
       "time": "2026-10-01T10:00:00.000Z"

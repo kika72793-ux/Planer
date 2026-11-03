@@ -46,7 +46,14 @@ describe('otwory (E2-08)', () => {
         type: 'setOpening',
         objectId: 'dom-1',
         side: 0,
-        opening: { id: 'okno-1', kind: 'window', at: 0, ...DOMYSLNY_OTWOR.window },
+        // Nowy otwór w domu — na parterze (ADR-039).
+        opening: {
+          id: 'okno-1',
+          kind: 'window',
+          at: 0,
+          ...DOMYSLNY_OTWOR.window,
+          floor: 'dom-1-parter',
+        },
       },
     });
     // Na ścianie 2 (N) są drzwi 5,00–6,00 m od jej początku (narożnik wschodni): pierwsze
@@ -85,7 +92,15 @@ describe('otwory (E2-08)', () => {
       type: 'setOpening',
       objectId: 'dom-1',
       side: 2,
-      opening: { id: 'drzwi-1', kind: 'door', at: 5000, width: 1100, height: 2100, sill: 0 },
+      opening: {
+        id: 'drzwi-1',
+        kind: 'door',
+        at: 5000,
+        width: 1100,
+        height: 2100,
+        sill: 0,
+        floor: 'dom-1-parter',
+      },
     });
     expect(operacjaZmienOtwor(dom(), 'nie-ma', {}).ok).toBe(false);
   });
@@ -93,6 +108,21 @@ describe('otwory (E2-08)', () => {
   it('niska ściana (altana jako budynek gospodarczy 2,00 m) — drzwi domyślne się nie mieszczą', () => {
     const b = { ...obiektDomyslny('outbuilding', 'b'), height: 2000 };
     expect(operacjaDodajOtwor(b, 0, 'door').ok).toBe(false);
+  });
+
+  it('otwór garażu nie ma kondygnacji; w domu bez parteru — pierwsza kondygnacja (ADR-039)', () => {
+    const g = operacjaDodajOtwor(obiektDomyslny('garage', 'g'), 0, 'door');
+    expect(g.ok && g.wartosc.type === 'setOpening' && 'floor' in g.wartosc.opening).toBe(false);
+    const d = obiektDomyslny('house', 'd');
+    const bezParteru = { ...d, floors: d.floors.map((f) => ({ ...f, kind: 'upper' as const })) };
+    const w = operacjaDodajOtwor(bezParteru, 0, 'door');
+    expect(w.ok && w.wartosc.type === 'setOpening' && w.wartosc.opening.floor).toBe('d-parter');
+    const bezKondygnacji = operacjaDodajOtwor({ ...d, floors: [] }, 0, 'door');
+    expect(
+      bezKondygnacji.ok &&
+        bezKondygnacji.wartosc.type === 'setOpening' &&
+        'floor' in bezKondygnacji.wartosc.opening,
+    ).toBe(false);
   });
 
   it('identyfikatory unikalne z oknami dachowymi; nazwa ściany z kierunkiem geograficznym', () => {

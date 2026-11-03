@@ -1,6 +1,6 @@
 import type { Punkt } from '@/geometria/odcinki';
 import type { ObiektTypu, TypObiektu } from './obiekty';
-import type { Dach } from './schemat';
+import type { Dach, Kondygnacja } from './schemat';
 
 /**
  * Wartości domyślne obiektów (E2-03): typowe wymiary z PLAN.md (E2-09 — paleta) i praktyki.
@@ -12,6 +12,17 @@ export const GRUBOSC_SCIANY_DZIALOWEJ = 120;
 export const WYSOKOSC_SCIANY_DZIALOWEJ = 2700;
 /** Domyślna szerokość drzwi w ścianie działowej (mm). */
 export const SZEROKOSC_DRZWI_WEWNETRZNYCH = 900;
+
+/** Grubość ścian zewnętrznych domu (ADR-022, od schematu 13 w danych — ADR-039). */
+export const GRUBOSC_SCIANY_DOMU = 400;
+
+/** Identyfikator parteru domu, gdy nie koliduje z innym (ADR-039: „<id domu>-parter”). */
+export const idParteru = (idDomu: string) => `${idDomu}-parter`;
+
+/** Parter domu o wysokości w świetle równej wysokości ścian (dom parterowy, ADR-039). */
+export function parterDomu(idDomu: string, wysokosc: number, id = idParteru(idDomu)): Kondygnacja {
+  return { id, name: 'Parter', kind: 'ground', height: wysokosc, slab: 0, rooms: [], stairs: [] };
+}
 
 const bezOkien = <T extends Omit<Dach, 'windows'>>(d: T) => ({ ...d, windows: [] });
 
@@ -29,6 +40,8 @@ const DOMYSLNE: Domyslne = {
     height: 3000,
     roof: bezOkien({ type: 'gable', ridge: 'x', pitch: 3500, overhang: 500 }),
     walls: [],
+    wallThickness: GRUBOSC_SCIANY_DOMU,
+    floors: [parterDomu(id, 3000)],
   }),
   garage: (id, [x, y]) => ({
     id,

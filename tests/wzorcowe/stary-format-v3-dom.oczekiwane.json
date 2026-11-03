@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -48,13 +48,26 @@
               "kind": "door",
               "at": 5000,
               "width": 1000,
-              "height": 2100
+              "height": 2100,
+              "floor": "dom-1-parter"
             }
           ]
         },
         {
           "side": 1,
           "openings": []
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
         }
       ]
     }
@@ -92,7 +105,8 @@
           "at": 1000,
           "width": 1500,
           "sill": 900,
-          "height": 1500
+          "height": 1500,
+          "floor": "dom-1-parter"
         }
       },
       "time": "2026-10-28T10:01:00.000Z"
@@ -114,7 +128,19 @@
             "overhang": 300,
             "windows": []
           },
-          "walls": []
+          "walls": [],
+          "wallThickness": 400,
+          "floors": [
+            {
+              "id": "dom-2-parter",
+              "name": "Parter",
+              "kind": "ground",
+              "height": 2800,
+              "slab": 0,
+              "rooms": [],
+              "stairs": []
+            }
+          ]
         }
       },
       "time": "2026-10-28T10:02:00.000Z"

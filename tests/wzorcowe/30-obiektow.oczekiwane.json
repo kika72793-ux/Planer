@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -33,7 +33,19 @@
         "overhang": 500,
         "windows": []
       },
-      "walls": []
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "house-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
     },
     {
       "id": "garage-2",
@@ -149,7 +161,19 @@
         "overhang": 500,
         "windows": []
       },
-      "walls": []
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "house-11-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
     },
     {
       "id": "garage-12",
@@ -265,7 +289,19 @@
         "overhang": 500,
         "windows": []
       },
-      "walls": []
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "house-21-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
     },
     {
       "id": "garage-22",

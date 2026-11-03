@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "units": "mm",
   "site": {
     "source": "manual",
@@ -43,9 +43,22 @@
               "at": 500,
               "width": 1200,
               "height": 1200,
-              "sill": 900
+              "sill": 900,
+              "floor": "dom-1-parter"
             }
           ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
         }
       ]
     },
@@ -73,9 +86,22 @@
               "at": 500,
               "width": 1200,
               "height": 1200,
-              "sill": 900
+              "sill": 900,
+              "floor": "dom-2-parter"
             }
           ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-2-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
         }
       ]
     }

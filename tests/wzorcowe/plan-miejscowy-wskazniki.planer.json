@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "units": "mm",
   "site": {
     "source": "manual",
@@ -10,7 +10,9 @@
       [0, 40000]
     ],
     "north": 0,
-    "road": { "edge": 0 },
+    "road": {
+      "edge": 0
+    },
     "rules": {
       "preset": "WT-2024",
       "overrides": {},
@@ -25,8 +27,14 @@
         "minRoofPitch": 3000,
         "maxRoofPitch": 4500,
         "buildingLines": [
-          { "edge": 0, "distance": 6000 },
-          { "edge": 1, "distance": 4000 }
+          {
+            "edge": 0,
+            "distance": 6000
+          },
+          {
+            "edge": 1,
+            "distance": 4000
+          }
         ]
       }
     }
@@ -39,8 +47,26 @@
       "rot": 0,
       "size": [10000, 12000],
       "height": 3000,
-      "roof": { "type": "gable", "ridge": "x", "pitch": 4500, "overhang": 500, "windows": [] },
-      "walls": []
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 4500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
     },
     {
       "id": "garaz-1",
@@ -49,7 +75,12 @@
       "rot": 0,
       "size": [3000, 6000],
       "height": 2500,
-      "roof": { "type": "flat", "pitch": 0, "overhang": 0, "windows": [] },
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
       "walls": []
     },
     {

@@ -328,7 +328,13 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
         dom.walls.push({ side: op.side, openings: [] });
         sciana = dom.walls[dom.walls.length - 1];
       }
-      sciana?.openings.push(op.opening);
+      // Otwór w domu bez kondygnacji trafia na parter (ADR-039: w danych `floor` jest
+      // obowiązkowe; operacje sprzed przełącznika kondygnacji go nie podają).
+      const parter =
+        dom.type === 'house' && op.opening.floor === undefined
+          ? (dom.floors.find((f) => f.kind === 'ground') ?? dom.floors[0])?.id
+          : undefined;
+      sciana?.openings.push(parter === undefined ? op.opening : { ...op.opening, floor: parter });
       return;
     }
     case 'setOutline': {

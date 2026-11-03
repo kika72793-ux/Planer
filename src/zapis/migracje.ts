@@ -312,6 +312,144 @@ function z11na12(dane: Dane): Dane {
   return { ...dane, schemaVersion: 12 };
 }
 
+/** Wysokość w świetle kondygnacji w schemacie 13 (ADR-039) — stałe zamrożone z migracją. */
+const MIN_WYSOKOSCI_KONDYGNACJI_13 = 1800;
+const MAKS_WYSOKOSCI_KONDYGNACJI_13 = 6000;
+
+/** Wszystkie identyfikatory (`id` na dowolnej głębokości) — do unikania kolizji. */
+function zbierzId(x: unknown, zbior: Set<string>): Set<string> {
+  if (Array.isArray(x)) for (const e of x) zbierzId(e, zbior);
+  else if (czyObiekt(x)) {
+    if (typeof x.id === 'string') zbior.add(x.id);
+    for (const v of Object.values(x)) zbierzId(v, zbior);
+  }
+  return zbior;
+}
+
+/**
+ * Dom z wersji 12 → 13: grubość ścian 400 mm (dotąd stała sceny), jeden „Parter” o wysokości
+ * w świetle równej wysokości ścian (przycięta do 1800…6000 mm — granic schematu 13) i
+ * kondygnacja `idParteru` w każdym otworze. Pola już obecne zostają.
+ */
+function domNa13(dom: Dane, idParteru: string): Dane {
+  const wysokosc =
+    typeof dom.height === 'number' && Number.isFinite(dom.height)
+      ? Math.min(Math.max(dom.height, MIN_WYSOKOSCI_KONDYGNACJI_13), MAKS_WYSOKOSCI_KONDYGNACJI_13)
+      : dom.height;
+  return {
+    ...dom,
+    ...(dom.wallThickness === undefined && { wallThickness: 400 }),
+    ...(dom.floors === undefined && {
+      floors: [
+        {
+          id: idParteru,
+          name: 'Parter',
+          kind: 'ground',
+          height: wysokosc,
+          slab: 0,
+          rooms: [],
+          stairs: [],
+        },
+      ],
+    }),
+    ...(Array.isArray(dom.walls) && {
+      walls: dom.walls.map((s: unknown) =>
+        czyObiekt(s) && Array.isArray(s.openings)
+          ? { ...s, openings: s.openings.map((o: unknown) => otworNa13(o, idParteru)) }
+          : s,
+      ),
+    }),
+  };
+}
+
+const otworNa13 = (o: unknown, idParteru: string) =>
+  czyObiekt(o) && o.floor === undefined ? { ...o, floor: idParteru } : o;
+
+/** Id parteru już zapisanego w domu (dane 13) albo undefined. */
+function zapisanyParter(dom: Dane): string | undefined {
+  if (!Array.isArray(dom.floors)) return undefined;
+  const parter = dom.floors.find((f: unknown) => czyObiekt(f) && f.kind === 'ground') as
+    Dane | undefined;
+  return typeof parter?.id === 'string' ? parter.id : undefined;
+}
+
+/**
+ * Wersja 12 → 13 (ADR-039): kondygnacje domu. Każdy dom dostaje `wallThickness: 400` i jedną
+ * kondygnację „Parter” (`kind: 'ground'`, `height` = wysokość domu, `slab: 0`) o id
+ * „<id domu>-parter” — przy kolizji z innym id w projekcie „-2”, „-3”… (w kolejności obiektów);
+ * otwory w ścianach domu dostają `floor` parteru. Ściany działowe — bez `floor` (reguła
+ * domyślna; migracja nie liczy geometrii). Historia: `addObject` z domem i `setOpening` na
+ * domu (także w `batch`) — te same pola; typ obiektu `setOpening` z `objects`, a gdy obiektu
+ * już nie ma — z `addObject` w historii, w ostateczności przyjmujemy dom i „<objectId>-parter”.
+ */
+function z12na13(dane: Dane): Dane {
+  const obiekty = Array.isArray(dane.objects) ? dane.objects : undefined;
+  const zajete = zbierzId([dane.objects, dane.dimensions], new Set());
+  const parterDomu = new Map<unknown, string>();
+  const typObiektu = new Map<unknown, unknown>();
+  const noweObiekty = obiekty?.map((o: unknown) => {
+    if (!czyObiekt(o)) return o;
+    if (!typObiektu.has(o.id)) typObiektu.set(o.id, o.type);
+    if (o.type !== 'house') return o;
+    let id = zapisanyParter(o);
+    if (id === undefined) {
+      const baza = `${String(o.id)}-parter`;
+      id = baza;
+      for (let n = 2; zajete.has(id); n++) id = `${baza}-${n}`;
+      zajete.add(id);
+    }
+    if (!parterDomu.has(o.id)) parterDomu.set(o.id, id);
+    return domNa13(o, id);
+  });
+  const historia = Array.isArray(dane.history) ? dane.history : undefined;
+  for (const wpis of historia ?? []) {
+    const op = czyObiekt(wpis) ? wpis.op : undefined;
+    const dodane = czyObiekt(op)
+      ? op.type === 'batch' && Array.isArray(op.ops)
+        ? op.ops
+        : [op]
+      : [];
+    for (const d of dodane) {
+      if (czyObiekt(d) && d.type === 'addObject' && czyObiekt(d.object)) {
+        if (!typObiektu.has(d.object.id)) typObiektu.set(d.object.id, d.object.type);
+      }
+    }
+  }
+  const parter = (id: unknown) => parterDomu.get(id) ?? `${String(id)}-parter`;
+  const operacjaNa13 = (op: unknown): unknown => {
+    if (!czyObiekt(op)) return op;
+    switch (op.type) {
+      case 'addObject':
+        return czyObiekt(op.object) && op.object.type === 'house'
+          ? {
+              ...op,
+              object: domNa13(op.object, zapisanyParter(op.object) ?? parter(op.object.id)),
+            }
+          : op;
+      case 'setOpening': {
+        const typ = typObiektu.get(op.objectId) ?? 'house';
+        return typ === 'house'
+          ? { ...op, opening: otworNa13(op.opening, parter(op.objectId)) }
+          : op;
+      }
+      case 'batch':
+        return Array.isArray(op.ops) ? { ...op, ops: op.ops.map(operacjaNa13) } : op;
+      default:
+        return op;
+    }
+  };
+  return {
+    ...dane,
+    schemaVersion: 13,
+    ...(noweObiekty && { objects: noweObiekty }),
+    ...(historia && {
+      history: historia.map((wpis: unknown) =>
+        czyObiekt(wpis) ? { ...wpis, op: operacjaNa13(wpis.op) } : wpis,
+      ),
+    }),
+  };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -325,6 +463,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   9: z9na10,
   10: z10na11,
   11: z11na12,
+  12: z12na13,
 };
 
 export interface WynikMigracji {

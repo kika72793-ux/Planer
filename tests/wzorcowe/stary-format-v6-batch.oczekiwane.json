@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "units": "mm",
   "site": {
     "source": "manual",
@@ -42,9 +42,22 @@
               "kind": "door",
               "at": 2000,
               "width": 1000,
-              "height": 2100
+              "height": 2100,
+              "floor": "dom-1-parter"
             }
           ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
         }
       ]
     },
@@ -103,9 +116,22 @@
                   "kind": "door",
                   "at": 2000,
                   "width": 1000,
-                  "height": 2100
+                  "height": 2100,
+                  "floor": "dom-1-parter"
                 }
               ]
+            }
+          ],
+          "wallThickness": 400,
+          "floors": [
+            {
+              "id": "dom-1-parter",
+              "name": "Parter",
+              "kind": "ground",
+              "height": 3000,
+              "slab": 0,
+              "rooms": [],
+              "stairs": []
             }
           ]
         }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bledyDachu } from '@/projekt/dach';
 import { projektDemo } from '@/projekt/demo';
+import { parterDomu } from '@/projekt/domyslne';
 import { bledyObrysu, obrysL, prostokatKanoniczny } from '@/projekt/obrys';
 import { zastosuj } from '@/projekt/operacje';
 import type { Dom, Projekt } from '@/projekt/schemat';
@@ -100,6 +101,8 @@ describe('okap a wcięcie obrysu — granica 2 × okap', () => {
       height: 3000,
       roof: { type: 'flat', pitch: 0, overhang, windows: [] },
       walls: [],
+      wallThickness: 400,
+      floors: [parterDomu('u', 3000)],
     };
   }
 

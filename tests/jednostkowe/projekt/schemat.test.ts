@@ -21,6 +21,9 @@ function zmien(f: (p: Projekt) => void): Projekt {
   return p;
 }
 
+/** Parter domu demo (ADR-039). */
+const P = 'dom-1-parter';
+
 function dom(p: Projekt): Dom {
   const d = p.objects[0];
   if (d?.type !== 'house') throw new Error('brak domu w projekcie demo');
@@ -117,11 +120,14 @@ describe('ProjektSchemat', () => {
     ).toEqual([]);
   });
 
-  it('odrzuca powtórzone identyfikatory obiektów', () => {
+  it('odrzuca powtórzone identyfikatory obiektów (i kondygnacji kopii domu, ADR-039)', () => {
     const p = zmien((p) => {
       p.objects.push(structuredClone(dom(p)));
     });
-    expect(bledy(p)).toEqual(['objects[1].id: Powtórzony identyfikator obiektu „dom-1”']);
+    expect(bledy(p)).toEqual([
+      'objects[1].id: Powtórzony identyfikator obiektu „dom-1”',
+      'objects[1].floors[0].id: Powtórzony identyfikator kondygnacji „dom-1-parter”',
+    ]);
   });
 
   it('współrzędne lokalne w zakresie ±10 km (ADR-009), origin2180 bez tego limitu', () => {
@@ -168,7 +174,7 @@ describe('DomSchemat — ściany i otwory', () => {
 
   it('otwór nie może wychodzić poza ścianę', () => {
     const d = baza();
-    d.walls[1]?.openings.push({ id: 'okno-1', kind: 'window', at: 9500, width: 600 });
+    d.walls[1]?.openings.push({ id: 'okno-1', kind: 'window', at: 9500, width: 600, floor: P });
     expect(blad(d)).toEqual([
       'walls[1].openings[0].width: Otwór wychodzi poza ścianę 1 (długość 10000 mm)',
     ]);
@@ -176,26 +182,26 @@ describe('DomSchemat — ściany i otwory', () => {
 
   it('otwór dosunięty do końca ściany jest poprawny', () => {
     const d = baza();
-    d.walls[1]?.openings.push({ id: 'okno-1', kind: 'window', at: 9400, width: 600 });
+    d.walls[1]?.openings.push({ id: 'okno-1', kind: 'window', at: 9400, width: 600, floor: P });
     expect(blad(d)).toEqual([]);
   });
 
   it('otwory nie mogą na siebie nachodzić, mogą się stykać', () => {
     // Ściana 2 (N) demo: drzwi-1 na 5000–6000 od jej początku.
     const d = baza();
-    d.walls[0]?.openings.push({ id: 'okno-1', kind: 'window', at: 5900, width: 500 });
+    d.walls[0]?.openings.push({ id: 'okno-1', kind: 'window', at: 5900, width: 500, floor: P });
     expect(blad(d)).toEqual(['walls[0].openings[1].at: Otwory na ścianie nachodzą na siebie']);
     const s = baza();
-    s.walls[0]?.openings.push({ id: 'okno-1', kind: 'window', at: 6000, width: 500 });
+    s.walls[0]?.openings.push({ id: 'okno-1', kind: 'window', at: 6000, width: 500, floor: P });
     expect(blad(s)).toEqual([]);
   });
 
   it('długość ściany zależy od boku: 0/2 (S/N) = szerokość, 1/3 (E/W) = głębokość', () => {
     const d = baza();
     d.size = [12000, 8000];
-    d.walls[0]?.openings.push({ id: 'okno-1', kind: 'window', at: 11000, width: 1000 });
+    d.walls[0]?.openings.push({ id: 'okno-1', kind: 'window', at: 11000, width: 1000, floor: P });
     expect(blad(d)).toEqual([]);
-    d.walls[1]?.openings.push({ id: 'okno-2', kind: 'window', at: 7500, width: 600 });
+    d.walls[1]?.openings.push({ id: 'okno-2', kind: 'window', at: 7500, width: 600, floor: P });
     expect(blad(d)).toHaveLength(1);
   });
 
@@ -204,7 +210,7 @@ describe('DomSchemat — ściany i otwory', () => {
     d.walls.push({ side: 2, openings: [] });
     expect(blad(d)).toEqual(['walls[2].side: Ściana 2 występuje dwa razy']);
     const e = baza();
-    e.walls[1]?.openings.push({ id: 'drzwi-1', kind: 'door', at: 0, width: 900 });
+    e.walls[1]?.openings.push({ id: 'drzwi-1', kind: 'door', at: 0, width: 900, floor: P });
     expect(blad(e)).toEqual(['walls[1].openings[0].id: Powtórzony identyfikator otworu „drzwi-1”']);
   });
 
@@ -217,6 +223,7 @@ describe('DomSchemat — ściany i otwory', () => {
       width: 1000,
       sill: 900,
       height: 2200,
+      floor: P,
     });
     expect(blad(d)).toEqual(['walls[1].openings[0].height: Otwór jest wyższy niż ściana']);
   });
@@ -250,7 +257,9 @@ describe('DomSchemat — obrys wielokątny (E2-11, ADR-020)', () => {
       roof: { type: 'shed', fall: 4, pitch: 1000, overhang: 500, windows: [] },
       walls: [0, 1, 2, 3, 4, 5].map((side) => ({
         side,
-        openings: [{ id: `okno-${side}`, kind: 'window' as const, at: 1000, width: 1000 }],
+        openings: [
+          { id: `okno-${side}`, kind: 'window' as const, at: 1000, width: 1000, floor: P },
+        ],
       })),
     });
     expect(blad(d)).toEqual([]);
@@ -424,7 +433,7 @@ describe('DomSchemat — obrys wielokątny (E2-11, ADR-020)', () => {
         domL({
           outline,
           size,
-          walls: [{ side: 1, openings: [{ id: 'o', kind: 'window', at, width }] }],
+          walls: [{ side: 1, openings: [{ id: 'o', kind: 'window', at, width, floor: P }] }],
         }),
       );
     const t345: [number, number][] = [
@@ -490,8 +499,8 @@ describe('schemat 8 — zieleń (E3-03, ADR-023)', () => {
     height: 1500,
   };
 
-  it('wersja schematu 9', () => {
-    expect(WERSJA_SCHEMATU).toBe(12);
+  it('wersja schematu 13 (ADR-039)', () => {
+    expect(WERSJA_SCHEMATU).toBe(13);
   });
 
   it('projekt z drzewem i krzewem jest poprawny; addObject z drzewem w historii też', () => {

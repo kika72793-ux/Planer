@@ -32,9 +32,30 @@ export function projektDemo(): Projekt {
         walls: [
           {
             side: 2,
-            openings: [{ id: 'drzwi-1', kind: 'door', at: 5000, width: 1000, height: 2100 }],
+            openings: [
+              {
+                id: 'drzwi-1',
+                kind: 'door',
+                at: 5000,
+                width: 1000,
+                height: 2100,
+                floor: 'dom-1-parter',
+              },
+            ],
           },
           { side: 1, openings: [] },
+        ],
+        wallThickness: 400,
+        floors: [
+          {
+            id: 'dom-1-parter',
+            name: 'Parter',
+            kind: 'ground',
+            height: 3000,
+            slab: 0,
+            rooms: [],
+            stairs: [],
+          },
         ],
       },
     ],

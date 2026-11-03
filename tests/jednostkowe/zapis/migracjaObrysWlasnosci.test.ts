@@ -130,13 +130,15 @@ describe('własność: migracja 6 → 7 prostokątnych domów (E2-11)', () => {
     const z9na10 = MIGRACJE[9];
     const z10na11 = MIGRACJE[10];
     const z11na12 = MIGRACJE[11];
-    if (!z6na7 || !z7na8 || !z8na9 || !z9na10 || !z10na11 || !z11na12) {
-      throw new Error('brak migracji 6–11');
+    const z12na13 = MIGRACJE[12];
+    if (!z6na7 || !z7na8 || !z8na9 || !z9na10 || !z10na11 || !z11na12 || !z12na13) {
+      throw new Error('brak migracji 6–12');
     }
     fc.assert(
       fc.property(wejscie, (z) => {
-        // 7 → 8 … 11 → 12 zmieniają tylko numer (ADR-023, ADR-028, ADR-030, ADR-033, E8-01) — do walidacji aktualnym schematem.
-        const v8 = z11na12(z10na11(z9na10(z8na9(z7na8(z6na7(projektV6(z)))))));
+        // 7 → 8 … 11 → 12 zmieniają tylko numer (ADR-023, ADR-028, ADR-030, ADR-033, E8-01),
+        // 12 → 13 dodaje parter (ADR-039) — do walidacji aktualnym schematem.
+        const v8 = z12na13(z11na12(z10na11(z9na10(z8na9(z7na8(z6na7(projektV6(z))))))));
         const p = ProjektSchemat.parse(v8);
         const dom = p.objects[0] as Dom;
         expect(dom.outline).toBeUndefined();
@@ -175,6 +177,7 @@ describe('własność: setOutline prostokąt → „L” → prostokąt (E2-11)'
     width,
     height: 1000,
     sill: 900,
+    floor: 'dom-1-parter',
   });
   const dane = fc
     .record({

@@ -146,7 +146,15 @@ test('dodanie okna z panelu: wartości domyślne w polach i w pliku (mm), flaga 
 
   const plik = await zapisz(page);
   expect(otworyScianyPliku(plik, 'dom-1', 'S')).toEqual([
-    { id: 'okno-1', kind: 'window', at: 0, width: 1200, height: 1500, sill: 900 },
+    {
+      id: 'okno-1',
+      kind: 'window',
+      at: 0,
+      width: 1200,
+      height: 1500,
+      sill: 900,
+      floor: 'dom-1-parter',
+    },
   ]);
   expect(plik.history).toHaveLength(1);
 
@@ -171,7 +179,15 @@ test('zmiana od narożnika, szerokości, wysokości i parapetu — każda jedną
   await expect(wiersz.getByLabel('okno-1: parapet')).toHaveValue('0,80 m');
   const plik = await zapisz(page);
   expect(otworyScianyPliku(plik, 'dom-1', 'S')).toEqual([
-    { id: 'okno-1', kind: 'window', at: 2500, width: 1805, height: 1350, sill: 800 },
+    {
+      id: 'okno-1',
+      kind: 'window',
+      at: 2500,
+      width: 1805,
+      height: 1350,
+      sill: 800,
+      floor: 'dom-1-parter',
+    },
   ]);
   expect(plik.history).toHaveLength(5); // dodanie + cztery zmiany
 });

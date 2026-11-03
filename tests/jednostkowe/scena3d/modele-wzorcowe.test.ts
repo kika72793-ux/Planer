@@ -11,7 +11,7 @@ import { siatkaObiektu } from '@/scena3d/modele';
 import { obwiedniaSiatki } from '@/scena3d/siatka';
 import { punktNaScene, srodekSceny } from '@/scena3d/uklad';
 import { wczytajTekst } from '@/zapis/plik';
-import { krawedzieOtwarte, trojkaty } from './pomocnicze-modele';
+import { dom13, krawedzieOtwarte, trojkaty } from './pomocnicze-modele';
 
 /*
  * E3-02, kryterium „wymiary w 3D zgadzają się z 2D”: obwiednie siatek wzorca `modele-3d` muszą
@@ -173,7 +173,7 @@ const losowyDom = fc
 
 /** Dom poprawny wobec schematu i reguł dachu (typ dachu dozwolony dla obrysu, otwory w ścianach). */
 const poprawnyDom = losowyDom
-  .map((d) => ObiektSchemat.safeParse(d))
+  .map((d) => ObiektSchemat.safeParse(dom13(d)))
   .filter((w) => w.success && bledyDachu(w.data as Budynek).length === 0)
   .map((w) => (w.success ? (w.data as Budynek) : (null as never)));
 

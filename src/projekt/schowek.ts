@@ -62,15 +62,64 @@ export function operacjaZPalety(
   srodek: Punkt,
 ): { op: Operacja; id: string } {
   const id = noweIdObiektu(new Set(obiekty.map((o) => o.id)), typ);
-  return { op: { type: 'addObject', object: obiektWPunkcie(typ, id, srodek) }, id };
+  const o = obiektWPunkcie(typ, id, srodek);
+  const zajete = new Set(idKondygnacji(obiekty));
+  // Parter nowego domu nie może powtórzyć id kondygnacji innego domu (ADR-039).
+  const object: Obiekt =
+    o.type === 'house' && o.floors.some((f) => zajete.has(f.id))
+      ? kopiaDomu(o, id, zajete, new Map())
+      : o;
+  return { op: { type: 'addObject', object }, id };
 }
 
 /** Domyślne przesunięcie wklejonej kopii: 1 m w prawo i 1 m w dół (widać, że to kopia). */
 export const PRZESUNIECIE_WKLEJENIA: [number, number] = [1000, -1000];
 
+/** Identyfikatory kondygnacji wszystkich domów (unikalne w projekcie, ADR-039). */
+const idKondygnacji = (obiekty: readonly Obiekt[]) =>
+  obiekty.flatMap((o) => (o.type === 'house' ? o.floors.map((f) => f.id) : []));
+
+/** Pierwszy wolny identyfikator `baza`, `baza-2`, `baza-3`… (z pominięciem `zajete`). */
+function wolneId(zajete: ReadonlySet<string>, baza: string): string {
+  let id = baza;
+  for (let n = 2; zajete.has(id); n++) id = `${baza}-${n}`;
+  return id;
+}
+
+/**
+ * Kopia domu z nowymi id kondygnacji (ADR-039: id kondygnacji unikalne w projekcie):
+ * „<stare id domu>-x” → „<nowe id>-x”, inne → „<nowe id>-<stare>”; otwory dostają nowe id
+ * kondygnacji. `mapa` zbiera zamiany (dla wklejanych razem ścian działowych).
+ */
+function kopiaDomu(
+  dom: Obiekt & { type: 'house' },
+  noweId: string,
+  zajete: Set<string>,
+  mapa: Map<string, string>,
+): Obiekt {
+  const floors = dom.floors.map((f) => {
+    const baza = f.id.startsWith(`${dom.id}-`)
+      ? `${noweId}${f.id.slice(dom.id.length)}`
+      : `${noweId}-${f.id}`;
+    const id = wolneId(zajete, baza.slice(0, 60).replace(/-+$/, ''));
+    zajete.add(id);
+    mapa.set(f.id, id);
+    return { ...f, id };
+  });
+  const walls = dom.walls.map((s) => ({
+    ...s,
+    openings: s.openings.map((o) =>
+      o.floor === undefined ? o : { ...o, floor: mapa.get(o.floor) ?? o.floor },
+    ),
+  }));
+  return { ...dom, id: noweId, floors, walls };
+}
+
 /**
  * Wklejenie kopii obiektów jako jedna operacja (`batch` z `addObject`): nowe identyfikatory
- * według typu, przesunięcie o `przesuniecie`. Zwraca id kopii (do zaznaczenia).
+ * według typu, przesunięcie o `przesuniecie`. Zwraca id kopii (do zaznaczenia). Dom dostaje
+ * nowe id kondygnacji; ściana działowa wklejona z domem — kondygnację kopii, a wskazująca
+ * kondygnację, której w projekcie nie ma — regułę domyślną (bez `floor`, ADR-039).
  */
 export function operacjaWklej(
   kopiowane: readonly Obiekt[],
@@ -79,15 +128,22 @@ export function operacjaWklej(
 ): { op: Operacja; ids: string[] } | null {
   if (kopiowane.length === 0) return null;
   const zajete = new Set(istniejace.map((o) => o.id));
+  const kondygnacje = new Set(idKondygnacji(istniejace));
+  const istniejaceKondygnacje = new Set(kondygnacje);
+  const mapa = new Map<string, string>();
   const ids: string[] = [];
-  const ops = kopiowane.map((o): Operacja & { type: 'addObject' } => {
+  const nowe = kopiowane.map((o): Obiekt => {
     const id = noweIdObiektu(zajete, o.type);
     zajete.add(id);
     ids.push(id);
-    return {
-      type: 'addObject',
-      object: { ...przesunietyObiekt(structuredClone(o), przesuniecie), id },
-    };
+    const kopia = przesunietyObiekt(structuredClone(o), przesuniecie);
+    return kopia.type === 'house' ? kopiaDomu(kopia, id, kondygnacje, mapa) : { ...kopia, id };
+  });
+  const ops = nowe.map((o): Operacja & { type: 'addObject' } => {
+    if (o.type !== 'partition' || o.floor === undefined) return { type: 'addObject', object: o };
+    const floor = mapa.get(o.floor) ?? (istniejaceKondygnacje.has(o.floor) ? o.floor : undefined);
+    const { floor: _stara, ...bez } = o;
+    return { type: 'addObject', object: floor === undefined ? bez : { ...bez, floor } };
   });
   return { op: ops.length === 1 && ops[0] ? ops[0] : { type: 'batch', ops }, ids };
 }

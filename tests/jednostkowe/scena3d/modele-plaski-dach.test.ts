@@ -6,7 +6,7 @@ import { ObiektSchemat } from '@/projekt/schemat';
 import { PRZYCIAGANIE_WYSOKOSCI_SCIAN } from '@/scena3d/budynki';
 import { ARCHITEKTURA_PELNA } from '@/scena3d/jakosc';
 import { siatkaObiektu } from '@/scena3d/modele';
-import { krawedzieOtwarte, obiekt, trojkaty } from './pomocnicze-modele';
+import { dom13, krawedzieOtwarte, obiekt, trojkaty } from './pomocnicze-modele';
 
 /*
  * Regresja (E9-10, kontrprzykład z testu właściwości „bryła ścian jest zamknięta”, ziarno -2127945151):
@@ -146,16 +146,18 @@ const plaskiDom = fc
     };
     if (r.typ === 'shed') roof['fall'] = r.spadek;
     if (r.typ === 'gable') roof['ridge'] = r.kalenica;
-    return ObiektSchemat.safeParse({
-      id: 'dom-1',
-      type: 'house',
-      pos: [0, 0],
-      rot: 0,
-      size: [r.szerokosc, r.glebokosc],
-      height: r.wysokosc,
-      roof,
-      walls: [...walls].map(([side, openings]) => ({ side, openings })),
-    });
+    return ObiektSchemat.safeParse(
+      dom13({
+        id: 'dom-1',
+        type: 'house',
+        pos: [0, 0],
+        rot: 0,
+        size: [r.szerokosc, r.glebokosc],
+        height: r.wysokosc,
+        roof,
+        walls: [...walls].map(([side, openings]) => ({ side, openings })),
+      }),
+    );
   })
   .filter((w) => w.success && bledyDachu(w.data as Budynek).length === 0)
   .map((w) => (w.success ? (w.data as Budynek) : (null as never)));

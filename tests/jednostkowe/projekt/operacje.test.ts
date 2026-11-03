@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { projektDemo } from '@/projekt/demo';
-import { obiektDomyslny } from '@/projekt/domyslne';
+import { obiektDomyslny, parterDomu } from '@/projekt/domyslne';
 import { cofnij, nowaHistoria, ponow, wykonaj } from '@/projekt/historia';
 import { obrysL } from '@/projekt/obrys';
 import { zastosuj } from '@/projekt/operacje';
@@ -30,6 +30,8 @@ const nowyDom: Dom = {
   height: 2500,
   roof: { type: 'flat', pitch: 0, overhang: 0, windows: [] },
   walls: [],
+  wallThickness: 400,
+  floors: [parterDomu('garaz-1', 2500)],
 };
 
 describe('zastosuj', () => {
@@ -75,7 +77,15 @@ describe('zastosuj', () => {
   });
 
   it('setOpening dodaje otwór, tworzy brakującą ścianę i przenosi otwór o tym samym id', () => {
-    const okno = { id: 'okno-1', kind: 'window', at: 1000, width: 1200, sill: 900, height: 1500 };
+    const okno = {
+      id: 'okno-1',
+      kind: 'window',
+      at: 1000,
+      width: 1200,
+      sill: 900,
+      height: 1500,
+      floor: 'dom-1-parter',
+    };
     let p = ok(projektDemo(), { type: 'setOpening', objectId: 'dom-1', side: 0, opening: okno });
     expect(dom(p).walls.find((s) => s.side === 0)?.openings).toEqual([okno]);
     p = ok(p, {
@@ -169,6 +179,7 @@ describe('zastosuj', () => {
       width,
       sill: 900,
       height: 1200,
+      floor: 'dom-1-parter',
     });
     // Dom demo 10 × 10 m, wysokość 3 m, drzwi „drzwi-1” na ścianie 2 (N): 5,00–6,00 m od jej
     // początku (narożnik wschodni, ADR-020) — to samo miejsce co 4,00–5,00 m w schemacie 6.
@@ -384,6 +395,7 @@ describe('E2-11: setOutline — obrys wielokątny (ADR-020)', () => {
     width,
     height: 1200,
     sill: 900,
+    floor: 'dom-1-parter',
   });
   const L = obrysL(12_000, 10_000, 5000, 4000);
   /** Prostokąt 12 × 10 m w (0, 0), dach płaski, otwory na każdej ścianie. */
@@ -545,7 +557,17 @@ describe('E2-11: setOutline — obrys wielokątny (ADR-020)', () => {
     expect(dom(p).walls).toEqual([
       {
         side: 4,
-        openings: [{ id: 'drzwi-1', kind: 'door', at: 1000, width: 1000, height: 2100 }],
+        openings: [
+          {
+            id: 'drzwi-1',
+            kind: 'door',
+            at: 1000,
+            width: 1000,
+            height: 2100,
+            // Kondygnacja przenosi się z otworem (ADR-039).
+            floor: 'dom-1-parter',
+          },
+        ],
       },
     ]);
   });

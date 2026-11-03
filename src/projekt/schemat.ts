@@ -2,6 +2,13 @@ import { z } from 'zod';
 import { czyProsty } from '@/geometria/wielokat';
 import { MAKS_WSPOLRZEDNA, PELNY_KAT, TOLERANCJA_OBLICZEN } from '@/wspolne/jednostki';
 import { bledyDachu } from './dach';
+import {
+  MAKS_KONDYGNACJI,
+  MIN_KONDYGNACJI,
+  poziomyKondygnacji,
+  RANGA_KONDYGNACJI,
+  type RodzajKondygnacji,
+} from './kondygnacje';
 import { bledyObrysu, MAKS_BOKOW_OBRYSU, obrysLokalny } from './obrys';
 import { dlugoscSciany } from './sciany';
 
@@ -43,9 +50,13 @@ z.config(z.locales.pl());
  * - 11 — wybrane procedury obiektów (`procedures`) i postęp listy kontrolnej (`checklist`),
  *   oba opcjonalne; operacje `setProcedure`, `setChecklistStep` — E4-09, ADR-033;
  * - 12 — ściana działowa (`partition`: łamana `points`, `thickness`, `height`, drzwi `doors`)
- *   i operacje `setDoor`, `removeDoor`; `setFencePath` działa też na ścianie działowej — E8-01.
+ *   i operacje `setDoor`, `removeDoor`; `setFencePath` działa też na ścianie działowej — E8-01;
+ * - 13 — kondygnacje domu (`floors` z nadpisaniami pomieszczeń `rooms` i schodami `stairs`),
+ *   grubość ścian zewnętrznych domu (`wallThickness`), kondygnacja otworu w ścianie domu
+ *   (`opening.floor`) i ściany działowej (`partition.floor`), zawiasy i kierunek otwierania
+ *   drzwi (`hinge`, `swing`) — E13-01a, ADR-039.
  */
-export const WERSJA_SCHEMATU = 12;
+export const WERSJA_SCHEMATU = 13;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -78,16 +89,52 @@ const NumerBokuSchemat = z
   .min(0)
   .max(MAKS_BOKOW_OBRYSU - 1);
 
-export const OtworSchemat = z.strictObject({
-  id: IdSchemat,
-  kind: z.enum(['window', 'door']),
-  /** Odległość od początku ściany (lewy narożnik z zewnątrz) do krawędzi otworu. */
-  at: mmNieujemne,
-  width: mmDodatnie,
-  height: mmDodatnie.optional(),
-  /** Wysokość dolnej krawędzi otworu nad terenem (parapet). */
-  sill: mmNieujemne.optional(),
-});
+/**
+ * Skrzydło drzwi (ADR-039): `hinge` i `swing` tylko w drzwiach i tylko razem (brak obu —
+ * przerwa bez skrzydła).
+ */
+function walidujSkrzydlo(
+  o: { hinge?: string | undefined; swing?: string | undefined },
+  drzwi: boolean,
+  ctx: z.RefinementCtx,
+) {
+  const jest = o.hinge !== undefined || o.swing !== undefined;
+  if (jest && !drzwi) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Zawiasy i kierunek otwierania mają tylko drzwi',
+      path: [o.hinge !== undefined ? 'hinge' : 'swing'],
+    });
+  } else if (jest && (o.hinge === undefined || o.swing === undefined)) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Drzwi: podaj zawiasy i kierunek otwierania razem albo żadne z nich',
+      path: [o.hinge === undefined ? 'hinge' : 'swing'],
+    });
+  }
+}
+
+export const OtworSchemat = z
+  .strictObject({
+    id: IdSchemat,
+    kind: z.enum(['window', 'door']),
+    /** Odległość od początku ściany (lewy narożnik z zewnątrz) do krawędzi otworu. */
+    at: mmNieujemne,
+    width: mmDodatnie,
+    height: mmDodatnie.optional(),
+    /**
+     * Wysokość dolnej krawędzi otworu nad posadzką kondygnacji (parapet); dla parteru — nad
+     * terenem (ADR-039).
+     */
+    sill: mmNieujemne.optional(),
+    /** Kondygnacja domu (id z `floors`) — obowiązkowa w domu, w garażu i budynku gospodarczym brak (od schematu 13). */
+    floor: IdSchemat.optional(),
+    /** Drzwi: zawiasy przy początku albo końcu otworu wzdłuż ściany (od schematu 13). */
+    hinge: z.enum(['start', 'end']).optional(),
+    /** Drzwi: otwierane do wnętrza albo na zewnątrz (od schematu 13). */
+    swing: z.enum(['in', 'out']).optional(),
+  })
+  .superRefine((o, ctx) => walidujSkrzydlo(o, o.kind === 'door', ctx));
 
 export const ScianaSchemat = z.strictObject({
   /** Numer boku obrysu (ADR-020). */
@@ -142,17 +189,22 @@ type BudynekDoWalidacji = {
   outline?: [number, number][] | undefined;
   height: number;
   walls: z.infer<typeof ScianaSchemat>[];
+  /** Tylko dom (od schematu 13); brak — otwory bez kondygnacji. */
+  floors?: { id: string; kind: RodzajKondygnacji; height: number; slab: number }[];
 };
 type ObiektZDachemDoWalidacji = Parameters<typeof bledyDachu>[0];
 
 /**
  * Otwory w ścianach: ściana istnieje (numer < liczby boków), w obrębie ściany (długość
- * rzeczywista — z tolerancją obliczeń, ADR-009), bez nachodzenia, nie wyżej niż ściana,
- * unikalne id.
+ * rzeczywista — z tolerancją obliczeń, ADR-009), bez nachodzenia w obrębie kondygnacji, nie
+ * wyżej niż ściana (dom: poziom kondygnacji + parapet + wysokość ≤ `height`), unikalne id.
+ * Dom: każdy otwór na istniejącej kondygnacji; garaż, budynek gospodarczy: bez kondygnacji.
  */
 function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow: Set<string>) {
   const strony = new Set<number>();
   const n = obrysLokalny(dom).length;
+  const poziomy = dom.floors ? poziomyKondygnacji(dom.floors) : [];
+  const poziom = new Map(dom.floors?.map((f, i) => [f.id, poziomy[i] ?? 0]));
   dom.walls.forEach((sciana, i) => {
     if (strony.has(sciana.side)) {
       ctx.addIssue({
@@ -172,7 +224,8 @@ function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow:
     }
     const dlugosc = dlugoscSciany(dom, sciana.side);
     const posortowane = sciana.openings.map((o, j) => ({ o, j })).sort((a, b) => a.o.at - b.o.at);
-    let koniecPoprzedniego = -1;
+    // Nachodzenie sprawdzamy w parze (ściana, kondygnacja) — ADR-039.
+    const koniecPoprzedniego = new Map<string | undefined, number>();
     for (const { o, j } of posortowane) {
       const sciezka = ['walls', i, 'openings', j];
       if (idOtworow.has(o.id)) {
@@ -183,6 +236,25 @@ function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow:
         });
       }
       idOtworow.add(o.id);
+      if (dom.floors && o.floor === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Otwór w ścianie domu musi mieć kondygnację',
+          path: [...sciezka, 'floor'],
+        });
+      } else if (dom.floors && o.floor !== undefined && !poziom.has(o.floor)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Dom nie ma kondygnacji „${o.floor}”`,
+          path: [...sciezka, 'floor'],
+        });
+      } else if (!dom.floors && o.floor !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Kondygnacje ma tylko dom — otwór w tym budynku nie ma kondygnacji',
+          path: [...sciezka, 'floor'],
+        });
+      }
       if (o.at + o.width > dlugosc + TOLERANCJA_OBLICZEN) {
         ctx.addIssue({
           code: 'custom',
@@ -190,15 +262,19 @@ function walidujSciany(dom: BudynekDoWalidacji, ctx: z.RefinementCtx, idOtworow:
           path: [...sciezka, 'width'],
         });
       }
-      if (o.at < koniecPoprzedniego) {
+      if (o.at < (koniecPoprzedniego.get(o.floor) ?? -1)) {
         ctx.addIssue({
           code: 'custom',
           message: 'Otwory na ścianie nachodzą na siebie',
           path: [...sciezka, 'at'],
         });
       }
-      koniecPoprzedniego = Math.max(koniecPoprzedniego, o.at + o.width);
-      if ((o.sill ?? 0) + (o.height ?? 0) > dom.height) {
+      koniecPoprzedniego.set(
+        o.floor,
+        Math.max(koniecPoprzedniego.get(o.floor) ?? -1, o.at + o.width),
+      );
+      const odTerenu = o.floor === undefined ? 0 : (poziom.get(o.floor) ?? 0);
+      if (odTerenu + (o.sill ?? 0) + (o.height ?? 0) > dom.height) {
         ctx.addIssue({
           code: 'custom',
           message: 'Otwór jest wyższy niż ściana',
@@ -232,31 +308,235 @@ function walidujDach(dom: ObiektZDachemDoWalidacji, ctx: z.RefinementCtx, idOtwo
   }
 }
 
-/** Budynek ze ścianami i dachem: dom, garaż, budynek gospodarczy (ADR-012, ADR-014). */
-const budynek = <T extends 'house' | 'garage' | 'outbuilding'>(typ: T) =>
-  z
-    .strictObject({
-      ...prostokatny,
-      type: z.literal(typ),
-      height: mmDodatnie,
-      roof: DachSchemat,
-      walls: z.array(ScianaSchemat),
-      /** Obrys wielokątny (ADR-020); brak — prostokąt `size`. */
-      outline: ObrysSchemat.optional(),
-    })
-    .superRefine((b, ctx) => {
-      if (b.outline) {
-        const bledy = bledyObrysu(b.outline, b.size);
-        for (const message of bledy) ctx.addIssue({ code: 'custom', message, path: ['outline'] });
-        // Ściany i dach liczone z niepoprawnego obrysu dałyby tylko dalsze, mylące błędy.
-        if (bledy.length > 0) return;
-      }
-      const id = new Set<string>();
-      walidujSciany(b, ctx, id);
-      walidujDach(b, ctx, id);
-    });
+/** Nazwa kondygnacji albo pomieszczenia: 1…40 znaków, nie same odstępy. */
+const NazwaSchemat = z.string().max(40).regex(/\S/, 'Nazwa nie może być pusta');
 
-export const DomSchemat = budynek('house');
+/** Wykończenie powierzchni (ADR-039): materiał z katalogu wykończeń i opcjonalny kolor. */
+export const WykonczenieSchemat = z.strictObject({
+  material: IdSchemat,
+  color: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/, 'Kolor w zapisie #rrggbb (małe litery)')
+    .optional(),
+});
+
+/**
+ * Nadpisanie pomieszczenia (ADR-039): wielokąty pomieszczeń są pochodne — zapisujemy tylko
+ * nazwę, funkcję i wykończenia, przypięte punktem `at` (układ lokalny domu).
+ */
+export const PomieszczenieSchemat = z.strictObject({
+  id: IdSchemat,
+  at: PunktSchemat,
+  name: NazwaSchemat.optional(),
+  use: z
+    .enum([
+      'living',
+      'bedroom',
+      'kitchen',
+      'bathroom',
+      'wc',
+      'hall',
+      'corridor',
+      'utility',
+      'storage',
+      'office',
+      'garage',
+      'other',
+    ])
+    .optional(),
+  floorFinish: WykonczenieSchemat.optional(),
+  wallFinish: WykonczenieSchemat.optional(),
+  ceilingFinish: WykonczenieSchemat.optional(),
+});
+
+/**
+ * Schody (ADR-039) z tej kondygnacji na następną, w układzie lokalnym domu: `pos` — narożnik
+ * startu biegu (pierwsze podniesienie), `rot` — obrót, `width` — szerokość biegu, `risers` —
+ * liczba podniesień, `going` — szerokość stopnia na linii ruchu. Zabiegowe i ze spocznikiem
+ * (`l`) mają kierunek zakrętu `turn` i liczbę podniesień przed zakrętem `split`.
+ */
+export const SchodySchemat = z
+  .strictObject({
+    id: IdSchemat,
+    pos: PunktSchemat,
+    rot: kat,
+    kind: z.enum(['straight', 'l', 'winder']),
+    width: z.int().min(600).max(2000),
+    risers: z.int().min(2).max(30),
+    going: z.int().min(150).max(400),
+    turn: z.enum(['left', 'right']).optional(),
+    split: z.int().min(1).optional(),
+  })
+  .superRefine((s, ctx) => {
+    if (s.kind === 'straight') {
+      for (const pole of ['turn', 'split'] as const) {
+        if (s[pole] !== undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'Schody proste nie mają zakrętu',
+            path: [pole],
+          });
+        }
+      }
+      return;
+    }
+    if (s.turn === undefined) {
+      ctx.addIssue({ code: 'custom', message: 'Podaj kierunek zakrętu schodów', path: ['turn'] });
+    }
+    if (s.split === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Podaj liczbę podniesień przed zakrętem',
+        path: ['split'],
+      });
+    } else if (s.split >= s.risers) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Zakręt musi być przed ostatnim podniesieniem (podniesień: ${s.risers})`,
+        path: ['split'],
+      });
+    }
+  });
+
+/**
+ * Kondygnacja domu (ADR-039): `height` — wysokość w świetle, `slab` — grubość stropu nad nią.
+ * Poziom nie jest zapisywany — wylicza go `poziomyKondygnacji`.
+ */
+export const KondygnacjaSchemat = z.strictObject({
+  id: IdSchemat,
+  name: NazwaSchemat,
+  kind: z.enum(['basement', 'ground', 'upper', 'attic']),
+  height: z.int().min(1800).max(6000),
+  slab: z.int().min(0).max(1000),
+  rooms: z.array(PomieszczenieSchemat),
+  stairs: z.array(SchodySchemat),
+});
+
+/**
+ * Kondygnacje domu: unikalne id (w domu — w całym projekcie sprawdza `ProjektSchemat`),
+ * dokładnie jeden parter, rodzaje od dołu w kolejności piwnice, parter, piętra, poddasze
+ * (najwyżej jedno), schody nie na najwyższej kondygnacji; id schodów i nadpisań pomieszczeń
+ * we wspólnej przestrzeni nazw z otworami i oknami dachowymi.
+ */
+function walidujKondygnacje(
+  floors: readonly z.infer<typeof KondygnacjaSchemat>[],
+  ctx: z.RefinementCtx,
+  idOtworow: Set<string>,
+) {
+  const id = new Set<string>();
+  let poprzedniaRanga = -1;
+  let parterow = 0;
+  let poddaszy = 0;
+  floors.forEach((f, i) => {
+    const sciezka = ['floors', i];
+    if (id.has(f.id)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Powtórzony identyfikator kondygnacji „${f.id}”`,
+        path: [...sciezka, 'id'],
+      });
+    }
+    id.add(f.id);
+    if (f.kind === 'ground') parterow++;
+    if (f.kind === 'attic') poddaszy++;
+    const ranga = RANGA_KONDYGNACJI[f.kind];
+    if (ranga < poprzedniaRanga) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Kondygnacje od dołu: piwnice, parter, piętra, poddasze',
+        path: [...sciezka, 'kind'],
+      });
+    }
+    poprzedniaRanga = Math.max(poprzedniaRanga, ranga);
+    if (i === floors.length - 1 && f.stairs.length > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Schody na najwyższej kondygnacji nie mają dokąd prowadzić',
+        path: [...sciezka, 'stairs'],
+      });
+    }
+    const elementy = [
+      ...f.stairs.map((s, j) => ({ id: s.id, sciezka: [...sciezka, 'stairs', j, 'id'] })),
+      ...f.rooms.map((r, j) => ({ id: r.id, sciezka: [...sciezka, 'rooms', j, 'id'] })),
+    ];
+    for (const e of elementy) {
+      if (idOtworow.has(e.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Powtórzony identyfikator elementu domu „${e.id}”`,
+          path: e.sciezka,
+        });
+      }
+      idOtworow.add(e.id);
+    }
+  });
+  if (parterow !== 1) {
+    ctx.addIssue({
+      code: 'custom',
+      message: `Dom musi mieć dokładnie jeden parter (jest ${parterow})`,
+      path: ['floors'],
+    });
+  }
+  if (poddaszy > 1) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Dom może mieć najwyżej jedno poddasze',
+      path: ['floors'],
+    });
+  }
+}
+
+/** Pola wspólne budynków ze ścianami i dachem (ADR-012, ADR-014, ADR-020). */
+const polaBudynku = {
+  ...prostokatny,
+  height: mmDodatnie,
+  roof: DachSchemat,
+  walls: z.array(ScianaSchemat),
+  /** Obrys wielokątny (ADR-020); brak — prostokąt `size`. */
+  outline: ObrysSchemat.optional(),
+};
+
+/**
+ * Obrys, ściany i dach budynku. Zwraca zbiór id otworów i okien dachowych (do dalszej
+ * walidacji) albo null, gdy obrys jest niepoprawny.
+ */
+function walidujBudynek(
+  b: BudynekDoWalidacji & ObiektZDachemDoWalidacji,
+  ctx: z.RefinementCtx,
+): Set<string> | null {
+  if (b.outline) {
+    const bledy = bledyObrysu(b.outline, b.size);
+    for (const message of bledy) ctx.addIssue({ code: 'custom', message, path: ['outline'] });
+    // Ściany i dach liczone z niepoprawnego obrysu dałyby tylko dalsze, mylące błędy.
+    if (bledy.length > 0) return null;
+  }
+  const id = new Set<string>();
+  walidujSciany(b, ctx, id);
+  walidujDach(b, ctx, id);
+  return id;
+}
+
+/** Garaż, budynek gospodarczy: ściany i dach, jedna kondygnacja domyślna bez pola (ADR-039). */
+const budynek = <T extends 'garage' | 'outbuilding'>(typ: T) =>
+  z
+    .strictObject({ ...polaBudynku, type: z.literal(typ) })
+    .superRefine((b, ctx) => void walidujBudynek(b, ctx));
+
+/**
+ * Dom (ADR-039): jak budynek, a do tego grubość ścian zewnętrznych `wallThickness` (ściana do
+ * wnętrza od obrysu) i kondygnacje `floors` w kolejności od dołu.
+ */
+export const DomSchemat = z
+  .strictObject({
+    ...polaBudynku,
+    type: z.literal('house'),
+    wallThickness: z.int().min(100).max(1000),
+    floors: z.array(KondygnacjaSchemat).min(MIN_KONDYGNACJI).max(MAKS_KONDYGNACJI),
+  })
+  .superRefine((b, ctx) => {
+    const id = walidujBudynek(b, ctx);
+    walidujKondygnacje(b.floors, ctx, id ?? new Set());
+  });
 export const GarazSchemat = budynek('garage');
 export const BudynekGospodarczySchemat = budynek('outbuilding');
 
@@ -458,12 +738,21 @@ export const OgrodzenieSchemat = z
     }),
   );
 
-/** Drzwi w ścianie działowej (E8-01): przerwa `width` od `at` mm wzdłuż łamanej. */
-export const DrzwiSchemat = z.strictObject({
-  id: IdSchemat,
-  at: mmNieujemne,
-  width: mmDodatnie,
-});
+/**
+ * Drzwi w ścianie działowej (E8-01): przerwa `width` od `at` mm wzdłuż łamanej. Od schematu 13
+ * opcjonalne skrzydło (ADR-039): zawiasy `hinge` przy początku albo końcu przerwy wzdłuż
+ * łamanej i kierunek otwierania `swing` (w lewo / w prawo względem kierunku łamanej) — oba
+ * razem; brak — przerwa bez skrzydła.
+ */
+export const DrzwiSchemat = z
+  .strictObject({
+    id: IdSchemat,
+    at: mmNieujemne,
+    width: mmDodatnie,
+    hinge: z.enum(['start', 'end']).optional(),
+    swing: z.enum(['left', 'right']).optional(),
+  })
+  .superRefine((d, ctx) => walidujSkrzydlo(d, true, ctx));
 
 /**
  * Ściana działowa (E8-01) — wnętrze domu: łamana w układzie działki (jak ogrodzenie, bez
@@ -478,6 +767,11 @@ export const ScianaDzialowaSchemat = z
     thickness: z.int().positive().max(1000),
     height: mmDodatnie,
     doors: z.array(DrzwiSchemat),
+    /**
+     * Kondygnacja domu (id z `floors`, od schematu 13). Brak — parter domu, w którego obrysie
+     * leży pierwszy punkt; poza domem — ściana „luźna” (ADR-039).
+     */
+    floor: IdSchemat.optional(),
   })
   .superRefine((o, ctx) =>
     walidujLamana(o.points, o.doors, ctx, {
@@ -789,6 +1083,31 @@ export const ProjektSchemat = z
       }
       id.add(o.id);
     });
+    // Kondygnacje: id unikalne w całym projekcie — ściana działowa wskazuje kondygnację bez
+    // wskazania domu (ADR-039).
+    const kondygnacje = new Set<string>();
+    projekt.objects.forEach((o, i) => {
+      if (o.type !== 'house') return;
+      o.floors.forEach((f, j) => {
+        if (kondygnacje.has(f.id) && !o.floors.slice(0, j).some((g) => g.id === f.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `Powtórzony identyfikator kondygnacji „${f.id}”`,
+            path: ['objects', i, 'floors', j, 'id'],
+          });
+        }
+        kondygnacje.add(f.id);
+      });
+    });
+    projekt.objects.forEach((o, i) => {
+      if (o.type === 'partition' && o.floor !== undefined && !kondygnacje.has(o.floor)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Nie ma kondygnacji „${o.floor}”`,
+          path: ['objects', i, 'floor'],
+        });
+      }
+    });
     const idWymiarow = new Set<string>();
     projekt.dimensions.forEach((w, i) => {
       if (idWymiarow.has(w.id)) {
@@ -835,6 +1154,10 @@ export type Operacja = z.infer<typeof OperacjaSchemat>;
 export type OperacjaPojedyncza = z.infer<typeof OperacjaPojedynczaSchemat>;
 export type WpisHistorii = z.infer<typeof WpisHistoriiSchemat>;
 export type Projekt = z.infer<typeof ProjektSchemat>;
+export type Kondygnacja = z.infer<typeof KondygnacjaSchemat>;
+export type Schody = z.infer<typeof SchodySchemat>;
+export type Pomieszczenie = z.infer<typeof PomieszczenieSchemat>;
+export type Wykonczenie = z.infer<typeof WykonczenieSchemat>;
 export type ProceduraProjektu = z.infer<typeof ProceduraSchemat>;
 
 /** Zamienia błędy Zod na czytelne komunikaty ze ścieżką pola, np. „site.boundary[1][0]: …”. */

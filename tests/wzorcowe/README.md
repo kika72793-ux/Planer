@@ -117,6 +117,18 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
   (łamana z drzwiami 900 mm; prosta 2,0 m z wąskimi drzwiami 400 mm). Wyniki reguł identyczne
   jak bez ścian — ściana działowa (kategoria `wnetrze`) nie wchodzi do reguł ani zabudowy.
 
+## Kondygnacje — schemat 13 (E13-01a, ADR-039)
+
+- `stary-format-v12-dzialowe` — projekt v12: dom w „L” (okna i drzwi na ścianach 0, 3, 5), garaż
+  z bramą, dwie ściany działowe z drzwiami, historia (`addObject` garażu i domu, `setOpening` na
+  garażu, `batch` z `setOutline` i `setOpening`, dom usunięty w historii z `setOpening`, `setDoor`,
+  `batch` z `addObject` ściany). `.oczekiwane.json` przeliczony ręcznie według ADR-039: dom
+  `wallThickness` 400 i jeden „Parter” (`dom-1-parter`, `height` 3000, `slab` 0), każdy otwór
+  domu z `floor`; garaż i ściany działowe bez zmian; w historii te same pola (`dom-2` usunięty —
+  `dom-2-parter`, `height` 2800). Wyniki reguł w `.reguly-fikcyjne.json` (sprawdzone ręcznie).
+- Przy tej zmianie wszystkie bieżące wzorce v12 i pełne `.oczekiwane.json` podbite do 13
+  migracją 12 → 13 (tylko dodane pola, bez zmian geometrii).
+
 ## Wyniki reguł i raport zmian (E4-10)
 
 Prawdziwe zestawy (`reguly/WT-2024.json`, `reguly/PB-procedury.json`) są puste (brak tekstów

@@ -67,6 +67,16 @@ export function wolneMiejsce(
   return null;
 }
 
+/**
+ * Kondygnacja nowego otworu (ADR-039): w domu — parter (wybór kondygnacji przyjdzie z
+ * przełącznikiem kondygnacji, E13-01c); garaż i budynek gospodarczy — bez kondygnacji.
+ */
+function kondygnacjaOtworu(b: Budynek): Pick<Otwor, 'floor'> {
+  if (b.type !== 'house') return {};
+  const parter = b.floors.find((f) => f.kind === 'ground') ?? b.floors[0];
+  return parter ? { floor: parter.id } : {};
+}
+
 /** Dodanie okna lub drzwi z wartościami domyślnymi (`srodek` — kliknięte miejsce na ścianie). */
 export function operacjaDodajOtwor(
   b: Budynek,
@@ -92,7 +102,7 @@ export function operacjaDodajOtwor(
     type: 'setOpening',
     objectId: b.id,
     side: bok,
-    opening: { id: noweIdOtworu(b, rodzaj), kind: rodzaj, at, ...d },
+    opening: { id: noweIdOtworu(b, rodzaj), kind: rodzaj, at, ...d, ...kondygnacjaOtworu(b) },
   });
 }
 

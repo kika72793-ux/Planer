@@ -164,7 +164,15 @@ const domL = (pos: [number, number], rot: number): Dom => ({
   roof: { type: 'flat', pitch: 0, overhang: 0, windows: [] },
   walls: [0, 1, 2, 3, 4, 5].map((side) => ({
     side,
-    openings: [{ id: `okno-${side + 1}`, kind: 'window' as const, at: 1000, width: 1000 }],
+    openings: [
+      {
+        id: `okno-${side + 1}`,
+        kind: 'window' as const,
+        at: 1000,
+        width: 1000,
+        floor: 'dom-1-parter',
+      },
+    ],
   })),
 });
 

@@ -1,9 +1,53 @@
 import { ObiektSchemat, type Obiekt } from '@/projekt/schemat';
 import type { NazwaCzesci, SiatkaObiektu } from '@/scena3d/siatka';
 
+/**
+ * Dom w formacie schematu 13 (ADR-039): uzupełnia brakujące `wallThickness`, `floors`
+ * (jeden parter o wysokości w świetle = `height`, strop 0) i `floor` w otworach ścian.
+ * Pola podane jawnie zostają bez zmian; nie-domy przechodzą bez zmian.
+ */
+export function dom13(dane: unknown): unknown {
+  if (typeof dane !== 'object' || dane === null) return dane;
+  const d = dane as Record<string, unknown>;
+  if (d['type'] !== 'house') return dane;
+  const wys = typeof d['height'] === 'number' ? d['height'] : 2700;
+  const idParteru = 'parter';
+  const sciany = Array.isArray(d['walls'])
+    ? d['walls'].map((w: unknown) => {
+        if (typeof w !== 'object' || w === null) return w;
+        const sc = w as Record<string, unknown>;
+        if (!Array.isArray(sc['openings'])) return w;
+        return {
+          ...sc,
+          openings: sc['openings'].map((o: unknown) =>
+            typeof o === 'object' && o !== null && !('floor' in o)
+              ? { ...(o as object), floor: idParteru }
+              : o,
+          ),
+        };
+      })
+    : d['walls'];
+  return {
+    wallThickness: 400,
+    floors: [
+      {
+        id: idParteru,
+        name: 'Parter',
+        kind: 'ground',
+        height: Math.min(6000, Math.max(1800, wys)),
+        slab: 0,
+        rooms: [],
+        stairs: [],
+      },
+    ],
+    ...d,
+    walls: sciany,
+  };
+}
+
 /** Obiekt przepuszczony przez schemat: fixture jest poprawnym obiektem projektu. */
 export function obiekt(dane: unknown): Obiekt {
-  return ObiektSchemat.parse(dane);
+  return ObiektSchemat.parse(dom13(dane));
 }
 
 type V = [number, number, number];
