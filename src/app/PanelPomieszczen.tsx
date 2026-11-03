@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
-import type { Pomieszczenie, Obiekt, Operacja } from '@/projekt/schemat';
+import type { Pomieszczenie, Obiekt, Operacja, Wykonczenie } from '@/projekt/schemat';
 import type { KluczPokoju } from '@/widok2d/pomieszczenia2d';
+import { PoleKoloru } from '@/ui/PoleKoloru';
 import { Przycisk } from '@/ui/Przycisk';
 import { formatujPole } from '@/wspolne/jednostki';
 import { NAZWY_FUNKCJI, type FunkcjaPomieszczenia } from '@/wnetrza/funkcje';
@@ -9,11 +10,29 @@ import {
   sumaPolMm2,
   type PomieszczenieKondygnacji,
 } from '@/wnetrza/pomieszczenia';
+import {
+  domyslneWykonczenie,
+  pozycjaKatalogu,
+  pozycjePowierzchni,
+  rozstrzygnijWykonczenie,
+  type Powierzchnia,
+} from '@/wnetrza/wykonczenia';
+import { przedmiarKondygnacji } from '@/wnetrza/powierzchnie';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { kluczPokojuWPunkcie, noweIdPokoju, punktWPokoju } from './pomieszczeniaPanel';
 
 type Dom = Obiekt & { type: 'house' };
+
+type ZmianyPokoju = Partial<
+  Pick<Pomieszczenie, 'name' | 'use' | 'floorFinish' | 'wallFinish' | 'ceilingFinish'>
+>;
+
+const POWIERZCHNIE: readonly { pw: Powierzchnia; pole: keyof ZmianyPokoju; nazwa: string }[] = [
+  { pw: 'floor', pole: 'floorFinish', nazwa: 'posadzki' },
+  { pw: 'wall', pole: 'wallFinish', nazwa: 'ścian' },
+  { pw: 'ceiling', pole: 'ceilingFinish', nazwa: 'sufitu' },
+];
 
 /** Przypis do tabeli metraży (ADR-039): pole to suma pól pomieszczeń, nie wartość z normy. */
 const PRZYPIS_NORMY = 'powierzchnia użytkowa — orientacyjnie, PN-ISO 9836 do weryfikacji';
@@ -41,6 +60,7 @@ export function PanelPomieszczen({
   const idFunkcji = useId();
   const [blad, ustawBlad] = useState<string | null>(null);
   const wynik = pomieszczeniaKondygnacji(projekt, dom.id, floorId);
+  const przedmiar = przedmiarKondygnacji(projekt, dom.id, floorId);
   const kondygnacja = dom.floors.find((f) => f.id === floorId);
   const wybrany =
     pokoj && pokoj.floorId === floorId
@@ -55,21 +75,18 @@ export function PanelPomieszczen({
   const wybierz = (klucz: string | null) =>
     naPokoj(klucz === null ? null : { domId: dom.id, floorId, klucz });
 
-  /** Zapisuje nadpisanie wybranego pokoju (nowe przypięte punktem w pokoju albo zmiana istniejącego). */
-  const zapisz = (
-    p: PomieszczenieKondygnacji,
-    zmiany: Partial<Pick<Pomieszczenie, 'name' | 'use'>>,
-  ) => {
+  /**
+   * Zapisuje nadpisanie wybranego pokoju (nowe przypięte punktem w pokoju albo zmiana istniejącego)
+   * jedną operacją `setRoom`; pola `undefined` i puste nazwy są usuwane z nadpisania.
+   */
+  const zapisz = (p: PomieszczenieKondygnacji, zmiany: ZmianyPokoju) => {
     const baza: Pomieszczenie = p.nadpisanie ?? {
       id: noweIdPokoju(projekt),
       at: punktWPokoju(p.wielokat, p.otwory),
     };
-    const { name, use, ...reszta } = { ...baza, ...zmiany };
-    const room: Pomieszczenie = {
-      ...reszta,
-      ...(name !== undefined && name !== '' ? { name } : {}),
-      ...(use ? { use } : {}),
-    };
+    const room = Object.fromEntries(
+      Object.entries({ ...baza, ...zmiany }).filter(([, v]) => v !== undefined && v !== ''),
+    ) as unknown as Pomieszczenie;
     if (wyslij({ type: 'setRoom', objectId: dom.id, floorId, room })) wybierz(room.id);
   };
 
@@ -145,6 +162,46 @@ export function PanelPomieszczen({
                 </option>
               ))}
             </select>
+          </div>
+          <div className="flex flex-col gap-2 sm:col-span-2" data-testid="wykonczenia-pokoju">
+            {POWIERZCHNIE.map(({ pw, pole, nazwa }) => (
+              <WykonczeniePowierzchni
+                key={pw}
+                pw={pw}
+                nazwa={nazwa}
+                pokoj={wybrany}
+                naZmiane={(w) => zapisz(wybrany, { [pole]: w })}
+              />
+            ))}
+            {przedmiar.pomieszczenia
+              .find((x) => x.klucz === wybrany.klucz)
+              ?.ostrzezenia.map((o) => (
+                <p
+                  key={o}
+                  className="text-xs text-ostrzezenie"
+                  data-testid="ostrzezenie-wykonczenia"
+                >
+                  {o}
+                </p>
+              ))}
+            {(wybrany.nadpisanie?.floorFinish ||
+              wybrany.nadpisanie?.wallFinish ||
+              wybrany.nadpisanie?.ceilingFinish) && (
+              <div>
+                <Przycisk
+                  rozmiar="xs"
+                  onClick={() =>
+                    zapisz(wybrany, {
+                      floorFinish: undefined,
+                      wallFinish: undefined,
+                      ceilingFinish: undefined,
+                    })
+                  }
+                >
+                  Przywróć domyślne
+                </Przycisk>
+              </div>
+            )}
           </div>
           <p className="text-xs text-tekst-slaby sm:col-span-2">
             Powierzchnia: {formatujPole(wybrany.poleMm2)}
@@ -243,9 +300,127 @@ export function PanelPomieszczen({
           </tfoot>
         </table>
       )}
+      {przedmiar.pomieszczenia.length > 0 && (
+        <div className="mt-3 overflow-x-auto" data-testid="przedmiar">
+          <table className="w-full text-left text-xs">
+            <caption className="mb-1 text-left text-sm font-semibold">
+              Przedmiar kondygnacji (orientacyjnie)
+            </caption>
+            <thead>
+              <tr className="text-tekst-slaby">
+                <th scope="col" className="py-0.5 font-normal">
+                  Pomieszczenie
+                </th>
+                <th scope="col" className="py-0.5 text-right font-normal">
+                  Posadzka
+                </th>
+                <th scope="col" className="py-0.5 text-right font-normal">
+                  Ściany
+                </th>
+                <th scope="col" className="py-0.5 text-right font-normal">
+                  Sufit
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {przedmiar.pomieszczenia.map((p) => (
+                <tr key={p.klucz} data-testid="wiersz-przedmiaru">
+                  <th scope="row" className="py-0.5 font-normal">
+                    {p.nazwa}
+                  </th>
+                  <td className="py-0.5 text-right tabular-nums">{formatujPole(p.posadzkaMm2)}</td>
+                  <td className="py-0.5 text-right tabular-nums">{formatujPole(p.scianyMm2)}</td>
+                  <td className="py-0.5 text-right tabular-nums">{formatujPole(p.sufitMm2)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr
+                className="border-t border-obramowanie font-semibold"
+                data-testid="suma-przedmiaru"
+              >
+                <th scope="row" className="py-0.5">
+                  Razem
+                </th>
+                <td className="py-0.5 text-right tabular-nums">
+                  {formatujPole(przedmiar.posadzkaMm2)}
+                </td>
+                <td className="py-0.5 text-right tabular-nums">
+                  {formatujPole(przedmiar.scianyMm2)}
+                </td>
+                <td className="py-0.5 text-right tabular-nums">
+                  {formatujPole(przedmiar.sufitMm2)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+          <p className="mt-1 text-xs text-tekst-slaby">
+            Ściany netto (bez okien i drzwi); wartości orientacyjne, bez zapasów i odpadów.
+          </p>
+        </div>
+      )}
       {wynik.pomieszczenia.length > 0 && (
         <p className="mt-1 text-xs text-tekst-slaby">{PRZYPIS_NORMY}</p>
       )}
     </section>
+  );
+}
+
+/** Materiał i kolor jednej powierzchni pokoju; domyślne (wg funkcji pokoju) jest oznaczone. */
+function WykonczeniePowierzchni({
+  pw,
+  nazwa,
+  pokoj,
+  naZmiane,
+}: {
+  pw: Powierzchnia;
+  nazwa: string;
+  pokoj: PomieszczenieKondygnacji;
+  naZmiane: (w: Wykonczenie | undefined) => void;
+}) {
+  const idMaterialu = useId();
+  const use = pokoj.nadpisanie?.use;
+  const pole = POWIERZCHNIE.find((x) => x.pw === pw)?.pole as
+    'floorFinish' | 'wallFinish' | 'ceilingFinish';
+  const zapisane = pokoj.nadpisanie?.[pole];
+  const widoczne = rozstrzygnijWykonczenie(zapisane, pw, use);
+  const domyslne = domyslneWykonczenie(use, pw);
+  // Nieznany materiał z pliku: osobna pozycja, żeby lista pokazywała prawdę.
+  const nieznany = zapisane && !widoczne.pozycja ? zapisane.material : null;
+  const wartosc = nieznany ?? zapisane?.material ?? domyslne.id;
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_6rem] items-end gap-2">
+      <div className="flex min-w-0 flex-col gap-1">
+        <label htmlFor={idMaterialu} className="text-sm text-tekst-slaby">
+          {`Materiał ${nazwa}`}
+        </label>
+        <select
+          id={idMaterialu}
+          value={wartosc}
+          className="min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+          onChange={(e) =>
+            // Wybór domyślnego zdejmuje nadpisanie (pokój podąża za funkcją); inny — bez własnego koloru.
+            naZmiane(e.target.value === domyslne.id ? undefined : { material: e.target.value })
+          }
+        >
+          {nieznany && <option value={nieznany}>{`Nieznany: ${nieznany}`}</option>}
+          {pozycjePowierzchni(pw).map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.id === domyslne.id ? `${p.nazwa} (domyślne)` : p.nazwa}
+            </option>
+          ))}
+        </select>
+      </div>
+      <PoleKoloru
+        etykieta={`Kolor ${nazwa}`}
+        wartosc={widoczne.kolor}
+        naZmiane={(color) =>
+          naZmiane({
+            material: pozycjaKatalogu(wartosc)?.powierzchnia === pw ? wartosc : domyslne.id,
+            color,
+          })
+        }
+      />
+    </div>
   );
 }
