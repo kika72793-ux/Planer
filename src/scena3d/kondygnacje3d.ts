@@ -1,7 +1,7 @@
 import type { Punkt } from '@/geometria/odcinki';
 import { roznicaWielokatow } from '@/geometria/obszary';
 import type { Obszar } from '@/geometria/strefy';
-import { liniaWewnetrzna, poleZeZnakiem, type Wielokat } from '@/geometria/wielokat';
+import { liniaWewnetrzna, odsunWielokat, poleZeZnakiem, type Wielokat } from '@/geometria/wielokat';
 import {
   kondygnacjaSciany,
   poziomKondygnacji,
@@ -94,6 +94,34 @@ function otworyStropu(dom: Dom, i: number): Wielokat[] {
 }
 
 /**
+ * Dzieli krawędzie pierścieni wierzchołkami innych (lub tych samych) pierścieni leżącymi na nich.
+ * Różnica wielokątów zostawia takie styki tam, gdzie rzut schodów dotyka obrysu wewnętrznego (np. o 1 mm);
+ * bez wspólnych wierzchołków triangulacja miałaby krawędź przechodzącą przez wierzchołek, a boki płyty —
+ * inaczej podzielone (siatka niezamknięta). Po podziale każda krawędź boku jest krawędzią wierzchu i spodu.
+ */
+function wstawStyki(pierscienie: readonly (readonly Punkt[])[]): Punkt[][] {
+  const wszystkie = pierscienie.flat();
+  return pierscienie.map((r) =>
+    r.flatMap((p, i) => {
+      const q = r[(i + 1) % r.length] as Punkt;
+      const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
+      const dl2 = dx * dx + dy * dy;
+      const na = wszystkie
+        .map((v) => ({ v, t: ((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / dl2 }))
+        .filter(
+          ({ v, t }) =>
+            t > 1e-9 &&
+            t < 1 - 1e-9 &&
+            Math.abs((v[0] - p[0]) * dy - (v[1] - p[1]) * dx) < 1e-6 * Math.sqrt(dl2),
+        )
+        .sort((x, y) => x.t - y.t)
+        .map(({ v }) => v);
+      return [p, ...na];
+    }),
+  );
+}
+
+/**
  * Płyta stropu nad obszarem `wewn` (obrys wewnętrzny) bez `otwory` (rzut schodów) od `z0` do `z1`, część
  * `stropy`. Bez otworów to wielokąt `wewn` (dokładnie jak dotąd); z otworami — różnica wielokątów (mm
  * całkowite): wierzch i spód z dziurami, ściany boczne także wokół otworów. Każdy obszar to zamknięta bryła.
@@ -103,10 +131,11 @@ function plyta(bld: BudowniczySiatki, obszary: Obszar, z0: Mm, z1: Mm): void {
   for (const [kontur, ...dziury] of obszary) {
     if (!kontur) continue;
     // Obrys przeciwnie do zegara, otwory zgodnie: prawa strona krawędzi jest na zewnątrz bryły.
-    const pierscienie = [
-      poleZeZnakiem(kontur) > 0 ? kontur : [...kontur].reverse(),
-      ...dziury.map((d) => (poleZeZnakiem(d) < 0 ? d : [...d].reverse())),
-    ];
+    const pierscienie = wstawStyki(
+      [kontur, ...dziury].map((r, k) =>
+        poleZeZnakiem(r) > 0 === (k === 0) ? r : [...r].reverse(),
+      ),
+    );
     for (const pierscien of pierscienie) {
       const n = pierscien.length;
       for (let i = 0; i < n; i++) {
@@ -152,6 +181,36 @@ export function dodajStropy(bld: BudowniczySiatki, dom: Dom, doIndeksu?: number)
   }
 }
 
+/** Czy pierścienie obszarów stykają się: wspólny wierzchołek albo wierzchołek na cudzej krawędzi. */
+function maStyki(obszary: Obszar): boolean {
+  return obszary.some((pierscienie) => {
+    const wierzcholki = pierscienie.flat().map((p) => `${p[0]},${p[1]}`);
+    return (
+      new Set(wierzcholki).size !== wierzcholki.length ||
+      wstawStyki(pierscienie).flat().length !== wierzcholki.length
+    );
+  });
+}
+
+/** Największe poszerzenie otworu (mm) przy usuwaniu styków z obrysem — rzut otworu różni się wtedy o ≤ tyle. */
+const MAKS_POSZERZENIE_OTWORU: Mm = 6;
+
+/**
+ * Obrys wewnętrzny minus rzut schodów. Rzut schodów dotykający obrysu (po zaokrągleniu do mm — o 1 mm albo
+ * w jednym punkcie) dawałby pierścień stykający się ze sobą: krawędź boku wspólna dla czterech ścian (siatka
+ * niezamknięta). Wtedy otwór poszerzamy o 1, 2, … mm, aż styk zniknie (najwyżej `MAKS_POSZERZENIE_OTWORU`).
+ */
+function obszarBezStykow(wewn: Wielokat, otwory: readonly Wielokat[]): Obszar {
+  let obszary = roznicaWielokatow(wewn, otwory);
+  for (let d = 1; d <= MAKS_POSZERZENIE_OTWORU && maStyki(obszary); d++) {
+    obszary = roznicaWielokatow(
+      wewn,
+      otwory.map((o) => odsunWielokat(o, d)),
+    );
+  }
+  return obszary;
+}
+
 /** Pamięć obszarów stropów: kondygnacja (referencja — Immer) → obrys wewnętrzny (klucz) i obszary. */
 const OBSZARY_STROPOW = new WeakMap<object, { klucz: string; obszary: Obszar }>();
 
@@ -168,7 +227,7 @@ function obszarStropu(dom: Dom, i: number, wewn: Wielokat): Obszar {
   const w = OBSZARY_STROPOW.get(f);
   if (w?.klucz === klucz) return w.obszary;
   const otwory = otworyStropu(dom, i);
-  const obszary = otwory.length > 0 ? roznicaWielokatow(wewn, otwory) : [[wewn]];
+  const obszary = otwory.length > 0 ? obszarBezStykow(wewn, otwory) : [[wewn]];
   OBSZARY_STROPOW.set(f, { klucz, obszary });
   return obszary;
 }

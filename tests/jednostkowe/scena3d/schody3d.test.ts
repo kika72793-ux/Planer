@@ -215,3 +215,38 @@ describe('skrzydła drzwi', () => {
     expect(Math.abs(Math.max(...lewo.map((v) => v[1])) - 14200)).toBeLessThan(1.001);
   });
 });
+
+describe('regresja: rzut schodów stykający się z obrysem wewnętrznym (ziarno -1131699482)', () => {
+  it('strop 1 mm z otworem schodów obróconych o 296,51° przy ścianie: bryła zamknięta', () => {
+    const d = obiekt({
+      id: 'dom-1',
+      type: 'house',
+      pos: [0, 0],
+      rot: 0,
+      size: [4000, 4000],
+      height: 3801,
+      roof: { type: 'flat', pitch: 0, overhang: 0, windows: [] },
+      walls: [],
+      pietra: [
+        { wysokosc: 2000, strop: 1 },
+        { wysokosc: 1800, strop: 0 },
+      ],
+      schody: [
+        {
+          kind: 'straight',
+          width: 600,
+          risers: 3,
+          going: 200,
+          turn: 'left',
+          podzial: 0,
+          pos: [400, 401],
+          rot: 29651,
+        },
+      ],
+    });
+    const s = siatkaObiektu(d, [20000, 25000]);
+    for (const c of ['sciany', 'stropy', 'schody'] as const) {
+      expect(krawedzieOtwarte(trojkaty(s, c)), c).toEqual([]);
+    }
+  });
+});

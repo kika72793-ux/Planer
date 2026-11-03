@@ -2092,3 +2092,11 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
 - Dług: `otworyZewnetrzne`/`drzwiDzialowe` zduplikowane w `wykonczenia3d.ts` (inne typy niż w
   `wnetrza/powierzchnie.ts`) — ujednolicić w E13-05.
 - Pełne: weryfikuj 2564, e2e 685 zielonych, 0 niestabilnych.
+
+## 2026-11-03 — E13-03d poprawka: styk otworu schodów z obrysem stropu
+
+- Test właściwości (ziarno -1131699482): schody dotykające obrysu wewnętrznego (400,401 vs 400,400) →
+  po zaokrągleniu różnica wielokątów stropu dawała pierścień stykający się sam ze sobą (krawędź w 4
+  ścianach). `obszarBezStykow` poszerza otwór o 1…6 mm do zniknięcia styku, `wstawStyki` dzieli
+  krawędzie — boki zgodne z wierzchem i spodem. Kontrprzykład jako stały test; własności 20 000 prób.
+- e2e sceny 3D (schody, kondygnacje, wykończenia, scena3d*) 61 zielonych.
