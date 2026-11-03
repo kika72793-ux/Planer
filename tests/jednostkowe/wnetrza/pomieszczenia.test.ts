@@ -8,6 +8,7 @@ import type { Dom, Pomieszczenie, Projekt } from '@/projekt/schemat';
 import {
   MIN_POLE_POMIESZCZENIA,
   pomieszczeniaKondygnacji,
+  pomieszczeniaKondygnacjiZObiektow,
   sumaPolMm2,
 } from '@/wnetrza/pomieszczenia';
 import { wczytajTekst } from '@/zapis/plik';
@@ -340,5 +341,38 @@ describe('wydajność', () => {
     const start = performance.now();
     pomieszczeniaKondygnacji(p, 'dom-1', 'dom-1-parter');
     expect(performance.now() - start).toBeLessThan(50);
+  });
+});
+
+describe('pamięć podręczna per dom i ściany działowe', () => {
+  const baza = () => wzorzec('pomieszczenia-prostokat-3-pokoje').projekt;
+
+  it('zmiana innego obiektu (drzewo) nie przelicza pokoi — ta sama referencja wyniku', () => {
+    const p = baza();
+    const przed = pomieszczeniaKondygnacji(p, 'dom-1', 'dom-1-parter');
+    const drzewo = {
+      id: 'drzewo-1',
+      type: 'tree',
+      pos: [1000, 1000],
+    } as unknown as Projekt['objects'][number];
+    const inny = { ...p, objects: [...p.objects, drzewo] };
+    expect(pomieszczeniaKondygnacji(inny, 'dom-1', 'dom-1-parter')).toBe(przed);
+    expect(pomieszczeniaKondygnacjiZObiektow(inny.objects, 'dom-1', 'dom-1-parter')).toBe(przed);
+  });
+
+  it('zmiana ściany działowej tej kondygnacji przelicza; innej kondygnacji — nie', () => {
+    const p = baza();
+    const przed = pomieszczeniaKondygnacji(p, 'dom-1', 'dom-1-parter');
+    const przesunieta = {
+      ...p,
+      objects: p.objects.map((o) =>
+        o.id === 'sciana-1' && o.type === 'partition'
+          ? { ...o, points: o.points.map(([x, y]) => [x + 100, y] as [number, number]) }
+          : o,
+      ),
+    };
+    const po = pomieszczeniaKondygnacji(przesunieta, 'dom-1', 'dom-1-parter');
+    expect(po).not.toBe(przed);
+    expect(po.pomieszczenia[0]?.poleMm2).not.toBe(przed.pomieszczenia[0]?.poleMm2);
   });
 });

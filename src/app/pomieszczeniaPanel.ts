@@ -45,6 +45,7 @@ export function noweIdPokoju(projekt: Projekt): string {
     if ('walls' in o) for (const w of o.walls) for (const x of w.openings) zajete.add(x.id);
     if ('doors' in o) for (const d of o.doors) zajete.add(d.id);
     if (o.type === 'house') {
+      for (const x of o.roof.windows) zajete.add(x.id);
       for (const f of o.floors) {
         zajete.add(f.id);
         for (const x of [...f.rooms, ...f.stairs]) zajete.add(x.id);

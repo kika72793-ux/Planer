@@ -1,15 +1,11 @@
 import type { Punkt } from '@/geometria/odcinki';
 import { roznicaWielokatow } from '@/geometria/obszary';
 import { poleObszaru } from '@/geometria/strefy';
-import { naUkladLokalny } from '@/geometria/ukladLokalny';
 import { pole, type Wielokat } from '@/geometria/wielokat';
-import { kondygnacjaSciany } from '@/projekt/kondygnacje';
-import { obrysLokalny } from '@/projekt/obrys';
-import { DOMYSLNY_OTWOR } from '@/projekt/otwory';
-import type { Dom, Projekt } from '@/projekt/schemat';
-import { WYSOKOSC_DRZWI_WEWNETRZNYCH } from '@/projekt/scianyDzialowe';
+import type { Projekt } from '@/projekt/schemat';
 import { TOLERANCJA_OBLICZEN } from '@/wspolne/jednostki';
 import { pomieszczeniaKondygnacji, type PomieszczenieKondygnacji } from './pomieszczenia';
+import { drzwiDzialowe, otworyZewnetrzne, type OdcinekOtworu } from './otwory';
 import { geometriaSchodow } from './schody';
 import { rozstrzygnijWykonczenie, type WykonczenieWidoczne } from './wykonczenia';
 
@@ -60,76 +56,6 @@ export interface PrzedmiarKondygnacji {
 
 const wDol = (x: number) => Math.floor(x + TOLERANCJA_OBLICZEN);
 
-/** Odcinek otworu na linii ściany: od → do w układzie lokalnym domu oraz zakres wysokości. */
-interface OdcinekOtworu {
-  od: Punkt;
-  do: Punkt;
-  /** Wysokość od posadzki: dolna i górna krawędź. */
-  z0: number;
-  z1: number;
-}
-
-/** Otwory ścian zewnętrznych: odcinek przesunięty do wnętrza o grubość ściany (linia wewnętrzna). */
-function otworyZewnetrzne(dom: Dom, floorId: string): OdcinekOtworu[] {
-  const obrys = obrysLokalny(dom);
-  const wynik: OdcinekOtworu[] = [];
-  for (const s of dom.walls) {
-    const a = obrys[s.side] as Punkt;
-    const b = obrys[(s.side + 1) % obrys.length] as Punkt;
-    const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const u: Punkt = [(b[0] - a[0]) / dl, (b[1] - a[1]) / dl];
-    const n: Punkt = [-u[1] * dom.wallThickness, u[0] * dom.wallThickness];
-    for (const o of s.openings) {
-      if (o.floor !== floorId) continue;
-      const wym = DOMYSLNY_OTWOR[o.kind];
-      const z0 = o.sill ?? wym.sill ?? 0;
-      const na = (t: number): Punkt => [a[0] + u[0] * t + n[0], a[1] + u[1] * t + n[1]];
-      wynik.push({
-        od: na(o.at),
-        do: na(o.at + o.width),
-        z0,
-        z1: z0 + (o.height ?? wym.height ?? 0),
-      });
-    }
-  }
-  return wynik;
-}
-
-/** Drzwi ścian działowych kondygnacji: odcinek osi — obie strony ściany sprawdza `dlugoscNaObwodzie`. */
-function drzwiDzialowe(
-  projekt: Projekt,
-  dom: Dom,
-  floorId: string,
-): (OdcinekOtworu & { pol: number })[] {
-  const wynik: (OdcinekOtworu & { pol: number })[] = [];
-  for (const o of projekt.objects) {
-    if (o.type !== 'partition' || kondygnacjaSciany(o, projekt.objects) !== floorId) continue;
-    const pts = o.points.map((p) => naUkladLokalny(p, dom.pos, dom.rot));
-    for (const d of o.doors) {
-      let poczatek = 0;
-      for (let i = 0; i + 1 < pts.length; i++) {
-        const p = pts[i] as Punkt;
-        const q = pts[i + 1] as Punkt;
-        const dl = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        if (d.at + d.width / 2 <= poczatek + dl || i + 2 === pts.length) {
-          const u: Punkt = [(q[0] - p[0]) / dl, (q[1] - p[1]) / dl];
-          const t0 = d.at - poczatek;
-          wynik.push({
-            od: [p[0] + u[0] * t0, p[1] + u[1] * t0],
-            do: [p[0] + u[0] * (t0 + d.width), p[1] + u[1] * (t0 + d.width)],
-            z0: 0,
-            z1: WYSOKOSC_DRZWI_WEWNETRZNYCH,
-            pol: o.thickness / 2,
-          });
-          break;
-        }
-        poczatek += dl;
-      }
-    }
-  }
-  return wynik;
-}
-
 /** Długość części odcinka [od, do], która leży na krawędzi a → b (współliniowo, ±ODCHYLKA_MM). */
 function nakladanie(od: Punkt, doP: Punkt, a: Punkt, b: Punkt): number {
   const dx = b[0] - a[0];
@@ -145,7 +71,7 @@ function nakladanie(od: Punkt, doP: Punkt, a: Punkt, b: Punkt): number {
 }
 
 /** Długość odcinka na obwodzie pokoju (obrys i otwory); drzwi działowe — z każdej strony ściany. */
-function dlugoscNaObwodzie(o: OdcinekOtworu & { pol?: number }, sciany: Wielokat[]): number {
+function dlugoscNaObwodzie(o: OdcinekOtworu, sciany: Wielokat[]): number {
   const warianty: [Punkt, Punkt][] = [[o.od, o.do]];
   if (o.pol !== undefined) {
     const dx = o.do[0] - o.od[0];
@@ -205,7 +131,10 @@ export function przedmiarKondygnacji(
     return { pomieszczenia: [], posadzkaMm2: 0, sufitMm2: 0, scianyMm2: 0 };
   }
   const H = kondygnacja.height;
-  const otwory = [...otworyZewnetrzne(dom, floorId), ...drzwiDzialowe(projekt, dom, floorId)];
+  const otwory = [
+    ...otworyZewnetrzne(dom, floorId),
+    ...drzwiDzialowe(projekt.objects, dom, floorId),
+  ];
   const otworyStropu = kondygnacja.stairs.map(
     (s) => geometriaSchodow(s, kondygnacja.height + kondygnacja.slab).otwor,
   );

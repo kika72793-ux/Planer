@@ -4,7 +4,7 @@ import type { Obszar } from './strefy';
 import { poleZeZnakiem, type Wielokat } from './wielokat';
 
 /**
- * Operacje na obszarach w pełnych mm (ADR-039): różnica wielokątów i odsunięcie do wnętrza
+ * Operacje na obszarach w pełnych mm (ADR-039): różnica i przecięcie wielokątów, odsunięcie do wnętrza
  * z ostrymi narożami. Clipper liczy na liczbach całkowitych, więc współrzędne wejściowe
  * zaokrąglamy do mm (błąd ≤ 0,5 mm na współrzędną), a wynik jest całkowity. Dla boków
  * równoległych do osi wynik jest dokładny; dla boków ukośnych narożniki wyniku są zaokrąglone
@@ -59,4 +59,24 @@ export function odsunDoWnetrza(w: Wielokat, d: number): Obszar {
   const drzewo = new ClipperLib.PolyTree();
   offset.Execute(drzewo, -Math.round(d));
   return zDrzewa(drzewo);
+}
+
+/**
+ * Przecięcie dwóch wielokątów prostych (współrzędne zaokrąglane do mm, wynik w mm całkowitych):
+ * obrysy zewnętrzne części wspólnej, każda część osobno, bez otworów (część wspólna dwóch wielokątów
+ * prostych ich nie ma). Wynik jest „czysty” (bez nacięć i podwójnych krawędzi); styk po krawędzi
+ * albo w punkcie nie daje części.
+ */
+export function przecieciaWielokatow(a: Wielokat, b: Wielokat): Wielokat[] {
+  const clipper = new ClipperLib.Clipper();
+  clipper.AddPath(doClippera(a), ClipperLib.PolyType.ptSubject, true);
+  clipper.AddPath(doClippera(b), ClipperLib.PolyType.ptClip, true);
+  const drzewo = new ClipperLib.PolyTree();
+  clipper.Execute(
+    ClipperLib.ClipType.ctIntersection,
+    drzewo,
+    ClipperLib.PolyFillType.pftNonZero,
+    ClipperLib.PolyFillType.pftNonZero,
+  );
+  return ClipperLib.JS.PolyTreeToExPolygons(drzewo).map(({ outer }) => zClippera(outer));
 }

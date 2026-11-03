@@ -1,4 +1,5 @@
 import type { Dom, Operacja, Schody } from '@/projekt/schemat';
+import { ERGONOMIA_SCHODOW } from '@/wnetrza/ergonomiaSchodow';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 
 /** Wartość z zakresu. */
@@ -32,8 +33,11 @@ export function operacjaDodajSchody(
     return porazka('Schody prowadzą na wyższą kondygnację — ta jest najwyższa');
   }
   const H = f.height + f.slab;
+  // Cel 2h+s z danych ergonomii (reguła Blondela, nie przepis); podniesienie startowe ~175 mm to tylko
+  // punkt wyjścia do podziału wysokości — wynik i tak ocenia `ocenaErgonomii`.
+  const cel = ERGONOMIA_SCHODOW.cel;
   const risers = w(Math.round(H / 175), 2, 30);
-  const going = w(Math.round((630 - (2 * H) / risers) / 10) * 10, 150, 400);
+  const going = w(Math.round((cel - (2 * H) / risers) / 10) * 10, 150, 400);
   const id = noweIdSchodow(dom);
   const odstep = dom.wallThickness + 200;
   const stairs: Schody = {

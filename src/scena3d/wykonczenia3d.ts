@@ -5,14 +5,12 @@ import { naUkladLokalny } from '@/geometria/ukladLokalny';
 import { poleZeZnakiem, type Wielokat } from '@/geometria/wielokat';
 import { kondygnacjaSciany, poziomyKondygnacji } from '@/projekt/kondygnacje';
 import type { ObiektTypu } from '@/projekt/obiekty';
-import { obrysLokalny } from '@/projekt/obrys';
-import type { Obiekt, Projekt } from '@/projekt/schemat';
-import { WYSOKOSC_DRZWI_WEWNETRZNYCH } from '@/projekt/scianyDzialowe';
+import type { Obiekt } from '@/projekt/schemat';
 import type { Mm } from '@/wspolne/jednostki';
-import { pomieszczeniaKondygnacji } from '@/wnetrza/pomieszczenia';
+import { drzwiDzialowe, otworyZewnetrzne, type OdcinekOtworu } from '@/wnetrza/otwory';
+import { pomieszczeniaKondygnacjiZObiektow } from '@/wnetrza/pomieszczenia';
 import { geometriaSchodow } from '@/wnetrza/schody';
 import { rozstrzygnijWykonczenie, type WykonczenieWidoczne } from '@/wnetrza/wykonczenia';
-import { DOMYSLNE_WYMIARY_OTWORU } from './budynki';
 import { kolorLiniowy, type Rgb } from './materialy';
 import { RODZAJE } from './grafika/powierzchnie';
 import type { BudowniczySiatki, V3 } from './siatka';
@@ -42,14 +40,7 @@ export const ODSTEP_OKLADZINY: Mm = 5;
 const ODCHYLKA_MM = 2;
 
 /** Odcinek otworu na linii lica (układ lokalny domu) i zakres wysokości od posadzki kondygnacji. */
-interface OtworPionowy {
-  od: Punkt;
-  do: Punkt;
-  z0: Mm;
-  z1: Mm;
-  /** Ściana działowa: połowa grubości — otwór leży na osi, lica są po obu stronach. */
-  pol?: Mm;
-}
+type OtworPionowy = OdcinekOtworu;
 
 interface ScianaDzialowaLokalna {
   punkty: Punkt[];
@@ -113,72 +104,25 @@ export function wygladOkladziny(w: WykonczenieWidoczne): WygladOkladziny {
 
 // --- Dane pokojów ----------------------------------------------------------------------------
 
-function otworyZewnetrzne(dom: Dom, floorId: string): OtworPionowy[] {
-  const obrys = obrysLokalny(dom);
-  const wynik: OtworPionowy[] = [];
-  for (const s of dom.walls) {
-    const a = obrys[s.side] as Punkt;
-    const b = obrys[(s.side + 1) % obrys.length] as Punkt;
-    const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (dl === 0) continue;
-    const u: Punkt = [(b[0] - a[0]) / dl, (b[1] - a[1]) / dl];
-    // Lico wewnętrzne: bok obrysu przesunięty do wnętrza o grubość ściany.
-    const n: Punkt = [-u[1] * dom.wallThickness, u[0] * dom.wallThickness];
-    const na = (t: number): Punkt => [a[0] + u[0] * t + n[0], a[1] + u[1] * t + n[1]];
-    for (const o of s.openings) {
-      if (o.floor !== floorId) continue;
-      const wym = DOMYSLNE_WYMIARY_OTWORU[o.kind];
-      const z0 = o.sill ?? wym.sill;
-      wynik.push({ od: na(o.at), do: na(o.at + o.width), z0, z1: z0 + (o.height ?? wym.height) });
-    }
-  }
-  return wynik;
-}
-
 function scianyDzialowe(
   obiekty: readonly Obiekt[],
   dom: Dom,
   floorId: string,
 ): { otwory: OtworPionowy[]; sciany: ScianaDzialowaLokalna[] } {
-  const otwory: OtworPionowy[] = [];
   const sciany: ScianaDzialowaLokalna[] = [];
   for (const o of obiekty) {
     if (o.type !== 'partition' || kondygnacjaSciany(o, obiekty) !== floorId) continue;
     const pts = o.points.map((p) => naUkladLokalny(p, dom.pos, dom.rot));
     sciany.push({ punkty: pts, grubosc: o.thickness, wysokosc: o.height });
-    for (const d of o.doors) {
-      let poczatek = 0;
-      for (let i = 0; i + 1 < pts.length; i++) {
-        const p = pts[i] as Punkt;
-        const q = pts[i + 1] as Punkt;
-        const dl = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        if (dl === 0) continue;
-        if (d.at + d.width / 2 <= poczatek + dl || i + 2 === pts.length) {
-          const u: Punkt = [(q[0] - p[0]) / dl, (q[1] - p[1]) / dl];
-          const t0 = d.at - poczatek;
-          otwory.push({
-            od: [p[0] + u[0] * t0, p[1] + u[1] * t0],
-            do: [p[0] + u[0] * (t0 + d.width), p[1] + u[1] * (t0 + d.width)],
-            z0: 0,
-            z1: WYSOKOSC_DRZWI_WEWNETRZNYCH,
-            pol: o.thickness / 2,
-          });
-          break;
-        }
-        poczatek += dl;
-      }
-    }
   }
-  return { otwory, sciany };
+  return { otwory: drzwiDzialowe(obiekty, dom, floorId), sciany };
 }
 
 function oblicz(dom: Dom, obiekty: readonly Obiekt[]): WykonczeniaDomu {
-  // Pomieszczenia czytają tylko `objects`; własna „migawka” daje im pamięć podręczną per wersja.
-  const projekt = { objects: obiekty } as unknown as Projekt;
   const poziomy = poziomyKondygnacji(dom.floors);
   const pokoje: PokojWykonczony[] = [];
   dom.floors.forEach((f, indeks) => {
-    const lista = pomieszczeniaKondygnacji(projekt, dom.id, f.id).pomieszczenia;
+    const lista = pomieszczeniaKondygnacjiZObiektow(obiekty, dom.id, f.id).pomieszczenia;
     if (lista.length === 0) return;
     const dzialowe = scianyDzialowe(obiekty, dom, f.id);
     const kontekst: Kontekst = {

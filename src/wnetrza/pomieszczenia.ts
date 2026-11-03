@@ -9,7 +9,7 @@ import {
 } from '@/geometria/wielokat';
 import { kondygnacjaSciany } from '@/projekt/kondygnacje';
 import { obrysLokalny } from '@/projekt/obrys';
-import type { Dom, Pomieszczenie, Projekt } from '@/projekt/schemat';
+import type { Dom, Obiekt, Pomieszczenie, Projekt } from '@/projekt/schemat';
 import { NAZWY_FUNKCJI } from './funkcje';
 import { pasSciany } from '@/projekt/scianyDzialowe';
 
@@ -57,7 +57,23 @@ export interface PomieszczeniaKondygnacji {
 
 const PUSTE: PomieszczeniaKondygnacji = { pomieszczenia: [], osierocone: [] };
 
-const cache = new WeakMap<Projekt, Map<string, PomieszczeniaKondygnacji>>();
+type Sciana = Extract<Obiekt, { type: 'partition' }>;
+
+/** Pamięć podręczna: dom (obiekt Immera) → kondygnacja → ściany działowe użyte w obliczeniu i wynik. */
+const cache = new WeakMap<
+  Dom,
+  Map<string, { sciany: readonly Sciana[]; wynik: PomieszczeniaKondygnacji }>
+>();
+
+/** Ściany działowe przypisane do kondygnacji `floorId` (w kolejności obiektów). */
+function scianyKondygnacji(obiekty: readonly Obiekt[], floorId: string): Sciana[] {
+  return obiekty.filter(
+    (o): o is Sciana => o.type === 'partition' && kondygnacjaSciany(o, obiekty) === floorId,
+  );
+}
+
+const tosamo = (a: readonly Sciana[], b: readonly Sciana[]) =>
+  a.length === b.length && a.every((x, i) => x === b[i]);
 
 function poleNetto(obrys: Wielokat, otwory: readonly Wielokat[]): number {
   const mm2 =
@@ -96,7 +112,7 @@ function czyWPomieszczeniu(p: Punkt, obrys: Wielokat, otwory: readonly Wielokat[
   );
 }
 
-function wylicz(dom: Dom, floorId: string, projekt: Projekt): PomieszczeniaKondygnacji {
+function wylicz(dom: Dom, floorId: string, sciany: readonly Sciana[]): PomieszczeniaKondygnacji {
   const kondygnacja = dom.floors.find((f) => f.id === floorId);
   if (!kondygnacja) return PUSTE;
   const obrys = obrysLokalny(dom);
@@ -108,8 +124,7 @@ function wylicz(dom: Dom, floorId: string, projekt: Projekt): PomieszczeniaKondy
     };
 
   const pasy: Wielokat[] = [];
-  for (const o of projekt.objects) {
-    if (o.type !== 'partition' || kondygnacjaSciany(o, projekt.objects) !== floorId) continue;
+  for (const o of sciany) {
     const lokalne = o.points.map((p) => naUkladLokalny(p, dom.pos, dom.rot));
     pasy.push(...pasyLamanej(lokalne, o.thickness));
   }
@@ -158,28 +173,37 @@ function osierocone(powod: OsieroconeNadpisanie['powod']) {
  * Pomieszczenia kondygnacji `floorId` domu `domId` wraz z osieroconymi nadpisaniami (punkt
  * `at` poza pomieszczeniami, na ścianie albo drugi w tym samym pokoju — wygrywa pierwszy
  * w tablicy). Pomieszczenia od największego pola. Pusty wynik, gdy brak domu / kondygnacji.
- * Pamięć podręczna per (projekt, dom, kondygnacja) — projekt jest niezmienny, każda
- * operacja daje nowy obiekt.
+ * Pamięć podręczna per obiekt domu i kondygnacja z listą zależności (ściany działowe tej
+ * kondygnacji): obiekty są niezmienne (Immer), więc te same referencje = ten sam wynik —
+ * zmiana innego obiektu (np. drzewa) niczego nie przelicza.
  */
-export function pomieszczeniaKondygnacji(
-  projekt: Projekt,
+export function pomieszczeniaKondygnacjiZObiektow(
+  obiekty: readonly Obiekt[],
   domId: string,
   floorId: string,
 ): PomieszczeniaKondygnacji {
-  const dom = projekt.objects.find((o) => o.id === domId);
+  const dom = obiekty.find((o) => o.id === domId);
   if (dom?.type !== 'house') return PUSTE;
-  let wpisy = cache.get(projekt);
+  const sciany = scianyKondygnacji(obiekty, floorId);
+  let wpisy = cache.get(dom);
   if (!wpisy) {
     wpisy = new Map();
-    cache.set(projekt, wpisy);
+    cache.set(dom, wpisy);
   }
-  const klucz = `${domId}\u0000${floorId}`;
-  let wynik = wpisy.get(klucz);
-  if (!wynik) {
-    wynik = wylicz(dom, floorId, projekt);
-    wpisy.set(klucz, wynik);
-  }
+  const wpis = wpisy.get(floorId);
+  if (wpis && tosamo(wpis.sciany, sciany)) return wpis.wynik;
+  const wynik = wylicz(dom, floorId, sciany);
+  wpisy.set(floorId, { sciany, wynik });
   return wynik;
+}
+
+/** Jak `pomieszczeniaKondygnacjiZObiektow`, dla całego projektu. */
+export function pomieszczeniaKondygnacji(
+  projekt: Pick<Projekt, 'objects'>,
+  domId: string,
+  floorId: string,
+): PomieszczeniaKondygnacji {
+  return pomieszczeniaKondygnacjiZObiektow(projekt.objects, domId, floorId);
 }
 
 /** Powierzchnia użytkowa orientacyjna: suma pól pomieszczeń kondygnacji (mm², w dół). */

@@ -1,4 +1,3 @@
-import ClipperLib from 'clipper-lib';
 import { ShapeUtils } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
 import { EPS } from './siatka';
@@ -113,34 +112,4 @@ export function zjednocLiczby(liczby: readonly number[]): number[] {
     if (ostatni === undefined || x - ostatni > EPS) wynik.push(x);
   }
   return wynik;
-}
-
-/**
- * Przecięcie dwóch wielokątów prostych (mm całkowite, Clipper): obrysy zewnętrzne części wspólnej (każda
- * część osobno, bez otworów — część wspólna dwóch wielokątów prostych ich nie ma). Wynik jest „czysty”
- * (bez nacięć i podwójnych krawędzi). Brakuje tego w `src/geometria` — do przeniesienia przez
- * `inzynier-geometrii`.
- */
-export function przecieciaWielokatow(a: readonly Punkt[], b: readonly Punkt[]): Punkt[][] {
-  const sciezka = (w: readonly Punkt[]): ClipperLib.Path => {
-    const s = w.map(([x, y]) => ({ X: Math.round(x), Y: Math.round(y) }));
-    const pole = s.reduce((suma, p, i) => {
-      const q = s[(i + 1) % s.length] as { X: number; Y: number };
-      return suma + p.X * q.Y - q.X * p.Y;
-    }, 0);
-    return pole < 0 ? s.reverse() : s;
-  };
-  const clipper = new ClipperLib.Clipper();
-  clipper.AddPath(sciezka(a), ClipperLib.PolyType.ptSubject, true);
-  clipper.AddPath(sciezka(b), ClipperLib.PolyType.ptClip, true);
-  const drzewo = new ClipperLib.PolyTree();
-  clipper.Execute(
-    ClipperLib.ClipType.ctIntersection,
-    drzewo,
-    ClipperLib.PolyFillType.pftNonZero,
-    ClipperLib.PolyFillType.pftNonZero,
-  );
-  return ClipperLib.JS.PolyTreeToExPolygons(drzewo).map(({ outer }) =>
-    outer.map(({ X, Y }): Punkt => [X + 0, Y + 0]),
-  );
 }

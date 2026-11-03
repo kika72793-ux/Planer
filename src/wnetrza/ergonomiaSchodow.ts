@@ -11,11 +11,17 @@ export const ErgonomiaSchodowSchemat = z
     wzor: z.literal('2h+s'),
     min: z.int().positive(),
     max: z.int().positive(),
+    /** Wartość docelowa 2h+s (reguła Blondela) — punkt wyjścia domyślnych schodów. */
+    cel: z.int().positive(),
     zrodlo: z.string().min(10),
     data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     opis: z.string().min(1),
   })
   .refine((e) => e.min < e.max, { message: 'min musi być mniejsze od max', path: ['max'] })
+  .refine((e) => e.min <= e.cel && e.cel <= e.max, {
+    message: 'cel musi leżeć w zakresie',
+    path: ['cel'],
+  })
   .refine((e) => /nie przepis/i.test(e.opis), {
     message: 'Opis musi jasno mówić, że to nie przepis',
     path: ['opis'],

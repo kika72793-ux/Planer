@@ -1,5 +1,5 @@
 import type { Punkt } from '@/geometria/odcinki';
-import { odsunDoWnetrza, roznicaWielokatow } from '@/geometria/obszary';
+import { odsunDoWnetrza, przecieciaWielokatow, roznicaWielokatow } from '@/geometria/obszary';
 import type { Obszar } from '@/geometria/strefy';
 import { liniaWewnetrzna, odsunWielokat, poleZeZnakiem, type Wielokat } from '@/geometria/wielokat';
 import {
@@ -14,7 +14,7 @@ import type { Mm } from '@/wspolne/jednostki';
 import { geometriaSchodow } from '@/wnetrza/schody';
 import { KOLORY_LINIOWE } from './materialy';
 import { graniastoslup, wieko, type BudowniczySiatki, type V3 } from './siatka';
-import { przecieciaWielokatow, triangulacja } from './wielokaty2d';
+import { triangulacja } from './wielokaty2d';
 import type { WykonczeniaDomu } from './wykonczenia3d';
 
 /**
