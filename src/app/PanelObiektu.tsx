@@ -73,6 +73,7 @@ export function PanelObiektu({
   lancuch,
   naLancuch,
   dodawanieOtworu,
+  kondygnacja = null,
   naDodawanieOtworu,
   naOdznacz,
 }: {
@@ -86,6 +87,8 @@ export function PanelObiektu({
   naLancuch: (wlaczony: boolean) => void;
   /** Dodawanie otworu kliknięciem w ścianę na rzucie (E2-08). */
   dodawanieOtworu: RodzajOtworu | null;
+  /** Aktywna kondygnacja rzutu 2D (E13-01c) — dla nowych otworów. */
+  kondygnacja?: string | null;
   naDodawanieOtworu: (rodzaj: RodzajOtworu | null) => void;
   naOdznacz: () => void;
 }) {
@@ -292,6 +295,7 @@ export function PanelObiektu({
           north={dzialka.north}
           dodawanieKliknieciem={dodawanieOtworu}
           naDodawanieKliknieciem={naDodawanieOtworu}
+          kondygnacja={kondygnacja}
         />
       )}
 

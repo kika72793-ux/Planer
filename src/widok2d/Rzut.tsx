@@ -38,6 +38,7 @@ import {
   type TypObiektu,
 } from '@/projekt/obiekty';
 import type { Obiekt, Operacja, WymiarReczny } from '@/projekt/schemat';
+import { kondygnacjaDomu, obiektyKondygnacji, podkladKondygnacji } from './kondygnacje2d';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
 import { formatujKat, formatujM, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
 import {
@@ -83,6 +84,8 @@ export interface WlasciwosciRzutu {
   rysowanie?: TrybRysowania;
   /** Obiekty na działce (E2-04) i zaznaczony obiekt. */
   obiekty?: readonly Obiekt[];
+  /** Aktywna kondygnacja (id; stan widoku, E13-01c) — null: bez filtrowania. */
+  kondygnacja?: string | null;
   zaznaczony?: string | null;
   /** Pozostałe zaznaczone obiekty (E2-09) — podświetlone jak zaznaczony. */
   zaznaczoneDodatkowo?: readonly string[];
@@ -164,12 +167,16 @@ function zmierz(
 }
 
 /** Rysunki obiektów w pamięci — liczone raz na obiekt (obiekty są niezmienne). */
-const pamiecRysunkow = new WeakMap<Obiekt, RysunekObiektu>();
-function rysunek(o: Obiekt): RysunekObiektu {
-  let r = pamiecRysunkow.get(o);
+const pamiecRysunkow = new WeakMap<Obiekt, Map<string, RysunekObiektu>>();
+function rysunek(o: Obiekt, aktywna: string | null = null): RysunekObiektu {
+  // Dom rysuje otwory pokazywanej kondygnacji — rysunek zależy od niej.
+  const k = o.type === 'house' ? kondygnacjaDomu(o, aktywna) : null;
+  let wg = pamiecRysunkow.get(o);
+  if (!wg) pamiecRysunkow.set(o, (wg = new Map()));
+  let r = wg.get(k ?? '');
   if (!r) {
-    r = rysunekObiektu(o);
-    pamiecRysunkow.set(o, r);
+    r = rysunekObiektu(o, k);
+    wg.set(k ?? '', r);
   }
   return r;
 }
@@ -424,17 +431,21 @@ function Obiekty({
   zaznaczoneDodatkowo,
   kamera,
   rozmiar,
+  kondygnacja,
+  podkladNizej,
 }: {
   obiekty: readonly Obiekt[];
   zaznaczony: string | null;
   zaznaczoneDodatkowo: readonly string[];
   kamera: Kamera;
   rozmiar: Rozmiar;
+  kondygnacja: string | null;
+  podkladNizej: readonly Obiekt[];
 }) {
   const widok = prostokatWidoku(rozmiar);
   const naEkran = (p: Punkt) => swiatNaEkran(kamera, rozmiar, p);
   // Rysunek w mm świata nie zależy od kamery — liczony raz na obiekt (pamiecRysunkow).
-  const rysunki = obiekty.map((o) => ({ o, r: rysunek(o) }));
+  const rysunki = obiekty.map((o) => ({ o, r: rysunek(o, kondygnacja) }));
   const odcinki = (lista: OdcinekRysunku[], klasa: string, szer: number, testid: string) =>
     lista.flatMap((x, i) => {
       const o = przytnijOdcinek(naEkran(x.od), naEkran(x.do), widok);
@@ -456,6 +467,21 @@ function Obiekty({
     });
   return (
     <g data-testid="obiekty">
+      {podkladNizej.length > 0 && (
+        <g opacity={0.3} pointerEvents="none" aria-hidden="true" data-testid="podklad-kondygnacji">
+          {podkladNizej.flatMap((o) =>
+            rysunek(o).pasy.map((p, i) => (
+              <path
+                key={`${o.id}-${i}`}
+                d={sciezka(p, kamera, rozmiar)}
+                className={`${WYGLAD[o.type].wypelnienie} ${WYGLAD[o.type].obrys}`}
+                strokeWidth={1}
+                strokeLinejoin="round"
+              />
+            )),
+          )}
+        </g>
+      )}
       {rysunki.map(({ o, r }) => {
         const w = WYGLAD[o.type];
         const wybrany = o.id === zaznaczony || zaznaczoneDodatkowo.includes(o.id);
@@ -955,7 +981,8 @@ export function Rzut({
   bokDrogi,
   kluczDopasowania = 0,
   rysowanie,
-  obiekty = [],
+  obiekty: wszystkieObiekty = [],
+  kondygnacja = null,
   zaznaczony = null,
   zaznaczoneDodatkowo = [],
   naZaznacz,
@@ -976,6 +1003,16 @@ export function Rzut({
   const wskazniki = useRef(new Map<number, Punkt>());
 
   const zakres = useMemo(() => obwiednia(granica), [granica]);
+  // Aktywna kondygnacja (E13-01c): ściany działowe innych kondygnacji znikają z rzutu i z
+  // klikania, a kondygnacja niżej jest bladym podkładem.
+  const obiekty = useMemo(
+    () => obiektyKondygnacji(wszystkieObiekty, kondygnacja),
+    [wszystkieObiekty, kondygnacja],
+  );
+  const podkladNizej = useMemo(
+    () => podkladKondygnacji(wszystkieObiekty, kondygnacja),
+    [wszystkieObiekty, kondygnacja],
+  );
 
   useEffect(() => {
     const el = kontener.current;
@@ -1528,6 +1565,8 @@ export function Rzut({
             zaznaczoneDodatkowo={zaznaczoneDodatkowo}
             kamera={kamera}
             rozmiar={rozmiar}
+            kondygnacja={kondygnacja}
+            podkladNizej={podkladNizej}
           />
           <WymiaryReczne wymiary={wymiaryReczne} kamera={kamera} rozmiar={rozmiar} />
           {dodawanieWymiaru && pierwszyPunktWymiaru && (

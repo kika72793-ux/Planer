@@ -13,6 +13,7 @@ import {
   type TypObiektu,
 } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
+import { parterKondygnacji } from '@/projekt/kondygnacje';
 import { czyObrysProstokatny } from '@/projekt/obrys';
 import { scianyDomu } from '@/projekt/sciany';
 import { drzwiScianyDzialowej, kawalkiScianyDzialowej, pasSciany } from '@/projekt/scianyDzialowe';
@@ -162,8 +163,14 @@ function promieniePodKorona(srodek: Punkt, r: number): OdcinekRysunku[] {
   });
 }
 
-/** Co narysować dla obiektu (w mm świata). */
-export function rysunekObiektu(o: Obiekt): RysunekObiektu {
+/** Czy otwór (`floor`; brak = parter) jest na pokazywanej kondygnacji domu (null — wszystkie). */
+function naKondygnacji(o: Obiekt, floor: string | undefined, kondygnacja: string | null): boolean {
+  if (kondygnacja === null || o.type !== 'house') return true;
+  return (floor ?? parterKondygnacji(o)?.id) === kondygnacja;
+}
+
+/** Co narysować dla obiektu (w mm świata); `kondygnacja` — pokazywana kondygnacja domu. */
+export function rysunekObiektu(o: Obiekt, kondygnacja: string | null = null): RysunekObiektu {
   const etykieta = NAZWA_TYPU[o.type];
   if (!maPolozenie(o)) {
     const linia = liniaOgrodzenia(o);
@@ -204,7 +211,9 @@ export function rysunekObiektu(o: Obiekt): RysunekObiektu {
     maDach(o) && o.roof.type !== 'flat' ? polacieDachu(o).map((p) => p.naDzialce) : [];
   const otwory = jestBudynkiem(o)
     ? scianyDomu(o).flatMap((s) =>
-        s.otwory.map((x) => ({ rodzaj: x.otwor.kind, od: x.od, do: x.do })),
+        s.otwory
+          .filter((x) => naKondygnacji(o, x.otwor.floor, kondygnacja))
+          .map((x) => ({ rodzaj: x.otwor.kind, od: x.od, do: x.do })),
       )
     : [];
   // Obrys wklęsły: środek obwiedni bywa w wycięciu — etykieta w biegunie niedostępności.

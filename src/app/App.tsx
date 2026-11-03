@@ -18,6 +18,9 @@ import {
   type Projekt,
 } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
+import { danePrzelacznika } from '@/widok2d/kondygnacje2d';
+import { kondygnacjaDomu, naAktywnejKondygnacji } from '@/widok2d/kondygnacje2d';
+import { PrzelacznikKondygnacji } from '@/widok2d/PrzelacznikKondygnacji';
 import { Widok3D, przedladujScene3D } from './Widok3D';
 import { Ikona, type NazwaIkony } from '@/ui/Ikona';
 import { SZEROKOSC_CHWYTU } from '@/ui/rozdzielacz';
@@ -235,6 +238,8 @@ export function App({
   /** Tryb „Zaznacz wiele” (telefon bez Shifta): dotknięcie obiektu dokłada go do zaznaczenia albo zdejmuje. */
   const [trybWielu, ustawTrybWielu] = useState(false);
   const [rysowanie, ustawRysowanie] = useState<StanRysowania | null>(null);
+  /** Aktywna kondygnacja rzutu (E13-01c): stan widoku, nie projektu; null — jeszcze nie wybrana. */
+  const [aktywnaKondygnacja, ustawAktywnaKondygnacje] = useState<string | null>(null);
   /** Arkusz panelu na telefonie (na komputerze panel jest zawsze widoczny obok rzutu). */
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
   // Widok to stan interfejsu, nie projektu (ADR-021). Scenę montujemy przy pierwszym wyborze 3D;
@@ -274,6 +279,12 @@ export function App({
       ? zaznaczenie.ids.flatMap((id) => projekt.objects.filter((o) => o.id === id))
       : [];
   const zaznaczony = zaznaczone.at(-1) ?? null;
+  /** Przełącznik kondygnacji (E13-01c): tylko gdy jakiś dom ma więcej niż jedną kondygnację. */
+  const przelacznik = danePrzelacznika(projekt.objects, zaznaczony?.id ?? null, aktywnaKondygnacja);
+  const kondygnacja = przelacznik?.aktywna ?? null;
+  /** Kondygnacja zaznaczonego domu dla nowych otworów (dom bez aktywnej kondygnacji — parter). */
+  const kondygnacjaOtworow =
+    zaznaczony?.type === 'house' ? (kondygnacjaDomu(zaznaczony, kondygnacja) ?? null) : null;
   // Korekta stanu w trakcie renderu (wzorzec Reacta „adjusting state when a prop changes”).
   if (zaznaczenie && zaznaczone.length !== zaznaczenie.ids.length) {
     ustawZaznaczenie(
@@ -385,7 +396,8 @@ export function App({
   const dodajZPalety = (typ: TypObiektu, srodek?: Punkt) => {
     const o = obwiednia(projekt.site.boundary);
     const punkt: Punkt = srodek ?? [(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2];
-    const { op, id } = operacjaZPalety(projekt.objects, typ, punkt);
+    const { op: opPalety, id } = operacjaZPalety(projekt.objects, typ, punkt);
+    const op = naAktywnejKondygnacji(opPalety, projekt.objects, kondygnacja);
     if (magazyn.getState().wykonaj(op)) zaznacz(id);
   };
   // Skróty czytają bieżący stan przez ref (obsługa klawiszy rejestrowana raz na zmianę trybu).
@@ -594,12 +606,16 @@ export function App({
           style={podzielony ? { flex: `${podzial} 1 0%` } : undefined}
           className="relative min-h-[40vh] flex-1 lg:min-h-0"
         >
+          {przelacznik && !rysowanie && (
+            <PrzelacznikKondygnacji dane={przelacznik} naWybor={ustawAktywnaKondygnacje} />
+          )}
           <Rzut
             granica={projekt.site.boundary}
             north={projekt.site.north}
             bokDrogi={projekt.site.road?.edge}
             kluczDopasowania={numerWczytania}
             rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
+            kondygnacja={kondygnacja}
             obiekty={projekt.objects}
             zaznaczony={rysowanie ? null : (zaznaczony?.id ?? null)}
             zaznaczoneDodatkowo={rysowanie ? [] : zaznaczone.slice(0, -1).map((o) => o.id)}
@@ -643,7 +659,13 @@ export function App({
                         ustawKomunikat({ rodzaj: 'info', tresc: 'Kliknij bliżej ściany budynku' });
                         return;
                       }
-                      const op = operacjaDodajOtwor(zaznaczony, bok, dodawanieOtworu, t);
+                      const op = operacjaDodajOtwor(
+                        zaznaczony,
+                        bok,
+                        dodawanieOtworu,
+                        t,
+                        kondygnacjaOtworow ?? undefined,
+                      );
                       // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie; na telefonie
                       // panel bywa zwinięty (rzut potrzebny do klikania), więc go rozwijamy.
                       if (op.ok) magazyn.getState().wykonaj(op.wartosc);
@@ -861,6 +883,7 @@ export function App({
                       lancuch={lancuch}
                       naLancuch={ustawLancuch}
                       dodawanieOtworu={dodawanieOtworu}
+                      kondygnacja={kondygnacjaOtworow}
                       naDodawanieOtworu={wlaczDodawanieOtworu}
                       naOdznacz={() => zaznacz(null)}
                     />

@@ -28,11 +28,14 @@ export function PanelOtworow({
   north,
   dodawanieKliknieciem,
   naDodawanieKliknieciem,
+  kondygnacja = null,
 }: {
   budynek: Budynek;
   north: SetneStopnia;
   dodawanieKliknieciem: RodzajOtworu | null;
   naDodawanieKliknieciem: (rodzaj: RodzajOtworu | null) => void;
+  /** Aktywna kondygnacja rzutu (E13-01c): na niej trafia nowy otwór domu; null — parter. */
+  kondygnacja?: string | null;
 }) {
   const magazyn = useMagazyn();
   /** Powód odrzucenia dodania — przy ścianie, której dotyczy. */
@@ -101,7 +104,9 @@ export function PanelOtworow({
                       aria-label={`Dodaj ${NAZWA[r]} — ${nazwa}`}
                       rozmiar="xs"
                       onClick={() => {
-                        const blad = wykonaj(operacjaDodajOtwor(budynek, bok, r));
+                        const blad = wykonaj(
+                          operacjaDodajOtwor(budynek, bok, r, undefined, kondygnacja ?? undefined),
+                        );
                         ustawBledy((b) => ({ ...b, [bok]: blad ?? undefined }));
                       }}
                     >
