@@ -4,6 +4,7 @@ import { dlugoscOgrodzenia, type ObiektTypu } from '@/projekt/obiekty';
 import type { Operacja } from '@/projekt/schemat';
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import { Przycisk } from '@/ui/Przycisk';
+import { PrzelacznikiSkrzydla } from './PrzelacznikiSkrzydla';
 
 /** Pierwszy wolny identyfikator drzwi („drzwi-1”, „drzwi-2”, …). */
 export function noweIdDrzwi(o: ObiektTypu<'partition'>): string {
@@ -101,6 +102,26 @@ export function PanelScianyDzialowej({
               naZatwierdz={(width) =>
                 wykonaj({ type: 'setDoor', objectId: sciana.id, door: { ...d, width } })
               }
+            />
+            <PrzelacznikiSkrzydla
+              id={d.id}
+              zawiasy={d.hinge}
+              kierunek={d.swing}
+              etykietyZawiasow={['Zawiasy: początek', 'Zawiasy: koniec']}
+              opcjeKierunku={[
+                ['left', 'W lewo'],
+                ['right', 'W prawo'],
+              ]}
+              naZmien={(skrzydlo) => {
+                const { hinge: _h, swing: _s, ...bez } = d;
+                ustawBlad(
+                  wykonaj({
+                    type: 'setDoor',
+                    objectId: sciana.id,
+                    door: skrzydlo ? { ...bez, ...skrzydlo } : bez,
+                  }),
+                );
+              }}
             />
             <Przycisk
               rozmiar="s"

@@ -10,6 +10,7 @@ import {
   pienDrzewa,
   rzutObiektu,
   srodekObiektu,
+  type ObiektTypu,
   type TypObiektu,
 } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
@@ -35,6 +36,8 @@ export interface LukDrzwi {
   od: Punkt;
   do: Punkt;
   promien: number;
+  /** Kierunek łuku w SVG; brak — 1 (zawias na początku, skrzydło w lewo od osi). */
+  sweep?: 0 | 1;
 }
 
 export interface RysunekObiektu {
@@ -149,6 +152,60 @@ function lukDrzwi({ od, do: d }: OdcinekRysunku): LukDrzwi {
   return { srodek: od, od: d, do: [od[0] - u[1] * promien, od[1] + u[0] * promien], promien };
 }
 
+/**
+ * Łuk skrzydła z jawnym kierunkiem (E13-03a): zawias w `h`, skrzydło zamknięte kończy się
+ * w `wolny`, a otwarte leży o 90° od osi w stronę `normalna` (jednostkowa, w mm świata).
+ */
+function lukSkrzydla(h: Punkt, wolny: Punkt, normalna: Punkt): LukDrzwi {
+  const promien = Math.hypot(wolny[0] - h[0], wolny[1] - h[1]);
+  const otwarte: Punkt = [h[0] + normalna[0] * promien, h[1] + normalna[1] * promien];
+  const iloczyn = (wolny[0] - h[0]) * (otwarte[1] - h[1]) - (wolny[1] - h[1]) * (otwarte[0] - h[0]);
+  return {
+    srodek: h,
+    od: wolny,
+    do: otwarte,
+    promien,
+    ...(iloczyn > 0 ? {} : { sweep: 0 as const }),
+  };
+}
+
+/**
+ * Łuki drzwi ściany działowej: drzwi ze skrzydłem (`hinge` + `swing`) wg zawiasów i strony
+ * (lewo/prawo względem kierunku łamanej), drzwi bez nich — jak dotąd (zawias na początku, w lewo).
+ */
+function lukiScianyDzialowej(o: ObiektTypu<'partition'>): LukDrzwi[] {
+  const luki: LukDrzwi[] = [];
+  let poczatek = 0;
+  for (let i = 0; i + 1 < o.points.length; i++) {
+    const p = o.points[i] as Punkt;
+    const q = o.points[i + 1] as Punkt;
+    const dlugosc = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const u: Punkt = [(q[0] - p[0]) / dlugosc, (q[1] - p[1]) / dlugosc];
+    const na = (t: number): Punkt => [p[0] + u[0] * t, p[1] + u[1] * t];
+    const drzwi = o.doors
+      .filter((d) => d.at + d.width / 2 >= poczatek && d.at + d.width / 2 <= poczatek + dlugosc)
+      .map((d) => ({
+        d,
+        a: Math.max(0, d.at - poczatek),
+        b: Math.min(dlugosc, d.at + d.width - poczatek),
+      }))
+      .filter((x) => x.b - x.a > 0)
+      .sort((x, y) => x.a - y.a);
+    for (const { d, a, b } of drzwi) {
+      const [od, doP] = [na(a), na(b)];
+      if (d.hinge === undefined || d.swing === undefined) {
+        luki.push(lukDrzwi({ od, do: doP }));
+        continue;
+      }
+      const lewo: Punkt = [-u[1], u[0]];
+      const n: Punkt = d.swing === 'left' ? lewo : [-lewo[0], -lewo[1]];
+      luki.push(d.hinge === 'start' ? lukSkrzydla(od, doP, n) : lukSkrzydla(doP, od, n));
+    }
+    poczatek += dlugosc;
+  }
+  return luki;
+}
+
 const LICZBA_PROMIENI = 8;
 
 /** Promienie korony iglastej: od 30% do 85% promienia, równomiernie, niezależnie od obrotu. */
@@ -196,7 +253,7 @@ export function rysunekObiektu(o: Obiekt, kondygnacja: string | null = null): Ry
             .filter((k) => !k.nadproze)
             .map((k) => pasSciany(k.od, k.do, o.thickness))
         : [],
-      luki: drzwi.map(lukDrzwi),
+      luki: sciana ? lukiScianyDzialowej(o) : [],
       symbol: null,
       pien: null,
       promienie: [],
@@ -209,6 +266,26 @@ export function rysunekObiektu(o: Obiekt, kondygnacja: string | null = null): Ry
   const okap = maDach(o) && o.roof.overhang > 0 ? obrysOkapu(o) : null;
   const polacie =
     maDach(o) && o.roof.type !== 'flat' ? polacieDachu(o).map((p) => p.naDzialce) : [];
+  // Drzwi zewnętrzne ze skrzydłem (`hinge` + `swing`): do środka = przeciw normalnej zewnętrznej.
+  const luki: LukDrzwi[] = jestBudynkiem(o)
+    ? scianyDomu(o).flatMap((s) =>
+        s.otwory
+          .filter(
+            (x) =>
+              x.otwor.kind === 'door' &&
+              x.otwor.hinge !== undefined &&
+              x.otwor.swing !== undefined &&
+              naKondygnacji(o, x.otwor.floor, kondygnacja),
+          )
+          .map((x) => {
+            const n: Punkt =
+              x.otwor.swing === 'out' ? s.normalna : [-s.normalna[0], -s.normalna[1]];
+            return x.otwor.hinge === 'start'
+              ? lukSkrzydla(x.od, x.do, n)
+              : lukSkrzydla(x.do, x.od, n);
+          }),
+      )
+    : [];
   const otwory = jestBudynkiem(o)
     ? scianyDomu(o).flatMap((s) =>
         s.otwory
@@ -240,7 +317,7 @@ export function rysunekObiektu(o: Obiekt, kondygnacja: string | null = null): Ry
     drzwi: otwory.filter((x) => x.rodzaj === 'door').map(({ od, do: d }) => ({ od, do: d })),
     bramy: [],
     pasy: [],
-    luki: [],
+    luki,
     symbol,
     pien,
     promienie,

@@ -634,10 +634,13 @@ function Obiekty({
               return (
                 <path
                   key={`luk-${i}`}
-                  d={`M${a[0]} ${a[1]} L${b[0]} ${b[1]} A${rEkr} ${rEkr} 0 0 1 ${c[0]} ${c[1]} Z`}
+                  d={`M${a[0]} ${a[1]} L${b[0]} ${b[1]} A${rEkr} ${rEkr} 0 0 ${l.sweep ?? 1} ${c[0]} ${c[1]} Z`}
                   className={`fill-none ${w.obrys} opacity-60`}
                   strokeWidth={0.75}
                   data-testid="luk-drzwi"
+                  data-zawias={l.srodek.map(Math.round).join(',')}
+                  data-zamkniete={l.od.map(Math.round).join(',')}
+                  data-otwarte={l.do.map(Math.round).join(',')}
                 />
               );
             })}

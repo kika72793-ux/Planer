@@ -18,7 +18,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 6–7                            | ⬜                                                                                                                                                                              |
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                  |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06 |
-| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · ⬜ reszta wg PLAN-V2                                                              |
+| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · ⬜ reszta wg PLAN-V2                                    |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                              |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2018,3 +2018,17 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
   szacunek prędkości (nachylenie smoothstep 1 zamiast 1,5) — fast-check znalazł kontrprzykład
   [0,2,0,0.611]; kod poprawny, wzór w teście poprawiony; 50 000 prób zielonych.
 - Pełne: weryfikuj 2427, e2e 662 zielonych, 0 niestabilnych.
+
+## 2026-11-03 — E13-03a Kierunek otwierania drzwi, E13-03b Geometria schodów
+
+- **E13-03a:** `lukSkrzydla` (`obiekty2d.ts`): zawiasy `start`/`end` + `swing` `left`/`right` (działowe,
+  względem łamanej) albo `in`/`out` (zewnętrzne, względem normalnej ściany). `PrzelacznikiSkrzydla.tsx`
+  w panelach otworów i ściany działowej; zmiana = jedna operacja; „Bez skrzydła” usuwa oba pola; zmiana
+  drzwi → okno czyści zawiasy. Drzwi bez `hinge` jak dotąd. Hak `data-zawias|zamkniete|otwarte`.
+  E2e `drzwi-kierunek.spec.ts`. JS startowy 314 kB.
+- **E13-03b:** `src/wnetrza/schody.ts` (`geometriaSchodow`, `ostrzezeniaSchodow`), `ergonomiaSchodow.ts`
+  (całkowite min·n ≤ 2H + s·n ≤ max·n), `dane/wnetrza/ergonomia-schodow.json` („ergonomia — nie przepis”,
+  schemat wymusza dopisek). Założenia: stopni w rzucie `risers − 1`, spocznik = stopień `split`,
+  zabiegowe = min(3, risers − split) klinów. Wzorce `schody-{proste-16,l-8-plus-8,zabiegowe}` z ręcznym
+  rysunkiem (±1 mm); test graniczny 599/600/650/651; test właściwości.
+- Pełne: weryfikuj 2469, e2e 666 zielonych, 0 niestabilnych.

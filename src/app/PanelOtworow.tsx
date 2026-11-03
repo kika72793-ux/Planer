@@ -16,6 +16,7 @@ import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
 import { Przycisk } from '@/ui/Przycisk';
+import { PrzelacznikiSkrzydla } from './PrzelacznikiSkrzydla';
 
 const NAZWA: Readonly<Record<RodzajOtworu, string>> = { window: 'okno', door: 'drzwi' };
 
@@ -131,6 +132,9 @@ export function PanelOtworow({
                     key={otwor.id}
                     otwor={otwor}
                     naZmien={(zmiany) => wykonaj(operacjaZmienOtwor(budynek, otwor.id, zmiany))}
+                    naZastap={(o) =>
+                      wykonaj({ type: 'setOpening', objectId: budynek.id, side: bok, opening: o })
+                    }
                     naUsun={() => wykonaj(operacjaUsunOtwor(budynek, otwor.id))}
                   />
                 ))}
@@ -145,10 +149,13 @@ export function PanelOtworow({
 function WierszOtworu({
   otwor,
   naZmien,
+  naZastap,
   naUsun,
 }: {
   otwor: Otwor;
   naZmien: (zmiany: Partial<Omit<Otwor, 'id'>>) => string | null;
+  /** Zastąpienie całego otworu (np. usunięcie zawiasów) — jedna operacja `setOpening`. */
+  naZastap: (otwor: Otwor) => string | null;
   naUsun: () => void;
 }) {
   const idRodzaju = useId();
@@ -166,7 +173,13 @@ function WierszOtworu({
             id={idRodzaju}
             className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
             value={otwor.kind}
-            onChange={(e) => naZmien({ kind: e.target.value as RodzajOtworu })}
+            onChange={(e) => {
+              const kind = e.target.value as RodzajOtworu;
+              // Okno nie ma skrzydła drzwiowego — zawiasy i kierunek odpadają razem ze zmianą.
+              const { hinge: _h, swing: _s, ...bez } = otwor;
+              if (kind === 'window') naZastap({ ...bez, kind });
+              else naZmien({ kind });
+            }}
           >
             <option value="window">okno</option>
             <option value="door">drzwi</option>
@@ -186,6 +199,22 @@ function WierszOtworu({
         wartosc={otwor.width}
         naZatwierdz={(width) => naZmien({ width })}
       />
+      {otwor.kind === 'door' && (
+        <PrzelacznikiSkrzydla
+          id={otwor.id}
+          zawiasy={otwor.hinge}
+          kierunek={otwor.swing}
+          etykietyZawiasow={['Zawiasy: lewa', 'Zawiasy: prawa']}
+          opcjeKierunku={[
+            ['in', 'Do środka'],
+            ['out', 'Na zewnątrz'],
+          ]}
+          naZmien={(skrzydlo) => {
+            const { hinge: _h, swing: _s, ...bez } = otwor;
+            naZastap(skrzydlo ? { ...bez, ...skrzydlo } : bez);
+          }}
+        />
+      )}
       <PoleDlugosci
         // Plik z zewnątrz może nie podawać wysokości/parapetu — mówimy to wprost, zamiast „0”.
         etykieta={`${otwor.id}: wysokość${otwor.height === undefined ? ' (nie podano)' : ''}`}

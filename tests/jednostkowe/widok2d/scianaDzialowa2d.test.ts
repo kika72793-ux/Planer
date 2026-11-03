@@ -58,3 +58,40 @@ describe('rysunek ściany działowej', () => {
     ]);
   });
 });
+
+describe('kierunek otwierania drzwi (E13-03a)', () => {
+  const z = (door: object): Obiekt =>
+    ({
+      ...obiektDomyslny('partition', 'sciana-1', [2000, 20_000]),
+      doors: [{ id: 'd', at: 1000, width: 800, ...door }],
+    }) as Obiekt;
+  // Ściana od (2000, 20000) w prawo; drzwi 3000…3800 mm na osi x.
+
+  it('bez hinge: jak dotąd — zawias na początku, skrzydło w lewo (y rośnie)', () => {
+    const l = rysunekObiektu(z({})).luki[0];
+    expect(l).toEqual({
+      srodek: [3000, 20_000],
+      od: [3800, 20_000],
+      do: [3000, 20_800],
+      promien: 800,
+    });
+  });
+  it('start + left równa się domyślnemu łukowi, ale jawnie', () => {
+    const l = rysunekObiektu(z({ hinge: 'start', swing: 'left' })).luki[0];
+    expect(l?.srodek).toEqual([3000, 20_000]);
+    expect(l?.do).toEqual([3000, 20_800]);
+    expect(l?.sweep).toBeUndefined();
+  });
+  it('start + right: skrzydło w prawo (y maleje), przeciwny kierunek łuku', () => {
+    const l = rysunekObiektu(z({ hinge: 'start', swing: 'right' })).luki[0];
+    expect(l?.do).toEqual([3000, 19_200]);
+    expect(l?.sweep).toBe(0);
+  });
+  it('end + left: zawias na końcu przerwy, skrzydło w lewo od osi', () => {
+    const l = rysunekObiektu(z({ hinge: 'end', swing: 'left' })).luki[0];
+    expect(l?.srodek).toEqual([3800, 20_000]);
+    expect(l?.od).toEqual([3000, 20_000]);
+    expect(l?.do).toEqual([3800, 20_800]);
+    expect(l?.sweep).toBe(0);
+  });
+});

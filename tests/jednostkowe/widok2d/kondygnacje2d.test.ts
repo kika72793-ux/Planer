@@ -92,3 +92,24 @@ describe('naAktywnejKondygnacji', () => {
     expect(naAktywnejKondygnacji(inna, obiekty, 'dom-1-pietro')).toBe(inna);
   });
 });
+
+describe('łuki drzwi zewnętrznych (E13-03a)', () => {
+  const dom = obiekty.find((o) => o.id === 'dom-1') as Obiekt;
+  it('drzwi parteru ze skrzydłem do środka i zawiasami na początku mają łuk, okno — nie', () => {
+    const l = rysunekObiektu(dom, 'dom-1-parter').luki;
+    expect(l).toHaveLength(1);
+    // Ściana 0 leży wzdłuż osi x (drzwi at 4000, szer. 1000), normalna zewnętrzna ku −y.
+    expect(l[0]?.promien).toBe(1000);
+    expect(l[0]?.srodek).toEqual([9000, 10_000]);
+    expect(l[0]?.do[1]).toBe(11_000);
+    expect(rysunekObiektu(dom, 'dom-1-pietro').luki).toEqual([]);
+  });
+  it('na zewnątrz odwraca stronę skrzydła', () => {
+    const kopia = structuredClone(dom) as typeof dom & {
+      walls: { openings: { swing?: string }[] }[];
+    };
+    const d = kopia.walls[0]?.openings[0];
+    if (d) d.swing = 'out';
+    expect(rysunekObiektu(kopia, 'dom-1-parter').luki[0]?.do[1]).toBe(9000);
+  });
+});
