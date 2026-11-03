@@ -876,6 +876,7 @@ export function App({
                   return (
                     <Eksport
                       projekt={projekt}
+                      kondygnacja={kondygnacja}
                       naZamknij={() => {
                         ustawEksportOtwarty(false);
                         przyciskEksportu.current?.focus();

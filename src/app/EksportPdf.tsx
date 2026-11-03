@@ -46,11 +46,16 @@ async function stronyRaportuProjektu(projekt: Projekt) {
   });
 }
 
+type RzutyKondygnacji = 'brak' | 'aktywna' | 'wszystkie';
+
 export function PanelEksportuPdf({
   projekt,
+  kondygnacja = null,
   naZamknij,
 }: {
   projekt: Projekt;
+  /** Aktywna kondygnacja rzutu 2D (E13-02d) — dla „aktywna kondygnacja”. */
+  kondygnacja?: string | null;
   naZamknij: () => void;
 }) {
   const id = useId();
@@ -62,6 +67,9 @@ export function PanelEksportuPdf({
   const uklad = useMemo(() => dobierzUklad(obw, { skala, arkusz }), [obw, skala, arkusz]);
   const [zajety, ustawZajety] = useState(false);
   const [zRaportem, ustawZRaportem] = useState(true);
+  // Rzuty kondygnacji (E13-02d) — tylko gdy jakiś dom ma więcej niż jedną kondygnację.
+  const wielokondygnacyjny = projekt.objects.some((o) => o.type === 'house' && o.floors.length > 1);
+  const [rzuty, ustawRzuty] = useState<RzutyKondygnacji>('wszystkie');
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => panelRef.current?.focus(), []);
   const opis = useMemo(
@@ -84,13 +92,24 @@ export function PanelEksportuPdf({
     ustawZajety(true);
     ustawStan({ blad: false, tekst: 'Generowanie PDF…' });
     try {
+      const kondygnacje =
+        wielokondygnacyjny && rzuty !== 'brak'
+          ? (await import('@/widok2d/rzutKondygnacjiPdf')).stronyKondygnacji(
+              projekt,
+              rzuty,
+              kondygnacja,
+            )
+          : { strony: [], uwagi: [] };
       const [{ zbudujPdf }, lacinska, rozszerzona, raport] = await Promise.all([
         import('@/widok2d/pdf'),
         pobierzBajty(lacUrl),
         pobierzBajty(ekstUrl),
         zRaportem ? stronyRaportuProjektu(projekt) : Promise.resolve([]),
       ]);
-      const bajty = await zbudujPdf(opis, { lacinska, rozszerzona }, raport);
+      const bajty = await zbudujPdf(opis, { lacinska, rozszerzona }, [
+        ...kondygnacje.strony,
+        ...raport,
+      ]);
       const url = URL.createObjectURL(new Blob([bajty as BlobPart], { type: 'application/pdf' }));
       const a = document.createElement('a');
       a.href = url;
@@ -100,7 +119,8 @@ export function PanelEksportuPdf({
       wyslijZdarzenie('eksport-pdf');
       ustawStan({
         blad: false,
-        tekst: `Zapisano ${opis.nazwaPliku}. Drukuj w 100%, bez dopasowania do strony.`,
+        tekst:
+          `Zapisano ${opis.nazwaPliku}. Drukuj w 100%, bez dopasowania do strony. ${kondygnacje.uwagi.join(' ')}`.trim(),
       });
     } catch {
       ustawStan({ blad: true, tekst: 'Nie udało się utworzyć PDF. Spróbuj ponownie.' });
@@ -153,6 +173,22 @@ export function PanelEksportuPdf({
           />
           Dołącz raport zgodności
         </label>
+        {wielokondygnacyjny && (
+          <label htmlFor={`${id}-rzuty`} className="flex flex-col gap-1">
+            Rzuty kondygnacji
+            <select
+              id={`${id}-rzuty`}
+              className={pole}
+              value={rzuty}
+              disabled={zajety}
+              onChange={(e) => ustawRzuty(e.target.value as RzutyKondygnacji)}
+            >
+              <option value="wszystkie">wszystkie kondygnacje</option>
+              <option value="aktywna">aktywna kondygnacja</option>
+              <option value="brak">bez rzutów kondygnacji</option>
+            </select>
+          </label>
+        )}
         <Przycisk
           wariant="podstawowy"
           disabled={!uklad.ok || zajety}

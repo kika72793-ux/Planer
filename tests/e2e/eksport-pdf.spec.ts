@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
+import { expect, test, type Page } from '@playwright/test';
 
 /** Eksport PDF w skali (E5-01): pobranie pliku i budżet JS startowego. */
 test('Eksport PDF pobiera plik PDF; moduł PDF ładuje się dopiero po kliknięciu', async ({
@@ -43,4 +44,48 @@ test('Eksport PDF pobiera plik PDF; moduł PDF ładuje się dopiero po kliknięc
   expect(statSync(sciezka).size).toBeGreaterThan(5000);
   expect(readFileSync(sciezka).subarray(0, 5).toString()).toBe('%PDF-');
   await expect(panel.getByRole('status')).toContainText('Zapisano dzialka-projekt-1-200.pdf');
+});
+
+/** E13-02d: rzuty kondygnacji — liczba stron PDF zależy od wyboru (wszystkie / aktywna / brak). */
+async function stronyPdf(page: Page, rzuty: string): Promise<number> {
+  const panel = page.getByTestId('panel-eksportu-pdf');
+  await panel.getByLabel('Rzuty kondygnacji').selectOption(rzuty);
+  const pobranie = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Pobierz PDF' }).click();
+  const dok = await PDFDocument.load(readFileSync(await (await pobranie).path()));
+  return dok.getPageCount();
+}
+
+test('Eksport PDF: rzuty kondygnacji domu piętrowego (wszystkie, aktywna, brak)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await page.getByTestId('wybor-pliku').setInputFiles({
+    name: 'kondygnacje.planer.json',
+    mimeType: 'application/json',
+    buffer: readFileSync(new URL('../wzorcowe/dom-3-kondygnacje.planer.json', import.meta.url)),
+  });
+  await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+  await page
+    .getByTestId('przelacznik-kondygnacji')
+    .getByRole('button', { name: 'Piętro', exact: true })
+    .click();
+
+  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  const panel = page.getByTestId('panel-eksportu-pdf');
+  await expect(panel).toBeVisible();
+  await panel.getByLabel('Dołącz raport zgodności').uncheck();
+  // Rzut działki + 3 kondygnacje (piwnica, parter, piętro); aktywna — jedna; brak — sam rzut działki.
+  expect(await stronyPdf(page, 'wszystkie')).toBe(4);
+  expect(await stronyPdf(page, 'aktywna')).toBe(2);
+  expect(await stronyPdf(page, 'brak')).toBe(1);
+});
+
+test('Eksport PDF: dom bez kondygnacji nie ma wyboru rzutów kondygnacji', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await expect(page.getByTestId('panel-eksportu-pdf')).toBeVisible();
+  await expect(page.getByLabel('Rzuty kondygnacji')).toHaveCount(0);
 });
