@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 13,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 4200,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 1800,
+          "slab": 300,
+          "rooms": [],
+          "stairs": [
+            {
+              "id": "schody-1",
+              "pos": [1000, 1000],
+              "rot": 0,
+              "kind": "winder",
+              "width": 900,
+              "risers": 12,
+              "going": 280,
+              "turn": "left",
+              "split": 4
+            }
+          ]
+        },
+        {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 1800,
+          "slab": 300,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

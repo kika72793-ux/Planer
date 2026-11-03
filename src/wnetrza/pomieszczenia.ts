@@ -66,7 +66,7 @@ function poleNetto(obrys: Wielokat, otwory: readonly Wielokat[]): number {
 }
 
 /** Pas ściany działowej (łamana w układzie lokalnym) jako prostokąty odcinków z pełnymi narożnikami. */
-function pasyLamanej(punkty: readonly Punkt[], grubosc: number): Wielokat[] {
+export function pasyLamanej(punkty: readonly Punkt[], grubosc: number): Wielokat[] {
   const pol = grubosc / 2;
   const pasy: Wielokat[] = [];
   for (let i = 0; i + 1 < punkty.length; i++) {
