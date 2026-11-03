@@ -11,6 +11,9 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
 
 - `odcinki.ts` — punkty, odcinki, przecięcia, odległości (ADR-009).
 - `wielokat.ts` — pola, orientacja, położenie punktu, prostota, odsuwanie, prostokąty obiektów.
+- `obszary.ts` — różnica wielokątów i odsunięcie do wnętrza (Clipper, mm całkowite, ADR-039);
+  `ukladLokalny.ts` — działka ↔ układ lokalny obiektu z zaokrągleniem do mm;
+  `liniaWewnetrzna` (w `wielokat.ts`) — obrys odsunięty do wnętrza o grubość ścian.
 - `kierunki.ts`, `strefy.ts` — kierunki świata i bufory stref.
 - `kolizje.ts` — ruch koła wśród przeszkód (ADR-024, spacer E3-04): `Przeszkoda`
   (wielokąt prosty | koło | odcinek, mm), `indeksPrzeszkod` (obwiednie + siatka komórek

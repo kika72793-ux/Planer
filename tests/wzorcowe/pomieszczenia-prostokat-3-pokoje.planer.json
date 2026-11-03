@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 13,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 2700,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2700,
+          "slab": 0,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
+    },
+    {
+      "id": "sciana-1",
+      "type": "partition",
+      "points": [
+        [9000, 10000],
+        [9000, 18000]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-1",
+          "at": 3000,
+          "width": 900
+        }
+      ]
+    },
+    {
+      "id": "sciana-2",
+      "type": "partition",
+      "points": [
+        [9000, 14000],
+        [15000, 14000]
+      ],
+      "thickness": 200,
+      "height": 2600,
+      "doors": []
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

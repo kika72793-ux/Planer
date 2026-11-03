@@ -1,5 +1,5 @@
 import type { Punkt } from '@/geometria/odcinki';
-import { czyProsty, odsunWielokat, poleZeZnakiem } from '@/geometria/wielokat';
+import { liniaWewnetrzna } from '@/geometria/wielokat';
 import { polacieDachu, wysokoscDachu } from '@/projekt/dach';
 import type { Budynek } from '@/projekt/obiekty';
 import { obrysLokalny } from '@/projekt/obrys';
@@ -32,21 +32,8 @@ export const DOMYSLNE_WYMIARY_OTWORU = {
   door: { height: 2100, sill: 0 },
 } as const;
 
-/**
- * Linia wewnętrzna ścian: obrys odsunięty do wnętrza o grubość. null, gdy nie jest
- * wielokątem prostym albo któryś bok zmienił kierunek (skrzydło węższe niż 2 × grubość).
- */
-export function liniaWewnetrzna(obrys: readonly Punkt[], grubosc: Mm): Punkt[] | null {
-  const w = odsunWielokat(obrys, -grubosc);
-  if (!czyProsty(w) || poleZeZnakiem(w) <= 0) return null;
-  const zgodne = obrys.every((a, k) => {
-    const b = obrys[(k + 1) % obrys.length] as Punkt;
-    const c = w[k] as Punkt;
-    const d = w[(k + 1) % w.length] as Punkt;
-    return (b[0] - a[0]) * (d[0] - c[0]) + (b[1] - a[1]) * (d[1] - c[1]) > 0;
-  });
-  return zgodne ? w : null;
-}
+/** Przeniesione do `geometria` (ADR-039); re-eksport dla dotychczasowych importów. */
+export { liniaWewnetrzna };
 
 /**
  * Spód dachu różniący się od wysokości ścian o mniej niż tyle (mm) przyjmujemy za tę wysokość. Otwór
