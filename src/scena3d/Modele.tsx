@@ -8,6 +8,7 @@ import { Instancje } from './Instancje';
 import { poziomJakosci, rzucaCien, type ArchitekturaPoziomu } from './jakosc';
 import { widokiObiektow, widokObiektu } from './kondygnacje3d';
 import { siatkaObiektu } from './modele';
+import { wykonczeniaDomu, type WykonczeniaDomu } from './wykonczenia3d';
 import { idTrafienia } from './zaznaczanie';
 
 /**
@@ -27,6 +28,7 @@ function ModelBez({
   stropy,
   doKondygnacji,
   poziomMm,
+  wykonczenia,
 }: {
   obiekt: Obiekt;
   x: number;
@@ -38,6 +40,8 @@ function ModelBez({
   stropy: boolean;
   doKondygnacji: string | null;
   poziomMm: number;
+  /** Wykończenia pokojów domu (E13-04c); stabilna referencja per wersja domu. */
+  wykonczenia: WykonczeniaDomu | null;
 }) {
   const g = useMemo(
     () =>
@@ -46,9 +50,10 @@ function ModelBez({
           stropy,
           doKondygnacji,
           poziom: poziomMm,
+          wykonczenia,
         }),
       ),
-    [obiekt, x, y, architektura, stropy, doKondygnacji, poziomMm],
+    [obiekt, x, y, architektura, stropy, doKondygnacji, poziomMm, wykonczenia],
   );
   useEffect(() => () => g.dispose(), [g]);
   return (
@@ -94,7 +99,7 @@ export function Modele({
   doKondygnacji?: string | null;
 }) {
   const zbior = useMemo(() => new Set(zaznaczone), [zaznaczone]);
-  const { architektura, kondygnacje } = poziomJakosci(poziom);
+  const { architektura, kondygnacje, wykonczenia } = poziomJakosci(poziom);
   // Widok kondygnacji liczy się po zmianie obiektów albo wyboru, nie w każdej klatce.
   const widoki = useMemo(
     () => widokiObiektow(obiekty, kondygnacje ? doKondygnacji : null),
@@ -126,6 +131,7 @@ export function Modele({
             stropy={kondygnacje}
             doKondygnacji={widok.doKondygnacji}
             poziomMm={widok.poziom}
+            wykonczenia={wykonczenia && o.type === 'house' ? wykonczeniaDomu(o, obiekty) : null}
           />
         );
       })}

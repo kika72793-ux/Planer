@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Matrix4, Vector3, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
+import type { Obiekt } from '@/projekt/schemat';
 import { MATERIAL_ZAZNACZONY } from './geometriaSceny';
 import { SWIATLO_NOCNE } from './grafika/materialPowierzchni';
 import { WIATR } from './grafika/materialRoslin';
@@ -15,6 +16,8 @@ import type { InfoFotorealizmu } from './fotorealizm';
 import type { InfoZdjecia, StanPrezentacji } from './prezentacja';
 import type { TrybJakosci } from './trybJakosci';
 import type { ObwiedniaSiatki } from './siatka';
+import { opisWykonczen, wykonczeniaDomu, type OpisWykonczeniaPokoju } from './wykonczenia3d';
+import { punktNaScene } from './uklad';
 import { kameraPieszego, type SterowanieSpaceru } from './spacer';
 
 /** Prostopadłościan obiektu w metrach, w układzie sceny (x, y wzwyż, z). */
@@ -126,6 +129,14 @@ export interface HakScena {
    * `siatki` — liczba narysowanych siatek obiektów (węzły z `userData.idObiektu`, bez instancji zieleni).
    */
   readonly kondygnacje: { readonly pokazDo: string | null; readonly siatki: number };
+  /**
+   * Wykończenia pokojów (E13-04c): `wlaczone` — pole `wykonczenia` poziomu jakości; `pokoje` — per pokój domu
+   * kolor podłogi, materiał i rodzaj podłogi, ścian i sufitu oraz ostrzeżenia (nieznany materiał → wygląd domyślny).
+   */
+  readonly wykonczenia: {
+    readonly wlaczone: boolean;
+    readonly pokoje: readonly OpisWykonczeniaPokoju[];
+  };
   /** Pomiar klatek spaceru, poziom jakości i instancje (ADR-025). */
   readonly wydajnosc: WydajnoscTestowa;
   /** Przełącznik jakości (E9-03b): wybrany tryb (`'auto'` albo poziom 0–4) i bieżący poziom. */
@@ -156,6 +167,11 @@ export interface HakScena {
    * (px CSS); `null`, gdy obiektu nie ma albo punkt jest poza płótnem. Tylko odczyt.
    */
   punktEkranu(id: string): [number, number] | null;
+  /**
+   * Punkt działki (x, y) na wysokości h (wszystko w mm) we współrzędnych strony (px CSS) — do próbek piksela
+   * (E13-04c); `null` poza płótnem. Tylko odczyt.
+   */
+  ekranZMm(x: number, y: number, h: number): [number, number] | null;
 }
 
 declare global {
@@ -279,6 +295,7 @@ export function HakTestowy({
   prezentacja,
   fotorealizm,
   pokazDo,
+  obiekty,
 }: {
   teren: readonly (readonly [number, number])[];
   srodek: Punkt;
@@ -297,6 +314,8 @@ export function HakTestowy({
   fotorealizm: InfoFotorealizmu;
   /** Kondygnacja z przełącznika „Pokaż do” (E13-01e). */
   pokazDo: string | null;
+  /** Obiekty projektu — źródło opisu wykończeń. */
+  obiekty: readonly Obiekt[];
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
@@ -319,6 +338,7 @@ export function HakTestowy({
     prezentacja,
     fotorealizm,
     pokazDo,
+    obiekty,
   });
   const cienieWKlatce = useRef(false);
   useLayoutEffect(() => {
@@ -335,6 +355,7 @@ export function HakTestowy({
       prezentacja,
       fotorealizm,
       pokazDo,
+      obiekty,
     };
   });
 
@@ -398,6 +419,15 @@ export function HakTestowy({
         });
         return { pokazDo: dane.current.pokazDo, siatki };
       },
+      get wykonczenia() {
+        const { obiekty: o, poziom: p } = dane.current;
+        const wlaczone = poziomJakosci(p).wykonczenia;
+        const domy = o.filter((x): x is Obiekt & { type: 'house' } => x.type === 'house');
+        return {
+          wlaczone,
+          pokoje: wlaczone ? opisWykonczen(domy.map((dom) => wykonczeniaDomu(dom, o))) : [],
+        };
+      },
       get szczegoly() {
         return odczytajSzczegoly(scena, dane.current.poziom);
       },
@@ -426,6 +456,17 @@ export function HakTestowy({
         k.updateMatrixWorld();
         const p = new Vector3((b.min[0] + b.max[0]) / 2, b.max[1], (b.min[2] + b.max[2]) / 2);
         p.project(k);
+        if (p.z < -1 || p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) return null;
+        const r = g.domElement.getBoundingClientRect();
+        return [
+          Math.round(r.left + ((p.x + 1) / 2) * r.width),
+          Math.round(r.top + ((1 - p.y) / 2) * r.height),
+        ];
+      },
+      ekranZMm(x, y, h) {
+        const { kamera: k, gl: g, srodek: sr } = dane.current;
+        k.updateMatrixWorld();
+        const p = new Vector3(...punktNaScene([x, y], sr, h)).project(k);
         if (p.z < -1 || p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) return null;
         const r = g.domElement.getBoundingClientRect();
         return [

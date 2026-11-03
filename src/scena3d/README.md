@@ -119,6 +119,25 @@ powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `
 - Spacer: `StanPieszego.poziom/kondygnacja`; start na piętrze wewnątrz domu, oczy `poziom + WYSOKOSC_OCZU`; ściany zewnętrzne ponad parterem
   pełne; ściany działowe blokują tylko na kondygnacji pieszego. Eksport glTF: zawsze pełny dom (stropy w węźle `id/stropy`).
 
+## Wykończenia pomieszczeń w 3D (E13-04c, ADR-039)
+
+- `wykonczenia3d.ts` (czysty): `wykonczeniaDomu(dom, obiekty)` — pokoje z `pomieszczeniaKondygnacji` + materiał/kolor z
+  `rozstrzygnijWykonczenie` (nieznany materiał → wygląd domyślny funkcji + ostrzeżenie), obszary posadzki (minus rzut schodów
+  niższej kondygnacji) i sufitu (minus rzut schodów w stropie — jak w przedmiarze). Pamięć per wersja domu: zależy tylko od domu,
+  ścian działowych i domów, więc zmiana drzewa/ogrodzenia zwraca tę samą referencję (siatka domu się nie przebudowuje).
+  `dodajWykonczenia` → części siatki `posadzki` (10 mm nad posadzką kondygnacji), `sufity` (10 mm pod spodem stropu),
+  `okladziny` (5 mm przed licem ścian zewnętrznych i działowych w obrębie pokoju; okna i drzwi wycięte). Kolor to kolor
+  wierzchołków, rodzaj PBR — atrybut `powierzchnia` (`BudowniczySiatki.trojkat(..., rodzaj)`).
+- To **płaskie, jednostronne okładziny**, nie bryły: testy zamkniętości (krawędź w dwóch trójkątach) ich nie dotyczą; siatka domu
+  bez opcji `wykonczenia` (domyślna) jest jak przed zadaniem. Brak posadzki pod terenem (piwnica), poddasze (skosy) tylko
+  z posadzką, „Pokaż do” ucina kondygnacje wyższe i sufit wybranej (dach zdjęty — widać posadzkę z góry).
+- Wyłącznik: `PoziomJakosci.wykonczenia` (0–3 włączone, 4 = jak dziś). Wszystko w siatce domu — budżet wywołań bez zmian.
+  Clipper/pomieszczenia są w chunku `Scena3D` (nie w `index`). Stropy: obszary płyt (Clipper) pamiętane per kondygnacja
+  (`obszarStropu`), więc zmiana „Pokaż do”/poziomu nie woła Clippera ponownie.
+- Hak: `__scena.wykonczenia = { wlaczone, pokoje: [{ domId, kondygnacja, klucz, nazwa, kolorPodlogi, podloga|sciana|sufit:
+{ kolor, material (id katalogu albo null), rodzaj }, ostrzezenia }] }` oraz `ekranZMm(x, y, h)` (punkt działki → px strony,
+  do próbek piksela). Test: `tests/e2e/wykonczenia-3d.spec.ts` (wzorzec `wykonczenia-3d`).
+
 ## Wydajność (E3-05, ADR-025)
 
 Kryterium (≥ 30 kl./s na średnim telefonie z Androidem) sprawdza **właściciel na urządzeniu**

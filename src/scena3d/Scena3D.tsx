@@ -716,6 +716,7 @@ export default function Scena3D({
               prezentacja={{ stan: prezentacja, ujecie, zdjecie: ostatnieZdjecie }}
               fotorealizm={infoFoto}
               pokazDo={pokazDo}
+              obiekty={projekt.objects}
             />
           )}
         </Canvas>

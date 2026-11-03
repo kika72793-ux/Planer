@@ -12,6 +12,7 @@ import {
   type OpcjeModelu,
 } from './kondygnacje3d';
 import { dodajSkrzydlaBudynku } from './skrzydla';
+import { dodajWykonczenia } from './wykonczenia3d';
 import { dodajStudnie, dodajSzambo } from './instalacje';
 import { dodajNawierzchnie } from './nawierzchnie';
 import { dodajOgrodzenie } from './ogrodzenia';
@@ -67,6 +68,9 @@ export function siatkaObiektu(
       if (o.type === 'house' && opcje.stropy !== false) {
         dodajStropy(bld, b as typeof o, przyciecie ?? undefined);
         dodajSchody(bld, b as typeof o, przyciecie ?? undefined);
+      }
+      if (o.type === 'house' && opcje.wykonczenia) {
+        dodajWykonczenia(bld, b as typeof o, opcje.wykonczenia, przyciecie ?? undefined);
       }
       dodajSkrzydlaBudynku(bld, b);
       if (przyciecie === null) dodajDach(bld, b, szyby?.kolor);

@@ -40,7 +40,10 @@ export type NazwaCzesci =
   | 'stropy'
   | 'schody'
   | 'skrzydla'
-  | 'szczegoly';
+  | 'szczegoly'
+  | 'posadzki'
+  | 'sufity'
+  | 'okladziny';
 
 export interface CzescSiatki {
   nazwa: NazwaCzesci;

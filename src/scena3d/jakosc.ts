@@ -60,6 +60,12 @@ export interface PoziomJakosci {
    * nadal leżą na poziomie swojej kondygnacji. Stropy nie dokładają wywołań rysowania (część siatki domu).
    */
   kondygnacje: boolean;
+  /**
+   * Wykończenia pomieszczeń w 3D (E13-04c, ADR-039): posadzki, sufity i okładzina ścian od wnętrza wg
+   * `rozstrzygnijWykonczenie` (płaskie okładziny w siatce domu — bez dodatkowych wywołań rysowania). `false`
+   * — wyłącznik: dom jak przed E13-04c (poziom 4 = „jak dziś”). Niezależny od `kondygnacje`.
+   */
+  wykonczenia: boolean;
 }
 
 /**
@@ -160,6 +166,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     },
     architektura: ARCHITEKTURA_PELNA,
     kondygnacje: true,
+    wykonczenia: true,
   },
   {
     dprMaks: 1.5,
@@ -186,6 +193,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     },
     architektura: ARCHITEKTURA_PELNA,
     kondygnacje: true,
+    wykonczenia: true,
   },
   {
     dprMaks: 1.25,
@@ -212,6 +220,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     },
     architektura: ARCHITEKTURA_PELNA,
     kondygnacje: true,
+    wykonczenia: true,
   },
   {
     dprMaks: 1,
@@ -238,6 +247,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     },
     architektura: ARCHITEKTURA_PELNA,
     kondygnacje: true,
+    wykonczenia: true,
   },
   {
     dprMaks: 1,
@@ -264,6 +274,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     },
     architektura: ARCHITEKTURA_BRAK,
     kondygnacje: true,
+    wykonczenia: false,
   },
 ];
 

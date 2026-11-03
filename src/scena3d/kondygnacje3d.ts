@@ -1,5 +1,6 @@
 import type { Punkt } from '@/geometria/odcinki';
 import { roznicaWielokatow } from '@/geometria/obszary';
+import type { Obszar } from '@/geometria/strefy';
 import { liniaWewnetrzna, poleZeZnakiem, type Wielokat } from '@/geometria/wielokat';
 import {
   kondygnacjaSciany,
@@ -14,6 +15,7 @@ import { geometriaSchodow } from '@/wnetrza/schody';
 import { KOLORY_LINIOWE } from './materialy';
 import { graniastoslup, wieko, type BudowniczySiatki, type V3 } from './siatka';
 import { triangulacja } from './wielokaty2d';
+import type { WykonczeniaDomu } from './wykonczenia3d';
 
 /**
  * Kondygnacje domu w scenie 3D (E13-01e, ADR-039): stropy, ściany działowe na poziomie swojej
@@ -32,6 +34,8 @@ export interface OpcjeModelu {
   doKondygnacji?: string | null;
   /** Ściana działowa: poziom posadzki jej kondygnacji (mm nad terenem). */
   poziom?: Mm;
+  /** Dom: wykończenia pokojów (E13-04c) — posadzki, sufity, okładzina ścian; brak — bez nich. */
+  wykonczenia?: WykonczeniaDomu | null;
 }
 
 /** Strop nad kondygnacją: przedział wysokości (mm nad terenem, tylko część nad terenem). */
@@ -94,15 +98,8 @@ function otworyStropu(dom: Dom, i: number): Wielokat[] {
  * `stropy`. Bez otworów to wielokąt `wewn` (dokładnie jak dotąd); z otworami — różnica wielokątów (mm
  * całkowite): wierzch i spód z dziurami, ściany boczne także wokół otworów. Każdy obszar to zamknięta bryła.
  */
-function plyta(
-  bld: BudowniczySiatki,
-  wewn: Wielokat,
-  otwory: readonly Wielokat[],
-  z0: Mm,
-  z1: Mm,
-): void {
+function plyta(bld: BudowniczySiatki, obszary: Obszar, z0: Mm, z1: Mm): void {
   const kolor = KOLORY_LINIOWE.strop;
-  const obszary = otwory.length > 0 ? roznicaWielokatow(wewn, otwory) : [[wewn]];
   for (const [kontur, ...dziury] of obszary) {
     if (!kontur) continue;
     // Obrys przeciwnie do zegara, otwory zgodnie: prawa strona krawędzi jest na zewnątrz bryły.
@@ -151,8 +148,29 @@ export function dodajStropy(bld: BudowniczySiatki, dom: Dom, doIndeksu?: number)
   if (!wewn) return;
   for (const s of stropyDomu(dom, doIndeksu)) {
     const i = dom.floors.findIndex((f) => f.id === s.kondygnacja);
-    plyta(bld, wewn, otworyStropu(dom, i), s.od, s.do);
+    plyta(bld, obszarStropu(dom, i, wewn), s.od, s.do);
   }
+}
+
+/** Pamięć obszarów stropów: kondygnacja (referencja — Immer) → obrys wewnętrzny (klucz) i obszary. */
+const OBSZARY_STROPOW = new WeakMap<object, { klucz: string; obszary: Obszar }>();
+
+/**
+ * Obszary płyty stropu nad kondygnacją `i`: obrys wewnętrzny minus rzut schodów (Clipper). Wynik zależy
+ * tylko od kondygnacji (schody, wysokości) i obrysu wewnętrznego, więc jest pamiętany per kondygnacja —
+ * przebudowa siatki domu (zmiana widoku „Pokaż do”, poziomu, środka sceny) nie woła Clippera ponownie.
+ * `przytnijDom` zachowuje referencje kondygnacji, więc widok przycięty trafia w tę samą pamięć.
+ */
+function obszarStropu(dom: Dom, i: number, wewn: Wielokat): Obszar {
+  const f = dom.floors[i];
+  if (!f) return [[wewn]];
+  const klucz = JSON.stringify(wewn);
+  const w = OBSZARY_STROPOW.get(f);
+  if (w?.klucz === klucz) return w.obszary;
+  const otwory = otworyStropu(dom, i);
+  const obszary = otwory.length > 0 ? roznicaWielokatow(wewn, otwory) : [[wewn]];
+  OBSZARY_STROPOW.set(f, { klucz, obszary });
+  return obszary;
 }
 
 /** Stopień schodów w mm nad terenem: wierzch stopnia `nr` = poziom posadzki + suma podniesień 1…nr. */
