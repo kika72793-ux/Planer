@@ -1,0 +1,342 @@
+{
+  "opis": "Dom 10 x 8 m w (5000, 10000), ściany zewnętrzne 400 mm, wnętrze lokalne x 400…9600, y 400…7600 (9200 x 7200). POZIOMY: parter 0; piętro 0 + 2600 + 300 = 2900; suma nadziemnych (2600 + 300) + (2500 + 250) = 5650 = wysokość ścian. PARTER (wys. 2600): ściana x = 5000 gr. 100 (pas 4950…5050), y = 3600 gr. 100 po lewej (pas 3550…3650, x 0…5000), y = 4400 gr. 150 po prawej (pas 4325…4475, x 5000…10000). Pokoje: LB 4550 x 3950 = 17 972 500; RT 4550 x 3925 = 17 858 750; LT 4550 x 3150 = 14 332 500; RB 4550 x 3125 = 14 218 750; suma 64 382 500. PIĘTRO (wys. 2500): ściana x = 4000 gr. 100 (pas 3950…4050), y = 2800 gr. 100 (2750…2850) i y = 5200 gr. 200 (5100…5300) na prawo od x = 4000. Pokoje: Hol 3550 x 7200 = 25 560 000; RT 5550 x 2350 = 13 042 500; RB 5550 x 2300 = 12 765 000; RM 5550 x 2250 = 12 487 500; suma 63 855 000. SCHODY L (parter → piętro): H = 2600 + 300 = 2900, 16 podniesień, h = 181,25 (4 x 182 + 12 x 181), s = 250, 2h + s = 612,5; szerokość 900, start (600, 4000), zakręt w lewo, split 8: bieg 1 stopnie 1…7 (x 600…2350 po 250, y 4000…4900), spocznik 8 = 900 x 900 (x 2350…3250), bieg 2 stopnie 9…15 (x 2350…3250, y 4900…6650 po 250). 15 stopni w rzucie. Otwór w stropie = 2650 x 900 + 900 x 1750 = 2 385 000 + 1 575 000 = 3 960 000 mm² (obwiednia x 600…3250, y 4000…6650), cały w pokoju LB. PRZEDMIAR: posadzka = pole pokoju; sufit = posadzka − część otworu stropu w pokoju (tylko LB parteru: 17 972 500 − 3 960 000 = 14 012 500); ściany netto = obwód x wysokość w świetle − otwory (okna, drzwi zewn., drzwi działowe liczone z obu sąsiednich pokoi, 2100 x szerokość). Parter LT: 2·(4550 + 3150) = 15 400 x 2600 = 40 040 000 − (drzwi wejściowe 1000 x 2100 + okno 1200 x 1500 + drzwi 900 x 2100 + drzwi 800 x 2100 = 2 100 000 + 1 800 000 + 1 890 000 + 1 680 000 = 7 470 000) = 32 570 000. Parter LB: 17 000 x 2600 = 44 200 000 − (okno 1500 x 1500 + 1 890 000 + 1 680 000 = 5 820 000) = 38 380 000. Parter RT: 16 950 x 2600 = 44 070 000 − (1 800 000 + 1 890 000 + 1 680 000 = 5 370 000) = 38 700 000. Parter RB: 15 350 x 2600 = 39 910 000 − (1 800 000 + 1 890 000 + 1 680 000 = 5 370 000) = 34 540 000. Suma ścian parteru 144 190 000. Piętro Hol: 21 500 x 2500 = 53 750 000 − (okno 1800 x 1400 = 2 520 000 + okno 1 800 000 + 3 x 800 x 2100 = 5 040 000 = 9 360 000) = 44 390 000. Piętro RT: 15 800 x 2500 = 39 500 000 − (1 800 000 + 1 680 000 = 3 480 000) = 36 020 000. Piętro RB: 15 700 x 2500 = 39 250 000 − 3 480 000 = 35 770 000. Piętro RM: 15 600 x 2500 = 39 000 000 − 3 480 000 = 35 520 000. Suma ścian piętra 151 700 000.",
+  "wymiary": {
+    "bokiDzialkiMm": [20000, 30000, 20000, 30000],
+    "poleDzialkiMm2": 600000000,
+    "powierzchniaZabudowyMm2": 80000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 5000
+    },
+    "poleDzialkiM2": 600
+  },
+  "poziomyKondygnacjiMm": {
+    "dom-1-parter": 0,
+    "dom-1-pietro": 2900
+  },
+  "sumaKondygnacjiNadziemnychMm": 5650,
+  "kondygnacje": {
+    "dom-1-parter": {
+      "pomieszczenia": [
+        {
+          "punkt": [3500, 7000],
+          "nazwa": "Salon",
+          "poleMm2": 17972500,
+          "posadzkaMm2": 17972500,
+          "sufitMm2": 14012500,
+          "scianyMm2": 38380000,
+          "scianyBruttoMm2": 44200000,
+          "otworyMm2": 5820000,
+          "obwodMm": 17000
+        },
+        {
+          "punkt": [7000, 2000],
+          "nazwa": "Kuchnia",
+          "poleMm2": 17858750,
+          "posadzkaMm2": 17858750,
+          "sufitMm2": 17858750,
+          "scianyMm2": 38700000,
+          "scianyBruttoMm2": 44070000,
+          "otworyMm2": 5370000,
+          "obwodMm": 16950
+        },
+        {
+          "punkt": [2000, 2000],
+          "nazwa": "Przedpokój",
+          "poleMm2": 14332500,
+          "posadzkaMm2": 14332500,
+          "sufitMm2": 14332500,
+          "scianyMm2": 32570000,
+          "scianyBruttoMm2": 40040000,
+          "otworyMm2": 7470000,
+          "obwodMm": 15400
+        },
+        {
+          "punkt": [7000, 6500],
+          "nazwa": "Pomieszczenie 4",
+          "poleMm2": 14218750,
+          "posadzkaMm2": 14218750,
+          "sufitMm2": 14218750,
+          "scianyMm2": 34540000,
+          "scianyBruttoMm2": 39910000,
+          "otworyMm2": 5370000,
+          "obwodMm": 15350
+        }
+      ],
+      "posadzkaMm2": 64382500,
+      "sufitMm2": 60422500,
+      "scianyMm2": 144190000
+    },
+    "dom-1-pietro": {
+      "pomieszczenia": [
+        {
+          "punkt": [3000, 1000],
+          "nazwa": "Hol na piętrze",
+          "poleMm2": 25560000,
+          "posadzkaMm2": 25560000,
+          "sufitMm2": 25560000,
+          "scianyMm2": 44390000,
+          "scianyBruttoMm2": 53750000,
+          "otworyMm2": 9360000,
+          "obwodMm": 21500
+        },
+        {
+          "punkt": [7000, 1500],
+          "nazwa": "Sypialnia rodziców",
+          "poleMm2": 13042500,
+          "posadzkaMm2": 13042500,
+          "sufitMm2": 13042500,
+          "scianyMm2": 36020000,
+          "scianyBruttoMm2": 39500000,
+          "otworyMm2": 3480000,
+          "obwodMm": 15800
+        },
+        {
+          "punkt": [7000, 6500],
+          "nazwa": "Łazienka",
+          "poleMm2": 12765000,
+          "posadzkaMm2": 12765000,
+          "sufitMm2": 12765000,
+          "scianyMm2": 35770000,
+          "scianyBruttoMm2": 39250000,
+          "otworyMm2": 3480000,
+          "obwodMm": 15700
+        },
+        {
+          "punkt": [7000, 4000],
+          "nazwa": "Pomieszczenie 4",
+          "poleMm2": 12487500,
+          "posadzkaMm2": 12487500,
+          "sufitMm2": 12487500,
+          "scianyMm2": 35520000,
+          "scianyBruttoMm2": 39000000,
+          "otworyMm2": 3480000,
+          "obwodMm": 15600
+        }
+      ],
+      "posadzkaMm2": 63855000,
+      "sufitMm2": 63855000,
+      "scianyMm2": 151700000
+    }
+  },
+  "schody": {
+    "domId": "dom-1",
+    "floorId": "dom-1-parter",
+    "schodyId": "schody-1",
+    "liczbaStopni": 15,
+    "podniesien": 16,
+    "hMm": 181,
+    "sMm": 250,
+    "podniesieniaMm": [
+      182, 182, 182, 182, 181, 181, 181, 181, 181, 181, 181, 181, 181, 181, 181, 181
+    ],
+    "dwaHPlusSMm": 613,
+    "stopnie": [
+      {
+        "nr": 1,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [600, 4000],
+          [850, 4000],
+          [850, 4900],
+          [600, 4900]
+        ]
+      },
+      {
+        "nr": 2,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [850, 4000],
+          [1100, 4000],
+          [1100, 4900],
+          [850, 4900]
+        ]
+      },
+      {
+        "nr": 3,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1100, 4000],
+          [1350, 4000],
+          [1350, 4900],
+          [1100, 4900]
+        ]
+      },
+      {
+        "nr": 4,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1350, 4000],
+          [1600, 4000],
+          [1600, 4900],
+          [1350, 4900]
+        ]
+      },
+      {
+        "nr": 5,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1600, 4000],
+          [1850, 4000],
+          [1850, 4900],
+          [1600, 4900]
+        ]
+      },
+      {
+        "nr": 6,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1850, 4000],
+          [2100, 4000],
+          [2100, 4900],
+          [1850, 4900]
+        ]
+      },
+      {
+        "nr": 7,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [2100, 4000],
+          [2350, 4000],
+          [2350, 4900],
+          [2100, 4900]
+        ]
+      },
+      {
+        "nr": 8,
+        "rodzaj": "spocznik",
+        "wierzcholki": [
+          [2350, 4000],
+          [3250, 4000],
+          [3250, 4900],
+          [2350, 4900]
+        ]
+      },
+      {
+        "nr": 9,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [2350, 4900],
+          [3250, 4900],
+          [3250, 5150],
+          [2350, 5150]
+        ]
+      },
+      {
+        "nr": 10,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [2350, 5150],
+          [3250, 5150],
+          [3250, 5400],
+          [2350, 5400]
+        ]
+      },
+      {
+        "nr": 11,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [2350, 5400],
+          [3250, 5400],
+          [3250, 5650],
+          [2350, 5650]
+        ]
+      },
+      {
+        "nr": 12,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [2350, 5650],
+          [3250, 5650],
+          [3250, 5900],
+          [2350, 5900]
+        ]
+      },
+      {
+        "nr": 13,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [2350, 5900],
+          [3250, 5900],
+          [3250, 6150],
+          [2350, 6150]
+        ]
+      },
+      {
+        "nr": 14,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [2350, 6150],
+          [3250, 6150],
+          [3250, 6400],
+          [2350, 6400]
+        ]
+      },
+      {
+        "nr": 15,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [2350, 6400],
+          [3250, 6400],
+          [3250, 6650],
+          [2350, 6650]
+        ]
+      }
+    ],
+    "linia": [
+      [600, 4450],
+      [2800, 4450],
+      [2800, 6650]
+    ],
+    "otwor": {
+      "poleMm2": 3960000,
+      "obwiednia": [
+        [600, 4000],
+        [3250, 6650]
+      ]
+    }
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 12000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    }
+  ]
+}
