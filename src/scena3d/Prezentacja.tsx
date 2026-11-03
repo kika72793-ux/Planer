@@ -244,6 +244,7 @@ export function PrzyciskiPrezentacji({
   kontener,
   naZdjecie,
   naFotorealizm,
+  naEksport,
   naPrzelot,
   naDalej,
   naZatrzymaj,
@@ -256,6 +257,8 @@ export function PrzyciskiPrezentacji({
   naZdjecie: (rozdzielczosc: IdRozdzielczosci, rozmycie: boolean) => void;
   /** Wybór „Fotorealistyczne (wolne)” w menu zdjęcia (E9-07). */
   naFotorealizm: () => void;
+  /** Wybór „Eksport 3D (.glb)” w menu zdjęcia (E9-06). */
+  naEksport: () => void;
   naPrzelot: () => void;
   naDalej: () => void;
   naZatrzymaj: () => void;
@@ -269,6 +272,7 @@ export function PrzyciskiPrezentacji({
         informacje={() => uchwyt.current?.informacje() ?? null}
         naZdjecie={naZdjecie}
         naFotorealizm={naFotorealizm}
+        naEksport={naEksport}
         kontener={kontener}
       />
       <button

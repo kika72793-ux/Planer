@@ -679,3 +679,16 @@ kawałek `three` 693 kB wobec 685 kB przed zadaniem (+ UI menu i panelu). Wyłą
 - **Telefon / tablet** (`(pointer: coarse)`): pozycja `aria-disabled` z opisem „tylko na komputerze”. Test: `?fotorealizm=SZERxWYSxPROBKI`
   (np. `320x180x4`) obniża obraz i cel próbek (SwiftShader); `tests/e2e/fotorealizm.spec.ts`.
 - **Nie sprawdzone:** czas Full HD 256 próbek i wygląd na prawdziwym GPU; ostrzeżenie o wycofaniu `WebGLPathTracer` jest wyciszane.
+
+## Eksport 3D do `.glb` (E9-06)
+
+- Menu „Zdjęcie” → „Eksport 3D (.glb) — Unreal, Twinmotion, Blender” → `planer-dzialka-RRRR-MM-DD.glb`; komunikat
+  „Przygotowuję plik…” w strefie `aria-live` sceny (bez `role="status"`), po zapisie podpowiedź „W Unreal: Import → plik .glb, skala 1.”.
+  Działa też na telefonie (model z danych projektu, bez rysowania i tekstur).
+- Wyłącznik bez wdrożenia: `EKSPORT_GLTF_WLACZONY` (`eksportGltf.ts`, czysty: flaga, nazwa pliku, `extras`).
+- `grafika/eksportGltf.ts` (leniwy, razem z `GLTFExporter` z `three/addons`) buduje scenę **z projektu** (`siatkaObiektu` ze
+  szczegółami + `modelSceny`), nie z żywej sceny (materiały TSL, niebo, pomocniki, instancje): zieleń rozwinięta do siatek,
+  materiały `MeshStandardMaterial` nazwane rodzajem powierzchni, kolory wierzchołków → `COLOR_0`, słońce → `KHR_lights_punctual`.
+  Węzły: `teren` (`teren/dzialka`, `teren/obrzeze`), obiekty = id (`dom-1`), części jako dzieci (`dom-1/sciany`); `extras`: typ i wymiary w mm.
+  Metry, Y w górę. Otoczenie (±100 km) pominięte.
+- Test: `eksport-gltf.test.ts` (Node, polyfill `FileReader`, walidator `gltf-validator`), e2e `eksport-gltf.spec.ts`.

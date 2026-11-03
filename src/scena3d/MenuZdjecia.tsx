@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react';
+import { EKSPORT_GLTF_WLACZONY, PODPOWIEDZ_EKSPORTU } from './eksportGltf';
 import { dostepnoscFotorealizmu, FOTOREALIZM_WLACZONA } from './fotorealizm';
 import {
   dostepnoscRozdzielczosci,
@@ -39,12 +40,16 @@ export interface InformacjeZdjecia {
 }
 
 type Pozycja =
-  { rodzaj: 'zdjecie'; r: RozdzielczoscZdjecia } | { rodzaj: 'rozmycie' } | { rodzaj: 'foto' };
+  | { rodzaj: 'zdjecie'; r: RozdzielczoscZdjecia }
+  | { rodzaj: 'rozmycie' }
+  | { rodzaj: 'foto' }
+  | { rodzaj: 'eksport' };
 
 const POZYCJE: readonly Pozycja[] = [
   ...ROZDZIELCZOSCI.map((r): Pozycja => ({ rodzaj: 'zdjecie', r })),
   ...(GLEBIA_WLACZONA ? [{ rodzaj: 'rozmycie' } as const] : []),
   ...(FOTOREALIZM_WLACZONA ? [{ rodzaj: 'foto' } as const] : []),
+  ...(EKSPORT_GLTF_WLACZONY ? [{ rodzaj: 'eksport' } as const] : []),
 ];
 
 /**
@@ -61,6 +66,7 @@ export function MenuZdjecia({
   informacje,
   naZdjecie,
   naFotorealizm,
+  naEksport,
   kontener,
 }: {
   /** Trwa zdjęcie: przycisk jest wyszarzony (`aria-disabled`), menu się nie otwiera. */
@@ -70,6 +76,8 @@ export function MenuZdjecia({
   naZdjecie: (rozdzielczosc: IdRozdzielczosci, rozmycie: boolean) => void;
   /** „Fotorealistyczne (wolne)” (E9-07): otwiera panel śledzenia ścieżek. */
   naFotorealizm?: () => void;
+  /** „Eksport 3D (.glb)” (E9-06): pobranie modelu dla Unreal Engine, Twinmotion, Blendera. */
+  naEksport?: () => void;
   kontener: RefObject<HTMLElement | null>;
 }) {
   const id = useId();
@@ -96,6 +104,7 @@ export function MenuZdjecia({
 
   /** Dostępność pozycji i jej opisy (z bieżących informacji sceny). */
   const opisPozycji = (p: Pozycja): { dostepna: boolean; opis: string } => {
+    if (p.rodzaj === 'eksport') return { dostepna: true, opis: PODPOWIEDZ_EKSPORTU };
     if (p.rodzaj === 'foto') {
       const dost = info
         ? dostepnoscFotorealizmu({ dotyk: info.dotyk, maksTekstury: info.maksTekstury })
@@ -132,6 +141,11 @@ export function MenuZdjecia({
     if (p.rodzaj === 'foto') {
       zamknij(true);
       naFotorealizm?.();
+      return;
+    }
+    if (p.rodzaj === 'eksport') {
+      zamknij(true);
+      naEksport?.();
       return;
     }
     if (p.rodzaj === 'rozmycie') {
@@ -249,12 +263,19 @@ export function MenuZdjecia({
             const { dostepna, opis } = opisPozycji(p);
             const pole = p.rodzaj === 'rozmycie';
             const foto = p.rodzaj === 'foto';
+            const eksport = p.rodzaj === 'eksport';
             const zaznaczona = pole && rozmycie && dostepna;
-            const nazwa = pole ? 'Rozmycie tła' : foto ? 'Fotorealistyczne (wolne)' : p.r.nazwa;
-            const klucz = pole ? 'rozmycie' : foto ? 'foto' : p.r.id;
+            const nazwa = pole
+              ? 'Rozmycie tła'
+              : foto
+                ? 'Fotorealistyczne (wolne)'
+                : eksport
+                  ? 'Eksport 3D (.glb) — Unreal, Twinmotion, Blender'
+                  : p.r.nazwa;
+            const klucz = pole ? 'rozmycie' : foto ? 'foto' : eksport ? 'eksport' : p.r.id;
             return (
               <div key={klucz}>
-                {(pole || foto) && (
+                {(pole || foto || eksport) && (
                   <div role="separator" className="my-1 border-t border-obramowanie" />
                 )}
                 <div

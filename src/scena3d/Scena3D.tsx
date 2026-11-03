@@ -54,6 +54,7 @@ import { Swiatla } from './Swiatla';
 import { AZYMUT_SLONCA, slonce as obliczSlonce, WYSOKOSC_SLONCA } from './oswietlenie';
 import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
 import { PrzelacznikJakosci } from './PrzelacznikJakosci';
+import { EKSPORT_GLTF_WLACZONY, nazwaPlikuEksportu, PODPOWIEDZ_EKSPORTU } from './eksportGltf';
 import { PanelFotorealizmu } from './PanelFotorealizmu';
 import { BRAK_FOTOREALIZMU, FOTOREALIZM_WLACZONA, type InfoFotorealizmu } from './fotorealizm';
 import { Teren } from './Teren';
@@ -491,6 +492,31 @@ export default function Scena3D({
       ustawPrezentacje('brak');
     }
   };
+  // Eksport 3D (E9-06): model z projektu (nie z żywej sceny) do `.glb`; moduł eksportera doczytuje się dopiero tu.
+  const eksportuje = useRef(false);
+  const eksportuj3d = async () => {
+    if (!EKSPORT_GLTF_WLACZONY || eksportuje.current || prezentacja === 'zdjecie' || utracony)
+      return;
+    eksportuje.current = true;
+    zatrzymajPrzelot();
+    ustawInformacje('Przygotowuję plik…');
+    try {
+      await poMalowaniu();
+      const { eksportujGlb, pobierzPlikGlb } = await import('./grafika/eksportGltf');
+      const dane = await eksportujGlb(projekt);
+      const nazwa = nazwaPlikuEksportu(new Date());
+      pobierzPlikGlb(dane, nazwa);
+      ustawInformacje(
+        `Zapisano plik ${nazwa} (${Math.max(1, Math.round(dane.byteLength / 1024))} kB). ${PODPOWIEDZ_EKSPORTU}`,
+      );
+    } catch (blad) {
+      ustawInformacje(
+        `Nie udało się wyeksportować modelu: ${blad instanceof Error ? blad.message : String(blad)}`,
+      );
+    } finally {
+      eksportuje.current = false;
+    }
+  };
   // Po spacerze fokus wraca na przycisk „Spacer” (kontener spaceru traci `tabIndex`).
   useEffect(() => {
     if (bylSpacer.current && tryb === 'orbita') przyciskSpaceru.current?.focus();
@@ -725,6 +751,7 @@ export default function Scena3D({
                 ustawInformacje('');
                 ustawFotoOtwarte(true);
               }}
+              naEksport={() => void eksportuj3d()}
               naPrzelot={naPrzelot}
               naDalej={naDalej}
               naZatrzymaj={zatrzymajPrzelot}

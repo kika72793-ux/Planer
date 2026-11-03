@@ -160,7 +160,7 @@ test('menu zdjęcia: pozycje, klawiatura i przyciski prezentacji znikają w spac
   await page.keyboard.press('End');
   await expect(page.getByRole('menu', { name: 'Zdjęcie widoku 3D' })).toHaveAttribute(
     'aria-activedescendant',
-    /pozycja-4$/,
+    /pozycja-5$/,
   );
   await page.keyboard.press('Escape');
 
