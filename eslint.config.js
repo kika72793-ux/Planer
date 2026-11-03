@@ -19,13 +19,15 @@ const WARSTWY = {
   katalog: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis'],
   // Klienci usług zewnętrznych przez nasze api/ (ULDK — E4-01, ADR-027).
   uslugi: ['wspolne'],
-  widok2d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'ui'],
-  scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'ui'],
-  ui: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis'],
+  // Kondygnacje, pomieszczenia, schody, meble (etap 13, ADR-039) — warstwa czysta.
+  wnetrza: ['wspolne', 'geometria', 'projekt'],
+  widok2d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'ui'],
+  scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'ui'],
+  ui: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza'],
   app: null, // warstwa najwyższa — może importować wszystko
 };
 
-const CZYSTE = ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly'];
+const CZYSTE = ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly', 'wnetrza'];
 
 const WSZYSTKIE = Object.keys(WARSTWY);
 

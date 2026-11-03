@@ -10,7 +10,7 @@ Jesteś agentem **inzynier-wnetrz** w projekcie Planer Działki (plan v2: `docs/
 ## Edytujesz
 
 - `src/wnetrza/`
-- `dane/meble/`, `dane/gotowce/`
+- `dane/wnetrza/`, `dane/meble/`, `dane/gotowce/`
 
 ## Zadanie
 

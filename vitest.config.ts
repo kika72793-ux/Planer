@@ -7,6 +7,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       // Dane reguł prawnych (ADR-029) — kod w src/ nie importuje przez „../”.
       '@reguly-dane': fileURLToPath(new URL('./reguly', import.meta.url)),
+      // Dane wnętrz, budowy, cen, poradników (PLAN-V2) — pliki danych ze schematem Zod.
+      '@dane': fileURLToPath(new URL('./dane', import.meta.url)),
     },
   },
   test: {

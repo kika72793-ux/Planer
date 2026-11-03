@@ -20,7 +20,8 @@
     "types": ["node", "vite/client"],
     "paths": {
       "@/*": ["./src/*"],
-      "@reguly-dane/*": ["./reguly/*"]
+      "@reguly-dane/*": ["./reguly/*"],
+      "@dane/*": ["./dane/*"]
     }
   },
   "include": ["src", "tests", "api", "sw", "*.ts"]
