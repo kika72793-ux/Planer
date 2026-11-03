@@ -55,6 +55,8 @@ export const KOLORY = {
   komin: '#9a5a45',
   cokol: '#6d6a64',
   lampa: '#eee8d8',
+  // Kondygnacje (ADR-039).
+  strop: '#d9d4c8',
 } as const;
 
 export type NazwaKoloru = keyof typeof KOLORY;

@@ -1,6 +1,7 @@
 import type { Punkt } from '@/geometria/odcinki';
 import { liniaWewnetrzna } from '@/geometria/wielokat';
 import { polacieDachu, wysokoscDachu } from '@/projekt/dach';
+import { poziomyKondygnacji } from '@/projekt/kondygnacje';
 import type { Budynek } from '@/projekt/obiekty';
 import { obrysLokalny } from '@/projekt/obrys';
 import { ukladDomu } from '@/projekt/sciany';
@@ -12,15 +13,38 @@ import { EPS, type BudowniczySiatki, type V3 } from './siatka';
 import { przeciecia, przytnijDoWypuklego, triangulacja } from './wielokaty2d';
 
 /**
- * Grubość ścian (ADR-022) — stała sceny, nie pole schematu: dom 400 mm (mur + ocieplenie),
- * garaż i budynek gospodarczy 250 mm. Ściana leży **do wnętrza** od obrysu, więc nie zmienia
- * żadnego wymiaru z 2D.
+ * Grubość ścian garażu i budynku gospodarczego (ADR-022) — stała sceny, nie pole schematu: 250 mm.
+ * Grubość ścian domu to pole `wallThickness` (ADR-039) — czytaj ją przez `gruboscScian`. Ściana leży
+ * **do wnętrza** od obrysu, więc nie zmienia żadnego wymiaru z 2D.
  */
-export const GRUBOSC_SCIANY: Readonly<Record<Budynek['type'], Mm>> = {
-  house: 400,
+export const GRUBOSC_SCIANY: Readonly<Record<Exclude<Budynek['type'], 'house'>, Mm>> = {
   garage: 250,
   outbuilding: 250,
 };
+
+/** Grubość ścian zewnętrznych budynku: dom — `wallThickness` z projektu, reszta — `GRUBOSC_SCIANY`. */
+export function gruboscScian(b: Budynek): Mm {
+  return b.type === 'house' ? b.wallThickness : GRUBOSC_SCIANY[b.type];
+}
+
+/**
+ * Najmniejszy pas ściany (mm) między otworem kondygnacji a stropem nad nią: przy stropie cieńszym
+ * otwór kończy się niżej, żeby w licu nie powstał pas węższy niż ta wartość (siatka zostaje zamknięta).
+ */
+export const MIN_PRZEGRODA: Mm = 50;
+
+/** Poziom posadzki kondygnacji otworu i wysokość, wyżej której otwór nie sięga (mm nad terenem). */
+function zakresKondygnacjiOtworu(b: Budynek, floor: string | undefined): { poziom: Mm; sufit: Mm } {
+  if (b.type !== 'house' || floor === undefined) return { poziom: 0, sufit: Infinity };
+  const i = b.floors.findIndex((f) => f.id === floor);
+  const f = b.floors[i];
+  if (!f) return { poziom: 0, sufit: Infinity };
+  const poziom = poziomyKondygnacji(b.floors)[i] ?? 0;
+  const nastepna = b.floors[i + 1];
+  // Najwyższa kondygnacja ogranicza tylko wysokość ścian; niższe — strop nad nimi (z pasem ściany).
+  if (!nastepna || nastepna.kind === 'attic') return { poziom, sufit: Infinity };
+  return { poziom, sufit: poziom + f.height - Math.max(0, MIN_PRZEGRODA - f.slab) };
+}
 
 /**
  * Wymiary otworu bez `height` / `sill` w pliku (ADR-018). Te same liczby ma
@@ -60,7 +84,7 @@ export interface TrapezSciany {
  */
 export function trapezyScian(b: Budynek): TrapezSciany[] | null {
   const obrys = obrysLokalny(b);
-  const wewn = liniaWewnetrzna(obrys, GRUBOSC_SCIANY[b.type]);
+  const wewn = liniaWewnetrzna(obrys, gruboscScian(b));
   if (!wewn) return null;
   const { naDzialke } = ukladDomu(b);
   return obrys.map((p, bok) => {
@@ -110,7 +134,7 @@ export interface ScianaModelu {
  */
 export function otworyPrzelotowe(b: Budynek): OtworPrzelotowyBoku[] {
   const obrys = obrysLokalny(b);
-  const wewn = liniaWewnetrzna(obrys, GRUBOSC_SCIANY[b.type]);
+  const wewn = liniaWewnetrzna(obrys, gruboscScian(b));
   if (!wewn) return [];
   return obrys.flatMap((_, bok) => otworyBoku(b, obrys, wewn, bok).map((o) => ({ ...o, bok })));
 }
@@ -138,21 +162,29 @@ function otworyBoku(
   const zapisane = [...(b.walls.find((s) => s.side === bok)?.openings ?? [])].sort(
     (x, y) => x.at - y.at,
   );
-  let poprzedni = -Infinity;
+  // Nachodzenie sprawdzamy w parze (ściana, kondygnacja): okna różnych pięter mogą leżeć nad sobą.
+  const koniecNaKondygnacji = new Map<string | undefined, number>();
   for (const o of zapisane) {
     const domyslne = DOMYSLNE_WYMIARY_OTWORU[o.kind];
+    const { poziom, sufit } = zakresKondygnacjiOtworu(b, o.floor);
     const a = Math.max(0, o.at);
     const koniecOtworu = Math.min(dlugosc, o.at + o.width);
-    const dol = Math.min(o.sill ?? domyslne.sill, b.height);
-    const gora = Math.min(dol + (o.height ?? domyslne.height), b.height);
+    // Otwór pod terenem (piwnica) jest ucięty do h = 0; nad stropem kondygnacji — do stropu.
+    const dol = Math.max(0, Math.min(poziom + (o.sill ?? domyslne.sill), b.height));
+    const gora = Math.min(
+      poziom + (o.sill ?? domyslne.sill) + (o.height ?? domyslne.height),
+      sufit,
+      b.height,
+    );
     const ai = Math.max(a, sa);
     const bi = Math.min(koniecOtworu, sb);
+    const poprzedni = koniecNaKondygnacji.get(o.floor) ?? -Infinity;
     // Otwór pusty, nachodzący na poprzedni albo cały w narożniku (bez przejścia na drugą
     // stronę ściany) pomijamy — bryła zostaje zamknięta.
     if (koniecOtworu - a <= EPS || gora - dol <= EPS || bi - ai <= EPS || a < poprzedni - EPS) {
       continue;
     }
-    poprzedni = koniecOtworu;
+    koniecNaKondygnacji.set(o.floor, koniecOtworu);
     otwory.push({ a, b: koniecOtworu, ai, bi, dol, gora, rodzaj: o.kind });
   }
   return otwory;
@@ -161,7 +193,7 @@ function otworyBoku(
 /** Ściany budynku do modelu i kolizji; null — wąskie skrzydło (bryła pełna). */
 export function scianyModelu(b: Budynek): ScianaModelu[] | null {
   const obrys = obrysLokalny(b);
-  const wewn = liniaWewnetrzna(obrys, GRUBOSC_SCIANY[b.type]);
+  const wewn = liniaWewnetrzna(obrys, gruboscScian(b));
   if (!wewn) return null;
   const wszystkie = otworyPrzelotowe(b);
   return obrys.map((_, bok) => {
@@ -187,7 +219,7 @@ export interface OpcjeSzyb {
 /** Model ścian budynku: lica, ościeża, szyby i wierzch (części `sciany` i `szyby`). */
 export function dodajSciany(bld: BudowniczySiatki, b: Budynek, szyby?: OpcjeSzyb): void {
   const obrys = obrysLokalny(b);
-  const grubosc = GRUBOSC_SCIANY[b.type];
+  const grubosc = gruboscScian(b);
   const polacie = polacieDachu(b).map((p) => p.lokalnie);
   const wysokosc = (x: number, y: number) => {
     const h = wysokoscDachu(b, [x, y]);
@@ -237,16 +269,17 @@ export function dodajSciany(bld: BudowniczySiatki, b: Budynek, szyby?: OpcjeSzyb
     const zakryte = s.otwory.filter(
       (o) => zewn.gorneNaPoziomie(o.gora, o.a, o.b) && lWewn.gorneNaPoziomie(o.gora, o.ai, o.bi),
     );
-    s.otwory.forEach((o, i) => {
+    s.otwory.forEach((o) => {
       const wysokosci = (x: OtworSciany) => [x.dol, x.gora] as const;
-      const lewySasiad = s.otwory[i - 1];
-      const prawySasiad = s.otwory[i + 1];
-      const stykaSie = (x: OtworSciany | undefined, y: OtworSciany) =>
-        x !== undefined && Math.abs(x.b - y.a) <= EPS && Math.abs(x.bi - y.ai) <= EPS;
+      const stykaSie = (x: OtworSciany, y: OtworSciany) =>
+        Math.abs(x.b - y.a) <= EPS && Math.abs(x.bi - y.ai) <= EPS;
+      // Otwory różnych kondygnacji mogą leżeć nad sobą, więc sąsiadów szukamy wśród wszystkich.
+      const lewiSasiedzi = s.otwory.filter((x) => x !== o && stykaSie(x, o));
+      const prawiSasiedzi = s.otwory.filter((x) => x !== o && stykaSie(o, x));
       // Narożnik wypukły (cięcie po dwusiecznej): ościeże jest płaszczyzną dwusiecznej, wspólną
       // z sąsiednią ścianą, o ile i jej otwór dochodzi do tego narożnika.
       const lewe = [
-        ...(stykaSie(lewySasiad, o) && lewySasiad ? [wysokosci(lewySasiad)] : []),
+        ...lewiSasiedzi.map(wysokosci),
         ...(o.a <= EPS && sa >= -EPS
           ? poprzednia.otwory
               .filter(
@@ -256,7 +289,7 @@ export function dodajSciany(bld: BudowniczySiatki, b: Budynek, szyby?: OpcjeSzyb
           : []),
       ];
       const prawe = [
-        ...(prawySasiad && stykaSie(o, prawySasiad) ? [wysokosci(prawySasiad)] : []),
+        ...prawiSasiedzi.map(wysokosci),
         ...(o.b >= dlugosc - EPS && sb <= dlugosc + EPS
           ? nastepna.otwory.filter((x) => x.a <= EPS && nastepna.sa >= -EPS).map(wysokosci)
           : []),

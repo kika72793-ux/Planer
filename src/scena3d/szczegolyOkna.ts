@@ -1,5 +1,5 @@
 import type { Mm } from '@/wspolne/jednostki';
-import { GRUBOSC_SCIANY, type ScianaModelu, type OtworSciany } from './budynki';
+import { gruboscScian, type ScianaModelu, type OtworSciany } from './budynki';
 import { indeksRodzaju } from './grafika/powierzchnie';
 import { KOLORY_LINIOWE } from './materialy';
 import type { BudowniczySiatki, V3 } from './siatka';
@@ -145,7 +145,7 @@ export function dodajOkna(
   b: Budynek,
   sciany: readonly ScianaModelu[],
 ): LiczbyOkien {
-  const grubosc = GRUBOSC_SCIANY[b.type];
+  const grubosc = gruboscScian(b);
   const wynik: LiczbyOkien = { okna: 0, drzwi: 0, parapety: 0, lampy: 0 };
   for (const s of sciany) {
     for (const o of s.otwory) {
@@ -178,7 +178,8 @@ const MARGINES_LAMPY: Mm = 80;
  */
 export function dodajLampe(bld: BudowniczySiatki, sciany: readonly ScianaModelu[]): number {
   for (const s of sciany) {
-    const drzwi = s.otwory.find((o) => o.rodzaj === 'door');
+    // Lampa wisi przy drzwiach wejściowych (przy terenie), nie przy drzwiach balkonowych wyższych pięter.
+    const drzwi = s.otwory.find((o) => o.rodzaj === 'door' && o.dol < PROG_PARAPETU);
     if (!drzwi) continue;
     const { punkt, wzdluz, nazewnatrz } = uklad(s);
     const polowa = DASZEK_LAMPY.szerokosc / 2;

@@ -8,6 +8,7 @@ import { obrysLokalny } from '@/projekt/obrys';
 import {
   DOMYSLNE_WYMIARY_OTWORU,
   GRUBOSC_SCIANY,
+  gruboscScian,
   liniaWewnetrzna,
   trapezyScian,
 } from '@/scena3d/budynki';
@@ -393,8 +394,18 @@ describe('otwory', () => {
 });
 
 describe('trapezyScian i grubość ścian', () => {
-  it('grubość: dom 400, garaż i budynek gospodarczy 250', () => {
-    expect(GRUBOSC_SCIANY).toEqual({ house: 400, garage: 250, outbuilding: 250 });
+  it('grubość: garaż i budynek gospodarczy 250, dom — wallThickness z projektu', () => {
+    expect(GRUBOSC_SCIANY).toEqual({ garage: 250, outbuilding: 250 });
+    expect(gruboscScian(dom() as Budynek)).toBe(400);
+    expect(gruboscScian(dom({ wallThickness: 300 }) as Budynek)).toBe(300);
+  });
+
+  it('wallThickness zmienia linię wewnętrzną ścian (trapezy 300 mm ≠ 400 mm)', () => {
+    const pole300 = trapezyScian(dom({ wallThickness: 300 }) as Budynek) ?? [];
+    const pole400 = trapezyScian(dom() as Budynek) ?? [];
+    const suma = (t: typeof pole300) => t.reduce((s, x) => s + pole(x.lokalnie), 0);
+    expect(suma(pole300)).toBeCloseTo(10000 * 10000 - 9400 * 9400, 3);
+    expect(suma(pole400)).toBeCloseTo(10000 * 10000 - 9200 * 9200, 3);
   });
 
   it('trapezy dzielą pierścień ścian bez nachodzenia i szczelin (prostokąt i „L”)', () => {

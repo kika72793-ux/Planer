@@ -53,7 +53,9 @@ import { indeksSpaceru, SterowanieSpaceru, startPieszego, type StanPieszego } fr
 import { Swiatla } from './Swiatla';
 import { AZYMUT_SLONCA, slonce as obliczSlonce, WYSOKOSC_SLONCA } from './oswietlenie';
 import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
+import { opcjePrzelacznika, wybranaKondygnacja } from './kondygnacje3d';
 import { PrzelacznikJakosci } from './PrzelacznikJakosci';
+import { PrzelacznikKondygnacji } from './PrzelacznikKondygnacji';
 import { EKSPORT_GLTF_WLACZONY, nazwaPlikuEksportu, PODPOWIEDZ_EKSPORTU } from './eksportGltf';
 import { PanelFotorealizmu } from './PanelFotorealizmu';
 import { BRAK_FOTOREALIZMU, FOTOREALIZM_WLACZONA, type InfoFotorealizmu } from './fotorealizm';
@@ -373,7 +375,15 @@ export default function Scena3D({
     ustawPrezentacje((s) => (s === 'przelot' ? 'brak' : s));
     ustawUjecie(null);
   }, []);
-  const indeks = useMemo(() => indeksSpaceru(projekt), [projekt]);
+  // „Pokaż do kondygnacji” (E13-01e): stan widoku, nie projektu; nieznane id (po zmianie projektu) = wszystkie.
+  const [pokazDoWybor, ustawPokazDo] = useState<string | null>(null);
+  const kondygnacjeWlaczone = poziomJakosci(poziom).kondygnacje;
+  const przelacznikKondygnacji = useMemo(
+    () => (kondygnacjeWlaczone ? opcjePrzelacznika(projekt.objects) : null),
+    [projekt.objects, kondygnacjeWlaczone],
+  );
+  const pokazDo = przelacznikKondygnacji ? wybranaKondygnacja(projekt.objects, pokazDoWybor) : null;
+  const indeks = useMemo(() => indeksSpaceru(projekt, pokazDo), [projekt, pokazDo]);
   const kontener = useRef<HTMLDivElement>(null);
   const przyciskSpaceru = useRef<HTMLButtonElement>(null);
   const bylSpacer = useRef(false);
@@ -415,7 +425,7 @@ export default function Scena3D({
   }, [wybor, jakosc.poziomStartowy, zakoncz]);
   const rozpocznij = () => {
     zatrzymajPrzelot();
-    const wynik = startPieszego(projekt, indeks);
+    const wynik = startPieszego(projekt, indeks, pokazDo);
     if (!wynik.ok) {
       ustawKomunikat(wynik.blad);
       return;
@@ -650,6 +660,7 @@ export default function Scena3D({
             poziom={poziom}
             zaznaczone={prezentacja === 'brak' && !fotoOtwarte ? zaznaczone : BRAK_ZAZNACZONYCH}
             naWybor={naWybor}
+            doKondygnacji={pokazDo}
           />
           {podklady && <Podklady3D podklady={podklady} srodek={model.srodek} />}
           {/* Roślinność (E9-04): wiatr tylko w spacerze (poziomy 0–2), trawa wokół pieszego (0–1). */}
@@ -704,6 +715,7 @@ export default function Scena3D({
               slonce={polozenieSlonca}
               prezentacja={{ stan: prezentacja, ujecie, zdjecie: ostatnieZdjecie }}
               fotorealizm={infoFoto}
+              pokazDo={pokazDo}
             />
           )}
         </Canvas>
@@ -737,6 +749,13 @@ export default function Scena3D({
         >
           {tryb === 'orbita' && (
             <PrzelacznikJakosci tryb={wybor} naWybor={wybierzJakosc} kontener={kontener} />
+          )}
+          {przelacznikKondygnacji && tryb === 'orbita' && (
+            <PrzelacznikKondygnacji
+              kondygnacje={przelacznikKondygnacji.kondygnacje}
+              wybrana={pokazDo}
+              naWybor={ustawPokazDo}
+            />
           )}
           {PREZENTACJA_WLACZONA && tryb === 'orbita' && (
             <PrzyciskiPrezentacji

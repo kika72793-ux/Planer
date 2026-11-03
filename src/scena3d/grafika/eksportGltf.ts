@@ -14,6 +14,7 @@ import {
 import type { Projekt } from '@/projekt/schemat';
 import { extrasObiektu, nazwaCzesciWezla } from '@/scena3d/eksportGltf';
 import { ARCHITEKTURA_PELNA } from '@/scena3d/jakosc';
+import { widokiObiektow, widokObiektu } from '@/scena3d/kondygnacje3d';
 import { modelSceny } from '@/scena3d/model';
 import { siatkaObiektu } from '@/scena3d/modele';
 import type { SiatkaObiektu } from '@/scena3d/siatka';
@@ -24,6 +25,7 @@ import { RODZAJE } from './powierzchnie';
  * w widoku: `siatkaObiektu`, `modelSceny`), a nie z żywej sceny — ta ma materiały węzłowe (TSL), niebo,
  * pomocniki i instancje, których `GLTFExporter` nie zna. Zieleń jest rozwinięta do zwykłych siatek.
  * Jednostki: metry, oś Y w górę, prawoskrętny (układ sceny: działka (x, y, h) → (x, h, −y)).
+ * Dom ma stropy (część `stropy`), ściany działowe leżą na poziomie swojej kondygnacji (E13-01e).
  * Nazwy węzłów = id obiektów, części — dzieci `id/czesc`; materiały PBR mają nazwę rodzaju powierzchni.
  */
 
@@ -149,8 +151,12 @@ export function zbudujSceneEksportu(projekt: Projekt): SceneEksportu {
   korzen.add(teren);
 
   const geometrie: BufferGeometry[] = [];
+  // Eksport zawsze pełnego domu (wszystkie kondygnacje, stropy, dach): „Pokaż do” to widok, nie dane.
+  const widoki = widokiObiektow(projekt.objects, null);
   for (const o of projekt.objects) {
-    const siatka = siatkaObiektu(o, model.srodek, ARCHITEKTURA_PELNA);
+    const siatka = siatkaObiektu(o, model.srodek, ARCHITEKTURA_PELNA, {
+      poziom: widokObiektu(widoki, o.id).poziom,
+    });
     const grupa = new Group();
     grupa.name = o.id;
     grupa.userData = { ...extrasObiektu(o) };

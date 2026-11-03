@@ -114,6 +114,11 @@ const otwor = fc.record({
   szerokosc: fc.integer({ min: 600, max: 2400 }),
 });
 
+const pietro = fc.record({
+  wysokosc: fc.integer({ min: 1800, max: 3200 }),
+  strop: fc.integer({ min: 0, max: 400 }),
+});
+
 const losowyDom = fc
   .record({
     szerokosc: fc.integer({ min: 4000, max: 20000 }),
@@ -128,6 +133,8 @@ const losowyDom = fc
     pos: fc.tuple(fc.integer({ min: 0, max: 30000 }), fc.integer({ min: 0, max: 30000 })),
     dach,
     otwory: fc.array(otwor, { maxLength: 4 }),
+    // Losowe kondygnacje (E13-01e): pusta lista = dawny dom parterowy; inaczej parter + 0–2 piętra.
+    pietra: fc.array(pietro, { maxLength: 3 }),
   })
   .map((r) => {
     const { szerokosc: w, glebokosc: d } = r;
@@ -168,6 +175,7 @@ const losowyDom = fc
       height: r.wysokosc,
       roof,
       walls: [...walls].map(([side, openings]) => ({ side, openings })),
+      pietra: r.pietra,
     };
   });
 
@@ -179,6 +187,17 @@ const poprawnyDom = losowyDom
 
 const SRODEK: Punkt = [20000, 25000];
 const tolerancjaFloat32 = (v: number) => Math.max(Math.abs(v), 1) * 2 ** -23;
+
+describe('generator domów (E13-01e)', () => {
+  it('daje też domy wielokondygnacyjne z otworami na różnych kondygnacjach', () => {
+    const domy = fc.sample(poprawnyDom, 300) as unknown as {
+      floors: unknown[];
+      walls: unknown[];
+    }[];
+    expect(domy.filter((d) => d.floors.length > 1).length).toBeGreaterThan(30);
+    expect(domy.filter((d) => d.floors.length > 2).length).toBeGreaterThan(5);
+  });
+});
 
 describe('własność: obwiednia 3D losowego domu = wymiary 2D', () => {
   it('rzut = obrys okapu / 1000, pion = [min(0, okap), wysokość całkowita] / 1000', () => {
@@ -214,6 +233,8 @@ describe('własność: obwiednia 3D losowego domu = wymiary 2D', () => {
         if (!s) throw new Error('brak siatki');
         expect(s.pozycje.every(Number.isFinite)).toBe(true);
         expect(krawedzieOtwarte(trojkaty(s, 'sciany'))).toEqual([]);
+        // Stropy domów wielokondygnacyjnych to osobne, zamknięte bryły wewnątrz ścian.
+        expect(krawedzieOtwarte(trojkaty(s, 'stropy'))).toEqual([]);
       }),
       { numRuns: 300 },
     );

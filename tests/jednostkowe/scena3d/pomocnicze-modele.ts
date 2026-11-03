@@ -1,17 +1,50 @@
 import { ObiektSchemat, type Obiekt } from '@/projekt/schemat';
 import type { NazwaCzesci, SiatkaObiektu } from '@/scena3d/siatka';
 
+/** Kondygnacja ponad parterem (albo strop parteru) generowana losowo: wysokość w świetle i grubość stropu. */
+export interface PietroLosowe {
+  wysokosc: number;
+  strop: number;
+}
+
 /**
  * Dom w formacie schematu 13 (ADR-039): uzupełnia brakujące `wallThickness`, `floors`
  * (jeden parter o wysokości w świetle = `height`, strop 0) i `floor` w otworach ścian.
  * Pola podane jawnie zostają bez zmian; nie-domy przechodzą bez zmian.
+ *
+ * Pole `pietra` (tylko w danych wejściowych, nie trafia do domu) = losowe kondygnacje: parter dostaje
+ * `height` z danych i strop z `pietra[0].strop`, kolejne piętra — wysokość i strop z `pietra[k]`;
+ * `height` domu to suma (wysokość + strop) tych kondygnacji, a otwory bez `floor` rozdzielane są po
+ * kolei na kondygnacje (`sill` liczony od posadzki jej kondygnacji).
  */
 export function dom13(dane: unknown): unknown {
   if (typeof dane !== 'object' || dane === null) return dane;
-  const d = dane as Record<string, unknown>;
+  const { pietra: pietraWejscia, ...d } = dane as Record<string, unknown>;
   if (d['type'] !== 'house') return dane;
+  const pietra = (Array.isArray(pietraWejscia) ? pietraWejscia : []) as PietroLosowe[];
   const wys = typeof d['height'] === 'number' ? d['height'] : 2700;
   const idParteru = 'parter';
+  const kondygnacje = [
+    {
+      id: idParteru,
+      name: 'Parter',
+      kind: 'ground',
+      height: Math.min(6000, Math.max(1800, wys)),
+      slab: pietra[0]?.strop ?? 0,
+      rooms: [],
+      stairs: [],
+    },
+    ...pietra.slice(1).map((p, k) => ({
+      id: `pietro-${k + 1}`,
+      name: `Piętro ${k + 1}`,
+      kind: 'upper',
+      height: p.wysokosc,
+      slab: p.strop,
+      rooms: [],
+      stairs: [],
+    })),
+  ];
+  let numerOtworu = 0;
   const sciany = Array.isArray(d['walls'])
     ? d['walls'].map((w: unknown) => {
         if (typeof w !== 'object' || w === null) return w;
@@ -21,26 +54,22 @@ export function dom13(dane: unknown): unknown {
           ...sc,
           openings: sc['openings'].map((o: unknown) =>
             typeof o === 'object' && o !== null && !('floor' in o)
-              ? { ...(o as object), floor: idParteru }
+              ? {
+                  ...(o as object),
+                  floor: (kondygnacje[numerOtworu++ % kondygnacje.length] ?? kondygnacje[0])?.id,
+                }
               : o,
           ),
         };
       })
     : d['walls'];
+  const wysokoscDomu =
+    pietra.length > 0 ? kondygnacje.reduce((suma, f) => suma + f.height + f.slab, 0) : undefined;
   return {
     wallThickness: 400,
-    floors: [
-      {
-        id: idParteru,
-        name: 'Parter',
-        kind: 'ground',
-        height: Math.min(6000, Math.max(1800, wys)),
-        slab: 0,
-        rooms: [],
-        stairs: [],
-      },
-    ],
+    floors: kondygnacje,
     ...d,
+    ...(wysokoscDomu !== undefined && !('floors' in d) ? { height: wysokoscDomu } : {}),
     walls: sciany,
   };
 }

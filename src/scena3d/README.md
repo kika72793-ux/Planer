@@ -105,6 +105,20 @@ powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `
   zwalnia starą geometrię i używa jednego wspólnego `MeshStandardMaterial` z `vertexColors`
   (`MATERIAL_MODELI`) — jeden węzeł (jedno wywołanie rysowania + cień) na obiekt, poza zielenią.
 
+## Kondygnacje w 3D (E13-01e, ADR-039)
+
+- `kondygnacje3d.ts` (czysty): `stropy` (część `stropy`: płyta w obrysie wewnętrznym `liniaWewnetrzna(obrys, wallThickness)` od spodu
+  stropu `poziom + height` o `slab`; bez poddasza, ucięta do terenu i `height` domu; otwory na schody — E13-03d),
+  `przytnijDom` (widok „Pokaż do”: `height` = poziom + wysokość w świetle wybranej, dach płaski, bez komina i okien dachowych),
+  `widokiObiektow` (ściana działowa: poziom swojej kondygnacji, ukrycie wyższych), `opcjePrzelacznika`. Opcje `siatkaObiektu(o, srodek, a, opcje)`.
+- Otwory (`budynki.ts`): `sill` od posadzki kondygnacji, nachodzenie w parze (ściana, kondygnacja), ucięcie do terenu (piwnica pod ziemią
+  nie jest rysowana) i do stropu nad kondygnacją (`MIN_PRZEGRODA` 50 mm); `Lico` obsługuje kilka otworów w kolumnie (okna nad sobą).
+- `gruboscScian(b)`: dom — `wallThickness`, garaż i budynek gospodarczy — `GRUBOSC_SCIANY` (250).
+- Nakładka `PrzelacznikKondygnacji` („Pokaż do: Wszystkie / Parter / Piętro”, bez piwnicy i poddasza; stan widoku w `Scena3D`).
+  Hak: `__scena.kondygnacje = { pokazDo, siatki }`. Wyłącznik: `PoziomJakosci.kondygnacje` (false — bez stropów i przełącznika).
+- Spacer: `StanPieszego.poziom/kondygnacja`; start na piętrze wewnątrz domu, oczy `poziom + WYSOKOSC_OCZU`; ściany zewnętrzne ponad parterem
+  pełne; ściany działowe blokują tylko na kondygnacji pieszego. Eksport glTF: zawsze pełny dom (stropy w węźle `id/stropy`).
+
 ## Wydajność (E3-05, ADR-025)
 
 Kryterium (≥ 30 kl./s na średnim telefonie z Androidem) sprawdza **właściciel na urządzeniu**

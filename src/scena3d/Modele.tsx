@@ -6,6 +6,7 @@ import { geometriaZSiatki, MATERIAL_MODELI, MATERIAL_ZAZNACZONY } from './geomet
 import { czyInstancjonowany } from './instancje';
 import { Instancje } from './Instancje';
 import { poziomJakosci, rzucaCien, type ArchitekturaPoziomu } from './jakosc';
+import { widokiObiektow, widokObiektu } from './kondygnacje3d';
 import { siatkaObiektu } from './modele';
 import { idTrafienia } from './zaznaczanie';
 
@@ -23,6 +24,9 @@ function ModelBez({
   rzuca,
   zaznaczony,
   architektura,
+  stropy,
+  doKondygnacji,
+  poziomMm,
 }: {
   obiekt: Obiekt;
   x: number;
@@ -30,10 +34,21 @@ function ModelBez({
   rzuca: boolean;
   zaznaczony: boolean;
   architektura: ArchitekturaPoziomu;
+  /** Kondygnacje (E13-01e): stropy domu, widok „do kondygnacji” i poziom ściany działowej. */
+  stropy: boolean;
+  doKondygnacji: string | null;
+  poziomMm: number;
 }) {
   const g = useMemo(
-    () => geometriaZSiatki(siatkaObiektu(obiekt, [x, y], architektura)),
-    [obiekt, x, y, architektura],
+    () =>
+      geometriaZSiatki(
+        siatkaObiektu(obiekt, [x, y], architektura, {
+          stropy,
+          doKondygnacji,
+          poziom: poziomMm,
+        }),
+      ),
+    [obiekt, x, y, architektura, stropy, doKondygnacji, poziomMm],
   );
   useEffect(() => () => g.dispose(), [g]);
   return (
@@ -62,6 +77,7 @@ export function Modele({
   poziom,
   zaznaczone = BRAK,
   naWybor,
+  doKondygnacji = null,
 }: {
   obiekty: readonly Obiekt[];
   srodek: Punkt;
@@ -71,9 +87,19 @@ export function Modele({
   zaznaczone?: readonly string[];
   /** Wywoływane raz na kliknięcie, z najbliższym trafionym obiektem; brak → bez obsługi. */
   naWybor?: (id: string, przelacz: boolean) => void;
+  /**
+   * „Pokaż do kondygnacji” (E13-01e): id kondygnacji domu albo null (wszystkie). Dom jest wtedy przebudowany
+   * do wierzchu tej kondygnacji (bez dachu), a ściany działowe wyższych kondygnacji nie są rysowane.
+   */
+  doKondygnacji?: string | null;
 }) {
   const zbior = useMemo(() => new Set(zaznaczone), [zaznaczone]);
-  const architektura = poziomJakosci(poziom).architektura;
+  const { architektura, kondygnacje } = poziomJakosci(poziom);
+  // Widok kondygnacji liczy się po zmianie obiektów albo wyboru, nie w każdej klatce.
+  const widoki = useMemo(
+    () => widokiObiektow(obiekty, kondygnacje ? doKondygnacji : null),
+    [obiekty, doKondygnacji, kondygnacje],
+  );
   // R3F woła obsługę grupy dla każdego trafienia od najbliższego: pierwsze kończy propagację.
   const naKlik = naWybor
     ? (e: ThreeEvent<MouseEvent>) => {
@@ -84,20 +110,25 @@ export function Modele({
     : undefined;
   return (
     <group name="modele" onClick={naKlik}>
-      {obiekty.map(
-        (o) =>
-          !czyInstancjonowany(o) && (
-            <Model
-              key={o.id}
-              obiekt={o}
-              x={srodek[0]}
-              y={srodek[1]}
-              rzuca={rzucaCien(o.type, poziom)}
-              zaznaczony={zbior.has(o.id)}
-              architektura={architektura}
-            />
-          ),
-      )}
+      {obiekty.map((o) => {
+        if (czyInstancjonowany(o)) return null;
+        const widok = widokObiektu(widoki, o.id);
+        if (widok.ukryty) return null;
+        return (
+          <Model
+            key={o.id}
+            obiekt={o}
+            x={srodek[0]}
+            y={srodek[1]}
+            rzuca={rzucaCien(o.type, poziom)}
+            zaznaczony={zbior.has(o.id)}
+            architektura={architektura}
+            stropy={kondygnacje}
+            doKondygnacji={widok.doKondygnacji}
+            poziomMm={widok.poziom}
+          />
+        );
+      })}
       <Instancje obiekty={obiekty} srodek={srodek} poziom={poziom} zaznaczone={zbior} />
     </group>
   );

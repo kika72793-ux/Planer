@@ -1,0 +1,193 @@
+import type { Punkt } from '@/geometria/odcinki';
+import { liniaWewnetrzna } from '@/geometria/wielokat';
+import {
+  kondygnacjaSciany,
+  poziomKondygnacji,
+  poziomyKondygnacji,
+  RANGA_KONDYGNACJI,
+} from '@/projekt/kondygnacje';
+import type { ObiektTypu } from '@/projekt/obiekty';
+import { obrysLokalny } from '@/projekt/obrys';
+import type { Mm } from '@/wspolne/jednostki';
+import { KOLORY_LINIOWE } from './materialy';
+import { type BudowniczySiatki, type V3 } from './siatka';
+import { triangulacja } from './wielokaty2d';
+
+/**
+ * Kondygnacje domu w scenie 3D (E13-01e, ADR-039): stropy, ściany działowe na poziomie swojej
+ * kondygnacji i widok „Pokaż do kondygnacji” (ściany zewnętrzne przebudowane do wierzchu wybranej,
+ * bez dachu i wyższych kondygnacji — bez płaszczyzn przycinania, ADR-038). Czyste (bez Reacta i WebGL);
+ * poziomy pochodzą z `src/projekt/kondygnacje.ts`, scena niczego nie zapisuje.
+ */
+
+type Dom = ObiektTypu<'house'>;
+
+/** Opcje modelu obiektu zależne od kondygnacji; domyślnie pełny model bez przesunięcia. */
+export interface OpcjeModelu {
+  /** Dom: rysuj stropy między kondygnacjami (domyślnie tak; wyłącznik — `PoziomJakosci.kondygnacje`). */
+  stropy?: boolean;
+  /** Dom: pokaż do kondygnacji o tym id — wierzch ścian na jej spodzie stropu, bez dachu i wyższych. */
+  doKondygnacji?: string | null;
+  /** Ściana działowa: poziom posadzki jej kondygnacji (mm nad terenem). */
+  poziom?: Mm;
+}
+
+/** Strop nad kondygnacją: przedział wysokości (mm nad terenem, tylko część nad terenem). */
+export interface StropDomu {
+  kondygnacja: string;
+  od: Mm;
+  do: Mm;
+}
+
+/**
+ * Indeks kondygnacji, do której można „pokazać do”: parter i piętra. Piwnica leży pod terenem
+ * (nie widać jej), poddasze to cały dach — dla nich i dla nieznanego id null (widok pełny).
+ */
+export function indeksPrzyciecia(dom: Dom, floorId: string | null | undefined): number | null {
+  if (floorId === null || floorId === undefined) return null;
+  const i = dom.floors.findIndex((f) => f.id === floorId);
+  const f = dom.floors[i];
+  return f && (f.kind === 'ground' || f.kind === 'upper') ? i : null;
+}
+
+/**
+ * Dom przycięty do wierzchu kondygnacji `indeks`: wysokość ścian = poziom + wysokość w świetle,
+ * dach płaski bez okapu i okien dachowych. Kondygnacje zostają, więc poziomy są te same.
+ */
+export function przytnijDom(dom: Dom, indeks: number): Dom {
+  const poziom = poziomyKondygnacji(dom.floors)[indeks] ?? 0;
+  const f = dom.floors[indeks];
+  return {
+    ...dom,
+    height: poziom + (f?.height ?? 0),
+    roof: { type: 'flat', pitch: dom.roof.pitch, overhang: 0, windows: [] },
+  };
+}
+
+/**
+ * Stropy domu nad kondygnacjami (bez poddasza, bez grubości 0): od spodu stropu (poziom + wysokość
+ * w świetle) o `slab`, ucięte do terenu (strop piwnicy pod ziemią nie jest widoczny) i do wysokości
+ * ścian. `doIndeksu` — tylko kondygnacje niższe od tej (widok przycięty nie ma stropu nad wybraną).
+ */
+export function stropyDomu(dom: Dom, doIndeksu?: number): StropDomu[] {
+  const poziomy = poziomyKondygnacji(dom.floors);
+  return dom.floors.flatMap((f, i): StropDomu[] => {
+    if (f.kind === 'attic' || f.slab <= 0 || (doIndeksu !== undefined && i >= doIndeksu)) return [];
+    const spod = (poziomy[i] ?? 0) + f.height;
+    const od = Math.max(0, spod);
+    const doH = Math.min(spod + f.slab, dom.height);
+    return doH - od > 0 ? [{ kondygnacja: f.id, od, do: doH }] : [];
+  });
+}
+
+/** Płyta stropu nad wielokątem prostym `wewn` (przeciwnie do zegara) od `z0` do `z1`, część `stropy`. */
+function plyta(bld: BudowniczySiatki, wewn: readonly Punkt[], z0: Mm, z1: Mm): void {
+  const kolor = KOLORY_LINIOWE.strop;
+  const n = wewn.length;
+  for (let i = 0; i < n; i++) {
+    const p = wewn[i] as Punkt;
+    const q = wewn[(i + 1) % n] as Punkt;
+    const nizej = (r: Punkt): V3 => [r[0], r[1], z0];
+    const wyzej = (r: Punkt): V3 => [r[0], r[1], z1];
+    bld.czworokat('stropy', nizej(p), nizej(q), wyzej(q), wyzej(p), kolor, [
+      q[1] - p[1],
+      p[0] - q[0],
+      0,
+    ]);
+  }
+  const { punkty, trojkaty } = triangulacja(wewn);
+  for (const [i, j, k] of trojkaty) {
+    const [a, b, c] = [punkty[i], punkty[j], punkty[k]] as [Punkt, Punkt, Punkt];
+    bld.trojkat('stropy', [a[0], a[1], z1], [b[0], b[1], z1], [c[0], c[1], z1], kolor, [0, 0, 1]);
+    bld.trojkat('stropy', [a[0], a[1], z0], [b[0], b[1], z0], [c[0], c[1], z0], kolor, [0, 0, -1]);
+  }
+}
+
+/**
+ * Stropy domu: płyty w obrysie wewnętrznym (linia wewnętrzna grubości `wallThickness`) od spodu
+ * stropu o `slab`. Każda płyta to zamknięta bryła (część `stropy`), w całości wewnątrz ścian. Wąskie
+ * skrzydło bez linii wewnętrznej (bryła pełna) nie ma stropów. Otwory na schody — E13-03d.
+ */
+export function dodajStropy(bld: BudowniczySiatki, dom: Dom, doIndeksu?: number): void {
+  const wewn = liniaWewnetrzna(obrysLokalny(dom), dom.wallThickness);
+  if (!wewn) return;
+  for (const s of stropyDomu(dom, doIndeksu)) plyta(bld, wewn, s.od, s.do);
+}
+
+/** Pierwszy dom projektu z więcej niż jedną kondygnacją i kondygnacje, do których można pokazać. */
+export interface OpcjePrzelacznikaKondygnacji {
+  domId: string;
+  /** Kondygnacje do wyboru od dołu: parter i piętra. */
+  kondygnacje: { id: string; nazwa: string }[];
+}
+
+/** Przełącznik „Pokaż do kondygnacji”: null, gdy nie ma domu z więcej niż jedną kondygnacją. */
+export function opcjePrzelacznika(
+  obiekty: readonly { type: string }[],
+): OpcjePrzelacznikaKondygnacji | null {
+  const dom = obiekty.find((o): o is Dom => o.type === 'house' && (o as Dom).floors.length > 1);
+  if (!dom) return null;
+  return {
+    domId: dom.id,
+    kondygnacje: dom.floors
+      .filter((f) => RANGA_KONDYGNACJI[f.kind] >= RANGA_KONDYGNACJI.ground && f.kind !== 'attic')
+      .map((f) => ({ id: f.id, nazwa: f.name })),
+  };
+}
+
+/** Wybrana kondygnacja, o ile istnieje w przełączniku (po zmianie projektu nieznane id → null). */
+export function wybranaKondygnacja(
+  obiekty: readonly { type: string }[],
+  wybrana: string | null,
+): string | null {
+  if (wybrana === null) return null;
+  const opcje = opcjePrzelacznika(obiekty);
+  return opcje?.kondygnacje.some((k) => k.id === wybrana) ? wybrana : null;
+}
+
+/** Jak scena rysuje obiekt przy wybranej kondygnacji. */
+export interface WidokObiektu {
+  /** Ściana działowa wyższej kondygnacji niż wybrana nie jest rysowana. */
+  ukryty: boolean;
+  poziom: Mm;
+  doKondygnacji: string | null;
+}
+
+const BRAK_WIDOKU: WidokObiektu = { ukryty: false, poziom: 0, doKondygnacji: null };
+
+const czyDom = (o: { type: string }): o is Dom => o.type === 'house';
+
+/**
+ * Widok obiektów przy kondygnacji `doKondygnacji` (id albo null — wszystkie): dom dostaje id do
+ * przycięcia, ściana działowa poziom swojej kondygnacji (z `kondygnacjaSciany`) i ukrycie, gdy
+ * leży wyżej niż wybrana w tym samym domu. Obiekty bez wpisu rysujemy jak zawsze.
+ */
+export function widokiObiektow(
+  obiekty: readonly (Dom | { type: string; id: string })[],
+  doKondygnacji: string | null,
+): Map<string, WidokObiektu> {
+  const wynik = new Map<string, WidokObiektu>();
+  const domy = obiekty.filter(czyDom);
+  for (const dom of domy) {
+    const i = indeksPrzyciecia(dom, doKondygnacji);
+    if (i !== null) wynik.set(dom.id, { ...BRAK_WIDOKU, doKondygnacji });
+  }
+  for (const o of obiekty) {
+    if (o.type !== 'partition') continue;
+    const sciana = o as ObiektTypu<'partition'>;
+    const floorId = kondygnacjaSciany(sciana, obiekty);
+    const wlasciciel =
+      floorId === null ? undefined : domy.find((d) => d.floors.some((f) => f.id === floorId));
+    if (!wlasciciel || floorId === null) continue;
+    const poziom = poziomKondygnacji(wlasciciel, floorId) ?? 0;
+    const przyciecie = indeksPrzyciecia(wlasciciel, doKondygnacji);
+    const ukryty =
+      przyciecie !== null && wlasciciel.floors.findIndex((f) => f.id === floorId) > przyciecie;
+    wynik.set(o.id, { ukryty, poziom, doKondygnacji: null });
+  }
+  return wynik;
+}
+
+/** Widok jednego obiektu (brak wpisu — bez zmian). */
+export const widokObiektu = (widoki: ReadonlyMap<string, WidokObiektu>, id: string): WidokObiektu =>
+  widoki.get(id) ?? BRAK_WIDOKU;

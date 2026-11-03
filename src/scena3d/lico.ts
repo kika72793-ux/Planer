@@ -28,7 +28,11 @@ export interface OpisLica {
   gora: (s: number) => number;
   /** Załamania profilu górnej krawędzi (s wewnątrz zakresu). */
   przelamania: readonly number[];
-  /** Otwory: posortowane, rozłączne, w całości w zakresie. */
+  /**
+   * Otwory w całości w zakresie, posortowane po początku. Dwa otwory nie nachodzą na siebie w rzucie
+   * i w pionie jednocześnie; leżące nad sobą (okna kolejnych kondygnacji) mają rozłączne przedziały
+   * wysokości.
+   */
   otwory: readonly OtworLica[];
   /**
    * Dodatkowe poziomy na pionowych krawędziach końców lica — wierzchołki, które sąsiednia
@@ -110,18 +114,29 @@ export class Lico {
       const s0 = this.s[i] as number;
       const s1 = this.s[i + 1] as number;
       const srodek = (s0 + s1) / 2;
-      const otwor = otwory.find((o) => srodek > o.a && srodek < o.b);
+      // Otwory różnych kondygnacji mogą leżeć nad sobą: w kolumnie bywa ich kilka (od dołu).
+      const wKolumnie = otwory
+        .filter((o) => srodek > o.a && srodek < o.b)
+        .sort((x, y) => x.dol - y.dol);
       const pas = (dol: number, gora: number | null) => {
         const lewy = this.lancuch(s0, dol, gora ?? this.gora(s0));
         const prawy = this.lancuch(s1, dol, gora ?? this.gora(s1));
         if (lewy.length > 0 && prawy.length > 0) szyj(b, czesc, lewy, prawy, kolor, normalna);
       };
-      if (!otwor) {
+      if (wKolumnie.length === 0) {
         pas(0, null);
         continue;
       }
-      if (otwor.dol > EPS) pas(0, otwor.dol);
-      if (Math.max(this.gora(s0), this.gora(s1)) - otwor.gora > EPS) pas(otwor.gora, null);
+      const pierwszy = wKolumnie[0] as OtworLica;
+      if (pierwszy.dol > EPS) pas(0, pierwszy.dol);
+      // Pasy między kolejnymi otworami (przegroda ponad oknem niższej kondygnacji).
+      for (let k = 1; k < wKolumnie.length; k++) {
+        const nizszy = wKolumnie[k - 1] as OtworLica;
+        const wyzszy = wKolumnie[k] as OtworLica;
+        if (wyzszy.dol - nizszy.gora > EPS) pas(nizszy.gora, wyzszy.dol);
+      }
+      const ostatni = wKolumnie[wKolumnie.length - 1] as OtworLica;
+      if (Math.max(this.gora(s0), this.gora(s1)) - ostatni.gora > EPS) pas(ostatni.gora, null);
     }
   }
 }

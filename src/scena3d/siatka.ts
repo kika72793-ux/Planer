@@ -37,6 +37,7 @@ export type NazwaCzesci =
   | 'pien'
   | 'korona'
   | 'samochod'
+  | 'stropy'
   | 'szczegoly';
 
 export interface CzescSiatki {

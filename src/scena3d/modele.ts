@@ -4,6 +4,7 @@ import { ukladDomu } from '@/projekt/sciany';
 import { dodajSciany } from './budynki';
 import { dodajDach } from './dachy';
 import { ARCHITEKTURA_BRAK, type ArchitekturaPoziomu } from './jakosc';
+import { dodajStropy, indeksPrzyciecia, przytnijDom, type OpcjeModelu } from './kondygnacje3d';
 import { dodajStudnie, dodajSzambo } from './instalacje';
 import { dodajNawierzchnie } from './nawierzchnie';
 import { dodajOgrodzenie } from './ogrodzenia';
@@ -27,16 +28,20 @@ function brakModelu(o: never): never {
  *
  * `architektura` (E9-10): szczegóły budynków (ramy, parapety, rynny, komin, cokół…) w części `szczegoly`;
  * domyślnie bez nich — siatka jak dotąd (poziom jakości 4, testy modeli).
+ *
+ * `opcje` (E13-01e, ADR-039): stropy domu (domyślnie tak), widok „Pokaż do kondygnacji” (dom bez dachu
+ * i wyższych kondygnacji, wierzch ścian na spodzie stropu wybranej) i poziom ściany działowej.
  */
 export function siatkaObiektu(
   o: Obiekt,
   srodek: Punkt,
   architektura: ArchitekturaPoziomu = ARCHITEKTURA_BRAK,
+  opcje: OpcjeModelu = {},
 ): SiatkaObiektu {
   if (o.type === 'fence' || o.type === 'partition') {
     const bld = new BudowniczySiatki(([x, y, h]) => punktNaScene([x, y], srodek, h));
     if (o.type === 'fence') dodajOgrodzenie(bld, o);
-    else dodajScianeDzialowa(bld, o);
+    else dodajScianeDzialowa(bld, o, opcje.poziom ?? 0);
     return bld.zbuduj();
   }
   const { naDzialke } = ukladDomu(o);
@@ -47,10 +52,17 @@ export function siatkaObiektu(
     case 'house':
     case 'garage':
     case 'outbuilding': {
-      const szyby = opcjeSzyb(o, architektura);
-      dodajSciany(bld, o, szyby);
-      dodajDach(bld, o, szyby?.kolor);
-      const liczby = dodajSzczegoly(bld, o, architektura);
+      // Dom przycięty do kondygnacji: ściany do jej wierzchu, bez dachu, komina i wyższych pięter.
+      const przyciecie = o.type === 'house' ? indeksPrzyciecia(o, opcje.doKondygnacji) : null;
+      const b = o.type === 'house' && przyciecie !== null ? przytnijDom(o, przyciecie) : o;
+      const szyby = opcjeSzyb(b, architektura);
+      dodajSciany(bld, b, szyby);
+      if (o.type === 'house' && opcje.stropy !== false) {
+        dodajStropy(bld, b as typeof o, przyciecie ?? undefined);
+      }
+      if (przyciecie === null) dodajDach(bld, b, szyby?.kolor);
+      const a = przyciecie === null ? architektura : { ...architektura, komin: false };
+      const liczby = dodajSzczegoly(bld, b, a);
       const siatka = bld.zbuduj();
       return Object.values(architektura).some(Boolean)
         ? { ...siatka, szczegoly: { ...liczby } }

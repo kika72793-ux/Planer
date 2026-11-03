@@ -54,6 +54,12 @@ export interface PoziomJakosci {
   roslinnosc: RoslinnoscPoziomu;
   /** Szczegóły architektury budynków (E9-10). */
   architektura: ArchitekturaPoziomu;
+  /**
+   * Kondygnacje domu w 3D (E13-01e, ADR-039): stropy i przełącznik „Pokaż do kondygnacji”. `false` —
+   * wyłącznik: scena rysuje dom jak przed etapem 13 (bez stropów, pełny widok); otwory i ściany działowe
+   * nadal leżą na poziomie swojej kondygnacji. Stropy nie dokładają wywołań rysowania (część siatki domu).
+   */
+  kondygnacje: boolean;
 }
 
 /**
@@ -153,6 +159,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       obrzeze: true,
     },
     architektura: ARCHITEKTURA_PELNA,
+    kondygnacje: true,
   },
   {
     dprMaks: 1.5,
@@ -178,6 +185,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       obrzeze: true,
     },
     architektura: ARCHITEKTURA_PELNA,
+    kondygnacje: true,
   },
   {
     dprMaks: 1.25,
@@ -203,6 +211,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       obrzeze: true,
     },
     architektura: ARCHITEKTURA_PELNA,
+    kondygnacje: true,
   },
   {
     dprMaks: 1,
@@ -228,6 +237,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       obrzeze: true,
     },
     architektura: ARCHITEKTURA_PELNA,
+    kondygnacje: true,
   },
   {
     dprMaks: 1,
@@ -253,6 +263,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
       obrzeze: false,
     },
     architektura: ARCHITEKTURA_BRAK,
+    kondygnacje: true,
   },
 ];
 

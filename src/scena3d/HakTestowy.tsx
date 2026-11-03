@@ -121,6 +121,11 @@ export interface HakScena {
   readonly rysowania: number;
   /** Położenie słońca w scenie (E9-02): azymut (° od północy) i wysokość (°). */
   readonly slonce: { readonly azymut: number; readonly wysokosc: number };
+  /**
+   * Kondygnacje w 3D (E13-01e): `pokazDo` — id kondygnacji z przełącznika „Pokaż do” (null — wszystkie),
+   * `siatki` — liczba narysowanych siatek obiektów (węzły z `userData.idObiektu`, bez instancji zieleni).
+   */
+  readonly kondygnacje: { readonly pokazDo: string | null; readonly siatki: number };
   /** Pomiar klatek spaceru, poziom jakości i instancje (ADR-025). */
   readonly wydajnosc: WydajnoscTestowa;
   /** Przełącznik jakości (E9-03b): wybrany tryb (`'auto'` albo poziom 0–4) i bieżący poziom. */
@@ -273,6 +278,7 @@ export function HakTestowy({
   slonce,
   prezentacja,
   fotorealizm,
+  pokazDo,
 }: {
   teren: readonly (readonly [number, number])[];
   srodek: Punkt;
@@ -289,6 +295,8 @@ export function HakTestowy({
   prezentacja: { stan: StanPrezentacji; ujecie: number | null; zdjecie: InfoZdjecia | null };
   /** Zdjęcie fotorealistyczne (E9-07). */
   fotorealizm: InfoFotorealizmu;
+  /** Kondygnacja z przełącznika „Pokaż do” (E13-01e). */
+  pokazDo: string | null;
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
@@ -310,6 +318,7 @@ export function HakTestowy({
     slonce,
     prezentacja,
     fotorealizm,
+    pokazDo,
   });
   const cienieWKlatce = useRef(false);
   useLayoutEffect(() => {
@@ -325,6 +334,7 @@ export function HakTestowy({
       slonce,
       prezentacja,
       fotorealizm,
+      pokazDo,
     };
   });
 
@@ -374,6 +384,19 @@ export function HakTestowy({
       },
       get roslinnosc() {
         return odczytajRoslinnosc(scena, dane.current.poziom);
+      },
+      get kondygnacje() {
+        let siatki = 0;
+        scena.traverse((o) => {
+          if (
+            typeof o.userData['idObiektu'] === 'string' &&
+            (o as Mesh).isMesh &&
+            !wInstancjach(o)
+          ) {
+            siatki++;
+          }
+        });
+        return { pokazDo: dane.current.pokazDo, siatki };
       },
       get szczegoly() {
         return odczytajSzczegoly(scena, dane.current.poziom);

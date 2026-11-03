@@ -1,7 +1,11 @@
 import { czyWolne, indeksPrzeszkod, przesunKolo, type IndeksPrzeszkod } from '@/geometria/kolizje';
 import type { Punkt } from '@/geometria/odcinki';
-import { obwiednia, orientacja, polozeniePunktu } from '@/geometria/wielokat';
+import { liniaWewnetrzna, obwiednia, orientacja, polozeniePunktu } from '@/geometria/wielokat';
+import { poziomKondygnacji } from '@/projekt/kondygnacje';
+import { obrysLokalny } from '@/projekt/obrys';
 import type { Projekt } from '@/projekt/schemat';
+import { ukladDomu } from '@/projekt/sciany';
+import type { Mm } from '@/wspolne/jednostki';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import { obrysyBudynkow, PROMIEN_PIESZEGO, przeszkodySpaceru, WYSOKOSC_OCZU } from './przeszkody';
 import { punktNaScene } from './uklad';
@@ -44,6 +48,12 @@ export interface StanPieszego {
   pozycja: Punkt;
   odchylenie: number;
   pochylenie: number;
+  /**
+   * Spacer na kondygnacji ponad parterem (E13-01e): poziom jej posadzki (mm nad terenem; oczy są
+   * `WYSOKOSC_OCZU` wyżej) i id kondygnacji. Brak — pieszy chodzi po terenie i parterze.
+   */
+  poziom?: Mm;
+  kondygnacja?: string;
 }
 
 /** Wejście z klawiatury, joysticka lub przycisków: osie w −1…1; `obrot` > 0 — w lewo (rośnie odchylenie). */
@@ -61,8 +71,10 @@ export const czyJestWejscie = (w: WejsciePieszego): boolean =>
   w.naprzod !== 0 || w.wbok !== 0 || w.obrot !== 0;
 
 /** Indeks przeszkód projektu (budowany raz na projekt). */
-export const indeksSpaceru = (projekt: Projekt): IndeksPrzeszkod =>
-  indeksPrzeszkod(przeszkodySpaceru(projekt));
+export const indeksSpaceru = (
+  projekt: Projekt,
+  doKondygnacji: string | null = null,
+): IndeksPrzeszkod => indeksPrzeszkod(przeszkodySpaceru(projekt, doKondygnacji));
 
 const ogranicz = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
 
@@ -86,7 +98,7 @@ export function krokPieszego(
     ruch[0] === 0 && ruch[1] === 0
       ? stan.pozycja
       : przesunKolo(indeks, stan.pozycja, ruch, PROMIEN_PIESZEGO);
-  return { pozycja, odchylenie, pochylenie: stan.pochylenie };
+  return { ...stan, pozycja, odchylenie };
 }
 
 /**
@@ -110,7 +122,7 @@ export function obrocWidok(
   czulosc: number,
 ): StanPieszego {
   return {
-    pozycja: stan.pozycja,
+    ...stan,
     odchylenie: stan.odchylenie - dx * czulosc,
     pochylenie: ogranicz(stan.pochylenie - dy * czulosc, -MAKS_POCHYLENIE, MAKS_POCHYLENIE),
   };
@@ -123,9 +135,10 @@ export interface KameraPieszego {
   cel: [number, number, number];
 }
 
-/** Kamera pieszego: oczy na wysokości `WYSOKOSC_OCZU`, cel 1 m przed nimi (metry przez `uklad`). */
+/** Kamera pieszego: oczy na wysokości `WYSOKOSC_OCZU` nad posadzką (`poziom`), cel 1 m przed nimi (metry przez `uklad`). */
 export function kameraPieszego(stan: StanPieszego, srodek: Punkt): KameraPieszego {
-  const pozycja = punktNaScene(stan.pozycja, srodek, WYSOKOSC_OCZU);
+  const oczy = (stan.poziom ?? 0) + WYSOKOSC_OCZU;
+  const pozycja = punktNaScene(stan.pozycja, srodek, oczy);
   // Cel liczony w mm w układzie działki, do sceny dopiero przez `punktNaScene`.
   const poziomo = Math.cos(stan.pochylenie) * ODLEGLOSC_CELU;
   const cel = punktNaScene(
@@ -134,7 +147,7 @@ export function kameraPieszego(stan: StanPieszego, srodek: Punkt): KameraPieszeg
       stan.pozycja[1] + Math.sin(stan.odchylenie) * poziomo,
     ],
     srodek,
-    WYSOKOSC_OCZU + Math.sin(stan.pochylenie) * ODLEGLOSC_CELU,
+    oczy + Math.sin(stan.pochylenie) * ODLEGLOSC_CELU,
   );
   return { pozycja, cel };
 }
@@ -157,14 +170,76 @@ function czyMiejsce(
   );
 }
 
+/** Dom i kondygnacja o danym id wraz z poziomem posadzki; null — nie ma takiej kondygnacji. */
+function kondygnacjaDomu(projekt: Projekt, id: string) {
+  for (const o of projekt.objects) {
+    if (o.type !== 'house') continue;
+    const f = o.floors.find((x) => x.id === id);
+    if (f) return { dom: o, f, poziom: poziomKondygnacji(o, id) ?? 0 };
+  }
+  return null;
+}
+
+/**
+ * Start na kondygnacji ponad parterem (E13-01e): wolny punkt wewnątrz obrysu wewnętrznego domu,
+ * najbliższy środkowi jego obwiedni (siatka 250 mm), patrzy wzdłuż osi x domu; null — kondygnacja
+ * jest parterem / piwnicą albo nieznana (wtedy start na terenie) lub w domu nie ma miejsca.
+ */
+function startNaKondygnacji(
+  projekt: Projekt,
+  indeks: IndeksPrzeszkod,
+  id: string | null,
+): StanPieszego | null {
+  const k = id === null ? null : kondygnacjaDomu(projekt, id);
+  if (!k || id === null || (k.f.kind !== 'upper' && k.f.kind !== 'attic')) return null;
+  const wewn = liniaWewnetrzna(obrysLokalny(k.dom), k.dom.wallThickness);
+  if (!wewn) return null;
+  const { naDzialke } = ukladDomu(k.dom);
+  const wielokat = wewn.map(naDzialke);
+  const { min, max } = obwiednia(wielokat);
+  const srodek: Punkt = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2];
+  let najblizszy: Punkt | null = null;
+  let odleglosc = Infinity;
+  for (let x = min[0]; x <= max[0]; x += PIERSCIEN) {
+    for (let y = min[1]; y <= max[1]; y += PIERSCIEN) {
+      const d = Math.hypot(x - srodek[0], y - srodek[1]);
+      if (
+        d < odleglosc &&
+        polozeniePunktu([x, y], wielokat) === 'wewnatrz' &&
+        czyWolne(indeks, [x, y], PROMIEN_PIESZEGO + ZAPAS_STARTU)
+      ) {
+        najblizszy = [x, y];
+        odleglosc = d;
+      }
+    }
+  }
+  if (!najblizszy) return null;
+  const zero = naDzialke([0, 0]);
+  const os = naDzialke([1, 0]);
+  return {
+    pozycja: najblizszy,
+    odchylenie: Math.atan2(os[1] - zero[1], os[0] - zero[0]),
+    pochylenie: 0,
+    poziom: k.poziom,
+    kondygnacja: id,
+  };
+}
+
 /**
  * Start pieszego (deterministyczny): bok drogi, a bez drogi bok o normalnej zewnętrznej
  * najbliższej lokalnemu −y (remis — mniejszy indeks); środek boku odsunięty o 1500 mm do
  * wnętrza, patrzy do wnętrza. Zajęty punkt → kolejni kandydaci: odsunięcia 1500, 3000, 6000,
  * 10 000 mm (pętla zewnętrzna) × położenia na boku t = 0,5; 0,4; 0,6; … (wewnętrzna); dalej
- * siatka 500 mm po obwiedni granicy — wolny punkt najbliższy środka boku.
+ * siatka 500 mm po obwiedni granicy — wolny punkt najbliższy środka boku. Z `doKondygnacji` będącą
+ * piętrem (E13-01e) pieszy zaczyna w domu na tej kondygnacji (`startNaKondygnacji`).
  */
-export function startPieszego(projekt: Projekt, indeks: IndeksPrzeszkod): Wynik<StanPieszego> {
+export function startPieszego(
+  projekt: Projekt,
+  indeks: IndeksPrzeszkod,
+  doKondygnacji: string | null = null,
+): Wynik<StanPieszego> {
+  const wDomu = startNaKondygnacji(projekt, indeks, doKondygnacji);
+  if (wDomu) return sukces(wDomu);
   const granica = projekt.site.boundary as readonly Punkt[];
   const obrysy = obrysyBudynkow(projekt);
   const znak = orientacja(granica) === 'zgodnie' ? -1 : 1;
@@ -227,6 +302,14 @@ export function wyprowadzZPrzeszkody(
   projekt: Projekt,
   indeks: IndeksPrzeszkod,
 ): Wynik<StanPieszego> {
+  if (stan.kondygnacja !== undefined) {
+    // Spacer na piętrze: kondygnacja zniknęła → start na terenie; poziom mógł się zmienić (wysokości).
+    const k = kondygnacjaDomu(projekt, stan.kondygnacja);
+    if (!k) return startPieszego(projekt, indeks);
+    const poprawiony = { ...stan, poziom: k.poziom };
+    if (czyMiejsce(projekt, indeks, poprawiony.pozycja, 0)) return sukces(poprawiony);
+    return startPieszego(projekt, indeks, stan.kondygnacja);
+  }
   // Pieszy już stojący w budynku (wszedł drzwiami) zostaje; wyprowadzamy tylko z przeszkód.
   if (czyMiejsce(projekt, indeks, stan.pozycja, 0)) return sukces(stan);
   const obrysy = obrysyBudynkow(projekt);

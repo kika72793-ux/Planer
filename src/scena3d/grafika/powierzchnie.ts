@@ -84,6 +84,7 @@ export const POWIERZCHNIA_KOLORU: Readonly<Record<NazwaKoloru, NazwaRodzaju>> = 
   komin: 'cegla',
   cokol: 'beton',
   lampa: 'lampa',
+  strop: 'beton',
 };
 
 /** Moc światła własnego rodzaju nocą (0 — nie świeci). */

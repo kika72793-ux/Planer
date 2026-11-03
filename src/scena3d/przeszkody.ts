@@ -1,13 +1,14 @@
 import type { Punkt } from '@/geometria/odcinki';
 import type { Przeszkoda } from '@/geometria/kolizje';
 import { boki } from '@/geometria/wielokat';
+import { kondygnacjaSciany, parterKondygnacji, poziomKondygnacji } from '@/projekt/kondygnacje';
 import { pienDrzewa, srodekObiektu, type Budynek } from '@/projekt/obiekty';
 import { obrysLokalny } from '@/projekt/obrys';
 import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { ukladDomu } from '@/projekt/sciany';
 import { kawalkiScianyDzialowej, pasSciany } from '@/projekt/scianyDzialowe';
 import type { Mm } from '@/wspolne/jednostki';
-import { GRUBOSC_SCIANY, scianyModelu, type ScianaModelu } from './budynki';
+import { gruboscScian, scianyModelu, type ScianaModelu } from './budynki';
 import { wysokoscNawierzchni } from './nawierzchnie';
 import {
   elementyOgrodzenia,
@@ -50,22 +51,64 @@ const wielokat = (punkty: readonly Punkt[]): Przeszkoda => ({
   punkty: bezPowtorzen(punkty),
 });
 
-/** Czy otwór przepuszcza pieszego: drzwi niskie i wysokie, szczelina szersza niż 2 r. */
-function czyPrzechodni(o: ScianaModelu['otwory'][number]): boolean {
+/**
+ * Kondygnacja, po której chodzi pieszy w domu (ADR-039): jej id, poziom posadzki (mm nad terenem)
+ * i czy to parter — tylko z parteru drzwi zewnętrzne wychodzą na teren, na wyższych ściany są pełne.
+ */
+export interface KondygnacjaPieszego {
+  id: string;
+  poziom: Mm;
+  parter: boolean;
+}
+
+type DomZKondygnacjami = Extract<Obiekt, { type: 'house' }>;
+
+/**
+ * Kondygnacje pieszego po id domu: wybrana (`doKondygnacji`, jeśli należy do domu) albo parter. Garaż
+ * i budynek gospodarczy nie mają kondygnacji (poziom 0, jak parter).
+ */
+export function kondygnacjePieszego(
+  obiekty: readonly Obiekt[],
+  doKondygnacji: string | null = null,
+): Map<string, KondygnacjaPieszego> {
+  const wynik = new Map<string, KondygnacjaPieszego>();
+  for (const o of obiekty) {
+    if (o.type !== 'house') continue;
+    const wybrana = o.floors.find((f) => f.id === doKondygnacji) ?? parterKondygnacji(o);
+    if (!wybrana) continue;
+    wynik.set(o.id, {
+      id: wybrana.id,
+      poziom: poziomKondygnacji(o, wybrana.id) ?? 0,
+      parter: wybrana.kind === 'ground',
+    });
+  }
+  return wynik;
+}
+
+/**
+ * Czy otwór przepuszcza pieszego: drzwi niskie i wysokie (względem posadzki jego kondygnacji),
+ * szczelina szersza niż 2 r. Poza parterem — nigdy (drzwi na piętrze prowadzą w powietrze).
+ */
+function czyPrzechodni(
+  o: ScianaModelu['otwory'][number],
+  k: KondygnacjaPieszego | undefined,
+): boolean {
+  const poziom = k?.poziom ?? 0;
   return (
+    (k?.parter ?? true) &&
     o.rodzaj === 'door' &&
-    o.dol <= PROG_STOPNIA &&
-    o.gora >= MIN_GORA_DRZWI &&
+    o.dol - poziom <= PROG_STOPNIA &&
+    o.gora - poziom >= MIN_GORA_DRZWI &&
     o.bi - o.ai > 2 * PROMIEN_PIESZEGO
   );
 }
 
 /** Ściany budynku: trapezy pocięte między otworami przechodnimi albo cały obrys (wąskie skrzydło). */
-function scianyBudynku(b: Budynek): Przeszkoda[] {
+function scianyBudynku(b: Budynek, k: KondygnacjaPieszego | undefined): Przeszkoda[] {
   const { naDzialke } = ukladDomu(b);
   const sciany = scianyModelu(b);
   if (!sciany) return [wielokat(obrysLokalny(b).map(naDzialke))];
-  const grubosc = GRUBOSC_SCIANY[b.type];
+  const grubosc = gruboscScian(b);
   const wynik: Przeszkoda[] = [];
   for (const s of sciany) {
     const zewn = (t: number): Punkt => [s.p[0] + s.u[0] * t, s.p[1] + s.u[1] * t];
@@ -80,7 +123,7 @@ function scianyBudynku(b: Budynek): Przeszkoda[] {
     };
     let s0 = 0;
     let t0 = s.sa;
-    for (const o of s.otwory.filter(czyPrzechodni)) {
+    for (const o of s.otwory.filter((x) => czyPrzechodni(x, k))) {
       kawalek(s0, o.a, t0, o.ai);
       s0 = o.b;
       t0 = o.bi;
@@ -104,12 +147,16 @@ function prostokatObiektu(o: Obiekt & { size: readonly [Mm, Mm] }): Punkt[] {
   ).map(naDzialke);
 }
 
-function przeszkodyObiektu(o: Obiekt): Przeszkoda[] {
+function przeszkodyObiektu(
+  o: Obiekt,
+  obiekty: readonly Obiekt[],
+  kondygnacje: ReadonlyMap<string, KondygnacjaPieszego>,
+): Przeszkoda[] {
   switch (o.type) {
     case 'house':
     case 'garage':
     case 'outbuilding':
-      return scianyBudynku(o);
+      return scianyBudynku(o, kondygnacje.get(o.id));
     case 'carport':
     case 'gazebo': {
       const { naDzialke } = ukladDomu(o);
@@ -148,6 +195,16 @@ function przeszkodyObiektu(o: Obiekt): Przeszkoda[] {
       // Ściana działowa (E8-01): kawałki od terenu; drzwi przechodnie, gdy szersze niż
       // pieszy (2 r) — węższe zamykamy jak ścianę. Nadproże (≥ MIN_GORA_DRZWI) nie blokuje.
       if (o.height <= PROG_STOPNIA) return [];
+      // Ściana innej kondygnacji niż ta, po której chodzi pieszy, nie blokuje (ściana „luźna” — zawsze).
+      const floor = kondygnacjaSciany(o, obiekty);
+      const wlasciciel =
+        floor === null
+          ? undefined
+          : obiekty.find(
+              (d): d is DomZKondygnacjami =>
+                d.type === 'house' && d.floors.some((f) => f.id === floor),
+            );
+      if (wlasciciel && kondygnacje.get(wlasciciel.id)?.id !== floor) return [];
       const wynik: Przeszkoda[] = [];
       for (const k of kawalkiScianyDzialowej(o)) {
         const waskie = k.szerokoscDrzwi <= 2 * PROMIEN_PIESZEGO;
@@ -175,15 +232,24 @@ function brakPrzeszkody(o: never): never {
 
 /**
  * Przeszkody spaceru w mm w układzie działki: obiekty (tabela w ADR-024) i boki granicy
- * jako odcinki — z działki nie da się wyjść. Projektu nie zmienia.
+ * jako odcinki — z działki nie da się wyjść. `doKondygnacji` (E13-01e) — kondygnacja, po której chodzi
+ * pieszy (id; null — parter): ściany działowe innych kondygnacji nie blokują, a z wyższej kondygnacji
+ * nie ma wyjścia drzwiami zewnętrznymi. Projektu nie zmienia.
  */
-export function przeszkodySpaceru(projekt: Projekt): Przeszkoda[] {
+export function przeszkodySpaceru(
+  projekt: Projekt,
+  doKondygnacji: string | null = null,
+): Przeszkoda[] {
+  const kondygnacje = kondygnacjePieszego(projekt.objects, doKondygnacji);
   const granica = boki(projekt.site.boundary as readonly Punkt[]).map(([a, b]): Przeszkoda => ({
     rodzaj: 'odcinek',
     a,
     b,
   }));
-  return [...projekt.objects.flatMap(przeszkodyObiektu), ...granica];
+  return [
+    ...projekt.objects.flatMap((o) => przeszkodyObiektu(o, projekt.objects, kondygnacje)),
+    ...granica,
+  ];
 }
 
 /** Obrysy budynków (dom, garaż, budynek gospodarczy) w mm w układzie działki — do wyboru startu. */

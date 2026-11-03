@@ -121,6 +121,14 @@ const plaskiDom = fc
       }),
       { maxLength: 3 },
     ),
+    // Losowe kondygnacje (E13-01e): okna kolejnych pięter leżą nad sobą, a stropy są osobnymi bryłami.
+    pietra: fc.array(
+      fc.record({
+        wysokosc: fc.integer({ min: 1800, max: 2600 }),
+        strop: fc.constantFrom(0, 20, 50, 250),
+      }),
+      { maxLength: 3 },
+    ),
   })
   .map((r) => {
     const walls = new Map<number, unknown[]>();
@@ -156,6 +164,7 @@ const plaskiDom = fc
         height: r.wysokosc,
         roof,
         walls: [...walls].map(([side, openings]) => ({ side, openings })),
+        pietra: r.pietra,
       }),
     );
   })
@@ -169,6 +178,7 @@ describe('własność: płaski dach, otwory przy narożnikach', () => {
         const bez = siatkaObiektu(dom, SRODEK);
         expect(bez.pozycje.every(Number.isFinite)).toBe(true);
         expect(krawedzieOtwarte(trojkaty(bez, 'sciany'))).toEqual([]);
+        expect(krawedzieOtwarte(trojkaty(bez, 'stropy'))).toEqual([]);
         const z = siatkaObiektu(dom, SRODEK, ARCHITEKTURA_PELNA);
         expect(z.pozycje.every(Number.isFinite)).toBe(true);
         expect(krawedzieOtwarte(trojkaty(z, 'sciany'))).toEqual([]);
