@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { WYGLAD } from '@/widok2d/obiekty2d';
+import { WYPELNIENIA_POKOI } from '@/widok2d/pomieszczenia2d';
 
 /**
  * Tokeny kolorów (E9-11a) czytane wprost z `src/app/style.css`: jasne z bloku `@theme`, ciemne
@@ -149,9 +150,12 @@ const KRYCIE_ZASLONY = 0.8;
 const NOC = '#000000';
 const NIEBO = '#ffffff';
 
-const ZRODLA_WIDOKU2D = ['obiekty2d.ts', 'Rzut.tsx', 'NakladkaZgodnosci.tsx'].map((n) =>
-  readFileSync(new URL(`../../../src/widok2d/${n}`, import.meta.url), 'utf8'),
-);
+const ZRODLA_WIDOKU2D = [
+  'obiekty2d.ts',
+  'Rzut.tsx',
+  'NakladkaZgodnosci.tsx',
+  'pomieszczenia2d.ts',
+].map((n) => readFileSync(new URL(`../../../src/widok2d/${n}`, import.meta.url), 'utf8'));
 
 /** Wypełnienia obiektów wg typu: nazwa tokenu z klasy `fill-<token>` (ogrodzenie ma `fill-none`). */
 const OBIEKTY = Object.entries(WYGLAD).map(([typ, w]) => ({
@@ -206,6 +210,16 @@ describe.each([
       expect(kontrast(kol('rzut-etykieta'), kol(wypelnienie as string))).toBeGreaterThanOrEqual(
         4.5,
       );
+    },
+  );
+
+  // E13-02c: pomieszczenia wypełnione wg funkcji — nazwa i metraż (rzut-etykieta) czytelne
+  // na każdym wypełnieniu, a ramka zaznaczonego pokoju widoczna (≥ 3 : 1, WCAG 1.4.11).
+  it.each(Object.values(WYPELNIENIA_POKOI).map((k) => k.replace(/^fill-/, '')))(
+    'pokój %s: etykieta ≥ 4,5 : 1, ramka zaznaczenia ≥ 3 : 1',
+    (token) => {
+      expect(kontrast(kol('rzut-etykieta'), kol(token))).toBeGreaterThanOrEqual(4.5);
+      expect(kontrast(kol('zaznaczenie'), kol(token))).toBeGreaterThanOrEqual(3);
     },
   );
 

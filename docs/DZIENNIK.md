@@ -18,7 +18,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 6–7                            | ⬜                                                                                                                                                                              |
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                  |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06 |
-| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · ⬜ reszta wg PLAN-V2                                                                           |
+| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c (rysunek ✅, panel ⬜) · ⬜ reszta wg PLAN-V2                                          |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                              |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -1995,3 +1995,14 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
   proces GPU; na prawdziwym GPU 1–3 s), limit testu 90 → 420 s jak siostrzane testy; nowa asercja
   „panel znika ≤ 5 s po Anuluj” i adnotacja `longtask`. Testy `:67`/`:185` czekają na zgłoszenie zwolnienia.
 - Pełne: weryfikuj 2395, e2e 644 zielonych, 0 niestabilnych.
+
+## 2026-11-03 — E13-02c (część rysunkowa) Pomieszczenia w 2D
+
+- `pomieszczenia2d.ts`, `pokojeWidoku.ts` (leniwy kawałek 102 kB z Clipperem — ładowany dopiero, gdy
+  projekt ma ścianę działową lub nazwane pomieszczenie; `index` 313,75 kB). Pokoje pod ścianami/otworami,
+  etykieta „nazwa + m²” (sam metraż, gdy pokój mały), zaznaczanie kliknięciem → stan `pokojZaznaczony`
+  w `App.tsx` (do panelu). 13 tokenów `--color-rzut-pokoj-*` z testem kontrastu w obu motywach.
+- E2e `pomieszczenia-2d.spec.ts` (wzorce `pomieszczenia-*`). Podział domu ścianą z palety pominięty
+  (domyślna ściana 4 m nie dzieli wzorca) — do sprawdzenia w panelu/E13-05.
+- Pełne e2e 653 zielonych, 1 niestabilny: `scena3d-zielen:181` (telefon, „ta sama klatka”) — przeszedł
+  w powtórce; obserwować (drugi raz na tym pliku pod obciążeniem).

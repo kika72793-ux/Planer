@@ -19,6 +19,7 @@ import {
 } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
 import { danePrzelacznika } from '@/widok2d/kondygnacje2d';
+import type { KluczPokoju } from '@/widok2d/pomieszczenia2d';
 import { kondygnacjaDomu, naAktywnejKondygnacji } from '@/widok2d/kondygnacje2d';
 import { PrzelacznikKondygnacji } from '@/widok2d/PrzelacznikKondygnacji';
 import { Widok3D, przedladujScene3D } from './Widok3D';
@@ -279,6 +280,10 @@ export function App({
       ? zaznaczenie.ids.flatMap((id) => projekt.objects.filter((o) => o.id === id))
       : [];
   const zaznaczony = zaznaczone.at(-1) ?? null;
+  /** Zaznaczony pokój rzutu (E13-02c): stan widoku; ważny, póki zaznaczony jest jego dom. */
+  const [pokojZaznaczony, ustawPokoj] = useState<KluczPokoju | null>(null);
+  const pokoj =
+    pokojZaznaczony && pokojZaznaczony.domId === zaznaczony?.id ? pokojZaznaczony : null;
   /** Przełącznik kondygnacji (E13-01c): tylko gdy jakiś dom ma więcej niż jedną kondygnację. */
   const przelacznik = danePrzelacznika(projekt.objects, zaznaczony?.id ?? null, aktywnaKondygnacja);
   const kondygnacja = przelacznik?.aktywna ?? null;
@@ -616,6 +621,7 @@ export function App({
             kluczDopasowania={numerWczytania}
             rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
             kondygnacja={kondygnacja}
+            pomieszczenia={rysowanie ? null : { projekt, zaznaczony: pokoj, naWybor: ustawPokoj }}
             obiekty={projekt.objects}
             zaznaczony={rysowanie ? null : (zaznaczony?.id ?? null)}
             zaznaczoneDodatkowo={rysowanie ? [] : zaznaczone.slice(0, -1).map((o) => o.id)}

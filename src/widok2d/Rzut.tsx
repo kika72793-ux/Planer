@@ -37,10 +37,23 @@ import {
   type ObiektProstokatny,
   type TypObiektu,
 } from '@/projekt/obiekty';
-import type { Obiekt, Operacja, WymiarReczny } from '@/projekt/schemat';
+import type { Obiekt, Operacja, Projekt, WymiarReczny } from '@/projekt/schemat';
+import {
+  maPodzialPomieszczen,
+  pokojPodPunktem,
+  tenSamPokoj,
+  type KluczPokoju,
+  type PokojWidoku,
+} from './pomieszczenia2d';
 import { kondygnacjaDomu, obiektyKondygnacji, podkladKondygnacji } from './kondygnacje2d';
 import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
-import { formatujKat, formatujM, formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
+import {
+  formatujKat,
+  formatujM,
+  formatujMDokladnie,
+  formatujPole,
+  parsujDlugosc,
+} from '@/wspolne/jednostki';
 import {
   dlugosciOdcinkow,
   obiektPodPunktem,
@@ -84,6 +97,15 @@ export interface WlasciwosciRzutu {
   rysowanie?: TrybRysowania;
   /** Obiekty na działce (E2-04) i zaznaczony obiekt. */
   obiekty?: readonly Obiekt[];
+  /**
+   * Pomieszczenia aktywnej kondygnacji (E13-02c): `projekt` do wyliczenia, zaznaczony pokój
+   * i wywołanie po kliknięciu pokoju (null — kliknięcie poza pokojem).
+   */
+  pomieszczenia?: {
+    projekt: Projekt;
+    zaznaczony: KluczPokoju | null;
+    naWybor: (pokoj: KluczPokoju | null) => void;
+  } | null;
   /** Aktywna kondygnacja (id; stan widoku, E13-01c) — null: bez filtrowania. */
   kondygnacja?: string | null;
   zaznaczony?: string | null;
@@ -165,6 +187,8 @@ function zmierz(
   const ocena = oceniaj(obiekty);
   return [ocena, performance.now() - t0];
 }
+
+const BRAK_POKOI: readonly PokojWidoku[] = [];
 
 /** Rysunki obiektów w pamięci — liczone raz na obiekt (obiekty są niezmienne). */
 const pamiecRysunkow = new WeakMap<Obiekt, Map<string, RysunekObiektu>>();
@@ -433,6 +457,8 @@ function Obiekty({
   rozmiar,
   kondygnacja,
   podkladNizej,
+  pokoje,
+  zaznaczonyPokoj,
 }: {
   obiekty: readonly Obiekt[];
   zaznaczony: string | null;
@@ -441,6 +467,8 @@ function Obiekty({
   rozmiar: Rozmiar;
   kondygnacja: string | null;
   podkladNizej: readonly Obiekt[];
+  pokoje: readonly PokojWidoku[];
+  zaznaczonyPokoj: KluczPokoju | null;
 }) {
   const widok = prostokatWidoku(rozmiar);
   const naEkran = (p: Punkt) => swiatNaEkran(kamera, rozmiar, p);
@@ -495,8 +523,12 @@ function Obiekty({
         const szerEkranu = maPolozenie(o)
           ? (r.miejsceEtykiety ?? Math.min(...o.size)) * kamera.skala
           : 0;
+        const pokojeDomu = pokoje.filter((k) => k.domId === o.id);
+        // Dom z pomieszczeniami: napisy niosą pokoje, nazwa „dom” zasłaniałaby pierwszy z nich.
         const pokazEtykiete =
-          szerEkranu > r.etykieta.length * 6 + 8 && czyWProstokacie(etykieta, widok);
+          pokojeDomu.length === 0 &&
+          szerEkranu > r.etykieta.length * 6 + 8 &&
+          czyWProstokacie(etykieta, widok);
         const symbol = r.symbol ? naEkran(r.symbol.srodek) : null;
         const promienSymbolu = Math.max(4, Math.min(14, szerEkranu / 4));
         return (
@@ -526,6 +558,57 @@ function Obiekty({
                 strokeLinejoin="round"
                 data-testid="obrys-obiektu"
               />
+            )}
+            {pokojeDomu.length > 0 && (
+              <g data-testid="pomieszczenia">
+                {pokojeDomu.map((k) => {
+                  const zaznaczony = tenSamPokoj(zaznaczonyPokoj, k);
+                  const srodek = naEkran(k.srodek);
+                  const szer = k.srednica * kamera.skala;
+                  const dwaWiersze = szer > k.nazwa.length * 6 + 8 && szer > 36;
+                  const pole = formatujPole(k.poleMm2);
+                  return (
+                    <g
+                      key={k.klucz}
+                      data-testid="pokoj"
+                      data-klucz={k.klucz}
+                      data-zaznaczony={zaznaczony || undefined}
+                    >
+                      <title>{`${k.nazwa}, ${pole}`}</title>
+                      <path
+                        d={[k.wielokat, ...k.otwory]
+                          .map((w) => sciezka(w, kamera, rozmiar))
+                          .join(' ')}
+                        fillRule="evenodd"
+                        className={`${k.wypelnienie} ${zaznaczony ? 'stroke-zaznaczenie' : 'stroke-none'}`}
+                        strokeWidth={zaznaczony ? 3 : 0}
+                        strokeLinejoin="round"
+                      />
+                      {(dwaWiersze || szer > pole.length * 6 + 8) &&
+                        czyWProstokacie(srodek, widok) && (
+                          <text
+                            x={srodek[0]}
+                            y={srodek[1]}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            strokeWidth={3}
+                            className={`${OBWODKA} fill-rzut-etykieta text-[11px]`}
+                            data-testid="etykieta-pokoju"
+                          >
+                            {dwaWiersze && (
+                              <tspan x={srodek[0]} dy="-0.6em">
+                                {k.nazwa}
+                              </tspan>
+                            )}
+                            <tspan x={srodek[0]} dy={dwaWiersze ? '1.2em' : 0}>
+                              {pole}
+                            </tspan>
+                          </text>
+                        )}
+                    </g>
+                  );
+                })}
+              </g>
             )}
             {r.polacie.map((p, i) => (
               <path
@@ -983,6 +1066,7 @@ export function Rzut({
   rysowanie,
   obiekty: wszystkieObiekty = [],
   kondygnacja = null,
+  pomieszczenia = null,
   zaznaczony = null,
   zaznaczoneDodatkowo = [],
   naZaznacz,
@@ -1009,6 +1093,24 @@ export function Rzut({
     () => obiektyKondygnacji(wszystkieObiekty, kondygnacja),
     [wszystkieObiekty, kondygnacja],
   );
+  const projektPokoi = pomieszczenia?.projekt;
+  const [wyliczonePokoje, ustawPokoje] = useState<readonly PokojWidoku[]>([]);
+  const pokoje = projektPokoi && maPodzialPomieszczen(projektPokoi) ? wyliczonePokoje : BRAK_POKOI;
+  // Wyliczanie pomieszczeń (Clipper) doczytuje się leniwie — poza JS startowym.
+  useEffect(() => {
+    if (!projektPokoi || !maPodzialPomieszczen(projektPokoi)) return;
+    let zywy = true;
+    void import('./pokojeWidoku')
+      .then((m) => {
+        if (zywy) ustawPokoje(m.pokojeWidoku(projektPokoi, kondygnacja));
+      })
+      .catch(() => {
+        // Pomieszczenia to nakładka — brak kawałka (offline) nie psuje rzutu.
+      });
+    return () => {
+      zywy = false;
+    };
+  }, [projektPokoi, kondygnacja]);
   const podkladNizej = useMemo(
     () => podkladKondygnacji(wszystkieObiekty, kondygnacja),
     [wszystkieObiekty, kondygnacja],
@@ -1409,11 +1511,18 @@ export function Rzut({
       return;
     }
     if (rysowanie) rysowanie.naKlik(swiat, e.shiftKey);
-    else if (g?.rodzaj !== 'obrot')
-      naZaznacz?.(
-        obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala),
-        e.shiftKey,
-      );
+    else if (g?.rodzaj !== 'obrot') {
+      const id = obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala);
+      if (pomieszczenia) {
+        // Pokój zaznacza się tylko, gdy trafiono w jego dom (ściana działowa czy drzewo wygrywa).
+        const pokoj = pokojPodPunktem(
+          pokoje.filter((k) => k.domId === id),
+          swiat,
+        );
+        pomieszczenia.naWybor(pokoj);
+      }
+      naZaznacz?.(id, e.shiftKey);
+    }
   };
 
   const naWyjscie = () => rysowanie?.naKursor(null, false);
@@ -1567,6 +1676,8 @@ export function Rzut({
             rozmiar={rozmiar}
             kondygnacja={kondygnacja}
             podkladNizej={podkladNizej}
+            pokoje={pokoje}
+            zaznaczonyPokoj={pomieszczenia?.zaznaczony ?? null}
           />
           <WymiaryReczne wymiary={wymiaryReczne} kamera={kamera} rozmiar={rozmiar} />
           {dodawanieWymiaru && pierwszyPunktWymiaru && (

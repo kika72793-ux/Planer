@@ -130,6 +130,19 @@
   --color-rzut-ogrodzenie-obrys: #064e3b;
   --color-rzut-dzialowa: #a8a29e;
   --color-rzut-dzialowa-obrys: #292524;
+  --color-rzut-pokoj-salon: #fde68a;
+  --color-rzut-pokoj-sypialnia: #bfdbfe;
+  --color-rzut-pokoj-kuchnia: #fecaca;
+  --color-rzut-pokoj-lazienka: #a5f3fc;
+  --color-rzut-pokoj-wc: #c7d2fe;
+  --color-rzut-pokoj-przedpokoj: #e7e5e4;
+  --color-rzut-pokoj-korytarz: #d6d3d1;
+  --color-rzut-pokoj-gospodarcze: #d9f99d;
+  --color-rzut-pokoj-skladzik: #e9d5ff;
+  --color-rzut-pokoj-biuro: #fbcfe8;
+  --color-rzut-pokoj-garaz: #cbd5e1;
+  --color-rzut-pokoj-inne: #f5f5f4;
+  --color-rzut-pokoj-brak: #fff7ed;
 
   /* Promienie i cienie. */
   --radius-przycisk: 0.375rem;
@@ -221,6 +234,19 @@
     --color-rzut-ogrodzenie-obrys: #6ee7b7;
     --color-rzut-dzialowa: #57534e;
     --color-rzut-dzialowa-obrys: #d6d3d1;
+    --color-rzut-pokoj-salon: #713f12;
+    --color-rzut-pokoj-sypialnia: #1e3a8a;
+    --color-rzut-pokoj-kuchnia: #7f1d1d;
+    --color-rzut-pokoj-lazienka: #164e63;
+    --color-rzut-pokoj-wc: #312e81;
+    --color-rzut-pokoj-przedpokoj: #44403c;
+    --color-rzut-pokoj-korytarz: #292524;
+    --color-rzut-pokoj-gospodarcze: #365314;
+    --color-rzut-pokoj-skladzik: #581c87;
+    --color-rzut-pokoj-biuro: #831843;
+    --color-rzut-pokoj-garaz: #334155;
+    --color-rzut-pokoj-inne: #3f3f46;
+    --color-rzut-pokoj-brak: #431407;
   }
 }
 
@@ -301,6 +327,19 @@
   --color-rzut-ogrodzenie-obrys: #6ee7b7;
   --color-rzut-dzialowa: #57534e;
   --color-rzut-dzialowa-obrys: #d6d3d1;
+  --color-rzut-pokoj-salon: #713f12;
+  --color-rzut-pokoj-sypialnia: #1e3a8a;
+  --color-rzut-pokoj-kuchnia: #7f1d1d;
+  --color-rzut-pokoj-lazienka: #164e63;
+  --color-rzut-pokoj-wc: #312e81;
+  --color-rzut-pokoj-przedpokoj: #44403c;
+  --color-rzut-pokoj-korytarz: #292524;
+  --color-rzut-pokoj-gospodarcze: #365314;
+  --color-rzut-pokoj-skladzik: #581c87;
+  --color-rzut-pokoj-biuro: #831843;
+  --color-rzut-pokoj-garaz: #334155;
+  --color-rzut-pokoj-inne: #3f3f46;
+  --color-rzut-pokoj-brak: #431407;
 }
 
 html,
