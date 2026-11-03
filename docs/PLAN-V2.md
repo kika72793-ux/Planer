@@ -142,16 +142,135 @@ domen w środowisku i proxy po stronie serwera (CORS).
 
 ## Etap 13 — Kondygnacje i pomieszczenia (agenci: `inzynier-geometrii`, `inzynier-wnetrz`)
 
+Decyzje: **ADR-039** (schemat 13 jednym podbiciem, poziomy wyliczane, pomieszczenia pochodne
+z nadpisaniami po punkcie `at`, schody w kondygnacji, 2h+s jako ergonomia — nie przepis).
+Bramka etapu 9 zamknięta z pozycjami 🟡 (dziennik 2026-11-03).
+
+Kolejność: **E13-01a → E13-01b → E13-02a → E13-02b → E13-01c → E13-01d → E13-02c → E13-03a →
+E13-03b → E13-03c → E13-01e → E13-03d → E13-04a → E13-04b → E13-04c → E13-02d → E13-05.**
+Równolegle wolno tylko zadania na rozłącznych katalogach i bez zależności (np. E13-02b ‖ E13-01c
+po E13-02a; E13-04a ‖ E13-03c). E13-02e — po decyzji właściciela.
+
+Warunki wstępne (prowadzący, przed E13-02a): warstwa `wnetrza` w `eslint.config.js`, alias
+`@dane` → `dane/` (vite, vitest, tsconfig), `dane/wnetrza/` na liście `inzynier-wnetrz`.
+
 - **E13-01 Kondygnacje** — parter, piętro, poddasze, piwnica; wysokości, strop; przełączanie
   piętra w 2D, przekrój w 3D. Schemat + migracja (dom bez kondygnacji = parter).
+  - **E13-01a Schemat 13 i migracja** (`inzynier-geometrii`; zależy od: —) — wszystkie pola
+    ADR-039 (`wallThickness`, `floors` z `rooms`/`stairs`, `opening.floor`/`hinge`/`swing`,
+    `partition.floor`, `door.hinge`/`swing`) z walidacją (unikalne id kondygnacji w projekcie,
+    jedna `ground`, kolejność rodzajów, schody nie na najwyższej, `split` < `risers`, otwór ≤
+    `height` domu z poziomem, nachodzenie per kondygnacja, `partition.floor` istnieje); migracja
+    12 → 13 z historią; wzorzec `stary-format-v12-dzialowe`. _Gotowe, gdy:_ wzorzec v12 migruje
+    do ręcznie przeliczonego `.oczekiwane.json`; wszystkie wzorce przechodzą schemat 13; dom po
+    migracji daje w 2D i 3D identyczny wynik (zrzuty e2e bez zmian); test właściwości: dowolny
+    poprawny projekt v12 → poprawny v13; pokrycie `schemat.ts`, `migracje.ts` bez spadku.
+  - **E13-01b Operacje i poziomy** (`inzynier-geometrii`; zależy od: 01a) — `setFloor`,
+    `removeFloor` (kaskada), `setPartitionFloor`, `setStairs`, `removeStairs`, `setRoom`,
+    `removeRoom`, zmiany `setOpening`/`setDoor`/`setAttributes`; `src/projekt/kondygnacje.ts`
+    (`poziomKondygnacji`, `kondygnacjaSciany`, `zgodnoscWysokosci`); schowek z nowymi id
+    kondygnacji; `setOutline` przenosi otwory z zachowaniem `floor`. _Gotowe, gdy:_ każda
+    operacja ma test wykonania, odrzucenia i cofnięcia; poziomy wzorca 3-kondygnacyjnego
+    (piwnica, parter, piętro) zgodne z ręcznym wyliczeniem co do mm; `removeFloor` + cofnij
+    przywraca projekt identyczny (`toEqual`); wklejenie domu nie tworzy powtórzonych id.
+  - **E13-01c Przełącznik kondygnacji w 2D** (`inzynier-widoku-2d`; zależy od: 01b) — aktywna
+    kondygnacja w stanie widoku, filtr otworów / ścian działowych / schodów, kondygnacja niżej jako
+    blady podkład, nowe elementy na aktywnej. _Gotowe, gdy:_ e2e (desktop + telefon): dodaj piętro
+    → przełącz → narysuj ścianę działową → na parterze jej nie widać, po przełączeniu wraca;
+    okno dodane na piętrze ma `floor` piętra (odczyt projektu w teście).
+  - **E13-01d Panel kondygnacji** (`inzynier-interfejsu`; zależy od: 01b) — lista kondygnacji domu:
+    dodaj (parter/piętro/poddasze/piwnica), nazwa, wysokość w świetle, strop, usuń z potwierdzeniem
+    (liczba usuwanych elementów); dodanie piętra = `batch` z `setHeight`; ostrzeżenie zgodności
+    wysokości z przyciskiem poprawki; stała `KONDYGNACJE_WLACZONE`. _Gotowe, gdy:_ e2e: dom
+    parterowy → piętrowy jednym „Dodaj piętro”, jedno „cofnij” przywraca stan; ostrzeżenie pojawia
+    się i znika po poprawce; panel osiągalny klawiaturą (role i etykiety).
+  - **E13-01e Kondygnacje w 3D** (`inzynier-3d`; zależy od: 01b, 02a) — stropy (obrys
+    wewnętrzny, grubość `slab`), ściany działowe i otwory na poziomie, „Pokaż do kondygnacji”
+    (przebudowa ścian zewnętrznych, ukrycie dachu i wyższych), spacer na wybranej kondygnacji;
+    `wallThickness` zamiast `GRUBOSC_SCIANY.house`; pole `kondygnacje` w `jakosc.ts`.
+    _Gotowe, gdy:_ obwiednia stropu piętra na wzorcu zgodna ±1 mm z poziomem z `kondygnacje.ts`;
+    e2e: „Pokaż do: Parter” ukrywa piętro i dach (licznik siatek w haku `__scena`); wywołania
+    rysowania w budżecie (test); zrzut wzorca parterowego bez zmian.
 - **E13-02 Pomieszczenia** — automatyczne wykrywanie pokoi ze ścian zewnętrznych i działowych,
   nazwy, metraż (powierzchnia użytkowa wg normy — do weryfikacji), funkcja pokoju.
+  - **E13-02a Geometria wspólna** (`inzynier-geometrii`; zależy od: 01b) — w `src/geometria`:
+    offset wielokąta do wnętrza i różnica wielokątów (Clipper, mm całkowite), przeniesienie
+    `liniaWewnetrzna` ze sceny, przekształcenie działka ↔ układ lokalny domu z zaokrągleniem.
+    _Gotowe, gdy:_ testy właściwości (fast-check): pole różnicy ≤ pole wejścia, wynik w mm
+    całkowitych, obrys „L” i obrócony o 45° bez szczelin; scena 3D po przeniesieniu bez zmian.
+  - **E13-02b Wykrywanie pomieszczeń** (`inzynier-wnetrz`; zależy od: 02a) —
+    `src/wnetrza/pomieszczenia.ts`: `pomieszczeniaKondygnacji(projekt, domId, floorId)` → lista
+    `{ klucz, wielokat, otwory, poleMm2, nadpisanie?, nazwa }` + osierocone nadpisania; pamięć
+    podręczna per (dom, kondygnacja, wersja projektu). _Gotowe, gdy:_ 4 wzorce z metrażem
+    policzonym ręcznie (prostokąt bez ścian; prostokąt z 3 pokojami; „L” z korytarzem; ściana
+    pod kątem i pokój w pokoju) zgodne co do mm²; przesunięcie ściany o 100 mm zachowuje nazwy;
+    nadpisanie w ścianie → osierocone; 50 ścian działowych < 50 ms (test czasu).
+  - **E13-02c Pomieszczenia w 2D i panel** (`inzynier-widoku-2d` rysunek, `inzynier-interfejsu`
+    panel; zależy od: 02b, 01c) — wypełnienie wg funkcji, etykieta „nazwa + m²”, zaznaczanie,
+    panel: nazwa, funkcja, lista osieroconych (przypnij / usuń), tabela metraży kondygnacji
+    z „powierzchnia użytkowa — orientacyjnie, PN-ISO 9836 do weryfikacji”. _Gotowe, gdy:_ e2e:
+    podział domu ścianą → dwa pokoje z metrażem z wzorca; nazwa nadana w panelu przetrwa
+    przesunięcie ściany; cofnij usuwa nadpisanie; kontrast etykiet AA w obu motywach.
+  - **E13-02d Rzut kondygnacji w PDF** (`inzynier-widoku-2d`; zależy od: 02c, 03c) — strona na
+    kondygnację (aktywna albo wszystkie), pomieszczenia, schody, tabela metraży z dopiskiem
+    o normie. _Gotowe, gdy:_ PDF wzorca piętrowego ma 2 strony rzutów w skali (test jak E5-01:
+    odcinek 10 m = wymiar w punktach ±0,5 pt); tabela = wynik `pomieszczeniaKondygnacji`.
+  - **E13-02e Intensywność z kondygnacjami** (`inzynier-regul`; zależy od: 01b + **decyzja
+    właściciela**) — powierzchnia całkowita = suma rzutów kondygnacji nadziemnych zamiast
+    „× 1”; uproszczenie i „do weryfikacji” w komunikacie. _Gotowe, gdy:_ wzorzec piętrowy daje
+    2 × rzut; wzorce parterowe bez zmian wyniku.
 - **E13-03 Stolarka i schody** — drzwi wewnętrzne z kierunkiem otwierania, okna na piętrze,
   schody (proste, L, zabiegowe) z kontrolą wymiarów stopni (wzór 2h+s).
+  - **E13-03a Kierunek otwierania drzwi** (`inzynier-widoku-2d` rysunek, `inzynier-interfejsu`
+    panel; zależy od: 01b) — łuk skrzydła w 2D dla drzwi działowych i zewnętrznych, przełączniki
+    „zawiasy lewa/prawa”, „do środka/na zewnątrz”. _Gotowe, gdy:_ e2e: zmiana kierunku zmienia
+    łuk (odczyt geometrii z haka testowego) i jest jedną operacją; drzwi bez `hinge` rysowane jak
+    dotąd (zrzut bez zmian).
+  - **E13-03b Geometria i ergonomia schodów** (`inzynier-wnetrz`; zależy od: 01b) —
+    `src/wnetrza/schody.ts`: rzut stopni (proste, L ze spocznikiem, zabiegowe), linia ruchu,
+    otwór w stropie, h i s; `dane/wnetrza/ergonomia-schodow.json` (2h+s 600–650 mm, „ergonomia —
+    nie przepis”, źródło); ostrzeżenia: 2h+s poza zakresem, schody poza wnętrzem domu, otwór
+    w stropie koliduje ze ścianą działową wyżej. _Gotowe, gdy:_ dla 3 wzorców (proste 16 ×
+    175/280, L 8+8, zabiegowe) liczba i wymiary stopni zgodne z ręcznym rysunkiem ±1 mm; test
+    graniczny 2h+s (599/600/650/651 po przeliczeniu całkowitym); komunikat nie zawiera słowa
+    „przepis” bez „nie”.
+  - **E13-03c Schody w 2D i panel** (`inzynier-widoku-2d`, `inzynier-interfejsu`; zależy od: 03b,
+    01c) — wstawianie z palety na aktywnej kondygnacji, przesuwanie/obrót, panel (rodzaj, szerokość,
+    podniesienia, stopień, zakręt), wskazówka 2h+s z etykietą „wskazówka ergonomiczna — nie
+    przepis”, otwór na kondygnacji wyżej. _Gotowe, gdy:_ e2e: schody proste na parterze → na
+    piętrze widoczny otwór; zmiana liczby podniesień przełącza wskazówkę; jedno „cofnij” na zmianę.
+  - **E13-03d Schody i stolarka w 3D** (`inzynier-3d`; zależy od: 03b, 01e) — bryła stopni,
+    spocznik, otwór w stropie, skrzydła drzwi wg `hinge`/`swing` (otwarte 90°, przechodnie w
+    spacerze), schody jako przeszkoda. _Gotowe, gdy:_ obwiednia schodów wzorca ±1 mm; otwór
+    stropu = rzut schodów; e2e spaceru: drzwi przechodnie, schody blokują; budżet wywołań.
 - **E13-04 Podłogi, sufity, ściany** — wykończenie per pomieszczenie (materiał, kolor) widoczne
   w 3D i liczone w przedmiarze (etap 17).
+  - **E13-04a Katalog wykończeń** (`inzynier-wnetrz`; zależy od: 02b) —
+    `dane/wnetrza/wykonczenia.json` (id, nazwa, powierzchnia `floor`/`wall`/`ceiling`, rodzaj PBR
+    z E9-01, kolor domyślny) ze schematem Zod; ~15 pozycji (panele, deska, płytki, wylewka, farba,
+    tynk, płyta g-k…). _Gotowe, gdy:_ test schematu danych; każdy rodzaj PBR istnieje w scenie;
+    brak nazw producentów.
+  - **E13-04b Powierzchnie do przedmiaru** (`inzynier-wnetrz`; zależy od: 02b, 03b) —
+    `src/wnetrza/powierzchnie.ts`: per pomieszczenie posadzka, sufit (mm², bez otworu schodów),
+    ściany (obwód × wysokość w świetle − otwory) z materiałem. _Gotowe, gdy:_ wzorzec piętrowy
+    zgodny z ręcznym przedmiarem co do mm²; wynik w liczbach całkowitych.
+  - **E13-04c Wykończenia w panelu i w 3D** (`inzynier-interfejsu` panel, `grafik-3d` materiały;
+    zależy od: 04a, 04b, 01e) — wybór materiału i koloru posadzki/ścian/sufitu w panelu
+    pomieszczenia (`setRoom`), posadzki i sufity per pokój, okładzina ścian od wnętrza, wyłącznik
+    w `jakosc.ts`. _Gotowe, gdy:_ e2e: zmiana koloru podłogi widoczna w 3D (próbka piksela) jedną
+    operacją; nieznany materiał → wygląd domyślny z ostrzeżeniem; budżet wywołań i JS startowy bez
+    zmian.
+- **E13-05 Test akceptacyjny etapu** (`tester`; zależy od: wszystkie powyżej) — wzorzec
+  `dom-pietrowy-pokoje-schody` (parter 4 pokoje, piętro 4 pokoje, schody L) z ręcznym
+  `.oczekiwane.json` (metraże, poziomy, stopnie, przedmiar), e2e na desktopie i telefonie.
   _Gotowe (etap), gdy:_ dom dwukondygnacyjny z pokojami i schodami w 2D/3D, metraże zgodne
-  z ręcznym wyliczeniem na wzorcach.
+  z ręcznym wyliczeniem na wzorcach; pełne `weryfikuj` + `e2e` zielone; recenzja etapu.
+
+Ryzyka etapu: szczeliny Clippera przy ścianach pod kątem; migracja historii (wzór `z6na7`);
+spacer między kondygnacjami poza etapem; poddasze bez redukcji pod skosami do czasu weryfikacji
+PN-ISO 9836. Decyzje właściciela: intensywność z kondygnacjami (E13-02e); czy ±0,00 parteru ma
+być nad terenem już teraz (dziś = teren, zmiana z NMT w E11-02); kto i kiedy weryfikuje PN-ISO 9836
+(norma płatna — nie mamy tekstu).
 
 ## Etap 14 — Kreator domu i gotowce (agenci: `inzynier-wnetrz`, `projektant-ux`)
 

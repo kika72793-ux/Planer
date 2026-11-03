@@ -1827,3 +1827,172 @@ Po recenzji E5-03: precache z `cache: 'reload'` (bez starego `index.html` z cach
   bez efektów; zmiana w jednym commicie na zadanie → `git revert`.
 - **Ryzyka:** API TSL młode (zmiany między wersjami three) — wersja three przypięta, aktualizacje osobnym zadaniem;
   e2e na SwiftShader testuje tylko backend WebGL2 — WebGPU sprawdza właściciel na swoim sprzęcie.
+
+## ADR-039 Kondygnacje, pomieszczenia, schody i wykończenia (etap 13)
+
+**Data:** 2026-11-03 · **Status:** przyjęta (plan; implementacja E13-01…E13-05). Uzupełnia ADR-005,
+ADR-006, ADR-018, ADR-020, ADR-022, E8-01 (ściana działowa).
+
+### Jedna zmiana schematu na cały etap — wersja 13
+
+Wszystkie pola etapu (kondygnacje, przypisanie do kondygnacji, schody, nadpisania pomieszczeń,
+kierunek drzwi, grubość ścian zewnętrznych) wchodzą **jednym** podbiciem `schemaVersion` 12 → 13
+w E13-01a. Kolejne zadania etapu dodają tylko logikę, nie pola. Powód: każda wersja to migracja na
+zawsze (ADR-006) i wzorzec; trzy migracje w jednym etapie to trzy razy więcej ryzyka.
+
+### Model danych (v13)
+
+- **Dom (`house`)** — tylko dom; garaż i budynek gospodarczy bez zmian (jedna kondygnacja domyślna,
+  bez pola).
+  - `wallThickness` — grubość ścian zewnętrznych [mm], 100…1000, całkowita. Dotąd stała sceny
+    (`GRUBOSC_SCIANY.house` = 400, ADR-022); teraz potrzebna do metrażu, więc trafia do danych.
+    Ściana nadal leży **do wnętrza** od obrysu (wymiary 2D i reguły bez zmian). Atrybut
+    `setAttributes.wallThickness` (tylko dom).
+  - `floors: Kondygnacja[]` (min 1, maks 6), **kolejność w tablicy = kolejność pionowa od dołu**.
+    `Kondygnacja = { id, name, kind, height, slab, rooms, stairs }`:
+    - `id` — `IdSchemat`, **unikalny w całym projekcie** (ściany działowe odwołują się do kondygnacji
+      bez wskazania domu); `name` — 1…40 znaków (np. „Parter”, „Piętro”);
+    - `kind` — `basement` | `ground` | `upper` | `attic`; dokładnie jedna `ground`; rangi rosną
+      w tablicy (piwnice, parter, piętra, najwyżej jedno poddasze — ostatnie);
+    - `height` — wysokość **w świetle** (posadzka → spód stropu) [mm], 1800…6000;
+    - `slab` — grubość stropu **nad** kondygnacją (z warstwami podłogi wyższej) [mm], 0…1000.
+  - **Poziom kondygnacji nie jest zapisywany** — wyliczany (`poziomKondygnacji`, `src/projekt/kondygnacje.ts`):
+    parter = 0 (±0,00); wyżej: poprzedni poziom + `height` + `slab`; piwnica: następny poziom −
+    (`height` + `slab` piwnicy). Brak zapisu = brak niespójnych stanów (nachodzące piętra, dziury).
+    **±0,00 = teren** jak dotąd (`sill`, `height` domu liczone od terenu); posadowienie nad terenem
+    przyjdzie z NMT (E11-02) jako osobne pole domu — nie zmienia poziomów względnych.
+  - `height` domu **zachowuje znaczenie** (wysokość ścian zewnętrznych nad terenem, ADR-022) — reguły
+    wysokości i dach bez zmian semantyki. Niezgodność sumy kondygnacji nadziemnych (bez poddasza)
+    z `height` to **ostrzeżenie** z szybką poprawką (`setHeight`), nie błąd schematu. Dodanie piętra
+    w interfejsie = `batch` (`setFloor` + `setHeight`) — jedno „cofnij”.
+- **Otwory w ścianach zewnętrznych** — nowe obowiązkowe `floor` (id kondygnacji domu). `sill` liczony
+  **od posadzki kondygnacji** (dla parteru = od terenu, jak dotąd). Walidacja: poziom + `sill` +
+  `height` ≤ `height` domu (okna poddasza — tylko okna dachowe, jak dotąd; okna w szczycie poza
+  etapem). Nachodzenie sprawdzane w parze (ściana, kondygnacja). Garaż / budynek gospodarczy: otwory
+  bez `floor`. Opcjonalne `hinge` (`start` | `end` — zawiasy przy początku/końcu otworu wzdłuż ściany)
+  i `swing` (`in` | `out`) dla drzwi.
+- **Ściana działowa (`partition`)** — nowe opcjonalne `floor` (id kondygnacji). Brak = kondygnacja
+  `ground` domu, w którego obrysie leży pierwszy punkt (funkcja pochodna `kondygnacjaSciany`); poza
+  domem — ściana „luźna” (np. w garażu), rysowana zawsze. Drzwi (`DrzwiSchemat`) dostają opcjonalne
+  `hinge` (`start` | `end` wzdłuż łamanej) i `swing` (`left` | `right` względem kierunku łamanej);
+  brak = przerwa bez skrzydła (jak dotąd).
+- **Schody** — element kondygnacji (`floors[].stairs[]`), w układzie lokalnym domu (jak otwory i okna
+  dachowe — poruszają się z domem): `{ id, pos, rot, kind: 'straight' | 'l' | 'winder', width, risers,
+going, turn?, split? }`; `pos` = narożnik startu biegu (pierwsze podniesienie), `width` 600…2000,
+  `risers` (liczba podniesień) 2…30, `going` (szerokość stopnia s na linii ruchu) 150…400,
+  `turn` (`left` | `right`) i `split` (podniesienia przed zakrętem, 1…`risers`−1) obowiązkowe dla `l`
+  i `winder`. Schody prowadzą z tej kondygnacji na **następną** — na najwyższej to błąd schematu.
+  Wysokość podniesienia h = (`height` + `slab`) / `risers` — pochodna, niecałkowita, nie zapisywana.
+  `l` = spocznik kwadratowy `width`×`width`; `winder` = stopnie zabiegowe w narożu (liczone w `risers`).
+  Otwór w stropie = rzut schodów (pochodny), bez osobnego pola.
+- **Pomieszczenia — dane pochodne.** Wielokąty pomieszczeń **nie są zapisywane**; wylicza je
+  `src/wnetrza/pomieszczenia.ts` z obrysu domu przesuniętego do wnętrza o `wallThickness` minus pasy
+  ścian działowych danej kondygnacji (**drzwi traktowane jak ściana** — dzielą pomieszczenia), Clipper
+  na liczbach całkowitych (mm, układ lokalny domu). Spójna składowa = pomieszczenie (z otworami, gdy
+  pomieszczenie w pomieszczeniu); szczeliny poniżej stałej technicznej `MIN_POLE_POMIESZCZENIA`
+  (nie przepis) pomijane.
+- **Nadpisania użytkownika** — `floors[].rooms[]`:
+  `{ id, at, name?, use?, floorFinish?, wallFinish?, ceilingFinish? }`. **Stabilny klucz = `id`,
+  wiązanie z geometrią = punkt `at`** (lokalny układ domu): nadpisanie należy do pomieszczenia, które
+  zawiera `at`. Przesuwanie ścian nie gubi nazw, póki punkt zostaje w pokoju. Dwa punkty w jednym
+  pokoju → wygrywa pierwszy w tablicy, drugi „osierocony”; punkt w ścianie / poza pokojami → „osierocony”.
+  Osierocone są listowane w panelu z akcją „przypnij do pokoju” (`setRoom` z nowym `at`) albo „usuń”.
+  Odrzucone: klucz z hasza wielokąta / środka ciężkości (zmienia się przy każdej edycji ściany);
+  zapis wielokątów (dwa źródła prawdy). `use`: `living` | `bedroom` | `kitchen` | `bathroom` | `wc` |
+  `hall` | `corridor` | `utility` | `storage` | `office` | `garage` | `other`.
+  `*Finish = { material: Id, color?: '#rrggbb' }` — `material` z katalogu `dane/wnetrza/wykonczenia.json`;
+  nieznany materiał = wygląd domyślny + ostrzeżenie (plik projektu nie zależy od wersji katalogu).
+  Nazwa pomieszczenia bez nadpisania: z funkcji albo „Pomieszczenie N” (kolejność: od największego
+  pola) — pochodna, nie zapisywana.
+
+### Operacje nowe i zmienione (v13)
+
+| Operacja              | Pola                                                             | Uwagi                                                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setFloor`            | `objectId`, `floor` (Kondygnacja bez `rooms`/`stairs`), `index?` | dodaje albo zastępuje po `id`; przy zastąpieniu `rooms` i `stairs` zostają, przy dodaniu puste; `index` tylko przy dodaniu (brak = miejsce wg `kind`) |
+| `removeFloor`         | `objectId`, `floorId`                                            | kaskadowo usuwa otwory z `floor`, schody i nadpisania kondygnacji oraz ściany działowe z tym `floor`; ostatniej / jedynej `ground` nie usuwa          |
+| `setPartitionFloor`   | `id`, `floor: Id \| null`                                        | przypisanie ściany działowej (null = reguła domyślna)                                                                                                 |
+| `setStairs`           | `objectId`, `floorId`, `stairs`                                  | dodaje albo zastępuje (to samo `id`, także przeniesienie między kondygnacjami)                                                                        |
+| `removeStairs`        | `objectId`, `stairsId`                                           |                                                                                                                                                       |
+| `setRoom`             | `objectId`, `floorId`, `room`                                    | nadpisanie pomieszczenia — dodaje albo zastępuje po `id`                                                                                              |
+| `removeRoom`          | `objectId`, `roomId`                                             | powrót do nazwy automatycznej                                                                                                                         |
+| `setOpening` (zm.)    | `opening.floor` obowiązkowe dla domu                             | `opening.hinge`, `opening.swing` opcjonalne                                                                                                           |
+| `setDoor` (zm.)       | `door.hinge?`, `door.swing?`                                     |                                                                                                                                                       |
+| `setAttributes` (zm.) | `wallThickness` (dom)                                            |                                                                                                                                                       |
+
+Identyfikatory otworów, schodów i nadpisań — wspólna przestrzeń nazw w obrębie domu (jak otwory
+i okna dachowe, ADR-013). Schowek (wklejanie domu) nadaje nowe `id` kondygnacjom i nie kopiuje
+`floor` ścian działowych na nieistniejące kondygnacje (ADR-019).
+
+### Migracja 12 → 13 (zamrożona, bez importu geometrii)
+
+- Każdy `house`: `wallThickness: 400`, `floors: [{ id: '<id domu>-parter', name: 'Parter',
+kind: 'ground', height: <height domu>, slab: 0, rooms: [], stairs: [] }]` (wynik w 3D i 2D
+  identyczny jak w v12); każdy otwór w ścianach domu: `floor: '<id domu>-parter'`. Gdy
+  `<id>-parter` koliduje z istniejącym id, dopisujemy `-2`, `-3`… (deterministycznie).
+- Ściany działowe: **bez `floor`** (reguła domyślna przypisuje je do parteru domu, w którym leżą) —
+  migracja nie liczy geometrii, więc nie zgadnie domu przy kilku domach.
+- Historia: `addObject` z domem, `setOpening` na domu i to samo w `batch` dostają te same pola
+  (wzór z `z6na7`); `setOpening` na garażu bez zmian (migracja zna typy z `objects`; obiekt
+  usunięty w historii → `floor` z identyfikatora `<objectId>-parter`).
+- Wzorzec starego formatu: `tests/wzorcowe/stary-format-v12-dzialowe.planer.json` (dom w „L” z
+  oknami i drzwiami, dwie ściany działowe z drzwiami, garaż z otworem, historia z `addObject`,
+  `setOpening`, `batch`) + `.oczekiwane.json` przeliczony ręcznie. Pełne wzorce podbite do 13
+  świadomie (wpis w dzienniku).
+
+### Powierzchnie i przepisy
+
+- **Powierzchnia pomieszczenia** = pole wielokąta netto (wewnętrzny obrys, bez ścian działowych),
+  mm² (całkowite, w dół), w interfejsie m² z 2 miejscami. **Powierzchnia użytkowa** = suma
+  pomieszczeń kondygnacji — opisana „orientacyjnie; zasady liczenia wg PN-ISO 9836 — do
+  weryfikacji”. Redukcje pod skosami (strefy wysokości) i wyłączenia funkcji (np. garaż, kotłownia)
+  **nie są wpisane w kod**: plik danych `dane/wnetrza/powierzchnia-uzytkowa.json` (źródło, data,
+  `zweryfikowane: false`, pusta lista stref) — do uzupełnienia po sprawdzeniu normy przez człowieka;
+  do tego czasu poddasze liczone bez redukcji z ostrzeżeniem.
+- **Schody 2h+s** — podpowiedź **ergonomiczna, nie przepis** (reguła Blondela). Zestaw WT jest pusty,
+  więc nie powołujemy się na WT. Dane w `dane/wnetrza/ergonomia-schodow.json`
+  (`{ rodzaj: 'ergonomia', wzor: '2h+s', min: 600, max: 650, zrodlo, opis }`, mm), w interfejsie
+  etykieta „wskazówka ergonomiczna — nie przepis”. Sprawdzenie w liczbach całkowitych:
+  `min·n ≤ 2·H + s·n ≤ max·n` (H = `height` + `slab`, n = `risers`). Wymagania WT dla schodów
+  (wysokość stopnia, szerokość biegu, spoczniki) — pozycja na liście `doUzupelnienia` zestawu WT dla
+  `straznik-przepisow`; po weryfikacji jako reguły z podstawą w `reguly/`, obok podpowiedzi.
+- **Reguły:** wysokość budynku bez zmian (`height` domu + dach). Intensywność zabudowy (`wskazniki.ts`,
+  dziś „× 1 kondygnacja”) — zmiana na sumę kondygnacji nadziemnych **tylko po decyzji właściciela /
+  `straznik-przepisow`** (definicja „powierzchni całkowitej” — do weryfikacji); do tego czasu bez zmian.
+
+### Warstwy i pliki
+
+- Nowa warstwa czysta **`wnetrza`** (`src/wnetrza/`, właściciel `inzynier-wnetrz`): importuje
+  `wspolne`, `geometria`, `projekt`; importowana przez `ui`, `widok2d`, `scena3d`, `app`.
+  Wpis w `eslint.config.js` (`WARSTWY`, `CZYSTE`) i alias `@dane` → `dane/` (vite, vitest, tsconfig)
+  — zmiana konfiguracji dla prowadzącego w E13-02a.
+- `src/projekt/kondygnacje.ts` (poziomy, kondygnacja ściany, zgodność wysokości) — `inzynier-geometrii`.
+- `liniaWewnetrzna` przenoszona ze `scena3d/budynki.ts` do `geometria` (offset Clipper), stała
+  `GRUBOSC_SCIANY.house` zastąpiona przez `wallThickness`.
+
+### Widoki
+
+- **2D:** aktywna kondygnacja to stan widoku (nie projektu; zapamiętana jak widok, ADR-026),
+  domyślnie parter. Przełącznik kondygnacji na pasku (przy więcej niż jednej). Rysowane: obrys domu,
+  otwory, ściany działowe, schody i pomieszczenia **aktywnej** kondygnacji; kondygnacja niżej jako
+  blady podkład (wyłączalny). Nowa ściana działowa / otwór / schody dostają `floor` aktywnej. Drzwi:
+  łuk otwierania. Schody: stopnie, linia ruchu ze strzałką „góra”; na kondygnacji wyższej — otwór
+  w stropie. Pomieszczenia: wypełnienie wg funkcji, etykieta „nazwa + m²”, zaznaczalne.
+- **3D:** stropy (płyta = wewnętrzny obrys minus otwory schodów, grubość `slab`), ściany działowe
+  i otwory na poziomie kondygnacji, schody (bryła stopni), posadzki i sufity z wykończeniem.
+  „Pokaż do kondygnacji” — wyższe kondygnacje i dach ukryte, ściany zewnętrzne **przebudowane**
+  do wysokości wierzchu wybranej (bez płaszczyzn przycinania — niepewne w rendererze węzłowym,
+  ADR-038). Spacer na wybranej kondygnacji (z = poziom), bez wchodzenia po schodach (schody są
+  przeszkodą) — chodzenie po schodach później (etap 15). Wyłącznik: pole `kondygnacje` w
+  `src/scena3d/jakosc.ts`.
+- **PDF (ADR-034):** strona na kondygnację (rzut aktywnej albo „wszystkie”), z etykietami
+  pomieszczeń i tabelą metraży z dopiskiem o normie.
+
+### Wycofanie i ryzyka
+
+- Kod: commit na zadanie → `git revert`; interfejs kondygnacji za stałą `KONDYGNACJE_WLACZONE`
+  (wyłączona = tylko parter, dane v13 zostają). Schemat 13 jest nieodwracalny w danych (ADR-006) —
+  stary wzorzec + migawka przed migracją (już jest).
+- Ryzyka: Clipper i ściany działowe pod kątem (zaokrąglenia do mm → szczeliny — stała techniczna
+  i testy właściwości); duże pliki przy wielu kondygnacjach (limit 6); niezgodność `height` domu z
+  kondygnacjami (ostrzeżenie zamiast błędu); spacer między piętrami poza etapem.
