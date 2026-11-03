@@ -104,6 +104,9 @@ export function trapezyScian(b: Budynek): TrapezSciany[] | null {
 
 export interface OtworSciany extends OtworPrzelotowy {
   rodzaj: 'window' | 'door';
+  /** Drzwi ze skrzydłem (ADR-039): zawiasy przy początku / końcu otworu i kierunek otwierania (E13-03d). */
+  hinge?: 'start' | 'end';
+  swing?: 'in' | 'out';
 }
 
 /** Otwór, który model 3D rysuje jako przelotowy, z numerem boku obrysu (ADR-024). */
@@ -185,7 +188,18 @@ function otworyBoku(
       continue;
     }
     koniecNaKondygnacji.set(o.floor, koniecOtworu);
-    otwory.push({ a, b: koniecOtworu, ai, bi, dol, gora, rodzaj: o.kind });
+    otwory.push({
+      a,
+      b: koniecOtworu,
+      ai,
+      bi,
+      dol,
+      gora,
+      rodzaj: o.kind,
+      ...(o.kind === 'door' && o.hinge !== undefined && o.swing !== undefined
+        ? { hinge: o.hinge, swing: o.swing }
+        : {}),
+    });
   }
   return otwory;
 }

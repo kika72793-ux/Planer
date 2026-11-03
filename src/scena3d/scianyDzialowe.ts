@@ -2,6 +2,7 @@ import type { ObiektTypu } from '@/projekt/obiekty';
 import { kawalkiScianyDzialowej, pasSciany } from '@/projekt/scianyDzialowe';
 import type { Mm } from '@/wspolne/jednostki';
 import { KOLORY_LINIOWE } from './materialy';
+import { dodajSkrzydlaDzialowej } from './skrzydla';
 import { pudelko, wieko, type BudowniczySiatki } from './siatka';
 
 /**
@@ -27,4 +28,5 @@ export function dodajScianeDzialowa(
     pudelko(bld, 'sciany', kolor, rogi, poziom + k.z0, poziom + k.z1, { gora: true });
     if (k.nadproze) wieko(bld, 'sciany', kolor, rogi, poziom + k.z0, false);
   }
+  dodajSkrzydlaDzialowej(bld, o, poziom);
 }

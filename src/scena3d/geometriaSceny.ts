@@ -21,10 +21,11 @@ export function geometriaZSiatki(siatka: SiatkaObiektu): BufferGeometry {
   g.computeVertexNormals();
   g.computeBoundingBox();
   g.computeBoundingSphere();
-  if (siatka.szczegoly) {
-    // Szczegóły architektury (E9-10) wystają poza rzut i ponad pokrycie: pełna obwiednia geometrii
-    // służy do obcinania i trafień, a obwiednia obiektu (hak testowy, ADR-023) liczy się bez nich.
-    g.userData['szczegoly'] = siatka.szczegoly;
+  // Szczegóły architektury (E9-10) i skrzydła drzwi (E13-03d) wystają poza rzut i ponad pokrycie: pełna
+  // obwiednia geometrii służy do obcinania i trafień, a obwiednia obiektu (hak testowy, ADR-023) liczy
+  // się bez nich.
+  if (siatka.szczegoly || siatka.czesci.some((c) => c.nazwa === 'skrzydla')) {
+    if (siatka.szczegoly) g.userData['szczegoly'] = siatka.szczegoly;
     g.userData['obwiednia'] = obwiedniaBryly(siatka);
   }
   return g;

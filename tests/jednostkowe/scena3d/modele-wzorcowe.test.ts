@@ -8,7 +8,7 @@ import { bledyDachu, obrysOkapu, wysokoscCalkowita, zakresWysokosciDachu } from 
 import type { Budynek } from '@/projekt/obiekty';
 import { ObiektSchemat } from '@/projekt/schemat';
 import { siatkaObiektu } from '@/scena3d/modele';
-import { obwiedniaSiatki } from '@/scena3d/siatka';
+import { obwiedniaBryly, obwiedniaSiatki } from '@/scena3d/siatka';
 import { punktNaScene, srodekSceny } from '@/scena3d/uklad';
 import { wczytajTekst } from '@/zapis/plik';
 import { dom13, krawedzieOtwarte, trojkaty } from './pomocnicze-modele';
@@ -119,6 +119,17 @@ const pietro = fc.record({
   strop: fc.integer({ min: 0, max: 400 }),
 });
 
+const schodyLosowe = fc.record({
+  kind: fc.constantFrom('straight', 'l', 'winder'),
+  width: fc.integer({ min: 600, max: 1200 }),
+  risers: fc.integer({ min: 3, max: 16 }),
+  going: fc.integer({ min: 200, max: 350 }),
+  turn: fc.constantFrom('left', 'right'),
+  podzial: fc.integer({ min: 0, max: 100 }),
+  pos: fc.tuple(fc.integer({ min: 0, max: 8000 }), fc.integer({ min: 0, max: 8000 })),
+  rot: fc.integer({ min: 0, max: 35999 }),
+});
+
 const losowyDom = fc
   .record({
     szerokosc: fc.integer({ min: 4000, max: 20000 }),
@@ -135,6 +146,8 @@ const losowyDom = fc
     otwory: fc.array(otwor, { maxLength: 4 }),
     // Losowe kondygnacje (E13-01e): pusta lista = dawny dom parterowy; inaczej parter + 0–2 piętra.
     pietra: fc.array(pietro, { maxLength: 3 }),
+    schody: fc.array(schodyLosowe, { maxLength: 2 }),
+    skrzydla: fc.boolean(),
   })
   .map((r) => {
     const { szerokosc: w, glebokosc: d } = r;
@@ -176,6 +189,8 @@ const losowyDom = fc
       roof,
       walls: [...walls].map(([side, openings]) => ({ side, openings })),
       pietra: r.pietra,
+      schody: r.schody,
+      skrzydla: r.skrzydla,
     };
   });
 
@@ -196,6 +211,11 @@ describe('generator domów (E13-01e)', () => {
     }[];
     expect(domy.filter((d) => d.floors.length > 1).length).toBeGreaterThan(30);
     expect(domy.filter((d) => d.floors.length > 2).length).toBeGreaterThan(5);
+    // Parter z losowymi schodami (E13-03d).
+    const zeSchodami = domy.filter(
+      (d) => ((d.floors[0] as { stairs: unknown[] }).stairs ?? []).length > 0,
+    );
+    expect(zeSchodami.length).toBeGreaterThan(10);
   });
 });
 
@@ -203,9 +223,16 @@ describe('własność: obwiednia 3D losowego domu = wymiary 2D', () => {
   it('rzut = obrys okapu / 1000, pion = [min(0, okap), wysokość całkowita] / 1000', () => {
     fc.assert(
       fc.property(poprawnyDom, (dom) => {
-        const s = siatkaObiektu(dom, SRODEK);
+        // Losowe schody mogą wystawać poza dom (to ostrzeżenie, nie błąd): obwiednię 2D ma bryła domu.
+        const wDomu = dom as Extract<Budynek, { type: 'house' }>;
+        const bezSchodow = {
+          ...wDomu,
+          floors: wDomu.floors.map((f) => ({ ...f, stairs: [] })),
+        } as unknown as Budynek;
+        const s = siatkaObiektu(bezSchodow, SRODEK);
         if (!s) throw new Error('brak siatki');
-        const { min, max } = obwiedniaSiatki(s);
+        // Skrzydła otwarte na zewnątrz wystają poza rzut — obwiednia bryły ich nie liczy.
+        const { min, max } = obwiedniaBryly(s);
         const okap = obrysOkapu(dom);
         const { min: a, max: b } = obwiednia(okap);
         const dol = Math.min(0, zakresWysokosciDachu(dom).okap);
@@ -235,6 +262,9 @@ describe('własność: obwiednia 3D losowego domu = wymiary 2D', () => {
         expect(krawedzieOtwarte(trojkaty(s, 'sciany'))).toEqual([]);
         // Stropy domów wielokondygnacyjnych to osobne, zamknięte bryły wewnątrz ścian.
         expect(krawedzieOtwarte(trojkaty(s, 'stropy'))).toEqual([]);
+        // Schody (pełne stopnie) i skrzydła drzwi to osobne zamknięte bryły (E13-03d).
+        expect(krawedzieOtwarte(trojkaty(s, 'schody'))).toEqual([]);
+        expect(krawedzieOtwarte(trojkaty(s, 'skrzydla'))).toEqual([]);
       }),
       { numRuns: 300 },
     );

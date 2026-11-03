@@ -8,6 +8,7 @@ import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { ukladDomu } from '@/projekt/sciany';
 import { kawalkiScianyDzialowej, pasSciany } from '@/projekt/scianyDzialowe';
 import type { Mm } from '@/wspolne/jednostki';
+import { geometriaSchodow } from '@/wnetrza/schody';
 import { gruboscScian, scianyModelu, type ScianaModelu } from './budynki';
 import { wysokoscNawierzchni } from './nawierzchnie';
 import {
@@ -133,6 +134,25 @@ function scianyBudynku(b: Budynek, k: KondygnacjaPieszego | undefined): Przeszko
   return wynik;
 }
 
+/**
+ * Schody jako przeszkody (E13-03d): rzut schodów kondygnacji pieszego (stopnie wznoszą się ponad jego
+ * głowę) i kondygnacji niżej (ich wylot, otwór w stropie — nie wolno wpaść w dziurę). Chodzenie po schodach
+ * jest poza etapem, więc blokują całym rzutem.
+ */
+function schodyJakoPrzeszkody(
+  dom: DomZKondygnacjami,
+  k: KondygnacjaPieszego | undefined,
+): Przeszkoda[] {
+  const i = dom.floors.findIndex((f) => f.id === k?.id);
+  if (i < 0) return [];
+  const { naDzialke } = ukladDomu(dom);
+  return [dom.floors[i], dom.floors[i - 1]].flatMap((f) =>
+    (f?.stairs ?? []).map((s) =>
+      wielokat(geometriaSchodow(s, f ? f.height + f.slab : 0).otwor.map(naDzialke)),
+    ),
+  );
+}
+
 /** Prostokąt lokalny obiektu [0, w] × [0, d] w układzie działki. */
 function prostokatObiektu(o: Obiekt & { size: readonly [Mm, Mm] }): Punkt[] {
   const { naDzialke } = ukladDomu(o as Pick<Budynek, 'pos' | 'rot'>);
@@ -154,6 +174,10 @@ function przeszkodyObiektu(
 ): Przeszkoda[] {
   switch (o.type) {
     case 'house':
+      return [
+        ...scianyBudynku(o, kondygnacje.get(o.id)),
+        ...schodyJakoPrzeszkody(o, kondygnacje.get(o.id)),
+      ];
     case 'garage':
     case 'outbuilding':
       return scianyBudynku(o, kondygnacje.get(o.id));

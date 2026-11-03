@@ -129,6 +129,21 @@ const plaskiDom = fc
       }),
       { maxLength: 3 },
     ),
+    // Schody i skrzydła drzwi (E13-03d).
+    schody: fc.array(
+      fc.record({
+        kind: fc.constantFrom('straight', 'l', 'winder'),
+        width: fc.integer({ min: 600, max: 1200 }),
+        risers: fc.integer({ min: 3, max: 16 }),
+        going: fc.integer({ min: 200, max: 350 }),
+        turn: fc.constantFrom('left', 'right'),
+        podzial: fc.integer({ min: 0, max: 100 }),
+        pos: fc.tuple(fc.integer({ min: 0, max: 8000 }), fc.integer({ min: 0, max: 8000 })),
+        rot: fc.integer({ min: 0, max: 35999 }),
+      }),
+      { maxLength: 2 },
+    ),
+    skrzydla: fc.boolean(),
   })
   .map((r) => {
     const walls = new Map<number, unknown[]>();
@@ -165,6 +180,8 @@ const plaskiDom = fc
         roof,
         walls: [...walls].map(([side, openings]) => ({ side, openings })),
         pietra: r.pietra,
+        schody: r.schody,
+        skrzydla: r.skrzydla,
       }),
     );
   })
@@ -179,6 +196,8 @@ describe('własność: płaski dach, otwory przy narożnikach', () => {
         expect(bez.pozycje.every(Number.isFinite)).toBe(true);
         expect(krawedzieOtwarte(trojkaty(bez, 'sciany'))).toEqual([]);
         expect(krawedzieOtwarte(trojkaty(bez, 'stropy'))).toEqual([]);
+        expect(krawedzieOtwarte(trojkaty(bez, 'schody'))).toEqual([]);
+        expect(krawedzieOtwarte(trojkaty(bez, 'skrzydla'))).toEqual([]);
         const z = siatkaObiektu(dom, SRODEK, ARCHITEKTURA_PELNA);
         expect(z.pozycje.every(Number.isFinite)).toBe(true);
         expect(krawedzieOtwarte(trojkaty(z, 'sciany'))).toEqual([]);

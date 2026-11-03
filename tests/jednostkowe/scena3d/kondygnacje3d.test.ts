@@ -261,7 +261,9 @@ describe('spacer na kondygnacji', () => {
     const naParterze = przeszkodySpaceru(projekt, null);
     const naPietrze = przeszkodySpaceru(projekt, PIETRO);
     // Na piętrze: ściana działowa (kawałki) jest przeszkodą, na parterze — nie.
-    const wielokaty = (p: typeof naParterze) => p.filter((x) => x.rodzaj === 'wielokat').length;
+    const wielokaty = (p: typeof naParterze) =>
+      p.filter((x) => x.rodzaj === 'wielokat' && x.punkty.every((q) => q[0] > 9939 && q[0] < 10061))
+        .length;
     expect(wielokaty(naPietrze)).toBeGreaterThan(wielokaty(naParterze));
     // Drzwi parteru przepuszczają pieszego na parterze, na piętrze ściana 0 jest ciągła.
     const sciana0 = (p: typeof naParterze) =>

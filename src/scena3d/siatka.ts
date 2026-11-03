@@ -38,6 +38,8 @@ export type NazwaCzesci =
   | 'korona'
   | 'samochod'
   | 'stropy'
+  | 'schody'
+  | 'skrzydla'
   | 'szczegoly';
 
 export interface CzescSiatki {
@@ -193,7 +195,7 @@ export function obwiedniaSiatki(siatka: SiatkaObiektu, czesc?: NazwaCzesci): Obw
 export function obwiedniaBryly(siatka: SiatkaObiektu): ObwiedniaSiatki {
   const reszta: SiatkaObiektu = {
     ...siatka,
-    czesci: siatka.czesci.filter((c) => c.nazwa !== 'szczegoly'),
+    czesci: siatka.czesci.filter((c) => c.nazwa !== 'szczegoly' && c.nazwa !== 'skrzydla'),
   };
   return obwiedniaSiatki(reszta);
 }

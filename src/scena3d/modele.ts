@@ -4,7 +4,14 @@ import { ukladDomu } from '@/projekt/sciany';
 import { dodajSciany } from './budynki';
 import { dodajDach } from './dachy';
 import { ARCHITEKTURA_BRAK, type ArchitekturaPoziomu } from './jakosc';
-import { dodajStropy, indeksPrzyciecia, przytnijDom, type OpcjeModelu } from './kondygnacje3d';
+import {
+  dodajSchody,
+  dodajStropy,
+  indeksPrzyciecia,
+  przytnijDom,
+  type OpcjeModelu,
+} from './kondygnacje3d';
+import { dodajSkrzydlaBudynku } from './skrzydla';
 import { dodajStudnie, dodajSzambo } from './instalacje';
 import { dodajNawierzchnie } from './nawierzchnie';
 import { dodajOgrodzenie } from './ogrodzenia';
@@ -59,7 +66,9 @@ export function siatkaObiektu(
       dodajSciany(bld, b, szyby);
       if (o.type === 'house' && opcje.stropy !== false) {
         dodajStropy(bld, b as typeof o, przyciecie ?? undefined);
+        dodajSchody(bld, b as typeof o, przyciecie ?? undefined);
       }
+      dodajSkrzydlaBudynku(bld, b);
       if (przyciecie === null) dodajDach(bld, b, szyby?.kolor);
       const a = przyciecie === null ? architektura : { ...architektura, komin: false };
       const liczby = dodajSzczegoly(bld, b, a);

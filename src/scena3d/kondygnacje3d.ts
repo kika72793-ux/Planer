@@ -1,5 +1,6 @@
 import type { Punkt } from '@/geometria/odcinki';
-import { liniaWewnetrzna } from '@/geometria/wielokat';
+import { roznicaWielokatow } from '@/geometria/obszary';
+import { liniaWewnetrzna, poleZeZnakiem, type Wielokat } from '@/geometria/wielokat';
 import {
   kondygnacjaSciany,
   poziomKondygnacji,
@@ -9,8 +10,9 @@ import {
 import type { ObiektTypu } from '@/projekt/obiekty';
 import { obrysLokalny } from '@/projekt/obrys';
 import type { Mm } from '@/wspolne/jednostki';
+import { geometriaSchodow } from '@/wnetrza/schody';
 import { KOLORY_LINIOWE } from './materialy';
-import { type BudowniczySiatki, type V3 } from './siatka';
+import { graniastoslup, wieko, type BudowniczySiatki, type V3 } from './siatka';
 import { triangulacja } from './wielokaty2d';
 
 /**
@@ -80,38 +82,123 @@ export function stropyDomu(dom: Dom, doIndeksu?: number): StropDomu[] {
   });
 }
 
-/** Płyta stropu nad wielokątem prostym `wewn` (przeciwnie do zegara) od `z0` do `z1`, część `stropy`. */
-function plyta(bld: BudowniczySiatki, wewn: readonly Punkt[], z0: Mm, z1: Mm): void {
+/** Otwory w stropie nad kondygnacją `i`: rzut schodów tej kondygnacji (prowadzą na kondygnację wyżej). */
+function otworyStropu(dom: Dom, i: number): Wielokat[] {
+  const f = dom.floors[i];
+  if (!f) return [];
+  return f.stairs.map((s) => geometriaSchodow(s, f.height + f.slab).otwor);
+}
+
+/**
+ * Płyta stropu nad obszarem `wewn` (obrys wewnętrzny) bez `otwory` (rzut schodów) od `z0` do `z1`, część
+ * `stropy`. Bez otworów to wielokąt `wewn` (dokładnie jak dotąd); z otworami — różnica wielokątów (mm
+ * całkowite): wierzch i spód z dziurami, ściany boczne także wokół otworów. Każdy obszar to zamknięta bryła.
+ */
+function plyta(
+  bld: BudowniczySiatki,
+  wewn: Wielokat,
+  otwory: readonly Wielokat[],
+  z0: Mm,
+  z1: Mm,
+): void {
   const kolor = KOLORY_LINIOWE.strop;
-  const n = wewn.length;
-  for (let i = 0; i < n; i++) {
-    const p = wewn[i] as Punkt;
-    const q = wewn[(i + 1) % n] as Punkt;
-    const nizej = (r: Punkt): V3 => [r[0], r[1], z0];
-    const wyzej = (r: Punkt): V3 => [r[0], r[1], z1];
-    bld.czworokat('stropy', nizej(p), nizej(q), wyzej(q), wyzej(p), kolor, [
-      q[1] - p[1],
-      p[0] - q[0],
-      0,
-    ]);
-  }
-  const { punkty, trojkaty } = triangulacja(wewn);
-  for (const [i, j, k] of trojkaty) {
-    const [a, b, c] = [punkty[i], punkty[j], punkty[k]] as [Punkt, Punkt, Punkt];
-    bld.trojkat('stropy', [a[0], a[1], z1], [b[0], b[1], z1], [c[0], c[1], z1], kolor, [0, 0, 1]);
-    bld.trojkat('stropy', [a[0], a[1], z0], [b[0], b[1], z0], [c[0], c[1], z0], kolor, [0, 0, -1]);
+  const obszary = otwory.length > 0 ? roznicaWielokatow(wewn, otwory) : [[wewn]];
+  for (const [kontur, ...dziury] of obszary) {
+    if (!kontur) continue;
+    // Obrys przeciwnie do zegara, otwory zgodnie: prawa strona krawędzi jest na zewnątrz bryły.
+    const pierscienie = [
+      poleZeZnakiem(kontur) > 0 ? kontur : [...kontur].reverse(),
+      ...dziury.map((d) => (poleZeZnakiem(d) < 0 ? d : [...d].reverse())),
+    ];
+    for (const pierscien of pierscienie) {
+      const n = pierscien.length;
+      for (let i = 0; i < n; i++) {
+        const p = pierscien[i] as Punkt;
+        const q = pierscien[(i + 1) % n] as Punkt;
+        const nizej = (r: Punkt): V3 => [r[0], r[1], z0];
+        const wyzej = (r: Punkt): V3 => [r[0], r[1], z1];
+        bld.czworokat('stropy', nizej(p), nizej(q), wyzej(q), wyzej(p), kolor, [
+          q[1] - p[1],
+          p[0] - q[0],
+          0,
+        ]);
+      }
+    }
+    const { punkty, trojkaty } = triangulacja(pierscienie[0] as Wielokat, pierscienie.slice(1));
+    for (const [i, j, k] of trojkaty) {
+      const [a, b, c] = [punkty[i], punkty[j], punkty[k]] as [Punkt, Punkt, Punkt];
+      bld.trojkat('stropy', [a[0], a[1], z1], [b[0], b[1], z1], [c[0], c[1], z1], kolor, [0, 0, 1]);
+      bld.trojkat(
+        'stropy',
+        [a[0], a[1], z0],
+        [b[0], b[1], z0],
+        [c[0], c[1], z0],
+        kolor,
+        [0, 0, -1],
+      );
+    }
   }
 }
 
 /**
  * Stropy domu: płyty w obrysie wewnętrznym (linia wewnętrzna grubości `wallThickness`) od spodu
- * stropu o `slab`. Każda płyta to zamknięta bryła (część `stropy`), w całości wewnątrz ścian. Wąskie
- * skrzydło bez linii wewnętrznej (bryła pełna) nie ma stropów. Otwory na schody — E13-03d.
+ * stropu o `slab`, z otworami na schody kondygnacji pod stropem (rzut schodów, E13-03d). Każda płyta to
+ * zamknięta bryła (część `stropy`), w całości wewnątrz ścian. Wąskie skrzydło bez linii wewnętrznej
+ * (bryła pełna) nie ma stropów.
  */
 export function dodajStropy(bld: BudowniczySiatki, dom: Dom, doIndeksu?: number): void {
   const wewn = liniaWewnetrzna(obrysLokalny(dom), dom.wallThickness);
   if (!wewn) return;
-  for (const s of stropyDomu(dom, doIndeksu)) plyta(bld, wewn, s.od, s.do);
+  for (const s of stropyDomu(dom, doIndeksu)) {
+    const i = dom.floors.findIndex((f) => f.id === s.kondygnacja);
+    plyta(bld, wewn, otworyStropu(dom, i), s.od, s.do);
+  }
+}
+
+/** Stopień schodów w mm nad terenem: wierzch stopnia `nr` = poziom posadzki + suma podniesień 1…nr. */
+export interface BryłaStopnia {
+  schody: string;
+  nr: number;
+  wielokat: Wielokat;
+  od: Mm;
+  do: Mm;
+}
+
+/**
+ * Bryły stopni schodów domu (E13-03d): każdy stopień to pełny graniastosłup od posadzki kondygnacji do
+ * wierzchu stopnia (`geometriaSchodow`, wysokość kondygnacji + strop dzielona na podniesienia), ucięty do
+ * terenu i do wysokości ścian. Spocznik i stopnie zabiegowe są stopniami jak inne. Tylko kondygnacje niższe
+ * od `doIndeksu` (jeśli podano) i ta kondygnacja (schody wybranej kondygnacji prowadzą ponad jej wierzch).
+ */
+export function stopnieSchodow(dom: Dom, doIndeksu?: number): BryłaStopnia[] {
+  const poziomy = poziomyKondygnacji(dom.floors);
+  return dom.floors.flatMap((f, i) => {
+    if (doIndeksu !== undefined && i > doIndeksu) return [];
+    const poziom = poziomy[i] ?? 0;
+    return f.stairs.flatMap((s) => {
+      const g = geometriaSchodow(s, f.height + f.slab);
+      let wysokosc = poziom;
+      return g.stopnie.flatMap((st): BryłaStopnia[] => {
+        wysokosc += g.podniesieniaMm[st.nr - 1] ?? 0;
+        const od = Math.max(0, poziom);
+        const doH = Math.min(wysokosc, dom.height);
+        return doH - od > 0
+          ? [{ schody: s.id, nr: st.nr, wielokat: st.wielokat, od, do: doH }]
+          : [];
+      });
+    });
+  });
+}
+
+/** Schody domu jako pełne bryły stopni (część `schody`); zwraca liczbę stopni. */
+export function dodajSchody(bld: BudowniczySiatki, dom: Dom, doIndeksu?: number): number {
+  const kolor = KOLORY_LINIOWE.strop;
+  const stopnie = stopnieSchodow(dom, doIndeksu);
+  for (const st of stopnie) {
+    graniastoslup(bld, 'schody', kolor, st.wielokat, st.od, st.do, { gora: true });
+    wieko(bld, 'schody', kolor, st.wielokat, st.od, false);
+  }
+  return stopnie.length;
 }
 
 /** Pierwszy dom projektu z więcej niż jedną kondygnacją i kondygnacje, do których można pokazać. */

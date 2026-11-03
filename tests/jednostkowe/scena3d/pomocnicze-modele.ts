@@ -7,6 +7,18 @@ export interface PietroLosowe {
   strop: number;
 }
 
+/** Losowe schody parteru (E13-03d): `podzial` → `split` = 1 + podzial mod (risers − 1) dla schodów ze skrętem. */
+export interface SchodyLosowe {
+  kind: 'straight' | 'l' | 'winder';
+  width: number;
+  risers: number;
+  going: number;
+  turn: 'left' | 'right';
+  podzial: number;
+  pos: [number, number];
+  rot: number;
+}
+
 /**
  * Dom w formacie schematu 13 (ADR-039): uzupełnia brakujące `wallThickness`, `floors`
  * (jeden parter o wysokości w świetle = `height`, strop 0) i `floor` w otworach ścian.
@@ -16,10 +28,17 @@ export interface PietroLosowe {
  * `height` z danych i strop z `pietra[0].strop`, kolejne piętra — wysokość i strop z `pietra[k]`;
  * `height` domu to suma (wysokość + strop) tych kondygnacji, a otwory bez `floor` rozdzielane są po
  * kolei na kondygnacje (`sill` liczony od posadzki jej kondygnacji).
+ * Pole `schody` (lista `SchodyLosowe`) trafia na parter, o ile dom ma więcej niż jedną kondygnację;
+ * `skrzydla: true` daje drzwiom zawiasy i kierunek otwierania (na przemian start/end, in/out).
  */
 export function dom13(dane: unknown): unknown {
   if (typeof dane !== 'object' || dane === null) return dane;
-  const { pietra: pietraWejscia, ...d } = dane as Record<string, unknown>;
+  const {
+    pietra: pietraWejscia,
+    schody: schodyWejscia,
+    skrzydla,
+    ...d
+  } = dane as Record<string, unknown>;
   if (d['type'] !== 'house') return dane;
   const pietra = (Array.isArray(pietraWejscia) ? pietraWejscia : []) as PietroLosowe[];
   const wys = typeof d['height'] === 'number' ? d['height'] : 2700;
@@ -32,7 +51,21 @@ export function dom13(dane: unknown): unknown {
       height: Math.min(6000, Math.max(1800, wys)),
       slab: pietra[0]?.strop ?? 0,
       rooms: [],
-      stairs: [],
+      stairs:
+        pietra.length > 1 && Array.isArray(schodyWejscia)
+          ? (schodyWejscia as SchodyLosowe[]).map((x, k) => ({
+              id: `schody-${k + 1}`,
+              pos: x.pos,
+              rot: x.rot,
+              kind: x.kind,
+              width: x.width,
+              risers: x.risers,
+              going: x.going,
+              ...(x.kind === 'straight'
+                ? {}
+                : { turn: x.turn, split: 1 + (x.podzial % (x.risers - 1)) }),
+            }))
+          : [],
     },
     ...pietra.slice(1).map((p, k) => ({
       id: `pietro-${k + 1}`,
@@ -57,6 +90,12 @@ export function dom13(dane: unknown): unknown {
               ? {
                   ...(o as object),
                   floor: (kondygnacje[numerOtworu++ % kondygnacje.length] ?? kondygnacje[0])?.id,
+                  ...(skrzydla === true && (o as { kind?: string }).kind === 'door'
+                    ? {
+                        hinge: numerOtworu % 2 === 0 ? 'start' : 'end',
+                        swing: numerOtworu % 3 === 0 ? 'in' : 'out',
+                      }
+                    : {}),
                 }
               : o,
           ),
