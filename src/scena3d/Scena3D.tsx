@@ -54,6 +54,8 @@ import { Swiatla } from './Swiatla';
 import { AZYMUT_SLONCA, slonce as obliczSlonce, WYSOKOSC_SLONCA } from './oswietlenie';
 import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
 import { PrzelacznikJakosci } from './PrzelacznikJakosci';
+import { PanelFotorealizmu } from './PanelFotorealizmu';
+import { BRAK_FOTOREALIZMU, FOTOREALIZM_WLACZONA, type InfoFotorealizmu } from './fotorealizm';
 import { Teren } from './Teren';
 import {
   informacjaPoUtracie,
@@ -335,6 +337,21 @@ export default function Scena3D({
   const [ujecie, ustawUjecie] = useState<number | null>(null);
   const [ostatnieZdjecie, ustawOstatnieZdjecie] = useState<InfoZdjecia | null>(null);
   const uchwytZdjecia = useRef<UchwytZdjecia | null>(null);
+  // Zdjęcie fotorealistyczne (E9-07): panel otwarty / zamknięty i ostatni stan (hak e2e, zaznaczenia).
+  const [fotoOtwarte, ustawFotoOtwarte] = useState(false);
+  const [infoFoto, ustawInfoFoto] = useState<InfoFotorealizmu>(BRAK_FOTOREALIZMU);
+  const naStanFoto = useCallback((nowy: InfoFotorealizmu) => {
+    // Sprzątanie panelu zeruje stan, ale wynik zwolnienia zasobów (`po`) zostaje do następnego zdjęcia.
+    ustawInfoFoto((poprzedni) =>
+      nowy.faza === 'brak' && !nowy.po && poprzedni.po
+        ? { ...BRAK_FOTOREALIZMU, po: poprzedni.po }
+        : nowy,
+    );
+  }, []);
+  const naKoniecFoto = useCallback((komunikat: string) => {
+    ustawFotoOtwarte(false);
+    ustawInformacje(komunikat);
+  }, []);
   // Panel diagnostyczny leży pod rzędem przycisków sceny; z przyciskami prezentacji rząd zawija się na telefonie.
   const rzadPrzyciskow = useRef<HTMLDivElement>(null);
   const [goraDiagnostyki, ustawGoraDiagnostyki] = useState(56);
@@ -390,6 +407,7 @@ export default function Scena3D({
     // Nowy renderer: przelot i zdjęcie (z rozmiarem starego) nie mają już czego kończyć.
     ustawPrezentacje('brak');
     ustawUjecie(null);
+    ustawFotoOtwarte(false);
     ustawInformacje(nizszy !== null ? informacjaPoUtracie(nizszy) : '');
     ustawUtracony(false);
     ustawProbe((n) => n + 1);
@@ -418,7 +436,10 @@ export default function Scena3D({
       ustawPrezentacje('brak');
       ustawUjecie(null);
     }
+    if (fotoOtwarte) ustawFotoOtwarte(false);
   }
+  // Spacer kończy zdjęcie fotorealistyczne (panel jest tylko w orbicie).
+  if (tryb !== 'orbita' && fotoOtwarte) ustawFotoOtwarte(false);
   const naPrzelot = () => {
     if (prezentacja !== 'brak' || utracony || tryb !== 'orbita') return;
     // `prefers-reduced-motion`: zamiast ruchu cztery ujęcia statyczne (narożniki) z przyciskiem „Dalej”.
@@ -601,7 +622,7 @@ export default function Scena3D({
             obiekty={projekt.objects}
             srodek={model.srodek}
             poziom={poziom}
-            zaznaczone={prezentacja === 'brak' ? zaznaczone : BRAK_ZAZNACZONYCH}
+            zaznaczone={prezentacja === 'brak' && !fotoOtwarte ? zaznaczone : BRAK_ZAZNACZONYCH}
             naWybor={naWybor}
           />
           {podklady && <Podklady3D podklady={podklady} srodek={model.srodek} />}
@@ -656,6 +677,7 @@ export default function Scena3D({
               wymusPoziom={ustawPoziom}
               slonce={polozenieSlonca}
               prezentacja={{ stan: prezentacja, ujecie, zdjecie: ostatnieZdjecie }}
+              fotorealizm={infoFoto}
             />
           )}
         </Canvas>
@@ -697,6 +719,12 @@ export default function Scena3D({
               uchwyt={uchwytZdjecia}
               kontener={kontener}
               naZdjecie={(id, rozmycie) => void zrobZdjecie(id, rozmycie)}
+              naFotorealizm={() => {
+                if (!FOTOREALIZM_WLACZONA || prezentacja === 'zdjecie' || utracony) return;
+                zatrzymajPrzelot();
+                ustawInformacje('');
+                ustawFotoOtwarte(true);
+              }}
               naPrzelot={naPrzelot}
               naDalej={naDalej}
               naZatrzymaj={zatrzymajPrzelot}
@@ -744,6 +772,9 @@ export default function Scena3D({
         >
           {komunikat || informacja || opisUjecia}
         </div>
+        {FOTOREALIZM_WLACZONA && fotoOtwarte && tryb === 'orbita' && (
+          <PanelFotorealizmu uchwyt={uchwytZdjecia} naStan={naStanFoto} naKoniec={naKoniecFoto} />
+        )}
         {tryb === 'orbita' && (
           <PanelSlonca
             czas={czas}

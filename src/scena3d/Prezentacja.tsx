@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Vector2, Vector3, type PerspectiveCamera } from 'three';
+import { Vector2, Vector3, type Object3D, type PerspectiveCamera } from 'three';
 import type { WebGPURenderer } from 'three/webgpu';
 import { czyRendererProgramowy, opisGpu, urzadzenieOgraniczone, wymuszenieEfektow } from './jakosc';
 import { MenuZdjecia, type InformacjeZdjecia } from './MenuZdjecia';
@@ -18,6 +18,7 @@ import {
   type IdRozdzielczosci,
   type PozaKamery,
   type RozdzielczoscZdjecia,
+  type RozmiarPx,
   type StanPrezentacji,
 } from './prezentacja';
 import type { WynikZdjecia } from './grafika/zdjecie';
@@ -35,6 +36,17 @@ export interface UchwytZdjecia {
   informacje(): InformacjeZdjecia;
   /** Robi zdjęcie bieżącą kamerą; po powrocie renderer ma pierwotny rozmiar i zamówiona jest klatka. */
   zrob(opcje: { rozdzielczosc: RozdzielczoscZdjecia; glebia: boolean }): Promise<WynikZdjecia>;
+  /** Źródło zdjęcia fotorealistycznego (E9-07): scena, kamera, rozmiar ekranu i ustawienia tonowania renderera. */
+  zrodloFotorealizmu(): ZrodloFotorealizmu;
+}
+
+/** Co scena daje zdjęciu fotorealistycznemu (jego renderer jest osobny; scena i kamera tylko do odczytu). */
+export interface ZrodloFotorealizmu {
+  scena: Object3D;
+  kamera: PerspectiveCamera;
+  ekran: RozmiarPx;
+  toneMapping: number;
+  ekspozycja: number;
 }
 
 /**
@@ -79,6 +91,17 @@ export function ZdjecieSceny({
           ekran: ekran(),
           glebia: glebiaDostepna(a.poziom, a.ograniczone),
           dotyk: a.dotyk,
+        };
+      },
+      zrodloFotorealizmu() {
+        const { gl: renderer, scene, camera } = pobierz();
+        const r = renderer as unknown as { toneMapping: number; toneMappingExposure: number };
+        return {
+          scena: scene,
+          kamera: camera as PerspectiveCamera,
+          ekran: ekran(),
+          toneMapping: r.toneMapping,
+          ekspozycja: r.toneMappingExposure,
         };
       },
       async zrob({ rozdzielczosc, glebia }) {
@@ -220,6 +243,7 @@ export function PrzyciskiPrezentacji({
   uchwyt,
   kontener,
   naZdjecie,
+  naFotorealizm,
   naPrzelot,
   naDalej,
   naZatrzymaj,
@@ -230,6 +254,8 @@ export function PrzyciskiPrezentacji({
   uchwyt: RefObject<UchwytZdjecia | null>;
   kontener: RefObject<HTMLElement | null>;
   naZdjecie: (rozdzielczosc: IdRozdzielczosci, rozmycie: boolean) => void;
+  /** Wybór „Fotorealistyczne (wolne)” w menu zdjęcia (E9-07). */
+  naFotorealizm: () => void;
   naPrzelot: () => void;
   naDalej: () => void;
   naZatrzymaj: () => void;
@@ -242,6 +268,7 @@ export function PrzyciskiPrezentacji({
         zajety={zdjecie}
         informacje={() => uchwyt.current?.informacje() ?? null}
         naZdjecie={naZdjecie}
+        naFotorealizm={naFotorealizm}
         kontener={kontener}
       />
       <button

@@ -657,3 +657,25 @@ zdjecie: { szerokosc, wysokosc, bajty, lancuch, glebia } | null, pamiec: { tekst
   pamięci (SSGI + SSR + MRT w pełnym rozmiarze) — właściciel powinien zrobić zdjęcie 4K na własnym sprzęcie; `drawImage`
   płótna WebGPU w tym samym zadaniu co rysowanie. Linie (`Linia.tsx`) mają szerokość w pikselach, więc na 4K są względnie cieńsze.
 - **Poza zakresem (propozycja):** porównanie wariantów — patrz raport (wymaga wariantów projektu).
+
+## Zdjęcie fotorealistyczne (E9-07)
+
+Menu „Zdjęcie” → „Fotorealistyczne (wolne)” otwiera `PanelFotorealizmu` (Ekran / Full HD, „Rozpocznij”, pasek próbek z
+podglądem, „Zatrzymaj i zapisz”, „Anuluj”, Esc; po osiągnięciu celu 256 próbek zapis sam). Czysta logika: `fotorealizm.ts`
+(próg pokrycia na plik); render: `grafika/pathtracing.ts` + `three-gpu-pathtracer` 0.0.27 (jedyna wersja zgodna z three 0.186:
+0.0.28 wymaga ≥ 0.187) i `three-mesh-bvh` 0.9.17 (peer; `@react-three/drei` dostaje własną 0.8.3 w `node_modules`) — kawałki
+`pathtracing-*.js` 166 kB (48 kB gz), `MeshBVH-*.js` 46 kB, worker BVH 166 kB; `index` 306,05 kB bez zmian, `Scena3D` + wspólny
+kawałek `three` 693 kB wobec 685 kB przed zadaniem (+ UI menu i panelu). Wyłącznik: `FOTOREALIZM_WLACZONA`.
+
+- **Renderer:** osobny, tymczasowy `WebGLRenderer` z niewidocznym płótnem (główny to `WebGPURenderer`); po zdjęciu zwalniane są
+  tekstury i struktury BVH w uniformach, cele, kontekst (`forceContextLoss`) i worker. Hak `__scena.fotorealizm`:
+  `{ faza, probki, cel, szerokosc, wysokosc, pamiec (w trakcie), po: { pamiec, zwolniony } }`.
+- **Kopia sceny:** trójkąty (z macierzami świata i instancji) dzielone wg atrybutu `powierzchnia`, jeden `MeshPhysicalMaterial` na
+  rodzaj (szorstkość, metaliczność; szyba przezroczysta 0,3, bez załamania), kolor z wierzchołków. **Bez tekstur i normalnych**
+  (wzory E9-01 to węzły TSL), bez emisji nocnej, linii i podkładów. Słońce i niebo z `DirectionalLight` / `HemisphereLight` sceny
+  (gradient `GradientEquirectTexture`), ton jak w scenie (AgX).
+- **Pętla:** `requestAnimationFrame`, kafelki obrazu (`kafelki`), liczba kafelków na klatkę dopasowuje się do odstępu klatek.
+  BVH w workerze (`three-mesh-bvh/worker`), kopia sceny na głównym wątku.
+- **Telefon / tablet** (`(pointer: coarse)`): pozycja `aria-disabled` z opisem „tylko na komputerze”. Test: `?fotorealizm=SZERxWYSxPROBKI`
+  (np. `320x180x4`) obniża obraz i cel próbek (SwiftShader); `tests/e2e/fotorealizm.spec.ts`.
+- **Nie sprawdzone:** czas Full HD 256 próbek i wygląd na prawdziwym GPU; ostrzeżenie o wycofaniu `WebGLPathTracer` jest wyciszane.

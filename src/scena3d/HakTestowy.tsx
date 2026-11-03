@@ -11,6 +11,7 @@ import { cienieWKlatce as liczyCienie, opisCieni, stanCieni, type OpisCieni } fr
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
+import type { InfoFotorealizmu } from './fotorealizm';
 import type { InfoZdjecia, StanPrezentacji } from './prezentacja';
 import type { TrybJakosci } from './trybJakosci';
 import type { ObwiedniaSiatki } from './siatka';
@@ -135,6 +136,11 @@ export interface HakScena {
   readonly szczegoly: SzczegolyTestowe;
   /** Tryb prezentacji (E9-05): stan przelotu i zdjęcia, ostatnie zdjęcie, pamięć renderera. */
   readonly prezentacja: PrezentacjaTestowa;
+  /**
+   * Zdjęcie fotorealistyczne (E9-07): `faza`, `probki`, `cel`, rozdzielczość, pamięć tymczasowego renderera
+   * w trakcie (`pamiec`) i po zwolnieniu (`po`: pamięć i czy kontekst WebGL został zwolniony).
+   */
+  readonly fotorealizm: InfoFotorealizmu;
   /**
    * Jedyna zmiana stanu w haku (ADR-025): wymusza poziom jakości, żeby e2e deterministycznie
    * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
@@ -266,6 +272,7 @@ export function HakTestowy({
   wymusPoziom,
   slonce,
   prezentacja,
+  fotorealizm,
 }: {
   teren: readonly (readonly [number, number])[];
   srodek: Punkt;
@@ -280,6 +287,8 @@ export function HakTestowy({
   slonce: { azymut: number; wysokosc: number };
   /** Stan prezentacji (E9-05): stan, numer ujęcia statycznego (`null` — przelot ruchomy) i ostatnie zdjęcie. */
   prezentacja: { stan: StanPrezentacji; ujecie: number | null; zdjecie: InfoZdjecia | null };
+  /** Zdjęcie fotorealistyczne (E9-07). */
+  fotorealizm: InfoFotorealizmu;
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
@@ -300,6 +309,7 @@ export function HakTestowy({
     wybor,
     slonce,
     prezentacja,
+    fotorealizm,
   });
   const cienieWKlatce = useRef(false);
   useLayoutEffect(() => {
@@ -314,6 +324,7 @@ export function HakTestowy({
       wybor,
       slonce,
       prezentacja,
+      fotorealizm,
     };
   });
 
@@ -366,6 +377,9 @@ export function HakTestowy({
       },
       get szczegoly() {
         return odczytajSzczegoly(scena, dane.current.poziom);
+      },
+      get fotorealizm(): InfoFotorealizmu {
+        return dane.current.fotorealizm;
       },
       get prezentacja(): PrezentacjaTestowa {
         const { prezentacja: p, gl: g } = dane.current;

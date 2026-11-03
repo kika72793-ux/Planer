@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react';
+import { dostepnoscFotorealizmu, FOTOREALIZM_WLACZONA } from './fotorealizm';
 import {
   dostepnoscRozdzielczosci,
   GLEBIA_WLACZONA,
@@ -37,11 +38,13 @@ export interface InformacjeZdjecia {
   dotyk: boolean;
 }
 
-type Pozycja = { rodzaj: 'zdjecie'; r: RozdzielczoscZdjecia } | { rodzaj: 'rozmycie' };
+type Pozycja =
+  { rodzaj: 'zdjecie'; r: RozdzielczoscZdjecia } | { rodzaj: 'rozmycie' } | { rodzaj: 'foto' };
 
 const POZYCJE: readonly Pozycja[] = [
   ...ROZDZIELCZOSCI.map((r): Pozycja => ({ rodzaj: 'zdjecie', r })),
   ...(GLEBIA_WLACZONA ? [{ rodzaj: 'rozmycie' } as const] : []),
+  ...(FOTOREALIZM_WLACZONA ? [{ rodzaj: 'foto' } as const] : []),
 ];
 
 /**
@@ -57,6 +60,7 @@ export function MenuZdjecia({
   zajety,
   informacje,
   naZdjecie,
+  naFotorealizm,
   kontener,
 }: {
   /** Trwa zdjęcie: przycisk jest wyszarzony (`aria-disabled`), menu się nie otwiera. */
@@ -64,6 +68,8 @@ export function MenuZdjecia({
   /** Odczyt możliwości sceny (limit tekstury, rozmiar ekranu); `null` — scena jeszcze nie gotowa. */
   informacje: () => InformacjeZdjecia | null;
   naZdjecie: (rozdzielczosc: IdRozdzielczosci, rozmycie: boolean) => void;
+  /** „Fotorealistyczne (wolne)” (E9-07): otwiera panel śledzenia ścieżek. */
+  naFotorealizm?: () => void;
   kontener: RefObject<HTMLElement | null>;
 }) {
   const id = useId();
@@ -90,6 +96,17 @@ export function MenuZdjecia({
 
   /** Dostępność pozycji i jej opisy (z bieżących informacji sceny). */
   const opisPozycji = (p: Pozycja): { dostepna: boolean; opis: string } => {
+    if (p.rodzaj === 'foto') {
+      const dost = info
+        ? dostepnoscFotorealizmu({ dotyk: info.dotyk, maksTekstury: info.maksTekstury })
+        : { dostepna: true as const };
+      return {
+        dostepna: dost.dostepna,
+        opis: dost.dostepna
+          ? 'Śledzenie promieni na karcie graficznej: minuty, mało szumu, bez tekstur'
+          : `Niedostępne: ${dost.powod}`,
+      };
+    }
     if (p.rodzaj === 'rozmycie') {
       const dostepna = info?.glebia ?? false;
       return {
@@ -112,6 +129,11 @@ export function MenuZdjecia({
   const zatwierdz = (i: number) => {
     const p = POZYCJE[i];
     if (!p || !opisPozycji(p).dostepna) return;
+    if (p.rodzaj === 'foto') {
+      zamknij(true);
+      naFotorealizm?.();
+      return;
+    }
     if (p.rodzaj === 'rozmycie') {
       ustawRozmycie((w) => !w);
       return;
@@ -226,11 +248,15 @@ export function MenuZdjecia({
           {POZYCJE.map((p, i) => {
             const { dostepna, opis } = opisPozycji(p);
             const pole = p.rodzaj === 'rozmycie';
+            const foto = p.rodzaj === 'foto';
             const zaznaczona = pole && rozmycie && dostepna;
-            const nazwa = pole ? 'Rozmycie tła' : p.r.nazwa;
+            const nazwa = pole ? 'Rozmycie tła' : foto ? 'Fotorealistyczne (wolne)' : p.r.nazwa;
+            const klucz = pole ? 'rozmycie' : foto ? 'foto' : p.r.id;
             return (
-              <div key={pole ? 'rozmycie' : p.r.id}>
-                {pole && <div role="separator" className="my-1 border-t border-obramowanie" />}
+              <div key={klucz}>
+                {(pole || foto) && (
+                  <div role="separator" className="my-1 border-t border-obramowanie" />
+                )}
                 <div
                   id={idPozycji(i)}
                   role={pole ? 'menuitemcheckbox' : 'menuitem'}
@@ -238,7 +264,7 @@ export function MenuZdjecia({
                   aria-disabled={dostepna ? undefined : true}
                   aria-labelledby={`${idPozycji(i)}-nazwa`}
                   aria-describedby={opis ? `${idPozycji(i)}-opis` : undefined}
-                  data-testid={`zdjecie-opcja-${pole ? 'rozmycie' : p.r.id}`}
+                  data-testid={`zdjecie-opcja-${klucz}`}
                   // Fokus zostaje na menu (klik w pozycję nie może go zabrać ani zamknąć menu).
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseMove={() => ustawAktywna(i)}
