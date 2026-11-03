@@ -1,0 +1,14 @@
+{
+  "living": "Pokój dzienny",
+  "bedroom": "Sypialnia",
+  "kitchen": "Kuchnia",
+  "bathroom": "Łazienka",
+  "wc": "WC",
+  "hall": "Przedpokój",
+  "corridor": "Korytarz",
+  "utility": "Pomieszczenie gospodarcze",
+  "storage": "Schowek",
+  "office": "Gabinet",
+  "garage": "Garaż",
+  "other": "Inne"
+}

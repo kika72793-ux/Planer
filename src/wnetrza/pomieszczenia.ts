@@ -10,6 +10,7 @@ import {
 import { kondygnacjaSciany } from '@/projekt/kondygnacje';
 import { obrysLokalny } from '@/projekt/obrys';
 import type { Dom, Pomieszczenie, Projekt } from '@/projekt/schemat';
+import { NAZWY_FUNKCJI } from './funkcje';
 import { pasSciany } from '@/projekt/scianyDzialowe';
 
 /**
@@ -27,22 +28,6 @@ import { pasSciany } from '@/projekt/scianyDzialowe';
  * szczeliny między ścianami (0,1 m²) pomijamy.
  */
 export const MIN_POLE_POMIESZCZENIA = 100_000;
-
-/** Nazwy funkcji pomieszczeń (nazwa pochodna, gdy użytkownik nie nadał własnej). */
-export const NAZWY_FUNKCJI: Readonly<Record<NonNullable<Pomieszczenie['use']>, string>> = {
-  living: 'Pokój dzienny',
-  bedroom: 'Sypialnia',
-  kitchen: 'Kuchnia',
-  bathroom: 'Łazienka',
-  wc: 'WC',
-  hall: 'Przedpokój',
-  corridor: 'Korytarz',
-  utility: 'Pomieszczenie gospodarcze',
-  storage: 'Schowek',
-  office: 'Gabinet',
-  garage: 'Garaż',
-  other: 'Inne',
-};
 
 export interface PomieszczenieKondygnacji {
   /**

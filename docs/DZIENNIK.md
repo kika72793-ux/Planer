@@ -18,7 +18,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 6–7                            | ⬜                                                                                                                                                                              |
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                  |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06 |
-| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ (+ funkcje E13-02b) · ⬜ reszta wg PLAN-V2                                                                                              |
+| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · ⬜ reszta wg PLAN-V2                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                              |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -1955,5 +1955,5 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
 - 4 wzorce `pomieszczenia-*` z metrażem liczonym ręcznie (skos 3:4 — tolerancja 10 000 mm² opisana);
   `regulyFikcyjne` w nowych `.oczekiwane` wygenerowane z kodu (nie dotyczą metrażu). Próg pokrycia
   `src/wnetrza/**` 95/95/90/95.
-- Do poprawy w E13-02b: nazwy funkcji pokoi (`NAZWY_FUNKCJI`) przenieść do `dane/wnetrza/`.
+- E13-02b: nazwy funkcji pokoi w `dane/wnetrza/funkcje-pomieszczen.json` (schemat Zod, test kompletności).
 - weryfikuj 2377 testów; e2e scena3d/spacer/szczegóły (desktop + telefon) 77 zielonych.
