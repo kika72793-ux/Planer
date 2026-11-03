@@ -18,7 +18,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 6–7                            | ⬜                                                                                                                                                                              |
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                  |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06 |
-| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · ⬜ reszta wg PLAN-V2                                    |
+| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · ⬜ reszta wg PLAN-V2          |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                              |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2032,3 +2032,16 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
   zabiegowe = min(3, risers − split) klinów. Wzorce `schody-{proste-16,l-8-plus-8,zabiegowe}` z ręcznym
   rysunkiem (±1 mm); test graniczny 599/600/650/651; test właściwości.
 - Pełne: weryfikuj 2469, e2e 666 zielonych, 0 niestabilnych.
+
+## 2026-11-03 — E13-03c Schody w 2D i panel, E13-04a Katalog wykończeń
+
+- **E13-03c:** stopnie, obrys, linia ruchu ze strzałką; otwór w stropie (przerywany) na kondygnacji wyżej;
+  klik zaznacza schody (przed pokojem). „Dodaj: schody” w palecie tylko dla domu z > 1 kondygnacją
+  (na najwyższej — komunikat). `PanelSchodow.tsx`: rodzaj, szerokość, podniesienia, stopień, zakręt,
+  x/y/obrót, usuń; wskazówka 2h+s „wskazówka ergonomiczna — nie przepis” + ostrzeżenia. Leniwe kawałki
+  (`schodyWidoku`, `WarstwaSchodow`, `PanelSchodow`); `index` 315,4 kB (+1,4 kB). Przeciąganie schodów
+  pominięte (pola w panelu). Tokeny `--color-rzut-schody(-obrys)` z testem kontrastu.
+- **E13-04a:** `dane/wnetrza/wykonczenia.json` (15 pozycji, domyślne wg 12 funkcji), `wykonczenia.ts`
+  (schemat Zod, `domyslneWykonczenie`, `rozstrzygnijWykonczenie` z ostrzeżeniem dla nieznanych);
+  rodzaje PBR sprawdzane testem względem sceny (bez importu sceny w warstwie wnetrza).
+- Pełne: weryfikuj 2490, e2e 670 zielonych, 0 niestabilnych.

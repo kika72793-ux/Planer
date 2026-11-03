@@ -143,6 +143,8 @@
   --color-rzut-pokoj-garaz: #cbd5e1;
   --color-rzut-pokoj-inne: #f5f5f4;
   --color-rzut-pokoj-brak: #fff7ed;
+  --color-rzut-schody: #fafaf9;
+  --color-rzut-schody-obrys: #44403c;
 
   /* Promienie i cienie. */
   --radius-przycisk: 0.375rem;
@@ -247,6 +249,8 @@
     --color-rzut-pokoj-garaz: #334155;
     --color-rzut-pokoj-inne: #3f3f46;
     --color-rzut-pokoj-brak: #431407;
+    --color-rzut-schody: #292524;
+    --color-rzut-schody-obrys: #e7e5e4;
   }
 }
 
@@ -340,6 +344,8 @@
   --color-rzut-pokoj-garaz: #334155;
   --color-rzut-pokoj-inne: #3f3f46;
   --color-rzut-pokoj-brak: #431407;
+  --color-rzut-schody: #292524;
+  --color-rzut-schody-obrys: #e7e5e4;
 }
 
 html,

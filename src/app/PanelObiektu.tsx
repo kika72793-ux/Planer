@@ -31,6 +31,7 @@ import {
   Leniwie,
   panelKondygnacji,
   panelPomieszczen,
+  panelSchodow,
   panelScianyDzialowej,
   sekcjaProcedury,
 } from './Leniwe';
@@ -38,6 +39,7 @@ import { jestDomem, KONDYGNACJE_WLACZONE } from './kondygnacjePanel';
 import { useMagazyn, useProjekt } from './kontekst';
 import { parterKondygnacji } from '@/projekt/kondygnacje';
 import { maPodzialPomieszczen, type KluczPokoju } from '@/widok2d/pomieszczenia2d';
+import type { KluczSchodow } from '@/widok2d/schody2d';
 import { Przycisk } from '@/ui/Przycisk';
 
 /** Wiata i altana mają słupy, pozostałe budynki — ściany (ADR-022). */
@@ -87,6 +89,8 @@ export function PanelObiektu({
   naKondygnacje,
   pokoj = null,
   naPokoj,
+  schody = null,
+  naSchody,
   naOdznacz,
 }: {
   obiekt: Obiekt;
@@ -107,6 +111,9 @@ export function PanelObiektu({
   /** Zaznaczony pokój rzutu i jego zmiana (E13-02c). */
   pokoj?: KluczPokoju | null;
   naPokoj?: (pokoj: KluczPokoju | null) => void;
+  /** Zaznaczone schody rzutu i jego zmiana (E13-03c). */
+  schody?: KluczSchodow | null;
+  naSchody?: (schody: KluczSchodow | null) => void;
   naOdznacz: () => void;
 }) {
   const magazyn = useMagazyn();
@@ -326,6 +333,24 @@ export function PanelObiektu({
                 floorId={kondygnacja ?? parterKondygnacji(obiekt)?.id ?? ''}
                 pokoj={pokoj}
                 naPokoj={naPokoj}
+              />
+            );
+          }}
+        </Leniwie>
+      )}
+
+      {KONDYGNACJE_WLACZONE && jestDomem(obiekt) && obiekt.floors.length > 1 && naSchody && (
+        <Leniwie opis="schody">
+          {(proba) => {
+            const Panel = panelSchodow(proba);
+            return (
+              <Panel
+                key={`schody-${obiekt.id}`}
+                dom={obiekt}
+                floorId={kondygnacja ?? parterKondygnacji(obiekt)?.id ?? ''}
+                wybrane={schody}
+                naWybor={naSchody}
+                wykonaj={wykonaj}
               />
             );
           }}

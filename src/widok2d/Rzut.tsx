@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -7,9 +9,10 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import { maSchody, type KluczSchodow, type SchodyWidoku } from './schody2d';
 import { opisyBokow } from '@/geometria/kierunki';
 import type { Punkt } from '@/geometria/odcinki';
-import { obwiednia, prostokat, type Wielokat } from '@/geometria/wielokat';
+import { obwiednia, polozeniePunktu, prostokat, type Wielokat } from '@/geometria/wielokat';
 import type { SetneStopnia } from '@/wspolne/jednostki';
 import {
   dopasuj,
@@ -106,6 +109,15 @@ export interface WlasciwosciRzutu {
     zaznaczony: KluczPokoju | null;
     naWybor: (pokoj: KluczPokoju | null) => void;
   } | null;
+  /**
+   * Schody aktywnej kondygnacji (E13-03c): rysunek doczytuje się leniwie, gdy projekt ma schody;
+   * kliknięcie w schody wywołuje `naWybor` (null — kliknięcie poza schodami).
+   */
+  schody?: {
+    projekt: Projekt;
+    zaznaczone: KluczSchodow | null;
+    naWybor: (klucz: KluczSchodow | null) => void;
+  } | null;
   /** Aktywna kondygnacja (id; stan widoku, E13-01c) — null: bez filtrowania. */
   kondygnacja?: string | null;
   zaznaczony?: string | null;
@@ -188,6 +200,8 @@ function zmierz(
   return [ocena, performance.now() - t0];
 }
 
+const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
+const BRAK_SCHODOW: readonly SchodyWidoku[] = [];
 const BRAK_POKOI: readonly PokojWidoku[] = [];
 
 /** Rysunki obiektów w pamięci — liczone raz na obiekt (obiekty są niezmienne). */
@@ -1070,6 +1084,7 @@ export function Rzut({
   obiekty: wszystkieObiekty = [],
   kondygnacja = null,
   pomieszczenia = null,
+  schody = null,
   zaznaczony = null,
   zaznaczoneDodatkowo = [],
   naZaznacz,
@@ -1114,6 +1129,25 @@ export function Rzut({
       zywy = false;
     };
   }, [projektPokoi, kondygnacja]);
+  const projektSchodow = schody?.projekt;
+  const [wyliczoneSchody, ustawSchody] = useState<readonly SchodyWidoku[]>(BRAK_SCHODOW);
+  const maSchodyProjekt = projektSchodow !== undefined && maSchody(projektSchodow);
+  const listaSchodow = maSchodyProjekt ? wyliczoneSchody : BRAK_SCHODOW;
+  // Geometria schodów (Clipper) doczytuje się leniwie — tylko dla projektu ze schodami.
+  useEffect(() => {
+    if (!projektSchodow || !maSchodyProjekt) return;
+    let zywy = true;
+    void import('./schodyWidoku')
+      .then((m) => {
+        if (zywy) ustawSchody(m.schodyWidoku(projektSchodow, kondygnacja));
+      })
+      .catch(() => {
+        // Schody to nakładka — brak kawałka (offline) nie psuje rzutu.
+      });
+    return () => {
+      zywy = false;
+    };
+  }, [projektSchodow, maSchodyProjekt, kondygnacja]);
   const podkladNizej = useMemo(
     () => podkladKondygnacji(wszystkieObiekty, kondygnacja),
     [wszystkieObiekty, kondygnacja],
@@ -1516,12 +1550,20 @@ export function Rzut({
     if (rysowanie) rysowanie.naKlik(swiat, e.shiftKey);
     else if (g?.rodzaj !== 'obrot') {
       const id = obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala);
+      // Schody aktywnej kondygnacji wygrywają z domem (ściana działowa czy drzewo — nie).
+      const wSchodach = listaSchodow.find(
+        (x) =>
+          x.aktywne && x.klucz.domId === id && polozeniePunktu(swiat, x.obrys) !== 'na-zewnatrz',
+      );
+      schody?.naWybor(wSchodach?.klucz ?? null);
       if (pomieszczenia) {
         // Pokój zaznacza się tylko, gdy trafiono w jego dom (ściana działowa czy drzewo wygrywa).
-        const pokoj = pokojPodPunktem(
-          pokoje.filter((k) => k.domId === id),
-          swiat,
-        );
+        const pokoj = wSchodach
+          ? null
+          : pokojPodPunktem(
+              pokoje.filter((k) => k.domId === id),
+              swiat,
+            );
         pomieszczenia.naWybor(pokoj);
       }
       naZaznacz?.(id, e.shiftKey);
@@ -1682,6 +1724,16 @@ export function Rzut({
             pokoje={pokoje}
             zaznaczonyPokoj={pomieszczenia?.zaznaczony ?? null}
           />
+          {listaSchodow.length > 0 && (
+            <Suspense fallback={null}>
+              <WarstwaSchodow
+                schody={listaSchodow}
+                zaznaczone={schody?.zaznaczone ?? null}
+                kamera={kamera}
+                rozmiar={rozmiar}
+              />
+            </Suspense>
+          )}
           <WymiaryReczne wymiary={wymiaryReczne} kamera={kamera} rozmiar={rozmiar} />
           {dodawanieWymiaru && pierwszyPunktWymiaru && (
             <LiniaWymiaru

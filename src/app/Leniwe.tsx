@@ -142,6 +142,12 @@ export const panelPomieszczen = fabryka(
   () => import('./PanelPomieszczen'),
   (m) => m.PanelPomieszczen,
 );
+/** Panel schodów domu (E13-03c) — ciągnie geometrię schodów (Clipper), więc leniwie. */
+export const panelSchodow = fabryka(
+  'PanelSchodow',
+  () => import('./PanelSchodow'),
+  (m) => m.PanelSchodow,
+);
 export const panelRysowania = fabryka(
   'PanelRysowania',
   () => import('./PanelRysowania'),

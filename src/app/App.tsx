@@ -19,6 +19,7 @@ import {
 } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
 import { danePrzelacznika } from '@/widok2d/kondygnacje2d';
+import type { KluczSchodow } from '@/widok2d/schody2d';
 import type { KluczPokoju } from '@/widok2d/pomieszczenia2d';
 import { kondygnacjaDomu, naAktywnejKondygnacji } from '@/widok2d/kondygnacje2d';
 import { PrzelacznikKondygnacji } from '@/widok2d/PrzelacznikKondygnacji';
@@ -284,6 +285,10 @@ export function App({
   const [pokojZaznaczony, ustawPokoj] = useState<KluczPokoju | null>(null);
   const pokoj =
     pokojZaznaczony && pokojZaznaczony.domId === zaznaczony?.id ? pokojZaznaczony : null;
+  /** Zaznaczone schody rzutu (E13-03c): stan widoku; ważne, póki zaznaczony jest ich dom. */
+  const [schodyZaznaczone, ustawSchody] = useState<KluczSchodow | null>(null);
+  const schody =
+    schodyZaznaczone && schodyZaznaczone.domId === zaznaczony?.id ? schodyZaznaczone : null;
   /** Przełącznik kondygnacji (E13-01c): tylko gdy jakiś dom ma więcej niż jedną kondygnację. */
   const przelacznik = danePrzelacznika(projekt.objects, zaznaczony?.id ?? null, aktywnaKondygnacja);
   const kondygnacja = przelacznik?.aktywna ?? null;
@@ -398,6 +403,24 @@ export function App({
     if (op && wykonajZbiorczo(op)) ustawZaznaczenie(null);
   };
   /** Dodanie z palety: kliknięcie — środek działki, przeciągnięcie — miejsce upuszczenia. */
+  /** Schody z palety (E13-03c): proste, na aktywnej kondygnacji domu z przełącznika. */
+  const dodajSchody = () => {
+    const dom = projekt.objects.find((o) => o.id === przelacznik?.domId);
+    if (dom?.type !== 'house' || !przelacznik) return;
+    const floorId = przelacznik.aktywna;
+    // Domyślne schody (i ich wyliczenia) doczytują się dopiero przy dodawaniu (budżet JS).
+    void import('./schodyDomyslne').then(({ operacjaDodajSchody }) => {
+      const w = operacjaDodajSchody(dom, floorId);
+      if (!w.ok) {
+        ustawKomunikat({ rodzaj: 'blad', tresc: w.blad });
+        return;
+      }
+      if (magazyn.getState().wykonaj(w.wartosc.op)) {
+        zaznacz(dom.id);
+        ustawSchody({ domId: dom.id, floorId, id: w.wartosc.id });
+      }
+    });
+  };
   const dodajZPalety = (typ: TypObiektu, srodek?: Punkt) => {
     const o = obwiednia(projekt.site.boundary);
     const punkt: Punkt = srodek ?? [(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2];
@@ -621,6 +644,7 @@ export function App({
             kluczDopasowania={numerWczytania}
             rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
             kondygnacja={kondygnacja}
+            schody={rysowanie ? null : { projekt, zaznaczone: schody, naWybor: ustawSchody }}
             pomieszczenia={rysowanie ? null : { projekt, zaznaczony: pokoj, naWybor: ustawPokoj }}
             obiekty={projekt.objects}
             zaznaczony={rysowanie ? null : (zaznaczony?.id ?? null)}
@@ -894,6 +918,8 @@ export function App({
                       naKondygnacje={ustawAktywnaKondygnacje}
                       pokoj={pokoj}
                       naPokoj={ustawPokoj}
+                      schody={schody}
+                      naSchody={ustawSchody}
                       naOdznacz={() => zaznacz(null)}
                     />
                   );
@@ -919,7 +945,12 @@ export function App({
               />
             )}
 
-            {!rysowanie && <Paleta naDodaj={(typ) => dodajZPalety(typ)} />}
+            {!rysowanie && (
+              <Paleta
+                naDodaj={(typ) => dodajZPalety(typ)}
+                naDodajSchody={przelacznik ? dodajSchody : undefined}
+              />
+            )}
 
             {!rysowanie && (
               <PanelWymiarow

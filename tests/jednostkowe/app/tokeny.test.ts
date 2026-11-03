@@ -155,6 +155,7 @@ const ZRODLA_WIDOKU2D = [
   'Rzut.tsx',
   'NakladkaZgodnosci.tsx',
   'pomieszczenia2d.ts',
+  'WarstwaSchodow.tsx',
 ].map((n) => readFileSync(new URL(`../../../src/widok2d/${n}`, import.meta.url), 'utf8'));
 
 /** Wypełnienia obiektów wg typu: nazwa tokenu z klasy `fill-<token>` (ogrodzenie ma `fill-none`). */
@@ -222,6 +223,20 @@ describe.each([
       expect(kontrast(kol('zaznaczenie'), kol(token))).toBeGreaterThanOrEqual(3);
     },
   );
+
+  // E13-03c: linie schodów (obrys, linia ruchu, strzałka) ≥ 3 : 1 na własnym wypełnieniu,
+  // na domu i na każdym wypełnieniu pokoju, nad którym leżą.
+  it('schody: obrys ≥ 3 : 1 na wypełnieniu schodów, domu i pokojach', () => {
+    const obrys = kol('rzut-schody-obrys');
+    const tla = [
+      'rzut-schody',
+      'rzut-dom',
+      ...Object.values(WYPELNIENIA_POKOI).map((k) => k.replace(/^fill-/, '')),
+    ];
+    for (const token of tla) {
+      expect(kontrast(obrys, kol(token)), token).toBeGreaterThanOrEqual(3);
+    }
+  });
 
   it('litera szamba i oczyszczalni (obrys na wypełnieniu) ≥ 4,5 : 1', () => {
     expect(kontrast(kol('rzut-szambo-obrys'), kol('rzut-szambo'))).toBeGreaterThanOrEqual(4.5);

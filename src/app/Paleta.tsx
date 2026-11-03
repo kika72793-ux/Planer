@@ -25,7 +25,14 @@ function opisWymiarow(typ: TypObiektu): string {
  * Paleta obiektów (E2-09): jedno kliknięcie dodaje obiekt z typowymi wymiarami na środku
  * działki, przeciągnięcie na rzut — w miejscu upuszczenia. Nowy obiekt jest zaznaczony.
  */
-export function Paleta({ naDodaj }: { naDodaj: (typ: TypObiektu) => void }) {
+export function Paleta({
+  naDodaj,
+  naDodajSchody,
+}: {
+  naDodaj: (typ: TypObiektu) => void;
+  /** Dodanie schodów na aktywnej kondygnacji (E13-03c) — tylko gdy dom ma kondygnacje. */
+  naDodajSchody?: (() => void) | undefined;
+}) {
   return (
     <section aria-label="Paleta obiektów" className="karta p-4">
       <h2 className="mb-2 font-semibold">Dodaj obiekt</h2>
@@ -51,6 +58,22 @@ export function Paleta({ naDodaj }: { naDodaj: (typ: TypObiektu) => void }) {
             </button>
           </li>
         ))}
+        {naDodajSchody && (
+          <li>
+            <button
+              type="button"
+              data-typ="stairs"
+              className={`${klasyPrzycisku('drugorzedny', 's')} w-full flex-col items-start text-left`}
+              onClick={naDodajSchody}
+            >
+              <span>
+                <span className="sr-only">Dodaj: </span>
+                schody
+              </span>
+              <span className="text-xs text-tekst-slaby">na aktywnej kondygnacji</span>
+            </button>
+          </li>
+        )}
       </ul>
     </section>
   );
