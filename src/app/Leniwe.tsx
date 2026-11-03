@@ -136,6 +136,12 @@ export const panelKondygnacji = fabryka(
   () => import('./PanelKondygnacji'),
   (m) => m.PanelKondygnacji,
 );
+/** Panel pomieszczeń domu (E13-02c) — ciągnie wykrywanie pokoi (Clipper), więc leniwie. */
+export const panelPomieszczen = fabryka(
+  'PanelPomieszczen',
+  () => import('./PanelPomieszczen'),
+  (m) => m.PanelPomieszczen,
+);
 export const panelRysowania = fabryka(
   'PanelRysowania',
   () => import('./PanelRysowania'),

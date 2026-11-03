@@ -27,9 +27,17 @@ import { czyObrysProstokatny } from '@/projekt/obrys';
 import { opisBledu } from './bledy';
 import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
-import { Leniwie, panelKondygnacji, panelScianyDzialowej, sekcjaProcedury } from './Leniwe';
+import {
+  Leniwie,
+  panelKondygnacji,
+  panelPomieszczen,
+  panelScianyDzialowej,
+  sekcjaProcedury,
+} from './Leniwe';
 import { jestDomem, KONDYGNACJE_WLACZONE } from './kondygnacjePanel';
-import { useMagazyn } from './kontekst';
+import { useMagazyn, useProjekt } from './kontekst';
+import { parterKondygnacji } from '@/projekt/kondygnacje';
+import { maPodzialPomieszczen, type KluczPokoju } from '@/widok2d/pomieszczenia2d';
 import { Przycisk } from '@/ui/Przycisk';
 
 /** Wiata i altana mają słupy, pozostałe budynki — ściany (ADR-022). */
@@ -77,6 +85,8 @@ export function PanelObiektu({
   kondygnacja = null,
   naDodawanieOtworu,
   naKondygnacje,
+  pokoj = null,
+  naPokoj,
   naOdznacz,
 }: {
   obiekt: Obiekt;
@@ -94,6 +104,9 @@ export function PanelObiektu({
   naDodawanieOtworu: (rodzaj: RodzajOtworu | null) => void;
   /** Dodano kondygnację domu (E13-01d) — rzut przełącza się na nią. */
   naKondygnacje?: (id: string) => void;
+  /** Zaznaczony pokój rzutu i jego zmiana (E13-02c). */
+  pokoj?: KluczPokoju | null;
+  naPokoj?: (pokoj: KluczPokoju | null) => void;
   naOdznacz: () => void;
 }) {
   const magazyn = useMagazyn();
@@ -101,6 +114,8 @@ export function PanelObiektu({
   const idCalkowitej = useId();
   const idRodzaju = useId();
   const [blad, ustawBlad] = useState<string | null>(null);
+  // Panel pomieszczeń tylko w projekcie z podziałem (ściany działowe albo nadpisania pokoi).
+  const podzial = useProjekt((s) => maPodzialPomieszczen(s.historia.projekt));
   const zabudowa = powierzchniaZabudowyObiektu(obiekt);
   const ref = useRef<HTMLElement>(null);
   // Zaznaczenie (np. z listy niżej w panelu) pokazuje panel obiektu.
@@ -296,6 +311,23 @@ export function PanelObiektu({
           {(proba) => {
             const Panel = panelKondygnacji(proba);
             return <Panel key={`kondygnacje-${obiekt.id}`} dom={obiekt} naDodano={naKondygnacje} />;
+          }}
+        </Leniwie>
+      )}
+
+      {KONDYGNACJE_WLACZONE && jestDomem(obiekt) && podzial && naPokoj && (
+        <Leniwie opis="pomieszczenia">
+          {(proba) => {
+            const Panel = panelPomieszczen(proba);
+            return (
+              <Panel
+                key={`pomieszczenia-${obiekt.id}`}
+                dom={obiekt}
+                floorId={kondygnacja ?? parterKondygnacji(obiekt)?.id ?? ''}
+                pokoj={pokoj}
+                naPokoj={naPokoj}
+              />
+            );
           }}
         </Leniwie>
       )}
