@@ -1887,3 +1887,9 @@ etapy 10, 11, 12, 18, 20 — tabela w planie.
 - E2E `fotorealizm.spec.ts` (4); `prezentacja.spec.ts` — pozycja opcji w menu 3 → 4 (nowa opcja; świadomie).
 - Pełne: weryfikuj 2265, e2e 625 zielonych; znany niestabilny `wydajnosc:784` (patrz E9-04) — do naprawy
   osobnym projektem Playwright `wydajnosc` z `workers: 1`.
+
+## 2026-11-03 — Stabilizacja e2e: pomiary wydajności osobno
+
+- `playwright.config.ts`: `wydajnosc.spec.ts` w projektach `desktop-wydajnosc` → `telefon-wydajnosc`
+  (zależne od `desktop` i `telefon`, `fullyParallel: false`) — pomiary klatek biegną po innych testach,
+  bez równoległego obciążenia. Asercje i progi bez zmian. Zamyka niestabilność `wydajnosc:784`.
