@@ -331,11 +331,12 @@ describe('przelot kamery', () => {
           const start = { pozycja: [x, y, z] as [number, number, number], cel: tor.cel };
           const a = pozaPrzelotu(tor, start, t);
           const b = pozaPrzelotu(tor, start, t + 1 / 30);
-          // Prędkość = w · prędkość orbity + w' · (orbita − start), w' ≤ 1 / s (smoothstep w 1,5 s).
+          // Prędkość = w · prędkość orbity + w' · (orbita − start). Smoothstep 3x² − 2x³ ma największe
+          // nachylenie 1,5 (dla x = ½), więc w' ≤ 1,5 / WEJSCIE_PRZELOTU_S.
           const doStartu = Math.hypot(x - tor.cel[0], y - tor.cel[1], z - tor.cel[2]);
           const predkosc =
             (2 * Math.PI * tor.promien) / OKRES_PRZELOTU_S +
-            (doStartu + Math.hypot(tor.promien, tor.wysokosc)) / WEJSCIE_PRZELOTU_S;
+            (1.5 * (doStartu + Math.hypot(tor.promien, tor.wysokosc))) / WEJSCIE_PRZELOTU_S;
           expect(odleglosc3(a.pozycja, b.pozycja)).toBeLessThanOrEqual(
             (predkosc / 30) * 1.01 + 1e-9,
           );
