@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 13,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 5600,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-3",
+              "kind": "window",
+              "at": 3000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-2",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-4",
+              "kind": "window",
+              "at": 2000,
+              "width": 1000,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2500,
+          "slab": 300,
+          "rooms": [],
+          "stairs": [
+            {
+              "id": "schody-1",
+              "pos": [5000, 1000],
+              "rot": 0,
+              "kind": "straight",
+              "width": 900,
+              "risers": 16,
+              "going": 280
+            }
+          ]
+        },
+        {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2500,
+          "slab": 300,
+          "rooms": [],
+          "stairs": []
+        }
+      ]
+    },
+    {
+      "id": "sciana-1",
+      "type": "partition",
+      "points": [
+        [9000, 10000],
+        [9000, 18000]
+      ],
+      "thickness": 100,
+      "height": 2500,
+      "doors": [
+        {
+          "id": "drzwi-w1",
+          "at": 3000,
+          "width": 900
+        }
+      ],
+      "floor": "dom-1-parter"
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}
