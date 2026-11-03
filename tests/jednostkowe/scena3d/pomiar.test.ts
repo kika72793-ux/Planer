@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   czyDiagnostyka,
   NAJDLUZSZA_KLATKA_MS,
+  NAJKROTSZA_KLATKA_MS,
   POJEMNOSC_POMIARU,
   PomiarKlatek,
 } from '@/scena3d/pomiar';
@@ -72,13 +73,15 @@ describe('PomiarKlatek: wartości graniczne (E3-05)', () => {
     expect(s.p95).toBe(95);
     expect(s.klS).toBeCloseTo(1000 / 50.5, 10);
   });
-  it('granica odrzucania: 1000 ms przyjęte, 1000,01 odrzucone, najmniejsza dodatnia przyjęta', () => {
+  it('granica odrzucania: 1000 ms przyjęte, 1000,01 odrzucone; 0,01 ms przyjęte, krótsze odrzucone', () => {
     const p = new PomiarKlatek();
     p.dodaj(NAJDLUZSZA_KLATKA_MS + 0.01);
     p.dodaj(-Infinity);
     p.dodaj(0);
-    expect(p.probki).toBe(0);
     p.dodaj(Number.MIN_VALUE);
+    p.dodaj(NAJKROTSZA_KLATKA_MS / 2);
+    expect(p.probki).toBe(0);
+    p.dodaj(NAJKROTSZA_KLATKA_MS);
     p.dodaj(NAJDLUZSZA_KLATKA_MS);
     expect(p.probki).toBe(2);
   });
@@ -120,7 +123,9 @@ describe('PomiarKlatek: wartości graniczne (E3-05)', () => {
         (pojemnosc, wejscie, okno) => {
           const p = new PomiarKlatek(pojemnosc);
           wejscie.forEach((v) => p.dodaj(v));
-          const wazne = wejscie.filter((v) => v > 0 && v <= NAJDLUZSZA_KLATKA_MS);
+          const wazne = wejscie.filter(
+            (v) => v >= NAJKROTSZA_KLATKA_MS && v <= NAJDLUZSZA_KLATKA_MS,
+          );
           const trzymane = wazne.slice(-pojemnosc);
           const wziete = okno === undefined ? trzymane : trzymane.slice(-okno || trzymane.length);
           const oczekiwane = okno === 0 ? [] : wziete;
@@ -135,7 +140,10 @@ describe('PomiarKlatek: wartości graniczne (E3-05)', () => {
           expect(s.p50).toBe(sort[Math.ceil(0.5 * n) - 1]);
           expect(s.p95).toBe(sort[Math.ceil(0.95 * n) - 1]);
           const srednia = oczekiwane.reduce((a, b) => a + b, 0) / n;
-          expect(s.klS).toBeCloseTo(1000 / srednia, 6);
+          // Porównanie względne: przy skrajnie krótkich klatkach (np. 1e-256 ms) kl./s ~1e243 i bezwzględna
+          // tolerancja nie ma sensu w arytmetyce zmiennoprzecinkowej.
+          const klS = 1000 / srednia;
+          expect(Math.abs((s.klS as number) - klS) / klS).toBeLessThan(1e-9);
           expect(sort[0]).toBeLessThanOrEqual(s.p50 as number);
           expect(s.p50).toBeLessThanOrEqual(s.p95 as number);
           expect(s.p95).toBeLessThanOrEqual(sort[n - 1] as number);

@@ -6,8 +6,13 @@
 
 /** Pojemność bufora: 40 s przy 120 Hz — cały pomiar właściciela także na ekranie 120 Hz (ADR-025). */
 export const POJEMNOSC_POMIARU = 4800;
-/** Próbki ≤ 0 i powyżej tego progu (ms) odrzucamy (błąd zegara, karta w tle). */
+/** Próbki powyżej tego progu (ms) odrzucamy (błąd zegara, karta w tle). */
 export const NAJDLUZSZA_KLATKA_MS = 1000;
+/**
+ * Próbki krótsze niż ten próg (ms) odrzucamy: zegar przeglądarki ma rozdzielczość rzędu µs, więc
+ * krótsza „klatka” to błąd pomiaru (i dawałaby nieskończone kl./s).
+ */
+export const NAJKROTSZA_KLATKA_MS = 0.01;
 
 export interface StatystykiKlatek {
   probki: number;
@@ -41,7 +46,7 @@ export class PomiarKlatek {
 
   /** Dodaje czas klatki (ms); wartości ≤ 0, > 1000 ms i nie-liczby są odrzucane. */
   dodaj(ms: number): void {
-    if (!Number.isFinite(ms) || ms <= 0 || ms > NAJDLUZSZA_KLATKA_MS) return;
+    if (!Number.isFinite(ms) || ms < NAJKROTSZA_KLATKA_MS || ms > NAJDLUZSZA_KLATKA_MS) return;
     this.bufor[this.glowa] = ms;
     this.glowa = (this.glowa + 1) % this.pojemnosc;
     if (this.ile < this.pojemnosc) this.ile++;
