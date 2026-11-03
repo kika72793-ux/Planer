@@ -2113,6 +2113,8 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
 - **Strop z otworem schodów (E13-03d), drugi kontrprzykład:** naprawa u źródła — otwór przycinany do obrysu
   odsuniętego o 1 mm, styki otworów wykrywane z tolerancją 0,9 mm, normalizacja wyniku, podział trójkątów
   na węzłach T; skrzydła drzwi odsunięte 1 mm od zawiasu. Własności 20 000 / 50 000 prób.
+  **Świadoma zmiana testu:** `schody3d.test.ts:163,180` — oczekiwane 3000→3001 i 4000→3999 (skutek
+  odsunięcia skrzydła o 1 mm).
   **Dług:** `przecieciaWielokatow` w `scena3d/wielokaty2d.ts` (bezpośrednio `clipper-lib`) → przenieść do
   `src/geometria` (inzynier-geometrii) w E13-05.
 - weryfikuj 2567; e2e: pełne 693 zielonych (przed poprawką stropu) + scena 3D po poprawce 92 zielonych.
