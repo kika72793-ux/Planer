@@ -1,5 +1,5 @@
 import type { Punkt } from '@/geometria/odcinki';
-import { roznicaWielokatow } from '@/geometria/obszary';
+import { odsunDoWnetrza, roznicaWielokatow } from '@/geometria/obszary';
 import type { Obszar } from '@/geometria/strefy';
 import { liniaWewnetrzna, odsunWielokat, poleZeZnakiem, type Wielokat } from '@/geometria/wielokat';
 import {
@@ -14,7 +14,7 @@ import type { Mm } from '@/wspolne/jednostki';
 import { geometriaSchodow } from '@/wnetrza/schody';
 import { KOLORY_LINIOWE } from './materialy';
 import { graniastoslup, wieko, type BudowniczySiatki, type V3 } from './siatka';
-import { triangulacja } from './wielokaty2d';
+import { przecieciaWielokatow, triangulacja } from './wielokaty2d';
 import type { WykonczeniaDomu } from './wykonczenia3d';
 
 /**
@@ -150,8 +150,9 @@ function plyta(bld: BudowniczySiatki, obszary: Obszar, z0: Mm, z1: Mm): void {
         ]);
       }
     }
-    const { punkty, trojkaty } = triangulacja(pierscienie[0] as Wielokat, pierscienie.slice(1));
-    for (const [i, j, k] of trojkaty) {
+    const wynikTriangulacji = triangulacja(pierscienie[0] as Wielokat, pierscienie.slice(1));
+    const punkty = wynikTriangulacji.punkty;
+    for (const [i, j, k] of bezWezlowT(punkty, wynikTriangulacji.trojkaty)) {
       const [a, b, c] = [punkty[i], punkty[j], punkty[k]] as [Punkt, Punkt, Punkt];
       bld.trojkat('stropy', [a[0], a[1], z1], [b[0], b[1], z1], [c[0], c[1], z1], kolor, [0, 0, 1]);
       bld.trojkat(
@@ -181,32 +182,143 @@ export function dodajStropy(bld: BudowniczySiatki, dom: Dom, doIndeksu?: number)
   }
 }
 
-/** Czy pierścienie obszarów stykają się: wspólny wierzchołek albo wierzchołek na cudzej krawędzi. */
+/**
+ * Pierścień bez powtórzonych i współliniowych wierzchołków (całkowite mm — iloczyn wektorowy dokładny).
+ * Triangulacja pomija trójkąty zerowe, więc wierzchołek leżący na prostej boku miałby w bokach płyty
+ * krawędź, której wierzch i spód nie mają (węzeł T) — dlatego każdy bok ma jedną krawędź. null — mniej niż
+ * trzy wierzchołki.
+ */
+function bezWspolliniowych(pierscien: readonly Punkt[]): Punkt[] | null {
+  let w = [...pierscien];
+  for (let zmiana = true; zmiana && w.length >= 3;) {
+    zmiana = false;
+    for (let i = 0; i < w.length; i++) {
+      const a = w[(i + w.length - 1) % w.length] as Punkt;
+      const b = w[i] as Punkt;
+      const c = w[(i + 1) % w.length] as Punkt;
+      if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) === 0) {
+        w = w.filter((_, k) => k !== i);
+        zmiana = true;
+        break;
+      }
+    }
+  }
+  return w.length >= 3 ? w : null;
+}
+
+/**
+ * Dzieli krawędzie trójkątów wierzchołkami leżącymi na ich wnętrzu (węzły T). Earcut nie gwarantuje ich
+ * braku przy cienkich pasach (np. pas 1 mm między dwoma otworami: wierzchołki obu leżą na prostej, którą
+ * biegnie krawędź trójkąta), a wierzch i spód płyty muszą mieć dokładnie te krawędzie co jej boki.
+ * Trójkąt dzielimy na dwa przez wierzchołek na krawędzi, aż żaden węzeł T nie zostanie.
+ */
+function bezWezlowT(
+  punkty: readonly Punkt[],
+  trojkaty: readonly (readonly [number, number, number])[],
+): [number, number, number][] {
+  const wynik: [number, number, number][] = [];
+  const stos = trojkaty.map((t): [number, number, number] => [t[0], t[1], t[2]]);
+  const naWnetrzu = (m: number, i: number, j: number): boolean => {
+    const [p, q, v] = [punkty[i] as Punkt, punkty[j] as Punkt, punkty[m] as Punkt];
+    if ((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0]) !== 0) return false;
+    const t = (v[0] - p[0]) * (q[0] - p[0]) + (v[1] - p[1]) * (q[1] - p[1]);
+    return t > 0 && t < (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2;
+  };
+  for (let t = stos.pop(); t; t = stos.pop()) {
+    const [a, b, c] = t;
+    const krawedzie: [number, number, number][] = [
+      [a, b, c],
+      [b, c, a],
+      [c, a, b],
+    ];
+    let podzielony = false;
+    for (const [i, j, k] of krawedzie) {
+      const m = punkty.findIndex((_, n) => n !== i && n !== j && n !== k && naWnetrzu(n, i, j));
+      if (m >= 0) {
+        stos.push([i, m, k], [m, j, k]);
+        podzielony = true;
+        break;
+      }
+    }
+    if (!podzielony) wynik.push(t);
+  }
+  return wynik;
+}
+
+/** Obszary z pierścieniami bez wierzchołków zbędnych (`bezWspolliniowych`); obszar bez obrysu znika. */
+function normalizuj(obszary: Obszar): Obszar {
+  return obszary.flatMap(([kontur, ...dziury]) => {
+    const k = kontur ? bezWspolliniowych(kontur) : null;
+    if (!k) return [];
+    const czyste = dziury.map(bezWspolliniowych).filter((d): d is Punkt[] => d !== null);
+    return [[k, ...czyste]];
+  });
+}
+
+/** Najmniejsza odległość (mm), jaka ma dzielić wierzchołek pierścienia od cudzej krawędzi: bliżej to styk. */
+const MIN_ODLEGLOSC_STYKU: Mm = 0.9;
+
+/** Odległość punktu od odcinka pq. */
+function odlegloscOdOdcinka(v: Punkt, p: Punkt, q: Punkt): number {
+  const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
+  const dl2 = dx * dx + dy * dy;
+  const t =
+    dl2 === 0 ? 0 : Math.max(0, Math.min(1, ((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / dl2));
+  return Math.hypot(v[0] - (p[0] + t * dx), v[1] - (p[1] + t * dy));
+}
+
+/**
+ * Czy pierścienie obszaru stykają się albo prawie stykają: wspólny wierzchołek albo wierzchołek bliżej niż
+ * `MIN_ODLEGLOSC_STYKU` od krawędzi, której nie jest końcem. Taki styk (także o ułamek mm po zaokrągleniu
+ * do mm) daje cienki pas, w którym triangulacja i boki płyty nie zgadzają się co do krawędzi.
+ */
 function maStyki(obszary: Obszar): boolean {
   return obszary.some((pierscienie) => {
-    const wierzcholki = pierscienie.flat().map((p) => `${p[0]},${p[1]}`);
-    return (
-      new Set(wierzcholki).size !== wierzcholki.length ||
-      wstawStyki(pierscienie).flat().length !== wierzcholki.length
+    const wierzcholki = pierscienie.flat();
+    if (new Set(wierzcholki.map((p) => `${p[0]},${p[1]}`)).size !== wierzcholki.length) return true;
+    return pierscienie.some((r) =>
+      r.some((p, i) => {
+        const q = r[(i + 1) % r.length] as Punkt;
+        return wierzcholki.some(
+          (v) => v !== p && v !== q && odlegloscOdOdcinka(v, p, q) < MIN_ODLEGLOSC_STYKU,
+        );
+      }),
     );
   });
 }
 
-/** Największe poszerzenie otworu (mm) przy usuwaniu styków z obrysem — rzut otworu różni się wtedy o ≤ tyle. */
+/** Najmniejszy pas stropu (mm) między otworem schodów a obrysem wewnętrznym: otwór nigdy nie dotyka obrysu. */
+const MIN_PAS_STROPU: Mm = 1;
+
+/**
+ * Część rzutów schodów leżąca w obrysie wewnętrznym odsuniętym o `MIN_PAS_STROPU` (poza domem i tak nie
+ * ma stropu). null — odsunięcie rozpada obrys na kilka części albo go nie ma (wąskie skrzydło): wtedy nie
+ * przycinamy. Przecięcie liczy `przecieciaWielokatow` (mm całkowite).
+ */
+function otworyWObrysie(wewn: Wielokat, otwory: readonly Wielokat[]): Wielokat[] | null {
+  const odsuniety = odsunDoWnetrza(wewn, MIN_PAS_STROPU);
+  const w = odsuniety.length === 1 && odsuniety[0]?.length === 1 ? odsuniety[0][0] : undefined;
+  if (!w || w.length < 3) return null;
+  return otwory.flatMap((o) => przecieciaWielokatow(o, w));
+}
+
+/** Największe poszerzenie otworu (mm) przy usuwaniu styków otworów ze sobą (zapas: wynik nie ma styków). */
 const MAKS_POSZERZENIE_OTWORU: Mm = 6;
 
 /**
- * Obrys wewnętrzny minus rzut schodów. Rzut schodów dotykający obrysu (po zaokrągleniu do mm — o 1 mm albo
- * w jednym punkcie) dawałby pierścień stykający się ze sobą: krawędź boku wspólna dla czterech ścian (siatka
- * niezamknięta). Wtedy otwór poszerzamy o 1, 2, … mm, aż styk zniknie (najwyżej `MAKS_POSZERZENIE_OTWORU`).
+ * Obrys wewnętrzny minus rzut schodów, bez styków. Otwór najpierw przycinamy do obrysu odsuniętego o 1 mm
+ * (`otworyWObrysie`): nigdy nie dotyka obrysu, więc płyta nie ma pierścieni stykających się z obrysem.
+ * Pozostają styki otworów między sobą (dwa rzuty schodów dotykające się w punkcie) — wtedy poszerzamy
+ * otwory o 1, 2, … mm, aż styk zniknie. Styk to wspólny wierzchołek albo wierzchołek na cudzej krawędzi:
+ * krawędź boku byłaby wspólna dla czterech ścian (siatka niezamknięta).
  */
 function obszarBezStykow(wewn: Wielokat, otwory: readonly Wielokat[]): Obszar {
-  let obszary = roznicaWielokatow(wewn, otwory);
+  const przyciete = otworyWObrysie(wewn, otwory) ?? [...otwory];
+  const poszerzone = (d: number) => przyciete.map((o) => (d > 0 ? odsunWielokat(o, d) : o));
+  let obszary = normalizuj(roznicaWielokatow(wewn, poszerzone(0)));
   for (let d = 1; d <= MAKS_POSZERZENIE_OTWORU && maStyki(obszary); d++) {
-    obszary = roznicaWielokatow(
-      wewn,
-      otwory.map((o) => odsunWielokat(o, d)),
-    );
+    const poszerz = otworyWObrysie(wewn, poszerzone(d)) ?? poszerzone(d);
+    obszary = normalizuj(roznicaWielokatow(wewn, poszerz));
   }
   return obszary;
 }

@@ -17,6 +17,8 @@ import { graniastoslup, wieko, type BudowniczySiatki } from './siatka';
 
 /** Grubość skrzydła (mm). */
 export const GRUBOSC_SKRZYDLA_DRZWI: Mm = 40;
+/** Odstęp skrzydła od zawiasu wzdłuż ściany (mm). */
+const ODSTEP_OD_ZAWIASU: Mm = 1;
 
 /**
  * Skrzydło: płyta o grubości `GRUBOSC_SKRZYDLA_DRZWI` od zawiasu `h` w kierunku `n` (długość `dlugosc`),
@@ -32,9 +34,10 @@ function skrzydlo(
   z1: Mm,
 ): void {
   if (dlugosc <= 0 || z1 - z0 <= 0) return;
-  const t = GRUBOSC_SKRZYDLA_DRZWI;
-  const a = h;
-  const b: Punkt = [h[0] + w[0] * t, h[1] + w[1] * t];
+  const t = GRUBOSC_SKRZYDLA_DRZWI - ODSTEP_OD_ZAWIASU;
+  // Skrzydło odsunięte o 1 mm od zawiasu: dwa skrzydła sąsiednich drzwi nie stykają się ścianami.
+  const a: Punkt = [h[0] + w[0] * ODSTEP_OD_ZAWIASU, h[1] + w[1] * ODSTEP_OD_ZAWIASU];
+  const b: Punkt = [a[0] + w[0] * t, a[1] + w[1] * t];
   const c: Punkt = [b[0] + n[0] * dlugosc, b[1] + n[1] * dlugosc];
   const d: Punkt = [a[0] + n[0] * dlugosc, a[1] + n[1] * dlugosc];
   const rogi = poleZeZnakiem([a, b, c, d]) > 0 ? [a, b, c, d] : [d, c, b, a];

@@ -160,11 +160,11 @@ describe('skrzydła drzwi', () => {
     expect(skrzydlo()).toEqual([]);
   });
 
-  it('do wnętrza, zawiasy na początku: płyta 40 mm przy x = 3000, długość 1 m w głąb ściany (+y)', () => {
+  it('do wnętrza, zawiasy na początku: płyta 40 mm przy x = 3000 (odsunięta o 1 mm), długość 1 m w głąb ściany (+y)', () => {
     const p = skrzydlo('start', 'in');
     const x = p.map((v) => v[0]);
     const y = p.map((v) => v[1]);
-    expect(Math.min(...x)).toBeCloseTo(3000, 2);
+    expect(Math.min(...x)).toBeCloseTo(3001, 2); // 1 mm od zawiasu
     expect(Math.max(...x)).toBeCloseTo(3040, 2);
     // Zawias w połowie grubości ściany (200 mm), skrzydło idzie do wnętrza (+y działki).
     expect(Math.min(...y)).toBeCloseTo(200, 2);
@@ -177,7 +177,7 @@ describe('skrzydła drzwi', () => {
     const x = p.map((v) => v[0]);
     const y = p.map((v) => v[1]);
     expect(Math.min(...x)).toBeCloseTo(3960, 2);
-    expect(Math.max(...x)).toBeCloseTo(4000, 2);
+    expect(Math.max(...x)).toBeCloseTo(3999, 2);
     expect(Math.min(...y)).toBeCloseTo(-800, 2);
     expect(Math.max(...y)).toBeCloseTo(200, 2);
   });
