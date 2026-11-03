@@ -27,8 +27,9 @@ export function PrzygotowanieSceny({ naNarysowana }: { naNarysowana: () => void 
       zywy = false;
       clearTimeout(limit);
       znacznik('kompilacja-koniec');
-      const { setFrameloop, invalidate } = pobierz();
-      setFrameloop('demand');
+      const { frameloop, setFrameloop, invalidate } = pobierz();
+      // Przelot kamery (E9-05) uruchomiony przed końcem kompilacji zostawia pętlę ciągłą.
+      setFrameloop(frameloop === 'always' ? 'always' : 'demand');
       invalidate();
       // Pętla R3F rysuje w najbliższym odświeżeniu (zamówionym przez `invalidate`), kolejne to
       // pierwsze po jej zakończeniu — wtedy klatka jest już widoczna.

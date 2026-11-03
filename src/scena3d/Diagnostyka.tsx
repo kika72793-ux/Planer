@@ -37,6 +37,10 @@ const OPISY_POZIOMOW = [
 ];
 
 const OKRES_ODSWIEZANIA_MS = 500;
+/** Odstęp panelu od góry sceny (px) pod jednym rzędem przycisków: 8 (margines) + 40 (przycisk) + 8. */
+const GORA_DOMYSLNA_PX = 56;
+/** Miejsce pod panelem (px): pas joysticka (120 + 16 marginesu) — 9,5 rem. */
+const DOL_PX = 152;
 const f1 = (v: number | null) => (v === null ? '—' : v.toFixed(1));
 
 /** Wewnątrz `Canvas`: oddaje panelowi renderer i zapisuje, czy klatka liczy cienie (przed rysowaniem). */
@@ -76,12 +80,15 @@ export function Diagnostyka({
   poziom,
   adaptacja,
   naAdaptacje,
+  gora = GORA_DOMYSLNA_PX,
 }: {
   pomiar: PomiarKlatek;
   stan: StanRenderera;
   poziom: number;
   adaptacja: boolean;
   naAdaptacje: (wlaczona: boolean) => void;
+  /** Odstęp panelu od górnej krawędzi sceny (px): pod rzędem przycisków, który na wąskim ekranie zawija się. */
+  gora?: number;
 }) {
   const [odczyt, ustawOdczyt] = useState<Odczyt | null>(null);
   const [komunikat, ustawKomunikat] = useState('');
@@ -164,11 +171,12 @@ export function Diagnostyka({
       onPointerDown={(e) => e.stopPropagation()}
       onPointerMove={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
-      // Zawsze wewnątrz sceny: pod przyciskami sceny (górny prawy róg, ok. 3,5 rem), nad pasem
-      // joysticka (120 px + 16 px marginesu → zostawiamy 9,5 rem od dołu). Szerokość: prawa
-      // połowa sceny — lewą zajmuje komunikat spaceru (`scena-3d-status`), więc się nie
-      // zasłaniają. Rozwinięty panel się przewija (działa od 360 px).
-      className="pointer-events-auto absolute top-14 right-2 z-30 flex max-h-[calc(100%-3.5rem-9.5rem)] w-fit max-w-[calc(50%-0.75rem)] flex-col rounded border border-obramowanie-mocne bg-powierzchnia/90 p-2 text-xs text-tekst"
+      // Zawsze wewnątrz sceny: pod przyciskami sceny (górny prawy róg; `gora` — wysokość ich rzędu, który
+      // na telefonie zawija się do dwóch linii), nad pasem joysticka (120 px + 16 px marginesu → zostawiamy
+      // 9,5 rem od dołu). Szerokość: prawa połowa sceny — lewą zajmuje komunikat spaceru
+      // (`scena-3d-status`), więc się nie zasłaniają. Rozwinięty panel się przewija (działa od 360 px).
+      style={{ top: gora, maxHeight: `calc(100% - ${gora + DOL_PX}px)` }}
+      className="pointer-events-auto absolute right-2 z-30 flex w-fit max-w-[calc(50%-0.75rem)] flex-col rounded border border-obramowanie-mocne bg-powierzchnia/90 p-2 text-xs text-tekst"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span data-testid="diag-skrot">

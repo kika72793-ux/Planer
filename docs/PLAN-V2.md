@@ -82,6 +82,9 @@ Kolejność zadań: E9-01 → E9-08 → E9-02 → E9-09 → E9-03 → E9-12 → 
   WCAG AA w obu motywach (test jednostkowy tokenów); JS startowy ≤ 520 kB; zrzuty przed/po w dzienniku.
 - **E9-05 Tryb prezentacji** — przelot kamery, głębia ostrości, PNG 4K, porównanie wariantów.
   _Gotowe, gdy:_ eksport PNG 4K z widoku 3D.
+- **E9-05b Porównanie wariantów** — warianty projektu (schemat + operacje kopiuj/przełącz, ADR + migracja),
+  dzielony widok 3D z suwakiem i wspólną kamerą, eksport PNG z podziałem kadru. _Gotowe, gdy:_ dwa warianty
+  tego samego projektu obok siebie w 3D, przełączanie bez utraty historii; migracja i wzorzec starego formatu.
 - **E9-07 Zdjęcie fotorealistyczne (path tracing)** — kadr z bieżącej kamery, próbki narastające, zapis
   PNG; leniwie, poza budżetem startowym. _Gotowe, gdy:_ render 1920×1080 na wzorcu kończy się na desktopie;
   telefon dostaje komunikat zamiast zawieszenia.

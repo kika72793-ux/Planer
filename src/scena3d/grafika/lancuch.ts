@@ -13,6 +13,8 @@ import { depthAwareBlur } from 'three/addons/tsl/display/depthAwareBlur.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import { smaa } from 'three/addons/tsl/display/SMAANode.js';
 import type { EfektyPoziomu } from '@/scena3d/jakosc';
+import type { ParametryGlebi } from '@/scena3d/prezentacja';
+import type * as Glebia from './glebia';
 import { czyObraz, poWczytaniuObrazow } from './obrazy';
 import type * as Odbicia from './odbicia';
 
@@ -51,6 +53,14 @@ export function wczytajOdbicia(): Promise<ModulOdbic> {
   return import('./odbicia');
 }
 
+/** Moduł głębi ostrości zdjęcia (E9-05, osobny kawałek JS) — `null` w łańcuchu podglądu. */
+export type ModulGlebi = typeof Glebia;
+
+/** Głębia ostrości w łańcuchu (tylko zdjęcie, E9-05): moduł wczytany dynamicznie i parametry. */
+export interface DodatkiLancucha {
+  glebia?: { modul: ModulGlebi; parametry: ParametryGlebi };
+}
+
 export interface Lancuch {
   /** Efekty ekranowe, które faktycznie działają (SSGI bywa niedostępne na danym backendzie). */
   readonly uzyte: { readonly ssr: boolean; readonly ssgi: boolean };
@@ -78,6 +88,7 @@ export function zbudujLancuch(
   efekty: EfektyPoziomu,
   odbicia: ModulOdbic | null = null,
   naTekstury: () => void = () => undefined,
+  dodatki: DodatkiLancucha = {},
 ): Lancuch {
   const potok = new RenderPipeline(renderer);
   // MRT tylko, gdy poziom ma SSR albo SSGI (i moduł jest wczytany). Bufory przebiegu bez filtrowania:
@@ -161,6 +172,19 @@ export function zbudujLancuch(
     );
     doZwolnienia.push(swiecenie);
     kolor = kolor.add(swiecenie);
+  }
+
+  if (dodatki.glebia) {
+    // Głębia ostrości zdjęcia (E9-05): po bloomie, przed antyaliasingiem — krawędzie plamek wygładza SMAA.
+    // Wejście jako tekstura robimy sami (węzeł głębi też by to zrobił, ale nie zwolniłby jej bufora).
+    const wejscie = convertToTexture(kolor);
+    const wynik = dodatki.glebia.modul.dodajGlebie(
+      wejscie,
+      przebieg.getViewZNode(),
+      dodatki.glebia.parametry,
+    );
+    doZwolnienia.push(wejscie, wynik);
+    kolor = wynik.kolor;
   }
 
   if (efekty.aa === 'smaa') {

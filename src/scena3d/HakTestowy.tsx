@@ -11,6 +11,7 @@ import { cienieWKlatce as liczyCienie, opisCieni, stanCieni, type OpisCieni } fr
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
 import type { PomiarKlatek } from './pomiar';
+import type { InfoZdjecia, StanPrezentacji } from './prezentacja';
 import type { TrybJakosci } from './trybJakosci';
 import type { ObwiedniaSiatki } from './siatka';
 import { kameraPieszego, type SterowanieSpaceru } from './spacer';
@@ -89,6 +90,19 @@ export interface SzczegolyTestowe {
   emisjaLampy: number;
 }
 
+/** Tryb prezentacji (E9-05), tylko odczyt. */
+export interface PrezentacjaTestowa {
+  stan: StanPrezentacji;
+  /** Przelot ruchomy (`ruch`) albo ujęcia statyczne (`ujecia`, `prefers-reduced-motion`); `null` poza przelotem. */
+  tryb: 'ruch' | 'ujecia' | null;
+  /** Numer ujęcia statycznego (0…3); `null` poza ujęciami. */
+  ujecie: number | null;
+  /** Ostatnie zdjęcie: rozmiar w pikselach, bajty pliku PNG i użyte efekty; `null` — jeszcze nie było. */
+  zdjecie: InfoZdjecia | null;
+  /** Pamięć renderera (`info.memory`): tekstury i cele renderowania — po zdjęciu wracają do stanu sprzed. */
+  pamiec: { tekstury: number; celeRenderowania: number };
+}
+
 export interface HakScena {
   readonly klatki: readonly KlatkaTestowa[];
   /** Wierzchołki działki (x, y) w metrach względem środka sceny. */
@@ -119,6 +133,8 @@ export interface HakScena {
   readonly roslinnosc: RoslinnoscTestowa;
   /** Szczegóły architektury budynków (E9-10): liczby elementów i emisja szyb. */
   readonly szczegoly: SzczegolyTestowe;
+  /** Tryb prezentacji (E9-05): stan przelotu i zdjęcia, ostatnie zdjęcie, pamięć renderera. */
+  readonly prezentacja: PrezentacjaTestowa;
   /**
    * Jedyna zmiana stanu w haku (ADR-025): wymusza poziom jakości, żeby e2e deterministycznie
    * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
@@ -249,6 +265,7 @@ export function HakTestowy({
   wybor,
   wymusPoziom,
   slonce,
+  prezentacja,
 }: {
   teren: readonly (readonly [number, number])[];
   srodek: Punkt;
@@ -261,6 +278,8 @@ export function HakTestowy({
   wymusPoziom: (poziom: number) => void;
   /** Położenie słońca (E9-02): azymut i wysokość w stopniach. */
   slonce: { azymut: number; wysokosc: number };
+  /** Stan prezentacji (E9-05): stan, numer ujęcia statycznego (`null` — przelot ruchomy) i ostatnie zdjęcie. */
+  prezentacja: { stan: StanPrezentacji; ujecie: number | null; zdjecie: InfoZdjecia | null };
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
@@ -280,6 +299,7 @@ export function HakTestowy({
     poziomStartowy,
     wybor,
     slonce,
+    prezentacja,
   });
   const cienieWKlatce = useRef(false);
   useLayoutEffect(() => {
@@ -293,6 +313,7 @@ export function HakTestowy({
       poziomStartowy,
       wybor,
       slonce,
+      prezentacja,
     };
   });
 
@@ -345,6 +366,20 @@ export function HakTestowy({
       },
       get szczegoly() {
         return odczytajSzczegoly(scena, dane.current.poziom);
+      },
+      get prezentacja(): PrezentacjaTestowa {
+        const { prezentacja: p, gl: g } = dane.current;
+        const pamiec = (g as unknown as { info: { memory: Record<string, number> } }).info.memory;
+        return {
+          stan: p.stan,
+          tryb: p.stan === 'przelot' ? (p.ujecie === null ? 'ruch' : 'ujecia') : null,
+          ujecie: p.stan === 'przelot' ? p.ujecie : null,
+          zdjecie: p.zdjecie,
+          pamiec: {
+            tekstury: pamiec['textures'] ?? 0,
+            celeRenderowania: pamiec['renderTargets'] ?? 0,
+          },
+        };
       },
       ustawPoziom: wymusPoziom,
       punktEkranu(id) {

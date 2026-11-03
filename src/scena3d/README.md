@@ -593,3 +593,67 @@ lampy, oknaSwiecace } }, emisjaSzyb, emisjaLampy }` — liczby z geometrii węz�
   dodatkowych wywołań rysowania, albo atrybutu wierzchołka i zwijania w shaderze); skrzydła drzwi, szprosy, przezroczystość
   szyb; rzędy dachówek wzdłuż okapu; zaokrąglone narożniki rynien (narożniki dachu czterospadowego mają szczelinę po przekątnej);
   światło wpadające z okien na teren. Backend WebGPU i wygląd na prawdziwym GPU nie były sprawdzane (tylko WebGL2 / SwiftShader).
+
+## Tryb prezentacji (E9-05)
+
+Przyciski „Zdjęcie” i „Przelot” w górnym rzędzie sceny (po „Jakość”, przed „Dopasuj widok”); w spacerze ich nie ma.
+Czysta logika: `prezentacja.ts` (rozdzielczości, kadr, nazwa pliku, efekty zdjęcia, tor przelotu; próg pokrycia na plik);
+UI: `PrzyciskiPrezentacji` i `ZdjecieSceny` / `PrzelotKamery` (`Prezentacja.tsx`), menu `MenuZdjecia.tsx`; render:
+`grafika/zdjecie.ts` i `grafika/glebia.ts` — **osobne kawałki JS** ładowane dopiero przy pierwszym zdjęciu
+(`index` 306 kB bez zmian, `lancuch-*.js` ok. 71 kB bez zmian; `glebia-*.js` ok. 9 kB, `zdjecie-*.js` kilka kB).
+
+- **Rząd przycisków:** z „Zdjęcie” i „Przelot” (5 przycisków) zawija się na telefonie do dwóch linii (od E9-03b mieścił
+  się w jednej). Panel diagnostyczny (`?diagnostyka=1`) leży pod rzędem, więc dostaje jego wysokość z `ResizeObserver`
+  (`Diagnostyka` — prop `gora`, px; domyślnie 56) zamiast stałego `top-14`; bez tego zasłaniałby drugą linię.
+  Zrzuty `scena3d-zrzuty` (demo i `modele-3d`, desktop i telefon) odświeżone po obejrzeniu: różnica to wyłącznie nowe
+  przyciski i położenie zamaskowanego panelu diagnostycznego.
+- **Wyłączniki bez wdrożenia:** `PREZENTACJA_WLACZONA` (całość: znikają przyciski, moduły nigdy się nie pobierają),
+  `GLEBIA_WLACZONA` (tylko „Rozmycie tła”), poziom jakości (rozmycie tylko na Ultra i Wysokiej,
+  `GLEBIA_NAJNIZSZY_POZIOM`), a efekty zdjęcia to pola `ao`, `bloom`, `aa`, `ssr`, `ssgi` **poziomu 0** w `POZIOMY_JAKOSCI`.
+  Bez `src/wspolne/flagi.ts`.
+- **Zdjęcie** (menu „Ekran”, „Full HD (1920×1080)”, „4K (3840×2160)”, pole „Rozmycie tła” — domyślnie wyłączone;
+  `role="menu"`, `menuitem`, `menuitemcheckbox`, `aria-activedescendant`, Esc / strzałki / Home / End / Enter):
+  renderer (ten sam, więc shadery i mapy cieni są wspólne) na czas **jednego synchronicznego fragmentu** dostaje rozmiar
+  zdjęcia (`setPixelRatio(1)` + `setSize(W, H, false)`), rysuje kopię kamery sceny (`aspect` = W/H, pole widzenia z
+  `kadrZdjecia`: kadr z ekranu mieści się w całości, nic nie jest rozciągnięte), kopiuje płótno do płótna 2D (`drawImage`,
+  biel pod spodem) i wraca do poprzedniego rozmiaru; potem `toBlob('image/png')` i pobranie przez `<a download>`
+  `planer-dzialka-RRRR-MM-DD-GGMM.png` (czas lokalny). Bez nakładek UI (to DOM), a podświetlenie zaznaczenia jest na czas
+  zdjęcia i przelotu wyłączone (`Scena3D` podaje pustą listę zaznaczonych, `naWybor` nie jest podpięte).
+  Nakładka „Przygotowuję zdjęcie…” (`aria-live="polite"`, bez `role="status"`, `data-testid="zdjecie-przygotowanie"`)
+  zasłania scenę i blokuje gesty; schodzi po klatce w pierwotnym rozmiarze (`invalidate()` zaraz po przywróceniu rozmiaru).
+- **Efekty zdjęcia** (`efektyZdjecia`): urządzenie nieograniczone (jak w `Efekty.tsx`: bez dotyku i renderowania programowego
+  albo z ręcznie wybranym poziomem / `?efekty=1`) → łańcuch **Ultra** (AO, bloom, SMAA, SSR, SSGI) zbudowany osobno na to
+  zdjęcie (`zbudujLancuch` + `dispose` po zdjęciu, więc cele renderowania o rozmiarze zdjęcia nie zostają); telefon i
+  SwiftShader w Auto → poziom bieżący (zwykle rysowanie wprost, MSAA). Gdy łańcuch się nie uda (np. brak pamięci): ponowna
+  próba bez SSR / SSGI, potem wprost (ostrzeżenie w konsoli, nie błąd). Limity: 4K wyłączone na telefonie i tablecie
+  (`(pointer: coarse)`, opis „za mało pamięci na tym urządzeniu”), żadna rozdzielczość nie przekracza `MAX_TEXTURE_SIZE`
+  (WebGL2) / `maxTextureDimension2D` (WebGPU) — `limitTekstury`. Pozycje niedostępne są `aria-disabled` z opisem powodu.
+- **Głębia ostrości** (`grafika/glebia.ts`, `three/addons/tsl/display/DepthOfFieldNode.js`): tylko w zdjęciu, po bloomie
+  i przed SMAA; ostrość na celu orbity (odległość kamera → cel), pełne rozmycie w połowie tej odległości, plamka 10 px przy
+  1080 (rośnie z wysokością obrazu, 4K wygląda jak Full HD). Poziom bieżący Ultra / Wysoka (albo urządzenie nieograniczone)
+  bez łańcucha dostaje łańcuch z samą głębią i SMAA (`aa: 'smaa'`). **Pułapka:** węzły „co klatkę” (`NodeUpdateType.FRAME`)
+  odświeżają się raz na `nodeFrame.frameId`, a ten rośnie tylko w pętli animacji renderera (rAF) — dwa `render()` w jednym
+  zadaniu to dla nich jedna klatka, więc DoF (rozmiar buforów z wejścia poprzedniej klatki) dawał jednolity kolor. Zdjęcie z
+  głębią rysuje dwa przebiegi, między nimi `renderer._nodes.nodeFrame.update()` (pole prywatne three, wersja zablokowana w
+  `package.json`; brak → zdjęcie z głębią się nie uda i spada do prostszego). Wejście głębi (`convertToTexture(kolor)`)
+  budujemy w `lancuch.ts` sami i zwalniamy, bo `DepthOfFieldNode.dispose()` nie zwalnia bufora swojego wejścia (każde
+  zdjęcie zostawiało 1 cel renderowania i 2 tekstury; `__scena.prezentacja.pamiec` po kilku zdjęciach jest stała).
+- **Przelot** (`PrzelotKamery`): orbita jednego okrążenia w 20 s (`OKRES_PRZELOTU_S`) wokół środka obwiedni działki, odległość
+  jak w kamerze początkowej, nachylenie 30°; start od azymutu bieżącej kamery z płynnym wejściem (1,5 s, smoothstep) —
+  bez skoku. `OrbitControls` zostaje zgodny z kamerą (`target`, `update()` w `useFrame`). Na czas przelotu `setFrameloop('always')`,
+  po nim (koniec okrążenia, odmontowanie) z powrotem `'demand'` — brak pętli klatek po zatrzymaniu (test). Kończą go: Esc
+  (nasłuch `keydown` w fazie przechwytywania na `window`, nie dociera do skrótów edytora), kliknięcie płótna (to samo zdarzenie
+  idzie do `OrbitControls`, więc gest zaczyna zwykłe obracanie; klik nie jest wyborem obiektu), „Zatrzymaj”, „Dopasuj widok”,
+  „Spacer”, zdjęcie, ukrycie widoku i nowy plik. `PrzygotowanieSceny` zachowuje pętlę ciągłą, gdyby przelot ruszył przed końcem
+  kompilacji.
+- **`prefers-reduced-motion: reduce`:** zamiast ruchu cztery ujęcia statyczne z narożników (azymuty 45°, 135°, 225°, 315°),
+  przycisk „Dalej” (ostatnie kończy) i „Zatrzymaj”; kamera przeskakuje, pętla klatek nie powstaje; opis „Ujęcie k z 4” w
+  strefie komunikatów.
+- **Hak e2e** `__scena.prezentacja`: `{ stan: 'brak' | 'przelot' | 'zdjecie', tryb: 'ruch' | 'ujecia' | null, ujecie,
+zdjecie: { szerokosc, wysokosc, bajty, lancuch, glebia } | null, pamiec: { tekstury, celeRenderowania } }` (`info.memory`).
+  Test: `tests/e2e/prezentacja.spec.ts` (nagłówek PNG IHDR pobranego pliku, 4K na komputerze — 3840×2160 w ~12 s na SwiftShader
+  w trybie bez łańcucha, na telefonie pozycja wyłączona; przelot, Esc, klik, reduced-motion, rozmycie tła porównane ostrością).
+- **Nie sprawdzone:** backend WebGPU (tylko WebGL2 / SwiftShader); wygląd i czas zdjęcia Ultra 4K na prawdziwym GPU i zużycie
+  pamięci (SSGI + SSR + MRT w pełnym rozmiarze) — właściciel powinien zrobić zdjęcie 4K na własnym sprzęcie; `drawImage`
+  płótna WebGPU w tym samym zadaniu co rysowanie. Linie (`Linia.tsx`) mają szerokość w pikselach, więc na 4K są względnie cieńsze.
+- **Poza zakresem (propozycja):** porównanie wariantów — patrz raport (wymaga wariantów projektu).

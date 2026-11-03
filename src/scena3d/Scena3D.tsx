@@ -3,6 +3,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -24,6 +25,21 @@ import { Kamera, type UchwytKamery } from './Kamera';
 import { modelSceny } from './model';
 import { Modele } from './Modele';
 import { Podklady3D } from './Podklad3D';
+import {
+  PrzelotKamery,
+  PrzyciskiPrezentacji,
+  ZdjecieSceny,
+  type UchwytZdjecia,
+} from './Prezentacja';
+import {
+  LICZBA_UJEC,
+  nazwaPlikuZdjecia,
+  PREZENTACJA_WLACZONA,
+  ROZDZIELCZOSCI,
+  type IdRozdzielczosci,
+  type InfoZdjecia,
+  type StanPrezentacji,
+} from './prezentacja';
 import type { StanPodkladow } from '@/ui/podklad';
 import { czyDiagnostyka, PomiarKlatek } from './pomiar';
 import {
@@ -67,6 +83,22 @@ const BRAK_ZAZNACZONYCH: readonly string[] = [];
 const ZWLOKA_SLONCA_MS = 250;
 /** Jak długo widać informację o obniżeniu jakości po utracie kontekstu grafiki. */
 const CZAS_INFORMACJI_MS = 10_000;
+
+/** Czas (ms), po którym czekanie na namalowanie nakładki się kończy (karta w tle nie maluje). */
+const LIMIT_MALOWANIA_MS = 500;
+
+/** Czeka, aż przeglądarka namaluje bieżący stan (dwa odświeżenia), nie dłużej niż `LIMIT_MALOWANIA_MS`. */
+function poMalowaniu(): Promise<void> {
+  return new Promise((ok) => {
+    const limit = setTimeout(ok, LIMIT_MALOWANIA_MS);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        clearTimeout(limit);
+        ok();
+      }),
+    );
+  });
+}
 
 const PRZYCISK =
   'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 sm:px-3';
@@ -298,6 +330,31 @@ export default function Scena3D({
   const [start, ustawStart] = useState<StanPieszego | null>(null);
   const [komunikat, ustawKomunikat] = useState('');
   const tryb = start ? 'spacer' : 'orbita';
+  // Tryb prezentacji (E9-05): przelot kamery (ruchomy albo ujęcia statyczne) i zdjęcie PNG.
+  const [prezentacja, ustawPrezentacje] = useState<StanPrezentacji>('brak');
+  const [ujecie, ustawUjecie] = useState<number | null>(null);
+  const [ostatnieZdjecie, ustawOstatnieZdjecie] = useState<InfoZdjecia | null>(null);
+  const uchwytZdjecia = useRef<UchwytZdjecia | null>(null);
+  // Panel diagnostyczny leży pod rzędem przycisków sceny; z przyciskami prezentacji rząd zawija się na telefonie.
+  const rzadPrzyciskow = useRef<HTMLDivElement>(null);
+  const [goraDiagnostyki, ustawGoraDiagnostyki] = useState(56);
+  useLayoutEffect(() => {
+    const rzad = rzadPrzyciskow.current;
+    if (!diagnostyka || !rzad || typeof ResizeObserver === 'undefined') return;
+    // Margines 8 px nad rzędem i 8 px pod nim; pierwszy odczyt przychodzi zaraz po `observe`.
+    const obserwator = new ResizeObserver(() =>
+      ustawGoraDiagnostyki(Math.ceil(rzad.getBoundingClientRect().height) + 16),
+    );
+    obserwator.observe(rzad);
+    return () => obserwator.disconnect();
+  }, [diagnostyka]);
+  const rejestrujZdjecie = useCallback((u: UchwytZdjecia | null) => {
+    uchwytZdjecia.current = u;
+  }, []);
+  const zatrzymajPrzelot = useCallback(() => {
+    ustawPrezentacje((s) => (s === 'przelot' ? 'brak' : s));
+    ustawUjecie(null);
+  }, []);
   const indeks = useMemo(() => indeksSpaceru(projekt), [projekt]);
   const kontener = useRef<HTMLDivElement>(null);
   const przyciskSpaceru = useRef<HTMLButtonElement>(null);
@@ -330,11 +387,15 @@ export default function Scena3D({
       ustawRendererWebGL(poziomJakosci(poziomNizszy).renderer === 'webgl');
     }
     zakoncz();
+    // Nowy renderer: przelot i zdjęcie (z rozmiarem starego) nie mają już czego kończyć.
+    ustawPrezentacje('brak');
+    ustawUjecie(null);
     ustawInformacje(nizszy !== null ? informacjaPoUtracie(nizszy) : '');
     ustawUtracony(false);
     ustawProbe((n) => n + 1);
   }, [wybor, jakosc.poziomStartowy, zakoncz]);
   const rozpocznij = () => {
+    zatrzymajPrzelot();
     const wynik = startPieszego(projekt, indeks);
     if (!wynik.ok) {
       ustawKomunikat(wynik.blad);
@@ -353,7 +414,62 @@ export default function Scena3D({
       ustawStart(null);
       ustawKomunikat('');
     }
+    if (prezentacja === 'przelot') {
+      ustawPrezentacje('brak');
+      ustawUjecie(null);
+    }
   }
+  const naPrzelot = () => {
+    if (prezentacja !== 'brak' || utracony || tryb !== 'orbita') return;
+    // `prefers-reduced-motion`: zamiast ruchu cztery ujęcia statyczne (narożniki) z przyciskiem „Dalej”.
+    const ruch = !(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    ustawUjecie(ruch ? null : 0);
+    ustawPrezentacje('przelot');
+  };
+  const naDalej = () => {
+    if (ujecie === null) return;
+    if (ujecie + 1 >= LICZBA_UJEC) zatrzymajPrzelot();
+    else ustawUjecie(ujecie + 1);
+  };
+  // Esc kończy przelot (nie dociera wtedy do skrótów edytora: odznaczenia obiektu).
+  useEffect(() => {
+    if (prezentacja !== 'przelot') return;
+    const naKlawisz = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      zatrzymajPrzelot();
+    };
+    window.addEventListener('keydown', naKlawisz, true);
+    return () => window.removeEventListener('keydown', naKlawisz, true);
+  }, [prezentacja, zatrzymajPrzelot]);
+  // Zdjęcie PNG (E9-05): nakładka „Przygotowuję zdjęcie…” musi być namalowana, zanim główny wątek zajmie się
+  // renderowaniem; po zdjęciu czekamy na klatkę w pierwotnym rozmiarze, dopiero potem zdejmujemy nakładkę.
+  const zrobZdjecie = async (id: IdRozdzielczosci, rozmycie: boolean) => {
+    const uchwyt = uchwytZdjecia.current;
+    const rozdzielczosc = ROZDZIELCZOSCI.find((r) => r.id === id);
+    if (!uchwyt || !rozdzielczosc || prezentacja === 'zdjecie' || utracony) return;
+    zatrzymajPrzelot();
+    ustawPrezentacje('zdjecie');
+    ustawInformacje('');
+    try {
+      await poMalowaniu();
+      const wynik = await uchwyt.zrob({ rozdzielczosc, glebia: rozmycie });
+      const { pobierzPlik } = await import('./grafika/zdjecie');
+      pobierzPlik(wynik.blob, nazwaPlikuZdjecia(new Date()));
+      const { szerokosc, wysokosc, bajty, lancuch, glebia } = wynik;
+      ustawOstatnieZdjecie({ szerokosc, wysokosc, bajty, lancuch, glebia });
+      ustawInformacje(
+        `Zapisano zdjęcie ${szerokosc}×${wysokosc} px (${Math.max(1, Math.round(bajty / 1024))} kB).`,
+      );
+    } catch (blad) {
+      ustawInformacje(
+        `Nie udało się zrobić zdjęcia: ${blad instanceof Error ? blad.message : String(blad)}`,
+      );
+    } finally {
+      await poMalowaniu();
+      ustawPrezentacje('brak');
+    }
+  };
   // Po spacerze fokus wraca na przycisk „Spacer” (kontener spaceru traci `tabIndex`).
   useEffect(() => {
     if (bylSpacer.current && tryb === 'orbita') przyciskSpaceru.current?.focus();
@@ -362,7 +478,8 @@ export default function Scena3D({
   // Klik a przeciąganie orbity (ADR-026): ocena przy puszczeniu wskaźnika (przed `click` R3F).
   const [rozpoznawanie] = useState(() => new RozpoznawanieKlikniecia());
   const bylKlik = useRef(false);
-  const zaznaczanie = tryb === 'orbita' ? naZaznacz : undefined;
+  // Przelot i zdjęcie: bez wyboru obiektów (klik w scenę kończy przelot) i bez podświetlenia zaznaczenia w kadrze.
+  const zaznaczanie = tryb === 'orbita' && prezentacja === 'brak' ? naZaznacz : undefined;
   const naWybor = useMemo(
     () =>
       zaznaczanie
@@ -377,9 +494,18 @@ export default function Scena3D({
         if (bylKlik.current) zaznaczanie(null, e.shiftKey);
       }
     : undefined;
+  // Początek gestu: kliknięcie sceny (płótna) kończy przelot ruchomy i nie jest początkiem zaznaczania;
+  // gest zaczyna wtedy zwykłe sterowanie orbitą, bo `OrbitControls` dostaje to samo zdarzenie.
+  const przelotRuchomy = prezentacja === 'przelot' && ujecie === null;
+  const naDolCapture = (e: React.PointerEvent) => {
+    if (przelotRuchomy && e.target instanceof HTMLCanvasElement) {
+      zatrzymajPrzelot();
+      return;
+    }
+    if (zaznaczanie) rozpoznawanie.dol(e);
+  };
   const zdarzeniaKlikniecia = zaznaczanie
     ? {
-        onPointerDownCapture: (e: React.PointerEvent) => rozpoznawanie.dol(e),
         onPointerUpCapture: (e: React.PointerEvent) => {
           bylKlik.current = rozpoznawanie.gora(e);
         },
@@ -389,6 +515,10 @@ export default function Scena3D({
         },
       }
     : {};
+  const opisUjecia =
+    prezentacja === 'przelot' && ujecie !== null
+      ? `Ujęcie ${ujecie + 1} z ${LICZBA_UJEC}. „Dalej” pokazuje następne, „Zatrzymaj” kończy.`
+      : '';
   const zdarzenia = useZdarzeniaSpaceru({
     aktywny: tryb === 'spacer',
     kontener,
@@ -412,6 +542,7 @@ export default function Scena3D({
         className="relative h-full w-full outline-none"
         {...zdarzenia}
         {...zdarzeniaKlikniecia}
+        onPointerDownCapture={naDolCapture}
       >
         <Canvas
           // Klucze rodzeństwa muszą się różnić: `Canvas` i napis niżej z tym samym kluczem (`proba`)
@@ -459,12 +590,18 @@ export default function Scena3D({
             aktywne={swiatloSceny.noc && poziomJakosci(poziom).architektura.swiatloNocne}
           />
           <Efekty poziom={poziom} dotyk={dotyk} reczny={wybor !== 'auto'} />
+          <ZdjecieSceny
+            rejestruj={rejestrujZdjecie}
+            poziom={poziom}
+            dotyk={dotyk}
+            reczny={wybor !== 'auto'}
+          />
           <Teren teren={model.teren} poziom={poziom} />
           <Modele
             obiekty={projekt.objects}
             srodek={model.srodek}
             poziom={poziom}
-            zaznaczone={zaznaczone}
+            zaznaczone={prezentacja === 'brak' ? zaznaczone : BRAK_ZAZNACZONYCH}
             naWybor={naWybor}
           />
           {podklady && <Podklady3D podklady={podklady} srodek={model.srodek} />}
@@ -488,6 +625,13 @@ export default function Scena3D({
             tryb={tryb}
             rejestruj={rejestrujKamere}
           />
+          {prezentacja === 'przelot' && tryb === 'orbita' && (
+            <PrzelotKamery
+              obwiednia={model.obwiednia}
+              ujecie={ujecie}
+              naKoniec={zatrzymajPrzelot}
+            />
+          )}
           {start && (
             <PetlaSpaceru
               projekt={projekt}
@@ -511,6 +655,7 @@ export default function Scena3D({
               wybor={wybor}
               wymusPoziom={ustawPoziom}
               slonce={polozenieSlonca}
+              prezentacja={{ stan: prezentacja, ujecie, zdjecie: ostatnieZdjecie }}
             />
           )}
         </Canvas>
@@ -525,14 +670,45 @@ export default function Scena3D({
         >
           Przygotowuję scenę…
         </p>
-        <div className="absolute top-2 right-2 z-40 flex max-w-[calc(100%-0.5rem)] flex-wrap justify-end gap-1.5 sm:gap-2">
+        {/* Zdjęcie (E9-05): nakładka zasłania scenę (renderer na chwilę dostaje rozmiar zdjęcia) i blokuje
+            gesty. Zawsze w DOM, żeby czytniki odczytały zmianę treści; `aria-live`, bez `role="status"`. */}
+        <p
+          aria-live="polite"
+          data-testid="zdjecie-przygotowanie"
+          className={
+            prezentacja === 'zdjecie'
+              ? 'absolute inset-0 z-30 flex cursor-progress items-center justify-center bg-tlo/80 text-tekst'
+              : 'sr-only'
+          }
+        >
+          {prezentacja === 'zdjecie' ? 'Przygotowuję zdjęcie…' : ''}
+        </p>
+        <div
+          ref={rzadPrzyciskow}
+          className="absolute top-2 right-2 z-40 flex max-w-[calc(100%-0.5rem)] flex-wrap justify-end gap-1.5 sm:gap-2"
+        >
           {tryb === 'orbita' && (
             <PrzelacznikJakosci tryb={wybor} naWybor={wybierzJakosc} kontener={kontener} />
+          )}
+          {PREZENTACJA_WLACZONA && tryb === 'orbita' && (
+            <PrzyciskiPrezentacji
+              stan={prezentacja}
+              ujecie={ujecie}
+              uchwyt={uchwytZdjecia}
+              kontener={kontener}
+              naZdjecie={(id, rozmycie) => void zrobZdjecie(id, rozmycie)}
+              naPrzelot={naPrzelot}
+              naDalej={naDalej}
+              naZatrzymaj={zatrzymajPrzelot}
+            />
           )}
           {tryb === 'orbita' && (
             <button
               type="button"
-              onClick={() => ustawDopasowania((n) => n + 1)}
+              onClick={() => {
+                zatrzymajPrzelot();
+                ustawDopasowania((n) => n + 1);
+              }}
               className={PRZYCISK}
             >
               Dopasuj widok
@@ -561,12 +737,12 @@ export default function Scena3D({
           aria-atomic="true"
           data-testid="scena-3d-status"
           className={
-            komunikat || informacja
+            komunikat || informacja || opisUjecia
               ? `pointer-events-none absolute top-2 left-2 z-20 rounded border border-obramowanie-mocne bg-powierzchnia/90 px-3 py-1.5 text-sm text-tekst ${diagnostyka ? 'max-w-[calc(50%-0.5rem)]' : 'max-w-[60%]'}`
               : 'sr-only'
           }
         >
-          {komunikat || informacja}
+          {komunikat || informacja || opisUjecia}
         </div>
         {tryb === 'orbita' && (
           <PanelSlonca
@@ -584,6 +760,7 @@ export default function Scena3D({
             poziom={poziom}
             adaptacja={adaptacjaAktywna}
             naAdaptacje={naAdaptacje}
+            gora={goraDiagnostyki}
           />
         )}
         {utracony && (
