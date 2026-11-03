@@ -1013,8 +1013,47 @@ const OPERACJE_POJEDYNCZE = [
   z.strictObject({ type: z.literal('removeDoor'), objectId: IdSchemat, doorId: IdSchemat }),
   /**
    * Atrybuty zależne od typu obiektu (wiata: `parking`, szambo: `kind`/`capacity`/`shape`,
-   * studnia: `kind`, drzewo: `kind`, taras: `elevation`). Atrybut, którego typ nie ma, odrzuca walidacja wyniku.
+   * studnia: `kind`, drzewo: `kind`, taras: `elevation`, ściana działowa: `thickness`, dom:
+   * `wallThickness`). Atrybut, którego typ nie ma, odrzuca walidacja wyniku.
    */
+  /**
+   * Kondygnacja domu (ADR-039): dodaje albo zastępuje po `id`. Przy zastąpieniu `rooms`
+   * i `stairs` zostają, przy dodaniu — puste. `index` tylko przy dodaniu (brak — miejsce
+   * według rodzaju). Od schematu 13.
+   */
+  z.strictObject({
+    type: z.literal('setFloor'),
+    objectId: IdSchemat,
+    floor: KondygnacjaSchemat.omit({ rooms: true, stairs: true }),
+    index: z.int().nonnegative().max(MAKS_KONDYGNACJI).optional(),
+  }),
+  /**
+   * Usuwa kondygnację z zawartością: otwory, schody, nadpisania pomieszczeń i ściany działowe
+   * z tym `floor`; parteru nie usuwa (ADR-039).
+   */
+  z.strictObject({ type: z.literal('removeFloor'), objectId: IdSchemat, floorId: IdSchemat }),
+  /** Kondygnacja ściany działowej albo null — reguła domyślna (ADR-039). */
+  z.strictObject({
+    type: z.literal('setPartitionFloor'),
+    id: IdSchemat,
+    floor: IdSchemat.nullable(),
+  }),
+  /** Schody: dodaje albo zastępuje po `id` — także przeniesienie na inną kondygnację. */
+  z.strictObject({
+    type: z.literal('setStairs'),
+    objectId: IdSchemat,
+    floorId: IdSchemat,
+    stairs: SchodySchemat,
+  }),
+  z.strictObject({ type: z.literal('removeStairs'), objectId: IdSchemat, stairsId: IdSchemat }),
+  /** Nadpisanie pomieszczenia: dodaje albo zastępuje po `id` (także na innej kondygnacji). */
+  z.strictObject({
+    type: z.literal('setRoom'),
+    objectId: IdSchemat,
+    floorId: IdSchemat,
+    room: PomieszczenieSchemat,
+  }),
+  z.strictObject({ type: z.literal('removeRoom'), objectId: IdSchemat, roomId: IdSchemat }),
   z.strictObject({ type: z.literal('addDimension'), dimension: WymiarRecznySchemat }),
   z.strictObject({ type: z.literal('removeDimension'), id: IdSchemat }),
   ObiektIdSchemat.extend({
@@ -1029,6 +1068,8 @@ const OPERACJE_POJEDYNCZE = [
         elevation: mmNieujemne,
         // Grubość ściany działowej — od schematu 12 (E8-01).
         thickness: z.int().positive().max(1000),
+        // Grubość ścian zewnętrznych domu — od schematu 13 (ADR-039); zakres sprawdza DomSchemat.
+        wallThickness: z.int().positive().max(1000),
       })
       .partial()
       .refine((a) => Object.keys(a).length > 0, 'Podaj co najmniej jeden atrybut'),

@@ -47,7 +47,15 @@ function domPrzyGranicy(zOknem: boolean): Projekt {
       type: 'setOpening',
       objectId: 'dom-1',
       side: 3,
-      opening: { id: 'okno-1', kind: 'window', at: 3000, width: 1200, height: 1200, sill: 900 },
+      opening: {
+        id: 'okno-1',
+        kind: 'window',
+        floor: 'dom-1-parter',
+        at: 3000,
+        width: 1200,
+        height: 1200,
+        sill: 900,
+      },
     });
   }
   return p;
@@ -90,7 +98,7 @@ describe('ściany od granicy — odpowiednik testu akceptacyjnego E4-05', () => 
       type: 'setOpening',
       objectId: 'dom-1',
       side: 3,
-      opening: { id: 'okno-1', kind: 'window', at: 3000, width: 1200 },
+      opening: { id: 'okno-1', kind: 'window', floor: 'dom-1-parter', at: 3000, width: 1200 },
     });
     const s = sciana(wyniki(p), 'dom-1/3');
     // 6000 − 10 000 · sin 20° = 2579,8 mm: < 4100 (ogólna), ≥ 2100 (wyjątek od 10°).

@@ -178,7 +178,16 @@ describe('otwory (E2-08)', () => {
         walls: [
           {
             side: 2,
-            openings: [{ id: 'drzwi-1', kind: 'door', at: 4000, width: 1000, height: 2100 }],
+            openings: [
+              {
+                id: 'drzwi-1',
+                kind: 'door',
+                at: 4000,
+                width: 1000,
+                height: 2100,
+                floor: 'dom-1-parter',
+              },
+            ],
           },
         ],
       };

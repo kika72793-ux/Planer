@@ -83,6 +83,7 @@ export const ATRYBUTY_TYPU: Readonly<Partial<Record<TypObiektu, readonly string[
   tree: ['kind'],
   terrace: ['elevation'],
   partition: ['thickness'],
+  house: ['wallThickness'],
 };
 
 /** Czy rzut obiektu jest kołem wpisanym w `size` (studnia, okrągłe szambo, korona zieleni). */

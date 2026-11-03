@@ -5,6 +5,8 @@ import {
   opiszBledy,
   OperacjaSchemat,
   ProjektSchemat,
+  type Dom,
+  type Kondygnacja,
   type LiniaZabudowy,
   type Obiekt,
   type Operacja,
@@ -21,6 +23,7 @@ import {
   NAZWA_TYPU,
   type ObiektTypu,
 } from './obiekty';
+import { MAKS_KONDYGNACJI, RANGA_KONDYGNACJI } from './kondygnacje';
 import { bledyObrysu, czyObrysProstokatny, przeniesOtwory } from './obrys';
 
 enablePatches();
@@ -32,6 +35,9 @@ export type KodBleduOperacji =
   | 'brak-otworu'
   | 'brak-bramy'
   | 'brak-drzwi'
+  | 'brak-kondygnacji'
+  | 'brak-schodow'
+  | 'brak-pomieszczenia'
   | 'brak-wierzcholka'
   | 'niepoprawny-wynik';
 
@@ -61,6 +67,17 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
       const o = obiekt(op.objectId);
       if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.objectId}”`] };
       if (!jestBudynkiem(o)) return nieObsluguje(o, 'nie ma ścian z otworami');
+      // ADR-039: otwór w domu zawsze na wskazanej kondygnacji.
+      if (op.type === 'setOpening' && o.type === 'house') {
+        if (op.opening.floor === undefined) {
+          return {
+            kod: 'niepoprawna-operacja',
+            komunikaty: ['Otwór w ścianie domu: podaj kondygnację (floor)'],
+          };
+        }
+        const brak = brakKondygnacji(o, op.opening.floor);
+        if (brak) return brak;
+      }
       if (
         op.type === 'removeOpening' &&
         !o.walls.some((s) => s.openings.some((x) => x.id === op.openingId))
@@ -109,6 +126,24 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
         return { kod: 'brak-drzwi', komunikaty: [`Nie ma drzwi „${op.doorId}”`] };
       }
       return null;
+    }
+    case 'setFloor':
+    case 'removeFloor':
+    case 'setStairs':
+    case 'removeStairs':
+    case 'setRoom':
+    case 'removeRoom':
+      return sprawdzKondygnacje(projekt, op);
+    case 'setPartitionFloor': {
+      const o = obiekt(op.id);
+      if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.id}”`] };
+      if (o.type !== 'partition') return nieObsluguje(o, 'nie jest ścianą działową');
+      const istnieje = projekt.objects.some(
+        (d) => d.type === 'house' && d.floors.some((f) => f.id === op.floor),
+      );
+      return op.floor === null || istnieje
+        ? null
+        : { kod: 'brak-kondygnacji', komunikaty: [`Nie ma kondygnacji „${op.floor}”`] };
     }
     case 'setVertex':
       return op.index < projekt.site.boundary.length
@@ -205,6 +240,62 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
   }
 }
 
+type OperacjaKondygnacji = Extract<
+  OperacjaPojedyncza,
+  { type: 'setFloor' | 'removeFloor' | 'setStairs' | 'removeStairs' | 'setRoom' | 'removeRoom' }
+>;
+
+const brakKondygnacji = (dom: Dom, floorId: string): BladOperacji | null =>
+  dom.floors.some((f) => f.id === floorId)
+    ? null
+    : { kod: 'brak-kondygnacji', komunikaty: [`Dom „${dom.id}” nie ma kondygnacji „${floorId}”`] };
+
+/** Odniesienia operacji na kondygnacjach, schodach i pomieszczeniach domu (ADR-039). */
+function sprawdzKondygnacje(projekt: Projekt, op: OperacjaKondygnacji): BladOperacji | null {
+  const o = projekt.objects.find((x) => x.id === op.objectId);
+  if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.objectId}”`] };
+  if (o.type !== 'house') return nieObsluguje(o, 'nie ma kondygnacji — mają je tylko domy');
+  const blad = (komunikat: string): BladOperacji => ({
+    kod: 'niepoprawna-operacja',
+    komunikaty: [komunikat],
+  });
+  switch (op.type) {
+    case 'setFloor': {
+      const istnieje = o.floors.some((f) => f.id === op.floor.id);
+      const inny = projekt.objects.find(
+        (d) => d.type === 'house' && d.id !== o.id && d.floors.some((f) => f.id === op.floor.id),
+      );
+      if (inny) return blad(`Kondygnacja „${op.floor.id}” należy do domu „${inny.id}”`);
+      if (istnieje && op.index !== undefined) {
+        return blad('Miejsce (index) podaje się tylko przy dodaniu kondygnacji');
+      }
+      if (!istnieje && o.floors.length >= MAKS_KONDYGNACJI) {
+        return blad(`Dom może mieć najwyżej ${MAKS_KONDYGNACJI} kondygnacji`);
+      }
+      if (op.index !== undefined && op.index > o.floors.length) {
+        return blad(`Dom ma ${o.floors.length} kondygnacji — nie ma miejsca ${op.index}`);
+      }
+      return null;
+    }
+    case 'removeFloor': {
+      const f = o.floors.find((x) => x.id === op.floorId);
+      if (!f) return brakKondygnacji(o, op.floorId);
+      return f.kind === 'ground' ? blad('Parteru nie można usunąć') : null;
+    }
+    case 'setStairs':
+    case 'setRoom':
+      return brakKondygnacji(o, op.floorId);
+    case 'removeStairs':
+      return o.floors.some((f) => f.stairs.some((x) => x.id === op.stairsId))
+        ? null
+        : { kod: 'brak-schodow', komunikaty: [`Nie ma schodów „${op.stairsId}”`] };
+    case 'removeRoom':
+      return o.floors.some((f) => f.rooms.some((x) => x.id === op.roomId))
+        ? null
+        : { kod: 'brak-pomieszczenia', komunikaty: [`Nie ma pomieszczenia „${op.roomId}”`] };
+  }
+}
+
 /** Operacja nie dotyczy tego rodzaju obiektu (np. dach ogrodzenia). */
 function nieObsluguje(o: Obiekt, powod: string): BladOperacji {
   return {
@@ -231,6 +322,7 @@ function znajdzZ<T extends Obiekt>(
   return o as Draft<T>;
 }
 
+const jestDomem = (o: Obiekt): o is Dom => o.type === 'house';
 const jestOgrodzeniem = (o: Obiekt): o is ObiektTypu<'fence'> => o.type === 'fence';
 const jestScianaDzialowa = (o: Obiekt): o is ObiektTypu<'partition'> => o.type === 'partition';
 
@@ -251,6 +343,21 @@ function scalLinieZabudowy(linie: LiniaZabudowy[], index: number, n: number): Li
     if (!poprzednia || l.distance > poprzednia.distance) wynik.set(edge, { ...l, edge });
   }
   return [...wynik.values()].sort((a, b) => a.edge - b.edge);
+}
+
+/**
+ * Miejsce nowej kondygnacji według rodzaju (ADR-039): piwnica — na samym dole (głębiej niż
+ * istniejące), pozostałe — nad ostatnią kondygnacją o randze nie wyższej (piętro pod
+ * poddaszem, poddasze na górze).
+ */
+function miejsceKondygnacji(floors: readonly Kondygnacja[], kind: Kondygnacja['kind']): number {
+  if (kind === 'basement') return 0;
+  const ranga = RANGA_KONDYGNACJI[kind];
+  let i = 0;
+  floors.forEach((f, j) => {
+    if (RANGA_KONDYGNACJI[f.kind] <= ranga) i = j + 1;
+  });
+  return i;
 }
 
 /** Usuwa wybraną procedurę obiektu; puste `procedures` znika z projektu. */
@@ -328,13 +435,7 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
         dom.walls.push({ side: op.side, openings: [] });
         sciana = dom.walls[dom.walls.length - 1];
       }
-      // Otwór w domu bez kondygnacji trafia na parter (ADR-039: w danych `floor` jest
-      // obowiązkowe; operacje sprzed przełącznika kondygnacji go nie podają).
-      const parter =
-        dom.type === 'house' && op.opening.floor === undefined
-          ? (dom.floors.find((f) => f.kind === 'ground') ?? dom.floors[0])?.id
-          : undefined;
-      sciana?.openings.push(parter === undefined ? op.opening : { ...op.opening, floor: parter });
+      sciana?.openings.push(op.opening);
       return;
     }
     case 'setOutline': {
@@ -352,6 +453,59 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       for (const sciana of dom.walls) {
         sciana.openings = sciana.openings.filter((o) => o.id !== op.openingId);
       }
+      return;
+    }
+    case 'setFloor': {
+      const dom = znajdzZ(draft, op.objectId, jestDomem);
+      const i = dom.floors.findIndex((f) => f.id === op.floor.id);
+      const stara = dom.floors[i];
+      if (stara) {
+        dom.floors[i] = { ...op.floor, rooms: stara.rooms, stairs: stara.stairs };
+      } else {
+        const index = op.index ?? miejsceKondygnacji(current(dom).floors, op.floor.kind);
+        dom.floors.splice(index, 0, { ...op.floor, rooms: [], stairs: [] });
+      }
+      return;
+    }
+    case 'removeFloor': {
+      const dom = znajdzZ(draft, op.objectId, jestDomem);
+      const byla = dom.floors.findIndex((f) => f.id === op.floorId);
+      dom.floors.splice(byla, 1);
+      // Schody najwyższej kondygnacji nie mają dokąd prowadzić — znikają razem z tą nad nią.
+      const najwyzsza = dom.floors.at(-1);
+      if (byla === dom.floors.length && najwyzsza) najwyzsza.stairs = [];
+      for (const sciana of dom.walls) {
+        sciana.openings = sciana.openings.filter((o) => o.floor !== op.floorId);
+      }
+      const usuwane = draft.objects
+        .filter((o) => o.type === 'partition' && o.floor === op.floorId)
+        .map((o) => o.id);
+      draft.objects = draft.objects.filter((o) => !usuwane.includes(o.id));
+      for (const id of usuwane) usunProcedure(draft, id);
+      return;
+    }
+    case 'setPartitionFloor': {
+      const o = znajdzZ(draft, op.id, jestScianaDzialowa);
+      if (op.floor === null) delete o.floor;
+      else o.floor = op.floor;
+      return;
+    }
+    case 'setStairs':
+    case 'removeStairs': {
+      const dom = znajdzZ(draft, op.objectId, jestDomem);
+      const id = op.type === 'setStairs' ? op.stairs.id : op.stairsId;
+      for (const f of dom.floors) f.stairs = f.stairs.filter((s) => s.id !== id);
+      if (op.type === 'setStairs') {
+        dom.floors.find((f) => f.id === op.floorId)?.stairs.push(op.stairs);
+      }
+      return;
+    }
+    case 'setRoom':
+    case 'removeRoom': {
+      const dom = znajdzZ(draft, op.objectId, jestDomem);
+      const id = op.type === 'setRoom' ? op.room.id : op.roomId;
+      for (const f of dom.floors) f.rooms = f.rooms.filter((r) => r.id !== id);
+      if (op.type === 'setRoom') dom.floors.find((f) => f.id === op.floorId)?.rooms.push(op.room);
       return;
     }
     case 'setVertex':

@@ -1,6 +1,7 @@
 import { opisyBokow } from '@/geometria/kierunki';
 import { formatujM, TOLERANCJA_OBLICZEN, type Mm, type SetneStopnia } from '@/wspolne/jednostki';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
+import { parterKondygnacji, poziomKondygnacji } from './kondygnacje';
 import type { Budynek } from './obiekty';
 import type { Operacja, Otwor } from './schemat';
 import { dlugoscSciany, scianyDomu } from './sciany';
@@ -32,10 +33,20 @@ export function noweIdOtworu(b: Budynek, rodzaj: RodzajOtworu): string {
   return `${PREFIKS[rodzaj]}-${n}`;
 }
 
-/** Otwory na ścianie (bez pominiętego id), posortowane od narożnika. */
-function otworyNaScianie(b: Budynek, bok: number, pomin?: string): Otwor[] {
+/**
+ * Kondygnacja, na której liczymy otwory (ADR-039): w domu — podana albo parter; garaż
+ * i budynek gospodarczy — bez kondygnacji (undefined).
+ */
+function kondygnacjaOtworow(b: Budynek, kondygnacja?: string): string | undefined {
+  if (b.type !== 'house') return undefined;
+  return kondygnacja ?? parterKondygnacji(b)?.id;
+}
+
+/** Otwory na ścianie i kondygnacji (bez pominiętego id), posortowane od narożnika. */
+function otworyNaScianie(b: Budynek, bok: number, pomin?: string, kondygnacja?: string): Otwor[] {
+  const floor = kondygnacjaOtworow(b, kondygnacja);
   return [...(b.walls.find((s) => s.side === bok)?.openings ?? [])]
-    .filter((o) => o.id !== pomin)
+    .filter((o) => o.id !== pomin && o.floor === floor)
     .sort((x, y) => x.at - y.at);
 }
 
@@ -43,6 +54,7 @@ function otworyNaScianie(b: Budynek, bok: number, pomin?: string): Otwor[] {
  * Położenie otworu o szerokości `szer` na ścianie `bok`: przy `srodek` — wyśrodkowany na nim
  * (zaokrąglony do 1 cm i dosunięty do ściany), inaczej pierwsze wolne miejsce od początku
  * ściany. Długość ściany ukośnej jest rzeczywista — `at` zostaje całkowite (ADR-020).
+ * W domu liczą się tylko otwory kondygnacji `kondygnacja` (brak — parter, ADR-039).
  * null — brak miejsca.
  */
 export function wolneMiejsce(
@@ -51,11 +63,12 @@ export function wolneMiejsce(
   szer: Mm,
   srodek?: number,
   pomin?: string,
+  kondygnacja?: string,
 ): Mm | null {
   // Ostatnie całkowite `at`, przy którym otwór mieści się na ścianie.
   const dl = Math.floor(dlugoscSciany(b, bok) + TOLERANCJA_OBLICZEN);
   if (szer > dl) return null;
-  const otwory = otworyNaScianie(b, bok, pomin);
+  const otwory = otworyNaScianie(b, bok, pomin, kondygnacja);
   const wolne = (at: Mm) => otwory.every((o) => at + szer <= o.at || at >= o.at + o.width);
   if (srodek !== undefined) {
     const at = Math.min(Math.max(Math.round((srodek - szer / 2) / 10) * 10, 0), dl - szer) + 0;
@@ -68,29 +81,27 @@ export function wolneMiejsce(
 }
 
 /**
- * Kondygnacja nowego otworu (ADR-039): w domu — parter (wybór kondygnacji przyjdzie z
- * przełącznikiem kondygnacji, E13-01c); garaż i budynek gospodarczy — bez kondygnacji.
+ * Dodanie okna lub drzwi z wartościami domyślnymi (`srodek` — kliknięte miejsce na ścianie).
+ * W domu otwór trafia na kondygnację `kondygnacja` (brak — parter, ADR-039), a wysokość
+ * liczymy od jej posadzki.
  */
-function kondygnacjaOtworu(b: Budynek): Pick<Otwor, 'floor'> {
-  if (b.type !== 'house') return {};
-  const parter = b.floors.find((f) => f.kind === 'ground') ?? b.floors[0];
-  return parter ? { floor: parter.id } : {};
-}
-
-/** Dodanie okna lub drzwi z wartościami domyślnymi (`srodek` — kliknięte miejsce na ścianie). */
 export function operacjaDodajOtwor(
   b: Budynek,
   bok: number,
   rodzaj: RodzajOtworu,
   srodek?: number,
+  kondygnacja?: string,
 ): Wynik<Operacja> {
   const d = DOMYSLNY_OTWOR[rodzaj];
-  if ((d.sill ?? 0) + (d.height ?? 0) > b.height) {
+  const floor = kondygnacjaOtworow(b, kondygnacja);
+  const poziom = b.type === 'house' && floor !== undefined ? poziomKondygnacji(b, floor) : 0;
+  if (poziom === null) return porazka(`Dom nie ma kondygnacji „${floor ?? ''}”`);
+  if (poziom + (d.sill ?? 0) + (d.height ?? 0) > b.height) {
     return porazka(
       `Ściana ma ${formatujM(b.height)} — za niska na ${rodzaj === 'door' ? 'drzwi' : 'okno'} domyślne`,
     );
   }
-  const at = wolneMiejsce(b, bok, d.width, srodek);
+  const at = wolneMiejsce(b, bok, d.width, srodek, undefined, floor);
   if (at === null) {
     return porazka(
       srodek === undefined
@@ -102,7 +113,13 @@ export function operacjaDodajOtwor(
     type: 'setOpening',
     objectId: b.id,
     side: bok,
-    opening: { id: noweIdOtworu(b, rodzaj), kind: rodzaj, at, ...d, ...kondygnacjaOtworu(b) },
+    opening: {
+      id: noweIdOtworu(b, rodzaj),
+      kind: rodzaj,
+      at,
+      ...d,
+      ...(floor !== undefined && { floor }),
+    },
   });
 }
 

@@ -18,7 +18,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 6–7                            | ⬜                                                                                                                                                                              |
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                  |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06 |
-| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                            |
+| 13 Kondygnacje i pomieszczenia | 🔵 E13-01a ✅ · E13-01b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                               |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                              |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -1930,3 +1930,16 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
 - **Świadoma zmiana testów** (tester): fabryka `dom13()` w fiksturach scena3d i generatorach fast-check,
   `schemaVersion` 12 → 13 w 3 specach e2e, `floor` w oczekiwanych otworach `otwory.spec.ts`.
 - Pełne: test:pokrycie 2304, e2e 628 zielonych, 0 niestabilnych.
+
+## 2026-11-03 — E13-01b Operacje kondygnacji
+
+- Nowe operacje: `setFloor`, `removeFloor` (z zawartością; zwykłe cofanie — migawka niepotrzebna,
+  potwierdzenie z liczbą elementów w UI E13-01d), `setPartitionFloor`, `setStairs`/`removeStairs`,
+  `setRoom`/`removeRoom`, `setAttributes.wallThickness`; `setOpening` w domu wymaga `floor` (koniec
+  odstępstwa z E13-01a). `wolneMiejsce`/`operacjaDodajOtwor` liczą po kondygnacji (domyślnie parter).
+- Przyjęte decyzje: usunięcie najwyższej kondygnacji czyści schody nowej najwyższej; nowa piwnica bez
+  `index` na dół; `index` przy zastępowaniu odrzucany; id kondygnacji zajęte przez inny dom odrzucane.
+- Wzorzec `dom-3-kondygnacje` (poziomy −2650/0/3000 mm przeliczone ręcznie), 21 testów operacji
+  z cofnij/ponów i testem właściwości. Świadoma zmiana testów: `floor` w `setOpening` w
+  `reguly/ocena.test.ts` i `widok2d/zgodnosc.test.ts`.
+- Pełne: weryfikuj 2328, e2e 628 zielonych, 0 niestabilnych.

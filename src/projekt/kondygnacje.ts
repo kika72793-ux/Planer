@@ -1,4 +1,9 @@
+import type { Punkt } from '@/geometria/odcinki';
+import { polozeniePunktu } from '@/geometria/wielokat';
 import type { Mm } from '@/wspolne/jednostki';
+import { obrysLokalny, type ZObrysem } from './obrys';
+import type { Dom } from './schemat';
+import { ukladDomu } from './sciany';
 
 /**
  * Kondygnacje domu (ADR-039): poziomy wyliczane z wysokości w świetle i stropów — poziom nie
@@ -49,4 +54,73 @@ export function poziomyKondygnacji(floors: readonly KondygnacjaDoPoziomu[]): Mm[
     poziomy[i] = (poziomy[i + 1] as Mm) - (f.height + f.slab);
   }
   return poziomy;
+}
+
+/** Kondygnacja z identyfikatorem (dom, ADR-039). */
+interface KondygnacjaZId extends KondygnacjaDoPoziomu {
+  id: string;
+}
+
+/** Poziom posadzki kondygnacji `floorId` domu (mm, ±0,00 = teren) albo null — nie ma takiej. */
+export function poziomKondygnacji(
+  dom: { floors: readonly KondygnacjaZId[] },
+  floorId: string,
+): Mm | null {
+  const i = dom.floors.findIndex((f) => f.id === floorId);
+  return i < 0 ? null : (poziomyKondygnacji(dom.floors)[i] ?? null);
+}
+
+/** Parter domu (rodzaj `ground`), a gdy go brak — pierwsza kondygnacja. */
+export function parterKondygnacji<T extends { kind: RodzajKondygnacji }>(dom: {
+  floors: readonly T[];
+}): T | undefined {
+  return dom.floors.find((f) => f.kind === 'ground') ?? dom.floors[0];
+}
+
+/** Dom do wyznaczenia kondygnacji ściany działowej: położenie, obrys i kondygnacje. */
+type DomDoKondygnacji = ZObrysem &
+  Pick<Dom, 'pos' | 'rot'> & { id: string; type: 'house'; floors: readonly KondygnacjaZId[] };
+
+/**
+ * Kondygnacja ściany działowej (ADR-039): zapisany `floor`, a bez niego — parter pierwszego
+ * domu (w kolejności `obiekty`), w którego obrysie (z brzegiem) leży pierwszy punkt ściany;
+ * null — ściana „luźna” poza domami (rysowana zawsze).
+ */
+export function kondygnacjaSciany(
+  sciana: { floor?: string | undefined; points: readonly Punkt[] },
+  obiekty: readonly { type: string }[],
+): string | null {
+  if (sciana.floor !== undefined) return sciana.floor;
+  const p = sciana.points[0];
+  if (!p) return null;
+  for (const o of obiekty) {
+    if (o.type !== 'house') continue;
+    const dom = o as DomDoKondygnacji;
+    const obrys = obrysLokalny(dom).map(ukladDomu(dom).naDzialke);
+    if (polozeniePunktu(p, obrys) !== 'na-zewnatrz') return parterKondygnacji(dom)?.id ?? null;
+  }
+  return null;
+}
+
+/** Wynik porównania wysokości ścian domu z kondygnacjami nadziemnymi. */
+export interface ZgodnoscWysokosci {
+  zgodna: boolean;
+  /** Suma `height` + `slab` parteru i pięter (bez piwnic i poddasza), mm. */
+  sumaKondygnacji: Mm;
+  /** `height` domu — wysokość ścian zewnętrznych nad terenem, mm. */
+  wysokoscScian: Mm;
+}
+
+/**
+ * Zgodność `height` domu z kondygnacjami nadziemnymi bez poddasza (ADR-039) — niezgodność to
+ * ostrzeżenie z szybką poprawką `setHeight` na `sumaKondygnacji`, nie błąd schematu.
+ */
+export function zgodnoscWysokosci(dom: {
+  height: Mm;
+  floors: readonly KondygnacjaDoPoziomu[];
+}): ZgodnoscWysokosci {
+  const sumaKondygnacji = dom.floors
+    .filter((f) => f.kind === 'ground' || f.kind === 'upper')
+    .reduce((s, f) => s + f.height + f.slab, 0);
+  return { zgodna: sumaKondygnacji === dom.height, sumaKondygnacji, wysokoscScian: dom.height };
 }

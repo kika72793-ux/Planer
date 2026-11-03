@@ -345,20 +345,34 @@ describe('operacje i schowek na schemacie 13 (minimalnie, ADR-039)', () => {
     return w.wartosc.projekt;
   };
 
-  it('setOpening w domu bez `floor` — otwór na parterze; z `floor` — na wskazanej', () => {
+  it('setOpening w domu bez `floor` — odrzucony przed zmianą; z nieistniejącą — „brak-kondygnacji”', () => {
     const okno = { id: 'okno-1', kind: 'window', at: 0, width: 1000, sill: 900, height: 1500 };
-    const p = ok(projektDemo(), { type: 'setOpening', objectId: 'dom-1', side: 0, opening: okno });
-    const dom = p.objects[0] as Dom;
-    expect(dom.walls.find((s) => s.side === 0)?.openings).toEqual([
-      { ...okno, floor: 'dom-1-parter' },
-    ]);
+    const bez = zastosuj(
+      projektDemo(),
+      { type: 'setOpening', objectId: 'dom-1', side: 0, opening: okno },
+      CZAS,
+    );
+    expect(!bez.ok && bez.blad).toEqual({
+      kod: 'niepoprawna-operacja',
+      komunikaty: ['Otwór w ścianie domu: podaj kondygnację (floor)'],
+    });
     const w = zastosuj(
       projektDemo(),
       { type: 'setOpening', objectId: 'dom-1', side: 0, opening: { ...okno, floor: 'x' } },
       CZAS,
     );
-    expect(!w.ok && w.blad.komunikaty).toEqual([
-      'objects[0].walls[2].openings[0].floor: Dom nie ma kondygnacji „x”',
+    expect(!w.ok && w.blad).toEqual({
+      kod: 'brak-kondygnacji',
+      komunikaty: ['Dom „dom-1” nie ma kondygnacji „x”'],
+    });
+    const p = ok(projektDemo(), {
+      type: 'setOpening',
+      objectId: 'dom-1',
+      side: 0,
+      opening: { ...okno, floor: 'dom-1-parter' },
+    });
+    expect((p.objects[0] as Dom).walls.find((s) => s.side === 0)?.openings).toEqual([
+      { ...okno, floor: 'dom-1-parter' },
     ]);
   });
 
