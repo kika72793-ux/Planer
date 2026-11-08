@@ -282,14 +282,150 @@ być nad terenem już teraz (dziś = teren, zmiana z NMT w E11-02); kto i kiedy 
 - **E14-03 Kreator „od pytań”** — liczba osób, pokoje, garaż, budżet → 3 propozycje układu.
   _Gotowe, gdy:_ wybór gotowca i ustawienie na działce w ≤ 2 min (test z użytkownikiem).
 
-## Etap 15 — Wnętrza i meble (agent: `inzynier-wnetrz`, `grafik-3d`)
+## Etap 15 — Wnętrza i meble (agenci: `inzynier-wnetrz`, `grafik-3d`)
 
-- **E15-01 Katalog mebli** — kuchnia, łazienka, sypialnia, salon; modele GLB CC0 lub proceduralne,
-  wymiary realne w mm, ładowane leniwie. Licencje zapisane przy modelu.
+Decyzje: **ADR-040** (schemat 14 jednym podbiciem, `house.floors[].furniture[]` w układzie domu
+z migawką wymiarów `size`, katalog proceduralny jako dane ładowane leniwie, kolizje i strefy jako
+ostrzeżenia „ergonomia — nie przepis”, styl zapisany w domu, jedna scalona siatka mebli na dom).
+Bramka etapu 13 zamknięta z pozycjami 🟡 (dziennik 2026-11-03). Modele GLB CC0 — nie teraz (domeny
+zablokowane); meble proceduralne z wymiarami realnymi.
+
+Kolejność: **E15-01a ‖ E15-01c ‖ E15-01d → E15-01b → E15-01e ‖ E15-02a → E15-01f ‖ E15-02b →
+E15-02c ‖ E15-03a → E15-02d ‖ E15-02e → E15-03b → E15-04.** Równolegle (‖) tylko pary na
+rozłącznych katalogach, w których najwyżej jedno zadanie ma e2e: 01a (`src/projekt`, `src/zapis`)
+‖ 01c (`src/scena3d/grafika`) ‖ 01d (`src/wnetrza`, `dane/meble`) — żadne bez e2e; 01e (scena, e2e)
+‖ 02a (wnetrza, bez e2e); 01f (scena, e2e) ‖ 02b (wnetrza); 02c (widok2d, e2e) ‖ 03a (wnetrza,
+dane); 02d (app, e2e) ‖ 02e (widok2d, tylko testy jednostkowe PDF). E15-05 — po decyzji właściciela.
+
+Warunki wstępne (prowadzący): brak — warstwa `wnetrza`, alias `@dane` i `dane/meble/` na liście
+`inzynier-wnetrz` są od etapu 13. Zakaz statycznego importu `@dane/meble/*` z `index` (test budżetu).
+
+- **E15-01 Katalog mebli** — kuchnia, łazienka, sypialnia, salon (+ jadalnia, przedpokój, biuro);
+  modele proceduralne z wymiarami realnymi w mm, ładowane leniwie, licencja przy pozycji.
+  - **E15-01a Schemat 14 i migracja** (`inzynier-geometrii`; zależy od: —) — `MebelSchemat`
+    (`id`, `catalogId`, `pos`, `rot`, `size`, `color?`, `mirror?`), `floors[].furniture` (maks. 150),
+    `house.interiorStyle?`, meble we wspólnej przestrzeni id domu; `setFloor` pomija `furniture`;
+    migracja 13 → 14 z historią; wzorzec `stary-format-v13-kondygnacje`. _Gotowe, gdy:_ wzorzec v13
+    migruje do ręcznie przeliczonego `.oczekiwane.json`; wszystkie wzorce przechodzą schemat 14
+    (podbite świadomie, wpis w dzienniku); test właściwości: dowolny poprawny v13 → poprawny v14;
+    id mebla równe id otworu/schodów/pokoju w tym samym domu → błąd, w innym domu → poprawne; zakresy
+    `size` graniczne (49/50, 6000/6001, 4/5, 3500/3501); pokrycie `schemat.ts`, `migracje.ts` bez spadku.
+  - **E15-01b Operacje i geometria mebla** (`inzynier-geometrii`; zależy od: 01a) — `setFurniture`,
+    `removeFurniture`, `setInteriorStyle`, kaskada w `removeFloor`, schowek domu z meblami;
+    `src/projekt/meble.ts` (`obrysMebla`, `srodekMebla`, `obrocWokolSrodka`, `noweIdMebla`);
+    w `src/geometria`: kolizja wielokątów wypukłych (SAT, z polem nachodzenia), odległość wielokątów,
+    `punktWewnetrzny`. _Gotowe, gdy:_ każda operacja ma test wykonania, odrzucenia (nieznany dom /
+    kondygnacja / mebel, styl na garażu) i cofnięcia; `removeFloor` z meblami + cofnij → `toEqual`;
+    przeniesienie mebla między kondygnacjami to jedna operacja; obrys mebla 1200×600 przy `rot` 0, 9000,
+    4500 zgodny z ręcznym ±0,5 mm; `obrocWokolSrodka` 4 × 90° wraca dokładnie (wymiary parzyste) i ≤ 1 mm
+    (nieparzyste); testy właściwości SAT (symetria, styk krawędzią = brak kolizji).
+  - **E15-01c Rodzaje PBR mebli** (`grafik-3d`; zależy od: —) — `tkanina`, `ceramika`, `lakier`
+    w `grafika/powierzchnie.ts` z teksturą proceduralną (zapas E9-01) i w path tracingu.
+    _Gotowe, gdy:_ test parametrów PBR nowych rodzajów i kolejności indeksów (stare indeksy bez zmian);
+    zrzuty 3D wzorców bez zmian (rodzaje nieużywane); JS startowy bez zmian.
+  - **E15-01d Katalog mebli jako dane** (`inzynier-wnetrz`; zależy od: — (test rodzajów po 01c)) —
+    `dane/meble/katalog.json` (~40 pozycji: kuchnia 12 — szafki dolne 400/600/800, górne, narożna,
+    zlewozmywak, płyta, piekarnik w słupku, lodówka, zmywarka, okap; łazienka 8 — wanna, brodzik
+    z kabiną, umywalka z szafką, WC kompakt i podwieszane, pralka, grzejnik drabinkowy, lustro;
+    sypialnia 7; salon 8; jadalnia, przedpokój, biuro 5), `dane/meble/ergonomia.json`,
+    `src/wnetrza/katalogMebli.ts` (schemat Zod, `wczytajKatalogMebli()` — dynamiczny import,
+    `pozycjaMebla`, `brylaMebla(mebel, pozycja)` po skali i odbiciu, `rzutMebla`, `zakresWysokosci`,
+    `trojkatyPozycji`). _Gotowe, gdy:_ test schematu danych (unikalne id, elementy w `wymiary`,
+    mm całkowite, ≤ 400 trójkątów, klucze stref istnieją w ergonomii, `pomieszczenia` ⊂ funkcji);
+    każdy `rodzaj` istnieje w scenie (test w `tests/`); brak nazw producentów (lista zakazanych słów);
+    wymiary 5 wzorcowych pozycji zgodne z typowymi (szafka dolna 600×560×850+blat, WC, wanna 1700×750,
+    łóżko 1600×2000, sofa) — tabela w opisie testu; komunikaty stref zawierają „nie przepis”;
+    `index` bez zmiany rozmiaru (katalog w osobnym kawałku).
+  - **E15-01e Meble w 3D** (`inzynier-3d`; zależy od: 01b, 01c, 01d) — `src/scena3d/meble3d.ts`
+    (czysty): szablony per (`catalogId`, `size`, `mirror`) z bryły (mm → m tylko w `uklad.ts`), jedna
+    scalona siatka `meble` na dom z zakresami trójkątów per mebel, kolor: `color` → katalog (styl
+    dochodzi w 03b);
+    nieznany `catalogId` → prostopadłościan `size` (rodzaj neutralny); „Pokaż do” ukrywa wyższe; hak
+    `__scena.meble` (`{ domId → { liczba, trojkaty, obwiednie } }`); `idMeblaTrafienia(userData,
+faceIndex)`; pole `meble` w `jakosc.ts`. _Gotowe, gdy:_ obwiednie mebli wzorca `meble-3d` zgodne
+    ±1 mm z `size`/`pos`/`rot` (także 4500 i odbicie); wywołania rysowania: dom z meblami = +1 (+1 cienie)
+    względem bez mebli (e2e, hak `rysowania`); przesunięcie mebla nie przebudowuje siatki domu (licznik
+    przebudów w teście); scalanie 150 mebli < 5 ms (test czasu); `meble: false` → brak siatki; zrzut
+    wzorców bez mebli bez zmian.
+  - **E15-01f Meble w spacerze i w glTF** (`inzynier-3d`; zależy od: 01e) — przeszkody wielokątne
+    z mebli `przeszkoda` (dolna krawędź < `PROG_STOPNIA`) na kondygnacji pieszego; eksport glTF:
+    węzeł `<domId>/meble/<mebelId>` z `extras.catalogId`. _Gotowe, gdy:_ test przeszkód: stół blokuje,
+    dywan i szafka wisząca nie; e2e spaceru: pieszy zatrzymuje się przed łóżkiem wzorca (odległość
+    ≥ `PROMIEN_PIESZEGO` od obrysu); eksport wzorca ma N węzłów mebli z poprawnym `extras` (odczyt GLB
+    w teście).
 - **E15-02 Ustawianie mebli** — przeciąganie, obrót, przyciąganie do ścian, kolizje, minimalne
-  odstępy (np. przejście 60 cm) jako podpowiedzi.
-- **E15-03 Style i kolory** — palety wnętrz, materiały podłóg i ścian, podgląd w 3D.
-  _Gotowe, gdy:_ urządzona kuchnia i łazienka na wzorcu; spacer po wnętrzu ≥ 30 kl./s.
+  odstępy (np. przejście 600 mm) jako podpowiedzi „ergonomia — nie przepis”.
+  - **E15-02a Kolizje, strefy i zestawienie** (`inzynier-wnetrz`; zależy od: 01b, 01d) —
+    `src/wnetrza/kolizjeMebli.ts` (`ostrzezeniaMebli`: rodzaje z ADR-040), `pomieszczenieMebla`,
+    `zestawienieMebli` (pod etap 17), pamięć per (dom, kondygnacja, wersja). _Gotowe, gdy:_ dla
+    wzorca `meble-kolizje` (po jednym przypadku na rodzaj ostrzeżenia + przypadki „nie-kolizji”: szafka
+    wisząca nad dolną, styk bokami, dywan pod stołem, mebel przy ścianie licem w lico) lista ostrzeżeń
+    = ręczny `.oczekiwane.json`; `brakujeMm` strefy zgodne ±1 mm; mebel na piętrze nad otworem schodów
+    → `otwor-stropu`; 150 mebli < 30 ms (test czasu); zestawienie wzorca = ręczne liczby; żaden
+    komunikat nie ma „przepis” bez „nie”.
+  - **E15-02b Przyciąganie do ścian i mebli** (`inzynier-wnetrz`; zależy od: 02a) —
+    `src/wnetrza/przyciaganieMebli.ts` (`przyciagnijMebel`: lico ściany zewnętrznej i działowej, bok
+    sąsiedniego mebla, narożnik; tolerancja w mm z widoku). _Gotowe, gdy:_ szafka 100 mm od ściany S,
+    E, ściany pod 30° i ściany działowej → tył na licu ±1 mm, `rot` = kierunek ściany (setne,
+    zaokrąglone); druga szafka dosuwa się bokiem do pierwszej ±1 mm; poza tolerancją — bez zmian;
+    przyciągnięcie nie wybiera ściany innej kondygnacji (test).
+  - **E15-02c Meble w 2D** (`inzynier-widoku-2d`; zależy od: 01b, 01d, 02a, 02b) — leniwa warstwa
+    `WarstwaMebli` aktywnej kondygnacji (symbol z `rzutMebla`, front, elementy górne przerywane,
+    prostokąt przed wczytaniem katalogu), zaznaczanie (przed pokojem, po schodach), przeciąganie
+    z podglądem i przyciąganiem (jedna operacja po puszczeniu, ADR-015), uchwyt obrotu (15°, Shift
+    1°), R = 90°, strefa dostępu i czerwony obrys przy ostrzeżeniu; tokeny kolorów z testem kontrastu.
+    _Gotowe, gdy:_ e2e (desktop + telefon) na wzorcu z meblami: przeciągnij szafkę pod ścianę →
+    `pos`/`rot` z odczytu projektu = wynik `przyciagnijMebel`, jedno „cofnij” wraca; obrót R ×4 → stan
+    początkowy; kolizja pokazuje czerwony obrys i znika po odsunięciu; mebel z piętra niewidoczny na
+    parterze; `index` +≤ 2 kB.
+  - **E15-02d Paleta mebli i panel mebla** (`inzynier-interfejsu`; zależy od: 02c) — leniwa paleta
+    (kategorie, filtr wg funkcji zaznaczonego pokoju, wyszukiwanie), wstawienie w środek aktywnego
+    pokoju z przyciąganiem (`setFurniture`), `PanelMebla` (nazwa, wymiary tylko do odczytu, x/y/obrót,
+    kolor `PoleKoloru`, odbicie, duplikuj, usuń, lista ostrzeżeń z etykietą „ergonomia — nie przepis”),
+    zaznaczenie mebla z 3D (`idMeblaTrafienia`), licznik mebli w potwierdzeniu `removeFloor`,
+    stała `MEBLE_WLACZONE`. _Gotowe, gdy:_ e2e (desktop + telefon): wstaw łóżko w sypialni → mebel na
+    aktywnej kondygnacji wewnątrz pokoju; zmiana koloru = jedna operacja i widać ją w 3D (próbka
+    piksela); duplikat ma nowe id; klik w 3D zaznacza mebel w panelu; panel osiągalny klawiaturą (role,
+    etykiety); `MEBLE_WLACZONE = false` → brak palety, plik z meblami wczytuje się bez błędu.
+  - **E15-02e Meble w PDF** (`inzynier-widoku-2d`; zależy od: 02c) — symbole mebli na rzutach
+    kondygnacji, opcja „Meble na rzutach” (domyślnie tak). _Gotowe, gdy:_ test PDF wzorca: liczba
+    symboli = liczba mebli kondygnacji, szafka 600 mm = 6 mm w 1:100 ±0,5 pt; opcja wyłączona → brak
+    symboli; rozmiar kawałka `rzutKondygnacjiPdf` +≤ 3 kB.
+- **E15-03 Style i kolory** — palety wnętrz (wykończenia + kolory mebli) jako dane, podgląd w 3D.
+  - **E15-03a Style jako dane i rozstrzyganie** (`inzynier-wnetrz`; zależy od: 01b, 01d) —
+    `dane/wnetrza/style.json` (5–6 stylów), schemat Zod, `rozstrzygnijWykonczenie` i `kolorMebla`
+    z kolejnością nadpisanie → styl → domyślne; nieznany styl → jak bez stylu + ostrzeżenie;
+    `operacjeStylu(dom, styl, { wyczyscNadpisania })` (`setInteriorStyle` albo `batch`). _Gotowe, gdy:_
+    test danych (wszystkie materiały istnieją w katalogu wykończeń i pasują do powierzchni, kolory
+    `#rrggbb`, każda rola koloru); tabela rozstrzygania (3 poziomy × posadzka/ściana/sufit/mebel)
+    zgodna z ręczną; przedmiar `przedmiarKondygnacji` ze stylem pokazuje materiał stylu; wzorce
+    bez stylu — wynik bez zmian.
+  - **E15-03b Wybór stylu w panelu i podgląd 3D** (`inzynier-interfejsu` panel, `inzynier-3d`
+    przekazanie stylu do wykończeń i mebli; zależy od: 03a, 02d, 01e) — karta stylów domu (próbki
+    kolorów), „Zastosuj” i „Zastosuj też do nadpisanych”, „Bez stylu”. _Gotowe, gdy:_ e2e: wybór stylu
+    zmienia kolor podłogi i frontów w 3D (próbki pikseli) jedną operacją, jedno „cofnij” przywraca;
+    pokój z nadpisaniem zostaje, dopóki nie wybrano „też do nadpisanych”; budżet wywołań i JS startowy
+    bez zmian.
+- **E15-04 Test akceptacyjny etapu** (`tester`; zależy od: wszystkie powyżej) — wzorzec
+  `wnetrze-kuchnia-lazienka` (parter z kuchnią: ciąg 5 szafek dolnych + 3 górne, zlew, płyta,
+  lodówka, stół z 4 krzesłami; łazienka: wanna, umywalka, WC, pralka; piętro: sypialnia; styl
+  „skandynawski”; jedna celowa kolizja i jedna za mała strefa) z ręcznym `.oczekiwane.json`
+  (ostrzeżenia, przynależność do pokoi, zestawienie, obwiednie 3D, trójkąty mebli ≤ 60 000).
+  _Gotowe (etap), gdy:_ urządzona kuchnia i łazienka na wzorcu w 2D/3D/PDF; e2e desktop + telefon
+  (wstaw, przeciągnij, obróć, styl, cofnij, zapis/odczyt bez zmian); spacer po wnętrzu: pomiar
+  zastępczy w CI (wywołania ≤ budżet + 1 na dom, trójkąty) i **≥ 30 kl./s potwierdzone przez
+  właściciela** na telefonie i desktopie (do tego czasu 🟡); pełne `weryfikuj` + `e2e` zielone;
+  recenzja etapu.
+- **E15-05 Spacer po schodach** (`inzynier-3d`; zależy od: E15-01f + **decyzja właściciela**) —
+  zapowiedziane w ADR-039: wejście po biegu schodów zmienia kondygnację pieszego (z = linia stopni).
+  _Gotowe, gdy:_ e2e: z parteru po schodach L wzorca na piętro i z powrotem; poza schodami bez zmian.
+
+Ryzyka etapu: kl./s w CI tylko zastępczo (SwiftShader); dryf ≤ 1 mm po obrotach o kąt dowolny
+(tolerancja kolizji 100 mm²); rozrost leniwego katalogu (podział na kategorie przy > 100 kB);
+liczby ergonomii bez zweryfikowanego źródła (`zweryfikowane: false`); proceduralne meble wyglądają
+„klockowo” przy Ultra (GLB po odblokowaniu domen — osobny ADR). Decyzje właściciela: E15-05 teraz czy
+później; odblokowanie domen z modelami CC0 (Poly Haven) — zamiana proceduralnych na GLB; źródło liczb
+ergonomii (np. Neufert — wydanie płatne) do weryfikacji przez człowieka.
 
 ## Etap 16 — Plan budowy od A do Z (agenci: `kierownik-budowy`, `redaktor-poradnikow`)
 

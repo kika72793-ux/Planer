@@ -1996,3 +1996,166 @@ kind: 'ground', height: <height domu>, slab: 0, rooms: [], stairs: [] }]` (wynik
 - Ryzyka: Clipper i ściany działowe pod kątem (zaokrąglenia do mm → szczeliny — stała techniczna
   i testy właściwości); duże pliki przy wielu kondygnacjach (limit 6); niezgodność `height` domu z
   kondygnacjami (ostrzeżenie zamiast błędu); spacer między piętrami poza etapem.
+
+## ADR-040 Meble, katalog mebli i style wnętrz (etap 15)
+
+**Data:** 2026-11-08 · **Status:** przyjęta (plan; implementacja E15-01…E15-04). Uzupełnia ADR-004,
+ADR-005, ADR-006, ADR-015, ADR-019, ADR-024, ADR-026, ADR-034, ADR-038, ADR-039.
+
+### Jedna zmiana schematu na cały etap — wersja 14
+
+Wszystkie pola etapu (meble, styl wnętrza domu) wchodzą **jednym** podbiciem `schemaVersion`
+13 → 14 w E15-01a (jak ADR-039). Kolejne zadania dodają tylko logikę i dane katalogowe.
+
+### Model mebla w projekcie — element kondygnacji domu
+
+- **Decyzja:** `house.floors[].furniture: Mebel[]` (obowiązkowa tablica, maks. 150 na kondygnację),
+  w **układzie lokalnym domu** — jak schody i nadpisania pomieszczeń.
+- **Odrzucone:** nowy typ obiektu w `objects` (mebel w układzie działki nie rusza się z domem, trafiłby
+  do listy obiektów, powierzchni zabudowy, silnika reguł i odległości od granicy — wszędzie trzeba by go
+  wykluczać; nie zna kondygnacji). Meble ogrodowe — poza etapem (ewentualnie później jako obiekt).
+- `Mebel = { id, catalogId, pos, rot, size, color?, mirror? }`:
+  - `id` — `IdSchemat`, we **wspólnej przestrzeni nazw domu** (otwory, okna dachowe, schody, nadpisania
+    pomieszczeń, meble — `walidujKondygnacje` dopisuje meble do tego samego zbioru). Nowe id:
+    `noweIdMebla(dom)` (`mebel-N`, omija wszystkie id domu).
+  - `catalogId` — id pozycji katalogu (`^[a-z0-9]+(-[a-z0-9]+)*$`). Schemat **nie** sprawdza istnienia
+    w katalogu (plik projektu nie zależy od wersji katalogu — jak `material` wykończeń). Id pozycji
+    katalogu są **kontraktem na zawsze**: pozycji się nie usuwa ani nie zmienia znaczenia, najwyżej
+    oznacza `wycofana: true` (znika z palety, nadal się rysuje).
+  - `pos` — narożnik lokalny (0, 0) mebla (ADR-004), mm całkowite; oś x mebla wzdłuż szerokości,
+    oś y w głąb, **przód = bok y = głębokość** (tam leży strefa dostępu); `rot` — obrót wokół `pos`
+    w setnych stopnia (`kat`). Obrót w interfejsie „wokół środka” liczy nowe `pos` z zaokrągleniem
+    (`obrocWokolSrodka` w `src/projekt/meble.ts`); 4 × 90° wraca do startu dla parzystych wymiarów,
+    dla nieparzystych dryf ≤ 1 mm na krok — świadomie.
+  - `size: [szerokość, głębokość, wysokość]` — **migawka wymiarów z katalogu** przy wstawieniu,
+    mm całkowite (x, y: 50…6000; wysokość: 5…3500 = górna krawędź nad posadzką). Powód: kolizje, rzut
+    2D, przedmiar i PDF działają bez wczytanego katalogu i dla nieznanego `catalogId`; aktualizacja
+    katalogu nie zmienia wymiarów mebli w istniejących projektach. Bryła z katalogu jest skalowana do
+    `size` (zwykle 1:1). Edycja `size` w interfejsie — poza etapem (pole `zmiennyRozmiar` w katalogu
+    zarezerwowane); schemat już na nią pozwala, więc nie wymaga nowej wersji.
+  - `color` — `#rrggbb` (małe litery) dla elementów bryły z rolą `kolorowana`; brak = kolor ze stylu
+    domu, a bez stylu — `kolorDomyslny` pozycji.
+  - `mirror` — `true` = odbicie względem osi x = szerokość/2 (narożnik kuchenny, sofa z szezlongiem).
+- `house.interiorStyle?: Id` — styl wnętrza domu (E15-03). Brak = jak w v13.
+- Walidacja schematu: zakresy, unikalne id w domu, limit 150. **Nie są błędem schematu** (tylko
+  ostrzeżenia): mebel poza wnętrzem domu, kolizje, nieznany `catalogId` / styl.
+
+### Operacje nowe i zmienione (v14)
+
+| Operacja              | Pola                                       | Uwagi                                                                                                                                                 |
+| --------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setFurniture`        | `objectId`, `floorId`, `furniture` (Mebel) | dodaje albo zastępuje po `id`, także przeniesienie na inną kondygnację; przesunięcie, obrót, kolor, odbicie — jedna operacja na upuszczenie (ADR-015) |
+| `removeFurniture`     | `objectId`, `furnitureId`                  |                                                                                                                                                       |
+| `setInteriorStyle`    | `objectId`, `style: Id \| null`            | tylko dom; null = brak stylu                                                                                                                          |
+| `removeFloor` (zm.)   | —                                          | kaskadowo usuwa meble kondygnacji (licznik w potwierdzeniu)                                                                                           |
+| `setFloor` (zm.)      | `floor` bez `rooms`/`stairs`/`furniture`   | przy zastąpieniu meble zostają, przy dodaniu puste                                                                                                    |
+| `addObject` / schowek | dom z meblami                              | wklejony dom zachowuje id mebli (przestrzeń nazw per dom), kondygnacje dostają nowe id                                                                |
+
+Wiele mebli naraz (duplikat zestawu, „wyczyść kuchnię”) = `batch`. `setOutline` mebli nie rusza
+(układ lokalny); mebel, który wypadł poza obrys, daje ostrzeżenie.
+
+### Migracja 13 → 14 (zamrożona)
+
+- Każda kondygnacja każdego `house`: `furniture: []`; `interiorStyle` nie dodajemy.
+- Historia: `addObject` z domem i to samo w `batch` — `furniture: []` w każdej kondygnacji (wzór
+  `z12na13`); `setFloor` bez zmian (pole pominięte w operacji).
+- Wzorzec: `tests/wzorcowe/stary-format-v13-kondygnacje.planer.json` (dom z 2 kondygnacjami, pokoje
+  z wykończeniami, schody L, historia z `addObject`, `setFloor`, `setRoom`, `batch`) + ręczny
+  `.oczekiwane.json`. Pozostałe wzorce podbite do 14 świadomie (wpis w dzienniku).
+
+### Katalog mebli — dane, leniwie
+
+- `dane/meble/katalog.json` + schemat Zod w `src/wnetrza/katalogMebli.ts`; ładowany **tylko**
+  dynamicznym `import()` (`wczytajKatalogMebli(): Promise<KatalogMebli>`) z leniwych kawałków
+  (warstwa mebli 2D, paleta, scena). Żaden moduł z `index` nie importuje katalogu statycznie —
+  pilnuje test budżetu startowego (`index` +≤ 2 kB).
+- Modele **proceduralne** (domeny z GLB CC0 zablokowane): bryła jako dane. Pole `licencja`
+  (`"własna — proceduralna"`) zostaje na przyszłe GLB (wtedy osobny ADR i `public/meble/LICENCJE.md`).
+- Pozycja: `{ id, nazwa, kategoria, pomieszczenia, wymiary, bryla, kolorDomyslny, rolaKoloru,
+strefy?, przyscienny, kolizje, przeszkoda, grupa, media?, licencja, wycofana?, zmiennyRozmiar? }`
+  (`rolaKoloru`: `korpus` | `front` | `blat` | `tapicerka` | `rama` — którą barwę stylu bierze `kolorowana`):
+  - `kategoria`: `kuchnia` | `lazienka` | `sypialnia` | `salon` | `jadalnia` | `przedpokoj` | `biuro`;
+    `pomieszczenia` — docelowe funkcje (`FunkcjaPomieszczenia`, ADR-039) do filtra palety i wskazówki
+    „zwykle w: …”;
+  - `wymiary: [x, y, z]` mm całkowite; nazwy rodzajowe, **bez producentów**;
+  - `bryla` — lista elementów względem narożnika (0, 0, 0) mebla, mm całkowite, w całości w `wymiary`:
+    `{ ksztalt: 'prostopadloscian', od: [x,y,z], do: [x,y,z] }` albo
+    `{ ksztalt: 'walec', os: 'x'|'y'|'z', srodek: [a,b], promien, od, do, segmenty: 8…24 }`; każdy element
+    ma `rodzaj` (rodzaj powierzchni PBR z E9-01 / `grafika/powierzchnie.ts`; zgodność pilnuje test
+    w `tests/`, warstwa `wnetrza` nie importuje sceny), `kolor` albo `kolorowana: true`, `wRzucie?`
+    (domyślnie true). Budżet: ≤ 400 trójkątów na pozycję (liczone z danych: prostopadłościan 12,
+    walec 4·segmenty);
+  - `strefy?: { przod?, boki?, tyl? }` — **klucze** do `dane/meble/ergonomia.json`
+    (`{ rodzaj: 'ergonomia', klucz, mm, opis, zrodlo, zweryfikowane: false }`, np. przejście 600,
+    przed szafą 700, przed zmywarką 900, przy łóżku 600) — **ergonomia, nie przepis**, etykieta jak
+    przy 2h+s; liczby tylko w danych;
+  - `przyscienny` — tył przyciągany do ściany; `kolizje: false` — dywan (bez kolizji);
+    `przeszkoda` — blokuje pieszego w spacerze;
+  - `grupa` (pod etap 17): `meble-kuchenne` | `meble` | `agd` | `sanitariaty` | `oswietlenie`;
+    `media?: ('woda' | 'kanalizacja' | 'prad' | 'gaz')[]` (pod etap 16/17, bez logiki teraz).
+- Nowe rodzaje PBR (E15-01c, `grafik-3d`): `tkanina`, `ceramika`, `lakier` (front połyskowy); bez
+  tekstur zdjęciowych (proceduralne / zapas z E9-01).
+
+### Kolizje, strefy i przyciąganie — ostrzeżenia, nie blokady
+
+- `src/wnetrza/kolizjeMebli.ts`: `ostrzezeniaMebli(projekt, domId, floorId, katalog)` → lista
+  `{ rodzaj, mebelId, z?, brakujeMm? }`; rodzaje: `mebel` (rzuty obrócone nachodzą o > 100 mm² **i**
+  zakresy wysokości z bryły się nakładają — szafka wisząca nad dolną nie koliduje), `sciana`
+  (poza obrysem wewnętrznym `wallThickness`), `dzialowa` (pas ściany działowej tej kondygnacji),
+  `drzwi` (pole skrzydła wg `hinge`/`swing`; drzwi bez skrzydła — pas szerokość × 600 po obu stronach),
+  `okno` (mebel wyższy niż `sill` przy licu ściany w świetle okna), `schody` (rzut schodów tej
+  kondygnacji), `otwor-stropu` (mebel nad otworem schodów z niższej), `strefa` (w strefie dostępu stoi
+  inny mebel/ściana — `brakujeMm`), `nieznany` (brak w katalogu), `pomieszczenie` (wskazówka: funkcja
+  pokoju spoza `pomieszczenia`). Mebel należy do pomieszczenia zawierającego środek rzutu.
+- Geometria: `obrysMebla` (`src/projekt/meble.ts`), test wypukłych wielokątów (SAT) i odległość
+  wielokątów w `src/geometria` (`inzynier-geometrii`); indeks siatki (jak `kolizje.ts`) —
+  150 mebli < 30 ms.
+- Przyciąganie (`src/wnetrza/przyciaganieMebli.ts`): `przyciagnijMebel(kontekst, kandydat,
+tolerancjaMm) → { pos, rot, do }` — tył do lica ściany zewnętrznej / działowej (obrót = kierunek
+  ściany, zaokrąglony do 0,01°), bok do boku sąsiedniego mebla (ciąg kuchenny), narożnik; wyłączane
+  klawiszem (jak przyciąganie 2D). Wynik zaokrąglony do mm → styk ±1 mm (świadomie).
+- Ostrzeżenia nigdy nie odrzucają operacji; pokazywane w panelu mebla i w rzucie (obrys czerwony).
+
+### Style wnętrz (E15-03)
+
+- `dane/wnetrza/style.json`: `{ id, nazwa, opis, wykonczenia: { domyslne, wgFunkcji? }, kolory:
+{ korpus, front, blat, tapicerka, rama } }` (5–6 stylów: skandynawski, nowoczesny, klasyczny, loft,
+  rustykalny). Pozycja katalogu mówi, której roli koloru używa (`rolaKoloru`).
+- **Styl zapisany w domu, nie rozpisany na operacje:** `interiorStyle` zmienia kolejność rozstrzygania —
+  wykończenie: nadpisanie pokoju → styl → domyślne wg funkcji; kolor mebla: `color` → styl → katalog.
+  Zastosowanie stylu = jedna operacja (`setInteriorStyle`), jedno „cofnij”; „Zastosuj też do
+  nadpisanych” = `batch` czyszczący nadpisania. Odrzucone: rozpisanie stylu na setki `setRoom`/
+  `setFurniture` (limit `batch` 1000, styl „znika” po zastosowaniu, nowe meble nie podążają za stylem).
+
+### Widoki, PDF, przedmiar, glTF
+
+- **2D (`inzynier-widoku-2d`):** leniwa warstwa mebli aktywnej kondygnacji; symbol = rzut elementów
+  bryły z `wRzucie` (prostopadłościan → prostokąt, walec pionowy → okrąg) + obrys `size` + kreska
+  frontu; elementy powyżej 1200 mm nad posadzką — linią przerywaną; przed wczytaniem katalogu / dla
+  nieznanego — prostokąt `size` z podpisem. Zaznaczanie przed pomieszczeniem, po schodach; przeciąganie
+  z podglądem bez historii i przyciąganiem, uchwyt obrotu (krok 15°, Shift = 1°), klawisz R = 90°.
+- **3D (`inzynier-3d`):** **jedna scalona siatka mebli na dom** (część `meble`, oddzielna od siatki
+  domu, żeby ruch krzesła nie przebudowywał ścian i stropów), szablon geometrii per
+  (`catalogId`, `size`, `mirror`) w pamięci podręcznej, kolory w wierzchołkach, wspólny materiał
+  powierzchni. Budżet: **+1 wywołanie na dom z meblami (+1 w przebiegu cieni)**. Odrzucone:
+  `InstancedMesh` per pozycja katalogu (K wywołań przy K rodzajach mebli, osobny atrybut koloru
+  instancji z maską w TSL — ryzyko na ścieżce WebGL2); przy ~150 meblach × ≤ 400 trójkątów scalanie
+  kosztuje < 5 ms. „Pokaż do” ukrywa meble wyższych kondygnacji; zaznaczanie przez zakresy trójkątów
+  (`userData.mebleZakresy` → id mebla); hak `__scena.meble`; wyłącznik `PoziomJakosci.meble`.
+  Spacer: meble z `przeszkoda` i dolną krawędzią bryły < `PROG_STOPNIA` to przeszkody wielokątne
+  (ADR-024) na kondygnacji pieszego. Path tracing (E9-07) bierze siatkę mebli jak inne.
+- **glTF (E9-06):** węzeł `<domId>/meble/<mebelId>` na mebel (rozpisany ze scalonej siatki),
+  `extras: { catalogId, nazwa }` — edytowalne w Blenderze/UE.
+- **PDF (ADR-034):** symbole mebli na rzutach kondygnacji, opcja „Meble na rzutach” (domyślnie tak).
+- **Przedmiar (etap 17):** `zestawienieMebli(projekt, katalog)` → `{ catalogId, nazwa, grupa, liczba,
+pomieszczenia[] }[]` — jedyne, czego etap 17 potrzebuje (ceny mapowane po `catalogId`/`grupa`).
+
+### Wycofanie i ryzyka
+
+- Kod: commit na zadanie → `git revert`; interfejs za stałą `MEBLE_WLACZONE` (`src/app`), 3D za
+  `PoziomJakosci.meble`; wyłączone = dane v14 zostają, meble niewidoczne. Schemat 14 nieodwracalny
+  (ADR-006) — wzorzec v13 + migawka przed migracją.
+- Ryzyka: wydajność spaceru ≥ 30 kl./s mierzalna tylko zastępczo w CI (SwiftShader) — trójkąty
+  i wywołania w budżecie, kl./s potwierdza właściciel; obrót o kąt dowolny + zaokrąglenie → styk z
+  dryfem ≤ 1 mm (tolerancja kolizji 100 mm²); katalog rośnie → leniwy kawałek > 100 kB (podział na
+  kategorie, gdy przekroczy); liczby ergonomii bez zweryfikowanego źródła (`zweryfikowane: false`).
