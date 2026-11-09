@@ -1,0 +1,101 @@
+{
+  "wersja": "0.1.0",
+  "poradniki": [
+    {
+      "slug": "wybor-dzialki",
+      "tytul": "Jak ocenić działkę przed zakupem",
+      "etap": "dzialka-formalnosci",
+      "status": "planowany"
+    },
+    {
+      "slug": "dzialka-i-formalnosci",
+      "tytul": "Działka i formalności wstępne krok po kroku",
+      "etap": "dzialka-formalnosci",
+      "status": "planowany"
+    },
+    {
+      "slug": "projekt-domu",
+      "tytul": "Jak wybrać i zamówić projekt domu",
+      "etap": "projekt",
+      "status": "planowany"
+    },
+    {
+      "slug": "zgloszenie-i-pozwolenie",
+      "tytul": "Zgłoszenie czy pozwolenie na budowę — jak to załatwić",
+      "etap": "pozwolenie-zgloszenie",
+      "status": "planowany"
+    },
+    {
+      "slug": "przylacza-i-plac-budowy",
+      "tytul": "Przyłącza mediów i przygotowanie placu budowy",
+      "etap": "przylacza",
+      "status": "planowany"
+    },
+    {
+      "slug": "stan-zero",
+      "tytul": "Stan zero: fundamenty i płyta, na co uważać",
+      "etap": "stan-zero",
+      "status": "planowany"
+    },
+    {
+      "slug": "stan-surowy-otwarty",
+      "tytul": "Stan surowy otwarty: ściany i stropy",
+      "etap": "stan-surowy-otwarty",
+      "status": "planowany"
+    },
+    {
+      "slug": "dach",
+      "tytul": "Dach: od więźby do pokrycia",
+      "etap": "dach",
+      "status": "planowany"
+    },
+    {
+      "slug": "stan-surowy-zamkniety",
+      "tytul": "Stan surowy zamknięty: okna i drzwi",
+      "etap": "stan-surowy-zamkniety",
+      "status": "planowany"
+    },
+    {
+      "slug": "instalacje",
+      "tytul": "Instalacje w domu: woda, prąd, ogrzewanie, wentylacja",
+      "etap": "instalacje",
+      "status": "planowany"
+    },
+    {
+      "slug": "tynki-i-wylewki",
+      "tytul": "Tynki i wylewki: kolejność i czas schnięcia",
+      "etap": "tynki-wylewki",
+      "status": "planowany"
+    },
+    {
+      "slug": "elewacja",
+      "tytul": "Elewacja i ocieplenie ścian",
+      "etap": "elewacja",
+      "status": "planowany"
+    },
+    {
+      "slug": "wykonczenie-wnetrz",
+      "tytul": "Wykończenie wnętrz: podłogi, ściany, łazienki",
+      "etap": "wykonczenie",
+      "status": "planowany"
+    },
+    {
+      "slug": "zagospodarowanie-dzialki",
+      "tytul": "Zagospodarowanie działki: dojazd, ogrodzenie, zieleń",
+      "etap": "zagospodarowanie",
+      "status": "planowany"
+    },
+    {
+      "slug": "odbior-domu",
+      "tytul": "Odbiór domu i zawiadomienie o zakończeniu budowy",
+      "etap": "odbior",
+      "status": "planowany"
+    },
+    {
+      "slug": "przeprowadzka-i-meble",
+      "tytul": "Przeprowadzka i meble: jak się do niej przygotować",
+      "etap": "przeprowadzka-meble",
+      "status": "planowany"
+    }
+  ]
+}
