@@ -54,9 +54,12 @@ z.config(z.locales.pl());
  * - 13 — kondygnacje domu (`floors` z nadpisaniami pomieszczeń `rooms` i schodami `stairs`),
  *   grubość ścian zewnętrznych domu (`wallThickness`), kondygnacja otworu w ścianie domu
  *   (`opening.floor`) i ściany działowej (`partition.floor`), zawiasy i kierunek otwierania
- *   drzwi (`hinge`, `swing`) — E13-01a, ADR-039.
+ *   drzwi (`hinge`, `swing`) — E13-01a, ADR-039;
+ * - 14 — meble w kondygnacjach domu (`floors[].furniture`, obowiązkowa tablica, układ lokalny
+ *   domu, id we wspólnej przestrzeni nazw domu) i styl wnętrza domu (`interiorStyle`,
+ *   opcjonalny) — E15-01a, ADR-040.
  */
-export const WERSJA_SCHEMATU = 13;
+export const WERSJA_SCHEMATU = 14;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -311,13 +314,13 @@ function walidujDach(dom: ObiektZDachemDoWalidacji, ctx: z.RefinementCtx, idOtwo
 /** Nazwa kondygnacji albo pomieszczenia: 1…40 znaków, nie same odstępy. */
 const NazwaSchemat = z.string().max(40).regex(/\S/, 'Nazwa nie może być pusta');
 
+/** Kolor w zapisie `#rrggbb` (małe litery). */
+const KolorSchemat = z.string().regex(/^#[0-9a-f]{6}$/, 'Kolor w zapisie #rrggbb (małe litery)');
+
 /** Wykończenie powierzchni (ADR-039): materiał z katalogu wykończeń i opcjonalny kolor. */
 export const WykonczenieSchemat = z.strictObject({
   material: IdSchemat,
-  color: z
-    .string()
-    .regex(/^#[0-9a-f]{6}$/, 'Kolor w zapisie #rrggbb (małe litery)')
-    .optional(),
+  color: KolorSchemat.optional(),
 });
 
 /**
@@ -398,9 +401,48 @@ export const SchodySchemat = z
     }
   });
 
+/** Najwięcej mebli na jednej kondygnacji (ADR-040). */
+export const MAKS_MEBLI_KONDYGNACJI = 150;
+/** Zakres szerokości i głębokości mebla (mm, ADR-040). */
+export const MIN_ROZMIARU_MEBLA = 50;
+export const MAKS_ROZMIARU_MEBLA = 6000;
+/** Zakres wysokości mebla — górna krawędź nad posadzką (mm, ADR-040). */
+export const MIN_WYSOKOSCI_MEBLA = 5;
+export const MAKS_WYSOKOSCI_MEBLA = 3500;
+
+const rozmiarMebla = z.int().min(MIN_ROZMIARU_MEBLA).max(MAKS_ROZMIARU_MEBLA);
+
+/**
+ * Mebel (ADR-040) w układzie lokalnym domu: `pos` — narożnik lokalny (0, 0) mebla (oś x wzdłuż
+ * szerokości, oś y w głąb, przód = bok y = głębokość), `rot` — obrót wokół `pos`, `size` —
+ * migawka wymiarów z katalogu `[szerokość, głębokość, wysokość]`, `color` — barwa elementów
+ * kolorowanych, `mirror` — odbicie względem osi x = szerokość/2. Istnienia `catalogId`
+ * w katalogu schemat nie sprawdza (plik nie zależy od wersji katalogu).
+ */
+export const MebelSchemat = z.strictObject({
+  id: IdSchemat,
+  catalogId: z
+    .string()
+    .max(64)
+    .regex(
+      /^[a-z0-9]+(-[a-z0-9]+)*$/,
+      'Pozycja katalogu: małe litery, cyfry i pojedyncze myślniki',
+    ),
+  pos: PunktSchemat,
+  rot: kat,
+  size: z.tuple([
+    rozmiarMebla,
+    rozmiarMebla,
+    z.int().min(MIN_WYSOKOSCI_MEBLA).max(MAKS_WYSOKOSCI_MEBLA),
+  ]),
+  color: KolorSchemat.optional(),
+  mirror: z.boolean().optional(),
+});
+
 /**
  * Kondygnacja domu (ADR-039): `height` — wysokość w świetle, `slab` — grubość stropu nad nią.
- * Poziom nie jest zapisywany — wylicza go `poziomyKondygnacji`.
+ * Poziom nie jest zapisywany — wylicza go `poziomyKondygnacji`. Meble `furniture` od schematu 14
+ * (ADR-040).
  */
 export const KondygnacjaSchemat = z.strictObject({
   id: IdSchemat,
@@ -410,13 +452,14 @@ export const KondygnacjaSchemat = z.strictObject({
   slab: z.int().min(0).max(1000),
   rooms: z.array(PomieszczenieSchemat),
   stairs: z.array(SchodySchemat),
+  furniture: z.array(MebelSchemat).max(MAKS_MEBLI_KONDYGNACJI),
 });
 
 /**
  * Kondygnacje domu: unikalne id (w domu — w całym projekcie sprawdza `ProjektSchemat`),
  * dokładnie jeden parter, rodzaje od dołu w kolejności piwnice, parter, piętra, poddasze
- * (najwyżej jedno), schody nie na najwyższej kondygnacji; id schodów i nadpisań pomieszczeń
- * we wspólnej przestrzeni nazw z otworami i oknami dachowymi.
+ * (najwyżej jedno), schody nie na najwyższej kondygnacji; id schodów, nadpisań pomieszczeń
+ * i mebli (ADR-040) we wspólnej przestrzeni nazw z otworami i oknami dachowymi.
  */
 function walidujKondygnacje(
   floors: readonly z.infer<typeof KondygnacjaSchemat>[],
@@ -458,6 +501,7 @@ function walidujKondygnacje(
     const elementy = [
       ...f.stairs.map((s, j) => ({ id: s.id, sciezka: [...sciezka, 'stairs', j, 'id'] })),
       ...f.rooms.map((r, j) => ({ id: r.id, sciezka: [...sciezka, 'rooms', j, 'id'] })),
+      ...f.furniture.map((m, j) => ({ id: m.id, sciezka: [...sciezka, 'furniture', j, 'id'] })),
     ];
     for (const e of elementy) {
       if (idOtworow.has(e.id)) {
@@ -532,6 +576,8 @@ export const DomSchemat = z
     type: z.literal('house'),
     wallThickness: z.int().min(100).max(1000),
     floors: z.array(KondygnacjaSchemat).min(MIN_KONDYGNACJI).max(MAKS_KONDYGNACJI),
+    /** Styl wnętrza domu (ADR-040, id stylu z danych); brak — bez stylu. Od schematu 14. */
+    interiorStyle: IdSchemat.optional(),
   })
   .superRefine((b, ctx) => {
     const id = walidujBudynek(b, ctx);
@@ -1017,14 +1063,14 @@ const OPERACJE_POJEDYNCZE = [
    * `wallThickness`). Atrybut, którego typ nie ma, odrzuca walidacja wyniku.
    */
   /**
-   * Kondygnacja domu (ADR-039): dodaje albo zastępuje po `id`. Przy zastąpieniu `rooms`
-   * i `stairs` zostają, przy dodaniu — puste. `index` tylko przy dodaniu (brak — miejsce
-   * według rodzaju). Od schematu 13.
+   * Kondygnacja domu (ADR-039): dodaje albo zastępuje po `id`. Przy zastąpieniu `rooms`,
+   * `stairs` i `furniture` (ADR-040) zostają, przy dodaniu — puste. `index` tylko przy dodaniu
+   * (brak — miejsce według rodzaju). Od schematu 13.
    */
   z.strictObject({
     type: z.literal('setFloor'),
     objectId: IdSchemat,
-    floor: KondygnacjaSchemat.omit({ rooms: true, stairs: true }),
+    floor: KondygnacjaSchemat.omit({ rooms: true, stairs: true, furniture: true }),
     index: z.int().nonnegative().max(MAKS_KONDYGNACJI).optional(),
   }),
   /**
@@ -1198,6 +1244,7 @@ export type Projekt = z.infer<typeof ProjektSchemat>;
 export type Kondygnacja = z.infer<typeof KondygnacjaSchemat>;
 export type Schody = z.infer<typeof SchodySchemat>;
 export type Pomieszczenie = z.infer<typeof PomieszczenieSchemat>;
+export type Mebel = z.infer<typeof MebelSchemat>;
 export type Wykonczenie = z.infer<typeof WykonczenieSchemat>;
 export type ProceduraProjektu = z.infer<typeof ProceduraSchemat>;
 

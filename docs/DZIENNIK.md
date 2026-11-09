@@ -19,6 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                                                      |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2153,3 +2154,20 @@ zewnętrznymi) i przechodzę do etapu 13 (kondygnacje i pomieszczenia) wg kolejn
 Zrobione: E13-01a–e, E13-02a–d, E13-03a–d, E13-04a–c, E13-05 (test akceptacyjny + recenzja).
 Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właściciela), weryfikacja **PN-ISO 9836**
 (metraże orientacyjne). **Etap 13 zamknięty**; następny wg PLAN-V2: **etap 15 (wnętrza i meble)**.
+
+## 2026-11-09 — Etap 15: ADR-040, E15-01a schemat 14, E15-01c rodzaje PBR, E15-01d katalog mebli
+
+- **ADR-040** (architekt): meble w `house.floors[].furniture[]` (układ domu, `size` — migawka z katalogu,
+  wspólna przestrzeń id domu, maks. 150/kondygnację), `house.interiorStyle?`, ostrzeżenia zamiast blokad,
+  jedna scalona siatka mebli na dom w 3D. 14 podzadań + E15-04 (akceptacja) + E15-05 (spacer po schodach,
+  decyzja właściciela).
+- **E15-01a:** schemat 14 (`MebelSchemat`, `KolorSchemat`), migracja `z13na14` (z historią), wzorzec
+  `stary-format-v13-kondygnacje`. `setFloor` zachowuje meble. **Świadoma zmiana testów:** 43 wzorce
+  podbite tylko o `schemaVersion` 14 i `furniture: []`; mechanicznie `schemaVersion` 13 → 14 w 3 specach
+  e2e, `furniture: []` w fabryce `dom13()` i `kondygnacjePanel.test.ts`, lista migracji +13.
+- **E15-01c:** rodzaje PBR `tkanina` (13), `ceramika` (14), `lakier` (15); indeksy 0–12 bez zmian.
+- **E15-01d:** `dane/meble/katalog.json` (41 pozycji, 7 kategorii, bryły ≤ 400 trójkątów), `ergonomia.json`
+  (15 odstępów, `zweryfikowane: false`), `src/wnetrza/katalogMebli.ts`. **Odstępstwo od ADR-040:** ESLint
+  zabrania `import()` w warstwie `wnetrza` → `wczytajKatalogMebli(zrodlo)` dostaje źródło od wywołującego
+  (leniwy kawałek UI/sceny) — przyjęte, bez wyjątku w regułach. Jadalnia → `living`/`kitchen` (brak funkcji).
+- Pełne: weryfikuj 2660, e2e 699 zielonych, 0 niestabilnych.

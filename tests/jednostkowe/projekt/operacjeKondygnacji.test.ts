@@ -109,7 +109,7 @@ describe('setFloor (ADR-039)', () => {
       'dom-1-pietro',
       'dom-1-pietro-2',
     ]);
-    expect(dom(p).floors[3]).toEqual({ ...pietro, rooms: [], stairs: [] });
+    expect(dom(p).floors[3]).toEqual({ ...pietro, rooms: [], stairs: [], furniture: [] });
     const zPiwnica = wykonajICofnij(wzorzec(), {
       type: 'setFloor',
       objectId: 'dom-1',

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 13,
+  "schemaVersion": 14,
   "units": "mm",
   "site": {
     "source": "demo",
@@ -43,7 +43,8 @@
           "height": 3000,
           "slab": 0,
           "rooms": [],
-          "stairs": []
+          "stairs": [],
+          "furniture": []
         }
       ]
     },
@@ -71,7 +72,8 @@
           "height": 3000,
           "slab": 0,
           "rooms": [],
-          "stairs": []
+          "stairs": [],
+          "furniture": []
         }
       ]
     },
@@ -98,7 +100,8 @@
           "height": 3000,
           "slab": 0,
           "rooms": [],
-          "stairs": []
+          "stairs": [],
+          "furniture": []
         }
       ]
     },
@@ -125,7 +128,8 @@
           "height": 3000,
           "slab": 0,
           "rooms": [],
-          "stairs": []
+          "stairs": [],
+          "furniture": []
         }
       ]
     }
@@ -159,7 +163,8 @@
               "height": 2500,
               "slab": 0,
               "rooms": [],
-              "stairs": []
+              "stairs": [],
+              "furniture": []
             }
           ]
         }

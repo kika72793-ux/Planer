@@ -21,7 +21,16 @@ export const idParteru = (idDomu: string) => `${idDomu}-parter`;
 
 /** Parter domu o wysokości w świetle równej wysokości ścian (dom parterowy, ADR-039). */
 export function parterDomu(idDomu: string, wysokosc: number, id = idParteru(idDomu)): Kondygnacja {
-  return { id, name: 'Parter', kind: 'ground', height: wysokosc, slab: 0, rooms: [], stairs: [] };
+  return {
+    id,
+    name: 'Parter',
+    kind: 'ground',
+    height: wysokosc,
+    slab: 0,
+    rooms: [],
+    stairs: [],
+    furniture: [],
+  };
 }
 
 const bezOkien = <T extends Omit<Dach, 'windows'>>(d: T) => ({ ...d, windows: [] });

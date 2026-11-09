@@ -55,6 +55,7 @@ export function projektDemo(): Projekt {
             slab: 0,
             rooms: [],
             stairs: [],
+            furniture: [],
           },
         ],
       },

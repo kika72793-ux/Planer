@@ -450,6 +450,45 @@ function z12na13(dane: Dane): Dane {
   };
 }
 
+/** Dom z wersji 13 → 14: każda kondygnacja dostaje pustą listę mebli. Pola już obecne zostają. */
+function domNa14(dom: unknown): unknown {
+  if (!czyObiekt(dom) || dom.type !== 'house' || !Array.isArray(dom.floors)) return dom;
+  return {
+    ...dom,
+    floors: dom.floors.map((f: unknown) =>
+      czyObiekt(f) && f.furniture === undefined ? { ...f, furniture: [] } : f,
+    ),
+  };
+}
+
+/**
+ * Wersja 13 → 14 (ADR-040): meble w kondygnacjach domu. Każda kondygnacja każdego domu dostaje
+ * `furniture: []`; `interiorStyle` nie powstaje (brak = jak w v13). Historia: `addObject`
+ * z domem (także w `batch`) — to samo; `setFloor` bez zmian (meble pominięte w operacji).
+ */
+function z13na14(dane: Dane): Dane {
+  const operacjaNa14 = (op: unknown): unknown => {
+    if (!czyObiekt(op)) return op;
+    if (op.type === 'addObject') {
+      const object = domNa14(op.object);
+      return object === op.object ? op : { ...op, object };
+    }
+    if (op.type === 'batch' && Array.isArray(op.ops))
+      return { ...op, ops: op.ops.map(operacjaNa14) };
+    return op;
+  };
+  return {
+    ...dane,
+    schemaVersion: 14,
+    ...(Array.isArray(dane.objects) && { objects: dane.objects.map(domNa14) }),
+    ...(Array.isArray(dane.history) && {
+      history: dane.history.map((wpis: unknown) =>
+        czyObiekt(wpis) ? { ...wpis, op: operacjaNa14(wpis.op) } : wpis,
+      ),
+    }),
+  };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -464,6 +503,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   10: z10na11,
   11: z11na12,
   12: z12na13,
+  13: z13na14,
 };
 
 export interface WynikMigracji {

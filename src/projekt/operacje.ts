@@ -460,10 +460,15 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       const i = dom.floors.findIndex((f) => f.id === op.floor.id);
       const stara = dom.floors[i];
       if (stara) {
-        dom.floors[i] = { ...op.floor, rooms: stara.rooms, stairs: stara.stairs };
+        dom.floors[i] = {
+          ...op.floor,
+          rooms: stara.rooms,
+          stairs: stara.stairs,
+          furniture: stara.furniture,
+        };
       } else {
         const index = op.index ?? miejsceKondygnacji(current(dom).floors, op.floor.kind);
-        dom.floors.splice(index, 0, { ...op.floor, rooms: [], stairs: [] });
+        dom.floors.splice(index, 0, { ...op.floor, rooms: [], stairs: [], furniture: [] });
       }
       return;
     }

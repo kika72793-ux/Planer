@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 13,
+  "schemaVersion": 14,
   "units": "mm",
   "site": {
     "source": "manual",
@@ -132,7 +132,8 @@
               "risers": 16,
               "going": 280
             }
-          ]
+          ],
+          "furniture": []
         },
         {
           "id": "dom-1-pietro",
@@ -151,7 +152,8 @@
               }
             }
           ],
-          "stairs": []
+          "stairs": [],
+          "furniture": []
         }
       ]
     },

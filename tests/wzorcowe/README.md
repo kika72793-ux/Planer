@@ -129,6 +129,18 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
 - Przy tej zmianie wszystkie bieżące wzorce v12 i pełne `.oczekiwane.json` podbite do 13
   migracją 12 → 13 (tylko dodane pola, bez zmian geometrii).
 
+## Meble — schemat 14 (E15-01a, ADR-040)
+
+- `stary-format-v13-kondygnacje` — projekt v13: dom 10 × 8 m z parterem i piętrem, pokoje
+  z wykończeniami (podłoga, ściany, sufit), schody L 8 + 8 na parterze, drzwi i okna na obu
+  kondygnacjach, garaż; historia (`addObject` domu z samym parterem, `setFloor` piętra,
+  `setRoom`, `batch` z `setRoom`, `setStairs`, `setOpening`, `addObject` garażu).
+  `.oczekiwane.json` przeliczony ręcznie według ADR-040: `schemaVersion` 14 i `furniture: []`
+  w każdej kondygnacji domu (dwie w obiekcie, jedna w `addObject` historii); `setFloor`, garaż
+  i reszta bez zmian; `interiorStyle` nie powstaje. Wyniki reguł w `.reguly-fikcyjne.json`.
+- Przy tej zmianie wszystkie bieżące wzorce v13 i pełne `.oczekiwane.json` podbite do 14
+  (tylko `schemaVersion` i `furniture: []` w kondygnacjach domów, także w historii).
+
 ## Wyniki reguł i raport zmian (E4-10)
 
 Prawdziwe zestawy (`reguly/WT-2024.json`, `reguly/PB-procedury.json`) są puste (brak tekstów

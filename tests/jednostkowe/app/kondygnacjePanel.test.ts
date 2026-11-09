@@ -39,6 +39,7 @@ describe('panel kondygnacji — logika (E13-01d)', () => {
           slab: 0,
           rooms: [],
           stairs: [],
+          furniture: [],
         },
       ],
     };

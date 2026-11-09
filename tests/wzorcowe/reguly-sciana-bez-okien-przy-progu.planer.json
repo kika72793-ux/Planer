@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 13,
+  "schemaVersion": 14,
   "units": "mm",
   "site": {
     "source": "manual",
@@ -43,7 +43,8 @@
           "height": 3000,
           "slab": 0,
           "rooms": [],
-          "stairs": []
+          "stairs": [],
+          "furniture": []
         }
       ]
     },
@@ -71,7 +72,8 @@
           "height": 3000,
           "slab": 0,
           "rooms": [],
-          "stairs": []
+          "stairs": [],
+          "furniture": []
         }
       ]
     }

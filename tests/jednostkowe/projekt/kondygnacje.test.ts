@@ -43,6 +43,7 @@ const kondygnacja = (
   slab: 300,
   rooms: [],
   stairs: [],
+  furniture: [],
   ...nad,
 });
 

@@ -20,8 +20,9 @@ export interface SchodyLosowe {
 }
 
 /**
- * Dom w formacie schematu 13 (ADR-039): uzupełnia brakujące `wallThickness`, `floors`
- * (jeden parter o wysokości w świetle = `height`, strop 0) i `floor` w otworach ścian.
+ * Dom w formacie schematu 13 (ADR-039; od 14 kondygnacje z pustym `furniture`, ADR-040):
+ * uzupełnia brakujące `wallThickness`, `floors` (jeden parter o wysokości w świetle = `height`,
+ * strop 0) i `floor` w otworach ścian.
  * Pola podane jawnie zostają bez zmian; nie-domy przechodzą bez zmian.
  *
  * Pole `pietra` (tylko w danych wejściowych, nie trafia do domu) = losowe kondygnacje: parter dostaje
@@ -66,6 +67,7 @@ export function dom13(dane: unknown): unknown {
                 : { turn: x.turn, split: 1 + (x.podzial % (x.risers - 1)) }),
             }))
           : [],
+      furniture: [],
     },
     ...pietra.slice(1).map((p, k) => ({
       id: `pietro-${k + 1}`,
@@ -75,6 +77,7 @@ export function dom13(dane: unknown): unknown {
       slab: p.strop,
       rooms: [],
       stairs: [],
+      furniture: [],
     })),
   ];
   let numerOtworu = 0;

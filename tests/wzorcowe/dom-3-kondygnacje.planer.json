@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 13,
+  "schemaVersion": 14,
   "units": "mm",
   "site": {
     "source": "manual",
@@ -82,7 +82,8 @@
               "risers": 14,
               "going": 260
             }
-          ]
+          ],
+          "furniture": []
         },
         {
           "id": "dom-1-parter",
@@ -111,7 +112,8 @@
               "turn": "right",
               "split": 8
             }
-          ]
+          ],
+          "furniture": []
         },
         {
           "id": "dom-1-pietro",
@@ -120,7 +122,8 @@
           "height": 2600,
           "slab": 280,
           "rooms": [],
-          "stairs": []
+          "stairs": [],
+          "furniture": []
         }
       ]
     },

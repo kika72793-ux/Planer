@@ -17,6 +17,13 @@ const z12na13 = (dane: Record<string, unknown>) => {
   return m(dane);
 };
 
+/** 13 → 14 (ADR-040, tylko `furniture: []`) — do walidacji aktualnym schematem. */
+const naV14 = (dane: Record<string, unknown>) => {
+  const m = MIGRACJE[13];
+  if (!m) throw new Error('brak migracji 13');
+  return m(dane);
+};
+
 const parter = (id: string, height: number) => ({
   id,
   name: 'Parter',
@@ -47,12 +54,13 @@ const v12 = (objects: unknown[], history: unknown[] = []) => ({
 });
 
 describe('migracja 12 → 13 (E13-01a, ADR-039): kondygnacje', () => {
-  it('plik wzorcowy v12 (dom „L”, ściany działowe, garaż, historia) → oczekiwany v13 przeliczony ręcznie', () => {
+  it('plik wzorcowy v12 (dom „L”, ściany działowe, garaż, historia) → oczekiwany v13 przeliczony ręcznie (zapisany w v14)', () => {
     const stary = plik('stary-format-v12-dzialowe.planer.json');
     expect(stary.schemaVersion).toBe(12);
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([12]);
+    // Oczekiwany podbity do v14 (ADR-040: tylko `furniture: []` w kondygnacjach).
+    expect(w.wartosc.zastosowane).toEqual([12, 13]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v12-dzialowe.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -90,7 +98,7 @@ describe('migracja 12 → 13 (E13-01a, ADR-039): kondygnacje', () => {
       garaz,
       sciana,
     ]);
-    expect(ProjektSchemat.safeParse(wynik).success).toBe(true);
+    expect(ProjektSchemat.safeParse(naV14(wynik)).success).toBe(true);
   });
 
   it('kolizja id parteru z innym id w projekcie → „-2”, „-3”… deterministycznie, w kolejności obiektów', () => {
@@ -125,7 +133,7 @@ describe('migracja 12 → 13 (E13-01a, ADR-039): kondygnacje', () => {
       ['dom-1-parter-3-parter'],
       ['dom-2-parter'],
     ]);
-    const w = ProjektSchemat.safeParse(wynik);
+    const w = ProjektSchemat.safeParse(naV14(wynik));
     expect(w.success ? [] : opiszBledy(w.error)).toEqual([]);
     expect(z12na13(v12([sciana('dom-1-parter'), domV12('dom-1')]))).toEqual(
       z12na13(v12([sciana('dom-1-parter'), domV12('dom-1')])),
@@ -141,7 +149,7 @@ describe('migracja 12 → 13 (E13-01a, ADR-039): kondygnacje', () => {
     expect(h(2700)).toBe(2700);
     expect(h('x')).toBe('x');
     const wysoki = z12na13(v12([domV12('d', { height: 9000 })]));
-    expect(ProjektSchemat.safeParse(wysoki).success).toBe(true);
+    expect(ProjektSchemat.safeParse(naV14(wysoki)).success).toBe(true);
   });
 
   it('historia: addObject z domem, setOpening na domie (także w batch, także usuniętym), garaż bez zmian', () => {
@@ -191,7 +199,7 @@ describe('migracja 12 → 13 (E13-01a, ADR-039): kondygnacje', () => {
     // Garaż usunięty — typ z addObject w historii.
     expect(ops[5]).toEqual({ type: 'setOpening', objectId: 'garaz-2', side: 0, opening: okno });
     expect(ops[7]).toEqual({ type: 'move', id: 'dom-1', to: [0, 0] });
-    expect(ProjektSchemat.safeParse(wynik).success).toBe(true);
+    expect(ProjektSchemat.safeParse(naV14(wynik)).success).toBe(true);
   });
 
   it('dane już w formacie 13 (np. dom z kondygnacjami) zostają; dziwne dane nie wywracają migracji', () => {
