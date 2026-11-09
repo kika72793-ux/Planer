@@ -1,0 +1,1586 @@
+{
+  "id": "dom-jednorodzinny",
+  "nazwa": "Dom jednorodzinny od działki do mebli",
+  "wersja": "0.1.0",
+  "zrodloCzasu": {
+    "opis": "Czasy typowe to szacunek bez zweryfikowanego źródła, w dniach kalendarzowych; zależą od wykonawcy, pogody i sezonu.",
+    "zweryfikowane": false
+  },
+  "etapy": [
+    {
+      "id": "dzialka-formalnosci",
+      "nazwa": "Działka i formalności wstępne",
+      "opis": "Wybór i sprawdzenie działki, dokumenty urzędowe potrzebne do projektu.",
+      "kroki": [
+        {
+          "id": "ocena-dzialki",
+          "nazwa": "Ocena działki",
+          "opis": "Obejrzenie działki: dojazd, sąsiedztwo, nachylenie terenu, dostęp do mediów.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 30
+          },
+          "zaleznosci": [],
+          "dokumenty": [],
+          "poradnik": "wybor-dzialki"
+        },
+        {
+          "id": "ksiega-wieczysta",
+          "nazwa": "Sprawdzenie księgi wieczystej",
+          "opis": "Własność, obciążenia, służebności i prawa osób trzecich.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 14
+          },
+          "zaleznosci": ["ocena-dzialki"],
+          "dokumenty": [
+            {
+              "id": "odpis-ksiegi",
+              "nazwa": "Odpis księgi wieczystej",
+              "kiedy": "zawsze",
+              "wydaje": "sąd rejonowy (system online)"
+            }
+          ]
+        },
+        {
+          "id": "wypis-mpzp-wz",
+          "nazwa": "Wypis i wyrys z MPZP albo decyzja o warunkach zabudowy",
+          "opis": "Ustalenie, co wolno zbudować na działce.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 60
+          },
+          "zaleznosci": ["ksiega-wieczysta"],
+          "dokumenty": [
+            {
+              "id": "wypis-wyrys-mpzp",
+              "nazwa": "Wypis i wyrys z planu miejscowego albo decyzja o warunkach zabudowy",
+              "kiedy": "zawsze",
+              "wydaje": "urząd gminy lub miasta"
+            }
+          ],
+          "listaKontrolna": "wypis-mpzp-wz",
+          "wykonawca": "urząd"
+        },
+        {
+          "id": "mapa-do-celow-projektowych",
+          "nazwa": "Mapa do celów projektowych",
+          "opis": "Aktualna mapa zasadnicza z uzbrojeniem, podstawa projektu zagospodarowania działki.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 45
+          },
+          "zaleznosci": ["ksiega-wieczysta"],
+          "dokumenty": [
+            {
+              "id": "mapa-projektowa",
+              "nazwa": "Mapa do celów projektowych",
+              "kiedy": "zawsze",
+              "wydaje": "ośrodek dokumentacji geodezyjnej, geodeta"
+            }
+          ],
+          "listaKontrolna": "mapa-do-celow-projektowych",
+          "wykonawca": "geodeta"
+        },
+        {
+          "id": "badania-geotechniczne",
+          "nazwa": "Badania gruntu",
+          "opis": "Rozpoznanie gruntu i poziomu wód gruntowych pod projekt fundamentów.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 30
+          },
+          "zaleznosci": ["ocena-dzialki"],
+          "dokumenty": [
+            {
+              "id": "opinia-geotechniczna",
+              "nazwa": "Opinia geotechniczna",
+              "kiedy": "zalecany",
+              "wydaje": "geolog"
+            }
+          ],
+          "wykonawca": "geolog"
+        },
+        {
+          "id": "warunki-przylaczenia",
+          "nazwa": "Warunki przyłączenia mediów",
+          "opis": "Wnioski do dostawców: prąd, woda, kanalizacja, ewentualnie gaz.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 60
+          },
+          "zaleznosci": ["wypis-mpzp-wz"],
+          "dokumenty": [
+            {
+              "id": "warunki-przylaczenia-mediow",
+              "nazwa": "Warunki przyłączenia do sieci",
+              "kiedy": "zawsze",
+              "wydaje": "dostawcy mediów"
+            }
+          ],
+          "listaKontrolna": "warunki-przylaczenia"
+        }
+      ],
+      "poradnik": "dzialka-i-formalnosci"
+    },
+    {
+      "id": "projekt",
+      "nazwa": "Projekt",
+      "opis": "Wybór projektanta i przygotowanie dokumentacji projektowej.",
+      "kroki": [
+        {
+          "id": "wybor-projektanta",
+          "nazwa": "Wybór projektanta lub projektu gotowego",
+          "opis": "Porównanie ofert, uprawnienia projektanta, zakres prac.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 30
+          },
+          "zaleznosci": ["wypis-mpzp-wz"],
+          "dokumenty": [],
+          "wykonawca": "projektant"
+        },
+        {
+          "id": "projekt-koncepcyjny",
+          "nazwa": "Projekt koncepcyjny",
+          "opis": "Układ domu na działce i rzuty; uzgodnienie z inwestorem.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 60
+          },
+          "zaleznosci": ["wybor-projektanta", "mapa-do-celow-projektowych"],
+          "dokumenty": [],
+          "wykonawca": "projektant"
+        },
+        {
+          "id": "projekt-budowlany",
+          "nazwa": "Projekt budowlany",
+          "opis": "Dokumentacja do urzędu: projekt zagospodarowania działki, projekt architektoniczno-budowlany.",
+          "czasTypowyDni": {
+            "min": 30,
+            "max": 90
+          },
+          "zaleznosci": ["projekt-koncepcyjny", "badania-geotechniczne", "warunki-przylaczenia"],
+          "dokumenty": [
+            {
+              "id": "projekt-budowlany-komplet",
+              "nazwa": "Projekt budowlany (egzemplarze)",
+              "kiedy": "zawsze",
+              "wydaje": "projektant",
+              "reguly": [
+                {
+                  "zestaw": "PB-PROCEDURY",
+                  "klucz": "pb-dom"
+                }
+              ]
+            }
+          ],
+          "listaKontrolna": "projekt",
+          "wykonawca": "projektant"
+        },
+        {
+          "id": "uzgodnienia-projektu",
+          "nazwa": "Uzgodnienia i opinie",
+          "opis": "Uzgodnienia branżowe wymagane do projektu.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 60
+          },
+          "zaleznosci": ["projekt-budowlany"],
+          "dokumenty": [
+            {
+              "id": "uzgodnienia-branzowe",
+              "nazwa": "Uzgodnienia i opinie branżowe",
+              "kiedy": "zalecany"
+            }
+          ],
+          "wykonawca": "projektant"
+        },
+        {
+          "id": "projekt-wykonawczy",
+          "nazwa": "Projekt wykonawczy i instalacyjny",
+          "opis": "Szczegóły dla wykonawców: konstrukcja, instalacje, detale.",
+          "czasTypowyDni": {
+            "min": 30,
+            "max": 90
+          },
+          "zaleznosci": ["projekt-budowlany"],
+          "dokumenty": [
+            {
+              "id": "projekt-wykonawczy-komplet",
+              "nazwa": "Projekt wykonawczy",
+              "kiedy": "zalecany",
+              "wydaje": "projektant"
+            }
+          ],
+          "wykonawca": "projektant"
+        },
+        {
+          "id": "kosztorys-i-budzet",
+          "nazwa": "Kosztorys i budżet",
+          "opis": "Wstępny kosztorys, budżet z rezerwą, źródła finansowania.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 30
+          },
+          "zaleznosci": ["projekt-budowlany"],
+          "dokumenty": [
+            {
+              "id": "kosztorys",
+              "nazwa": "Kosztorys inwestorski",
+              "kiedy": "zalecany"
+            }
+          ]
+        }
+      ],
+      "poradnik": "projekt-domu"
+    },
+    {
+      "id": "pozwolenie-zgloszenie",
+      "nazwa": "Pozwolenie albo zgłoszenie",
+      "opis": "Formalności wobec urzędu zależne od procedury wybranej dla domu.",
+      "kroki": [
+        {
+          "id": "wybor-kierownika-budowy",
+          "nazwa": "Wybór kierownika budowy",
+          "opis": "Osoba z uprawnieniami; oświadczenie o przyjęciu obowiązków.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 30
+          },
+          "zaleznosci": ["projekt-budowlany"],
+          "dokumenty": [
+            {
+              "id": "oswiadczenie-kierownika",
+              "nazwa": "Oświadczenie kierownika budowy o przyjęciu obowiązków",
+              "kiedy": "zawsze",
+              "wydaje": "kierownik budowy"
+            },
+            {
+              "id": "uprawnienia-kierownika",
+              "nazwa": "Uprawnienia budowlane i zaświadczenie o przynależności do izby",
+              "kiedy": "zawsze",
+              "wydaje": "kierownik budowy"
+            }
+          ],
+          "wykonawca": "kierownik budowy"
+        },
+        {
+          "id": "oswiadczenie-o-prawie-do-nieruchomosci",
+          "nazwa": "Oświadczenie o prawie do dysponowania nieruchomością",
+          "opis": "Oświadczenie inwestora dołączane do wniosku lub zgłoszenia.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 7
+          },
+          "zaleznosci": ["ksiega-wieczysta"],
+          "dokumenty": [
+            {
+              "id": "oswiadczenie-prawo-do-nieruchomosci",
+              "nazwa": "Oświadczenie o prawie do dysponowania nieruchomością na cele budowlane",
+              "kiedy": "zawsze",
+              "wydaje": "inwestor"
+            }
+          ]
+        },
+        {
+          "id": "zgloszenie-budowy",
+          "nazwa": "Zgłoszenie budowy",
+          "opis": "Zgłoszenie robót organowi administracji architektoniczno-budowlanej.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 3
+          },
+          "zaleznosci": ["projekt-budowlany", "oswiadczenie-o-prawie-do-nieruchomosci"],
+          "dokumenty": [
+            {
+              "id": "zgloszenie-formularz",
+              "nazwa": "Zgłoszenie budowy z załącznikami",
+              "kiedy": "zgloszenie",
+              "wydaje": "inwestor",
+              "reguly": [
+                {
+                  "zestaw": "PB-PROCEDURY",
+                  "klucz": "pb-dom"
+                }
+              ]
+            }
+          ],
+          "procedura": ["notification"],
+          "reguly": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "pb-dom"
+            }
+          ],
+          "terminy": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "termin-sprzeciw-zgloszenie"
+            }
+          ]
+        },
+        {
+          "id": "wniosek-o-pozwolenie",
+          "nazwa": "Wniosek o pozwolenie na budowę",
+          "opis": "Wniosek z projektem, oświadczeniem i dokumentami do organu.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 3
+          },
+          "zaleznosci": [
+            "projekt-budowlany",
+            "oswiadczenie-o-prawie-do-nieruchomosci",
+            "wybor-kierownika-budowy"
+          ],
+          "dokumenty": [
+            {
+              "id": "wniosek-pozwolenie",
+              "nazwa": "Wniosek o pozwolenie na budowę z załącznikami",
+              "kiedy": "pozwolenie",
+              "wydaje": "inwestor",
+              "reguly": [
+                {
+                  "zestaw": "PB-PROCEDURY",
+                  "klucz": "pb-dom"
+                }
+              ]
+            }
+          ],
+          "procedura": ["permit"],
+          "reguly": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "pb-dom"
+            }
+          ],
+          "terminy": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "termin-decyzja-pozwolenie"
+            }
+          ]
+        },
+        {
+          "id": "prawo-do-rozpoczecia-robot",
+          "nazwa": "Prawo do rozpoczęcia robót",
+          "opis": "Brak sprzeciwu wobec zgłoszenia albo ostateczna decyzja o pozwoleniu (przy bez formalności krok pomijany).",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 90
+          },
+          "zaleznosci": ["zgloszenie-budowy", "wniosek-o-pozwolenie"],
+          "dokumenty": [
+            {
+              "id": "potwierdzenie-prawa-do-robot",
+              "nazwa": "Zaświadczenie o braku sprzeciwu albo ostateczna decyzja",
+              "kiedy": "zgloszenie",
+              "wydaje": "urząd"
+            },
+            {
+              "id": "decyzja-pozwolenia",
+              "nazwa": "Ostateczna decyzja o pozwoleniu na budowę",
+              "kiedy": "pozwolenie",
+              "wydaje": "urząd"
+            }
+          ],
+          "listaKontrolna": "zgloszenie-lub-pozwolenie",
+          "reguly": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "pb-dom"
+            }
+          ],
+          "wykonawca": "urząd"
+        }
+      ],
+      "poradnik": "zgloszenie-i-pozwolenie"
+    },
+    {
+      "id": "przylacza",
+      "nazwa": "Przyłącza i przygotowanie placu",
+      "opis": "Rozpoczęcie budowy, plac budowy i przyłącza mediów.",
+      "kroki": [
+        {
+          "id": "zawiadomienie-o-rozpoczeciu-robot",
+          "nazwa": "Zawiadomienie o rozpoczęciu robót",
+          "opis": "Zawiadomienie organów przed rozpoczęciem budowy.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 7
+          },
+          "zaleznosci": ["prawo-do-rozpoczecia-robot", "wybor-kierownika-budowy"],
+          "dokumenty": [
+            {
+              "id": "zawiadomienie-rozpoczecie",
+              "nazwa": "Zawiadomienie o terminie rozpoczęcia robót",
+              "kiedy": "zawsze",
+              "wydaje": "inwestor"
+            }
+          ],
+          "listaKontrolna": "rozpoczecie-budowy",
+          "terminy": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "termin-zawiadomienie-rozpoczecie"
+            }
+          ]
+        },
+        {
+          "id": "dziennik-budowy",
+          "nazwa": "Założenie dziennika budowy",
+          "opis": "Dziennik budowy prowadzony przez kierownika budowy (nie jest to Notatnik budowy w aplikacji).",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 7
+          },
+          "zaleznosci": ["zawiadomienie-o-rozpoczeciu-robot"],
+          "dokumenty": [
+            {
+              "id": "dziennik-budowy-urzedowy",
+              "nazwa": "Dziennik budowy",
+              "kiedy": "zawsze",
+              "wydaje": "kierownik budowy"
+            }
+          ],
+          "terminy": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "termin-dziennik-budowy"
+            }
+          ],
+          "wykonawca": "kierownik budowy"
+        },
+        {
+          "id": "wytyczenie-geodezyjne",
+          "nazwa": "Wytyczenie budynku",
+          "opis": "Geodeta wytycza obrys domu i punkty wysokościowe.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 7
+          },
+          "zaleznosci": ["zawiadomienie-o-rozpoczeciu-robot"],
+          "dokumenty": [
+            {
+              "id": "protokol-wytyczenia",
+              "nazwa": "Protokół wytyczenia",
+              "kiedy": "zawsze",
+              "wydaje": "geodeta"
+            }
+          ],
+          "wykonawca": "geodeta"
+        },
+        {
+          "id": "zagospodarowanie-placu",
+          "nazwa": "Ogrodzenie placu i tablica informacyjna",
+          "opis": "Zabezpieczenie placu, tablica, zaplecze.",
+          "czasTypowyDni": {
+            "min": 2,
+            "max": 10
+          },
+          "zaleznosci": ["zawiadomienie-o-rozpoczeciu-robot"],
+          "dokumenty": []
+        },
+        {
+          "id": "zasilanie-budowy",
+          "nazwa": "Woda i prąd budowy",
+          "opis": "Skrzynka budowlana i punkt poboru wody.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 21
+          },
+          "zaleznosci": ["zagospodarowanie-placu", "warunki-przylaczenia"],
+          "dokumenty": [],
+          "wykonawca": "elektryk"
+        },
+        {
+          "id": "zdjecie-humusu",
+          "nazwa": "Zdjęcie humusu i niwelacja",
+          "opis": "Zdjęcie warstwy urodzajnej, wstępne wyrównanie terenu.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 14
+          },
+          "zaleznosci": ["wytyczenie-geodezyjne", "zagospodarowanie-placu"],
+          "dokumenty": [],
+          "wykonawca": "koparka"
+        },
+        {
+          "id": "przylacze-wody-i-kanalizacji",
+          "nazwa": "Przyłącze wody i kanalizacji albo szambo",
+          "opis": "Wykonanie przyłączy lub zbiornika bezodpływowego.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 30
+          },
+          "zaleznosci": ["zdjecie-humusu"],
+          "dokumenty": [
+            {
+              "id": "protokol-przylacza-wody",
+              "nazwa": "Protokół odbioru przyłącza wody i kanalizacji",
+              "kiedy": "zalecany",
+              "wydaje": "dostawca mediów"
+            }
+          ],
+          "reguly": [
+            {
+              "zestaw": "WT-2024",
+              "klucz": "wt-36-szambo"
+            },
+            {
+              "zestaw": "WT-2024",
+              "klucz": "wt-31-studnia"
+            },
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "pb-szambo-oczyszczalnia"
+            }
+          ],
+          "wykonawca": "hydraulik"
+        },
+        {
+          "id": "przylacze-pradu",
+          "nazwa": "Przyłącze elektryczne",
+          "opis": "Złącze kablowe i tablica licznikowa.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 60
+          },
+          "zaleznosci": ["zdjecie-humusu"],
+          "dokumenty": [
+            {
+              "id": "umowa-przylaczeniowa-prad",
+              "nazwa": "Umowa o przyłączenie do sieci",
+              "kiedy": "zawsze",
+              "wydaje": "dostawca mediów"
+            }
+          ],
+          "wykonawca": "elektryk"
+        },
+        {
+          "id": "przylacze-gazu",
+          "nazwa": "Przyłącze gazu",
+          "opis": "Tylko gdy dom ma ogrzewanie gazowe lub kuchnię gazową.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 60
+          },
+          "zaleznosci": ["zdjecie-humusu"],
+          "dokumenty": [
+            {
+              "id": "umowa-przylaczeniowa-gaz",
+              "nazwa": "Umowa o przyłączenie do sieci gazowej",
+              "kiedy": "zalecany",
+              "wydaje": "dostawca mediów"
+            }
+          ],
+          "wykonawca": "gazownik"
+        }
+      ],
+      "poradnik": "przylacza-i-plac-budowy"
+    },
+    {
+      "id": "stan-zero",
+      "nazwa": "Stan zero",
+      "opis": "Wykopy i fundamenty do poziomu posadzki parteru.",
+      "kroki": [
+        {
+          "id": "wykopy",
+          "nazwa": "Wykopy pod fundamenty",
+          "opis": "Wykop do projektowanej głębokości; odbiór dna wykopu.",
+          "czasTypowyDni": {
+            "min": 2,
+            "max": 10
+          },
+          "zaleznosci": ["zdjecie-humusu", "wytyczenie-geodezyjne"],
+          "dokumenty": [],
+          "wykonawca": "koparka"
+        },
+        {
+          "id": "lawy-fundamentowe",
+          "nazwa": "Ławy i stopy fundamentowe",
+          "opis": "Zbrojenie, deskowanie, betonowanie.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 21
+          },
+          "zaleznosci": ["wykopy"],
+          "dokumenty": [
+            {
+              "id": "atest-betonu-fundamentow",
+              "nazwa": "Dokumenty dostawy betonu",
+              "kiedy": "zalecany",
+              "wydaje": "wytwórnia betonu"
+            }
+          ],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "uziom-fundamentowy",
+          "nazwa": "Uziom fundamentowy",
+          "opis": "Uziom w ławie dla instalacji odgromowej i uziemienia.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 5
+          },
+          "zaleznosci": ["lawy-fundamentowe"],
+          "dokumenty": [],
+          "wykonawca": "elektryk"
+        },
+        {
+          "id": "sciany-fundamentowe",
+          "nazwa": "Ściany fundamentowe",
+          "opis": "Mur z bloczków lub beton, do poziomu stropu.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 21
+          },
+          "zaleznosci": ["lawy-fundamentowe"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "izolacje-fundamentow",
+          "nazwa": "Izolacje przeciwwilgociowe i termiczne fundamentów",
+          "opis": "Hydroizolacja pozioma i pionowa, ocieplenie cokołu.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 14
+          },
+          "zaleznosci": ["sciany-fundamentowe"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "kanalizacja-podposadzkowa",
+          "nazwa": "Kanalizacja pod posadzką",
+          "opis": "Rury odpływowe pod płytą, rewizje.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 10
+          },
+          "zaleznosci": ["sciany-fundamentowe", "przylacze-wody-i-kanalizacji"],
+          "dokumenty": [],
+          "wykonawca": "hydraulik"
+        },
+        {
+          "id": "zasypka-i-zageszczenie",
+          "nazwa": "Zasypka i zagęszczenie",
+          "opis": "Zasypanie ścian, podsypka, zagęszczenie warstwami.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 10
+          },
+          "zaleznosci": ["izolacje-fundamentow", "kanalizacja-podposadzkowa"],
+          "dokumenty": [],
+          "wykonawca": "koparka"
+        },
+        {
+          "id": "plyta-posadzkowa",
+          "nazwa": "Płyta lub posadzka na gruncie",
+          "opis": "Izolacja, zbrojenie, betonowanie podłogi parteru.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 21
+          },
+          "zaleznosci": ["zasypka-i-zageszczenie", "uziom-fundamentowy"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "odbior-stanu-zero",
+          "nazwa": "Odbiór stanu zero",
+          "opis": "Sprawdzenie przez kierownika budowy, wpis do dziennika, pomiar geodezyjny.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 5
+          },
+          "zaleznosci": ["plyta-posadzkowa"],
+          "dokumenty": [
+            {
+              "id": "wpis-odbior-stanu-zero",
+              "nazwa": "Wpis w dzienniku budowy o odbiorze",
+              "kiedy": "zawsze",
+              "wydaje": "kierownik budowy"
+            }
+          ],
+          "wykonawca": "kierownik budowy"
+        }
+      ],
+      "poradnik": "stan-zero"
+    },
+    {
+      "id": "stan-surowy-otwarty",
+      "nazwa": "Stan surowy otwarty",
+      "opis": "Mury, stropy, schody, wieńce i kominy do wysokości połaci dachu.",
+      "kroki": [
+        {
+          "id": "mury-parteru",
+          "nazwa": "Mury parteru",
+          "opis": "Ściany nośne i działowe, nadproża.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 45
+          },
+          "zaleznosci": ["odbior-stanu-zero"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "strop-nad-parterem",
+          "nazwa": "Strop nad parterem",
+          "opis": "Deskowanie lub prefabrykaty, zbrojenie, wieniec.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 28
+          },
+          "zaleznosci": ["mury-parteru"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "mury-pietra",
+          "nazwa": "Mury piętra lub poddasza",
+          "opis": "Ściany kolejnej kondygnacji.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 45
+          },
+          "zaleznosci": ["strop-nad-parterem"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "schody-konstrukcyjne",
+          "nazwa": "Schody żelbetowe",
+          "opis": "Wykonanie biegów schodów konstrukcyjnych.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 14
+          },
+          "zaleznosci": ["strop-nad-parterem"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "kominy",
+          "nazwa": "Kominy i przewody wentylacyjne",
+          "opis": "Trzony kominów, wkłady, kanały wentylacji grawitacyjnej.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 14
+          },
+          "zaleznosci": ["mury-parteru"],
+          "dokumenty": [],
+          "wykonawca": "kominiarz"
+        },
+        {
+          "id": "strop-nad-pietrem",
+          "nazwa": "Strop i wieniec pod dach",
+          "opis": "Ostatni strop albo wieniec pod więźbę.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 28
+          },
+          "zaleznosci": ["mury-pietra"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        }
+      ],
+      "poradnik": "stan-surowy-otwarty"
+    },
+    {
+      "id": "dach",
+      "nazwa": "Dach",
+      "opis": "Więźba, pokrycie, obróbki blacharskie.",
+      "kroki": [
+        {
+          "id": "zamowienie-stolarki",
+          "nazwa": "Zamówienie okien i drzwi",
+          "opis": "Pomiar i zamówienie stolarki z czasem produkcji.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 60
+          },
+          "zaleznosci": ["mury-parteru", "projekt-wykonawczy"],
+          "dokumenty": [
+            {
+              "id": "umowa-stolarka",
+              "nazwa": "Umowa na stolarkę",
+              "kiedy": "zalecany"
+            }
+          ],
+          "wykonawca": "stolarz okienny"
+        },
+        {
+          "id": "wiezba-dachowa",
+          "nazwa": "Więźba dachowa",
+          "opis": "Konstrukcja drewniana lub stalowa, impregnacja.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 21
+          },
+          "zaleznosci": ["strop-nad-pietrem"],
+          "dokumenty": [],
+          "wykonawca": "cieśla"
+        },
+        {
+          "id": "membrana-i-latowanie",
+          "nazwa": "Membrana i łacenie",
+          "opis": "Warstwy wstępne pod pokrycie.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 10
+          },
+          "zaleznosci": ["wiezba-dachowa"],
+          "dokumenty": [],
+          "wykonawca": "dekarz"
+        },
+        {
+          "id": "pokrycie-dachu",
+          "nazwa": "Pokrycie dachu",
+          "opis": "Dachówka, blachodachówka lub inne pokrycie.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 21
+          },
+          "zaleznosci": ["membrana-i-latowanie"],
+          "dokumenty": [],
+          "wykonawca": "dekarz"
+        },
+        {
+          "id": "rynny-i-obrobki",
+          "nazwa": "Rynny i obróbki blacharskie",
+          "opis": "Rynny, rury spustowe, obróbki kominów i okien.",
+          "czasTypowyDni": {
+            "min": 2,
+            "max": 10
+          },
+          "zaleznosci": ["pokrycie-dachu"],
+          "dokumenty": [],
+          "reguly": [
+            {
+              "zestaw": "WT-2024",
+              "klucz": "wt-12-okap-gzyms"
+            }
+          ],
+          "wykonawca": "blacharz"
+        },
+        {
+          "id": "okna-dachowe",
+          "nazwa": "Okna dachowe",
+          "opis": "Montaż okien połaciowych.",
+          "czasTypowyDni": {
+            "min": 2,
+            "max": 7
+          },
+          "zaleznosci": ["pokrycie-dachu", "zamowienie-stolarki"],
+          "dokumenty": [],
+          "reguly": [
+            {
+              "zestaw": "WT-2024",
+              "klucz": "wt-12-okno-dachowe"
+            }
+          ],
+          "wykonawca": "dekarz"
+        }
+      ],
+      "poradnik": "dach"
+    },
+    {
+      "id": "stan-surowy-zamkniety",
+      "nazwa": "Stan surowy zamknięty",
+      "opis": "Okna, drzwi zewnętrzne i brama — budynek zabezpieczony przed pogodą.",
+      "kroki": [
+        {
+          "id": "montaz-okien",
+          "nazwa": "Montaż okien",
+          "opis": "Okna w ścianach, taśmy uszczelniające.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 10
+          },
+          "zaleznosci": ["mury-parteru", "mury-pietra", "zamowienie-stolarki"],
+          "dokumenty": [],
+          "wykonawca": "stolarz okienny"
+        },
+        {
+          "id": "drzwi-zewnetrzne",
+          "nazwa": "Drzwi zewnętrzne",
+          "opis": "Montaż drzwi wejściowych i tarasowych.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 5
+          },
+          "zaleznosci": ["montaz-okien"],
+          "dokumenty": [],
+          "wykonawca": "stolarz okienny"
+        },
+        {
+          "id": "brama-garazowa",
+          "nazwa": "Brama garażowa",
+          "opis": "Montaż bramy, jeśli garaż w bryle domu.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 5
+          },
+          "zaleznosci": ["montaz-okien"],
+          "dokumenty": [],
+          "wykonawca": "stolarz okienny"
+        },
+        {
+          "id": "zabezpieczenie-otworow",
+          "nazwa": "Zabezpieczenie otworów",
+          "opis": "Zamknięcie otworów, ochrona przed wilgocią.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 3
+          },
+          "zaleznosci": ["drzwi-zewnetrzne", "pokrycie-dachu"],
+          "dokumenty": []
+        },
+        {
+          "id": "odbior-stanu-surowego",
+          "nazwa": "Odbiór stanu surowego zamkniętego",
+          "opis": "Wpis kierownika budowy, sprawdzenie szczelności.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 5
+          },
+          "zaleznosci": ["zabezpieczenie-otworow", "rynny-i-obrobki"],
+          "dokumenty": [
+            {
+              "id": "wpis-odbior-ssz",
+              "nazwa": "Wpis w dzienniku budowy o odbiorze",
+              "kiedy": "zawsze",
+              "wydaje": "kierownik budowy"
+            }
+          ],
+          "wykonawca": "kierownik budowy"
+        }
+      ],
+      "poradnik": "stan-surowy-zamkniety"
+    },
+    {
+      "id": "instalacje",
+      "nazwa": "Instalacje wewnętrzne",
+      "opis": "Prowadzenie instalacji przed tynkami.",
+      "kroki": [
+        {
+          "id": "instalacja-kanalizacyjna",
+          "nazwa": "Instalacja kanalizacyjna",
+          "opis": "Piony i poziomy, wentylacja kanalizacji.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 10
+          },
+          "zaleznosci": ["odbior-stanu-surowego"],
+          "dokumenty": [],
+          "wykonawca": "hydraulik"
+        },
+        {
+          "id": "instalacja-wodna",
+          "nazwa": "Instalacja wodna",
+          "opis": "Rury wody zimnej i ciepłej, cyrkulacja.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 14
+          },
+          "zaleznosci": ["odbior-stanu-surowego"],
+          "dokumenty": [],
+          "wykonawca": "hydraulik"
+        },
+        {
+          "id": "instalacja-elektryczna",
+          "nazwa": "Instalacja elektryczna",
+          "opis": "Przewody, puszki, rozdzielnia.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 21
+          },
+          "zaleznosci": ["odbior-stanu-surowego", "przylacze-pradu"],
+          "dokumenty": [],
+          "wykonawca": "elektryk"
+        },
+        {
+          "id": "zrodlo-ciepla",
+          "nazwa": "Źródło ciepła",
+          "opis": "Kocioł, pompa ciepła lub inne źródło.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 10
+          },
+          "zaleznosci": ["instalacja-wodna"],
+          "dokumenty": [],
+          "wykonawca": "instalator ogrzewania"
+        },
+        {
+          "id": "ogrzewanie-wewnetrzne",
+          "nazwa": "Ogrzewanie wewnętrzne",
+          "opis": "Pętle podłogowe lub grzejniki.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 21
+          },
+          "zaleznosci": ["zrodlo-ciepla"],
+          "dokumenty": [],
+          "wykonawca": "instalator ogrzewania"
+        },
+        {
+          "id": "wentylacja-mechaniczna",
+          "nazwa": "Wentylacja z odzyskiem ciepła",
+          "opis": "Kanały i centrala, jeśli przewidziane w projekcie.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 14
+          },
+          "zaleznosci": ["odbior-stanu-surowego"],
+          "dokumenty": [],
+          "wykonawca": "instalator wentylacji"
+        },
+        {
+          "id": "instalacje-teletechniczne",
+          "nazwa": "Instalacje teletechniczne",
+          "opis": "Internet, domofon, alarm, antena.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 10
+          },
+          "zaleznosci": ["instalacja-elektryczna"],
+          "dokumenty": [],
+          "wykonawca": "elektryk"
+        },
+        {
+          "id": "proby-instalacji",
+          "nazwa": "Próby i pomiary instalacji przed zakryciem",
+          "opis": "Próba ciśnieniowa, pomiary, dokumentacja.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 5
+          },
+          "zaleznosci": [
+            "instalacja-kanalizacyjna",
+            "instalacja-wodna",
+            "ogrzewanie-wewnetrzne",
+            "instalacja-elektryczna"
+          ],
+          "dokumenty": [
+            {
+              "id": "protokoly-prob",
+              "nazwa": "Protokoły prób i pomiarów",
+              "kiedy": "zawsze",
+              "wydaje": "wykonawcy instalacji"
+            }
+          ],
+          "wykonawca": "kierownik budowy"
+        }
+      ],
+      "poradnik": "instalacje"
+    },
+    {
+      "id": "tynki-wylewki",
+      "nazwa": "Tynki i wylewki",
+      "opis": "Ściany działowe wewnętrzne, tynki, podkłady podłogowe.",
+      "kroki": [
+        {
+          "id": "sciany-dzialowe",
+          "nazwa": "Ściany działowe",
+          "opis": "Ściany niekonstrukcyjne, jeśli nie wykonano wcześniej.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 21
+          },
+          "zaleznosci": ["proby-instalacji"],
+          "dokumenty": [],
+          "wykonawca": "ekipa ogólnobudowlana"
+        },
+        {
+          "id": "tynki-wewnetrzne",
+          "nazwa": "Tynki wewnętrzne",
+          "opis": "Tynki cementowo-wapienne lub gipsowe.",
+          "czasTypowyDni": {
+            "min": 10,
+            "max": 28
+          },
+          "zaleznosci": ["sciany-dzialowe"],
+          "dokumenty": [],
+          "wykonawca": "tynkarz"
+        },
+        {
+          "id": "wylewki",
+          "nazwa": "Wylewki podłogowe",
+          "opis": "Izolacja akustyczna i cieplna, jastrych.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 14
+          },
+          "zaleznosci": ["tynki-wewnetrzne"],
+          "dokumenty": [],
+          "wykonawca": "posadzkarz"
+        },
+        {
+          "id": "schniecie-wylewek",
+          "nazwa": "Schnięcie wylewek",
+          "opis": "Wiązanie i wysychanie; przerwa technologiczna.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 42
+          },
+          "zaleznosci": ["wylewki"],
+          "dokumenty": []
+        },
+        {
+          "id": "docieplenie-poddasza",
+          "nazwa": "Docieplenie i zabudowa poddasza",
+          "opis": "Wełna, folia, płyty gipsowo-kartonowe.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 21
+          },
+          "zaleznosci": ["proby-instalacji", "pokrycie-dachu"],
+          "dokumenty": [],
+          "wykonawca": "ekipa wykończeniowa"
+        }
+      ],
+      "poradnik": "tynki-i-wylewki"
+    },
+    {
+      "id": "elewacja",
+      "nazwa": "Elewacja",
+      "opis": "Ocieplenie ścian i tynk zewnętrzny.",
+      "kroki": [
+        {
+          "id": "ocieplenie-scian",
+          "nazwa": "Ocieplenie ścian",
+          "opis": "Płyty, siatka, klej.",
+          "czasTypowyDni": {
+            "min": 10,
+            "max": 30
+          },
+          "zaleznosci": ["odbior-stanu-surowego"],
+          "dokumenty": [],
+          "wykonawca": "ekipa elewacyjna"
+        },
+        {
+          "id": "tynk-elewacyjny",
+          "nazwa": "Tynk elewacyjny",
+          "opis": "Gruntowanie i tynk cienkowarstwowy.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 21
+          },
+          "zaleznosci": ["ocieplenie-scian"],
+          "dokumenty": [],
+          "wykonawca": "ekipa elewacyjna"
+        },
+        {
+          "id": "parapety-i-cokol",
+          "nazwa": "Parapety zewnętrzne i cokół",
+          "opis": "Obróbki, cokół, opaska wokół domu.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 10
+          },
+          "zaleznosci": ["tynk-elewacyjny"],
+          "dokumenty": [],
+          "wykonawca": "ekipa elewacyjna"
+        }
+      ],
+      "poradnik": "elewacja"
+    },
+    {
+      "id": "wykonczenie",
+      "nazwa": "Wykończenie wnętrz",
+      "opis": "Malowanie, posadzki, armatura, osprzęt.",
+      "kroki": [
+        {
+          "id": "gladzie-i-malowanie",
+          "nazwa": "Gładzie i malowanie",
+          "opis": "Przygotowanie ścian i sufitów, malowanie.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 28
+          },
+          "zaleznosci": ["tynki-wewnetrzne", "schniecie-wylewek"],
+          "dokumenty": [],
+          "wykonawca": "malarz"
+        },
+        {
+          "id": "posadzki-i-okladziny",
+          "nazwa": "Posadzki i okładziny",
+          "opis": "Płytki, panele, podłogi drewniane.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 28
+          },
+          "zaleznosci": ["schniecie-wylewek", "gladzie-i-malowanie"],
+          "dokumenty": [],
+          "wykonawca": "posadzkarz"
+        },
+        {
+          "id": "lazienki-plytki",
+          "nazwa": "Płytki w łazienkach",
+          "opis": "Hydroizolacja i okładziny.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 21
+          },
+          "zaleznosci": ["schniecie-wylewek"],
+          "dokumenty": [],
+          "wykonawca": "glazurnik"
+        },
+        {
+          "id": "drzwi-wewnetrzne",
+          "nazwa": "Drzwi wewnętrzne",
+          "opis": "Montaż ościeżnic i skrzydeł.",
+          "czasTypowyDni": {
+            "min": 2,
+            "max": 7
+          },
+          "zaleznosci": ["posadzki-i-okladziny"],
+          "dokumenty": [],
+          "wykonawca": "stolarz"
+        },
+        {
+          "id": "ceramika-i-armatura",
+          "nazwa": "Ceramika i armatura",
+          "opis": "Umywalki, WC, baterie, prysznic lub wanna.",
+          "czasTypowyDni": {
+            "min": 2,
+            "max": 7
+          },
+          "zaleznosci": ["lazienki-plytki"],
+          "dokumenty": [],
+          "wykonawca": "hydraulik"
+        },
+        {
+          "id": "osprzet-i-oswietlenie",
+          "nazwa": "Osprzęt elektryczny i oświetlenie",
+          "opis": "Gniazda, włączniki, oprawy.",
+          "czasTypowyDni": {
+            "min": 2,
+            "max": 7
+          },
+          "zaleznosci": ["gladzie-i-malowanie"],
+          "dokumenty": [],
+          "wykonawca": "elektryk"
+        },
+        {
+          "id": "schody-wykonczenie",
+          "nazwa": "Okładziny schodów i balustrady",
+          "opis": "Stopnie, balustrady, poręcze.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 14
+          },
+          "zaleznosci": ["posadzki-i-okladziny"],
+          "dokumenty": [],
+          "wykonawca": "stolarz"
+        }
+      ],
+      "poradnik": "wykonczenie-wnetrz"
+    },
+    {
+      "id": "zagospodarowanie",
+      "nazwa": "Zagospodarowanie działki",
+      "opis": "Podjazd, taras, ogrodzenie, zieleń.",
+      "kroki": [
+        {
+          "id": "odwodnienie-dzialki",
+          "nazwa": "Odwodnienie i drenaż",
+          "opis": "Odprowadzenie wód opadowych, studzienki.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 14
+          },
+          "zaleznosci": ["przylacze-wody-i-kanalizacji", "odbior-stanu-surowego"],
+          "dokumenty": [],
+          "wykonawca": "ekipa brukarska"
+        },
+        {
+          "id": "podjazd-i-dojscia",
+          "nazwa": "Podjazd i ścieżki",
+          "opis": "Podbudowa i nawierzchnia.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 21
+          },
+          "zaleznosci": ["odwodnienie-dzialki"],
+          "dokumenty": [],
+          "reguly": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "pb-nawierzchnie"
+            },
+            {
+              "zestaw": "WT-2024",
+              "klucz": "wt-14-dojazd"
+            }
+          ],
+          "wykonawca": "ekipa brukarska"
+        },
+        {
+          "id": "taras",
+          "nazwa": "Taras",
+          "opis": "Konstrukcja i nawierzchnia.",
+          "czasTypowyDni": {
+            "min": 5,
+            "max": 21
+          },
+          "zaleznosci": ["tynk-elewacyjny"],
+          "dokumenty": [],
+          "reguly": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "pb-nawierzchnie"
+            }
+          ],
+          "wykonawca": "ekipa brukarska"
+        },
+        {
+          "id": "ogrodzenie-i-brama",
+          "nazwa": "Ogrodzenie i brama",
+          "opis": "Słupki, przęsła, brama wjazdowa.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 21
+          },
+          "zaleznosci": ["podjazd-i-dojscia"],
+          "dokumenty": [],
+          "reguly": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "pb-ogrodzenie"
+            }
+          ],
+          "wykonawca": "ślusarz"
+        },
+        {
+          "id": "zielen",
+          "nazwa": "Zieleń",
+          "opis": "Humus, trawnik, nasadzenia.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 30
+          },
+          "zaleznosci": ["podjazd-i-dojscia"],
+          "dokumenty": [],
+          "wykonawca": "ogrodnik"
+        }
+      ],
+      "poradnik": "zagospodarowanie-dzialki"
+    },
+    {
+      "id": "odbior",
+      "nazwa": "Odbiór i zakończenie budowy",
+      "opis": "Dokumenty końcowe i zakończenie budowy wobec urzędu.",
+      "kroki": [
+        {
+          "id": "pomiary-i-przeglady-koncowe",
+          "nazwa": "Pomiary i przeglądy końcowe",
+          "opis": "Kominiarski, elektryczny, szczelność, wentylacja.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 14
+          },
+          "zaleznosci": [
+            "proby-instalacji",
+            "kominy",
+            "ceramika-i-armatura",
+            "osprzet-i-oswietlenie"
+          ],
+          "dokumenty": [
+            {
+              "id": "protokol-kominiarski",
+              "nazwa": "Protokół z przeglądu kominiarskiego",
+              "kiedy": "zawsze",
+              "wydaje": "kominiarz"
+            },
+            {
+              "id": "protokol-elektryczny",
+              "nazwa": "Protokół pomiarów elektrycznych",
+              "kiedy": "zawsze",
+              "wydaje": "elektryk"
+            }
+          ],
+          "wykonawca": "kominiarz"
+        },
+        {
+          "id": "inwentaryzacja-powykonawcza",
+          "nazwa": "Inwentaryzacja powykonawcza",
+          "opis": "Geodezyjny pomiar domu po wybudowaniu.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 30
+          },
+          "zaleznosci": ["zagospodarowanie-placu", "podjazd-i-dojscia", "tynk-elewacyjny"],
+          "dokumenty": [
+            {
+              "id": "inwentaryzacja-geodezyjna",
+              "nazwa": "Geodezyjna inwentaryzacja powykonawcza",
+              "kiedy": "zawsze",
+              "wydaje": "geodeta"
+            }
+          ],
+          "wykonawca": "geodeta"
+        },
+        {
+          "id": "dokumentacja-powykonawcza",
+          "nazwa": "Dokumentacja powykonawcza",
+          "opis": "Projekt z naniesionymi zmianami, oświadczenia, dziennik budowy.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 21
+          },
+          "zaleznosci": ["pomiary-i-przeglady-koncowe", "dziennik-budowy"],
+          "dokumenty": [
+            {
+              "id": "oswiadczenie-kierownika-o-zakonczeniu",
+              "nazwa": "Oświadczenie kierownika budowy",
+              "kiedy": "zawsze",
+              "wydaje": "kierownik budowy"
+            }
+          ],
+          "wykonawca": "kierownik budowy"
+        },
+        {
+          "id": "zakonczenie-budowy-i-odbior",
+          "nazwa": "Zawiadomienie o zakończeniu budowy albo pozwolenie na użytkowanie",
+          "opis": "Zakończenie budowy wobec urzędu; skutki zależą od wybranej procedury.",
+          "czasTypowyDni": {
+            "min": 7,
+            "max": 60
+          },
+          "zaleznosci": ["inwentaryzacja-powykonawcza", "dokumentacja-powykonawcza"],
+          "dokumenty": [
+            {
+              "id": "zawiadomienie-o-zakonczeniu",
+              "nazwa": "Zawiadomienie o zakończeniu budowy albo wniosek o pozwolenie na użytkowanie",
+              "kiedy": "zawsze",
+              "wydaje": "inwestor",
+              "reguly": [
+                {
+                  "zestaw": "PB-PROCEDURY",
+                  "klucz": "pb-dom"
+                }
+              ]
+            }
+          ],
+          "listaKontrolna": "odbior",
+          "reguly": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "pb-dom"
+            }
+          ],
+          "terminy": [
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "termin-zawiadomienie-zakonczenie"
+            },
+            {
+              "zestaw": "PB-PROCEDURY",
+              "klucz": "termin-pozwolenie-uzytkowanie"
+            }
+          ]
+        },
+        {
+          "id": "ewidencja-i-podatki",
+          "nazwa": "Ewidencja i podatki",
+          "opis": "Zgłoszenia po zakończeniu: adres, nieruchomość.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 21
+          },
+          "zaleznosci": ["zakonczenie-budowy-i-odbior"],
+          "dokumenty": [],
+          "wykonawca": "inwestor"
+        }
+      ],
+      "poradnik": "odbior-domu"
+    },
+    {
+      "id": "przeprowadzka-meble",
+      "nazwa": "Przeprowadzka i meble",
+      "opis": "Meble, zasiedlenie, umowy i gwarancje.",
+      "kroki": [
+        {
+          "id": "projekt-i-zamowienie-mebli",
+          "nazwa": "Projekt i zamówienie mebli",
+          "opis": "Plan wnętrz, wymiary, zamówienie mebli na wymiar.",
+          "czasTypowyDni": {
+            "min": 14,
+            "max": 60
+          },
+          "zaleznosci": ["projekt-wykonawczy", "tynki-wewnetrzne"],
+          "dokumenty": [
+            {
+              "id": "umowa-meble",
+              "nazwa": "Umowa na meble",
+              "kiedy": "zalecany"
+            }
+          ],
+          "wykonawca": "stolarz"
+        },
+        {
+          "id": "montaz-kuchni-i-mebli",
+          "nazwa": "Montaż kuchni i mebli",
+          "opis": "Zabudowa kuchenna, szafy, meble stałe.",
+          "czasTypowyDni": {
+            "min": 3,
+            "max": 14
+          },
+          "zaleznosci": [
+            "projekt-i-zamowienie-mebli",
+            "posadzki-i-okladziny",
+            "ceramika-i-armatura"
+          ],
+          "dokumenty": [],
+          "wykonawca": "stolarz"
+        },
+        {
+          "id": "umowy-mediow",
+          "nazwa": "Umowy z dostawcami mediów",
+          "opis": "Przepisanie liczników i umowy na dostawę mediów.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 14
+          },
+          "zaleznosci": ["zakonczenie-budowy-i-odbior"],
+          "dokumenty": [],
+          "wykonawca": "inwestor"
+        },
+        {
+          "id": "przeprowadzka",
+          "nazwa": "Przeprowadzka",
+          "opis": "Przewóz rzeczy i zamieszkanie.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 7
+          },
+          "zaleznosci": ["zakonczenie-budowy-i-odbior", "montaz-kuchni-i-mebli", "umowy-mediow"],
+          "dokumenty": [],
+          "wykonawca": "firma przewozowa"
+        },
+        {
+          "id": "gwarancje-i-przeglady",
+          "nazwa": "Gwarancje i przeglądy",
+          "opis": "Zbiór gwarancji, terminy przeglądów, rozliczenia z wykonawcami.",
+          "czasTypowyDni": {
+            "min": 1,
+            "max": 14
+          },
+          "zaleznosci": ["przeprowadzka"],
+          "dokumenty": [
+            {
+              "id": "zestaw-gwarancji",
+              "nazwa": "Gwarancje i dokumenty wykonawców",
+              "kiedy": "zalecany"
+            }
+          ]
+        }
+      ],
+      "poradnik": "przeprowadzka-i-meble"
+    }
+  ]
+}
