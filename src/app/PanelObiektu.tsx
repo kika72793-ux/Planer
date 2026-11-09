@@ -28,6 +28,7 @@ import { opisBledu } from './bledy';
 import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
 import {
+  fabryka,
   Leniwie,
   panelKondygnacji,
   panelPomieszczen,
@@ -36,11 +37,23 @@ import {
   sekcjaProcedury,
 } from './Leniwe';
 import { jestDomem, KONDYGNACJE_WLACZONE } from './kondygnacjePanel';
+import { MEBLE_WLACZONE } from './mebleUi';
+import type { KluczMebla } from '@/widok2d/meble2d';
 import { useMagazyn, useProjekt } from './kontekst';
 import { parterKondygnacji } from '@/projekt/kondygnacje';
 import { maPodzialPomieszczen, type KluczPokoju } from '@/widok2d/pomieszczenia2d';
 import type { KluczSchodow } from '@/widok2d/schody2d';
 import { Przycisk } from '@/ui/Przycisk';
+
+/**
+ * Paleta mebli i panel mebla (E15-02d) — fabryka tu, w kawałku panelu obiektu, a nie w `Leniwe.tsx`:
+ * nic nie dokłada do JS startowego.
+ */
+const sekcjaMebli = fabryka(
+  'SekcjaMebli',
+  () => import('./SekcjaMebli'),
+  (m) => m.SekcjaMebli,
+);
 
 /** Wiata i altana mają słupy, pozostałe budynki — ściany (ADR-022). */
 function etykietaWysokosci(typ: Obiekt['type']): string {
@@ -91,6 +104,8 @@ export function PanelObiektu({
   naPokoj,
   schody = null,
   naSchody,
+  mebel = null,
+  naMebel,
   naOdznacz,
 }: {
   obiekt: Obiekt;
@@ -111,6 +126,9 @@ export function PanelObiektu({
   /** Zaznaczony pokój rzutu i jego zmiana (E13-02c). */
   pokoj?: KluczPokoju | null;
   naPokoj?: (pokoj: KluczPokoju | null) => void;
+  /** Zaznaczony mebel rzutu i jego zmiana (E15-02d). */
+  mebel?: KluczMebla | null;
+  naMebel?: (mebel: KluczMebla | null) => void;
   /** Zaznaczone schody rzutu i jego zmiana (E13-03c). */
   schody?: KluczSchodow | null;
   naSchody?: (schody: KluczSchodow | null) => void;
@@ -351,6 +369,24 @@ export function PanelObiektu({
                 wybrane={schody}
                 naWybor={naSchody}
                 wykonaj={wykonaj}
+              />
+            );
+          }}
+        </Leniwie>
+      )}
+
+      {MEBLE_WLACZONE && jestDomem(obiekt) && naMebel && (
+        <Leniwie opis="meble">
+          {(proba) => {
+            const Sekcja = sekcjaMebli(proba);
+            return (
+              <Sekcja
+                key={`meble-${obiekt.id}`}
+                dom={obiekt}
+                floorId={kondygnacja ?? parterKondygnacji(obiekt)?.id ?? ''}
+                pokoj={pokoj}
+                mebel={mebel}
+                naMebel={naMebel}
               />
             );
           }}

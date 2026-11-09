@@ -366,6 +366,22 @@ export function App({
     if (id && !trybWielu) ustawPanelOtwarty(true);
   };
   const zaznaczWiele = ustawIds;
+  /**
+   * Zaznaczenie z widoku 3D (E15-02d): trafiony mebel (`mebelId`, z `idMeblaTrafienia`) zaznacza
+   * mebel w panelu i przełącza rzut na jego kondygnację; inne trafienie czyści zaznaczenie mebla.
+   */
+  const zaznacz3d = (id: string | null, przelacz: boolean, mebelId?: string) => {
+    zaznacz(id, przelacz);
+    ustawMebel(null);
+    if (!id || !mebelId) return;
+    // Rozpoznanie kondygnacji mebla leży w leniwym module (nie zwiększa JS startowego).
+    void import('./mebleUi').then((m) => {
+      const k = m.kondygnacjaMeblaWProjekcie(magazyn.getState().historia.projekt, id, mebelId);
+      if (!k) return;
+      ustawAktywnaKondygnacje(k);
+      ustawMebel({ domId: id, floorId: k, id: mebelId });
+    });
+  };
 
   /**
    * Zbiorcza zmiana projektu; odrzucenie (także zbyt duża operacja) pokazuje powód w panelu,
@@ -782,7 +798,7 @@ export function App({
                 kluczDopasowania={numerWczytania}
                 widoczny={widokEfektywny !== '2d'}
                 zaznaczone={rysowanie ? [] : zaznaczone.map((o) => o.id)}
-                naZaznacz={rysowanie ? undefined : zaznacz}
+                naZaznacz={rysowanie ? undefined : zaznacz3d}
                 podklady={podkladyLokalne.podklady}
               />
             </div>
@@ -953,6 +969,8 @@ export function App({
                       naKondygnacje={ustawAktywnaKondygnacje}
                       pokoj={pokoj}
                       naPokoj={ustawPokoj}
+                      mebel={mebel}
+                      naMebel={ustawMebel}
                       schody={schody}
                       naSchody={ustawSchody}
                       naOdznacz={() => zaznacz(null)}

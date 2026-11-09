@@ -238,7 +238,7 @@ export default function Scena3D({
    * Decyzję (odznaczenie, tryb wielu) podejmuje wywołujący. Bez tego (i w spacerze) scena
    * niczego nie podpina.
    */
-  naZaznacz?: (id: string | null, przelacz: boolean) => void;
+  naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
 }) {
   znacznik('scena-render');
   // Teren, słońce i kamera cienia zależą tylko od działki: zmiana obiektu ich nie przelicza.
@@ -550,8 +550,8 @@ export default function Scena3D({
   const naWybor = useMemo(
     () =>
       zaznaczanie
-        ? (id: string, przelacz: boolean) => {
-            if (bylKlik.current) zaznaczanie(id, przelacz);
+        ? (id: string, przelacz: boolean, mebelId?: string) => {
+            if (bylKlik.current) zaznaczanie(id, przelacz, mebelId);
           }
         : undefined,
     [zaznaczanie],

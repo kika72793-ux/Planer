@@ -8,7 +8,7 @@ import { Instancje } from './Instancje';
 import { poziomJakosci, rzucaCien, type ArchitekturaPoziomu } from './jakosc';
 import { widokiObiektow, widokObiektu } from './kondygnacje3d';
 import { Meble3D } from './Meble3D';
-import { obiektyBezZmianMebli } from './meble3d';
+import { idMeblaTrafienia, obiektyBezZmianMebli } from './meble3d';
 import { siatkaObiektu } from './modele';
 import { wykonczeniaDomu, type WykonczeniaDomu } from './wykonczenia3d';
 import { idTrafienia } from './zaznaczanie';
@@ -99,7 +99,7 @@ export function Modele({
   /** Id zaznaczonych obiektów (ADR-026): podświetlone zamianą materiału / kolorem instancji. */
   zaznaczone?: readonly string[];
   /** Wywoływane raz na kliknięcie, z najbliższym trafionym obiektem; brak → bez obsługi. */
-  naWybor?: (id: string, przelacz: boolean) => void;
+  naWybor?: (id: string, przelacz: boolean, mebelId?: string) => void;
   /**
    * „Pokaż do kondygnacji” (E13-01e): id kondygnacji domu albo null (wszystkie). Dom jest wtedy przebudowany
    * do wierzchu tej kondygnacji (bez dachu), a ściany działowe wyższych kondygnacji nie są rysowane.
@@ -126,7 +126,9 @@ export function Modele({
     ? (e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation();
         const id = idTrafienia(e.object.userData, e.instanceId) ?? idDomuMebli(e.object.userData);
-        if (id !== null) naWybor(id, e.nativeEvent.shiftKey);
+        if (id === null) return;
+        const mebel = idMeblaTrafienia(e.object.userData, e.faceIndex ?? undefined);
+        naWybor(id, e.nativeEvent.shiftKey, mebel ?? undefined);
       }
     : undefined;
   return (

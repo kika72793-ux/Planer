@@ -75,7 +75,7 @@ export function wczytajKawalek<T>(
 type Fabryka<P> = (proba: number) => LazyExoticComponent<ComponentType<P>>;
 
 /** `lazy` zapamiętuje odrzuconą obietnicę, więc każda próba dostaje własny komponent. */
-function fabryka<P, M>(
+export function fabryka<P, M>(
   klucz: string,
   importer: () => Promise<M>,
   wybierz: (m: M) => ComponentType<P>,

@@ -18,7 +18,7 @@ interface ScenaProps {
   widoczny?: boolean;
   /** Zaznaczone obiekty, ostatni = główny (ADR-026). */
   zaznaczone: readonly string[];
-  naZaznacz?: (id: string | null, przelacz: boolean) => void;
+  naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
 }
 
 type ModulSceny = { default: ComponentType<ScenaProps> };
@@ -173,7 +173,7 @@ export function Widok3D({
   kluczDopasowania: number;
   widoczny?: boolean;
   zaznaczone: readonly string[];
-  naZaznacz?: (id: string | null, przelacz: boolean) => void;
+  naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
 }) {
   const [proba, ustawProbe] = useState(0);
   return (

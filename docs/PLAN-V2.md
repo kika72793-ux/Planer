@@ -291,7 +291,7 @@ Bramka etapu 13 zamknięta z pozycjami 🟡 (dziennik 2026-11-03). Modele GLB CC
 zablokowane); meble proceduralne z wymiarami realnymi.
 
 Kolejność: **E15-01a ‖ E15-01c ‖ E15-01d → E15-01b → E15-01e ‖ E15-02a → E15-01f ‖ E15-02b →
-E15-02c ‖ E15-03a → E15-02d ‖ E15-02e → E15-03b → E15-04.** Równolegle (‖) tylko pary na
+E15-02c ‖ E15-03a → E15-02d ‖ E15-02e → E15-06 → E15-03b → E15-04.** Równolegle (‖) tylko pary na
 rozłącznych katalogach, w których najwyżej jedno zadanie ma e2e: 01a (`src/projekt`, `src/zapis`)
 ‖ 01c (`src/scena3d/grafika`) ‖ 01d (`src/wnetrza`, `dane/meble`) — żadne bez e2e; 01e (scena, e2e)
 ‖ 02a (wnetrza, bez e2e); 01f (scena, e2e) ‖ 02b (wnetrza); 02c (widok2d, e2e) ‖ 03a (wnetrza,
@@ -391,6 +391,11 @@ faceIndex)`; pole `meble` w `jakosc.ts`. _Gotowe, gdy:_ obwiednie mebli wzorca `
     kondygnacji, opcja „Meble na rzutach” (domyślnie tak). _Gotowe, gdy:_ test PDF wzorca: liczba
     symboli = liczba mebli kondygnacji, szafka 600 mm = 6 mm w 1:100 ±0,5 pt; opcja wyłączona → brak
     symboli; rozmiar kawałka `rzutKondygnacjiPdf` +≤ 3 kB.
+- **E15-06 Odchudzenie startu 2D** (`inzynier-interfejsu` + `inzynier-geometrii`; przed E15-03b) — JS startowy
+  jest tuż pod progiem 520 kB (zapas < 1 kB po E15-02d). Leniwa walidacja Zod (schemat potrzebny dopiero przy
+  wczytaniu pliku/operacji — sprawdzić, co z `schemat.ts` trafia do `index`), dalsze panele i logika
+  `wnetrza` poza startem. _Gotowe, gdy:_ JS startowy ≤ 490 kB (zapas ≥ 30 kB; próg testu 520 kB bez zmian),
+  e2e zielone, czas startu 2D nie gorszy (pomiar w `wejscie3d`/start).
 - **E15-03 Style i kolory** — palety wnętrz (wykończenia + kolory mebli) jako dane, podgląd w 3D.
   - **E15-03a Style jako dane i rozstrzyganie** (`inzynier-wnetrz`; zależy od: 01b, 01d) —
     `dane/wnetrza/style.json` (5–6 stylów), schemat Zod, `rozstrzygnijWykonczenie` i `kolorMebla`

@@ -19,7 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · ⬜ reszta wg PLAN-V2                                                                                           |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · ⬜ reszta wg PLAN-V2                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2242,3 +2242,17 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
   limity bez zmian. Pełne e2e: 720 zielonych, 1 niestabilny `scena3d-zielen:181` (telefon; znany — obserwować).
 - Testy czasu w testach jednostkowych (np. „50 ścian działowych < 50 ms”) blokowały push przy obciążeniu
   maszyny — zasada: push i pełne przebiegi tylko przy spokojnej maszynie (bez równoległych agentów).
+
+## 2026-11-09 — E15-02d Paleta i panel mebla; wydajność batch
+
+- **E15-02d:** sekcja „Meble” w panelu domu (leniwa: `SekcjaMebli`, `PanelMebla`, `mebleUi.ts`,
+  `useDaneMebli.ts`, stała `MEBLE_WLACZONE`): kategorie, wyszukiwanie bez polskich znaków, filtr wg funkcji
+  zaznaczonego pokoju; wstawienie w środek pokoju z przyciąganiem (jedno `setFurniture`); panel — nazwa,
+  wymiary tylko do odczytu, x/y/obrót, kolor, odbicie, duplikuj, usuń, ostrzeżenia „ergonomia — nie przepis”.
+  Klik w mebel w 3D zaznacza mebel (prowadzący: `idMeblaTrafienia` w `Modele.tsx` → `naZaznacz`) + e2e.
+  Cienki dywan w 3D trudno trafić (wygrywa posadzka) — do poprawy przy 3D mebli.
+- **Wydajność batch:** odniesienia podoperacji sprawdzane na szkicu Immera zamiast `current(draft)` (kopia
+  projektu przy każdej podoperacji) — 900 × `setFurniture`: ~2,7 s → 40–64 ms (pod pokryciem 89 ms); API,
+  atomowość, „Operacja N:” i jedno cofnij bez zmian. Test `wydajnosc-batch.test.ts`.
+- **Budżet JS startowego: zapas < 1 kB do 520 kB** — dopisano **E15-06 Odchudzenie startu** przed E15-03b.
+- Pełne: weryfikuj 2816, e2e 735 zielonych, 0 niestabilnych.
