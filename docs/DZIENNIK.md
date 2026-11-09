@@ -19,7 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · ⬜ reszta wg PLAN-V2                                                     |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · ⬜ reszta wg PLAN-V2                                        |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2283,3 +2283,13 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
 - Poprawka E4-02 (test właściwości, ziarno 64585446): granica z importu ULDK normalizowana do +0 także po
   odejmowaniu początku układu; **świadoma zmiana testu:** wartość oczekiwana w własności „przesunięcie
   origin” też normalizowana (generator daje −0). 20 000 prób zielonych.
+
+## 2026-11-09 — E15-03b Wybór stylu w panelu i podgląd 3D
+
+- `KartaStylow.tsx` (leniwa): 5 stylów z próbkami ról kolorów, ostrzeżenie o nieznanym stylu, licznik nadpisań;
+  „Zastosuj” = `setInteriorStyle`, „Zastosuj też do nadpisanych” = jeden `batch` z `operacjeStylu`
+  (jedno „Cofnij”), „Bez stylu” = `setInteriorStyle(null)`. 3D: styl domu w `wykonczenia3d.ts`
+  i `meble3d.ts` (kolor: `color` → styl → katalog); zmiana stylu przebudowuje siatkę domu.
+- E2e `style.spec.ts` (próbki pikseli podłogi i dywanu, nadpisanie zostaje, „też do nadpisanych”, klawiatura).
+  JS startowy bez zmian (`style.json` tylko w leniwych kawałkach).
+- Pełne: weryfikuj 2820, e2e 745 zielonych, 0 niestabilnych.

@@ -137,9 +137,9 @@ function oblicz(dom: Dom, obiekty: readonly Obiekt[]): WykonczeniaDomu {
     for (const p of lista) {
       const w = p.nadpisanie;
       const wykonczenia = {
-        floor: rozstrzygnijWykonczenie(w?.floorFinish, 'floor', w?.use),
-        wall: rozstrzygnijWykonczenie(w?.wallFinish, 'wall', w?.use),
-        ceiling: rozstrzygnijWykonczenie(w?.ceilingFinish, 'ceiling', w?.use),
+        floor: rozstrzygnijWykonczenie(w?.floorFinish, 'floor', w?.use, dom.interiorStyle),
+        wall: rozstrzygnijWykonczenie(w?.wallFinish, 'wall', w?.use, dom.interiorStyle),
+        ceiling: rozstrzygnijWykonczenie(w?.ceilingFinish, 'ceiling', w?.use, dom.interiorStyle),
       };
       pokoje.push({
         klucz: p.klucz,

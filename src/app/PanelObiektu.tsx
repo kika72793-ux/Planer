@@ -49,6 +49,11 @@ import { Przycisk } from '@/ui/Przycisk';
  * Paleta mebli i panel mebla (E15-02d) — fabryka tu, w kawałku panelu obiektu, a nie w `Leniwe.tsx`:
  * nic nie dokłada do JS startowego.
  */
+const kartaStylow = fabryka(
+  'KartaStylow',
+  () => import('./KartaStylow'),
+  (m) => m.KartaStylow,
+);
 const sekcjaMebli = fabryka(
   'SekcjaMebli',
   () => import('./SekcjaMebli'),
@@ -371,6 +376,15 @@ export function PanelObiektu({
                 wykonaj={wykonaj}
               />
             );
+          }}
+        </Leniwie>
+      )}
+
+      {MEBLE_WLACZONE && jestDomem(obiekt) && (
+        <Leniwie opis="styl wnętrza">
+          {(proba) => {
+            const Karta = kartaStylow(proba);
+            return <Karta key={`style-${obiekt.id}`} dom={obiekt} />;
           }}
         </Leniwie>
       )}

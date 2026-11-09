@@ -5,6 +5,7 @@ import type { ObiektTypu } from '@/projekt/obiekty';
 import type { Mebel, Obiekt } from '@/projekt/schemat';
 import { ukladDomu } from '@/projekt/sciany';
 import type { ElementBryly, KatalogMebli, PozycjaMebla } from '@/wnetrza/katalogMebli';
+import { kolorMebla as kolorMeblaStylu } from '@/wnetrza/style';
 import { indeksRodzaju, type NazwaRodzaju } from './grafika/powierzchnie';
 import { indeksPrzyciecia } from './kondygnacje3d';
 import { kolorLiniowy, type Rgb } from './materialy';
@@ -303,7 +304,7 @@ export interface OpcjeMebli {
 /**
  * Scalona siatka mebli domu w metrach w układzie sceny względem `srodek` (mm). Mebel stoi na posadzce
  * swojej kondygnacji (`poziomyKondygnacji`), `size[2]` to jego wysokość. Kolor elementów `kolorowana`:
- * `color` mebla, inaczej `kolorDomyslny` pozycji (styl wnętrza dochodzi w E15-03b). Brak mebli → `null`.
+ * `color` mebla, inaczej kolor roli ze stylu domu (`interiorStyle`), inaczej `kolorDomyslny` pozycji. Brak mebli → `null`.
  */
 export function siatkaMebli(
   dom: Dom,
@@ -327,7 +328,13 @@ export function siatkaMebli(
     const [ox, oy] = naDzialke(mebel.pos);
     const [c, s] = cosSin(dom.rot + mebel.rot);
     const [wx, wy] = [ox - srodek[0], oy - srodek[1]];
-    const kolorMebla = liniowy(mebel.color ?? pozycja?.kolorDomyslny ?? KOLOR_NIEZNANEGO_MEBLA);
+    // Kolor: własny → styl domu → katalog (E15-03b); nieznana pozycja — neutralny szary sceny.
+    const kolorMebla = liniowy(
+      mebel.color ??
+        (pozycja
+          ? kolorMeblaStylu(mebel, pozycja, dom.interiorStyle).kolor
+          : KOLOR_NIEZNANEGO_MEBLA),
+    );
     const sp = szablon.pozycje;
     // Wierzchołki: obrót, przesunięcie i metry. Kolory i rodzaje kopiujemy hurtem, potem barwimy kolorowane.
     for (let i = 0, j = 9 * t0; i < sp.length; i += 3, j += 3) {
