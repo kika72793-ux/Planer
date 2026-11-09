@@ -24,6 +24,7 @@ interface Hak {
   rysowania: number;
   meble: Record<string, MebleDomu>;
   jakosc: { poziom: number };
+  spacer: { pozycja: [number, number] } | null;
   ustawPoziom(n: number): void;
 }
 type OknoZHakiem = { __scena?: Hak };
@@ -179,4 +180,34 @@ test('projekt bez mebli: brak siatki mebli', async ({ page }) => {
   await wejdzW3d(page);
   await expect.poll(() => hak(page, (h) => h.klatki.length)).toBeGreaterThan(0);
   expect(await hak(page, (h) => h.meble)).toEqual({});
+});
+
+test('spacer na piętrze: pieszy zatrzymuje się przed łóżkiem (≥ promień od obrysu), nie wchodzi w mebel', async ({
+  page,
+}) => {
+  await wczytaj(page);
+  await wejdzW3d(page);
+  await expect.poll(() => hak(page, (h) => h.meble['dom-1']?.liczba)).toBe(8);
+  await page.getByTestId('kondygnacje-pokaz-do').selectOption({ label: 'Piętro' });
+  await page.getByRole('button', { name: 'Spacer', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Zakończ spacer' })).toBeVisible();
+  const poz = () => hak(page, (h) => h.spacer?.pozycja ?? null);
+  // Start (9650; 13900) patrzy w +x; łóżko 1000 × 2100 piętra zaczyna się na x = 10000 (obrys x 10000…11000, y 12900…15000).
+  await expect.poll(poz).toEqual([9650, 13900]);
+  await page.keyboard.down('KeyW');
+  let ostatnia = 0;
+  await expect
+    .poll(async () => {
+      const x = ((await poz()) ?? [0])[0] as number;
+      const stoi = x > 9650 && x === ostatnia;
+      ostatnia = x;
+      return stoi;
+    })
+    .toBe(true);
+  await page.waitForTimeout(800);
+  await page.keyboard.up('KeyW');
+  const [x, y] = (await poz()) as [number, number];
+  expect(10000 - x, 'odległość od obrysu łóżka').toBeGreaterThanOrEqual(250 - 1);
+  expect(10000 - x, 'zatrzymany tuż przed łóżkiem').toBeLessThanOrEqual(260);
+  expect(y).toBeCloseTo(13900, 0);
 });

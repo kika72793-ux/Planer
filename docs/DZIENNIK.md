@@ -19,7 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                               |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                     |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2199,3 +2199,19 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
 - **Świadoma zmiana nowego testu (E15-01e):** próg czasu scalania 150 mebli 5 → 20 ms — pod pokryciem v8
   w weryfikacji przed pushem wyszło 7 ms (bez instrumentacji ~1,5 ms); 20 ms nadal łapie regresję złożoności.
 - Pełne: weryfikuj 2742, e2e 709 zielonych, 0 niestabilnych.
+
+## 2026-11-09 — E15-01f Meble w spacerze, E15-02b Przyciąganie mebli
+
+- **E15-01f:** `przeszkodySpaceru(projekt, doKondygnacji, katalog)` — meble z `przeszkoda` i dolną krawędzią
+  < `PROG_STOPNIA` blokują pieszego na jego kondygnacji (dywan, szafka wisząca, okap — nie); nieznany mebel
+  lub brak katalogu blokuje. Katalog dla spaceru ładowany leniwie tylko, gdy dom ma meble. E2e: pieszy staje
+  250 mm przed łóżkiem.
+- **E15-02b:** `przyciaganieMebli.ts` — tył do lica ściany zewnętrznej / działowej (obrót tyłem do ściany),
+  potem bokiem do ściany prostopadłej (narożnik) albo sąsiedniego mebla; idempotentne (±1 mm). Testy
+  przypadków + 2 własności. **Wydajność:** `ostrzezeniaMebli` z odsiewem po obwiedniach — ciasny dom 8 × 6 m,
+  150 mebli: 35–70 → ~17 ms; test czasu (< 30 ms) dla tego przypadku.
+- **Obserwacja:** testy czasu i `roslinnosc.spec.ts:295` (telefon) bywają czerwone przy dużym obciążeniu
+  maszyny (kilku agentów naraz); powtórzenia pod obciążeniem z i bez zmian dały wyniki mieszane (raz 3/3
+  porażki, potem 10/10 i 15/15 zielonych) — nie potwierdzono regresji. Pełne przebiegi przy spokojnej
+  maszynie zielone. Zasada: pełne `weryfikuj`/e2e uruchamiać, gdy żaden agent nie pracuje.
+- Pełne: weryfikuj 2765, e2e 711 zielonych, 0 niestabilnych.

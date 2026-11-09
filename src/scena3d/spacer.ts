@@ -7,6 +7,7 @@ import type { Projekt } from '@/projekt/schemat';
 import { ukladDomu } from '@/projekt/sciany';
 import type { Mm } from '@/wspolne/jednostki';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
+import type { KatalogMebli } from '@/wnetrza/katalogMebli';
 import { obrysyBudynkow, PROMIEN_PIESZEGO, przeszkodySpaceru, WYSOKOSC_OCZU } from './przeszkody';
 import { punktNaScene } from './uklad';
 
@@ -74,7 +75,8 @@ export const czyJestWejscie = (w: WejsciePieszego): boolean =>
 export const indeksSpaceru = (
   projekt: Projekt,
   doKondygnacji: string | null = null,
-): IndeksPrzeszkod => indeksPrzeszkod(przeszkodySpaceru(projekt, doKondygnacji));
+  katalog: KatalogMebli | null = null,
+): IndeksPrzeszkod => indeksPrzeszkod(przeszkodySpaceru(projekt, doKondygnacji, katalog));
 
 const ogranicz = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
 

@@ -8,6 +8,8 @@ import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { ukladDomu } from '@/projekt/sciany';
 import { kawalkiScianyDzialowej, pasSciany } from '@/projekt/scianyDzialowe';
 import type { Mm } from '@/wspolne/jednostki';
+import { obwiedniaElementu, type KatalogMebli } from '@/wnetrza/katalogMebli';
+import { obrysMebla } from '@/projekt/meble';
 import { geometriaSchodow } from '@/wnetrza/schody';
 import { gruboscScian, scianyModelu, type ScianaModelu } from './budynki';
 import { wysokoscNawierzchni } from './nawierzchnie';
@@ -167,16 +169,44 @@ function prostokatObiektu(o: Obiekt & { size: readonly [Mm, Mm] }): Punkt[] {
   ).map(naDzialke);
 }
 
+/**
+ * Meble kondygnacji pieszego (E15-01f, ADR-040) jako wielokąty (obrys w rzucie, układ działki). Przeszkodą jest
+ * mebel, którego pozycja ma `przeszkoda` i którego dolna krawędź (najniższy element bryły, skalowany do `size`)
+ * leży poniżej `PROG_STOPNIA` — dywan (`przeszkoda: false`) i szafka wisząca (dół 1400 mm) przechodnie. Nieznany
+ * `catalogId` (albo brak katalogu): prostopadłościan od posadzki, więc przeszkoda.
+ */
+function meblePrzeszkody(
+  dom: DomZKondygnacjami,
+  k: KondygnacjaPieszego | undefined,
+  katalog: KatalogMebli | null,
+): Przeszkoda[] {
+  const floor =
+    dom.floors.find((f) => f.id === k?.id) ?? dom.floors.find((f) => f.kind === 'ground');
+  if (!floor) return [];
+  const { naDzialke } = ukladDomu(dom);
+  return floor.furniture.flatMap((m): Przeszkoda[] => {
+    const poz = katalog?.pozycje.find((p) => p.id === m.catalogId);
+    if (poz) {
+      if (!poz.przeszkoda) return [];
+      const dol = Math.min(...poz.bryla.map((e) => obwiedniaElementu(e).min[2]));
+      if ((dol * m.size[2]) / poz.wymiary[2] >= PROG_STOPNIA) return [];
+    }
+    return [wielokat(obrysMebla(m).map(naDzialke))];
+  });
+}
+
 function przeszkodyObiektu(
   o: Obiekt,
   obiekty: readonly Obiekt[],
   kondygnacje: ReadonlyMap<string, KondygnacjaPieszego>,
+  katalog: KatalogMebli | null,
 ): Przeszkoda[] {
   switch (o.type) {
     case 'house':
       return [
         ...scianyBudynku(o, kondygnacje.get(o.id)),
         ...schodyJakoPrzeszkody(o, kondygnacje.get(o.id)),
+        ...meblePrzeszkody(o, kondygnacje.get(o.id), katalog),
       ];
     case 'garage':
     case 'outbuilding':
@@ -257,12 +287,13 @@ function brakPrzeszkody(o: never): never {
 /**
  * Przeszkody spaceru w mm w układzie działki: obiekty (tabela w ADR-024) i boki granicy
  * jako odcinki — z działki nie da się wyjść. `doKondygnacji` (E13-01e) — kondygnacja, po której chodzi
- * pieszy (id; null — parter): ściany działowe innych kondygnacji nie blokują, a z wyższej kondygnacji
+ * pieszy (id; null — parter); `katalog` — meble z `przeszkoda` (bez katalogu każdy mebel blokuje): ściany działowe innych kondygnacji nie blokują, a z wyższej kondygnacji
  * nie ma wyjścia drzwiami zewnętrznymi. Projektu nie zmienia.
  */
 export function przeszkodySpaceru(
   projekt: Projekt,
   doKondygnacji: string | null = null,
+  katalog: KatalogMebli | null = null,
 ): Przeszkoda[] {
   const kondygnacje = kondygnacjePieszego(projekt.objects, doKondygnacji);
   const granica = boki(projekt.site.boundary as readonly Punkt[]).map(([a, b]): Przeszkoda => ({
@@ -271,7 +302,7 @@ export function przeszkodySpaceru(
     b,
   }));
   return [
-    ...projekt.objects.flatMap((o) => przeszkodyObiektu(o, projekt.objects, kondygnacje)),
+    ...projekt.objects.flatMap((o) => przeszkodyObiektu(o, projekt.objects, kondygnacje, katalog)),
     ...granica,
   ];
 }

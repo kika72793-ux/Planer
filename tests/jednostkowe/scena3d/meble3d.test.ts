@@ -19,6 +19,7 @@ import {
   siatkaMebli,
   type SiatkaMebli,
 } from '@/scena3d/meble3d';
+import { przeszkodySpaceru } from '@/scena3d/przeszkody';
 import { wykonczeniaDomu } from '@/scena3d/wykonczenia3d';
 import { wczytajKatalogMebli, trojkatyMebla, type KatalogMebli } from '@/wnetrza/katalogMebli';
 import { wczytajTekst } from '@/zapis/plik';
@@ -437,6 +438,76 @@ describe('trafienia i stabilność domu', () => {
     expect(domBezZmianMebli(dom, inna)).toBe(inna);
     expect(domBezZmianMebli(dom, { ...dom, floors: dom.floors.slice(1) })).not.toBe(dom);
     expect(domBezZmianMebli(undefined, dom)).toBe(dom);
+  });
+});
+
+describe('przeszkody spaceru z mebli (E15-01f)', () => {
+  const PIETRO = 'dom-1-pietro';
+  const meb = (
+    id: string,
+    catalogId: string,
+    size: [number, number, number],
+    pos: Punkt,
+  ): Mebel => ({
+    id,
+    catalogId,
+    pos: [pos[0], pos[1]],
+    rot: 0,
+    size,
+  });
+  /** Projekt z samymi podanymi meblami na parterze. */
+  const z = (furniture: Mebel[]): Projekt => ({
+    ...projekt,
+    objects: [
+      {
+        ...dom,
+        floors: dom.floors.map((f, i) => ({ ...f, furniture: i === 0 ? furniture : [] })),
+      } as ObiektTypu<'house'>,
+    ],
+  });
+  const wielokaty = (p: Projekt, floor: string | null = null, k: KatalogMebli | null = katalog) =>
+    przeszkodySpaceru(p, floor, k).filter((x) => x.rodzaj === 'wielokat');
+  const bez = wielokaty(z([])).length;
+
+  it('stół i łóżko blokują obrysem (4 narożniki w układzie działki); dywan i szafka wisząca nie', () => {
+    const stol = z([meb('mebel-1', 'stol-jadalny-160', [1600, 900, 750], [1000, 1000])]);
+    const w = wielokaty(stol);
+    expect(w).toHaveLength(bez + 1);
+    expect(JSON.stringify(w.at(-1))).toBe(
+      JSON.stringify({
+        rodzaj: 'wielokat',
+        punkty: [
+          [6000, 11000],
+          [7600, 11000],
+          [7600, 11900],
+          [6000, 11900],
+        ],
+      }),
+    );
+    expect(
+      wielokaty(z([meb('mebel-1', 'lozko-160', [1700, 2100, 1100], [1000, 1000])])),
+    ).toHaveLength(bez + 1);
+    expect(
+      wielokaty(z([meb('mebel-1', 'dywan-200x140', [2000, 1400, 10], [1000, 1000])])),
+    ).toHaveLength(bez);
+    expect(
+      wielokaty(z([meb('mebel-1', 'szafka-wiszaca-60', [600, 320, 2120], [1000, 1000])])),
+    ).toHaveLength(bez);
+    expect(wielokaty(z([meb('mebel-1', 'okap-60', [600, 500, 2300], [1000, 1000])]))).toHaveLength(
+      bez,
+    );
+  });
+
+  it('nieznany catalogId i brak katalogu blokują; tylko kondygnacja pieszego', () => {
+    const nieznany = z([meb('mebel-1', 'nie-ma', [500, 500, 500], [1000, 1000])]);
+    expect(wielokaty(nieznany)).toHaveLength(bez + 1);
+    const lozko = z([meb('mebel-1', 'lozko-160', [1700, 2100, 1100], [1000, 1000])]);
+    expect(wielokaty(lozko, null, null)).toHaveLength(bez + 1);
+    // Meble parteru nie blokują na piętrze; meble piętra (wzorzec) blokują tylko na piętrze.
+    expect(wielokaty(lozko, PIETRO)).toHaveLength(wielokaty(z([]), PIETRO).length);
+    const wzorzecPrzeszkod = (floor: string | null) => wielokaty(projekt, floor).length;
+    expect(wzorzecPrzeszkod(PIETRO) - wielokaty(z([]), PIETRO).length).toBe(2);
+    expect(wzorzecPrzeszkod(null) - bez).toBe(6);
   });
 });
 

@@ -16,6 +16,12 @@ import { domMaMeble, MEBLE_WLACZONE, siatkaMebli } from './meble3d';
 
 type Stan = { stan: 'czeka' } | { stan: 'gotowy'; katalog: KatalogMebli | null };
 
+/** Katalog mebli dla spaceru (przeszkody): `null` do czasu wczytania albo przy błędzie. */
+export function useKatalogMebli(potrzebny: boolean): KatalogMebli | null {
+  const stan = useKatalog(potrzebny);
+  return stan.stan === 'gotowy' ? stan.katalog : null;
+}
+
 function useKatalog(potrzebny: boolean): Stan {
   const [stan, ustaw] = useState<Stan>({ stan: 'czeka' });
   useEffect(() => {

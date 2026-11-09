@@ -53,6 +53,8 @@ import { indeksSpaceru, SterowanieSpaceru, startPieszego, type StanPieszego } fr
 import { Swiatla } from './Swiatla';
 import { AZYMUT_SLONCA, slonce as obliczSlonce, WYSOKOSC_SLONCA } from './oswietlenie';
 import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
+import { useKatalogMebli } from './Meble3D';
+import { domMaMeble, MEBLE_WLACZONE } from './meble3d';
 import { opcjePrzelacznika, wybranaKondygnacja } from './kondygnacje3d';
 import { PrzelacznikJakosci } from './PrzelacznikJakosci';
 import { PrzelacznikKondygnacji } from './PrzelacznikKondygnacji';
@@ -383,7 +385,15 @@ export default function Scena3D({
     [projekt.objects, kondygnacjeWlaczone],
   );
   const pokazDo = przelacznikKondygnacji ? wybranaKondygnacja(projekt.objects, pokazDoWybor) : null;
-  const indeks = useMemo(() => indeksSpaceru(projekt, pokazDo), [projekt, pokazDo]);
+  const domyZMeblami = useMemo(
+    () => projekt.objects.some((o) => o.type === 'house' && domMaMeble(o)),
+    [projekt.objects],
+  );
+  const katalogMebli = useKatalogMebli(MEBLE_WLACZONE && domyZMeblami);
+  const indeks = useMemo(
+    () => indeksSpaceru(projekt, pokazDo, katalogMebli),
+    [projekt, pokazDo, katalogMebli],
+  );
   const kontener = useRef<HTMLDivElement>(null);
   const przyciskSpaceru = useRef<HTMLButtonElement>(null);
   const bylSpacer = useRef(false);
