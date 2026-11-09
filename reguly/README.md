@@ -48,3 +48,11 @@ z tekstem jednolitym. Brak też aktu (Dz.U. rok/poz.) i „stanu prawnego na”.
   pokazuje „nie ustalono — sprawdź z urzędem”).
 - `lista-kontrolna.json` — kroki procesu (nie progi prawne); `podstawa` opcjonalna, do dopisania
   po weryfikacji z tekstem jednolitym.
+
+## Terminy ustawowe (E16-01d, ADR-041)
+
+Kroki procesu budowy (`dane/budowa/proces.json`, pole `terminy`) odwołują się do kluczy
+`termin-*` w `PB-procedury.json`. Reguła terminu ma rodzaj `termin-ustawowy` i próg `termin`
+w jednostce `dni` (liczba całkowita ≥ 0, dni kalendarzowe). **Wszystkie terminy są na razie
+w `doUzupelnienia`** — bez wartości i cytatów, do wpisania z tekstu jednolitego Prawa
+budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”.

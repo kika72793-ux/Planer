@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { bledyRodzaju, RODZAJE_REGUL } from './rodzaje';
+import { bledyRodzaju, JEDNOSTKI_PROGU, RODZAJE_REGUL } from './rodzaje';
 
 /**
  * Schemat zestawu reguł (`reguly/*.json`, ADR-029). Przepisy to dane: każdy próg należy do
@@ -16,7 +16,8 @@ const KLUCZ = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ID_ZESTAWU = /^[A-Z0-9]+(-[A-Z0-9]+)*$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const NUMER_JEDNOSTKI = /^\d+[a-z]*$/;
-const ZADANIE = /^E\d+-\d{2}$/;
+/** ID zadania z planu, także z literą podzadania (np. `E16-01d`). */
+const ZADANIE = /^E\d+-\d{2}[a-z]?$/;
 
 const data = z.iso.date();
 const klucz = z.string().regex(KLUCZ, 'Oczekiwano klucza małymi literami z łącznikami.');
@@ -46,9 +47,10 @@ export const schematJednostkiRedakcyjnej = z
 
 export const schematProgu = z.strictObject({
   nazwa: klucz,
-  /** Liczba całkowita: mm, setne stopnia, mm² albo sztuki — ułamki odrzucamy. */
+  /** Liczba całkowita: mm, setne stopnia, mm², sztuki albo dni — ułamki odrzucamy. */
   wartosc: z.int().min(0),
-  jednostka: z.enum(['mm', 'setne-stopnia', 'mm2', 'szt']),
+  /** `dni` — terminy ustawowe w dniach (E16-01d, ADR-041). */
+  jednostka: z.enum(JEDNOSTKI_PROGU),
 });
 
 const schematWeryfikacji = z.discriminatedUnion('status', [

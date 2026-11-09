@@ -617,6 +617,7 @@ const OCENIACZE: Record<
     | 'sciana-nierownolegla-od-granicy'
     | 'budynek-przy-granicy'
     | 'procedura-obiektu'
+    | 'termin-ustawowy'
   >,
   (projekt: Projekt, r: RegulaOceniana) => Surowy[]
 > = {

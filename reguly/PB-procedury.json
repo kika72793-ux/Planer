@@ -1,7 +1,7 @@
 {
   "id": "PB-PROCEDURY",
-  "nazwa": "Procedury budowlane obiektów (Prawo budowlane, art. 29) — czeka na tekst jednolity",
-  "wersja": "0.1.0",
+  "nazwa": "Procedury budowlane obiektów i terminy ustawowe (Prawo budowlane) — czeka na tekst jednolity",
+  "wersja": "0.2.0",
   "stanPrawnyNa": null,
   "tekstyJednolite": [],
   "doUzupelnienia": [
@@ -49,6 +49,36 @@
       "klucz": "pb-ogrodzenie",
       "opis": "Ogrodzenie: procedura (bez formalności / zgłoszenie / pozwolenie) według art. 29 Prawa budowlanego — ustęp, punkt, cytat i progi (powierzchnia zabudowy, wysokość, rozpiętość, liczba obiektów na powierzchnię działki, odległość od granicy) do wpisania z tekstu jednolitego",
       "zadanie": "E4-09"
+    },
+    {
+      "klucz": "termin-sprzeciw-zgloszenie",
+      "opis": "Termin wniesienia sprzeciwu organu do zgłoszenia budowy — artykuł, ustęp, punkt, dosłowny cytat i próg „termin” w dniach (reguła rodzaju „termin-ustawowy”) do wpisania z tekstu jednolitego Prawa budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”",
+      "zadanie": "E16-01d"
+    },
+    {
+      "klucz": "termin-decyzja-pozwolenie",
+      "opis": "Termin wydania decyzji o pozwoleniu na budowę — artykuł, ustęp, punkt, dosłowny cytat i próg „termin” w dniach (reguła rodzaju „termin-ustawowy”) do wpisania z tekstu jednolitego Prawa budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”",
+      "zadanie": "E16-01d"
+    },
+    {
+      "klucz": "termin-zawiadomienie-rozpoczecie",
+      "opis": "Termin zawiadomienia organu o zamierzonym rozpoczęciu robót budowlanych — artykuł, ustęp, punkt, dosłowny cytat i próg „termin” w dniach (reguła rodzaju „termin-ustawowy”) do wpisania z tekstu jednolitego Prawa budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”",
+      "zadanie": "E16-01d"
+    },
+    {
+      "klucz": "termin-dziennik-budowy",
+      "opis": "Termin związany z wydaniem i założeniem dziennika budowy przed rozpoczęciem robót — artykuł, ustęp, punkt, dosłowny cytat i próg „termin” w dniach (reguła rodzaju „termin-ustawowy”) do wpisania z tekstu jednolitego Prawa budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”",
+      "zadanie": "E16-01d"
+    },
+    {
+      "klucz": "termin-zawiadomienie-zakonczenie",
+      "opis": "Termin związany z zawiadomieniem o zakończeniu budowy (możliwość wniesienia sprzeciwu przez organ) — artykuł, ustęp, punkt, dosłowny cytat i próg „termin” w dniach (reguła rodzaju „termin-ustawowy”) do wpisania z tekstu jednolitego Prawa budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”",
+      "zadanie": "E16-01d"
+    },
+    {
+      "klucz": "termin-pozwolenie-uzytkowanie",
+      "opis": "Termin związany z uzyskaniem pozwolenia na użytkowanie — artykuł, ustęp, punkt, dosłowny cytat i próg „termin” w dniach (reguła rodzaju „termin-ustawowy”) do wpisania z tekstu jednolitego Prawa budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”",
+      "zadanie": "E16-01d"
     }
   ],
   "reguly": []

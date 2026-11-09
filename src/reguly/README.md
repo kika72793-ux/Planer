@@ -9,8 +9,8 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
 
 ## Moduły (E4-04, ADR-029)
 
-- `schemat.ts` — Zod: akt, jednostka redakcyjna, próg (mm / setne stopnia, całkowite), reguła,
-  zestaw, nadpisanie MPZP/WZ.
+- `schemat.ts` — Zod: akt, jednostka redakcyjna, próg (mm / setne stopnia / mm² / szt / dni,
+  całkowite), reguła, zestaw, nadpisanie MPZP/WZ.
 - `zestaw.ts` — `wczytajZestaw` (Wynik z listą błędów), `regulyNaDzien`, `informacjaOZestawie`
   (wersja, „stan prawny na”, kompletność — dla interfejsu), `opisPodstawy`,
   `zastosujNadpisania`, typ `WynikReguly`.
@@ -23,3 +23,7 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   nadpisania z `site.rules.overrides` (E4-05, E4-06, ADR-031).
 - `procedury.ts` — kreator procedury: `proceduryObiektow`, liczniki obiektów, ostrzeżenia
   (E4-09, ADR-033); `listaKontrolna.ts` — schemat listy „od działki do odbioru” i postęp.
+- `terminy.ts` — terminy ustawowe dla harmonogramu budowy:
+  `informacjaOTerminie(zestaw, klucz, dzien, prog?)` → liczba dni z podstawą prawną (reguła rodzaju `termin-ustawowy`, próg
+  `termin` w jednostce `dni`) albo „brak danych — sprawdź w urzędzie”;
+  `odwolanieTerminuRozwiazywalne` (E16-01d, ADR-041).

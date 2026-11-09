@@ -16,10 +16,13 @@ export const RODZAJE_REGUL = [
   'szerokosc-dojazdu',
   'odleglosc-od-lasu',
   'procedura-obiektu',
+  'termin-ustawowy',
 ] as const;
 export type RodzajReguly = (typeof RODZAJE_REGUL)[number];
 
-type JednostkaProgu = 'mm' | 'setne-stopnia' | 'mm2' | 'szt';
+/** Jednostki progów — zawsze liczby całkowite (`dni` — terminy ustawowe, E16-01d). */
+export const JEDNOSTKI_PROGU = ['mm', 'setne-stopnia', 'mm2', 'szt', 'dni'] as const;
+type JednostkaProgu = (typeof JEDNOSTKI_PROGU)[number];
 type RodzajWarunku = 'otwory' | 'typy' | 'rodzaje' | 'logiczny' | 'procedura';
 
 /** Procedury w kolejności od najłagodniejszej (ADR-033). */
@@ -50,6 +53,8 @@ export const KIERUNEK_PROGU: Readonly<Record<string, 'min' | 'max'>> = {
   'powierzchnia-dzialki-na': 'min',
   'dlugosc-maks': 'max',
   'wysokosc-maks': 'max',
+  /** Termin ustawowy — nadpisań MPZP/WZ nie ma (tylko mm); kierunek dla kompletności. */
+  termin: 'max',
 };
 
 /** Warunek wspólny reguł „od granicy”: pomiń bok przy drodze (`site.road`). */
@@ -124,6 +129,11 @@ export const OPIS_RODZAJU: Readonly<Record<RodzajReguly, OpisRodzaju>> = {
     warunki: { typy: 'typy', rodzaje: 'rodzaje', procedura: 'procedura' },
     warunkiWymagane: ['typy', 'procedura'],
   },
+  /**
+   * Termin ustawowy (E16-01d, ADR-041): próg `termin` w dniach kalendarzowych. Nie ocenia
+   * projektu — czyta go `informacjaOTerminie` (`terminy.ts`) dla harmonogramu budowy.
+   */
+  'termin-ustawowy': { progi: { termin: 'dni' }, warunki: {} },
 };
 
 const TYPY = new Set<string>(Object.keys(KATEGORIA));

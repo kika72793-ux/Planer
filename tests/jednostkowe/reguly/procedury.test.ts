@@ -112,7 +112,7 @@ describe('proceduryObiektow (E4-09)', () => {
         proponowana: null,
         podstawa: null,
         ostrzezenia: ['nie-ustalono', 'brak-wyboru'],
-        zestaw: { id: 'PB-PROCEDURY', wersja: '0.1.0', stanPrawnyNa: null },
+        zestaw: { id: 'PB-PROCEDURY', wersja: '0.2.0', stanPrawnyNa: null },
       }),
     ]);
   });
