@@ -193,7 +193,8 @@ export function importujGraniceUldk(
   const bezwzgledne: Punkt[] = [];
   for (const [u = NaN, v = NaN] of zewnetrzny) {
     const [e, n] = kolejnosc === 'wschod-polnoc' ? [u, v] : [v, u];
-    const p: Punkt = [Math.round(e * 1000), Math.round(n * 1000)];
+    // `+ 0` zamienia −0 (zaokrąglenie małej wartości ujemnej) na 0 — dane projektu bez −0.
+    const p: Punkt = [Math.round(e * 1000) + 0, Math.round(n * 1000) + 0];
     if (!Number.isSafeInteger(p[0]) || !Number.isSafeInteger(p[1])) {
       return porazka('Współrzędna granicy poza zakresem');
     }
