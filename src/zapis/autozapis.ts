@@ -327,7 +327,10 @@ async function uzgodnijAwaryjne(
     const znacznik = znacznikZapisu(biezacy);
     if (znacznik !== wpis.zapis.znacznik) {
       const wczytanie = await wczytajTekstLeniwie(wpis.zapis.tekst);
-      if (!wczytanie.ok && wczytanie.blad.rodzaj === 'nowsza-wersja') {
+      if (
+        !wczytanie.ok &&
+        (wczytanie.blad.rodzaj === 'nowsza-wersja' || wczytanie.blad.rodzaj === 'niedostepne')
+      ) {
         return porazka(wczytanie.blad.komunikat);
       }
       const nastepca = wczytanie.ok && wpis.znane.includes(znacznik);
@@ -392,8 +395,9 @@ export async function wczytajBiezacy(
   const wynik = await wczytajTekstLeniwie(obecny.tekst);
 
   if (!wynik.ok) {
-    if (wynik.blad.rodzaj === 'nowsza-wersja') {
-      // Projekt jest poprawny — tylko ta wersja aplikacji go nie zna. Niczego nie ruszamy.
+    if (wynik.blad.rodzaj === 'nowsza-wersja' || wynik.blad.rodzaj === 'niedostepne') {
+      // Projekt jest poprawny — tylko ta wersja aplikacji go nie zna albo nie doczytała migracji.
+      // Niczego nie ruszamy.
       return porazka({ komunikat: wynik.blad.komunikat });
     }
     const usuniecie = await zmienJesliBezZmian(magazyn, znacznik, null, [

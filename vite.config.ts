@@ -34,11 +34,15 @@ function serviceWorker(): Plugin {
  * Odchudzenie Zod w paczce (E15-06): klasyczne typy Zod 4 wiążą generator schematu JSON
  * (`toJSONSchema`, procesory — ok. 18 kB), którego Planer nie używa (walidujemy tylko dane).
  * Dla `zod/v4/classic/schemas.js` podmieniamy dwa importy na atrapy; walidacja (`parse`,
- * `safeParse`, komunikaty błędów) się nie zmienia. Gdy wzorce nie pasują (inna wersja Zod),
- * wtyczka nic nie robi — paczka jest tylko większa.
+ * `safeParse`, komunikaty błędów) się nie zmienia. Użycie wyciętych części (`toJSONSchema`, pola
+ * pochodne `minLength`, `isInt`, `format`…) rzuca błąd. Gdy wzorce nie pasują (inna wersja Zod),
+ * build jest przerywany.
  */
 function zodBezJsonSchema(): Plugin {
-  const atrapaProcesorow = 'const processors = new Proxy({}, { get: () => () => ({}) });';
+  // Każde użycie procesorów JSON Schema (także pól pochodnych `minLength`, `isInt`… liczonych przez
+  // `aggregateChecks`) rzuca błąd — żeby build nigdy nie dawał po cichu innych wyników niż dev i testy.
+  const atrapaProcesorow =
+    'const processors = new Proxy({}, { get: (_, k) => () => { throw new Error("Zod: " + String(k) + " jest wylaczone w paczce (zodBezJsonSchema)"); } });';
   const atrapaMetod =
     'const nieUzywane = () => () => { throw new Error("toJSONSchema jest wylaczone w paczce"); };' +
     'const createStandardJSONSchemaMethod = nieUzywane, createToJSONSchemaMethod = nieUzywane;';

@@ -28,4 +28,11 @@ describe('wczytajTekstLeniwie (E15-06)', () => {
     expect((await wczytajTekstLeniwie(serializuj(projektDemo()))).ok).toBe(true);
     await expect(wczytajTekstLeniwie(STARY)).rejects.toThrow('Źródło migracji');
   });
+
+  it('nieudane doczytanie migracji → porażka „niedostepne”, bez wyjątku (recenzja etapu 15)', async () => {
+    ustawZrodloMigracji(() => Promise.reject(new Error('chunk 404')));
+    const w = await wczytajTekstLeniwie(STARY);
+    expect(w.ok).toBe(false);
+    if (!w.ok) expect(w.blad.rodzaj).toBe('niedostepne');
+  });
 });

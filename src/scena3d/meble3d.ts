@@ -227,6 +227,15 @@ function zbudujSzablon(z: Zbieracz, szerokosc: number, mirror: boolean): Szablon
 
 const szablonyKatalogow = new WeakMap<KatalogMebli, Map<string, Szablon>>();
 const szablonyNieznanych = new Map<string, Szablon>();
+/**
+ * Górna granica wpisów pamięci szablonów i kolorów: klucz zawiera rozmiar i kolor, więc edycja (suwak
+ * koloru, zmiana wymiarów) dokłada wpisy — po przekroczeniu pamięć jest czyszczona (recenzja etapu 15).
+ */
+const LIMIT_PAMIECI = 512;
+const zapamietaj = <K, V>(pamiec: Map<K, V>, klucz: K, wartosc: V) => {
+  if (pamiec.size >= LIMIT_PAMIECI) pamiec.clear();
+  pamiec.set(klucz, wartosc);
+};
 
 /** Szablon mebla: z katalogu albo prostopadłościan `size` (nieznany `catalogId`, brak katalogu). */
 export function szablonMebla(
@@ -261,7 +270,7 @@ export function szablonMebla(
           m.size,
           mirror,
         );
-    pamiec.set(klucz, szablon);
+    zapamietaj(pamiec, klucz, szablon);
   }
   return { szablon, pozycja };
 }
@@ -271,7 +280,7 @@ const liniowy = (hex: string): Rgb => {
   let k = kolory.get(hex);
   if (!k) {
     k = kolorLiniowy(hex);
-    kolory.set(hex, k);
+    zapamietaj(kolory, hex, k);
   }
   return k;
 };

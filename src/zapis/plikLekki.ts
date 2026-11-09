@@ -14,8 +14,12 @@ export const ROZSZERZENIE = '.planer.json';
 export const MAKS_ROZMIAR_PLIKU = 20 * 1024 * 1024;
 
 export interface BladWczytania {
-  /** `nowsza-wersja` — projekt poprawny, ale z nowszej wersji aplikacji; nie jest uszkodzony. */
-  rodzaj: 'rozmiar' | 'json' | 'wersja' | 'nowsza-wersja' | 'dane';
+  /**
+   * `nowsza-wersja` — projekt poprawny, ale z nowszej wersji aplikacji; nie jest uszkodzony.
+   * `niedostepne` — nie udało się doczytać modułu migracji (sieć, stara karta po wdrożeniu); projekt
+   * może być poprawny — nie wolno go traktować jak uszkodzonego.
+   */
+  rodzaj: 'rozmiar' | 'json' | 'wersja' | 'nowsza-wersja' | 'niedostepne' | 'dane';
   komunikat: string;
   szczegoly: string[];
 }
@@ -123,6 +127,16 @@ export async function wczytajTekstLeniwie(
       'Źródło migracji nie jest ustawione (ustawZrodloMigracji w starcie aplikacji).',
     );
   }
-  const { migruj } = await zrodloMigracji();
+  let migruj: Migruj;
+  try {
+    ({ migruj } = await zrodloMigracji());
+  } catch {
+    return porazka({
+      rodzaj: 'niedostepne',
+      komunikat:
+        'Nie udało się wczytać modułu aktualizacji projektu (brak sieci albo nowa wersja aplikacji)',
+      szczegoly: [],
+    });
+  }
   return przetworz(dane.wartosc, migruj);
 }

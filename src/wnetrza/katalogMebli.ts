@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { PomieszczenieSchemat } from '@/projekt/schemat';
+import {
+  MAKS_ROZMIARU_MEBLA,
+  MAKS_WYSOKOSCI_MEBLA,
+  MIN_ROZMIARU_MEBLA,
+  MIN_WYSOKOSCI_MEBLA,
+  PomieszczenieSchemat,
+} from '@/projekt/schemat';
 import type { FunkcjaPomieszczenia } from './funkcje';
 
 /**
@@ -97,7 +103,11 @@ export const PozycjaMeblaSchemat = z
     pomieszczenia: z
       .array(z.enum(FUNKCJE as [FunkcjaPomieszczenia, ...FunkcjaPomieszczenia[]]))
       .min(1),
-    wymiary: z.tuple([Mm.min(50).max(6000), Mm.min(50).max(6000), Mm.min(5).max(3500)]),
+    wymiary: z.tuple([
+      Mm.min(MIN_ROZMIARU_MEBLA).max(MAKS_ROZMIARU_MEBLA),
+      Mm.min(MIN_ROZMIARU_MEBLA).max(MAKS_ROZMIARU_MEBLA),
+      Mm.min(MIN_WYSOKOSCI_MEBLA).max(MAKS_WYSOKOSCI_MEBLA),
+    ]),
     bryla: z.array(ElementBryly).min(1),
     kolorDomyslny: Kolor,
     rolaKoloru: z.enum(ROLE_KOLORU),

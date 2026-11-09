@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { createStore, get, set, type UseStore } from 'idb-keyval';
 import { describe, expect, it } from 'vitest';
+import { ustawZrodloMigracji } from '@/zapis/plikLekki';
 import { projektDemo } from '@/projekt/demo';
 import type { Projekt } from '@/projekt/schemat';
 import {
@@ -152,6 +153,25 @@ describe('wczytajBiezacy', () => {
     expect(!w.ok && w.blad.komunikat).toMatch(/nowszej wersji aplikacji/);
     expect(await get('biezacy', m)).toEqual(zapis);
     expect(await powody(m)).toEqual([]);
+  });
+
+  it('nieudane doczytanie migracji starego zapisu: nic nie jest ruszane (recenzja etapu 15)', async () => {
+    const m = nowyMagazyn();
+    const zapis = {
+      zapisano: 'x',
+      znacznik: 'k-stary',
+      tekst: JSON.stringify({ ...projektDemo(), schemaVersion: 13 }),
+    };
+    await set('biezacy', zapis, m);
+    ustawZrodloMigracji(() => Promise.reject(new Error('chunk 404')));
+    try {
+      const w = await wczytajBiezacy(m);
+      expect(w.ok).toBe(false);
+      expect(await get('biezacy', m)).toEqual(zapis);
+      expect(await powody(m)).toEqual([]);
+    } finally {
+      ustawZrodloMigracji(() => import('@/zapis/migracje'));
+    }
   });
 
   it('nie da się zachować kopii — nic nie jest nadpisywane', async () => {
