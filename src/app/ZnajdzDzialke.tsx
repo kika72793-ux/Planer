@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import type { BladPobrania, ZapytanieDzialki } from '@/uslugi/uldk';
+import { useEffect, useId, useState } from 'react';
+import type { ZapytanieDzialki } from '@/uslugi/uldk';
 import {
   PODPOWIEDZ_ID,
   PODPOWIEDZ_NUMERU,
@@ -7,25 +7,19 @@ import {
   walidujFormularz,
   type BledyFormularza,
 } from '@/uslugi/uldkWalidacja';
-import { useMagazyn } from './kontekst';
-import { wczytajKawalek } from './Leniwe';
-import type { Podglad } from './PodgladDzialki';
-import type * as KlientUldk from './uldkKlient';
+import { fabryka, Leniwie } from './Leniwe';
 import { Przycisk } from '@/ui/Przycisk';
 
-/** Numer próby wczytania kawałka z klientem ULDK (nowy adres po błędzie, jak w `Leniwe`). */
-let probaUldk = 0;
-const wczytajUldk = () =>
-  wczytajKawalek('uldkKlient', () => import('./uldkKlient'), probaUldk).catch((e: unknown) => {
-    probaUldk++;
-    throw e;
-  });
+const szukanieDzialki = fabryka(
+  'SzukanieDzialki',
+  () => import('./SzukanieDzialki'),
+  (m) => m.SzukanieDzialki,
+);
 
 type Tryb = 'id' | 'nr';
 
 /** Sekcja „Znajdź działkę” (E4-03): wyszukanie w ULDK, podgląd kształtu, import jedną operacją. */
 export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
-  const magazyn = useMagazyn();
   const id = useId();
   const [tryb, ustawTryb] = useState<Tryb>('id');
   const [idDzialki, ustawId] = useState('');
@@ -34,67 +28,21 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
   const [bledyPol, ustawBledyPol] = useState<BledyFormularza>({});
   const [szuka, ustawSzuka] = useState(false);
   const [importuje, ustawImportuje] = useState(false);
-  const [blad, ustawBlad] = useState<BladPobrania | { komunikat: string } | null>(null);
-  const [podglad, ustawPodglad] = useState<Podglad | null>(null);
-  /** Doczytany kawałek ULDK (klient, import, podgląd) — po pierwszym szukaniu. */
-  const [klient, ustawKlienta] = useState<typeof KlientUldk | null>(null);
-  const [zaimportowano, ustawZaimportowano] = useState(false);
-
-  const [zapytanie, ustawZapytanie] = useState<ZapytanieDzialki | null>(null);
-  const naglowekPodgladu = useRef<HTMLHeadingElement>(null);
+  /** Aktywne szukanie: zapytanie i numer (nowy numer = nowy, czysty stan wyniku). */
+  const [szukanie, ustawSzukanie] = useState<{ numer: number; zapytanie: ZapytanieDzialki } | null>(
+    null,
+  );
   const [fokus, ustawFokus] = useState<'id' | 'obreb' | 'nr' | null>(null);
   const zajety = szuka || importuje;
 
-  // Zapytanie żyje w efekcie: zmiana pola, nowe szukanie i odmontowanie przerywają je w sprzątaniu.
-  // Klient ULDK i import granicy (wraz z przeliczeniem układu 1992) doczytują się dopiero przy
-  // pierwszym szukaniu — poza budżetem JS startowego (E9-11b); stan „szukam” obejmuje wczytanie.
-  useEffect(() => {
-    if (!zapytanie) return;
-    const ten = new AbortController();
-    void (async () => {
-      let moduly;
-      try {
-        moduly = await wczytajUldk();
-      } catch {
-        if (ten.signal.aborted) return;
-        ustawSzuka(false);
-        return ustawBlad({
-          komunikat:
-            'Nie udało się wczytać modułu wyszukiwania działki (brak sieci?). Odśwież stronę albo narysuj granicę ręcznie.',
-        });
-      }
-      if (ten.signal.aborted) return;
-      ustawKlienta(moduly);
-      const odp = await moduly.pobierzDzialke(
-        zapytanie,
-        undefined,
-        undefined,
-        undefined,
-        ten.signal,
-      );
-      if (ten.signal.aborted) return;
-      ustawSzuka(false);
-      if (!odp.ok) return ustawBlad(odp.blad);
-      const imp = moduly.importujGraniceUldk(odp.wartosc.geometriaWkt, odp.wartosc.teryt);
-      if (!imp.ok) return ustawBlad({ komunikat: imp.blad });
-      ustawPodglad({ dzialka: odp.wartosc, import: imp.wartosc });
-    })();
-    return () => ten.abort();
-  }, [zapytanie]);
-  useEffect(() => {
-    if (podglad) naglowekPodgladu.current?.focus();
-  }, [podglad]);
   useEffect(() => {
     if (fokus) document.getElementById(`${id}-${fokus}`)?.focus();
   }, [fokus, bledyPol, id]);
 
   const zmiana = (f: () => void) => {
-    ustawZapytanie(null);
+    ustawSzukanie(null);
     ustawSzuka(false);
     f();
-    ustawPodglad(null);
-    ustawBlad(null);
-    ustawZaimportowano(false);
   };
 
   const szukaj = (e: React.SyntheticEvent) => {
@@ -102,30 +50,17 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
     const bledy = walidujFormularz(tryb === 'id' ? { tryb, id: idDzialki } : { tryb, obreb, nr });
     ustawBledyPol(bledy);
     ustawFokus(null);
-    ustawPodglad(null);
-    ustawBlad(null);
-    ustawZaimportowano(false);
+    ustawSzukanie(null);
     if (Object.keys(bledy).length > 0) {
       ustawFokus((['id', 'obreb', 'nr'] as const).find((k) => bledy[k]) ?? null);
       return;
     }
     ustawSzuka(true);
-    ustawZapytanie(
+    const zapytanie: ZapytanieDzialki =
       tryb === 'id'
         ? { rodzaj: 'id', id: idDzialki.trim() }
-        : { rodzaj: 'nr', obreb: obreb.trim(), nr: nr.trim() },
-    );
-  };
-
-  const importuj = async () => {
-    if (!podglad || !klient) return;
-    ustawImportuje(true);
-    const wynik = await klient.importujDzialke(podglad.import.operacja, magazyn);
-    ustawImportuje(false);
-    if (wynik.rodzaj === 'anulowano') return;
-    if (wynik.rodzaj === 'blad') return ustawBlad({ komunikat: wynik.komunikat });
-    ustawPodglad(null);
-    ustawZaimportowano(true);
+        : { rodzaj: 'nr', obreb: obreb.trim(), nr: nr.trim() };
+    ustawSzukanie((s) => ({ numer: (s?.numer ?? 0) + 1, zapytanie }));
   };
 
   const pole = (
@@ -159,11 +94,6 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
       )}
     </div>
   );
-
-  const ponow =
-    blad && 'ponowZaSekund' in blad && blad.ponowZaSekund
-      ? ` Spróbuj ponownie za ${blad.ponowZaSekund} s.`
-      : '';
 
   return (
     <section
@@ -211,33 +141,21 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
         </div>
       </form>
 
-      {blad && (
-        <div role="alert" className="mt-2 text-sm text-blad">
-          <p>
-            {blad.komunikat}
-            {ponow}
-          </p>
-          {'proponujReczne' in blad && blad.proponujReczne && (
-            <Przycisk className="mt-1" onClick={naRysuj}>
-              Narysuj granicę ręcznie
-            </Przycisk>
-          )}
-        </div>
-      )}
-
-      {zaimportowano && (
-        <p role="status" className="mt-2 text-sm text-sukces">
-          Granica zaimportowana. Cofnij przywróci poprzednią.
-        </p>
-      )}
-
-      {podglad && klient && (
-        <klient.PodgladDzialki
-          podglad={podglad}
-          importuje={importuje}
-          naImportuj={() => void importuj()}
-          naglowek={naglowekPodgladu}
-        />
+      {szukanie && (
+        <Leniwie opis="wyszukiwanie działki">
+          {(proba) => {
+            const Wynik = szukanieDzialki(proba);
+            return (
+              <Wynik
+                key={szukanie.numer}
+                zapytanie={szukanie.zapytanie}
+                naRysuj={naRysuj}
+                naKoniecSzukania={() => ustawSzuka(false)}
+                naImportuje={ustawImportuje}
+              />
+            );
+          }}
+        </Leniwie>
       )}
     </section>
   );

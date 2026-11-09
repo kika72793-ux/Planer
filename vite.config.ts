@@ -57,6 +57,9 @@ function zodBezJsonSchema(): Plugin {
           /import \* as processors from "[^"]*json-schema-processors\.js";/,
           atrapaProcesorow,
         )
+        // Domyślny angielski komunikaty: aplikacja zawsze ustawia polski (`z.config(z.locales.pl())`
+        // w `projekt/schemat.ts` i `reguly/schemat.ts`), więc angielski (ok. 2,7 kB) jest zbędny.
+        .replace(/import en from "[^"]*locales\/en\.js";/, 'const en = () => ({});')
         .replace(
           /import \{ createStandardJSONSchemaMethod, createToJSONSchemaMethod \} from "[^"]*to-json-schema\.js";/,
           atrapaMetod,

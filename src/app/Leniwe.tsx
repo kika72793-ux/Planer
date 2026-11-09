@@ -114,13 +114,6 @@ export const panelPlanuMiejscowego = fabryka(
   (m) => m.PanelPlanuMiejscowego,
 );
 
-/** Panel ściany działowej (E8-01) — tylko po zaznaczeniu ściany (budżet JS startowego). */
-export const panelScianyDzialowej = fabryka(
-  'PanelScianyDzialowej',
-  () => import('./PanelScianyDzialowej'),
-  (m) => m.PanelScianyDzialowej,
-);
-
 /**
  * Rzadko otwierane panele i dialogi (E9-11b, budżet JS startowego): panel zaznaczonego obiektu
  * (po pierwszym zaznaczeniu), rysowanie granicy, skróty klawiaturowe, historia wersji.
@@ -129,24 +122,6 @@ export const panelObiektu = fabryka(
   'PanelObiektu',
   () => import('./PanelObiektu'),
   (m) => m.PanelObiektu,
-);
-/** Panel kondygnacji domu (E13-01d) — tylko po zaznaczeniu domu. */
-export const panelKondygnacji = fabryka(
-  'PanelKondygnacji',
-  () => import('./PanelKondygnacji'),
-  (m) => m.PanelKondygnacji,
-);
-/** Panel pomieszczeń domu (E13-02c) — ciągnie wykrywanie pokoi (Clipper), więc leniwie. */
-export const panelPomieszczen = fabryka(
-  'PanelPomieszczen',
-  () => import('./PanelPomieszczen'),
-  (m) => m.PanelPomieszczen,
-);
-/** Panel schodów domu (E13-03c) — ciągnie geometrię schodów (Clipper), więc leniwie. */
-export const panelSchodow = fabryka(
-  'PanelSchodow',
-  () => import('./PanelSchodow'),
-  (m) => m.PanelSchodow,
 );
 export const panelRysowania = fabryka(
   'PanelRysowania',
@@ -168,12 +143,6 @@ export const historiaWersji = fabryka(
   'HistoriaWersji',
   () => import('./HistoriaWersji'),
   (m) => m.HistoriaWersji,
-);
-
-export const sekcjaProcedury = fabryka(
-  'Procedury',
-  () => import('./Procedury'),
-  (m) => m.SekcjaProcedury,
 );
 
 /** Silnik oceny (dynamiczny import) z obsługą błędu i ponowieniem. */

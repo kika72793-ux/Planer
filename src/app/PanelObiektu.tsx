@@ -27,15 +27,7 @@ import { czyObrysProstokatny } from '@/projekt/obrys';
 import { opisBledu } from './bledy';
 import { PanelKsztaltu } from './PanelKsztaltu';
 import { PanelOtworow } from './PanelOtworow';
-import {
-  fabryka,
-  Leniwie,
-  panelKondygnacji,
-  panelPomieszczen,
-  panelSchodow,
-  panelScianyDzialowej,
-  sekcjaProcedury,
-} from './Leniwe';
+import { fabryka, Leniwie } from './Leniwe';
 import { jestDomem, KONDYGNACJE_WLACZONE } from './kondygnacjePanel';
 import { MEBLE_WLACZONE } from './mebleUi';
 import type { KluczMebla } from '@/widok2d/meble2d';
@@ -49,6 +41,38 @@ import { Przycisk } from '@/ui/Przycisk';
  * Paleta mebli i panel mebla (E15-02d) — fabryka tu, w kawałku panelu obiektu, a nie w `Leniwe.tsx`:
  * nic nie dokłada do JS startowego.
  */
+// Rzadkie sekcje panelu domu — fabryki tu, w kawałku panelu obiektu, a nie w `Leniwe.tsx` (JS startowy).
+/** Panel ściany działowej (E8-01) — tylko po zaznaczeniu ściany (budżet JS startowego). */
+const panelScianyDzialowej = fabryka(
+  'PanelScianyDzialowej',
+  () => import('./PanelScianyDzialowej'),
+  (m) => m.PanelScianyDzialowej,
+);
+
+/** Panel kondygnacji domu (E13-01d) — tylko po zaznaczeniu domu. */
+const panelKondygnacji = fabryka(
+  'PanelKondygnacji',
+  () => import('./PanelKondygnacji'),
+  (m) => m.PanelKondygnacji,
+);
+/** Panel pomieszczeń domu (E13-02c) — ciągnie wykrywanie pokoi (Clipper), więc leniwie. */
+const panelPomieszczen = fabryka(
+  'PanelPomieszczen',
+  () => import('./PanelPomieszczen'),
+  (m) => m.PanelPomieszczen,
+);
+/** Panel schodów domu (E13-03c) — ciągnie geometrię schodów (Clipper), więc leniwie. */
+const panelSchodow = fabryka(
+  'PanelSchodow',
+  () => import('./PanelSchodow'),
+  (m) => m.PanelSchodow,
+);
+const sekcjaProcedury = fabryka(
+  'Procedury',
+  () => import('./Procedury'),
+  (m) => m.SekcjaProcedury,
+);
+
 const kartaStylow = fabryka(
   'KartaStylow',
   () => import('./KartaStylow'),
