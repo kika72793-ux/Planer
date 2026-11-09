@@ -105,3 +105,55 @@ describe('generujTekstury', () => {
     });
   });
 });
+
+describe('rodzaje PBR mebli (E15-01c)', () => {
+  it('stare indeksy bez zmian, nowe dopisane na końcu', () => {
+    const nazwy = RODZAJE.map((r) => r.nazwa);
+    expect(nazwy.slice(0, 13)).toEqual([
+      'neutralna',
+      'tynk',
+      'cegla',
+      'drewno',
+      'dachowka',
+      'blacha',
+      'kostka',
+      'beton',
+      'trawa',
+      'szklo',
+      'metal',
+      'szklo-swiatlo',
+      'lampa',
+    ]);
+    expect(nazwy.slice(13)).toEqual(['tkanina', 'ceramika', 'lakier']);
+    expect(indeksRodzaju('tkanina')).toBe(13);
+    expect(indeksRodzaju('ceramika')).toBe(14);
+    expect(indeksRodzaju('lakier')).toBe(15);
+  });
+  it('parametry PBR: tkanina matowa, ceramika i lakier połyskliwe, bez metalu i emisji', () => {
+    const r = (n: 'tkanina' | 'ceramika' | 'lakier') =>
+      RODZAJE[indeksRodzaju(n)] as (typeof RODZAJE)[number];
+    expect(r('tkanina').roughness).toBeGreaterThan(0.9);
+    expect(r('ceramika').roughness).toBeLessThan(0.3);
+    expect(r('lakier').roughness).toBeLessThan(0.3);
+    for (const n of ['tkanina', 'ceramika', 'lakier'] as const) {
+      expect(r(n).metalness).toBe(0);
+      expect(emisjaRodzaju(r(n))).toBe(0);
+    }
+  });
+  it('tekstura nowych warstw jest deterministyczna i ma szczegół (tkanina)', () => {
+    const a = generujTekstury(3, 32);
+    expect(generujTekstury(3, 32)).toEqual(a);
+    const warstwa = 32 * 32 * 4;
+    const R = (n: 'tkanina' | 'ceramika') => {
+      const w = a.subarray(indeksRodzaju(n) * warstwa, (indeksRodzaju(n) + 1) * warstwa);
+      let min = 255;
+      let max = 0;
+      for (let i = 0; i < w.length; i += 4) {
+        min = Math.min(min, w[i] as number);
+        max = Math.max(max, w[i] as number);
+      }
+      return max - min;
+    };
+    expect(R('tkanina')).toBeGreaterThan(R('ceramika'));
+  });
+});

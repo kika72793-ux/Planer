@@ -107,6 +107,19 @@ function wysokoscRodzaju(nazwa: string, ziarno: number): Wysokosc {
       return (u, v) => 0.4 * sredni(u, v) + 0.6 * drobny(u, v);
     case 'metal':
       return (u, v) => 0.8 + 0.2 * polysk(u, v);
+    case 'tkanina':
+      // Splot: siatka nitek osnowy i wątku (okres 1/48) z drobnym szumem włókien.
+      return (u, v) => {
+        const osnowa = 0.5 + 0.5 * Math.sin(2 * Math.PI * u * 48);
+        const watek = 0.5 + 0.5 * Math.sin(2 * Math.PI * v * 48);
+        return 0.35 * osnowa + 0.35 * watek + 0.3 * drobny(u, v);
+      };
+    case 'ceramika':
+      // Glazura: prawie gładka, z łagodną falą powierzchni.
+      return (u, v) => 0.85 + 0.15 * sredni(u, v);
+    case 'lakier':
+      // Połysk: bardzo delikatna „skórka pomarańczy”.
+      return (u, v) => 0.9 + 0.1 * polysk(u, v);
     case 'szklo':
     case 'szklo-swiatlo':
     case 'lampa':
@@ -131,6 +144,11 @@ function amplitudaJasnosci(nazwa: string): number {
       return 0.9;
     case 'metal':
       return 0.3;
+    case 'ceramika':
+    case 'lakier':
+      return 0.1;
+    case 'tkanina':
+      return 0.8;
     default:
       return 0.6;
   }

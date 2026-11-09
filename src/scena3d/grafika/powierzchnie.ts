@@ -40,6 +40,10 @@ export const RODZAJE = [
   // — te same parametry PBR co szkło, ale świecą nocą (bloom na Ultra podchwytuje luminancję > 1,5).
   { nazwa: 'szklo-swiatlo', roughness: 0.1, metalness: 0, skalaM: 1.0, normalna: 0, emisja: 2.7 },
   { nazwa: 'lampa', roughness: 0.35, metalness: 0, skalaM: 1.0, normalna: 0, emisja: 4.2 },
+  // Meble (E15-01c, ADR-040): dopisane na końcu, więc indeksy dotychczasowych rodzajów się nie zmieniają.
+  { nazwa: 'tkanina', roughness: 0.95, metalness: 0, skalaM: 0.3, normalna: 0.8 },
+  { nazwa: 'ceramika', roughness: 0.15, metalness: 0, skalaM: 0.6, normalna: 0.1 },
+  { nazwa: 'lakier', roughness: 0.2, metalness: 0, skalaM: 1.0, normalna: 0.05 },
 ] as const satisfies readonly RodzajPowierzchni[];
 
 export type NazwaRodzaju = (typeof RODZAJE)[number]['nazwa'];
