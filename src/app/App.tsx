@@ -19,6 +19,7 @@ import {
 } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
 import { danePrzelacznika } from '@/widok2d/kondygnacje2d';
+import type { KluczMebla } from '@/widok2d/meble2d';
 import type { KluczSchodow } from '@/widok2d/schody2d';
 import type { KluczPokoju } from '@/widok2d/pomieszczenia2d';
 import { kondygnacjaDomu, naAktywnejKondygnacji } from '@/widok2d/kondygnacje2d';
@@ -289,12 +290,22 @@ export function App({
   const [schodyZaznaczone, ustawSchody] = useState<KluczSchodow | null>(null);
   const schody =
     schodyZaznaczone && schodyZaznaczone.domId === zaznaczony?.id ? schodyZaznaczone : null;
+  /** Zaznaczony mebel rzutu (E15-02c): stan widoku; ważny, póki zaznaczony jest jego dom. */
+  const [meblaZaznaczone, ustawMebel] = useState<KluczMebla | null>(null);
   /** Przełącznik kondygnacji (E13-01c): tylko gdy jakiś dom ma więcej niż jedną kondygnację. */
   const przelacznik = danePrzelacznika(projekt.objects, zaznaczony?.id ?? null, aktywnaKondygnacja);
   const kondygnacja = przelacznik?.aktywna ?? null;
   /** Kondygnacja zaznaczonego domu dla nowych otworów (dom bez aktywnej kondygnacji — parter). */
   const kondygnacjaOtworow =
     zaznaczony?.type === 'house' ? (kondygnacjaDomu(zaznaczony, kondygnacja) ?? null) : null;
+  // Mebel liczy się, póki zaznaczony jest jego dom i pokazywana jest jego kondygnacja.
+  const mebel =
+    meblaZaznaczone &&
+    meblaZaznaczone.domId === zaznaczony?.id &&
+    zaznaczony?.type === 'house' &&
+    meblaZaznaczone.floorId === kondygnacjaDomu(zaznaczony, kondygnacja ?? '')
+      ? meblaZaznaczone
+      : null;
   // Korekta stanu w trakcie renderu (wzorzec Reacta „adjusting state when a prop changes”).
   if (zaznaczenie && zaznaczone.length !== zaznaczenie.ids.length) {
     ustawZaznaczenie(
@@ -429,7 +440,14 @@ export function App({
     if (magazyn.getState().wykonaj(op)) zaznacz(id);
   };
   // Skróty czytają bieżący stan przez ref (obsługa klawiszy rejestrowana raz na zmianę trybu).
-  const akcje = useRef({ kopiuj, wklej, powiel, usunZaznaczone, zaznaczWszystko: () => {} });
+  const akcje = useRef({
+    kopiuj,
+    wklej,
+    powiel,
+    usunZaznaczone,
+    zaznaczWszystko: () => {},
+    mebel: null as ((obrot: boolean) => void) | null,
+  });
   useEffect(() => {
     akcje.current = {
       kopiuj,
@@ -437,6 +455,15 @@ export function App({
       powiel,
       usunZaznaczone,
       zaznaczWszystko: () => zaznaczWiele(projekt.objects.map((o) => o.id)),
+      // Zaznaczony mebel (E15-02c): R obraca o 90°, Delete usuwa mebel (nie dom).
+      mebel: mebel
+        ? (obrot: boolean) =>
+            void import('@/widok2d/mebleWidoku').then((m) => {
+              const op = m.operacjaKlawisza(magazyn.getState().historia.projekt, mebel, obrot);
+              if (op) magazyn.getState().wykonaj(op);
+              if (!obrot) ustawMebel(null);
+            })
+        : null,
     };
   });
 
@@ -468,6 +495,12 @@ export function App({
       }
       if (klawisz === 'escape' && cosZaznaczone) {
         ustawZaznaczenie(null);
+        e.preventDefault();
+        return;
+      }
+      const usuwa = klawisz === 'delete' || klawisz === 'backspace';
+      if (akcje.current.mebel && !ctrl && !e.altKey && (klawisz === 'r' || usuwa)) {
+        akcje.current.mebel(klawisz === 'r');
         e.preventDefault();
         return;
       }
@@ -644,6 +677,7 @@ export function App({
             kluczDopasowania={numerWczytania}
             rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
             kondygnacja={kondygnacja}
+            meble={rysowanie ? null : { projekt, zaznaczony: mebel, naWybor: ustawMebel }}
             schody={rysowanie ? null : { projekt, zaznaczone: schody, naWybor: ustawSchody }}
             pomieszczenia={rysowanie ? null : { projekt, zaznaczony: pokoj, naWybor: ustawPokoj }}
             obiekty={projekt.objects}

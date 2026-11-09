@@ -145,6 +145,10 @@
   --color-rzut-pokoj-brak: #fff7ed;
   --color-rzut-schody: #fafaf9;
   --color-rzut-schody-obrys: #44403c;
+  --color-rzut-mebel: #fffdf7;
+  --color-rzut-mebel-obrys: #57534e;
+  --color-rzut-mebel-blad: #b91c1c;
+  --color-rzut-mebel-strefa: #0369a1;
 
   /* Promienie i cienie. */
   --radius-przycisk: 0.375rem;
@@ -251,6 +255,10 @@
     --color-rzut-pokoj-brak: #431407;
     --color-rzut-schody: #292524;
     --color-rzut-schody-obrys: #e7e5e4;
+    --color-rzut-mebel: #3a332e;
+    --color-rzut-mebel-obrys: #d6d3d1;
+    --color-rzut-mebel-blad: #fca5a5;
+    --color-rzut-mebel-strefa: #7dd3fc;
   }
 }
 
@@ -346,6 +354,10 @@
   --color-rzut-pokoj-brak: #431407;
   --color-rzut-schody: #292524;
   --color-rzut-schody-obrys: #e7e5e4;
+  --color-rzut-mebel: #3a332e;
+  --color-rzut-mebel-obrys: #d6d3d1;
+  --color-rzut-mebel-blad: #fca5a5;
+  --color-rzut-mebel-strefa: #7dd3fc;
 }
 
 html,

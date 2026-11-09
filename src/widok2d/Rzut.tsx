@@ -9,6 +9,8 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import { maMeble, type KluczMebla, type MebelWidoku } from './meble2d';
+import type * as ModulMebli from './mebleWidoku';
 import { maSchody, type KluczSchodow, type SchodyWidoku } from './schody2d';
 import { opisyBokow } from '@/geometria/kierunki';
 import type { Punkt } from '@/geometria/odcinki';
@@ -40,7 +42,7 @@ import {
   type ObiektProstokatny,
   type TypObiektu,
 } from '@/projekt/obiekty';
-import type { Obiekt, Operacja, Projekt, WymiarReczny } from '@/projekt/schemat';
+import type { Mebel, Obiekt, Operacja, Projekt, WymiarReczny } from '@/projekt/schemat';
 import {
   maPodzialPomieszczen,
   pokojPodPunktem,
@@ -117,6 +119,15 @@ export interface WlasciwosciRzutu {
     projekt: Projekt;
     zaznaczone: KluczSchodow | null;
     naWybor: (klucz: KluczSchodow | null) => void;
+  } | null;
+  /**
+   * Meble aktywnej kondygnacji (E15-02c): rysunek, katalog i gesty doczytują się leniwie, gdy
+   * projekt ma meble; przeciąganie i obrót kończą się jedną operacją `setFurniture`.
+   */
+  meble?: {
+    projekt: Projekt;
+    zaznaczony: KluczMebla | null;
+    naWybor: (klucz: KluczMebla | null) => void;
   } | null;
   /** Aktywna kondygnacja (id; stan widoku, E13-01c) — null: bez filtrowania. */
   kondygnacja?: string | null;
@@ -201,6 +212,8 @@ function zmierz(
 }
 
 const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
+const WarstwaMebli = lazy(() => import('./WarstwaMebli'));
+const BRAK_MEBLI: readonly MebelWidoku[] = [];
 const BRAK_SCHODOW: readonly SchodyWidoku[] = [];
 const BRAK_POKOI: readonly PokojWidoku[] = [];
 
@@ -1085,6 +1098,7 @@ export function Rzut({
   kondygnacja = null,
   pomieszczenia = null,
   schody = null,
+  meble = null,
   zaznaczony = null,
   zaznaczoneDodatkowo = [],
   naZaznacz,
@@ -1148,6 +1162,43 @@ export function Rzut({
       zywy = false;
     };
   }, [projektSchodow, maSchodyProjekt, kondygnacja]);
+  const projektMebli = meble?.projekt;
+  const maMebleProjekt = projektMebli !== undefined && maMeble(projektMebli);
+  // Moduł mebli (geometria, gesty) i katalog: dwa etapy jednego stanu — prostokąty przed katalogiem.
+  const [mebliStan, ustawMebliStan] = useState<{
+    m: typeof ModulMebli;
+    dane: ModulMebli.DaneMebli | null;
+  } | null>(null);
+  const modulMebli = mebliStan?.m ?? null;
+  const daneMebli = mebliStan?.dane ?? null;
+  const [podgladMebla, ustawPodgladMebla] = useState<{ klucz: KluczMebla; mebel: Mebel } | null>(
+    null,
+  );
+  const gestMebla = useRef<ModulMebli.GestMebla | null>(null);
+  // Meble (katalog, geometria, ostrzeżenia) doczytują się leniwie — tylko dla projektu z meblami.
+  useEffect(() => {
+    if (!maMebleProjekt) return;
+    let zywy = true;
+    void import('./mebleWidoku')
+      .then(async (m) => {
+        if (zywy) ustawMebliStan({ m, dane: null });
+        const dane = await m.wczytajDaneMebli();
+        if (zywy) ustawMebliStan({ m, dane });
+      })
+      .catch(() => {
+        // Meble to nakładka — brak kawałka (offline) nie psuje rzutu.
+      });
+    return () => {
+      zywy = false;
+    };
+  }, [maMebleProjekt]);
+  const listaMebli = useMemo(
+    () =>
+      modulMebli && projektMebli && maMebleProjekt
+        ? modulMebli.mebleWidoku(projektMebli, kondygnacja, daneMebli, podgladMebla)
+        : BRAK_MEBLI,
+    [modulMebli, projektMebli, maMebleProjekt, kondygnacja, daneMebli, podgladMebla],
+  );
   const podkladNizej = useMemo(
     () => podkladKondygnacji(wszystkieObiekty, kondygnacja),
     [wszystkieObiekty, kondygnacja],
@@ -1269,6 +1320,8 @@ export function Rzut({
 
   const anulujGest = () => {
     gestObiektu.current = null;
+    gestMebla.current = null;
+    ustawPodgladMebla(null);
     ustawPodglad(null);
     ustawWpis(null);
     ustawBladWpisu(null);
@@ -1281,6 +1334,20 @@ export function Rzut({
           return (Math.atan2(w[1] - o.pos[1], w[0] - o.pos[0]) * 18_000) / Math.PI;
         })()
       : 0;
+
+  /** Mebel z gestu dla wskaźnika w `p` (px): siatka, przyciąganie (Alt je wyłącza), obrót. */
+  const mebelGestu = (
+    gm: ModulMebli.GestMebla,
+    p: Punkt,
+    e: { shiftKey: boolean; altKey: boolean },
+  ) =>
+    (modulMebli as typeof ModulMebli).podgladGestu(
+      projektMebli as Projekt,
+      gm,
+      ekranNaSwiat(kamera as Kamera, rozmiar as Rozmiar, p),
+      e.shiftKey,
+      e.altKey,
+    );
 
   const naWcisniecie = (e: PointerEvent<HTMLDivElement>) => {
     if ((e.target as Element).closest('button')) return;
@@ -1306,6 +1373,19 @@ export function Rzut({
       !rozmiar
     )
       return;
+    // Mebel (E15-02c): uchwyt obrotu zaznaczonego albo mebel — przed obiektami; dotykiem
+    // przeciąga się tylko zaznaczony mebel (palec na innym przesuwa widok).
+    if (modulMebli && projektMebli && listaMebli.length > 0) {
+      const w = ekranNaSwiat(kamera, rozmiar, p);
+      const t = modulMebli.trafienie(listaMebli, meble.zaznaczony, w, kamera.skala);
+      if (
+        t &&
+        (t.rodzaj === 'uchwyt' || e.pointerType !== 'touch' || t.klucz.id === meble.zaznaczony?.id)
+      ) {
+        gestMebla.current = modulMebli.poczatekGestu(projektMebli, listaMebli, t, w);
+        if (gestMebla.current) return;
+      }
+    }
     // Uchwyt obrotu zaznaczonego obiektu — przed trafieniem w obiekt.
     const uchwyt = zaznaczonyObiekt && uchwytObrotu(zaznaczonyObiekt, kamera, rozmiar);
     if (zaznaczonyObiekt && maPolozenie(zaznaczonyObiekt) && uchwyt) {
@@ -1457,6 +1537,14 @@ export function Rzut({
       if (Math.hypot(teraz[0] - gest.p[0], teraz[1] - gest.p[1]) < PROG_KLIKNIECIA) return;
       gest.przesuniety = true;
     }
+    // Przeciąganie mebla: widok stoi, mebel pokazuje podgląd (z przyciąganiem, Alt je wyłącza).
+    const gm = gestMebla.current;
+    if (gm && modulMebli && projektMebli && kamera && mapa.size === 1 && gest?.id === e.pointerId) {
+      ostatniaPozycja.current = teraz;
+      ustawPodgladMebla({ klucz: gm.klucz, mebel: mebelGestu(gm, teraz, e) });
+      mapa.set(e.pointerId, teraz);
+      return;
+    }
     // Przeciąganie obiektu: widok stoi, obiekt pokazuje podgląd.
     const g = gestObiektu.current;
     if (g && mapa.size === 1 && gest?.id === e.pointerId) {
@@ -1499,8 +1587,20 @@ export function Rzut({
     const gest = poczatekGestu.current;
     poczatekGestu.current = null;
     const g = gestObiektu.current;
+    const gm = gestMebla.current;
     anulujGest();
     if (!kamera || !rozmiar || gest?.id !== e.pointerId) return;
+    if (gm && modulMebli && projektMebli) {
+      if (gest.przesuniety) {
+        // Koniec przeciągnięcia mebla: jedna operacja (ADR-015), tylko gdy coś się zmieniło.
+        const op = modulMebli.operacjaGestu(projektMebli, gm, mebelGestu(gm, pozycja(e), e));
+        if (op) naOperacje?.(op);
+        meble?.naWybor(gm.klucz);
+        return;
+      }
+      // Dotknięcie uchwytu bez ruchu nie zmienia zaznaczenia.
+      if (gm.rodzaj === 'obrot') return;
+    }
     if (gest.przesuniety) {
       // Koniec przeciągnięcia obiektu: jedna operacja (ADR-015), tylko gdy coś się zmieniło.
       // Projekt zmienił się w trakcie gestu (np. Ctrl+Z) — podgląd jest nieaktualny, porzucamy.
@@ -1556,14 +1656,26 @@ export function Rzut({
           x.aktywne && x.klucz.domId === id && polozeniePunktu(swiat, x.obrys) !== 'na-zewnatrz',
       );
       schody?.naWybor(wSchodach?.klucz ?? null);
+      // Mebel wygrywa z pokojem, ale nie ze schodami; tylko w klikniętym domu.
+      const wMeblu =
+        !wSchodach && modulMebli && listaMebli.length > 0
+          ? modulMebli.trafienie(
+              listaMebli.filter((x) => x.klucz.domId === id),
+              null,
+              swiat,
+              kamera.skala,
+            )
+          : null;
+      meble?.naWybor(wMeblu?.klucz ?? null);
       if (pomieszczenia) {
         // Pokój zaznacza się tylko, gdy trafiono w jego dom (ściana działowa czy drzewo wygrywa).
-        const pokoj = wSchodach
-          ? null
-          : pokojPodPunktem(
-              pokoje.filter((k) => k.domId === id),
-              swiat,
-            );
+        const pokoj =
+          wSchodach || wMeblu
+            ? null
+            : pokojPodPunktem(
+                pokoje.filter((k) => k.domId === id),
+                swiat,
+              );
         pomieszczenia.naWybor(pokoj);
       }
       naZaznacz?.(id, e.shiftKey);
@@ -1724,14 +1836,24 @@ export function Rzut({
             pokoje={pokoje}
             zaznaczonyPokoj={pomieszczenia?.zaznaczony ?? null}
           />
-          {listaSchodow.length > 0 && (
+          {(listaSchodow.length > 0 || listaMebli.length > 0) && (
             <Suspense fallback={null}>
-              <WarstwaSchodow
-                schody={listaSchodow}
-                zaznaczone={schody?.zaznaczone ?? null}
-                kamera={kamera}
-                rozmiar={rozmiar}
-              />
+              {listaSchodow.length > 0 && (
+                <WarstwaSchodow
+                  schody={listaSchodow}
+                  zaznaczone={schody?.zaznaczone ?? null}
+                  kamera={kamera}
+                  rozmiar={rozmiar}
+                />
+              )}
+              {listaMebli.length > 0 && (
+                <WarstwaMebli
+                  meble={listaMebli}
+                  zaznaczony={meble?.zaznaczony ?? null}
+                  kamera={kamera}
+                  rozmiar={rozmiar}
+                />
+              )}
             </Suspense>
           )}
           <WymiaryReczne wymiary={wymiaryReczne} kamera={kamera} rozmiar={rozmiar} />

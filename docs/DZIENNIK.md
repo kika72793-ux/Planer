@@ -19,7 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                     |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · ⬜ reszta wg PLAN-V2                                                                                           |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2215,3 +2215,20 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
   porażki, potem 10/10 i 15/15 zielonych) — nie potwierdzono regresji. Pełne przebiegi przy spokojnej
   maszynie zielone. Zasada: pełne `weryfikuj`/e2e uruchamiać, gdy żaden agent nie pracuje.
 - Pełne: weryfikuj 2765, e2e 711 zielonych, 0 niestabilnych.
+
+## 2026-11-09 — E15-02c Meble w 2D, E15-03a Style wnętrz
+
+- **E15-02c:** leniwa warstwa mebli (`mebleWidoku.ts` 15 kB + `WarstwaMebli.tsx` z katalogiem, tylko gdy
+  projekt ma meble): symbol z bryły (front grubszy, elementy ≥ 1000 mm przerywane), strefa dostępu,
+  czerwony obrys przy ostrzeżeniu, uchwyt obrotu (15°, Shift 1°), R = 90°, Delete usuwa mebel; przeciąganie
+  z podglądem (siatka 5 cm / Shift 1 cm, przyciąganie 150 mm, Alt wyłącza) i jedną operacją po puszczeniu.
+  Tokeny `--color-rzut-mebel*` z testem kontrastu. E2e `meble-2d.spec.ts` (5 × 2). **JS startowy +2,3 kB**
+  (`index` 319,2 kB) — powyżej zakładanych 1,5 kB; do odchudzenia przy następnym przyroście.
+- **E15-03a:** `dane/wnetrza/style.json` (5 stylów), `src/wnetrza/style.ts` (`kolorMebla`, `operacjeStylu`),
+  `rozstrzygnijWykonczenie(..., stylId?)` wstecznie zgodne; przedmiar czyta `dom.interiorStyle`.
+  **Problem wydajności (do naprawy):** `batch` z 900 × `setFurniture` trwa ~7 s (koszt walidacji rośnie
+  kwadratowo) — „Zastosuj styl do nadpisanych” w największym domu będzie wolne; zadanie dla
+  `inzynier-geometrii` przed E15-03b.
+- weryfikuj 2809 zielonych. **E2e czerwone:** `roslinnosc.spec.ts:295` (telefon, 2/2 także bez obciążenia) —
+  przejście jakości 4 → 0 w spacerze nie daje klatki przez > 5 s; podejrzenie: synchroniczne generowanie
+  tekstur (16 warstw po E15-01c) + rekompilacja. Poprawka w toku (grafik-3d); limity testu bez zmian.

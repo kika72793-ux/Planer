@@ -156,6 +156,7 @@ const ZRODLA_WIDOKU2D = [
   'NakladkaZgodnosci.tsx',
   'pomieszczenia2d.ts',
   'WarstwaSchodow.tsx',
+  'WarstwaMebli.tsx',
 ].map((n) => readFileSync(new URL(`../../../src/widok2d/${n}`, import.meta.url), 'utf8'));
 
 /** Wypełnienia obiektów wg typu: nazwa tokenu z klasy `fill-<token>` (ogrodzenie ma `fill-none`). */
@@ -236,6 +237,25 @@ describe.each([
     for (const token of tla) {
       expect(kontrast(obrys, kol(token)), token).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  // E15-02c: meble — obrys i front ≥ 3 : 1 na wypełnieniu mebla, czerwony obrys ostrzeżenia
+  // i strefa dostępu ≥ 3 : 1 na wypełnieniu mebla, domu i pokojach, nad którymi leżą.
+  it.each(['rzut-mebel-obrys', 'rzut-mebel-blad', 'rzut-mebel-strefa'])(
+    'meble: %s ≥ 3 : 1 na meblu, domu i pokojach',
+    (token) => {
+      const tla = [
+        'rzut-mebel',
+        'rzut-dom',
+        ...Object.values(WYPELNIENIA_POKOI).map((k) => k.replace(/^fill-/, '')),
+      ];
+      for (const tlo of tla) expect(kontrast(kol(token), kol(tlo)), tlo).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it('meble: zaznaczenie ≥ 3 : 1 na wypełnieniu mebla, a ostrzeżenie odróżnia się od obrysu', () => {
+    expect(kontrast(kol('zaznaczenie'), kol('rzut-mebel'))).toBeGreaterThanOrEqual(3);
+    expect(kol('rzut-mebel-blad')).not.toBe(kol('rzut-mebel-obrys'));
   });
 
   it('litera szamba i oczyszczalni (obrys na wypełnieniu) ≥ 4,5 : 1', () => {
