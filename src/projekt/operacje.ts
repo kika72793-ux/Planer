@@ -13,6 +13,8 @@ import {
   type OperacjaPojedyncza,
   type Projekt,
   MAKS_MEBLI_KONDYGNACJI,
+  MAKS_WPISOW_NOTATNIKA,
+  MAKS_WYKONAWCOW,
 } from './schemat';
 import {
   ATRYBUTY_TYPU,
@@ -40,6 +42,9 @@ export type KodBleduOperacji =
   | 'brak-schodow'
   | 'brak-pomieszczenia'
   | 'brak-mebla'
+  | 'brak-planu-budowy'
+  | 'brak-wykonawcy'
+  | 'brak-wpisu'
   | 'brak-wierzcholka'
   | 'niepoprawny-wynik';
 
@@ -181,7 +186,14 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
     case 'setParcel':
     case 'setLocalPlan':
     case 'setChecklistStep':
+    case 'setConstructionPlan':
       return null;
+    case 'setConstructionStep':
+    case 'setContractor':
+    case 'removeContractor':
+    case 'setJournalEntry':
+    case 'removeJournalEntry':
+      return sprawdzBudowe(projekt, op);
     case 'setProcedure':
       return obiekt(op.objectId)
         ? null
@@ -334,6 +346,70 @@ function sprawdzKondygnacje(projekt: Projekt, op: OperacjaKondygnacji): BladOper
     case 'setInteriorStyle':
       return null;
   }
+}
+
+type OperacjaBudowy = Extract<
+  OperacjaPojedyncza,
+  {
+    type:
+      | 'setConstructionStep'
+      | 'setContractor'
+      | 'removeContractor'
+      | 'setJournalEntry'
+      | 'removeJournalEntry';
+  }
+>;
+
+/**
+ * Odniesienia operacji stanu budowy (ADR-041): plan istnieje, wykonawca i wpis istnieją,
+ * limity list — przed zmianą, z czytelnym komunikatem.
+ */
+function sprawdzBudowe(projekt: Projekt, op: OperacjaBudowy): BladOperacji | null {
+  const b = projekt.construction;
+  if (!b) return { kod: 'brak-planu-budowy', komunikaty: ['Najpierw utwórz plan budowy'] };
+  const jestWykonawca = (id: string) => b.contractors.some((w) => w.id === id);
+  const brakWykonawcy = (id: string): BladOperacji => ({
+    kod: 'brak-wykonawcy',
+    komunikaty: [`Nie ma wykonawcy „${id}”`],
+  });
+  const zaDuzo = (komunikat: string): BladOperacji => ({
+    kod: 'niepoprawna-operacja',
+    komunikaty: [komunikat],
+  });
+  switch (op.type) {
+    case 'setConstructionStep': {
+      const id = op.step?.contractorId;
+      return id !== undefined && !jestWykonawca(id) ? brakWykonawcy(id) : null;
+    }
+    case 'setContractor':
+      return !jestWykonawca(op.contractor.id) && b.contractors.length >= MAKS_WYKONAWCOW
+        ? zaDuzo(`Plan budowy ma już ${MAKS_WYKONAWCOW} wykonawców — więcej się nie da`)
+        : null;
+    case 'removeContractor':
+      return jestWykonawca(op.contractorId) ? null : brakWykonawcy(op.contractorId);
+    case 'setJournalEntry':
+      return !b.journal.some((w) => w.id === op.entry.id) &&
+        b.journal.length >= MAKS_WPISOW_NOTATNIKA
+        ? zaDuzo(`Notatnik ma już ${MAKS_WPISOW_NOTATNIKA} wpisów — więcej się nie da`)
+        : null;
+    case 'removeJournalEntry':
+      return b.journal.some((w) => w.id === op.entryId)
+        ? null
+        : { kod: 'brak-wpisu', komunikaty: [`Nie ma wpisu notatnika „${op.entryId}”`] };
+  }
+}
+
+/** Plan budowy szkicu — według sprawdzBudowe istnieje; inaczej błąd programisty. */
+function budowa(draft: Draft<Projekt>): Draft<NonNullable<Projekt['construction']>> {
+  if (!draft.construction) throw new Error('Brak planu budowy');
+  return draft.construction;
+}
+
+/** Zastępuje element o tym samym `id` w miejscu listy albo dopisuje go na końcu. */
+function ustawPoId<T extends { id: string }>(lista: T[], x: T): void {
+  const i = lista.findIndex((e) => e.id === x.id);
+  if (i >= 0) lista[i] = x;
+  else lista.push(x);
 }
 
 /** Operacja nie dotyczy tego rodzaju obiektu (np. dach ogrodzenia). */
@@ -647,6 +723,48 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       if (op.done) kroki.push(op.step);
       if (kroki.length > 0) draft.checklist = kroki;
       else delete draft.checklist;
+      return;
+    }
+    case 'setConstructionPlan': {
+      if (op.plan === null) {
+        delete draft.construction;
+        return;
+      }
+      const b = (draft.construction ??= {
+        processId: op.plan.processId,
+        steps: {},
+        contractors: [],
+        journal: [],
+      });
+      b.processId = op.plan.processId;
+      if (op.plan.start === undefined) delete b.start;
+      else b.start = op.plan.start;
+      return;
+    }
+    case 'setConstructionStep': {
+      const b = budowa(draft);
+      if (op.step === null) Reflect.deleteProperty(b.steps, op.stepId);
+      else b.steps[op.stepId] = op.step;
+      return;
+    }
+    case 'setContractor':
+      ustawPoId(budowa(draft).contractors, op.contractor);
+      return;
+    case 'removeContractor': {
+      const b = budowa(draft);
+      b.contractors = b.contractors.filter((w) => w.id !== op.contractorId);
+      // Kaskada: kroki tracą wskazanie usuniętego wykonawcy (ADR-041).
+      for (const k of Object.values(b.steps)) {
+        if (k.contractorId === op.contractorId) delete k.contractorId;
+      }
+      return;
+    }
+    case 'setJournalEntry':
+      ustawPoId(budowa(draft).journal, op.entry);
+      return;
+    case 'removeJournalEntry': {
+      const b = budowa(draft);
+      b.journal = b.journal.filter((w) => w.id !== op.entryId);
       return;
     }
     case 'addDimension':

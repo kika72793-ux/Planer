@@ -60,7 +60,8 @@ z.config(z.locales.pl());
  *   opcjonalny) — E15-01a, ADR-040; operacje `setFurniture`, `removeFurniture`,
  *   `setInteriorStyle` — E15-01b (ta sama wersja: etap 15 ma jedno podbicie schematu);
  * - 15 — stan budowy (`construction`, opcjonalny: kroki procesu z datami i statusem, wykonawcy,
- *   wpisy notatnika budowy z id zdjęć — zdjęcia poza plikiem) — E16-01a, ADR-041.
+ *   wpisy notatnika budowy z id zdjęć — zdjęcia poza plikiem) — E16-01a, ADR-041; operacje
+ *   planu budowy, kroków, wykonawców i notatnika — E16-01b (ta sama wersja).
  */
 export const WERSJA_SCHEMATU = 15;
 
@@ -984,6 +985,123 @@ export const WymiarRecznySchemat = z
 /** Procedura obiektu (ADR-033): bez formalności / zgłoszenie / pozwolenie. */
 export const ProceduraSchemat = z.enum(['exempt', 'notification', 'permit']);
 
+/** Najwięcej wykonawców i wpisów notatnika budowy (ADR-041). */
+export const MAKS_WYKONAWCOW = 50;
+export const MAKS_WPISOW_NOTATNIKA = 1000;
+/** Najwięcej zdjęć jednego wpisu notatnika (ADR-041). */
+export const MAKS_ZDJEC_WPISU = 12;
+
+/** Dzień kalendarzowy `RRRR-MM-DD` bez czasu i strefy — dzień lokalny użytkownika (ADR-041). */
+const DzienSchemat = z.iso.date();
+/** Id zdjęcia w magazynie przeglądarki (losowe, globalnie unikalne; zdjęcia nie są w pliku). */
+export const IdZdjeciaSchemat = z.string().regex(/^zdj-[a-z0-9]{12,32}$/, 'Identyfikator zdjęcia');
+const TekstSchemat = (maks: number) => z.string().max(maks).regex(/\S/, 'Tekst nie może być pusty');
+
+/** `do` nie wcześniej niż `od` (daty ISO porównywalne jak tekst). */
+function walidujZakres(
+  od: string | undefined,
+  doDnia: string | undefined,
+  pole: string,
+  ctx: z.RefinementCtx,
+) {
+  if (od !== undefined && doDnia !== undefined && doDnia < od) {
+    ctx.addIssue({ code: 'custom', message: 'Koniec przed początkiem', path: [pole] });
+  }
+}
+
+/**
+ * Stan kroku procesu budowy (ADR-041): status, daty planu i faktyczne, wykonawca, notatki,
+ * zebrane dokumenty (id z procesu, bez powtórzeń) i dzień przypomnienia. Istnienia kroku
+ * i dokumentów w procesie schemat nie sprawdza (dane procesu mogą się zmienić).
+ */
+export const KrokBudowySchemat = z
+  .strictObject({
+    status: z.enum(['todo', 'doing', 'done', 'skipped']),
+    planStart: DzienSchemat.optional(),
+    planEnd: DzienSchemat.optional(),
+    start: DzienSchemat.optional(),
+    end: DzienSchemat.optional(),
+    contractorId: IdSchemat.optional(),
+    notes: z.string().max(1000).optional(),
+    documents: z.array(IdSchemat).max(100).optional(),
+    remindOn: DzienSchemat.optional(),
+  })
+  .superRefine((k, ctx) => {
+    walidujZakres(k.planStart, k.planEnd, 'planEnd', ctx);
+    walidujZakres(k.start, k.end, 'end', ctx);
+    if (k.documents && new Set(k.documents).size !== k.documents.length) {
+      ctx.addIssue({ code: 'custom', message: 'Powtórzony dokument', path: ['documents'] });
+    }
+  });
+
+/** Wykonawca (ADR-041): nazwa, branża i kontakt (dane osobowe — ostrzeżenie przy eksporcie). */
+export const WykonawcaSchemat = z.strictObject({
+  id: IdSchemat,
+  name: TekstSchemat(120),
+  trade: IdSchemat.optional(),
+  contact: z.string().max(200).optional(),
+});
+
+/** Wpis notatnika budowy (ADR-041): dzień, etap i krok procesu, rodzaj, tekst i id zdjęć. */
+export const WpisNotatnikaSchemat = z
+  .strictObject({
+    id: IdSchemat,
+    date: DzienSchemat,
+    stageId: IdSchemat,
+    stepId: IdSchemat.optional(),
+    kind: z.enum(['note', 'decision', 'problem', 'acceptance']),
+    text: TekstSchemat(2000),
+    photos: z.array(IdZdjeciaSchemat).max(MAKS_ZDJEC_WPISU),
+  })
+  .superRefine((w, ctx) => {
+    if (new Set(w.photos).size !== w.photos.length) {
+      ctx.addIssue({ code: 'custom', message: 'Powtórzone zdjęcie', path: ['photos'] });
+    }
+  });
+
+/** Powtórzone id na liście → błąd w ścieżce `[pole, i, 'id']`. */
+function walidujUnikalne(lista: readonly { id: string }[], pole: string, ctx: z.RefinementCtx) {
+  const id = new Set<string>();
+  lista.forEach((x, i) => {
+    if (id.has(x.id)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Powtórzony identyfikator „${x.id}”`,
+        path: [pole, i, 'id'],
+      });
+    }
+    id.add(x.id);
+  });
+  return id;
+}
+
+/**
+ * Stan budowy w projekcie (ADR-041, od schematu 15): proces (szablon w `dane/budowa`),
+ * planowany początek, kroki (klucz — id kroku procesu; brak — nietknięty), wykonawcy i wpisy
+ * notatnika. Kroki wskazują tylko istniejących wykonawców.
+ */
+export const BudowaSchemat = z
+  .strictObject({
+    processId: IdSchemat,
+    start: DzienSchemat.optional(),
+    steps: z.record(IdSchemat, KrokBudowySchemat),
+    contractors: z.array(WykonawcaSchemat).max(MAKS_WYKONAWCOW),
+    journal: z.array(WpisNotatnikaSchemat).max(MAKS_WPISOW_NOTATNIKA),
+  })
+  .superRefine((b, ctx) => {
+    const wykonawcy = walidujUnikalne(b.contractors, 'contractors', ctx);
+    walidujUnikalne(b.journal, 'journal', ctx);
+    for (const [krok, k] of Object.entries(b.steps)) {
+      if (k.contractorId !== undefined && !wykonawcy.has(k.contractorId)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Nie ma wykonawcy „${k.contractorId}”`,
+          path: ['steps', krok, 'contractorId'],
+        });
+      }
+    }
+  });
+
 /** Operacje zmieniające projekt — jedyna droga zmiany danych (ADR-005). */
 /** Operacje pojedyncze (wszystko poza `batch`). */
 const OPERACJE_POJEDYNCZE = [
@@ -1047,6 +1165,29 @@ const OPERACJE_POJEDYNCZE = [
   }),
   /** Krok listy kontrolnej oznaczony jako zrobiony albo nie (E4-09). */
   z.strictObject({ type: z.literal('setChecklistStep'), step: IdSchemat, done: z.boolean() }),
+  /**
+   * Plan budowy (ADR-041, od schematu 15): tworzy `construction` z pustymi listami albo zmienia
+   * proces i dzień startu (brak `start` — bez dnia startu); null usuwa cały stan budowy
+   * (zdjęcia zostają w magazynie przeglądarki — cofnij je odzyskuje).
+   */
+  z.strictObject({
+    type: z.literal('setConstructionPlan'),
+    plan: z.strictObject({ processId: IdSchemat, start: DzienSchemat.optional() }).nullable(),
+  }),
+  /** Cały rekord kroku procesu (jak `setLocalPlan`); null — krok nietknięty. */
+  z.strictObject({
+    type: z.literal('setConstructionStep'),
+    stepId: IdSchemat,
+    step: KrokBudowySchemat.nullable(),
+  }),
+  /** Wykonawca: dodaje albo zastępuje po `id`. */
+  z.strictObject({ type: z.literal('setContractor'), contractor: WykonawcaSchemat }),
+  /** Usuwa wykonawcę; kroki, które go wskazywały, tracą `contractorId`. */
+  z.strictObject({ type: z.literal('removeContractor'), contractorId: IdSchemat }),
+  /** Wpis notatnika budowy: dodaje albo zastępuje po `id` (w miejscu listy). */
+  z.strictObject({ type: z.literal('setJournalEntry'), entry: WpisNotatnikaSchemat }),
+  /** Usuwa wpis notatnika (zdjęć z magazynu nie usuwa — cofnij musi je odzyskać). */
+  z.strictObject({ type: z.literal('removeJournalEntry'), entryId: IdSchemat }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
   /**
@@ -1168,123 +1309,6 @@ export const WpisHistoriiSchemat = z.strictObject({
   op: OperacjaSchemat,
   time: z.iso.datetime(),
 });
-
-/** Najwięcej wykonawców i wpisów notatnika budowy (ADR-041). */
-export const MAKS_WYKONAWCOW = 50;
-export const MAKS_WPISOW_NOTATNIKA = 1000;
-/** Najwięcej zdjęć jednego wpisu notatnika (ADR-041). */
-export const MAKS_ZDJEC_WPISU = 12;
-
-/** Dzień kalendarzowy `RRRR-MM-DD` bez czasu i strefy — dzień lokalny użytkownika (ADR-041). */
-const DzienSchemat = z.iso.date();
-/** Id zdjęcia w magazynie przeglądarki (losowe, globalnie unikalne; zdjęcia nie są w pliku). */
-export const IdZdjeciaSchemat = z.string().regex(/^zdj-[a-z0-9]{12,32}$/, 'Identyfikator zdjęcia');
-const TekstSchemat = (maks: number) => z.string().max(maks).regex(/\S/, 'Tekst nie może być pusty');
-
-/** `do` nie wcześniej niż `od` (daty ISO porównywalne jak tekst). */
-function walidujZakres(
-  od: string | undefined,
-  doDnia: string | undefined,
-  pole: string,
-  ctx: z.RefinementCtx,
-) {
-  if (od !== undefined && doDnia !== undefined && doDnia < od) {
-    ctx.addIssue({ code: 'custom', message: 'Koniec przed początkiem', path: [pole] });
-  }
-}
-
-/**
- * Stan kroku procesu budowy (ADR-041): status, daty planu i faktyczne, wykonawca, notatki,
- * zebrane dokumenty (id z procesu, bez powtórzeń) i dzień przypomnienia. Istnienia kroku
- * i dokumentów w procesie schemat nie sprawdza (dane procesu mogą się zmienić).
- */
-export const KrokBudowySchemat = z
-  .strictObject({
-    status: z.enum(['todo', 'doing', 'done', 'skipped']),
-    planStart: DzienSchemat.optional(),
-    planEnd: DzienSchemat.optional(),
-    start: DzienSchemat.optional(),
-    end: DzienSchemat.optional(),
-    contractorId: IdSchemat.optional(),
-    notes: z.string().max(1000).optional(),
-    documents: z.array(IdSchemat).max(100).optional(),
-    remindOn: DzienSchemat.optional(),
-  })
-  .superRefine((k, ctx) => {
-    walidujZakres(k.planStart, k.planEnd, 'planEnd', ctx);
-    walidujZakres(k.start, k.end, 'end', ctx);
-    if (k.documents && new Set(k.documents).size !== k.documents.length) {
-      ctx.addIssue({ code: 'custom', message: 'Powtórzony dokument', path: ['documents'] });
-    }
-  });
-
-/** Wykonawca (ADR-041): nazwa, branża i kontakt (dane osobowe — ostrzeżenie przy eksporcie). */
-export const WykonawcaSchemat = z.strictObject({
-  id: IdSchemat,
-  name: TekstSchemat(120),
-  trade: IdSchemat.optional(),
-  contact: z.string().max(200).optional(),
-});
-
-/** Wpis notatnika budowy (ADR-041): dzień, etap i krok procesu, rodzaj, tekst i id zdjęć. */
-export const WpisNotatnikaSchemat = z
-  .strictObject({
-    id: IdSchemat,
-    date: DzienSchemat,
-    stageId: IdSchemat,
-    stepId: IdSchemat.optional(),
-    kind: z.enum(['note', 'decision', 'problem', 'acceptance']),
-    text: TekstSchemat(2000),
-    photos: z.array(IdZdjeciaSchemat).max(MAKS_ZDJEC_WPISU),
-  })
-  .superRefine((w, ctx) => {
-    if (new Set(w.photos).size !== w.photos.length) {
-      ctx.addIssue({ code: 'custom', message: 'Powtórzone zdjęcie', path: ['photos'] });
-    }
-  });
-
-/** Powtórzone id na liście → błąd w ścieżce `[pole, i, 'id']`. */
-function walidujUnikalne(lista: readonly { id: string }[], pole: string, ctx: z.RefinementCtx) {
-  const id = new Set<string>();
-  lista.forEach((x, i) => {
-    if (id.has(x.id)) {
-      ctx.addIssue({
-        code: 'custom',
-        message: `Powtórzony identyfikator „${x.id}”`,
-        path: [pole, i, 'id'],
-      });
-    }
-    id.add(x.id);
-  });
-  return id;
-}
-
-/**
- * Stan budowy w projekcie (ADR-041, od schematu 15): proces (szablon w `dane/budowa`),
- * planowany początek, kroki (klucz — id kroku procesu; brak — nietknięty), wykonawcy i wpisy
- * notatnika. Kroki wskazują tylko istniejących wykonawców.
- */
-export const BudowaSchemat = z
-  .strictObject({
-    processId: IdSchemat,
-    start: DzienSchemat.optional(),
-    steps: z.record(IdSchemat, KrokBudowySchemat),
-    contractors: z.array(WykonawcaSchemat).max(MAKS_WYKONAWCOW),
-    journal: z.array(WpisNotatnikaSchemat).max(MAKS_WPISOW_NOTATNIKA),
-  })
-  .superRefine((b, ctx) => {
-    const wykonawcy = walidujUnikalne(b.contractors, 'contractors', ctx);
-    walidujUnikalne(b.journal, 'journal', ctx);
-    for (const [krok, k] of Object.entries(b.steps)) {
-      if (k.contractorId !== undefined && !wykonawcy.has(k.contractorId)) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `Nie ma wykonawcy „${k.contractorId}”`,
-          path: ['steps', krok, 'contractorId'],
-        });
-      }
-    }
-  });
 
 export const ProjektSchemat = z
   .strictObject({
