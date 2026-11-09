@@ -19,7 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · ⬜ reszta wg PLAN-V2                                        |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2293,3 +2293,27 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
 - E2e `style.spec.ts` (próbki pikseli podłogi i dywanu, nadpisanie zostaje, „też do nadpisanych”, klawiatura).
   JS startowy bez zmian (`style.json` tylko w leniwych kawałkach).
 - Pełne: weryfikuj 2820, e2e 745 zielonych, 0 niestabilnych.
+
+## 2026-11-09 — E15-04 Test akceptacyjny, recenzja i bramka etapu 15
+
+- **Test akceptacyjny** (tester): wzorzec `wnetrze-kuchnia-lazienka` (kuchnia: 5 szafek dolnych + 3 górne,
+  zlew, płyta, lodówka, stół z 4 krzesłami; łazienka: wanna, umywalka, WC, pralka; piętro: sypialnia; styl
+  skandynawski; celowa kolizja i za mała strefa) z ręcznym `.oczekiwane.json` (ostrzeżenia, pokoje,
+  zestawienie, obwiednie 3D, trójkąty mebli ≤ 60 000). E2e `akceptacyjne-etap15.spec.ts` (desktop + telefon):
+  2D, wstawienie, przeciągnięcie, obrót, styl, cofnij, 3D, spacer blokowany przez stół, PDF, zapis/odczyt.
+  Pomiar zastępczy spaceru (wywołania +1 na dom, trójkąty, czas klatki w załączniku) — ≥ 30 kl./s: właściciel.
+  **Poprawka testu (prowadzący):** pomiar ustawia ręczny tryb jakości „Niska” (wyłącza adaptację) — na
+  telefonie adaptacja schodziła do poziomu 4 bez mebli.
+- **Recenzja etapu: DO POPRAWY → poprawione:** (1) atrapa procesorów Zod rzuca błąd przy każdym użyciu
+  (wcześniej pola pochodne `minLength`/`isInt` dawały po cichu inne wartości w buildzie); (2) nieudane
+  doczytanie migracji → nowy rodzaj błędu `niedostepne` — autozapis traktuje go jak „nowsza wersja”
+  (nic nie rusza, demo + wyłączony autozapis), wcześniej groziło uznaniem poprawnego zapisu za uszkodzony;
+  testy w `plikLekki.test.ts` i `autozapis.test.ts`; (3) limit 512 wpisów pamięci szablonów i kolorów mebli;
+  (4) wymiary w katalogu ze stałych schematu. Bez zastrzeżeń: migracja z13na14, warstwy, batch na szkicu.
+- Pełne: weryfikuj 2843, e2e 749 zielonych, 0 niestabilnych.
+
+### Bramka etapu 15
+
+Zrobione: E15-01a–f, E15-02a–e, E15-03a–b, E15-06, E15-04 (akceptacja + recenzja). Otwarte 🟡: **E15-05**
+(spacer po schodach — decyzja właściciela), modele CC0 (domeny), weryfikacja źródeł ergonomii (Neufert),
+≥ 30 kl./s na urządzeniu. **Etap 15 zamknięty**; następny wg PLAN-V2: **etap 16 (plan budowy A–Z)**.
