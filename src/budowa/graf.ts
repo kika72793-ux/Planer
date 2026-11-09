@@ -2,7 +2,7 @@ import type { KrokProcesu } from './proces';
 import { dataZNumeru, numerDnia } from './daty';
 
 /**
- * Graf zależności kroków (E16-01c): kolejność topologiczna, cykle, „co blokuje”, daty planu.
+ * Graf zależności kroków (E16-01c): kolejność topologiczna, cykle, daty planu (blokery — `blokery.ts`).
  * Zależność od kroku spoza zbioru (np. pominiętego przez filtr procedury) uznajemy za spełnioną.
  */
 
@@ -42,30 +42,6 @@ export function kolejnoscTopologiczna(kroki: readonly KrokProcesu[]): WynikKolej
 
 export const maCykl = (kroki: readonly KrokProcesu[]): boolean =>
   kolejnoscTopologiczna(kroki).wCyklu.length > 0;
-
-export interface Bloker {
-  rodzaj: 'zaleznosc';
-  /** Krok, który trzeba najpierw zrobić. */
-  krokId: string;
-}
-
-/**
- * „Co blokuje” krok: zależności obowiązujące, które nie są zrobione ani pominięte.
- * Krok pominięty odblokowuje zależne. Blokery procedury, dokumentu i terminu — E16-02a.
- */
-export function coBlokuje(
-  kroki: readonly KrokProcesu[],
-  krokId: string,
-  zrobione: ReadonlySet<string>,
-  pominiete: ReadonlySet<string> = new Set(),
-): Bloker[] {
-  const znane = new Set(kroki.map((k) => k.id));
-  const krok = kroki.find((k) => k.id === krokId);
-  if (!krok) return [];
-  return [...new Set(krok.zaleznosci)]
-    .filter((z) => znane.has(z) && !zrobione.has(z) && !pominiete.has(z))
-    .map((z) => ({ rodzaj: 'zaleznosc', krokId: z }));
-}
 
 export interface TerminKroku {
   start: string;

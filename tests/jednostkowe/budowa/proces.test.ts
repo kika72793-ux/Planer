@@ -13,7 +13,7 @@ import {
   type KrokProcesu,
   type Proces,
 } from '@/budowa/proces';
-import { coBlokuje, kolejnoscTopologiczna, maCykl, planujOdDaty } from '@/budowa/graf';
+import { kolejnoscTopologiczna, maCykl, planujOdDaty } from '@/budowa/graf';
 import {
   dataZNumeru,
   dniWMiesiacu,
@@ -229,23 +229,11 @@ describe('graf: kolejność, cykle, blokery', () => {
     expect(kolejnoscTopologiczna([])).toEqual({ kolejnosc: [], wCyklu: [] });
     const k = [krok('a', 2, 3, ['poza'])];
     expect(kolejnoscTopologiczna(k).kolejnosc).toEqual(['a']);
-    expect(coBlokuje(k, 'a', new Set())).toEqual([]);
   });
 
   it('kolejność jest stabilna i zgodna z zależnościami', () => {
     const k = [krok('c', 1, 1, ['a', 'a']), krok('b', 1, 1), krok('a', 1, 1)];
     expect(kolejnoscTopologiczna(k).kolejnosc).toEqual(['b', 'a', 'c']);
-  });
-
-  it('coBlokuje: zależność, krok zrobiony, pominięty i nieznany', () => {
-    const k = [krok('a', 1, 1), krok('b', 1, 1), krok('c', 1, 1, ['a', 'b'])];
-    expect(coBlokuje(k, 'c', new Set())).toEqual([
-      { rodzaj: 'zaleznosc', krokId: 'a' },
-      { rodzaj: 'zaleznosc', krokId: 'b' },
-    ]);
-    expect(coBlokuje(k, 'c', new Set(['a']), new Set(['b']))).toEqual([]);
-    expect(coBlokuje(k, 'c', new Set(['a']))).toEqual([{ rodzaj: 'zaleznosc', krokId: 'b' }]);
-    expect(coBlokuje(k, 'nie-ma', new Set())).toEqual([]);
   });
 
   it('własność: w danych procesu kolejność respektuje zależności', () => {

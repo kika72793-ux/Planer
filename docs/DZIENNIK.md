@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · E16-01b ✅ · E16-01d ✅ · E16-01e ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                |
+| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · E16-01b ✅ · E16-01d ✅ · E16-01e ✅ · E16-02a ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                   |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2351,3 +2351,16 @@ Zrobione: E15-01a–f, E15-02a–e, E15-03a–b, E15-06, E15-04 (akceptacja + re
 - **E16-01e:** `dane/poradniki/indeks.json` (16 wpisów `planowany`), schemat `src/budowa/poradniki.ts`, test
   kompletności; prowadzący dopisał test formatu slugów i braku nazw firm w tytułach.
 - Pełne: weryfikuj 2928, e2e 749 zielonych, 0 niestabilnych.
+
+## 2026-11-10 — E16-02a Logika harmonogramu
+
+- `src/budowa/harmonogram.ts` (stan kroków z projektu + proces, `planPrzejsciemWPrzod`, `proceduraDomu`),
+  `blokery.ts` (`coBlokuje`: zależności, procedura, dokumenty wymagane wg procedury, terminy jako bloker
+  informacyjny, rozjazd z `checklist` — wygrywa `checklist` + ostrzeżenie), `przypomnienia.ts` (horyzont
+  7 dni), `operacje.ts` (`operacjeZaplanuj`, `operacjeStatusuKroku` — jeden `batch`). Typy ze schematu 15.
+- Potwierdzone: zależność od kroku wyłączonego procedurą lub wycofanego = spełniona; bez wyboru procedury
+  krok z `procedura` ma bloker „procedura”; krok pominięty trwa 0 dni. „Zaplanuj od daty” nadpisuje daty
+  planu nie-zrobionych kroków (jedna operacja, cofnij przywraca).
+- Wzorzec `budowa-plan` (procedura `permit`, start 2027-03-01): daty 89 kroków policzone niezależnym
+  skryptem (Python `datetime`), nie kodem aplikacji. Przerwanie przez restart kontenera — agent wznowiony.
+- weryfikuj 2956 testów (bez UI — e2e niepotrzebne).
