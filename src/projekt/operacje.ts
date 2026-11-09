@@ -12,6 +12,7 @@ import {
   type Operacja,
   type OperacjaPojedyncza,
   type Projekt,
+  MAKS_MEBLI_KONDYGNACJI,
 } from './schemat';
 import {
   ATRYBUTY_TYPU,
@@ -38,6 +39,7 @@ export type KodBleduOperacji =
   | 'brak-kondygnacji'
   | 'brak-schodow'
   | 'brak-pomieszczenia'
+  | 'brak-mebla'
   | 'brak-wierzcholka'
   | 'niepoprawny-wynik';
 
@@ -133,6 +135,9 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
     case 'removeStairs':
     case 'setRoom':
     case 'removeRoom':
+    case 'setFurniture':
+    case 'removeFurniture':
+    case 'setInteriorStyle':
       return sprawdzKondygnacje(projekt, op);
     case 'setPartitionFloor': {
       const o = obiekt(op.id);
@@ -242,7 +247,18 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
 
 type OperacjaKondygnacji = Extract<
   OperacjaPojedyncza,
-  { type: 'setFloor' | 'removeFloor' | 'setStairs' | 'removeStairs' | 'setRoom' | 'removeRoom' }
+  {
+    type:
+      | 'setFloor'
+      | 'removeFloor'
+      | 'setStairs'
+      | 'removeStairs'
+      | 'setRoom'
+      | 'removeRoom'
+      | 'setFurniture'
+      | 'removeFurniture'
+      | 'setInteriorStyle';
+  }
 >;
 
 const brakKondygnacji = (dom: Dom, floorId: string): BladOperacji | null =>
@@ -250,11 +266,21 @@ const brakKondygnacji = (dom: Dom, floorId: string): BladOperacji | null =>
     ? null
     : { kod: 'brak-kondygnacji', komunikaty: [`Dom „${dom.id}” nie ma kondygnacji „${floorId}”`] };
 
-/** Odniesienia operacji na kondygnacjach, schodach i pomieszczeniach domu (ADR-039). */
+/**
+ * Odniesienia operacji na kondygnacjach, schodach, pomieszczeniach (ADR-039), meblach i stylu
+ * wnętrza domu (ADR-040).
+ */
 function sprawdzKondygnacje(projekt: Projekt, op: OperacjaKondygnacji): BladOperacji | null {
   const o = projekt.objects.find((x) => x.id === op.objectId);
   if (!o) return { kod: 'brak-obiektu', komunikaty: [`Nie ma obiektu „${op.objectId}”`] };
-  if (o.type !== 'house') return nieObsluguje(o, 'nie ma kondygnacji — mają je tylko domy');
+  if (o.type !== 'house') {
+    return nieObsluguje(
+      o,
+      op.type === 'setInteriorStyle'
+        ? 'nie ma stylu wnętrza — ma go tylko dom'
+        : 'nie ma kondygnacji — mają je tylko domy',
+    );
+  }
   const blad = (komunikat: string): BladOperacji => ({
     kod: 'niepoprawna-operacja',
     komunikaty: [komunikat],
@@ -293,6 +319,20 @@ function sprawdzKondygnacje(projekt: Projekt, op: OperacjaKondygnacji): BladOper
       return o.floors.some((f) => f.rooms.some((x) => x.id === op.roomId))
         ? null
         : { kod: 'brak-pomieszczenia', komunikaty: [`Nie ma pomieszczenia „${op.roomId}”`] };
+    case 'setFurniture': {
+      const f = o.floors.find((x) => x.id === op.floorId);
+      if (!f) return brakKondygnacji(o, op.floorId);
+      const inne = f.furniture.filter((m) => m.id !== op.furniture.id).length;
+      return inne >= MAKS_MEBLI_KONDYGNACJI
+        ? blad(`Kondygnacja „${f.name}” ma już ${MAKS_MEBLI_KONDYGNACJI} mebli — więcej się nie da`)
+        : null;
+    }
+    case 'removeFurniture':
+      return o.floors.some((f) => f.furniture.some((m) => m.id === op.furnitureId))
+        ? null
+        : { kod: 'brak-mebla', komunikaty: [`Nie ma mebla „${op.furnitureId}”`] };
+    case 'setInteriorStyle':
+      return null;
   }
 }
 
@@ -511,6 +551,30 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       const id = op.type === 'setRoom' ? op.room.id : op.roomId;
       for (const f of dom.floors) f.rooms = f.rooms.filter((r) => r.id !== id);
       if (op.type === 'setRoom') dom.floors.find((f) => f.id === op.floorId)?.rooms.push(op.room);
+      return;
+    }
+    case 'setFurniture': {
+      const dom = znajdzZ(draft, op.objectId, jestDomem);
+      const cel = dom.floors.find((f) => f.id === op.floorId);
+      const i = cel?.furniture.findIndex((m) => m.id === op.furniture.id) ?? -1;
+      // Na tej samej kondygnacji mebel zostaje na swoim miejscu listy (kolejność rysowania).
+      if (cel && i >= 0) {
+        cel.furniture[i] = op.furniture;
+        return;
+      }
+      for (const f of dom.floors) f.furniture = f.furniture.filter((m) => m.id !== op.furniture.id);
+      cel?.furniture.push(op.furniture);
+      return;
+    }
+    case 'removeFurniture': {
+      const dom = znajdzZ(draft, op.objectId, jestDomem);
+      for (const f of dom.floors) f.furniture = f.furniture.filter((m) => m.id !== op.furnitureId);
+      return;
+    }
+    case 'setInteriorStyle': {
+      const dom = znajdzZ(draft, op.objectId, jestDomem);
+      if (op.style === null) delete dom.interiorStyle;
+      else dom.interiorStyle = op.style;
       return;
     }
     case 'setVertex':

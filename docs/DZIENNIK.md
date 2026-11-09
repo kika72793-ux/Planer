@@ -19,7 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                                                      |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                                         |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2171,3 +2171,14 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
   zabrania `import()` w warstwie `wnetrza` → `wczytajKatalogMebli(zrodlo)` dostaje źródło od wywołującego
   (leniwy kawałek UI/sceny) — przyjęte, bez wyjątku w regułach. Jadalnia → `living`/`kitchen` (brak funkcji).
 - Pełne: weryfikuj 2660, e2e 699 zielonych, 0 niestabilnych.
+
+## 2026-11-09 — E15-01b Operacje i geometria mebla
+
+- `setFurniture` (dodaj / zastąp / przenieś między kondygnacjami jedną operacją, limit 150 przed zmianą),
+  `removeFurniture` (`brak-mebla`), `setInteriorStyle` (null czyści; garaż odrzucony); `removeFloor` usuwa
+  meble, `setFloor` je zachowuje. Schowek: wklejony dom zachowuje id mebli (ADR-040 — id unikalne w domu).
+- `src/projekt/meble.ts` (obrys z `size`/`rot`/`mirror`, układ domu i działki, `noweIdMebla`),
+  `src/geometria/wypukle.ts` (SAT z polem części wspólnej). Obrót wokół środka: reguła remisów — ciągi
+  ±90°/180° wracają dokładnie do startu; dowolny kąt ≤ 0,71 mm przesunięcia na krok.
+- Prowadzący: okno usunięcia kondygnacji liczy też meble (`kondygnacjePanel.ts` + test).
+- weryfikuj 2690; e2e kondygnacje-panel / edycja-i-zapis / akceptacyjne-etap13 zielone.

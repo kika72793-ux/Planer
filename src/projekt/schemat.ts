@@ -57,7 +57,8 @@ z.config(z.locales.pl());
  *   drzwi (`hinge`, `swing`) — E13-01a, ADR-039;
  * - 14 — meble w kondygnacjach domu (`floors[].furniture`, obowiązkowa tablica, układ lokalny
  *   domu, id we wspólnej przestrzeni nazw domu) i styl wnętrza domu (`interiorStyle`,
- *   opcjonalny) — E15-01a, ADR-040.
+ *   opcjonalny) — E15-01a, ADR-040; operacje `setFurniture`, `removeFurniture`,
+ *   `setInteriorStyle` — E15-01b (ta sama wersja: etap 15 ma jedno podbicie schematu).
  */
 export const WERSJA_SCHEMATU = 14;
 
@@ -1074,8 +1075,8 @@ const OPERACJE_POJEDYNCZE = [
     index: z.int().nonnegative().max(MAKS_KONDYGNACJI).optional(),
   }),
   /**
-   * Usuwa kondygnację z zawartością: otwory, schody, nadpisania pomieszczeń i ściany działowe
-   * z tym `floor`; parteru nie usuwa (ADR-039).
+   * Usuwa kondygnację z zawartością: otwory, schody, nadpisania pomieszczeń, meble (ADR-040)
+   * i ściany działowe z tym `floor`; parteru nie usuwa (ADR-039).
    */
   z.strictObject({ type: z.literal('removeFloor'), objectId: IdSchemat, floorId: IdSchemat }),
   /** Kondygnacja ściany działowej albo null — reguła domyślna (ADR-039). */
@@ -1100,6 +1101,27 @@ const OPERACJE_POJEDYNCZE = [
     room: PomieszczenieSchemat,
   }),
   z.strictObject({ type: z.literal('removeRoom'), objectId: IdSchemat, roomId: IdSchemat }),
+  /**
+   * Mebel (ADR-040): dodaje albo zastępuje po `id` — także przeniesienie na inną kondygnację
+   * (przesunięcie, obrót, kolor, odbicie: jedna operacja na upuszczenie). Od schematu 14.
+   */
+  z.strictObject({
+    type: z.literal('setFurniture'),
+    objectId: IdSchemat,
+    floorId: IdSchemat,
+    furniture: MebelSchemat,
+  }),
+  z.strictObject({
+    type: z.literal('removeFurniture'),
+    objectId: IdSchemat,
+    furnitureId: IdSchemat,
+  }),
+  /** Styl wnętrza domu (ADR-040); null — bez stylu. Od schematu 14. */
+  z.strictObject({
+    type: z.literal('setInteriorStyle'),
+    objectId: IdSchemat,
+    style: IdSchemat.nullable(),
+  }),
   z.strictObject({ type: z.literal('addDimension'), dimension: WymiarRecznySchemat }),
   z.strictObject({ type: z.literal('removeDimension'), id: IdSchemat }),
   ObiektIdSchemat.extend({

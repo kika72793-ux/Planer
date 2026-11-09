@@ -31,3 +31,12 @@ schematu): jedno źródło dla 2D, 3D i kolizji.
 granica w mm względem pierwszego narożnika, CCW, bez duplikatów i punktów współliniowych
 (< `TOLERANCJA_WSPOLLINIOWOSCI` = 10 mm), `origin2180` = [wschód, północ] w mm, `north` z
 zbieżności południków. Otwory — pominięte z ostrzeżeniem; kilka części — błąd.
+
+## Meble (E15-01, ADR-040)
+
+`meble.ts`: geometria mebla w układzie lokalnym domu — `obrysMebla` (rzut `size` obrócony o `rot`
+wokół `pos`; `mirror` nie zmienia obrysu), `punktMebla` (punkt bryły z odbiciem), `srodekMebla`,
+`obrysMeblaNaDzialce`, `obrocWokolSrodka` (nowe `pos` w mm całkowitych; ciągi obrotów o 90°/180°
+wracają dokładnie, inne kąty — dryf ≤ 0,71 mm na krok), `noweIdMebla` / `idElementowDomu` (wspólna
+przestrzeń nazw domu). Operacje: `setFurniture` (dodaje / zastępuje / przenosi, limit 150 na
+kondygnację), `removeFurniture`, `setInteriorStyle`; `removeFloor` usuwa meble razem z kondygnacją.

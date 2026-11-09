@@ -58,9 +58,30 @@ describe('panel kondygnacji — logika (E13-01d)', () => {
     expect(noweIdKondygnacji(zajete as Obiekt[], dom, 'upper')).toBe(`${dom.id}-pietro-2`);
   });
 
-  it('skutki usunięcia liczą otwory, ściany działowe, schody i pomieszczenia', () => {
+  it('skutki usunięcia liczą otwory, ściany działowe, schody, pomieszczenia i meble', () => {
     const s = skutkiUsunieciaKondygnacji(obiekty, dom, dom.floors[0]?.id ?? '');
-    expect(pozycjeUsuniecia(s)).toHaveLength(4);
+    expect(pozycjeUsuniecia(s)).toHaveLength(5);
     expect(s.sciany).toBe(0);
+    expect(s.meble).toBe(0);
+    const zMeblem = {
+      ...dom,
+      floors: dom.floors.map((f, i) =>
+        i === 0
+          ? {
+              ...f,
+              furniture: [
+                {
+                  id: 'mebel-1',
+                  catalogId: 'sofa',
+                  pos: [1000, 1000],
+                  rot: 0,
+                  size: [2000, 900, 850],
+                },
+              ],
+            }
+          : f,
+      ),
+    } as typeof dom;
+    expect(skutkiUsunieciaKondygnacji(obiekty, zMeblem, dom.floors[0]?.id ?? '').meble).toBe(1);
   });
 });

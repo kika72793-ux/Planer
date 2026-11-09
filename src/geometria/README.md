@@ -15,6 +15,9 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   `ukladLokalny.ts` — działka ↔ układ lokalny obiektu z zaokrągleniem do mm;
   `liniaWewnetrzna` (w `wielokat.ts`) — obrys odsunięty do wnętrza o grubość ścian.
 - `kierunki.ts`, `strefy.ts` — kierunki świata i bufory stref.
+- `wypukle.ts` — wielokąty wypukłe (ADR-040, kolizje mebli): `kolizjaWypuklych` (SAT; styk
+  krawędzią lub wierzchołkiem = brak kolizji, tolerancja 1e-6 mm) z polem części wspólnej
+  (`czescWspolnaWypuklych`, Sutherland–Hodgman) i `punktWewnetrzny` wielokąta prostego.
 - `kolizje.ts` — ruch koła wśród przeszkód (ADR-024, spacer E3-04): `Przeszkoda`
   (wielokąt prosty | koło | odcinek, mm), `indeksPrzeszkod` (obwiednie + siatka komórek
   2000 mm), `przeszkodyWPoblizu`, `odlegloscOdPrzeszkody` (0 we wnętrzu i na brzegu —

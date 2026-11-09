@@ -96,6 +96,7 @@ export interface SkutkiUsuniecia {
   sciany: number;
   schody: number;
   pomieszczenia: number;
+  meble: number;
 }
 
 export function skutkiUsunieciaKondygnacji(
@@ -112,6 +113,7 @@ export function skutkiUsunieciaKondygnacji(
     sciany: obiekty.filter((o) => o.type === 'partition' && o.floor === floorId).length,
     schody: (f?.stairs.length ?? 0) + (nizej?.stairs.length ?? 0),
     pomieszczenia: f?.rooms.length ?? 0,
+    meble: f?.furniture.length ?? 0,
   };
 }
 
@@ -122,5 +124,6 @@ export function pozycjeUsuniecia(s: SkutkiUsuniecia): string[] {
     `Ściany działowe: ${s.sciany}`,
     `Schody: ${s.schody}`,
     `Pomieszczenia: ${s.pomieszczenia}`,
+    `Meble: ${s.meble}`,
   ];
 }
