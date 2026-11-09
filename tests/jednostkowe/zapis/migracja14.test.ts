@@ -20,6 +20,13 @@ const z13na14 = (dane: Record<string, unknown>) => {
   return m(dane);
 };
 
+/** 14 → 15 (ADR-041, tylko numer) — do walidacji aktualnym schematem. */
+const naV15 = (dane: Record<string, unknown>) => {
+  const m = MIGRACJE[14];
+  if (!m) throw new Error('brak migracji 14');
+  return m(dane);
+};
+
 const kondygnacja = (id: string, kind: string, nad: Record<string, unknown> = {}) => ({
   id,
   name: id,
@@ -74,7 +81,8 @@ describe('migracja 13 → 14 (E15-01a, ADR-040): meble', () => {
     expect(stary.schemaVersion).toBe(13);
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([13]);
+    // Oczekiwany podbity do v15 (ADR-041: tylko numer).
+    expect(w.wartosc.zastosowane).toEqual([13, 14]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v13-kondygnacje.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -118,7 +126,7 @@ describe('migracja 13 → 14 (E15-01a, ADR-040): meble', () => {
     expect((wynik.objects as Record<string, unknown>[]).some((o) => 'interiorStyle' in o)).toBe(
       false,
     );
-    const p = ProjektSchemat.safeParse(wynik);
+    const p = ProjektSchemat.safeParse(naV15(wynik));
     expect(p.success ? [] : opiszBledy(p.error)).toEqual([]);
   });
 
@@ -230,7 +238,7 @@ describe('migracja 13 → 14 (E15-01a, ADR-040): meble', () => {
           : o,
       ),
     };
-    expect(z13na14(stare)).toEqual(demo);
+    expect(naV15(z13na14(stare))).toEqual(demo);
   });
 
   it('plik wersji 14 dla aplikacji znającej schemat 13 — „nowsza-wersja”', () => {
@@ -371,7 +379,7 @@ describe('własność: dowolny poprawny projekt v13 → poprawny v14 (E15-01a)',
       fc.property(projektLosowy, (stary) => {
         const w = migruj(stary);
         if (!w.ok) throw new Error(w.blad.komunikat);
-        expect(w.wartosc.zastosowane).toEqual([13]);
+        expect(w.wartosc.zastosowane).toEqual([13, 14]);
         const p = ProjektSchemat.safeParse(w.wartosc.dane);
         expect(p.success ? [] : opiszBledy(p.error)).toEqual([]);
         // Po usunięciu `furniture` (i numeru) zostaje dokładnie plik v13.

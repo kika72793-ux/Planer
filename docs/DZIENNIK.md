@@ -20,6 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
+| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                                                       |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2317,3 +2318,22 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
 Zrobione: E15-01a–f, E15-02a–e, E15-03a–b, E15-06, E15-04 (akceptacja + recenzja). Otwarte 🟡: **E15-05**
 (spacer po schodach — decyzja właściciela), modele CC0 (domeny), weryfikacja źródeł ergonomii (Neufert),
 ≥ 30 kl./s na urządzeniu. **Etap 15 zamknięty**; następny wg PLAN-V2: **etap 16 (plan budowy A–Z)**.
+
+## 2026-11-09 — Etap 16: ADR-041, E16-00, E16-01a, E16-01c
+
+- **ADR-041** (architekt): proces budowy jako dane, stan budowy w projekcie (`construction?`), zdjęcia
+  notatnika w IndexedDB (w pliku tylko id), model 3D w czasie jako dane, Gantt SVG + lista, przypomnienia
+  tylko w aplikacji. Decyzje tymczasowe prowadzącego (do potwierdzenia): „Notatnik budowy”, dni
+  kalendarzowe, kontakty wykonawców w pliku z ostrzeżeniem, eksport zdjęć w etapie 10.
+  Warunki wstępne (prowadzący): warstwa `budowa` w ESLint (czysta), test warstw, progi pokrycia.
+- **E16-00:** JS startowy 488 096 → 484 958 B: logika wyszukiwania działki leniwa (`SzukanieDzialki.tsx`,
+  formularz zostaje w starcie — Tab/fokus bez zmian), fabryki paneli w `PanelObiektu`, wtyczka Zod wycina
+  też angielskie komunikaty (polski ustawiany zawsze; brak konfiguracji → ogólny „Invalid input”, bez błędu).
+- **E16-01a:** schemat 15 (`construction`: kroki, wykonawcy ≤ 50, wpisy ≤ 1000, ≤ 12 id zdjęć na wpis),
+  migracja `z14na15` (tylko numer), wzorzec `stary-format-v14-meble`. **Świadoma zmiana testów:** 47 wzorców
+  podbite tylko o `schemaVersion` 15; mechanicznie 14 → 15 w 3 specach e2e i testach scena3d/wnetrza.
+- **E16-01c:** `dane/budowa/proces.json` (15 etapów, 90 kroków, czasy min/max w dniach kalendarzowych,
+  `zweryfikowane: false`, terminy jako odwołania `termin-*` do `PB-procedury`), `src/budowa/` (`proces.ts`,
+  `graf.ts`: kolejność, cykle, `coBlokuje`, `planujOdDaty`; `daty.ts` bez `Date`). Pokrycie 100%. Do
+  potwierdzenia w 02a: zależność od kroku wyłączonego procedurą = spełniona.
+- Pełne: weryfikuj zielone, e2e 749 zielonych, 0 niestabilnych.

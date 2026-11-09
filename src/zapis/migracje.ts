@@ -489,6 +489,14 @@ function z13na14(dane: Dane): Dane {
   };
 }
 
+/**
+ * Wersja 14 → 15 (ADR-041): opcjonalny stan budowy `construction` (brak = brak planu). Plik
+ * wersji 14 jest poprawnym plikiem wersji 15 — zmienia się tylko numer, historia bez zmian.
+ */
+function z14na15(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 15 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -504,6 +512,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   11: z11na12,
   12: z12na13,
   13: z13na14,
+  14: z14na15,
 };
 
 export interface WynikMigracji {

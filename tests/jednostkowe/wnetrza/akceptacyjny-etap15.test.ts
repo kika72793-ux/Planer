@@ -82,8 +82,8 @@ const bezMebli = (): Projekt => {
 };
 
 describe('wzorzec wnetrze-kuchnia-lazienka — dane', () => {
-  it('schemat 14, styl skandynawski, 20 mebli na parterze i 3 na piętrze; pozycje z katalogu, size = migawka', () => {
-    expect(projekt.schemaVersion).toBe(14);
+  it('schemat 15, styl skandynawski, 20 mebli na parterze i 3 na piętrze; pozycje z katalogu, size = migawka', () => {
+    expect(projekt.schemaVersion).toBe(15);
     expect(dom.interiorStyle).toBe('skandynawski');
     expect(dom.floors.map((f) => f.furniture.length)).toEqual([
       o.liczbaMebli['dom-1-parter'],

@@ -499,8 +499,8 @@ describe('schemat 8 — zieleń (E3-03, ADR-023)', () => {
     height: 1500,
   };
 
-  it('wersja schematu 14 (ADR-040)', () => {
-    expect(WERSJA_SCHEMATU).toBe(14);
+  it('wersja schematu 15 (ADR-041)', () => {
+    expect(WERSJA_SCHEMATU).toBe(15);
   });
 
   it('projekt z drzewem i krzewem jest poprawny; addObject z drzewem w historii też', () => {

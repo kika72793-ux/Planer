@@ -141,6 +141,17 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
 - Przy tej zmianie wszystkie bieżące wzorce v13 i pełne `.oczekiwane.json` podbite do 14
   (tylko `schemaVersion` i `furniture: []` w kondygnacjach domów, także w historii).
 
+## Plan budowy — schemat 15 (E16-01a, ADR-041)
+
+- `stary-format-v14-meble` — projekt v14: dom z parterem i piętrem jak `stary-format-v13-kondygnacje`,
+  trzy meble (kolor, odbicie, obrót 90°/270°), styl wnętrza `skandynawski`, procedura `permit`,
+  lista kontrolna `projekt`; historia jak w v13 plus `setFurniture`, `batch` (`setFurniture` ×2,
+  `setInteriorStyle`), `setProcedure`, `setChecklistStep` — odtwarza projekt. `.oczekiwane.json`
+  przeliczony ręcznie według ADR-041: migracja zmienia tylko `schemaVersion` na 15 (bez
+  `construction`, historia bez zmian). Wyniki reguł jak w `stary-format-v13-kondygnacje`.
+- Przy tej zmianie wszystkie bieżące wzorce v14 i pełne `.oczekiwane.json` podbite do 15
+  (tylko `schemaVersion`).
+
 ## Wyniki reguł i raport zmian (E4-10)
 
 Prawdziwe zestawy (`reguly/WT-2024.json`, `reguly/PB-procedury.json`) są puste (brak tekstów

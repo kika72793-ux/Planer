@@ -58,9 +58,11 @@ z.config(z.locales.pl());
  * - 14 — meble w kondygnacjach domu (`floors[].furniture`, obowiązkowa tablica, układ lokalny
  *   domu, id we wspólnej przestrzeni nazw domu) i styl wnętrza domu (`interiorStyle`,
  *   opcjonalny) — E15-01a, ADR-040; operacje `setFurniture`, `removeFurniture`,
- *   `setInteriorStyle` — E15-01b (ta sama wersja: etap 15 ma jedno podbicie schematu).
+ *   `setInteriorStyle` — E15-01b (ta sama wersja: etap 15 ma jedno podbicie schematu);
+ * - 15 — stan budowy (`construction`, opcjonalny: kroki procesu z datami i statusem, wykonawcy,
+ *   wpisy notatnika budowy z id zdjęć — zdjęcia poza plikiem) — E16-01a, ADR-041.
  */
-export const WERSJA_SCHEMATU = 14;
+export const WERSJA_SCHEMATU = 15;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -1167,6 +1169,123 @@ export const WpisHistoriiSchemat = z.strictObject({
   time: z.iso.datetime(),
 });
 
+/** Najwięcej wykonawców i wpisów notatnika budowy (ADR-041). */
+export const MAKS_WYKONAWCOW = 50;
+export const MAKS_WPISOW_NOTATNIKA = 1000;
+/** Najwięcej zdjęć jednego wpisu notatnika (ADR-041). */
+export const MAKS_ZDJEC_WPISU = 12;
+
+/** Dzień kalendarzowy `RRRR-MM-DD` bez czasu i strefy — dzień lokalny użytkownika (ADR-041). */
+const DzienSchemat = z.iso.date();
+/** Id zdjęcia w magazynie przeglądarki (losowe, globalnie unikalne; zdjęcia nie są w pliku). */
+export const IdZdjeciaSchemat = z.string().regex(/^zdj-[a-z0-9]{12,32}$/, 'Identyfikator zdjęcia');
+const TekstSchemat = (maks: number) => z.string().max(maks).regex(/\S/, 'Tekst nie może być pusty');
+
+/** `do` nie wcześniej niż `od` (daty ISO porównywalne jak tekst). */
+function walidujZakres(
+  od: string | undefined,
+  doDnia: string | undefined,
+  pole: string,
+  ctx: z.RefinementCtx,
+) {
+  if (od !== undefined && doDnia !== undefined && doDnia < od) {
+    ctx.addIssue({ code: 'custom', message: 'Koniec przed początkiem', path: [pole] });
+  }
+}
+
+/**
+ * Stan kroku procesu budowy (ADR-041): status, daty planu i faktyczne, wykonawca, notatki,
+ * zebrane dokumenty (id z procesu, bez powtórzeń) i dzień przypomnienia. Istnienia kroku
+ * i dokumentów w procesie schemat nie sprawdza (dane procesu mogą się zmienić).
+ */
+export const KrokBudowySchemat = z
+  .strictObject({
+    status: z.enum(['todo', 'doing', 'done', 'skipped']),
+    planStart: DzienSchemat.optional(),
+    planEnd: DzienSchemat.optional(),
+    start: DzienSchemat.optional(),
+    end: DzienSchemat.optional(),
+    contractorId: IdSchemat.optional(),
+    notes: z.string().max(1000).optional(),
+    documents: z.array(IdSchemat).max(100).optional(),
+    remindOn: DzienSchemat.optional(),
+  })
+  .superRefine((k, ctx) => {
+    walidujZakres(k.planStart, k.planEnd, 'planEnd', ctx);
+    walidujZakres(k.start, k.end, 'end', ctx);
+    if (k.documents && new Set(k.documents).size !== k.documents.length) {
+      ctx.addIssue({ code: 'custom', message: 'Powtórzony dokument', path: ['documents'] });
+    }
+  });
+
+/** Wykonawca (ADR-041): nazwa, branża i kontakt (dane osobowe — ostrzeżenie przy eksporcie). */
+export const WykonawcaSchemat = z.strictObject({
+  id: IdSchemat,
+  name: TekstSchemat(120),
+  trade: IdSchemat.optional(),
+  contact: z.string().max(200).optional(),
+});
+
+/** Wpis notatnika budowy (ADR-041): dzień, etap i krok procesu, rodzaj, tekst i id zdjęć. */
+export const WpisNotatnikaSchemat = z
+  .strictObject({
+    id: IdSchemat,
+    date: DzienSchemat,
+    stageId: IdSchemat,
+    stepId: IdSchemat.optional(),
+    kind: z.enum(['note', 'decision', 'problem', 'acceptance']),
+    text: TekstSchemat(2000),
+    photos: z.array(IdZdjeciaSchemat).max(MAKS_ZDJEC_WPISU),
+  })
+  .superRefine((w, ctx) => {
+    if (new Set(w.photos).size !== w.photos.length) {
+      ctx.addIssue({ code: 'custom', message: 'Powtórzone zdjęcie', path: ['photos'] });
+    }
+  });
+
+/** Powtórzone id na liście → błąd w ścieżce `[pole, i, 'id']`. */
+function walidujUnikalne(lista: readonly { id: string }[], pole: string, ctx: z.RefinementCtx) {
+  const id = new Set<string>();
+  lista.forEach((x, i) => {
+    if (id.has(x.id)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Powtórzony identyfikator „${x.id}”`,
+        path: [pole, i, 'id'],
+      });
+    }
+    id.add(x.id);
+  });
+  return id;
+}
+
+/**
+ * Stan budowy w projekcie (ADR-041, od schematu 15): proces (szablon w `dane/budowa`),
+ * planowany początek, kroki (klucz — id kroku procesu; brak — nietknięty), wykonawcy i wpisy
+ * notatnika. Kroki wskazują tylko istniejących wykonawców.
+ */
+export const BudowaSchemat = z
+  .strictObject({
+    processId: IdSchemat,
+    start: DzienSchemat.optional(),
+    steps: z.record(IdSchemat, KrokBudowySchemat),
+    contractors: z.array(WykonawcaSchemat).max(MAKS_WYKONAWCOW),
+    journal: z.array(WpisNotatnikaSchemat).max(MAKS_WPISOW_NOTATNIKA),
+  })
+  .superRefine((b, ctx) => {
+    const wykonawcy = walidujUnikalne(b.contractors, 'contractors', ctx);
+    walidujUnikalne(b.journal, 'journal', ctx);
+    for (const [krok, k] of Object.entries(b.steps)) {
+      if (k.contractorId !== undefined && !wykonawcy.has(k.contractorId)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Nie ma wykonawcy „${k.contractorId}”`,
+          path: ['steps', krok, 'contractorId'],
+        });
+      }
+    }
+  });
+
 export const ProjektSchemat = z
   .strictObject({
     schemaVersion: z.literal(WERSJA_SCHEMATU),
@@ -1179,6 +1298,8 @@ export const ProjektSchemat = z
     procedures: z.record(IdSchemat, ProceduraSchemat).optional(),
     /** Identyfikatory zrobionych kroków listy kontrolnej, bez powtórzeń (od schematu 11). */
     checklist: z.array(IdSchemat).optional(),
+    /** Stan budowy (ADR-041, od schematu 15); brak — bez planu budowy. */
+    construction: BudowaSchemat.optional(),
   })
   .superRefine((projekt, ctx) => {
     const id = new Set<string>();
@@ -1267,6 +1388,10 @@ export type Kondygnacja = z.infer<typeof KondygnacjaSchemat>;
 export type Schody = z.infer<typeof SchodySchemat>;
 export type Pomieszczenie = z.infer<typeof PomieszczenieSchemat>;
 export type Mebel = z.infer<typeof MebelSchemat>;
+export type Budowa = z.infer<typeof BudowaSchemat>;
+export type KrokBudowy = z.infer<typeof KrokBudowySchemat>;
+export type Wykonawca = z.infer<typeof WykonawcaSchemat>;
+export type WpisNotatnika = z.infer<typeof WpisNotatnikaSchemat>;
 export type Wykonczenie = z.infer<typeof WykonczenieSchemat>;
 export type ProceduraProjektu = z.infer<typeof ProceduraSchemat>;
 
