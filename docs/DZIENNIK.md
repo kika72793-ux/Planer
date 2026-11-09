@@ -2280,3 +2280,6 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
 - Testy: wzorzec `meble-kolizje` — symbole = meble (16 / 2), szafka 600 mm = 6 mm w 1:100 ±0,5 pt (na opisie
   rysunku — ta sama ścieżka do PDF co w E13-02d), opcja wyłączona → brak; e2e opcji i pobrania.
 - Pełne e2e: 739 zielonych, 0 niestabilnych.
+- Poprawka E4-02 (test właściwości, ziarno 64585446): granica z importu ULDK normalizowana do +0 także po
+  odejmowaniu początku układu; **świadoma zmiana testu:** wartość oczekiwana w własności „przesunięcie
+  origin” też normalizowana (generator daje −0). 20 000 prób zielonych.

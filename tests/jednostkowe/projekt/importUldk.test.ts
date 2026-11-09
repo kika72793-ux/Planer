@@ -221,7 +221,10 @@ describe('importujGraniceUldk — własności', () => {
         const [x0, y0] = w[0] as Punkt;
         const ccw = poleZeZnakiem(w) > 0 ? w : [w[0] as Punkt, ...w.slice(1).reverse()];
         if (wyrazne) {
-          expect(a.wartosc.operacja.boundary).toEqual(ccw.map(([x, y]) => [x - x0, y - y0]));
+          // `+ 0`: generator potrafi dać −0, a dane projektu są bez −0 (import normalizuje).
+          expect(a.wartosc.operacja.boundary).toEqual(
+            ccw.map(([x, y]) => [x - x0 + 0, y - y0 + 0]),
+          );
         }
         expect(b.wartosc.operacja.boundary).toEqual(a.wartosc.operacja.boundary);
         expect(c.wartosc.operacja.boundary).toEqual(a.wartosc.operacja.boundary);

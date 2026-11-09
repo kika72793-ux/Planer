@@ -222,7 +222,8 @@ export function importujGraniceUldk(
 
   const zachowane = uproscPierscien(wzgledne, start, tol).map((i) => wzgledne[i] as Punkt);
   const [ox, oy] = zachowane[0] as Punkt;
-  const boundary = zachowane.map(([x, y]): [Mm, Mm] => [x - ox, y - oy]);
+  // `+ 0`: odejmowanie może dać −0 (np. 0 − 0 po odbiciu obiegu) — dane projektu bez −0.
+  const boundary = zachowane.map(([x, y]): [Mm, Mm] => [x - ox + 0, y - oy + 0]);
   if (boundary.some((p) => p.some((w) => Math.abs(w) > MAKS_WSPOLRZEDNA))) return zaDuza;
   if (boundary.length < 3 || !czyProsty(boundary)) {
     return porazka('Granica działki przecina się sama ze sobą albo ma zerowe pole');
