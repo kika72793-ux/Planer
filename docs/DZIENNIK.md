@@ -2232,3 +2232,13 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
 - weryfikuj 2809 zielonych. **E2e czerwone:** `roslinnosc.spec.ts:295` (telefon, 2/2 także bez obciążenia) —
   przejście jakości 4 → 0 w spacerze nie daje klatki przez > 5 s; podejrzenie: synchroniczne generowanie
   tekstur (16 warstw po E15-01c) + rekompilacja. Poprawka w toku (grafik-3d); limity testu bez zmian.
+
+## 2026-11-09 — Stabilizacja e2e: roślinność w osobnym projekcie
+
+- `roslinnosc.spec.ts:295` (telefon) padał w pełnym przebiegu 2/2, a w izolacji przechodził 90/90 — przełączanie
+  poziomów jakości (przebudowa shaderów na SwiftShader) nie dawało klatki w 5 s przy równoległych ciężkich
+  testach 3D. Projekty `desktop-roslinnosc` → `telefon-roslinnosc` po łańcuchu wydajności (po jednym pliku
+  na projekt — dwa pliki w jednym projekcie biegły równolegle i zaniżały próbki `wydajnosc:784`). Asercje i
+  limity bez zmian. Pełne e2e: 720 zielonych, 1 niestabilny `scena3d-zielen:181` (telefon; znany — obserwować).
+- Testy czasu w testach jednostkowych (np. „50 ścian działowych < 50 ms”) blokowały push przy obciążeniu
+  maszyny — zasada: push i pełne przebiegi tylko przy spokojnej maszynie (bez równoległych agentów).

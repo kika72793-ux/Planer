@@ -14,11 +14,20 @@ export default defineConfig({
     // Chromium wycofuje automatyczny programowy WebGL — scena 3D w testach jawnie przez SwiftShader.
     launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
-  // Pomiary wydajności (`wydajnosc.spec.ts`) liczą klatki w stałym czasie — biegną po wszystkich
-  // innych testach, jeden naraz, żeby równoległe ciężkie testy na SwiftShader nie zaniżały próbek.
+  // Pomiary wydajności (`wydajnosc.spec.ts`) liczą klatki w stałym czasie, a `roslinnosc.spec.ts`
+  // przełącza poziomy jakości (przebudowa shaderów na SwiftShader) — biegną po wszystkich innych
+  // testach, jeden naraz, żeby równoległe ciężkie testy nie zaniżały próbek ani nie opóźniały klatek.
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /wydajnosc\.spec\.ts/ },
-    { name: 'telefon', use: { ...devices['Pixel 7'] }, testIgnore: /wydajnosc\.spec\.ts/ },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: /(wydajnosc|roslinnosc)\.spec\.ts/,
+    },
+    {
+      name: 'telefon',
+      use: { ...devices['Pixel 7'] },
+      testIgnore: /(wydajnosc|roslinnosc)\.spec\.ts/,
+    },
     {
       name: 'desktop-wydajnosc',
       use: { ...devices['Desktop Chrome'] },
@@ -32,6 +41,21 @@ export default defineConfig({
       testMatch: /wydajnosc\.spec\.ts/,
       fullyParallel: false,
       dependencies: ['desktop-wydajnosc'],
+    },
+    // Po jednym pliku na projekt i łańcuch zależności: w danej chwili biegnie jeden z tych plików.
+    {
+      name: 'desktop-roslinnosc',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /roslinnosc\.spec\.ts/,
+      fullyParallel: false,
+      dependencies: ['telefon-wydajnosc'],
+    },
+    {
+      name: 'telefon-roslinnosc',
+      use: { ...devices['Pixel 7'] },
+      testMatch: /roslinnosc\.spec\.ts/,
+      fullyParallel: false,
+      dependencies: ['desktop-roslinnosc'],
     },
   ],
   webServer: {
