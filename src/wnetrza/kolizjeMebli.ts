@@ -136,6 +136,51 @@ function wpis(m: Mebel, katalog: KatalogMebli): Wpis {
   };
 }
 
+/** Przycięcie wielokąta wypukłego do prostokąta osiowego [u0,u1] × [v0,v1] (Sutherland–Hodgman). */
+function przytnijDoProstokata(
+  w: readonly Punkt[],
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+): Punkt[] {
+  let poly: Punkt[] = [...w];
+  // Cztery półpłaszczyzny: oś (0 = u, 1 = v), granica, znak (+1: zostaje ≥ granicy, −1: ≤).
+  const ciecia: [0 | 1, number, 1 | -1][] = [
+    [0, u0, 1],
+    [0, u1, -1],
+    [1, v0, 1],
+    [1, v1, -1],
+  ];
+  for (const [os, gr, znak] of ciecia) {
+    const wejscie = poly;
+    poly = [];
+    for (let k = 0; k < wejscie.length; k++) {
+      const a = wejscie[k] as Punkt;
+      const b = wejscie[(k + 1) % wejscie.length] as Punkt;
+      const da = (a[os] - gr) * znak;
+      const db = (b[os] - gr) * znak;
+      if (da >= 0) poly.push(a);
+      if (da >= 0 !== db >= 0) {
+        const s = da / (da - db);
+        poly.push([a[0] + s * (b[0] - a[0]), a[1] + s * (b[1] - a[1])]);
+      }
+    }
+  }
+  return poly.length >= 3 ? poly : [];
+}
+
+/** Pole wielokąta (wzór Gaussa), mm². */
+function poleLok(w: readonly Punkt[]): number {
+  let s = 0;
+  for (let k = 0; k < w.length; k++) {
+    const a = w[k] as Punkt;
+    const b = w[(k + 1) % w.length] as Punkt;
+    s += a[0] * b[1] - b[0] * a[1];
+  }
+  return Math.abs(s) / 2;
+}
+
 /** Nachodzenie wielokąta wypukłego `a` na dowolny wielokąt `b` (mm²), przez różnicę. */
 function nachodzenie(a: Wielokat, b: Wielokat): number {
   return pole(a) - poleObszaru(roznicaWielokatow(a, [b]));
@@ -181,7 +226,6 @@ function otworyKondygnacji(dom: Dom, floorId: string): OtworKondygnacji[] {
     const a = obrys[s.side] as Punkt;
     const b = obrys[(s.side + 1) % obrys.length] as Punkt;
     const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (dl === 0) continue;
     const u: Punkt = [(b[0] - a[0]) / dl, (b[1] - a[1]) / dl];
     const n: Punkt = [-u[1], u[0]];
     const na = (t: number): Punkt => dodajZ(dodajZ(a, razy(u, t)), razy(n, dom.wallThickness));
@@ -193,7 +237,7 @@ function otworyKondygnacji(dom: Dom, floorId: string): OtworKondygnacji[] {
         od: na(o.at),
         do: na(o.at + o.width),
         doWnetrza: n,
-        sill: o.sill ?? DOMYSLNY_OTWOR[o.kind].sill ?? 0,
+        sill: o.sill ?? (DOMYSLNY_OTWOR[o.kind].sill as number),
         hinge: o.hinge,
         swing: o.swing,
       });
@@ -239,15 +283,18 @@ function scianyKondygnacji(obiekty: readonly Obiekt[], floorId: string): Sciana[
   );
 }
 
+/** Element kondygnacji z obwiednią — przyspiesza odrzucanie odległych par. */
 interface Zrodlo {
   id: string;
   wielokat: Wielokat;
-}
-
-/** Źródło z obwiednią — przyspiesza odrzucanie odległych par. */
-interface ZrodloZBox extends Zrodlo {
   box: Box;
 }
+
+const zrodlo = (id: string, wielokat: Wielokat): Zrodlo => ({
+  id,
+  wielokat,
+  box: boxWielokata(wielokat),
+});
 
 function obliczOstrzezenia(
   projekt: Projekt,
@@ -263,28 +310,25 @@ function obliczOstrzezenia(
   const wpisy = kondygnacja.furniture.map((m) => wpis(m, katalog));
   const wnetrze = liniaWewnetrzna(obrysLokalny(dom), dom.wallThickness);
   // Wnętrze będące prostokątem osiowym (typowy dom): wystarczy porównać obwiednie.
-  const boxWnetrza = wnetrze ? boxWielokata(wnetrze) : undefined;
+  const boxWnetrza: Box = wnetrze ? boxWielokata(wnetrze) : [0, 0, 0, 0];
   const wnetrzeProstokatne =
-    wnetrze && boxWnetrza
-      ? pole(wnetrze) === (boxWnetrza[2] - boxWnetrza[0]) * (boxWnetrza[3] - boxWnetrza[1])
-      : false;
+    wnetrze !== null &&
+    pole(wnetrze) === (boxWnetrza[2] - boxWnetrza[0]) * (boxWnetrza[3] - boxWnetrza[1]);
   const wWnetrzu = (w: Wielokat): boolean => {
-    if (!wnetrze || !boxWnetrza) return true;
-    if (wnetrzeProstokatne) {
-      const b = boxWielokata(w);
-      return (
-        b[0] >= boxWnetrza[0] &&
-        b[1] >= boxWnetrza[1] &&
-        b[2] <= boxWnetrza[2] &&
-        b[3] <= boxWnetrza[3]
-      );
-    }
-    return czyWielokatWWielokacie(w, wnetrze);
+    if (!wnetrze) return true;
+    if (!wnetrzeProstokatne) return czyWielokatWWielokacie(w, wnetrze);
+    const b = boxWielokata(w);
+    return (
+      b[0] >= boxWnetrza[0] &&
+      b[1] >= boxWnetrza[1] &&
+      b[2] <= boxWnetrza[2] &&
+      b[3] <= boxWnetrza[3]
+    );
   };
   const pomieszczenia = pomieszczeniaKondygnacji(projekt, dom.id, floorId);
   /** Część wielokąta wypukłego poza wnętrzem: pola obszarów (wnętrze prostokątne — przycinanie, inaczej Clipper). */
   const poZaWnetrzem = (w: Wielokat): Wielokat[] => {
-    if (!wnetrze || !boxWnetrza) return [];
+    if (!wnetrze) return [];
     if (!wnetrzeProstokatne)
       return roznicaWielokatow(w, [wnetrze]).map(([zewn]) => zewn as Wielokat);
     const [x0, y0, x1, y1] = boxWnetrza;
@@ -322,49 +366,36 @@ function obliczOstrzezenia(
     (wynik.get(w.m.id) as OstrzezenieMebla[]).push({ mebelId: w.m.id, ...o });
 
   // Elementy kondygnacji.
-  const dzialowe: ZrodloZBox[] = sciany.flatMap((s) =>
+  const dzialowe: Zrodlo[] = sciany.flatMap((s) =>
     pasyLamanej(
       s.points.map((q) => naUkladLokalny(q, dom.pos, dom.rot)),
       s.thickness,
-    ).map((wielokat) => ({ id: s.id, wielokat, box: boxWielokata(wielokat) })),
+    ).map((wielokat) => zrodlo(s.id, wielokat)),
   );
   const otwory = otworyKondygnacji(dom, floorId);
   const idDrzwiDzialowych = sciany.flatMap((s) => s.doors.map((d) => d.id));
   const polaDrzwi: Zrodlo[] = [
-    ...otwory
-      .filter((o) => o.rodzaj === 'drzwi')
-      .map((o) => ({ id: o.id, wielokat: poleDrzwi(o) })),
+    ...otwory.filter((o) => o.rodzaj === 'drzwi').map((o) => zrodlo(o.id, poleDrzwi(o))),
     ...drzwiDzialowe(projekt.objects, dom, floorId).flatMap((d, k) => {
       const dl = Math.hypot(d.do[0] - d.od[0], d.do[1] - d.od[1]);
-      const id = idDrzwiDzialowych[k] ?? '';
-      if (dl === 0) return [];
+      const id = idDrzwiDzialowych[k] as string;
       const u: Punkt = [(d.do[0] - d.od[0]) / dl, (d.do[1] - d.od[1]) / dl];
       const n: Punkt = [-u[1], u[0]];
       return [
-        {
-          id,
-          wielokat: [
-            dodajZ(d.od, razy(n, -PAS_DRZWI_MM)),
-            dodajZ(d.do, razy(n, -PAS_DRZWI_MM)),
-            dodajZ(d.do, razy(n, PAS_DRZWI_MM)),
-            dodajZ(d.od, razy(n, PAS_DRZWI_MM)),
-          ],
-        },
+        zrodlo(id, [
+          dodajZ(d.od, razy(n, -PAS_DRZWI_MM)),
+          dodajZ(d.do, razy(n, -PAS_DRZWI_MM)),
+          dodajZ(d.do, razy(n, PAS_DRZWI_MM)),
+          dodajZ(d.od, razy(n, PAS_DRZWI_MM)),
+        ]),
       ];
     }),
   ];
   const polaOkien: (Zrodlo & { sill: number })[] = otwory
     .filter((o) => o.rodzaj === 'okno')
-    .map((o) => ({
-      id: o.id,
-      wielokat: pas(o.od, o.do, o.doWnetrza, PAS_OKNA_MM),
-      sill: o.sill,
-    }));
+    .map((o) => ({ ...zrodlo(o.id, pas(o.od, o.do, o.doWnetrza, PAS_OKNA_MM)), sill: o.sill }));
   const rzutySchodow = (k: (typeof dom.floors)[number] | undefined): Zrodlo[] =>
-    (k?.stairs ?? []).map((s) => ({
-      id: s.id,
-      wielokat: geometriaSchodow(s, k ? k.height + k.slab : 0).otwor,
-    }));
+    k ? k.stairs.map((s) => zrodlo(s.id, geometriaSchodow(s, k.height + k.slab).otwor)) : [];
   const schodyTu = rzutySchodow(kondygnacja);
   const schodyPod = rzutySchodow(dom.floors[i - 1]);
 
@@ -377,6 +408,8 @@ function obliczOstrzezenia(
       strona: keyof typeof NAZWY_STRON;
       mm: number;
       prostokat: Wielokat;
+      /** Ten sam prostokąt w układzie mebla: [u0, v0, u1, v1]. */
+      lok: [number, number, number, number];
       odleglosc: (uv: Punkt) => number;
     }[] = [];
     const przod = odstepErgonomii(ergonomia, klucze.przod);
@@ -387,6 +420,7 @@ function obliczOstrzezenia(
         strona: 'przod',
         mm: przod,
         prostokat: prostokatMebla(w.m, 0, sy, sx, sy + przod),
+        lok: [0, sy, sx, sy + przod],
         odleglosc: ([, v]) => v - sy,
       });
     if (tyl)
@@ -394,6 +428,7 @@ function obliczOstrzezenia(
         strona: 'tyl',
         mm: tyl,
         prostokat: prostokatMebla(w.m, 0, -tyl, sx, 0),
+        lok: [0, -tyl, sx, 0],
         odleglosc: ([, v]) => -v,
       });
     if (boki) {
@@ -401,17 +436,20 @@ function obliczOstrzezenia(
         strona: 'boki',
         mm: boki,
         prostokat: prostokatMebla(w.m, -boki, 0, 0, sy),
+        lok: [-boki, 0, 0, sy],
         odleglosc: ([u]) => -u,
       });
       strefy.push({
         strona: 'boki',
         mm: boki,
         prostokat: prostokatMebla(w.m, sx, 0, sx + boki, sy),
+        lok: [sx, 0, sx + boki, sy],
         odleglosc: ([u]) => u - sx,
       });
     }
     let najgorsza:
       { brakuje: number; mm: number; strona: keyof typeof NAZWY_STRON; z?: string } | undefined;
+    const lokalne = new Map<object, Punkt[]>();
     for (const z of strefy) {
       const s = { ...z, box: boxWielokata(z.prostokat) };
       let wolne = s.mm;
@@ -428,20 +466,42 @@ function obliczOstrzezenia(
       const zasieg = (cz: Wielokat[], id: string | undefined) => {
         for (const c of cz) if (pole(c) > MIN_NACHODZENIE_MM2) sprawdz(c, id);
       };
+      const przytnij = (zrodlo: object, obrys: Wielokat) => {
+        let lok = lokalne.get(zrodlo);
+        if (!lok) {
+          lok = obrys.map((p) => doUkladuMebla(w.m, p));
+          lokalne.set(zrodlo, lok);
+        }
+        const c = przytnijDoProstokata(lok, ...s.lok);
+        return c.length > 0 && poleLok(c) > MIN_NACHODZENIE_MM2 ? c : undefined;
+      };
+      const sprawdzLok = (czesc: Punkt[], id: string) => {
+        for (const p of czesc) {
+          const odl = Math.max(0, s.odleglosc(p));
+          if (odl < wolne) {
+            wolne = odl;
+            kto = id;
+          }
+        }
+      };
       for (const inny of wpisy) {
+        if (wolne <= 0) break; // nic już nie poprawi wyniku
         if (inny === w || !inny.kolizje || !inny.przeszkoda || inny.z[0] >= WYSOKOSC_STREFY_MM)
           continue;
         if (!boxyNachodza(s.box, inny.box)) continue;
+        const wspolna = przytnij(inny, inny.obrys);
+        if (!wspolna) continue;
+        // Mebel nachodzący na właściciela to kolizja, nie przeszkoda w strefie.
         if (nachodzaSie(w, inny) && kolizjaWypuklych(w.obrys, inny.obrys).koliduje) continue;
-        const wspolna = czescWspolnaWypuklych(s.prostokat, inny.obrys);
-        zasieg(wspolna.length ? [wspolna] : [], inny.m.id);
+        sprawdzLok(wspolna, inny.m.id);
       }
       for (const d of dzialowe) {
+        if (wolne <= 0) break;
         if (!boxyNachodza(s.box, d.box)) continue;
-        const wspolna = czescWspolnaWypuklych(s.prostokat, d.wielokat);
-        zasieg(wspolna.length ? [wspolna] : [], d.id);
+        const wspolna = przytnij(d, d.wielokat);
+        if (wspolna) sprawdzLok(wspolna, d.id);
       }
-      if (wnetrze && !wWnetrzu(s.prostokat)) {
+      if (wolne > 0 && wnetrze && !wWnetrzu(s.prostokat)) {
         zasieg(poZaWnetrzem(s.prostokat), undefined);
       }
       const brakuje = Math.round(s.mm - wolne);
@@ -489,18 +549,21 @@ function obliczOstrzezenia(
       });
     }
     for (const s of dzialowe) {
+      if (!boxyNachodza(w.box, s.box)) continue;
       if (kolizjaWypuklych(w.obrys, s.wielokat).pole > MIN_NACHODZENIE_MM2) {
         dodaj(w, { rodzaj: 'dzialowa', z: s.id, komunikat: 'Mebel wchodzi w ścianę działową' });
         break;
       }
     }
     for (const d of polaDrzwi) {
+      if (!boxyNachodza(w.box, d.box)) continue;
       if (kolizjaWypuklych(w.obrys, d.wielokat).pole > MIN_NACHODZENIE_MM2) {
         dodaj(w, { rodzaj: 'drzwi', z: d.id, komunikat: 'Mebel zastawia pole otwierania drzwi' });
         break;
       }
     }
     for (const o of polaOkien) {
+      if (!boxyNachodza(w.box, o.box)) continue;
       if (w.z[1] > o.sill && kolizjaWypuklych(w.obrys, o.wielokat).pole > MIN_NACHODZENIE_MM2) {
         dodaj(w, {
           rodzaj: 'okno',
@@ -511,12 +574,14 @@ function obliczOstrzezenia(
       }
     }
     for (const s of schodyTu) {
+      if (!boxyNachodza(w.box, s.box)) continue;
       if (nachodzenie(w.obrys, s.wielokat) > MIN_NACHODZENIE_MM2) {
         dodaj(w, { rodzaj: 'schody', z: s.id, komunikat: 'Mebel stoi na schodach' });
         break;
       }
     }
     for (const s of schodyPod) {
+      if (!boxyNachodza(w.box, s.box)) continue;
       if (nachodzenie(w.obrys, s.wielokat) > MIN_NACHODZENIE_MM2) {
         dodaj(w, {
           rodzaj: 'otwor-stropu',
@@ -668,7 +733,7 @@ export function zestawienieMebli(projekt: Projekt, katalog: KatalogMebli): Pozyc
     }
   }
   return [...wpisy.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([catalogId, w]) => {
       const poz = katalog.pozycje.find((p) => p.id === catalogId);
       return {

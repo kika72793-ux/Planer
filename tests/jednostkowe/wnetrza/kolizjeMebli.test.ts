@@ -325,6 +325,84 @@ describe('pomieszczenieMebla i zestawienie', () => {
   });
 });
 
+describe('progi nachodzenia i dom o obrysie L', () => {
+  const maly = (id: string, pos: [number, number]) => M(id, 'brak-w-katalogu', pos, [50, 50, 500]);
+
+  it('nachodzenie poniżej 100 mm² nie jest kolizją (mebel, ściana działowa, schody, otwór w stropie)', () => {
+    // Mebel 50 × 50 nachodzi o 1 mm → 50 mm².
+    const dwa = ostrz(zMeblami([maly('a', [1000, 1000]), maly('b', [1049, 1000])]));
+    expect(dwa.some((o) => o.rodzaj === 'mebel')).toBe(false);
+    // Ściana działowa x 4950…5050.
+    expect(ostrz(zMeblami([maly('a', [5049, 1000])])).some((o) => o.rodzaj === 'dzialowa')).toBe(
+      false,
+    );
+    // Schody parteru: 5300…7540 × 300…1200.
+    expect(ostrz(zMeblami([maly('a', [5251, 600])])).some((o) => o.rodzaj === 'schody')).toBe(
+      false,
+    );
+    expect(ostrz(zMeblami([maly('a', [5270, 600])])).some((o) => o.rodzaj === 'schody')).toBe(true);
+    const naPietrze = zMeblami([], [maly('a', [5270, 600])]);
+    expect(ostrz(naPietrze, PIETRO).some((o) => o.rodzaj === 'otwor-stropu')).toBe(true);
+    const slad = zMeblami([], [maly('a', [5251, 600])]);
+    expect(ostrz(slad, PIETRO).some((o) => o.rodzaj === 'otwor-stropu')).toBe(false);
+  });
+
+  it('strefa: przeszkoda dotykająca strefy śladowo (< 100 mm²) nie liczy się', () => {
+    // Komoda przodem na +x kończy się na x = 7400 − 2000 + 0; strefa 700 mm; przeszkoda 50 × 50 wchodzi 1 mm.
+    const komoda = M('k', 'komoda-120', [5250, 2900], [1200, 450, 800], 27000);
+    const wchodzi = maly('p', [5700 + 699, 2000]);
+    expect(ostrz(zMeblami([komoda, wchodzi])).some((o) => o.rodzaj === 'strefa')).toBe(false);
+    const gleboko = maly('p', [5700 + 600, 2000]);
+    expect(ostrz(zMeblami([komoda, gleboko])).find((o) => o.rodzaj === 'strefa')?.brakujeMm).toBe(
+      100,
+    );
+  });
+
+  it('nieznane meble w komunikacie kolizji pokazują catalogId', () => {
+    const w = ostrz(
+      zMeblami([
+        M('a', 'x-1', [1000, 1000], [500, 500, 500]),
+        M('b', 'x-2', [1100, 1100], [500, 500, 500]),
+      ]),
+    );
+    expect(w.find((o) => o.rodzaj === 'mebel')?.komunikat).toContain('x-');
+  });
+
+  it('wnętrze nieprostokątne (obrys L): mebel w wycięciu wystaje, strefa liczy ścianę', () => {
+    const p = zMeblami([
+      M('a', 'komoda-120', [5500, 1500], [1200, 450, 800], 18000),
+      M('b', 'szafka-dolna-60', [1000, 1000], [600, 630, 850]),
+    ]);
+    // Obrys L 8000 × 6000 z wycięciem x 4000…8000, y 3000…6000 (lokalnie).
+    dom(p).outline = [
+      [0, 0],
+      [8000, 0],
+      [8000, 3000],
+      [4000, 3000],
+      [4000, 6000],
+      [0, 6000],
+    ];
+    const w = ostrz(p);
+    expect(w.filter((o) => o.mebelId === 'b' && o.rodzaj === 'sciana')).toEqual([]);
+    const komoda = M('c', 'komoda-120', [6000, 3500], [1200, 450, 800]);
+    const p2 = zMeblami([komoda]);
+    dom(p2).outline = dom(p).outline;
+    expect(ostrz(p2).some((o) => o.rodzaj === 'sciana')).toBe(true);
+    // Przód szafki 700 mm przed ścianą wycięcia: komoda przodem do ściany x = 4000 − 300.
+    const przod = M('d', 'komoda-120', [3000, 4500], [1200, 450, 800], 27000);
+    const p3 = zMeblami([przod]);
+    dom(p3).outline = dom(p).outline;
+    expect(ostrz(p3).some((o) => o.rodzaj === 'strefa')).toBe(true);
+  });
+
+  it('okno bez zapisanego parapetu używa wartości domyślnej', () => {
+    const p = zMeblami([M('a', 'brak-w-katalogu', [300, 3000], [400, 600, 1000])]);
+    const okno = (dom(p).walls[1] as Dom['walls'][number]).openings[0] as { sill?: number };
+    delete okno.sill;
+    expect(ostrz(p).some((o) => o.rodzaj === 'okno')).toBe(true);
+  });
+});
+
 describe('wydajność', () => {
   it('150 mebli na kondygnacji < 30 ms (najlepszy z 3 przebiegów, dom 34 × 28 m)', () => {
     const wzor = [
@@ -359,6 +437,39 @@ describe('wydajność', () => {
       najlepszy = Math.min(najlepszy, performance.now() - start);
     }
     expect(liczba).toBeGreaterThan(0);
+    expect(najlepszy).toBeLessThan(30);
+  });
+
+  it('150 mebli upchniętych w domu 8 × 6 m (dużo nakładań) < 30 ms (najlepszy z 5)', () => {
+    const wzor = [
+      'szafka-dolna-60',
+      'stol-jadalny-160',
+      'sofa-3',
+      'krzeslo',
+      'komoda-120',
+      'dywan-200x140',
+    ];
+    const buduj = (): Projekt => {
+      const meble: Mebel[] = [];
+      for (let i = 0; i < 150; i++) {
+        const poz = katalog.pozycje.find((x) => x.id === wzor[i % wzor.length]);
+        if (!poz) throw new Error('brak pozycji');
+        const [w, d, h] = poz.wymiary;
+        const pos: [number, number] = [400 + (i % 10) * 700, 400 + Math.floor(i / 10) * 330];
+        meble.push(M(`w-${i}`, poz.id, pos, [w, d, h], (i % 4) * 9000));
+      }
+      const p = zMeblami(meble);
+      (dom(p).floors[0] as Dom['floors'][number]).stairs = [];
+      return p;
+    };
+    ostrz(buduj());
+    let najlepszy = Infinity;
+    for (let r = 0; r < 5; r++) {
+      const p = buduj();
+      const start = performance.now();
+      ostrz(p);
+      najlepszy = Math.min(najlepszy, performance.now() - start);
+    }
     expect(najlepszy).toBeLessThan(30);
   });
 });
