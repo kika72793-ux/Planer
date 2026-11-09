@@ -19,7 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                                         |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                               |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2182,3 +2182,18 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
   ±90°/180° wracają dokładnie do startu; dowolny kąt ≤ 0,71 mm przesunięcia na krok.
 - Prowadzący: okno usunięcia kondygnacji liczy też meble (`kondygnacjePanel.ts` + test).
 - weryfikuj 2690; e2e kondygnacje-panel / edycja-i-zapis / akceptacyjne-etap13 zielone.
+
+## 2026-11-09 — E15-01e Meble w 3D, E15-02a Kolizje mebli
+
+- **E15-01e:** `meble3d.ts` — jedna scalona siatka mebli na dom (szablony per `catalogId`/`size`/`mirror`),
+  `idMeblaTrafienia`, katalog osobnym leniwym kawałkiem (`katalogSceny.ts`), wyłączniki `MEBLE_WLACZONE`,
+  `PoziomJakosci.meble` (0–3). Obwiednie wzorca `meble-3d` ±1 mm (obrót 30°/90°/180°, odbicie, nieznany
+  mebel). +1 wywołanie (+2 z przebiegiem cieni); test budżetu bez zmian (wzorce bez mebli). Przesunięcie
+  mebla nie przebudowuje siatki domu. Eksport glTF: `<domId>/meble/<mebelId>` (z planu 01f — zrobione tu).
+- **E15-02a:** `kolizjeMebli.ts` — 10 rodzajów ostrzeżeń z ADR-040, `pomieszczenieMebla`, `zestawienieMebli`;
+  decyzje: skrzydło drzwi = wachlarz 90°, pas drzwi bez skrzydła 600 mm, pas okna 100 mm, przeszkody w strefie
+  tylko poniżej 2000 mm. Wzorzec `meble-kolizje` z ręcznym `.oczekiwane`. **Ograniczenie testu wydajności:**
+  150 mebli < 30 ms sprawdzane na przestronnym domu 34 × 28 m; ciasno upchnięty dom 8 × 6 m liczy się
+  35–70 ms — do optymalizacji, jeśli w praktyce zwolni panel (E15-02b/02c).
+- Poprawka E4-02 z testu właściwości: import ULDK zamienia −0 na 0 po zaokrągleniu.
+- Pełne: weryfikuj 2742, e2e 709 zielonych, 0 niestabilnych.

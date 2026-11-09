@@ -66,6 +66,12 @@ export interface PoziomJakosci {
    * — wyłącznik: dom jak przed E13-04c (poziom 4 = „jak dziś”). Niezależny od `kondygnacje`.
    */
   wykonczenia: boolean;
+  /**
+   * Meble w 3D (E15-01e, ADR-040): jedna scalona siatka mebli na dom (+1 wywołanie rysowania i +1 w przebiegu
+   * cieni, tylko dla domu z meblami). `false` — wyłącznik: scena nie buduje ani nie rysuje mebli, katalog nie
+   * jest pobierany.
+   */
+  meble: boolean;
 }
 
 /**
@@ -167,6 +173,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     architektura: ARCHITEKTURA_PELNA,
     kondygnacje: true,
     wykonczenia: true,
+    meble: true,
   },
   {
     dprMaks: 1.5,
@@ -194,6 +201,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     architektura: ARCHITEKTURA_PELNA,
     kondygnacje: true,
     wykonczenia: true,
+    meble: true,
   },
   {
     dprMaks: 1.25,
@@ -221,6 +229,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     architektura: ARCHITEKTURA_PELNA,
     kondygnacje: true,
     wykonczenia: true,
+    meble: true,
   },
   {
     dprMaks: 1,
@@ -248,6 +257,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     architektura: ARCHITEKTURA_PELNA,
     kondygnacje: true,
     wykonczenia: true,
+    meble: true,
   },
   {
     dprMaks: 1,
@@ -275,6 +285,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     architektura: ARCHITEKTURA_BRAK,
     kondygnacje: true,
     wykonczenia: false,
+    meble: false,
   },
 ];
 

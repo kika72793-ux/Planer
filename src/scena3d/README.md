@@ -138,6 +138,28 @@ powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `
 { kolor, material (id katalogu albo null), rodzaj }, ostrzezenia }] }` oraz `ekranZMm(x, y, h)` (punkt działki → px strony,
   do próbek piksela). Test: `tests/e2e/wykonczenia-3d.spec.ts` (wzorzec `wykonczenia-3d`).
 
+## Meble w 3D (E15-01e, ADR-040)
+
+- `meble3d.ts` (czysty): `siatkaMebli(dom, srodek, katalog | null, { doKondygnacji })` → jedna scalona siatka (część `meble`)
+  na dom z `zakresy` trójkątów per mebel (`id`, `catalogId`, `kondygnacja`, `od`, `liczba`). Szablon bryły (mm, układ mebla, po skali do
+  `size` i odbiciu) jest pamiętany per (`catalogId`, `size`, `mirror`) i katalog; wstawienie = obrót o `dom.rot + rot`, przesunięcie i
+  `mmNaScene` (metry tylko w `uklad.ts`). Mebel stoi na posadzce swojej kondygnacji (`poziomyKondygnacji`), `size[2]` to wysokość.
+  Kolor elementów `kolorowana`: `color` mebla, inaczej `kolorDomyslny` pozycji (styl wnętrza — E15-03b); rodzaj PBR z bryły
+  (nieznana nazwa → neutralny). Nieznany `catalogId` albo brak katalogu → prostopadłościan `size`, rodzaj neutralny, szary.
+  Walec z osią y ma lustrzaną parametryzację (x, z), więc obieg trójkątów odwracamy — test objętości ze znakiem pilnuje obiegu.
+- „Pokaż do” ukrywa meble kondygnacji wyższych od wybranej. `idMeblaTrafienia(userData, faceIndex)` — id mebla z
+  `userData.zakresyMebli` (wyszukiwanie binarne; trójkąty bez indeksów, więc `faceIndex` = numer trójkąta).
+- `Meble3D.tsx`: węzeł `meble:<domId>` (`userData.idDomuMebli`, **nie** `idObiektu` — hak `klatki[].obiekty` i `kondygnacje.siatki`
+  liczą tylko modele obiektów) = +1 wywołanie rysowania i +1 w przebiegu cieni na dom z meblami; wzorce bez mebli bez zmian.
+  Klik w meble zaznacza dom (osobne zaznaczanie mebli — E15-02). Katalog ładuje `katalogSceny.ts` (`import('@dane/meble/katalog.json')`
+  w kawałku sceny, dopiero gdy dom ma meble; do czasu wczytania mebli nie rysujemy; błąd → prostopadłościany).
+- **Siatka domu nie zależy od mebli:** `Modele` podaje modelowi i `wykonczeniaDomu` dom zastąpiony przez `domBezZmianMebli` (poprzednia
+  referencja, jeśli zmieniły się wyłącznie tablice `furniture`), więc przesunięcie mebla (operacja `setFurniture`) przebudowuje tylko siatkę mebli.
+- Wyłączniki: `MEBLE_WLACZONE` (stała) i `PoziomJakosci.meble` (poziomy 0–3 tak, 4 nie — bez siatki i bez pobierania katalogu).
+- Eksport glTF: dom ma dzieci `<domId>/meble/<mebelId>` z `extras.catalogId` i `kondygnacja` (zawsze wszystkie kondygnacje).
+- Hak: `__scena.meble = { domId → { liczba, trojkaty, obwiednie: { mebelId → {min, max} } } }` (metry sceny, z wierzchołków siatki).
+  Testy: `tests/jednostkowe/scena3d/meble3d.test.ts`, `tests/e2e/meble-3d.spec.ts`, wzorzec `meble-3d` z ręcznymi obwiedniami.
+
 ## Wydajność (E3-05, ADR-025)
 
 Kryterium (≥ 30 kl./s na średnim telefonie z Androidem) sprawdza **właściciel na urządzeniu**

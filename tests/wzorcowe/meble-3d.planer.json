@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 14,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 5600,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-3",
+              "kind": "window",
+              "at": 3000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-2",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-4",
+              "kind": "window",
+              "at": 2000,
+              "width": 1000,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2500,
+          "slab": 300,
+          "rooms": [],
+          "stairs": [],
+          "furniture": [
+            {
+              "id": "mebel-1",
+              "catalogId": "lozko-160",
+              "pos": [1000, 1000],
+              "rot": 0,
+              "size": [1700, 2100, 1100]
+            },
+            {
+              "id": "mebel-2",
+              "catalogId": "lodowka",
+              "pos": [4000, 1000],
+              "rot": 9000,
+              "size": [600, 680, 1850]
+            },
+            {
+              "id": "mebel-3",
+              "catalogId": "sofa-naroznik",
+              "pos": [1000, 5500],
+              "rot": 0,
+              "size": [2500, 1700, 800],
+              "color": "#aa3322",
+              "mirror": true
+            },
+            {
+              "id": "mebel-4",
+              "catalogId": "wyspa-kuchenna",
+              "pos": [3000, 4000],
+              "rot": 0,
+              "size": [4500, 900, 900]
+            },
+            {
+              "id": "mebel-5",
+              "catalogId": "nieznany-mebel",
+              "pos": [8000, 6500],
+              "rot": 0,
+              "size": [1000, 500, 700]
+            },
+            {
+              "id": "mebel-6",
+              "catalogId": "fotel",
+              "pos": [8000, 2000],
+              "rot": 3000,
+              "size": [850, 850, 850]
+            }
+          ]
+        },
+        {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2500,
+          "slab": 300,
+          "rooms": [],
+          "stairs": [],
+          "furniture": [
+            {
+              "id": "mebel-7",
+              "catalogId": "szafa-200",
+              "pos": [1000, 500],
+              "rot": 0,
+              "size": [2000, 620, 2200]
+            },
+            {
+              "id": "mebel-8",
+              "catalogId": "lozko-90",
+              "pos": [6000, 5000],
+              "rot": 18000,
+              "size": [1000, 2100, 1000]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

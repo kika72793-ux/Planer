@@ -15,7 +15,9 @@ import type { Projekt } from '@/projekt/schemat';
 import { extrasObiektu, nazwaCzesciWezla } from '@/scena3d/eksportGltf';
 import { ARCHITEKTURA_PELNA } from '@/scena3d/jakosc';
 import { widokiObiektow, widokObiektu } from '@/scena3d/kondygnacje3d';
+import { siatkaMebli } from '@/scena3d/meble3d';
 import { modelSceny } from '@/scena3d/model';
+import type { KatalogMebli } from '@/wnetrza/katalogMebli';
 import { siatkaObiektu } from '@/scena3d/modele';
 import type { SiatkaObiektu } from '@/scena3d/siatka';
 import { RODZAJE } from './powierzchnie';
@@ -135,7 +137,10 @@ export interface SceneEksportu {
 }
 
 /** Scena do `GLTFExporter` zbudowana z projektu (patrz opis modułu). Niczego w projekcie nie zmienia. */
-export function zbudujSceneEksportu(projekt: Projekt): SceneEksportu {
+export function zbudujSceneEksportu(
+  projekt: Projekt,
+  katalogMebli: KatalogMebli | null = null,
+): SceneEksportu {
   const model = modelSceny(projekt.site);
   const materialy = materialyRodzajow();
   const trawa = materialy[RODZAJE.findIndex((r) => r.nazwa === 'trawa')] as Material;
@@ -161,6 +166,17 @@ export function zbudujSceneEksportu(projekt: Projekt): SceneEksportu {
     grupa.name = o.id;
     grupa.userData = { ...extrasObiektu(o) };
     grupa.add(...wezlyCzesci(siatka, o.id, materialy, 'bryla'));
+    // Meble (E15-01e): węzeł `<domId>/meble/<mebelId>` z `extras.catalogId`; kolor i rodzaj jak w widoku.
+    const meble = o.type === 'house' ? siatkaMebli(o, model.srodek, katalogMebli) : null;
+    for (const z of meble ? meble.zakresy : []) {
+      const trojkaty = Array.from({ length: z.liczba }, (_, i) => z.od + i);
+      const { geometria, rodzaje } = geometriaTrojkatow(meble?.siatka as SiatkaObiektu, trojkaty);
+      const m = rodzaje.map((r) => materialy[r] as Material);
+      const mesh = new Mesh(geometria, m.length === 1 ? m[0] : m);
+      mesh.name = nazwaCzesciWezla(o.id, `meble/${z.id}`);
+      mesh.userData = { catalogId: z.catalogId, kondygnacja: z.kondygnacja };
+      grupa.add(mesh);
+    }
     korzen.add(grupa);
   }
   korzen.traverse((o) => {
@@ -190,7 +206,12 @@ export function zbudujSceneEksportu(projekt: Projekt): SceneEksportu {
 /** Eksportuje projekt do binarnego glTF (`.glb`). `GLTFExporter` ładowany leniwie. */
 export async function eksportujGlb(projekt: Projekt): Promise<ArrayBuffer> {
   const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
-  const { korzen, zwolnij } = zbudujSceneEksportu(projekt);
+  const katalog = projekt.objects.some(
+    (o) => o.type === 'house' && o.floors.some((f) => f.furniture.length > 0),
+  )
+    ? await (await import('@/scena3d/katalogSceny')).wczytajKatalogSceny()
+    : null;
+  const { korzen, zwolnij } = zbudujSceneEksportu(projekt, katalog);
   try {
     const wynik = await new GLTFExporter().parseAsync(korzen, { binary: true });
     if (!(wynik instanceof ArrayBuffer)) throw new Error('Eksporter nie zwrócił pliku binarnego');

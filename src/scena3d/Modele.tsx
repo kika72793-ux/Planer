@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import type { Punkt } from '@/geometria/odcinki';
 import type { Obiekt } from '@/projekt/schemat';
 import type { ThreeEvent } from '@react-three/fiber';
@@ -7,6 +7,8 @@ import { czyInstancjonowany } from './instancje';
 import { Instancje } from './Instancje';
 import { poziomJakosci, rzucaCien, type ArchitekturaPoziomu } from './jakosc';
 import { widokiObiektow, widokObiektu } from './kondygnacje3d';
+import { Meble3D } from './Meble3D';
+import { obiektyBezZmianMebli } from './meble3d';
 import { siatkaObiektu } from './modele';
 import { wykonczeniaDomu, type WykonczeniaDomu } from './wykonczenia3d';
 import { idTrafienia } from './zaznaczanie';
@@ -72,6 +74,12 @@ const Model = memo(ModelBez);
 
 const BRAK: readonly string[] = [];
 
+/** Klik w meble zaznacza dom (meble nie są jeszcze zaznaczalne osobno — E15-02). */
+const idDomuMebli = (userData: Readonly<Record<string, unknown>>): string | null => {
+  const id = userData['idDomuMebli'];
+  return typeof id === 'string' ? id : null;
+};
+
 /**
  * Modele proceduralne obiektów projektu (ADR-023). Zieleń (drzewa, krzewy) idzie przez
  * instancje (ADR-025) — jeden węzeł `InstancedMesh` na rodzaj; reszta to jeden węzeł na obiekt.
@@ -99,7 +107,15 @@ export function Modele({
   doKondygnacji?: string | null;
 }) {
   const zbior = useMemo(() => new Set(zaznaczone), [zaznaczone]);
-  const { architektura, kondygnacje, wykonczenia } = poziomJakosci(poziom);
+  const { architektura, kondygnacje, wykonczenia, meble } = poziomJakosci(poziom);
+  // Siatka domu nie zależy od mebli (E15-01e): przy zmianie samych mebli dom zachowuje poprzednią referencję.
+  const [stabilne, ustawStabilne] = useState({ zrodlo: obiekty, wynik: obiekty });
+  let aktualne = stabilne;
+  if (stabilne.zrodlo !== obiekty) {
+    aktualne = { zrodlo: obiekty, wynik: obiektyBezZmianMebli(stabilne.wynik, obiekty) };
+    ustawStabilne(aktualne);
+  }
+  const bezMebli = aktualne.wynik;
   // Widok kondygnacji liczy się po zmianie obiektów albo wyboru, nie w każdej klatce.
   const widoki = useMemo(
     () => widokiObiektow(obiekty, kondygnacje ? doKondygnacji : null),
@@ -109,13 +125,13 @@ export function Modele({
   const naKlik = naWybor
     ? (e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation();
-        const id = idTrafienia(e.object.userData, e.instanceId);
+        const id = idTrafienia(e.object.userData, e.instanceId) ?? idDomuMebli(e.object.userData);
         if (id !== null) naWybor(id, e.nativeEvent.shiftKey);
       }
     : undefined;
   return (
     <group name="modele" onClick={naKlik}>
-      {obiekty.map((o) => {
+      {bezMebli.map((o) => {
         if (czyInstancjonowany(o)) return null;
         const widok = widokObiektu(widoki, o.id);
         if (widok.ukryty) return null;
@@ -131,10 +147,19 @@ export function Modele({
             stropy={kondygnacje}
             doKondygnacji={widok.doKondygnacji}
             poziomMm={widok.poziom}
-            wykonczenia={wykonczenia && o.type === 'house' ? wykonczeniaDomu(o, obiekty) : null}
+            wykonczenia={wykonczenia && o.type === 'house' ? wykonczeniaDomu(o, bezMebli) : null}
           />
         );
       })}
+      {meble && (
+        <Meble3D
+          obiekty={obiekty}
+          srodek={srodek}
+          doKondygnacji={kondygnacje ? doKondygnacji : null}
+          rzuca={rzucaCien('house', poziom)}
+          zaznaczone={zbior}
+        />
+      )}
       <Instancje obiekty={obiekty} srodek={srodek} poziom={poziom} zaznaczone={zbior} />
     </group>
   );

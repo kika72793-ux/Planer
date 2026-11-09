@@ -11,6 +11,7 @@ import { trojkatyKlatki, wywolaniaRysowania } from './grafika/renderer';
 import { cienieWKlatce as liczyCienie, opisCieni, stanCieni, type OpisCieni } from './cienie';
 import { RODZAJE_INSTANCJI, type RodzajInstancji } from './instancje';
 import { poziomJakosci } from './jakosc';
+import { obwiednieMebli, type ObwiedniaMebla, type ZakresMebla } from './meble3d';
 import type { PomiarKlatek } from './pomiar';
 import type { InfoFotorealizmu } from './fotorealizm';
 import type { InfoZdjecia, StanPrezentacji } from './prezentacja';
@@ -107,6 +108,29 @@ export interface PrezentacjaTestowa {
   pamiec: { tekstury: number; celeRenderowania: number };
 }
 
+export interface MebleDomuTestowe {
+  readonly liczba: number;
+  readonly trojkaty: number;
+  readonly obwiednie: Readonly<Record<string, ObwiedniaMebla>>;
+}
+
+/** Meble ze scen siatek `meble:<domId>` (węzły z `userData.idDomuMebli`). */
+function odczytajMeble(scena: Object3D): Record<string, MebleDomuTestowe> {
+  const wynik: Record<string, MebleDomuTestowe> = {};
+  scena.traverse((o) => {
+    const id = o.userData['idDomuMebli'];
+    const zakresy = o.userData['zakresyMebli'] as ZakresMebla[] | undefined;
+    const pozycje = (o as Mesh).geometry?.getAttribute('position');
+    if (typeof id !== 'string' || !zakresy || !pozycje) return;
+    wynik[id] = {
+      liczba: zakresy.length,
+      trojkaty: pozycje.count / 3,
+      obwiednie: obwiednieMebli(pozycje.array, zakresy),
+    };
+  });
+  return wynik;
+}
+
 export interface HakScena {
   readonly klatki: readonly KlatkaTestowa[];
   /** Wierzchołki działki (x, y) w metrach względem środka sceny. */
@@ -137,6 +161,11 @@ export interface HakScena {
     readonly wlaczone: boolean;
     readonly pokoje: readonly OpisWykonczeniaPokoju[];
   };
+  /**
+   * Meble w 3D (E15-01e): per dom narysowanych mebli — `liczba`, `trojkaty` siatki i `obwiednie` mebli
+   * (id → prostopadłościan `{min, max}` w metrach w układzie sceny, liczony z wierzchołków siatki).
+   */
+  readonly meble: Readonly<Record<string, MebleDomuTestowe>>;
   /** Pomiar klatek spaceru, poziom jakości i instancje (ADR-025). */
   readonly wydajnosc: WydajnoscTestowa;
   /** Przełącznik jakości (E9-03b): wybrany tryb (`'auto'` albo poziom 0–4) i bieżący poziom. */
@@ -405,6 +434,9 @@ export function HakTestowy({
       },
       get roslinnosc() {
         return odczytajRoslinnosc(scena, dane.current.poziom);
+      },
+      get meble() {
+        return odczytajMeble(scena);
       },
       get kondygnacje() {
         let siatki = 0;
