@@ -1,7 +1,7 @@
 import { createStore, get, promisifyRequest, update, type UseStore } from 'idb-keyval';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import type { Projekt } from '@/projekt/schemat';
-import { serializuj, wczytajTekst, type WczytanyProjekt } from './plik';
+import { serializuj, wczytajTekstLeniwie, type WczytanyProjekt } from './plikLekki';
 
 /**
  * Autozapis i migawki w IndexedDB przeglądarki (ADR-006).
@@ -326,7 +326,7 @@ async function uzgodnijAwaryjne(
   for (const { klucz, wpis } of wpisy) {
     const znacznik = znacznikZapisu(biezacy);
     if (znacznik !== wpis.zapis.znacznik) {
-      const wczytanie = wczytajTekst(wpis.zapis.tekst);
+      const wczytanie = await wczytajTekstLeniwie(wpis.zapis.tekst);
       if (!wczytanie.ok && wczytanie.blad.rodzaj === 'nowsza-wersja') {
         return porazka(wczytanie.blad.komunikat);
       }
@@ -389,7 +389,7 @@ export async function wczytajBiezacy(
   const obecny = uzgodniony.wartosc;
   if (!obecny) return sukces({ wczytany: null, znacznik: null, komunikat: null });
   const znacznik = znacznikZapisu(obecny);
-  const wynik = wczytajTekst(obecny.tekst);
+  const wynik = await wczytajTekstLeniwie(obecny.tekst);
 
   if (!wynik.ok) {
     if (wynik.blad.rodzaj === 'nowsza-wersja') {
@@ -472,6 +472,6 @@ export async function wczytajMigawke(
   if (!odczyt.ok) return odczyt;
   const migawka = (odczyt.wartosc ?? []).find((m) => m.id === id);
   if (!migawka) return porazka(`Nie ma migawki „${id}”`);
-  const wynik = wczytajTekst(migawka.tekst);
+  const wynik = await wczytajTekstLeniwie(migawka.tekst);
   return wynik.ok ? wynik : porazka(`Migawka jest uszkodzona: ${wynik.blad.komunikat}`);
 }

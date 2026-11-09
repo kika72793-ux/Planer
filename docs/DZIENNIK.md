@@ -19,7 +19,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · ⬜ reszta wg PLAN-V2                                                                              |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · ⬜ reszta wg PLAN-V2                                                                  |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2256,3 +2256,17 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
   atomowość, „Operacja N:” i jedno cofnij bez zmian. Test `wydajnosc-batch.test.ts`.
 - **Budżet JS startowego: zapas < 1 kB do 520 kB** — dopisano **E15-06 Odchudzenie startu** przed E15-03b.
 - Pełne: weryfikuj 2816, e2e 735 zielonych, 0 niestabilnych.
+
+## 2026-11-09 — E15-06 Odchudzenie startu 2D
+
+- JS startowy 519 270 → 488 096 B (cel ≤ 490 kB; próg testu 520 kB bez zmian). Zod −18 kB: wtyczka
+  `zodBezJsonSchema` (build) wycina nieużywany generator JSON Schema — prowadzący dodał zabezpieczenie: gdy
+  wzorce importów nie pasują (nowa wersja Zod), build się przerywa zamiast po cichu wrócić do pełnej paczki.
+  Reguły −7,4 kB: `regulyNaDzien` bez Zod w nowym `src/reguly/naDzien.ts` — prowadzący usunął duplikat
+  z `widok2d/zgodnosc.ts` (jedna implementacja, `zestaw.ts` re-eksportuje). Migracje −6,5 kB: autozapis
+  wczytuje je leniwie tylko dla starszej wersji (`plikLekki.ts`, rejestracja w `src/app/start.ts`).
+- Czas startu (nowy `start-2d.spec.ts`, mediana z 5): desktop FCP 316 → 272 ms, rzut 375 → 335 ms; telefon
+  bez zmian w granicach szumu. Zapas do 490 kB ~1,9 kB — następny kandydat: leniwy `ZnajdzDzialke` (~4 kB).
+- Pełne: weryfikuj 2818, e2e 736 zielonych, 1 niestabilny `wydajnosc:784` (CPU ×6, ≥ 30 próbek w 20 s —
+  na granicy możliwości SwiftShader nawet w osobnym projekcie; do przeprojektowania pomiaru, np. liczba
+  klatek zamiast czasu).

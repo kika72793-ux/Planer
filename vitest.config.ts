@@ -14,6 +14,8 @@ export default defineConfig({
   test: {
     include: ['tests/jednostkowe/**/*.test.{ts,tsx}'],
     environment: 'node',
+    // Źródło migracji dla `wczytajTekstLeniwie` (w aplikacji ustawia je `src/app/start.ts`).
+    setupFiles: ['tests/ustawienia-vitest.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}', 'api/**/*.ts'],

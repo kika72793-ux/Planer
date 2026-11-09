@@ -30,6 +30,44 @@ function serviceWorker(): Plugin {
   };
 }
 
+/**
+ * Odchudzenie Zod w paczce (E15-06): klasyczne typy Zod 4 wiążą generator schematu JSON
+ * (`toJSONSchema`, procesory — ok. 18 kB), którego Planer nie używa (walidujemy tylko dane).
+ * Dla `zod/v4/classic/schemas.js` podmieniamy dwa importy na atrapy; walidacja (`parse`,
+ * `safeParse`, komunikaty błędów) się nie zmienia. Gdy wzorce nie pasują (inna wersja Zod),
+ * wtyczka nic nie robi — paczka jest tylko większa.
+ */
+function zodBezJsonSchema(): Plugin {
+  const atrapaProcesorow = 'const processors = new Proxy({}, { get: () => () => ({}) });';
+  const atrapaMetod =
+    'const nieUzywane = () => () => { throw new Error("toJSONSchema jest wylaczone w paczce"); };' +
+    'const createStandardJSONSchemaMethod = nieUzywane, createToJSONSchemaMethod = nieUzywane;';
+  return {
+    name: 'planer-zod-bez-json-schema',
+    apply: 'build',
+    enforce: 'pre',
+    transform(kod, id) {
+      if (!/zod[\\/]v4[\\/]classic[\\/]schemas\.js$/.test(id.split('?')[0] ?? '')) return null;
+      const nowy = kod
+        .replace(
+          /import \* as processors from "[^"]*json-schema-processors\.js";/,
+          atrapaProcesorow,
+        )
+        .replace(
+          /import \{ createStandardJSONSchemaMethod, createToJSONSchemaMethod \} from "[^"]*to-json-schema\.js";/,
+          atrapaMetod,
+        );
+      // Obie podmiany muszą się udać — inaczej (nowa wersja Zod) przerywamy build, zamiast po cichu
+      // wrócić do pełnej paczki i stracić zapas budżetu JS startowego.
+      const zmiany = [nowy.includes(atrapaProcesorow), nowy.includes('const nieUzywane')];
+      if (!zmiany.every(Boolean)) {
+        throw new Error('zodBezJsonSchema: wzorce importów Zod nie pasują — sprawdź wersję zod');
+      }
+      return { code: nowy, map: null };
+    },
+  };
+}
+
 /** Strona produktu i SEO (E5-04, ADR-036): strony statyczne, robots.txt, sitemap.xml, meta w index.html. */
 function stronyProduktu(adres: string): Plugin {
   return {
@@ -60,6 +98,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     tailwindcss(),
     serviceWorker(),
+    zodBezJsonSchema(),
     stronyProduktu(
       (loadEnv(mode, process.cwd(), 'VITE_').VITE_ADRES_STRONY ?? ADRES_DOMYSLNY).replace(
         /\/$/,

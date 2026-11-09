@@ -5,7 +5,7 @@ import { jestBudynkiem } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
 import { scianyDomu } from '@/projekt/sciany';
 import type { StatusOceny, WynikOceny } from '@/reguly/ocena';
-import { regulyNaDzien } from '@/reguly/zestaw';
+import { regulyNaDzien } from '@/reguly/naDzien';
 import type { Zestaw } from '@/reguly/schemat';
 import { formatujM } from '@/wspolne/jednostki';
 

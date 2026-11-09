@@ -29,15 +29,7 @@ export function wczytajZestaw(surowe: unknown): Wynik<Zestaw, string[]> {
   return wynik.success ? sukces(wynik.data) : porazka(opiszBledy(wynik.error));
 }
 
-/** Wersje reguł obowiązujące w danym dniu (`RRRR-MM-DD`); najwyżej jedna na klucz. */
-export function regulyNaDzien(zestaw: Zestaw, dzien: string): Regula[] {
-  if (!z.iso.date().safeParse(dzien).success) {
-    throw new Error(`Niepoprawna data: ${dzien}`);
-  }
-  return zestaw.reguly.filter(
-    (r) => r.obowiazujeOd <= dzien && (r.obowiazujeDo === null || dzien <= r.obowiazujeDo),
-  );
-}
+export { regulyNaDzien } from './naDzien';
 
 /** Dane zestawu dla interfejsu: wersja, „stan prawny na” i kompletność. */
 export interface InformacjaOZestawie {

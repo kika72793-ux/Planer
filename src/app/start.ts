@@ -2,6 +2,10 @@ import { projektDemo } from '@/projekt/demo';
 import type { Projekt } from '@/projekt/schemat';
 import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { wczytajBiezacy } from '@/zapis/autozapis';
+import { ustawZrodloMigracji } from '@/zapis/plikLekki';
+
+// Migracje (stare wersje autozapisu) doczytują się dopiero wtedy, gdy zapis ich wymaga (E15-06).
+ustawZrodloMigracji(() => import('@/zapis/migracje'));
 
 export interface Start {
   projekt: Projekt;

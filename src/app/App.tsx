@@ -41,7 +41,7 @@ import {
 } from './preferencje';
 import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
-import { nazwaPliku, serializuj } from '@/zapis/plik';
+import { nazwaPliku, serializuj } from '@/zapis/plikLekki';
 import type { StatusAutozapisu } from './autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
