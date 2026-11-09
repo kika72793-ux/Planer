@@ -2159,3 +2159,202 @@ pomieszczenia[] }[]` — jedyne, czego etap 17 potrzebuje (ceny mapowane po `cat
   i wywołania w budżecie, kl./s potwierdza właściciel; obrót o kąt dowolny + zaokrąglenie → styk z
   dryfem ≤ 1 mm (tolerancja kolizji 100 mm²); katalog rośnie → leniwy kawałek > 100 kB (podział na
   kategorie, gdy przekroczy); liczby ergonomii bez zweryfikowanego źródła (`zweryfikowane: false`).
+
+## ADR-041 Plan budowy A–Z: proces jako dane, harmonogram, model 3D w czasie, dziennik (etap 16)
+
+**Data:** 2026-11-09 · **Status:** przyjęta (plan; implementacja E16-00…E16-05). Uzupełnia ADR-003,
+ADR-005, ADR-006, ADR-029, ADR-033, ADR-035, ADR-039, ADR-040, E8-02 (podkłady w IndexedDB).
+
+### Trzy rodzaje danych — trzy miejsca
+
+| Co                                         | Gdzie                                        | Kto zmienia                |
+| ------------------------------------------ | -------------------------------------------- | -------------------------- |
+| Szablon procesu (etapy, kroki, zależności) | `dane/budowa/proces.json` (ładowany leniwie) | `kierownik-budowy`         |
+| Stan budowy użytkownika (daty, statusy…)   | plik projektu, `construction` (schemat 15)   | operacje (ADR-005)         |
+| Zdjęcia dziennika                          | IndexedDB przeglądarki (jak podkłady E8-02)  | `src/app/zdjeciaBudowy.ts` |
+
+Odrzucone: proces w kodzie TS (kusi logiką i liczbami); stan budowy w osobnym magazynie poza
+projektem (traci cofnij/ponów, migawki i historię wersji, nie jedzie z plikiem); zdjęcia jako
+`data:` w pliku projektu (kilka MB na zdjęcie, autozapis i historia rosną bez końca).
+
+### Szablon procesu — `dane/budowa/proces.json`
+
+- Zestaw: `{ id: 'dom-jednorodzinny', nazwa, wersja (semver jak ADR-029), etapy[] }`; schemat Zod
+  i `wczytajProces(): Promise<Wynik<Proces, string[]>>` (dynamiczny `import()`) w `src/budowa/proces.ts`.
+- **15 etapów** (id = kontrakt na zawsze, jak `catalogId` w ADR-040 — nie usuwamy, najwyżej
+  `wycofany: true`): `dzialka-formalnosci`, `projekt`, `pozwolenie-zgloszenie`, `przylacza`
+  (z przygotowaniem placu), `stan-zero`, `stan-surowy-otwarty`, `dach`, `stan-surowy-zamkniety`,
+  `instalacje`, `tynki-wylewki`, `elewacja`, `wykonczenie`, `zagospodarowanie`, `odbior`,
+  `przeprowadzka-meble`.
+- Etap: `{ id, nazwa, opis, kroki[], poradnik?, wycofany? }`. Krok: `{ id (unikalne w całym
+procesie), nazwa, opis, czasTypowyDni: { min, max } (liczby całkowite ≥ 0, dni kalendarzowe),
+zaleznosci: krokId[], dokumenty: Dokument[], listaKontrolna?: idKrokuListy, procedura?:
+('exempt'|'notification'|'permit')[], reguly?: Odwolanie[], terminy?: Odwolanie[], wykonawca?:
+branża, poradnik?, wycofany? }`.
+- **Czas typowy to szacunek, nie przepis:** pole `zrodloCzasu` na poziomie zestawu
+  (`{ opis, zweryfikowane: false }`), w interfejsie etykieta „typowo — szacunek”. **Terminy ustawowe**
+  (np. sprzeciw do zgłoszenia, zawiadomienie o rozpoczęciu robót, zawiadomienie o zakończeniu /
+  pozwolenie na użytkowanie, założenie dziennika budowy) — **tylko odwołanie** `{ zestaw, klucz,
+prog? }` do `reguly/` (ADR-029). Jednostka progu `dni` dochodzi do schematu reguł (E16-01d);
+  dopóki tekst jednolity nie jest wpisany, klucze są w `doUzupelnienia`, a interfejs pisze
+  „termin ustawowy — sprawdź w urzędzie” (żadnej liczby z pamięci).
+- `Dokument = { id, nazwa, kiedy: 'zawsze'|'zgloszenie'|'pozwolenie'|'zalecany', wydaje?: tekst,
+reguly?: Odwolanie[] }`.
+- **Łączenie z etapem 4, bez dublowania:**
+  - `listaKontrolna` — krok procesu wskazuje krok `reguly/lista-kontrolna.json`. Każdy z 7 kroków
+    listy ma **dokładnie jeden** krok procesu (test). Dla takiego kroku „zrobione” = id w
+    `projekt.checklist` (jedno źródło prawdy); oznaczenie wysyła `batch` [`setChecklistStep`,
+    `setConstructionStep`] (`operacjeStatusuKroku` w `src/budowa`). Przy niezgodności z plików
+    sprzed etapu 16 wygrywa `checklist`. Lista kontrolna zostaje jako skrót procesu.
+  - `procedura` — krok obowiązuje tylko przy danej procedurze domu (`projekt.procedures[domId]`,
+    ADR-033): „Zgłoszenie budowy” tylko przy `notification`, „Wniosek o pozwolenie” przy `permit`.
+    Brak wyboru → oba kroki widoczne i bloker „Ustal procedurę” (przycisk do kreatora E4-09).
+    Proponowanej procedury nie liczymy drugi raz — czytamy `proceduryObiektow`.
+- **Poradniki (etap 19):** tylko pole `poradnik` (slug `^[a-z0-9-]+$`) w etapie i kroku;
+  `dane/poradniki/indeks.json` (`redaktor-poradnikow`) wylicza slugi ze `status: 'planowany'`
+  i tytułem, bez treści. Test: każdy slug z procesu jest w indeksie. Interfejs pokazuje odnośnik
+  dopiero przy `status: 'gotowy'` (etap 19).
+- Walidacja danych (Zod + test): unikalne id, zależności istnieją i są **acykliczne**, zależność nie
+  wskazuje kroku z późniejszego etapu (kolejność etapów = porządek), `min ≤ max`, odwołania
+  do reguł istnieją w zestawie albo w `doUzupelnienia`, brak nazw firm.
+
+### Stan budowy w projekcie — schemat 15
+
+Jedno podbicie `schemaVersion` 14 → 15 na cały etap (jak ADR-039/040), w E16-01a.
+
+```
+construction?: {
+  processId: Id,                       // 'dom-jednorodzinny'
+  start?: 'RRRR-MM-DD',                // planowany początek (do „Zaplanuj od daty”)
+  steps: Record<Id, KrokBudowy>,       // klucz = id kroku procesu; brak = nietknięty
+  contractors: Wykonawca[],            // maks. 50
+  journal: WpisDziennika[],            // maks. 1000, sortowanie przy wyświetlaniu
+}
+KrokBudowy = { status: 'todo'|'doing'|'done'|'skipped', planStart?, planEnd?, start?, end?,
+               contractorId?, notes? (≤ 1000 zn.), documents?: Id[] (zebrane dokumenty),
+               remindOn? }
+Wykonawca = { id, name (≤ 120), trade? (branża), contact? (≤ 200) }
+WpisDziennika = { id, date, stageId, stepId?, kind: 'note'|'decision'|'problem'|'acceptance',
+                  text (1…2000 zn.), photos: IdZdjecia[] (≤ 12) }
+```
+
+- **Daty:** `z.iso.date()` (`RRRR-MM-DD`, bez czasu i strefy) — dzień lokalny użytkownika
+  (`src/app/dzien.ts`). Arytmetyka w `src/budowa/daty.ts` na numerze dnia (UTC, liczba całkowita),
+  dni kalendarzowe. Walidacja: `planEnd ≥ planStart`, `end ≥ start`, `contractorId` istnieje,
+  unikalne id wykonawców i wpisów, `documents` bez powtórzeń. **Nie są błędem schematu** (tylko
+  ostrzeżenia w `src/budowa`): nieznany krok / etap / dokument (dane procesu się zmieniły), status
+  „done” bez dat, kolejność sprzeczna z zależnościami.
+- „Zablokowany” i „opóźniony” **nie są zapisywane** — wyliczane (`co blokuje`).
+- `IdZdjecia = ^zdj-[a-z0-9]{12,32}$` (losowe, globalnie unikalne — magazyn wspólny dla projektów).
+- Dane osobowe wykonawców (telefon) trafiają do pliku projektu — ostrzeżenie przy eksporcie
+  i udostępnianiu pliku (patrz decyzje właściciela).
+
+#### Operacje (v15)
+
+| Operacja              | Pola                                  | Uwagi                                                                                                              |
+| --------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `setConstructionPlan` | `plan: { processId, start? } \| null` | tworzy `construction` (puste listy) / zmienia; `null` usuwa całość (cofnij przywraca, zdjęcia zostają w IndexedDB) |
+| `setConstructionStep` | `stepId`, `step: KrokBudowy \| null`  | cały rekord kroku (jak `setLocalPlan`); `null` = nietknięty                                                        |
+| `setContractor`       | `contractor`                          | dodaje albo zastępuje po `id`                                                                                      |
+| `removeContractor`    | `contractorId`                        | kaskada: kroki tracą `contractorId`                                                                                |
+| `setJournalEntry`     | `entry`                               | dodaje albo zastępuje po `id`                                                                                      |
+| `removeJournalEntry`  | `entryId`                             | zdjęć **nie** usuwa (cofnij musi je odzyskać)                                                                      |
+
+Bez `construction` operacje kroków/wykonawców/wpisów są odrzucane („Najpierw utwórz plan budowy”).
+„Zaplanuj od daty” = jeden `batch` `setConstructionPlan` + `setConstructionStep` × N (N ≤ ~100
+kroków < limit 1000), jedno „cofnij”.
+
+#### Migracja 14 → 15 (zamrożona)
+
+Tylko numer wersji (pole opcjonalne, brak = brak planu), historia bez zmian — wzór `z9na10`/`z10na11`.
+Wzorzec `tests/wzorcowe/stary-format-v14-meble.planer.json` (dom z kondygnacjami, meblami, stylem,
+`procedures`, `checklist`, historia z `setFurniture` i `batch`) + ręczny `.oczekiwane.json`.
+Pozostałe wzorce podbite do 15 świadomie (wpis w dzienniku). Migracja ładowana leniwie (`plikLekki`).
+
+### Logika procesu — warstwa `budowa` (czysta)
+
+- Nowa warstwa `src/budowa/` (`kierownik-budowy`): importuje `wspolne`, `geometria`, `projekt`,
+  `reguly`; importowana przez `ui`, `widok2d`, `scena3d`, `app`. Bez Reacta i Three.js (CZYSTE).
+- `harmonogram(proces, projekt, dzis) → { kroki: StanKroku[], etapy: StanEtapu[] }`: obowiązujące
+  kroki (filtr `procedura`), status (z `checklist` dla kroków listy), daty planu — zapisane albo
+  wyliczone przejściem w przód od `start` (najwcześniej po końcu zależności, czas = `max`
+  typowego), opóźnienie w dniach, postęp etapu (zrobione / obowiązujące).
+- `coBlokuje(stanKroku) → Bloker[]`: `zaleznosc` (krok niezrobiony), `procedura` (brak wyboru dla domu),
+  `dokument` (wymagany przy tej procedurze, niezebrany), `termin` (odwołanie do reguły bez danych —
+  „sprawdź w urzędzie”, waga informacyjna). Krok „pominięty” odblokowuje zależne.
+- `przypomnienia(harmonogram, dzis) → Przypomnienie[]`: `remindOn ≤ dziś`, start planu za ≤ 7 dni
+  (stała w module — to wygoda, nie prawo), koniec planu minął, a krok niezrobiony, dokument
+  wymagany przez następny krok. **Tylko w aplikacji** (plakietka i sekcja „Na dziś”); bez push,
+  bez service workera do powiadomień, bez serwera — działa offline (ADR-035).
+- `operacjeZaplanuj(proces, projekt, start)`, `operacjeStatusuKroku(...)` — budują operacje; widok
+  ich nie składa sam.
+
+### Model 3D w czasie — mapowanie jako dane
+
+- `dane/budowa/model-3d.json`: dla kroku procesu, który coś „stawia”: `{ krok, czesci:
+NazwaCzesci[], przyrost?: 'kondygnacje', wyglad?: { elewacja?: 'surowa'|'gotowa', wnetrze?:
+'surowe'|'tynk'|'gotowe' } }`; dla typów obiektów: `obiekty: { [type]: krokId }` (szambo, studnia →
+  przyłącza; garaż, budynek gospodarczy, wiata, altana → razem z domem wg tych samych części;
+  ogrodzenie, brama, podjazd, taras, miejsca postojowe, zieleń → `zagospodarowanie`);
+  `fundament: { odsadzkaMm, wysokoscNadTerenemMm }` (geometria poglądowa — „typowo, nie przepis”).
+- Kolejność części: `fundamenty` (nowa część siatki, E16-03b) → `sciany` + `stropy` + `schody`
+  (przyrost kondygnacjami: w toku kroku widać ⌈p · n⌉ kondygnacji murów, stropy pod nimi;
+  p = dni od startu / czas planu, liczby całkowite) → `dach`, `okna-dachowe` → `szyby`,
+  `skrzydla` (stolarka) → `posadzki`, `sufity`, `okladziny` (wnętrze „tynk”, kolor neutralny) →
+  `szczegoly` (elewacja: rynny, cokół, parapety; ściany z koloru „surowy” na docelowy) →
+  wykończenia wg ADR-039/040 (`wnetrze: 'gotowe'`) → `meble`.
+- `widokBudowyNaDzien(proces, model3d, projekt, dzien, tryb: 'plan'|'faktyczny') → WidokBudowy`
+  (`src/budowa/model3dWCzasie.ts`): `{ etapId, czesci: string[], kondygnacjeMurow, kondygnacjeStropow,
+wyglad, obiekty: Id[] }`. „Plan” — wg dat planu; „faktyczny” — kroki `done` z `end ≤ dzień` i `doing`
+  z `start ≤ dzień`. Brak planu → pełny dom (jak dziś).
+- `src/budowa` nie importuje sceny — nazwy części w danych są tekstem, zgodność z `NazwaCzesci`
+  pilnuje test w `tests/` (jak rodzaje PBR w ADR-040). Scena dostaje `WidokBudowy | null`
+  i filtruje części przebudową siatki domu (pamięć per dom × wersja × klucz widoku); **wywołania
+  rysowania nie rosną**, pole `PoziomJakosci.budowa` wyłącza tryb. Spacer i glTF — zawsze pełny dom.
+
+### Widoki
+
+- **Panel „Plan budowy”** (`src/app`, leniwy): etapy jako rozwijane sekcje z postępem
+  (`progress`), kroki z statusem (słowo + ikona, nie sam kolor), daty planu i faktyczne, wykonawca,
+  notatki, dokumenty (pola wyboru), „Co blokuje” z przyciskami do przyczyny, „Na dziś”
+  (przypomnienia). Każda zmiana = jedna operacja.
+- **Oś czasu (Gantt uproszczony):** SVG, wiersz na etap (rozwinięty: na krok), pasek planu
+  (obrys) i faktyczny (wypełnienie), linia „dziś”, opóźnienie kreskowaniem; skala tydzień/miesiąc;
+  bez rysowania strzałek zależności (to robi „Co blokuje”). Paski to przyciski z `aria-label`;
+  odpowiednikiem dostępnym jest lista z panelu. Telefon: domyślnie lista, oś czasu przewijana poziomo.
+- **3D „na dzień”:** suwak dnia (`input type=range`, `aria-valuetext` „12 maja 2027 — stan surowy
+  otwarty”), przyciski „poprzedni / następny etap”, przełącznik plan / faktyczny.
+- **Dziennik budowy** (prywatny notatnik — **nie** zastępuje dziennika budowy prowadzonego przez
+  kierownika budowy, w tym elektronicznego; zastrzeżenie w panelu): lista wpisów wg daty
+  z filtrem etapu i rodzaju, dodanie wpisu w ≤ 3 dotknięciach na telefonie (domyślnie: dziś,
+  bieżący etap), zdjęcie z aparatu (`<input type="file" accept="image/*" capture="environment">`),
+  duże cele dotyku (≥ 44 px), działa offline.
+- **Zdjęcia** (`src/app/zdjeciaBudowy.ts`, `idb-keyval`, magazyn `planer-dzialki-zdjecia`):
+  zmniejszenie do dłuższego boku 2048 px (JPEG/WebP ≈ 0,8) + miniatura 320 px, metadane
+  `{ id, typ, szerokoscPx, wysokoscPx, bajty, dodano }`; odczyt odporny na uszkodzenia, zapis
+  bez wyjątków (`Wynik`, brak miejsca → komunikat). `navigator.storage.persist()` przy pierwszym
+  zdjęciu. Brak zdjęcia na tym urządzeniu → zastępnik „zdjęcie jest na innym urządzeniu”.
+  Usuwanie tylko jawne: „Sprzątanie zdjęć” usuwa zdjęcia nieużywane przez bieżący projekt
+  **i wszystkie migawki** (po potwierdzeniu). Synchronizacja zdjęć — etap 10 (osobny ADR).
+
+### Budżet i wyłączniki
+
+- JS startowy ~488 kB, cel ≤ 490 kB (próg testu 520 kB bez zmian). Do `index` wolno dołożyć tylko
+  schemat i obsługę operacji (≤ 2,5 kB razem); proces, model 3D, panele, oś czasu, dziennik
+  i magazyn zdjęć — leniwie. Zapas robi E16-00 (leniwe `ZnajdzDzialke` i podobne, ≥ 4 kB).
+- Wyłączniki: `BUDOWA_WLACZONA` (`src/app`, ukrywa panele i suwak — dane v15 zostają),
+  `PoziomJakosci.budowa` (3D). Schemat 15 nieodwracalny (ADR-006) — wzorzec v14 + migawka.
+
+### Ryzyka
+
+Kroki „na kondygnację” uproszczone do przyrostu w czasie (brak osobnych dat murów parteru
+i piętra); czasy typowe bez zweryfikowanego źródła; historia rośnie z każdą edycją wpisu
+(tekst ≤ 2000 zn.); zdjęcia giną przy wyczyszczeniu danych przeglądarki do czasu etapu 10;
+mylenie z urzędowym dziennikiem budowy (nazwa i zastrzeżenie).
+
+### ADR-041 — decyzje tymczasowe prowadzącego (2026-11-09, do potwierdzenia przez właściciela)
+
+- Nazwa w interfejsie: **„Notatnik budowy”** (nie „Dziennik budowy” — urzędowy dziennik budowy to inny dokument).
+- Terminy w harmonogramie liczone w **dniach kalendarzowych**.
+- Dane kontaktowe wykonawców mogą być w pliku projektu; przy eksporcie/udostępnianiu pliku — ostrzeżenie (RODO).
+- Eksport zdjęć notatnika — razem z synchronizacją w etapie 10 (nie w etapie 16).

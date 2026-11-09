@@ -434,14 +434,156 @@ ergonomii (np. Neufert — wydanie płatne) do weryfikacji przez człowieka.
 
 ## Etap 16 — Plan budowy od A do Z (agenci: `kierownik-budowy`, `redaktor-poradnikow`)
 
-- **E16-01 Szablon procesu** — ~15 etapów: działka i formalności → projekt → pozwolenie/zgłoszenie
-  (etap 4) → przyłącza → stan zero (fundamenty) → stan surowy otwarty → dach → stan surowy
-  zamknięty → instalacje → tynki i wylewki → elewacja → wykończenie → odbiór → przeprowadzka
-  i meble. Każdy etap: kroki, czas typowy, kolejność, zależności, dokumenty. Dane, nie kod.
-- **E16-02 Harmonogram** — daty, wykonawca, status, przypomnienia; widok osi czasu; „co blokuje”.
-- **E16-03 Model 3D w czasie** — podgląd budowy „na dzień X” (fundamenty → mury → dach).
-- **E16-04 Dziennik budowy** — zdjęcia, notatki, decyzje, z datą i etapem.
-  _Gotowe, gdy:_ pełny proces dla domu ze wzorca z datami i statusami; podgląd 3D per etap.
+Decyzje: **ADR-041** (proces jako dane `dane/budowa/proces.json`, stan budowy w projekcie —
+schemat 15 jednym podbiciem, zdjęcia dziennika w IndexedDB, w projekcie tylko id; model 3D w czasie
+jako mapowanie krok → części siatki w danych; przypomnienia tylko w aplikacji; wszystko leniwie).
+Bramki etapów 13 i 15 zamknięte z pozycjami 🟡 (dziennik 2026-11-03, 2026-11-09).
+
+Kolejność: **E16-00 ‖ E16-01a ‖ E16-01c → E16-01b ‖ E16-01d ‖ E16-01e → E16-02a → E16-02b ‖ E16-03a →
+E16-03b ‖ E16-04a → E16-02c → E16-03c → E16-04b → E16-05.** Równolegle (‖) tylko rozłączne katalogi,
+najwyżej jedno zadanie z e2e w parze: 00 (`src/app`, e2e) ‖ 01a (`src/projekt`, `src/zapis`) ‖ 01c
+(`src/budowa`, `dane/budowa`); 01b (`src/projekt`) ‖ 01d (`src/reguly`, `reguly/`) ‖ 01e
+(`dane/poradniki`) — bez e2e; 02b (`src/app`, e2e) ‖ 03a (`src/budowa`, `dane/budowa`); 03b
+(`src/scena3d`, e2e zrzutów) ‖ 04a (`src/app`, bez e2e). Zadania `src/app` (02b, 02c, 03c, 04a, 04b)
+idą po kolei. Pełne `weryfikuj` + `e2e` tylko przy spokojnej maszynie (bez równoległych agentów —
+testy czasu).
+
+Warunki wstępne (prowadzący, przed E16-01c): warstwa `budowa: ['wspolne', 'geometria', 'projekt',
+'reguly']` w `eslint.config.js`, `budowa` w `CZYSTE` i na listach `ui`, `widok2d`, `scena3d`; test
+`tests/jednostkowe/architektura/warstwy.test.ts` obejmuje `budowa`; progi pokrycia per plik
+`src/budowa/**` w `vitest.config.ts` (jak `src/wnetrza/**`); katalog `tests/jednostkowe/budowa/`.
+Aliasy `@dane` (→ `dane/budowa/`, `dane/poradniki/`) i `@reguly-dane` już są. Katalogi agentów:
+`kierownik-budowy` — `src/budowa/`, `dane/budowa/`; `redaktor-poradnikow` — `dane/poradniki/` (są).
+Zakaz statycznego importu `@dane/budowa/*` i `@dane/poradniki/*` z `index` (test budżetu).
+
+- **E16-00 Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: —) — leniwe `ZnajdzDzialke`
+  (~4 kB, kandydat z E15-06) i ewentualnie kolejne rzadkie sekcje panelu działki. _Gotowe, gdy:_ JS
+  startowy ≤ 486 kB (próg testu 520 kB bez zmian, wartość w dzienniku); e2e wyszukiwania działki
+  zielone bez zmian testów; czas startu 2D nie gorszy (`start-2d.spec.ts`).
+- **E16-01 Szablon procesu** — ~15 etapów od działki i formalności do przeprowadzki i mebli; kroki,
+  czas typowy, zależności, dokumenty, odwołania do procedur (etap 4) i reguł. Dane, nie kod.
+  - **E16-01a Schemat 15 i migracja** (`inzynier-geometrii`; zależy od: —) — `construction?`
+    (`processId`, `start?`, `steps` rekord krok → `KrokBudowy`, `contractors` ≤ 50, `journal` ≤ 1000)
+    wg ADR-041, daty `z.iso.date()`, walidacja (planEnd ≥ planStart, end ≥ start, `contractorId`
+    istnieje, unikalne id wykonawców i wpisów, `IdZdjecia`, ≤ 12 zdjęć, długości tekstów); migracja
+    14 → 15 tylko numer; wzorzec `stary-format-v14-meble`. _Gotowe, gdy:_ wzorzec v14 migruje do
+    ręcznego `.oczekiwane.json`; wszystkie wzorce przechodzą schemat 15 (podbite świadomie, wpis
+    w dzienniku); test właściwości: dowolny poprawny v14 → poprawny v15; testy graniczne (data
+    `2027-02-29` odrzucona, `2028-02-29` przyjęta, `end` = `start` przyjęte, `end` < `start` błąd,
+    tekst 2000/2001 zn., 12/13 zdjęć, 1000/1001 wpisów, nieznany `contractorId`); pokrycie
+    `schemat.ts`, `migracje.ts` bez spadku; `index` +≤ 1,5 kB.
+  - **E16-01b Operacje budowy** (`inzynier-geometrii`; zależy od: 01a) — `setConstructionPlan`,
+    `setConstructionStep`, `setContractor`, `removeContractor` (kaskada), `setJournalEntry`,
+    `removeJournalEntry` (ADR-041). _Gotowe, gdy:_ każda operacja ma test wykonania, odrzucenia
+    (brak `construction`, nieznany wykonawca/wpis) i cofnięcia; `removeContractor` + cofnij →
+    `toEqual`; `setConstructionPlan(null)` + cofnij przywraca cały stan; `batch` z 100
+    `setConstructionStep` < 100 ms (test czasu, spokojna maszyna); `index` +≤ 1 kB.
+  - **E16-01c Proces jako dane** (`kierownik-budowy`; zależy od: warunki wstępne) —
+    `dane/budowa/proces.json` (15 etapów z ADR-041, 60–100 kroków, dokumenty, `listaKontrolna`,
+    `procedura`, `reguly`/`terminy` jako odwołania, `poradnik` slugi), `src/budowa/proces.ts`
+    (schemat Zod, `wczytajProces` — dynamiczny import, `krokiObowiazujace(proces, procedura)`),
+    `src/budowa/README.md`. _Gotowe, gdy:_ test danych: unikalne id, zależności istnieją, graf
+    acykliczny i bez zależności „w przód” między etapami, `min ≤ max` całkowite, każdy z 7 kroków
+    `lista-kontrolna.json` ma dokładnie jeden krok procesu, odwołania `reguly` istnieją w zestawie albo
+    w `doUzupelnienia` (klucze `terminy` — na razie tylko format; test rozwiązywalności dopisuje
+    01d), brak liczb dni w tekstach o terminach ustawowych (lista wzorców) i nazw firm;
+    proces dla `notification` i `permit` różni się tylko krokami z `procedura`; `index` bez zmian.
+  - **E16-01d Terminy ustawowe jako odwołania** (`inzynier-regul`; zależy od: 01c) — jednostka progu
+    `dni` w `src/reguly/schemat.ts` (całkowite ≥ 0), wpisy `doUzupelnienia` w `PB-procedury.json` dla
+    kluczy z `terminy` procesu (bez wartości i cytatów), `informacjaOTerminie(zestaw, klucz, dzien)` →
+    wartość z podstawą albo „brak danych — sprawdź w urzędzie”. _Gotowe, gdy:_ testy schematu
+    reguł z `dni` (ułamek odrzucony); każde odwołanie `terminy` procesu rozwiązywalne (nowy test danych);
+    `straznik-przepisow` potwierdza w recenzji brak liczb z pamięci; zestaw WT-2024 bez zmian.
+  - **E16-01e Odnośniki poradników** (`redaktor-poradnikow`; zależy od: 01c) —
+    `dane/poradniki/indeks.json` (`{ slug, tytul, etap, status: 'planowany' }` dla każdego slugu
+    z procesu; bez treści — ta w E19-01). _Gotowe, gdy:_ test: każdy slug procesu jest w indeksie
+    i odwrotnie; slugi `^[a-z0-9-]+$`; tytuły bez nazw firm.
+- **E16-02 Harmonogram** — daty, wykonawca, status, przypomnienia w aplikacji; oś czasu; „co blokuje”.
+  - **E16-02a Logika harmonogramu** (`kierownik-budowy`; zależy od: 01b, 01c) — `src/budowa/daty.ts`
+    (numer dnia, dodaj dni, różnica — bez `Date` w strefie lokalnej), `harmonogram.ts`
+    (`harmonogram`, plan przejściem w przód, opóźnienie, postęp etapu, status z `checklist`),
+    `blokery.ts` (`coBlokuje`), `przypomnienia.ts`, `operacje.ts` (`operacjeZaplanuj`,
+    `operacjeStatusuKroku` z `setChecklistStep` w jednym `batch`), ostrzeżenia (nieznany krok,
+    „done” bez dat, kolejność sprzeczna z zależnościami). _Gotowe, gdy:_ wzorzec `budowa-plan`
+    (dom ze wzorca `dom-pietrowy-pokoje-schody`, procedura `permit`, start `2027-03-01`) — daty planu
+    wszystkich kroków = ręczny `.oczekiwane.json`; blokery dla 5 przypadków (zależność, brak
+    procedury, brak dokumentu, termin bez danych, krok pominięty odblokowuje); przypomnienia na
+    3 dni wzorcowe; przejście przez 29 lutego i koniec roku (test dat); test właściwości: plan nigdy
+    nie zaczyna kroku przed końcem zależności; 100 kroków < 10 ms; pokrycie `src/budowa/**` w progach.
+  - **E16-02b Panel „Plan budowy”** (`inzynier-interfejsu`; zależy od: 02a) — leniwy panel
+    (etapy z `progress`, kroki: status słowem i ikoną, daty planu/faktyczne, wykonawca z listy
+    - dodaj, notatki, dokumenty, „Co blokuje” z przyciskiem do przyczyny — kreator procedury
+      E4-09, krok zależny), sekcja „Na dziś”, „Zaplanuj od daty”, etykieta „typowo — szacunek”,
+      stała `BUDOWA_WLACZONA`. _Gotowe, gdy:_ e2e (desktop + telefon): utwórz plan → zaplanuj od daty
+      (jedno „cofnij” cofa całość) → oznacz krok listy kontrolnej jako zrobiony → lista kontrolna E4-09
+      pokazuje go jako zrobiony i odwrotnie; krok z niezrobioną zależnością pokazuje bloker, po
+      oznaczeniu zależności znika; panel osiągalny klawiaturą (role, etykiety), kontrast AA w obu
+      motywach; `BUDOWA_WLACZONA = false` → brak panelu, plik v15 wczytuje się bez błędu; `index`
+      bez zmian.
+  - **E16-02c Oś czasu** (`inzynier-interfejsu`; zależy od: 02b) — leniwy Gantt SVG (ADR-041: plan
+    obrys / faktyczny wypełnienie, „dziś”, opóźnienie kreskowaniem, skala tydzień/miesiąc, rozwijanie
+    etapu na kroki), paski jako przyciski otwierające krok; telefon: lista domyślnie, oś przewijana.
+    _Gotowe, gdy:_ e2e: na wzorcu `budowa-plan` pozycja i szerokość paska kroku = daty planu (odczyt
+    atrybutów `data-od`/`data-do` i geometrii ±1 px przy skali dziennej); klik paska otwiera krok
+    w panelu; opóźnienie widoczne nie tylko kolorem; tokeny z testem kontrastu; `index` bez zmian.
+- **E16-03 Model 3D w czasie** — budynek „na dzień X”: fundamenty → mury → strop → dach → stolarka →
+  wykończenia → meble.
+  - **E16-03a Mapowanie etapów na części jako dane** (`kierownik-budowy`; zależy od: 02a) —
+    `dane/budowa/model-3d.json` (ADR-041: kroki → części, przyrost kondygnacjami, wygląd elewacji
+    i wnętrza, typy obiektów → krok, parametry fundamentu „typowo — nie przepis”),
+    `src/budowa/model3dWCzasie.ts` (`widokBudowyNaDzien`, tryby plan/faktyczny). _Gotowe, gdy:_ test
+    danych (kroki istnieją, nazwy części ⊂ `NazwaCzesci` — test w `tests/`, każdy typ obiektu
+    przypisany); tabela 8 dni wzorca `budowa-plan` (przed startem, w trakcie murów parteru i piętra,
+    po dachu, SSZ, tynki, elewacja, po przeprowadzce) = ręczny `.oczekiwane.json`; dom bez planu →
+    `null` (pełny dom); kolejność części monotoniczna w czasie (test właściwości: dzień później ⊇
+    części dnia wcześniej).
+  - **E16-03b Fundamenty i filtr części w 3D** (`inzynier-3d`; zależy od: 03a) — nowa część
+    `fundamenty` (ława pod ścianami zewnętrznymi z parametrów 03a), filtr części i kondygnacji wg
+    `WidokBudowy` (przebudowa siatki domu, pamięć per klucz widoku), kolor „surowy” ścian i neutralny
+    wnętrza, prop `widokBudowy` w `Scena3D`, hak `__scena.budowa` (części i trójkąty per dom), pole
+    `budowa` w `jakosc.ts`; spacer i glTF bez filtra. _Gotowe, gdy:_ obwiednia fundamentu wzorca ±1 mm
+    z obrysu i parametrów; dla 8 dni z 03a lista części w haku = oczekiwana; wywołania rysowania nie
+    rosną (test); przełączenie dnia < 50 ms dla wzorca (test czasu); `widokBudowy = null` → zrzuty
+    wzorców bez zmian.
+  - **E16-03c Suwak „na dzień” w 3D** (`inzynier-interfejsu`; zależy od: 03b, 02b) — w `Widok3D`
+    (leniwie, tylko gdy jest plan): suwak dnia z `aria-valuetext`, „poprzedni / następny etap”,
+    plan / faktyczny, nazwa etapu na dzień. _Gotowe, gdy:_ e2e (desktop + telefon): wzorzec
+    `budowa-plan` — „na dzień” w trakcie SSO: brak dachu i szyb (hak `__scena.budowa`), „następny
+    etap” ×2 pokazuje dach; klawiatura (strzałki na suwaku) zmienia dzień; bez planu suwaka nie ma.
+- **E16-04 Dziennik budowy** — wpisy z datą, etapem, tekstem i zdjęciami; zdjęcia w IndexedDB.
+  - **E16-04a Magazyn zdjęć** (`inzynier-interfejsu`; zależy od: 01a) — `src/app/zdjeciaBudowy.ts`
+    (ADR-041: zmniejszanie do 2048 px, miniatura 320 px, metadane, `Wynik`, `persist()`, zajętość,
+    „Sprzątanie zdjęć” z migawkami). _Gotowe, gdy:_ testy jednostkowe (fake IndexedDB): zapis →
+    odczyt, uszkodzony wpis → brak zamiast wyjątku, brak miejsca → błąd `Wynik`, zdjęcie 4000×3000
+    → 2048×1536 i miniatura 320×240, sprzątanie nie usuwa zdjęcia z migawki ani z cofniętego wpisu;
+    `index` bez zmian.
+  - **E16-04b Panel dziennika** (`inzynier-interfejsu`; zależy od: 04a, 02b) — leniwy panel: lista
+    wg daty z filtrem etapu i rodzaju, dodanie/edycja/usunięcie wpisu (jedna operacja), zdjęcia
+    z aparatu lub pliku, miniatury i podgląd, zastępnik „zdjęcie na innym urządzeniu”, zastrzeżenie
+    „nie zastępuje dziennika budowy prowadzonego przez kierownika budowy”, ostrzeżenie o danych
+    wykonawców przy eksporcie pliku. _Gotowe, gdy:_ e2e (desktop + telefon): wpis ze zdjęciem
+    (plik testowy) → przeładowanie → wpis i miniatura są; plik projektu zawiera tylko id zdjęcia
+    (odczyt, brak `data:`); usuń wpis + cofnij → zdjęcie wraca; offline (kontekst bez sieci) wpis
+    się dodaje; na telefonie dodanie wpisu ≤ 3 dotknięcia od otwarcia panelu, cele ≥ 44 px;
+    klawiatura i role; `index` bez zmian.
+- **E16-05 Test akceptacyjny etapu** (`tester`; zależy od: wszystkie powyżej) — wzorzec
+  `budowa-dom-pietrowy` (dom piętrowy z meblami, procedura `permit`, pełny plan z datami, statusy
+  na dzień 2027-09-15, 2 wykonawców, 6 wpisów dziennika, 1 krok pominięty) z ręcznym
+  `.oczekiwane.json` (daty planu, statusy, blokery, przypomnienia, widok 3D na 8 dni).
+  _Gotowe (etap), gdy:_ pełny proces dla domu ze wzorca z datami i statusami; podgląd 3D per etap;
+  dziennik ze zdjęciem; e2e desktop + telefon (plan → zaplanuj → status → oś czasu → 3D na dzień →
+  wpis ze zdjęciem → zapis/odczyt bez zmian → cofnij); JS startowy ≤ 490 kB; pełne `weryfikuj`
+  - `e2e` zielone przy spokojnej maszynie; recenzja etapu (+ `straznik-przepisow`: brak liczb prawnych
+    w `dane/budowa` i `src/budowa`).
+
+Ryzyka etapu: budżet startowy (zapas ~2 kB bez E16-00); czasy typowe bez zweryfikowanego źródła;
+uproszczony przyrost murów kondygnacjami; historia rośnie z edycjami wpisów; utrata zdjęć przy
+czyszczeniu danych przeglądarki (do etapu 10); terminy ustawowe puste, dopóki nie ma tekstu
+jednolitego PB. Decyzje właściciela: nazwa „Dziennik budowy” vs „Notatnik budowy” (mylenie
+z urzędowym dziennikiem); dni kalendarzowe (rekomendacja) czy robocze; kto weryfikuje czasy
+typowe i terminy (tekst jednolity PB); czy dane kontaktowe wykonawców w pliku projektu (RODO przy
+udostępnianiu) — rekomendacja: tak, z ostrzeżeniem; eksport zdjęć (ZIP) teraz czy z synchronizacją
+w etapie 10 (rekomendacja: etap 10).
 
 ## Etap 17 — Kosztorys i budżet (agent: `kosztorysant`)
 

@@ -13,13 +13,18 @@ async function bledyImportu(plik: string, kod: string): Promise<string[]> {
 }
 
 describe('granice warstw', () => {
-  it.each(['geometria', 'projekt', 'zapis', 'reguly', 'wspolne'])(
+  it.each(['geometria', 'projekt', 'zapis', 'reguly', 'wspolne', 'wnetrza', 'budowa'])(
     'warstwa czysta %s nie może importować Reacta ani Three.js',
     async (warstwa) => {
       const kod = `import { useState } from 'react';\nimport * as T from 'three';\nexport const x = [useState, T];\n`;
       expect(await bledyImportu(`src/${warstwa}/plik.ts`, kod)).toHaveLength(2);
     },
   );
+
+  it('budowa nie może importować sceny, rzutu ani interfejsu (ADR-041)', async () => {
+    const kod = `import { a } from '@/scena3d/x';\nimport { b } from '@/widok2d/y';\nimport { c } from '@/ui/z';\nexport const x = [a, b, c];\n`;
+    expect(await bledyImportu('src/budowa/plik.ts', kod)).toHaveLength(3);
+  });
 
   it('warstwa czysta może używać zustand/vanilla, ale nie zustand z Reactem', async () => {
     const dozwolony = `import { createStore } from 'zustand/vanilla';\nexport const s = createStore;\n`;

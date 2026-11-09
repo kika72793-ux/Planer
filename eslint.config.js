@@ -21,13 +21,15 @@ const WARSTWY = {
   uslugi: ['wspolne'],
   // Kondygnacje, pomieszczenia, schody, meble (etap 13, ADR-039) — warstwa czysta.
   wnetrza: ['wspolne', 'geometria', 'projekt'],
-  widok2d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'ui'],
-  scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'ui'],
-  ui: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza'],
+  // Proces budowy, harmonogram, notatnik budowy (etap 16, ADR-041) — warstwa czysta.
+  budowa: ['wspolne', 'geometria', 'projekt', 'reguly'],
+  widok2d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'ui'],
+  scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'ui'],
+  ui: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa'],
   app: null, // warstwa najwyższa — może importować wszystko
 };
 
-const CZYSTE = ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly', 'wnetrza'];
+const CZYSTE = ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly', 'wnetrza', 'budowa'];
 
 const WSZYSTKIE = Object.keys(WARSTWY);
 

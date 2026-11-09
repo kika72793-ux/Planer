@@ -51,6 +51,14 @@ export default defineConfig({
           statements: 95,
         },
         // Pomieszczenia (E13-02, ADR-039): warstwa wnetrza, progi na każdy plik.
+        // Proces budowy (etap 16, ADR-041).
+        'src/budowa/**': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
         'src/wnetrza/**': {
           perFile: true,
           lines: 95,
