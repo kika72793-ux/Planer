@@ -2196,4 +2196,6 @@ Otwarte 🟡: **E13-02e** (intensywność z kondygnacjami — decyzja właścici
   150 mebli < 30 ms sprawdzane na przestronnym domu 34 × 28 m; ciasno upchnięty dom 8 × 6 m liczy się
   35–70 ms — do optymalizacji, jeśli w praktyce zwolni panel (E15-02b/02c).
 - Poprawka E4-02 z testu właściwości: import ULDK zamienia −0 na 0 po zaokrągleniu.
+- **Świadoma zmiana nowego testu (E15-01e):** próg czasu scalania 150 mebli 5 → 20 ms — pod pokryciem v8
+  w weryfikacji przed pushem wyszło 7 ms (bez instrumentacji ~1,5 ms); 20 ms nadal łapie regresję złożoności.
 - Pełne: weryfikuj 2742, e2e 709 zielonych, 0 niestabilnych.
