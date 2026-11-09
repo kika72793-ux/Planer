@@ -682,8 +682,11 @@ export function zastosuj(
   let bladPodczas: BladOperacji | null = null;
   const [nowy, latki, latkiOdwrotne] = produceWithPatches(projekt, (draft) => {
     for (const [i, p] of pojedyncze.entries()) {
-      // W operacji zbiorczej odniesienia sprawdzamy na stanie po poprzednich operacjach.
-      const odniesienia = op.type === 'batch' ? sprawdzOdniesienia(current(draft), p) : null;
+      // W operacji zbiorczej odniesienia sprawdzamy na stanie po poprzednich operacjach —
+      // wprost na szkicu (tylko odczyt). `current(draft)` kopiowałby cały projekt przy każdej
+      // podoperacji: koszt kwadratowy (batch 900 × setFurniture ~2,7 s).
+      const odniesienia =
+        op.type === 'batch' ? sprawdzOdniesienia(draft as unknown as Projekt, p) : null;
       if (odniesienia) {
         bladPodczas = {
           ...odniesienia,
