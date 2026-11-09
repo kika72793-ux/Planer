@@ -70,6 +70,11 @@ export function PanelEksportuPdf({
   // Rzuty kondygnacji (E13-02d) — tylko gdy jakiś dom ma więcej niż jedną kondygnację.
   const wielokondygnacyjny = projekt.objects.some((o) => o.type === 'house' && o.floors.length > 1);
   const [rzuty, ustawRzuty] = useState<RzutyKondygnacji>('wszystkie');
+  // Meble na rzutach kondygnacji (E15-02e): opcja tylko, gdy jakiś dom ma meble.
+  const maMeble = projekt.objects.some(
+    (o) => o.type === 'house' && o.floors.some((f) => f.furniture.length > 0),
+  );
+  const [zMeblami, ustawZMeblami] = useState(true);
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => panelRef.current?.focus(), []);
   const opis = useMemo(
@@ -92,12 +97,22 @@ export function PanelEksportuPdf({
     ustawZajety(true);
     ustawStan({ blad: false, tekst: 'Generowanie PDF…' });
     try {
+      // Katalog mebli (leniwy kawałek) ładuje się razem z PDF, tylko gdy meble są potrzebne.
+      const meble =
+        wielokondygnacyjny && rzuty !== 'brak' && maMeble && zMeblami
+          ? await import('@/widok2d/mebleWidoku').then(async (m) => {
+              const dane = await m.wczytajDaneMebli();
+              return (dom: { id: string }, floorId: string) =>
+                m.mebleWidoku(projekt, floorId, dane).filter((w) => w.klucz.domId === dom.id);
+            })
+          : undefined;
       const kondygnacje =
         wielokondygnacyjny && rzuty !== 'brak'
           ? (await import('@/widok2d/rzutKondygnacjiPdf')).stronyKondygnacji(
               projekt,
               rzuty,
               kondygnacja,
+              meble,
             )
           : { strony: [], uwagi: [] };
       const [{ zbudujPdf }, lacinska, rozszerzona, raport] = await Promise.all([
@@ -187,6 +202,17 @@ export function PanelEksportuPdf({
               <option value="aktywna">aktywna kondygnacja</option>
               <option value="brak">bez rzutów kondygnacji</option>
             </select>
+          </label>
+        )}
+        {wielokondygnacyjny && maMeble && (
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={zMeblami}
+              disabled={zajety || rzuty === 'brak'}
+              onChange={(e) => ustawZMeblami(e.target.checked)}
+            />
+            Meble na rzutach
           </label>
         )}
         <Przycisk

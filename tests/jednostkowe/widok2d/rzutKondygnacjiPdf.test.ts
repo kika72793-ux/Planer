@@ -7,8 +7,10 @@ import { pomieszczeniaKondygnacji } from '@/wnetrza/pomieszczenia';
 import { formatujPole } from '@/wspolne/jednostki';
 import { dobierzUklad, mmPapieruNaPunkty, obwiedniaRzutu, opisRysunku } from '@/widok2d/eksportPdf';
 import { zbudujPdf } from '@/widok2d/pdf';
+import { mebleWidoku, wczytajDaneMebli, type DaneMebli } from '@/widok2d/mebleWidoku';
 import {
   DOPISEK_METRAZU,
+  GR_MEBEL,
   kondygnacjeDoRzutu,
   stronaKondygnacji,
   stronyKondygnacji,
@@ -141,5 +143,62 @@ describe('PDF z rzutami kondygnacji', () => {
         expect(x.pozycja[0] + mm, x.tekst).toBeLessThanOrEqual(st.szerokosc - 10);
       }
     }
+  });
+});
+
+describe('meble na rzutach kondygnacji (E15-02e)', () => {
+  const kolizje: Projekt = (() => {
+    const w = wczytajTekst(
+      readFileSync(new URL('../../wzorcowe/meble-kolizje.planer.json', import.meta.url), 'utf8'),
+    );
+    if (!w.ok) throw new Error('wzorzec');
+    return w.wartosc.projekt;
+  })();
+  const domM = kolizje.objects.find((o) => o.id === 'dom-1') as Dom;
+  let dane: DaneMebli;
+  const gotowe = wczytajDaneMebli().then((d) => (dane = d));
+  const meble = (dom: Dom, floorId: string) =>
+    mebleWidoku(kolizje, floorId, dane).filter((w) => w.klucz.domId === dom.id);
+  const symbole = (s: { prymitywy: { rodzaj: string; grubosc?: number }[] }) =>
+    s.prymitywy.filter((x) => x.rodzaj === 'wielokat' && x.grubosc === GR_MEBEL);
+
+  it('liczba symboli = liczba mebli kondygnacji; szafka 600 mm = 6 mm w 1:100', async () => {
+    await gotowe;
+    for (const [floorId, liczba] of [
+      ['dom-1-parter', 16],
+      ['dom-1-pietro', 2],
+    ] as const) {
+      const s = stronaKondygnacji(kolizje, domM, floorId, meble);
+      expect(s?.skala).toBe(100);
+      expect(symbole(s?.strona ?? { prymitywy: [] })).toHaveLength(liczba);
+    }
+    const s = stronaKondygnacji(kolizje, domM, 'dom-1-parter', meble);
+    // m-styk-1: szafka dolna 600 × 630 mm bez obrotu → obrys 6 × 6,3 mm papieru.
+    const szerokosci = symbole(s?.strona ?? { prymitywy: [] }).map((x) => {
+      if (x.rodzaj !== 'wielokat') return 0;
+      const xs = (x as unknown as { punkty: [number, number][] }).punkty.map((p) => p[0]);
+      return Math.max(...xs) - Math.min(...xs);
+    });
+    const pt = (mm: number) => (mm * 72) / 25.4;
+    expect(szerokosci.filter((w) => Math.abs(pt(w) - pt(6)) <= 0.5).length).toBeGreaterThanOrEqual(
+      3,
+    );
+  });
+
+  it('PDF z meblami ma strony kondygnacji; bez opcji — brak symboli', async () => {
+    await gotowe;
+    const z = stronyKondygnacji(kolizje, 'wszystkie', null, meble);
+    const bez = stronyKondygnacji(kolizje, 'wszystkie', null);
+    expect(z.strony).toHaveLength(2);
+    expect(z.strony.flatMap(symbole)).toHaveLength(18);
+    expect(bez.strony.flatMap(symbole)).toHaveLength(0);
+    const uklad = dobierzUklad(obwiedniaRzutu(kolizje));
+    if (!uklad.ok) throw new Error(uklad.blad);
+    const opis = opisRysunku(
+      { projekt: kolizje, zestaw: null, dataWydruku: '2026-11-09' },
+      uklad.wartosc,
+    );
+    const bajty = await zbudujPdf(opis, czcionki(), z.strony);
+    expect((await PDFDocument.load(bajty)).getPageCount()).toBe(3);
   });
 });

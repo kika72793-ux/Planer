@@ -7,6 +7,7 @@ import { geometriaSchodow } from '@/wnetrza/schody';
 import { pomieszczeniaKondygnacji } from '@/wnetrza/pomieszczenia';
 import { formatujPole } from '@/wspolne/jednostki';
 import { miejsceEtykiety } from './etykieta';
+import type { MebelWidoku } from './meble2d';
 import {
   ARKUSZE,
   MARGINES,
@@ -33,6 +34,15 @@ import type { StronaRaportu } from './raportZgodnosci';
 export const DOPISEK_METRAZU = 'Powierzchnia użytkowa — orientacyjnie, PN-ISO 9836 do weryfikacji.';
 
 export type ZakresKondygnacji = 'aktywna' | 'wszystkie';
+
+/**
+ * Meble kondygnacji do narysowania na rzucie (E15-02e): ten sam model co w rzucie 2D
+ * (`mebleWidoku`). Wywołujący podaje go z leniwego kawałka z katalogiem — ten moduł nie
+ * importuje katalogu ani geometrii mebli (rozmiar kawałka PDF).
+ */
+export type MebleKondygnacji = (dom: Dom, floorId: string) => readonly MebelWidoku[];
+/** Grubość obrysu symbolu mebla (mm papieru) — odróżnia go od innych wielokątów strony. */
+export const GR_MEBEL = 0.25;
 
 const GR_OBRYS = 0.5;
 const GR_SCIANA = 0.3;
@@ -83,6 +93,7 @@ export function stronaKondygnacji(
   projekt: Projekt,
   dom: Dom,
   floorId: string,
+  meble?: MebleKondygnacji,
 ): { strona: StronaRaportu; skala: Skala; arkusz: Arkusz; miesciSie: boolean } | null {
   const i = dom.floors.findIndex((f) => f.id === floorId);
   const f = dom.floors[i];
@@ -191,6 +202,13 @@ export function stronaKondygnacji(
     for (const l of r.luki) lamana(lukJakoLamana(l), false, GR_CIENKA);
   }
 
+  // Meble: obrys (szarość), symbol z bryły (górne przerywane) i przód grubszą linią.
+  for (const w of meble?.(dom, floorId) ?? []) {
+    wielokat(w.obrys, GR_MEBEL, 0.97);
+    for (const e of w.elementy) lamana(e.wielokat, true, GR_CIENKA, e.gorny ? [1, 0.7] : null);
+    linia(naPapier(w.front[0]), naPapier(w.front[1]), GR_OBRYS);
+  }
+
   // Schody tej kondygnacji (stopnie, linia ruchu, strzałka) i otwór schodów z kondygnacji niżej.
   for (const s of f.stairs) {
     const g = geometriaSchodow(s, f.height + f.slab);
@@ -258,11 +276,12 @@ export function stronyKondygnacji(
   projekt: Projekt,
   zakres: ZakresKondygnacji,
   aktywna: string | null,
+  meble?: MebleKondygnacji,
 ): { strony: StronaRaportu[]; uwagi: string[] } {
   const strony: StronaRaportu[] = [];
   const uwagi: string[] = [];
   for (const { dom, floorId } of kondygnacjeDoRzutu(projekt, zakres, aktywna)) {
-    const s = stronaKondygnacji(projekt, dom, floorId);
+    const s = stronaKondygnacji(projekt, dom, floorId, meble);
     if (!s) continue;
     strony.push(s.strona);
     if (!s.miesciSie) {

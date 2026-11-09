@@ -89,3 +89,36 @@ test('Eksport PDF: dom bez kondygnacji nie ma wyboru rzutów kondygnacji', async
   await expect(page.getByTestId('panel-eksportu-pdf')).toBeVisible();
   await expect(page.getByLabel('Rzuty kondygnacji')).toHaveCount(0);
 });
+
+test('Eksport PDF: opcja „Meble na rzutach” tylko w projekcie z meblami, domyślnie włączona', async ({
+  page,
+}) => {
+  const wczytaj = async (plik: string) => {
+    await page.goto('/');
+    await expect(page.getByTestId('dzialka')).toBeVisible();
+    await page.getByTestId('wybor-pliku').setInputFiles({
+      name: plik,
+      mimeType: 'application/json',
+      buffer: readFileSync(new URL(`../wzorcowe/${plik}`, import.meta.url)),
+    });
+    await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+    await page.getByRole('button', { name: 'Eksport PDF' }).click();
+    await expect(page.getByTestId('panel-eksportu-pdf')).toBeVisible();
+  };
+  await wczytaj('dom-3-kondygnacje.planer.json');
+  await expect(page.getByLabel('Meble na rzutach')).toHaveCount(0);
+
+  await wczytaj('meble-kolizje.planer.json');
+  const opcja = page.getByLabel('Meble na rzutach');
+  await expect(opcja).toBeChecked();
+  const panel = page.getByTestId('panel-eksportu-pdf');
+  await panel.getByLabel('Dołącz raport zgodności').uncheck();
+  // Rzut działki + 2 kondygnacje (parter, piętro), z meblami i bez.
+  for (const wlaczone of [true, false]) {
+    await opcja.setChecked(wlaczone);
+    const pobranie = page.waitForEvent('download');
+    await panel.getByRole('button', { name: 'Pobierz PDF' }).click();
+    const dok = await PDFDocument.load(readFileSync(await (await pobranie).path()));
+    expect(dok.getPageCount()).toBe(3);
+  }
+});
