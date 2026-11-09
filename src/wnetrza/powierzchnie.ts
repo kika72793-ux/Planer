@@ -152,9 +152,9 @@ export function przedmiarKondygnacji(
       const uzycie = p.nadpisanie?.use;
       const f = p.nadpisanie;
       const wykonczenia = {
-        floor: rozstrzygnijWykonczenie(f?.floorFinish, 'floor', uzycie),
-        wall: rozstrzygnijWykonczenie(f?.wallFinish, 'wall', uzycie),
-        ceiling: rozstrzygnijWykonczenie(f?.ceilingFinish, 'ceiling', uzycie),
+        floor: rozstrzygnijWykonczenie(f?.floorFinish, 'floor', uzycie, dom.interiorStyle),
+        wall: rozstrzygnijWykonczenie(f?.wallFinish, 'wall', uzycie, dom.interiorStyle),
+        ceiling: rozstrzygnijWykonczenie(f?.ceilingFinish, 'ceiling', uzycie, dom.interiorStyle),
       };
       return {
         klucz: p.klucz,

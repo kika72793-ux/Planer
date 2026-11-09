@@ -2,6 +2,7 @@ import katalogDane from '@dane/wnetrza/wykonczenia.json';
 import { z } from 'zod';
 import type { Pomieszczenie, Wykonczenie } from '@/projekt/schemat';
 import type { FunkcjaPomieszczenia } from './funkcje';
+import { materialStylu, ostrzezenieNieznanegoStylu, stylPoId } from './style';
 import { NAZWY_FUNKCJI } from './funkcje';
 
 /**
@@ -109,22 +110,34 @@ const NAZWA_POWIERZCHNI: Readonly<Record<Powierzchnia, string>> = {
 };
 
 /**
- * Walidacja `*Finish` z projektu względem katalogu: nieznany materiał albo materiał na inną
- * powierzchnię → wygląd domyślny dla funkcji pokoju + ostrzeżenie (plik projektu nie zależy
- * od wersji katalogu, ADR-039). Kolor z projektu ma pierwszeństwo przed kolorem pozycji.
+ * Wykończenie widoczne w kolejności: nadpisanie pokoju (`w`) → styl domu (`stylId`) → domyślne wg
+ * funkcji pokoju. Nadpisanie z nieznanym materiałem albo materiałem na inną powierzchnię →
+ * wartość ze stylu / domyślna + ostrzeżenie (plik projektu nie zależy od wersji katalogu, ADR-039).
+ * Nieznany styl → jak bez stylu + ostrzeżenie. Kolor z projektu ma pierwszeństwo przed kolorem
+ * pozycji. `stylId` opcjonalny: bez niego wynik jak przed E15-03a.
  */
 export function rozstrzygnijWykonczenie(
   w: Wykonczenie | undefined,
   pw: Powierzchnia,
   funkcja: Pomieszczenie['use'],
+  stylId?: string,
 ): WykonczenieWidoczne {
-  const domyslne = domyslneWykonczenie(funkcja, pw);
-  if (!w) return { rodzaj: domyslne.rodzaj, kolor: domyslne.kolor, pozycja: domyslne };
+  const styl = stylPoId(stylId);
+  const ostrzezenieStylu =
+    stylId !== undefined && !styl ? ostrzezenieNieznanegoStylu(stylId) : undefined;
+  const zeStylu = styl ? POZYCJE.get(materialStylu(styl, pw, funkcja)) : undefined;
+  const bazowe = zeStylu?.powierzchnia === pw ? zeStylu : domyslneWykonczenie(funkcja, pw);
+  const bez = (ostrzezenie: string | undefined): WykonczenieWidoczne => ({
+    rodzaj: bazowe.rodzaj,
+    kolor: bazowe.kolor,
+    pozycja: bazowe,
+    ...(ostrzezenie ? { ostrzezenie } : {}),
+  });
+  if (!w) return bez(ostrzezenieStylu);
   const p = POZYCJE.get(w.material);
   if (!p || p.powierzchnia !== pw) {
     return {
-      rodzaj: domyslne.rodzaj,
-      kolor: domyslne.kolor,
+      ...bez(undefined),
       pozycja: undefined,
       ostrzezenie: p
         ? `Materiał „${p.nazwa}” nie jest przeznaczony na powierzchnię ${NAZWA_POWIERZCHNI[pw]} — pokazano wygląd domyślny`
