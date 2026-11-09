@@ -1,0 +1,140 @@
+{
+  "opis": "Ergonomia — nie przepis. Odstępy orientacyjne przed i obok mebli; nie są sprawdzaniem Warunków Technicznych.",
+  "pozycje": [
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przejscie",
+      "mm": 600,
+      "opis": "Minimalne przejście między meblami",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-szafa",
+      "mm": 700,
+      "opis": "Przed szafą i meblem z drzwiami lub szufladami",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-szafka-kuchenna",
+      "mm": 900,
+      "opis": "Przed szafkami kuchennymi (praca przy blacie)",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-zlewem",
+      "mm": 1000,
+      "opis": "Przed zlewozmywakiem",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-zmywarka",
+      "mm": 900,
+      "opis": "Przed zmywarką i pralką (otwarcie drzwi, załadunek)",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-kuchenka",
+      "mm": 900,
+      "opis": "Przed kuchenką",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przy-lozku",
+      "mm": 600,
+      "opis": "Przy łóżku, z boku i w nogach",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przy-stole",
+      "mm": 800,
+      "opis": "Wokół stołu (krzesło odsunięte)",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-sofa",
+      "mm": 500,
+      "opis": "Przed sofą (stolik, przejście do nóg)",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przy-biurku",
+      "mm": 900,
+      "opis": "Za biurkiem (krzesło i wstawanie)",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-wanna",
+      "mm": 600,
+      "opis": "Przed wanną",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-prysznicem",
+      "mm": 700,
+      "opis": "Przed kabiną prysznicową",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-umywalka",
+      "mm": 700,
+      "opis": "Przed umywalką",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przed-wc",
+      "mm": 600,
+      "opis": "Przed miską WC",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    },
+    {
+      "rodzaj": "ergonomia",
+      "klucz": "przy-wc",
+      "mm": 200,
+      "opis": "Z boku miski WC (od ściany lub sprzętu)",
+      "zrodlo": "Praktyka projektowania wnętrz (ogólne wytyczne ergonomii), wartość orientacyjna, stan na 2026-11-08",
+      "data": "2026-11-08",
+      "zweryfikowane": false
+    }
+  ]
+}
