@@ -594,15 +594,209 @@ w etapie 10 (rekomendacja: etap 10).
 
 ## Etap 17 — Kosztorys i budżet (agent: `kosztorysant`)
 
+Decyzje: **ADR-042** (nowa czysta warstwa `koszty`; przedmiar z modelu w mm/mm²/mm³ i sztukach;
+cennik jako dane `dane/ceny/` z datą, źródłem, regionem i jednostką — bez cen „z pamięci”, pozycje
+bez ceny z pustą listą `ceny`; kwoty w groszach całkowitych, PLN, zaokrąglenie raz na pozycję; stawki
+VAT jako przepis w `reguly/VAT.json` — dopóki puste, stawkę wpisuje użytkownik; stan kosztorysu
+w projekcie — schemat 16 jednym podbiciem; wszystko poza schematem i operacjami leniwie).
+Bramka etapu 16 spełniona (dziennik 2026-11-11). Porównanie **wariantów materiałowych** (bloczek vs
+cegła…) jest w tym etapie (E17-04); porównanie cen między sklepami i historia cen — etap 18;
+porównanie dwóch wariantów projektu (dom A vs dom B) — poza planem.
+
+Kolejność: **E17-00 ‖ E17-01a ‖ E17-01c → E17-01b ‖ E17-01d ‖ E17-02a → E17-02b → E17-02c ‖ E17-03a →
+E17-03b ‖ E17-04a → E17-04b ‖ E17-05a → E17-05b → E17-05c → E17-06.** Równolegle (‖) tylko rozłączne
+katalogi, najwyżej jedno zadanie z e2e w parze: 00 (`src/app`, e2e) ‖ 01a (`src/projekt`, `src/zapis`,
+podbicie `*.planer.json`) ‖ 01c (`src/koszty`, nowe pliki `tests/wzorcowe/*.przedmiar.json` — bez
+dotykania `*.planer.json`); 01b (`src/projekt`) ‖ 01d (`src/reguly`, `reguly/`) ‖ 02a (`dane/ceny`,
+`src/koszty/cennik.ts`) — bez e2e; 02c (`src/app`, e2e) ‖ 03a (`src/koszty`); 03b (`src/app`, e2e) ‖
+04a (`dane/ceny`, `src/koszty`); 04b (`src/app`, e2e) ‖ 05a (`src/koszty`). Zadania `src/app` (00, 02c,
+03b, 04b, 05c) idą po kolei. Pełne `weryfikuj` + `e2e` tylko przy spokojnej maszynie.
+
+Warunki wstępne (prowadzący, przed E17-01c): warstwa `koszty: ['wspolne', 'geometria', 'projekt',
+'reguly', 'wnetrza', 'budowa']` w `eslint.config.js`, `koszty` w `CZYSTE` i na listach `ui`, `widok2d`
+(PDF), bez `scena3d`; test `tests/jednostkowe/architektura/warstwy.test.ts` obejmuje `koszty`; progi
+pokrycia per plik `src/koszty/**` w `vitest.config.ts` (jak `src/budowa/**`); katalog
+`tests/jednostkowe/koszty/`; `src/koszty/README.md`. Alias `@dane` (→ `dane/ceny/`) już jest. Katalogi
+agenta `kosztorysant` — `src/koszty/`, `dane/ceny/` (są w `.claude/agents/kosztorysant.md`). Test
+budżetu rozszerzony: zakaz statycznego importu `@/koszty/*` i `@dane/ceny/*` z `index`.
+
+- **E17-00 Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: —) — przeniesienie do
+  leniwych kawałków kolejnych rzadkich sekcji startu (kandydaci wskazani pomiarem kawałków po
+  `npm run build`, nie z góry). _Gotowe, gdy:_ JS startowy ≤ 485 kB (próg testu 520 kB bez zmian,
+  wartość w dzienniku); e2e przeniesionych sekcji zielone bez zmian testów; czas startu 2D nie
+  gorszy (`start-2d.spec.ts`).
 - **E17-01 Przedmiar z modelu** — m² ścian, m³ betonu fundamentów, m² dachu, liczba okien,
   m² podłóg (z etapów 13, 15); jednostki całkowite (mm², mm³ → wyświetlanie w m², m³).
+  - **E17-01a Schemat 16 i migracja** (`inzynier-geometrii`; zależy od: —) — `costs?` wg ADR-042
+    (`priceSetId`, `region`, `prices` ≤ 1000, `vatRates` ≤ 10, `variants` ≤ 50, `budget` ≤ 50,
+    `foundation?`, `items` ≤ 200, `expenses` ≤ 2000), kwoty `z.int()` 0…10¹¹ gr, ilości całkowite
+    0…10¹⁵, stawki 0…10 000 pkt bazowych, daty `z.iso.date()`, unikalne id pozycji własnych
+    i wydatków, `IdZdjecia` ≤ 4 na wydatek, długości tekstów; migracja 15 → 16 tylko numer; wzorzec
+    `stary-format-v15-budowa`. _Gotowe, gdy:_ wzorzec v15 migruje do ręcznego `.oczekiwane.json`;
+    wszystkie wzorce przechodzą schemat 16 (podbite świadomie, wpis w dzienniku); test właściwości:
+    dowolny poprawny v15 → poprawny v16; testy graniczne (kwota 10¹¹ przyjęta, 10¹¹ + 1 i 0,5
+    odrzucone, ilość ułamkowa odrzucona, stawka 10 000 / 10 001, 2000/2001 wydatków, 4/5 zdjęć,
+    powtórzone id wydatku, data `2027-02-29` odrzucona, opis 200/201 zn., region spoza listy);
+    pokrycie `schemat.ts`, `migracje.ts` bez spadku; `index` +≤ 1,5 kB.
+  - **E17-01b Operacje kosztorysu** (`inzynier-geometrii`; zależy od: 01a) — `setCostPlan`,
+    `setPriceOverride`, `setVatRate`, `setCostVariant`, `setStageBudget`, `setFoundationAssumptions`,
+    `setCostItem`, `removeCostItem`, `setExpense`, `removeExpense` (ADR-042). _Gotowe, gdy:_ każda
+    operacja ma test wykonania, odrzucenia (brak `costs` → „Najpierw utwórz kosztorys”, nieznana
+    pozycja/wydatek, przekroczony limit) i cofnięcia; `setCostPlan(null)` + cofnij przywraca cały
+    stan (`toEqual`); `setConstructionPlan(null)` nie zmienia `costs`; `removeCostItem` czyści `itemId` wydatków
+    (cofnij przywraca); `batch` z 200 `setExpense`
+    < 100 ms (test czasu, spokojna maszyna); `index` +≤ 1 kB.
+  - **E17-01c Przedmiar z modelu** (`kosztorysant`; zależy od: warunki wstępne) —
+    `src/koszty/przedmiar.ts` (`przedmiar(projekt, katalog, zalozenia) → PozycjaPrzedmiaru[]` wg
+    ADR-042: fundament, ściany zewnętrzne i szczytowe, ściany działowe, stropy, dach, okna dachowe,
+    okna, drzwi zewnętrzne i wewnętrzne, schody, posadzki/sufity/ściany wewnętrzne per wykończenie,
+    meble per `catalogId`, zagospodarowanie), `src/koszty/jednostki.ts` (miary elementów, przeliczniki
+    mm→m, mm²→m², mm³→m³ na liczbach całkowitych). Korzysta z `przedmiarKondygnacji`,
+    `zestawienieMebli`, `polacieDachu`, poziomów kondygnacji — bez kopiowania ich logiki. _Gotowe,
+    gdy:_ przedmiar wzorców `budowa-dom-pietrowy`, `dachy-jednospadowy-dwuspadowy-altana`,
+    `dom-garaz-i-budynek-gospodarczy`, `ogrodzenie-z-brama-i-furtka` = ręczne
+    `tests/wzorcowe/<wzorzec>.przedmiar.json` (policzone niezależnym skryptem, nie kodem aplikacji;
+    rachunek w `opis`); posadzki i ściany wewnętrzne zgodne co do mm² z `przedmiar-pietrowy`; testy
+    właściwości: każda ilość `Number.isSafeInteger` i ≥ 0; przesunięcie i obrót o 90°/180° nie
+    zmieniają przedmiaru; dodanie okna o polu A w ścianie zmniejsza pole netto ścian dokładnie o A;
+    dom bez kondygnacji wyższej → brak stropu nad najwyższą; nieznany `catalogId` → pozycja
+    z ostrzeżeniem, nie wyjątek; dom 3 kondygnacje + 150 mebli < 20 ms; pokrycie `src/koszty/**`
+    w progach; `index` bez zmian.
+  - **E17-01d Stawki VAT jako odwołania** (`inzynier-regul`; zależy od: —) — jednostka progu
+    `punkty-bazowe` (całkowite 0…10 000) w `src/reguly/schemat.ts`, zestaw `reguly/VAT.json` (akt:
+    ustawa o podatku od towarów i usług) **tylko z `doUzupelnienia`** dla kluczy `vat-podstawowa`,
+    `vat-obnizona-budownictwo` (z warunkiem i progiem powierzchni użytkowej do wpisania z tekstu
+    jednolitego) — bez wartości i cytatów; `informacjaOStawce(zestaw, klucz, dzien)` → wartość
+    z podstawą albo „brak danych — wpisz stawkę”. _Gotowe, gdy:_ testy schematu reguł
+    z `punkty-bazowe` (ułamek i 10 001 odrzucone); test danych: zestaw przechodzi schemat, klucze
+    unikalne, brak liczb procentowych w opisach (lista wzorców); `straznik-przepisow` potwierdza
+    w recenzji brak liczb z pamięci; zestawy WT-2024 i PB-procedury bez zmian.
 - **E17-02 Kosztorys uproszczony** — ceny jednostkowe z bazy (wersjonowanej jak reguły:
   źródło, data, region), robocizna vs materiał, wariant tańszy/droższy.
+  - **E17-02a Cennik jako dane** (`kosztorysant`; zależy od: 01c) — `dane/ceny/cennik.json` (zestaw
+    `ceny-pl`, semver, `waluta: 'PLN'`, pozycje: id, nazwa, element, dopasowanie, jednostka
+    `m`/`m2`/`m3`/`szt`/`kpl`, rodzaj `material`/`robocizna`/`komplet`, etap budowy, `stawkaVat`,
+    `zapasBp?`, `ceny: Cena[]`), `dane/ceny/zalozenia.json` (wymiary ławy i ściany
+    fundamentowej, `zweryfikowane: false`, „typowo — do ustalenia z projektantem”),
+    `src/koszty/cennik.ts` (schemat Zod, `wczytajCennik`, `wczytajZalozenia` — dynamiczny import).
+    Listy cen w danych **wszystkie puste** (decyzja tymczasowa ADR-042). _Gotowe, gdy:_ test danych:
+    unikalne id, etap ∈ etapy `proces.json` (niewycofane), jednostka ∈ miary elementu, każdy rodzaj
+    elementu z przedmiaru ma ≥ 1 pozycję materiału lub kompletu, każda cena ma całkowite
+    `kwotaGr`, datę, region i źródło (`poglądowa` bez `opis` i `data` odrzucona), brak nazw firm
+    i marek w nazwach (lista wzorców), id pozycji to kontrakt (test migawki listy id); `index` bez zmian.
+  - **E17-02b Logika kosztorysu** (`kosztorysant`; zależy od: 01b, 01d, 02a) —
+    `src/koszty/kwoty.ts` (`mnozKwote` na `BigInt`, zaokrąglenie połówkowe do grosza, VAT,
+    `formatujKwote`, `parsujKwote` na cyfrach), `kosztorys.ts`
+    (`kosztorys(przedmiar, cennik, projekt, vat, dzien) → Kosztorys`: dopasowanie elementów do
+    pozycji wg wariantu, pierwszeństwo ceny: użytkownika → cennik dla regionu → cennik `PL` → brak; pozycje własne; sumy per etap,
+    element i rodzaj; netto/VAT/brutto; „niepełny” z listą pozycji bez ceny i bez stawki),
+    `operacje.ts` (budowanie operacji dla widoków). _Gotowe, gdy:_ wzorzec `kosztorys-dom`
+    (`budowa-dom-pietrowy` + `costs` z 3 nadpisaniami cen, 2 pozycjami własnymi, wyborem wariantu,
+    stawkami wpisanymi przez użytkownika) z `kosztorys-dom.ceny-fikcyjne.json` (cennik testowy,
+    jak `reguly-fikcyjne`) — wszystkie pozycje, sumy etapów i suma brutto = ręczny `.oczekiwane.json`
+    (niezależny skrypt, arytmetyka `Decimal`/całkowita); testy graniczne zaokrągleń (0,5 gr w górę,
+    0,49 w dół, ilość 1 mm² × cena 1 gr/m² = 0 gr, 10¹⁵ mm³ × 10¹¹ gr bez utraty dokładności);
+    suma = suma zaokrąglonych pozycji (test właściwości); cena z `zawieraVat` i znaną stawką:
+    netto + VAT = brutto co do grosza; brak stawki → pozycja w netto z ostrzeżeniem, suma
+    „niepełna”; cena regionu wygrywa z `PL`, nadpisanie użytkownika z obiema; `parsujKwote`
+    („1 234,56” → 123456, „1,234” odrzucone, „-5” odrzucone); 200 pozycji < 10 ms.
+  - **E17-02c Panel „Kosztorys”** (`inzynier-interfejsu`; zależy od: 02b, 00) — leniwy panel
+    (cennik i `src/koszty` dynamicznym `import()`): „Utwórz kosztorys”, region, tabela wg etapu
+    budowy (element, pozycja, ilość w m/m²/m³/szt z 2 miejscami, cena jedn. z plakietką „Twoja” /
+    „przykładowa — sprawdź” / „brak ceny”, źródło i data, wartość), edycja ceny w wierszu (jedna
+    operacja, data domyślnie dziś), stawki VAT „wpisane przez Ciebie”, pozycje własne, założenia
+    fundamentu, sumy netto/VAT/brutto, licznik „N pozycji bez ceny” z przejściem do pierwszej,
+    zastrzeżenie „kosztorys orientacyjny — nie zastępuje kosztorysu inwestorskiego ani oferty
+    wykonawcy”, stała `KOSZTORYS_WLACZONY` (`kosztorysFlaga.ts`). _Gotowe, gdy:_ e2e (desktop +
+    telefon) na wzorcu `kosztorys-dom` z cennikiem fikcyjnym wstrzykniętym w teście: suma brutto
+    w panelu = `.oczekiwane.json`; wpisanie ceny „123,45” → wartość wiersza i suma zmieniają się
+    o oczekiwaną kwotę, jedno „Cofnij” przywraca; dodanie okna w 2D → ilość okien w kosztorysie
+    rośnie o 1 po powrocie do panelu; panel osiągalny klawiaturą (role, etykiety), kontrast AA
+    w obu motywach; `KOSZTORYS_WLACZONY = false` → brak panelu, plik v16 wczytuje się bez błędu;
+    `index` bez zmian.
 - **E17-03 Budżet vs wydatki** — wpisywanie faktur/paragonów per etap, odchylenia, „gdzie
   zaoszczędziłem”, wykres.
+  - **E17-03a Logika budżetu** (`kosztorysant`; zależy od: 02b) — `src/koszty/budzet.ts`
+    (`budzet(kosztorys, projekt, harmonogram?) → { etapy: StanBudzetuEtapu[], razem }`: plan etapu
+    = `budget[stageId]` albo brutto kosztorysu etapu (źródło planu zapisane), wydatki brutto, odchylenie
+    w groszach i w pkt bazowych, etap zakończony wg statusów kroków z E16 (brak planu budowy → „nie
+    wiadomo”), „gdzie zaoszczędziłem” — etapy zakończone z wydatkami < plan, malejąco), ostrzeżenia
+    (wydatek z nieznanym etapem, netto bez stawki, wydatek przed planem). _Gotowe, gdy:_ wzorzec
+    `kosztorys-dom` z 12 wydatkami (w tym zwrot, wydatek netto bez stawki, nieznany etap) — tabela
+    etapów = ręczny `.oczekiwane.json`; odchylenie 0 przy wydatkach = plan; etap bez planu i bez
+    wydatków pominięty; test właściwości: suma etapów = `razem`; 2000 wydatków < 10 ms.
+  - **E17-03b Panel wydatków i wykres** (`inzynier-interfejsu`; zależy od: 03a, 02c) — sekcja
+    „Budżet i wydatki” w panelu: lista wydatków z filtrem etapu i zakresu dat, dodanie/edycja/usunięcie
+    (jedna operacja; domyślnie dziś i bieżący etap z planu budowy), skan paragonu/faktury przez
+    `zdjeciaBudowy.ts` (≤ 4), wykres słupkowy SVG per etap (plan obrys, wydatki wypełnienie,
+    przekroczenie kreskowaniem i tekstem „+1 234,56 zł”), „Gdzie zaoszczędziłem”; sprzątanie zdjęć
+    uwzględnia `costs.expenses[].photos`; ostrzeżenie przy „Zapisz plik” (`eksportRodo.ts`) obejmuje
+    wydatki. _Gotowe, gdy:_ e2e (desktop + telefon): dodaj wydatek ze skanem → przeładowanie →
+    wydatek i miniatura są, plik zawiera tylko id zdjęcia; wysokości słupków = `data-plan` /
+    `data-wydatki` (±1 px); przekroczenie widoczne nie tylko kolorem; usuń wydatek + cofnij → skan
+    wraca; na telefonie dodanie wydatku ≤ 3 dotknięcia od otwarcia sekcji, cele ≥ 44 px; test
+    jednostkowy: sprzątanie nie usuwa skanu wydatku ani z migawki; klawiatura i role; `index` bez zmian.
 - **E17-04 Plusy i minusy wariantów** — porównanie np. bloczek vs cegła, dachówka vs blacha
   (koszt, czas, trwałość) z podanym źródłem.
-  _Gotowe, gdy:_ kosztorys domu ze wzorca zgodny z ręcznym wyliczeniem przedmiaru; ceny z datą.
+  - **E17-04a Warianty jako dane** (`kosztorysant`; zależy od: 02a, 03a) — `dane/ceny/warianty.json`
+    (grupy: ściany zewnętrzne, pokrycie dachu, posadzki parteru, stolarka okienna; ≥ 2 warianty
+    w grupie, `domyslny`, pozycje cennika wariantu, plusy/minusy jako tekst ze źródłem
+    `{ opis, url, dostep }`, `czasDni?` i `trwalosc?` tylko ze źródłem — inaczej „brak danych”,
+    `zweryfikowane: false`), `src/koszty/warianty.ts` (schemat, `porownajWarianty(grupa, …)` →
+    koszt brutto dla **tego** domu per wariant z kosztorysu, różnica do wybranego). _Gotowe, gdy:_
+    test danych: id unikalne, pozycje istnieją i mają element grupy, dokładnie jeden `domyslny`,
+    każdy plus/minus ma źródło z `url` (https) i datą dostępu, liczby w tekstach tylko z polem źródła
+    (lista wzorców), brak nazw firm; porównanie na wzorcu `kosztorys-dom` = ręczny `.oczekiwane.json`;
+    wariant bez cen → koszt „brak ceny”, nie 0; recenzja `redaktor-poradnikow` (źródła, prawo
+    autorskie — streszczenie własnymi słowami).
+  - **E17-04b Porównanie wariantów w panelu** (`inzynier-interfejsu`; zależy od: 04a, 03b) —
+    tabela obok siebie (koszt dla tego domu, różnica, czas, trwałość, plusy, minusy, źródła jako
+    odnośniki), „Wybierz” = `setCostVariant`; na telefonie karty jedna pod drugą. _Gotowe, gdy:_ e2e
+    (desktop + telefon): wybór wariantu zmienia sumę kosztorysu o różnicę z tabeli, jedno „Cofnij”
+    przywraca; źródła otwierają się w nowej karcie z `rel="noopener noreferrer"`; „brak danych”
+    zamiast pustej komórki; klawiatura i role; `index` bez zmian.
+- **E17-05 Eksport** — kosztorys i budżet do CSV i PDF.
+  - **E17-05a CSV** (`kosztorysant`; zależy od: 03a) — `src/koszty/csv.ts` (`kosztorysCsv`,
+    `wydatkiCsv`: UTF-8 z BOM, separator `;`, CRLF, kwoty „1234,56”, ilości w m/m²/m³ z 2 miejscami
+    oraz kolumna w mm/mm²/mm³, cudzysłowy RFC 4180, ochrona przed formułami — komórka zaczynająca się
+    od `=`, `+`, `-`, `@`, tabulatora lub CR poprzedzona `'`). _Gotowe, gdy:_ CSV wzorca `kosztorys-dom`
+    = ręczny plik `.csv` bajt w bajt; test właściwości: parsowanie wyniku (prosty parser RFC 4180
+    w teście) odtwarza wszystkie komórki; opis `=SUMA(A1)` wychodzi jako `'=SUMA(A1)`; suma kolumny
+    brutto = suma kosztorysu.
+  - **E17-05b PDF kosztorysu** (`inzynier-widoku-2d`; zależy od: 05a) — `src/widok2d/kosztorysPdf.ts`
+    (leniwie, ten sam `pdf-lib` i fonty co ADR-034): strona tytułowa z datą i zastrzeżeniem, tabela
+    per etap z przenoszeniem wierszy między stronami, sumy, budżet vs wydatki, lista pozycji bez ceny,
+    źródła cen. _Gotowe, gdy:_ test jednostkowy: PDF wzorca `kosztorys-dom` ma oczekiwaną liczbę stron,
+    tekst (wyciągnięty z PDF) zawiera każdą sumę etapu i sumę brutto z `.oczekiwane.json`, polskie
+    znaki poprawne; 300 pozycji — żaden wiersz nie jest ucięty na granicy strony.
+  - **E17-05c Przyciski eksportu** (`inzynier-interfejsu`; zależy od: 05b, 04b) — „Pobierz CSV”
+    (kosztorys, wydatki), „Pobierz PDF”, nazwa pliku `kosztorys-<projekt>-<RRRR-MM-DD>`, ostrzeżenie
+    o danych wydatków jak przy „Zapisz plik”. _Gotowe, gdy:_ e2e (desktop + telefon): pobrane CSV
+    = plik wzorcowy z 05a; pobrany PDF zaczyna się od `%PDF-` i ma > 0 stron; `index` bez zmian.
+- **E17-06 Test akceptacyjny etapu** (`tester`; zależy od: wszystkie powyżej) — wzorzec
+  `kosztorys-dom-pietrowy` (dom piętrowy z meblami, garaż, ogrodzenie, plan budowy na 2027-09-15
+  z E16-05, cennik fikcyjny, 5 nadpisań cen, 3 pozycje własne, 2 wybrane warianty, budżet dla
+  4 etapów, 15 wydatków w tym 2 ze skanem) z ręcznym `.oczekiwane.json` (przedmiar, kosztorys,
+  budżet, porównanie wariantów, CSV). _Gotowe (etap), gdy:_ kosztorys domu ze wzorca zgodny
+  z ręcznym wyliczeniem przedmiaru; ceny z datą i źródłem (albo „brak ceny”); budżet vs wydatki per
+  etap budowy z wykresem; porównanie wariantów ze źródłami; eksport CSV i PDF; e2e desktop + telefon
+  (utwórz kosztorys → wpisz ceny → wybierz wariant → wydatek ze skanem → wykres → CSV/PDF →
+  zapis/odczyt bez zmian → cofnij); JS startowy ≤ 490 kB; pełne `weryfikuj` + `e2e` zielone przy
+  spokojnej maszynie; recenzja etapu (+ `straznik-przepisow`: brak stawek VAT i progów z pamięci
+  w `dane/ceny`, `src/koszty`, `reguly/VAT.json`).
+
+Ryzyka etapu: kosztorys bez cen w danych jest „pusty”, dopóki użytkownik nie wpisze cen (świadomie —
+uczciwość ponad efekt; etap 18 dostarcza źródła); przedmiar wskaźnikowy (m² ściany, m³ betonu), nie
+materiałowy (sztuki bloczków, worki) — to E18-02; założenia fundamentu bez projektu konstrukcji;
+uproszczona geometria szczytów i dachów złożonych; budżet startowy (zapas ~2,8 kB bez E17-00);
+historia rośnie z edycjami wydatków; dane finansowe w pliku przy udostępnianiu; skany paragonów
+giną przy czyszczeniu danych przeglądarki (do etapu 10). Decyzje właściciela (rekomendacje jako
+decyzje tymczasowe prowadzącego w ADR-042): czy dostarczać ceny poglądowe w danych (rekomendacja:
+nie, do czasu źródła z licencją — etap 18); kwota główna brutto (rekomendacja: tak, netto obok);
+kto wpisuje stawki VAT z tekstu jednolitego (rekomendacja: `straznik-przepisow` po dostępie do
+tekstu; do tego czasu użytkownik); region = województwo (rekomendacja: tak, plus „cała Polska”);
+skany paragonów w magazynie zdjęć (rekomendacja: tak, ≤ 4); PDF kosztorysu jako osobny plik
+(rekomendacja: tak, nie sekcja raportu zgodności).
 
 ## Etap 18 — Ceny i porównywarka (agent: `inzynier-serwera`, `kosztorysant`)
 

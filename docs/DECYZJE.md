@@ -2358,3 +2358,260 @@ mylenie z urzędowym dziennikiem budowy (nazwa i zastrzeżenie).
 - Terminy w harmonogramie liczone w **dniach kalendarzowych**.
 - Dane kontaktowe wykonawców mogą być w pliku projektu; przy eksporcie/udostępnianiu pliku — ostrzeżenie (RODO).
 - Eksport zdjęć notatnika — razem z synchronizacją w etapie 10 (nie w etapie 16).
+
+## ADR-042 Kosztorys i budżet: przedmiar z modelu, cennik jako dane, kwoty w groszach, schemat 16 (etap 17)
+
+**Data:** 2026-11-11 · **Status:** przyjęta (plan; implementacja E17-00…E17-06). Uzupełnia ADR-001,
+ADR-003, ADR-005, ADR-006, ADR-029, ADR-034, ADR-039, ADR-040, ADR-041.
+
+### Pięć rodzajów danych — pięć miejsc
+
+| Co                                                          | Gdzie                                                  | Kto zmienia             |
+| ----------------------------------------------------------- | ------------------------------------------------------ | ----------------------- |
+| Przedmiar (ilości)                                          | **nie zapisywany** — liczony z modelu (`src/koszty`)   | —                       |
+| Cennik, założenia przedmiaru, warianty materiałowe          | `dane/ceny/*.json` (ładowane leniwie)                  | `kosztorysant`          |
+| Stawki VAT (przepis podatkowy)                              | `reguly/VAT.json` (zestaw reguł, ADR-029)              | `inzynier-regul`        |
+| Stan kosztorysu użytkownika (ceny, budżet, wydatki, wybory) | plik projektu, `costs` (schemat 16)                    | operacje (ADR-005)      |
+| Skany paragonów i faktur                                    | IndexedDB, magazyn zdjęć E16-04a; w projekcie tylko id | `src/app/zdjeciaBudowy` |
+
+Odrzucone: zapisywanie przedmiaru w projekcie (rozjeżdża się z modelem przy każdej edycji); ceny
+w kodzie TS; kosztorys w osobnym magazynie poza projektem (traci cofnij/ponów, migawki, historię);
+stawki VAT w `dane/ceny` (to przepis — zasada „przepisy to dane w `reguly/`” z `CLAUDE.md`).
+
+### Warstwa `koszty` (czysta)
+
+- Nowa warstwa **`src/koszty/`** (`kosztorysant`; nazwa jak w `.claude/agents/kosztorysant.md`
+  i tabeli agentów PLAN-V2 — nie `src/kosztorys`): importuje `wspolne`, `geometria`, `projekt`,
+  `reguly` (stawki VAT), `wnetrza` (`przedmiarKondygnacji`, `zestawienieMebli`, wykończenia),
+  `budowa` (etapy procesu, `harmonogram` do statusów); importowana przez `ui`, `widok2d` (PDF)
+  i `app`. Bez Reacta i Three.js (`CZYSTE`). `scena3d` jej nie potrzebuje.
+- Konfiguracja (prowadzący, przed E17-01c): `WARSTWY.koszty`, `CZYSTE`, listy `ui` i `widok2d`
+  w `eslint.config.js`; test warstw; progi pokrycia per plik `src/koszty/**` jak `src/budowa/**`
+  (95/95/90/95). Reguła warstw zostaje włączona.
+- Pliki: `jednostki.ts` (miary, przeliczniki), `przedmiar.ts`, `cennik.ts` (schemat, wczytanie),
+  `kwoty.ts` (arytmetyka, format, parsowanie), `kosztorys.ts`, `budzet.ts`, `warianty.ts`, `csv.ts`,
+  `operacje.ts` (budowanie operacji dla widoków), `README.md`.
+
+### Przedmiar z modelu
+
+`przedmiar(projekt, katalog | null, zalozenia) → PozycjaPrzedmiaru[]`:
+
+```
+PozycjaPrzedmiaru = {
+  klucz: string,                 // stabilny: '<obiektId>/<element>[/<floorId>][/<wykonczenie|catalogId|otworId>]'
+  element: RodzajElementu,
+  obiektId: Id, floorId?: Id,
+  dopasowanie: { wykonczenie?: Id, catalogId?: Id, kategoria?: string, rodzajOtworu?: 'window'|'door' },
+  miary: { dlugoscMm?: int, poleMm2?: int, objetoscMm3?: int, sztuki?: int },
+  opis: string, ostrzezenia: string[],
+}
+```
+
+| Element (`RodzajElementu`)                         | Miary                         | Skąd (bez kopiowania logiki)                                                |
+| -------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------- |
+| `fundament` (dom, garaż, budynek gospodarczy)      | długość, objętość             | obwód zewnętrzny × założenia ławy i ściany fundamentowej                    |
+| `sciany-zewnetrzne`                                | pole netto, objętość, długość | obwód × wysokość ścian z poziomów kondygnacji (ADR-039) − otwory; × grubość |
+| `sciany-szczytowe`                                 | pole, objętość                | trójkąty/trapezy pod dachem `gable`/`shed` z `polacieDachu`                 |
+| `sciany-dzialowe` (per kondygnacja)                | pole netto, długość           | łamana × wysokość − drzwi                                                   |
+| `strop` (kondygnacja z kondygnacją nad sobą)       | pole, objętość                | płyta jak w 3D (wewnętrzny obrys − otwory schodów) × `slab`                 |
+| `dach` (każdy obiekt z dachem)                     | pole połaci, długość okapu    | `polacieDachu`: pole rzutu / cos(nachylenia), w dół do mm²; − okna dachowe  |
+| `okna-dachowe`                                     | sztuki, pole                  | `roof.windows`                                                              |
+| `okna`, `drzwi-zewnetrzne`                         | sztuki, pole                  | otwory ścian; wysokość domyślna tą samą funkcją co scena                    |
+| `drzwi-wewnetrzne`                                 | sztuki, pole                  | drzwi ścian działowych (`drzwiDzialowe`)                                    |
+| `schody`                                           | sztuki                        | `floors[].stairs`                                                           |
+| `posadzka`, `sufit`, `sciany-wewnetrzne`           | pole (per wykończenie)        | `przedmiarKondygnacji` z rozstrzygniętym wykończeniem i stylem domu         |
+| `mebel`                                            | sztuki (per `catalogId`)      | `zestawienieMebli` (ADR-040); bez katalogu — po `catalogId` z ostrzeżeniem  |
+| `ogrodzenie`, `brama-furtka`                       | długość / sztuki              | łamana ogrodzenia, przerwy                                                  |
+| `nawierzchnia` (podjazd, taras, miejsca postojowe) | pole                          | `size`                                                                      |
+| `obiekt` (szambo, studnia, wiata, altana, zieleń)  | sztuki                        | typ obiektu                                                                 |
+
+- **Liczby całkowite:** mm, mm², mm³, sztuki; ułamki tylko w obliczeniach pośrednich, wynik
+  zaokrąglony **w dół** (jak powierzchnie w ADR-039), sumy = sumy zaokrąglonych. Każda miara
+  `Number.isSafeInteger` (dom 1000 m³ = 10¹² mm³ — zapas rzędów wielkości).
+- Przedmiar jest **wskaźnikowy** (m² ściany, m³ betonu), nie materiałowy (sztuki bloczków, worki,
+  zbrojenie) — to E18-02 (lista zakupów). Założenia fundamentu (`dane/ceny/zalozenia.json`:
+  szerokość i wysokość ławy, wysokość ściany fundamentowej, mm) — „typowo — do ustalenia
+  z projektantem”, `zweryfikowane: false`, nadpisywalne w projekcie (`costs.foundation`). Nie są
+  związane z `fundament` w `dane/budowa/model-3d.json` (to geometria poglądowa sceny).
+- Wyświetlanie: m, m², m³ z 2 miejscami (dzielenie całkowite + reszta, bez `toFixed` na
+  ułamkach), sztuki bez miejsc.
+
+### Cennik — `dane/ceny/`
+
+```
+cennik.json = { id: 'ceny-pl', nazwa, wersja (semver), waluta: 'PLN', opis, pozycje: PozycjaCennika[],
+                doUzupelnienia: { klucz, opis }[] }
+PozycjaCennika = { id (kontrakt na zawsze, najwyżej `wycofana: true`), nazwa, element: RodzajElementu,
+  dopasowanie?: { wykonczenie?, catalogId?, kategoria?, rodzajOtworu? },
+  jednostka: 'm'|'m2'|'m3'|'szt'|'kpl', rodzaj: 'material'|'robocizna'|'komplet',
+  etap: IdEtapuProcesu,                    // etap z dane/budowa/proces.json — budżet per etap
+  stawkaVat: 'vat-podstawowa'|'vat-obnizona-budownictwo',
+  zapasBp?: int,                           // naddatek w pkt bazowych (100 = 1 %), „typowo”
+  ceny: Cena[] }                           // pusta lista = brak ceny
+Cena = { kwotaGr: int ≥ 0, zawieraVat: boolean, region: 'PL' | KodWojewodztwa, data: 'RRRR-MM-DD',
+         zrodlo: { rodzaj: 'poglądowa'|'cennik'|'uzytkownicy'|'partner', opis, url?, licencja? } }
+```
+
+- `jednostka` musi odpowiadać miarze elementu (`m`↔`dlugoscMm`, `m2`↔`poleMm2`, `m3`↔`objetoscMm3`,
+  `szt`↔`sztuki`, `kpl` = 1 na obiekt) — test danych. Dopasowanie: element + pola `dopasowanie`
+  (posadzka po `wykonczenie`, mebel po `catalogId`, a gdy brak — po `kategoria`).
+- **Bez cen „z pamięci”.** Na start `ceny: []` we wszystkich pozycjach (decyzja tymczasowa niżej):
+  kosztorys pokazuje ilości i „brak ceny — wpisz swoją”. Cena `poglądowa` dopuszczalna dopiero ze
+  źródłem (`opis`, `data`) i plakietką „przykładowa — sprawdź”; testy na kosztorysie używają
+  cennika **fikcyjnego** w `tests/wzorcowe/*.ceny-fikcyjne.json` (jak `reguly-fikcyjne`).
+- **Region:** `PL` albo kod TERYT województwa (`02`…`32`, parzyste). Wybór ceny: nadpisanie
+  użytkownika → cena dla regionu projektu (najnowsza data) → cena `PL` → brak.
+- Wersjonowanie jak reguły (ADR-029): zmiana cen = podbicie wersji zestawu; projekt nie zapisuje
+  cen z cennika (tylko nadpisania), więc nowa wersja cennika zmienia kosztorys — widoczna data
+  i źródło każdej ceny. Etap 18 dokłada historię cen i kolejne źródła w tym samym kształcie `Cena`.
+- Ładowanie: `wczytajCennik()`, `wczytajZalozenia()`, `wczytajWarianty()` dynamicznym `import()`;
+  zakaz statycznego importu `@dane/ceny/*` z `index` (test budżetu).
+
+### Kwoty, zaokrąglenia, VAT, waluta
+
+- **Kwoty w groszach** (liczby całkowite), waluta tylko **PLN** (literał w cenniku i schemacie;
+  wielowalutowość — poza planem). Limit kwoty w danych 0…10¹¹ gr (1 mld zł).
+- **Wartość pozycji** liczona raz, na `BigInt` (iloczyn mm³ × gr przekracza `2⁵³`):
+  `wartoscGr = ⌊(2 · ilosc · (10000 + zapasBp) · cenaGr + D) / (2D)⌋`, `D = 10000 · dzielnik`
+  (`m` 10³, `m2` 10⁶, `m3` 10⁹, `szt`/`kpl` 1) — zaokrąglenie do grosza, połowa w górę. Sumy
+  (etap, element, razem) to sumy zaokrąglonych pozycji — tabela zgadza się z sumą co do grosza.
+- **VAT per pozycja:** stawka w **punktach bazowych** (całkowite 0…10 000; 12,5 % → `1250`).
+  Netto → VAT: `⌊(2 · netto · st + 10000) / 20000⌋`; cena z VAT → netto:
+  `⌊(2 · 10000 · brutto + (10000 + st)) / (2 · (10000 + st))⌋`, VAT = brutto − netto.
+- **Skąd stawka:** (1) stawka wpisana przez użytkownika w projekcie (`costs.vatRates`, etykieta
+  „wpisana przez Ciebie”), (2) zweryfikowana reguła z `reguly/VAT.json` (`informacjaOStawce`),
+  (3) brak → pozycja liczona w netto z ostrzeżeniem, suma oznaczona „niepełna”. Zestaw `VAT.json`
+  powstaje **tylko z `doUzupelnienia`** (E17-01d) — bez wartości, cytatów i progów (np. warunku
+  powierzchni użytkowej dla stawki obniżonej), dopóki `straznik-przepisow` nie wpisze ich z tekstu
+  jednolitego. Kosztorys **nie rozstrzyga sam**, czy stawka obniżona przysługuje — pokazuje warunek
+  z reguły (gdy będzie) i zostawia wybór użytkownikowi.
+- Kwota główna w interfejsie: **brutto** („ile zapłacisz”), netto i VAT obok. Format „1 234,56 zł”
+  z liczb całkowitych (`formatujKwote`); wpisywanie przez `parsujKwote` na cyfrach (jak
+  `parsujDlugosc`, ADR-001): spacje tysięcy, przecinek lub kropka dziesiętna, najwyżej 2 miejsca,
+  bez znaku minus (zwrot to rodzaj wydatku).
+
+### Stan kosztorysu w projekcie — schemat 16
+
+Jedno podbicie `schemaVersion` 15 → 16 na cały etap (jak ADR-039/040/041), w E17-01a.
+
+```
+costs?: {
+  priceSetId: Id,                                  // 'ceny-pl'
+  region: 'PL' | KodWojewodztwa,
+  prices: Record<IdPozycjiCennika, CenaUzytkownika>,       // nadpisania, ≤ 1000
+  vatRates: Record<KluczStawki, int 0…10000>,              // ≤ 10
+  variants: Record<IdGrupyWariantow, IdWariantu>,          // ≤ 50
+  budget: Record<IdEtapuProcesu, int gr>,                  // plan etapu podany ręcznie, ≤ 50
+  foundation?: { footingWidth, footingHeight, wallHeight }, // mm, nadpisanie założeń
+  items: PozycjaWlasna[],                                  // ≤ 200
+  expenses: Wydatek[],                                     // ≤ 2000
+}
+CenaUzytkownika = { amount: int gr, includesVat: boolean, date, source? (≤ 200), note? (≤ 500) }
+PozycjaWlasna = { id, name (≤ 120), stageId, unit: 'm'|'m2'|'m3'|'szt'|'kpl',
+                  quantity: int (mm/mm²/mm³/szt, ≤ 10¹⁵), unitPrice: int gr, includesVat, vatKey? }
+Wydatek = { id, date, stageId, stepId?, kind: 'expense'|'refund', amount: int gr > 0,
+            includesVat, vatKey?, description (1…200), payee? (≤ 120), itemId?,
+            document?: { kind: 'invoice'|'receipt'|'other', number? (≤ 60) },
+            photos: IdZdjecia[] (≤ 4) }
+```
+
+- Walidacja schematu: liczby całkowite i zakresy jw., daty `z.iso.date()`, unikalne id pozycji
+  własnych i wydatków (wspólna przestrzeń z innymi id projektu), `IdZdjecia` jak ADR-041. **Nie są
+  błędem schematu** (ostrzeżenia w `src/koszty`, jak ADR-041): nieznany etap / krok / pozycja
+  cennika / grupa lub wariant (dane się zmieniły), wydatek netto bez stawki.
+- `payee` to tekst, nie powiązanie z `construction.contractors` — bez kaskady między `costs`
+  a `construction` (usunięcie planu budowy nie rusza kosztorysu; powiązanie z wykonawcą —
+  ewentualnie później, osobną decyzją).
+- Powiązanie z etapem 16: `stageId`/`stepId` to id z `dane/budowa/proces.json` (kontrakt na zawsze,
+  ADR-041), więc działa także bez `construction`. Domyślny etap nowego wydatku = bieżący etap
+  z harmonogramu (gdy jest plan budowy).
+
+#### Operacje (v16)
+
+| Operacja                   | Pola                                       | Uwagi                                                        |
+| -------------------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| `setCostPlan`              | `plan: { priceSetId, region } \| null`     | tworzy `costs` (puste) / zmienia region; `null` usuwa całość |
+| `setPriceOverride`         | `itemId`, `price: CenaUzytkownika \| null` | `null` = wróć do cennika                                     |
+| `setVatRate`               | `key`, `rate: int \| null`                 | `null` = stawka z reguł albo brak                            |
+| `setCostVariant`           | `groupId`, `variantId: Id \| null`         | `null` = wariant domyślny z danych                           |
+| `setStageBudget`           | `stageId`, `amount: int \| null`           | `null` = plan z kosztorysu                                   |
+| `setFoundationAssumptions` | `foundation \| null`                       | `null` = założenia z danych                                  |
+| `setCostItem`              | `item`                                     | dodaje albo zastępuje po `id`                                |
+| `removeCostItem`           | `itemId`                                   | wydatki tracą `itemId`                                       |
+| `setExpense`               | `expense`                                  | dodaje albo zastępuje po `id`                                |
+| `removeExpense`            | `expenseId`                                | skanów **nie** usuwa (cofnij musi je odzyskać)               |
+
+Bez `costs` wszystkie poza `setCostPlan` są odrzucane („Najpierw utwórz kosztorys”). Limity
+sprawdzane przed zmianą. Cofnięcie każdej operacji przywraca stan `toEqual`.
+
+#### Migracja 15 → 16 (zamrożona)
+
+Tylko numer wersji (pole opcjonalne, brak = brak kosztorysu), historia bez zmian — wzór `z14na15`.
+Wzorzec `tests/wzorcowe/stary-format-v15-budowa.planer.json` (dom piętrowy z meblami, `construction`
+z wykonawcami i wpisami, historia z `setConstructionStep` i `batch`) + ręczny `.oczekiwane.json`.
+Pozostałe wzorce podbite do 16 świadomie (wpis w dzienniku). Migracja ładowana leniwie (`plikLekki`).
+
+### Budżet vs wydatki
+
+- Plan etapu = `budget[stageId]` (ręczny) albo brutto kosztorysu etapu; źródło planu widoczne.
+  Wydatki brutto (zwrot odejmuje); odchylenie w groszach i w pkt bazowych (całkowite, połowa
+  w górę). Etap „zakończony” — wszystkie obowiązujące kroki `done`/`skipped` w harmonogramie E16;
+  bez planu budowy — „nie wiadomo”. „Gdzie zaoszczędziłem” = etapy zakończone z wydatkami < plan
+  (malejąco) + różnica do tańszego wariantu z E17-04 (informacyjnie).
+- Wykres: SVG, słupek na etap (plan = obrys, wydatki = wypełnienie, przekroczenie kreskowaniem
+  i tekstem), atrybuty `data-plan`/`data-wydatki` w groszach; odpowiednik dostępny — tabela.
+
+### Warianty materiałowe (E17-04)
+
+`dane/ceny/warianty.json`: grupa `{ id, nazwa, element, warianty: [{ id, nazwa, pozycje:
+IdPozycjiCennika[], domyslny?, plusy: Teza[], minusy: Teza[], czasDni?: { min, max, zrodlo },
+trwalosc?: { opis, zrodlo } }] }`, `Teza = { tekst, zrodlo: { opis, url (https), dostep } }`.
+Koszt wariantu **liczony dla tego domu** z cennika i cen użytkownika (nie wpisany w dane);
+liczby w tekstach tylko ze źródłem; streszczenie własnymi słowami (prawo autorskie, jak etap 19);
+`zweryfikowane: false`. Wybór wariantu (`setCostVariant`) zmienia pozycje cennika dla elementu.
+Porównanie cen między sklepami — etap 18; porównanie wariantów projektu (dom A / dom B) — poza planem.
+
+### Widoki i eksport
+
+- **Panel „Kosztorys”** (`src/app`, leniwy): tabela wg etapu budowy, edycja ceny w wierszu (jedna
+  operacja), plakietki źródła ceny („Twoja”, „przykładowa — sprawdź”, „brak ceny”), sumy, pozycje
+  własne, stawki VAT, założenia fundamentu, warianty, sekcja „Budżet i wydatki” z wykresem.
+  Zastrzeżenie: „kosztorys orientacyjny — nie zastępuje kosztorysu inwestorskiego ani oferty
+  wykonawcy”. Telefon: karty zamiast tabeli, dodanie wydatku ≤ 3 dotknięcia, cele ≥ 44 px.
+- **CSV** (`src/koszty/csv.ts`): UTF-8 z BOM, `;`, CRLF, przecinek dziesiętny (Excel w polskich
+  ustawieniach), RFC 4180, **ochrona przed wstrzyknięciem formuł** (komórka od `=`, `+`, `-`, `@`,
+  tab, CR → prefiks `'`). Dwa pliki: kosztorys, wydatki.
+- **PDF** (`src/widok2d/kosztorysPdf.ts`, leniwie, `pdf-lib` i fonty z ADR-034): osobny plik, nie
+  sekcja raportu zgodności.
+- Skany wydatków w magazynie zdjęć E16-04a; „Sprzątanie zdjęć” uwzględnia `costs.expenses[].photos`.
+  Ostrzeżenie przy „Zapisz plik” / eksporcie (`eksportRodo.ts`) obejmuje wydatki i `payee`.
+
+### Budżet JS i wyłączniki
+
+- JS startowy 487,2 kB przy celu ≤ 490 kB (próg testu 520 kB bez zmian). Do `index` wolno dołożyć
+  tylko schemat 16 i obsługę operacji (≤ 2,5 kB razem). Przedmiar, cennik, kosztorys, budżet,
+  warianty, CSV, PDF, panel i wykres — leniwie. Zapas robi E17-00 (cel ≤ 485 kB przed E17-01a).
+- Wyłącznik `KOSZTORYS_WLACZONY` (`src/app/kosztorysFlaga.ts`, jak `budowaFlaga.ts`) — ukrywa panel
+  i eksport, dane v16 zostają. Schemat 16 nieodwracalny (ADR-006) — wzorzec v15 + migawka.
+
+### Ryzyka
+
+Kosztorys „pusty” bez cen w danych (świadomie); przedmiar wskaźnikowy i założenia fundamentu bez
+projektu konstrukcji; szczyty i dachy złożone uproszczone; brak stawek VAT do czasu tekstu
+jednolitego; zmiana wersji cennika zmienia kosztorys bez akcji użytkownika (data i źródło przy
+każdej cenie); historia rośnie z edycjami wydatków; dane finansowe w udostępnianym pliku; skany
+giną przy czyszczeniu danych przeglądarki (do etapu 10); budżet startowy.
+
+### ADR-042 — decyzje tymczasowe prowadzącego (2026-11-11, do potwierdzenia przez właściciela)
+
+- Cennik startowy **bez cen** (`ceny: []`); ceny poglądowe dopiero ze źródłem z jasną licencją
+  (etap 18). Do tego czasu ceny wpisuje użytkownik; testy na cenniku fikcyjnym.
+- Kwota główna **brutto**, netto i VAT obok.
+- Stawki VAT: puste `doUzupelnienia` w `reguly/VAT.json`; wpisuje `straznik-przepisow` z tekstu
+  jednolitego, do tego czasu stawkę wpisuje użytkownik. Kosztorys nie ocenia sam prawa do stawki
+  obniżonej.
+- Region: województwo (kod TERYT) albo „cała Polska”.
+- Skany paragonów i faktur: w magazynie zdjęć notatnika, ≤ 4 na wydatek; eksport razem
+  z synchronizacją w etapie 10.
+- PDF kosztorysu — osobny plik; CSV z `;` i przecinkiem dziesiętnym.
+- Odbiorca wydatku (`payee`) jako tekst, bez powiązania z wykonawcami planu budowy.
