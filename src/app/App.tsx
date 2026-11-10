@@ -71,6 +71,7 @@ import {
   panelObiektu,
   panelRysowania,
   panelListyKontrolnej,
+  panelPlanuBudowy,
   panelPlanuMiejscowego,
   panelZgodnosci,
   pomocSkrotow,
@@ -86,6 +87,7 @@ import type * as PlikProjektu from './plikProjektu';
 import type { Komunikat } from './plikProjektu';
 import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
+import { BUDOWA_WLACZONA } from './budowaFlaga';
 
 function pobierzPlik(projekt: Projekt) {
   const url = URL.createObjectURL(new Blob([serializuj(projekt)], { type: 'application/json' }));
@@ -1062,6 +1064,23 @@ export function App({
                 {(proba) => {
                   const Lista = panelListyKontrolnej(proba);
                   return <Lista obiekty={projekt.objects} />;
+                }}
+              </Doczytywane>
+            )}
+
+            {!rysowanie && BUDOWA_WLACZONA && (
+              <Doczytywane opis="plan budowy">
+                {(proba) => {
+                  const Plan = panelPlanuBudowy(proba);
+                  return (
+                    <Plan
+                      naWybierzProcedure={() => {
+                        // Procedura jest w panelu domu — zaznaczamy pierwszy dom projektu.
+                        const dom = projekt.objects.find((o) => o.type === 'house');
+                        if (dom) zaznacz(dom.id);
+                      }}
+                    />
+                  );
                 }}
               </Doczytywane>
             )}

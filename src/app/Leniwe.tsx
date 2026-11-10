@@ -102,6 +102,12 @@ export const panelListyKontrolnej = fabryka(
   () => import('./Procedury'),
   (m) => m.PanelListyKontrolnej,
 );
+/** Panel „Plan budowy” (E16-02b) — proces budowy i harmonogram doczytują się razem z nim. */
+export const panelPlanuBudowy = fabryka(
+  'PanelPlanuBudowy',
+  () => import('./PanelPlanuBudowy'),
+  (m) => m.PanelPlanuBudowy,
+);
 export const panelEksportuPdf = fabryka(
   'EksportPdf',
   () => import('./EksportPdf'),

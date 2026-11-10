@@ -1,0 +1,702 @@
+import { useEffect, useId, useMemo, useState } from 'react';
+import { harmonogram, type Harmonogram, type StanKroku } from '@/budowa/harmonogram';
+import { operacjeStatusuKroku, operacjeZaplanuj } from '@/budowa/operacje';
+import { przypomnienia, type Przypomnienie } from '@/budowa/przypomnienia';
+import { wczytajProces, type KrokProcesu, type Proces } from '@/budowa/proces';
+import { dokumentWymagany } from '@/budowa/blokery';
+import type { Operacja, Projekt } from '@/projekt/schemat';
+import { Przycisk } from '@/ui/Przycisk';
+import type { Wynik } from '@/wspolne/wynik';
+import { opisBledu } from './bledy';
+import {
+  ETYKIETA_SZACUNKU,
+  etapyKrokow,
+  IKONA_STATUSU,
+  NAZWA_STATUSU,
+  noweIdWykonawcy,
+  nazwyKrokow,
+  opisBlokera,
+  opisZakresu,
+  STATUSY,
+  zapisKroku,
+  zKrokiem,
+} from './budowaUi';
+import { dzisiaj, zestawProcedur } from './zestawAplikacji';
+import { useMagazyn, useProjekt } from './kontekst';
+
+let obietnicaProcesu: Promise<Wynik<Proces, string[]>> | null = null;
+/** Szablon procesu — jedno wczytanie (leniwy `import()` JSON-a, poza JS startowym). */
+function wczytajSzablon() {
+  obietnicaProcesu ??= wczytajProces(() => import('@dane/budowa/proces.json'));
+  return obietnicaProcesu;
+}
+
+function useProces(): Wynik<Proces, string[]> | null {
+  const [wynik, ustaw] = useState<Wynik<Proces, string[]> | null>(null);
+  useEffect(() => {
+    let zywy = true;
+    void wczytajSzablon().then((w) => {
+      if (zywy) ustaw(w);
+    });
+    return () => {
+      zywy = false;
+    };
+  }, []);
+  return wynik;
+}
+
+const DOKUMENTY_KIEDY: Readonly<Record<string, string>> = {
+  zawsze: 'zawsze',
+  zgloszenie: 'przy zgłoszeniu',
+  pozwolenie: 'przy pozwoleniu',
+  zalecany: 'zalecany',
+};
+
+/**
+ * Panel „Plan budowy” (E16-02b, ADR-041): etapy procesu z postępem, kroki ze statusem (słowem
+ * i ikoną), datami planu i faktycznymi, wykonawcą, notatkami i dokumentami, „Co blokuje”
+ * z przyciskiem do przyczyny, „Na dziś” i „Zaplanuj od daty”. Czasy typowe to szacunek.
+ * Każda zmiana to jedna operacja (złożone — jeden `batch`, jedno „Cofnij”).
+ */
+export function PanelPlanuBudowy({ naWybierzProcedure }: { naWybierzProcedure?: () => void }) {
+  const proces = useProces();
+  const idNaglowka = useId();
+  return (
+    <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="plan-budowy">
+      <h2 id={idNaglowka} className="mb-2 font-semibold">
+        Plan budowy
+      </h2>
+      {proces === null && <p className="text-sm text-tekst-slaby">Ładowanie: proces budowy…</p>}
+      {proces && !proces.ok && (
+        <div role="alert" className="text-sm text-blad">
+          <p>Nie udało się wczytać procesu budowy.</p>
+          <ul className="list-disc pl-5">
+            {proces.blad.slice(0, 3).map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {proces?.ok && <TrescPlanu proces={proces.wartosc} naWybierzProcedure={naWybierzProcedure} />}
+    </section>
+  );
+}
+
+function TrescPlanu({
+  proces,
+  naWybierzProcedure,
+}: {
+  proces: Proces;
+  naWybierzProcedure: (() => void) | undefined;
+}) {
+  const magazyn = useMagazyn();
+  const projekt = useProjekt((s) => s.historia.projekt);
+  const dzis = dzisiaj();
+  const zestawy = useMemo(() => {
+    const z = zestawProcedur();
+    return new Map([[z.id, z]]);
+  }, []);
+  const h = useMemo(
+    () => harmonogram(proces, projekt, dzis, { zestawy }),
+    [proces, projekt, dzis, zestawy],
+  );
+  const nazwy = useMemo(() => nazwyKrokow(proces), [proces]);
+  const etapy = useMemo(() => etapyKrokow(proces), [proces]);
+  const budowa = projekt.construction;
+  const [blad, ustawBlad] = useState<string | null>(null);
+  const [otwarteEtapy, ustawEtapy] = useState<ReadonlySet<string>>(new Set());
+  const [otwarteKroki, ustawKroki] = useState<ReadonlySet<string>>(new Set());
+
+  const wykonaj = (op: Wynik<Operacja, string> | Operacja): boolean => {
+    const w = 'ok' in op ? op : ({ ok: true, wartosc: op } as const);
+    if (!w.ok) {
+      ustawBlad(w.blad);
+      return false;
+    }
+    const wynik = magazyn.getState().sprobuj(w.wartosc);
+    ustawBlad(wynik.ok ? null : opisBledu(wynik.blad));
+    return wynik.ok;
+  };
+
+  const pokazKrok = (id: string) => {
+    const etap = etapy.get(id);
+    if (etap) ustawEtapy((s) => new Set(s).add(etap));
+    ustawKroki((s) => new Set(s).add(id));
+    // Fokus po narysowaniu rozwiniętego kroku (następna klatka).
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`krok-${id}`);
+      el?.scrollIntoView?.({ block: 'nearest' });
+      el?.focus();
+    });
+  };
+  const przelacz = (
+    zbior: ReadonlySet<string>,
+    ustaw: (s: ReadonlySet<string>) => void,
+    id: string,
+  ) => {
+    const nowy = new Set(zbior);
+    if (!nowy.delete(id)) nowy.add(id);
+    ustaw(nowy);
+  };
+
+  return (
+    <>
+      <p className="mb-2 text-xs text-tekst-slaby" data-testid="szacunek-czasu">
+        Czasy w planie to {ETYKIETA_SZACUNKU}: {proces.zrodloCzasu.opis}
+        {proces.zrodloCzasu.zweryfikowane ? '' : ' Nie zweryfikowano ze źródłem.'}
+      </p>
+      <Planowanie
+        proces={proces}
+        projekt={projekt}
+        maPlan={budowa !== undefined}
+        wykonaj={wykonaj}
+        dzis={dzis}
+      />
+      {blad && (
+        <p role="alert" className="mb-2 text-sm text-blad">
+          {blad}
+        </p>
+      )}
+      {budowa && (
+        <>
+          <NaDzis h={h} dzis={dzis} nazwy={nazwy} projekt={projekt} naPokaz={pokazKrok} />
+          {h.ostrzezenia.length > 0 && (
+            <ul className="mb-2 text-xs text-ostrzezenie" data-testid="ostrzezenia-planu">
+              {h.ostrzezenia.slice(0, 5).map((o) => (
+                <li key={`${o.rodzaj}-${o.krokId ?? ''}-${o.komunikat}`}>⚠ {o.komunikat}</li>
+              ))}
+            </ul>
+          )}
+          <ol aria-label="Etapy budowy" className="flex flex-col gap-1">
+            {proces.etapy
+              .filter((e) => e.wycofany !== true)
+              .map((e) => {
+                const stan = h.etapy.find((x) => x.id === e.id);
+                if (!stan || stan.obowiazujace + stan.pominiete === 0) return null;
+                const otwarty = otwarteEtapy.has(e.id);
+                const idTresci = `etap-${e.id}`;
+                return (
+                  <li
+                    key={e.id}
+                    className="rounded-pole border border-obramowanie"
+                    data-testid={`etap-${e.id}`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={otwarty}
+                      aria-controls={idTresci}
+                      onClick={() => przelacz(otwarteEtapy, ustawEtapy, e.id)}
+                      className="flex w-full flex-wrap items-center justify-between gap-2 px-2 py-1.5 text-left text-sm font-medium"
+                    >
+                      <span>{e.nazwa}</span>
+                      <span className="flex items-center gap-2 text-xs font-normal text-tekst-slaby">
+                        <progress
+                          value={stan.zrobione}
+                          max={Math.max(1, stan.obowiazujace)}
+                          aria-label={`Postęp etapu ${e.nazwa}`}
+                          className="w-16"
+                        />
+                        <span data-testid="postep-etapu">
+                          {stan.zrobione} z {stan.obowiazujace}
+                        </span>
+                      </span>
+                    </button>
+                    {otwarty && (
+                      <div id={idTresci} className="border-t border-obramowanie p-2">
+                        <p className="mb-1 text-xs text-tekst-slaby">{e.opis}</p>
+                        <ul className="flex flex-col gap-1">
+                          {e.kroki.map((k) => {
+                            const s = h.kroki.find((x) => x.id === k.id);
+                            return s ? (
+                              <KrokBudowyWiersz
+                                key={k.id}
+                                krok={k}
+                                stan={s}
+                                h={h}
+                                proces={proces}
+                                projekt={projekt}
+                                dzis={dzis}
+                                nazwy={nazwy}
+                                otwarty={otwarteKroki.has(k.id)}
+                                naPrzelacz={() => przelacz(otwarteKroki, ustawKroki, k.id)}
+                                naPokaz={pokazKrok}
+                                naWybierzProcedure={naWybierzProcedure}
+                                wykonaj={wykonaj}
+                              />
+                            ) : null;
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+          </ol>
+          <Wykonawcy projekt={projekt} wykonaj={wykonaj} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** „Utwórz plan” i „Zaplanuj od daty” — plan z dat wyliczonych przejściem w przód (jeden `batch`). */
+function Planowanie({
+  proces,
+  projekt,
+  maPlan,
+  wykonaj,
+  dzis,
+}: {
+  proces: Proces;
+  projekt: Projekt;
+  maPlan: boolean;
+  wykonaj: (op: Wynik<Operacja, string> | Operacja) => boolean;
+  dzis: string;
+}) {
+  const idDaty = useId();
+  const [data, ustawDate] = useState(projekt.construction?.start ?? dzis);
+  return (
+    <div className="mb-3 flex flex-wrap items-end gap-2">
+      {!maPlan && (
+        <Przycisk
+          wariant="podstawowy"
+          onClick={() => wykonaj({ type: 'setConstructionPlan', plan: { processId: proces.id } })}
+        >
+          Utwórz plan budowy
+        </Przycisk>
+      )}
+      <div className="flex flex-col gap-1">
+        <label htmlFor={idDaty} className="text-sm text-tekst-slaby">
+          Początek budowy
+        </label>
+        <input
+          id={idDaty}
+          type="date"
+          value={data}
+          onChange={(e) => ustawDate(e.target.value)}
+          className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+        />
+      </div>
+      <Przycisk onClick={() => wykonaj(operacjeZaplanuj(proces, projekt, data))}>
+        Zaplanuj od daty
+      </Przycisk>
+    </div>
+  );
+}
+
+const OPIS_PRZYPOMNIENIA = (p: Przypomnienie): string => {
+  switch (p.rodzaj) {
+    case 'po-terminie':
+      return `po terminie o ${p.dni} dni`;
+    case 'start-wkrotce':
+      return p.dni === 0 ? 'start dziś' : `start za ${p.dni} dni`;
+    case 'wlasne':
+      return 'twoje przypomnienie';
+    case 'brak-dokumentu':
+      return 'brakuje dokumentu z poprzedniego kroku';
+  }
+};
+
+/** „Na dziś”: kroki w trakcie i przypomnienia (po terminie, start wkrótce, własne, brak dokumentu). */
+function NaDzis({
+  h,
+  dzis,
+  nazwy,
+  projekt,
+  naPokaz,
+}: {
+  h: Harmonogram;
+  dzis: string;
+  nazwy: ReadonlyMap<string, string>;
+  projekt: Projekt;
+  naPokaz: (id: string) => void;
+}) {
+  const przyp = przypomnienia(h, dzis);
+  const wTrakcie = h.kroki.filter((k) => k.status === 'doing');
+  const nazwa = (id: string) => nazwy.get(id) ?? id;
+  void projekt;
+  return (
+    <section aria-label="Na dziś" className="mb-3" data-testid="na-dzis">
+      <h3 className="text-sm font-semibold">Na dziś</h3>
+      {przyp.length === 0 && wTrakcie.length === 0 ? (
+        <p className="text-xs text-tekst-slaby">Nic na dziś.</p>
+      ) : (
+        <ul className="flex flex-col gap-1 text-sm">
+          {wTrakcie.map((k) => (
+            <li
+              key={`trakcie-${k.id}`}
+              className="flex flex-wrap items-center justify-between gap-1"
+            >
+              <span>
+                {nazwa(k.id)} — {NAZWA_STATUSU.doing}
+              </span>
+              <Przycisk
+                rozmiar="xs"
+                aria-label={`Pokaż krok: ${nazwa(k.id)}`}
+                onClick={() => naPokaz(k.id)}
+              >
+                Pokaż
+              </Przycisk>
+            </li>
+          ))}
+          {przyp.map((p) => (
+            <li
+              key={`${p.rodzaj}-${p.krokId}-${p.dokumentId ?? ''}`}
+              className="flex flex-wrap items-center justify-between gap-1"
+            >
+              <span>
+                {nazwa(p.krokId)} — {OPIS_PRZYPOMNIENIA(p)}
+              </span>
+              <Przycisk
+                rozmiar="xs"
+                aria-label={`Pokaż krok: ${nazwa(p.krokId)}`}
+                onClick={() => naPokaz(p.krokId)}
+              >
+                Pokaż
+              </Przycisk>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function KrokBudowyWiersz({
+  krok,
+  stan,
+  h,
+  proces,
+  projekt,
+  dzis,
+  nazwy,
+  otwarty,
+  naPrzelacz,
+  naPokaz,
+  naWybierzProcedure,
+  wykonaj,
+}: {
+  krok: KrokProcesu;
+  stan: StanKroku;
+  h: Harmonogram;
+  proces: Proces;
+  projekt: Projekt;
+  dzis: string;
+  nazwy: ReadonlyMap<string, string>;
+  otwarty: boolean;
+  naPrzelacz: () => void;
+  naPokaz: (id: string) => void;
+  naWybierzProcedure: (() => void) | undefined;
+  wykonaj: (op: Wynik<Operacja, string> | Operacja) => boolean;
+}) {
+  const idTresci = `tresc-krok-${krok.id}`;
+  const idStatusu = useId();
+  const idWykonawcy = useId();
+  const idNotatek = useId();
+  const idPrzypomnienia = useId();
+  const budowa = projekt.construction;
+  const zapis = zapisKroku(budowa, krok.id);
+  const zapiszKrok = (zmiany: Partial<typeof zapis>) =>
+    wykonaj({
+      type: 'setConstructionStep',
+      stepId: krok.id,
+      step: zKrokiem(zapis, zmiany),
+    });
+  const nazwa = (id: string) => nazwy.get(id) ?? id;
+  const twarde = stan.blokery.filter((b) => b.waga === 'twarda');
+  void h;
+
+  return (
+    <li
+      className="rounded-pole border border-obramowanie"
+      data-testid={`krok-${krok.id}`}
+      data-status={stan.status}
+    >
+      <button
+        type="button"
+        id={`krok-${krok.id}`}
+        aria-expanded={otwarty}
+        aria-controls={idTresci}
+        onClick={naPrzelacz}
+        className="flex w-full flex-wrap items-center justify-between gap-1 px-2 py-1 text-left text-sm"
+      >
+        <span>{krok.nazwa}</span>
+        <span className="flex items-center gap-2 text-xs">
+          {stan.opoznienieDni > 0 && (
+            <span className="text-blad">opóźnienie {stan.opoznienieDni} dni</span>
+          )}
+          {stan.zablokowany && <span className="text-ostrzezenie">zablokowany</span>}
+          <span
+            data-testid="status-kroku"
+            className={stan.status === 'done' ? 'text-sukces' : 'text-tekst-slaby'}
+          >
+            <span aria-hidden="true">{IKONA_STATUSU[stan.status]} </span>
+            {NAZWA_STATUSU[stan.status]}
+          </span>
+        </span>
+      </button>
+      {otwarty && (
+        <div id={idTresci} className="flex flex-col gap-2 border-t border-obramowanie p-2 text-sm">
+          <p className="text-xs text-tekst-slaby">{krok.opis}</p>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs">
+            <dt className="text-tekst-slaby">Czas typowy</dt>
+            <dd>
+              {krok.czasTypowyDni.min}–{krok.czasTypowyDni.max} dni ({ETYKIETA_SZACUNKU})
+            </dd>
+            <dt className="text-tekst-slaby">Plan</dt>
+            <dd data-testid="plan-kroku">
+              {opisZakresu(stan.plan?.start, stan.plan?.koniec)}
+              {stan.plan && !stan.planZapisany ? ' (wyliczony)' : ''}
+            </dd>
+            <dt className="text-tekst-slaby">Faktycznie</dt>
+            <dd>{opisZakresu(stan.start, stan.koniec)}</dd>
+          </dl>
+
+          {stan.blokery.length > 0 && (
+            <section aria-label={`Co blokuje: ${krok.nazwa}`} data-testid="blokery">
+              <h4 className="text-xs font-semibold">Co blokuje</h4>
+              <ul className="flex flex-col gap-1 text-xs">
+                {stan.blokery.map((b) => (
+                  <li
+                    key={`${b.rodzaj}-${'krokId' in b ? b.krokId : ''}-${'dokumentId' in b ? b.dokumentId : ''}-${'klucz' in b ? b.klucz : ''}`}
+                    className="flex flex-wrap items-center justify-between gap-1"
+                  >
+                    <span className={b.waga === 'twarda' ? 'text-ostrzezenie' : 'text-tekst-slaby'}>
+                      {opisBlokera(b, nazwa)}
+                    </span>
+                    {(b.rodzaj === 'zaleznosc' || b.rodzaj === 'dokument') && (
+                      <Przycisk rozmiar="xs" onClick={() => naPokaz(b.krokId)}>
+                        {b.rodzaj === 'zaleznosc' ? 'Pokaż krok' : 'Pokaż krok z dokumentem'}
+                      </Przycisk>
+                    )}
+                    {b.rodzaj === 'procedura' && naWybierzProcedure && (
+                      <Przycisk rozmiar="xs" onClick={naWybierzProcedure}>
+                        Wybierz procedurę
+                      </Przycisk>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {twarde.length === 0 && (
+                <p className="text-xs text-tekst-slaby">Nic nie blokuje tego kroku.</p>
+              )}
+            </section>
+          )}
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <label htmlFor={idStatusu} className="text-xs text-tekst-slaby">
+                {`Status: ${krok.nazwa}`}
+              </label>
+              <select
+                id={idStatusu}
+                value={stan.status}
+                className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+                onChange={(e) =>
+                  wykonaj(
+                    operacjeStatusuKroku(
+                      proces,
+                      projekt,
+                      krok.id,
+                      e.target.value as StanKroku['status'],
+                      dzis,
+                    ),
+                  )
+                }
+              >
+                {STATUSY.map((s) => (
+                  <option key={s} value={s}>
+                    {NAZWA_STATUSU[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor={idWykonawcy} className="text-xs text-tekst-slaby">
+                {`Wykonawca: ${krok.nazwa}`}
+              </label>
+              <select
+                id={idWykonawcy}
+                value={zapis.contractorId ?? ''}
+                className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+                onChange={(e) =>
+                  zapiszKrok({ contractorId: e.target.value === '' ? undefined : e.target.value })
+                }
+              >
+                <option value="">
+                  {krok.wykonawca
+                    ? `— nie wybrano (typowo: ${krok.wykonawca}) —`
+                    : '— nie wybrano —'}
+                </option>
+                {(budowa?.contractors ?? []).map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor={idPrzypomnienia} className="text-xs text-tekst-slaby">
+                {`Przypomnij: ${krok.nazwa}`}
+              </label>
+              <input
+                id={idPrzypomnienia}
+                type="date"
+                key={zapis.remindOn ?? ''}
+                defaultValue={zapis.remindOn ?? ''}
+                className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+                onChange={(e) => {
+                  if (e.target.value !== (zapis.remindOn ?? '')) {
+                    zapiszKrok({ remindOn: e.target.value === '' ? undefined : e.target.value });
+                  }
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor={idNotatek} className="text-xs text-tekst-slaby">
+              {`Notatki: ${krok.nazwa}`}
+            </label>
+            <textarea
+              id={idNotatek}
+              rows={2}
+              maxLength={1000}
+              // Klucz z zapisem: cofnięcie odświeża pole bez lokalnego stanu.
+              key={zapis.notes ?? ''}
+              defaultValue={zapis.notes ?? ''}
+              className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+              onBlur={(e) => {
+                const tekst = e.target.value.trim();
+                if (tekst !== (zapis.notes ?? ''))
+                  zapiszKrok({ notes: tekst === '' ? undefined : tekst });
+              }}
+            />
+          </div>
+
+          {krok.dokumenty.length > 0 && (
+            <fieldset className="text-xs">
+              <legend className="font-semibold">Dokumenty</legend>
+              <ul className="flex flex-col gap-0.5">
+                {krok.dokumenty.map((d) => {
+                  const zebrany = (zapis.documents ?? []).includes(d.id);
+                  const wymagany = dokumentWymagany(d, h.procedura);
+                  return (
+                    <li key={d.id}>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={zebrany}
+                          onChange={(e) => {
+                            const reszta = (zapis.documents ?? []).filter((x) => x !== d.id);
+                            const docs = e.target.checked ? [...reszta, d.id] : reszta;
+                            zapiszKrok({ documents: docs.length > 0 ? docs : undefined });
+                          }}
+                        />
+                        <span>
+                          {d.nazwa}{' '}
+                          <span className="text-tekst-slaby">
+                            ({wymagany ? 'wymagany' : (DOKUMENTY_KIEDY[d.kiedy] ?? d.kiedy)})
+                          </span>
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </fieldset>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Wykonawcy projektu (dane kontaktowe są w pliku — przy udostępnianiu pliku to dane osobowe). */
+function Wykonawcy({
+  projekt,
+  wykonaj,
+}: {
+  projekt: Projekt;
+  wykonaj: (op: Wynik<Operacja, string> | Operacja) => boolean;
+}) {
+  const idNazwy = useId();
+  const idKontaktu = useId();
+  const [nazwa, ustawNazwe] = useState('');
+  const [kontakt, ustawKontakt] = useState('');
+  const budowa = projekt.construction;
+  if (!budowa) return null;
+  return (
+    <section aria-label="Wykonawcy" className="mt-3" data-testid="wykonawcy">
+      <h3 className="text-sm font-semibold">Wykonawcy</h3>
+      <ul className="flex flex-col gap-1 text-sm">
+        {budowa.contractors.map((w) => (
+          <li key={w.id} className="flex flex-wrap items-center justify-between gap-1">
+            <span>
+              {w.name}
+              {w.contact ? <span className="text-xs text-tekst-slaby"> — {w.contact}</span> : null}
+            </span>
+            <Przycisk
+              rozmiar="xs"
+              aria-label={`Usuń wykonawcę ${w.name}`}
+              onClick={() => wykonaj({ type: 'removeContractor', contractorId: w.id })}
+            >
+              ×
+            </Przycisk>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={idNazwy} className="text-xs text-tekst-slaby">
+            Nazwa wykonawcy
+          </label>
+          <input
+            id={idNazwy}
+            type="text"
+            maxLength={120}
+            value={nazwa}
+            onChange={(e) => ustawNazwe(e.target.value)}
+            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={idKontaktu} className="text-xs text-tekst-slaby">
+            Kontakt (opcjonalnie)
+          </label>
+          <input
+            id={idKontaktu}
+            type="text"
+            maxLength={200}
+            value={kontakt}
+            onChange={(e) => ustawKontakt(e.target.value)}
+            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+          />
+        </div>
+        <Przycisk
+          disabled={nazwa.trim() === ''}
+          onClick={() => {
+            const ok = wykonaj({
+              type: 'setContractor',
+              contractor: {
+                id: noweIdWykonawcy(budowa),
+                name: nazwa.trim(),
+                ...(kontakt.trim() === '' ? {} : { contact: kontakt.trim() }),
+              },
+            });
+            if (ok) {
+              ustawNazwe('');
+              ustawKontakt('');
+            }
+          }}
+        >
+          Dodaj wykonawcę
+        </Przycisk>
+      </div>
+      <p className="mt-1 text-xs text-tekst-slaby">
+        Kontakty zapisują się w pliku projektu — przed udostępnieniem pliku pamiętaj, że to dane
+        osobowe.
+      </p>
+    </section>
+  );
+}
