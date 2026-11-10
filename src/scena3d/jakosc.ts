@@ -72,6 +72,12 @@ export interface PoziomJakosci {
    * jest pobierany.
    */
   meble: boolean;
+  /**
+   * Budowa w czasie (E16-03b, ADR-041): scena przyjmuje `widokBudowy` i przebudowuje budynki (filtr części,
+   * fundament, surowy mur). `false` — wyłącznik: widok budowy jest ignorowany, dom zawsze pełny. Nie dokłada
+   * wywołań rysowania (części w siatce domu).
+   */
+  budowa: boolean;
 }
 
 /**
@@ -174,6 +180,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     kondygnacje: true,
     wykonczenia: true,
     meble: true,
+    budowa: true,
   },
   {
     dprMaks: 1.5,
@@ -202,6 +209,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     kondygnacje: true,
     wykonczenia: true,
     meble: true,
+    budowa: true,
   },
   {
     dprMaks: 1.25,
@@ -230,6 +238,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     kondygnacje: true,
     wykonczenia: true,
     meble: true,
+    budowa: true,
   },
   {
     dprMaks: 1,
@@ -258,6 +267,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     kondygnacje: true,
     wykonczenia: true,
     meble: true,
+    budowa: true,
   },
   {
     dprMaks: 1,
@@ -286,6 +296,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     kondygnacje: true,
     wykonczenia: false,
     meble: false,
+    budowa: true,
   },
 ];
 

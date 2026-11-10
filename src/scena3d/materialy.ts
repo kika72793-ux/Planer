@@ -57,6 +57,10 @@ export const KOLORY = {
   lampa: '#eee8d8',
   // Kondygnacje (ADR-039).
   strop: '#d9d4c8',
+  // Budowa w czasie (E16-03b): mur „surowy” (pustak, beton) przed tynkiem i elewacją.
+  scianaSurowa: '#b4a58f',
+  scianaWnetrzaSurowa: '#a9a49b',
+  fundament: '#8a8e94',
 } as const;
 
 export type NazwaKoloru = keyof typeof KOLORY;

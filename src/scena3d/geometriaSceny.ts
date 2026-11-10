@@ -21,10 +21,19 @@ export function geometriaZSiatki(siatka: SiatkaObiektu): BufferGeometry {
   g.computeVertexNormals();
   g.computeBoundingBox();
   g.computeBoundingSphere();
+  // Trójkąty części (hak testowy, E16-03b): nazwa → liczba trójkątów, w kolejności części siatki. Pole
+  // nieenumerowalne: `userData` bez szczegółów zostaje „puste” jak dotąd.
+  Object.defineProperty(g.userData, 'czesciSiatki', {
+    value: Object.fromEntries(siatka.czesci.map((c) => [c.nazwa, c.liczba])),
+    enumerable: false,
+  });
   // Szczegóły architektury (E9-10) i skrzydła drzwi (E13-03d) wystają poza rzut i ponad pokrycie: pełna
   // obwiednia geometrii służy do obcinania i trafień, a obwiednia obiektu (hak testowy, ADR-023) liczy
   // się bez nich.
-  if (siatka.szczegoly || siatka.czesci.some((c) => c.nazwa === 'skrzydla')) {
+  if (
+    siatka.szczegoly ||
+    siatka.czesci.some((c) => c.nazwa === 'skrzydla' || c.nazwa === 'fundamenty')
+  ) {
     if (siatka.szczegoly) g.userData['szczegoly'] = siatka.szczegoly;
     g.userData['obwiednia'] = obwiedniaBryly(siatka);
   }

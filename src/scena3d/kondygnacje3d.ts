@@ -12,9 +12,10 @@ import type { ObiektTypu } from '@/projekt/obiekty';
 import { obrysLokalny } from '@/projekt/obrys';
 import type { Mm } from '@/wspolne/jednostki';
 import { geometriaSchodow } from '@/wnetrza/schody';
-import { KOLORY_LINIOWE } from './materialy';
-import { graniastoslup, wieko, type BudowniczySiatki, type V3 } from './siatka';
+import { KOLORY_LINIOWE, type Rgb } from './materialy';
+import { graniastoslup, wieko, type BudowniczySiatki, type NazwaCzesci, type V3 } from './siatka';
 import { triangulacja } from './wielokaty2d';
+import type { BudowaSceny } from './budowa3d';
 import type { WykonczeniaDomu } from './wykonczenia3d';
 
 /**
@@ -36,6 +37,8 @@ export interface OpcjeModelu {
   poziom?: Mm;
   /** Dom: wykończenia pokojów (E13-04c) — posadzki, sufity, okładzina ścian; brak — bez nich. */
   wykonczenia?: WykonczeniaDomu | null;
+  /** Budynek „na dzień” (E16-03b): filtr części, mury i stropy do wskazanej kondygnacji, fundament, kolor surowy. */
+  budowa?: BudowaSceny | null;
 }
 
 /** Strop nad kondygnacją: przedział wysokości (mm nad terenem, tylko część nad terenem). */
@@ -58,14 +61,16 @@ export function indeksPrzyciecia(dom: Dom, floorId: string | null | undefined): 
 
 /**
  * Dom przycięty do wierzchu kondygnacji `indeks`: wysokość ścian = poziom + wysokość w świetle,
- * dach płaski bez okapu i okien dachowych. Kondygnacje zostają, więc poziomy są te same.
+ * dach płaski bez okapu i okien dachowych. Kondygnacje zostają, więc poziomy są te same. `zeStropem` —
+ * wysokość ścian do wierzchu stropu nad kondygnacją.
  */
-export function przytnijDom(dom: Dom, indeks: number): Dom {
+export function przytnijDom(dom: Dom, indeks: number, zeStropem = false): Dom {
   const poziom = poziomyKondygnacji(dom.floors)[indeks] ?? 0;
   const f = dom.floors[indeks];
   return {
     ...dom,
-    height: poziom + (f?.height ?? 0),
+    // Budowa (E16-03b): mury stoją do wierzchu stropu nad kondygnacją, gdy strop jest już położony.
+    height: poziom + (f?.height ?? 0) + (zeStropem ? (f?.slab ?? 0) : 0),
     roof: { type: 'flat', pitch: dom.roof.pitch, overhang: 0, windows: [] },
   };
 }
@@ -126,8 +131,14 @@ function wstawStyki(pierscienie: readonly (readonly Punkt[])[]): Punkt[][] {
  * `stropy`. Bez otworów to wielokąt `wewn` (dokładnie jak dotąd); z otworami — różnica wielokątów (mm
  * całkowite): wierzch i spód z dziurami, ściany boczne także wokół otworów. Każdy obszar to zamknięta bryła.
  */
-function plyta(bld: BudowniczySiatki, obszary: Obszar, z0: Mm, z1: Mm): void {
-  const kolor = KOLORY_LINIOWE.strop;
+export function plyta(
+  bld: BudowniczySiatki,
+  obszary: Obszar,
+  z0: Mm,
+  z1: Mm,
+  czesc: NazwaCzesci = 'stropy',
+  kolor: Rgb = KOLORY_LINIOWE.strop,
+): void {
   for (const [kontur, ...dziury] of obszary) {
     if (!kontur) continue;
     // Obrys przeciwnie do zegara, otwory zgodnie: prawa strona krawędzi jest na zewnątrz bryły.
@@ -143,7 +154,7 @@ function plyta(bld: BudowniczySiatki, obszary: Obszar, z0: Mm, z1: Mm): void {
         const q = pierscien[(i + 1) % n] as Punkt;
         const nizej = (r: Punkt): V3 => [r[0], r[1], z0];
         const wyzej = (r: Punkt): V3 => [r[0], r[1], z1];
-        bld.czworokat('stropy', nizej(p), nizej(q), wyzej(q), wyzej(p), kolor, [
+        bld.czworokat(czesc, nizej(p), nizej(q), wyzej(q), wyzej(p), kolor, [
           q[1] - p[1],
           p[0] - q[0],
           0,
@@ -154,15 +165,8 @@ function plyta(bld: BudowniczySiatki, obszary: Obszar, z0: Mm, z1: Mm): void {
     const punkty = wynikTriangulacji.punkty;
     for (const [i, j, k] of bezWezlowT(punkty, wynikTriangulacji.trojkaty)) {
       const [a, b, c] = [punkty[i], punkty[j], punkty[k]] as [Punkt, Punkt, Punkt];
-      bld.trojkat('stropy', [a[0], a[1], z1], [b[0], b[1], z1], [c[0], c[1], z1], kolor, [0, 0, 1]);
-      bld.trojkat(
-        'stropy',
-        [a[0], a[1], z0],
-        [b[0], b[1], z0],
-        [c[0], c[1], z0],
-        kolor,
-        [0, 0, -1],
-      );
+      bld.trojkat(czesc, [a[0], a[1], z1], [b[0], b[1], z1], [c[0], c[1], z1], kolor, [0, 0, 1]);
+      bld.trojkat(czesc, [a[0], a[1], z0], [b[0], b[1], z0], [c[0], c[1], z0], kolor, [0, 0, -1]);
     }
   }
 }

@@ -27,6 +27,7 @@ const model: Model3d = schematModelu3d.parse(surowyModel);
 
 /** Wyczerpująca lista `NazwaCzesci` — kompilator wymusza aktualność (nowa część = błąd typów). */
 const CZESCI_SCENY: Record<NazwaCzesci, true> = {
+  fundamenty: true,
   sciany: true,
   szyby: true,
   dach: true,
@@ -50,8 +51,6 @@ const CZESCI_SCENY: Record<NazwaCzesci, true> = {
   okladziny: true,
   meble: true,
 };
-/** Części dodawane w E16-03b (nie ma ich jeszcze w scenie). */
-const CZESCI_NOWE = ['fundamenty'];
 
 const widok = (dzien: string, tryb: 'plan' | 'faktyczny' = 'plan', p: Projekt = projekt) =>
   widokBudowyNaDzien(proces, model, p, dzien, tryb);
@@ -63,7 +62,7 @@ describe('model 3D: dane', () => {
   });
 
   it('nazwy części ⊂ NazwaCzesci sceny (+ nowe części E16-03b)', () => {
-    const dozwolone = new Set([...Object.keys(CZESCI_SCENY), ...CZESCI_NOWE]);
+    const dozwolone = new Set(Object.keys(CZESCI_SCENY));
     for (const k of model.kroki) for (const c of k.czesci) expect(dozwolone.has(c), c).toBe(true);
   });
 

@@ -160,6 +160,18 @@ powstaje w mm w układzie lokalnym obiektu i przechodzi przez `ukladDomu` oraz `
 - Hak: `__scena.meble = { domId → { liczba, trojkaty, obwiednie: { mebelId → {min, max} } } }` (metry sceny, z wierzchołków siatki).
   Testy: `tests/jednostkowe/scena3d/meble3d.test.ts`, `tests/e2e/meble-3d.spec.ts`, wzorzec `meble-3d` z ręcznymi obwiedniami.
 
+## Budowa w czasie (E16-03b, ADR-041)
+
+- `budowa3d.ts` (czysty): scena dostaje `widokBudowy: WidokBudowy | null` (prop `Scena3D`, z `src/budowa`) i przebudowuje
+  siatkę budynku w `siatkaObiektu(..., { budowa })`: filtr części (`filtrujCzesci`; części spoza modelu budowy, np. słupy, zostają),
+  mury do kondygnacji `kondygnacjeMurow` (piwnice się nie liczą; wierzch murów = wierzch stropu, gdy strop położony), stropy nad
+  `kondygnacjeStropow` kondygnacjami, nowa część `fundamenty` (ława: obrys + odsadzka minus linia wewnętrzna − odsadzka, 0 … wysokość
+  nad terenem; poza obwiednią obiektu w haku), kolor „surowy” ścian (`scianaSurowa` na lico zewnętrzne do elewacji `gotowa`,
+  `scianaWnetrzaSurowa` we wnętrzu do `tynk`). Obiekty spoza budynków — wg `widok.obiekty`; meble — gdy `meble` w widoku.
+- Pamięć siatek per obiekt × klucz widoku (`kluczBudowy`, `Modele.tsx`) — powrót do dnia nie przebudowuje domu. Wyłącznik:
+  `PoziomJakosci.budowa`. Spacer i eksport glTF zawsze bez filtra. `null` → siatki identyczne jak przed etapem 16.
+- Hak `__scena.budowa` (części i trójkąty per dom, echo widoku) i, tylko w e2e, `__scena.ustawDzienBudowy(dzień)` (suwak „na dzień” to E16-03c).
+
 ## Wydajność (E3-05, ADR-025)
 
 Kryterium (≥ 30 kl./s na średnim telefonie z Androidem) sprawdza **właściciel na urządzeniu**

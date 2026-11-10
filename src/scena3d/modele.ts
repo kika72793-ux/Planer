@@ -2,6 +2,13 @@ import type { Punkt } from '@/geometria/odcinki';
 import type { Obiekt } from '@/projekt/schemat';
 import { ukladDomu } from '@/projekt/sciany';
 import { dodajSciany } from './budynki';
+import {
+  czyCzescWidoczna,
+  dodajFundamenty,
+  indeksMurow,
+  stropyDoIndeksu,
+  zastosujBudowe,
+} from './budowa3d';
 import { dodajDach } from './dachy';
 import { ARCHITEKTURA_BRAK, type ArchitekturaPoziomu } from './jakosc';
 import {
@@ -60,23 +67,58 @@ export function siatkaObiektu(
     case 'house':
     case 'garage':
     case 'outbuilding': {
-      // Dom przycięty do kondygnacji: ściany do jej wierzchu, bez dachu, komina i wyższych pięter.
-      const przyciecie = o.type === 'house' ? indeksPrzyciecia(o, opcje.doKondygnacji) : null;
-      const b = o.type === 'house' && przyciecie !== null ? przytnijDom(o, przyciecie) : o;
+      const budowa = opcje.budowa ?? null;
+      const widok = budowa?.widok;
+      const wDomu = o.type === 'house' ? o : null;
+      // Przycięcie: „Pokaż do kondygnacji” (E13-01e) i mury budowy (E16-03b) — niższe wygrywa.
+      const przyciecieWidoku = wDomu ? indeksPrzyciecia(wDomu, opcje.doKondygnacji) : null;
+      const murow = wDomu && widok ? indeksMurow(widok, wDomu.floors) : null;
+      const przyciecieMurow =
+        wDomu &&
+        murow !== null &&
+        murow >= 0 &&
+        ['ground', 'upper'].includes(wDomu.floors[murow]?.kind ?? '')
+          ? murow
+          : null;
+      const przyciecie =
+        przyciecieWidoku === null
+          ? przyciecieMurow
+          : przyciecieMurow === null
+            ? przyciecieWidoku
+            : Math.min(przyciecieWidoku, przyciecieMurow);
+      // Stropy: w budowie tyle, ile położono (ε kondygnacji od dołu), nie wyżej niż przycięcie widoku.
+      const stropyBudowy = widok && wDomu ? (stropyDoIndeksu(widok, wDomu.floors) ?? null) : null;
+      const zeStropem =
+        przyciecie !== null && przyciecie === przyciecieMurow && stropyBudowy !== null
+          ? stropyBudowy > przyciecie
+          : false;
+      const b = wDomu && przyciecie !== null ? przytnijDom(wDomu, przyciecie, zeStropem) : o;
+      const doStropow = ((): number | undefined => {
+        if (!widok) return przyciecie ?? undefined;
+        const limity = [stropyBudowy, przyciecieWidoku].filter((x): x is number => x !== null);
+        return limity.length > 0 ? Math.min(...limity) : undefined;
+      })();
+      const czesc = (nazwa: string) => !budowa || czyCzescWidoczna(nazwa, budowa);
       const szyby = opcjeSzyb(b, architektura);
       dodajSciany(bld, b, szyby);
-      if (o.type === 'house' && opcje.stropy !== false) {
-        dodajStropy(bld, b as typeof o, przyciecie ?? undefined);
-        dodajSchody(bld, b as typeof o, przyciecie ?? undefined);
+      if (wDomu && opcje.stropy !== false) {
+        if (czesc('stropy')) dodajStropy(bld, b as typeof wDomu, doStropow);
+        if (czesc('schody')) dodajSchody(bld, b as typeof wDomu, przyciecie ?? undefined);
       }
-      if (o.type === 'house' && opcje.wykonczenia) {
-        dodajWykonczenia(bld, b as typeof o, opcje.wykonczenia, przyciecie ?? undefined);
+      if (
+        wDomu &&
+        opcje.wykonczenia &&
+        (czesc('posadzki') || czesc('sufity') || czesc('okladziny'))
+      ) {
+        dodajWykonczenia(bld, b as typeof wDomu, opcje.wykonczenia, przyciecie ?? undefined);
       }
       dodajSkrzydlaBudynku(bld, b);
-      if (przyciecie === null) dodajDach(bld, b, szyby?.kolor);
+      if (budowa && czesc('fundamenty')) dodajFundamenty(bld, o, budowa.fundament);
+      if (przyciecie === null && czesc('dach')) dodajDach(bld, b, szyby?.kolor);
       const a = przyciecie === null ? architektura : { ...architektura, komin: false };
       const liczby = dodajSzczegoly(bld, b, a);
-      const siatka = bld.zbuduj();
+      let siatka = bld.zbuduj();
+      if (budowa) siatka = zastosujBudowe(siatka, budowa);
       return Object.values(architektura).some(Boolean)
         ? { ...siatka, szczegoly: { ...liczby } }
         : siatka;

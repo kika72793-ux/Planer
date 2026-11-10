@@ -55,6 +55,8 @@ import { AZYMUT_SLONCA, slonce as obliczSlonce, WYSOKOSC_SLONCA } from './oswiet
 import { czasPoczatkowy, PanelSlonca, type CzasSlonca } from './PanelSlonca';
 import { useKatalogMebli } from './Meble3D';
 import { domMaMeble, MEBLE_WLACZONE } from './meble3d';
+import type { WidokBudowy } from '@/budowa/model3dWCzasie';
+import { kluczBudowy, type BudowaSceny, type ParametryFundamentu } from './budowa3d';
 import { opcjePrzelacznika, wybranaKondygnacja } from './kondygnacje3d';
 import { PrzelacznikJakosci } from './PrzelacznikJakosci';
 import { PrzelacznikKondygnacji } from './PrzelacznikKondygnacji';
@@ -223,6 +225,8 @@ export default function Scena3D({
   zaznaczone = BRAK_ZAZNACZONYCH,
   naZaznacz,
   podklady,
+  widokBudowy = null,
+  fundamentBudowy,
 }: {
   projekt: Projekt;
   /** Podkłady lokalne (rzut wnętrza, zdjęcie domu) — poza projektem. */
@@ -239,6 +243,14 @@ export default function Scena3D({
    * niczego nie podpina.
    */
   naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
+  /**
+   * Budynek „na dzień” (E16-03b, ADR-041): widok z `src/budowa` (`widokBudowyNaDzien`) albo null — pełny dom.
+   * Scena przebudowuje budynki (części, kondygnacje, fundament, surowy mur) i filtruje obiekty; spacer i eksport
+   * glTF zawsze pokazują pełny dom. Wyłącznik: `PoziomJakosci.budowa`.
+   */
+  widokBudowy?: WidokBudowy | null;
+  /** Parametry fundamentu (z `dane/budowa/model-3d.json`); brak — `FUNDAMENT_DOMYSLNY`. */
+  fundamentBudowy?: ParametryFundamentu;
 }) {
   znacznik('scena-render');
   // Teren, słońce i kamera cienia zależą tylko od działki: zmiana obiektu ich nie przelicza.
@@ -394,6 +406,54 @@ export default function Scena3D({
     () => indeksSpaceru(projekt, pokazDo, katalogMebli),
     [projekt, pokazDo, katalogMebli],
   );
+  // Budowa (E16-03b): w spacerze zawsze pełny dom. Referencja jest stała, dopóki widok się nie zmieni
+  // (rodzic może liczyć widok w każdym renderze) — zmiana referencji przebudowuje siatki domów.
+  // Tylko build e2e: widok budowy z haka `ustawDzienBudowy` (suwak „na dzień” to E16-03c, w interfejsie).
+  const [widokE2e, ustawWidokE2e] = useState<WidokBudowy | null>(null);
+  const projektRef = useRef(projekt);
+  useEffect(() => {
+    projektRef.current = projekt;
+  });
+  const ustawDzienBudowy = useCallback(async (dzien: string | null, trybBudowy = 'plan') => {
+    if (import.meta.env.MODE !== 'e2e') return;
+    if (dzien === null) {
+      ustawWidokE2e(null);
+      return;
+    }
+    const [proces, model, czas, schematProcesu, schematModelu] = await Promise.all([
+      import('@dane/budowa/proces.json'),
+      import('@dane/budowa/model-3d.json'),
+      import('@/budowa/model3dWCzasie'),
+      import('@/budowa/proces'),
+      import('@/budowa/model3d'),
+    ]);
+    ustawWidokE2e(
+      czas.widokBudowyNaDzien(
+        schematProcesu.schematProcesu.parse(proces.default),
+        schematModelu.schematModelu3d.parse(model.default),
+        projektRef.current,
+        dzien,
+        trybBudowy === 'faktyczny' ? 'faktyczny' : 'plan',
+      ),
+    );
+  }, []);
+  const widokDoSceny = widokBudowy ?? widokE2e;
+  const kandydatBudowy: BudowaSceny | null =
+    widokDoSceny && tryb !== 'spacer'
+      ? { widok: widokDoSceny, ...(fundamentBudowy ? { fundament: fundamentBudowy } : {}) }
+      : null;
+  const kluczWidokuBudowy = kandydatBudowy
+    ? `${kluczBudowy(kandydatBudowy)}|${kandydatBudowy.widok.etapId}|${kandydatBudowy.widok.obiekty.join(',')}`
+    : '';
+  const [stalaBudowa, ustawStalaBudowe] = useState({
+    klucz: kluczWidokuBudowy,
+    wartosc: kandydatBudowy,
+  });
+  let budowa = stalaBudowa.wartosc;
+  if (stalaBudowa.klucz !== kluczWidokuBudowy) {
+    budowa = kandydatBudowy;
+    ustawStalaBudowe({ klucz: kluczWidokuBudowy, wartosc: kandydatBudowy });
+  }
   const kontener = useRef<HTMLDivElement>(null);
   const przyciskSpaceru = useRef<HTMLButtonElement>(null);
   const bylSpacer = useRef(false);
@@ -671,6 +731,7 @@ export default function Scena3D({
             zaznaczone={prezentacja === 'brak' && !fotoOtwarte ? zaznaczone : BRAK_ZAZNACZONYCH}
             naWybor={naWybor}
             doKondygnacji={pokazDo}
+            budowa={budowa}
           />
           {podklady && <Podklady3D podklady={podklady} srodek={model.srodek} />}
           {/* Roślinność (E9-04): wiatr tylko w spacerze (poziomy 0–2), trawa wokół pieszego (0–1). */}
@@ -722,10 +783,12 @@ export default function Scena3D({
               poziomStartowy={jakosc.poziomStartowy}
               wybor={wybor}
               wymusPoziom={ustawPoziom}
+              ustawDzienBudowy={ustawDzienBudowy}
               slonce={polozenieSlonca}
               prezentacja={{ stan: prezentacja, ujecie, zdjecie: ostatnieZdjecie }}
               fotorealizm={infoFoto}
               pokazDo={pokazDo}
+              budowa={budowa}
               obiekty={projekt.objects}
             />
           )}

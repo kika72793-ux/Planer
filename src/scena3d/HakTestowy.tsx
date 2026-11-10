@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Matrix4, Vector3, type InstancedMesh, type Mesh, type Object3D } from 'three';
 import type { Punkt } from '@/geometria/odcinki';
+import type { BudowaSceny } from './budowa3d';
 import type { Obiekt } from '@/projekt/schemat';
 import { MATERIAL_ZAZNACZONY } from './geometriaSceny';
 import { SWIATLO_NOCNE } from './grafika/materialPowierzchni';
@@ -95,6 +96,24 @@ export interface SzczegolyTestowe {
   emisjaLampy: number;
 }
 
+/** Budynek „na dzień” (E16-03b), tylko odczyt. */
+export interface BudowaTestowa {
+  /** Scena rysuje widok budowy (nie pełny dom): jest `widokBudowy` i poziom jakości go przyjmuje. */
+  aktywna: boolean;
+  etapId: string | null;
+  /** Lista części z widoku (to, co scena dostała). */
+  czesci: string[];
+  kondygnacjeMurow: number;
+  kondygnacjeStropow: number;
+  wyglad: { elewacja: string; wnetrze: string } | null;
+  obiekty: string[];
+  /** Po id budynku: części siatki, które mają trójkąty (w kolejności siatki), i liczby trójkątów. */
+  domy: Record<
+    string,
+    { czesci: string[]; trojkaty: number; trojkatyCzesci: Record<string, number> }
+  >;
+}
+
 /** Tryb prezentacji (E9-05), tylko odczyt. */
 export interface PrezentacjaTestowa {
   stan: StanPrezentacji;
@@ -153,6 +172,8 @@ export interface HakScena {
    * `siatki` — liczba narysowanych siatek obiektów (węzły z `userData.idObiektu`, bez instancji zieleni).
    */
   readonly kondygnacje: { readonly pokazDo: string | null; readonly siatki: number };
+  /** Budowa w czasie (E16-03b): widok z sceny i części siatek budynków (po id). */
+  readonly budowa: BudowaTestowa;
   /**
    * Wykończenia pokojów (E13-04c): `wlaczone` — pole `wykonczenia` poziomu jakości; `pokoje` — per pokój domu
    * kolor podłogi, materiał i rodzaj podłogi, ścian i sufitu oraz ostrzeżenia (nieznany materiał → wygląd domyślny).
@@ -191,6 +212,11 @@ export interface HakScena {
    * sprawdzały przebieg cieni po zmianie poziomu. Nie dotyczy projektu (tylko ustawienie widoku).
    */
   ustawPoziom(poziom: number): void;
+  /**
+   * Widok budowy „na dzień” (E16-03b) bez suwaka z interfejsu (E16-03c): liczy `widokBudowyNaDzien` z danych
+   * budowy i bieżącego projektu i podaje go scenie; `null` — pełny dom. Ustawienie widoku, nie projektu.
+   */
+  ustawDzienBudowy(dzien: string | null, tryb?: 'plan' | 'faktyczny'): Promise<void>;
   /**
    * Środek górnej ściany prostopadłościanu obiektu (ostatnia klatka) we współrzędnych strony
    * (px CSS); `null`, gdy obiektu nie ma albo punkt jest poza płótnem. Tylko odczyt.
@@ -320,10 +346,12 @@ export function HakTestowy({
   poziomStartowy,
   wybor,
   wymusPoziom,
+  ustawDzienBudowy,
   slonce,
   prezentacja,
   fotorealizm,
   pokazDo,
+  budowa,
   obiekty,
 }: {
   teren: readonly (readonly [number, number])[];
@@ -335,6 +363,7 @@ export function HakTestowy({
   /** Tryb jakości wybrany w interfejsie (E9-03b). */
   wybor: TrybJakosci;
   wymusPoziom: (poziom: number) => void;
+  ustawDzienBudowy: (dzien: string | null, tryb?: 'plan' | 'faktyczny') => Promise<void>;
   /** Położenie słońca (E9-02): azymut i wysokość w stopniach. */
   slonce: { azymut: number; wysokosc: number };
   /** Stan prezentacji (E9-05): stan, numer ujęcia statycznego (`null` — przelot ruchomy) i ostatnie zdjęcie. */
@@ -343,6 +372,8 @@ export function HakTestowy({
   fotorealizm: InfoFotorealizmu;
   /** Kondygnacja z przełącznika „Pokaż do” (E13-01e). */
   pokazDo: string | null;
+  /** Widok budowy (E16-03b) albo null. */
+  budowa: BudowaSceny | null;
   /** Obiekty projektu — źródło opisu wykończeń. */
   obiekty: readonly Obiekt[];
 }) {
@@ -367,6 +398,7 @@ export function HakTestowy({
     prezentacja,
     fotorealizm,
     pokazDo,
+    budowa,
     obiekty,
   });
   const cienieWKlatce = useRef(false);
@@ -384,6 +416,7 @@ export function HakTestowy({
       prezentacja,
       fotorealizm,
       pokazDo,
+      budowa,
       obiekty,
     };
   });
@@ -460,6 +493,32 @@ export function HakTestowy({
           pokoje: wlaczone ? opisWykonczen(domy.map((dom) => wykonczeniaDomu(dom, o))) : [],
         };
       },
+      get budowa(): BudowaTestowa {
+        const b = dane.current.budowa;
+        const domy: BudowaTestowa['domy'] = {};
+        scena.traverse((o) => {
+          const id = o.userData['idObiektu'];
+          const czesci = (o as Mesh).geometry?.userData['czesciSiatki'] as
+            Record<string, number> | undefined;
+          if (typeof id !== 'string' || !czesci) return;
+          const niepuste = Object.entries(czesci).filter(([, n]) => n > 0);
+          domy[id] = {
+            czesci: niepuste.map(([nazwa]) => nazwa),
+            trojkaty: niepuste.reduce((suma, [, n]) => suma + n, 0),
+            trojkatyCzesci: Object.fromEntries(niepuste),
+          };
+        });
+        return {
+          aktywna: b !== null,
+          etapId: b?.widok.etapId ?? null,
+          czesci: b ? [...b.widok.czesci] : [],
+          kondygnacjeMurow: b?.widok.kondygnacjeMurow ?? 0,
+          kondygnacjeStropow: b?.widok.kondygnacjeStropow ?? 0,
+          wyglad: b ? { ...b.widok.wyglad } : null,
+          obiekty: b ? [...b.widok.obiekty] : [],
+          domy,
+        };
+      },
       get szczegoly() {
         return odczytajSzczegoly(scena, dane.current.poziom);
       },
@@ -481,6 +540,7 @@ export function HakTestowy({
         };
       },
       ustawPoziom: wymusPoziom,
+      ustawDzienBudowy,
       punktEkranu(id) {
         const b = bufor.at(-1)?.obiekty[id];
         if (!b) return null;
@@ -531,7 +591,7 @@ export function HakTestowy({
     return () => {
       delete window.__scena;
     };
-  }, [spacer, pomiar, scena, wymusPoziom]);
+  }, [spacer, pomiar, scena, wymusPoziom, ustawDzienBudowy]);
 
   useFrame(() => {
     // Stan przed rysowaniem tej klatki: three zeruje `needsUpdate` dopiero po przebiegu cieni.

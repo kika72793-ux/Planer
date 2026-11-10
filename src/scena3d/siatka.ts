@@ -23,6 +23,7 @@ export type V3 = readonly [number, number, number];
 
 /** Nazwane zakresy trójkątów siatki — do testów i późniejszego zaznaczania. */
 export type NazwaCzesci =
+  | 'fundamenty'
   | 'sciany'
   | 'szyby'
   | 'dach'
@@ -199,7 +200,9 @@ export function obwiedniaSiatki(siatka: SiatkaObiektu, czesc?: NazwaCzesci): Obw
 export function obwiedniaBryly(siatka: SiatkaObiektu): ObwiedniaSiatki {
   const reszta: SiatkaObiektu = {
     ...siatka,
-    czesci: siatka.czesci.filter((c) => c.nazwa !== 'szczegoly' && c.nazwa !== 'skrzydla'),
+    czesci: siatka.czesci.filter(
+      (c) => c.nazwa !== 'szczegoly' && c.nazwa !== 'skrzydla' && c.nazwa !== 'fundamenty',
+    ),
   };
   return obwiedniaSiatki(reszta);
 }

@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · E16-01b ✅ · E16-01d ✅ · E16-01e ✅ · E16-02a ✅ · E16-02b ✅ · E16-03a ✅ · ⬜ reszta wg PLAN-V2                                                                                                         |
+| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · E16-01b ✅ · E16-01d ✅ · E16-01e ✅ · E16-02a ✅ · E16-02b ✅ · E16-03a ✅ · E16-03b ✅ · E16-04a ✅ · ⬜ reszta wg PLAN-V2                                                                               |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2378,3 +2378,17 @@ Zrobione: E15-01a–f, E15-02a–e, E15-03a–b, E15-06, E15-04 (akceptacja + re
   Tabela 8 dni wzorca `budowa-plan` policzona niezależnym skryptem — kod zgodny bez poprawek. Część
   `fundamenty` dojdzie w scenie w E16-03b (test zgodności nazw części tego pilnuje).
 - Pełne: weryfikuj 2979, e2e 761 zielonych, 0 niestabilnych. Przerwania: limit + restart kontenera — wznowione.
+
+## 2026-11-10 — E16-03b Fundamenty i filtr części w 3D, E16-04a Magazyn zdjęć
+
+- **E16-03b:** `budowa3d.ts` — część `fundamenty` (ława: obrys + odsadzka minus linia wewnętrzna, od terenu,
+  parametry z `model-3d.json`); siatka domu filtrowana wg `WidokBudowy` (części, mury do kondygnacji, stropy,
+  surowy kolor muru), meble wg części `meble`, inne obiekty wg widoku; pamięć siatek per obiekt × klucz
+  widoku. Prop `widokBudowy` w `Scena3D`, `PoziomJakosci.budowa`, hak `__scena.budowa` i `ustawDzienBudowy`
+  (e2e). Spacer i glTF — pełny dom; `widokBudowy = null` → siatka identyczna jak wcześniej. Przełączenie
+  dnia < 50 ms. E2e `budowa-3d.spec.ts`; budżet wywołań bez zmian.
+- **E16-04a:** `zdjeciaBudowy.ts` — IndexedDB, zmniejszanie 2048 px + miniatura 320 px (wstrzykiwany
+  przetwarzacz, domyślnie `OffscreenCanvas`), `persist()`, zajętość, `Wynik` wszędzie; sprzątanie usuwa
+  tylko zdjęcia nieużywane przez projekt, stosy cofnij/ponów, migawki i autozapis; nie usuwa zdjęć
+  młodszych niż 1 h (przyjęte zabezpieczenie agenta); nieczytelne migawki → nic nie usuwa.
+- Pełne: weryfikuj 3012, e2e 766 zielonych, 0 niestabilnych.
