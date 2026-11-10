@@ -23,6 +23,14 @@ import {
 } from './budowaUi';
 import { dzisiaj, zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
+import { fabryka, Leniwie } from './Leniwe';
+
+/** Oś czasu (E16-02c) — osobny leniwy kawałek, doczytywany po jej rozwinięciu. */
+const osCzasu = fabryka(
+  'OsCzasu',
+  () => import('./OsCzasu'),
+  (m) => m.OsCzasu,
+);
 
 let obietnicaProcesu: Promise<Wynik<Proces, string[]>> | null = null;
 /** Szablon procesu — jedno wczytanie (leniwy `import()` JSON-a, poza JS startowym). */
@@ -106,6 +114,7 @@ function TrescPlanu({
   const [blad, ustawBlad] = useState<string | null>(null);
   const [otwarteEtapy, ustawEtapy] = useState<ReadonlySet<string>>(new Set());
   const [otwarteKroki, ustawKroki] = useState<ReadonlySet<string>>(new Set());
+  const [osOtwarta, ustawOs] = useState(false);
 
   const wykonaj = (op: Wynik<Operacja, string> | Operacja): boolean => {
     const w = 'ok' in op ? op : ({ ok: true, wartosc: op } as const);
@@ -159,6 +168,25 @@ function TrescPlanu({
       )}
       {budowa && (
         <>
+          <section aria-label="Oś czasu" className="mb-3" data-testid="sekcja-osi">
+            <Przycisk
+              aria-expanded={osOtwarta}
+              aria-controls="os-czasu-tresc"
+              onClick={() => ustawOs((o) => !o)}
+            >
+              {osOtwarta ? 'Ukryj oś czasu' : 'Pokaż oś czasu'}
+            </Przycisk>
+            {osOtwarta && (
+              <div id="os-czasu-tresc" className="mt-2">
+                <Leniwie opis="oś czasu">
+                  {(proba) => {
+                    const Os = osCzasu(proba);
+                    return <Os etapy={proces.etapy} h={h} dzis={dzis} naKrok={pokazKrok} />;
+                  }}
+                </Leniwie>
+              </div>
+            )}
+          </section>
           <NaDzis h={h} dzis={dzis} nazwy={nazwy} projekt={projekt} naPokaz={pokazKrok} />
           {h.ostrzezenia.length > 0 && (
             <ul className="mb-2 text-xs text-ostrzezenie" data-testid="ostrzezenia-planu">
