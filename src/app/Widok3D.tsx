@@ -1,14 +1,23 @@
 import {
   Component,
   createElement,
+  lazy,
+  Suspense,
   useEffect,
   useState,
   type ComponentType,
   type ReactNode,
 } from 'react';
+import type { WidokBudowy } from '@/budowa/model3dWCzasie';
 import type { Projekt } from '@/projekt/schemat';
 import type { StanPodkladow } from '@/ui/podklad';
 import { Przycisk } from '@/ui/Przycisk';
+
+/** Parametry poglądowego fundamentu (z `dane/budowa/model-3d.json`); kształt jak w scenie. */
+export interface ParametryFundamentu {
+  odsadzkaMm: number;
+  wysokoscNadTerenemMm: number;
+}
 
 interface ScenaProps {
   projekt: Projekt;
@@ -19,6 +28,9 @@ interface ScenaProps {
   /** Zaznaczone obiekty, ostatni = główny (ADR-026). */
   zaznaczone: readonly string[];
   naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
+  /** Budynek „na dzień” (E16-03c): widok z suwaka i parametry fundamentu; brak — pełny dom. */
+  widokBudowy?: WidokBudowy | null;
+  fundamentBudowy?: ParametryFundamentu;
 }
 
 type ModulSceny = { default: ComponentType<ScenaProps> };
@@ -127,6 +139,9 @@ class GranicaBledu extends Component<
   }
 }
 
+// E16-03c: suwak „na dzień” doczytuje się leniwie, tylko gdy projekt ma plan budowy (budżet JS startowego).
+const SuwakBudowy = lazy(() => import('./SuwakBudowy').then((m) => ({ default: m.SuwakBudowy })));
+
 /** Napis do czasu wczytania kawałka (bez `Suspense`: jego reveal czekałby co najmniej 300 ms). */
 function Wczytywanie() {
   return (
@@ -176,16 +191,32 @@ export function Widok3D({
   naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
 }) {
   const [proba, ustawProbe] = useState(0);
+  const [budowa, ustawBudowe] = useState<{
+    widok: WidokBudowy;
+    fundament: ParametryFundamentu;
+  } | null>(null);
+  const planBudowy = projekt.construction !== undefined;
   return (
-    <GranicaBledu key={proba} naPonowienie={() => ustawProbe((n) => n + 1)}>
-      <WczytanaScena
-        projekt={projekt}
-        kluczDopasowania={kluczDopasowania}
-        widoczny={widoczny}
-        zaznaczone={zaznaczone}
-        naZaznacz={naZaznacz}
-        podklady={podklady}
-      />
-    </GranicaBledu>
+    <div className="flex h-full w-full flex-col">
+      <div className="relative min-h-0 flex-1">
+        <GranicaBledu key={proba} naPonowienie={() => ustawProbe((n) => n + 1)}>
+          <WczytanaScena
+            projekt={projekt}
+            widokBudowy={planBudowy ? (budowa?.widok ?? null) : null}
+            {...(planBudowy && budowa ? { fundamentBudowy: budowa.fundament } : {})}
+            kluczDopasowania={kluczDopasowania}
+            widoczny={widoczny}
+            zaznaczone={zaznaczone}
+            naZaznacz={naZaznacz}
+            podklady={podklady}
+          />
+        </GranicaBledu>
+      </div>
+      {planBudowy && (
+        <Suspense fallback={null}>
+          <SuwakBudowy projekt={projekt} naWidok={ustawBudowe} />
+        </Suspense>
+      )}
+    </div>
   );
 }

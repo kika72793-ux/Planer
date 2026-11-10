@@ -208,6 +208,9 @@ test.describe('zaznaczanie 3D ↔ 2D', () => {
   });
 
   test('przeciągnięcie orbity nie zaznacza obiektu ani nie odznacza', async ({ page }) => {
+    // Dwa przeciągnięcia + kliknięcie na renderze programowym trwają ~22 s na spokojnej maszynie;
+    // 30 s domyślnego limitu nie wystarcza pod obciążeniem pełnego przebiegu (asercje bez zmian).
+    test.setTimeout(60_000);
     await otworz(page, '3D');
     const [x, y] = await punkt(page, DOM, 12);
     await page.mouse.move(x, y);

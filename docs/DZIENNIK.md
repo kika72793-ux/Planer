@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · E16-01b ✅ · E16-01d ✅ · E16-01e ✅ · E16-02a ✅ · E16-02b ✅ · E16-03a ✅ · E16-03b ✅ · E16-04a ✅ · E16-02c ✅ · ⬜ reszta wg PLAN-V2                                                                  |
+| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · E16-01b ✅ · E16-01d ✅ · E16-01e ✅ · E16-02a ✅ · E16-02b ✅ · E16-03a ✅ · E16-03b ✅ · E16-04a ✅ · E16-02c ✅ · E16-03c ✅ · ⬜ reszta wg PLAN-V2                                                     |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2401,3 +2401,14 @@ Zrobione: E15-01a–f, E15-02a–e, E15-03a–b, E15-06, E15-04 (akceptacja + re
   zwinięta (lista widoczna), na telefonie przewijana poziomo. Tokeny `--color-os-*` z testem kontrastu.
 - E2e `os-czasu.spec.ts` (4 × 2) na wzorcu `budowa-plan`: `data-od`/`data-do` = oczekiwane daty, geometria
   ±1 px. weryfikuj 3024; e2e wybrane przez agenta zielone (66); pełne e2e łącznie z E16-03c.
+
+## 2026-11-10 — E16-03c Suwak „na dzień” w 3D
+
+- `SuwakBudowy.tsx` (leniwy, tylko gdy projekt ma plan): `input range` z `aria-valuetext` „data — etap”,
+  „Poprzedni/Następny etap”, przełącznik Plan/Faktycznie; widok trafia do sceny przez `widokBudowy`
+  i `fundamentBudowy` (bez zmian w `src/scena3d`). Pasek pod sceną (nakładka zasłaniała panel słońca).
+- Domyślnie pełny dom, dopóki użytkownik nie ruszy suwaka (pierwszy pełny e2e wykazał, że suwak
+  nadpisywał hak `ustawDzienBudowy` w `budowa-3d.spec`); asercja stanu startowego w `suwak-budowy.spec`.
+- `zaznaczanie-3d.spec` „przeciągnięcie orbity”: limit czasu testu 30 → 60 s (~22 s pracy na renderze
+  programowym, przekroczenie pod obciążeniem pełnego przebiegu; zmierzone na HEAD i na zmianie — bez
+  różnicy); asercje bez zmian. weryfikuj 3024, e2e 782 zaliczone / 44 pominięte. `index` 321,4 kB.
