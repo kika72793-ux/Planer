@@ -13,7 +13,7 @@ async function bledyImportu(plik: string, kod: string): Promise<string[]> {
 }
 
 describe('granice warstw', () => {
-  it.each(['geometria', 'projekt', 'zapis', 'reguly', 'wspolne', 'wnetrza', 'budowa'])(
+  it.each(['geometria', 'projekt', 'zapis', 'reguly', 'wspolne', 'wnetrza', 'budowa', 'koszty'])(
     'warstwa czysta %s nie może importować Reacta ani Three.js',
     async (warstwa) => {
       const kod = `import { useState } from 'react';\nimport * as T from 'three';\nexport const x = [useState, T];\n`;
@@ -24,6 +24,16 @@ describe('granice warstw', () => {
   it('budowa nie może importować sceny, rzutu ani interfejsu (ADR-041)', async () => {
     const kod = `import { a } from '@/scena3d/x';\nimport { b } from '@/widok2d/y';\nimport { c } from '@/ui/z';\nexport const x = [a, b, c];\n`;
     expect(await bledyImportu('src/budowa/plik.ts', kod)).toHaveLength(3);
+  });
+
+  it('koszty nie mogą importować sceny, rzutu, interfejsu ani zapisu (ADR-042)', async () => {
+    const kod = `import { a } from '@/scena3d/x';\nimport { b } from '@/widok2d/y';\nimport { c } from '@/ui/z';\nimport { d } from '@/zapis/w';\nexport const x = [a, b, c, d];\n`;
+    expect(await bledyImportu('src/koszty/plik.ts', kod)).toHaveLength(4);
+  });
+
+  it('koszty mogą importować budowę i wnętrza (ADR-042)', async () => {
+    const kod = `import { a } from '@/budowa/x';\nimport { b } from '@/wnetrza/y';\nexport const x = [a, b];\n`;
+    expect(await bledyImportu('src/koszty/plik.ts', kod)).toHaveLength(0);
   });
 
   it('warstwa czysta może używać zustand/vanilla, ale nie zustand z Reactem', async () => {

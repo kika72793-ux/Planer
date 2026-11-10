@@ -23,13 +23,44 @@ const WARSTWY = {
   wnetrza: ['wspolne', 'geometria', 'projekt'],
   // Proces budowy, harmonogram, notatnik budowy (etap 16, ADR-041) — warstwa czysta.
   budowa: ['wspolne', 'geometria', 'projekt', 'reguly'],
-  widok2d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'ui'],
-  scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'ui'],
-  ui: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa'],
+  // Przedmiar, kosztorys, budżet i wydatki (etap 17, ADR-042) — warstwa czysta.
+  koszty: ['wspolne', 'geometria', 'projekt', 'reguly', 'wnetrza', 'budowa'],
+  widok2d: [
+    'wspolne',
+    'geometria',
+    'projekt',
+    'reguly',
+    'zapis',
+    'wnetrza',
+    'budowa',
+    'koszty',
+    'ui',
+  ],
+  scena3d: [
+    'wspolne',
+    'geometria',
+    'projekt',
+    'reguly',
+    'zapis',
+    'wnetrza',
+    'budowa',
+    'koszty',
+    'ui',
+  ],
+  ui: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'koszty'],
   app: null, // warstwa najwyższa — może importować wszystko
 };
 
-const CZYSTE = ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly', 'wnetrza', 'budowa'];
+const CZYSTE = [
+  'wspolne',
+  'geometria',
+  'projekt',
+  'zapis',
+  'reguly',
+  'wnetrza',
+  'budowa',
+  'koszty',
+];
 
 const WSZYSTKIE = Object.keys(WARSTWY);
 
