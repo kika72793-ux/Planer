@@ -136,5 +136,172 @@
       "status": "spelnia",
       "wartosc": 5000
     }
-  ]
+  ],
+  "widokiBudowy": {
+    "opis": "Widok 3D (tryb plan) na 8 dni wzorca; liczone niezależnie od kodu (Python) z dat planu i model-3d.json; n kondygnacji = 2.",
+    "dni": [
+      {
+        "opis": "przed startem",
+        "dzien": "2027-03-01",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "w trakcie murów parteru",
+        "dzien": "2028-09-10",
+        "etapId": "stan-surowy-otwarty",
+        "czesci": ["fundamenty", "sciany"],
+        "kondygnacjeMurow": 1,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "w trakcie murów piętra",
+        "dzien": "2028-12-05",
+        "etapId": "stan-surowy-otwarty",
+        "czesci": ["fundamenty", "sciany", "stropy", "schody"],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 1,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "po dachu",
+        "dzien": "2029-03-10",
+        "etapId": "dach",
+        "czesci": ["fundamenty", "sciany", "stropy", "schody", "dach", "szyby", "skrzydla"],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "stan surowy zamknięty",
+        "dzien": "2029-03-23",
+        "etapId": "instalacje",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "elewacja",
+        "dzien": "2029-05-13",
+        "etapId": "tynki-wylewki",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "tynki",
+        "dzien": "2029-06-30",
+        "etapId": "tynki-wylewki",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla",
+          "sufity",
+          "okladziny",
+          "szczegoly"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "tynk"
+        },
+        "obiekty": [
+          "sciana-p-1",
+          "sciana-p-2",
+          "sciana-p-3",
+          "sciana-g-1",
+          "sciana-g-2",
+          "sciana-g-3"
+        ]
+      },
+      {
+        "opis": "po przeprowadzce",
+        "dzien": "2030-02-06",
+        "etapId": "przeprowadzka-meble",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla",
+          "posadzki",
+          "sufity",
+          "okladziny",
+          "szczegoly",
+          "meble"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "gotowe"
+        },
+        "obiekty": [
+          "sciana-p-1",
+          "sciana-p-2",
+          "sciana-p-3",
+          "sciana-g-1",
+          "sciana-g-2",
+          "sciana-g-3"
+        ]
+      }
+    ]
+  }
 }
