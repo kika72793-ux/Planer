@@ -65,12 +65,21 @@ export function zKrokiem(zapis: KrokBudowy, zmiany: Partial<KrokBudowy>): KrokBu
   return wynik as unknown as KrokBudowy;
 }
 
-/** Pierwszy wolny identyfikator `wykonawca-N`. */
+const ZNAKI = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+/** Losowy sufiks identyfikatora (8 znaków): id nie wraca po usunięciu, więc cofnij/ponów go nie zderza. */
+export function losowyId(prefiks: string, zajete: ReadonlySet<string> = new Set()): string {
+  for (;;) {
+    const bajty = new Uint8Array(8);
+    globalThis.crypto.getRandomValues(bajty);
+    const id = `${prefiks}-${Array.from(bajty, (b) => ZNAKI[b % ZNAKI.length]).join('')}`;
+    if (!zajete.has(id)) return id;
+  }
+}
+
+/** Identyfikator nowego wykonawcy: `wykonawca-<losowe>` (nie używa ponownie zwolnionych). */
 export function noweIdWykonawcy(budowa: Pick<Budowa, 'contractors'>): string {
-  const zajete = new Set(budowa.contractors.map((w) => w.id));
-  let n = 1;
-  while (zajete.has(`wykonawca-${n}`)) n++;
-  return `wykonawca-${n}`;
+  return losowyId('wykonawca', new Set(budowa.contractors.map((w) => w.id)));
 }
 
 /** Krok harmonogramu po id. */

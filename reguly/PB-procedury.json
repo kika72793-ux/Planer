@@ -1,7 +1,7 @@
 {
   "id": "PB-PROCEDURY",
   "nazwa": "Procedury budowlane obiektów i terminy ustawowe (Prawo budowlane) — czeka na tekst jednolity",
-  "wersja": "0.2.0",
+  "wersja": "0.3.0",
   "stanPrawnyNa": null,
   "tekstyJednolite": [],
   "doUzupelnienia": [
@@ -79,6 +79,106 @@
       "klucz": "termin-pozwolenie-uzytkowanie",
       "opis": "Termin związany z uzyskaniem pozwolenia na użytkowanie — artykuł, ustęp, punkt, dosłowny cytat i próg „termin” w dniach (reguła rodzaju „termin-ustawowy”) do wpisania z tekstu jednolitego Prawa budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”",
       "zadanie": "E16-01d"
+    },
+    {
+      "klucz": "pb-dok-odpis-ksiegi",
+      "opis": "Dokument „Odpis księgi wieczystej” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-wypis-wyrys-mpzp",
+      "opis": "Dokument „Wypis i wyrys z planu miejscowego albo decyzja o warunkach zabudowy” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-mapa-projektowa",
+      "opis": "Dokument „Mapa do celów projektowych” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-warunki-przylaczenia-mediow",
+      "opis": "Dokument „Warunki przyłączenia do sieci” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-oswiadczenie-kierownika",
+      "opis": "Dokument „Oświadczenie kierownika budowy o przyjęciu obowiązków” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-uprawnienia-kierownika",
+      "opis": "Dokument „Uprawnienia budowlane i zaświadczenie o przynależności do izby” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-oswiadczenie-prawo-do-nieruchomosci",
+      "opis": "Dokument „Oświadczenie o prawie do dysponowania nieruchomością na cele budowlane” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-potwierdzenie-prawa-do-robot",
+      "opis": "Dokument „Zaświadczenie o braku sprzeciwu albo ostateczna decyzja” (kiedy: zgloszenie): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-decyzja-pozwolenia",
+      "opis": "Dokument „Ostateczna decyzja o pozwoleniu na budowę” (kiedy: pozwolenie): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-zawiadomienie-rozpoczecie",
+      "opis": "Dokument „Zawiadomienie o terminie rozpoczęcia robót” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-dziennik-budowy-urzedowy",
+      "opis": "Dokument „Dziennik budowy” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”; do weryfikacji także, kto i jak prowadzi dziennik budowy",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-protokol-wytyczenia",
+      "opis": "Dokument „Protokół wytyczenia” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-umowa-przylaczeniowa-prad",
+      "opis": "Dokument „Umowa o przyłączenie do sieci” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-wpis-odbior-stanu-zero",
+      "opis": "Dokument „Wpis w dzienniku budowy o odbiorze” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-wpis-odbior-ssz",
+      "opis": "Dokument „Wpis w dzienniku budowy o odbiorze” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-protokoly-prob",
+      "opis": "Dokument „Protokoły prób i pomiarów” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-protokol-kominiarski",
+      "opis": "Dokument „Protokół z przeglądu kominiarskiego” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-protokol-elektryczny",
+      "opis": "Dokument „Protokół pomiarów elektrycznych” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-inwentaryzacja-geodezyjna",
+      "opis": "Dokument „Geodezyjna inwentaryzacja powykonawcza” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-dok-oswiadczenie-kierownika-o-zakonczeniu",
+      "opis": "Dokument „Oświadczenie kierownika budowy” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
+      "zadanie": "E16-05"
     }
   ],
   "reguly": []

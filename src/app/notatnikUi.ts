@@ -1,6 +1,7 @@
 import { harmonogram } from '@/budowa/harmonogram';
 import type { Proces } from '@/budowa/proces';
 import type { Projekt } from '@/projekt/schemat';
+import { losowyId } from './budowaUi';
 
 /** Wpis notatnika budowy (typ z projektu). */
 export type WpisNotatnika = NonNullable<Projekt['construction']>['journal'][number];
@@ -48,12 +49,9 @@ export function filtrujWpisy(wpisy: readonly WpisNotatnika[], f: FiltrNotatnika)
     .map(({ w }) => w);
 }
 
-/** Pierwszy wolny identyfikator `wpis-N`. */
+/** Identyfikator nowego wpisu: `wpis-<losowe>` (nie używa ponownie zwolnionych). */
 export function noweIdWpisu(wpisy: readonly Pick<WpisNotatnika, 'id'>[]): string {
-  const zajete = new Set(wpisy.map((w) => w.id));
-  let n = 1;
-  while (zajete.has(`wpis-${n}`)) n++;
-  return `wpis-${n}`;
+  return losowyId('wpis', new Set(wpisy.map((w) => w.id)));
 }
 
 /** Bieżący etap: pierwszy z niezrobionymi krokami; po wszystkim — ostatni z obowiązujących. */

@@ -105,3 +105,18 @@ test('projekt bez planu budowy: brak suwaka', async ({ page }) => {
   await expect(page.getByTestId('suwak-budowy')).toHaveCount(0);
   await expect(page.getByRole('slider', { name: 'Dzień budowy' })).toHaveCount(0);
 });
+
+test('telefon: cele dotyku suwaka i przycisków etapów ≥ 44 px', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'cele dotyku sprawdzamy na telefonie');
+  await wczytaj(page, WZORZEC);
+  const elementy = [
+    suwak(page),
+    page.getByRole('button', { name: 'Poprzedni etap' }),
+    page.getByRole('button', { name: 'Następny etap' }),
+    page.getByRole('button', { name: 'Plan', exact: true }),
+    page.getByRole('button', { name: 'Faktycznie' }),
+  ];
+  for (const e of elementy) {
+    expect((await e.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+});

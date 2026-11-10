@@ -1,22 +1,37 @@
-import type { Projekt } from '@/projekt/schemat';
+import type { Operacja, Projekt } from '@/projekt/schemat';
 
 /**
  * Ostrzeżenie przy eksporcie pliku (RODO): kontakty wykonawców są w pliku, zdjęcia nie (tylko ich
- * id — zostają w tej przeglądarce). Brak kontaktów i zdjęć → `null`.
+ * id — zostają w tej przeglądarce). Plik niesie też `history`: usunięty wykonawca albo wpis notatnika
+ * nadal są w dzienniku operacji, więc sprawdzamy i jego. Brak kontaktów, wpisów i zdjęć → `null`.
  */
-export function ostrzezenieEksportu(projekt: Pick<Projekt, 'construction'>): string | null {
+
+/** Operacje z historii (z rozwinięciem `batch`). */
+function operacje(op: Operacja): Operacja[] {
+  return op.type === 'batch' ? op.ops.flatMap(operacje) : [op];
+}
+
+export function ostrzezenieEksportu(
+  projekt: Pick<Projekt, 'construction'> & Partial<Pick<Projekt, 'history'>>,
+): string | null {
   const b = projekt.construction;
-  if (!b) return null;
+  const zHistorii = (projekt.history ?? []).flatMap((h) => operacje(h.op));
+  const kontaktWHistorii = zHistorii.some(
+    (o) => o.type === 'setContractor' && o.contractor.contact,
+  );
+  const wpisyWHistorii = zHistorii.some((o) => o.type === 'setJournalEntry');
   const czesci: string[] = [];
-  if (b.contractors.some((w) => w.contact)) {
+  if (b?.contractors.some((w) => w.contact) || kontaktWHistorii) {
     czesci.push(
-      'Plik zawiera dane kontaktowe wykonawców (dane osobowe) — przed udostępnieniem pliku pamiętaj o RODO.',
+      'Plik zawiera dane kontaktowe wykonawców (dane osobowe) — także w historii zmian. Przed udostępnieniem pliku pamiętaj o RODO.',
     );
   }
-  const zdjecia = b.journal.reduce((s, w) => s + w.photos.length, 0);
-  if (zdjecia > 0) {
+  const zdjecia = b?.journal.reduce((s, w) => s + w.photos.length, 0) ?? 0;
+  if (zdjecia > 0 || wpisyWHistorii) {
     czesci.push(
-      `Wpisy notatnika odwołują się do ${zdjecia} zdjęć, które zostają w tej przeglądarce i nie są w pliku.`,
+      zdjecia > 0
+        ? `Wpisy notatnika odwołują się do ${zdjecia} zdjęć, które zostają w tej przeglądarce i nie są w pliku; treść wpisów jest w pliku (także w historii zmian).`
+        : 'Plik zawiera treść wpisów notatnika w historii zmian.',
     );
   }
   return czesci.length > 0 ? czesci.join(' ') : null;

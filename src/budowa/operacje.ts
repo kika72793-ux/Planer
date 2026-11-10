@@ -28,23 +28,37 @@ export function operacjeZaplanuj(
   if (!poprawnaData(start)) return porazka('Niepoprawna data początku (RRRR-MM-DD).');
   const procedura = proceduraDomu(projekt);
   const kroki = krokiObowiazujace(proces, procedura);
-  const plan = planPrzejsciemWPrzod(kroki, start);
-  if (plan.size !== kroki.length) return porazka('Nie da się wyliczyć planu (cykl zależności).');
   const stan = new Map(harmonogram(proces, projekt, start).kroki.map((k) => [k.id, k.status]));
   const zapisy = projekt.construction?.steps ?? {};
+  const pominiete = new Set([...stan].filter(([, s]) => s === 'skipped').map(([id]) => id));
+  // Kroki zrobione mają swoje faktyczne daty (zapis albo plan z harmonogramu); zależne liczą od nich.
+  const zapisane = new Map<string, { start?: string; koniec?: string }>();
+  for (const [id, s] of stan) {
+    if (s !== 'done') continue;
+    const z = zapisy[id];
+    const s0 = z?.start ?? z?.planStart;
+    const k0 = z?.end ?? z?.planEnd;
+    if (s0 !== undefined || k0 !== undefined) {
+      zapisane.set(id, {
+        ...(s0 === undefined ? {} : { start: s0 }),
+        ...(k0 === undefined ? {} : { koniec: k0 }),
+      });
+    }
+  }
+  const plan = planPrzejsciemWPrzod(kroki, start, zapisane, pominiete);
+  if (plan.size !== kroki.length) return porazka('Nie da się wyliczyć planu (cykl zależności).');
   const ops: OperacjaPojedyncza[] = [
     { type: 'setConstructionPlan', plan: { processId: proces.id, start } },
   ];
   for (const k of kroki) {
     const status = stan.get(k.id);
     if (status === 'done' || status === 'skipped') continue;
-    const p = plan.get(k.id);
-    if (!p) continue;
+    const p = plan.get(k.id) as { start: string; koniec: string };
     const zapis = zapisy[k.id];
     ops.push({
       type: 'setConstructionStep',
       stepId: k.id,
-      step: { ...zapis, status: zapis?.status ?? 'todo', planStart: p.start, planEnd: p.koniec },
+      step: { ...zapis, status: stan.get(k.id) ?? 'todo', planStart: p.start, planEnd: p.koniec },
     });
   }
   if (ops.length > MAKS_OPERACJI_ZBIORCZEJ) return porazka('Za dużo kroków na jedną operację.');

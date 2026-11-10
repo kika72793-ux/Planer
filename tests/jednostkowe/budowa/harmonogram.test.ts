@@ -619,7 +619,7 @@ describe('operacje statusu kroku', () => {
     const kw = op.wartosc.ops.find(
       (o) => o.type === 'setConstructionStep' && o.stepId === 'ksiega-wieczysta',
     );
-    expect(kw).toMatchObject({ step: { status: 'doing', notes: 'x', planStart: '2027-05-01' } });
+    expect(kw).toMatchObject({ step: { status: 'doing', notes: 'x', planStart: '2027-04-01' } });
     const w = wykonaj(nowaHistoria(p), op.wartosc);
     expect(w.ok).toBe(true);
     expect(operacjeZaplanuj(proces, p, '2027-02-29').ok).toBe(false);
@@ -628,6 +628,60 @@ describe('operacje statusu kroku', () => {
       ok: false,
       blad: 'Nie da się wyliczyć planu (cykl zależności).',
     });
+  });
+
+  it('operacjeZaplanuj: krok pominięty ma 0 dni — daty zależnych jak w harmonogramie bez zapisu', () => {
+    const p = zBudowa({ 'ocena-dzialki': { status: 'skipped' } }, '2027-04-01');
+    const h = harmonogram(proces, p, '2027-04-01');
+    const op = operacjeZaplanuj(proces, p, '2027-04-01');
+    expect(op.ok).toBe(true);
+    if (!op.ok || op.wartosc.type !== 'batch') return;
+    const kroki = op.wartosc.ops.filter((o) => o.type === 'setConstructionStep');
+    expect(kroki.length).toBeGreaterThan(0);
+    for (const o of kroki) {
+      if (o.type !== 'setConstructionStep') continue;
+      const s = h.kroki.find((k) => k.id === o.stepId);
+      expect([o.step?.planStart, o.step?.planEnd]).toEqual([s?.plan?.start, s?.plan?.koniec]);
+    }
+  });
+
+  it('operacjeZaplanuj: status z harmonogramu — checklist wygrywa z zapisanym „done”', () => {
+    const p = zBudowa({ 'wypis-mpzp-wz': { status: 'done', start: '2027-03-01' } }, '2027-03-01', {
+      checklist: [],
+    });
+    const op = operacjeZaplanuj(proces, p, '2027-03-01');
+    expect(op.ok).toBe(true);
+    if (!op.ok || op.wartosc.type !== 'batch') return;
+    const o = op.wartosc.ops.find(
+      (x) => x.type === 'setConstructionStep' && x.stepId === 'wypis-mpzp-wz',
+    );
+    expect(o).toMatchObject({ step: { status: 'doing' } });
+  });
+
+  it('operacjeZaplanuj: zrobiony krok z częścią dat (start, koniec, plan, brak) wyznacza zależne', () => {
+    const planStartKsiegi = (krok: KrokBudowy) => {
+      const op = operacjeZaplanuj(
+        proces,
+        zBudowa({ 'ocena-dzialki': krok }, '2027-04-01'),
+        '2027-04-01',
+      );
+      expect(op.ok).toBe(true);
+      if (!op.ok || op.wartosc.type !== 'batch') return undefined;
+      const o = op.wartosc.ops.find(
+        (x) => x.type === 'setConstructionStep' && x.stepId === 'ksiega-wieczysta',
+      );
+      return o?.type === 'setConstructionStep' ? o.step?.planStart : undefined;
+    };
+    // tylko faktyczny koniec po starcie planu
+    expect(planStartKsiegi({ status: 'done', end: '2027-06-01' })).toBe('2027-06-01');
+    // tylko faktyczny start: koniec = start + czas max kroku
+    expect(planStartKsiegi({ status: 'done', start: '2027-05-10' })).toBe('2027-06-09');
+    // brak faktycznych dat — daty planu kroku
+    expect(
+      planStartKsiegi({ status: 'done', planStart: '2027-05-01', planEnd: '2027-05-20' }),
+    ).toBe('2027-05-20');
+    // brak jakichkolwiek dat — krok liczony od startu planu, czas max
+    expect(planStartKsiegi({ status: 'done' })).toBe('2027-05-01');
   });
 
   it('operacjeZaplanuj: za wiele kroków na jedną operację → błąd', () => {

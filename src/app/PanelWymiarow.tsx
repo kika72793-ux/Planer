@@ -1,20 +1,13 @@
 import { useId, useState } from 'react';
 import type { Punkt } from '@/geometria/odcinki';
-import type { WymiarReczny } from '@/projekt/schemat';
 import { formatujMDokladnie, parsujDlugosc } from '@/wspolne/jednostki';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import { odlegloscDoPokazania } from '@/projekt/odleglosci';
+import type { WymiarReczny } from '@/projekt/schemat';
 import { opisBledu } from './bledy';
+import { noweIdWymiaru } from './idWymiaru';
 import { useMagazyn } from './kontekst';
 import { Przycisk } from '@/ui/Przycisk';
-
-/** Pierwszy wolny identyfikator „wymiar-N”. */
-export function noweIdWymiaru(wymiary: readonly WymiarReczny[]): string {
-  const zajete = new Set(wymiary.map((w) => w.id));
-  let n = 1;
-  while (zajete.has(`wymiar-${n}`)) n++;
-  return `wymiar-${n}`;
-}
 
 /** Punkt „x;y” w metrach (jak w polach długości: „12,5;3”, „1250 cm;300 cm”). */
 export function parsujPunkt(tekst: string): Wynik<Punkt> {

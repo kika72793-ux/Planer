@@ -15,6 +15,7 @@ interface KrokPliku {
 interface Zapisany {
   construction?: { processId: string; start?: string; steps: Record<string, KrokPliku> };
   checklist?: string[];
+  history?: unknown[];
 }
 
 async function otworz(page: Page) {
@@ -141,7 +142,7 @@ test('„Na dziś”, wykonawca i notatka; panel osiągalny klawiaturą (role i 
     contractorId?: string;
     notes?: string;
   };
-  expect(dane.contractorId).toBe('wykonawca-1');
+  expect(dane.contractorId).toMatch(/^wykonawca-[a-z0-9]{8}$/);
   expect(dane.notes).toBe('Umówić geodetę');
 
   // Klawiatura: nagłówek etapu to przycisk z aria-expanded, status to lista z etykietą.
@@ -153,6 +154,82 @@ test('„Na dziś”, wykonawca i notatka; panel osiągalny klawiaturą (role i 
   const status = krok.getByRole('combobox', { name: 'Status: Ocena działki' });
   await status.focus();
   await expect(status).toBeFocused();
+});
+
+test.describe('pole „Przypomnij” (daty z klawiatury)', () => {
+  test.use({ locale: 'en-US' });
+  test('wpisanie daty z klawiatury daje dokładnie jedną operację', async ({ page }) => {
+    await otworz(page);
+    await plan(page).getByRole('button', { name: 'Utwórz plan budowy' }).click();
+    const krok = await otworzKrok(page, ETAP, 'ocena-dzialki');
+    const przed = (await plik(page)).history?.length ?? 0;
+    const pole = krok.getByLabel('Przypomnij: Ocena działki');
+    await pole.focus();
+    // en-US: mm/dd/rrrr — po drodze rok przechodzi przez poprawne daty (0002, 0020, 0202…).
+    await page.keyboard.type('12202026');
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await plik(page)).history?.length ?? 0).toBe(przed + 1);
+    const zapis = (await plik(page)).construction?.steps['ocena-dzialki'] as unknown as {
+      remindOn?: string;
+    };
+    expect(zapis.remindOn).toBe('2026-12-20');
+    await expect(pole).toHaveValue('2026-12-20');
+    // Jedno „Cofnij” zdejmuje przypomnienie, pole się odświeża.
+    await cofnij(page);
+    await expect(pole).toHaveValue('');
+  });
+});
+
+test('telefon: cele dotyku panelu planu budowy ≥ 44 px', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'cele dotyku sprawdzamy na telefonie');
+  await otworz(page);
+  const utworz = plan(page).getByRole('button', { name: 'Utwórz plan budowy' });
+  await utworz.scrollIntoViewIfNeeded();
+  expect((await utworz.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await utworz.click();
+  const planuj = plan(page).getByRole('button', { name: 'Zaplanuj od daty' });
+  expect((await planuj.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  const krok = await otworzKrok(page, ETAP, 'ocena-dzialki');
+  const elementy: Locator[] = [
+    plan(page).getByTestId(`etap-${ETAP}`).getByRole('button').first(),
+    krok.getByRole('button').first(),
+    krok.getByLabel('Status: Ocena działki'),
+    krok.getByLabel('Wykonawca: Ocena działki'),
+    plan(page).getByRole('button', { name: 'Dodaj wykonawcę' }),
+    plan(page).getByRole('button', { name: 'Pokaż oś czasu' }),
+  ];
+  for (const e of elementy) {
+    expect((await e.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('wyłącznik BUDOWA_WLACZONA = false: plik ze stanem budowy wczytuje się bez panelu, suwaka i błędu', async ({
+  page,
+}) => {
+  const bledy: string[] = [];
+  page.on('pageerror', (e) => bledy.push(e.message));
+  await page.addInitScript(() => {
+    (window as unknown as { __PLANER_BUDOWA_WLACZONA__: boolean }).__PLANER_BUDOWA_WLACZONA__ =
+      false;
+  });
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await page.getByTestId('wybor-pliku').setInputFiles({
+    name: 'budowa-plan.planer.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      readFileSync(new URL('../wzorcowe/budowa-plan.planer.json', import.meta.url), 'utf8'),
+    ),
+  });
+  await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+  // Panele doczytują się po pierwszej interakcji — dajemy im czas, a potem sprawdzamy brak planu.
+  await page.waitForTimeout(2500);
+  await expect(plan(page)).toHaveCount(0);
+  await expect(lista(page)).toBeVisible(); // reszta panelu działa
+  await page.getByRole('button', { name: '3D', exact: true }).click();
+  await expect(page.getByTestId('scena-3d')).toBeVisible();
+  await expect(page.getByTestId('suwak-budowy')).toHaveCount(0);
+  expect(bledy).toEqual([]);
 });
 
 type Rgb = readonly [number, number, number];
@@ -218,6 +295,18 @@ for (const schemat of ['light', 'dark'] as const) {
         sprawdzone++;
       }
       expect(sprawdzone).toBeGreaterThanOrEqual(3);
+    });
+
+    test('kontrast AA: opóźnienie kroku (text-blad)', async ({ page }) => {
+      await otworz(page); // „dziś” 2026-12-01
+      await plan(page).getByRole('button', { name: 'Utwórz plan budowy' }).click();
+      await plan(page).getByLabel('Początek budowy').fill('2026-01-01');
+      await plan(page).getByRole('button', { name: 'Zaplanuj od daty' }).click();
+      const krok = await otworzKrok(page, ETAP, 'ocena-dzialki');
+      const opoznienie = krok.locator('span.text-blad', { hasText: 'opóźnienie' }).first();
+      await expect(opoznienie).toBeVisible();
+      const { tekst, tlo } = await kolory(opoznienie);
+      expect(kontrast(tekst, tlo)).toBeGreaterThanOrEqual(4.5);
     });
   });
 }

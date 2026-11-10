@@ -108,6 +108,12 @@ export const panelPlanuBudowy = fabryka(
   () => import('./PanelPlanuBudowy'),
   (m) => m.PanelPlanuBudowy,
 );
+/** Panel wymiarów ręcznych (E16-05) — poza JS startowym, doczytywany po pierwszej interakcji. */
+export const panelWymiarow = fabryka(
+  'PanelWymiarow',
+  () => import('./PanelWymiarow'),
+  (m) => m.PanelWymiarow,
+);
 export const panelEksportuPdf = fabryka(
   'EksportPdf',
   () => import('./EksportPdf'),

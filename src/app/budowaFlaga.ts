@@ -1,2 +1,15 @@
-/** Wyłącznik bez wdrożenia: `false` — brak panelu planu budowy (plik ze stanem budowy nadal się wczytuje). */
+/** Wyłącznik bez wdrożenia: `false` — brak panelu planu budowy i suwaka (plik ze stanem budowy nadal się wczytuje). */
 export const BUDOWA_WLACZONA = true;
+
+/**
+ * Czy plan budowy jest włączony. Tylko w trybie e2e (`--mode e2e`; w buildzie produkcyjnym gałąź jest
+ * usuwana) test może wyłączyć funkcję przez `window.__PLANER_BUDOWA_WLACZONA__ = false`.
+ */
+export function budowaWlaczona(): boolean {
+  if (import.meta.env.MODE === 'e2e') {
+    const podmiana = (window as unknown as { __PLANER_BUDOWA_WLACZONA__?: unknown })
+      .__PLANER_BUDOWA_WLACZONA__;
+    if (typeof podmiana === 'boolean') return podmiana;
+  }
+  return BUDOWA_WLACZONA;
+}

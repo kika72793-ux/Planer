@@ -1,0 +1,1831 @@
+{
+  "opis": "Wzorzec E16-05 (po W3 i proces 0.2.0): dom piętrowy z meblami, procedura permit, plan od 2027-03-08 (czas max, zapisany jak po „Zaplanuj od daty”), status na 2027-09-15, 2 wykonawców, 6 wpisów, 1 krok pominięty. Wartości policzone niezależnie od kodu (Python) z dane/budowa/proces.json i model-3d.json.",
+  "start": "2027-03-08",
+  "dzis": "2027-09-15",
+  "procedura": "permit",
+  "horyzontPrzypomnienDni": 7,
+  "pominiety": "badania-geotechniczne",
+  "plan": {
+    "ocena-dzialki": ["2027-03-08", "2027-04-07"],
+    "ksiega-wieczysta": ["2027-04-07", "2027-04-21"],
+    "wypis-mpzp-wz": ["2027-04-21", "2027-06-20"],
+    "mapa-do-celow-projektowych": ["2027-04-21", "2027-06-05"],
+    "badania-geotechniczne": ["2027-04-07", "2027-04-07"],
+    "warunki-przylaczenia": ["2027-06-18", "2027-08-17"],
+    "wybor-projektanta": ["2027-06-18", "2027-07-18"],
+    "projekt-koncepcyjny": ["2027-07-18", "2027-09-16"],
+    "projekt-budowlany": ["2027-09-16", "2027-12-15"],
+    "uzgodnienia-projektu": ["2027-12-15", "2028-02-13"],
+    "projekt-wykonawczy": ["2027-12-15", "2028-03-14"],
+    "kosztorys-i-budzet": ["2027-12-15", "2028-01-14"],
+    "wybor-kierownika-budowy": ["2027-12-15", "2028-01-14"],
+    "oswiadczenie-o-prawie-do-nieruchomosci": ["2027-04-21", "2027-04-28"],
+    "wniosek-o-pozwolenie": ["2028-01-14", "2028-01-17"],
+    "prawo-do-rozpoczecia-robot": ["2028-01-17", "2028-04-16"],
+    "zawiadomienie-o-rozpoczeciu-robot": ["2028-04-16", "2028-04-23"],
+    "dziennik-budowy": ["2028-04-23", "2028-04-30"],
+    "wytyczenie-geodezyjne": ["2028-04-23", "2028-04-30"],
+    "zagospodarowanie-placu": ["2028-04-23", "2028-05-03"],
+    "zasilanie-budowy": ["2028-05-03", "2028-05-24"],
+    "zdjecie-humusu": ["2028-05-03", "2028-05-17"],
+    "przylacze-wody-i-kanalizacji": ["2028-05-17", "2028-06-16"],
+    "przylacze-pradu": ["2028-05-17", "2028-07-16"],
+    "przylacze-gazu": ["2028-05-17", "2028-07-16"],
+    "wykopy": ["2028-05-17", "2028-05-27"],
+    "lawy-fundamentowe": ["2028-05-27", "2028-06-17"],
+    "uziom-fundamentowy": ["2028-06-17", "2028-06-22"],
+    "sciany-fundamentowe": ["2028-06-17", "2028-07-08"],
+    "izolacje-fundamentow": ["2028-07-08", "2028-07-22"],
+    "kanalizacja-podposadzkowa": ["2028-07-08", "2028-07-18"],
+    "zasypka-i-zageszczenie": ["2028-07-22", "2028-08-01"],
+    "plyta-posadzkowa": ["2028-08-01", "2028-08-22"],
+    "odbior-stanu-zero": ["2028-08-22", "2028-08-27"],
+    "mury-parteru": ["2028-08-27", "2028-10-11"],
+    "strop-nad-parterem": ["2028-10-11", "2028-11-08"],
+    "mury-pietra": ["2028-11-08", "2028-12-23"],
+    "schody-konstrukcyjne": ["2028-11-08", "2028-11-22"],
+    "kominy": ["2028-10-11", "2028-10-25"],
+    "strop-nad-pietrem": ["2028-12-23", "2029-01-20"],
+    "zamowienie-stolarki": ["2028-10-11", "2028-12-10"],
+    "wiezba-dachowa": ["2029-01-20", "2029-02-10"],
+    "membrana-i-latowanie": ["2029-02-10", "2029-02-20"],
+    "pokrycie-dachu": ["2029-02-20", "2029-03-13"],
+    "rynny-i-obrobki": ["2029-03-13", "2029-03-23"],
+    "okna-dachowe": ["2029-03-13", "2029-03-20"],
+    "montaz-okien": ["2028-12-23", "2029-01-02"],
+    "drzwi-zewnetrzne": ["2029-01-02", "2029-01-07"],
+    "brama-garazowa": ["2029-01-02", "2029-01-07"],
+    "zabezpieczenie-otworow": ["2029-03-13", "2029-03-16"],
+    "odbior-stanu-surowego": ["2029-03-23", "2029-03-28"],
+    "instalacja-kanalizacyjna": ["2029-03-28", "2029-04-07"],
+    "instalacja-wodna": ["2029-03-28", "2029-04-11"],
+    "instalacja-elektryczna": ["2029-03-28", "2029-04-18"],
+    "zrodlo-ciepla": ["2029-04-11", "2029-04-21"],
+    "ogrzewanie-wewnetrzne": ["2029-04-21", "2029-05-12"],
+    "wentylacja-mechaniczna": ["2029-03-28", "2029-04-11"],
+    "instalacje-teletechniczne": ["2029-04-18", "2029-04-28"],
+    "proby-instalacji": ["2029-05-12", "2029-05-17"],
+    "sciany-dzialowe": ["2029-05-17", "2029-06-07"],
+    "tynki-wewnetrzne": ["2029-06-07", "2029-07-05"],
+    "wylewki": ["2029-07-05", "2029-07-19"],
+    "schniecie-wylewek": ["2029-07-19", "2029-08-30"],
+    "docieplenie-poddasza": ["2029-05-17", "2029-06-07"],
+    "ocieplenie-scian": ["2029-03-28", "2029-04-27"],
+    "tynk-elewacyjny": ["2029-04-27", "2029-05-18"],
+    "parapety-i-cokol": ["2029-05-18", "2029-05-28"],
+    "gladzie-i-malowanie": ["2029-08-30", "2029-09-27"],
+    "posadzki-i-okladziny": ["2029-09-27", "2029-10-25"],
+    "lazienki-plytki": ["2029-08-30", "2029-09-20"],
+    "drzwi-wewnetrzne": ["2029-10-25", "2029-11-01"],
+    "ceramika-i-armatura": ["2029-09-20", "2029-09-27"],
+    "osprzet-i-oswietlenie": ["2029-09-27", "2029-10-04"],
+    "schody-wykonczenie": ["2029-10-25", "2029-11-08"],
+    "odwodnienie-dzialki": ["2029-03-28", "2029-04-11"],
+    "podjazd-i-dojscia": ["2029-04-11", "2029-05-02"],
+    "taras": ["2029-05-18", "2029-06-08"],
+    "ogrodzenie-i-brama": ["2029-05-02", "2029-05-23"],
+    "zielen": ["2029-05-02", "2029-06-01"],
+    "pomiary-i-przeglady-koncowe": ["2029-10-04", "2029-10-18"],
+    "inwentaryzacja-powykonawcza": ["2029-05-18", "2029-06-17"],
+    "dokumentacja-powykonawcza": ["2029-10-18", "2029-11-08"],
+    "zakonczenie-budowy-i-odbior": ["2029-11-08", "2030-01-07"],
+    "ewidencja-i-podatki": ["2030-01-07", "2030-01-28"],
+    "projekt-i-zamowienie-mebli": ["2029-07-05", "2029-09-03"],
+    "montaz-kuchni-i-mebli": ["2029-10-25", "2029-11-08"],
+    "umowy-mediow": ["2030-01-07", "2030-01-21"],
+    "przeprowadzka": ["2030-01-21", "2030-01-28"],
+    "gwarancje-i-przeglady": ["2030-01-28", "2030-02-11"]
+  },
+  "kroki": {
+    "ocena-dzialki": {
+      "status": "done",
+      "opoznienieDni": 0,
+      "blokery": []
+    },
+    "ksiega-wieczysta": {
+      "status": "done",
+      "opoznienieDni": 0,
+      "blokery": []
+    },
+    "wypis-mpzp-wz": {
+      "status": "done",
+      "opoznienieDni": 0,
+      "blokery": []
+    },
+    "mapa-do-celow-projektowych": {
+      "status": "done",
+      "opoznienieDni": 5,
+      "blokery": []
+    },
+    "badania-geotechniczne": {
+      "status": "skipped",
+      "opoznienieDni": 0,
+      "blokery": []
+    },
+    "warunki-przylaczenia": {
+      "status": "doing",
+      "opoznienieDni": 29,
+      "blokery": [
+        {
+          "rodzaj": "dokument",
+          "krokId": "wypis-mpzp-wz",
+          "dokumentId": "wypis-wyrys-mpzp"
+        }
+      ]
+    },
+    "wybor-projektanta": {
+      "status": "doing",
+      "opoznienieDni": 59,
+      "blokery": [
+        {
+          "rodzaj": "dokument",
+          "krokId": "wypis-mpzp-wz",
+          "dokumentId": "wypis-wyrys-mpzp"
+        }
+      ]
+    },
+    "projekt-koncepcyjny": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wybor-projektanta"
+        }
+      ]
+    },
+    "projekt-budowlany": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-koncepcyjny"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "warunki-przylaczenia"
+        }
+      ]
+    },
+    "uzgodnienia-projektu": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-budowlany"
+        }
+      ]
+    },
+    "projekt-wykonawczy": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-budowlany"
+        }
+      ]
+    },
+    "kosztorys-i-budzet": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-budowlany"
+        }
+      ]
+    },
+    "wybor-kierownika-budowy": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-budowlany"
+        }
+      ]
+    },
+    "oswiadczenie-o-prawie-do-nieruchomosci": {
+      "status": "done",
+      "opoznienieDni": 0,
+      "blokery": []
+    },
+    "wniosek-o-pozwolenie": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-budowlany"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wybor-kierownika-budowy"
+        },
+        {
+          "rodzaj": "termin",
+          "klucz": "termin-decyzja-pozwolenie"
+        }
+      ]
+    },
+    "prawo-do-rozpoczecia-robot": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wniosek-o-pozwolenie"
+        }
+      ]
+    },
+    "zawiadomienie-o-rozpoczeciu-robot": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "prawo-do-rozpoczecia-robot"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wybor-kierownika-budowy"
+        },
+        {
+          "rodzaj": "termin",
+          "klucz": "termin-zawiadomienie-rozpoczecie"
+        }
+      ]
+    },
+    "dziennik-budowy": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zawiadomienie-o-rozpoczeciu-robot"
+        },
+        {
+          "rodzaj": "termin",
+          "klucz": "termin-dziennik-budowy"
+        }
+      ]
+    },
+    "wytyczenie-geodezyjne": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zawiadomienie-o-rozpoczeciu-robot"
+        }
+      ]
+    },
+    "zagospodarowanie-placu": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zawiadomienie-o-rozpoczeciu-robot"
+        }
+      ]
+    },
+    "zasilanie-budowy": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zagospodarowanie-placu"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "warunki-przylaczenia"
+        }
+      ]
+    },
+    "zdjecie-humusu": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wytyczenie-geodezyjne"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zagospodarowanie-placu"
+        }
+      ]
+    },
+    "przylacze-wody-i-kanalizacji": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zdjecie-humusu"
+        }
+      ]
+    },
+    "przylacze-pradu": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zdjecie-humusu"
+        }
+      ]
+    },
+    "przylacze-gazu": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zdjecie-humusu"
+        }
+      ]
+    },
+    "wykopy": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zdjecie-humusu"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wytyczenie-geodezyjne"
+        }
+      ]
+    },
+    "lawy-fundamentowe": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wykopy"
+        }
+      ]
+    },
+    "uziom-fundamentowy": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "lawy-fundamentowe"
+        }
+      ]
+    },
+    "sciany-fundamentowe": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "lawy-fundamentowe"
+        }
+      ]
+    },
+    "izolacje-fundamentow": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "sciany-fundamentowe"
+        }
+      ]
+    },
+    "kanalizacja-podposadzkowa": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "sciany-fundamentowe"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "przylacze-wody-i-kanalizacji"
+        }
+      ]
+    },
+    "zasypka-i-zageszczenie": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "izolacje-fundamentow"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "kanalizacja-podposadzkowa"
+        }
+      ]
+    },
+    "plyta-posadzkowa": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zasypka-i-zageszczenie"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "uziom-fundamentowy"
+        }
+      ]
+    },
+    "odbior-stanu-zero": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "plyta-posadzkowa"
+        }
+      ]
+    },
+    "mury-parteru": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "odbior-stanu-zero"
+        }
+      ]
+    },
+    "strop-nad-parterem": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "mury-parteru"
+        }
+      ]
+    },
+    "mury-pietra": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "strop-nad-parterem"
+        }
+      ]
+    },
+    "schody-konstrukcyjne": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "strop-nad-parterem"
+        }
+      ]
+    },
+    "kominy": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "mury-parteru"
+        }
+      ]
+    },
+    "strop-nad-pietrem": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "mury-pietra"
+        }
+      ]
+    },
+    "zamowienie-stolarki": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "mury-parteru"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-wykonawczy"
+        }
+      ]
+    },
+    "wiezba-dachowa": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "strop-nad-pietrem"
+        }
+      ]
+    },
+    "membrana-i-latowanie": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wiezba-dachowa"
+        }
+      ]
+    },
+    "pokrycie-dachu": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "membrana-i-latowanie"
+        }
+      ]
+    },
+    "rynny-i-obrobki": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "pokrycie-dachu"
+        }
+      ]
+    },
+    "okna-dachowe": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "pokrycie-dachu"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zamowienie-stolarki"
+        }
+      ]
+    },
+    "montaz-okien": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "mury-parteru"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "mury-pietra"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zamowienie-stolarki"
+        }
+      ]
+    },
+    "drzwi-zewnetrzne": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "montaz-okien"
+        }
+      ]
+    },
+    "brama-garazowa": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "montaz-okien"
+        }
+      ]
+    },
+    "zabezpieczenie-otworow": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "drzwi-zewnetrzne"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "pokrycie-dachu"
+        }
+      ]
+    },
+    "odbior-stanu-surowego": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zabezpieczenie-otworow"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "rynny-i-obrobki"
+        }
+      ]
+    },
+    "instalacja-kanalizacyjna": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "odbior-stanu-surowego"
+        }
+      ]
+    },
+    "instalacja-wodna": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "odbior-stanu-surowego"
+        }
+      ]
+    },
+    "instalacja-elektryczna": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "odbior-stanu-surowego"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "przylacze-pradu"
+        }
+      ]
+    },
+    "zrodlo-ciepla": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "instalacja-wodna"
+        }
+      ]
+    },
+    "ogrzewanie-wewnetrzne": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zrodlo-ciepla"
+        }
+      ]
+    },
+    "wentylacja-mechaniczna": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "odbior-stanu-surowego"
+        }
+      ]
+    },
+    "instalacje-teletechniczne": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "instalacja-elektryczna"
+        }
+      ]
+    },
+    "proby-instalacji": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "instalacja-kanalizacyjna"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "instalacja-wodna"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "ogrzewanie-wewnetrzne"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "instalacja-elektryczna"
+        }
+      ]
+    },
+    "sciany-dzialowe": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "proby-instalacji"
+        }
+      ]
+    },
+    "tynki-wewnetrzne": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "sciany-dzialowe"
+        }
+      ]
+    },
+    "wylewki": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "tynki-wewnetrzne"
+        }
+      ]
+    },
+    "schniecie-wylewek": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "wylewki"
+        }
+      ]
+    },
+    "docieplenie-poddasza": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "proby-instalacji"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "pokrycie-dachu"
+        }
+      ]
+    },
+    "ocieplenie-scian": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "odbior-stanu-surowego"
+        }
+      ]
+    },
+    "tynk-elewacyjny": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "ocieplenie-scian"
+        }
+      ]
+    },
+    "parapety-i-cokol": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "tynk-elewacyjny"
+        }
+      ]
+    },
+    "gladzie-i-malowanie": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "tynki-wewnetrzne"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "schniecie-wylewek"
+        }
+      ]
+    },
+    "posadzki-i-okladziny": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "schniecie-wylewek"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "gladzie-i-malowanie"
+        }
+      ]
+    },
+    "lazienki-plytki": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "schniecie-wylewek"
+        }
+      ]
+    },
+    "drzwi-wewnetrzne": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "posadzki-i-okladziny"
+        }
+      ]
+    },
+    "ceramika-i-armatura": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "lazienki-plytki"
+        }
+      ]
+    },
+    "osprzet-i-oswietlenie": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "gladzie-i-malowanie"
+        }
+      ]
+    },
+    "schody-wykonczenie": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "posadzki-i-okladziny"
+        }
+      ]
+    },
+    "odwodnienie-dzialki": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "przylacze-wody-i-kanalizacji"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "odbior-stanu-surowego"
+        }
+      ]
+    },
+    "podjazd-i-dojscia": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "odwodnienie-dzialki"
+        }
+      ]
+    },
+    "taras": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "tynk-elewacyjny"
+        }
+      ]
+    },
+    "ogrodzenie-i-brama": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "podjazd-i-dojscia"
+        }
+      ]
+    },
+    "zielen": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "podjazd-i-dojscia"
+        }
+      ]
+    },
+    "pomiary-i-przeglady-koncowe": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "proby-instalacji"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "kominy"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "ceramika-i-armatura"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "osprzet-i-oswietlenie"
+        }
+      ]
+    },
+    "inwentaryzacja-powykonawcza": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zagospodarowanie-placu"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "podjazd-i-dojscia"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "tynk-elewacyjny"
+        }
+      ]
+    },
+    "dokumentacja-powykonawcza": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "pomiary-i-przeglady-koncowe"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "dziennik-budowy"
+        }
+      ]
+    },
+    "zakonczenie-budowy-i-odbior": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "inwentaryzacja-powykonawcza"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "dokumentacja-powykonawcza"
+        },
+        {
+          "rodzaj": "termin",
+          "klucz": "termin-zawiadomienie-zakonczenie"
+        },
+        {
+          "rodzaj": "termin",
+          "klucz": "termin-pozwolenie-uzytkowanie"
+        }
+      ]
+    },
+    "ewidencja-i-podatki": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zakonczenie-budowy-i-odbior"
+        }
+      ]
+    },
+    "projekt-i-zamowienie-mebli": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-wykonawczy"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "tynki-wewnetrzne"
+        }
+      ]
+    },
+    "montaz-kuchni-i-mebli": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "projekt-i-zamowienie-mebli"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "posadzki-i-okladziny"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "ceramika-i-armatura"
+        }
+      ]
+    },
+    "umowy-mediow": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zakonczenie-budowy-i-odbior"
+        }
+      ]
+    },
+    "przeprowadzka": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "zakonczenie-budowy-i-odbior"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "montaz-kuchni-i-mebli"
+        },
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "umowy-mediow"
+        }
+      ]
+    },
+    "gwarancje-i-przeglady": {
+      "status": "todo",
+      "opoznienieDni": 0,
+      "blokery": [
+        {
+          "rodzaj": "zaleznosc",
+          "krokId": "przeprowadzka"
+        }
+      ]
+    }
+  },
+  "etapy": [
+    {
+      "id": "dzialka-formalnosci",
+      "zrobione": 4,
+      "obowiazujace": 5,
+      "pominiete": 1,
+      "plan": ["2027-03-08", "2027-08-17"]
+    },
+    {
+      "id": "projekt",
+      "zrobione": 0,
+      "obowiazujace": 6,
+      "pominiete": 0,
+      "plan": ["2027-06-18", "2028-03-14"]
+    },
+    {
+      "id": "pozwolenie-zgloszenie",
+      "zrobione": 1,
+      "obowiazujace": 4,
+      "pominiete": 0,
+      "plan": ["2027-04-21", "2028-04-16"]
+    },
+    {
+      "id": "przylacza",
+      "zrobione": 0,
+      "obowiazujace": 9,
+      "pominiete": 0,
+      "plan": ["2028-04-16", "2028-07-16"]
+    },
+    {
+      "id": "stan-zero",
+      "zrobione": 0,
+      "obowiazujace": 9,
+      "pominiete": 0,
+      "plan": ["2028-05-17", "2028-08-27"]
+    },
+    {
+      "id": "stan-surowy-otwarty",
+      "zrobione": 0,
+      "obowiazujace": 6,
+      "pominiete": 0,
+      "plan": ["2028-08-27", "2029-01-20"]
+    },
+    {
+      "id": "dach",
+      "zrobione": 0,
+      "obowiazujace": 6,
+      "pominiete": 0,
+      "plan": ["2028-10-11", "2029-03-23"]
+    },
+    {
+      "id": "stan-surowy-zamkniety",
+      "zrobione": 0,
+      "obowiazujace": 5,
+      "pominiete": 0,
+      "plan": ["2028-12-23", "2029-03-28"]
+    },
+    {
+      "id": "instalacje",
+      "zrobione": 0,
+      "obowiazujace": 8,
+      "pominiete": 0,
+      "plan": ["2029-03-28", "2029-05-17"]
+    },
+    {
+      "id": "tynki-wylewki",
+      "zrobione": 0,
+      "obowiazujace": 5,
+      "pominiete": 0,
+      "plan": ["2029-05-17", "2029-08-30"]
+    },
+    {
+      "id": "elewacja",
+      "zrobione": 0,
+      "obowiazujace": 3,
+      "pominiete": 0,
+      "plan": ["2029-03-28", "2029-05-28"]
+    },
+    {
+      "id": "wykonczenie",
+      "zrobione": 0,
+      "obowiazujace": 7,
+      "pominiete": 0,
+      "plan": ["2029-08-30", "2029-11-08"]
+    },
+    {
+      "id": "zagospodarowanie",
+      "zrobione": 0,
+      "obowiazujace": 5,
+      "pominiete": 0,
+      "plan": ["2029-03-28", "2029-06-08"]
+    },
+    {
+      "id": "odbior",
+      "zrobione": 0,
+      "obowiazujace": 5,
+      "pominiete": 0,
+      "plan": ["2029-05-18", "2030-01-28"]
+    },
+    {
+      "id": "przeprowadzka-meble",
+      "zrobione": 0,
+      "obowiazujace": 5,
+      "pominiete": 0,
+      "plan": ["2029-07-05", "2030-02-11"]
+    }
+  ],
+  "przypomnienia": [
+    {
+      "rodzaj": "po-terminie",
+      "krokId": "warunki-przylaczenia",
+      "dni": 29
+    },
+    {
+      "rodzaj": "po-terminie",
+      "krokId": "wybor-projektanta",
+      "dni": 59
+    },
+    {
+      "rodzaj": "brak-dokumentu",
+      "krokId": "warunki-przylaczenia",
+      "dni": -89,
+      "dokumentId": "wypis-wyrys-mpzp"
+    },
+    {
+      "rodzaj": "brak-dokumentu",
+      "krokId": "wybor-projektanta",
+      "dni": -89,
+      "dokumentId": "wypis-wyrys-mpzp"
+    },
+    {
+      "rodzaj": "wlasne",
+      "krokId": "wybor-kierownika-budowy",
+      "dni": 5
+    },
+    {
+      "rodzaj": "start-wkrotce",
+      "krokId": "projekt-budowlany",
+      "dni": 1
+    }
+  ],
+  "zPustegoStanu": {
+    "opis": "Plan i widok 3D (tryb plan) po „Zaplanuj od daty” z pustego stanu, gdy nic nie jest zrobione ani pominięte (ścieżka e2e); plan wzorca ma zrobione kroki wg faktycznych dat i pominięty krok = 0 dni (W3).",
+    "plan": {
+      "ocena-dzialki": ["2027-03-08", "2027-04-07"],
+      "ksiega-wieczysta": ["2027-04-07", "2027-04-21"],
+      "wypis-mpzp-wz": ["2027-04-21", "2027-06-20"],
+      "mapa-do-celow-projektowych": ["2027-04-21", "2027-06-05"],
+      "badania-geotechniczne": ["2027-04-07", "2027-05-07"],
+      "warunki-przylaczenia": ["2027-06-20", "2027-08-19"],
+      "wybor-projektanta": ["2027-06-20", "2027-07-20"],
+      "projekt-koncepcyjny": ["2027-07-20", "2027-09-18"],
+      "projekt-budowlany": ["2027-09-18", "2027-12-17"],
+      "uzgodnienia-projektu": ["2027-12-17", "2028-02-15"],
+      "projekt-wykonawczy": ["2027-12-17", "2028-03-16"],
+      "kosztorys-i-budzet": ["2027-12-17", "2028-01-16"],
+      "wybor-kierownika-budowy": ["2027-12-17", "2028-01-16"],
+      "oswiadczenie-o-prawie-do-nieruchomosci": ["2027-04-21", "2027-04-28"],
+      "wniosek-o-pozwolenie": ["2028-01-16", "2028-01-19"],
+      "prawo-do-rozpoczecia-robot": ["2028-01-19", "2028-04-18"],
+      "zawiadomienie-o-rozpoczeciu-robot": ["2028-04-18", "2028-04-25"],
+      "dziennik-budowy": ["2028-04-25", "2028-05-02"],
+      "wytyczenie-geodezyjne": ["2028-04-25", "2028-05-02"],
+      "zagospodarowanie-placu": ["2028-04-25", "2028-05-05"],
+      "zasilanie-budowy": ["2028-05-05", "2028-05-26"],
+      "zdjecie-humusu": ["2028-05-05", "2028-05-19"],
+      "przylacze-wody-i-kanalizacji": ["2028-05-19", "2028-06-18"],
+      "przylacze-pradu": ["2028-05-19", "2028-07-18"],
+      "przylacze-gazu": ["2028-05-19", "2028-07-18"],
+      "wykopy": ["2028-05-19", "2028-05-29"],
+      "lawy-fundamentowe": ["2028-05-29", "2028-06-19"],
+      "uziom-fundamentowy": ["2028-06-19", "2028-06-24"],
+      "sciany-fundamentowe": ["2028-06-19", "2028-07-10"],
+      "izolacje-fundamentow": ["2028-07-10", "2028-07-24"],
+      "kanalizacja-podposadzkowa": ["2028-07-10", "2028-07-20"],
+      "zasypka-i-zageszczenie": ["2028-07-24", "2028-08-03"],
+      "plyta-posadzkowa": ["2028-08-03", "2028-08-24"],
+      "odbior-stanu-zero": ["2028-08-24", "2028-08-29"],
+      "mury-parteru": ["2028-08-29", "2028-10-13"],
+      "strop-nad-parterem": ["2028-10-13", "2028-11-10"],
+      "mury-pietra": ["2028-11-10", "2028-12-25"],
+      "schody-konstrukcyjne": ["2028-11-10", "2028-11-24"],
+      "kominy": ["2028-10-13", "2028-10-27"],
+      "strop-nad-pietrem": ["2028-12-25", "2029-01-22"],
+      "zamowienie-stolarki": ["2028-10-13", "2028-12-12"],
+      "wiezba-dachowa": ["2029-01-22", "2029-02-12"],
+      "membrana-i-latowanie": ["2029-02-12", "2029-02-22"],
+      "pokrycie-dachu": ["2029-02-22", "2029-03-15"],
+      "rynny-i-obrobki": ["2029-03-15", "2029-03-25"],
+      "okna-dachowe": ["2029-03-15", "2029-03-22"],
+      "montaz-okien": ["2028-12-25", "2029-01-04"],
+      "drzwi-zewnetrzne": ["2029-01-04", "2029-01-09"],
+      "brama-garazowa": ["2029-01-04", "2029-01-09"],
+      "zabezpieczenie-otworow": ["2029-03-15", "2029-03-18"],
+      "odbior-stanu-surowego": ["2029-03-25", "2029-03-30"],
+      "instalacja-kanalizacyjna": ["2029-03-30", "2029-04-09"],
+      "instalacja-wodna": ["2029-03-30", "2029-04-13"],
+      "instalacja-elektryczna": ["2029-03-30", "2029-04-20"],
+      "zrodlo-ciepla": ["2029-04-13", "2029-04-23"],
+      "ogrzewanie-wewnetrzne": ["2029-04-23", "2029-05-14"],
+      "wentylacja-mechaniczna": ["2029-03-30", "2029-04-13"],
+      "instalacje-teletechniczne": ["2029-04-20", "2029-04-30"],
+      "proby-instalacji": ["2029-05-14", "2029-05-19"],
+      "sciany-dzialowe": ["2029-05-19", "2029-06-09"],
+      "tynki-wewnetrzne": ["2029-06-09", "2029-07-07"],
+      "wylewki": ["2029-07-07", "2029-07-21"],
+      "schniecie-wylewek": ["2029-07-21", "2029-09-01"],
+      "docieplenie-poddasza": ["2029-05-19", "2029-06-09"],
+      "ocieplenie-scian": ["2029-03-30", "2029-04-29"],
+      "tynk-elewacyjny": ["2029-04-29", "2029-05-20"],
+      "parapety-i-cokol": ["2029-05-20", "2029-05-30"],
+      "gladzie-i-malowanie": ["2029-09-01", "2029-09-29"],
+      "posadzki-i-okladziny": ["2029-09-29", "2029-10-27"],
+      "lazienki-plytki": ["2029-09-01", "2029-09-22"],
+      "drzwi-wewnetrzne": ["2029-10-27", "2029-11-03"],
+      "ceramika-i-armatura": ["2029-09-22", "2029-09-29"],
+      "osprzet-i-oswietlenie": ["2029-09-29", "2029-10-06"],
+      "schody-wykonczenie": ["2029-10-27", "2029-11-10"],
+      "odwodnienie-dzialki": ["2029-03-30", "2029-04-13"],
+      "podjazd-i-dojscia": ["2029-04-13", "2029-05-04"],
+      "taras": ["2029-05-20", "2029-06-10"],
+      "ogrodzenie-i-brama": ["2029-05-04", "2029-05-25"],
+      "zielen": ["2029-05-04", "2029-06-03"],
+      "pomiary-i-przeglady-koncowe": ["2029-10-06", "2029-10-20"],
+      "inwentaryzacja-powykonawcza": ["2029-05-20", "2029-06-19"],
+      "dokumentacja-powykonawcza": ["2029-10-20", "2029-11-10"],
+      "zakonczenie-budowy-i-odbior": ["2029-11-10", "2030-01-09"],
+      "ewidencja-i-podatki": ["2030-01-09", "2030-01-30"],
+      "projekt-i-zamowienie-mebli": ["2029-07-07", "2029-09-05"],
+      "montaz-kuchni-i-mebli": ["2029-10-27", "2029-11-10"],
+      "umowy-mediow": ["2030-01-09", "2030-01-23"],
+      "przeprowadzka": ["2030-01-23", "2030-01-30"],
+      "gwarancje-i-przeglady": ["2030-01-30", "2030-02-13"]
+    },
+    "dni": [
+      {
+        "opis": "przed startem",
+        "dzien": "2027-03-08",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "w trakcie murów parteru",
+        "dzien": "2028-09-17",
+        "etapId": "stan-surowy-otwarty",
+        "czesci": ["fundamenty", "sciany"],
+        "kondygnacjeMurow": 1,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "w trakcie murów piętra",
+        "dzien": "2028-12-12",
+        "etapId": "stan-surowy-otwarty",
+        "czesci": ["fundamenty", "sciany", "stropy", "schody"],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 1,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "po dachu",
+        "dzien": "2029-03-17",
+        "etapId": "dach",
+        "czesci": ["fundamenty", "sciany", "stropy", "schody", "dach", "szyby", "skrzydla"],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "stan surowy zamknięty",
+        "dzien": "2029-03-30",
+        "etapId": "instalacje",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "elewacja",
+        "dzien": "2029-05-20",
+        "etapId": "tynki-wylewki",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "tynki",
+        "dzien": "2029-07-07",
+        "etapId": "tynki-wylewki",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla",
+          "sufity",
+          "okladziny",
+          "szczegoly"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "tynk"
+        },
+        "obiekty": [
+          "sciana-p-1",
+          "sciana-p-2",
+          "sciana-p-3",
+          "sciana-g-1",
+          "sciana-g-2",
+          "sciana-g-3"
+        ]
+      },
+      {
+        "opis": "po przeprowadzce",
+        "dzien": "2030-02-13",
+        "etapId": "przeprowadzka-meble",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla",
+          "posadzki",
+          "sufity",
+          "okladziny",
+          "szczegoly",
+          "meble"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "gotowe"
+        },
+        "obiekty": [
+          "sciana-p-1",
+          "sciana-p-2",
+          "sciana-p-3",
+          "sciana-g-1",
+          "sciana-g-2",
+          "sciana-g-3"
+        ]
+      }
+    ]
+  },
+  "widokiBudowy": {
+    "opis": "Widok 3D na 8 dni; plan = daty planu, faktyczny = tylko kroki ze statusem; n kondygnacji = 2.",
+    "dni": [
+      {
+        "opis": "przed startem",
+        "dzien": "2027-03-08",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "w trakcie murów parteru",
+        "dzien": "2028-09-17",
+        "etapId": "stan-surowy-otwarty",
+        "czesci": ["fundamenty", "sciany"],
+        "kondygnacjeMurow": 1,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "w trakcie murów piętra",
+        "dzien": "2028-12-12",
+        "etapId": "stan-surowy-otwarty",
+        "czesci": ["fundamenty", "sciany", "stropy", "schody"],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 1,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "po dachu",
+        "dzien": "2029-03-17",
+        "etapId": "dach",
+        "czesci": ["fundamenty", "sciany", "stropy", "schody", "dach", "szyby", "skrzydla"],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "stan surowy zamknięty",
+        "dzien": "2029-03-30",
+        "etapId": "instalacje",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "elewacja",
+        "dzien": "2029-05-20",
+        "etapId": "tynki-wylewki",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "opis": "tynki",
+        "dzien": "2029-07-07",
+        "etapId": "tynki-wylewki",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla",
+          "sufity",
+          "okladziny",
+          "szczegoly"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "tynk"
+        },
+        "obiekty": [
+          "sciana-p-1",
+          "sciana-p-2",
+          "sciana-p-3",
+          "sciana-g-1",
+          "sciana-g-2",
+          "sciana-g-3"
+        ]
+      },
+      {
+        "opis": "po przeprowadzce",
+        "dzien": "2030-02-13",
+        "etapId": "przeprowadzka-meble",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla",
+          "posadzki",
+          "sufity",
+          "okladziny",
+          "szczegoly",
+          "meble"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "gotowe"
+        },
+        "obiekty": [
+          "sciana-p-1",
+          "sciana-p-2",
+          "sciana-p-3",
+          "sciana-g-1",
+          "sciana-g-2",
+          "sciana-g-3"
+        ]
+      }
+    ],
+    "faktyczny": [
+      {
+        "dzien": "2027-03-08",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "dzien": "2028-09-17",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "dzien": "2028-12-12",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "dzien": "2029-03-17",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "dzien": "2029-03-30",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "dzien": "2029-05-20",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "dzien": "2029-07-07",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      },
+      {
+        "dzien": "2030-02-13",
+        "etapId": "dzialka-formalnosci",
+        "czesci": [],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      }
+    ]
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 12000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    }
+  ]
+}

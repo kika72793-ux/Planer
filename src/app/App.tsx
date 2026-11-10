@@ -48,7 +48,7 @@ import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
 import { usePodklady } from './usePodklady';
 import { ListaObiektow, najblizszyBok } from './ListaObiektow';
-import { noweIdWymiaru, PanelWymiarow } from './PanelWymiarow';
+import { noweIdWymiaru } from './idWymiaru';
 import { Paleta } from './Paleta';
 import {
   operacjaUsunWiele,
@@ -65,6 +65,7 @@ import { utworzMagazynOceny } from './ocenaNaZywo';
 import {
   BladDoczytania,
   Doczytywane,
+  fabryka,
   Leniwie,
   historiaWersji,
   panelEksportuPdf,
@@ -73,6 +74,7 @@ import {
   panelListyKontrolnej,
   panelPlanuBudowy,
   panelPlanuMiejscowego,
+  panelWymiarow,
   panelZgodnosci,
   pomocSkrotow,
   rozdzielacz,
@@ -87,8 +89,7 @@ import type * as PlikProjektu from './plikProjektu';
 import type { Komunikat } from './plikProjektu';
 import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
-import { BUDOWA_WLACZONA } from './budowaFlaga';
-import { ostrzezenieEksportu } from './eksportRodo';
+import { budowaWlaczona } from './budowaFlaga';
 
 function pobierzPlik(projekt: Projekt) {
   const url = URL.createObjectURL(new Blob([serializuj(projekt)], { type: 'application/json' }));
@@ -125,6 +126,12 @@ function PrzyciskPaska({
 
 // E8-02: panel podkładów jest leniwy (poza pakietem startowym).
 const PanelPodkladu = lazy(() => import('./PanelPodkladu'));
+// E16-05: ostrzeżenie RODO przed zapisem pliku (leniwie: logika i okno poza JS startowym).
+const zapisPliku = fabryka(
+  'OknoRodo',
+  () => import('./OknoRodo'),
+  (m) => m.ZapisPliku,
+);
 
 const SZEROKI_EKRAN = '(min-width: 1024px)';
 const naZmianeEkranu = (cb: () => void) => {
@@ -236,6 +243,8 @@ export function App({
   /** Numer próby doczytania `plikProjektu` (nowy adres kawałka po błędzie, jak w `Leniwe`). */
   const probaPliku = useRef(0);
   const [eksportOtwarty, ustawEksportOtwarty] = useState(false);
+  /** Ostrzeżenie RODO przed zapisem pliku z danymi osobowymi (E16-05) — potwierdzenie, potem zapis. */
+  const [zapis, ustawZapis] = useState(0);
   /** Pomoc: skróty klawiaturowe (E2-09). */
   const [pomocOtwarta, ustawPomocOtwarta] = useState(false);
   const idPomocy = useId();
@@ -629,15 +638,7 @@ export function App({
         <PrzyciskPaska ikona="folder-open" onClick={() => wyborPliku.current?.click()}>
           Otwórz plik
         </PrzyciskPaska>
-        <PrzyciskPaska
-          ikona="save"
-          onClick={() => {
-            pobierzPlik(projekt);
-            // Kontakty wykonawców są w pliku (dane osobowe) — przypominamy o RODO przy zapisie.
-            const rodo = ostrzezenieEksportu(projekt);
-            if (rodo) ustawKomunikat({ rodzaj: 'info', tresc: rodo });
-          }}
-        >
+        <PrzyciskPaska ikona="save" onClick={() => ustawZapis((n) => n + 1)}>
           Zapisz plik
         </PrzyciskPaska>
         <PrzyciskPaska
@@ -685,6 +686,22 @@ export function App({
           }}
         />
       </header>
+
+      {zapis > 0 && (
+        <Leniwie opis="zapis pliku">
+          {(proba) => {
+            const Zapis = zapisPliku(proba);
+            return (
+              <Zapis
+                key={zapis}
+                projekt={projekt}
+                pobierz={pobierzPlik}
+                naKoniec={() => ustawZapis(0)}
+              />
+            );
+          }}
+        </Leniwie>
+      )}
 
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <section
@@ -1016,12 +1033,20 @@ export function App({
               />
             )}
 
+            {/* E16-05: panel wymiarów doczytuje się po pierwszej interakcji (budżet JS startowego). */}
             {!rysowanie && (
-              <PanelWymiarow
-                wymiary={projekt.dimensions}
-                dodawanie={dodawanieWymiaru}
-                naDodawanie={wlaczDodawanieWymiaru}
-              />
+              <Doczytywane opis="wymiary">
+                {(proba) => {
+                  const Wymiary = panelWymiarow(proba);
+                  return (
+                    <Wymiary
+                      wymiary={projekt.dimensions}
+                      dodawanie={dodawanieWymiaru}
+                      naDodawanie={wlaczDodawanieWymiaru}
+                    />
+                  );
+                }}
+              </Doczytywane>
             )}
 
             {!rysowanie && (
@@ -1077,19 +1102,11 @@ export function App({
               </Doczytywane>
             )}
 
-            {!rysowanie && BUDOWA_WLACZONA && (
+            {!rysowanie && budowaWlaczona() && (
               <Doczytywane opis="plan budowy">
                 {(proba) => {
                   const Plan = panelPlanuBudowy(proba);
-                  return (
-                    <Plan
-                      naWybierzProcedure={() => {
-                        // Procedura jest w panelu domu — zaznaczamy pierwszy dom projektu.
-                        const dom = projekt.objects.find((o) => o.type === 'house');
-                        if (dom) zaznacz(dom.id);
-                      }}
-                    />
-                  );
+                  return <Plan naZaznacz={zaznacz} />;
                 }}
               </Doczytywane>
             )}

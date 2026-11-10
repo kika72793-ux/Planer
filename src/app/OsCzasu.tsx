@@ -179,12 +179,24 @@ export function OsCzasu({
     <div data-testid="os-czasu">
       <div role="group" aria-label="Skala osi czasu" className="mb-2 flex gap-1">
         {(Object.keys(PX_NA_DZIEN) as SkalaOsi[]).map((s) => (
-          <Przycisk key={s} rozmiar="xs" aria-pressed={skala === s} onClick={() => ustawSkale(s)}>
+          <Przycisk
+            key={s}
+            rozmiar="xs"
+            className="max-sm:min-h-11 max-sm:min-w-11"
+            aria-pressed={skala === s}
+            onClick={() => ustawSkale(s)}
+          >
             {NAZWA_SKALI[s]}
           </Przycisk>
         ))}
       </div>
-      <div className="overflow-x-auto" tabIndex={-1} data-testid="os-czasu-przewijanie">
+      <div
+        className="overflow-x-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Oś czasu budowy — przewijana"
+        data-testid="os-czasu-przewijanie"
+      >
         <svg
           width={szerokosc}
           height={wysokosc}

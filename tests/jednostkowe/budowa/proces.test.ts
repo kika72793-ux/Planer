@@ -120,6 +120,19 @@ describe('dane procesu: kompletność', () => {
     }
   });
 
+  it('dokument wymagany (zawsze/zgłoszenie/pozwolenie) ma odwołanie do reguł (podstawa)', () => {
+    for (const k of kroki) {
+      for (const d of k.dokumenty.filter((x) => x.kiedy !== 'zalecany')) {
+        expect(d.reguly?.length ?? 0, `${k.id}/${d.id}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('dziennik budowy nie jest „wydawany” przez kierownika', () => {
+    const d = kroki.flatMap((k) => k.dokumenty).find((x) => x.id === 'dziennik-budowy-urzedowy');
+    expect(d?.wydaje).not.toMatch(/^kierownik budowy$/);
+  });
+
   it('brak liczb dni i przepisów w tekstach oraz nazw firm', () => {
     const teksty = kroki.flatMap((k) => [
       k.nazwa,

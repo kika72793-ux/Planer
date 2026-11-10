@@ -12,6 +12,7 @@ import type { WidokBudowy } from '@/budowa/model3dWCzasie';
 import type { Projekt } from '@/projekt/schemat';
 import type { StanPodkladow } from '@/ui/podklad';
 import { Przycisk } from '@/ui/Przycisk';
+import { budowaWlaczona } from './budowaFlaga';
 
 /** Parametry poglądowego fundamentu (z `dane/budowa/model-3d.json`); kształt jak w scenie. */
 export interface ParametryFundamentu {
@@ -30,7 +31,7 @@ interface ScenaProps {
   naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
   /** Budynek „na dzień” (E16-03c): widok z suwaka i parametry fundamentu; brak — pełny dom. */
   widokBudowy?: WidokBudowy | null;
-  fundamentBudowy?: ParametryFundamentu;
+  fundamentBudowy?: ParametryFundamentu | undefined;
 }
 
 type ModulSceny = { default: ComponentType<ScenaProps> };
@@ -195,15 +196,16 @@ export function Widok3D({
     widok: WidokBudowy;
     fundament: ParametryFundamentu;
   } | null>(null);
-  const planBudowy = projekt.construction !== undefined;
+  const planBudowy = budowaWlaczona() && projekt.construction !== undefined;
+  const b = planBudowy ? budowa : null;
   return (
     <div className="flex h-full w-full flex-col">
       <div className="relative min-h-0 flex-1">
         <GranicaBledu key={proba} naPonowienie={() => ustawProbe((n) => n + 1)}>
           <WczytanaScena
             projekt={projekt}
-            widokBudowy={planBudowy ? (budowa?.widok ?? null) : null}
-            {...(planBudowy && budowa ? { fundamentBudowy: budowa.fundament } : {})}
+            widokBudowy={b?.widok ?? null}
+            fundamentBudowy={b?.fundament}
             kluczDopasowania={kluczDopasowania}
             widoczny={widoczny}
             zaznaczone={zaznaczone}

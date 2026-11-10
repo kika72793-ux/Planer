@@ -1,7 +1,7 @@
 {
   "id": "dom-jednorodzinny",
   "nazwa": "Dom jednorodzinny od działki do mebli",
-  "wersja": "0.1.0",
+  "wersja": "0.2.0",
   "zrodloCzasu": {
     "opis": "Czasy typowe to szacunek bez zweryfikowanego źródła, w dniach kalendarzowych; zależą od wykonawcy, pogody i sezonu.",
     "zweryfikowane": false
@@ -38,7 +38,8 @@
               "id": "odpis-ksiegi",
               "nazwa": "Odpis księgi wieczystej",
               "kiedy": "zawsze",
-              "wydaje": "sąd rejonowy (system online)"
+              "wydaje": "sąd rejonowy (system online)",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-odpis-ksiegi" }]
             }
           ]
         },
@@ -56,7 +57,8 @@
               "id": "wypis-wyrys-mpzp",
               "nazwa": "Wypis i wyrys z planu miejscowego albo decyzja o warunkach zabudowy",
               "kiedy": "zawsze",
-              "wydaje": "urząd gminy lub miasta"
+              "wydaje": "urząd gminy lub miasta",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-wypis-wyrys-mpzp" }]
             }
           ],
           "listaKontrolna": "wypis-mpzp-wz",
@@ -76,7 +78,8 @@
               "id": "mapa-projektowa",
               "nazwa": "Mapa do celów projektowych",
               "kiedy": "zawsze",
-              "wydaje": "ośrodek dokumentacji geodezyjnej, geodeta"
+              "wydaje": "ośrodek dokumentacji geodezyjnej, geodeta",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-mapa-projektowa" }]
             }
           ],
           "listaKontrolna": "mapa-do-celow-projektowych",
@@ -115,7 +118,10 @@
               "id": "warunki-przylaczenia-mediow",
               "nazwa": "Warunki przyłączenia do sieci",
               "kiedy": "zawsze",
-              "wydaje": "dostawcy mediów"
+              "wydaje": "dostawcy mediów",
+              "reguly": [
+                { "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-warunki-przylaczenia-mediow" }
+              ]
             }
           ],
           "listaKontrolna": "warunki-przylaczenia"
@@ -254,13 +260,15 @@
               "id": "oswiadczenie-kierownika",
               "nazwa": "Oświadczenie kierownika budowy o przyjęciu obowiązków",
               "kiedy": "zawsze",
-              "wydaje": "kierownik budowy"
+              "wydaje": "kierownik budowy",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-oswiadczenie-kierownika" }]
             },
             {
               "id": "uprawnienia-kierownika",
               "nazwa": "Uprawnienia budowlane i zaświadczenie o przynależności do izby",
               "kiedy": "zawsze",
-              "wydaje": "kierownik budowy"
+              "wydaje": "kierownik budowy",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-uprawnienia-kierownika" }]
             }
           ],
           "wykonawca": "kierownik budowy"
@@ -279,7 +287,10 @@
               "id": "oswiadczenie-prawo-do-nieruchomosci",
               "nazwa": "Oświadczenie o prawie do dysponowania nieruchomością na cele budowlane",
               "kiedy": "zawsze",
-              "wydaje": "inwestor"
+              "wydaje": "inwestor",
+              "reguly": [
+                { "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-oswiadczenie-prawo-do-nieruchomosci" }
+              ]
             }
           ]
         },
@@ -375,13 +386,17 @@
               "id": "potwierdzenie-prawa-do-robot",
               "nazwa": "Zaświadczenie o braku sprzeciwu albo ostateczna decyzja",
               "kiedy": "zgloszenie",
-              "wydaje": "urząd"
+              "wydaje": "urząd",
+              "reguly": [
+                { "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-potwierdzenie-prawa-do-robot" }
+              ]
             },
             {
               "id": "decyzja-pozwolenia",
               "nazwa": "Ostateczna decyzja o pozwoleniu na budowę",
               "kiedy": "pozwolenie",
-              "wydaje": "urząd"
+              "wydaje": "urząd",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-decyzja-pozwolenia" }]
             }
           ],
           "listaKontrolna": "zgloszenie-lub-pozwolenie",
@@ -415,7 +430,8 @@
               "id": "zawiadomienie-rozpoczecie",
               "nazwa": "Zawiadomienie o terminie rozpoczęcia robót",
               "kiedy": "zawsze",
-              "wydaje": "inwestor"
+              "wydaje": "inwestor",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-zawiadomienie-rozpoczecie" }]
             }
           ],
           "listaKontrolna": "rozpoczecie-budowy",
@@ -440,7 +456,8 @@
               "id": "dziennik-budowy-urzedowy",
               "nazwa": "Dziennik budowy",
               "kiedy": "zawsze",
-              "wydaje": "kierownik budowy"
+              "wydaje": "prowadzi kierownik budowy (do weryfikacji)",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-dziennik-budowy-urzedowy" }]
             }
           ],
           "terminy": [
@@ -465,7 +482,8 @@
               "id": "protokol-wytyczenia",
               "nazwa": "Protokół wytyczenia",
               "kiedy": "zawsze",
-              "wydaje": "geodeta"
+              "wydaje": "geodeta",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-protokol-wytyczenia" }]
             }
           ],
           "wykonawca": "geodeta"
@@ -552,7 +570,8 @@
               "id": "umowa-przylaczeniowa-prad",
               "nazwa": "Umowa o przyłączenie do sieci",
               "kiedy": "zawsze",
-              "wydaje": "dostawca mediów"
+              "wydaje": "dostawca mediów",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-umowa-przylaczeniowa-prad" }]
             }
           ],
           "wykonawca": "elektryk"
@@ -701,7 +720,8 @@
               "id": "wpis-odbior-stanu-zero",
               "nazwa": "Wpis w dzienniku budowy o odbiorze",
               "kiedy": "zawsze",
-              "wydaje": "kierownik budowy"
+              "wydaje": "kierownik budowy",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-wpis-odbior-stanu-zero" }]
             }
           ],
           "wykonawca": "kierownik budowy"
@@ -953,7 +973,8 @@
               "id": "wpis-odbior-ssz",
               "nazwa": "Wpis w dzienniku budowy o odbiorze",
               "kiedy": "zawsze",
-              "wydaje": "kierownik budowy"
+              "wydaje": "kierownik budowy",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-wpis-odbior-ssz" }]
             }
           ],
           "wykonawca": "kierownik budowy"
@@ -1069,7 +1090,8 @@
               "id": "protokoly-prob",
               "nazwa": "Protokoły prób i pomiarów",
               "kiedy": "zawsze",
-              "wydaje": "wykonawcy instalacji"
+              "wydaje": "wykonawcy instalacji",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-protokoly-prob" }]
             }
           ],
           "wykonawca": "kierownik budowy"
@@ -1394,13 +1416,15 @@
               "id": "protokol-kominiarski",
               "nazwa": "Protokół z przeglądu kominiarskiego",
               "kiedy": "zawsze",
-              "wydaje": "kominiarz"
+              "wydaje": "kominiarz",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-protokol-kominiarski" }]
             },
             {
               "id": "protokol-elektryczny",
               "nazwa": "Protokół pomiarów elektrycznych",
               "kiedy": "zawsze",
-              "wydaje": "elektryk"
+              "wydaje": "elektryk",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-protokol-elektryczny" }]
             }
           ],
           "wykonawca": "kominiarz"
@@ -1419,7 +1443,8 @@
               "id": "inwentaryzacja-geodezyjna",
               "nazwa": "Geodezyjna inwentaryzacja powykonawcza",
               "kiedy": "zawsze",
-              "wydaje": "geodeta"
+              "wydaje": "geodeta",
+              "reguly": [{ "zestaw": "PB-PROCEDURY", "klucz": "pb-dok-inwentaryzacja-geodezyjna" }]
             }
           ],
           "wykonawca": "geodeta"
@@ -1438,7 +1463,13 @@
               "id": "oswiadczenie-kierownika-o-zakonczeniu",
               "nazwa": "Oświadczenie kierownika budowy",
               "kiedy": "zawsze",
-              "wydaje": "kierownik budowy"
+              "wydaje": "kierownik budowy",
+              "reguly": [
+                {
+                  "zestaw": "PB-PROCEDURY",
+                  "klucz": "pb-dok-oswiadczenie-kierownika-o-zakonczeniu"
+                }
+              ]
             }
           ],
           "wykonawca": "kierownik budowy"

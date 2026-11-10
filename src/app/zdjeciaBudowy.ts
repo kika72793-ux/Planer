@@ -48,6 +48,8 @@ export interface ZdjecieBudowy {
 export interface Przetwarzacz {
   wymiary(zrodlo: Blob): Promise<{ szerokosc: number; wysokosc: number }>;
   zmniejsz(zrodlo: Blob, szerokosc: number, wysokosc: number, typ: string): Promise<Blob>;
+  /** Zamyka zdekodowany obraz po przetworzeniu (opcjonalne — fałszywe przetwarzacze go nie mają). */
+  zwolnij?(): Promise<void>;
 }
 
 let magazyn: UseStore | undefined;
@@ -78,29 +80,99 @@ export function nowyIdZdjecia(): string {
   return `zdj-${Array.from(losowe, (b) => znaki[b % znaki.length]).join('')}`;
 }
 
-/** Przetwarzacz przeglądarkowy (canvas); w testach zastępowany. */
+/** Zdekodowany obraz: wymiary, rysowanie na płótnie i zwolnienie zasobów. */
+interface Zdekodowany {
+  szerokosc: number;
+  wysokosc: number;
+  rysuj(
+    ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+    w: number,
+    h: number,
+  ): void;
+  zamknij(): void;
+}
+
+/** Dekodowanie raz: `createImageBitmap`, a bez niego (albo przy błędzie) — element `<img>`. */
+async function dekoduj(zrodlo: Blob): Promise<Zdekodowany> {
+  try {
+    const bmp = await createImageBitmap(zrodlo);
+    return {
+      szerokosc: bmp.width,
+      wysokosc: bmp.height,
+      rysuj: (ctx, w, h) => ctx.drawImage(bmp, 0, 0, w, h),
+      zamknij: () => bmp.close(),
+    };
+  } catch {
+    const url = URL.createObjectURL(zrodlo);
+    const img = new Image();
+    img.src = url;
+    try {
+      await img.decode();
+    } catch (e) {
+      URL.revokeObjectURL(url);
+      throw e;
+    }
+    return {
+      szerokosc: img.naturalWidth,
+      wysokosc: img.naturalHeight,
+      rysuj: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+      zamknij: () => URL.revokeObjectURL(url),
+    };
+  }
+}
+
+/** Płótno do zmniejszania: `OffscreenCanvas`, a bez niego zwykłe `<canvas>`. */
+async function zmniejszNaPlotnie(
+  obraz: Zdekodowany,
+  szerokosc: number,
+  wysokosc: number,
+  typ: string,
+): Promise<Blob> {
+  if (typeof OffscreenCanvas !== 'undefined') {
+    const plotno = new OffscreenCanvas(szerokosc, wysokosc);
+    const ctx = plotno.getContext('2d');
+    if (!ctx) throw new Error('Brak kontekstu rysowania');
+    obraz.rysuj(ctx, szerokosc, wysokosc);
+    return plotno.convertToBlob({ type: typ, quality: 0.85 });
+  }
+  const plotno = document.createElement('canvas');
+  plotno.width = szerokosc;
+  plotno.height = wysokosc;
+  const ctx = plotno.getContext('2d');
+  if (!ctx) throw new Error('Brak kontekstu rysowania');
+  obraz.rysuj(ctx, szerokosc, wysokosc);
+  return new Promise((ok, blad) =>
+    plotno.toBlob((b) => (b ? ok(b) : blad(new Error('Nie udało się zapisać obrazu'))), typ, 0.85),
+  );
+}
+
+/**
+ * Przetwarzacz przeglądarkowy (canvas); w testach zastępowany. Obraz jest dekodowany jeden raz
+ * (wymiary, zdjęcie i miniatura korzystają z tego samego dekodowania); `zwolnij` je zamyka.
+ */
 export function przetwarzaczPrzegladarki(): Przetwarzacz {
-  const wczytaj = async (zrodlo: Blob) => createImageBitmap(zrodlo);
+  let zrodloObrazu: Blob | null = null;
+  let obraz: Promise<Zdekodowany> | null = null;
+  const dekodowany = (zrodlo: Blob) => {
+    if (zrodloObrazu !== zrodlo || !obraz) {
+      zrodloObrazu = zrodlo;
+      obraz = dekoduj(zrodlo);
+    }
+    return obraz;
+  };
   return {
     async wymiary(zrodlo) {
-      const bmp = await wczytaj(zrodlo);
-      try {
-        return { szerokosc: bmp.width, wysokosc: bmp.height };
-      } finally {
-        bmp.close();
-      }
+      const o = await dekodowany(zrodlo);
+      return { szerokosc: o.szerokosc, wysokosc: o.wysokosc };
     },
     async zmniejsz(zrodlo, szerokosc, wysokosc, typ) {
-      const bmp = await wczytaj(zrodlo);
-      try {
-        const plotno = new OffscreenCanvas(szerokosc, wysokosc);
-        const ctx = plotno.getContext('2d');
-        if (!ctx) throw new Error('Brak kontekstu rysowania');
-        ctx.drawImage(bmp, 0, 0, szerokosc, wysokosc);
-        return await plotno.convertToBlob({ type: typ, quality: 0.85 });
-      } finally {
-        bmp.close();
-      }
+      return zmniejszNaPlotnie(await dekodowany(zrodlo), szerokosc, wysokosc, typ);
+    },
+    async zwolnij() {
+      const biezacy = obraz;
+      zrodloObrazu = null;
+      obraz = null;
+      if (biezacy) (await biezacy.catch(() => null))?.zamknij();
     },
   };
 }
@@ -141,8 +213,8 @@ export async function dodajZdjecie(
   if (!(TYPY as readonly string[]).includes(plik.type))
     return porazka('Obsługiwane są zdjęcia JPG, PNG i WebP');
   let wpis: WpisZdjecia;
+  const p = opcje.przetwarzacz ?? przetwarzaczPrzegladarki();
   try {
-    const p = opcje.przetwarzacz ?? przetwarzaczPrzegladarki();
     const zrodlo = await p.wymiary(plik);
     if (!liczbaDodatnia(zrodlo.szerokosc) || !liczbaDodatnia(zrodlo.wysokosc))
       return porazka('Nie udało się odczytać zdjęcia');
@@ -165,6 +237,8 @@ export async function dodajZdjecie(
     };
   } catch (e) {
     return porazka(`Nie udało się przetworzyć zdjęcia: ${komunikat(e)}`);
+  } finally {
+    await p.zwolnij?.().catch(() => undefined);
   }
   try {
     await set(wpis.id, wpis, opcje.sklep ?? domyslny());

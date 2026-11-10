@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { harmonogram, type Harmonogram, type StanKroku } from '@/budowa/harmonogram';
 import { operacjeStatusuKroku, operacjeZaplanuj } from '@/budowa/operacje';
 import { przypomnienia, type Przypomnienie } from '@/budowa/przypomnienia';
-import { wczytajProces, type KrokProcesu, type Proces } from '@/budowa/proces';
+import type { KrokProcesu, Proces } from '@/budowa/proces';
 import { dokumentWymagany } from '@/budowa/blokery';
 import type { Operacja, Projekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
@@ -21,9 +21,14 @@ import {
   zapisKroku,
   zKrokiem,
 } from './budowaUi';
-import { dzisiaj, zestawProcedur } from './zestawAplikacji';
+import { dzisiaj } from './dzien';
+import { wczytajProcesBudowy } from './daneBudowy';
+import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
+
+/** Cele dotyku ≥ 44 px na telefonie (E16-05). */
+const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 
 /** Oś czasu (E16-02c) — osobny leniwy kawałek, doczytywany po jej rozwinięciu. */
 const osCzasu = fabryka(
@@ -39,25 +44,26 @@ const notatnik = fabryka(
   (m) => m.PanelNotatnika,
 );
 
-let obietnicaProcesu: Promise<Wynik<Proces, string[]>> | null = null;
-/** Szablon procesu — jedno wczytanie (leniwy `import()` JSON-a, poza JS startowym). */
-function wczytajSzablon() {
-  obietnicaProcesu ??= wczytajProces(() => import('@dane/budowa/proces.json'));
-  return obietnicaProcesu;
-}
-
-function useProces(): Wynik<Proces, string[]> | null {
+function useProces(): { wynik: Wynik<Proces, string[]> | null; ponow: () => void } {
   const [wynik, ustaw] = useState<Wynik<Proces, string[]> | null>(null);
+  const [proba, ustawProbe] = useState(0);
   useEffect(() => {
     let zywy = true;
-    void wczytajSzablon().then((w) => {
+    void wczytajProcesBudowy().then((w) => {
       if (zywy) ustaw(w);
     });
     return () => {
       zywy = false;
     };
-  }, []);
-  return wynik;
+  }, [proba]);
+  return {
+    wynik,
+    // Nieudane wczytanie nie jest pamiętane (`daneBudowy`) — „Spróbuj ponownie” ładuje od nowa.
+    ponow: () => {
+      ustaw(null);
+      ustawProbe((p) => p + 1);
+    },
+  };
 }
 
 const DOKUMENTY_KIEDY: Readonly<Record<string, string>> = {
@@ -73,9 +79,11 @@ const DOKUMENTY_KIEDY: Readonly<Record<string, string>> = {
  * z przyciskiem do przyczyny, „Na dziś” i „Zaplanuj od daty”. Czasy typowe to szacunek.
  * Każda zmiana to jedna operacja (złożone — jeden `batch`, jedno „Cofnij”).
  */
-export function PanelPlanuBudowy({ naWybierzProcedure }: { naWybierzProcedure?: () => void }) {
-  const proces = useProces();
+export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => void }) {
+  const { wynik: proces, ponow } = useProces();
   const idNaglowka = useId();
+  // Jeden dzień dla całego panelu (plan, notatnik) — liczony raz na render.
+  const dzis = dzisiaj();
   return (
     <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="plan-budowy">
       <h2 id={idNaglowka} className="mb-2 font-semibold">
@@ -90,9 +98,12 @@ export function PanelPlanuBudowy({ naWybierzProcedure }: { naWybierzProcedure?: 
               <li key={b}>{b}</li>
             ))}
           </ul>
+          <Przycisk className={`mt-2 ${DOTYK}`} onClick={ponow}>
+            Spróbuj ponownie
+          </Przycisk>
         </div>
       )}
-      {proces?.ok && <TrescPlanu proces={proces.wartosc} naWybierzProcedure={naWybierzProcedure} />}
+      {proces?.ok && <TrescPlanu proces={proces.wartosc} dzis={dzis} naZaznacz={naZaznacz} />}
       {proces?.ok && (
         <section
           aria-labelledby={`${idNaglowka}-notatnik`}
@@ -105,7 +116,7 @@ export function PanelPlanuBudowy({ naWybierzProcedure }: { naWybierzProcedure?: 
           <Leniwie opis="notatnik budowy">
             {(proba) => {
               const Notatnik = notatnik(proba);
-              return <Notatnik proces={proces.wartosc} />;
+              return <Notatnik proces={proces.wartosc} dzis={dzis} />;
             }}
           </Leniwie>
         </section>
@@ -116,14 +127,23 @@ export function PanelPlanuBudowy({ naWybierzProcedure }: { naWybierzProcedure?: 
 
 function TrescPlanu({
   proces,
-  naWybierzProcedure,
+  dzis,
+  naZaznacz,
 }: {
   proces: Proces;
-  naWybierzProcedure: (() => void) | undefined;
+  dzis: string;
+  naZaznacz: ((id: string) => void) | undefined;
 }) {
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
-  const dzis = dzisiaj();
+  const idPanelu = useId();
+  // Procedura jest w panelu domu — zaznaczamy pierwszy dom projektu.
+  const naWybierzProcedure = naZaznacz
+    ? () => {
+        const dom = projekt.objects.find((o) => o.type === 'house');
+        if (dom) naZaznacz(dom.id);
+      }
+    : undefined;
   const zestawy = useMemo(() => {
     const z = zestawProcedur();
     return new Map([[z.id, z]]);
@@ -157,7 +177,7 @@ function TrescPlanu({
     ustawKroki((s) => new Set(s).add(id));
     // Fokus po narysowaniu rozwiniętego kroku (następna klatka).
     requestAnimationFrame(() => {
-      const el = document.getElementById(`krok-${id}`);
+      const el = document.getElementById(`${idPanelu}-krok-${id}`);
       el?.scrollIntoView?.({ block: 'nearest' });
       el?.focus();
     });
@@ -194,14 +214,15 @@ function TrescPlanu({
         <>
           <section aria-label="Oś czasu" className="mb-3" data-testid="sekcja-osi">
             <Przycisk
+              className={DOTYK}
               aria-expanded={osOtwarta}
-              aria-controls="os-czasu-tresc"
+              aria-controls={osOtwarta ? `${idPanelu}-os` : undefined}
               onClick={() => ustawOs((o) => !o)}
             >
               {osOtwarta ? 'Ukryj oś czasu' : 'Pokaż oś czasu'}
             </Przycisk>
             {osOtwarta && (
-              <div id="os-czasu-tresc" className="mt-2">
+              <div id={`${idPanelu}-os`} className="mt-2">
                 <Leniwie opis="oś czasu">
                   {(proba) => {
                     const Os = osCzasu(proba);
@@ -211,7 +232,7 @@ function TrescPlanu({
               </div>
             )}
           </section>
-          <NaDzis h={h} dzis={dzis} nazwy={nazwy} projekt={projekt} naPokaz={pokazKrok} />
+          <NaDzis h={h} dzis={dzis} nazwy={nazwy} naPokaz={pokazKrok} />
           {h.ostrzezenia.length > 0 && (
             <ul className="mb-2 text-xs text-ostrzezenie" data-testid="ostrzezenia-planu">
               {h.ostrzezenia.slice(0, 5).map((o) => (
@@ -226,7 +247,7 @@ function TrescPlanu({
                 const stan = h.etapy.find((x) => x.id === e.id);
                 if (!stan || stan.obowiazujace + stan.pominiete === 0) return null;
                 const otwarty = otwarteEtapy.has(e.id);
-                const idTresci = `etap-${e.id}`;
+                const idTresci = `${idPanelu}-etap-${e.id}`;
                 return (
                   <li
                     key={e.id}
@@ -236,9 +257,9 @@ function TrescPlanu({
                     <button
                       type="button"
                       aria-expanded={otwarty}
-                      aria-controls={idTresci}
+                      aria-controls={otwarty ? idTresci : undefined}
                       onClick={() => przelacz(otwarteEtapy, ustawEtapy, e.id)}
-                      className="flex w-full flex-wrap items-center justify-between gap-2 px-2 py-1.5 text-left text-sm font-medium"
+                      className="flex w-full flex-wrap items-center justify-between gap-2 px-2 py-1.5 text-left text-sm font-medium max-sm:min-h-11"
                     >
                       <span>{e.nazwa}</span>
                       <span className="flex items-center gap-2 text-xs font-normal text-tekst-slaby">
@@ -262,6 +283,7 @@ function TrescPlanu({
                             return s ? (
                               <KrokBudowyWiersz
                                 key={k.id}
+                                idPanelu={idPanelu}
                                 krok={k}
                                 stan={s}
                                 h={h}
@@ -311,6 +333,7 @@ function Planowanie({
     <div className="mb-3 flex flex-wrap items-end gap-2">
       {!maPlan && (
         <Przycisk
+          className={DOTYK}
           wariant="podstawowy"
           onClick={() => wykonaj({ type: 'setConstructionPlan', plan: { processId: proces.id } })}
         >
@@ -326,10 +349,10 @@ function Planowanie({
           type="date"
           value={data}
           onChange={(e) => ustawDate(e.target.value)}
-          className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+          className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11"
         />
       </div>
-      <Przycisk onClick={() => wykonaj(operacjeZaplanuj(proces, projekt, data))}>
+      <Przycisk className={DOTYK} onClick={() => wykonaj(operacjeZaplanuj(proces, projekt, data))}>
         Zaplanuj od daty
       </Przycisk>
     </div>
@@ -354,19 +377,16 @@ function NaDzis({
   h,
   dzis,
   nazwy,
-  projekt,
   naPokaz,
 }: {
   h: Harmonogram;
   dzis: string;
   nazwy: ReadonlyMap<string, string>;
-  projekt: Projekt;
   naPokaz: (id: string) => void;
 }) {
   const przyp = przypomnienia(h, dzis);
   const wTrakcie = h.kroki.filter((k) => k.status === 'doing');
   const nazwa = (id: string) => nazwy.get(id) ?? id;
-  void projekt;
   return (
     <section aria-label="Na dziś" className="mb-3" data-testid="na-dzis">
       <h3 className="text-sm font-semibold">Na dziś</h3>
@@ -383,6 +403,7 @@ function NaDzis({
                 {nazwa(k.id)} — {NAZWA_STATUSU.doing}
               </span>
               <Przycisk
+                className={DOTYK}
                 rozmiar="xs"
                 aria-label={`Pokaż krok: ${nazwa(k.id)}`}
                 onClick={() => naPokaz(k.id)}
@@ -400,6 +421,7 @@ function NaDzis({
                 {nazwa(p.krokId)} — {OPIS_PRZYPOMNIENIA(p)}
               </span>
               <Przycisk
+                className={DOTYK}
                 rozmiar="xs"
                 aria-label={`Pokaż krok: ${nazwa(p.krokId)}`}
                 onClick={() => naPokaz(p.krokId)}
@@ -415,6 +437,7 @@ function NaDzis({
 }
 
 function KrokBudowyWiersz({
+  idPanelu,
   krok,
   stan,
   h,
@@ -428,6 +451,7 @@ function KrokBudowyWiersz({
   naWybierzProcedure,
   wykonaj,
 }: {
+  idPanelu: string;
   krok: KrokProcesu;
   stan: StanKroku;
   h: Harmonogram;
@@ -441,7 +465,7 @@ function KrokBudowyWiersz({
   naWybierzProcedure: (() => void) | undefined;
   wykonaj: (op: Wynik<Operacja, string> | Operacja) => boolean;
 }) {
-  const idTresci = `tresc-krok-${krok.id}`;
+  const idTresci = `${idPanelu}-tresc-krok-${krok.id}`;
   const idStatusu = useId();
   const idWykonawcy = useId();
   const idNotatek = useId();
@@ -456,7 +480,6 @@ function KrokBudowyWiersz({
     });
   const nazwa = (id: string) => nazwy.get(id) ?? id;
   const twarde = stan.blokery.filter((b) => b.waga === 'twarda');
-  void h;
 
   return (
     <li
@@ -466,11 +489,11 @@ function KrokBudowyWiersz({
     >
       <button
         type="button"
-        id={`krok-${krok.id}`}
+        id={`${idPanelu}-krok-${krok.id}`}
         aria-expanded={otwarty}
-        aria-controls={idTresci}
+        aria-controls={otwarty ? idTresci : undefined}
         onClick={naPrzelacz}
-        className="flex w-full flex-wrap items-center justify-between gap-1 px-2 py-1 text-left text-sm"
+        className="flex w-full flex-wrap items-center justify-between gap-1 px-2 py-1 text-left text-sm max-sm:min-h-11"
       >
         <span>{krok.nazwa}</span>
         <span className="flex items-center gap-2 text-xs">
@@ -517,12 +540,12 @@ function KrokBudowyWiersz({
                       {opisBlokera(b, nazwa)}
                     </span>
                     {(b.rodzaj === 'zaleznosc' || b.rodzaj === 'dokument') && (
-                      <Przycisk rozmiar="xs" onClick={() => naPokaz(b.krokId)}>
+                      <Przycisk className={DOTYK} rozmiar="xs" onClick={() => naPokaz(b.krokId)}>
                         {b.rodzaj === 'zaleznosc' ? 'Pokaż krok' : 'Pokaż krok z dokumentem'}
                       </Przycisk>
                     )}
                     {b.rodzaj === 'procedura' && naWybierzProcedure && (
-                      <Przycisk rozmiar="xs" onClick={naWybierzProcedure}>
+                      <Przycisk className={DOTYK} rozmiar="xs" onClick={naWybierzProcedure}>
                         Wybierz procedurę
                       </Przycisk>
                     )}
@@ -543,7 +566,7 @@ function KrokBudowyWiersz({
               <select
                 id={idStatusu}
                 value={stan.status}
-                className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+                className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11"
                 onChange={(e) =>
                   wykonaj(
                     operacjeStatusuKroku(
@@ -570,7 +593,7 @@ function KrokBudowyWiersz({
               <select
                 id={idWykonawcy}
                 value={zapis.contractorId ?? ''}
-                className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+                className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11"
                 onChange={(e) =>
                   zapiszKrok({ contractorId: e.target.value === '' ? undefined : e.target.value })
                 }
@@ -591,17 +614,10 @@ function KrokBudowyWiersz({
               <label htmlFor={idPrzypomnienia} className="text-xs text-tekst-slaby">
                 {`Przypomnij: ${krok.nazwa}`}
               </label>
-              <input
+              <PoleDaty
                 id={idPrzypomnienia}
-                type="date"
-                key={zapis.remindOn ?? ''}
-                defaultValue={zapis.remindOn ?? ''}
-                className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
-                onChange={(e) => {
-                  if (e.target.value !== (zapis.remindOn ?? '')) {
-                    zapiszKrok({ remindOn: e.target.value === '' ? undefined : e.target.value });
-                  }
-                }}
+                wartosc={zapis.remindOn ?? ''}
+                naZatwierdz={(d) => zapiszKrok({ remindOn: d === '' ? undefined : d })}
               />
             </div>
           </div>
@@ -617,7 +633,7 @@ function KrokBudowyWiersz({
               // Klucz z zapisem: cofnięcie odświeża pole bez lokalnego stanu.
               key={zapis.notes ?? ''}
               defaultValue={zapis.notes ?? ''}
-              className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+              className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11"
               onBlur={(e) => {
                 const tekst = e.target.value.trim();
                 if (tekst !== (zapis.notes ?? ''))
@@ -689,6 +705,7 @@ function Wykonawcy({
               {w.contact ? <span className="text-xs text-tekst-slaby"> — {w.contact}</span> : null}
             </span>
             <Przycisk
+              className={DOTYK}
               rozmiar="xs"
               aria-label={`Usuń wykonawcę ${w.name}`}
               onClick={() => wykonaj({ type: 'removeContractor', contractorId: w.id })}
@@ -709,7 +726,7 @@ function Wykonawcy({
             maxLength={120}
             value={nazwa}
             onChange={(e) => ustawNazwe(e.target.value)}
-            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -722,10 +739,11 @@ function Wykonawcy({
             maxLength={200}
             value={kontakt}
             onChange={(e) => ustawKontakt(e.target.value)}
-            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11"
           />
         </div>
         <Przycisk
+          className={DOTYK}
           disabled={nazwa.trim() === ''}
           onClick={() => {
             const ok = wykonaj({
@@ -750,5 +768,39 @@ function Wykonawcy({
         osobowe.
       </p>
     </section>
+  );
+}
+
+/**
+ * Pole daty z zatwierdzeniem na blur / Enter (E16-05): wpisywanie daty z klawiatury w polu
+ * `type=date` daje po drodze kilka poprawnych dat (rok 0002 → 0020 → 2026), więc zapis dopiero na
+ * koniec edycji — jedna operacja. Zmiana wartości z zewnątrz (cofnij) odświeża pole.
+ */
+function PoleDaty({
+  id,
+  wartosc,
+  naZatwierdz,
+}: {
+  id: string;
+  wartosc: string;
+  naZatwierdz: (data: string) => void;
+}) {
+  const [stan, ustaw] = useState({ tekst: wartosc, zrodlo: wartosc });
+  if (stan.zrodlo !== wartosc) ustaw({ tekst: wartosc, zrodlo: wartosc });
+  const zatwierdz = () => {
+    if (stan.tekst !== wartosc) naZatwierdz(stan.tekst);
+  };
+  return (
+    <input
+      id={id}
+      type="date"
+      value={stan.tekst}
+      className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11"
+      onChange={(e) => ustaw({ ...stan, tekst: e.target.value })}
+      onBlur={zatwierdz}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') zatwierdz();
+      }}
+    />
   );
 }

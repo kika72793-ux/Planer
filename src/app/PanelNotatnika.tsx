@@ -1,9 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { Proces } from '@/budowa/proces';
+import { MAKS_ZDJEC_WPISU } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 import { opisBledu } from './bledy';
-import { dzisiaj } from './dzien';
 import { useMagazyn, useProjekt } from './kontekst';
+import { Potwierdzenie } from './Potwierdzenie';
 import {
   biezacyEtap,
   filtrujWpisy,
@@ -25,6 +26,19 @@ const zdjecia = () => (modulZdjec ??= import('./zdjeciaBudowy'));
 const POLE =
   'min-h-11 min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1';
 const PRZYCISK = 'min-h-11 min-w-11';
+/** Ile wpisów pokazujemy naraz — „Pokaż starsze” dokłada kolejne. */
+const STRONA = 20;
+
+const mb = (b: number) => `${(b / 1_048_576).toFixed(1).replace('.', ',')} MB`;
+
+/** Zajętość magazynu przeglądarki jako tekst albo null, gdy przeglądarka jej nie podaje. */
+async function odczytajZajetosc(): Promise<string | null> {
+  const m = await zdjecia();
+  const z = await m.zajetosc();
+  return z.ok && z.wartosc
+    ? `Zajęte w tej przeglądarce: ${mb(z.wartosc.uzyteBajty)} z ${mb(z.wartosc.limitBajtow)}.`
+    : null;
+}
 
 /** Miniatura zdjęcia z magazynu; brak na tym urządzeniu → zastępczy podpis. */
 function Miniatura({ id, naPodglad }: { id: string; naPodglad: (id: string) => void }) {
@@ -85,17 +99,38 @@ function Miniatura({ id, naPodglad }: { id: string; naPodglad: (id: string) => v
   );
 }
 
-/** Podgląd zdjęcia w pełnym rozmiarze (okno modalne; Esc i „Zamknij”). */
+/**
+ * Podgląd zdjęcia w pełnym rozmiarze (okno modalne): Esc, „Zamknij” i kliknięcie tła zamykają, Tab
+ * zostaje w oknie, a po zamknięciu fokus wraca na element, który je otworzył (miniaturę). Zdjęcia,
+ * którego nie ma w magazynie tego urządzenia, nie pokazuje — zamiast tego zastępczy podpis.
+ */
 function Podglad({ id, naZamknij }: { id: string; naZamknij: () => void }) {
-  const [url, ustawUrl] = useState<string | null>(null);
+  const [stan, ustawStan] = useState<{ url: string | null; brak: boolean }>({
+    url: null,
+    brak: false,
+  });
+  const okno = useRef<HTMLDivElement>(null);
+  const zamknij = useRef<HTMLButtonElement>(null);
+  // Element, który otworzył okno — po zamknięciu wraca na niego fokus.
+  const [otwierajacy] = useState(() => document.activeElement);
+  useEffect(() => {
+    zamknij.current?.focus();
+    return () => {
+      if (otwierajacy instanceof HTMLElement && otwierajacy.isConnected) otwierajacy.focus();
+    };
+  }, [otwierajacy]);
   useEffect(() => {
     let zywy = true;
     let adres: string | null = null;
     void zdjecia().then(async (m) => {
       const w = await m.wczytajZdjecie(id);
-      if (!zywy || !w.ok || !w.wartosc) return;
+      if (!zywy) return;
+      if (!w.ok || !w.wartosc) {
+        ustawStan({ url: null, brak: true });
+        return;
+      }
       adres = URL.createObjectURL(w.wartosc.obraz);
-      ustawUrl(adres);
+      ustawStan({ url: adres, brak: false });
     });
     return () => {
       zywy = false;
@@ -104,20 +139,37 @@ function Podglad({ id, naZamknij }: { id: string; naZamknij: () => void }) {
   }, [id]);
   return (
     <div
+      ref={okno}
       role="dialog"
       aria-modal="true"
       aria-label="Podgląd zdjęcia"
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/70 p-3"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) naZamknij();
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') naZamknij();
+        else if (e.key === 'Tab') {
+          // Jedyny element do fokusu to „Zamknij” — Tab i Shift+Tab zostają na nim.
+          e.preventDefault();
+          zamknij.current?.focus();
+        }
       }}
     >
-      {url ? (
-        <img src={url} alt="Zdjęcie z budowy" className="max-h-[80vh] max-w-full rounded-karta" />
-      ) : (
-        <p className="text-white">Wczytywanie zdjęcia…</p>
+      {stan.url && (
+        <img
+          src={stan.url}
+          alt="Zdjęcie z budowy"
+          className="max-h-[80vh] max-w-full rounded-karta"
+        />
       )}
-      <Przycisk className={PRZYCISK} autoFocus onClick={naZamknij}>
+      {stan.brak && (
+        <p data-testid="podglad-brak" className="rounded-karta bg-powierzchnia p-4 text-tekst">
+          Zdjęcie jest na innym urządzeniu
+        </p>
+      )}
+      {!stan.url && !stan.brak && <p className="text-white">Wczytywanie zdjęcia…</p>}
+      <Przycisk ref={zamknij} className={PRZYCISK} onClick={naZamknij}>
         Zamknij
       </Przycisk>
     </div>
@@ -138,20 +190,32 @@ interface Formularz {
  * Zdjęcia leżą w IndexedDB przeglądarki, w pliku projektu jest tylko ich id. Dodanie, zmiana i usunięcie
  * wpisu to po jednej operacji (`setJournalEntry` / `removeJournalEntry`) — działa offline.
  */
-export function PanelNotatnika({ proces }: { proces: Proces }) {
+export function PanelNotatnika({ proces, dzis }: { proces: Proces; dzis: string }) {
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
   const budowa = projekt.construction;
-  const dzis = dzisiaj();
   const idForm = useId();
   const [blad, ustawBlad] = useState<string | null>(null);
   const [filtr, ustawFiltr] = useState<FiltrNotatnika>(PUSTY_FILTR);
   const [edytowany, ustawEdytowany] = useState<string | null>(null);
   const [podglad, ustawPodglad] = useState<string | null>(null);
   const [wysyla, ustawWysyla] = useState(false);
+  const [strona, ustawStrone] = useState({ ile: STRONA, klucz: '' });
+  const [zajetosc, ustawZajetosc] = useState<string | null>(null);
+  const [sprzatanie, ustawSprzatanie] = useState<'zapytanie' | null>(null);
+  const [wynikSprzatania, ustawWynikSprzatania] = useState<string | null>(null);
   const aparat = useRef<HTMLInputElement>(null);
   const plik = useRef<HTMLInputElement>(null);
   const etapDomyslny = useMemo(() => biezacyEtap(proces, projekt, dzis), [proces, projekt, dzis]);
+  useEffect(() => {
+    let zywy = true;
+    void odczytajZajetosc().then((t) => {
+      if (zywy) ustawZajetosc(t);
+    });
+    return () => {
+      zywy = false;
+    };
+  }, []);
   const [form, ustawForm] = useState<Formularz>(() => ({
     data: dzis,
     etap: etapDomyslny,
@@ -171,7 +235,11 @@ export function PanelNotatnika({ proces }: { proces: Proces }) {
       </p>
     );
   }
-  const wpisy = filtrujWpisy(budowa.journal, filtr);
+  const wszystkieWpisy = filtrujWpisy(budowa.journal, filtr);
+  // Lista pokazuje po `STRONA` wpisów; zmiana filtra wraca do pierwszej strony.
+  const kluczFiltra = JSON.stringify(filtr);
+  const ile = strona.klucz === kluczFiltra ? strona.ile : STRONA;
+  const wpisy = wszystkieWpisy.slice(0, ile);
 
   const wyslij = (op: Parameters<ReturnType<typeof magazyn.getState>['sprobuj']>[0]): boolean => {
     const w = magazyn.getState().sprobuj(op);
@@ -216,23 +284,48 @@ export function PanelNotatnika({ proces }: { proces: Proces }) {
     ustawBlad(null);
   };
   const dodajPliki = async (e: ChangeEvent<HTMLInputElement>) => {
-    const pliki = [...(e.target.files ?? [])];
+    const wybrane = [...(e.target.files ?? [])];
     e.target.value = '';
-    if (pliki.length === 0) return;
+    if (wybrane.length === 0) return;
+    // Wpis ma najwyżej `MAKS_ZDJEC_WPISU` zdjęć: nadmiar nie jest zapisywany w magazynie.
+    const miejsce = Math.max(0, MAKS_ZDJEC_WPISU - form.zdjecia.length);
+    const pliki = wybrane.slice(0, miejsce);
+    const pominiete = wybrane.length - pliki.length;
+    const komunikatLimitu =
+      pominiete > 0
+        ? `Wpis może mieć najwyżej ${MAKS_ZDJEC_WPISU} zdjęć — pominięto ${pominiete}.`
+        : null;
+    if (pliki.length === 0) {
+      ustawBlad(komunikatLimitu);
+      return;
+    }
     ustawWysyla(true);
     const m = await zdjecia();
     void m.zadajTrwalosc();
     const nowe: string[] = [];
+    let bladZdjecia: string | null = null;
     for (const p of pliki) {
       const w = await m.dodajZdjecie(p);
       if (w.ok) nowe.push(w.wartosc.id);
-      else ustawBlad(w.blad);
+      else bladZdjecia = w.blad;
     }
     ustawWysyla(false);
-    if (nowe.length > 0) {
-      ustawBlad(null);
-      ustawForm((f) => ({ ...f, zdjecia: [...f.zdjecia, ...nowe].slice(0, 12) }));
-    }
+    ustawBlad(bladZdjecia ?? komunikatLimitu);
+    if (nowe.length > 0) ustawForm((f) => ({ ...f, zdjecia: [...f.zdjecia, ...nowe] }));
+  };
+  const sprzatnij = async () => {
+    ustawSprzatanie(null);
+    const m = await zdjecia();
+    const w = await m.sprzatnijZdjecia({
+      projekt: magazyn.getState().historia.projekt,
+      historia: magazyn.getState().historia,
+    });
+    ustawWynikSprzatania(
+      w.ok
+        ? `Usunięto ${w.wartosc.usuniete} zdjęć, zachowano ${w.wartosc.zachowane} (używane przez projekt, migawki albo cofnij).`
+        : w.blad,
+    );
+    ustawZajetosc(await odczytajZajetosc());
   };
 
   return (
@@ -513,6 +606,43 @@ export function PanelNotatnika({ proces }: { proces: Proces }) {
           </li>
         ))}
       </ul>
+      {wszystkieWpisy.length > wpisy.length && (
+        <Przycisk
+          className={`mt-2 ${PRZYCISK}`}
+          onClick={() => ustawStrone({ ile: ile + STRONA, klucz: kluczFiltra })}
+        >
+          Pokaż starsze ({wszystkieWpisy.length - wpisy.length})
+        </Przycisk>
+      )}
+
+      <section
+        aria-label="Zdjęcia w tej przeglądarce"
+        className="mt-4 border-t border-obramowanie pt-3 text-sm"
+        data-testid="sprzatanie-zdjec"
+      >
+        <h4 className="font-semibold">Zdjęcia w tej przeglądarce</h4>
+        <p className="text-xs text-tekst-slaby" data-testid="zajetosc-zdjec">
+          {zajetosc ?? 'Zajętość magazynu nie jest dostępna.'}
+        </p>
+        <Przycisk className={`mt-1 ${PRZYCISK}`} onClick={() => ustawSprzatanie('zapytanie')}>
+          Sprzątanie zdjęć
+        </Przycisk>
+        {wynikSprzatania && (
+          <p role="status" className="mt-1 text-xs" data-testid="wynik-sprzatania">
+            {wynikSprzatania}
+          </p>
+        )}
+      </section>
+      {sprzatanie && (
+        <Potwierdzenie
+          tytul="Sprzątanie zdjęć"
+          opis="Usunie z tej przeglądarki zdjęcia, których nie używa bieżący projekt, żadna migawka ani krok cofnij/ponów. Zdjęć z ostatniej godziny nie rusza. Tego nie da się cofnąć."
+          pozycje={[]}
+          zatwierdz="Usuń nieużywane zdjęcia"
+          naAnuluj={() => ustawSprzatanie(null)}
+          naZgode={() => void sprzatnij()}
+        />
+      )}
       {podglad && <Podglad id={podglad} naZamknij={() => ustawPodglad(null)} />}
     </>
   );

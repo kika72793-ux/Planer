@@ -110,6 +110,13 @@ koszt GPU w chmurze na użytkownika, bez offline; decyzja właściciela.
   _Gotowe, gdy:_ edycja offline na telefonie i komputerze → scalenie bez utraty zmian.
 - **E10-05 RODO i bezpieczeństwo** — eksport i usunięcie konta, polityka prywatności z danymi
   dostawcy, kopie zapasowe. _Gotowe, gdy:_ „usuń konto” usuwa dane w 30 dni; recenzja bezpieczeństwa.
+- **E10-06 Plik bez danych osobowych w historii** (z recenzji etapu 16, W2) — opcja „Zapisz plik
+  do udostępnienia”: historia operacji bez kontaktów wykonawców i tekstów usuniętych wpisów
+  notatnika (anonimizacja `setContractor.contact`, `setJournalEntry`), eksport zdjęć (ZIP) razem
+  z synchronizacją. _Gotowe, gdy:_ po usunięciu wykonawcy plik „do udostępnienia” nie zawiera jego
+  kontaktu w żadnym polu (test na wzorcu); cofnij/ponów w bieżącej sesji działa jak dotąd.
+- **E10-07 Pamięć siatek budowy na telefonie** (recenzja etapu 16, drobne 4) — pojemność pamięci
+  podręcznej siatek „na dzień” zależna od poziomu jakości; pomiar na urządzeniu.
 
 ## Etap 11 — Działka z geoportalu (agent: `inzynier-gis`)
 

@@ -1,11 +1,13 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { dataZNumeru, numerDnia } from '@/budowa/daty';
 import { harmonogram } from '@/budowa/harmonogram';
-import { schematModelu3d, type Model3d } from '@/budowa/model3d';
+import type { Model3d } from '@/budowa/model3d';
 import { widokBudowyNaDzien, type TrybBudowy, type WidokBudowy } from '@/budowa/model3dWCzasie';
-import { wczytajProces, type Proces } from '@/budowa/proces';
+import type { Proces } from '@/budowa/proces';
 import type { Projekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
+import { sukces, type Wynik } from '@/wspolne/wynik';
+import { wczytajModelBudowy, wczytajProcesBudowy } from './daneBudowy';
 import { dzisiaj } from './dzien';
 import type { ParametryFundamentu } from './Widok3D';
 
@@ -16,22 +18,20 @@ import type { ParametryFundamentu } from './Widok3D';
  * leniwie, tylko gdy projekt ma plan budowy (proces i model 3D z `dane/budowa`).
  */
 
+/** Cele dotyku ≥ 44 px na telefonie (E16-05). */
+const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
+
 interface Dane {
   proces: Proces;
   model: Model3d;
 }
 
-let obietnica: Promise<Dane | null> | null = null;
-/** Proces i model 3D — jedno wczytanie (leniwe `import()` JSON-ów, poza JS startowym). */
-function wczytajDane(): Promise<Dane | null> {
-  obietnica ??= (async () => {
-    const [proces, model] = await Promise.all([
-      wczytajProces(() => import('@dane/budowa/proces.json')),
-      import('@dane/budowa/model-3d.json').then((m) => schematModelu3d.safeParse(m.default)),
-    ]);
-    return proces.ok && model.success ? { proces: proces.wartosc, model: model.data } : null;
-  })();
-  return obietnica;
+/** Proces i model 3D (`daneBudowy`): model sprawdzony względem procesu; błąd → komunikat i ponowienie. */
+async function wczytajDane(): Promise<Wynik<Dane, string[]>> {
+  const proces = await wczytajProcesBudowy();
+  if (!proces.ok) return proces;
+  const model = await wczytajModelBudowy(proces.wartosc);
+  return model.ok ? sukces({ proces: proces.wartosc, model: model.wartosc }) : model;
 }
 
 const FORMAT = new Intl.DateTimeFormat('pl-PL', {
@@ -71,7 +71,10 @@ export function SuwakBudowy({
   /** Widok budowy dla sceny (null — pełny dom) i parametry fundamentu z modelu. */
   naWidok: (v: { widok: WidokBudowy; fundament: ParametryFundamentu } | null) => void;
 }) {
-  const [dane, ustawDane] = useState<Dane | null>(null);
+  const [dane, ustawDane] = useState<Wynik<Dane, string[]> | null>(null);
+  const [proba, ustawProbe] = useState(0);
+  // Jedyny odczyt „dziś” suwaka (przekazywany w dół).
+  const dzis = dzisiaj();
   useEffect(() => {
     let zywy = true;
     void wczytajDane().then((d) => {
@@ -80,23 +83,43 @@ export function SuwakBudowy({
     return () => {
       zywy = false;
     };
-  }, []);
+  }, [proba]);
   if (!dane) return null;
-  return <Suwak dane={dane} projekt={projekt} naWidok={naWidok} />;
+  if (!dane.ok) {
+    return (
+      <div
+        role="alert"
+        className="flex shrink-0 flex-wrap items-center gap-2 border-t border-obramowanie bg-powierzchnia p-2 text-sm text-blad"
+      >
+        <span>Nie udało się wczytać danych budowy na dzień.</span>
+        <Przycisk
+          className={DOTYK}
+          onClick={() => {
+            ustawDane(null);
+            ustawProbe((p) => p + 1);
+          }}
+        >
+          Spróbuj ponownie
+        </Przycisk>
+      </div>
+    );
+  }
+  return <Suwak dane={dane.wartosc} dzis={dzis} projekt={projekt} naWidok={naWidok} />;
 }
 
 function Suwak({
   dane,
+  dzis,
   projekt,
   naWidok,
 }: {
   dane: Dane;
+  dzis: string;
   projekt: Projekt;
   naWidok: (v: { widok: WidokBudowy; fundament: ParametryFundamentu } | null) => void;
 }) {
   const { proces, model } = dane;
   const idSuwaka = useId();
-  const dzis = dzisiaj();
   const [tryb, ustawTryb] = useState<TrybBudowy>('plan');
 
   // Zakres dni: plany i fakty wszystkich kroków (jak oś czasu).
@@ -176,10 +199,11 @@ function Suwak({
         data-do={dataZNumeru(zakres.doDnia)}
         aria-valuetext={tekst}
         onChange={(e) => ustawWybrany(Number(e.target.value))}
-        className="w-full"
+        className="w-full max-sm:min-h-11"
       />
       <div className="flex flex-wrap items-center gap-1">
         <Przycisk
+          className={DOTYK}
           rozmiar="xs"
           disabled={poprzedni === undefined && dzien === zakres.od}
           onClick={() => ustawWybrany(poprzedni ?? zakres.od)}
@@ -187,6 +211,7 @@ function Suwak({
           Poprzedni etap
         </Przycisk>
         <Przycisk
+          className={DOTYK}
           rozmiar="xs"
           disabled={nastepny === undefined && dzien === zakres.doDnia}
           onClick={() => ustawWybrany(nastepny ?? zakres.doDnia)}
@@ -195,7 +220,13 @@ function Suwak({
         </Przycisk>
         <span role="group" aria-label="Źródło dat" className="ml-auto flex gap-1">
           {(['plan', 'faktyczny'] as const).map((t) => (
-            <Przycisk key={t} rozmiar="xs" aria-pressed={tryb === t} onClick={() => ustawTryb(t)}>
+            <Przycisk
+              className={DOTYK}
+              key={t}
+              rozmiar="xs"
+              aria-pressed={tryb === t}
+              onClick={() => ustawTryb(t)}
+            >
               {t === 'plan' ? 'Plan' : 'Faktycznie'}
             </Przycisk>
           ))}

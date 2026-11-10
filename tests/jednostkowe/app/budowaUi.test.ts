@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   etapyKrokow,
   IKONA_STATUSU,
+  losowyId,
   nazwyKrokow,
   NAZWA_STATUSU,
   noweIdWykonawcy,
@@ -56,10 +57,11 @@ describe('panel planu budowy — logika (E16-02b)', () => {
       status: 'todo',
       remindOn: '2026-12-01',
     });
-    expect(noweIdWykonawcy({ contractors: [] })).toBe('wykonawca-1');
-    expect(noweIdWykonawcy({ contractors: [{ id: 'wykonawca-1', name: 'A' }] })).toBe(
-      'wykonawca-2',
-    );
+    // Id wykonawcy jest losowe i nie wraca po usunięciu (cofnij/ponów go nie zderza).
+    const a = noweIdWykonawcy({ contractors: [] });
+    expect(a).toMatch(/^wykonawca-[a-z0-9]{8}$/);
+    expect(noweIdWykonawcy({ contractors: [] })).not.toBe(a);
+    expect(losowyId('x', new Set())).toMatch(/^x-[a-z0-9]{8}$/);
     expect(opisZakresu(null, null)).toBe('—');
     expect(opisZakresu('2026-01-01', undefined)).toBe('2026-01-01 — …');
   });
