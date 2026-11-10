@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · E16-01b ✅ · E16-01d ✅ · E16-01e ✅ · E16-02a ✅ · E16-02b ✅ · E16-03a ✅ · E16-03b ✅ · E16-04a ✅ · E16-02c ✅ · E16-03c ✅ · ⬜ reszta wg PLAN-V2                                                     |
+| 16 Plan budowy A–Z             | 🔵 E16-00 ✅ · E16-01a ✅ · E16-01c ✅ · E16-01b ✅ · E16-01d ✅ · E16-01e ✅ · E16-02a ✅ · E16-02b ✅ · E16-03a ✅ · E16-03b ✅ · E16-04a ✅ · E16-02c ✅ · E16-03c ✅ · E16-04b ✅ · ⬜ reszta wg PLAN-V2                                        |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
@@ -2412,3 +2412,14 @@ Zrobione: E15-01a–f, E15-02a–e, E15-03a–b, E15-06, E15-04 (akceptacja + re
 - `zaznaczanie-3d.spec` „przeciągnięcie orbity”: limit czasu testu 30 → 60 s (~22 s pracy na renderze
   programowym, przekroczenie pod obciążeniem pełnego przebiegu; zmierzone na HEAD i na zmianie — bez
   różnicy); asercje bez zmian. weryfikuj 3024, e2e 782 zaliczone / 44 pominięte. `index` 321,4 kB.
+
+## 2026-11-10 — E16-04b Panel „Notatnik budowy”
+
+- `PanelNotatnika.tsx` (leniwy z `PanelPlanuBudowy`): wpisy (data, etap, krok, rodzaj, tekst), dodaj/edytuj/
+  usuń = jedna operacja `setJournalEntry`/`removeJournalEntry` (cofnij/ponów), filtr etap/rodzaj/zakres dat,
+  domyślnie dziś + bieżący etap. Zdjęcia z aparatu/pliku przez `zdjeciaBudowy.ts`, miniatury, podgląd (Esc),
+  zastępnik „Zdjęcie jest na innym urządzeniu”; w pliku tylko id zdjęć. Stałe zastrzeżenie o dzienniku
+  budowy kierownika; ostrzeżenie RODO przy „Zapisz plik” (`eksportRodo.ts`) gdy są kontakty lub zdjęcia.
+- E2e `notatnik-budowy.spec.ts` (7 × 2). weryfikuj 3024; pełne e2e 795 zaliczonych / 44 pominięte;
+  `wydajnosc:784` (dławienie CPU ×6) przeszedł przy ponowieniu — znany, zależny od obciążenia; obserwujemy.
+  `index` 321,8 kB.

@@ -88,6 +88,7 @@ import type { Komunikat } from './plikProjektu';
 import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
 import { BUDOWA_WLACZONA } from './budowaFlaga';
+import { ostrzezenieEksportu } from './eksportRodo';
 
 function pobierzPlik(projekt: Projekt) {
   const url = URL.createObjectURL(new Blob([serializuj(projekt)], { type: 'application/json' }));
@@ -628,7 +629,15 @@ export function App({
         <PrzyciskPaska ikona="folder-open" onClick={() => wyborPliku.current?.click()}>
           Otwórz plik
         </PrzyciskPaska>
-        <PrzyciskPaska ikona="save" onClick={() => pobierzPlik(projekt)}>
+        <PrzyciskPaska
+          ikona="save"
+          onClick={() => {
+            pobierzPlik(projekt);
+            // Kontakty wykonawców są w pliku (dane osobowe) — przypominamy o RODO przy zapisie.
+            const rodo = ostrzezenieEksportu(projekt);
+            if (rodo) ustawKomunikat({ rodzaj: 'info', tresc: rodo });
+          }}
+        >
           Zapisz plik
         </PrzyciskPaska>
         <PrzyciskPaska

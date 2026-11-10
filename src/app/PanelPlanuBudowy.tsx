@@ -32,6 +32,13 @@ const osCzasu = fabryka(
   (m) => m.OsCzasu,
 );
 
+/** Notatnik budowy (E16-04b) — osobny leniwy kawałek (zdjęcia, IndexedDB), doczytywany z panelem planu. */
+const notatnik = fabryka(
+  'PanelNotatnika',
+  () => import('./PanelNotatnika'),
+  (m) => m.PanelNotatnika,
+);
+
 let obietnicaProcesu: Promise<Wynik<Proces, string[]>> | null = null;
 /** Szablon procesu — jedno wczytanie (leniwy `import()` JSON-a, poza JS startowym). */
 function wczytajSzablon() {
@@ -86,6 +93,23 @@ export function PanelPlanuBudowy({ naWybierzProcedure }: { naWybierzProcedure?: 
         </div>
       )}
       {proces?.ok && <TrescPlanu proces={proces.wartosc} naWybierzProcedure={naWybierzProcedure} />}
+      {proces?.ok && (
+        <section
+          aria-labelledby={`${idNaglowka}-notatnik`}
+          className="mt-4 border-t border-obramowanie pt-3"
+          data-testid="notatnik-budowy"
+        >
+          <h3 id={`${idNaglowka}-notatnik`} className="mb-1 text-sm font-semibold">
+            Notatnik budowy
+          </h3>
+          <Leniwie opis="notatnik budowy">
+            {(proba) => {
+              const Notatnik = notatnik(proba);
+              return <Notatnik proces={proces.wartosc} />;
+            }}
+          </Leniwie>
+        </section>
+      )}
     </section>
   );
 }
