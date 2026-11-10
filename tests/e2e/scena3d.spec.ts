@@ -152,6 +152,8 @@ test('budżet: JS startowy w 2D ≤ 520 kB, kawałek sceny dopiero po wyborze 3D
   const start = await zasoby();
   expect(start.length).toBeGreaterThan(0);
   expect(start.filter((z) => /Scena3D/.test(z.nazwa))).toEqual([]);
+  // Kosztorys i ceny (ADR-042) wchodzą tylko leniwie (statyczny graf: architektura/start.test.ts).
+  expect(start.filter((z) => /koszt|cennik|ceny/i.test(z.nazwa))).toEqual([]);
   const suma = start.reduce((s, z) => s + z.rozmiar, 0);
   expect(suma, `JS startowy: ${suma} B`).toBeLessThanOrEqual(520_000);
 

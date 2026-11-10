@@ -24,7 +24,6 @@ import type { KluczSchodow } from '@/widok2d/schody2d';
 import type { KluczPokoju } from '@/widok2d/pomieszczenia2d';
 import { kondygnacjaDomu, naAktywnejKondygnacji } from '@/widok2d/kondygnacje2d';
 import { PrzelacznikKondygnacji } from '@/widok2d/PrzelacznikKondygnacji';
-import { Widok3D, przedladujScene3D } from './Widok3D';
 import { Ikona, type NazwaIkony } from '@/ui/Ikona';
 import { SZEROKOSC_CHWYTU } from '@/ui/rozdzielacz';
 import {
@@ -123,6 +122,11 @@ function PrzyciskPaska({
     </Przycisk>
   );
 }
+
+// E17-00: cały widok 3D (ładowanie sceny, granica błędu, suwak budowy) doczytuje się dopiero przy
+// pierwszym wyborze 3D albo najechaniu na przycisk widoku (budżet JS startowego).
+const Widok3D = lazy(() => import('./Widok3D').then((m) => ({ default: m.Widok3D })));
+const przedladujScene3D = () => void import('./Widok3D').then((m) => m.przedladujScene3D());
 
 // E8-02: panel podkładów jest leniwy (poza pakietem startowym).
 const PanelPodkladu = lazy(() => import('./PanelPodkladu'));
@@ -821,14 +825,16 @@ export function App({
             className="relative min-h-[40vh] flex-1 lg:min-h-0"
           >
             <div className="absolute inset-0">
-              <Widok3D
-                projekt={projekt}
-                kluczDopasowania={numerWczytania}
-                widoczny={widokEfektywny !== '2d'}
-                zaznaczone={rysowanie ? [] : zaznaczone.map((o) => o.id)}
-                naZaznacz={rysowanie ? undefined : zaznacz3d}
-                podklady={podkladyLokalne.podklady}
-              />
+              <Suspense fallback={null}>
+                <Widok3D
+                  projekt={projekt}
+                  kluczDopasowania={numerWczytania}
+                  widoczny={widokEfektywny !== '2d'}
+                  zaznaczone={rysowanie ? [] : zaznaczone.map((o) => o.id)}
+                  naZaznacz={rysowanie ? undefined : zaznacz3d}
+                  podklady={podkladyLokalne.podklady}
+                />
+              </Suspense>
             </div>
           </div>
         )}

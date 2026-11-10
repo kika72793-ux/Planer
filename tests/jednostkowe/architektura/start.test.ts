@@ -1,0 +1,86 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Kawałek startowy (E17-00, ADR-021/ADR-042): z `src/app/main.tsx` przez importy STATYCZNE nie wolno
+ * dojść do kosztorysu (`src/koszty/*`) ani do danych cen (`@dane/ceny/*`) — wchodzą tylko leniwie
+ * (dynamiczny `import()` w panelu). To samo dotyczy katalogu mebli i procesu budowy.
+ */
+const KORZEN = fileURLToPath(new URL('../../../', import.meta.url));
+const SRC = join(KORZEN, 'src');
+
+const ROZSZERZENIA = ['.ts', '.tsx', '.json', '/index.ts', '/index.tsx'];
+
+function rozwiaz(zrodlo: string, od: string): string | null {
+  let baza: string;
+  if (zrodlo.startsWith('@/')) baza = join(SRC, zrodlo.slice(2));
+  else if (zrodlo.startsWith('@dane/')) baza = join(KORZEN, 'dane', zrodlo.slice(6));
+  else if (zrodlo.startsWith('@reguly-dane/')) baza = join(KORZEN, 'reguly', zrodlo.slice(13));
+  else if (zrodlo.startsWith('.')) baza = resolve(dirname(od), zrodlo);
+  else return null;
+  for (const r of ['', ...ROZSZERZENIA]) {
+    const kandydat = baza + r;
+    if (existsSync(kandydat) && /\.(tsx?|json)$/.test(kandydat)) return kandydat;
+  }
+  return null;
+}
+
+/** Importy statyczne pliku (bez `import type` i bez dynamicznych `import('…')`). */
+function statyczne(plik: string): string[] {
+  if (!/\.tsx?$/.test(plik)) return [];
+  const tekst = readFileSync(plik, 'utf8');
+  const wynik: string[] = [];
+  for (const m of tekst.matchAll(
+    /(?:^|[\s;])(import|export)(\s+type)?\s[^'"`;]*?from\s*['"]([^'"]+)['"]/g,
+  )) {
+    if (!m[2]) wynik.push(m[3] ?? '');
+  }
+  for (const m of tekst.matchAll(/(?:^|[\s;])import\s*['"]([^'"]+)['"]/g)) wynik.push(m[1] ?? '');
+  return wynik;
+}
+
+/** Wszystkie pliki osiągalne z `wejscie` przez importy statyczne. */
+function osiagalne(wejscie: string): Set<string> {
+  const widziane = new Set<string>();
+  const stos = [wejscie];
+  while (stos.length > 0) {
+    const plik = stos.pop() as string;
+    if (widziane.has(plik)) continue;
+    widziane.add(plik);
+    for (const z of statyczne(plik)) {
+      const cel = rozwiaz(z, plik);
+      if (cel) stos.push(cel);
+    }
+  }
+  return widziane;
+}
+
+const start = [...osiagalne(join(SRC, 'app/main.tsx'))].map((p) => relative(KORZEN, p));
+
+describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
+  it('graf startowy jest niepusty i zawiera rzut 2D (kontrola skanera)', () => {
+    expect(start.length).toBeGreaterThan(30);
+    expect(start).toContain('src/widok2d/Rzut.tsx');
+  });
+
+  it('nie sięga do kosztorysu (src/koszty) ani do danych cen (dane/ceny)', () => {
+    expect(start.filter((p) => /^src\/koszty\//.test(p) || /^dane\/ceny\//.test(p))).toEqual([]);
+  });
+
+  it('nie sięga do katalogu mebli, procesu budowy ani poradników (dane leniwe)', () => {
+    expect(
+      start.filter((p) => /^dane\/(meble|budowa|poradniki)\//.test(p) || /^src\/budowa\//.test(p)),
+    ).toEqual([]);
+  });
+
+  it('skaner wykrywa zakazany import (próbka)', () => {
+    // Plik leniwy ma statyczny import danych — gdyby trafił do startu, test wyżej by to wykrył.
+    const panel = join(SRC, 'app/PanelPlanuBudowy.tsx');
+    expect(osiagalne(panel).size).toBeGreaterThan(5);
+    expect([...osiagalne(panel)].some((p) => /^src\/budowa\//.test(relative(KORZEN, p)))).toBe(
+      true,
+    );
+  });
+});

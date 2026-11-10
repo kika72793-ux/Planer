@@ -20,6 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
+| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                                                       |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
@@ -2447,3 +2448,21 @@ Pełny proces z datami i statusami dla wzorca, podgląd 3D per etap i na dzień,
   prawnych w `dane/budowa` i `src/budowa`). **Do decyzji właściciela:** które z 20 dokumentów są wymogiem prawnym
   (tekst jednolity PB), terminy ustawowe (`doUzupelnienia`), czasy typowe, nazwa „Notatnik budowy”, dni
   kalendarzowe.
+
+## 2026-11-11 — Etap 17: rozpisanie, warstwa `koszty`, E17-01a, E17-01c, E17-00
+
+- Architekt: E17-00…E17-06 w PLAN-V2, ADR-042 (warstwa czysta `src/koszty`, grosze całkowite, VAT w punktach
+  bazowych jako dane, cennik bez cen „z pamięci”, schemat 16 z `costs`); decyzje tymczasowe prowadzącego.
+  Prowadzący: granice ESLint, progi pokrycia per plik, test warstw.
+- **E17-01a** schemat 16 (`costs?`, limity, unikalne id pozycji własnych i wydatków), zamrożona `z15na16`
+  (tylko numer), wzorzec `stary-format-v15-budowa`. **Świadoma zmiana testów:** 50 wzorców i pełne
+  `.oczekiwane.json` podbite 15→16 (tylko `schemaVersion`); oczekiwania wersji w 4 testach jednostkowych
+  i 3 e2e 15→16, łańcuch migracji v7 + 15. Do recenzji: `itemId` wydatku bez walidacji istnienia
+  (ostrzeżenie wg ADR), zakresy fundamentu 1…10 000 mm.
+- **E17-01c** przedmiar z modelu (`przedmiar.ts`, `jednostki.ts`): ściany zewn./szczytowe/działowe, stropy,
+  dach, fundament z założeń, otwory per kondygnacja, schody, wykończenia, meble per dom; 4 wzorce
+  `*.przedmiar.json` liczone niezależnym skryptem `przedmiar-licz.py` — zgodne co do mm²/mm³. E17-02a musi
+  dodać `gruboscScianBudynkowMm` do założeń.
+- **E17-00** cały `Widok3D` leniwy; JS startowy 487 212 → 484 390 B; test statycznego grafu importów
+  (`start.test.ts`: brak `koszty`, `dane/ceny`, katalogu mebli, procesu budowy w starcie).
+- weryfikuj 3228 zielone; pełne e2e 824 / 46 pominiętych.
