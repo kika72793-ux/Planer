@@ -133,14 +133,26 @@ describe('własność: migracja 6 → 7 prostokątnych domów (E2-11)', () => {
     const z12na13 = MIGRACJE[12];
     const z13na14 = MIGRACJE[13];
     const z14na15 = MIGRACJE[14];
-    const lancuch = [z6na7, z7na8, z8na9, z9na10, z10na11, z11na12, z12na13, z13na14, z14na15];
+    const z15na16 = MIGRACJE[15];
+    const lancuch = [
+      z6na7,
+      z7na8,
+      z8na9,
+      z9na10,
+      z10na11,
+      z11na12,
+      z12na13,
+      z13na14,
+      z14na15,
+      z15na16,
+    ];
     if (lancuch.some((m) => !m)) {
-      throw new Error('brak migracji 6–14');
+      throw new Error('brak migracji 6–15');
     }
     fc.assert(
       fc.property(wejscie, (z) => {
         // 7 → 8 … 11 → 12 zmieniają tylko numer (ADR-023, ADR-028, ADR-030, ADR-033, E8-01),
-        // 12 → 13 dodaje parter (ADR-039), 13 → 14 meble (ADR-040), 14 → 15 — do walidacji.
+        // 12 → 13 dodaje parter (ADR-039), 13 → 14 meble (ADR-040), 14 → 15 i 15 → 16 — do walidacji.
         const v8 = lancuch.reduce((d, m) => (m ? m(d) : d), projektV6(z));
         const p = ProjektSchemat.parse(v8);
         const dom = p.objects[0] as Dom;

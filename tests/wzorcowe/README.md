@@ -152,6 +152,15 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
 - Przy tej zmianie wszystkie bieżące wzorce v14 i pełne `.oczekiwane.json` podbite do 15
   (tylko `schemaVersion`).
 
+## Kosztorys — schemat 16 (E17-01a, ADR-042)
+
+- `stary-format-v15-budowa` — projekt v15: `stary-format-v14-meble` plus plan budowy (`construction`:
+  dwóch wykonawców, dwa wpisy notatnika — jeden ze zdjęciem — trzy kroki); historia jak w v14 plus
+  `setConstructionPlan`, `setContractor`, `setConstructionStep`, `setJournalEntry`, `batch` — odtwarza
+  projekt. Migracja zmienia tylko `schemaVersion` na 16 (bez `costs`).
+- Przy tej zmianie 50 bieżących wzorców v15 i pełne `.oczekiwane.json` podbite do 16 (tylko
+  `schemaVersion`); `*.przedmiar.json` bez zmian.
+
 ## Wyniki reguł i raport zmian (E4-10)
 
 Prawdziwe zestawy (`reguly/WT-2024.json`, `reguly/PB-procedury.json`) są puste (brak tekstów

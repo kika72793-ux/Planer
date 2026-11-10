@@ -61,9 +61,12 @@ z.config(z.locales.pl());
  *   `setInteriorStyle` — E15-01b (ta sama wersja: etap 15 ma jedno podbicie schematu);
  * - 15 — stan budowy (`construction`, opcjonalny: kroki procesu z datami i statusem, wykonawcy,
  *   wpisy notatnika budowy z id zdjęć — zdjęcia poza plikiem) — E16-01a, ADR-041; operacje
- *   planu budowy, kroków, wykonawców i notatnika — E16-01b (ta sama wersja).
+ *   planu budowy, kroków, wykonawców i notatnika — E16-01b (ta sama wersja);
+ * - 16 — kosztorys i wydatki (`costs`, opcjonalny: cennik i region, nadpisania cen, stawki VAT,
+ *   warianty, budżety etapów, założenia fundamentu, pozycje własne, wydatki z id skanów; kwoty
+ *   w groszach) — E17-01a, ADR-042; operacje kosztorysu — E17-01b (ta sama wersja).
  */
-export const WERSJA_SCHEMATU = 15;
+export const WERSJA_SCHEMATU = 16;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -1059,15 +1062,19 @@ export const WpisNotatnikaSchemat = z
     }
   });
 
-/** Powtórzone id na liście → błąd w ścieżce `[pole, i, 'id']`. */
-function walidujUnikalne(lista: readonly { id: string }[], pole: string, ctx: z.RefinementCtx) {
-  const id = new Set<string>();
+/** Powtórzone id na liście (także względem `id`) → błąd w ścieżce `[...sciezka, i, 'id']`. */
+function walidujUnikalne(
+  lista: readonly { id: string }[],
+  sciezka: string[],
+  ctx: z.RefinementCtx,
+  id = new Set<string>(),
+) {
   lista.forEach((x, i) => {
     if (id.has(x.id)) {
       ctx.addIssue({
         code: 'custom',
         message: `Powtórzony identyfikator „${x.id}”`,
-        path: [pole, i, 'id'],
+        path: [...sciezka, i, 'id'],
       });
     }
     id.add(x.id);
@@ -1089,8 +1096,8 @@ export const BudowaSchemat = z
     journal: z.array(WpisNotatnikaSchemat).max(MAKS_WPISOW_NOTATNIKA),
   })
   .superRefine((b, ctx) => {
-    const wykonawcy = walidujUnikalne(b.contractors, 'contractors', ctx);
-    walidujUnikalne(b.journal, 'journal', ctx);
+    const wykonawcy = walidujUnikalne(b.contractors, ['contractors'], ctx);
+    walidujUnikalne(b.journal, ['journal'], ctx);
     for (const [krok, k] of Object.entries(b.steps)) {
       if (k.contractorId !== undefined && !wykonawcy.has(k.contractorId)) {
         ctx.addIssue({
@@ -1101,6 +1108,127 @@ export const BudowaSchemat = z
       }
     }
   });
+
+/** Limity kosztorysu w projekcie (ADR-042). */
+export const MAKS_CEN_UZYTKOWNIKA = 1000;
+export const MAKS_STAWEK_VAT = 10;
+export const MAKS_WARIANTOW = 50;
+export const MAKS_BUDZETOW_ETAPOW = 50;
+export const MAKS_POZYCJI_WLASNYCH = 200;
+export const MAKS_WYDATKOW = 2000;
+export const MAKS_ZDJEC_WYDATKU = 4;
+/** Najwyższa kwota w danych: 10¹¹ gr = 1 mld zł (ADR-042). */
+export const MAKS_KWOTY_GR = 100_000_000_000;
+/** Najwyższa ilość pozycji własnej (mm, mm², mm³ albo sztuki): 10¹⁵ (ADR-042). */
+export const MAKS_ILOSCI = 1_000_000_000_000_000;
+/** Stawka VAT w punktach bazowych: 0…10 000 (100 % = 10 000, ADR-042). */
+export const MAKS_STAWKI_BP = 10_000;
+/** Region cen: cała Polska albo kod TERYT województwa (02…32, parzyste) — ADR-042. */
+export const REGIONY_KOSZTORYSU = [
+  'PL',
+  '02',
+  '04',
+  '06',
+  '08',
+  '10',
+  '12',
+  '14',
+  '16',
+  '18',
+  '20',
+  '22',
+  '24',
+  '26',
+  '28',
+  '30',
+  '32',
+] as const;
+
+const kwotaGr = z.int().min(0).max(MAKS_KWOTY_GR);
+const zVat = z.boolean();
+const idOpc = IdSchemat.optional();
+const tekstOpc = (maks: number) => z.string().max(maks).optional();
+const mmFundamentu = z.int().min(1).max(10_000);
+
+/** Rekord o najwyżej `maks` kluczach (Zod nie ma limitu długości rekordu). */
+const rekord = <W extends z.ZodType>(wartosc: W, maks: number) =>
+  z.record(IdSchemat, wartosc).refine((r) => Object.keys(r).length <= maks, {
+    message: `Najwyżej ${maks} wpisów`,
+  });
+
+/** Cena wpisana przez użytkownika — nadpisuje cennik (ADR-042). */
+export const CenaUzytkownikaSchemat = z.strictObject({
+  amount: kwotaGr,
+  includesVat: zVat,
+  date: DzienSchemat,
+  source: tekstOpc(200),
+  note: tekstOpc(500),
+});
+
+/** Pozycja własna kosztorysu: ilość w jednostkach całkowitych (mm, mm², mm³, szt), cena w gr. */
+export const PozycjaWlasnaSchemat = z.strictObject({
+  id: IdSchemat,
+  name: TekstSchemat(120),
+  stageId: IdSchemat,
+  unit: z.enum(['m', 'm2', 'm3', 'szt', 'kpl']),
+  quantity: z.int().min(0).max(MAKS_ILOSCI),
+  unitPrice: kwotaGr,
+  includesVat: zVat,
+  vatKey: idOpc,
+});
+
+/**
+ * Wydatek albo zwrot (ADR-042): kwota w gr > 0, etap i krok procesu, dokument i id skanów
+ * (≤ 4, skany w magazynie zdjęć poza plikiem). Etapu, kroku i pozycji schemat nie sprawdza.
+ */
+export const WydatekSchemat = z
+  .strictObject({
+    id: IdSchemat,
+    date: DzienSchemat,
+    stageId: IdSchemat,
+    stepId: idOpc,
+    kind: z.enum(['expense', 'refund']),
+    amount: kwotaGr.min(1),
+    includesVat: zVat,
+    vatKey: idOpc,
+    description: TekstSchemat(200),
+    payee: tekstOpc(120),
+    itemId: idOpc,
+    document: z
+      .strictObject({ kind: z.enum(['invoice', 'receipt', 'other']), number: tekstOpc(60) })
+      .optional(),
+    photos: z.array(IdZdjeciaSchemat).max(MAKS_ZDJEC_WYDATKU),
+  })
+  .superRefine((w, ctx) => {
+    if (new Set(w.photos).size !== w.photos.length) {
+      ctx.addIssue({ code: 'custom', message: 'Powtórzone zdjęcie', path: ['photos'] });
+    }
+  });
+
+/** Założenia fundamentu nadpisane w projekcie (mm): ława i ściana fundamentowa (ADR-042). */
+export const ZalozeniaFundamentuSchemat = z.strictObject({
+  footingWidth: mmFundamentu,
+  footingHeight: mmFundamentu,
+  wallHeight: z.int().min(0).max(10_000),
+});
+
+/**
+ * Stan kosztorysu w projekcie (ADR-042, od schematu 16): cennik i region, nadpisania cen,
+ * stawki VAT (pkt bazowe), warianty, budżety etapów (gr), założenia fundamentu, pozycje własne
+ * i wydatki. Przedmiar nie jest zapisywany — liczy się z modelu (`src/koszty`). Id pozycji
+ * i wydatków sprawdza `ProjektSchemat` (wspólna przestrzeń z obiektami).
+ */
+export const KosztorysSchemat = z.strictObject({
+  priceSetId: IdSchemat,
+  region: z.enum(REGIONY_KOSZTORYSU),
+  prices: rekord(CenaUzytkownikaSchemat, MAKS_CEN_UZYTKOWNIKA),
+  vatRates: rekord(z.int().min(0).max(MAKS_STAWKI_BP), MAKS_STAWEK_VAT),
+  variants: rekord(IdSchemat, MAKS_WARIANTOW),
+  budget: rekord(kwotaGr, MAKS_BUDZETOW_ETAPOW),
+  foundation: ZalozeniaFundamentuSchemat.optional(),
+  items: z.array(PozycjaWlasnaSchemat).max(MAKS_POZYCJI_WLASNYCH),
+  expenses: z.array(WydatekSchemat).max(MAKS_WYDATKOW),
+});
 
 /** Operacje zmieniające projekt — jedyna droga zmiany danych (ADR-005). */
 /** Operacje pojedyncze (wszystko poza `batch`). */
@@ -1324,6 +1452,8 @@ export const ProjektSchemat = z
     checklist: z.array(IdSchemat).optional(),
     /** Stan budowy (ADR-041, od schematu 15); brak — bez planu budowy. */
     construction: BudowaSchemat.optional(),
+    /** Kosztorys i wydatki (ADR-042, od schematu 16); brak — bez kosztorysu. */
+    costs: KosztorysSchemat.optional(),
   })
   .superRefine((projekt, ctx) => {
     const id = new Set<string>();
@@ -1382,6 +1512,12 @@ export const ProjektSchemat = z
         });
       }
     }
+    // Pozycje własne i wydatki: id unikalne razem i względem obiektów (ADR-042).
+    if (projekt.costs) {
+      const idKosztow = new Set(id);
+      walidujUnikalne(projekt.costs.items, ['costs', 'items'], ctx, idKosztow);
+      walidujUnikalne(projekt.costs.expenses, ['costs', 'expenses'], ctx, idKosztow);
+    }
     const kroki = projekt.checklist ?? [];
     if (new Set(kroki).size !== kroki.length) {
       ctx.addIssue({
@@ -1416,6 +1552,12 @@ export type Budowa = z.infer<typeof BudowaSchemat>;
 export type KrokBudowy = z.infer<typeof KrokBudowySchemat>;
 export type Wykonawca = z.infer<typeof WykonawcaSchemat>;
 export type WpisNotatnika = z.infer<typeof WpisNotatnikaSchemat>;
+export type Kosztorys = z.infer<typeof KosztorysSchemat>;
+export type CenaUzytkownika = z.infer<typeof CenaUzytkownikaSchemat>;
+export type PozycjaWlasna = z.infer<typeof PozycjaWlasnaSchemat>;
+export type Wydatek = z.infer<typeof WydatekSchemat>;
+export type ZalozeniaFundamentu = z.infer<typeof ZalozeniaFundamentuSchemat>;
+export type RegionKosztorysu = (typeof REGIONY_KOSZTORYSU)[number];
 export type Wykonczenie = z.infer<typeof WykonczenieSchemat>;
 export type ProceduraProjektu = z.infer<typeof ProceduraSchemat>;
 

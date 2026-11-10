@@ -18,13 +18,21 @@ const z14na15 = (dane: Record<string, unknown>) => {
   return m(dane);
 };
 
+/** 15 → 16 (ADR-042, tylko numer) — do porównań z aktualnym schematem. */
+const naV16 = (dane: Record<string, unknown>) => {
+  const m = MIGRACJE[15];
+  if (!m) throw new Error('brak migracji 15');
+  return m(dane);
+};
+
 describe('migracja 14 → 15 (E16-01a, ADR-041): plan budowy', () => {
   it('plik wzorcowy v14 (meble, styl, procedury, lista kontrolna, historia) → oczekiwany v15 przeliczony ręcznie', () => {
     const stary = plik('stary-format-v14-meble.planer.json');
     expect(stary.schemaVersion).toBe(14);
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([14]);
+    // Oczekiwany podbity do v16 (ADR-042: tylko numer).
+    expect(w.wartosc.zastosowane).toEqual([14, 15]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v14-meble.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
     expect('construction' in (w.wartosc.dane as object)).toBe(false);
@@ -58,7 +66,7 @@ describe('migracja 14 → 15 (E16-01a, ADR-041): plan budowy', () => {
 
   it('zmienia tylko numer — także historię i dziwne dane zostawia bez zmian', () => {
     const v14 = { ...projektDemo(), schemaVersion: 14 };
-    expect(z14na15(v14)).toEqual(projektDemo());
+    expect(naV16(z14na15(v14))).toEqual(projektDemo());
     expect(z14na15({ schemaVersion: 14, objects: 'zle', history: [null] })).toEqual({
       schemaVersion: 15,
       objects: 'zle',
@@ -69,21 +77,22 @@ describe('migracja 14 → 15 (E16-01a, ADR-041): plan budowy', () => {
   it('plik wersji 15 z planem budowy dla aplikacji znającej schemat 14 — „nowsza-wersja”', () => {
     const v15 = {
       ...projektDemo(),
+      schemaVersion: 15,
       construction: { processId: 'dom-jednorodzinny', steps: {}, contractors: [], journal: [] },
     };
-    expect(ProjektSchemat.safeParse(v15).success).toBe(true);
+    expect(ProjektSchemat.safeParse(naV16(v15)).success).toBe(true);
     const w = migruj(v15, MIGRACJE, 14);
     expect(!w.ok && w.blad.kod).toBe('nowsza-wersja');
   });
 });
 
 describe('własność: dowolny poprawny projekt v14 → poprawny v15 (E16-01a)', () => {
-  // Poprawne projekty v14: wszystkie bieżące wzorce (v15 bez `construction` = v14 z innym
-  // numerem) z losowymi meblami, stylem wnętrza, procedurami i listą kontrolną.
+  // Poprawne projekty v14: wszystkie bieżące wzorce (v16 bez `construction` i `costs` = v14
+  // z innym numerem) z losowymi meblami, stylem wnętrza, procedurami i listą kontrolną.
   const wzorce = readdirSync(KATALOG)
     .filter((p) => p.endsWith('.planer.json'))
     .map((p) => plik(p))
-    .filter((d) => d.schemaVersion === 15 && !('construction' in d))
+    .filter((d) => d.schemaVersion === 16 && !('construction' in d) && !('costs' in d))
     .map((d) => ({ ...d, schemaVersion: 14 }) as Record<string, unknown>);
 
   const dodatki = fc.record({
@@ -101,7 +110,7 @@ describe('własność: dowolny poprawny projekt v14 → poprawny v15 (E16-01a)',
     kroki: fc.subarray(['projekt', 'odbior', 'wypis-mpzp-wz']),
   });
 
-  it('migracja 14 → 15 zachowuje poprawność i zmienia tylko numer', () => {
+  it('migracja 14 → 15 (→ 16) zachowuje poprawność i zmienia tylko numer', () => {
     expect(wzorce.length).toBeGreaterThan(20);
     fc.assert(
       fc.property(fc.constantFrom(...wzorce), dodatki, (wzorzec, x) => {
@@ -128,8 +137,8 @@ describe('własność: dowolny poprawny projekt v14 → poprawny v15 (E16-01a)',
         if (x.kroki.length > 0) dane.checklist = x.kroki;
         const w = migruj(dane);
         if (!w.ok) throw new Error(w.blad.komunikat);
-        expect(w.wartosc.zastosowane).toEqual([14]);
-        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 15 });
+        expect(w.wartosc.zastosowane).toEqual([14, 15]);
+        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 16 });
         const p = ProjektSchemat.safeParse(w.wartosc.dane);
         expect(p.success ? [] : opiszBledy(p.error)).toEqual([]);
       }),

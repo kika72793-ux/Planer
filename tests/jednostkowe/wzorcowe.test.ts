@@ -170,7 +170,7 @@ describe('projekty wzorcowe', () => {
       readFileSync(KATALOG + 'stary-format-v7-wszystkie-typy.planer.json', 'utf8'),
     );
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.migracje).toEqual([7, 8, 9, 10, 11, 12, 13, 14]);
+    expect(w.wartosc.migracje).toEqual([7, 8, 9, 10, 11, 12, 13, 14, 15]);
     const docelowy = w.wartosc.projekt;
     expect(new Set(docelowy.objects.map((o) => o.type)).size).toBe(11);
     expect(docelowy.objects.some((o) => KATEGORIA[o.type] === 'zielen')).toBe(false);

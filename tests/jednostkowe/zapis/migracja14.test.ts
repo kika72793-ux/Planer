@@ -20,11 +20,12 @@ const z13na14 = (dane: Record<string, unknown>) => {
   return m(dane);
 };
 
-/** 14 → 15 (ADR-041, tylko numer) — do walidacji aktualnym schematem. */
+/** 14 → 15 (ADR-041) i 15 → 16 (ADR-042), tylko numer — do walidacji aktualnym schematem. */
 const naV15 = (dane: Record<string, unknown>) => {
   const m = MIGRACJE[14];
-  if (!m) throw new Error('brak migracji 14');
-  return m(dane);
+  const m16 = MIGRACJE[15];
+  if (!m || !m16) throw new Error('brak migracji 14–15');
+  return m16(m(dane));
 };
 
 const kondygnacja = (id: string, kind: string, nad: Record<string, unknown> = {}) => ({
@@ -81,8 +82,8 @@ describe('migracja 13 → 14 (E15-01a, ADR-040): meble', () => {
     expect(stary.schemaVersion).toBe(13);
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    // Oczekiwany podbity do v15 (ADR-041: tylko numer).
-    expect(w.wartosc.zastosowane).toEqual([13, 14]);
+    // Oczekiwany podbity do v16 (ADR-041, ADR-042: tylko numer).
+    expect(w.wartosc.zastosowane).toEqual([13, 14, 15]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v13-kondygnacje.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -379,7 +380,7 @@ describe('własność: dowolny poprawny projekt v13 → poprawny v14 (E15-01a)',
       fc.property(projektLosowy, (stary) => {
         const w = migruj(stary);
         if (!w.ok) throw new Error(w.blad.komunikat);
-        expect(w.wartosc.zastosowane).toEqual([13, 14]);
+        expect(w.wartosc.zastosowane).toEqual([13, 14, 15]);
         const p = ProjektSchemat.safeParse(w.wartosc.dane);
         expect(p.success ? [] : opiszBledy(p.error)).toEqual([]);
         // Po usunięciu `furniture` (i numeru) zostaje dokładnie plik v13.

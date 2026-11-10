@@ -497,6 +497,14 @@ function z14na15(dane: Dane): Dane {
   return { ...dane, schemaVersion: 15 };
 }
 
+/**
+ * Wersja 15 → 16 (ADR-042): opcjonalny kosztorys `costs` (brak = brak kosztorysu). Plik
+ * wersji 15 jest poprawnym plikiem wersji 16 — zmienia się tylko numer, historia bez zmian.
+ */
+function z15na16(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 16 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -513,6 +521,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   12: z12na13,
   13: z13na14,
   14: z14na15,
+  15: z15na16,
 };
 
 export interface WynikMigracji {

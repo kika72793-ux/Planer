@@ -18,14 +18,15 @@ const z12na13 = (dane: Record<string, unknown>) => {
 };
 
 /**
- * 13 → 14 (ADR-040, tylko `furniture: []`) i 14 → 15 (ADR-041, tylko numer) — do walidacji
+ * 13 → 14 (ADR-040, tylko `furniture: []`), 14 → 15 (ADR-041) i 15 → 16 (ADR-042, tylko numer) — do walidacji
  * aktualnym schematem.
  */
 const naV14 = (dane: Record<string, unknown>) => {
   const m = MIGRACJE[13];
   const m15 = MIGRACJE[14];
-  if (!m || !m15) throw new Error('brak migracji 13–14');
-  return m15(m(dane));
+  const m16 = MIGRACJE[15];
+  if (!m || !m15 || !m16) throw new Error('brak migracji 13–15');
+  return m16(m15(m(dane)));
 };
 
 const parter = (id: string, height: number) => ({
@@ -58,13 +59,13 @@ const v12 = (objects: unknown[], history: unknown[] = []) => ({
 });
 
 describe('migracja 12 → 13 (E13-01a, ADR-039): kondygnacje', () => {
-  it('plik wzorcowy v12 (dom „L”, ściany działowe, garaż, historia) → oczekiwany v13 przeliczony ręcznie (zapisany w v15)', () => {
+  it('plik wzorcowy v12 (dom „L”, ściany działowe, garaż, historia) → oczekiwany v13 przeliczony ręcznie (zapisany w v16)', () => {
     const stary = plik('stary-format-v12-dzialowe.planer.json');
     expect(stary.schemaVersion).toBe(12);
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    // Oczekiwany podbity do v15 (ADR-040: tylko `furniture: []` w kondygnacjach; ADR-041: numer).
-    expect(w.wartosc.zastosowane).toEqual([12, 13, 14]);
+    // Oczekiwany podbity do v16 (ADR-040: tylko `furniture: []` w kondygnacjach; ADR-041, ADR-042: numer).
+    expect(w.wartosc.zastosowane).toEqual([12, 13, 14, 15]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v12-dzialowe.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
