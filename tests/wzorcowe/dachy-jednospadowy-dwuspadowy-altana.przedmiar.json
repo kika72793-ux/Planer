@@ -1,0 +1,154 @@
+{
+  "opis": "Dom 9×7 m z dachem jednospadowym (10°, spadek ku S, okap 400), budynek gospodarczy 5×4 m z dachem dwuspadowym 40° i oknem dachowym 700×900 oraz altana 3×3 m z dachem czterospadowym 25°. Rachunek w polu „rachunek” każdej pozycji; liczone skryptem przedmiar-licz.py.",
+  "zalozenia": {
+    "lawaSzerokoscMm": 500,
+    "lawaWysokoscMm": 300,
+    "scianaFundamentowaGruboscMm": 250,
+    "scianaFundamentowaWysokoscMm": 600,
+    "gruboscScianBudynkowMm": 250
+  },
+  "pozycje": [
+    {
+      "klucz": "dom-1/fundament",
+      "element": "fundament",
+      "miary": {
+        "objetoscMm3": 9600000000,
+        "dlugoscMm": 32000
+      },
+      "rachunek": "obwód 2·(9000+7000) = 32000 mm × przekrój 300000 mm² = 9600000000"
+    },
+    {
+      "klucz": "dom-1/sciany-zewnetrzne/dom-1-parter",
+      "element": "sciany-zewnetrzne",
+      "miary": {
+        "poleMm2": 93900000,
+        "objetoscMm3": 37560000000,
+        "dlugoscMm": 32000
+      },
+      "rachunek": "32000·3000 = 96000000 minus otwory 2100000 = 93900000; × grubość 400"
+    },
+    {
+      "klucz": "dom-1/sciany-szczytowe",
+      "element": "sciany-szczytowe",
+      "miary": {
+        "poleMm2": 19748621,
+        "objetoscMm3": 7899448400
+      },
+      "rachunek": "prostokąt 9000·7000·tan + 2 trójkąty 7000·7000·tan/2 = 19748621.8393 → 19748621; × grubość 400"
+    },
+    {
+      "klucz": "dom-1/drzwi-zewnetrzne/dom-1-parter",
+      "element": "drzwi-zewnetrzne",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 2100000
+      },
+      "rachunek": "1 szt., pola [2100000]"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-parter/panele-laminowane",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 50840000
+      },
+      "rachunek": "8200·6200"
+    },
+    {
+      "klucz": "dom-1/sufit/dom-1-parter/plyta-gk-malowana",
+      "element": "sufit",
+      "miary": {
+        "poleMm2": 50840000
+      },
+      "rachunek": "8200·6200"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-biala",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 84300000
+      },
+      "rachunek": "obwód 28800·3000 minus otwory 2100000"
+    },
+    {
+      "klucz": "dom-1/dach",
+      "element": "dach",
+      "miary": {
+        "poleMm2": 77619210,
+        "dlugoscMm": 9800
+      },
+      "rachunek": "połacie (rzut/cos 10.0°, każda w dół) [77619210] minus okna []; okap 9800"
+    },
+    {
+      "klucz": "gospodarczy-1/fundament",
+      "element": "fundament",
+      "miary": {
+        "objetoscMm3": 5400000000,
+        "dlugoscMm": 18000
+      },
+      "rachunek": "obwód 2·(5000+4000) = 18000 mm × przekrój 300000 mm² = 5400000000"
+    },
+    {
+      "klucz": "gospodarczy-1/sciany-zewnetrzne",
+      "element": "sciany-zewnetrzne",
+      "miary": {
+        "poleMm2": 42900000,
+        "objetoscMm3": 10725000000,
+        "dlugoscMm": 18000
+      },
+      "rachunek": "18000·2500 = 45000000 minus otwory 2100000 = 42900000; × grubość 250"
+    },
+    {
+      "klucz": "gospodarczy-1/sciany-szczytowe",
+      "element": "sciany-szczytowe",
+      "miary": {
+        "poleMm2": 10488745,
+        "objetoscMm3": 2622186250
+      },
+      "rachunek": "2 trójkąty: 2·5000·(5000/2·tan40.0°)/2 = 10488745.3897 → 10488745; × grubość 250"
+    },
+    {
+      "klucz": "gospodarczy-1/drzwi-zewnetrzne",
+      "element": "drzwi-zewnetrzne",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 2100000
+      },
+      "rachunek": "1 szt., pola [2100000]"
+    },
+    {
+      "klucz": "gospodarczy-1/dach",
+      "element": "dach",
+      "miary": {
+        "poleMm2": 32804884,
+        "dlugoscMm": 9200
+      },
+      "rachunek": "połacie (rzut/cos 40.0°, każda w dół) [16813645, 16813645] minus okna [822406]; okap 9200"
+    },
+    {
+      "klucz": "gospodarczy-1/okna-dachowe",
+      "element": "okna-dachowe",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 822406
+      },
+      "rachunek": "1 szt. [822406]"
+    },
+    {
+      "klucz": "altana-1/dach",
+      "element": "dach",
+      "miary": {
+        "poleMm2": 12755048,
+        "dlugoscMm": 13600
+      },
+      "rachunek": "połacie (rzut/cos 25.0°, każda w dół) [3188762, 3188762, 3188762, 3188762] minus okna []; okap 13600"
+    },
+    {
+      "klucz": "altana-1/obiekt",
+      "element": "obiekt",
+      "miary": {
+        "sztuki": 1
+      },
+      "rachunek": "1 altana"
+    }
+  ]
+}
