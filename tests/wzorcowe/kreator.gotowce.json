@@ -1,0 +1,366 @@
+{
+  "opis": "Oczekiwane wyniki doboru kreatora (E14-03a) na katalogu testowym 9 układów, liczone niezależnym skryptem tests/wzorcowe/kreator-licz.py bez kodu aplikacji (reguły w jego nagłówku). Rachunek ręczny budżetu: 50 000 000 gr · 10^6 / 500 000 gr/m² = 100 000 000 mm² (100 m²).",
+  "katalog": [
+    {
+      "id": "p2-maly",
+      "rodzaj": "parterowy",
+      "sypialnie": 2,
+      "gabinet": false,
+      "garaz": "brak",
+      "powierzchniaMm2": 70000000,
+      "obwiedniaMm": [7500, 9000]
+    },
+    {
+      "id": "p2-garaz",
+      "rodzaj": "parterowy",
+      "sypialnie": 2,
+      "gabinet": false,
+      "garaz": "w-bryle",
+      "powierzchniaMm2": 85000000,
+      "obwiedniaMm": [7500, 11000]
+    },
+    {
+      "id": "p3-sredni",
+      "rodzaj": "parterowy",
+      "sypialnie": 3,
+      "gabinet": false,
+      "garaz": "brak",
+      "powierzchniaMm2": 100000000,
+      "obwiedniaMm": [7800, 12000]
+    },
+    {
+      "id": "p3-gabinet",
+      "rodzaj": "parterowy",
+      "sypialnie": 3,
+      "gabinet": true,
+      "garaz": "brak",
+      "powierzchniaMm2": 110000000,
+      "obwiedniaMm": [7800, 13000]
+    },
+    {
+      "id": "d3-gabinet",
+      "rodzaj": "poddasze",
+      "sypialnie": 3,
+      "gabinet": true,
+      "garaz": "brak",
+      "powierzchniaMm2": 120000000,
+      "obwiedniaMm": [9500, 8000]
+    },
+    {
+      "id": "d4-duzy",
+      "rodzaj": "poddasze",
+      "sypialnie": 4,
+      "gabinet": false,
+      "garaz": "brak",
+      "powierzchniaMm2": 150000000,
+      "obwiedniaMm": [11000, 9000]
+    },
+    {
+      "id": "e3-garaz",
+      "rodzaj": "pietrowy",
+      "sypialnie": 3,
+      "gabinet": false,
+      "garaz": "w-bryle",
+      "powierzchniaMm2": 140000000,
+      "obwiedniaMm": [10000, 9000]
+    },
+    {
+      "id": "e4-duzy",
+      "rodzaj": "pietrowy",
+      "sypialnie": 4,
+      "gabinet": true,
+      "garaz": "w-bryle",
+      "powierzchniaMm2": 175000000,
+      "obwiedniaMm": [12000, 9000]
+    },
+    {
+      "id": "b6-para",
+      "rodzaj": "blizniak",
+      "sypialnie": 6,
+      "gabinet": true,
+      "garaz": "brak",
+      "powierzchniaMm2": 230000000,
+      "obwiedniaMm": [18000, 7700]
+    }
+  ],
+  "kreator": {
+    "id": "kreator-domu",
+    "wersja": "0.0.1",
+    "zweryfikowane": false,
+    "pytania": [
+      {
+        "id": "osoby",
+        "tresc": "Ile sypialni potrzebujesz?",
+        "rodzaj": "wybor",
+        "opcje": [
+          {
+            "id": "dwie",
+            "etykieta": "Dwie",
+            "kryteria": {
+              "sypialnieMin": 2
+            }
+          },
+          {
+            "id": "trzy",
+            "etykieta": "Trzy",
+            "kryteria": {
+              "sypialnieMin": 3
+            }
+          },
+          {
+            "id": "cztery",
+            "etykieta": "Cztery",
+            "kryteria": {
+              "sypialnieMin": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "kondygnacje",
+        "tresc": "Ile kondygnacji?",
+        "rodzaj": "wybor",
+        "opcje": [
+          {
+            "id": "parter",
+            "etykieta": "Parter",
+            "kryteria": {
+              "rodzaje": ["parterowy"]
+            }
+          },
+          {
+            "id": "pietro",
+            "etykieta": "Piętro",
+            "kryteria": {
+              "rodzaje": ["pietrowy"]
+            }
+          },
+          {
+            "id": "poddasze",
+            "etykieta": "Poddasze",
+            "kryteria": {
+              "rodzaje": ["poddasze"]
+            }
+          },
+          {
+            "id": "obojetnie",
+            "etykieta": "Obojętnie",
+            "kryteria": {}
+          }
+        ]
+      },
+      {
+        "id": "garaz",
+        "tresc": "Garaż?",
+        "rodzaj": "wybor",
+        "opcje": [
+          {
+            "id": "tak",
+            "etykieta": "Tak",
+            "kryteria": {
+              "garaz": "jest"
+            }
+          },
+          {
+            "id": "nie",
+            "etykieta": "Nie",
+            "kryteria": {
+              "garaz": "brak"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gabinet",
+        "tresc": "Gabinet?",
+        "rodzaj": "wybor",
+        "opcje": [
+          {
+            "id": "tak",
+            "etykieta": "Tak",
+            "kryteria": {
+              "gabinet": true
+            }
+          },
+          {
+            "id": "obojetnie",
+            "etykieta": "Obojętnie",
+            "kryteria": {}
+          }
+        ]
+      },
+      {
+        "id": "wielkosc",
+        "tresc": "Jak duży dom?",
+        "rodzaj": "wybor",
+        "opcje": [
+          {
+            "id": "maly",
+            "etykieta": "Mały",
+            "kryteria": {
+              "powMaxMm2": 90000000
+            }
+          },
+          {
+            "id": "sredni",
+            "etykieta": "Średni",
+            "kryteria": {
+              "powMinMm2": 90000000,
+              "powMaxMm2": 130000000
+            }
+          },
+          {
+            "id": "duzy",
+            "etykieta": "Duży",
+            "kryteria": {
+              "powMinMm2": 130000000
+            }
+          }
+        ]
+      },
+      {
+        "id": "budzet",
+        "tresc": "Budżet?",
+        "rodzaj": "kwota"
+      }
+    ]
+  },
+  "przypadki": [
+    {
+      "nazwa": "wszystko pasuje: 2 sypialnie, parter, bez garażu, średni",
+      "odpowiedzi": {
+        "wybory": {
+          "osoby": "dwie",
+          "kondygnacje": "parter",
+          "garaz": "nie",
+          "wielkosc": "sredni"
+        }
+      },
+      "dzialka": null,
+      "oczekiwane": {
+        "id": ["p3-gabinet", "p3-sredni", "d3-gabinet"],
+        "uwagi": ["Liczba sypialni z odpowiedzi o osobach to podpowiedź, nie norma."],
+        "powMaxMm2": null
+      }
+    },
+    {
+      "nazwa": "nic nie pasuje: 4 sypialnie, parter, mały, gabinet",
+      "odpowiedzi": {
+        "wybory": {
+          "osoby": "cztery",
+          "kondygnacje": "parter",
+          "wielkosc": "maly",
+          "gabinet": "tak"
+        }
+      },
+      "dzialka": null,
+      "oczekiwane": {
+        "id": ["p2-garaz", "p2-maly", "p3-gabinet"],
+        "uwagi": ["Liczba sypialni z odpowiedzi o osobach to podpowiedź, nie norma."],
+        "powMaxMm2": null
+      }
+    },
+    {
+      "nazwa": "budżet bez stawki: kwota jest, kosztu 1 m² brak — budżet nie filtruje",
+      "odpowiedzi": {
+        "wybory": {
+          "osoby": "trzy"
+        },
+        "kwotaGr": 50000000
+      },
+      "dzialka": null,
+      "oczekiwane": {
+        "id": ["b6-para", "d3-gabinet", "e3-garaz"],
+        "uwagi": [
+          "Podaj koszt 1 m², żeby uwzględnić budżet.",
+          "Liczba sypialni z odpowiedzi o osobach to podpowiedź, nie norma."
+        ],
+        "powMaxMm2": null
+      }
+    },
+    {
+      "nazwa": "budżet 500 000,00 zł i 5 000,00 zł/m² → limit 100 m²",
+      "odpowiedzi": {
+        "wybory": {
+          "osoby": "trzy"
+        },
+        "kwotaGr": 50000000,
+        "stawkaGrZaM2": 500000
+      },
+      "dzialka": null,
+      "oczekiwane": {
+        "id": ["p3-sredni", "p3-gabinet", "p2-garaz"],
+        "uwagi": ["Liczba sypialni z odpowiedzi o osobach to podpowiedź, nie norma."],
+        "powMaxMm2": 100000000
+      }
+    },
+    {
+      "nazwa": "działka 8 m szerokości: układy piętrowe i szerokie odpadają",
+      "odpowiedzi": {
+        "wybory": {
+          "osoby": "trzy",
+          "kondygnacje": "pietro"
+        }
+      },
+      "dzialka": {
+        "boundary": [
+          [0, 0],
+          [8000, 0],
+          [8000, 40000],
+          [0, 40000]
+        ],
+        "road": {
+          "edge": 0
+        }
+      },
+      "oczekiwane": {
+        "id": ["b6-para", "d3-gabinet", "p3-gabinet"],
+        "uwagi": ["Liczba sypialni z odpowiedzi o osobach to podpowiedź, nie norma."],
+        "powMaxMm2": null
+      }
+    },
+    {
+      "nazwa": "remis rodzajów: bez odpowiedzi, trzy różne rodzaje po id",
+      "odpowiedzi": {},
+      "dzialka": null,
+      "oczekiwane": {
+        "id": ["b6-para", "d3-gabinet", "e3-garaz"],
+        "uwagi": [],
+        "powMaxMm2": null
+      }
+    },
+    {
+      "nazwa": "garaż i duży dom, poddasze: kryteria sprzeczne częściowo",
+      "odpowiedzi": {
+        "wybory": {
+          "kondygnacje": "poddasze",
+          "garaz": "tak",
+          "wielkosc": "duzy",
+          "gabinet": "tak"
+        }
+      },
+      "dzialka": null,
+      "oczekiwane": {
+        "id": ["e4-duzy", "d3-gabinet", "e3-garaz"],
+        "uwagi": [],
+        "powMaxMm2": null
+      }
+    },
+    {
+      "nazwa": "budżet za mały: limit 50 m², nikt nie spełnia, trzy najbliższe celowi",
+      "odpowiedzi": {
+        "wybory": {
+          "osoby": "dwie"
+        },
+        "kwotaGr": 25000000,
+        "stawkaGrZaM2": 500000
+      },
+      "dzialka": null,
+      "oczekiwane": {
+        "id": ["p2-maly", "p2-garaz", "p3-sredni"],
+        "uwagi": ["Liczba sypialni z odpowiedzi o osobach to podpowiedź, nie norma."],
+        "powMaxMm2": 50000000
+      }
+    }
+  ]
+}
