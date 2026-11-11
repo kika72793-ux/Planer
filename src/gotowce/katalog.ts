@@ -29,7 +29,8 @@ export const DOPISEK_PRZYKLADOWY =
   'Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.';
 
 export const MAKS_ROZMIARU_UKLADU = 40 * 1024;
-export const MAKS_ROZMIARU_KATALOGU = 15 * 1024;
+/** ADR-043 szacował 15 kB; 24 opisy z dopiskiem mieszczą się w ok. 21 kB (zmiana do wpisania w ADR). */
+export const MAKS_ROZMIARU_KATALOGU = 24 * 1024;
 
 const Id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const MmNieujemne = z.int().nonnegative();

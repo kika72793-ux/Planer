@@ -59,7 +59,7 @@ def skladowe(wnetrze, pasy):
 
 def indeks(os_, v):
     for i in range(len(os_) - 1):
-        if os_[i] < v < os_[i + 1]:
+        if os_[i] <= v < os_[i + 1]:  # punkt na linii siatki (krawędź obcego pasa) należy do komórki z prawej
             return i
     return None
 

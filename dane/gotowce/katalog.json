@@ -64,6 +64,447 @@
         "data": "2026-11-11"
       },
       "zweryfikowane": false
+    },
+    {
+      "id": "parterowy-1-sypialnia-gabinet-kompakt",
+      "nazwa": "Parterowy, 1 sypialnia, gabinet, ok. 72 m², dach czterospadowy",
+      "opis": "Własny, prosty prostokąt 10 × 8,6 m na siatce 100 mm: kompaktowy dom dla dwóch osób z gabinetem: salon, kuchnia, przedpokój, korytarz, sypialnia, gabinet i łazienka. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "parterowy",
+      "kondygnacje": 1,
+      "sypialnie": 1,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "hip",
+      "powierzchniaMm2": 71960000,
+      "zabudowaMm2": 86000000,
+      "obwiedniaMm": [10000, 8600],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "parterowy-2-sypialnie-jednospadowy",
+      "nazwa": "Parterowy, 2 sypialnie, ok. 76 m², dach jednospadowy",
+      "opis": "Własny, prosty prostokąt 11 × 8,2 m na siatce 100 mm: przedpokój, salon, kuchnia, korytarz, dwie sypialnie i łazienka; dach jednospadowy opada ku południowi. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "parterowy",
+      "kondygnacje": 1,
+      "sypialnie": 2,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "brak",
+      "dach": "shed",
+      "powierzchniaMm2": 75700000,
+      "zabudowaMm2": 90200000,
+      "obwiedniaMm": [11000, 8200],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "parterowy-3-sypialnie-plaski",
+      "nazwa": "Parterowy, 3 sypialnie, ok. 92 m², dach płaski",
+      "opis": "Własny, prosty prostokąt 12 × 9 m na siatce 100 mm: salon, kuchnia, przedpokój, korytarz, trzy sypialnie i łazienka; dach płaski. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "parterowy",
+      "kondygnacje": 1,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "brak",
+      "dach": "flat",
+      "powierzchniaMm2": 91710000,
+      "zabudowaMm2": 108000000,
+      "obwiedniaMm": [12000, 9000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "parterowy-2-sypialnie-garaz-dwuspadowy",
+      "nazwa": "Parterowy, 2 sypialnie, garaż w bryle, ok. 77 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 12,5 × 8,5 m na siatce 100 mm: garaż w bryle, salon z aneksem kuchennym, przedpokój, korytarz, dwie sypialnie, łazienka i kotłownia. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "parterowy",
+      "kondygnacje": 1,
+      "sypialnie": 2,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "w-bryle",
+      "dach": "gable",
+      "powierzchniaMm2": 76700000,
+      "zabudowaMm2": 106250000,
+      "obwiedniaMm": [12500, 8500],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "parterowy-3-sypialnie-gabinet-garaz-czterospadowy",
+      "nazwa": "Parterowy, 3 sypialnie, gabinet, garaż w bryle, ok. 113 m², dach czterospadowy",
+      "opis": "Własny, prosty prostokąt 15 × 10 m na siatce 100 mm: garaż w bryle, salon, kuchnia, przedpokój, korytarz, trzy sypialnie, łazienka i gabinet. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "parterowy",
+      "kondygnacje": 1,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "w-bryle",
+      "dach": "hip",
+      "powierzchniaMm2": 113140000,
+      "zabudowaMm2": 150000000,
+      "obwiedniaMm": [15000, 10000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "poddasze-3-sypialnie-gabinet-dwuspadowy",
+      "nazwa": "Z poddaszem, 3 sypialnie, gabinet, ok. 128 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 9,7 × 7,9 m na siatce 100 mm: strefa dzienna, gabinet i schody na parterze; trzy sypialnie, łazienka i garderoba na poddaszu (bez redukcji pod skosami). Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "poddasze",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 128160000,
+      "zabudowaMm2": 76630000,
+      "obwiedniaMm": [9700, 7900],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "poddasze-4-sypialnie-dwuspadowy",
+      "nazwa": "Z poddaszem, 4 sypialnie, ok. 149 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 11 × 8 m na siatce 100 mm: kuchnia, salon, przedpokój i pokój gościnny na parterze; dwie sypialnie, łazienka i garderoba na poddaszu (bez redukcji pod skosami). Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "poddasze",
+      "kondygnacje": 2,
+      "sypialnie": 4,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 148920000,
+      "zabudowaMm2": 88000000,
+      "obwiedniaMm": [11000, 8000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "poddasze-3-sypialnie-gabinet-garaz-dwuspadowy",
+      "nazwa": "Z poddaszem, 3 sypialnie, gabinet, garaż w bryle, ok. 168 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 12,5 × 8,5 m na siatce 100 mm: garaż w bryle, salon, kuchnia, spiżarnia i schody na parterze; trzy sypialnie, łazienka i gabinet na poddaszu (bez redukcji pod skosami). Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "poddasze",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "w-bryle",
+      "dach": "gable",
+      "powierzchniaMm2": 168340000,
+      "zabudowaMm2": 106250000,
+      "obwiedniaMm": [12500, 8500],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "pietrowy-3-sypialnie-gabinet-czterospadowy",
+      "nazwa": "Piętrowy, 3 sypialnie, gabinet, ok. 127 m², dach czterospadowy",
+      "opis": "Własny, prosty prostokąt 9,5 × 8 m na siatce 100 mm: kuchnia, salon, gabinet i schody na parterze; trzy sypialnie, łazienka i garderoba na piętrze. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "pietrowy",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "hip",
+      "powierzchniaMm2": 127020000,
+      "zabudowaMm2": 76000000,
+      "obwiedniaMm": [9500, 8000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "pietrowy-3-sypialnie-garaz-dwuspadowy",
+      "nazwa": "Piętrowy, 3 sypialnie, garaż w bryle, ok. 160 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 11,5 × 8,8 m na siatce 100 mm: garaż w bryle, salon, kuchnia i schody na parterze; trzy sypialnie, łazienka i garderoba na piętrze. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "pietrowy",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "w-bryle",
+      "dach": "gable",
+      "powierzchniaMm2": 160080000,
+      "zabudowaMm2": 101200000,
+      "obwiedniaMm": [11500, 8800],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "pietrowy-3-sypialnie-nowoczesny-plaski",
+      "nazwa": "Piętrowy, 3 sypialnie, gabinet, ok. 177 m², dach płaski",
+      "opis": "Własny, prosty prostokąt 12 × 8,6 m na siatce 100 mm: kuchnia, salon, gabinet i schody na parterze; trzy sypialnie, łazienka i garderoba na piętrze; dach płaski. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "pietrowy",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "flat",
+      "powierzchniaMm2": 176960000,
+      "zabudowaMm2": 103200000,
+      "obwiedniaMm": [12000, 8600],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "parterowy-4-sypialnie-jednospadowy",
+      "nazwa": "Parterowy, 4 sypialnie, ok. 115 m², dach jednospadowy",
+      "opis": "Własny, prosty prostokąt 14 × 9,6 m na siatce 100 mm: salon, kuchnia, pomieszczenie gospodarcze, przedpokój, korytarz, cztery sypialnie i łazienka; dach jednospadowy opada ku północy. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "parterowy",
+      "kondygnacje": 1,
+      "sypialnie": 4,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "brak",
+      "dach": "shed",
+      "powierzchniaMm2": 115260000,
+      "zabudowaMm2": 134400000,
+      "obwiedniaMm": [14000, 9600],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "parterowy-2-sypialnie-gabinet-dwuspadowy",
+      "nazwa": "Parterowy, 2 sypialnie, gabinet, ok. 85 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 11,5 × 8,8 m na siatce 100 mm: przedpokój, salon, kuchnia, korytarz, dwie sypialnie, gabinet i łazienka. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "parterowy",
+      "kondygnacje": 1,
+      "sypialnie": 2,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 85480000,
+      "zabudowaMm2": 101200000,
+      "obwiedniaMm": [11500, 8800],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "poddasze-3-sypialnie-spizarnia-dwuspadowy",
+      "nazwa": "Z poddaszem, 3 sypialnie, ok. 146 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 10,5 × 8,2 m na siatce 100 mm: kuchnia, salon, spiżarnia i schody na parterze; trzy sypialnie, łazienka i garderoba na poddaszu (bez redukcji pod skosami). Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "poddasze",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 145500000,
+      "zabudowaMm2": 86100000,
+      "obwiedniaMm": [10500, 8200],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "poddasze-4-sypialnie-korytarz-dwuspadowy",
+      "nazwa": "Z poddaszem, 4 sypialnie, gabinet, ok. 176 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 12 × 8,6 m na siatce 100 mm: kuchnia, salon, gabinet i schody na parterze; cztery sypialnie, łazienka i garderoba na poddaszu, wszystko z korytarza (bez redukcji pod skosami). Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "poddasze",
+      "kondygnacje": 2,
+      "sypialnie": 4,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 175730000,
+      "zabudowaMm2": 103200000,
+      "obwiedniaMm": [12000, 8600],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "pietrowy-4-sypialnie-gabinet-garaz-czterospadowy",
+      "nazwa": "Piętrowy, 4 sypialnie, gabinet, garaż w bryle, ok. 178 m², dach czterospadowy",
+      "opis": "Własny, prosty prostokąt 13 × 8,6 m na siatce 100 mm: garaż w bryle, salon, kuchnia i schody na parterze; cztery sypialnie, gabinet, łazienka i garderoba na piętrze, wszystko z korytarza. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "pietrowy",
+      "kondygnacje": 2,
+      "sypialnie": 4,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "w-bryle",
+      "dach": "hip",
+      "powierzchniaMm2": 178110000,
+      "zabudowaMm2": 111800000,
+      "obwiedniaMm": [13000, 8600],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "pietrowy-3-sypialnie-korytarz-jednospadowy",
+      "nazwa": "Piętrowy, 3 sypialnie, gabinet, ok. 134 m², dach jednospadowy",
+      "opis": "Własny, prosty prostokąt 10 × 8 m na siatce 100 mm: kuchnia, salon, gabinet i schody na parterze; trzy sypialnie, łazienka i garderoba na piętrze, wszystko z korytarza; dach jednospadowy. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "pietrowy",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "shed",
+      "powierzchniaMm2": 133600000,
+      "zabudowaMm2": 80000000,
+      "obwiedniaMm": [10000, 8000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "blizniak-segment-pietrowy-3-sypialnie",
+      "nazwa": "Bliźniak (segment), 3 sypialnie, gabinet, ok. 130 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 9,5 × 8,2 m na siatce 100 mm: segment bliźniaka na dwóch kondygnacjach. Jedna ściana boczna bez okien — do ustawienia przy granicy działki; wymaga sprawdzenia przepisów. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "blizniak",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 130500000,
+      "zabudowaMm2": 77900000,
+      "obwiedniaMm": [9500, 8200],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "blizniak-segment-poddasze-3-sypialnie",
+      "nazwa": "Bliźniak (segment), 3 sypialnie, ok. 134 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 10 × 8 m na siatce 100 mm: segment bliźniaka z poddaszem użytkowym. Jedna ściana boczna bez okien — do ustawienia przy granicy działki; wymaga sprawdzenia przepisów. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "blizniak",
+      "kondygnacje": 2,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 134320000,
+      "zabudowaMm2": 80000000,
+      "obwiedniaMm": [10000, 8000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "blizniak-para-pietrowy-po-3-sypialnie",
+      "nazwa": "Bliźniak (para domów), 6 sypialni, gabinet, ok. 230 m² razem, dach czterospadowy",
+      "opis": "Własny: dwa domy po 9 × 7,7 m na siatce 100 mm: dwa piętrowe domy (drugi odbity lustrzanie) stykające się ścianą bez okien; każdy ma trzy sypialnie. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "blizniak",
+      "kondygnacje": 2,
+      "sypialnie": 6,
+      "lazienki": 2,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "hip",
+      "powierzchniaMm2": 229600000,
+      "zabudowaMm2": 138600000,
+      "obwiedniaMm": [18000, 7700],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "blizniak-para-parterowy-po-2-sypialnie",
+      "nazwa": "Bliźniak (para domów), 4 sypialnie, ok. 135 m² razem, dach dwuspadowy",
+      "opis": "Własny: dwa domy po 9 × 9 m na siatce 100 mm: dwa parterowe domy (drugi odbity lustrzanie) stykające się ścianą bez okien; każdy ma dwie sypialnie. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "blizniak",
+      "kondygnacje": 1,
+      "sypialnie": 4,
+      "lazienki": 2,
+      "gabinet": false,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 134880000,
+      "zabudowaMm2": 162000000,
+      "obwiedniaMm": [18000, 9000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
     }
   ]
 }

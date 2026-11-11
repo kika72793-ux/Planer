@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import type { Punkt } from '@/geometria/odcinki';
 import { czyWielokatWWielokacie, polozeniePunktu } from '@/geometria/wielokat';
 import {
   DOPISEK_PRZYKLADOWY,
@@ -15,7 +16,7 @@ import {
   type KatalogGotowcow,
   type ZrodlaUkladow,
 } from '@/gotowce/katalog';
-import { zgodnoscWysokosci } from '@/projekt/kondygnacje';
+import { kondygnacjaSciany, zgodnoscWysokosci } from '@/projekt/kondygnacje';
 import { obiektDomyslny } from '@/projekt/domyslne';
 import { projektDemo } from '@/projekt/demo';
 import { jestLiniowy, rzutObiektu } from '@/projekt/obiekty';
@@ -55,6 +56,40 @@ interface Wzorzec {
 const wzorzec = JSON.parse(surowy('../../wzorcowe/gotowce.gotowce.json')) as Wzorzec;
 const tekstUkladu = (id: string) => surowy(`../../../dane/gotowce/uklady/${id}.planer.json`);
 const dom = (p: Projekt): Dom => p.objects.find((o): o is Dom => o.type === 'house') as Dom;
+const domy = (p: Projekt): Dom[] => p.objects.filter((o): o is Dom => o.type === 'house');
+
+/** Graf drzwi ścian działowych kondygnacji: klucz pokoju → funkcja i sąsiedzi przez drzwi (2-punktowe ściany osiowe). */
+function grafDrzwi(projekt: Projekt, d: Dom, floorId: string) {
+  const pokoje = pomieszczeniaKondygnacji(projekt, d.id, floorId).pomieszczenia;
+  const rodzaje = new Map(pokoje.map((p) => [p.klucz, p.nadpisanie?.use]));
+  const sasiedzi = new Map<string, Set<string>>();
+  const gdzie = (x: number, y: number) =>
+    pokoje.find((p) => polozeniePunktu([x - d.pos[0], y - d.pos[1]], p.wielokat) === 'wewnatrz')
+      ?.klucz;
+  for (const o of projekt.objects) {
+    if (o.type !== 'partition' || kondygnacjaSciany(o, projekt.objects) !== floorId) continue;
+    const [p, q] = o.points as unknown as [Punkt, Punkt];
+    const dl = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const [ux, uy] = [(q[0] - p[0]) / dl, (q[1] - p[1]) / dl];
+    for (const dr of o.doors) {
+      const t = dr.at + dr.width / 2;
+      const odsuw = o.thickness / 2 + 50;
+      const [cx, cy] = [p[0] + ux * t, p[1] + uy * t];
+      const a = gdzie(cx - uy * odsuw, cy + ux * odsuw);
+      const b = gdzie(cx + uy * odsuw, cy - ux * odsuw);
+      expect(a, `drzwi ${dr.id}`).toBeDefined();
+      expect(b, `drzwi ${dr.id}`).toBeDefined();
+      expect(a).not.toBe(b);
+      for (const [x, y] of [
+        [a, b],
+        [b, a],
+      ] as [string, string][]) {
+        sasiedzi.set(x, (sasiedzi.get(x) ?? new Set()).add(y));
+      }
+    }
+  }
+  return { rodzaje, sasiedzi };
+}
 
 let katalog: KatalogGotowcow;
 beforeAll(async () => {
@@ -113,10 +148,12 @@ describe('układy — dane (każdy plik)', () => {
     it('pokoje: bez osieroconych nadpisań, każdy z funkcją, zgodne ze wzorcem ze skryptu', () => {
       const oczekiwane = wzorzec.uklady[id];
       expect(oczekiwane).toBeDefined();
-      for (const d of projekt.objects.filter((o): o is Dom => o.type === 'house')) {
-        expect(Object.keys(oczekiwane?.kondygnacje ?? {}).sort()).toEqual(
-          d.floors.map((f) => f.id).sort(),
-        );
+      expect(Object.keys(oczekiwane?.kondygnacje ?? {}).sort()).toEqual(
+        domy(projekt)
+          .flatMap((d) => d.floors.map((f) => f.id))
+          .sort(),
+      );
+      for (const d of domy(projekt)) {
         for (const f of d.floors) {
           const wynik = pomieszczeniaKondygnacji(projekt, d.id, f.id);
           expect(wynik.osierocone).toEqual([]);
@@ -133,12 +170,39 @@ describe('układy — dane (każdy plik)', () => {
     });
 
     it('wysokości kondygnacji zgodne z wysokością domu, schody bez ostrzeżeń (2h + s)', () => {
-      const d = dom(projekt);
-      expect(zgodnoscWysokosci(d).zgodna).toBe(true);
-      for (const f of d.floors) {
-        for (const s of f.stairs) {
-          expect(ocenaErgonomii(f.height + f.slab, s.risers, s.going).zgodna).toBe(true);
-          expect(ostrzezeniaSchodow(projekt, d.id, f.id, s.id)).toEqual([]);
+      for (const d of domy(projekt)) {
+        expect(zgodnoscWysokosci(d).zgodna).toBe(true);
+        for (const f of d.floors) {
+          for (const s of f.stairs) {
+            expect(ocenaErgonomii(f.height + f.slab, s.risers, s.going).zgodna).toBe(true);
+            expect(ostrzezeniaSchodow(projekt, d.id, f.id, s.id)).toEqual([]);
+          }
+        }
+      }
+    });
+
+    it('drzwi łączą dwa pomieszczenia; poza spiżarnią i garderobą każde pomieszczenie jest osiągalne z holu, korytarza lub salonu bez przejścia przez sypialnię', () => {
+      for (const d of domy(projekt)) {
+        for (const f of d.floors) {
+          const { rodzaje, sasiedzi } = grafDrzwi(projekt, d, f.id);
+          const wynik = [...rodzaje.keys()].filter((k) => rodzaje.get(k) !== 'storage');
+          const osiagniete = new Set(
+            [...rodzaje.keys()].filter((k) =>
+              ['hall', 'corridor', 'living'].includes(rodzaje.get(k) ?? ''),
+            ),
+          );
+          const kolejka = [...osiagniete];
+          while (kolejka.length > 0) {
+            const k = kolejka.pop() as string;
+            if (rodzaje.get(k) === 'bedroom') continue; // sypialnia nie jest przejściem
+            for (const n of sasiedzi.get(k) ?? []) {
+              if (!osiagniete.has(n)) {
+                osiagniete.add(n);
+                kolejka.push(n);
+              }
+            }
+          }
+          expect(wynik.filter((k) => !osiagniete.has(k))).toEqual([]);
         }
       }
     });
@@ -149,7 +213,7 @@ describe('katalog gotowców', () => {
   const ZAKAZANE =
     /\b(archon|murator|dom w|domy w|projekt gotowy|gotowy projekt|extradom|z500|pracownia|biuro|jan|anna|ola|kasia|tomek)\b/i;
 
-  it('mieści się w 15 kB i przechodzi schemat', () => {
+  it('mieści się w 24 kB i przechodzi schemat', () => {
     expect(Buffer.byteLength(surowy(KATALOG_DANYCH))).toBeLessThanOrEqual(MAKS_ROZMIARU_KATALOGU);
     expect(KatalogGotowcowSchemat.safeParse(katalog).success).toBe(true);
   });
@@ -188,6 +252,63 @@ describe('katalog gotowców', () => {
       if (u.rodzaj === 'poddasze') expect(rodzaje).toEqual(['ground', 'attic']);
       if (u.rodzaj === 'pietrowy') expect(rodzaje).toContain('upper');
     }
+  });
+
+  it('skład 24 układów: 8 parterowych (w tym 2 z garażem, 70–140 m²), 6 z poddaszem, 6 piętrowych, 4 bliźniacze', () => {
+    const wg = (r: string) => katalog.uklady.filter((u) => u.rodzaj === r);
+    expect(katalog.uklady).toHaveLength(24);
+    expect(
+      [wg('parterowy'), wg('poddasze'), wg('pietrowy'), wg('blizniak')].map((l) => l.length),
+    ).toEqual([8, 6, 6, 4]);
+    expect(wg('parterowy').filter((u) => u.garaz === 'w-bryle')).toHaveLength(2);
+    for (const u of wg('parterowy')) {
+      expect(u.powierzchniaMm2).toBeGreaterThanOrEqual(70_000_000);
+      expect(u.powierzchniaMm2).toBeLessThanOrEqual(140_000_000);
+    }
+    expect(new Set(katalog.uklady.map((u) => u.nazwa)).size).toBe(katalog.uklady.length);
+  });
+
+  it('bliźniaki: 2 segmenty (1 dom) i 2 pary (2 domy stykające się bez nachodzenia, ściana wspólna bez otworów)', () => {
+    const blizniaki = katalog.uklady.filter((u) => u.rodzaj === 'blizniak');
+    const liczbaDomow = blizniaki.map((u) => {
+      const w = wczytajTekst(tekstUkladu(u.id));
+      if (!w.ok) throw new Error(u.id);
+      const d = domy(w.wartosc.projekt);
+      const otwory = (x: Dom, bok: number) =>
+        x.walls.find((s) => s.side === bok)?.openings.length ?? 0;
+      if (d.length === 1) {
+        const x = d[0] as Dom;
+        expect(u.opis).toContain(
+          'do ustawienia przy granicy działki; wymaga sprawdzenia przepisów',
+        );
+        expect(otwory(x, 1) === 0 || otwory(x, 3) === 0).toBe(true);
+      } else {
+        const [a, b] = d as [Dom, Dom];
+        const nachodzenie =
+          Math.max(
+            0,
+            Math.min(a.pos[0] + a.size[0], b.pos[0] + b.size[0]) - Math.max(a.pos[0], b.pos[0]),
+          ) *
+          Math.max(
+            0,
+            Math.min(a.pos[1] + a.size[1], b.pos[1] + b.size[1]) - Math.max(a.pos[1], b.pos[1]),
+          );
+        expect(nachodzenie).toBe(0);
+        expect(a.pos[0] + a.size[0]).toBe(b.pos[0]); // styk wzdłuż całej ściany
+        expect(a.pos[1]).toBe(b.pos[1]);
+        expect(a.size[1]).toBe(b.size[1]);
+        expect(otwory(a, 1)).toBe(0);
+        expect(otwory(b, 3)).toBe(0);
+        expect(u.obwiedniaMm).toEqual([a.size[0] + b.size[0], a.size[1]]);
+      }
+      return d.length;
+    });
+    expect(liczbaDomow.sort()).toEqual([1, 1, 2, 2]);
+  });
+
+  it('łączny rozmiar układów ≤ 400 kB', () => {
+    const suma = IDY.reduce((s, id) => s + Buffer.byteLength(tekstUkladu(id)), 0);
+    expect(suma).toBeLessThanOrEqual(400 * 1024);
   });
 
   it('nazwy opisowe, bez zakazanych wzorców, z dopiskiem „układ przykładowy”', () => {
@@ -345,20 +466,26 @@ describe('podsumowanieUkladu, obiektyUkladu, rzutUkladu', () => {
 });
 
 describe('czas (rozgrzewka 3, najlepszy z 15; parsowanie poza pomiarem)', () => {
-  it('podsumowanie i rzut największego układu mieszczą się w budżecie', () => {
-    const tekst = tekstUkladu('pietrowy-4-sypialnie-garaz');
-    const najlepszy = (f: (p: Projekt) => void): number => {
-      let min = Infinity;
-      for (let i = 0; i < 18; i++) {
-        const w = wczytajTekst(tekst);
-        if (!w.ok) throw new Error('układ');
-        const t0 = performance.now();
-        f(w.wartosc.projekt);
-        if (i >= 3) min = Math.min(min, performance.now() - t0);
-      }
-      return min;
-    };
-    expect(najlepszy((p) => podsumowanieUkladu(p))).toBeLessThan(400);
-    expect(najlepszy((p) => rzutUkladu(p, 'dom-1-pietro'))).toBeLessThan(400);
+  // Zmierzone pod pokryciem v8: najgorszy układ ok. 0,74 ms (najlepszy z 15); próg 3 ms (≥ 2× pomiaru, zapas na obciążoną maszynę).
+  const PROG_MS = 3;
+
+  it('podsumowanie i rzuty wszystkich kondygnacji najgorszego układu mieszczą się w budżecie', () => {
+    const najgorszy = Math.max(
+      ...IDY.map((id) => {
+        const tekst = tekstUkladu(id);
+        let min = Infinity;
+        for (let i = 0; i < 18; i++) {
+          const w = wczytajTekst(tekst);
+          if (!w.ok) throw new Error(id);
+          const p = w.wartosc.projekt;
+          const t0 = performance.now();
+          podsumowanieUkladu(p);
+          for (const f of dom(p).floors) rzutUkladu(p, f.id);
+          if (i >= 3) min = Math.min(min, performance.now() - t0);
+        }
+        return min;
+      }),
+    );
+    expect(najgorszy).toBeLessThan(PROG_MS);
   });
 });

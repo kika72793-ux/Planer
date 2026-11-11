@@ -2817,7 +2817,7 @@ powMaxMm2? }`. Najwyżej 6 pytań: osoby w domu (→ minimalna liczba sypialni �
 - Ładowanie: `katalog.json` i `kreator-domu.json` dynamicznym `import()`; układy przez
   `import.meta.glob('…/uklady/*.planer.json', { query: '?raw', import: 'default' })` bez `eager` —
   **każdy układ osobnym kawałkiem**, wczytywany dopiero, gdy karta jest widoczna albo wybrana.
-  Plik układu ≤ 40 kB, katalog ≤ 15 kB (test danych). Kawałki < 300 kB trafiają do precache SW
+  Plik układu ≤ 40 kB, katalog ≤ 24 kB (24 układy z dopiskiem w każdym opisie; pierwotnie 15 kB) (test danych). Kawałki < 300 kB trafiają do precache SW
   (`listaPrecache`) — gotowce działają offline po instalacji (świadomie, ~300 kB łącznie).
 - Konfiguracja (prowadzący, warunek wstępny): `WARSTWY.gotowce`, `CZYSTE`, listy `ui`, `widok2d`,
   `app` w `eslint.config.js`; test warstw; progi pokrycia per plik `src/gotowce/**` jak `src/koszty/**`;

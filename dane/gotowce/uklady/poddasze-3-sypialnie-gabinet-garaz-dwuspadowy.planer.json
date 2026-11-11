@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 16,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [22500, 0],
+      [22500, 24500],
+      [0, 24500]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 8000],
+      "rot": 0,
+      "size": [12500, 8500],
+      "height": 2900,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 4200,
+        "overhang": 500,
+        "windows": [
+          {
+            "id": "okno-dachowe-1",
+            "pos": [1500, 1200],
+            "size": [1000, 1400]
+          },
+          {
+            "id": "okno-dachowe-2",
+            "pos": [4800, 1200],
+            "size": [1000, 1400]
+          },
+          {
+            "id": "okno-dachowe-3",
+            "pos": [9000, 1200],
+            "size": [1000, 1400]
+          },
+          {
+            "id": "okno-dachowe-4",
+            "pos": [1500, 5900],
+            "size": [1000, 1400]
+          },
+          {
+            "id": "okno-dachowe-5",
+            "pos": [4800, 5900],
+            "size": [1000, 1400]
+          },
+          {
+            "id": "okno-dachowe-6",
+            "pos": [7600, 5900],
+            "size": [1000, 1400]
+          },
+          {
+            "id": "okno-dachowe-7",
+            "pos": [10300, 5900],
+            "size": [1000, 1400]
+          }
+        ]
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "brama-garazowa",
+              "kind": "door",
+              "at": 750,
+              "width": 2500,
+              "height": 2100,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "drzwi-p-1",
+              "kind": "door",
+              "at": 4800,
+              "width": 1000,
+              "height": 2100,
+              "floor": "dom-1-parter",
+              "hinge": "start",
+              "swing": "in"
+            },
+            {
+              "id": "okno-p-2",
+              "kind": "window",
+              "at": 8300,
+              "width": 2400,
+              "height": 1500,
+              "floor": "dom-1-parter",
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-p-3",
+              "kind": "window",
+              "at": 1000,
+              "width": 2400,
+              "height": 1500,
+              "floor": "dom-1-parter",
+              "sill": 900
+            },
+            {
+              "id": "okno-p-7",
+              "kind": "window",
+              "at": 5600,
+              "width": 1200,
+              "height": 1500,
+              "floor": "dom-1-parter",
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-p-4",
+              "kind": "window",
+              "at": 9900,
+              "width": 1200,
+              "height": 1500,
+              "floor": "dom-1-parter",
+              "sill": 900
+            },
+            {
+              "id": "okno-p-6",
+              "kind": "window",
+              "at": 6600,
+              "width": 1200,
+              "height": 1500,
+              "floor": "dom-1-parter",
+              "sill": 900
+            },
+            {
+              "id": "okno-p-8",
+              "kind": "window",
+              "at": 2400,
+              "width": 1200,
+              "height": 1500,
+              "floor": "dom-1-parter",
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-p-5",
+              "kind": "window",
+              "at": 1700,
+              "width": 1200,
+              "height": 1500,
+              "floor": "dom-1-parter",
+              "sill": 900
+            }
+          ]
+        }
+      ],
+      "wallThickness": 300,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2600,
+          "slab": 300,
+          "rooms": [
+            {
+              "id": "pokoj-p-garaz",
+              "at": [2000, 2200],
+              "name": "Garaż",
+              "use": "garage"
+            },
+            {
+              "id": "pokoj-p-hol",
+              "at": [5300, 2200],
+              "name": "Przedpokój",
+              "use": "hall"
+            },
+            {
+              "id": "pokoj-p-salon",
+              "at": [9550, 2200],
+              "name": "Salon",
+              "use": "living"
+            },
+            {
+              "id": "pokoj-p-nadl",
+              "at": [2000, 6200],
+              "name": "Kotłownia",
+              "use": "utility"
+            },
+            {
+              "id": "pokoj-p-nadh",
+              "at": [5300, 6200],
+              "name": "Spiżarnia",
+              "use": "storage"
+            },
+            {
+              "id": "pokoj-p-nadr",
+              "at": [9550, 6200],
+              "name": "Kuchnia",
+              "use": "kitchen"
+            }
+          ],
+          "stairs": [
+            {
+              "id": "schody-1",
+              "pos": [4050, 2450],
+              "rot": 0,
+              "kind": "l",
+              "width": 900,
+              "risers": 16,
+              "going": 250,
+              "turn": "right",
+              "split": 8
+            }
+          ],
+          "furniture": []
+        },
+        {
+          "id": "dom-1-poddasze",
+          "name": "Poddasze",
+          "kind": "attic",
+          "height": 2400,
+          "slab": 0,
+          "rooms": [
+            {
+              "id": "pokoj-g-sypa",
+              "at": [2000, 2200],
+              "name": "Sypialnia 1",
+              "use": "bedroom"
+            },
+            {
+              "id": "pokoj-g-hol",
+              "at": [5300, 2200],
+              "name": "Hol na poddaszu",
+              "use": "hall"
+            },
+            {
+              "id": "pokoj-g-sypb",
+              "at": [9550, 2200],
+              "name": "Sypialnia 2",
+              "use": "bedroom"
+            },
+            {
+              "id": "pokoj-g-korytarz",
+              "at": [6250, 4700],
+              "name": "Korytarz",
+              "use": "corridor"
+            },
+            {
+              "id": "pokoj-g-sypc",
+              "at": [2050, 6750],
+              "name": "Sypialnia 3",
+              "use": "bedroom"
+            },
+            {
+              "id": "pokoj-g-gab",
+              "at": [5300, 6750],
+              "name": "Gabinet",
+              "use": "office"
+            },
+            {
+              "id": "pokoj-g-laz",
+              "at": [8100, 6750],
+              "name": "Łazienka",
+              "use": "bathroom"
+            },
+            {
+              "id": "pokoj-g-gard",
+              "at": [10850, 6750],
+              "name": "Garderoba",
+              "use": "storage"
+            }
+          ],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "sciana-p-1",
+      "type": "partition",
+      "points": [
+        [5200, 12150],
+        [17300, 12150]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-2",
+          "at": 4600,
+          "width": 900,
+          "hinge": "end",
+          "swing": "right"
+        },
+        {
+          "id": "drzwi-p-3",
+          "at": 8900,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-p-5",
+          "at": 1300,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ],
+      "floor": "dom-1-parter"
+    },
+    {
+      "id": "sciana-p-2",
+      "type": "partition",
+      "points": [
+        [8750, 8200],
+        [8750, 12150]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-4",
+          "at": 1500,
+          "width": 900,
+          "hinge": "end",
+          "swing": "right"
+        }
+      ],
+      "floor": "dom-1-parter"
+    },
+    {
+      "id": "sciana-p-3",
+      "type": "partition",
+      "points": [
+        [11850, 8200],
+        [11850, 12150]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-1",
+          "at": 1500,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ],
+      "floor": "dom-1-parter"
+    },
+    {
+      "id": "sciana-p-4",
+      "type": "partition",
+      "points": [
+        [8750, 12150],
+        [8750, 16300]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [],
+      "floor": "dom-1-parter"
+    },
+    {
+      "id": "sciana-p-5",
+      "type": "partition",
+      "points": [
+        [11850, 12150],
+        [11850, 16300]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [],
+      "floor": "dom-1-parter"
+    },
+    {
+      "id": "sciana-g-1",
+      "type": "partition",
+      "points": [
+        [5200, 12150],
+        [17300, 12150]
+      ],
+      "thickness": 100,
+      "height": 2400,
+      "doors": [
+        {
+          "id": "drzwi-g-1",
+          "at": 1300,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-g-2",
+          "at": 4600,
+          "width": 900,
+          "hinge": "end",
+          "swing": "right"
+        },
+        {
+          "id": "drzwi-g-3",
+          "at": 8900,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ],
+      "floor": "dom-1-poddasze"
+    },
+    {
+      "id": "sciana-g-2",
+      "type": "partition",
+      "points": [
+        [5200, 13250],
+        [17300, 13250]
+      ],
+      "thickness": 100,
+      "height": 2400,
+      "doors": [
+        {
+          "id": "drzwi-g-4",
+          "at": 1400,
+          "width": 900,
+          "hinge": "end",
+          "swing": "right"
+        },
+        {
+          "id": "drzwi-g-5",
+          "at": 4600,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-g-6",
+          "at": 7400,
+          "width": 900,
+          "hinge": "end",
+          "swing": "right"
+        },
+        {
+          "id": "drzwi-g-7",
+          "at": 10200,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ],
+      "floor": "dom-1-poddasze"
+    },
+    {
+      "id": "sciana-g-3",
+      "type": "partition",
+      "points": [
+        [8750, 8200],
+        [8750, 12150]
+      ],
+      "thickness": 100,
+      "height": 2400,
+      "doors": [],
+      "floor": "dom-1-poddasze"
+    },
+    {
+      "id": "sciana-g-4",
+      "type": "partition",
+      "points": [
+        [11850, 8200],
+        [11850, 12150]
+      ],
+      "thickness": 100,
+      "height": 2400,
+      "doors": [],
+      "floor": "dom-1-poddasze"
+    },
+    {
+      "id": "sciana-g-5",
+      "type": "partition",
+      "points": [
+        [8850, 13250],
+        [8850, 16300]
+      ],
+      "thickness": 100,
+      "height": 2400,
+      "doors": [],
+      "floor": "dom-1-poddasze"
+    },
+    {
+      "id": "sciana-g-6",
+      "type": "partition",
+      "points": [
+        [11750, 13250],
+        [11750, 16300]
+      ],
+      "thickness": 100,
+      "height": 2400,
+      "doors": [],
+      "floor": "dom-1-poddasze"
+    },
+    {
+      "id": "sciana-g-7",
+      "type": "partition",
+      "points": [
+        [14450, 13250],
+        [14450, 16300]
+      ],
+      "thickness": 100,
+      "height": 2400,
+      "doors": [],
+      "floor": "dom-1-poddasze"
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}
