@@ -1,0 +1,69 @@
+{
+  "id": "gotowce",
+  "wersja": "1.0.0",
+  "uklady": [
+    {
+      "id": "parterowy-3-sypialnie-dwuspadowy",
+      "nazwa": "Parterowy, 3 sypialnie, ok. 112 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 13 × 10 m na siatce 100 mm: salon, kuchnia, przedpokój, pomieszczenie gospodarcze, korytarz, trzy sypialnie i łazienka. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "parterowy",
+      "kondygnacje": 1,
+      "sypialnie": 3,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 111680000,
+      "zabudowaMm2": 130000000,
+      "obwiedniaMm": [13000, 10000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "poddasze-2-sypialnie-gabinet",
+      "nazwa": "Z poddaszem, 2 sypialnie i gabinet, ok. 121 m², dach dwuspadowy",
+      "opis": "Własny, prosty prostokąt 9 × 8 m na siatce 100 mm: strefa dzienna, gabinet i schody na parterze, sypialnie i łazienka na poddaszu (metraż poddasza bez redukcji pod skosami). Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "poddasze",
+      "kondygnacje": 2,
+      "sypialnie": 2,
+      "lazienki": 1,
+      "gabinet": true,
+      "garaz": "brak",
+      "dach": "gable",
+      "powierzchniaMm2": 120870000,
+      "zabudowaMm2": 72000000,
+      "obwiedniaMm": [9000, 8000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    },
+    {
+      "id": "pietrowy-4-sypialnie-garaz",
+      "nazwa": "Piętrowy, 4 sypialnie, garaż w bryle, ok. 164 m², dach czterospadowy",
+      "opis": "Własny, prosty prostokąt 12 × 9 m na siatce 100 mm: garaż w bryle, salon, kuchnia i schody na parterze, cztery sypialnie, łazienka i garderoba na piętrze. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "rodzaj": "pietrowy",
+      "kondygnacje": 2,
+      "sypialnie": 4,
+      "lazienki": 1,
+      "gabinet": false,
+      "garaz": "w-bryle",
+      "dach": "hip",
+      "powierzchniaMm2": 164010000,
+      "zabudowaMm2": 108000000,
+      "obwiedniaMm": [12000, 9000],
+      "zrodlo": {
+        "rodzaj": "wlasny",
+        "autor": "Planer Działki",
+        "data": "2026-11-11"
+      },
+      "zweryfikowane": false
+    }
+  ]
+}

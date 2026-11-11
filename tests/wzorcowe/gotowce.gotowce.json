@@ -1,0 +1,81 @@
+{
+  "opis": "Metraże pokoi gotowych układów policzone niezależnym skryptem gotowce-licz.py (bez kodu aplikacji): wnętrze domu minus pasy ścian działowych, mm². powierzchniaMm2 = suma pól pomieszczeń bez garażu; zabudowaMm2 = pole obrysu domów.",
+  "uklady": {
+    "parterowy-3-sypialnie-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-salon": 25650000,
+            "pokoj-kuchnia": 13500000,
+            "pokoj-hol": 8100000,
+            "pokoj-gospodarcze": 7200000,
+            "pokoj-korytarz": 14880000,
+            "pokoj-sypialnia-1": 12250000,
+            "pokoj-sypialnia-2": 12250000,
+            "pokoj-sypialnia-3": 11550000,
+            "pokoj-lazienka": 6300000
+          },
+          "sumaMm2": 111680000
+        }
+      },
+      "powierzchniaMm2": 111680000,
+      "zabudowaMm2": 130000000
+    },
+    "pietrowy-4-sypialnie-garaz": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-garaz": 20400000,
+            "pokoj-p-kotlownia": 7820000,
+            "pokoj-p-salon": 20250000,
+            "pokoj-p-kuchnia": 17100000,
+            "pokoj-p-hol": 14190000,
+            "pokoj-p-wc": 5280000,
+            "pokoj-p-spizarnia": 7590000
+          },
+          "sumaMm2": 92630000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypialnia-1": 14620000,
+            "pokoj-g-sypialnia-2": 9520000,
+            "pokoj-g-sypialnia-3": 19350000,
+            "pokoj-g-sypialnia-4": 12600000,
+            "pokoj-g-hol": 14190000,
+            "pokoj-g-korytarz": 12540000,
+            "pokoj-g-lazienka": 4760000,
+            "pokoj-g-garderoba": 4200000
+          },
+          "sumaMm2": 91780000
+        }
+      },
+      "powierzchniaMm2": 164010000,
+      "zabudowaMm2": 108000000
+    },
+    "poddasze-2-sypialnie-gabinet": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-salon": 23920000,
+            "pokoj-p-kuchnia": 14040000,
+            "pokoj-p-hol": 12400000,
+            "pokoj-p-wc": 4340000,
+            "pokoj-p-gabinet": 5580000
+          },
+          "sumaMm2": 60280000
+        },
+        "dom-1-poddasze": {
+          "pokoje": {
+            "pokoj-g-sypialnia-1": 18980000,
+            "pokoj-g-sypialnia-2": 18980000,
+            "pokoj-g-hol": 14260000,
+            "pokoj-g-lazienka": 8370000
+          },
+          "sumaMm2": 60590000
+        }
+      },
+      "powierzchniaMm2": 120870000,
+      "zabudowaMm2": 72000000
+    }
+  }
+}
