@@ -1,24 +1,8 @@
 import { NAZWA_TYPU } from '@/projekt/obiekty';
-import { odlegloscOdBoku } from '@/projekt/odleglosci';
-import type { Dzialka, Obiekt } from '@/projekt/schemat';
+import type { Obiekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 
-// Lista obiektów i wybór boku są potrzebne od startu, a panel zaznaczonego obiektu
-// (`PanelObiektu`) doczytuje się dopiero po zaznaczeniu — stąd osobny plik (budżet JS, E9-11b).
-
-/** Bok granicy najbliższy obiektowi — domyślny wybór w polu odległości. */
-export function najblizszyBok(o: Obiekt, granica: Dzialka['boundary']): number {
-  let najlepszy = 0;
-  let dMin = Infinity;
-  granica.forEach((_, i) => {
-    const d = odlegloscOdBoku(o, granica, i)?.odleglosc ?? Infinity;
-    if (d < dMin) {
-      dMin = d;
-      najlepszy = i;
-    }
-  });
-  return najlepszy;
-}
+// E14-00a: lista doczytuje się po pierwszej interakcji (`Doczytywane`); `najblizszyBok` jest w osobnym pliku.
 
 /**
  * Lista obiektów — zaznaczanie z klawiatury i czytnika ekranu (alternatywa dla kliknięcia).

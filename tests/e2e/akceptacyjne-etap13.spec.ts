@@ -150,7 +150,10 @@ test('dom piętrowy z pokojami i schodami: 2D → panel pokoju → 3D → PDF �
     await expect(wiersze.nth(i)).toContainText(p.nazwa);
     await expect(wiersze.nth(i)).toContainText(m2(p.poleMm2));
   }
-  await expect(panel.getByTestId('suma-metrazy')).toContainText(m2(PIETRO.posadzkaMm2));
+  // Suma metraży = suma pól pokoi; posadzka piętra jest mniejsza o otwór schodów (E14-00b, ADR-043).
+  const sumaMetrazy = PIETRO.pomieszczenia.reduce((s, p) => s + p.poleMm2, 0);
+  expect(sumaMetrazy).toBeGreaterThan(PIETRO.posadzkaMm2);
+  await expect(panel.getByTestId('suma-metrazy')).toContainText(m2(sumaMetrazy));
   const przedmiar = panel.getByTestId('wiersz-przedmiaru');
   await expect(przedmiar).toHaveCount(4);
   for (const [i, p] of PIETRO.pomieszczenia.entries()) {
