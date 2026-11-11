@@ -24,6 +24,7 @@ import {
 import { dzisiaj } from './dzien';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
+import { SekcjaWariantow } from './SekcjaWariantow';
 import {
   formatujStawke,
   kwotaDoEdycji,
@@ -130,17 +131,14 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
     };
   }, [potrzebujeKatalogu]);
 
+  const prz = useMemo(
+    () => przedmiar(projekt, katalog, zalozeniaZProjektu(dane.zalozenia, costs)),
+    [projekt, katalog, dane.zalozenia, costs],
+  );
+  const grupyWariantow = useMemo(() => dane.warianty?.grupy ?? [], [dane.warianty]);
   const k = useMemo(
-    () =>
-      kosztorys(
-        przedmiar(projekt, katalog, zalozeniaZProjektu(dane.zalozenia, costs)),
-        dane.cennik,
-        projekt,
-        dane.vat,
-        dzis,
-        { warianty: dane.warianty },
-      ),
-    [projekt, katalog, dane, costs, dzis],
+    () => kosztorys(prz, dane.cennik, projekt, dane.vat, dzis, { warianty: grupyWariantow }),
+    [prz, dane.cennik, dane.vat, projekt, dzis, grupyWariantow],
   );
   const etapy = useMemo(() => dane.proces.etapy.filter((e) => e.wycofany !== true), [dane.proces]);
 
@@ -330,6 +328,17 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
         wykonaj={wykonaj}
       />
       <Fundament dane={dane} costs={costs} wykonaj={wykonaj} />
+      {grupyWariantow.length > 0 && (
+        <SekcjaWariantow
+          grupy={grupyWariantow}
+          przedmiar={prz}
+          cennik={dane.cennik}
+          vat={dane.vat}
+          dzis={dzis}
+          costs={costs}
+          wykonaj={wykonaj}
+        />
+      )}
       <Leniwie opis="budżet i wydatki">
         {(proba) => {
           const Wydatki = sekcjaWydatkow(proba);

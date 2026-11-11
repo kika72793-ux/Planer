@@ -1,6 +1,6 @@
 import type { Proces } from '@/budowa/proces';
 import { wczytajCennik, wczytajZalozenia, type Cennik, type Zalozenia } from '@/koszty/cennik';
-import type { GrupaWariantow } from '@/koszty/kosztorys';
+import { wczytajWarianty, type DaneWariantow } from '@/koszty/warianty';
 import type { Zestaw } from '@/reguly/schemat';
 import { wczytajZestaw } from '@/reguly/zestaw';
 import { wczytajKatalogMebli, type KatalogMebli } from '@/wnetrza/katalogMebli';
@@ -19,7 +19,8 @@ export interface DaneKosztorysu {
   proces: Proces;
   cennik: Cennik;
   zalozenia: Zalozenia;
-  warianty: GrupaWariantow[];
+  /** Warianty materiałowe (`dane/ceny/warianty.json`); `null` — nie wczytano (kosztorys działa bez nich). */
+  warianty: DaneWariantow | null;
   /** Zestaw stawek VAT; `null`, gdy go nie wczytano (stawki wpisuje wtedy użytkownik). */
   vat: Zestaw | null;
 }
@@ -27,7 +28,7 @@ export interface DaneKosztorysu {
 interface PodmianaE2e {
   cennik?: unknown;
   zalozenia?: unknown;
-  warianty?: GrupaWariantow[];
+  warianty?: unknown;
 }
 
 const podmiana = (): PodmianaE2e | undefined =>
@@ -49,6 +50,12 @@ async function zaladuj(): Promise<Wynik<DaneKosztorysu, string[]>> {
     p?.zalozenia !== undefined ? Promise.resolve(p.zalozenia) : import('@dane/ceny/zalozenia.json'),
   );
   if (!zalozenia.ok) return zalozenia;
+  // Warianty: błąd danych nie blokuje kosztorysu (elementy liczone ze wszystkich pozycji cennika).
+  const warianty = await wczytajWarianty(
+    () =>
+      p?.warianty !== undefined ? Promise.resolve(p.warianty) : import('@dane/ceny/warianty.json'),
+    cennik.wartosc,
+  );
   // Brak zestawu VAT nie blokuje kosztorysu: stawki wpisuje użytkownik, a pozycje bez stawki są w netto.
   const vat = await import('@reguly-dane/VAT.json').then(
     (m) => {
@@ -61,7 +68,7 @@ async function zaladuj(): Promise<Wynik<DaneKosztorysu, string[]>> {
     proces: proces.wartosc,
     cennik: cennik.wartosc,
     zalozenia: zalozenia.wartosc,
-    warianty: p?.warianty ?? [],
+    warianty: warianty.ok ? warianty.wartosc : null,
     vat,
   });
 }

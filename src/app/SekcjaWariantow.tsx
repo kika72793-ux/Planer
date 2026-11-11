@@ -1,0 +1,220 @@
+import { useMemo } from 'react';
+import type { Cennik } from '@/koszty/cennik';
+import { formatujKwote } from '@/koszty/kwoty';
+import type { PozycjaPrzedmiaru } from '@/koszty/przedmiar';
+import {
+  porownajWarianty,
+  type GrupaWariantowDanych,
+  type KosztWariantu,
+  type Teza,
+  type Wariant,
+} from '@/koszty/warianty';
+import type { Zestaw } from '@/reguly/schemat';
+import type { Operacja, Projekt } from '@/projekt/schemat';
+import { Przycisk } from '@/ui/Przycisk';
+
+const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
+const BRAK_OPISU = 'brak opisu — do uzupełnienia';
+const BRAK_DANYCH = 'brak danych';
+
+type Zrodlo = Teza['zrodlo'];
+
+/** Źródło jako odnośnik w nowej karcie (https z danych; `rel="noopener noreferrer"`). */
+function OdnosnikZrodla({ z }: { z: Zrodlo }) {
+  return (
+    <>
+      {' '}
+      <a
+        href={z.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-akcent underline"
+        data-testid="zrodlo-wariantu"
+      >
+        {z.opis}
+      </a>{' '}
+      <span className="text-tekst-slaby">(dostęp {z.dostep})</span>
+    </>
+  );
+}
+
+function ListaTez({ tezy, etykieta }: { tezy: readonly Teza[]; etykieta: string }) {
+  return (
+    <>
+      <dt className="text-tekst-slaby">{etykieta}</dt>
+      <dd>
+        {tezy.length === 0 ? (
+          <span data-testid="brak-opisu">{BRAK_OPISU}</span>
+        ) : (
+          <ul className="list-disc pl-4">
+            {tezy.map((t) => (
+              <li key={t.tekst}>
+                {t.tekst}
+                <OdnosnikZrodla z={t.zrodlo} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </dd>
+    </>
+  );
+}
+
+function KartaWariantu({
+  grupa,
+  wariant,
+  koszt,
+  wybierz,
+}: {
+  grupa: GrupaWariantowDanych;
+  wariant: Wariant;
+  koszt: KosztWariantu;
+  wybierz: () => void;
+}) {
+  const kosztTekst =
+    koszt.bruttoGr !== null
+      ? formatujKwote(koszt.bruttoGr)
+      : koszt.brakPozycji
+        ? `${BRAK_DANYCH} (w tym domu nie ma tego elementu)`
+        : 'brak ceny';
+  const roznica =
+    koszt.roznicaDoWybranegoGr === null
+      ? BRAK_DANYCH
+      : koszt.wybrany
+        ? 'wybrany'
+        : `${koszt.roznicaDoWybranegoGr > 0 ? '+' : ''}${formatujKwote(koszt.roznicaDoWybranegoGr)}`;
+  return (
+    <li
+      className={`rounded-pole border p-2 text-sm ${koszt.wybrany ? 'border-zaznaczenie-obw' : 'border-obramowanie'}`}
+      data-testid="wariant"
+      data-wariant={wariant.id}
+      data-wybrany={koszt.wybrany ? 'true' : 'false'}
+    >
+      <p className="font-medium">
+        {wariant.nazwa}
+        {koszt.wybrany ? ' — wybrany' : ''}
+        {koszt.domyslny ? ' (domyślny)' : ''}
+      </p>
+      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-xs">
+        <dt className="text-tekst-slaby">Koszt dla tego domu</dt>
+        <dd
+          className="tabular-nums"
+          data-testid="koszt-wariantu"
+          data-gr={koszt.bruttoGr ?? undefined}
+          data-brak-ceny={koszt.bruttoGr === null ? 'true' : undefined}
+        >
+          {kosztTekst}
+          {koszt.bruttoGr !== null && koszt.bezStawki > 0
+            ? ' (część w netto — brak stawki VAT)'
+            : ''}
+        </dd>
+        <dt className="text-tekst-slaby">Różnica do wybranego</dt>
+        <dd
+          className="tabular-nums"
+          data-testid="roznica-wariantu"
+          data-gr={koszt.roznicaDoWybranegoGr ?? undefined}
+        >
+          {roznica}
+        </dd>
+        <dt className="text-tekst-slaby">Czas</dt>
+        <dd data-testid="czas-wariantu">
+          {wariant.czasDni ? (
+            <>
+              {wariant.czasDni.min}–{wariant.czasDni.max} dni
+              <OdnosnikZrodla z={wariant.czasDni.zrodlo} />
+            </>
+          ) : (
+            BRAK_DANYCH
+          )}
+        </dd>
+        <dt className="text-tekst-slaby">Trwałość</dt>
+        <dd data-testid="trwalosc-wariantu">
+          {wariant.trwalosc ? (
+            <>
+              {wariant.trwalosc.opis}
+              <OdnosnikZrodla z={wariant.trwalosc.zrodlo} />
+            </>
+          ) : (
+            BRAK_DANYCH
+          )}
+        </dd>
+        <ListaTez tezy={wariant.plusy} etykieta="Plusy" />
+        <ListaTez tezy={wariant.minusy} etykieta="Minusy" />
+      </dl>
+      <Przycisk
+        rozmiar="xs"
+        className={`mt-2 ${DOTYK}`}
+        disabled={koszt.wybrany}
+        aria-label={`Wybierz wariant: ${wariant.nazwa} (${grupa.nazwa})`}
+        onClick={wybierz}
+      >
+        {koszt.wybrany ? 'Wybrany' : 'Wybierz'}
+      </Przycisk>
+    </li>
+  );
+}
+
+/**
+ * Porównanie wariantów materiałowych (E17-04b, ADR-042): dla każdej grupy karty wariantów (na telefonie
+ * jedna pod drugą) z kosztem dla tego domu, różnicą do wybranego, czasem, trwałością, plusami, minusami
+ * i źródłami (odnośniki w nowej karcie). „Wybierz” = `setCostVariant` (jedna operacja). Brak ceny to
+ * „brak ceny”, nie 0; brak tez to „brak opisu — do uzupełnienia” (niczego nie zgadujemy).
+ */
+export function SekcjaWariantow({
+  grupy,
+  przedmiar,
+  cennik,
+  vat,
+  dzis,
+  costs,
+  wykonaj,
+}: {
+  grupy: readonly GrupaWariantowDanych[];
+  przedmiar: readonly PozycjaPrzedmiaru[];
+  cennik: Cennik;
+  vat: Zestaw | null;
+  dzis: string;
+  costs: NonNullable<Projekt['costs']>;
+  wykonaj: (op: Operacja) => boolean;
+}) {
+  const porownania = useMemo(
+    () => grupy.map((g) => porownajWarianty(g, przedmiar, cennik, { costs }, vat, dzis, grupy)),
+    [grupy, przedmiar, cennik, costs, vat, dzis],
+  );
+  return (
+    <section aria-label="Warianty materiałowe" className="mt-4" data-testid="warianty">
+      <h3 className="text-sm font-semibold">Warianty materiałowe</h3>
+      <p className="mb-2 text-xs text-tekst-slaby">
+        Koszt liczony dla Twojego domu z cennika i Twoich cen. Plusy, minusy, czas i trwałość
+        pokazujemy tylko ze źródłem — bez źródła jest „{BRAK_OPISU}”.
+      </p>
+      {grupy.map((g, i) => (
+        <section
+          key={g.id}
+          aria-label={`Warianty: ${g.nazwa}`}
+          className="mb-3"
+          data-testid="grupa-wariantow"
+          data-grupa={g.id}
+        >
+          <h4 className="mb-1 text-sm font-semibold">{g.nazwa}</h4>
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {g.warianty.map((w) => {
+              const koszt = porownania[i]?.find((x) => x.wariantId === w.id);
+              return koszt ? (
+                <KartaWariantu
+                  key={w.id}
+                  grupa={g}
+                  wariant={w}
+                  koszt={koszt}
+                  wybierz={() =>
+                    wykonaj({ type: 'setCostVariant', groupId: g.id, variantId: w.id })
+                  }
+                />
+              ) : null;
+            })}
+          </ul>
+        </section>
+      ))}
+    </section>
+  );
+}

@@ -49,12 +49,7 @@ import { usePodklady } from './usePodklady';
 import { ListaObiektow, najblizszyBok } from './ListaObiektow';
 import { noweIdWymiaru } from './idWymiaru';
 import { Paleta } from './Paleta';
-import {
-  operacjaUsunWiele,
-  operacjaWklej,
-  operacjaZPalety,
-  PRZESUNIECIE_WKLEJENIA,
-} from '@/projekt/schowek';
+import type * as Schowek from '@/projekt/schowek';
 import type { TypObiektu } from '@/projekt/obiekty';
 import type { Punkt } from '@/geometria/odcinki';
 import { operacjaDodajOtwor, type RodzajOtworu } from '@/projekt/otwory';
@@ -426,26 +421,42 @@ export function App({
   const kopiuj = () => {
     if (zaznaczone.length > 0) ustawSchowek({ obiekty: structuredClone(zaznaczone), wklejen: 0 });
   };
+  // Operacje schowka (wklej, powiel, usuń, paleta) doczytują się przy pierwszym użyciu (budżet JS startowego).
+  const zeSchowkiem = (f: (m: typeof Schowek) => void) =>
+    void import('@/projekt/schowek').then(f, () =>
+      ustawKomunikat({
+        rodzaj: 'blad',
+        tresc: 'Nie udało się wczytać: schowek. Spróbuj ponownie.',
+      }),
+    );
+  // Kawałek wczytuje się asynchronicznie — obiekty czytamy z magazynu w chwili wykonania, nie z renderu.
+  const obiektyTeraz = () => magazyn.getState().historia.projekt.objects;
   const wklej = (z: { obiekty: Obiekt[]; wklejen: number } | null = schowek) => {
     if (!z) return;
     const n = z.wklejen + 1;
-    const wynik = operacjaWklej(z.obiekty, projekt.objects, [
-      PRZESUNIECIE_WKLEJENIA[0] * n,
-      PRZESUNIECIE_WKLEJENIA[1] * n,
-    ]);
-    if (wynik && wykonajZbiorczo(wynik.op)) {
-      ustawSchowek({ ...z, wklejen: n });
-      zaznaczWiele(wynik.ids);
-    }
+    zeSchowkiem((m) => {
+      const wynik = m.operacjaWklej(z.obiekty, obiektyTeraz(), [
+        m.PRZESUNIECIE_WKLEJENIA[0] * n,
+        m.PRZESUNIECIE_WKLEJENIA[1] * n,
+      ]);
+      if (wynik && wykonajZbiorczo(wynik.op)) {
+        ustawSchowek({ ...z, wklejen: n });
+        zaznaczWiele(wynik.ids);
+      }
+    });
   };
   const powiel = () => {
     if (zaznaczone.length === 0) return;
-    const wynik = operacjaWklej(zaznaczone, projekt.objects);
-    if (wynik && wykonajZbiorczo(wynik.op)) zaznaczWiele(wynik.ids);
+    zeSchowkiem((m) => {
+      const wynik = m.operacjaWklej(zaznaczone, obiektyTeraz());
+      if (wynik && wykonajZbiorczo(wynik.op)) zaznaczWiele(wynik.ids);
+    });
   };
   const usunZaznaczone = () => {
-    const op = operacjaUsunWiele(zaznaczone.map((o) => o.id));
-    if (op && wykonajZbiorczo(op)) ustawZaznaczenie(null);
+    zeSchowkiem((m) => {
+      const op = m.operacjaUsunWiele(zaznaczone.map((o) => o.id));
+      if (op && wykonajZbiorczo(op)) ustawZaznaczenie(null);
+    });
   };
   /** Dodanie z palety: kliknięcie — środek działki, przeciągnięcie — miejsce upuszczenia. */
   /** Schody z palety (E13-03c): proste, na aktywnej kondygnacji domu z przełącznika. */
@@ -469,9 +480,12 @@ export function App({
   const dodajZPalety = (typ: TypObiektu, srodek?: Punkt) => {
     const o = obwiednia(projekt.site.boundary);
     const punkt: Punkt = srodek ?? [(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2];
-    const { op: opPalety, id } = operacjaZPalety(projekt.objects, typ, punkt);
-    const op = naAktywnejKondygnacji(opPalety, projekt.objects, kondygnacja);
-    if (magazyn.getState().wykonaj(op)) zaznacz(id);
+    zeSchowkiem((m) => {
+      const obiekty = obiektyTeraz();
+      const { op: opPalety, id } = m.operacjaZPalety(obiekty, typ, punkt);
+      const op = naAktywnejKondygnacji(opPalety, obiekty, kondygnacja);
+      if (magazyn.getState().wykonaj(op)) zaznacz(id);
+    });
   };
   // Skróty czytają bieżący stan przez ref (obsługa klawiszy rejestrowana raz na zmianę trybu).
   const akcje = useRef({

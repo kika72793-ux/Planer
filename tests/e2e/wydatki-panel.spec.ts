@@ -10,8 +10,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 const wzor = (n: string) => readFileSync(new URL(`../wzorcowe/${n}`, import.meta.url), 'utf8');
 const PROJEKT = wzor('kosztorys-dom.planer.json');
 const CENNIK: unknown = JSON.parse(wzor('kosztorys-dom.ceny-fikcyjne.json'));
-const WARIANTY = (JSON.parse(wzor('kosztorys-dom.warianty-fikcyjne.json')) as { grupy: unknown[] })
-  .grupy;
+const WARIANTY: unknown = JSON.parse(wzor('kosztorys-dom.warianty-fikcyjne.json'));
 const ZALOZENIA = {
   id: 'zalozenia-testowe',
   wersja: '0.1.0',
