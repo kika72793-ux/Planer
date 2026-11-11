@@ -88,6 +88,7 @@ import type { OcenaProjektu } from '@/reguly/ocena';
 
 import { macierzObrazu, type Podklad } from '@/ui/podklad';
 import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
+import type { WlasciwosciWarstwyGotowca } from './WarstwaGotowca';
 
 /** Typ MIME elementu palety przeciąganego na rzut (zgodny z src/app/Paleta.tsx). */
 export const TYP_PRZECIAGANIA = 'application/x-planer-typ';
@@ -129,6 +130,14 @@ export interface WlasciwosciRzutu {
     zaznaczony: KluczMebla | null;
     naWybor: (klucz: KluczMebla | null) => void;
   } | null;
+  /**
+   * Podgląd ustawienia gotowego układu (E14-02c): duch układu, odległości i ocena. Stan podglądu
+   * jest w widoku (nie w projekcie); warstwa doczytuje się leniwie i nie wysyła operacji.
+   */
+  gotowiec?: Omit<
+    WlasciwosciWarstwyGotowca,
+    'granica' | 'kondygnacja' | 'kamera' | 'rozmiar'
+  > | null;
   /** Aktywna kondygnacja (id; stan widoku, E13-01c) — null: bez filtrowania. */
   kondygnacja?: string | null;
   zaznaczony?: string | null;
@@ -213,6 +222,7 @@ function zmierz(
 
 const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
 const WarstwaMebli = lazy(() => import('./WarstwaMebli'));
+const WarstwaGotowca = lazy(() => import('./WarstwaGotowca'));
 const BRAK_MEBLI: readonly MebelWidoku[] = [];
 const BRAK_SCHODOW: readonly SchodyWidoku[] = [];
 const BRAK_POKOI: readonly PokojWidoku[] = [];
@@ -1099,6 +1109,7 @@ export function Rzut({
   pomieszczenia = null,
   schody = null,
   meble = null,
+  gotowiec = null,
   zaznaczony = null,
   zaznaczoneDodatkowo = [],
   naZaznacz,
@@ -1854,6 +1865,17 @@ export function Rzut({
                   rozmiar={rozmiar}
                 />
               )}
+            </Suspense>
+          )}
+          {gotowiec && (
+            <Suspense fallback={null}>
+              <WarstwaGotowca
+                {...gotowiec}
+                granica={granica}
+                kondygnacja={kondygnacja ?? null}
+                kamera={kamera}
+                rozmiar={rozmiar}
+              />
             </Suspense>
           )}
           <WymiaryReczne wymiary={wymiaryReczne} kamera={kamera} rozmiar={rozmiar} />
