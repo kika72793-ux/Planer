@@ -1,0 +1,20 @@
+{
+  "opis": "WARIANTY FIKCYJNE do testów kosztorysu.",
+  "grupy": [
+    {
+      "id": "g-sciany",
+      "element": "sciany-zewnetrzne",
+      "warianty": [
+        {
+          "id": "w-material-i-robocizna",
+          "pozycje": ["sciany-zewnetrzne-material", "sciany-zewnetrzne-robocizna"],
+          "domyslny": true
+        },
+        {
+          "id": "w-robocizna",
+          "pozycje": ["sciany-zewnetrzne-robocizna"]
+        }
+      ]
+    }
+  ]
+}
