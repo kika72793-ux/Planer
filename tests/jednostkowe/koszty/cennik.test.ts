@@ -102,6 +102,14 @@ describe('dane: dane/ceny/cennik.json', () => {
       'brama-furtka-komplet',
       'nawierzchnia-komplet',
       'obiekt-komplet',
+      'sciany-zewnetrzne-bloczek-material',
+      'sciany-zewnetrzne-cegla-material',
+      'dach-dachowka-material',
+      'dach-blacha-material',
+      'posadzka-plytki-material',
+      'posadzka-panele-material',
+      'okna-pcv-material',
+      'okna-drewniane-material',
     ]);
   });
 });
@@ -204,9 +212,9 @@ describe('bledyCennika i wczytajCennik', () => {
   it('elementyBezPozycji pomija robociznę i pozycje wycofane', () => {
     const c = baza();
     c.pozycje = c.pozycje.filter((p) => p.element !== 'okna' || p.rodzaj === 'robocizna');
-    const o = c.pozycje.find((p) => p.element === 'dach' && p.rodzaj === 'material');
-    if (!o) throw new Error();
-    o.wycofana = true;
+    for (const p of c.pozycje) {
+      if (p.element === 'dach' && p.rodzaj === 'material') p.wycofana = true;
+    }
     expect(elementyBezPozycji(c)).toEqual(['dach', 'okna']);
   });
 

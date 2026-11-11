@@ -23,7 +23,8 @@
       "rodzaj": "material",
       "etap": "stan-surowy-otwarty",
       "stawkaVat": "vat-podstawowa",
-      "ceny": []
+      "ceny": [],
+      "wycofana": true
     },
     {
       "id": "sciany-zewnetrzne-robocizna",
@@ -93,7 +94,8 @@
       "rodzaj": "material",
       "etap": "dach",
       "stawkaVat": "vat-podstawowa",
-      "ceny": []
+      "ceny": [],
+      "wycofana": true
     },
     {
       "id": "dach-robocizna",
@@ -133,7 +135,8 @@
       "rodzaj": "material",
       "etap": "stan-surowy-zamkniety",
       "stawkaVat": "vat-podstawowa",
-      "ceny": []
+      "ceny": [],
+      "wycofana": true
     },
     {
       "id": "okna-robocizna",
@@ -203,7 +206,8 @@
       "rodzaj": "material",
       "etap": "wykonczenie",
       "stawkaVat": "vat-podstawowa",
-      "ceny": []
+      "ceny": [],
+      "wycofana": true
     },
     {
       "id": "posadzka-robocizna",
@@ -293,6 +297,90 @@
       "rodzaj": "komplet",
       "etap": "zagospodarowanie",
       "stawkaVat": "vat-podstawowa",
+      "ceny": []
+    },
+    {
+      "id": "sciany-zewnetrzne-bloczek-material",
+      "nazwa": "Ściany zewnętrzne z bloczków z betonu komórkowego — materiał",
+      "element": "sciany-zewnetrzne",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": []
+    },
+    {
+      "id": "sciany-zewnetrzne-cegla-material",
+      "nazwa": "Ściany zewnętrzne z cegły ceramicznej — materiał",
+      "element": "sciany-zewnetrzne",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "wariant": true,
+      "ceny": []
+    },
+    {
+      "id": "dach-dachowka-material",
+      "nazwa": "Pokrycie dachu z dachówki ceramicznej — materiał",
+      "element": "dach",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "dach",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": []
+    },
+    {
+      "id": "dach-blacha-material",
+      "nazwa": "Pokrycie dachu z blachy — materiał",
+      "element": "dach",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "dach",
+      "stawkaVat": "vat-podstawowa",
+      "wariant": true,
+      "ceny": []
+    },
+    {
+      "id": "posadzka-plytki-material",
+      "nazwa": "Posadzka z płytek gresowych — materiał",
+      "element": "posadzka",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "wykonczenie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": []
+    },
+    {
+      "id": "posadzka-panele-material",
+      "nazwa": "Posadzka z paneli laminowanych — materiał",
+      "element": "posadzka",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "wykonczenie",
+      "stawkaVat": "vat-podstawowa",
+      "wariant": true,
+      "ceny": []
+    },
+    {
+      "id": "okna-pcv-material",
+      "nazwa": "Okno z PVC — materiał",
+      "element": "okna",
+      "jednostka": "szt",
+      "rodzaj": "material",
+      "etap": "stan-surowy-zamkniety",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": []
+    },
+    {
+      "id": "okna-drewniane-material",
+      "nazwa": "Okno drewniane — materiał",
+      "element": "okna",
+      "jednostka": "szt",
+      "rodzaj": "material",
+      "etap": "stan-surowy-zamkniety",
+      "stawkaVat": "vat-podstawowa",
+      "wariant": true,
       "ceny": []
     }
   ],

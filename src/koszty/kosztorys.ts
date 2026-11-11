@@ -120,7 +120,8 @@ function pozycjeCennika(
   const najlepsze = new Map<string, { c: PozycjaCennika; waga: number }>();
   for (const c of cennik.pozycje) {
     if (c.element !== p.element || c.wycofana === true) continue;
-    if (dozwolone && !dozwolone.has(c.id)) continue;
+    // Pozycje wariantów (alternatywy) liczymy tylko, gdy wybiera je wariant elementu.
+    if (dozwolone ? !dozwolone.has(c.id) : c.wariant === true) continue;
     const waga = dopasuj(c, p.dopasowanie);
     if (waga === null) continue;
     const dotychczas = najlepsze.get(c.rodzaj);

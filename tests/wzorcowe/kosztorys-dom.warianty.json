@@ -1,0 +1,18 @@
+{
+  "opis": "Porównanie wariantów grupy g-sciany na wzorcu kosztorys-dom (wybrany: w-robocizna). Liczone skryptem warianty-licz.py.",
+  "grupaId": "g-sciany",
+  "warianty": [
+    {
+      "wariantId": "w-material-i-robocizna",
+      "bruttoGr": 10667940,
+      "wybrany": false,
+      "roznicaDoWybranegoGr": 4598250
+    },
+    {
+      "wariantId": "w-robocizna",
+      "bruttoGr": 6069690,
+      "wybrany": true,
+      "roznicaDoWybranegoGr": 0
+    }
+  ]
+}

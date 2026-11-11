@@ -1,5 +1,5 @@
 {
-  "opis": "WARIANTY FIKCYJNE do testów kosztorysu.",
+  "opis": "WARIANTY FIKCYJNE do testów kosztorysu — bez tez ze źródłami.",
   "grupy": [
     {
       "id": "g-sciany",
@@ -8,13 +8,30 @@
         {
           "id": "w-material-i-robocizna",
           "pozycje": ["sciany-zewnetrzne-material", "sciany-zewnetrzne-robocizna"],
-          "domyslny": true
+          "domyslny": true,
+          "nazwa": "Materiał i robocizna",
+          "plusy": [],
+          "minusy": []
         },
         {
           "id": "w-robocizna",
-          "pozycje": ["sciany-zewnetrzne-robocizna"]
+          "pozycje": ["sciany-zewnetrzne-robocizna"],
+          "nazwa": "Tylko robocizna",
+          "plusy": [],
+          "minusy": []
         }
-      ]
+      ],
+      "nazwa": "Ściany zewnętrzne (fikcyjne)"
+    }
+  ],
+  "id": "warianty-fikcyjne",
+  "nazwa": "FIKCYJNE warianty do testów",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "doUzupelnienia": [
+    {
+      "klucz": "plusy-minusy-g-sciany",
+      "opis": "Fikcyjna grupa bez tez."
     }
   ]
 }

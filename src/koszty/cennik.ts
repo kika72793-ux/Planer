@@ -72,6 +72,8 @@ export const schematPozycjiCennika = z.strictObject({
   zapasBp: z.int().min(0).max(10_000).optional(),
   ceny: z.array(schematCeny),
   wycofana: z.boolean().optional(),
+  /** Pozycja wariantu materiałowego: liczona tylko, gdy wybiera ją wariant (`warianty.json`). */
+  wariant: z.boolean().optional(),
 });
 
 export const schematCennika = z.strictObject({

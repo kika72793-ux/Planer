@@ -1,0 +1,115 @@
+{
+  "id": "warianty-pl",
+  "nazwa": "Warianty materiałowe",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "opis": "Porównywane warianty materiałowe bez tez: plusy, minusy, czas i trwałość wymagają źródła z adresem https i datą dostępu, więc do czasu ich zebrania pozostają puste (doUzupelnienia). Koszt wariantu jest liczony dla konkretnego domu z cennika i cen użytkownika.",
+  "grupy": [
+    {
+      "id": "sciany-zewnetrzne",
+      "nazwa": "Ściany zewnętrzne",
+      "element": "sciany-zewnetrzne",
+      "warianty": [
+        {
+          "id": "bloczek-komorkowy",
+          "nazwa": "Bloczki z betonu komórkowego",
+          "pozycje": ["sciany-zewnetrzne-bloczek-material", "sciany-zewnetrzne-robocizna"],
+          "domyslny": true,
+          "plusy": [],
+          "minusy": []
+        },
+        {
+          "id": "cegla-ceramiczna",
+          "nazwa": "Cegła ceramiczna",
+          "pozycje": ["sciany-zewnetrzne-cegla-material", "sciany-zewnetrzne-robocizna"],
+          "plusy": [],
+          "minusy": []
+        }
+      ]
+    },
+    {
+      "id": "pokrycie-dachu",
+      "nazwa": "Pokrycie dachu",
+      "element": "dach",
+      "warianty": [
+        {
+          "id": "dachowka-ceramiczna",
+          "nazwa": "Dachówka ceramiczna",
+          "pozycje": ["dach-dachowka-material", "dach-robocizna"],
+          "domyslny": true,
+          "plusy": [],
+          "minusy": []
+        },
+        {
+          "id": "blacha",
+          "nazwa": "Blacha",
+          "pozycje": ["dach-blacha-material", "dach-robocizna"],
+          "plusy": [],
+          "minusy": []
+        }
+      ]
+    },
+    {
+      "id": "posadzki",
+      "nazwa": "Posadzki",
+      "element": "posadzka",
+      "warianty": [
+        {
+          "id": "plytki-gresowe",
+          "nazwa": "Płytki gresowe",
+          "pozycje": ["posadzka-plytki-material", "posadzka-robocizna"],
+          "domyslny": true,
+          "plusy": [],
+          "minusy": []
+        },
+        {
+          "id": "panele-laminowane",
+          "nazwa": "Panele laminowane",
+          "pozycje": ["posadzka-panele-material", "posadzka-robocizna"],
+          "plusy": [],
+          "minusy": []
+        }
+      ]
+    },
+    {
+      "id": "stolarka-okienna",
+      "nazwa": "Stolarka okienna",
+      "element": "okna",
+      "warianty": [
+        {
+          "id": "okna-pcv",
+          "nazwa": "Okna z PVC",
+          "pozycje": ["okna-pcv-material", "okna-robocizna"],
+          "domyslny": true,
+          "plusy": [],
+          "minusy": []
+        },
+        {
+          "id": "okna-drewniane",
+          "nazwa": "Okna drewniane",
+          "pozycje": ["okna-drewniane-material", "okna-robocizna"],
+          "plusy": [],
+          "minusy": []
+        }
+      ]
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "plusy-minusy-sciany-zewnetrzne",
+      "opis": "Plusy, minusy, czas i trwałość wariantów grupy „Ściany zewnętrzne” — wpisać streszczenie własnymi słowami ze źródłem (opis, https, data dostępu)."
+    },
+    {
+      "klucz": "plusy-minusy-pokrycie-dachu",
+      "opis": "Plusy, minusy, czas i trwałość wariantów grupy „Pokrycie dachu” — wpisać streszczenie własnymi słowami ze źródłem (opis, https, data dostępu)."
+    },
+    {
+      "klucz": "plusy-minusy-posadzki",
+      "opis": "Plusy, minusy, czas i trwałość wariantów grupy „Posadzki” — wpisać streszczenie własnymi słowami ze źródłem (opis, https, data dostępu)."
+    },
+    {
+      "klucz": "plusy-minusy-stolarka-okienna",
+      "opis": "Plusy, minusy, czas i trwałość wariantów grupy „Stolarka okienna” — wpisać streszczenie własnymi słowami ze źródłem (opis, https, data dostępu)."
+    }
+  ]
+}
