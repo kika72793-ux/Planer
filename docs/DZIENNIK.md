@@ -2524,3 +2524,10 @@ Pełny proces z datami i statusami dla wzorca, podgląd 3D per etap i na dzień,
 - **E17-05b** `kosztorysPdf.ts` (A4 poziomo, tytułowa + tabele per etap z przenoszeniem, budżet, źródła,
   „Strona i z n”); test wyciąga tekst z PDF: sumy = wzorzec, polskie znaki, 300 pozycji w marginesach.
 - weryfikuj 3416; pełne e2e 843 / 47 pominiętych.
+
+## 2026-11-11 — E15 poprawka testu czasu kolizji mebli (niestabilny w pre-push)
+
+- **Świadoma zmiana testu** `kolizjeMebli.test.ts` „150 mebli upchniętych”: pomiar najlepszego z 5 dawał pod
+  pokryciem v8 13–24 ms przy progu 30 ms (bez pokrycia 6–15 ms) — raz przekroczył w pre-push. Rozgrzewka 1→3,
+  najlepszy z 5→15, próg 30→50 ms z komentarzem; regresja złożoności (kwadratowa) dalej daje setki ms.
+  Kod `kolizjeMebli.ts` bez zmian (brak realnego problemu wydajności).
