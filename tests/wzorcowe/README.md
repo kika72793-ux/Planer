@@ -161,6 +161,25 @@ stałemu oknu profilu i zamaskowanym nakładkom; tolerancja `maxDiffPixelRatio` 
 - Przy tej zmianie 50 bieżących wzorców v15 i pełne `.oczekiwane.json` podbite do 16 (tylko
   `schemaVersion`); `*.przedmiar.json` bez zmian.
 
+## Test akceptacyjny etapu 17 — `kosztorys-dom-pietrowy` (E17-06, ADR-042)
+
+- `kosztorys-dom-pietrowy.planer.json` — dom, ściany działowe, meble i plan budowy jak w
+  `budowa-dom-pietrowy` (dziś = 2027-09-15), plus garaż 4 × 6 m (dach dwuspadowy 30°, brama, okno),
+  ogrodzenie po granicy z bramą i dwiema furtkami oraz `costs`: region `14`, 5 nadpisań cen,
+  3 pozycje własne (jedna bez stawki VAT), 2 wybrane warianty, budżet ręczny 4 etapów, 15 wydatków
+  (2 ze skanami, 2 zwroty, netto bez stawki, nieznany etap / krok / pozycja, krok z innego etapu).
+- `kosztorys-dom-pietrowy.ceny-fikcyjne.json` (cennik FIKCYJNY; furtka i okno trzyszybowe celowo
+  bez ceny), `kosztorys-dom-pietrowy.warianty-fikcyjne.json` (3 grupy, bez tez). Stawki VAT w
+  `costs.vatRates` są zmyślone (1100 i 700 pb) — nie są stawkami z ustawy.
+- `kosztorys-dom-pietrowy.oczekiwane.json` (przedmiar, kosztorys, warianty, budżet) i pliki
+  `.kosztorys.csv`, `.wydatki.csv`, `.budzet.csv` liczy **niezależny** skrypt
+  `kosztorys-dom-pietrowy-licz.py` (arytmetyka całkowita, bez kodu aplikacji; przedmiar domu z
+  ręcznego `budowa-dom-pietrowy.przedmiar.json`, stan etapów z ręcznego
+  `budowa-dom-pietrowy.oczekiwane.json`). Po uruchomieniu skryptu: `prettier --write` na
+  `.oczekiwane.json`. Wyniki reguł fikcyjnych w `.reguly-fikcyjne.json` (garaż sprawdzony ręcznie).
+- Czytają je `tests/jednostkowe/koszty/akceptacja-etap17.test.ts` i
+  `tests/e2e/akceptacja-etap17.spec.ts`.
+
 ## Wyniki reguł i raport zmian (E4-10)
 
 Prawdziwe zestawy (`reguly/WT-2024.json`, `reguly/PB-procedury.json`) są puste (brak tekstów

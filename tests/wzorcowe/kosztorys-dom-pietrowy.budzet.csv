@@ -1,0 +1,14 @@
+﻿Etap;Plan (zł);Źródło planu;Wydatki (zł);Odchylenie (zł);Odchylenie (%);Etap zakończony
+dzialka-formalnosci;6000,00;ręczny;2038,00;-3962,00;-66,03;nie
+projekt;18000,00;ręczny;18909,57;909,57;5,05;nie
+pozwolenie-zgloszenie;;;33,89;;;nie
+przylacza;16751,49;kosztorys;9999,99;-6751,50;-40,30;nie
+stan-zero;25000,00;ręczny;26000,01;1000,01;4,00;nie
+stan-surowy-otwarty;256669,14;kosztorys;0,00;-256669,14;-100,00;nie
+dach;143102,36;kosztorys;0,00;-143102,36;-100,00;nie
+stan-surowy-zamkniety;17048,00;kosztorys;0,00;-17048,00;-100,00;nie
+tynki-wylewki;774292,37;kosztorys;0,00;-774292,37;-100,00;nie
+wykonczenie;642671,74;kosztorys;3,33;-642668,41;-100,00;nie
+zagospodarowanie;30000,00;ręczny;30000,00;0,00;0,00;nie
+przeprowadzka-meble;9999,95;kosztorys;0,00;-9999,95;-100,00;nie
+etap-nieznany;;;7,77;;;nie wiadomo

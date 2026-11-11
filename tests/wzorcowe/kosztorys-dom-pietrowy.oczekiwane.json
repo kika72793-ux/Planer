@@ -1,0 +1,1372 @@
+{
+  "opis": "Wzorzec akceptacyjny etapu 17 (E17-06): dom piętrowy z meblami (jak budowa-dom-pietrowy), garaż 4×6 m z dachem dwuspadowym 30°, ogrodzenie po granicy 20×30 m z bramą i 2 furtkami, plan budowy z E16-05 (dziś = 2027-09-15), cennik FIKCYJNY (region 14; furtka bez ceny → kosztorys niepełny), 5 nadpisań cen, 3 pozycje własne (jedna bez stawki VAT), 2 wybrane warianty (ściany: tylko robocizna; dach: blacha) i 1 grupa domyślna (okna; wariant trzyszybowy bez ceny), budżet ręczny 4 etapów, 15 wydatków (3 skany w 2 wydatkach, 2 zwroty, netto bez stawki, nieznany etap/krok/pozycja, krok z innego etapu, wydatki sprzed planu etapu). Stawki VAT fikcyjne (1100 i 700 pb) wpisane jako „użytkownika”. Liczone skryptem kosztorys-dom-pietrowy-licz.py — bez kodu aplikacji.",
+  "dzis": "2027-09-15",
+  "przedmiar": {
+    "zalozenia": {
+      "lawaSzerokoscMm": 500,
+      "lawaWysokoscMm": 300,
+      "scianaFundamentowaGruboscMm": 250,
+      "scianaFundamentowaWysokoscMm": 600,
+      "gruboscScianBudynkowMm": 250
+    },
+    "pozycje": [
+      {
+        "klucz": "dom-1/fundament",
+        "element": "fundament",
+        "miary": {
+          "objetoscMm3": 10800000000,
+          "dlugoscMm": 36000
+        },
+        "rachunek": "36000·300000"
+      },
+      {
+        "klucz": "dom-1/sciany-zewnetrzne/dom-1-parter",
+        "element": "sciany-zewnetrzne",
+        "miary": {
+          "poleMm2": 94650000,
+          "objetoscMm3": 37860000000,
+          "dlugoscMm": 36000
+        },
+        "rachunek": "36000·(2600+300) = 104400000 minus otwory 9750000; × 400"
+      },
+      {
+        "klucz": "dom-1/sciany-zewnetrzne/dom-1-pietro",
+        "element": "sciany-zewnetrzne",
+        "miary": {
+          "poleMm2": 89280000,
+          "objetoscMm3": 35712000000,
+          "dlugoscMm": 36000
+        },
+        "rachunek": "36000·(2500+250) = 99000000 minus otwory 9720000; × 400"
+      },
+      {
+        "klucz": "dom-1/drzwi-zewnetrzne/dom-1-parter",
+        "element": "drzwi-zewnetrzne",
+        "miary": {
+          "sztuki": 1,
+          "poleMm2": 2100000
+        },
+        "rachunek": "pola [2100000]"
+      },
+      {
+        "klucz": "dom-1/okna/dom-1-parter",
+        "element": "okna",
+        "miary": {
+          "sztuki": 4,
+          "poleMm2": 7650000
+        },
+        "rachunek": "pola [1800000, 1800000, 2250000, 1800000]"
+      },
+      {
+        "klucz": "dom-1/okna/dom-1-pietro",
+        "element": "okna",
+        "miary": {
+          "sztuki": 5,
+          "poleMm2": 9720000
+        },
+        "rachunek": "pola [2520000, 1800000, 1800000, 1800000, 1800000]"
+      },
+      {
+        "klucz": "dom-1/strop/dom-1-parter",
+        "element": "strop",
+        "miary": {
+          "poleMm2": 62280000,
+          "objetoscMm3": 18684000000
+        },
+        "rachunek": "wnętrze 66240000 minus schody 3960000 = 62280000; × strop 300"
+      },
+      {
+        "klucz": "dom-1/schody/dom-1-parter",
+        "element": "schody",
+        "miary": {
+          "sztuki": 1
+        },
+        "rachunek": "1 bieg w „L”"
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/deska-ciemna",
+        "element": "posadzka",
+        "miary": {
+          "poleMm2": 17972500
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu deska-ciemna"
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/plytki-gres-grafit",
+        "element": "posadzka",
+        "miary": {
+          "poleMm2": 17858750
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-grafit"
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/plytki-gres-jasne",
+        "element": "posadzka",
+        "miary": {
+          "poleMm2": 14332500
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-jasne"
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/panele-laminowane",
+        "element": "posadzka",
+        "miary": {
+          "poleMm2": 14218750
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu panele-laminowane"
+      },
+      {
+        "klucz": "dom-1/sufit/dom-1-parter/plyta-gk-malowana",
+        "element": "sufit",
+        "miary": {
+          "poleMm2": 60422500
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu plyta-gk-malowana"
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-ciepla-beige",
+        "element": "sciany-wewnetrzne",
+        "miary": {
+          "poleMm2": 38380000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu farba-ciepla-beige"
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-jasnoszara",
+        "element": "sciany-wewnetrzne",
+        "miary": {
+          "poleMm2": 38700000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu farba-jasnoszara"
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-biala",
+        "element": "sciany-wewnetrzne",
+        "miary": {
+          "poleMm2": 67110000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu farba-biala"
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne",
+        "element": "posadzka",
+        "miary": {
+          "poleMm2": 25560000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-jasne"
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/panele-laminowane",
+        "element": "posadzka",
+        "miary": {
+          "poleMm2": 25530000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu panele-laminowane"
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-grafit",
+        "element": "posadzka",
+        "miary": {
+          "poleMm2": 12765000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-grafit"
+      },
+      {
+        "klucz": "dom-1/sufit/dom-1-pietro/plyta-gk-malowana",
+        "element": "sufit",
+        "miary": {
+          "poleMm2": 63855000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu plyta-gk-malowana"
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/farba-biala",
+        "element": "sciany-wewnetrzne",
+        "miary": {
+          "poleMm2": 79910000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu farba-biala"
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/farba-ciepla-beige",
+        "element": "sciany-wewnetrzne",
+        "miary": {
+          "poleMm2": 36020000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu farba-ciepla-beige"
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/plytki-scienne-biale",
+        "element": "sciany-wewnetrzne",
+        "miary": {
+          "poleMm2": 35770000
+        },
+        "rachunek": "suma pomieszczeń o wykończeniu plytki-scienne-biale"
+      },
+      {
+        "klucz": "dom-1/mebel/lodowka",
+        "element": "mebel",
+        "miary": {
+          "sztuki": 1
+        },
+        "rachunek": "lodowka: 1 szt. (po jednym w projekcie)"
+      },
+      {
+        "klucz": "dom-1/mebel/lozko-160",
+        "element": "mebel",
+        "miary": {
+          "sztuki": 1
+        },
+        "rachunek": "lozko-160: 1 szt. (po jednym w projekcie)"
+      },
+      {
+        "klucz": "dom-1/mebel/sofa-naroznik",
+        "element": "mebel",
+        "miary": {
+          "sztuki": 1
+        },
+        "rachunek": "sofa-naroznik: 1 szt. (po jednym w projekcie)"
+      },
+      {
+        "klucz": "dom-1/mebel/szafa-200",
+        "element": "mebel",
+        "miary": {
+          "sztuki": 1
+        },
+        "rachunek": "szafa-200: 1 szt. (po jednym w projekcie)"
+      },
+      {
+        "klucz": "dom-1/mebel/wyspa-kuchenna",
+        "element": "mebel",
+        "miary": {
+          "sztuki": 1
+        },
+        "rachunek": "wyspa-kuchenna: 1 szt. (po jednym w projekcie)"
+      },
+      {
+        "klucz": "dom-1/dach",
+        "element": "dach",
+        "miary": {
+          "poleMm2": 80000000,
+          "dlugoscMm": 36000
+        },
+        "rachunek": "płaski, rzut 10000·8000, okap = obwód"
+      },
+      {
+        "klucz": "garaz-1/fundament",
+        "element": "fundament",
+        "miary": {
+          "objetoscMm3": 6000000000,
+          "dlugoscMm": 20000
+        },
+        "rachunek": "obwód 20000 × przekrój 300000"
+      },
+      {
+        "klucz": "garaz-1/sciany-zewnetrzne",
+        "element": "sciany-zewnetrzne",
+        "miary": {
+          "poleMm2": 46210000,
+          "objetoscMm3": 11552500000,
+          "dlugoscMm": 20000
+        },
+        "rachunek": "20000·2600 minus otwory 5790000 = 46210000; × 250"
+      },
+      {
+        "klucz": "garaz-1/sciany-szczytowe",
+        "element": "sciany-szczytowe",
+        "miary": {
+          "poleMm2": 4618802,
+          "objetoscMm3": 1154700500
+        },
+        "rachunek": "2 trójkąty 4000·(4000/2·tan 30.0°)/2 → 4618802; × 250"
+      },
+      {
+        "klucz": "garaz-1/drzwi-zewnetrzne",
+        "element": "drzwi-zewnetrzne",
+        "miary": {
+          "sztuki": 1,
+          "poleMm2": 5250000
+        },
+        "rachunek": "pola [5250000]"
+      },
+      {
+        "klucz": "garaz-1/okna",
+        "element": "okna",
+        "miary": {
+          "sztuki": 1,
+          "poleMm2": 540000
+        },
+        "rachunek": "pola [540000]"
+      },
+      {
+        "klucz": "garaz-1/dach",
+        "element": "dach",
+        "miary": {
+          "poleMm2": 35056708,
+          "dlugoscMm": 13200
+        },
+        "rachunek": "2 połacie (4600·6600/2)/cos 30.0° → 2·17528354; okapy 2·6600"
+      },
+      {
+        "klucz": "ogrodzenie-1/ogrodzenie",
+        "element": "ogrodzenie",
+        "miary": {
+          "dlugoscMm": 94000
+        },
+        "rachunek": "linia 100000 minus bramy i furtki 6000"
+      },
+      {
+        "klucz": "ogrodzenie-1/brama-furtka/gate",
+        "element": "brama-furtka",
+        "miary": {
+          "sztuki": 1,
+          "dlugoscMm": 4000
+        },
+        "rachunek": "1 szt., szerokości [4000]"
+      },
+      {
+        "klucz": "ogrodzenie-1/brama-furtka/wicket",
+        "element": "brama-furtka",
+        "miary": {
+          "sztuki": 2,
+          "dlugoscMm": 2000
+        },
+        "rachunek": "2 szt., szerokości [1000, 1000]"
+      },
+      {
+        "klucz": "dom-1/sciany-dzialowe/dom-1-parter",
+        "element": "sciany-dzialowe",
+        "miary": {
+          "poleMm2": 39660000,
+          "dlugoscMm": 18000
+        },
+        "rachunek": "Σ długość·wysokość minus drzwi"
+      },
+      {
+        "klucz": "dom-1/drzwi-wewnetrzne/dom-1-parter",
+        "element": "drzwi-wewnetrzne",
+        "miary": {
+          "sztuki": 4,
+          "poleMm2": 7140000
+        },
+        "rachunek": "szerokość·2100"
+      },
+      {
+        "klucz": "dom-1/sciany-dzialowe/dom-1-pietro",
+        "element": "sciany-dzialowe",
+        "miary": {
+          "poleMm2": 44960000,
+          "dlugoscMm": 20000
+        },
+        "rachunek": "Σ długość·wysokość minus drzwi"
+      },
+      {
+        "klucz": "dom-1/drzwi-wewnetrzne/dom-1-pietro",
+        "element": "drzwi-wewnetrzne",
+        "miary": {
+          "sztuki": 3,
+          "poleMm2": 5040000
+        },
+        "rachunek": "szerokość·2100"
+      }
+    ]
+  },
+  "kosztorys": {
+    "niepelny": true,
+    "bezCeny": ["ogrodzenie-1/brama-furtka/wicket|furtka-komplet"],
+    "bezStawki": ["wlasna/wlasna-2"],
+    "pozycje": [
+      {
+        "klucz": "dom-1/fundament|fundament-komplet",
+        "etap": "stan-zero",
+        "ilosc": 10800000000,
+        "cenaGr": 10000,
+        "nettoGr": 108000,
+        "vatGr": 7560,
+        "bruttoGr": 115560
+      },
+      {
+        "klucz": "dom-1/sciany-zewnetrzne/dom-1-parter|sciany-zewnetrzne-robocizna",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 94650000,
+        "cenaGr": 30000,
+        "nettoGr": 2839500,
+        "vatGr": 312345,
+        "bruttoGr": 3151845
+      },
+      {
+        "klucz": "dom-1/sciany-zewnetrzne/dom-1-pietro|sciany-zewnetrzne-robocizna",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 89280000,
+        "cenaGr": 30000,
+        "nettoGr": 2678400,
+        "vatGr": 294624,
+        "bruttoGr": 2973024
+      },
+      {
+        "klucz": "dom-1/drzwi-zewnetrzne/dom-1-parter|drzwi-zewnetrzne-material",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 1,
+        "cenaGr": 150000,
+        "nettoGr": 150000,
+        "vatGr": 16500,
+        "bruttoGr": 166500
+      },
+      {
+        "klucz": "dom-1/drzwi-zewnetrzne/dom-1-parter|drzwi-zewnetrzne-robocizna",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 1,
+        "cenaGr": 160000,
+        "nettoGr": 160000,
+        "vatGr": 17600,
+        "bruttoGr": 177600
+      },
+      {
+        "klucz": "dom-1/okna/dom-1-parter|okna-material",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 4,
+        "cenaGr": 85000,
+        "nettoGr": 306306,
+        "vatGr": 33694,
+        "bruttoGr": 340000
+      },
+      {
+        "klucz": "dom-1/okna/dom-1-parter|okna-robocizna",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 4,
+        "cenaGr": 16660,
+        "nettoGr": 60036,
+        "vatGr": 6604,
+        "bruttoGr": 66640
+      },
+      {
+        "klucz": "dom-1/okna/dom-1-pietro|okna-material",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 5,
+        "cenaGr": 85000,
+        "nettoGr": 382883,
+        "vatGr": 42117,
+        "bruttoGr": 425000
+      },
+      {
+        "klucz": "dom-1/okna/dom-1-pietro|okna-robocizna",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 5,
+        "cenaGr": 16660,
+        "nettoGr": 75045,
+        "vatGr": 8255,
+        "bruttoGr": 83300
+      },
+      {
+        "klucz": "dom-1/strop/dom-1-parter|strop-komplet",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 62280000,
+        "cenaGr": 80000,
+        "nettoGr": 4982400,
+        "vatGr": 348768,
+        "bruttoGr": 5331168
+      },
+      {
+        "klucz": "dom-1/schody/dom-1-parter|schody-komplet",
+        "etap": "wykonczenie",
+        "ilosc": 1,
+        "cenaGr": 190000,
+        "nettoGr": 190000,
+        "vatGr": 20900,
+        "bruttoGr": 210900
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/deska-ciemna|posadzka-material",
+        "etap": "wykonczenie",
+        "ilosc": 17972500,
+        "cenaGr": 7000,
+        "nettoGr": 138388,
+        "vatGr": 15223,
+        "bruttoGr": 153611
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/deska-ciemna|posadzka-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 17972500,
+        "cenaGr": 210000,
+        "nettoGr": 3774225,
+        "vatGr": 415165,
+        "bruttoGr": 4189390
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/plytki-gres-grafit|posadzka-material",
+        "etap": "wykonczenie",
+        "ilosc": 17858750,
+        "cenaGr": 7000,
+        "nettoGr": 137512,
+        "vatGr": 15126,
+        "bruttoGr": 152638
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/plytki-gres-grafit|posadzka-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 17858750,
+        "cenaGr": 210000,
+        "nettoGr": 3750338,
+        "vatGr": 412537,
+        "bruttoGr": 4162875
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/plytki-gres-jasne|posadzka-material",
+        "etap": "wykonczenie",
+        "ilosc": 14332500,
+        "cenaGr": 7000,
+        "nettoGr": 110360,
+        "vatGr": 12140,
+        "bruttoGr": 122500
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/plytki-gres-jasne|posadzka-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 14332500,
+        "cenaGr": 210000,
+        "nettoGr": 3009825,
+        "vatGr": 331081,
+        "bruttoGr": 3340906
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/panele-laminowane|posadzka-material",
+        "etap": "wykonczenie",
+        "ilosc": 14218750,
+        "cenaGr": 7000,
+        "nettoGr": 109484,
+        "vatGr": 12043,
+        "bruttoGr": 121527
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-parter/panele-laminowane|posadzka-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 14218750,
+        "cenaGr": 210000,
+        "nettoGr": 2985938,
+        "vatGr": 328453,
+        "bruttoGr": 3314391
+      },
+      {
+        "klucz": "dom-1/sufit/dom-1-parter/plyta-gk-malowana|sufit-komplet",
+        "etap": "wykonczenie",
+        "ilosc": 60422500,
+        "cenaGr": 220000,
+        "nettoGr": 13292950,
+        "vatGr": 1462225,
+        "bruttoGr": 14755175
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-ciepla-beige|sciany-wewnetrzne-komplet",
+        "etap": "tynki-wylewki",
+        "ilosc": 38380000,
+        "cenaGr": 230000,
+        "nettoGr": 9048085,
+        "vatGr": 995289,
+        "bruttoGr": 10043374
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-jasnoszara|sciany-wewnetrzne-komplet",
+        "etap": "tynki-wylewki",
+        "ilosc": 38700000,
+        "cenaGr": 230000,
+        "nettoGr": 9123525,
+        "vatGr": 1003588,
+        "bruttoGr": 10127113
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-biala|sciany-wewnetrzne-komplet",
+        "etap": "tynki-wylewki",
+        "ilosc": 67110000,
+        "cenaGr": 230000,
+        "nettoGr": 15821183,
+        "vatGr": 1740330,
+        "bruttoGr": 17561513
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne|posadzka-material",
+        "etap": "wykonczenie",
+        "ilosc": 25560000,
+        "cenaGr": 7000,
+        "nettoGr": 196812,
+        "vatGr": 21649,
+        "bruttoGr": 218461
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne|posadzka-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 25560000,
+        "cenaGr": 210000,
+        "nettoGr": 5367600,
+        "vatGr": 590436,
+        "bruttoGr": 5958036
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/panele-laminowane|posadzka-material",
+        "etap": "wykonczenie",
+        "ilosc": 25530000,
+        "cenaGr": 7000,
+        "nettoGr": 196581,
+        "vatGr": 21624,
+        "bruttoGr": 218205
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/panele-laminowane|posadzka-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 25530000,
+        "cenaGr": 210000,
+        "nettoGr": 5361300,
+        "vatGr": 589743,
+        "bruttoGr": 5951043
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-grafit|posadzka-material",
+        "etap": "wykonczenie",
+        "ilosc": 12765000,
+        "cenaGr": 7000,
+        "nettoGr": 98291,
+        "vatGr": 10812,
+        "bruttoGr": 109103
+      },
+      {
+        "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-grafit|posadzka-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 12765000,
+        "cenaGr": 210000,
+        "nettoGr": 2680650,
+        "vatGr": 294872,
+        "bruttoGr": 2975522
+      },
+      {
+        "klucz": "dom-1/sufit/dom-1-pietro/plyta-gk-malowana|sufit-komplet",
+        "etap": "wykonczenie",
+        "ilosc": 63855000,
+        "cenaGr": 220000,
+        "nettoGr": 14048100,
+        "vatGr": 1545291,
+        "bruttoGr": 15593391
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/farba-biala|sciany-wewnetrzne-komplet",
+        "etap": "tynki-wylewki",
+        "ilosc": 79910000,
+        "cenaGr": 230000,
+        "nettoGr": 18838783,
+        "vatGr": 2072266,
+        "bruttoGr": 20911049
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/farba-ciepla-beige|sciany-wewnetrzne-komplet",
+        "etap": "tynki-wylewki",
+        "ilosc": 36020000,
+        "cenaGr": 230000,
+        "nettoGr": 8491715,
+        "vatGr": 934089,
+        "bruttoGr": 9425804
+      },
+      {
+        "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/plytki-scienne-biale|sciany-wewnetrzne-komplet",
+        "etap": "tynki-wylewki",
+        "ilosc": 35770000,
+        "cenaGr": 230000,
+        "nettoGr": 8432778,
+        "vatGr": 927606,
+        "bruttoGr": 9360384
+      },
+      {
+        "klucz": "dom-1/mebel/lodowka|mebel-material",
+        "etap": "przeprowadzka-meble",
+        "ilosc": 1,
+        "cenaGr": 199999,
+        "nettoGr": 180179,
+        "vatGr": 19820,
+        "bruttoGr": 199999
+      },
+      {
+        "klucz": "dom-1/mebel/lozko-160|mebel-material",
+        "etap": "przeprowadzka-meble",
+        "ilosc": 1,
+        "cenaGr": 199999,
+        "nettoGr": 180179,
+        "vatGr": 19820,
+        "bruttoGr": 199999
+      },
+      {
+        "klucz": "dom-1/mebel/sofa-naroznik|mebel-material",
+        "etap": "przeprowadzka-meble",
+        "ilosc": 1,
+        "cenaGr": 199999,
+        "nettoGr": 180179,
+        "vatGr": 19820,
+        "bruttoGr": 199999
+      },
+      {
+        "klucz": "dom-1/mebel/szafa-200|mebel-material",
+        "etap": "przeprowadzka-meble",
+        "ilosc": 1,
+        "cenaGr": 199999,
+        "nettoGr": 180179,
+        "vatGr": 19820,
+        "bruttoGr": 199999
+      },
+      {
+        "klucz": "dom-1/mebel/wyspa-kuchenna|mebel-material",
+        "etap": "przeprowadzka-meble",
+        "ilosc": 1,
+        "cenaGr": 199999,
+        "nettoGr": 180179,
+        "vatGr": 19820,
+        "bruttoGr": 199999
+      },
+      {
+        "klucz": "dom-1/dach|dach-material-blacha",
+        "etap": "dach",
+        "ilosc": 80000000,
+        "cenaGr": 12050,
+        "nettoGr": 964000,
+        "vatGr": 106040,
+        "bruttoGr": 1070040
+      },
+      {
+        "klucz": "dom-1/dach|dach-robocizna",
+        "etap": "dach",
+        "ilosc": 80000000,
+        "cenaGr": 100000,
+        "nettoGr": 8000000,
+        "vatGr": 880000,
+        "bruttoGr": 8880000
+      },
+      {
+        "klucz": "garaz-1/fundament|fundament-komplet",
+        "etap": "stan-zero",
+        "ilosc": 6000000000,
+        "cenaGr": 10000,
+        "nettoGr": 60000,
+        "vatGr": 4200,
+        "bruttoGr": 64200
+      },
+      {
+        "klucz": "garaz-1/sciany-zewnetrzne|sciany-zewnetrzne-robocizna",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 46210000,
+        "cenaGr": 30000,
+        "nettoGr": 1386300,
+        "vatGr": 152493,
+        "bruttoGr": 1538793
+      },
+      {
+        "klucz": "garaz-1/sciany-szczytowe|sciany-szczytowe-material",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 4618802,
+        "cenaGr": 40000,
+        "nettoGr": 184752,
+        "vatGr": 20323,
+        "bruttoGr": 205075
+      },
+      {
+        "klucz": "garaz-1/sciany-szczytowe|sciany-szczytowe-robocizna",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 4618802,
+        "cenaGr": 50000,
+        "nettoGr": 230940,
+        "vatGr": 25403,
+        "bruttoGr": 256343
+      },
+      {
+        "klucz": "garaz-1/drzwi-zewnetrzne|drzwi-zewnetrzne-material",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 1,
+        "cenaGr": 150000,
+        "nettoGr": 150000,
+        "vatGr": 16500,
+        "bruttoGr": 166500
+      },
+      {
+        "klucz": "garaz-1/drzwi-zewnetrzne|drzwi-zewnetrzne-robocizna",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 1,
+        "cenaGr": 160000,
+        "nettoGr": 160000,
+        "vatGr": 17600,
+        "bruttoGr": 177600
+      },
+      {
+        "klucz": "garaz-1/okna|okna-material",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 1,
+        "cenaGr": 85000,
+        "nettoGr": 76577,
+        "vatGr": 8423,
+        "bruttoGr": 85000
+      },
+      {
+        "klucz": "garaz-1/okna|okna-robocizna",
+        "etap": "stan-surowy-zamkniety",
+        "ilosc": 1,
+        "cenaGr": 16660,
+        "nettoGr": 15009,
+        "vatGr": 1651,
+        "bruttoGr": 16660
+      },
+      {
+        "klucz": "garaz-1/dach|dach-material-blacha",
+        "etap": "dach",
+        "ilosc": 35056708,
+        "cenaGr": 12050,
+        "nettoGr": 422433,
+        "vatGr": 46468,
+        "bruttoGr": 468901
+      },
+      {
+        "klucz": "garaz-1/dach|dach-robocizna",
+        "etap": "dach",
+        "ilosc": 35056708,
+        "cenaGr": 100000,
+        "nettoGr": 3505671,
+        "vatGr": 385624,
+        "bruttoGr": 3891295
+      },
+      {
+        "klucz": "ogrodzenie-1/ogrodzenie|ogrodzenie-material",
+        "etap": "zagospodarowanie",
+        "ilosc": 94000,
+        "cenaGr": 250000,
+        "nettoGr": 23500000,
+        "vatGr": 2585000,
+        "bruttoGr": 26085000
+      },
+      {
+        "klucz": "ogrodzenie-1/ogrodzenie|ogrodzenie-robocizna",
+        "etap": "zagospodarowanie",
+        "ilosc": 94000,
+        "cenaGr": 4555,
+        "nettoGr": 385739,
+        "vatGr": 42431,
+        "bruttoGr": 428170
+      },
+      {
+        "klucz": "ogrodzenie-1/brama-furtka/gate|brama-komplet",
+        "etap": "zagospodarowanie",
+        "ilosc": 1,
+        "cenaGr": 270000,
+        "nettoGr": 270000,
+        "vatGr": 29700,
+        "bruttoGr": 299700
+      },
+      {
+        "klucz": "ogrodzenie-1/brama-furtka/wicket|furtka-komplet",
+        "etap": "zagospodarowanie",
+        "ilosc": 2,
+        "cenaGr": null,
+        "nettoGr": 0,
+        "vatGr": 0,
+        "bruttoGr": 0
+      },
+      {
+        "klucz": "dom-1/sciany-dzialowe/dom-1-parter|sciany-dzialowe-material",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 39660000,
+        "cenaGr": 60000,
+        "nettoGr": 2379600,
+        "vatGr": 261756,
+        "bruttoGr": 2641356
+      },
+      {
+        "klucz": "dom-1/sciany-dzialowe/dom-1-parter|sciany-dzialowe-robocizna",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 39660000,
+        "cenaGr": 70000,
+        "nettoGr": 2776200,
+        "vatGr": 305382,
+        "bruttoGr": 3081582
+      },
+      {
+        "klucz": "dom-1/drzwi-wewnetrzne/dom-1-parter|drzwi-wewnetrzne-material",
+        "etap": "wykonczenie",
+        "ilosc": 4,
+        "cenaGr": 170000,
+        "nettoGr": 680000,
+        "vatGr": 74800,
+        "bruttoGr": 754800
+      },
+      {
+        "klucz": "dom-1/drzwi-wewnetrzne/dom-1-parter|drzwi-wewnetrzne-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 4,
+        "cenaGr": 180000,
+        "nettoGr": 720000,
+        "vatGr": 79200,
+        "bruttoGr": 799200
+      },
+      {
+        "klucz": "dom-1/sciany-dzialowe/dom-1-pietro|sciany-dzialowe-material",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 44960000,
+        "cenaGr": 60000,
+        "nettoGr": 2697600,
+        "vatGr": 296736,
+        "bruttoGr": 2994336
+      },
+      {
+        "klucz": "dom-1/sciany-dzialowe/dom-1-pietro|sciany-dzialowe-robocizna",
+        "etap": "stan-surowy-otwarty",
+        "ilosc": 44960000,
+        "cenaGr": 70000,
+        "nettoGr": 3147200,
+        "vatGr": 346192,
+        "bruttoGr": 3493392
+      },
+      {
+        "klucz": "dom-1/drzwi-wewnetrzne/dom-1-pietro|drzwi-wewnetrzne-material",
+        "etap": "wykonczenie",
+        "ilosc": 3,
+        "cenaGr": 170000,
+        "nettoGr": 510000,
+        "vatGr": 56100,
+        "bruttoGr": 566100
+      },
+      {
+        "klucz": "dom-1/drzwi-wewnetrzne/dom-1-pietro|drzwi-wewnetrzne-robocizna",
+        "etap": "wykonczenie",
+        "ilosc": 3,
+        "cenaGr": 180000,
+        "nettoGr": 540000,
+        "vatGr": 59400,
+        "bruttoGr": 599400
+      },
+      {
+        "klucz": "wlasna/wlasna-1",
+        "etap": "przylacza",
+        "ilosc": 1,
+        "cenaGr": 1234567,
+        "nettoGr": 1234567,
+        "vatGr": 86420,
+        "bruttoGr": 1320987
+      },
+      {
+        "klucz": "wlasna/wlasna-2",
+        "etap": "stan-zero",
+        "ilosc": 12345678,
+        "cenaGr": 3333,
+        "nettoGr": 41148,
+        "vatGr": 0,
+        "bruttoGr": 41148
+      },
+      {
+        "klucz": "wlasna/wlasna-3",
+        "etap": "przylacza",
+        "ilosc": 23456,
+        "cenaGr": 15099,
+        "nettoGr": 319065,
+        "vatGr": 35097,
+        "bruttoGr": 354162
+      }
+    ],
+    "etapy": {
+      "stan-zero": {
+        "nettoGr": 209148,
+        "vatGr": 11760,
+        "bruttoGr": 220908,
+        "pozycji": 3
+      },
+      "stan-surowy-otwarty": {
+        "nettoGr": 23302892,
+        "vatGr": 2364022,
+        "bruttoGr": 25666914,
+        "pozycji": 10
+      },
+      "stan-surowy-zamkniety": {
+        "nettoGr": 1535856,
+        "vatGr": 168944,
+        "bruttoGr": 1704800,
+        "pozycji": 10
+      },
+      "wykonczenie": {
+        "nettoGr": 57898354,
+        "vatGr": 6368820,
+        "bruttoGr": 64267174,
+        "pozycji": 21
+      },
+      "tynki-wylewki": {
+        "nettoGr": 69756069,
+        "vatGr": 7673168,
+        "bruttoGr": 77429237,
+        "pozycji": 6
+      },
+      "przeprowadzka-meble": {
+        "nettoGr": 900895,
+        "vatGr": 99100,
+        "bruttoGr": 999995,
+        "pozycji": 5
+      },
+      "dach": {
+        "nettoGr": 12892104,
+        "vatGr": 1418132,
+        "bruttoGr": 14310236,
+        "pozycji": 4
+      },
+      "zagospodarowanie": {
+        "nettoGr": 24155739,
+        "vatGr": 2657131,
+        "bruttoGr": 26812870,
+        "pozycji": 4
+      },
+      "przylacza": {
+        "nettoGr": 1553632,
+        "vatGr": 121517,
+        "bruttoGr": 1675149,
+        "pozycji": 2
+      }
+    },
+    "razem": {
+      "nettoGr": 192204689,
+      "vatGr": 20882594,
+      "bruttoGr": 213087283
+    }
+  },
+  "warianty": [
+    {
+      "grupaId": "g-sciany",
+      "element": "sciany-zewnetrzne",
+      "wybranyWProjekcie": true,
+      "warianty": [
+        {
+          "wariantId": "w-material-i-robocizna",
+          "bruttoGr": 13417162,
+          "nettoGr": 12087534,
+          "bezCeny": 0,
+          "wybrany": false,
+          "roznicaDoWybranegoGr": 5753500,
+          "sumaKosztorysuBruttoGr": 218840783
+        },
+        {
+          "wariantId": "w-robocizna",
+          "bruttoGr": 7663662,
+          "nettoGr": 6904200,
+          "bezCeny": 0,
+          "wybrany": true,
+          "roznicaDoWybranegoGr": 0,
+          "sumaKosztorysuBruttoGr": 213087283
+        }
+      ]
+    },
+    {
+      "grupaId": "g-dach",
+      "element": "dach",
+      "wybranyWProjekcie": true,
+      "warianty": [
+        {
+          "wariantId": "w-dachowka",
+          "bruttoGr": 24265460,
+          "nettoGr": 21860775,
+          "bezCeny": 0,
+          "wybrany": false,
+          "roznicaDoWybranegoGr": 9955224,
+          "sumaKosztorysuBruttoGr": 223042507
+        },
+        {
+          "wariantId": "w-blacha",
+          "bruttoGr": 14310236,
+          "nettoGr": 12892104,
+          "bezCeny": 0,
+          "wybrany": true,
+          "roznicaDoWybranegoGr": 0,
+          "sumaKosztorysuBruttoGr": 213087283
+        }
+      ]
+    },
+    {
+      "grupaId": "g-okna",
+      "element": "okna",
+      "wybranyWProjekcie": false,
+      "warianty": [
+        {
+          "wariantId": "w-okna-dwuszybowe",
+          "bruttoGr": 1016600,
+          "nettoGr": 915856,
+          "bezCeny": 0,
+          "wybrany": true,
+          "roznicaDoWybranegoGr": 0,
+          "sumaKosztorysuBruttoGr": 213087283
+        },
+        {
+          "wariantId": "w-okna-trzyszybowe",
+          "bruttoGr": null,
+          "nettoGr": null,
+          "bezCeny": 3,
+          "wybrany": false,
+          "roznicaDoWybranegoGr": null
+        }
+      ]
+    }
+  ],
+  "budzet": {
+    "etapy": [
+      {
+        "etap": "dzialka-formalnosci",
+        "planGr": 600000,
+        "planZrodlo": "reczny",
+        "wydatkiGr": 203800,
+        "wydatkow": 4,
+        "zwrotow": 1,
+        "odchylenieGr": -396200,
+        "odchylenieBp": -6603,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "projekt",
+        "planGr": 1800000,
+        "planZrodlo": "reczny",
+        "wydatkiGr": 1890957,
+        "wydatkow": 3,
+        "zwrotow": 0,
+        "odchylenieGr": 90957,
+        "odchylenieBp": 505,
+        "zakonczony": false,
+        "niepelny": true
+      },
+      {
+        "etap": "pozwolenie-zgloszenie",
+        "planGr": null,
+        "planZrodlo": null,
+        "wydatkiGr": 3389,
+        "wydatkow": 2,
+        "zwrotow": 1,
+        "odchylenieGr": null,
+        "odchylenieBp": null,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "przylacza",
+        "planGr": 1675149,
+        "planZrodlo": "kosztorys",
+        "wydatkiGr": 999999,
+        "wydatkow": 1,
+        "zwrotow": 0,
+        "odchylenieGr": -675150,
+        "odchylenieBp": -4030,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "stan-zero",
+        "planGr": 2500000,
+        "planZrodlo": "reczny",
+        "wydatkiGr": 2600001,
+        "wydatkow": 1,
+        "zwrotow": 0,
+        "odchylenieGr": 100001,
+        "odchylenieBp": 400,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "stan-surowy-otwarty",
+        "planGr": 25666914,
+        "planZrodlo": "kosztorys",
+        "wydatkiGr": 0,
+        "wydatkow": 0,
+        "zwrotow": 0,
+        "odchylenieGr": -25666914,
+        "odchylenieBp": -10000,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "dach",
+        "planGr": 14310236,
+        "planZrodlo": "kosztorys",
+        "wydatkiGr": 0,
+        "wydatkow": 0,
+        "zwrotow": 0,
+        "odchylenieGr": -14310236,
+        "odchylenieBp": -10000,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "stan-surowy-zamkniety",
+        "planGr": 1704800,
+        "planZrodlo": "kosztorys",
+        "wydatkiGr": 0,
+        "wydatkow": 0,
+        "zwrotow": 0,
+        "odchylenieGr": -1704800,
+        "odchylenieBp": -10000,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "tynki-wylewki",
+        "planGr": 77429237,
+        "planZrodlo": "kosztorys",
+        "wydatkiGr": 0,
+        "wydatkow": 0,
+        "zwrotow": 0,
+        "odchylenieGr": -77429237,
+        "odchylenieBp": -10000,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "wykonczenie",
+        "planGr": 64267174,
+        "planZrodlo": "kosztorys",
+        "wydatkiGr": 333,
+        "wydatkow": 1,
+        "zwrotow": 0,
+        "odchylenieGr": -64266841,
+        "odchylenieBp": -10000,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "zagospodarowanie",
+        "planGr": 3000000,
+        "planZrodlo": "reczny",
+        "wydatkiGr": 3000000,
+        "wydatkow": 2,
+        "zwrotow": 0,
+        "odchylenieGr": 0,
+        "odchylenieBp": 0,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "przeprowadzka-meble",
+        "planGr": 999995,
+        "planZrodlo": "kosztorys",
+        "wydatkiGr": 0,
+        "wydatkow": 0,
+        "zwrotow": 0,
+        "odchylenieGr": -999995,
+        "odchylenieBp": -10000,
+        "zakonczony": false,
+        "niepelny": false
+      },
+      {
+        "etap": "etap-nieznany",
+        "planGr": null,
+        "planZrodlo": null,
+        "wydatkiGr": 777,
+        "wydatkow": 1,
+        "zwrotow": 0,
+        "odchylenieGr": null,
+        "odchylenieBp": null,
+        "zakonczony": null,
+        "niepelny": false
+      }
+    ],
+    "razem": {
+      "planGr": 193953505,
+      "wydatkiGr": 8699256,
+      "odchylenieGr": -185254249,
+      "odchylenieBp": -9551,
+      "niepelny": true
+    },
+    "oszczednosci": [],
+    "ostrzezenia": {
+      "przed-planem": ["w-04", "w-11", "w-12", "w-13", "w-14", "w-15"],
+      "netto-bez-stawki": ["w-06"],
+      "nieznana-pozycja": ["w-07"],
+      "nieznany-etap": ["w-10"],
+      "krok-z-innego-etapu": ["w-11"],
+      "nieznany-krok": ["w-12"],
+      "bez-pozycji": 9
+    },
+    "poZakonczeniuEtapu": {
+      "krok": "warunki-przylaczenia",
+      "etap": "dzialka-formalnosci",
+      "oszczednosci": [
+        {
+          "etap": "dzialka-formalnosci",
+          "planGr": 600000,
+          "wydatkiGr": 203800,
+          "oszczednoscGr": 396200
+        }
+      ]
+    }
+  },
+  "sciezkaE2e": {
+    "poUtworzeniu": {
+      "opis": "Utwórz kosztorys: region PL, bez stawek VAT",
+      "razem": {
+        "nettoGr": 257543712,
+        "vatGr": 0,
+        "bruttoGr": 257543712
+      },
+      "bezCeny": 1,
+      "bezStawki": 64,
+      "pozycji": 65
+    },
+    "poRegionie": {
+      "opis": "region 14 (mazowieckie)",
+      "razem": {
+        "nettoGr": 257461012,
+        "vatGr": 0,
+        "bruttoGr": 257461012
+      },
+      "bezCeny": 1,
+      "bezStawki": 64,
+      "pozycji": 65
+    },
+    "poStawkach": {
+      "opis": "stawki wpisane: vat-podstawowa 11 %, vat-obnizona-budownictwo 7 %",
+      "razem": {
+        "nettoGr": 256874336,
+        "vatGr": 28050163,
+        "bruttoGr": 284924499
+      },
+      "bezCeny": 1,
+      "bezStawki": 0,
+      "pozycji": 65
+    },
+    "poCenieDrzwi": {
+      "opis": "cena „Drzwi zewnętrzne — materiał” 1 234,56 zł netto",
+      "razem": {
+        "nettoGr": 256821248,
+        "vatGr": 28044323,
+        "bruttoGr": 284865571
+      },
+      "bezCeny": 1,
+      "bezStawki": 0,
+      "pozycji": 65,
+      "cenaGr": 123456,
+      "wiersz": "garaz-1/drzwi-zewnetrzne|drzwi-zewnetrzne-material",
+      "bruttoWierszaGr": 137036
+    },
+    "poCenieFurtki": {
+      "opis": "cena „Furtka, komplet” 950 zł netto — koniec pozycji bez ceny",
+      "razem": {
+        "nettoGr": 257011248,
+        "vatGr": 28065223,
+        "bruttoGr": 285076471
+      },
+      "bezCeny": 0,
+      "bezStawki": 0,
+      "pozycji": 65,
+      "cenaGr": 95000
+    },
+    "poWariancie": {
+      "opis": "wariant dachu: blacha",
+      "razem": {
+        "nettoGr": 254710114,
+        "vatGr": 27812099,
+        "bruttoGr": 282522213
+      },
+      "bezCeny": 0,
+      "bezStawki": 0,
+      "pozycji": 65,
+      "grupaId": "g-dach",
+      "wariantId": "w-blacha",
+      "roznicaGr": -2554258
+    }
+  },
+  "csv": {
+    "kosztorys": "kosztorys-dom-pietrowy.kosztorys.csv",
+    "wydatki": "kosztorys-dom-pietrowy.wydatki.csv",
+    "budzet": "kosztorys-dom-pietrowy.budzet.csv"
+  }
+}
