@@ -1,0 +1,753 @@
+import { useEffect, useId, useMemo, useState } from 'react';
+import { KLUCZE_STAWEK_VAT } from '@/koszty/cennik';
+import {
+  JEDNOSTKI_CENNIKA,
+  MIARA_JEDNOSTKI,
+  formatujMiare,
+  type JednostkaCennika,
+} from '@/koszty/jednostki';
+import { kosztorys, type PozycjaKosztorysu } from '@/koszty/kosztorys';
+import { formatujKwote, parsujKwote } from '@/koszty/kwoty';
+import { przedmiar } from '@/koszty/przedmiar';
+import type { KatalogMebli } from '@/wnetrza/katalogMebli';
+import { REGIONY_KOSZTORYSU, type Operacja, type Projekt } from '@/projekt/schemat';
+import { PoleDlugosci } from '@/ui/PoleDlugosci';
+import { PoleLiczbowe } from '@/ui/PoleLiczbowe';
+import { Przycisk } from '@/ui/Przycisk';
+import type { Wynik } from '@/wspolne/wynik';
+import { opisBledu } from './bledy';
+import {
+  wczytajDaneKosztorysu,
+  wczytajKatalogDoKosztorysu,
+  type DaneKosztorysu,
+} from './daneKosztorysu';
+import { dzisiaj } from './dzien';
+import { useMagazyn, useProjekt } from './kontekst';
+import {
+  formatujStawke,
+  kwotaDoEdycji,
+  NAZWA_JEDNOSTKI,
+  NAZWA_REGIONU,
+  noweIdPozycji,
+  parsujIlosc,
+  parsujStawke,
+  stawkaDoEdycji,
+  zalozeniaZProjektu,
+  ZASTRZEZENIE_KOSZTORYSU,
+} from './kosztorysUi';
+
+/** Cele dotyku ≥ 44 px na telefonie. */
+const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
+const POLE =
+  'min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11';
+
+function useDane(): { wynik: Wynik<DaneKosztorysu, string[]> | null; ponow: () => void } {
+  const [wynik, ustaw] = useState<Wynik<DaneKosztorysu, string[]> | null>(null);
+  const [proba, ustawProbe] = useState(0);
+  useEffect(() => {
+    let zywy = true;
+    void wczytajDaneKosztorysu().then((w) => {
+      if (zywy) ustaw(w);
+    });
+    return () => {
+      zywy = false;
+    };
+  }, [proba]);
+  return {
+    wynik,
+    ponow: () => {
+      ustaw(null);
+      ustawProbe((p) => p + 1);
+    },
+  };
+}
+
+/**
+ * Panel „Kosztorys” (E17-02c, ADR-042): przedmiar z modelu × cennik. Tabela wg etapu budowy z ceną
+ * (plakietka „Twoja” / „przykładowa — sprawdź” / „brak ceny”), edycją ceny w wierszu, stawkami VAT
+ * wpisanymi przez użytkownika, pozycjami własnymi i założeniami fundamentu; sumy netto / VAT / brutto.
+ * Każda zmiana to jedna operacja (cofnij/ponów). Cennik, kosztorys i dane cen — leniwie.
+ */
+export function PanelKosztorysu() {
+  const { wynik, ponow } = useDane();
+  const idNaglowka = useId();
+  return (
+    <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="kosztorys">
+      <h2 id={idNaglowka} className="mb-2 font-semibold">
+        Kosztorys
+      </h2>
+      <p className="mb-2 text-xs text-tekst-slaby" data-testid="zastrzezenie-kosztorysu">
+        {ZASTRZEZENIE_KOSZTORYSU}
+      </p>
+      {wynik === null && <p className="text-sm text-tekst-slaby">Ładowanie: kosztorys…</p>}
+      {wynik && !wynik.ok && (
+        <div role="alert" className="text-sm text-blad">
+          <p>Nie udało się wczytać danych kosztorysu.</p>
+          <ul className="list-disc pl-5">
+            {wynik.blad.slice(0, 3).map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+          <Przycisk className={`mt-2 ${DOTYK}`} onClick={ponow}>
+            Spróbuj ponownie
+          </Przycisk>
+        </div>
+      )}
+      {wynik?.ok && <Tresc dane={wynik.wartosc} />}
+    </section>
+  );
+}
+
+const maMeble = (p: Projekt) =>
+  p.objects.some((o) => o.type === 'house' && o.floors.some((f) => f.furniture.length > 0));
+
+function Tresc({ dane }: { dane: DaneKosztorysu }) {
+  const magazyn = useMagazyn();
+  const projekt = useProjekt((s) => s.historia.projekt);
+  const dzis = dzisiaj();
+  const idPanelu = useId();
+  const [blad, ustawBlad] = useState<string | null>(null);
+  const [otwarte, ustawOtwarte] = useState<ReadonlySet<string>>(new Set());
+  const [katalog, ustawKatalog] = useState<KatalogMebli | null>(null);
+  const costs = projekt.costs;
+  const potrzebujeKatalogu = maMeble(projekt);
+  useEffect(() => {
+    if (!potrzebujeKatalogu) return;
+    let zywy = true;
+    void wczytajKatalogDoKosztorysu().then((k) => {
+      if (zywy) ustawKatalog(k);
+    });
+    return () => {
+      zywy = false;
+    };
+  }, [potrzebujeKatalogu]);
+
+  const k = useMemo(
+    () =>
+      kosztorys(
+        przedmiar(projekt, katalog, zalozeniaZProjektu(dane.zalozenia, costs)),
+        dane.cennik,
+        projekt,
+        dane.vat,
+        dzis,
+        { warianty: dane.warianty },
+      ),
+    [projekt, katalog, dane, costs, dzis],
+  );
+  const etapy = useMemo(() => dane.proces.etapy.filter((e) => e.wycofany !== true), [dane.proces]);
+
+  const wykonaj = (op: Operacja): boolean => {
+    const w = magazyn.getState().sprobuj(op);
+    ustawBlad(w.ok ? null : opisBledu(w.blad));
+    return w.ok;
+  };
+
+  if (!costs) {
+    return (
+      <>
+        <p className="mb-2 text-sm">
+          Kosztorys liczy ilości z modelu domu (przedmiar) i mnoży je przez ceny z cennika.
+        </p>
+        <Przycisk
+          wariant="podstawowy"
+          className={DOTYK}
+          onClick={() =>
+            wykonaj({ type: 'setCostPlan', plan: { priceSetId: dane.cennik.id, region: 'PL' } })
+          }
+        >
+          Utwórz kosztorys
+        </Przycisk>
+        {blad && (
+          <p role="alert" className="mt-2 text-sm text-blad">
+            {blad}
+          </p>
+        )}
+      </>
+    );
+  }
+
+  const nazwaEtapu = (id: string) => etapy.find((e) => e.id === id)?.nazwa ?? id;
+  const kolejnosc = [...etapy.map((e) => e.id), ...k.etapy.map((e) => e.etap)].filter(
+    (id, i, t) => t.indexOf(id) === i && k.pozycje.some((p) => p.etap === id),
+  );
+  const przelacz = (id: string) =>
+    ustawOtwarte((s) => {
+      const n = new Set(s);
+      if (!n.delete(id)) n.add(id);
+      return n;
+    });
+  const doPierwszejBezCeny = () => {
+    const klucz = k.bezCeny[0];
+    const poz = k.pozycje.find((p) => p.klucz === klucz);
+    if (!poz) return;
+    ustawOtwarte((s) => new Set(s).add(poz.etap));
+    requestAnimationFrame(() => {
+      const wiersz = document.querySelector<HTMLElement>(
+        `[data-testid="wiersz-kosztorysu"][data-klucz="${CSS.escape(poz.klucz)}"]`,
+      );
+      wiersz?.scrollIntoView?.({ block: 'nearest' });
+      wiersz?.querySelector<HTMLElement>('input')?.focus();
+    });
+  };
+
+  return (
+    <>
+      <div className="mb-3 flex flex-wrap items-end gap-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${idPanelu}-region`} className="text-xs text-tekst-slaby">
+            Region cen
+          </label>
+          <select
+            id={`${idPanelu}-region`}
+            value={costs.region}
+            className={POLE}
+            onChange={(e) =>
+              wykonaj({
+                type: 'setCostPlan',
+                plan: {
+                  priceSetId: costs.priceSetId,
+                  region: e.target.value as (typeof REGIONY_KOSZTORYSU)[number],
+                },
+              })
+            }
+          >
+            {REGIONY_KOSZTORYSU.map((r) => (
+              <option key={r} value={r}>
+                {NAZWA_REGIONU[r] ?? r}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p className="text-xs text-tekst-slaby">
+          Cennik: {dane.cennik.nazwa} ({dane.cennik.wersja})
+        </p>
+      </div>
+
+      <dl
+        className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm"
+        data-testid="sumy-kosztorysu"
+      >
+        <dt className="font-semibold">Razem brutto</dt>
+        <dd
+          className="font-semibold tabular-nums"
+          data-testid="suma-brutto"
+          data-gr={k.razem.bruttoGr}
+        >
+          {formatujKwote(k.razem.bruttoGr)}
+        </dd>
+        <dt className="text-tekst-slaby">Netto</dt>
+        <dd className="tabular-nums" data-testid="suma-netto" data-gr={k.razem.nettoGr}>
+          {formatujKwote(k.razem.nettoGr)}
+        </dd>
+        <dt className="text-tekst-slaby">VAT</dt>
+        <dd className="tabular-nums" data-testid="suma-vat" data-gr={k.razem.vatGr}>
+          {formatujKwote(k.razem.vatGr)}
+        </dd>
+      </dl>
+      {k.niepelny && (
+        <div className="mb-3 text-sm text-ostrzezenie" data-testid="kosztorys-niepelny">
+          <p>
+            <strong>Kosztorys niepełny</strong> — sumy nie obejmują pozycji bez ceny i liczą w netto
+            pozycje bez stawki VAT.
+          </p>
+          {k.bezCeny.length > 0 && (
+            <p className="flex flex-wrap items-center gap-2" data-testid="bez-ceny">
+              <span>{k.bezCeny.length} pozycji bez ceny</span>
+              <Przycisk rozmiar="xs" className={DOTYK} onClick={doPierwszejBezCeny}>
+                Przejdź do pierwszej
+              </Przycisk>
+            </p>
+          )}
+          {k.bezStawki.length > 0 && (
+            <p>{k.bezStawki.length} pozycji bez stawki VAT — wpisz stawkę poniżej.</p>
+          )}
+        </div>
+      )}
+      {blad && (
+        <p role="alert" className="mb-2 text-sm text-blad">
+          {blad}
+        </p>
+      )}
+
+      <ol aria-label="Etapy kosztorysu" className="flex flex-col gap-1">
+        {kolejnosc.map((id) => {
+          const sumy = k.etapy.find((e) => e.etap === id);
+          const otwarty = otwarte.has(id);
+          const idTresci = `${idPanelu}-etap-${id}`;
+          return (
+            <li
+              key={id}
+              className="rounded-pole border border-obramowanie"
+              data-testid={`etap-kosztorysu-${id}`}
+            >
+              <button
+                type="button"
+                aria-expanded={otwarty}
+                aria-controls={otwarty ? idTresci : undefined}
+                onClick={() => przelacz(id)}
+                className="flex w-full flex-wrap items-center justify-between gap-2 px-2 py-1.5 text-left text-sm font-medium max-sm:min-h-11"
+              >
+                <span>{nazwaEtapu(id)}</span>
+                <span
+                  className="text-xs font-normal tabular-nums text-tekst-slaby"
+                  data-gr={sumy?.bruttoGr ?? 0}
+                >
+                  {formatujKwote(sumy?.bruttoGr ?? 0)} brutto
+                </span>
+              </button>
+              {otwarty && (
+                <ul id={idTresci} className="flex flex-col gap-2 border-t border-obramowanie p-2">
+                  {k.pozycje
+                    .filter((p) => p.etap === id)
+                    .map((p) => (
+                      <WierszKosztorysu
+                        key={p.klucz}
+                        p={p}
+                        dzis={dzis}
+                        costs={costs}
+                        wykonaj={wykonaj}
+                      />
+                    ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      <StawkiVat k={k} costs={costs} wykonaj={wykonaj} />
+      <PozycjeWlasne
+        etapy={etapy.map((e) => ({ id: e.id, nazwa: e.nazwa }))}
+        costs={costs}
+        wykonaj={wykonaj}
+      />
+      <Fundament dane={dane} costs={costs} wykonaj={wykonaj} />
+      {k.ostrzezenia.length > 0 && (
+        <ul className="mt-3 text-xs text-ostrzezenie" data-testid="ostrzezenia-kosztorysu">
+          {k.ostrzezenia.slice(0, 5).map((o) => (
+            <li key={o}>⚠ {o}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function Plakietka({ p }: { p: PozycjaKosztorysu }) {
+  if (!p.cena) {
+    return (
+      <span data-testid="plakietka-ceny" className="font-semibold text-blad">
+        brak ceny
+      </span>
+    );
+  }
+  if (p.cena.pochodzenie === 'uzytkownik') {
+    return (
+      <span data-testid="plakietka-ceny" className="font-semibold text-sukces">
+        Twoja
+      </span>
+    );
+  }
+  return (
+    <span
+      data-testid="plakietka-ceny"
+      className={p.cena.rodzajZrodla === 'poglądowa' ? 'text-ostrzezenie' : 'text-tekst-slaby'}
+    >
+      {p.cena.rodzajZrodla === 'poglądowa' ? 'przykładowa — sprawdź' : 'z cennika'}
+    </span>
+  );
+}
+
+function WierszKosztorysu({
+  p,
+  dzis,
+  costs,
+  wykonaj,
+}: {
+  p: PozycjaKosztorysu;
+  dzis: string;
+  costs: NonNullable<Projekt['costs']>;
+  wykonaj: (op: Operacja) => boolean;
+}) {
+  const [zVat, ustawZVat] = useState(p.cena?.zawieraVat ?? false);
+  const idVat = useId();
+  const edytowalna = p.zrodlo === 'przedmiar' && p.pozycjaCennikaId !== undefined;
+  const itemId = p.pozycjaCennikaId;
+  const zapiszCene = (gr: number): string | null => {
+    if (!itemId) return null;
+    const ok = wykonaj({
+      type: 'setPriceOverride',
+      itemId,
+      price: { amount: gr, includesVat: zVat, date: dzis, source: 'wpisana przez użytkownika' },
+    });
+    return ok ? null : 'Nie udało się zapisać ceny.';
+  };
+  return (
+    <li
+      className="rounded-pole border border-obramowanie p-2 text-sm"
+      data-testid="wiersz-kosztorysu"
+      data-klucz={p.klucz}
+      data-brak-ceny={p.cena ? undefined : 'true'}
+      data-brutto-gr={p.bruttoGr}
+    >
+      <p className="font-medium">{p.nazwa}</p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs">
+        <dt className="text-tekst-slaby">Ilość</dt>
+        <dd data-testid="ilosc-pozycji">
+          {formatujMiare(MIARA_JEDNOSTKI[p.jednostka], p.ilosc)}
+          {p.jednostka === 'kpl' ? ' (komplet)' : ''}
+        </dd>
+        <dt className="text-tekst-slaby">Cena jedn.</dt>
+        <dd>
+          {p.cena ? (
+            <>
+              <span data-testid="cena-jednostkowa" data-gr={p.cena.kwotaGr}>
+                {formatujKwote(p.cena.kwotaGr)} {p.cena.zawieraVat ? 'z VAT' : 'netto'} /{' '}
+                {NAZWA_JEDNOSTKI[p.jednostka]}
+              </span>{' '}
+            </>
+          ) : null}
+          <Plakietka p={p} />
+        </dd>
+        {p.cena && (
+          <>
+            <dt className="text-tekst-slaby">Źródło, data</dt>
+            <dd>
+              {p.cena.zrodlo ?? 'brak opisu źródła'} · {p.cena.data}
+            </dd>
+          </>
+        )}
+        <dt className="text-tekst-slaby">Wartość</dt>
+        <dd className="tabular-nums" data-testid="wartosc-pozycji">
+          netto {formatujKwote(p.nettoGr)}, VAT {formatujKwote(p.vatGr)},{' '}
+          <strong data-gr={p.bruttoGr}>brutto {formatujKwote(p.bruttoGr)}</strong>
+        </dd>
+      </dl>
+      {p.ostrzezenia.length > 0 && (
+        <ul className="text-xs text-ostrzezenie">
+          {p.ostrzezenia.map((o) => (
+            <li key={o}>⚠ {o}</li>
+          ))}
+        </ul>
+      )}
+      {edytowalna && (
+        <div className="mt-2 flex flex-wrap items-end gap-2 [&_input]:max-sm:min-h-11">
+          <PoleLiczbowe
+            etykieta={`Cena jednostkowa (zł): ${p.nazwa}`}
+            wartosc={p.cena?.kwotaGr ?? 0}
+            formatuj={(gr) => (p.cena ? formatujKwote(gr) : '')}
+            doEdycji={(gr) => (p.cena ? kwotaDoEdycji(gr) : '')}
+            parsuj={parsujKwote}
+            naZatwierdz={zapiszCene}
+          />
+          <div className="flex flex-col gap-1">
+            <label htmlFor={idVat} className="text-xs text-tekst-slaby">
+              {`Rodzaj ceny: ${p.nazwa}`}
+            </label>
+            <select
+              id={idVat}
+              value={zVat ? 'brutto' : 'netto'}
+              className={POLE}
+              onChange={(e) => ustawZVat(e.target.value === 'brutto')}
+            >
+              <option value="netto">netto (bez VAT)</option>
+              <option value="brutto">brutto (z VAT)</option>
+            </select>
+          </div>
+          {itemId && costs.prices[itemId] && (
+            <Przycisk
+              rozmiar="xs"
+              className={DOTYK}
+              aria-label={`Wróć do ceny z cennika: ${p.nazwa}`}
+              onClick={() => wykonaj({ type: 'setPriceOverride', itemId, price: null })}
+            >
+              Wróć do cennika
+            </Przycisk>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Stawki VAT: wpisane przez użytkownika mają pierwszeństwo przed regułami; bez nich — pozycje w netto. */
+function StawkiVat({
+  k,
+  costs,
+  wykonaj,
+}: {
+  k: ReturnType<typeof kosztorys>;
+  costs: NonNullable<Projekt['costs']>;
+  wykonaj: (op: Operacja) => boolean;
+}) {
+  return (
+    <section aria-label="Stawki VAT" className="mt-4" data-testid="stawki-vat">
+      <h3 className="text-sm font-semibold">Stawki VAT</h3>
+      <p className="mb-1 text-xs text-tekst-slaby">
+        Stawki wpisujesz sam (wpisane przez Ciebie mają pierwszeństwo); bez stawki pozycje liczą się
+        w netto.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {KLUCZE_STAWEK_VAT.map((klucz) => {
+          const s = k.pozycje.find((p) => p.stawka.klucz === klucz)?.stawka;
+          const bp = costs.vatRates[klucz] ?? s?.bp ?? null;
+          const zrodlo =
+            costs.vatRates[klucz] !== undefined
+              ? 'wpisana przez Ciebie'
+              : s?.zrodlo === 'przepisy'
+                ? 'z przepisów'
+                : 'brak — wpisz stawkę';
+          return (
+            <li
+              key={klucz}
+              className="flex flex-wrap items-end gap-2 [&_input]:max-sm:min-h-11"
+              data-testid={`stawka-${klucz}`}
+            >
+              <PoleLiczbowe
+                etykieta={`Stawka VAT (%): ${klucz}`}
+                wartosc={bp ?? 0}
+                formatuj={(v) => (bp === null ? '' : formatujStawke(v))}
+                doEdycji={(v) => (bp === null ? '' : stawkaDoEdycji(v))}
+                parsuj={parsujStawke}
+                naZatwierdz={(v) =>
+                  wykonaj({ type: 'setVatRate', key: klucz, rate: v })
+                    ? null
+                    : 'Nie udało się zapisać stawki.'
+                }
+              />
+              <span className="text-xs text-tekst-slaby" data-testid="zrodlo-stawki">
+                {zrodlo}
+              </span>
+              {costs.vatRates[klucz] !== undefined && (
+                <Przycisk
+                  rozmiar="xs"
+                  className={DOTYK}
+                  aria-label={`Usuń moją stawkę VAT: ${klucz}`}
+                  onClick={() => wykonaj({ type: 'setVatRate', key: klucz, rate: null })}
+                >
+                  Usuń moją stawkę
+                </Przycisk>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function PozycjeWlasne({
+  etapy,
+  costs,
+  wykonaj,
+}: {
+  etapy: { id: string; nazwa: string }[];
+  costs: NonNullable<Projekt['costs']>;
+  wykonaj: (op: Operacja) => boolean;
+}) {
+  const id = useId();
+  const [nazwa, ustawNazwe] = useState('');
+  const [etap, ustawEtap] = useState(etapy[0]?.id ?? '');
+  const [jednostka, ustawJednostke] = useState<JednostkaCennika>('kpl');
+  const [ilosc, ustawIlosc] = useState('1');
+  const [cena, ustawCene] = useState('');
+  const [zVat, ustawZVat] = useState(false);
+  const [blad, ustawBlad] = useState<string | null>(null);
+  const dodaj = () => {
+    const q = parsujIlosc(ilosc, jednostka);
+    const c = parsujKwote(cena);
+    if (nazwa.trim() === '') return ustawBlad('Wpisz nazwę pozycji.');
+    if (!q.ok) return ustawBlad(q.blad);
+    if (!c.ok) return ustawBlad(c.blad);
+    const ok = wykonaj({
+      type: 'setCostItem',
+      item: {
+        id: noweIdPozycji(new Set(costs.items.map((x) => x.id))),
+        name: nazwa.trim(),
+        stageId: etap,
+        unit: jednostka,
+        quantity: q.wartosc,
+        unitPrice: c.wartosc,
+        includesVat: zVat,
+      },
+    });
+    if (ok) {
+      ustawBlad(null);
+      ustawNazwe('');
+      ustawCene('');
+    }
+  };
+  return (
+    <section aria-label="Pozycje własne" className="mt-4" data-testid="pozycje-wlasne">
+      <h3 className="text-sm font-semibold">Pozycje własne</h3>
+      <ul className="flex flex-col gap-1 text-sm">
+        {costs.items.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center justify-between gap-1">
+            <span>
+              {p.name} — {formatujMiare(MIARA_JEDNOSTKI[p.unit], p.quantity)},{' '}
+              {formatujKwote(p.unitPrice)} {p.includesVat ? 'z VAT' : 'netto'}
+            </span>
+            <Przycisk
+              rozmiar="xs"
+              className={DOTYK}
+              aria-label={`Usuń pozycję własną ${p.name}`}
+              onClick={() => wykonaj({ type: 'removeCostItem', itemId: p.id })}
+            >
+              Usuń
+            </Przycisk>
+          </li>
+        ))}
+      </ul>
+      <form
+        aria-label="Nowa pozycja własna"
+        className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          dodaj();
+        }}
+      >
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-nazwa`} className="text-xs text-tekst-slaby">
+            Nazwa pozycji własnej
+          </label>
+          <input
+            id={`${id}-nazwa`}
+            value={nazwa}
+            maxLength={120}
+            className={POLE}
+            onChange={(e) => ustawNazwe(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-etap`} className="text-xs text-tekst-slaby">
+            Etap pozycji własnej
+          </label>
+          <select
+            id={`${id}-etap`}
+            value={etap}
+            className={POLE}
+            onChange={(e) => ustawEtap(e.target.value)}
+          >
+            {etapy.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.nazwa}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-jedn`} className="text-xs text-tekst-slaby">
+            Jednostka pozycji własnej
+          </label>
+          <select
+            id={`${id}-jedn`}
+            value={jednostka}
+            className={POLE}
+            onChange={(e) => ustawJednostke(e.target.value as JednostkaCennika)}
+          >
+            {JEDNOSTKI_CENNIKA.map((j) => (
+              <option key={j} value={j}>
+                {NAZWA_JEDNOSTKI[j]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-ilosc`} className="text-xs text-tekst-slaby">
+            Ilość pozycji własnej
+          </label>
+          <input
+            id={`${id}-ilosc`}
+            value={ilosc}
+            inputMode="decimal"
+            className={POLE}
+            onChange={(e) => ustawIlosc(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-cena`} className="text-xs text-tekst-slaby">
+            Cena jednostkowa pozycji własnej (zł)
+          </label>
+          <input
+            id={`${id}-cena`}
+            value={cena}
+            inputMode="decimal"
+            className={POLE}
+            onChange={(e) => ustawCene(e.target.value)}
+          />
+        </div>
+        <label className="flex items-center gap-2 text-sm max-sm:min-h-11">
+          <input type="checkbox" checked={zVat} onChange={(e) => ustawZVat(e.target.checked)} />
+          Cena z VAT
+        </label>
+        {blad && (
+          <p role="alert" className="text-sm text-blad sm:col-span-2">
+            {blad}
+          </p>
+        )}
+        <div className="sm:col-span-2">
+          <Przycisk type="submit" className={DOTYK}>
+            Dodaj pozycję własną
+          </Przycisk>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+/** Założenia fundamentu („typowo — do ustalenia z projektantem”): z danych albo nadpisane w projekcie. */
+function Fundament({
+  dane,
+  costs,
+  wykonaj,
+}: {
+  dane: DaneKosztorysu;
+  costs: NonNullable<Projekt['costs']>;
+  wykonaj: (op: Operacja) => boolean;
+}) {
+  const z = zalozeniaZProjektu(dane.zalozenia, costs);
+  const aktualne = {
+    footingWidth: z.lawaSzerokoscMm,
+    footingHeight: z.lawaWysokoscMm,
+    wallHeight: z.scianaFundamentowaWysokoscMm,
+  };
+  const zapisz = (zmiana: Partial<typeof aktualne>): string | null =>
+    wykonaj({ type: 'setFoundationAssumptions', foundation: { ...aktualne, ...zmiana } })
+      ? null
+      : 'Nie udało się zapisać założeń.';
+  return (
+    <section aria-label="Założenia fundamentu" className="mt-4" data-testid="zalozenia-fundamentu">
+      <h3 className="text-sm font-semibold">Założenia fundamentu</h3>
+      <p className="mb-1 text-xs text-tekst-slaby">
+        Typowo — do ustalenia z projektantem ({dane.zalozenia.uwaga}). Zmiana przelicza fundament w
+        kosztorysie.
+      </p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 [&_input]:max-sm:min-h-11">
+        <PoleDlugosci
+          etykieta="Szerokość ławy fundamentowej"
+          wartosc={aktualne.footingWidth}
+          naZatwierdz={(mm) => zapisz({ footingWidth: mm })}
+        />
+        <PoleDlugosci
+          etykieta="Wysokość ławy fundamentowej"
+          wartosc={aktualne.footingHeight}
+          naZatwierdz={(mm) => zapisz({ footingHeight: mm })}
+        />
+        <PoleDlugosci
+          etykieta="Wysokość ściany fundamentowej"
+          wartosc={aktualne.wallHeight}
+          naZatwierdz={(mm) => zapisz({ wallHeight: mm })}
+        />
+      </div>
+      {costs.foundation && (
+        <Przycisk
+          rozmiar="xs"
+          className={`mt-1 ${DOTYK}`}
+          onClick={() => wykonaj({ type: 'setFoundationAssumptions', foundation: null })}
+        >
+          Przywróć założenia z danych
+        </Przycisk>
+      )}
+    </section>
+  );
+}

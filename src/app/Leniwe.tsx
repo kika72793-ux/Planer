@@ -114,6 +114,12 @@ export const panelWymiarow = fabryka(
   () => import('./PanelWymiarow'),
   (m) => m.PanelWymiarow,
 );
+/** Panel „Kosztorys” (E17-02c) — cennik, `src/koszty` i dane cen doczytują się razem z nim. */
+export const panelKosztorysu = fabryka(
+  'PanelKosztorysu',
+  () => import('./PanelKosztorysu'),
+  (m) => m.PanelKosztorysu,
+);
 export const panelEksportuPdf = fabryka(
   'EksportPdf',
   () => import('./EksportPdf'),

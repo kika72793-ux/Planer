@@ -71,6 +71,7 @@ import {
   panelObiektu,
   panelRysowania,
   panelListyKontrolnej,
+  panelKosztorysu,
   panelPlanuBudowy,
   panelPlanuMiejscowego,
   panelWymiarow,
@@ -89,6 +90,7 @@ import type { Komunikat } from './plikProjektu';
 import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
 import { budowaWlaczona } from './budowaFlaga';
+import { kosztorysWlaczony } from './kosztorysFlaga';
 
 function pobierzPlik(projekt: Projekt) {
   const url = URL.createObjectURL(new Blob([serializuj(projekt)], { type: 'application/json' }));
@@ -1113,6 +1115,15 @@ export function App({
                 {(proba) => {
                   const Plan = panelPlanuBudowy(proba);
                   return <Plan naZaznacz={zaznacz} />;
+                }}
+              </Doczytywane>
+            )}
+
+            {!rysowanie && kosztorysWlaczony() && (
+              <Doczytywane opis="kosztorys">
+                {(proba) => {
+                  const Kosztorys = panelKosztorysu(proba);
+                  return <Kosztorys />;
                 }}
               </Doczytywane>
             )}

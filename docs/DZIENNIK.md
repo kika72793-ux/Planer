@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · E17-02a ✅ · E17-02b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                   |
+| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · E17-02a ✅ · E17-02b ✅ · E17-03a ✅ · E17-04a ✅ · E17-05a ✅ · E17-02c ✅ · E17-05b ✅ · ⬜ reszta wg PLAN-V2                                                                  |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
@@ -2504,3 +2504,23 @@ Pełny proces z datami i statusami dla wzorca, podgląd 3D per etap i na dzień,
   `budowa-dom-pietrowy` (te same działka i obiekty — sprawdzone porównaniem), prettier na 2 wzorcach.
   Sufiks `.kosztorys.json` zamiast `.oczekiwane.json` (ten czyta test starego formatu). Do recenzji: kwoty
   > 2⁵³ gr w wyniku obcinane z ostrzeżeniem. weryfikuj 3335.
+
+## 2026-11-11 — E17-03a, E17-04a, E17-05a, E17-02c, E17-05b
+
+- **E17-03a** `budzet.ts` (plan ręczny/z kosztorysu, wydatki ze zwrotami, odchylenie gr/pb, „gdzie
+  zaoszczędziłem”, ostrzeżenia); wzorzec `kosztorys-dom.budzet.json` ze skryptu `budzet-licz.py` — zgodny
+  co do grosza. Sygnatura `budzet(kosztorys, projekt, proces, harmonogram?)`.
+- **E17-04a** `dane/ceny/warianty.json` (4 grupy × 2 warianty, `zweryfikowane: false`), **plusy/minusy
+  puste** — brak dostępu do źródeł z `url`, każda grupa w `doUzupelnienia` (test danych wymusza: teza tylko
+  ze źródłem https + datą). Cennik: 8 pozycji wariantów (bez cen), 4 ogólne `wycofana: true`, pole `wariant`.
+- **E17-05a** `csv.ts`: BOM, `;`, CRLF, przecinek, RFC 4180, prefiks `'` dla `= + - @ tab CR` w komórkach
+  tekstowych; wzorce CSV ze skryptu `csv-licz.py` porównane bajt w bajt. **Świadoma zmiana testu:** w
+  `kosztorys.test.ts` parsowanie cennika (Zod) wyjęte przed pomiar „200 pozycji < 10 ms” (pod pokryciem
+  26 ms liczyło też parsowanie); próg bez zmian.
+- **E17-02c** panel „Kosztorys” (leniwy, `KOSZTORYS_WLACZONY`), brutto główną kwotą, plakietki cen,
+  „niepełny”, edycja ceny/stawki/pozycji/założeń jedną operacją, zastrzeżenie „orientacyjny”. E2e
+  `kosztorys-panel` (10 × 2) na cenniku fikcyjnym wstrzykniętym w buildzie e2e. JS startowy 488 512 B
+  (zapas 1,5 kB — **ryzyko** dla 03b/04b/05c).
+- **E17-05b** `kosztorysPdf.ts` (A4 poziomo, tytułowa + tabele per etap z przenoszeniem, budżet, źródła,
+  „Strona i z n”); test wyciąga tekst z PDF: sumy = wzorzec, polskie znaki, 300 pozycji w marginesach.
+- weryfikuj 3416; pełne e2e 843 / 47 pominiętych.
