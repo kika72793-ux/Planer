@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · E17-02a ✅ · E17-02b ✅ · E17-03a ✅ · E17-04a ✅ · E17-05a ✅ · E17-02c ✅ · E17-05b ✅ · ⬜ reszta wg PLAN-V2                                                                  |
+| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · E17-02a ✅ · E17-02b ✅ · E17-03a ✅ · E17-04a ✅ · E17-05a ✅ · E17-02c ✅ · E17-05b ✅ · E17-03b ✅ · ⬜ reszta wg PLAN-V2                                                     |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
@@ -2531,3 +2531,14 @@ Pełny proces z datami i statusami dla wzorca, podgląd 3D per etap i na dzień,
   pokryciem v8 13–24 ms przy progu 30 ms (bez pokrycia 6–15 ms) — raz przekroczył w pre-push. Rozgrzewka 1→3,
   najlepszy z 5→15, próg 30→50 ms z komentarzem; regresja złożoności (kwadratowa) dalej daje setki ms.
   Kod `kolizjeMebli.ts` bez zmian (brak realnego problemu wydajności).
+
+## 2026-11-11 — E17-03b Budżet i wydatki w panelu
+
+- `SekcjaWydatkow.tsx` (leniwy kawałek panelu): wykres SVG plan/wydatki/przekroczenie per etap + tabela jako
+  odpowiednik dostępny, plan ręczny etapu (`setStageBudget`), „Gdzie zaoszczędziłem”; wydatki z filtrem i
+  stronicowaniem, dodaj/edytuj/usuń jedną operacją, do 4 skanów (`zdjeciaBudowy.ts`), wspólne `ZdjeciaUi.tsx`
+  z notatnikiem; RODO obejmuje wydatki (także w historii). Tokeny `--color-budzet-*` z testem kontrastu.
+- E2e `wydatki-panel` (7 × 2): sumy = `kosztorys-dom.budzet.json`, słupki ±1 px, skan bez `data:` w pliku,
+  limit 4, klawiatura, 3 dotknięcia na telefonie. weryfikuj 3433; pełne e2e 857 / 47 pominiętych.
+- JS startowy 488 782 B (zapas 1,2 kB) — przed E17-04b/05c trzeba odzyskać miejsce (kandydaci:
+  `ListaObiektow`, `ZnajdzDzialke`).

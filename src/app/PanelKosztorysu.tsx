@@ -23,6 +23,7 @@ import {
 } from './daneKosztorysu';
 import { dzisiaj } from './dzien';
 import { useMagazyn, useProjekt } from './kontekst';
+import { fabryka, Leniwie } from './Leniwe';
 import {
   formatujStawke,
   kwotaDoEdycji,
@@ -35,6 +36,13 @@ import {
   zalozeniaZProjektu,
   ZASTRZEZENIE_KOSZTORYSU,
 } from './kosztorysUi';
+
+/** Budżet i wydatki (E17-03b) — osobny leniwy kawałek (wykres, skany), doczytywany z panelem. */
+const sekcjaWydatkow = fabryka(
+  'SekcjaWydatkow',
+  () => import('./SekcjaWydatkow'),
+  (m) => m.SekcjaWydatkow,
+);
 
 /** Cele dotyku ≥ 44 px na telefonie. */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -322,6 +330,12 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
         wykonaj={wykonaj}
       />
       <Fundament dane={dane} costs={costs} wykonaj={wykonaj} />
+      <Leniwie opis="budżet i wydatki">
+        {(proba) => {
+          const Wydatki = sekcjaWydatkow(proba);
+          return <Wydatki kosztorys={k} proces={dane.proces} dzis={dzis} />;
+        }}
+      </Leniwie>
       {k.ostrzezenia.length > 0 && (
         <ul className="mt-3 text-xs text-ostrzezenie" data-testid="ostrzezenia-kosztorysu">
           {k.ostrzezenia.slice(0, 5).map((o) => (

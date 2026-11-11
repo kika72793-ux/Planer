@@ -88,6 +88,36 @@ describe('notatnik budowy — logika (E16-04b/E16-05)', () => {
       ],
     };
     expect(ostrzezenieEksportu(zHistoria)).toContain('historii zmian');
+    // Wydatki (E17-03b): w planie i w historii zmian.
+    const wydatek = {
+      id: 'wydatek-1',
+      date: '2027-01-01',
+      stageId: 'stan-zero',
+      kind: 'expense' as const,
+      amount: 100,
+      includesVat: true,
+      description: 'Beton',
+      photos: ['zdj-aaaaaaaaaaaa'],
+    };
+    const koszty = {
+      priceSetId: 'x',
+      region: 'PL' as const,
+      prices: {},
+      vatRates: {},
+      variants: {},
+      budget: {},
+      items: [],
+      expenses: [wydatek],
+    };
+    expect(ostrzezenieEksportu({ ...projektDemo(), costs: koszty })).toContain('1 skanów');
+    expect(
+      ostrzezenieEksportu({
+        ...projektDemo(),
+        history: [
+          { op: { type: 'setExpense', expense: wydatek }, time: '2026-01-01T00:00:00.000Z' },
+        ],
+      }),
+    ).toContain('wydatki');
     const wpisWHistorii: Projekt = {
       ...zBudowa({}),
       history: [

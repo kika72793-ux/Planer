@@ -134,6 +134,9 @@
   --color-os-faktyczny: #15803d;
   --color-os-opoznienie: #b91c1c;
   --color-os-dzis: #a21caf;
+  --color-budzet-plan: #0369a1;
+  --color-budzet-wydatki: #15803d;
+  --color-budzet-przekroczenie: #b91c1c;
   --color-rzut-pokoj-salon: #fde68a;
   --color-rzut-pokoj-sypialnia: #bfdbfe;
   --color-rzut-pokoj-kuchnia: #fecaca;
@@ -248,6 +251,9 @@
     --color-os-faktyczny: #4ade80;
     --color-os-opoznienie: #f87171;
     --color-os-dzis: #e879f9;
+    --color-budzet-plan: #7dd3fc;
+    --color-budzet-wydatki: #4ade80;
+    --color-budzet-przekroczenie: #f87171;
     --color-rzut-pokoj-salon: #713f12;
     --color-rzut-pokoj-sypialnia: #1e3a8a;
     --color-rzut-pokoj-kuchnia: #7f1d1d;
@@ -351,6 +357,9 @@
   --color-os-faktyczny: #4ade80;
   --color-os-opoznienie: #f87171;
   --color-os-dzis: #e879f9;
+  --color-budzet-plan: #7dd3fc;
+  --color-budzet-wydatki: #4ade80;
+  --color-budzet-przekroczenie: #f87171;
   --color-rzut-pokoj-salon: #713f12;
   --color-rzut-pokoj-sypialnia: #1e3a8a;
   --color-rzut-pokoj-kuchnia: #7f1d1d;

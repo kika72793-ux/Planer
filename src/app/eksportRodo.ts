@@ -12,7 +12,7 @@ function operacje(op: Operacja): Operacja[] {
 }
 
 export function ostrzezenieEksportu(
-  projekt: Pick<Projekt, 'construction'> & Partial<Pick<Projekt, 'history'>>,
+  projekt: Pick<Projekt, 'construction'> & Partial<Pick<Projekt, 'history' | 'costs'>>,
 ): string | null {
   const b = projekt.construction;
   const zHistorii = (projekt.history ?? []).flatMap((h) => operacje(h.op));
@@ -20,6 +20,7 @@ export function ostrzezenieEksportu(
     (o) => o.type === 'setContractor' && o.contractor.contact,
   );
   const wpisyWHistorii = zHistorii.some((o) => o.type === 'setJournalEntry');
+  const wydatkiWHistorii = zHistorii.some((o) => o.type === 'setExpense');
   const czesci: string[] = [];
   if (b?.contractors.some((w) => w.contact) || kontaktWHistorii) {
     czesci.push(
@@ -32,6 +33,16 @@ export function ostrzezenieEksportu(
       zdjecia > 0
         ? `Wpisy notatnika odwołują się do ${zdjecia} zdjęć, które zostają w tej przeglądarce i nie są w pliku; treść wpisów jest w pliku (także w historii zmian).`
         : 'Plik zawiera treść wpisów notatnika w historii zmian.',
+    );
+  }
+  // Wydatki (E17-03b): kwoty, sprzedawcy i numery dokumentów — dane finansowe i osobowe; skanów w pliku nie ma.
+  const wydatki = projekt.costs?.expenses ?? [];
+  if (wydatki.length > 0 || wydatkiWHistorii) {
+    const skany = wydatki.reduce((s, w) => s + w.photos.length, 0);
+    czesci.push(
+      `Plik zawiera wydatki (kwoty, sprzedawców, numery dokumentów) — dane finansowe i osobowe, także w historii zmian${
+        skany > 0 ? `; ${skany} skanów zostaje w tej przeglądarce i nie jest w pliku` : ''
+      }.`,
     );
   }
   return czesci.length > 0 ? czesci.join(' ') : null;
