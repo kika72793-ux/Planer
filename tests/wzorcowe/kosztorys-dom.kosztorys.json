@@ -212,20 +212,20 @@
     {
       "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne|posadzka-material",
       "etap": "wykonczenie",
-      "ilosc": 25560000,
+      "ilosc": 21600000,
       "cenaGr": 7000,
-      "nettoGr": 178920,
-      "vatGr": 17892,
-      "bruttoGr": 196812
+      "nettoGr": 151200,
+      "vatGr": 15120,
+      "bruttoGr": 166320
     },
     {
       "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne|posadzka-robocizna",
       "etap": "wykonczenie",
-      "ilosc": 25560000,
+      "ilosc": 21600000,
       "cenaGr": 210000,
-      "nettoGr": 5367600,
-      "vatGr": 536760,
-      "bruttoGr": 5904360
+      "nettoGr": 4536000,
+      "vatGr": 453600,
+      "bruttoGr": 4989600
     },
     {
       "klucz": "dom-1/posadzka/dom-1-pietro/panele-laminowane|posadzka-material",
@@ -473,9 +473,9 @@
       "pozycji": 6
     },
     "wykonczenie": {
-      "nettoGr": 57808589,
-      "vatGr": 5780861,
-      "bruttoGr": 63589450,
+      "nettoGr": 56949269,
+      "vatGr": 5694929,
+      "bruttoGr": 62644198,
       "pozycji": 21
     },
     "tynki-wylewki": {
@@ -504,8 +504,8 @@
     }
   },
   "razem": {
-    "nettoGr": 161173359,
-    "vatGr": 16051494,
-    "bruttoGr": 177224853
+    "nettoGr": 160314039,
+    "vatGr": 15965562,
+    "bruttoGr": 176279601
   }
 }

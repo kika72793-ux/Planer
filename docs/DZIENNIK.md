@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 14 Gotowe układy domów         | 🔵 E14-02a ✅ · E14-01a ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                                                                   |
+| 14 Gotowe układy domów         | 🔵 E14-02a ✅ · E14-01a ✅ · E14-01b ✅ · E14-01c ✅ · E14-00b ✅ · E14-02b ✅ · E14-03a ✅ · E14-03b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                     |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
@@ -2608,3 +2608,30 @@ plusy/minusy wariantów (źródła z url), +3,0 kB w starcie ponad ADR, decyzje 
     `gotowce-licz.py`. **Do recenzji etapu:** dopisek „układ przykładowy…” jest tylko w katalogu (schemat
     projektu nie ma pola opisu, ADR mówi też o pliku); próg testu czasu do zmierzenia w E14-01b.
 - weryfikuj 3728.
+
+## 2026-11-11 — E14-01b/01c, E14-00b, E14-02b, E14-03a, E14-03b
+
+- **E14-01b/01c** katalog 24 układów (8 parterowych — 2 z garażem w bryle, 6 z poddaszem, 6 piętrowych,
+  4 bliźniacze: 2 segmenty + 2 pary), metraże z `gotowce-licz.py`; test dostępności pokoi (graf z drzwi
+  ścian działowych: do pomieszczeń poza garderobą/spiżarnią bez przejścia przez sypialnię) — po nim gabinet w
+  `poddasze-3-sypialnie-gabinet-garaz-dwuspadowy` dostał wejście z korytarza (170 → 168 m²). Test czasu:
+  pomiar 0,74 ms pod pokryciem, próg 3 ms. **Odstępstwo:** katalog 21 kB (ADR-043 poprawiony: ≤ 24 kB).
+  Do interfejsu: miniatura pary pokazuje jeden dom (`rzutUkladu` per kondygnacja domu).
+- **E14-00b** posadzka kondygnacji pomniejszona o otwór schodów z kondygnacji niżej (`powierzchnie.ts`),
+  metraż pokoju bez zmian. **Świadoma zmiana wzorców** (skrypty niezależne; kod zgodny co do mm² i grosza):
+  `budowa-dom-pietrowy.przedmiar.json` posadzka piętra 25 560 000 → 21 600 000 mm²; `kosztorys-dom.kosztorys.
+json/.csv` razem brutto 177 224 853 → 176 279 601 gr, etap „wykonczenie” 63 589 450 → 62 644 198 gr;
+  `kosztorys-dom.budzet.json` plan razem 180 864 905 → 179 919 653 gr; `kosztorys-dom-pietrowy.oczekiwane.json`
+  (+ `.kosztorys.csv`, `.budzet.csv`) razem brutto 213 087 283 → 212 130 361 gr; ręcznie (rachunek w `opis`):
+  `przedmiar-pietrowy.oczekiwane.json` posadzka piętra 66 240 000 → 62 460 000, `dom-pietrowy-pokoje-schody.
+oczekiwane.json` Hol piętra 25 560 000 → 21 600 000. **Świadoma zmiana testu:** `akceptacyjny-etap13`
+  „suma pól pokoi” porównuje z sumą `poleMm2` (metraż ≠ posadzka piętra). Panel pomieszczeń pokaże mniejszą
+  posadzkę piętra z otworem.
+- **E14-02b** `dopasowanie.ts`: `ocenUstawienie` (mieści się, kolizje, odległości, linie zabudowy i wskaźniki
+  MPZP, przy pustym zestawie „brak zweryfikowanych przepisów”), `propozycjeUstawienia` (≤ 4, po najlepszej na
+  kierunek, z powodem przy braku); wzorce `*.ustawienie.json` z `ustawienie-licz.py`.
+- **E14-03a** `kreator.ts`: `dobierzUklady` (≤ 3 propozycje z „dlaczego”, działka rozstrzyga przed punktami,
+  budżet tylko z kosztu 1 m² użytkownika na BigInt); wzorzec z `kreator-licz.py`.
+- **E14-03b** `dane/scenariusze/kreator-domu.json`: 5 pytań (osoby, rodzaj domu, garaż, gabinet, budżet),
+  bez cen i twierdzeń prawnych, `zweryfikowane: false`.
+- weryfikuj 3978. E14-00a (start 485 129 B) i E14-02c czekają na pełne e2e paczki.

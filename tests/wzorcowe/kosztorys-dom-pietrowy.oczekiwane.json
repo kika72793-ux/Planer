@@ -151,9 +151,9 @@
         "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne",
         "element": "posadzka",
         "miary": {
-          "poleMm2": 25560000
+          "poleMm2": 21600000
         },
-        "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-jasne"
+        "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-jasne minus otwór w stropie parteru (schody) 3960000"
       },
       {
         "klucz": "dom-1/posadzka/dom-1-pietro/panele-laminowane",
@@ -586,20 +586,20 @@
       {
         "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne|posadzka-material",
         "etap": "wykonczenie",
-        "ilosc": 25560000,
+        "ilosc": 21600000,
         "cenaGr": 7000,
-        "nettoGr": 196812,
-        "vatGr": 21649,
-        "bruttoGr": 218461
+        "nettoGr": 166320,
+        "vatGr": 18295,
+        "bruttoGr": 184615
       },
       {
         "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne|posadzka-robocizna",
         "etap": "wykonczenie",
-        "ilosc": 25560000,
+        "ilosc": 21600000,
         "cenaGr": 210000,
-        "nettoGr": 5367600,
-        "vatGr": 590436,
-        "bruttoGr": 5958036
+        "nettoGr": 4536000,
+        "vatGr": 498960,
+        "bruttoGr": 5034960
       },
       {
         "klucz": "dom-1/posadzka/dom-1-pietro/panele-laminowane|posadzka-material",
@@ -982,9 +982,9 @@
         "pozycji": 10
       },
       "wykonczenie": {
-        "nettoGr": 57898354,
-        "vatGr": 6368820,
-        "bruttoGr": 64267174,
+        "nettoGr": 57036262,
+        "vatGr": 6273990,
+        "bruttoGr": 63310252,
         "pozycji": 21
       },
       "tynki-wylewki": {
@@ -1019,9 +1019,9 @@
       }
     },
     "razem": {
-      "nettoGr": 192204689,
-      "vatGr": 20882594,
-      "bruttoGr": 213087283
+      "nettoGr": 191342597,
+      "vatGr": 20787764,
+      "bruttoGr": 212130361
     }
   },
   "warianty": [
@@ -1037,7 +1037,7 @@
           "bezCeny": 0,
           "wybrany": false,
           "roznicaDoWybranegoGr": 5753500,
-          "sumaKosztorysuBruttoGr": 218840783
+          "sumaKosztorysuBruttoGr": 217883861
         },
         {
           "wariantId": "w-robocizna",
@@ -1046,7 +1046,7 @@
           "bezCeny": 0,
           "wybrany": true,
           "roznicaDoWybranegoGr": 0,
-          "sumaKosztorysuBruttoGr": 213087283
+          "sumaKosztorysuBruttoGr": 212130361
         }
       ]
     },
@@ -1062,7 +1062,7 @@
           "bezCeny": 0,
           "wybrany": false,
           "roznicaDoWybranegoGr": 9955224,
-          "sumaKosztorysuBruttoGr": 223042507
+          "sumaKosztorysuBruttoGr": 222085585
         },
         {
           "wariantId": "w-blacha",
@@ -1071,7 +1071,7 @@
           "bezCeny": 0,
           "wybrany": true,
           "roznicaDoWybranegoGr": 0,
-          "sumaKosztorysuBruttoGr": 213087283
+          "sumaKosztorysuBruttoGr": 212130361
         }
       ]
     },
@@ -1087,7 +1087,7 @@
           "bezCeny": 0,
           "wybrany": true,
           "roznicaDoWybranegoGr": 0,
-          "sumaKosztorysuBruttoGr": 213087283
+          "sumaKosztorysuBruttoGr": 212130361
         },
         {
           "wariantId": "w-okna-trzyszybowe",
@@ -1212,12 +1212,12 @@
       },
       {
         "etap": "wykonczenie",
-        "planGr": 64267174,
+        "planGr": 63310252,
         "planZrodlo": "kosztorys",
         "wydatkiGr": 333,
         "wydatkow": 1,
         "zwrotow": 0,
-        "odchylenieGr": -64266841,
+        "odchylenieGr": -63309919,
         "odchylenieBp": -10000,
         "zakonczony": false,
         "niepelny": false
@@ -1260,10 +1260,10 @@
       }
     ],
     "razem": {
-      "planGr": 193953505,
+      "planGr": 192996583,
       "wydatkiGr": 8699256,
-      "odchylenieGr": -185254249,
-      "odchylenieBp": -9551,
+      "odchylenieGr": -184297327,
+      "odchylenieBp": -9549,
       "niepelny": true
     },
     "oszczednosci": [],
@@ -1293,9 +1293,9 @@
     "poUtworzeniu": {
       "opis": "Utwórz kosztorys: region PL, bez stawek VAT",
       "razem": {
-        "nettoGr": 257543712,
+        "nettoGr": 255840912,
         "vatGr": 0,
-        "bruttoGr": 257543712
+        "bruttoGr": 255840912
       },
       "bezCeny": 1,
       "bezStawki": 64,
@@ -1304,9 +1304,9 @@
     "poRegionie": {
       "opis": "region 14 (mazowieckie)",
       "razem": {
-        "nettoGr": 257461012,
+        "nettoGr": 255758212,
         "vatGr": 0,
-        "bruttoGr": 257461012
+        "bruttoGr": 255758212
       },
       "bezCeny": 1,
       "bezStawki": 64,
@@ -1315,9 +1315,9 @@
     "poStawkach": {
       "opis": "stawki wpisane: vat-podstawowa 11 %, vat-obnizona-budownictwo 7 %",
       "razem": {
-        "nettoGr": 256874336,
-        "vatGr": 28050163,
-        "bruttoGr": 284924499
+        "nettoGr": 255171536,
+        "vatGr": 27862855,
+        "bruttoGr": 283034391
       },
       "bezCeny": 1,
       "bezStawki": 0,
@@ -1326,9 +1326,9 @@
     "poCenieDrzwi": {
       "opis": "cena „Drzwi zewnętrzne — materiał” 1 234,56 zł netto",
       "razem": {
-        "nettoGr": 256821248,
-        "vatGr": 28044323,
-        "bruttoGr": 284865571
+        "nettoGr": 255118448,
+        "vatGr": 27857015,
+        "bruttoGr": 282975463
       },
       "bezCeny": 1,
       "bezStawki": 0,
@@ -1340,9 +1340,9 @@
     "poCenieFurtki": {
       "opis": "cena „Furtka, komplet” 950 zł netto — koniec pozycji bez ceny",
       "razem": {
-        "nettoGr": 257011248,
-        "vatGr": 28065223,
-        "bruttoGr": 285076471
+        "nettoGr": 255308448,
+        "vatGr": 27877915,
+        "bruttoGr": 283186363
       },
       "bezCeny": 0,
       "bezStawki": 0,
@@ -1352,9 +1352,9 @@
     "poWariancie": {
       "opis": "wariant dachu: blacha",
       "razem": {
-        "nettoGr": 254710114,
-        "vatGr": 27812099,
-        "bruttoGr": 282522213
+        "nettoGr": 253007314,
+        "vatGr": 27624791,
+        "bruttoGr": 280632105
       },
       "bezCeny": 0,
       "bezStawki": 0,

@@ -334,9 +334,16 @@ def pietrowy():
         # otwór stropu: schody parteru leżą w całości w pokojach salon/hol (x 600..3250, y 4000..6650) → salon
         if k == 'dom-1-parter':
             sumy['ceiling']['plyta-gk-malowana'] -= schody
+        # E14-00b: posadzka piętra − otwór w stropie parteru; ten sam rzut schodów leży w całości w holu piętra
+        # (x 400..3950, y 400..7600; schody x 600..3250, y 4000..6650) → wykończenie holu
+        if k == 'dom-1-pietro':
+            sumy['floor']['plytki-gres-jasne'] -= schody
         for pw, el in (('floor', 'posadzka'), ('ceiling', 'sufit'), ('wall', 'sciany-wewnetrzne')):
             for mat, v in sumy[pw].items():
-                w.dodaj(f"dom-1/{el}/{k}/{mat}", el, {'poleMm2': v}, f"suma pomieszczeń o wykończeniu {mat}")
+                rach = f"suma pomieszczeń o wykończeniu {mat}"
+                if pw == 'floor' and k == 'dom-1-pietro' and mat == 'plytki-gres-jasne':
+                    rach += f" minus otwór w stropie parteru (schody) {schody}"
+                w.dodaj(f"dom-1/{el}/{k}/{mat}", el, {'poleMm2': v}, rach)
     for cid in ('lodowka', 'lozko-160', 'sofa-naroznik', 'szafa-200', 'wyspa-kuchenna'):
         w.dodaj(f"dom-1/mebel/{cid}", 'mebel', {'sztuki': 1}, f"{cid}: 1 szt. (po jednym w projekcie)")
     # dach płaski bez okapu

@@ -102,7 +102,8 @@ describe('wzorzec dom-pietrowy-pokoje-schody — pomieszczenia (metraż co do mm
         expect(r?.nazwa, `nazwa pokoju ${i}`).toBe(p.nazwa);
         expect(polozeniePunktu(p.punkt, r?.wielokat ?? []), `punkt pokoju ${i}`).toBe('wewnatrz');
       });
-      expect(sumaPolMm2(w)).toBe(oczek.posadzkaMm2);
+      // Metraż (suma pól pokoi) ≠ posadzka piętra od E14-00b (posadzka pomniejszona o otwór schodów).
+      expect(sumaPolMm2(w)).toBe(oczek.pomieszczenia.reduce((s, p) => s + p.poleMm2, 0));
     });
   }
 });

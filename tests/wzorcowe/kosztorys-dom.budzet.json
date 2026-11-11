@@ -87,12 +87,12 @@
     },
     {
       "etap": "wykonczenie",
-      "planGr": 63589450,
+      "planGr": 62644198,
       "planZrodlo": "kosztorys",
       "wydatkiGr": 333,
       "wydatkow": 1,
       "zwrotow": 0,
-      "odchylenieGr": -63589117,
+      "odchylenieGr": -62643865,
       "odchylenieBp": -10000,
       "zakonczony": false,
       "niepelny": false
@@ -123,10 +123,10 @@
     }
   ],
   "razem": {
-    "planGr": 180864905,
+    "planGr": 179919653,
     "wydatkiGr": 8980065,
-    "odchylenieGr": -171884840,
-    "odchylenieBp": -9503,
+    "odchylenieGr": -170939588,
+    "odchylenieBp": -9501,
     "niepelny": true
   },
   "oszczednosci": [

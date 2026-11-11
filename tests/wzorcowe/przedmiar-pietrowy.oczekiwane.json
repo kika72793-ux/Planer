@@ -1,5 +1,5 @@
 {
-  "opis": "Dom 10 × 8 m, ściany 400 mm, dwie kondygnacje (parter i piętro: wysokość w świetle 2500, strop 300). Wnętrze x 400…9600, y 400…7600. PARTER: ściana działowa x = 4000 gr. 100 (pas 3950…4050) z drzwiami 900 × 2100 (y 3000…3900) dzieli dom na lewy pokój 3550 × 7200 = 25 560 000 mm² i prawy 5550 × 7200 = 39 960 000 mm². Obwód lewego: 2·(3550 + 7200) = 21 500 mm → ściany brutto 21 500 · 2500 = 53 750 000; otwory: drzwi zewn. 1000 × 2100 = 2 100 000 (bok 0, x 1000…2000), okno 1000 × 1500 = 1 500 000 (bok 3, y 5000…6000), drzwi działowe 900 × 2100 = 1 890 000 → ściany netto 53 750 000 − 5 490 000 = 48 260 000. Obwód prawego: 2·(5550 + 7200) = 25 500 → brutto 63 750 000; otwory: okno 1200 × 1500 = 1 800 000 (bok 0, x 6000…7200), okno 1 800 000 (bok 2, x 7800…9000), drzwi działowe 1 890 000 → netto 63 750 000 − 5 490 000 = 58 260 000. Schody proste na parterze: 16 podniesień, start (5000; 1000), 15 stopni × 280 = 4200, szerokość 900 → otwór w stropie 4200 × 900 = 3 780 000 w prawym pokoju → sufit prawego 39 960 000 − 3 780 000 = 36 180 000; sufit lewego 25 560 000. PIĘTRO: jeden pokój 9200 × 7200 = 66 240 000, obwód 32 800 → brutto 82 000 000, okno 1200 × 1500 = 1 800 000 (bok 1) → netto 80 200 000, sufit 66 240 000 (bez schodów).",
+  "opis": "Dom 10 × 8 m, ściany 400 mm, dwie kondygnacje (parter i piętro: wysokość w świetle 2500, strop 300). Wnętrze x 400…9600, y 400…7600. PARTER: ściana działowa x = 4000 gr. 100 (pas 3950…4050) z drzwiami 900 × 2100 (y 3000…3900) dzieli dom na lewy pokój 3550 × 7200 = 25 560 000 mm² i prawy 5550 × 7200 = 39 960 000 mm². Obwód lewego: 2·(3550 + 7200) = 21 500 mm → ściany brutto 21 500 · 2500 = 53 750 000; otwory: drzwi zewn. 1000 × 2100 = 2 100 000 (bok 0, x 1000…2000), okno 1000 × 1500 = 1 500 000 (bok 3, y 5000…6000), drzwi działowe 900 × 2100 = 1 890 000 → ściany netto 53 750 000 − 5 490 000 = 48 260 000. Obwód prawego: 2·(5550 + 7200) = 25 500 → brutto 63 750 000; otwory: okno 1200 × 1500 = 1 800 000 (bok 0, x 6000…7200), okno 1 800 000 (bok 2, x 7800…9000), drzwi działowe 1 890 000 → netto 63 750 000 − 5 490 000 = 58 260 000. Schody proste na parterze: 16 podniesień, start (5000; 1000), 15 stopni × 280 = 4200, szerokość 900 → otwór w stropie 4200 × 900 = 3 780 000 w prawym pokoju → sufit prawego 39 960 000 − 3 780 000 = 36 180 000; sufit lewego 25 560 000. PIĘTRO: jeden pokój 9200 × 7200 = 66 240 000, obwód 32 800 → brutto 82 000 000, okno 1200 × 1500 = 1 800 000 (bok 1) → netto 80 200 000, sufit 66 240 000 (bez schodów); posadzka 66 240 000 − 3 780 000 (otwór w stropie parteru nad schodami: 4200 × 900, x 5000…9200, y 1000…1900, w całości w tym pokoju) = 62 460 000 (E14-00b, ADR-043; metraż pokoju bez zmian).",
   "przedmiar": {
     "domId": "dom-1",
     "kondygnacje": {
@@ -32,7 +32,7 @@
         "pomieszczenia": [
           {
             "punkt": [5000, 4000],
-            "posadzkaMm2": 66240000,
+            "posadzkaMm2": 62460000,
             "sufitMm2": 66240000,
             "scianyMm2": 80200000,
             "scianyBruttoMm2": 82000000,
@@ -40,7 +40,7 @@
             "obwodMm": 32800
           }
         ],
-        "posadzkaMm2": 66240000,
+        "posadzkaMm2": 62460000,
         "sufitMm2": 66240000,
         "scianyMm2": 80200000
       }

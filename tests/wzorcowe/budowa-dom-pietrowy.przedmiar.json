@@ -149,9 +149,9 @@
       "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne",
       "element": "posadzka",
       "miary": {
-        "poleMm2": 25560000
+        "poleMm2": 21600000
       },
-      "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-jasne"
+      "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-jasne minus otwór w stropie parteru (schody) 3960000"
     },
     {
       "klucz": "dom-1/posadzka/dom-1-pietro/panele-laminowane",

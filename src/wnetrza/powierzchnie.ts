@@ -12,7 +12,9 @@ import { rozstrzygnijWykonczenie, type WykonczenieWidoczne } from './wykonczenia
 /**
  * Powierzchnie pomieszczeń do przedmiaru (E13-04b, ADR-039), mm² w liczbach całkowitych.
  *
- *  - posadzka = pole pomieszczenia (netto, bez ścian działowych i otworów w pokoju);
+ *  - posadzka = pole pomieszczenia (netto, bez ścian działowych i otworów w pokoju) − część otworu
+ *    w stropie pod nią (rzut schodów kondygnacji niżej, które prowadzą na tę kondygnację), która
+ *    leży w pokoju (E14-00b, ADR-043); metraż pokoju (`poleMm2`) bez zmian;
  *  - sufit = posadzka − część otworu w stropie (rzut schodów tej kondygnacji, które prowadzą
  *    na następną), która leży w pokoju;
  *  - ściany = obwód pokoju (obrys i otwory pokoju) × wysokość w świetle − otwory (okna i drzwi
@@ -139,6 +141,11 @@ export function przedmiarKondygnacji(
     (s) => geometriaSchodow(s, kondygnacja.height + kondygnacja.slab).otwor,
   );
 
+  const nizej = dom.floors[dom.floors.findIndex((f) => f.id === floorId) - 1];
+  const otworyPodlogi = nizej
+    ? nizej.stairs.map((s) => geometriaSchodow(s, nizej.height + nizej.slab).otwor)
+    : [];
+
   const pomieszczenia = pomieszczeniaKondygnacji(projekt, domId, floorId).pomieszczenia.map(
     (p): PowierzchnieOkreslonegoPomieszczenia => {
       const sciany = [p.wielokat, ...p.otwory];
@@ -149,6 +156,7 @@ export function przedmiarKondygnacji(
         return s + dlugoscNaObwodzie(o, sciany) * wys;
       }, 0);
       const wOtworzeStropu = otworyStropu.reduce((s, o) => s + poleWspolne(p, o), 0);
+      const wOtworzePodlogi = otworyPodlogi.reduce((s, o) => s + poleWspolne(p, o), 0);
       const uzycie = p.nadpisanie?.use;
       const f = p.nadpisanie;
       const wykonczenia = {
@@ -159,7 +167,7 @@ export function przedmiarKondygnacji(
       return {
         klucz: p.klucz,
         nazwa: p.nazwa,
-        posadzkaMm2: p.poleMm2,
+        posadzkaMm2: Math.max(0, p.poleMm2 - wDol(wOtworzePodlogi)),
         sufitMm2: Math.max(0, p.poleMm2 - wDol(wOtworzeStropu)),
         scianyMm2: Math.max(0, wDol(brutto - otworyMm2)),
         scianyBruttoMm2: wDol(brutto),

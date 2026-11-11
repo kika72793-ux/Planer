@@ -190,8 +190,8 @@ describe('gałęzie brzegowe', () => {
 });
 
 describe('właściwości', () => {
+  const { projekt } = wzorzec();
   it('powierzchnie ≥ 0, suma posadzek = suma pól pokoi, otwór schodów zmniejsza sufit o pole w pokoju', () => {
-    const { projekt } = wzorzec();
     fc.assert(
       fc.property(
         fc.integer({ min: 500, max: 4000 }),
@@ -225,6 +225,68 @@ describe('właściwości', () => {
         },
       ),
       { numRuns: 80 },
+    );
+  });
+
+  it('posadzka piętra = metraż pokoju − otwór w stropie pod nią (E14-00b); metraż pokoju bez zmian', () => {
+    const piętro = przedmiarKondygnacji(projekt, 'dom-1', 'dom-1-pietro');
+    const pokoj = pomieszczeniaKondygnacji(projekt, 'dom-1', 'dom-1-pietro').pomieszczenia[0];
+    const otwor = 15 * 280 * 900; // schody proste parteru: 15 stopni × 280, szerokość 900
+    expect(pokoj?.poleMm2).toBe(66_240_000);
+    expect(piętro.pomieszczenia[0]?.posadzkaMm2).toBe(66_240_000 - otwor);
+    expect(piętro.pomieszczenia[0]?.posadzkaMm2).toBe(62_460_000);
+    expect((piętro.pomieszczenia[0]?.posadzkaMm2 ?? 0) + otwor).toBe(pokoj?.poleMm2);
+    expect(piętro.sufitMm2).toBe(66_240_000); // sufit piętra bez zmian (brak schodów na piętrze)
+  });
+
+  it('dom bez schodów: posadzka = metraż pokoju na każdej kondygnacji (jak przed zmianą)', () => {
+    const p = structuredClone(projekt);
+    for (const f of (p.objects[0] as Dom).floors) f.stairs = [];
+    for (const f of (p.objects[0] as Dom).floors) {
+      const przedmiar = przedmiarKondygnacji(p, 'dom-1', f.id);
+      const pokoje = pomieszczeniaKondygnacji(p, 'dom-1', f.id).pomieszczenia;
+      expect(przedmiar.posadzkaMm2).toBe(pokoje.reduce((s, q) => s + q.poleMm2, 0));
+      expect(przedmiar.sufitMm2).toBe(przedmiar.posadzkaMm2);
+    }
+  });
+
+  it('właściwość: ubytek posadzki piętra = ubytek sufitu parteru = pole otworu, gdy cały leży w pokoju', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 500, max: 4000 }),
+        fc.integer({ min: 500, max: 5000 }),
+        fc.integer({ min: 4, max: 20 }),
+        fc.integer({ min: 600, max: 1200 }),
+        (x, y, risers, width) => {
+          const p = structuredClone(projekt);
+          const parter = (p.objects[0] as Dom).floors[0];
+          if (parter) {
+            parter.stairs = [
+              { id: 'schody-1', pos: [x, y], rot: 0, kind: 'straight', width, risers, going: 280 },
+            ];
+          }
+          const gora = przedmiarKondygnacji(p, 'dom-1', 'dom-1-pietro');
+          const pole = pomieszczeniaKondygnacji(p, 'dom-1', 'dom-1-pietro').pomieszczenia.reduce(
+            (s, q) => s + q.poleMm2,
+            0,
+          );
+          const otwor = (risers - 1) * 280 * width;
+          const ubytek = pole - gora.posadzkaMm2;
+          expect(ubytek).toBeGreaterThanOrEqual(0);
+          expect(ubytek).toBeLessThanOrEqual(otwor);
+          if (x >= 400 && x + (risers - 1) * 280 <= 9600 && y >= 400 && y + width <= 7600) {
+            expect(ubytek).toBe(otwor);
+          }
+          // parter: posadzka bez zmian (nic pod nim)
+          expect(przedmiarKondygnacji(p, 'dom-1', 'dom-1-parter').posadzkaMm2).toBe(
+            pomieszczeniaKondygnacji(p, 'dom-1', 'dom-1-parter').pomieszczenia.reduce(
+              (s, q) => s + q.poleMm2,
+              0,
+            ),
+          );
+        },
+      ),
+      { numRuns: 60 },
     );
   });
 });
