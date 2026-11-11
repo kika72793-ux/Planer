@@ -84,6 +84,7 @@ export function parsujKwote(tekst: string): Wynik<number> {
   if (!/^\d+$/.test(calkowita) && !SEPARATOR_TYSIECY.test(calkowita)) {
     return porazka('Niepoprawna kwota.');
   }
+  if (ulamek === '') return porazka('Niepoprawna kwota.'); // „12.” albo „12,” — brak cyfr po znaku
   if (ulamek !== undefined && !/^\d{1,2}$/.test(ulamek)) {
     return porazka('Najwyżej 2 miejsca po przecinku.');
   }

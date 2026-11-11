@@ -158,7 +158,7 @@ test('stawka VAT „wpisana przez Ciebie”: wpisanie i usunięcie to osobne ope
   await otworz(page, { wzorzec: false, podmiana: false });
   await panel(page).getByRole('button', { name: 'Utwórz kosztorys' }).click();
   const stawka = panel(page).getByTestId('stawka-vat-podstawowa');
-  const pole = stawka.getByLabel('Stawka VAT (%): vat-podstawowa');
+  const pole = stawka.getByLabel('Stawka VAT (%): podstawowa', { exact: true });
   await pole.fill('8');
   await pole.press('Enter');
   await expect(stawka.getByTestId('zrodlo-stawki')).toHaveText('wpisana przez Ciebie');
@@ -193,7 +193,7 @@ test('panel osiągalny klawiaturą: etap to przycisk z aria-expanded, pola mają
   await page.keyboard.press('Enter');
   await expect(etap).toHaveAttribute('aria-expanded', 'true');
   await expect(panel(page).getByRole('combobox', { name: 'Region cen' })).toBeVisible();
-  await expect(panel(page).getByLabel('Stawka VAT (%): vat-podstawowa')).toBeVisible();
+  await expect(panel(page).getByLabel('Stawka VAT (%): podstawowa', { exact: true })).toBeVisible();
   await expect(panel(page).getByLabel('Szerokość ławy fundamentowej')).toBeVisible();
   await expect(panel(page).getByRole('form', { name: 'Nowa pozycja własna' })).toBeVisible();
 });
@@ -215,6 +215,115 @@ test('telefon: cele dotyku panelu kosztorysu ≥ 44 px', async ({ page, isMobile
     await e.scrollIntoViewIfNeeded();
     expect((await e.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('cena 0 zł pozycji bez ceny i stawka 0 % zapisują się (puste pole, wartość 0)', async ({
+  page,
+}) => {
+  await otworz(page, { wzorzec: false, podmiana: false });
+  await panel(page).getByRole('button', { name: 'Utwórz kosztorys' }).click();
+  await panel(page)
+    .getByTestId('bez-ceny')
+    .getByRole('button', { name: 'Przejdź do pierwszej' })
+    .click();
+  const pole = panel(page).locator('[data-brak-ceny="true"] input').first();
+  await expect(pole).toBeFocused();
+  const klucz = await pole
+    .locator('xpath=ancestor::li[@data-testid="wiersz-kosztorysu"]')
+    .getAttribute('data-klucz');
+  const w = wiersz(page, klucz ?? '');
+  await pole.fill('0');
+  await pole.press('Enter');
+  await expect(w.getByTestId('plakietka-ceny')).toHaveText('Twoja');
+  await expect(w.getByTestId('cena-jednostkowa')).toHaveAttribute('data-gr', '0');
+  await expect(w).toHaveAttribute('data-brutto-gr', '0');
+
+  const stawka = panel(page).getByTestId('stawka-vat-podstawowa');
+  const poleStawki = stawka.getByLabel('Stawka VAT (%): podstawowa', { exact: true });
+  await expect(poleStawki).toHaveValue('');
+  await poleStawki.fill('0');
+  await poleStawki.press('Enter');
+  await expect(stawka.getByTestId('zrodlo-stawki')).toHaveText('wpisana przez Ciebie');
+  await expect(poleStawki).toHaveValue('0,00 %');
+});
+
+test('plan 0 zł etapu bez planu ręcznego zapisuje się', async ({ page }) => {
+  await otworz(page);
+  const wiersze = panel(page).getByTestId('wiersz-budzetu');
+  await expect(wiersze.first()).toBeVisible();
+  const bezPlanu = wiersze.filter({
+    hasNot: page.getByRole('button', { name: /^Plan z kosztorysu:/ }),
+  });
+  const w = bezPlanu.first();
+  const etap = await w.getAttribute('data-etap');
+  const pole = w.getByLabel(/^Plan ręczny etapu \(zł\):/);
+  await expect(pole).toHaveValue('');
+  await pole.fill('0');
+  await pole.press('Enter');
+  const poZapisie = panel(page).locator(`[data-testid="wiersz-budzetu"][data-etap="${etap}"]`);
+  await expect(poZapisie.getByRole('button', { name: /^Plan z kosztorysu:/ })).toBeVisible();
+  await expect(poZapisie.locator('td[data-gr]').first()).toHaveAttribute('data-gr', '0');
+});
+
+test('netto/brutto przy istniejącej cenie: jedna operacja od razu, Cofnij odświeża przełącznik', async ({
+  page,
+}) => {
+  await otworz(page);
+  const klucz = 'dom-1/drzwi-zewnetrzne/dom-1-parter|drzwi-zewnetrzne-material';
+  const przed = OCZEKIWANY.pozycje.find((p) => p.klucz === klucz);
+  if (!przed) throw new Error('Brak pozycji wzorca');
+  await otworzEtap(page, przed.etap);
+  const w = wiersz(page, klucz);
+  const rodzaj = w.getByLabel(/^Rodzaj ceny:/);
+  const cena = w.getByTestId('cena-jednostkowa');
+  const kwota = await cena.getAttribute('data-gr');
+  const byl = await rodzaj.inputValue();
+  const nowy = byl === 'netto' ? 'brutto' : 'netto';
+  const opis = (r: string) => (r === 'brutto' ? / z VAT / : / netto /);
+  await expect(cena).toHaveText(opis(byl));
+
+  await rodzaj.selectOption(nowy);
+  await expect(cena).toHaveText(opis(nowy));
+  await expect(cena).toHaveAttribute('data-gr', kwota ?? '');
+  await expect(w.getByTestId('plakietka-ceny')).toHaveText('Twoja');
+  await expect(w).not.toHaveAttribute('data-brutto-gr', String(przed.bruttoGr));
+
+  await page.getByRole('button', { name: /^Cofnij/ }).click();
+  await expect(rodzaj).toHaveValue(byl);
+  await expect(cena).toHaveText(opis(byl));
+  await expect(w).toHaveAttribute('data-brutto-gr', String(przed.bruttoGr));
+});
+
+test('pozycja z kwotą poza zakresem: komunikat w „Kosztorys niepełny”', async ({ page }) => {
+  await otworz(page);
+  const form = panel(page).getByRole('form', { name: 'Nowa pozycja własna' });
+  await form.getByLabel('Nazwa pozycji własnej').fill('Pozycja olbrzymia');
+  await form.getByLabel('Jednostka pozycji własnej').selectOption('szt');
+  await form.getByLabel('Ilość pozycji własnej').fill('1000000000');
+  await form.getByLabel('Cena jednostkowa pozycji własnej (zł)').fill('1000000000');
+  await form.getByRole('button', { name: 'Dodaj pozycję własną' }).click();
+  const komunikat = panel(page).getByTestId('kosztorys-niepelny').getByTestId('poza-zakresem');
+  await expect(komunikat).toContainText('poza zakresem obliczeń');
+  await expect(komunikat).toContainText('Pozycja olbrzymia');
+});
+
+test('telefon: wejście w pole ceny zaznacza cały tekst', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'zaznaczenie po dotknięciu sprawdzamy na telefonie');
+  await otworz(page);
+  await otworzEtap(page, 'stan-surowy-zamkniety');
+  const pole = panel(page)
+    .getByLabel(/^Cena jednostkowa \(zł\):/)
+    .first();
+  await pole.scrollIntoViewIfNeeded();
+  await pole.tap();
+  await expect(pole).toBeFocused();
+  await expect(pole).not.toHaveValue('');
+  const tekst = await pole.inputValue();
+  await expect
+    .poll(() =>
+      pole.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd, el.value]),
+    )
+    .toEqual([0, tekst.length, tekst]);
 });
 
 type Rgb = readonly [number, number, number];

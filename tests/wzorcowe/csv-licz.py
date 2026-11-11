@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Niezależny rachunek plików CSV wzorca `kosztorys-dom` (E17-05a) — NIE używa kodu aplikacji.
 
-Wejście: pliki ręczne i dane wzorca (przedmiar, cennik fikcyjny, costs, kosztorys.json, budzet.json).
+Wejście: pliki ręczne i dane wzorca (przedmiar, cennik fikcyjny, costs, kosztorys.json, budzet.json)
+oraz katalog mebli `dane/meble/katalog.json`, z którym liczy aplikacja (E17-06, W3): mebel z katalogu
+nie ma uwagi, mebel spoza katalogu ma uwagę „Mebel „…” spoza katalogu — bez kategorii”. Cennik
+fikcyjny ma jedną pozycję mebli bez dopasowania po kategorii, więc kwoty od katalogu nie zależą.
 Wyjście (UTF-8 z BOM, `;`, CRLF, przecinek dziesiętny, moduł `csv` Pythona): kosztorys-dom.kosztorys.csv,
 kosztorys-dom.wydatki.csv, kosztorys-dom.budzet.csv.
 Uruchomienie: python3 -I tests/wzorcowe/csv-licz.py
@@ -53,6 +56,7 @@ wk = L('kosztorys-dom.warianty-fikcyjne.json')['grupy']
 costs = L('kosztorys-dom.planer.json')['costs']
 kosz = L('kosztorys-dom.kosztorys.json')
 budzet = L('kosztorys-dom.budzet.json')
+KATALOG_MEBLI = {m['id'] for m in json.load(open(os.path.join(K, '..', '..', 'dane', 'meble', 'katalog.json'), encoding='utf8'))['pozycje']}
 DZ = {'m': 1000, 'm2': 10**6, 'm3': 10**9, 'szt': 1, 'kpl': 1}
 JEDN = {'m': 'm', 'm2': 'm²', 'm3': 'm³', 'szt': 'szt.', 'kpl': 'kpl.'}
 MIARA = {'m': 'dlugoscMm', 'm2': 'poleMm2', 'm3': 'objetoscMm3', 'szt': 'sztuki'}
@@ -112,7 +116,8 @@ for p in prz:
             cena, zv, data = x['kwotaGr'], x['zawieraVat'], x['data']
             zr = ('cennik (region)' if reg else 'cennik (cała Polska)') + ', przykładowa — sprawdź: ' + x['zrodlo']['opis']
         r = wyniki[p['klucz'] + '|' + c['id']]
-        uw = ['Brak katalogu mebli — dopasowanie tylko po identyfikatorze'] if p['element'] == 'mebel' else []
+        mebel = p['klucz'].split('/')[-1] if p['element'] == 'mebel' else None
+        uw = ['Mebel „%s” spoza katalogu — bez kategorii' % mebel] if mebel is not None and mebel not in KATALOG_MEBLI else []
         wiersze.append([r['etap'], c['element'], c['nazwa'], RODZAJ[c['rodzaj']], JEDN[j], N(ilosc(q, j)), N(str(q)), N(zl(cena)),
                         'tak' if zv else 'nie', zr, data, N(proc(costs['vatRates'][c['stawkaVat']])),
                         N(zl(r['nettoGr'])), N(zl(r['vatGr'])), N(zl(r['bruttoGr'])), ' | '.join(uw)])

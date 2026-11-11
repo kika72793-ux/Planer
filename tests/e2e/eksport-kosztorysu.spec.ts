@@ -5,8 +5,8 @@ import { PDFDocument } from 'pdf-lib';
 /*
  * E17-05c — przyciski eksportu w panelu „Kosztorys” na wzorcu `kosztorys-dom` (cennik i warianty
  * fikcyjne wstrzyknięte w teście): pobrane CSV kosztorysu, wydatków i budżetu = pliki wzorcowe z
- * E17-05a bajt w bajt (budżet na dzień 2027-09-01 — jak w teście jednostkowym; w kosztorysie bez uwag
- * o braku katalogu mebli, bo aplikacja katalog wczytuje), PDF zaczyna się od
+ * E17-05a bajt w bajt (budżet na dzień 2027-09-01 — jak w teście jednostkowym; kosztorys policzony
+ * z katalogiem mebli, a eksport czeka na jego wczytanie), PDF zaczyna się od
  * `%PDF-` i ma strony; ostrzeżenie RODO przed CSV wydatków; klawiatura i cele dotyku.
  */
 
@@ -67,19 +67,33 @@ test('CSV kosztorysu = plik wzorcowy bajt w bajt; nazwa kosztorys-<projekt>-<dat
   page,
 }) => {
   await otworz(page);
-  // Wzorzec policzono bez katalogu mebli (uwaga „Brak katalogu mebli…” przy 5 meblach); aplikacja
-  // doczytuje katalog, więc tych uwag nie ma — poza tym plik jest identyczny bajt w bajt. Katalog
-  // wczytuje się asynchronicznie, stąd ponawianie do chwili, gdy uwagi znikną.
-  const UWAGA = 'Brak katalogu mebli — dopasowanie tylko po identyfikatorze';
-  const wzorzec = wzor('kosztorys-dom.kosztorys.csv');
-  expect(wzorzec.split(UWAGA)).toHaveLength(6);
-  const oczekiwany = Buffer.from(wzorzec.replaceAll(UWAGA, ''), 'utf8');
-  await expect(async () => {
-    const d = await pobierz(page, 'Pobierz CSV: kosztorys');
-    expect(d.suggestedFilename()).toMatch(/^kosztorys-[\w.-]+-2027-09-01\.csv$/);
-    expect((await tresc(d)).equals(oczekiwany)).toBe(true);
-  }).toPass({ timeout: 15_000 });
+  // Pierwsze pobranie, bez ponawiania: przycisk czeka na katalog mebli, więc plik od razu = wzorzec.
+  const d = await pobierz(page, 'Pobierz CSV: kosztorys');
+  expect(d.suggestedFilename()).toMatch(/^kosztorys-[\w.-]+-2027-09-01\.csv$/);
+  expect((await tresc(d)).equals(bajty('kosztorys-dom.kosztorys.csv'))).toBe(true);
   await expect(eksport(page).getByTestId('stan-eksportu')).toContainText('Zapisano kosztorys-');
+});
+
+test('eksport wyłączony, dopóki wczytuje się katalog mebli (projekt z meblami)', async ({
+  page,
+}) => {
+  let zwolnij = () => {};
+  const wstrzymany = new Promise<void>((r) => (zwolnij = r));
+  // Chunk danych katalogu (`@dane/meble/katalog.json`) — przytrzymany do chwili sprawdzenia.
+  await page.route(/\/assets\/katalog-[\w-]+\.js$/, async (route) => {
+    await wstrzymany;
+    await route.continue();
+  });
+  await otworz(page);
+  for (const nazwa of ['Pobierz CSV: kosztorys', 'Pobierz CSV: budżet', 'Pobierz PDF']) {
+    await expect(przycisk(page, nazwa)).toBeDisabled();
+  }
+  await expect(eksport(page).getByTestId('eksport-czeka')).toContainText('katalog mebli');
+  zwolnij();
+  await expect(przycisk(page, 'Pobierz CSV: kosztorys')).toBeEnabled();
+  await expect(eksport(page).getByTestId('eksport-czeka')).toHaveCount(0);
+  const d = await pobierz(page, 'Pobierz CSV: kosztorys');
+  expect((await tresc(d)).equals(bajty('kosztorys-dom.kosztorys.csv'))).toBe(true);
 });
 
 test('CSV wydatków: ostrzeżenie RODO (Anuluj nie pobiera), po zgodzie plik = wzorzec', async ({

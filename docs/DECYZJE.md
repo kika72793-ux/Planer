@@ -2615,3 +2615,293 @@ giną przy czyszczeniu danych przeglądarki (do etapu 10); budżet startowy.
   z synchronizacją w etapie 10.
 - PDF kosztorysu — osobny plik; CSV z `;` i przecinkiem dziesiętnym.
 - Odbiorca wydatku (`payee`) jako tekst, bez powiązania z wykonawcami planu budowy.
+
+### ADR-042 — odstępstwa przyjęte po recenzji etapu 17 (2026-11-11)
+
+- **Limity rekordów kosztorysu** sprawdza walidacja wyniku operacji (`niepoprawny-wynik`, projekt bez zmian),
+  a nie osobny warunek przed zmianą — mniej kodu w kawałku startowym; zachowanie dla użytkownika to samo,
+  komunikat ma podawać przyczynę (np. „Najwyżej 2000 wydatków”).
+- **Budżet `index`:** schemat 16 i operacje dołożyły ok. 3,0 kB zamiast ≤ 2,5 kB; start po etapie 487,4 kB
+  (limit 490 kB dotrzymany). Do potwierdzenia przez właściciela przy bramce.
+- **Warstwy:** `scena3d` nie importuje `koszty` (uprawnienie zdjęte w ESLint); operacje kosztorysu są w
+  `src/projekt/operacje.ts`, pliku `src/koszty/operacje.ts` nie ma.
+- **Klucze rekordów z pliku** czyta się przez `wartoscRekordu` (`src/wspolne/rekord.ts`), nigdy zwykłym
+  indeksem — klucz `constructor` nie może sięgać do prototypu.
+
+## ADR-043 Gotowce i kreator domu: układy jako pliki projektu, wstawienie operacją, bez zmiany schematu (etap 14)
+
+**Data:** 2026-11-11 · **Status:** przyjęta (plan; implementacja E14-00…E14-04). Uzupełnia ADR-003,
+ADR-004, ADR-005, ADR-006, ADR-019, ADR-029, ADR-030, ADR-031, ADR-039, ADR-040, ADR-042.
+
+### Gdzie leżą dane
+
+| Co                                                        | Gdzie                                                        | Kto zmienia          |
+| --------------------------------------------------------- | ------------------------------------------------------------ | -------------------- |
+| Układy (dom z kondygnacjami, pokojami, schodami, oknami)  | `dane/gotowce/uklady/<id>.planer.json` — **pliki projektu**  | `inzynier-wnetrz`    |
+| Opis układów (nazwa, rodzaj, metraż, liczba sypialni…)    | `dane/gotowce/katalog.json`                                  | `inzynier-wnetrz`    |
+| Pytania kreatora i ich przełożenie na kryteria            | `dane/scenariusze/kreator-domu.json`                         | `projektant-ux`      |
+| Przekształcenie grupy obiektów, operacja wstawienia       | `src/projekt/przeksztalcenia.ts`                             | `inzynier-geometrii` |
+| Ocena ustawienia, propozycje, dobór w kreatorze           | `src/gotowce/` (nowa warstwa czysta)                         | `inzynier-wnetrz`    |
+| Stan projektu po wstawieniu                               | zwykłe obiekty projektu (`house`, `partition`, …) — operacje | operacje (ADR-005)   |
+| Odpowiedzi kreatora, wybrany gotowiec, podgląd ustawienia | stan widoku (nie projekt, nie `localStorage`)                | —                    |
+
+- **Układ = plik projektu w formacie bieżącego schematu** (`schemaVersion` = `WERSJA_SCHEMATU`).
+  Z pliku bierzemy **wszystkie obiekty** (`objects`: dom lub domy, ściany działowe, ewentualnie
+  garaż, taras); działka pliku (prosty prostokąt, w którym układ leży) służy tylko temu, żeby plik był
+  poprawnym projektem — można go otworzyć jak każdy projekt i sprawdzić tymi samymi testami.
+  Plik **nie ma** historii, wymiarów, `construction`, `costs`, procedur, listy kontrolnej, planu
+  miejscowego ani mebli (test danych). Każdy dom w układzie leży z `rot = 0` (oś odbicia jest wtedy
+  prosta — test danych).
+- **Wczytanie** tą samą drogą co plik użytkownika: `wczytajTekst` (`src/zapis`, z migracjami
+  i walidacją) w leniwym kawałku. Test danych wymaga, by każdy układ: przeszedł `wczytajTekst` **bez
+  żadnej migracji**, miał `schemaVersion` = bieżąca, a zapis i ponowny odczyt (`serializuj` →
+  `wczytajTekst`) dawał to samo (`toEqual`). Gdy przyszłe podbicie schematu zapomni o gotowcach,
+  test się czerwieni, ale aplikacja nadal je wczyta (migracja) — błąd nie dociera do użytkownika.
+- **ADR-006 rozszerzony:** przy każdym podbiciu `schemaVersion` gotowce podbija się świadomie razem
+  z wzorcami (ten sam skrypt / ta sama zmiana, wpis w dzienniku). Gotowce **nie są** wzorcami
+  starego formatu — nigdy nie zostają w starej wersji.
+- `katalog.json` = `{ id: 'gotowce', wersja (semver), uklady: OpisUkladu[] }` — **tablica**, nie
+  rekord. `OpisUkladu = { id (^[a-z0-9]+(-[a-z0-9]+)*$, = nazwa pliku), nazwa (≤ 80), opis (≤ 400),
+rodzaj: 'parterowy' | 'poddasze' | 'pietrowy' | 'blizniak', kondygnacje, sypialnie, lazienki,
+gabinet: boolean, garaz: 'brak' | 'w-bryle' | 'osobny', dach: typ dachu domu, powierzchniaMm2,
+zabudowaMm2, obwiedniaMm: [szer, gleb], zrodlo: { rodzaj: 'wlasny', autor: 'Planer Działki',
+data }, zweryfikowane: false }`. Pola liczbowe są **pochodne** — test wymaga, by były równe
+  `podsumowanieUkladu(projekt)` (sypialnie = pokoje `bedroom`, łazienki = `bathroom`, metraż = suma
+  `poleMm2` pomieszczeń bez `garage`, zabudowa = `powierzchniaZabudowy`); trzymamy je w katalogu
+  tylko po to, by filtr i kreator działały bez wczytania 24 plików.
+- Id układu nie jest zapisywany w projekcie (brak pola — brak zmiany schematu); projekt po
+  wstawieniu nie wie, z którego gotowca powstał. Id jest stabilne tylko dla kreatora i testów.
+- Rekordy z plików danych (gdyby kreator albo katalog dostał pole-rekord) czyta się wyłącznie
+  przez `wartoscRekordu` (`src/wspolne/rekord.ts`, wniosek z recenzji etapu 17); test z kluczami
+  `constructor` i `__proto__`.
+
+Odrzucone: własny format „fragmentu” (osobny schemat do utrzymania i migrowania — drugi, mniej
+sprawdzony kanał danych); układy w kodzie TS (dane zamiast kodu, PLAN-V2 „Proces” p. 6); jeden
+duży plik ze wszystkimi układami (każde otwarcie dialogu ciągnęłoby ~300 kB); zapis id gotowca
+w projekcie (zmiana schematu bez wartości dla użytkownika).
+
+### Zmiana schematu — nie
+
+Etap 14 **nie zmienia schematu** (wersja zostaje 16). Wszystko, czego gotowiec potrzebuje, już jest:
+domy z obrysem, kondygnacje, pokoje (nadpisania po `at`), schody, otwory z `floor`/`hinge`/`swing`,
+ściany działowe z `floor`, dachy (ADR-039, ADR-040). Wstawienie i zastąpienie domu to istniejące
+operacje `addObject`, `removeObject` w `batch` (ADR-019). Jedyne rozszerzenie typu poza schematem:
+nowa wartość `PowodMigawki` = `'przed-gotowcem'` (`src/zapis/autozapis.ts`) z etykietą w Historii
+wersji — migawki nie są częścią pliku projektu.
+
+### Jak gotowiec trafia do projektu
+
+1. Użytkownik wybiera układ (lista albo kreator) i ustawia go na działce w **podglądzie** (stan
+   widoku: odbicie, obrót, przesunięcie — bez operacji, bez historii).
+2. „Wstaw” (albo „Zastąp dom …”): **najpierw `utworzMigawke(projekt, 'przed-gotowcem')` —
+   obowiązkowo** (CLAUDE.md; także przy samym dodaniu, bo „Zastąp” i duże `batch` zmieniają projekt
+   w sposób, który użytkownik może chcieć odzyskać po wielu krokach). Gdy migawki nie da się
+   utworzyć — pytanie jak w `importDzialki.ts` („kopii w historii wersji nie będzie, cofnij działa —
+   kontynuować?”); bez zgody nic się nie zmienia.
+3. **Jedna operacja** `batch`: przy „Zastąp” najpierw `removeObject` domu i ścian działowych jego
+   kondygnacji (z `floor` tego domu oraz bez `floor`, przypisanych regułą domyślną
+   `kondygnacjaSciany`), potem `addObject` każdego obiektu układu po przekształceniu. Nowe id jak
+   przy wklejaniu (`operacjaWklej`, `src/projekt/schowek.ts`: id według typu, nowe id kondygnacji,
+   `floor` ścian działowych przepisany na kondygnacje kopii; id otworów, schodów, pokoi w przestrzeni
+   nazw domu — bez zmian). Jedno „Cofnij” przywraca projekt sprzed wstawienia (`toEqual`).
+   Liczba operacji `batch` ≤ `MAKS_OPERACJI_ZBIORCZEJ` (test na największym układzie; typowo < 100).
+   Limity sprawdza walidacja wyniku `batch` (`niepoprawny-wynik`, projekt bez zmian — jak odstępstwo
+   po recenzji etapu 17), komunikat z przyczyną.
+4. Przed „Zastąp” potwierdzenie z liczbą usuwanych elementów (otwory, pokoje z nazwą, schody,
+   meble, ściany działowe) — jak przy `removeFloor` (E13-01d).
+
+Nie robimy „Nowy projekt z gotowca” (podmiana całego projektu z działką pliku) — działka użytkownika
+jest ważniejsza niż przykładowa; gdy potrzebna, przyjdzie z pulpitem projektów (etap 10).
+
+### Przekształcenie: odbicie, obrót, przesunięcie (`src/projekt/przeksztalcenia.ts`)
+
+`przeksztalcGrupe(obiekty, { odbicie: boolean, obrot: kat, przesuniecie: [dx, dy] }) → Obiekt[]`,
+`operacjaWstawUklad(obiekty, istniejace, przeksztalcenie, zastap?: Id) → { op, ids, usuwane }`.
+
+- **Kolejność:** odbicie (oś pionowa `x = a`, `a` = całkowita połowa obwiedni grupy — odbicie
+  dokładne w liczbach całkowitych) → obrót o `obrot` wokół środka obwiedni grupy → przesunięcie.
+  Zaokrąglenie do mm **raz, na końcu**, wspólną funkcją z `przesunietyObiekt` / `obrocWokolSrodka`
+  (bez `−0`). Obrót o wielokrotność 9000 jest dokładny; o kąt dowolny — dryf ≤ 1 mm między domem
+  a ścianami działowymi (świadomie; test pokoi niżej).
+- **Obiekt prostokątny** (`pos` = narożnik lokalny (0, 0), `rot` wokół `pos`, ADR-004): obrót
+  `pos' = c + R(θ)(pos − c)`, `rot' = rot + θ` (mod 36000). Odbicie `S: x → 2a − x`:
+  `pos' = S(pos + R(rot)·(size.x, 0))`, `rot' = −rot` (mod 36000), zawartość lokalna odbita
+  `x → size.x − x` (wzór sprawdzony: punkt lokalny (u, v) trafia w `S(pos + R(rot)(u, v))`).
+- **Obiekty liniowe** (ściana działowa, ogrodzenie): każdy punkt przez `S` / `R`; kierunek łamanej
+  zachowany, więc `at` drzwi bez zmian; drzwi działowe `swing` left ↔ right, `hinge` bez zmian.
+- **Wnętrze domu przy odbiciu** (układ lokalny, `x → W − x`, `W = size.x`):
+  - `outline`: punkty odbite, **kolejność odwrócona** (obieg przeciwny do zegara, ADR-020), start
+    tak, by najmniejsze x i y = 0; mapa boków stary → nowy liczona funkcją (`mapaBokowOdbicia`),
+    nie wzorem z pamięci; prostokąt bez `outline`: S → S, E ↔ W, N → N.
+  - otwory: `side` przez mapę boków, `at' = dlugoscBoku − at − width`, `hinge` start ↔ end, `swing`
+    i `floor` bez zmian;
+  - dach: `shed.fall` przez mapę boków, `gable.ridge`, `hip`, `flat` bez zmian; okna dachowe
+    odbite;
+  - schody: `turn` left ↔ right, położenie i obrót tak, by rzut stopni (`geometriaSchodow`) był
+    lustrzanym odbiciem rzutu przed odbiciem (test ±1 mm);
+  - pokoje: `at` odbite; meble (gdyby były): wzór prostokąta z `size[0]`, `mirror` przełączone.
+  - **Test kompletności:** lista pól domu (z kształtu schematu) — każde pole sklasyfikowane jako
+    „bez zmian / odbite / mapa boków”; nowe pole schematu bez klasyfikacji czerwieni test (żeby
+    przyszłe podbicie nie zepsuło odbicia po cichu).
+- Przekształcenie i operacja wstawienia są w **leniwym** kawałku (jak `schowek`); `index` ich nie
+  importuje (test statycznego grafu `start.test.ts`).
+
+### Dopasowanie do działki i kontrola reguł (`src/gotowce/dopasowanie.ts`)
+
+- `ocenUstawienie(projekt, op, zestaw | null, dzien) → OcenaUstawienia` liczy na **projekcie
+  podglądu**: kopia projektu z zastosowanym `op` przez ten sam silnik operacji (`wykonaj` na
+  historii tymczasowej) — bez powielania logiki. Wynik: `miesciSie` (rzuty budynków układu
+  wewnątrz granicy), `kolizje` (z obiektami spoza układu, bez zastępowanego domu; styk krawędzią
+  ≠ kolizja), `odleglosci` (najmniejsza odległość każdego budynku od każdego boku granicy —
+  `odlegloscOdBoku`, z wartością pokazaną jak w rzucie), `linieZabudowy` i wskaźniki MPZP/WZ
+  (`porownajZPlanem` — dane wpisane przez użytkownika, ADR-030), `reguly` (`ocenProjekt` z bieżącym
+  zestawem, tylko wyniki dotyczące obiektów układu), `ostrzezenia` (pomieszczenia osierocone,
+  zgodność wysokości kondygnacji, ergonomia schodów).
+- **Bez liczb prawnych w kodzie i danych gotowców.** Zestaw WT jest dziś pusty — wtedy sekcja reguł
+  mówi „brak zweryfikowanych przepisów o odległościach — sprawdź z projektantem” i pokazuje same
+  zmierzone odległości. Gdy `straznik-przepisow` wpisze reguły, ocena zacznie je stosować bez zmian
+  w `src/gotowce`.
+- `propozycjeUstawienia(projekt, uklad, zestaw | null, dzien, opcje?) → Propozycja[]` (≤ 4):
+  kierunki = kąt boku granicy przy drodze (`site.road`), a bez drogi — najdłuższego boku, plus
+  9000 / 18000 / 27000; położenia — siatka co `krokMm` (domyślnie 500, stała techniczna, nie
+  przepis) w obwiedni działki; odrzucane: poza działką, kolizja. Kolejność: najmniej wyników
+  `nie-spelnia`, potem `wymaga-sprawdzenia`, potem największa najmniejsza odległość od granicy,
+  potem bliżej drogi; remis — kolejność kierunków. Deterministyczne (te same dane → ta sama
+  lista). Reguły liczone tylko dla najlepszych kandydatów geometrycznych (najwyżej 12).
+- `miesciSieGdziekolwiek(dzialka, obwiednia)` — tani test dla kreatora (siatka co 1000 mm,
+  4 kierunki), bez reguł.
+
+### Kreator „od pytań” (`src/gotowce/kreator.ts`, `dane/scenariusze/kreator-domu.json`)
+
+- Dane: `{ id: 'kreator-domu', wersja, zweryfikowane: false, pytania: Pytanie[] }`,
+  `Pytanie = { id, tresc, pomoc?, rodzaj: 'wybor' | 'kwota', opcje?: { id, etykieta,
+kryteria: Kryteria }[] }`, `Kryteria = { sypialnieMin?, rodzaje?, garaz?, gabinet?, powMinMm2?,
+powMaxMm2? }`. Najwyżej 6 pytań: osoby w domu (→ minimalna liczba sypialni — **podpowiedź, nie
+  norma**, `zweryfikowane: false`), kondygnacje (parter / poddasze / piętro / obojętnie), garaż,
+  gabinet, wielkość domu (przedziały metrażu), budżet.
+- **Budżet bez cen z pamięci:** kwota i „Twój koszt 1 m² (z oferty albo kosztorysu)” — obie liczby
+  od użytkownika; `powMaxMm2 = ⌊kwotaGr · 10⁶ / stawkaGrZaM2⌋` na `BigInt`. Bez stawki budżet nie
+  filtruje (komunikat „podaj koszt 1 m², żeby uwzględnić budżet”). Dane kreatora nie zawierają
+  kwot (test: brak „zł”, „PLN” i liczb przy słowie „koszt”).
+- `dobierzUklady(katalog, kreator, odpowiedzi, projekt | null) → { propozycje (≤ 3), dlaczego }`:
+  punkty = liczba spełnionych kryteriów; działka (gdy jest granica) — `miesciSieGdziekolwiek`; remis
+  — bliżej środka przedziału metrażu, potem różnorodność rodzaju (trzy różne, gdy wynik równy), potem
+  id. Zawsze ≤ 3 i bez powtórzeń; gdy nic nie spełnia wszystkiego — trzy najbliższe z listą „nie
+  spełnia: …”. Odpowiedzi nie trafiają do projektu ani do pamięci przeglądarki.
+- Każda propozycja prowadzi do tego samego podglądu i „Wstaw” co lista — kreator nie ma własnej
+  ścieżki zmiany projektu.
+
+### Źródła i licencje układów
+
+- **Tylko własne, proste układy** przygotowane w repozytorium: prostokąt lub „L”, siatka 100 mm,
+  pokoje z funkcją i nazwą, schody z ergonomii E13-03b, okna i drzwi typowych szerokości. Każdy plik
+  ma w `opis` pliku (pole projektu) i w `katalog.json` dopisek **„układ przykładowy — nie jest
+  projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego
+  projektanta”**.
+- **Nie odtwarzamy projektów komercyjnych biur ani katalogów „z pamięci”**, nie używamy ich nazw,
+  rzutów ani zdjęć. Nazwy opisowe („Parterowy, 3 sypialnie, ok. 105 m², dach dwuspadowy”); test
+  danych z listą zakazanych wzorców (nazwy znanych biur i katalogów, „Dom w …”, imiona jako nazwy,
+  „projekt gotowy”). Recenzja układów pyta wprost o pochodzenie.
+- Kupiony projekt odwzorowuje się jak dotąd podkładem obrazu (E8-02) — dialog gotowców wskazuje tę
+  drogę.
+- `zweryfikowane: false` dla każdego układu, dopóki człowiek z uprawnieniami (decyzja właściciela)
+  go nie przejrzy; interfejs pokazuje plakietkę „przykładowy”.
+
+### Warstwa `gotowce` (czysta)
+
+- **`src/gotowce/`** (`inzynier-wnetrz`): importuje `wspolne`, `geometria`, `projekt`, `zapis`
+  (`wczytajTekst`), `reguly` (`ocenProjekt`, `porownajZPlanem`), `wnetrza` (pomieszczenia, schody);
+  importowana przez `ui`, `widok2d` (podgląd), `app`. Bez Reacta i Three.js (`CZYSTE`); `scena3d`
+  jej nie potrzebuje. Pliki: `katalog.ts` (schematy Zod, `wczytajKatalogGotowcow`, `wczytajUklad`,
+  `podsumowanieUkladu`, `rzutUkladu` do miniatur), `dopasowanie.ts`, `kreator.ts`, `README.md`.
+- Ładowanie: `katalog.json` i `kreator-domu.json` dynamicznym `import()`; układy przez
+  `import.meta.glob('…/uklady/*.planer.json', { query: '?raw', import: 'default' })` bez `eager` —
+  **każdy układ osobnym kawałkiem**, wczytywany dopiero, gdy karta jest widoczna albo wybrana.
+  Plik układu ≤ 40 kB, katalog ≤ 15 kB (test danych). Kawałki < 300 kB trafiają do precache SW
+  (`listaPrecache`) — gotowce działają offline po instalacji (świadomie, ~300 kB łącznie).
+- Konfiguracja (prowadzący, warunek wstępny): `WARSTWY.gotowce`, `CZYSTE`, listy `ui`, `widok2d`,
+  `app` w `eslint.config.js`; test warstw; progi pokrycia per plik `src/gotowce/**` jak `src/koszty/**`;
+  `src/gotowce/` na liście `inzynier-wnetrz` (`.claude/agents/inzynier-wnetrz.md`); test budżetu
+  (`start.test.ts`): zakaz statycznego importu `@/gotowce/*`, `@/projekt/przeksztalcenia`,
+  `@dane/gotowce/*`, `@dane/scenariusze/*` z `index`.
+
+### Widoki
+
+- **Dialog „Gotowe układy”** (`src/app`, leniwy): karty z miniaturą (rzut liczony z modelu —
+  `rzutUkladu`), filtry rodzaj / sypialnie / metraż, szczegóły (metraż per kondygnacja
+  „orientacyjnie”, pokoje, wymiary zewnętrzne, plakietka „przykładowy”), „Ustaw na działce”, wskazówka
+  „Masz kupiony projekt? Wczytaj rzut jako podkład”. Telefon: karty jedna pod drugą, cele ≥ 44 px.
+- **Podgląd ustawienia w 2D** (`src/widok2d`, leniwa warstwa): „duch” układu (obrys, ściany, pokoje
+  aktywnej kondygnacji), odległości od boków granicy, czerwony obrys i tekst przy kolizji lub
+  wyjściu poza działkę (nie tylko kolor), przeciąganie, uchwyt obrotu (15°, Shift 1°), R = 90°,
+  „Odbij”, przełączanie propozycji. Stan podglądu nie jest projektem — zamknięcie dialogu = nic się
+  nie zmieniło.
+- **Panel oceny** obok podglądu: „mieści się”, odległości per bok, linie zabudowy, wskaźniki MPZP,
+  reguły — status słowem i ikoną.
+- **Kreator** (`src/app`, leniwy): pytania krok po kroku (Wstecz / Dalej, postęp), wynik: 3 karty
+  z „dlaczego”, dalej ten sam podgląd. Cel: od otwarcia do wstawionego domu ≤ 10 interakcji.
+- 3D: bez podglądu przed wstawieniem (wstaw → zobacz w 3D → jedno „Cofnij”). Podgląd 3D gotowca —
+  poza etapem.
+- Wyłącznik `GOTOWCE_WLACZONE` (`src/app/gotowceFlaga.ts`, jak `kosztorysFlaga.ts`) — ukrywa wejście
+  do dialogu i kreatora; dane projektu nie zależą od flagi (brak zmiany schematu).
+
+### Budżet JS
+
+Start po etapie 17: **487,4 kB** (487 369 B) przy limicie 490 kB (próg testu 520 kB bez zmian).
+**Cel: start po etapie 14 ≤ 487 369 B (zero netto).** Wszystko leniwie: dialog, kreator, podgląd,
+przekształcenia, ocena, dane. Jedyny dopuszczalny statyczny dodatek — przycisk wejścia i wywołanie
+`import()` (≤ 0,4 kB), opłacony z góry przez E14-00a (odzysk ≥ 1 kB pomiarem kawałków, nie z góry
+wskazanymi kandydatami).
+
+### Sprawy odłożone z dziennika
+
+- **Posadzka kondygnacji wyżej vs otwór schodów** (dziennik etapu 13: „do rozstrzygnięcia przed
+  etapem 17” — nierozstrzygnięte): w `przedmiarKondygnacji` posadzka = pole pokoju − część otworu
+  w stropie **pod nią** (rzut schodów z kondygnacji niżej), symetrycznie do sufitu niższej
+  (E14-00b). Metraż pokoju (`poleMm2`) i powierzchnia użytkowa **bez zmian** (PN-ISO 9836 do
+  weryfikacji). Dotyczy etapu 14, bo każdy gotowiec piętrowy i z poddaszem ma schody, a po
+  wstawieniu trafia do kosztorysu. Wzorce przedmiaru i kosztorysu z domem ze schodami przeliczone
+  niezależnymi skryptami (`przedmiar-licz.py`, `kosztorys-licz.py`, `kosztorys-dom-pietrowy-licz.py`)
+  — świadoma zmiana testów w dzienniku.
+- Hak `__scena.wykonczenia.pokoje` przy „Pokaż do” — nie dotyczy etapu 14, zostaje w długu sceny.
+- Intensywność z kondygnacjami (E13-02e) — nadal decyzja właściciela; ocena ustawienia używa
+  `porownajZPlanem` takim, jakie jest.
+
+### Wnioski z etapu 17 stosowane w etapie 14
+
+- Wzorce oczekiwane (metraże układów, propozycje ustawienia, wynik akceptacji) liczone **niezależnym
+  skryptem bez kodu aplikacji** (`tests/wzorcowe/gotowce-licz.py`) albo ręcznie z rachunkiem
+  w `opis`; sufiksy plików oczekiwanych inne niż `.oczekiwane.json` (ten czyta test starego formatu):
+  `.gotowce.json`, `.ustawienie.json`.
+- Testy czasu: rozgrzewka 3, najlepszy z 15, parsowanie danych (Zod) poza pomiarem, próg ≥ 2×
+  najgorszego pomiaru pod pokryciem v8 — regresja złożoności nadal daje wielokrotność progu.
+- Cele dotyku ≥ 44 px, klawiatura i role w każdym nowym oknie; w e2e fokus pola przed `fill`.
+- Jedno pełne `e2e` na paczkę zadań interfejsu (po E14-02d i po E14-03c / E14-04), przy spokojnej
+  maszynie; wykonawca uruchamia tylko swoje spec.
+
+### Ryzyka
+
+Odbicie domu to najbardziej złożona transformacja w projekcie (mapa boków, otwory, schody, dach) —
+test kompletności pól i testy właściwości; dryf ≤ 1 mm między domem a ścianami działowymi przy
+obrocie o kąt dowolny (pokoje mogą się „skleić” przy szczelinie — test liczby pokoi po obrocie);
+gotowce trzeba podbijać przy każdej zmianie schematu (test to wymusza); metraż poddasza bez redukcji
+pod skosami zawyża wynik kreatora; zestaw WT pusty — ocena ustawienia pokazuje tylko geometrię
+i MPZP; bliźniak na jednej działce upraszcza rzeczywistość (segmenty zwykle na osobnych działkach);
+układy „wyglądające jak” znane projekty mimo własnego autorstwa — recenzja; budżet startowy.
+
+### ADR-043 — decyzje tymczasowe prowadzącego (2026-11-11, do potwierdzenia przez właściciela)
+
+- Biblioteka startowa: **24 układy** — 8 parterowych (70–140 m², w tym 2 z garażem w bryle),
+  6 z poddaszem użytkowym, 6 piętrowych, 4 bliźniacze (2 pojedyncze segmenty + 2 pary segmentów).
+- Gotowce **bez mebli** (umeblowanie po wstawieniu paletą i stylem z etapu 15); styl wnętrza
+  nieustawiony.
+- Bliźniak: segment jako jeden dom (ściana bez okien opisana „do ustawienia przy granicy — wymaga
+  sprawdzenia przepisów”) albo para segmentów jako dwa domy; bez osobnej logiki „budowy w granicy”.
+- Kreator: budżet tylko z kosztem 1 m² podanym przez użytkownika; „osoby → sypialnie” jako
+  podpowiedź (`zweryfikowane: false`); odpowiedzi nie są zapisywane.
+- Projekt nie zapamiętuje, z którego gotowca powstał.
+- Migawka przed **każdym** wstawieniem (nie tylko przy „Zastąp”).
+- Posadzka nad otworem schodów pomniejszana o otwór (E14-00b); metraż pokoju bez zmian.
+- Przegląd układów przez człowieka z uprawnieniami — do wskazania przez właściciela; do tego czasu
+  plakietka „przykładowy”. Test „wybór i ustawienie gotowca ≤ 2 min” — właściciel z 2–3 osobami
+  (protokół w dzienniku); w CI tylko liczba interakcji.

@@ -8,9 +8,9 @@ import { formatujKwote, parsujKwote } from '@/koszty/kwoty';
 import { MAKS_ZDJEC_WYDATKU, type Operacja } from '@/projekt/schemat';
 import { PoleLiczbowe } from '@/ui/PoleLiczbowe';
 import { Przycisk } from '@/ui/Przycisk';
-import { opisBledu } from './bledy';
+import { wartoscRekordu } from '@/wspolne/rekord';
 import { useMagazyn, useProjekt } from './kontekst';
-import { kwotaDoEdycji } from './kosztorysUi';
+import { kwotaDoEdycji, nazwaStawkiVat, opisBleduKosztorysu } from './kosztorysUi';
 import { biezacyEtap } from './notatnikUi';
 import {
   filtrujWydatki,
@@ -95,10 +95,14 @@ export function SekcjaWydatkow({
   const { slupki: sl, maksGr } = useMemo(() => slupki(b.etapy, WYSOKOSC), [b.etapy]);
   if (!costs) return null;
 
-  const wykonaj = (op: Operacja): boolean => {
+  const sprobuj = (op: Operacja): string | null => {
     const w = magazyn.getState().sprobuj(op);
-    ustawBlad(w.ok ? null : opisBledu(w.blad));
-    return w.ok;
+    return w.ok ? null : opisBleduKosztorysu(w.blad);
+  };
+  const wykonaj = (op: Operacja): boolean => {
+    const b = sprobuj(op);
+    ustawBlad(b);
+    return b === null;
   };
   const wyczysc = () => {
     ustawEdytowany(null);
@@ -215,6 +219,11 @@ export function SekcjaWydatkow({
           {zl(b.razem.odchylenieGr)}
         </dd>
       </dl>
+      {b.razem.niepelny && (
+        <p className="mb-2 text-xs text-ostrzezenie" data-testid="budzet-niepelny">
+          Sumy budżetu niepełne — szczegóły w ostrzeżeniach pod listą wydatków.
+        </p>
+      )}
 
       <div
         className="overflow-x-auto"
@@ -337,6 +346,7 @@ export function SekcjaWydatkow({
           <tbody>
             {sl.map((s, i) => {
               const e = b.etapy.find((x) => x.etap === s.etap);
+              const plan = wartoscRekordu(costs.budget, s.etap);
               return (
                 <tr key={s.etap} data-testid="wiersz-budzetu" data-etap={s.etap}>
                   <td className="py-0.5">{i + 1}</td>
@@ -364,19 +374,17 @@ export function SekcjaWydatkow({
                     <PoleLiczbowe
                       etykieta={`Plan ręczny etapu (zł): ${nazwaEtapu(s.etap)}`}
                       etykietaWidoczna={false}
-                      wartosc={costs.budget[s.etap] ?? 0}
-                      formatuj={(gr) => (costs.budget[s.etap] === undefined ? '' : zl(gr))}
-                      doEdycji={(gr) =>
-                        costs.budget[s.etap] === undefined ? '' : kwotaDoEdycji(gr)
-                      }
+                      wartosc={plan ?? 0}
+                      pusta={plan === undefined}
+                      formatuj={(gr) => (plan === undefined ? '' : zl(gr))}
+                      doEdycji={(gr) => (plan === undefined ? '' : kwotaDoEdycji(gr))}
                       parsuj={parsujKwote}
-                      naZatwierdz={(gr) =>
-                        wykonaj({ type: 'setStageBudget', stageId: s.etap, amount: gr })
-                          ? null
-                          : 'Nie udało się zapisać planu.'
-                      }
+                      naZatwierdz={(gr) => {
+                        ustawBlad(null);
+                        return sprobuj({ type: 'setStageBudget', stageId: s.etap, amount: gr });
+                      }}
                     />
-                    {costs.budget[s.etap] !== undefined && (
+                    {plan !== undefined && (
                       <Przycisk
                         rozmiar="xs"
                         className={DOTYK}
@@ -490,7 +498,7 @@ export function SekcjaWydatkow({
               >
                 {KLUCZE_STAWEK_VAT.map((k) => (
                   <option key={k} value={k}>
-                    {k}
+                    {nazwaStawkiVat(k)}
                   </option>
                 ))}
               </select>
@@ -685,8 +693,8 @@ export function SekcjaWydatkow({
       )}
       {b.ostrzezenia.length > 0 && (
         <ul className="mt-2 text-xs text-ostrzezenie" data-testid="ostrzezenia-budzetu">
-          {b.ostrzezenia.slice(0, 5).map((o) => (
-            <li key={`${o.rodzaj}-${o.wydatekId ?? o.etap ?? ''}`}>⚠ {o.komunikat}</li>
+          {b.ostrzezenia.slice(0, 5).map((o, i) => (
+            <li key={`${i}-${o.rodzaj}-${o.wydatekId ?? o.etap ?? ''}`}>⚠ {o.komunikat}</li>
           ))}
         </ul>
       )}

@@ -1,8 +1,20 @@
-import type { Zalozenia } from '@/koszty/cennik';
+import type { KLUCZE_STAWEK_VAT, Zalozenia } from '@/koszty/cennik';
 import { DZIELNIK_JEDNOSTKI, type JednostkaCennika } from '@/koszty/jednostki';
 import type { ZalozeniaPrzedmiaru } from '@/koszty/przedmiar';
-import { MAKS_STAWKI_BP, type Projekt } from '@/projekt/schemat';
+import type { BladOperacji } from '@/projekt/operacje';
+import {
+  MAKS_BUDZETOW_ETAPOW,
+  MAKS_CEN_UZYTKOWNIKA,
+  MAKS_POZYCJI_WLASNYCH,
+  MAKS_STAWEK_VAT,
+  MAKS_STAWKI_BP,
+  MAKS_WARIANTOW,
+  MAKS_WYDATKOW,
+  type Projekt,
+} from '@/projekt/schemat';
+import { wartoscRekordu } from '@/wspolne/rekord';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
+import { opisBledu } from './bledy';
 
 /**
  * Logika panelu „Kosztorys” (E17-02c, ADR-042) bez Reacta: nazwy regionów, założenia przedmiaru
@@ -41,6 +53,46 @@ export const NAZWA_JEDNOSTKI: Readonly<Record<JednostkaCennika, string>> = {
   kpl: 'kpl.',
 };
 
+/**
+ * Nazwy stawek VAT po polsku (recenzja etapu 17, D4) — bez liczb: stawki wpisuje użytkownik
+ * (ADR-042), a ich wysokość wynika z przepisów, nie z interfejsu.
+ */
+export const NAZWA_STAWKI_VAT: Readonly<Record<(typeof KLUCZE_STAWEK_VAT)[number], string>> = {
+  'vat-podstawowa': 'podstawowa',
+  'vat-obnizona-budownictwo': 'obniżona — budownictwo mieszkaniowe',
+};
+
+/** Nazwa stawki VAT; nieznany klucz (np. z pliku projektu) — bez zmian. */
+export const nazwaStawkiVat = (klucz: string): string =>
+  wartoscRekordu<string>(NAZWA_STAWKI_VAT, klucz) ?? klucz;
+
+/** Limity kolekcji kosztorysu (ścieżka w projekcie → komunikat dla użytkownika). */
+const LIMITY_KOSZTORYSU: Readonly<Record<string, string>> = {
+  'costs.expenses': `Najwyżej ${MAKS_WYDATKOW} wydatków — usuń niepotrzebny wydatek, żeby dodać nowy.`,
+  'costs.items': `Najwyżej ${MAKS_POZYCJI_WLASNYCH} pozycji własnych.`,
+  'costs.prices': `Najwyżej ${MAKS_CEN_UZYTKOWNIKA} własnych cen.`,
+  'costs.vatRates': `Najwyżej ${MAKS_STAWEK_VAT} własnych stawek VAT.`,
+  'costs.budget': `Najwyżej ${MAKS_BUDZETOW_ETAPOW} ręcznych planów etapów.`,
+  'costs.variants': `Najwyżej ${MAKS_WARIANTOW} wybranych wariantów.`,
+};
+
+/**
+ * Opis odrzuconej operacji kosztorysu (recenzja etapu 17, W5): przekroczenie limitu kolekcji
+ * (`niepoprawny-wynik` z walidacji projektu, np. 2001. wydatek) → „Najwyżej 2000 wydatków…”
+ * zamiast technicznego komunikatu schematu; pozostałe błędy — jak `opisBledu`.
+ */
+export function opisBleduKosztorysu(b: BladOperacji): string {
+  if (b.kod === 'niepoprawny-wynik') {
+    const limity = b.komunikaty.flatMap((k) => {
+      const m = /^([\w.]+): (.*)$/.exec(k);
+      const opis = m ? wartoscRekordu(LIMITY_KOSZTORYSU, m[1] ?? '') : undefined;
+      return opis !== undefined && /<=\s*\d|Najwyżej/.test(m?.[2] ?? '') ? [opis] : [];
+    });
+    if (limity.length > 0) return [...new Set(limity)].join(' ');
+  }
+  return opisBledu(b);
+}
+
 /** Założenia przedmiaru: dane (`zalozenia.json`) z nadpisaniami fundamentu z projektu (`costs.foundation`). */
 export function zalozeniaZProjektu(
   zalozenia: ZalozeniaPrzedmiaru | Zalozenia,
@@ -68,7 +120,7 @@ export const stawkaDoEdycji = (bp: number): string =>
 export function parsujStawke(tekst: string): Wynik<number> {
   const t = tekst.trim().replace(/\s*%$/, '');
   const m = /^(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(t);
-  if (!m) return porazka('Wpisz stawkę w procentach, np. 8 albo 23.');
+  if (!m) return porazka('Wpisz stawkę w procentach, np. 12,5.');
   const bp = Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0') || 0);
   return bp > MAKS_STAWKI_BP ? porazka('Stawka nie może przekraczać 100 %.') : sukces(bp);
 }

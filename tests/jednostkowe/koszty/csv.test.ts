@@ -20,7 +20,7 @@ import { kosztorys, type GrupaWariantow } from '@/koszty/kosztorys';
 import { wczytajProces } from '@/budowa/proces';
 import { przedmiar } from '@/koszty/przedmiar';
 import type { Projekt } from '@/projekt/schemat';
-import { KATALOG_WZORCOW, wczytajWzorzec, ZALOZENIA } from './pomocnicze';
+import { KATALOG_WZORCOW, katalogMebli, wczytajWzorzec, ZALOZENIA } from './pomocnicze';
 
 const czytaj = (n: string): unknown => JSON.parse(readFileSync(`${KATALOG_WZORCOW}${n}`, 'utf8'));
 const bajty = (n: string) => readFileSync(`${KATALOG_WZORCOW}${n}`);
@@ -64,12 +64,15 @@ const grosze = (t: string) => {
   return (c.startsWith('-') ? -1 : 1) * (Math.abs(Number(c)) * 100 + Number(u.padEnd(2, '0')));
 };
 
-describe('CSV wzorca kosztorys-dom = ręczne pliki .csv bajt w bajt', () => {
+// E17-06 (W3): wzorzec liczony z katalogiem mebli `dane/meble/katalog.json`, jak w aplikacji
+// (wcześniej bez katalogu — 5 wierszy mebli miało uwagę „Brak katalogu mebli…”).
+describe('CSV wzorca kosztorys-dom = ręczne pliki .csv bajt w bajt', async () => {
   const projekt = wczytajWzorzec('kosztorys-dom');
   const grupy = (czytaj('kosztorys-dom.warianty-fikcyjne.json') as { grupy: GrupaWariantow[] })
     .grupy;
   const cennik = schematCennika.parse(czytaj('kosztorys-dom.ceny-fikcyjne.json'));
-  const k = kosztorys(przedmiar(projekt, null, ZALOZENIA), cennik, projekt, null, '2035-01-01', {
+  const katalog = await katalogMebli();
+  const k = kosztorys(przedmiar(projekt, katalog, ZALOZENIA), cennik, projekt, null, '2035-01-01', {
     warianty: grupy,
   });
 
@@ -113,6 +116,30 @@ describe('CSV wzorca kosztorys-dom = ręczne pliki .csv bajt w bajt', () => {
     expect(suma('VAT (zł)')).toBe(k.razem.vatGr);
     expect(dane).toHaveLength(k.pozycje.length);
   });
+  it('bez katalogu mebli wiersze mebli mają uwagę, a kwoty są te same', () => {
+    const bez = kosztorys(
+      przedmiar(projekt, null, ZALOZENIA),
+      cennik,
+      projekt,
+      null,
+      '2035-01-01',
+      {
+        warianty: grupy,
+      },
+    );
+    const uwagi = parsuj(kosztorysCsv(bez))
+      .filter((w) => w[1] === 'mebel')
+      .map((w) => w[15]);
+    expect(uwagi).toEqual(
+      Array(5).fill('Brak katalogu mebli — dopasowanie tylko po identyfikatorze'),
+    );
+    expect(bez.razem).toEqual(k.razem);
+    expect(
+      parsuj(kosztorysCsv(k))
+        .filter((w) => w[1] === 'mebel')
+        .map((w) => w[15]),
+    ).toEqual(Array(5).fill(''));
+  });
   it('nazwy etapów z opcji zastępują id', () => {
     const tekst = kosztorysCsv(k, { nazwyEtapow: { 'stan-zero': 'Stan zero' } });
     expect(tekst).toContain('\r\nStan zero;fundament;');
@@ -148,7 +175,14 @@ describe('ochrona przed formułami', () => {
   it.each(['=1+1', '+1', '-1', '@x', '\tx', '\rx'])('komórka %j dostaje prefiks', (t) => {
     expect(zabezpieczKomorke(t)).toBe(`'${t}`);
   });
-  it.each(['x=1', "'=x", '', ' =x', 'abc'])('komórka %j bez prefiksu', (t) => {
+  it.each(['＝1+1', '＋1', '－1', '＠x'])(
+    'komórka %j (pełna szerokość) dostaje prefiks (D5)',
+    (t) => {
+      expect(zabezpieczKomorke(t)).toBe(`'${t}`);
+      expect(zapiszCsv([[t]])).toBe(`${BOM}'${t}\r\n`);
+    },
+  );
+  it.each(['x=1', "'=x", '', ' =x', 'abc', 'x＝1'])('komórka %j bez prefiksu', (t) => {
     expect(zabezpieczKomorke(t)).toBe(t);
   });
   it('ujemna liczba nie dostaje prefiksu, ujemny tekst — tak', () => {

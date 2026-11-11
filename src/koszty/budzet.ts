@@ -1,6 +1,7 @@
 import type { Harmonogram } from '@/budowa/harmonogram';
 import type { Proces } from '@/budowa/proces';
 import type { Projekt } from '@/projekt/schemat';
+import { wartoscRekordu } from '@/wspolne/rekord';
 import type { Kosztorys } from './kosztorys';
 import { PUNKTY_BAZOWE, vatOdNetto } from './kwoty';
 
@@ -20,7 +21,8 @@ export type RodzajOstrzezeniaBudzetu =
   | 'nieznana-pozycja'
   | 'bez-pozycji'
   | 'netto-bez-stawki'
-  | 'przed-planem';
+  | 'przed-planem'
+  | 'poza-zakresem';
 
 export interface OstrzezenieBudzetu {
   rodzaj: RodzajOstrzezeniaBudzetu;
@@ -48,7 +50,10 @@ export interface StanBudzetuEtapu {
   odchylenieBp: number | null;
   /** Wszystkie obowiązujące kroki zrobione lub pominięte; `null` — nie wiadomo. */
   zakonczony: boolean | null;
-  /** Są wydatki netto bez znanej stawki VAT (kwota liczona jak brutto). */
+  /**
+   * Są wydatki netto bez znanej stawki VAT (kwota liczona jak brutto) albo kwota etapu
+   * przekroczyła 2⁵³ − 1 gr i została ograniczona.
+   */
   niepelny: boolean;
 }
 
@@ -82,6 +87,17 @@ export function odchylenieBp(odchylenieGr: number, planGr: number): number | nul
   return odchylenieGr < 0 ? -Number(bp) : Number(bp);
 }
 
+const MAKS = BigInt(Number.MAX_SAFE_INTEGER);
+
+/** `bigint` → `number`; poza ±(2⁵³ − 1) ograniczona, a `poza` dostaje opis miejsca. */
+function liczba(x: bigint, gdzie: string, poza: (gdzie: string) => void): number {
+  if (x > MAKS || x < -MAKS) {
+    poza(gdzie);
+    return x > 0n ? Number.MAX_SAFE_INTEGER : -Number.MAX_SAFE_INTEGER;
+  }
+  return Number(x);
+}
+
 export function budzet(
   kosztorys: Kosztorys,
   projekt: Pick<Projekt, 'costs'>,
@@ -90,6 +106,12 @@ export function budzet(
 ): Budzet {
   const costs = projekt.costs;
   const ostrzezenia: OstrzezenieBudzetu[] = [];
+  const poza = (etap: string | undefined) => (gdzie: string) =>
+    ostrzezenia.push({
+      rodzaj: 'poza-zakresem',
+      ...(etap === undefined ? {} : { etap }),
+      komunikat: `Kwota poza zakresem (${gdzie}) — ograniczona do największej liczby całkowitej`,
+    });
   const znaneEtapy = new Map(proces.etapy.map((e) => [e.id, new Set(e.kroki.map((k) => k.id))]));
   const etapKroku = new Map(proces.etapy.flatMap((e) => e.kroki.map((k) => [k.id, e.id] as const)));
 
@@ -175,7 +197,7 @@ export function budzet(
 
   const etapy: StanBudzetuEtapu[] = [];
   for (const etap of new Set(kolejnosc)) {
-    const reczny = costs?.budget[etap];
+    const reczny = wartoscRekordu(costs?.budget, etap);
     const zKosztorysu = planKosztorysu.get(etap);
     const plan: PlanEtapu | null =
       reczny !== undefined
@@ -185,13 +207,21 @@ export function budzet(
           : null;
     const w = wiersze.get(etap);
     if (plan === null && w === undefined) continue; // bez planu i bez wydatków
-    const wydatkiGr = Number(w?.wydatki ?? 0n);
+    let pozaEtapu = false;
+    const pozaE = (gdzie: string) => {
+      pozaEtapu = true;
+      poza(etap)(gdzie);
+    };
+    const wydatkiGr = liczba(w?.wydatki ?? 0n, `wydatki etapu ${etap}`, pozaE);
     const stan = harmonogram?.etapy.find((e) => e.id === etap);
     const zakonczony =
       stan === undefined || (stan.obowiazujace === 0 && stan.pominiete === 0)
         ? null
         : stan.zrobione === stan.obowiazujace;
-    const odchylenieGr = plan === null ? null : wydatkiGr - plan.kwotaGr;
+    const odchylenieGr =
+      plan === null
+        ? null
+        : liczba(BigInt(wydatkiGr) - BigInt(plan.kwotaGr), `odchylenie etapu ${etap}`, pozaE);
     etapy.push({
       etap,
       znany: znaneEtapy.has(etap),
@@ -201,22 +231,33 @@ export function budzet(
       zwrotow: w?.zwrotow ?? 0,
       odchylenieGr,
       odchylenieBp:
-        plan === null || odchylenieGr === null ? null : odchylenieBp(odchylenieGr, plan.kwotaGr),
+        plan === null || odchylenieGr === null || pozaEtapu
+          ? null
+          : odchylenieBp(odchylenieGr, plan.kwotaGr),
       zakonczony,
-      niepelny: w?.niepelny ?? false,
+      niepelny: (w?.niepelny ?? false) || pozaEtapu,
     });
   }
 
-  const planGr = etapy.reduce((s, e) => s + (e.plan?.kwotaGr ?? 0), 0);
-  const wydatkiGr = etapy.reduce((s, e) => s + e.wydatkiGr, 0);
+  // Sumy na `bigint`: suma planów etapów (każdy ≤ 2⁵³ − 1) może wyjść poza zakres `number`.
+  let pozaRazem = false;
+  const pozaR = (gdzie: string) => {
+    pozaRazem = true;
+    poza(undefined)(gdzie);
+  };
+  const sumaPlanu = etapy.reduce((s, e) => s + BigInt(e.plan?.kwotaGr ?? 0), 0n);
+  const sumaWydatkow = etapy.reduce((s, e) => s + BigInt(e.wydatkiGr), 0n);
+  const planGr = liczba(sumaPlanu, 'plan razem', pozaR);
+  const wydatkiGr = liczba(sumaWydatkow, 'wydatki razem', pozaR);
+  const odchylenieRazemGr = liczba(sumaWydatkow - sumaPlanu, 'odchylenie razem', pozaR);
   return {
     etapy,
     razem: {
       planGr,
       wydatkiGr,
-      odchylenieGr: wydatkiGr - planGr,
-      odchylenieBp: odchylenieBp(wydatkiGr - planGr, planGr),
-      niepelny: etapy.some((e) => e.niepelny),
+      odchylenieGr: odchylenieRazemGr,
+      odchylenieBp: pozaRazem ? null : odchylenieBp(odchylenieRazemGr, planGr),
+      niepelny: pozaRazem || etapy.some((e) => e.niepelny),
     },
     oszczednosci: etapy
       .flatMap((e) =>

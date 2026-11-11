@@ -1,4 +1,5 @@
 import type { Projekt } from '@/projekt/schemat';
+import { wartoscRekordu } from '@/wspolne/rekord';
 import type { Budzet } from './budzet';
 import { DZIELNIK_JEDNOSTKI, naJednostkeGlowna, type JednostkaCennika } from './jednostki';
 import type { Kosztorys, PozycjaKosztorysu } from './kosztorys';
@@ -6,7 +7,8 @@ import type { Kosztorys, PozycjaKosztorysu } from './kosztorys';
 /**
  * Eksport CSV (E17-05a, ADR-042): UTF-8 z BOM, separator `;`, CRLF po każdym wierszu (także
  * ostatnim), przecinek dziesiętny (Excel w polskich ustawieniach), cudzysłowy wg RFC 4180.
- * Komórki tekstowe zaczynające się od `=`, `+`, `-`, `@`, tabulatora lub CR dostają prefiks `'`
+ * Komórki tekstowe zaczynające się od `=`, `+`, `-`, `@` (także w pełnej szerokości: `＝`, `＋`,
+ * `－`, `＠` — arkusze potrafią je znormalizować), tabulatora lub CR dostają prefiks `'`
  * (ochrona przed wstrzyknięciem formuł); komórki liczbowe (`Liczba`) są budowane wyłącznie
  * z cyfr, więc ujemna kwota nie jest brana za formułę. Kwoty: „1234,56” (bez zł i separatorów
  * tysięcy), ilości w m/m²/m³ z 2 miejscami (w dół) i osobna kolumna w mm/mm²/mm³.
@@ -24,7 +26,7 @@ export type Komorka = string | Liczba;
 
 export const liczba = (tekst: string): Liczba => ({ liczba: tekst });
 
-const POCZATKI_FORMUL = /^[=+\-@\t\r]/;
+const POCZATKI_FORMUL = /^[=+\-@\t\r\uff1d\uff0b\uff0d\uff20]/;
 
 /** Tekst z ochroną przed formułami (prefiks apostrofu). */
 export const zabezpieczKomorke = (tekst: string): string =>
@@ -92,7 +94,7 @@ export interface OpcjeCsv {
   nazwyEtapow?: Readonly<Record<string, string>>;
 }
 
-const etap = (id: string, o: OpcjeCsv) => o.nazwyEtapow?.[id] ?? id;
+const etap = (id: string, o: OpcjeCsv) => wartoscRekordu(o.nazwyEtapow, id) ?? id;
 
 /** CSV kosztorysu: jeden wiersz na pozycję (bez wierszy sum — sumuje arkusz). */
 export function kosztorysCsv(k: Kosztorys, opcje: OpcjeCsv = {}): string {

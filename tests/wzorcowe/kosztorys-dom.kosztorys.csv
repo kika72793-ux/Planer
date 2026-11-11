@@ -32,11 +32,11 @@ wykonczenie;sufit;Sufit, komplet z robocizną;komplet;m²;63,85;63855000;2200,00
 tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;79,91;79910000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;183793,00;18379,30;202172,30;
 tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;36,02;36020000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;82846,00;8284,60;91130,60;
 tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;35,77;35770000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;82271,00;8227,10;90498,10;
-przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
-przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
-przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
-przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
-przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;
 dach;dach;Dach (konstrukcja i pokrycie) — materiał;materiał;m²;80,00;80000000;120,00;nie;Twoja;2026-03-02;10,00;9600,00;960,00;10560,00;
 dach;dach;Dach — robocizna;robocizna;m²;80,00;80000000;1000,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;80000,00;8000,00;88000,00;
 stan-surowy-otwarty;sciany-dzialowe;Ściany działowe — materiał;materiał;m²;39,66;39660000;600,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;23796,00;2379,60;26175,60;

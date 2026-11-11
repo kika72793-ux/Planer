@@ -14,8 +14,8 @@ import { REGIONY_KOSZTORYSU, type Operacja, type Projekt } from '@/projekt/schem
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import { PoleLiczbowe } from '@/ui/PoleLiczbowe';
 import { Przycisk } from '@/ui/Przycisk';
+import { wartoscRekordu } from '@/wspolne/rekord';
 import type { Wynik } from '@/wspolne/wynik';
-import { opisBledu } from './bledy';
 import {
   wczytajDaneKosztorysu,
   wczytajKatalogDoKosztorysu,
@@ -31,7 +31,9 @@ import {
   kwotaDoEdycji,
   NAZWA_JEDNOSTKI,
   NAZWA_REGIONU,
+  nazwaStawkiVat,
   noweIdPozycji,
+  opisBleduKosztorysu,
   parsujIlosc,
   parsujStawke,
   stawkaDoEdycji,
@@ -118,9 +120,13 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
   const idPanelu = useId();
   const [blad, ustawBlad] = useState<string | null>(null);
   const [otwarte, ustawOtwarte] = useState<ReadonlySet<string>>(new Set());
-  const [katalog, ustawKatalog] = useState<KatalogMebli | null>(null);
+  // `undefined` — katalog jeszcze się wczytuje; `null` — nie udało się (kosztorys z uwagami).
+  const [katalog, ustawKatalog] = useState<KatalogMebli | null | undefined>(undefined);
   const costs = projekt.costs;
   const potrzebujeKatalogu = maMeble(projekt);
+  // Eksport czeka na katalog mebli, gdy jest potrzebny — inaczej plik miałby inne pozycje mebli
+  // niż kosztorys po wczytaniu (recenzja etapu 17, W3).
+  const czekaNaKatalog = potrzebujeKatalogu && katalog === undefined;
   useEffect(() => {
     if (!potrzebujeKatalogu) return;
     let zywy = true;
@@ -133,7 +139,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
   }, [potrzebujeKatalogu]);
 
   const prz = useMemo(
-    () => przedmiar(projekt, katalog, zalozeniaZProjektu(dane.zalozenia, costs)),
+    () => przedmiar(projekt, katalog ?? null, zalozeniaZProjektu(dane.zalozenia, costs)),
     [projekt, katalog, dane.zalozenia, costs],
   );
   const grupyWariantow = useMemo(() => dane.warianty?.grupy ?? [], [dane.warianty]);
@@ -143,11 +149,23 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
   );
   const etapy = useMemo(() => dane.proces.etapy.filter((e) => e.wycofany !== true), [dane.proces]);
 
-  const wykonaj = (op: Operacja): boolean => {
+  /** Komunikat odrzucenia operacji albo null (W5: czytelna przyczyna, np. limit). */
+  const sprobuj = (op: Operacja): string | null => {
     const w = magazyn.getState().sprobuj(op);
-    ustawBlad(w.ok ? null : opisBledu(w.blad));
-    return w.ok;
+    return w.ok ? null : opisBleduKosztorysu(w.blad);
   };
+  const wykonaj = (op: Operacja): boolean => {
+    const b = sprobuj(op);
+    ustawBlad(b);
+    return b === null;
+  };
+  /** Dla pól liczbowych: przyczyna odrzucenia pokazuje się przy polu, nie drugi raz nad tabelą. */
+  const zapiszPole = (op: Operacja): string | null => {
+    ustawBlad(null);
+    return sprobuj(op);
+  };
+  const pozaZakresem = k.pozaZakresem;
+  const nazwaPozycji = (klucz: string) => k.pozycje.find((p) => p.klucz === klucz)?.nazwa ?? klucz;
 
   if (!costs) {
     return (
@@ -268,6 +286,20 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           {k.bezStawki.length > 0 && (
             <p>{k.bezStawki.length} pozycji bez stawki VAT — wpisz stawkę poniżej.</p>
           )}
+          {pozaZakresem.length > 0 && (
+            <p data-testid="poza-zakresem">
+              {pozaZakresem.length} pozycji ma kwotę poza zakresem obliczeń — została ograniczona,
+              więc sumy nie są dokładne. Sprawdź cenę i ilość:{' '}
+              {pozaZakresem.slice(0, 5).map(nazwaPozycji).join(', ')}
+              {pozaZakresem.length > 5 ? '…' : '.'}
+            </p>
+          )}
+          {k.bezCeny.length + k.bezStawki.length + pozaZakresem.length === 0 && (
+            <p data-testid="poza-zakresem">
+              Suma przekroczyła zakres obliczeń i została ograniczona — szczegóły w ostrzeżeniach
+              poniżej.
+            </p>
+          )}
         </div>
       )}
       {blad && (
@@ -313,6 +345,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
                         dzis={dzis}
                         costs={costs}
                         wykonaj={wykonaj}
+                        zapiszPole={zapiszPole}
                       />
                     ))}
                 </ul>
@@ -322,7 +355,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
         })}
       </ol>
 
-      <StawkiVat k={k} costs={costs} wykonaj={wykonaj} />
+      <StawkiVat k={k} costs={costs} wykonaj={wykonaj} zapiszPole={zapiszPole} />
       <PozycjeWlasne
         etapy={etapy.map((e) => ({ id: e.id, nazwa: e.nazwa }))}
         costs={costs}
@@ -346,7 +379,13 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           return <Wydatki kosztorys={k} proces={dane.proces} dzis={dzis} />;
         }}
       </Leniwie>
-      <EksportKosztorysu kosztorys={k} projekt={projekt} proces={dane.proces} dzis={dzis} />
+      <EksportKosztorysu
+        kosztorys={k}
+        projekt={projekt}
+        proces={dane.proces}
+        dzis={dzis}
+        czeka={czekaNaKatalog ? 'katalog mebli' : null}
+      />
       {k.ostrzezenia.length > 0 && (
         <ul className="mt-3 text-xs text-ostrzezenie" data-testid="ostrzezenia-kosztorysu">
           {k.ostrzezenia.slice(0, 5).map((o) => (
@@ -388,24 +427,45 @@ function WierszKosztorysu({
   dzis,
   costs,
   wykonaj,
+  zapiszPole,
 }: {
   p: PozycjaKosztorysu;
   dzis: string;
   costs: NonNullable<Projekt['costs']>;
   wykonaj: (op: Operacja) => boolean;
+  zapiszPole: (op: Operacja) => string | null;
 }) {
-  const [zVat, ustawZVat] = useState(p.cena?.zawieraVat ?? false);
+  // Rodzaj ceny z projektu (odświeża go „Cofnij”); stan lokalny tylko dla pozycji bez ceny (W1).
+  const [zVatBezCeny, ustawZVatBezCeny] = useState(false);
+  const zVat = p.cena ? p.cena.zawieraVat : zVatBezCeny;
   const idVat = useId();
   const edytowalna = p.zrodlo === 'przedmiar' && p.pozycjaCennikaId !== undefined;
   const itemId = p.pozycjaCennikaId;
-  const zapiszCene = (gr: number): string | null => {
-    if (!itemId) return null;
-    const ok = wykonaj({
+  const moja = itemId === undefined ? undefined : wartoscRekordu(costs.prices, itemId);
+  const zapiszCene = (gr: number): string | null =>
+    itemId
+      ? zapiszPole({
+          type: 'setPriceOverride',
+          itemId,
+          price: { amount: gr, includesVat: zVat, date: dzis, source: 'wpisana przez użytkownika' },
+        })
+      : null;
+  /** Zmiana netto/brutto przy istniejącej cenie — od razu jedna operacja z tą samą kwotą. */
+  const zmienRodzaj = (brutto: boolean) => {
+    if (!p.cena || !itemId) return ustawZVatBezCeny(brutto);
+    if (brutto === p.cena.zawieraVat) return;
+    wykonaj({
       type: 'setPriceOverride',
       itemId,
-      price: { amount: gr, includesVat: zVat, date: dzis, source: 'wpisana przez użytkownika' },
+      price: moja
+        ? { ...moja, includesVat: brutto }
+        : {
+            amount: p.cena.kwotaGr,
+            includesVat: brutto,
+            date: dzis,
+            source: 'wpisana przez użytkownika',
+          },
     });
-    return ok ? null : 'Nie udało się zapisać ceny.';
   };
   return (
     <li
@@ -460,6 +520,7 @@ function WierszKosztorysu({
           <PoleLiczbowe
             etykieta={`Cena jednostkowa (zł): ${p.nazwa}`}
             wartosc={p.cena?.kwotaGr ?? 0}
+            pusta={!p.cena}
             formatuj={(gr) => (p.cena ? formatujKwote(gr) : '')}
             doEdycji={(gr) => (p.cena ? kwotaDoEdycji(gr) : '')}
             parsuj={parsujKwote}
@@ -473,13 +534,13 @@ function WierszKosztorysu({
               id={idVat}
               value={zVat ? 'brutto' : 'netto'}
               className={POLE}
-              onChange={(e) => ustawZVat(e.target.value === 'brutto')}
+              onChange={(e) => zmienRodzaj(e.target.value === 'brutto')}
             >
               <option value="netto">netto (bez VAT)</option>
               <option value="brutto">brutto (z VAT)</option>
             </select>
           </div>
-          {itemId && costs.prices[itemId] && (
+          {itemId && moja && (
             <Przycisk
               rozmiar="xs"
               className={DOTYK}
@@ -500,10 +561,12 @@ function StawkiVat({
   k,
   costs,
   wykonaj,
+  zapiszPole,
 }: {
   k: ReturnType<typeof kosztorys>;
   costs: NonNullable<Projekt['costs']>;
   wykonaj: (op: Operacja) => boolean;
+  zapiszPole: (op: Operacja) => string | null;
 }) {
   return (
     <section aria-label="Stawki VAT" className="mt-4" data-testid="stawki-vat">
@@ -515,9 +578,11 @@ function StawkiVat({
       <ul className="flex flex-col gap-2">
         {KLUCZE_STAWEK_VAT.map((klucz) => {
           const s = k.pozycje.find((p) => p.stawka.klucz === klucz)?.stawka;
-          const bp = costs.vatRates[klucz] ?? s?.bp ?? null;
+          const moja = wartoscRekordu(costs.vatRates, klucz);
+          const nazwa = nazwaStawkiVat(klucz);
+          const bp = moja ?? s?.bp ?? null;
           const zrodlo =
-            costs.vatRates[klucz] !== undefined
+            moja !== undefined
               ? 'wpisana przez Ciebie'
               : s?.zrodlo === 'przepisy'
                 ? 'z przepisów'
@@ -529,25 +594,22 @@ function StawkiVat({
               data-testid={`stawka-${klucz}`}
             >
               <PoleLiczbowe
-                etykieta={`Stawka VAT (%): ${klucz}`}
+                etykieta={`Stawka VAT (%): ${nazwa}`}
                 wartosc={bp ?? 0}
+                pusta={bp === null}
                 formatuj={(v) => (bp === null ? '' : formatujStawke(v))}
                 doEdycji={(v) => (bp === null ? '' : stawkaDoEdycji(v))}
                 parsuj={parsujStawke}
-                naZatwierdz={(v) =>
-                  wykonaj({ type: 'setVatRate', key: klucz, rate: v })
-                    ? null
-                    : 'Nie udało się zapisać stawki.'
-                }
+                naZatwierdz={(v) => zapiszPole({ type: 'setVatRate', key: klucz, rate: v })}
               />
               <span className="text-xs text-tekst-slaby" data-testid="zrodlo-stawki">
                 {zrodlo}
               </span>
-              {costs.vatRates[klucz] !== undefined && (
+              {moja !== undefined && (
                 <Przycisk
                   rozmiar="xs"
                   className={DOTYK}
-                  aria-label={`Usuń moją stawkę VAT: ${klucz}`}
+                  aria-label={`Usuń moją stawkę VAT: ${nazwa}`}
                   onClick={() => wykonaj({ type: 'setVatRate', key: klucz, rate: null })}
                 >
                   Usuń moją stawkę

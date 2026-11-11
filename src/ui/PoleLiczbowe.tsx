@@ -13,6 +13,11 @@ export interface WlasciwosciPolaLiczbowego {
   parsuj: (tekst: string) => Wynik<number>;
   /** Wywoływane z poprawną, zmienioną wartością; zwraca komunikat błędu albo null. */
   naZatwierdz: (v: number) => string | null;
+  /**
+   * Pole bez wartości (np. pozycja bez ceny): `wartosc` jest tylko zastępcza, więc wpisanie tej samej
+   * liczby (np. 0) też zapisuje (recenzja etapu 17, W1).
+   */
+  pusta?: boolean;
 }
 
 /**
@@ -27,6 +32,7 @@ export function PoleLiczbowe({
   doEdycji,
   parsuj,
   naZatwierdz,
+  pusta = false,
 }: WlasciwosciPolaLiczbowego) {
   const id = useId();
   const [tekst, ustawTekst] = useState<string | null>(null);
@@ -56,7 +62,7 @@ export function PoleLiczbowe({
       ustawBlad(wynik.blad);
       return;
     }
-    const odrzucenie = wynik.wartosc === wartosc ? null : naZatwierdz(wynik.wartosc);
+    const odrzucenie = !pusta && wynik.wartosc === wartosc ? null : naZatwierdz(wynik.wartosc);
     if (odrzucenie) {
       ustawBlad(odrzucenie);
       return;
@@ -81,7 +87,11 @@ export function PoleLiczbowe({
           tekstPoczatkowy.current = doEdycji(wartosc);
           ustawTekst(tekstPoczatkowy.current);
           const pole = e.target;
-          requestAnimationFrame(() => pole.select());
+          // Na telefonie samo select() nie zawsze zaznacza — zakres jawnie (recenzja etapu 17, D3).
+          requestAnimationFrame(() => {
+            pole.select();
+            pole.setSelectionRange(0, pole.value.length);
+          });
         }}
         onChange={(e) => {
           // Pisanie po zatwierdzeniu Enterem (pole nadal aktywne): punkt odniesienia to

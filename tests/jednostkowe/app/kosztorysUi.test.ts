@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ostrzezenieEksportuWydatkow } from '@/app/eksportRodo';
+import { projektDemo } from '@/projekt/demo';
+import { zastosuj } from '@/projekt/operacje';
+import { MAKS_WYDATKOW, type Projekt, type Wydatek } from '@/projekt/schemat';
 import {
   formatujStawke,
   nazwaPlikuCsv,
+  nazwaStawkiVat,
   noweIdPozycji,
+  opisBleduKosztorysu,
   parsujIlosc,
   parsujStawke,
   stawkaDoEdycji,
@@ -110,5 +115,85 @@ describe('eksport kosztorysu — nazwy plików i ostrzeżenie RODO (E17-05c)', (
     });
     expect(tekst).toContain('RODO');
     expect(tekst).toContain('1 wydatków');
+  });
+});
+
+describe('panel kosztorysu — poprawki po recenzji etapu 17', () => {
+  const CZAS = new Date('2026-11-11T12:00:00.000Z');
+  const wydatek = (id: string): Wydatek => ({
+    id,
+    date: '2027-05-12',
+    stageId: 'stan-zero',
+    kind: 'expense',
+    amount: 100,
+    includesVat: true,
+    description: 'Beton',
+    photos: [],
+  });
+  const zKosztorysem = (): Projekt => {
+    const w = zastosuj(
+      projektDemo(),
+      { type: 'setCostPlan', plan: { priceSetId: 'ceny-pl', region: 'PL' } },
+      CZAS,
+    );
+    if (!w.ok) throw new Error('setCostPlan');
+    return w.wartosc.projekt;
+  };
+
+  it('W5: ponad limit wydatków — czytelna przyczyna „Najwyżej 2000 wydatków”', () => {
+    const p = zKosztorysem();
+    if (!p.costs) throw new Error('brak kosztorysu');
+    const pelny: Projekt = {
+      ...p,
+      costs: {
+        ...p.costs,
+        expenses: Array.from({ length: MAKS_WYDATKOW }, (_, i) => wydatek(`wyd-${i}`)),
+      },
+    };
+    const w = zastosuj(pelny, { type: 'setExpense', expense: wydatek('wyd-nowy') }, CZAS);
+    if (w.ok) throw new Error('operacja przyjęta');
+    expect(w.blad.kod).toBe('niepoprawny-wynik');
+    const opis = opisBleduKosztorysu(w.blad);
+    expect(opis).toMatch(/^Najwyżej 2000 wydatków/);
+    expect(opis).not.toMatch(/array|<=|costs\./);
+  });
+
+  it('W5: inne błędy — jak opisBledu (bez ścieżki pola), także niepoprawny-wynik bez limitu', () => {
+    expect(
+      opisBleduKosztorysu({ kod: 'brak-w-kosztorysie', komunikaty: ['Nie ma wydatku „x”'] }),
+    ).toBe('Nie ma wydatku „x”');
+    expect(
+      opisBleduKosztorysu({
+        kod: 'niepoprawny-wynik',
+        komunikaty: ['costs.expenses[3].id: Powtórzony identyfikator'],
+      }),
+    ).toBe('Powtórzony identyfikator');
+    expect(
+      opisBleduKosztorysu({
+        kod: 'niepoprawny-wynik',
+        komunikaty: ['constructor: Za duża wartość: <=5'],
+      }),
+    ).toBe('Za duża wartość: <=5');
+    expect(
+      opisBleduKosztorysu({
+        kod: 'niepoprawny-wynik',
+        komunikaty: ['costs.prices: Najwyżej 1000 wpisów'],
+      }),
+    ).toBe('Najwyżej 1000 własnych cen.');
+  });
+
+  it('D4: nazwy stawek VAT po polsku, bez liczb; nieznany klucz bez zmian (także „constructor”)', () => {
+    expect(nazwaStawkiVat('vat-podstawowa')).toBe('podstawowa');
+    expect(nazwaStawkiVat('vat-obnizona-budownictwo')).toBe('obniżona — budownictwo mieszkaniowe');
+    expect(nazwaStawkiVat('constructor')).toBe('constructor');
+    expect(
+      nazwaStawkiVat('vat-podstawowa') + nazwaStawkiVat('vat-obnizona-budownictwo'),
+    ).not.toMatch(/\d/);
+  });
+
+  it('D1: komunikat stawki bez przykładowych stawek z pamięci', () => {
+    const w = parsujStawke('abc');
+    expect(w.ok).toBe(false);
+    if (!w.ok) expect(w.blad).toBe('Wpisz stawkę w procentach, np. 12,5.');
   });
 });

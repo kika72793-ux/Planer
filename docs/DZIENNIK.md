@@ -7,22 +7,22 @@ Nowe wpisy dopisujemy **na górze** sekcji „Wpisy”.
 
 Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 
-| Etap                           | Zadania                                                                                                                                                                                                                                                   |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 Fundamenty                   | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                                                                                                                                                     |
-| 1 Działka i widok 2D           | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                                                                                                                                                     |
-| 2 Obiekty i edytor             | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11                                                                                                                                    |
-| 3 Scena 3D i spacer            | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                                                                                                                                                                |
-| 4 Reguły, ULDK                 | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10                                                                                                                                               |
-| 5 Eksport, publikacja          | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                                                                                                                                                           |
-| 6–7                            | ⬜                                                                                                                                                                                                                                                        |
-| 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                            |
-| 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                           |
-| 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2       |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                                  |
-| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · E17-02a ✅ · E17-02b ✅ · E17-03a ✅ · E17-04a ✅ · E17-05a ✅ · E17-02c ✅ · E17-05b ✅ · E17-03b ✅ · E17-04b ✅ · E17-05c ✅ · E17-06 ✅ (test akceptacyjny; recenzja etapu w toku) |
-| 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                                    |
-| 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                        |
+| Etap                           | Zadania                                                                                                                                                                                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Fundamenty                   | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                                                                                                                                               |
+| 1 Działka i widok 2D           | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                                                                                                                                               |
+| 2 Obiekty i edytor             | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11                                                                                                                              |
+| 3 Scena 3D i spacer            | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                                                                                                                                                          |
+| 4 Reguły, ULDK                 | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10                                                                                                                                         |
+| 5 Eksport, publikacja          | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                                                                                                                                                     |
+| 6–7                            | ⬜                                                                                                                                                                                                                                                  |
+| 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
+| 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
+| 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
+| 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
+| 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
+| 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -2565,3 +2565,28 @@ Pełny proces z datami i statusami dla wzorca, podgląd 3D per etap i na dzień,
   `kosztorys-panel.spec`): `fill` bez fokusu ścigał się z przełączeniem pola na postać edycyjną i doklejał
   tekst („1500,001 234,56”). **Do recenzji:** czy pole ceny zaznacza całość po fokusie (wygoda na telefonie).
 - weryfikuj 3519; e2e akceptacji 8/8; pełne e2e etapu przed bramką.
+
+## 2026-11-11 — E17-06 Poprawki po recenzji etapu 17 i bramka
+
+- **B1** klucze rekordów z pliku czytane przez `wartoscRekordu` (`src/wspolne/rekord.ts`) w `src/koszty` i
+  panelach — plik z kluczem `constructor`/`toString`/`__proto__` nie wywraca kosztorysu, budżetu ani CSV (test
+  `odpornosc.test.ts`).
+- **W1** `PoleLiczbowe` z `pusta` — da się wpisać 0 (cena, stawka, plan); netto/brutto = jedna operacja,
+  wyliczane z ceny (Cofnij odświeża). **W2** `pozaZakresem` + `niepelny` przy kwotach > 2⁵³ gr (kosztorys,
+  budżet na BigInt, komunikat w panelu, uwaga w CSV kosztorysu; CSV budżetu bez kolumny uwag — świadomie,
+  format bez zmian). **W3** eksport czeka na katalog mebli; **świadoma zmiana wzorca**
+  `kosztorys-dom.kosztorys.csv`: przeliczony z katalogiem mebli (5 wierszy mebli bez uwagi „Brak katalogu
+  mebli…”, kwoty bez zmian) — e2e porównuje bajt w bajt, bez wycinania i ponawiania. **W4** test czasu
+  przedmiaru: rozgrzewka 3 + najlepszy z 7, próg 20 ms bez zmian. **W5/W6** odstępstwa w ADR-042;
+  `opisBleduKosztorysu` („Najwyżej 2000 wydatków…”). Drobne: D1 (bez stawek z pamięci w komunikacie), D3
+  (zaznaczenie po fokusie + asercja na telefonie), D4 (polskie nazwy stawek), D5, D6, D7.
+- Zachowanie: przełączenie netto/brutto przy cenie z cennika zapisuje ją jako cenę użytkownika (dziś).
+- weryfikuj 3544; pełne e2e 900 / 50 pominiętych; JS startowy 487 437 B.
+
+### Bramka etapu 17 — spełniona
+
+Przedmiar z modelu, kosztorys w groszach z VAT jako danymi, budżet i wydatki ze skanami, warianty, eksport
+CSV/PDF, test akceptacyjny desktop + telefon, JS startowy ≤ 490 kB, weryfikuj + e2e zielone, recenzja etapu.
+**Do decyzji/weryfikacji właściciela:** ceny (cennik pusty do źródła z licencją), stawki VAT
+(`reguly/VAT.json` — tekst jednolity), założenia fundamentu i ścian (`zalozenia.json`, wartości robocze),
+plusy/minusy wariantów (źródła z url), +3,0 kB w starcie ponad ADR, decyzje tymczasowe ADR-042.

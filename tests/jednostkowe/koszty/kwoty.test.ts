@@ -136,4 +136,9 @@ describe('parsujKwote — na cyfrach', () => {
     expect(ok(',5')).toMatch(/^błąd/);
     expect(ok('1000000000,01')).toMatch(/^błąd/);
   });
+  it('„12.” i „12,” (znak dziesiętny bez cyfr) to „Niepoprawna kwota.” (E17-06, D7)', () => {
+    expect(ok('12.')).toBe('błąd: Niepoprawna kwota.');
+    expect(ok('12,')).toBe('błąd: Niepoprawna kwota.');
+    expect(ok('12.345')).toBe('błąd: Najwyżej 2 miejsca po przecinku.');
+  });
 });

@@ -1,6 +1,7 @@
 import { informacjaOStawce } from '@/reguly/stawki';
 import type { Zestaw } from '@/reguly/schemat';
 import type { CenaUzytkownika, Projekt } from '@/projekt/schemat';
+import { wartoscRekordu } from '@/wspolne/rekord';
 import type { Cena, Cennik, PozycjaCennika } from './cennik';
 import { MIARA_JEDNOSTKI, type JednostkaCennika, type RodzajElementu } from './jednostki';
 import { formatujKwote, mnozKwote, rozbijBrutto, vatOdNetto } from './kwoty';
@@ -82,10 +83,18 @@ export interface Kosztorys {
   perElement: Record<string, Sumy>;
   perRodzaj: Record<string, Sumy>;
   razem: Sumy;
-  /** Są pozycje bez ceny albo bez stawki VAT — sumy nie są kompletne. */
+  /**
+   * Są pozycje bez ceny, bez stawki VAT albo z kwotą poza zakresem (albo suma poza zakresem)
+   * — sumy nie są kompletne.
+   */
   niepelny: boolean;
   bezCeny: string[];
   bezStawki: string[];
+  /**
+   * Klucze pozycji, których kwota przekroczyła 2⁵³ − 1 gr i została ograniczona (netto + VAT
+   * może się wtedy nie zgadzać z brutto). Sumy poza zakresem dają ostrzeżenie i `niepelny`.
+   */
+  pozaZakresem: string[];
   ostrzezenia: string[];
 }
 
@@ -190,11 +199,15 @@ function dodaj(a: { n: bigint; v: bigint; b: bigint }, x: Rozliczenie) {
   a.b += x.brutto;
 }
 
-const liczba = (x: bigint, ostrzezenia: string[], gdzie: string): number => {
-  if (x > BigInt(Number.MAX_SAFE_INTEGER)) {
+const MAKS = BigInt(Number.MAX_SAFE_INTEGER);
+
+/** `bigint` → `number`; powyżej 2⁵³ − 1 ograniczona, z ostrzeżeniem i wywołaniem `poza`. */
+const liczba = (x: bigint, ostrzezenia: string[], gdzie: string, poza: () => void): number => {
+  if (x > MAKS) {
     ostrzezenia.push(
       `Kwota poza zakresem (${gdzie}) — ograniczona do największej liczby całkowitej`,
     );
+    poza();
     return Number.MAX_SAFE_INTEGER;
   }
   return Number(x);
@@ -216,6 +229,8 @@ export function kosztorys(
   const costs = projekt.costs;
   const region = costs?.region ?? 'PL';
   const ostrzezenia: string[] = [];
+  const pozaZakresem = new Set<string>();
+  let sumaPozaZakresem = false;
   if (costs && costs.priceSetId !== cennik.id) {
     ostrzezenia.push(`Kosztorys wskazuje cennik „${costs.priceSetId}”, użyto „${cennik.id}”`);
   }
@@ -224,7 +239,7 @@ export function kosztorys(
   const stawka = (klucz: string) => {
     let s = stawki.get(klucz);
     if (!s) {
-      const uzytkownika = costs?.vatRates[klucz];
+      const uzytkownika = wartoscRekordu(costs?.vatRates, klucz);
       if (uzytkownika !== undefined) s = { bp: uzytkownika, zrodlo: 'uzytkownik' };
       else {
         const info = vat ? informacjaOStawce(vat, klucz, dzien) : null;
@@ -240,7 +255,7 @@ export function kosztorys(
 
   const dozwolonePerElement = new Map<RodzajElementu, Set<string>>();
   for (const g of opcje.warianty ?? []) {
-    const w = wybranyWariant(g, costs?.variants[g.id]);
+    const w = wybranyWariant(g, wartoscRekordu(costs?.variants, g.id));
     if (w) dozwolonePerElement.set(g.element, new Set(w.pozycje));
   }
 
@@ -270,13 +285,14 @@ export function kosztorys(
     } else {
       ostrzezeniaPozycji.push('Brak ceny — wpisz swoją');
     }
+    const poza = () => pozaZakresem.add(baza.klucz);
     pozycje.push({
       ...baza,
       cena,
       stawka: st,
-      nettoGr: liczba(r.netto, ostrzezeniaPozycji, baza.klucz),
-      vatGr: liczba(r.vat, ostrzezeniaPozycji, baza.klucz),
-      bruttoGr: liczba(r.brutto, ostrzezeniaPozycji, baza.klucz),
+      nettoGr: liczba(r.netto, ostrzezeniaPozycji, baza.klucz, poza),
+      vatGr: liczba(r.vat, ostrzezeniaPozycji, baza.klucz, poza),
+      bruttoGr: liczba(r.brutto, ostrzezeniaPozycji, baza.klucz, poza),
       ostrzezenia: ostrzezeniaPozycji,
     });
   };
@@ -290,7 +306,7 @@ export function kosztorys(
     for (const c of wybrane) {
       const miara = MIARA_JEDNOSTKI[c.jednostka];
       const ilosc = c.jednostka === 'kpl' ? (p.miary.sztuki ?? 1) : (p.miary[miara] ?? 0);
-      const uz = costs?.prices[c.id];
+      const uz = wartoscRekordu(costs?.prices, c.id);
       zbuduj(
         {
           klucz: `${p.klucz}|${c.id}`,
@@ -347,10 +363,13 @@ export function kosztorys(
     }
     return m;
   };
+  const sumaPoza = () => {
+    sumaPozaZakresem = true;
+  };
   const sumy = (a: { n: bigint; v: bigint; b: bigint }, gdzie: string): Sumy => ({
-    nettoGr: liczba(a.n, ostrzezenia, gdzie),
-    vatGr: liczba(a.v, ostrzezenia, gdzie),
-    bruttoGr: liczba(a.b, ostrzezenia, gdzie),
+    nettoGr: liczba(a.n, ostrzezenia, gdzie, sumaPoza),
+    vatGr: liczba(a.v, ostrzezenia, gdzie, sumaPoza),
+    bruttoGr: liczba(a.b, ostrzezenia, gdzie, sumaPoza),
   });
   const doRekordu = (m: Map<string, { n: bigint; v: bigint; b: bigint; ile: number }>, g: string) =>
     Object.fromEntries([...m].map(([k, a]) => [k, sumy(a, `${g} ${k}`)] as const));
@@ -364,25 +383,31 @@ export function kosztorys(
     .filter((p) => p.cena !== null && p.stawka.bp === null)
     .map((p) => p.klucz);
 
+  const etapy = [...grupa((p) => p.etap)].map(([etap, a]) => ({
+    etap,
+    pozycji: a.ile,
+    ...sumy(a, `etap ${etap}`),
+  }));
+  const perElement = doRekordu(
+    grupa((p) => p.element ?? 'wlasna'),
+    'element',
+  );
+  const perRodzaj = doRekordu(
+    grupa((p) => p.rodzaj),
+    'rodzaj',
+  );
+  const razem = sumy(razemA, 'razem');
   return {
     pozycje,
-    etapy: [...grupa((p) => p.etap)].map(([etap, a]) => ({
-      etap,
-      pozycji: a.ile,
-      ...sumy(a, `etap ${etap}`),
-    })),
-    perElement: doRekordu(
-      grupa((p) => p.element ?? 'wlasna'),
-      'element',
-    ),
-    perRodzaj: doRekordu(
-      grupa((p) => p.rodzaj),
-      'rodzaj',
-    ),
-    razem: sumy(razemA, 'razem'),
-    niepelny: bezCeny.length > 0 || bezStawki.length > 0,
+    etapy,
+    perElement,
+    perRodzaj,
+    razem,
+    niepelny:
+      bezCeny.length > 0 || bezStawki.length > 0 || pozaZakresem.size > 0 || sumaPozaZakresem,
     bezCeny,
     bezStawki,
+    pozaZakresem: [...pozaZakresem],
     ostrzezenia,
   };
 }

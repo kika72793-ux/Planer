@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { wartoscRekordu } from '@/wspolne/rekord';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import type { Zestaw } from '@/reguly/schemat';
 import type { Projekt } from '@/projekt/schemat';
@@ -190,7 +191,7 @@ export function porownajWarianty(
     expenses: [],
   };
   const wybranyId =
-    grupa.warianty.find((w) => w.id === costs.variants[grupa.id])?.id ??
+    grupa.warianty.find((w) => w.id === wartoscRekordu(costs.variants, grupa.id))?.id ??
     (grupa.warianty.find((w) => w.domyslny === true) ?? grupa.warianty[0])?.id;
   const opcje: OpcjeKosztorysu = {
     warianty: [...inneGrupy.filter((g) => g.id !== grupa.id), grupa],

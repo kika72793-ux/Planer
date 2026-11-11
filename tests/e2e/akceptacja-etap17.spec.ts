@@ -185,8 +185,16 @@ async function pobierz(page: Page, nazwa: string): Promise<Download> {
   return pobieranie;
 }
 
+/** Nazwy stawek w etykietach panelu (klucz w pliku projektu → nazwa po polsku). */
+const NAZWA_STAWKI: Record<string, string> = {
+  'vat-podstawowa': 'podstawowa',
+  'vat-obnizona-budownictwo': 'obniżona — budownictwo mieszkaniowe',
+};
+
 async function wpiszStawke(page: Page, klucz: string, procent: string) {
-  const pole = panel(page).getByTestId(`stawka-${klucz}`).getByLabel(`Stawka VAT (%): ${klucz}`);
+  const pole = panel(page)
+    .getByTestId(`stawka-${klucz}`)
+    .getByLabel(`Stawka VAT (%): ${NAZWA_STAWKI[klucz] ?? klucz}`, { exact: true });
   await pole.fill(procent);
   await pole.press('Enter');
   await expect(panel(page).getByTestId(`stawka-${klucz}`).getByTestId('zrodlo-stawki')).toHaveText(

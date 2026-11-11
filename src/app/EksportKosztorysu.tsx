@@ -46,13 +46,20 @@ export function EksportKosztorysu({
   projekt,
   proces,
   dzis,
+  czeka = null,
 }: {
   kosztorys: Kosztorys;
   projekt: Projekt;
   proces: Proces;
   dzis: string;
+  /**
+   * Co jeszcze się wczytuje (np. „katalog mebli”) — do tego czasu eksport jest wyłączony, żeby plik
+   * nie miał innych pozycji niż kosztorys po wczytaniu (recenzja etapu 17, W3).
+   */
+  czeka?: string | null;
 }) {
-  const [zajety, ustawZajety] = useState(false);
+  const [zajetyEksport, ustawZajety] = useState(false);
+  const zajety = zajetyEksport || czeka !== null;
   const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
   const [rodo, ustawRodo] = useState<string | null>(null);
   const nazwaProjektu = projekt.site.parcelId ?? null;
@@ -143,6 +150,11 @@ export function EksportKosztorysu({
           Pobierz PDF
         </Przycisk>
       </div>
+      {czeka !== null && (
+        <p className="mt-1 text-xs text-tekst-slaby" data-testid="eksport-czeka">
+          Eksport będzie dostępny po wczytaniu: {czeka}…
+        </p>
+      )}
       {/* Bez role=status: stopka ma już jeden status (autozapis); błąd jako alert. */}
       <p
         aria-live="polite"
