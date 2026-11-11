@@ -1,0 +1,13 @@
+﻿Data;Etap;Krok;Rodzaj;Opis;Płatnik;Dokument;Numer dokumentu;Kwota (zł);Kwota zawiera VAT;Klucz stawki VAT;Pozycja;Liczba skanów
+2027-03-20;dzialka-formalnosci;ocena-dzialki;wydatek;Wydatek testowy e-01;;;;1200,00;tak;;;0
+2027-04-10;dzialka-formalnosci;ksiega-wieczysta;wydatek;Wydatek testowy e-02;;;;800,00;nie;vat-podstawowa;;0
+2027-05-01;dzialka-formalnosci;;zwrot;Wydatek testowy e-03;;;;100,00;tak;;;0
+2027-01-15;dzialka-formalnosci;;wydatek;Wydatek testowy e-04;;;;50,00;tak;;;0
+2035-09-01;stan-zero;;wydatek;Wydatek testowy e-05;;;;30000,00;tak;;fundament-komplet;0
+2035-09-02;stan-zero;;wydatek;Wydatek testowy e-06;;;;1234,57;nie;;wlasna-2;0
+2035-09-03;stan-zero;;wydatek;Wydatek testowy e-07;;;;2500,00;nie;vat-obnizona-budownictwo;nie-ma-takiej;0
+2035-10-01;dach;;wydatek;Wydatek testowy e-08;;;;45000,00;tak;;dach-material;0
+2035-10-02;dach;;zwrot;Wydatek testowy e-09;;;;1000,01;nie;vat-podstawowa;dach-material;0
+2035-11-01;etap-nieznany;;wydatek;Wydatek testowy e-10;;;;7,77;tak;;wlasna-1;0
+2035-08-01;przylacza;wykopy;wydatek;Wydatek testowy e-11;;;;9999,99;tak;;;0
+2035-12-10;wykonczenie;nie-ma-kroku;wydatek;Wydatek testowy e-12;;;;3,33;tak;;;0

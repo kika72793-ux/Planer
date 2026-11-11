@@ -1,0 +1,51 @@
+﻿Etap;Element;Pozycja;Rodzaj;Jednostka;Ilość;Ilość (mm/mm²/mm³/szt.);Cena jednostkowa (zł);Cena zawiera VAT;Źródło ceny;Data ceny;Stawka VAT (%);Netto (zł);VAT (zł);Brutto (zł);Uwagi
+stan-zero;fundament;Fundament (ława i ściana fundamentowa), komplet z robocizną;komplet;m³;10,80;10800000000;100,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;1080,00;108,00;1188,00;
+stan-surowy-otwarty;sciany-zewnetrzne;Ściany zewnętrzne — robocizna;robocizna;m²;94,65;94650000;300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;28395,00;2839,50;31234,50;
+stan-surowy-otwarty;sciany-zewnetrzne;Ściany zewnętrzne — robocizna;robocizna;m²;89,28;89280000;300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;26784,00;2678,40;29462,40;
+stan-surowy-zamkniety;drzwi-zewnetrzne;Drzwi zewnętrzne — materiał;materiał;szt.;1;1;1500,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;1500,00;150,00;1650,00;
+stan-surowy-zamkniety;drzwi-zewnetrzne;Drzwi zewnętrzne — montaż;robocizna;szt.;1;1;1600,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;1600,00;160,00;1760,00;
+stan-surowy-zamkniety;okna;Okno — materiał;materiał;szt.;4;4;850,00;tak;Twoja: oferta (fikcyjna);2026-03-01;10,00;3090,91;309,09;3400,00;
+stan-surowy-zamkniety;okna;Okno — montaż;robocizna;szt.;4;4;1400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;5600,00;560,00;6160,00;
+stan-surowy-zamkniety;okna;Okno — materiał;materiał;szt.;5;5;850,00;tak;Twoja: oferta (fikcyjna);2026-03-01;10,00;3863,64;386,36;4250,00;
+stan-surowy-zamkniety;okna;Okno — montaż;robocizna;szt.;5;5;1400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;7000,00;700,00;7700,00;
+stan-surowy-otwarty;strop;Strop, komplet z robocizną;komplet;m²;62,28;62280000;800,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;49824,00;4982,40;54806,40;
+wykonczenie;schody;Schody wewnętrzne, komplet;komplet;szt.;1;1;1900,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;1900,00;190,00;2090,00;
+wykonczenie;posadzka;Posadzka — materiał;materiał;m²;17,97;17972500;70,00;nie;Twoja;2026-03-03;10,00;1258,08;125,81;1383,89;
+wykonczenie;posadzka;Posadzka — robocizna;robocizna;m²;17,97;17972500;2100,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;37742,25;3774,23;41516,48;
+wykonczenie;posadzka;Posadzka — materiał;materiał;m²;17,85;17858750;70,00;nie;Twoja;2026-03-03;10,00;1250,11;125,01;1375,12;
+wykonczenie;posadzka;Posadzka — robocizna;robocizna;m²;17,85;17858750;2100,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;37503,38;3750,34;41253,72;
+wykonczenie;posadzka;Posadzka — materiał;materiał;m²;14,33;14332500;70,00;nie;Twoja;2026-03-03;10,00;1003,28;100,33;1103,61;
+wykonczenie;posadzka;Posadzka — robocizna;robocizna;m²;14,33;14332500;2100,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;30098,25;3009,83;33108,08;
+wykonczenie;posadzka;Posadzka — materiał;materiał;m²;14,21;14218750;70,00;nie;Twoja;2026-03-03;10,00;995,31;99,53;1094,84;
+wykonczenie;posadzka;Posadzka — robocizna;robocizna;m²;14,21;14218750;2100,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;29859,38;2985,94;32845,32;
+wykonczenie;sufit;Sufit, komplet z robocizną;komplet;m²;60,42;60422500;2200,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;132929,50;13292,95;146222,45;
+tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;38,38;38380000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;88274,00;8827,40;97101,40;
+tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;38,70;38700000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;89010,00;8901,00;97911,00;
+tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;67,11;67110000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;154353,00;15435,30;169788,30;
+wykonczenie;posadzka;Posadzka — materiał;materiał;m²;25,56;25560000;70,00;nie;Twoja;2026-03-03;10,00;1789,20;178,92;1968,12;
+wykonczenie;posadzka;Posadzka — robocizna;robocizna;m²;25,56;25560000;2100,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;53676,00;5367,60;59043,60;
+wykonczenie;posadzka;Posadzka — materiał;materiał;m²;25,53;25530000;70,00;nie;Twoja;2026-03-03;10,00;1787,10;178,71;1965,81;
+wykonczenie;posadzka;Posadzka — robocizna;robocizna;m²;25,53;25530000;2100,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;53613,00;5361,30;58974,30;
+wykonczenie;posadzka;Posadzka — materiał;materiał;m²;12,76;12765000;70,00;nie;Twoja;2026-03-03;10,00;893,55;89,36;982,91;
+wykonczenie;posadzka;Posadzka — robocizna;robocizna;m²;12,76;12765000;2100,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;26806,50;2680,65;29487,15;
+wykonczenie;sufit;Sufit, komplet z robocizną;komplet;m²;63,85;63855000;2200,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;140481,00;14048,10;154529,10;
+tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;79,91;79910000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;183793,00;18379,30;202172,30;
+tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;36,02;36020000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;82846,00;8284,60;91130,60;
+tynki-wylewki;sciany-wewnetrzne;Ściany wewnętrzne (tynk, wykończenie), komplet;komplet;m²;35,77;35770000;2300,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;82271,00;8227,10;90498,10;
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
+przeprowadzka-meble;mebel;Mebel;materiał;szt.;1;1;2400,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;2400,00;240,00;2640,00;Brak katalogu mebli — dopasowanie tylko po identyfikatorze
+dach;dach;Dach (konstrukcja i pokrycie) — materiał;materiał;m²;80,00;80000000;120,00;nie;Twoja;2026-03-02;10,00;9600,00;960,00;10560,00;
+dach;dach;Dach — robocizna;robocizna;m²;80,00;80000000;1000,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;80000,00;8000,00;88000,00;
+stan-surowy-otwarty;sciany-dzialowe;Ściany działowe — materiał;materiał;m²;39,66;39660000;600,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;23796,00;2379,60;26175,60;
+stan-surowy-otwarty;sciany-dzialowe;Ściany działowe — robocizna;robocizna;m²;39,66;39660000;700,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;27762,00;2776,20;30538,20;
+wykonczenie;drzwi-wewnetrzne;Drzwi wewnętrzne — materiał;materiał;szt.;4;4;1700,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;6800,00;680,00;7480,00;
+wykonczenie;drzwi-wewnetrzne;Drzwi wewnętrzne — montaż;robocizna;szt.;4;4;1800,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;7200,00;720,00;7920,00;
+stan-surowy-otwarty;sciany-dzialowe;Ściany działowe — materiał;materiał;m²;44,96;44960000;600,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;26976,00;2697,60;29673,60;
+stan-surowy-otwarty;sciany-dzialowe;Ściany działowe — robocizna;robocizna;m²;44,96;44960000;700,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;31472,00;3147,20;34619,20;
+wykonczenie;drzwi-wewnetrzne;Drzwi wewnętrzne — materiał;materiał;szt.;3;3;1700,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;5100,00;510,00;5610,00;
+wykonczenie;drzwi-wewnetrzne;Drzwi wewnętrzne — montaż;robocizna;szt.;3;3;1800,00;nie;cennik (cała Polska), przykładowa — sprawdź: Wartość fikcyjna do testów;2026-01-01;10,00;5400,00;540,00;5940,00;
+przylacza;pozycja własna;Projekt przyłącza;własna;kpl.;1;1;12345,67;nie;Twoja;;5,00;12345,67;617,28;12962,95;
+stan-zero;pozycja własna;Kontener budowlany;własna;m²;12,34;12345678;33,33;tak;Twoja;;brak;411,48;0,00;411,48;Cena z VAT bez znanej stawki — pozycja w netto

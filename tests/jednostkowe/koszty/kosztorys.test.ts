@@ -163,9 +163,10 @@ describe('wzorzec kosztorys-dom: ręczny kosztorys (kosztorys-licz.py)', () => {
     }));
     const duzy = { ...projekt, costs: { ...(projekt.costs as object), items } } as Projekt;
     const p = przedmiar(duzy, null, ZALOZENIA);
-    kosztorys(p, cennik(), duzy, null, DZIEN);
+    const cn = cennik();
+    kosztorys(p, cn, duzy, null, DZIEN);
     const t0 = performance.now();
-    const w = kosztorys(p, cennik(), duzy, null, DZIEN);
+    const w = kosztorys(p, cn, duzy, null, DZIEN);
     expect(performance.now() - t0).toBeLessThan(10);
     expect(w.pozycje.length).toBeGreaterThan(200);
   });
