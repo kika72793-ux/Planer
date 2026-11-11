@@ -281,13 +281,186 @@ być nad terenem już teraz (dziś = teren, zmiana z NMT w E11-02); kto i kiedy 
 
 ## Etap 14 — Kreator domu i gotowce (agenci: `inzynier-wnetrz`, `projektant-ux`)
 
-- **E14-01 Biblioteka gotowych układów** — 20–30 własnych układów (parterówka 100 m², z poddaszem,
-  piętrowy, bliźniak) jako dane; **nie** kopiujemy projektów komercyjnych biur. Podkład obrazu
-  (E8-02) zostaje do odwzorowania kupionego projektu.
+Decyzje: **ADR-043** (gotowce jako pliki projektu `dane/gotowce/uklady/<id>.planer.json`
+w bieżącym schemacie + opis w `dane/gotowce/katalog.json`; **bez zmiany schematu** — wstawienie
+to jeden `batch` z `addObject` (i `removeObject` przy „Zastąp dom”) po obowiązkowej migawce
+`przed-gotowcem`; odbicie, obrót i przesunięcie grupy w `src/projekt/przeksztalcenia.ts`; ocena
+ustawienia, propozycje i dobór w kreatorze w nowej czystej warstwie `src/gotowce`; pytania kreatora
+jako dane `dane/scenariusze/`; tylko własne, proste układy opisane jako przykładowe; wszystko leniwie
+— JS startowy zero netto). Bramka etapu 13 zamknięta (dziennik 2026-11-03); etap rusza po wpisie
+bramki etapu 17 w dzienniku (kolejność 17 → 14). Poza etapem: generator układu z parametrów
+(„generowanie bryły” algorytmem — osobny ADR), podgląd 3D przed wstawieniem, umeblowanie gotowca,
+„Nowy projekt z gotowca” (z pulpitem w etapie 10). Kupiony projekt — jak dotąd podkład obrazu (E8-02).
+
+Kolejność: **E14-00a ‖ E14-01a ‖ E14-02a → E14-00b ‖ E14-01b ‖ E14-02b → E14-02c ‖ E14-01c ‖
+E14-03a → E14-02d ‖ E14-03b → E14-03c → E14-04.** Równolegle (‖) tylko rozłączne katalogi, najwyżej
+jedno zadanie z e2e w parze: 00a (`src/app`, e2e budżetu) ‖ 01a (`src/gotowce/katalog.ts`,
+`dane/gotowce/katalog.json`, 3 pierwsze układy) ‖ 02a (`src/projekt`); 00b (`src/wnetrza`, wzorce
+przedmiaru i kosztorysu — e2e kosztorysu) ‖ 01b (`dane/gotowce/uklady`) ‖ 02b
+(`src/gotowce/dopasowanie.ts`) — bez e2e; 02c (`src/widok2d`, tylko testy jednostkowe) ‖ 01c
+(`dane/gotowce`) ‖ 03a (`src/gotowce/kreator.ts`); 02d (`src/app`, e2e) ‖ 03b (`dane/scenariusze`).
+Zadania `src/app` (00a, 02d, 03c) idą po kolei. Każdy wykonawca uruchamia tylko swoje spec; pełne
+`weryfikuj` + `e2e` raz na paczkę zadań interfejsu (po 02d i po 03c), przy spokojnej maszynie.
+
+Warunki wstępne (prowadzący, przed E14-01a): warstwa `gotowce: ['wspolne', 'geometria', 'projekt',
+'zapis', 'reguly', 'wnetrza']` w `eslint.config.js`, `gotowce` w `CZYSTE` i na listach `ui`, `widok2d`,
+`app`, bez `scena3d`; test `tests/jednostkowe/architektura/warstwy.test.ts` obejmuje `gotowce`; progi
+pokrycia per plik `src/gotowce/**` w `vitest.config.ts` (jak `src/koszty/**`); katalogi
+`tests/jednostkowe/gotowce/`, `dane/gotowce/uklady/`, `dane/scenariusze/`; `src/gotowce/README.md`;
+`src/gotowce/` na liście `inzynier-wnetrz` (`.claude/agents/inzynier-wnetrz.md`); test budżetu
+(`start.test.ts`): zakaz statycznego importu `@/gotowce/*`, `@/projekt/przeksztalcenia`,
+`@dane/gotowce/*`, `@dane/scenariusze/*` z `index`. Przed E14-02d: `PowodMigawki` = `'przed-gotowcem'`
+(`src/zapis/autozapis.ts`) z etykietą „przed wstawieniem gotowca” w `HistoriaWersji.tsx`.
+
+- **E14-00 Przygotowanie** — budżet startu i dług z etapu 13 dotyczący domów ze schodami.
+  - **E14-00a Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: —) — przeniesienie do
+    leniwych kawałków kolejnych rzadkich sekcji startu (kandydaci wskazani pomiarem kawałków po
+    `npm run build`, nie z góry; z dziennika: `ListaObiektow`, `ZnajdzDzialke`). _Gotowe, gdy:_ JS
+    startowy ≤ 486 369 B (odzysk ≥ 1 kB względem 487 369 B; próg testu 520 kB bez zmian, wartość
+    w dzienniku); e2e przeniesionych sekcji zielone bez zmian testów; czas startu 2D nie gorszy
+    (`start-2d.spec.ts`).
+  - **E14-00b Posadzka nad otworem schodów** (`inzynier-wnetrz` kod, `tester` przeliczenie wzorców;
+    zależy od: —) — w `przedmiarKondygnacji` posadzka kondygnacji = pole pokoju − część otworu
+    w stropie pod nią (rzut schodów kondygnacji niżej), jak sufit niższej (ADR-043); `poleMm2` pokoju
+    bez zmian. _Gotowe, gdy:_ wzorzec `przedmiar-pietrowy`: posadzka piętra mniejsza dokładnie o pole
+    otworu w pokoju nad schodami (rachunek ręczny w `opis`), pozostałe pokoje bez zmian; posadzka
+    piętra + otwór = metraż pokoju co do mm²; parter i dom bez schodów bez zmian (test właściwości:
+    dom bez schodów → przedmiar identyczny jak przed zmianą); wzorce `*.przedmiar.json`, `kosztorys-dom*`
+    i `kosztorys-dom-pietrowy*` przeliczone **niezależnymi skryptami** (`przedmiar-licz.py`,
+    `kosztorys-licz.py`, `kosztorys-dom-pietrowy-licz.py`, `csv-licz.py`) i zgodne co do mm² i grosza;
+    e2e `kosztorys-panel`, `eksport-kosztorysu`, `akceptacja-etap17` zielone na przeliczonych wzorcach;
+    świadoma zmiana wzorców w dzienniku; `index` bez zmian.
+- **E14-01 Biblioteka gotowych układów** — 24 własne układy (parterowe, z poddaszem, piętrowe,
+  bliźniacze) jako pliki projektu; **nie** kopiujemy projektów komercyjnych biur.
+  - **E14-01a Format i katalog gotowców** (`inzynier-wnetrz`; zależy od: warunki wstępne) —
+    `src/gotowce/katalog.ts` (schemat Zod `katalog.json` i `OpisUkladu` wg ADR-043,
+    `wczytajKatalogGotowcow()` i `wczytajUklad(id)` — dynamiczny `import()` / `import.meta.glob` bez
+    `eager`, układ przez `wczytajTekst`; `podsumowanieUkladu(projekt)` z `pomieszczeniaKondygnacji`;
+    `obiektyUkladu(projekt)`; `rzutUkladu(projekt, floorId)` do miniatur), `dane/gotowce/katalog.json`
+    i **3 pierwsze układy** (po jednym: parterowy, z poddaszem, piętrowy) jako wzór dla 01b.
+    _Gotowe, gdy:_ test danych każdego układu: `wczytajTekst` bez migracji, `schemaVersion` = bieżąca,
+    zapis → odczyt `toEqual`, brak historii / wymiarów / `construction` / `costs` / procedur / planu
+    miejscowego / mebli, domy z `rot = 0`, obiekty wewnątrz działki pliku, 0 osieroconych nadpisań
+    pokoi, każdy pokój z `use`, zgodność wysokości kondygnacji, schody bez ostrzeżenia 2h+s, plik
+    ≤ 40 kB; katalog: id unikalne i = nazwy plików (w obie strony), pola pochodne = `podsumowanieUkladu`,
+    nazwy bez zakazanych wzorców (lista w teście: nazwy biur i katalogów, „Dom w …”, imiona, „projekt
+    gotowy”), dopisek „układ przykładowy — nie jest projektem budowlanym…” w każdym opisie; metraże
+    pokoi 3 układów = `tests/wzorcowe/gotowce.gotowce.json` liczone niezależnym skryptem
+    `gotowce-licz.py` (bez kodu aplikacji); test `wartoscRekordu` (klucze `constructor`,
+    `__proto__`); `index` bez zmian (test statycznego grafu).
+  - **E14-01b Układy 4–14** (`inzynier-wnetrz`; zależy od: 01a) — 11 kolejnych układów: parterowe
+    (do 8 łącznie, 70–140 m², 2 z garażem w bryle), z poddaszem (do 6), piętrowe (do 4); prostokąt
+    lub „L”, siatka 100 mm, okna i drzwi typowych szerokości, schody z ergonomii E13-03b. _Gotowe,
+    gdy:_ wszystkie testy danych 01a zielone dla 14 układów; metraże 3 kolejnych (różne rodzaje)
+    w `gotowce.gotowce.json` ze skryptu; rozpiętość metrażu parterowych 70–140 m² (test na katalogu);
+    recenzja: pochodzenie każdego układu opisane („własny, siatka…”), brak podobieństwa do nazw
+    i rzutów z katalogów komercyjnych.
+  - **E14-01c Układy 15–24** (`inzynier-wnetrz`; zależy od: 01b) — piętrowe (do 6), bliźniacze (2
+    segmenty jako jeden dom ze ścianą bez okien, 2 pary jako dwa domy stykające się ścianą). _Gotowe,
+    gdy:_ 24 układy przechodzą testy danych 01a; rozkład rodzajów 8/6/6/4 (test katalogu); para
+    bliźniacza: domy stykają się bez nachodzenia (pole przecięcia 0) i ściana wspólna bez otworów;
+    metraże 2 bliźniaków w `gotowce.gotowce.json` ze skryptu; łączny rozmiar układów ≤ 400 kB.
 - **E14-02 Dopasowanie do działki** — gotowiec obracany, przesuwany, odbijany; kontrola
-  odległości od granicy (silnik reguł).
-- **E14-03 Kreator „od pytań”** — liczba osób, pokoje, garaż, budżet → 3 propozycje układu.
-  _Gotowe, gdy:_ wybór gotowca i ustawienie na działce w ≤ 2 min (test z użytkownikiem).
+  odległości od granicy i MPZP (silnik reguł), propozycje ustawienia.
+  - **E14-02a Przekształcenia grupy i operacja wstawienia** (`inzynier-geometrii`; zależy od: —) —
+    `src/projekt/przeksztalcenia.ts`: `przeksztalcGrupe` (odbicie → obrót → przesunięcie, zaokrąglenie
+    raz na końcu, wzory i tabela pól z ADR-043), `mapaBokowOdbicia`, `operacjaWstawUklad(obiekty,
+istniejace, przeksztalcenie, zastap?)` → `{ op, ids, usuwane }` (`batch` z `removeObject` domu
+    i jego ścian działowych przy „Zastąp”, potem `addObject` przez `operacjaWklej`). _Gotowe, gdy:_
+    odbicie ×2 = wejście (`toEqual`) i obrót 4 × 9000 = wejście dla wszystkich wzorców z domami;
+    dom „L” wzorca `dom-L-szesc-scian` odbity = ręczny `.ustawienie.json` (obrys, numery boków,
+    `at` otworów, `fall` dachu jednospadowego — rachunek w `opis`); schody L i zabiegowe po odbiciu:
+    rzut stopni = odbity rzut ±1 mm, `turn` przeciwny; test kompletności: każde pole domu ze schematu
+    sklasyfikowane; po odbiciu i obrocie o 9000 pola pokoi `dom-pietrowy-pokoje-schody` identyczne co
+    do mm², po obrocie o 3000 ta sama liczba pokoi i nazwy, pola ±0,1 %, ściany działowe ≤ 1 mm od
+    położenia dokładnego; wynik przechodzi schemat; „Zastąp” na wzorcu z meblami i ścianami
+    działowymi → projekt bez sierot, `usuwane` = ręczne liczby; `batch` + cofnij → `toEqual`; brak
+    powtórzonych id; `index` bez zmian.
+  - **E14-02b Ocena ustawienia i propozycje** (`inzynier-wnetrz`; zależy od: 01a, 02a) —
+    `src/gotowce/dopasowanie.ts`: `ocenUstawienie` (projekt podglądu przez `wykonaj`, wynik wg
+    ADR-043), `propozycjeUstawienia` (≤ 4, deterministyczne), `miesciSieGdziekolwiek`. _Gotowe, gdy:_
+    na działce prostokątnej `demo-20x48` i trapezowej `dzialka-trapez-dom-i-wiata-przy-skosie` dla
+    2 układów propozycje (kąt, `pos`, najmniejsza odległość od granicy) = ręczny `.ustawienie.json`
+    (rachunek niezależny w `opis`); na działkach „L” i trójkątnej testy właściwości: każda propozycja
+    wewnątrz granicy, bez kolizji, odległości = niezależne `odlegloscOdBoku` na projekcie wynikowym;
+    linia zabudowy z `plan-miejscowy-wskazniki` przekroczona → wynik w `linieZabudowy`; zestaw
+    fikcyjny z regułą odległości → `nie-spelnia` dla ustawienia przy granicy, zestaw WT (pusty) →
+    komunikat „brak zweryfikowanych przepisów…”, żadnej liczby progu w `src/gotowce` (test wzorców);
+    styk krawędzią z garażem ≠ kolizja; działka za mała → pusta lista i powód; propozycje 1 układu na
+    1 działce < 100 ms, `miesciSieGdziekolwiek` 24 układów < 50 ms (rozgrzewka 3, najlepszy z 15,
+    parsowanie poza pomiarem; próg ≥ 2× pomiaru pod pokryciem); pokrycie `src/gotowce/**` w progach.
+  - **E14-02c Podgląd ustawienia w 2D** (`inzynier-widoku-2d`; zależy od: 02a, 02b) — leniwa warstwa
+    `WarstwaGotowca` (duch: obrys, ściany, pokoje aktywnej kondygnacji, odległości od boków granicy,
+    czerwony obrys i tekst przy kolizji / poza działką), przeciąganie z podglądem, uchwyt obrotu (15°,
+    Shift 1°), R = 90°; stan podglądu w widoku, bez operacji. _Gotowe, gdy:_ testy jednostkowe:
+    geometria ducha = `przeksztalcGrupe` (±0 mm), przyciąganie kąta 15° / 1°, R ×4 → stan początkowy,
+    trafienie uchwytów ≥ 44 px na telefonie (skala widoku), etykieta kolizji obecna obok koloru;
+    tokeny kolorów z testem kontrastu AA w obu motywach; kawałek warstwy poza `index` (test grafu).
+    E2e — w E14-02d.
+  - **E14-02d Dialog „Gotowe układy” i wstawienie** (`inzynier-interfejsu`; zależy od: 02c, 01b, 00a,
+    warunek `przed-gotowcem`) — leniwy dialog (karty z miniaturą `rzutUkladu` wczytywane, gdy
+    widoczne; filtry rodzaj / sypialnie / metraż; szczegóły z metrażem „orientacyjnie” i plakietką
+    „przykładowy”; wskazówka „Masz kupiony projekt? Wczytaj rzut jako podkład”), „Ustaw na działce” →
+    podgląd 02c z propozycjami 02b (poprzednia / następna), „Odbij”, panel oceny (mieści się,
+    odległości per bok, linie zabudowy, wskaźniki MPZP, reguły — status słowem), „Wstaw” / „Zastąp
+    dom …” z potwierdzeniem liczby usuwanych elementów; `utworzMigawke(…, 'przed-gotowcem')` przed
+    operacją, a gdy się nie uda — pytanie jak w `importDzialki.ts`; stała `GOTOWCE_WLACZONE`
+    (`gotowceFlaga.ts`). _Gotowe, gdy:_ e2e (desktop + telefon): wybierz układ → propozycja → obróć
+    i odbij → wstaw → odczyt projektu: obiekty z `pos`/`rot` z `.ustawienie.json`, metraże w panelu
+    pomieszczeń = katalog; jedno „Cofnij” → projekt `toEqual` sprzed wstawienia; w Historii wersji
+    migawka „przed wstawieniem gotowca”; „Zastąp dom” na wzorcu z meblami pokazuje liczby z 02a;
+    nieudana migawka (wstrzyknięty błąd) + „Anuluj” → projekt bez zmian; kolizja widoczna tekstem;
+    zamknięcie dialogu bez „Wstaw” → brak operacji w historii; klawiatura i role, cele ≥ 44 px,
+    kontrast AA w obu motywach; `GOTOWCE_WLACZONE = false` → brak wejścia; JS startowy ≤ 487 369 B.
+- **E14-03 Kreator „od pytań”** — liczba osób, kondygnacje, garaż, gabinet, wielkość, budżet →
+  3 propozycje układu.
+  - **E14-03a Logika doboru** (`inzynier-wnetrz`; zależy od: 01a, 02b) — `src/gotowce/kreator.ts`
+    (schemat Zod `kreator-domu.json` wg ADR-043, `dobierzUklady`, budżet na `BigInt` tylko z kosztem
+    1 m² od użytkownika) na danych testowych. _Gotowe, gdy:_ tabela 8 zestawów odpowiedzi (w tym:
+    nic nie pasuje, budżet bez stawki, działka za wąska dla piętrowych, remis rodzajów) → 3 id =
+    ręczny `.gotowce.json` wyprowadzony z katalogu testowego bez kodu aplikacji (rachunek w `opis`);
+    zawsze ≤ 3, bez powtórzeń, „dlaczego” dla każdej propozycji; budżet: kwota 500 000,00 zł i stawka
+    5 000,00 zł/m² → `powMaxMm2` = 100 000 000 (test graniczny ±1 gr); test `wartoscRekordu` dla
+    odpowiedzi; dobór 24 układów z działką < 50 ms (zasady testów czasu jak 02b).
+  - **E14-03b Pytania kreatora jako dane** (`projektant-ux`; zależy od: 03a) —
+    `dane/scenariusze/kreator-domu.json` (≤ 6 pytań, język prosty, pomoc przy pojęciach „poddasze
+    użytkowe”, „garaż w bryle”; „osoby → sypialnie” z etykietą „podpowiedź, nie norma”,
+    `zweryfikowane: false`). _Gotowe, gdy:_ test danych: przechodzi schemat 03a, id unikalne, każda
+    opcja daje kryteria spełnialne przez ≥ 1 układ katalogu, brak kwot i „zł”/„PLN”, brak liczb przy
+    słowie „koszt”, brak słowa „przepis” bez „nie”; każda ścieżka odpowiedzi daje 3 propozycje na
+    katalogu 24 układów (test wszystkich kombinacji); recenzja prostoty języka.
+  - **E14-03c Kreator w interfejsie** (`inzynier-interfejsu`; zależy od: 03b, 02d, 01c) — leniwy
+    kreator (krok po kroku, Wstecz / Dalej, postęp „2 z 6”, „Pomiń”), wynik: 3 karty z „dlaczego”,
+    dalej podgląd i „Wstaw” z 02d; wejście obok „Gotowe układy”. _Gotowe, gdy:_ e2e (desktop +
+    telefon): od otwarcia kreatora do wstawionego domu ≤ 10 interakcji (licznik w teście); odpowiedzi
+    z tabeli 03a dają w interfejsie te same 3 id; „Wstecz” zachowuje odpowiedzi; zamknięcie bez
+    „Wstaw” → brak operacji; klawiatura i role, cele ≥ 44 px, kontrast AA; `GOTOWCE_WLACZONE = false`
+    → brak kreatora; JS startowy ≤ 487 369 B. Pomiar „≤ 2 min z użytkownikiem” — właściciel (🟡).
+- **E14-04 Test akceptacyjny etapu** (`tester`; zależy od: wszystkie powyżej) — wzorzec
+  `gotowiec-na-dzialce` (działka trapezowa z drogą, MPZP z linią zabudowy i wskaźnikami, istniejący
+  garaż i dom do zastąpienia; układ piętrowy wstawiony z odbiciem i obrotem) z oczekiwanymi ze
+  skryptu `gotowiec-na-dzialce-licz.py` (bez kodu aplikacji): `pos`/`rot` obiektów, metraże pokoi,
+  odległości od boków granicy, wskaźniki MPZP, przedmiar posadzek. _Gotowe (etap), gdy:_ wybór
+  gotowca z listy i z kreatora, ustawienie z propozycji, odbicie, obrót, ocena, wstawienie jedną
+  operacją po migawce, „Zastąp dom”, cofnij; e2e desktop + telefon (kreator → propozycja → podgląd →
+  wstaw → 2D i 3D: dom widoczny, wywołania rysowania w budżecie → zapis/odczyt bez zmian → cofnij);
+  24 układy w katalogu przechodzą testy danych; JS startowy ≤ 487 369 B; pełne `weryfikuj` + `e2e`
+  zielone przy spokojnej maszynie; recenzja etapu (+ `straznik-przepisow`: brak liczb prawnych
+  w `dane/gotowce`, `dane/scenariusze`, `src/gotowce`; recenzent: pochodzenie układów).
+
+Ryzyka etapu: odbicie domu (mapa boków, otwory, schody, dach) — najbardziej złożona transformacja,
+test kompletności pól; dryf ≤ 1 mm przy obrocie o kąt dowolny (szczeliny między ścianą działową
+a ścianą zewnętrzną); gotowce do podbicia przy każdej zmianie schematu (test to wymusza); metraż
+poddasza bez redukcji pod skosami (PN-ISO 9836 do weryfikacji) zawyża wynik kreatora; zestaw WT
+pusty — ocena pokazuje geometrię i MPZP, bez przepisów; bliźniak na jednej działce to uproszczenie;
+układy przypadkiem podobne do znanych projektów — recenzja; ~300 kB gotowców w precache SW; budżet
+startowy (zapas ~2,6 kB bez E14-00a). Decyzje właściciela (rekomendacje jako decyzje tymczasowe
+prowadzącego w ADR-043): liczba i rozkład układów (rekomendacja: 24 — 8/6/6/4); gotowce bez mebli
+(rekomendacja: tak); format bliźniaka (rekomendacja: segment i para); budżet w kreatorze tylko
+z kosztem 1 m² użytkownika (rekomendacja: tak, do czasu cen z etapu 18); czy projekt ma pamiętać
+gotowiec źródłowy (rekomendacja: nie — bez zmiany schematu); migawka przed każdym wstawieniem
+(rekomendacja: tak); posadzka nad otworem schodów pomniejszana (rekomendacja: tak, metraż pokoju bez
+zmian); kto z uprawnieniami przegląda układy i kto robi test „≤ 2 min” z użytkownikami.
 
 ## Etap 15 — Wnętrza i meble (agenci: `inzynier-wnetrz`, `grafik-3d`)
 
@@ -833,17 +1006,17 @@ Istniejący (bez zmian): `architekt`, `inzynier-geometrii`, `inzynier-widoku-2d`
 
 Nowi (pliki w `.claude/agents/`):
 
-| Agent                 | Obszar                                                         | Katalogi                                       |
-| --------------------- | -------------------------------------------------------------- | ---------------------------------------------- |
-| `grafik-3d`           | materiały PBR, światło, postprocessing, LOD, wydajność grafiki | `src/scena3d/grafika/`, `public/tekstury/`     |
-| `inzynier-gis`        | geoportal: WMTS, NMT, KIMPZP, układy współrzędnych             | `src/gis/`, `api/_gis/`                        |
-| `inzynier-backendu`   | konta, baza, synchronizacja, RODO                              | `src/konta/`, `api/_konta/`, `supabase/`       |
-| `inzynier-wnetrz`     | kondygnacje, pomieszczenia, schody, meble, gotowce             | `src/wnetrza/`, `dane/meble/`, `dane/gotowce/` |
-| `projektant-ux`       | przepływy, asystent (scenariusze), prostota dla laika          | `src/asystent/`, `dane/scenariusze/`           |
-| `kierownik-budowy`    | proces budowy A–Z, harmonogram, dziennik                       | `src/budowa/`, `dane/budowa/`                  |
-| `kosztorysant`        | przedmiar, ceny, budżet, warianty                              | `src/koszty/`, `dane/ceny/`                    |
-| `redaktor-poradnikow` | poradniki, słownik, źródła, plusy/minusy                       | `dane/poradniki/`                              |
-| `inzynier-mobilny`    | Capacitor, natywne funkcje (etap 20)                           | `mobile/`                                      |
+| Agent                 | Obszar                                                         | Katalogi                                                       |
+| --------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| `grafik-3d`           | materiały PBR, światło, postprocessing, LOD, wydajność grafiki | `src/scena3d/grafika/`, `public/tekstury/`                     |
+| `inzynier-gis`        | geoportal: WMTS, NMT, KIMPZP, układy współrzędnych             | `src/gis/`, `api/_gis/`                                        |
+| `inzynier-backendu`   | konta, baza, synchronizacja, RODO                              | `src/konta/`, `api/_konta/`, `supabase/`                       |
+| `inzynier-wnetrz`     | kondygnacje, pomieszczenia, schody, meble, gotowce             | `src/wnetrza/`, `src/gotowce/`, `dane/meble/`, `dane/gotowce/` |
+| `projektant-ux`       | przepływy, asystent (scenariusze), prostota dla laika          | `src/asystent/`, `dane/scenariusze/`                           |
+| `kierownik-budowy`    | proces budowy A–Z, harmonogram, dziennik                       | `src/budowa/`, `dane/budowa/`                                  |
+| `kosztorysant`        | przedmiar, ceny, budżet, warianty                              | `src/koszty/`, `dane/ceny/`                                    |
+| `redaktor-poradnikow` | poradniki, słownik, źródła, plusy/minusy                       | `dane/poradniki/`                                              |
+| `inzynier-mobilny`    | Capacitor, natywne funkcje (etap 20)                           | `mobile/`                                                      |
 
 ## Proces — szybko, tanio, bezpiecznie
 
