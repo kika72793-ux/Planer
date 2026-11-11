@@ -1,0 +1,51 @@
+{
+  "id": "VAT",
+  "nazwa": "Stawki podatku od towarów i usług dla kosztorysu budowy",
+  "wersja": "0.1.0",
+  "stanPrawnyNa": null,
+  "tekstyJednolite": [],
+  "doUzupelnienia": [
+    {
+      "klucz": "vat-podstawowa",
+      "opis": "Stawka podstawowa podatku od towarów i usług — wysokość stawki (w punktach bazowych), cytat i daty obowiązywania do wpisania z tekstu jednolitego ustawy; uwzględnić przepisy, które czasowo zmieniają wysokość stawki",
+      "zadanie": "E17-01d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa o podatku od towarów i usług"
+      },
+      "rodzaj": "stawka-vat",
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Artykuł, ustęp i punkt określające stawkę podstawową oraz przepis określający okres jej obowiązywania — numery do ustalenia z tekstu jednolitego"
+      },
+      "progiDoWpisania": [{ "nazwa": "stawka", "jednostka": "punkty-bazowe" }],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "vat-obnizona-budownictwo",
+      "opis": "Stawka obniżona dla budownictwa mieszkaniowego — wysokość stawki (w punktach bazowych), warunek stosowania (zakres czynności i obiektów) oraz próg powierzchni użytkowej budynku mieszkalnego, cytat i daty obowiązywania do wpisania z tekstu jednolitego ustawy; kosztorys nie rozstrzyga sam, czy stawka przysługuje",
+      "zadanie": "E17-01d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa o podatku od towarów i usług"
+      },
+      "rodzaj": "stawka-vat",
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Artykuł, ustęp i punkt określające stawkę obniżoną dla budownictwa mieszkaniowego, definicję tego budownictwa i próg powierzchni użytkowej — numery do ustalenia z tekstu jednolitego"
+      },
+      "progiDoWpisania": [
+        { "nazwa": "stawka", "jednostka": "punkty-bazowe" },
+        { "nazwa": "powierzchnia-uzytkowa-maks", "jednostka": "mm2" }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    }
+  ],
+  "reguly": []
+}

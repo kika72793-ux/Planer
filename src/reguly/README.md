@@ -9,8 +9,9 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
 
 ## Moduły (E4-04, ADR-029)
 
-- `schemat.ts` — Zod: akt, jednostka redakcyjna, próg (mm / setne stopnia / mm² / szt / dni,
-  całkowite), reguła, zestaw, nadpisanie MPZP/WZ.
+- `schemat.ts` — Zod: akt, jednostka redakcyjna, próg (mm / setne stopnia / mm² / szt / dni /
+  punkty bazowe 0…10 000, całkowite), reguła, zestaw (z planem `doUzupelnienia`: akt bez roku
+  i pozycji, miejsce do potwierdzenia, progi do wpisania, daty `null`), nadpisanie MPZP/WZ.
 - `zestaw.ts` — `wczytajZestaw` (Wynik z listą błędów), `regulyNaDzien`, `informacjaOZestawie`
   (wersja, „stan prawny na”, kompletność — dla interfejsu), `opisPodstawy`,
   `zastosujNadpisania`, typ `WynikReguly`.
@@ -27,3 +28,6 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   `informacjaOTerminie(zestaw, klucz, dzien, prog?)` → liczba dni z podstawą prawną (reguła rodzaju `termin-ustawowy`, próg
   `termin` w jednostce `dni`) albo „brak danych — sprawdź w urzędzie”;
   `odwolanieTerminuRozwiazywalne` (E16-01d, ADR-041).
+- `stawki.ts` — stawki VAT dla kosztorysu: `informacjaOStawce(zestaw, klucz, dzien)` → stawka
+  w punktach bazowych z podstawą prawną (zweryfikowana reguła rodzaju `stawka-vat`; warunek
+  i próg powierzchni użytkowej, jeśli są) albo „brak danych — wpisz stawkę” (E17-01d, ADR-042).

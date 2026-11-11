@@ -17,13 +17,32 @@ export const RODZAJE_REGUL = [
   'odleglosc-od-lasu',
   'procedura-obiektu',
   'termin-ustawowy',
+  'stawka-vat',
 ] as const;
 export type RodzajReguly = (typeof RODZAJE_REGUL)[number];
 
-/** Jednostki progów — zawsze liczby całkowite (`dni` — terminy ustawowe, E16-01d). */
-export const JEDNOSTKI_PROGU = ['mm', 'setne-stopnia', 'mm2', 'szt', 'dni'] as const;
-type JednostkaProgu = (typeof JEDNOSTKI_PROGU)[number];
-type RodzajWarunku = 'otwory' | 'typy' | 'rodzaje' | 'logiczny' | 'procedura';
+/**
+ * Jednostki progów — zawsze liczby całkowite (`dni` — terminy ustawowe, E16-01d;
+ * `punkty-bazowe` — stawki, 1 pkt = 0,01 punktu procentowego, E17-01d, ADR-042).
+ */
+export const JEDNOSTKI_PROGU = [
+  'mm',
+  'setne-stopnia',
+  'mm2',
+  'szt',
+  'dni',
+  'punkty-bazowe',
+] as const;
+export type JednostkaProgu = (typeof JEDNOSTKI_PROGU)[number];
+
+/**
+ * Zakres wartości w jednostce (włącznie). Punkty bazowe: 0…całość podstawy — definicja jednostki
+ * (100 % = 10 000 pkt), a nie próg prawny; stawki przychodzą wyłącznie z danych.
+ */
+export const ZAKRES_JEDNOSTKI: Readonly<
+  Partial<Record<JednostkaProgu, readonly [number, number]>>
+> = { 'punkty-bazowe': [0, 10_000] };
+type RodzajWarunku = 'otwory' | 'typy' | 'rodzaje' | 'logiczny' | 'procedura' | 'tekst';
 
 /** Procedury w kolejności od najłagodniejszej (ADR-033). */
 export const PROCEDURY = ['bez-formalnosci', 'zgloszenie', 'pozwolenie'] as const;
@@ -55,6 +74,9 @@ export const KIERUNEK_PROGU: Readonly<Record<string, 'min' | 'max'>> = {
   'wysokosc-maks': 'max',
   /** Termin ustawowy — nadpisań MPZP/WZ nie ma (tylko mm); kierunek dla kompletności. */
   termin: 'max',
+  /** Stawka podatku i próg powierzchni dla stawki obniżonej — nadpisań też nie ma. */
+  stawka: 'max',
+  'powierzchnia-uzytkowa-maks': 'max',
 };
 
 /** Warunek wspólny reguł „od granicy”: pomiń bok przy drodze (`site.road`). */
@@ -134,6 +156,17 @@ export const OPIS_RODZAJU: Readonly<Record<RodzajReguly, OpisRodzaju>> = {
    * projektu — czyta go `informacjaOTerminie` (`terminy.ts`) dla harmonogramu budowy.
    */
   'termin-ustawowy': { progi: { termin: 'dni' }, warunki: {} },
+  /**
+   * Stawka VAT (E17-01d, ADR-042): próg `stawka` w punktach bazowych; dla stawki obniżonej
+   * opcjonalny próg `powierzchnia-uzytkowa-maks` (mm²) i warunek opisowy `warunek` (tekst
+   * z przepisu). Nie ocenia projektu — czyta ją `informacjaOStawce` (`stawki.ts`); kosztorys
+   * nie rozstrzyga sam, czy stawka przysługuje.
+   */
+  'stawka-vat': {
+    progi: { stawka: 'punkty-bazowe' },
+    progiOpcjonalne: { 'powierzchnia-uzytkowa-maks': 'mm2' },
+    warunki: { warunek: 'tekst' },
+  },
 };
 
 const TYPY = new Set<string>(Object.keys(KATEGORIA));
@@ -184,7 +217,9 @@ export function bledyRodzaju(r: {
             ? Array.isArray(v) && v.length > 0
             : typ === 'procedura'
               ? typeof v === 'string' && (PROCEDURY as readonly string[]).includes(v)
-              : typ === 'logiczny' && typeof v === 'boolean';
+              : typ === 'tekst'
+                ? typeof v === 'string' && v.trim().length > 0
+                : typ === 'logiczny' && typeof v === 'boolean';
     if (!poprawny) {
       bledy.push({
         sciezka: ['warunki', k],

@@ -618,6 +618,7 @@ const OCENIACZE: Record<
     | 'budynek-przy-granicy'
     | 'procedura-obiektu'
     | 'termin-ustawowy'
+    | 'stawka-vat'
   >,
   (projekt: Projekt, r: RegulaOceniana) => Surowy[]
 > = {

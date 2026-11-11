@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { bledyRodzaju, JEDNOSTKI_PROGU, RODZAJE_REGUL } from './rodzaje';
+import {
+  bledyRodzaju,
+  JEDNOSTKI_PROGU,
+  OPIS_RODZAJU,
+  RODZAJE_REGUL,
+  ZAKRES_JEDNOSTKI,
+} from './rodzaje';
 
 /**
  * Schemat zestawu reguł (`reguly/*.json`, ADR-029). Przepisy to dane: każdy próg należy do
@@ -45,13 +51,27 @@ export const schematJednostkiRedakcyjnej = z
     message: 'Jednostka redakcyjna wymaga dokładnie jednego: artykułu albo paragrafu.',
   });
 
-export const schematProgu = z.strictObject({
-  nazwa: klucz,
-  /** Liczba całkowita: mm, setne stopnia, mm², sztuki albo dni — ułamki odrzucamy. */
-  wartosc: z.int().min(0),
-  /** `dni` — terminy ustawowe w dniach (E16-01d, ADR-041). */
-  jednostka: z.enum(JEDNOSTKI_PROGU),
-});
+export const schematProgu = z
+  .strictObject({
+    nazwa: klucz,
+    /** Liczba całkowita: mm, setne stopnia, mm², sztuki, dni albo punkty bazowe — bez ułamków. */
+    wartosc: z.int().min(0),
+    /**
+     * `dni` — terminy ustawowe (E16-01d, ADR-041); `punkty-bazowe` — stawki, 0…10 000
+     * (E17-01d, ADR-042).
+     */
+    jednostka: z.enum(JEDNOSTKI_PROGU),
+  })
+  .superRefine((p, ctx) => {
+    const zakres = ZAKRES_JEDNOSTKI[p.jednostka];
+    if (zakres !== undefined && (p.wartosc < zakres[0] || p.wartosc > zakres[1])) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['wartosc'],
+        message: `Wartość w jednostce „${p.jednostka}” musi być w zakresie ${zakres[0]}…${zakres[1]}.`,
+      });
+    }
+  });
 
 const schematWeryfikacji = z.discriminatedUnion('status', [
   z.strictObject({ status: z.literal('niezweryfikowana') }),
@@ -113,11 +133,74 @@ export const schematReguly = z
     }
   });
 
-const schematDoUzupelnienia = z.strictObject({
-  klucz,
-  opis: tekst,
-  zadanie: z.string().regex(ZADANIE),
+/**
+ * Akt reguły zaplanowanej: tytuł znany, rok i pozycja Dz.U. tekstu jednolitego — `null`,
+ * dopóki nie zostaną wpisane z publikatora (nie z pamięci ani z omówień).
+ */
+export const schematAktuDoUzupelnienia = z.strictObject({
+  publikator: z.literal('Dz.U.'),
+  rok: z.int().min(1918).max(2100).nullable(),
+  pozycja: z.int().min(1).nullable(),
+  tytul: tekst,
 });
+
+/** Próg zaplanowany: nazwa i jednostka bez wartości — wartość tylko z tekstu jednolitego. */
+const schematProguDoWpisania = z.strictObject({
+  nazwa: klucz,
+  jednostka: z.enum(JEDNOSTKI_PROGU),
+});
+
+export const schematDoUzupelnienia = z
+  .strictObject({
+    klucz,
+    opis: tekst,
+    zadanie: z.string().regex(ZADANIE),
+    /** Pola E17-01d (opcjonalne — starsze zestawy ich nie mają). */
+    akt: schematAktuDoUzupelnienia.optional(),
+    rodzaj: z.enum(RODZAJE_REGUL).optional(),
+    /** Gdzie potwierdzić w tekście jednolitym; `jednostka: null` — numer do ustalenia. */
+    miejsce: z
+      .strictObject({
+        jednostka: schematJednostkiRedakcyjnej.nullable(),
+        doPotwierdzenia: tekst,
+      })
+      .optional(),
+    progiDoWpisania: z.array(schematProguDoWpisania).optional(),
+    /** `null` — data do uzupełnienia z tekstu jednolitego. */
+    obowiazujeOd: data.nullable().optional(),
+    obowiazujeDo: data.nullable().optional(),
+  })
+  .superRefine((d, ctx) => {
+    if (d.progiDoWpisania === undefined) return;
+    if (d.rodzaj === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['rodzaj'],
+        message: 'Progi do wpisania wymagają rodzaju reguły.',
+      });
+      return;
+    }
+    const opis = OPIS_RODZAJU[d.rodzaj];
+    const dozwolone: Record<string, string> = { ...opis.progi, ...opis.progiOpcjonalne };
+    const nazwy = new Set<string>();
+    for (const [i, p] of d.progiDoWpisania.entries()) {
+      if (dozwolone[p.nazwa] !== p.jednostka) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['progiDoWpisania', i],
+          message: `Rodzaj „${d.rodzaj}” nie ma progu „${p.nazwa}” w ${p.jednostka}.`,
+        });
+      }
+      if (nazwy.has(p.nazwa)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['progiDoWpisania', i, 'nazwa'],
+          message: `Powtórzony próg „${p.nazwa}”.`,
+        });
+      }
+      nazwy.add(p.nazwa);
+    }
+  });
 
 function nakladajaSie(a: Regula, b: Regula): boolean {
   const koniecA = a.obowiazujeDo ?? '9999-12-31';
@@ -139,6 +222,17 @@ export const schematZestawu = z
     reguly: z.array(schematReguly),
   })
   .superRefine((zestaw, ctx) => {
+    const planowane = new Set<string>();
+    for (const [i, d] of zestaw.doUzupelnienia.entries()) {
+      if (planowane.has(d.klucz)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['doUzupelnienia', i, 'klucz'],
+          message: `Powtórzony klucz do uzupełnienia „${d.klucz}”.`,
+        });
+      }
+      planowane.add(d.klucz);
+    }
     const idy = new Set<string>();
     for (const [i, r] of zestaw.reguly.entries()) {
       if (idy.has(r.id)) {
@@ -187,6 +281,7 @@ export const schematNadpisania = z.strictObject({
 export type Akt = z.infer<typeof schematAktu>;
 export type JednostkaRedakcyjna = z.infer<typeof schematJednostkiRedakcyjnej>;
 export type Prog = z.infer<typeof schematProgu>;
+export type DoUzupelnienia = z.infer<typeof schematDoUzupelnienia>;
 export type Regula = z.infer<typeof schematReguly>;
 export type Zestaw = z.infer<typeof schematZestawu>;
 export type Nadpisanie = z.infer<typeof schematNadpisania>;

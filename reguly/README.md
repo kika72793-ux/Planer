@@ -56,3 +56,15 @@ Kroki procesu budowy (`dane/budowa/proces.json`, pole `terminy`) odwołują się
 w jednostce `dni` (liczba całkowita ≥ 0, dni kalendarzowe). **Wszystkie terminy są na razie
 w `doUzupelnienia`** — bez wartości i cytatów, do wpisania z tekstu jednolitego Prawa
 budowlanego; do tego czasu harmonogram pokazuje „brak danych — sprawdź w urzędzie”.
+
+## Stawki VAT (E17-01d, ADR-042)
+
+`VAT.json` — zestaw dla kosztorysu (akt: ustawa o podatku od towarów i usług). Reguły rodzaju
+`stawka-vat`: próg `stawka` w jednostce `punkty-bazowe` (całkowite 0…10 000, 100 % = 10 000),
+dla stawki obniżonej opcjonalnie `powierzchnia-uzytkowa-maks` [mm2] i warunek opisowy `warunek`.
+**Na razie tylko `doUzupelnienia`** (`vat-podstawowa`, `vat-obnizona-budownictwo`) — bez stawek,
+cytatów, numerów jednostek redakcyjnych i Dz.U.; każdy wpis ma `akt` z `rok`/`pozycja` = `null`,
+`miejsce.doPotwierdzenia`, `progiDoWpisania` (nazwa i jednostka, bez wartości) i daty `null`.
+Wpisuje `straznik-przepisow` z tekstu jednolitego; do tego czasu `informacjaOStawce` zwraca
+„brak danych — wpisz stawkę”, a stawkę wpisuje użytkownik. Reguła niezweryfikowana też daje
+„brak danych” — kosztorys nie liczy z niesprawdzonej stawki.
