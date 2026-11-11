@@ -46,13 +46,13 @@ import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PanelDzialki } from './PanelDzialki';
 import { usePodklady } from './usePodklady';
-import { ListaObiektow, najblizszyBok } from './ListaObiektow';
+import { najblizszyBok } from './najblizszyBok';
 import { noweIdWymiaru } from './idWymiaru';
 import { Paleta } from './Paleta';
 import type * as Schowek from '@/projekt/schowek';
 import type { TypObiektu } from '@/projekt/obiekty';
 import type { Punkt } from '@/geometria/odcinki';
-import { operacjaDodajOtwor, type RodzajOtworu } from '@/projekt/otwory';
+import type { RodzajOtworu } from '@/projekt/otwory';
 import { jestBudynkiem } from '@/projekt/obiekty';
 import type { OcenaProjektu } from '@/reguly/ocena';
 import { utworzMagazynOceny } from './ocenaNaZywo';
@@ -61,7 +61,9 @@ import {
   Doczytywane,
   fabryka,
   Leniwie,
+  gotoweUklady,
   historiaWersji,
+  listaObiektow,
   panelEksportuPdf,
   panelObiektu,
   panelRysowania,
@@ -85,6 +87,8 @@ import type { Komunikat } from './plikProjektu';
 import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
 import { budowaWlaczona } from './budowaFlaga';
+import { gotowceWlaczone } from './gotowceFlaga';
+import type { GotowiecRzutu } from './gotoweUkladyUi';
 import { kosztorysWlaczony } from './kosztorysFlaga';
 
 function pobierzPlik(projekt: Projekt) {
@@ -241,6 +245,10 @@ export function App({
     komunikatStartowy ? { rodzaj: 'info', tresc: komunikatStartowy } : null,
   );
   const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
+  /** „Gotowe układy” (E14-02d): dialog i podgląd ustawienia na rzucie — stan widoku, nie projekt. */
+  const [gotoweOtwarte, ustawGotoweOtwarte] = useState(false);
+  const [podgladGotowca, ustawPodgladGotowca] = useState<GotowiecRzutu | null>(null);
+  const przyciskGotowcow = useRef<HTMLButtonElement>(null);
   /** Numer próby doczytania `plikProjektu` (nowy adres kawałka po błędzie, jak w `Leniwe`). */
   const probaPliku = useRef(0);
   const [eksportOtwarty, ustawEksportOtwarty] = useState(false);
@@ -741,6 +749,7 @@ export function App({
             kluczDopasowania={numerWczytania}
             rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
             kondygnacja={kondygnacja}
+            gotowiec={rysowanie ? null : podgladGotowca}
             meble={rysowanie ? null : { projekt, zaznaczony: mebel, naWybor: ustawMebel }}
             schody={rysowanie ? null : { projekt, zaznaczone: schody, naWybor: ustawSchody }}
             pomieszczenia={rysowanie ? null : { projekt, zaznaczony: pokoj, naWybor: ustawPokoj }}
@@ -787,20 +796,20 @@ export function App({
                         ustawKomunikat({ rodzaj: 'info', tresc: 'Kliknij bliżej ściany budynku' });
                         return;
                       }
-                      const op = operacjaDodajOtwor(
-                        zaznaczony,
-                        bok,
-                        dodawanieOtworu,
-                        t,
-                        kondygnacjaOtworow ?? undefined,
-                      );
-                      // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie; na telefonie
-                      // panel bywa zwinięty (rzut potrzebny do klikania), więc go rozwijamy.
-                      if (op.ok) magazyn.getState().wykonaj(op.wartosc);
-                      else {
-                        ustawKomunikat({ rodzaj: 'blad', tresc: op.blad });
-                        ustawPanelOtwarty(true);
-                      }
+                      // E14-00a: logika otworów doczytuje się dopiero przy pierwszym wstawieniu.
+                      const cel = zaznaczony;
+                      const rodzaj = dodawanieOtworu;
+                      const kondygnacja = kondygnacjaOtworow ?? undefined;
+                      void import('@/projekt/otwory').then(({ operacjaDodajOtwor }) => {
+                        const op = operacjaDodajOtwor(cel, bok, rodzaj, t, kondygnacja);
+                        // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie; na telefonie
+                        // panel bywa zwinięty (rzut potrzebny do klikania), więc go rozwijamy.
+                        if (op.ok) magazyn.getState().wykonaj(op.wartosc);
+                        else {
+                          ustawKomunikat({ rodzaj: 'blad', tresc: op.blad });
+                          ustawPanelOtwarty(true);
+                        }
+                      });
                     },
                   }
                 : null
@@ -928,6 +937,26 @@ export function App({
               </Leniwie>
             )}
 
+            {gotoweOtwarte && !rysowanie && (
+              <Leniwie opis="gotowe układy">
+                {(proba) => {
+                  const Gotowe = gotoweUklady(proba);
+                  return (
+                    <Gotowe
+                      zestaw={zestaw}
+                      dzien={dzien}
+                      naPodglad={ustawPodgladGotowca}
+                      naKomunikat={ustawKomunikat}
+                      naZamknij={() => {
+                        ustawGotoweOtwarte(false);
+                        przyciskGotowcow.current?.focus();
+                      }}
+                    />
+                  );
+                }}
+              </Leniwie>
+            )}
+
             {!rysowanie && (
               <section
                 aria-label="Schowek i zaznaczanie"
@@ -1048,6 +1077,19 @@ export function App({
               />
             )}
 
+            {!rysowanie && gotowceWlaczone() && (
+              <section aria-label="Gotowe układy domów" className="karta p-3 text-sm">
+                <Przycisk
+                  ref={przyciskGotowcow}
+                  aria-haspopup="dialog"
+                  aria-expanded={gotoweOtwarte}
+                  onClick={() => ustawGotoweOtwarte(true)}
+                >
+                  Gotowe układy
+                </Przycisk>
+              </section>
+            )}
+
             {!rysowanie && (
               <Paleta
                 naDodaj={(typ) => dodajZPalety(typ)}
@@ -1057,26 +1099,26 @@ export function App({
 
             {/* E16-05: panel wymiarów doczytuje się po pierwszej interakcji (budżet JS startowego). */}
             {!rysowanie && (
-              <Doczytywane opis="wymiary">
+              <Doczytywane opis="wymiary i lista obiektów">
                 {(proba) => {
                   const Wymiary = panelWymiarow(proba);
+                  const Lista = listaObiektow(proba);
                   return (
-                    <Wymiary
-                      wymiary={projekt.dimensions}
-                      dodawanie={dodawanieWymiaru}
-                      naDodawanie={wlaczDodawanieWymiaru}
-                    />
+                    <>
+                      <Wymiary
+                        wymiary={projekt.dimensions}
+                        dodawanie={dodawanieWymiaru}
+                        naDodawanie={wlaczDodawanieWymiaru}
+                      />
+                      <Lista
+                        obiekty={projekt.objects}
+                        zaznaczone={zaznaczone.map((o) => o.id)}
+                        naZaznacz={zaznacz}
+                      />
+                    </>
                   );
                 }}
               </Doczytywane>
-            )}
-
-            {!rysowanie && (
-              <ListaObiektow
-                obiekty={projekt.objects}
-                zaznaczone={zaznaczone.map((o) => o.id)}
-                naZaznacz={zaznacz}
-              />
             )}
 
             {!rysowanie && (

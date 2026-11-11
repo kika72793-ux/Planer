@@ -125,6 +125,18 @@ export const panelEksportuPdf = fabryka(
   () => import('./EksportPdf'),
   (m) => m.PanelEksportuPdf,
 );
+/** Lista obiektów (E14-00a) — doczytywana po pierwszej interakcji. */
+export const listaObiektow = fabryka(
+  'ListaObiektow',
+  () => import('./ListaObiektow'),
+  (m) => m.ListaObiektow,
+);
+/** Dialog „Gotowe układy” (E14-02d) — lista, podgląd i wstawienie doczytują się po kliknięciu wejścia. */
+export const gotoweUklady = fabryka(
+  'GotoweUklady',
+  () => import('./GotoweUklady'),
+  (m) => m.default,
+);
 /** Plan miejscowy / WZ (E4-08) — doczytywany pod paletą (nie przesuwa jej; budżet JS). */
 export const panelPlanuMiejscowego = fabryka(
   'PanelPlanuMiejscowego',

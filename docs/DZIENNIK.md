@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 14 Gotowe układy domów         | 🔵 E14-02a ✅ · E14-01a ✅ · E14-01b ✅ · E14-01c ✅ · E14-00b ✅ · E14-02b ✅ · E14-03a ✅ · E14-03b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                     |
+| 14 Gotowe układy domów         | 🔵 E14-02a ✅ · E14-01a ✅ · E14-01b ✅ · E14-01c ✅ · E14-00b ✅ · E14-02b ✅ · E14-03a ✅ · E14-03b ✅ · E14-00a ✅ · E14-02c ✅ · E14-02d ✅ · ⬜ reszta wg PLAN-V2                                                                              |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
@@ -2635,3 +2635,21 @@ oczekiwane.json` Hol piętra 25 560 000 → 21 600 000. **Świadoma zmiana testu
 - **E14-03b** `dane/scenariusze/kreator-domu.json`: 5 pytań (osoby, rodzaj domu, garaż, gabinet, budżet),
   bez cen i twierdzeń prawnych, `zweryfikowane: false`.
 - weryfikuj 3978. E14-00a (start 485 129 B) i E14-02c czekają na pełne e2e paczki.
+
+## 2026-11-11 — E14-00a, E14-02c, E14-02d
+
+- **E14-00a** `operacjaDodajOtwor` importowana dynamicznie przy dodawaniu otworu, `ListaObiektow` leniwa
+  (`najblizszyBok.ts` wydzielony); start 487 181 → 485 129 B. Wstawienie otworu asynchroniczne przy pierwszym
+  użyciu (kawałek w precache SW).
+- **E14-02c** `podgladGotowca.ts` + `WarstwaGotowca.tsx` (leniwa): duch układu = `przeksztalcGrupe` ±0 mm,
+  odległości z oceny, czerwony obrys + napis przy kolizji/poza działką, przeciąganie (5 cm, Shift 1 cm),
+  uchwyt obrotu (15°, Shift 1°), R, „Odbij”; `rzutWszystkichDomow` (para bliźniaków — oba domy); kontrast AA.
+- **E14-02d** okno „Gotowe układy” (`gotowceWlaczone()`), lista 24 kart z filtrami i miniaturami, ustawienie
+  z ≤ 4 propozycjami, ocena, „Wstaw”/„Zastąp dom” z licznikami → `utworzMigawke('przed-gotowcem')` → jedno
+  `sprobuj`; e2e `gotowe-uklady` (14 × 2). **Odstępstwa/otwarte (do recenzji etapu):** brak osobnego ekranu
+  szczegółów układu; wstawienie dozwolone przy kolizji/poza działką (ostrzeżenie); brak testu offline okna,
+  przełącznika pięter ducha, testu przeciągania dotykiem; start 487 315 B (cel ADR 487 369 — zapas 54 B).
+- **Świadoma zmiana testu e2e** `akceptacyjne-etap13`: „suma metraży” porównywana z sumą `poleMm2` pokoi
+  (posadzka piętra mniejsza o otwór schodów po E14-00b) + asercja, że posadzka < suma metraży.
+- weryfikuj 4032; pełne e2e 925 / 53 pominięte (wcześniejszy przebieg: `fotorealizm:67` zielony dopiero przy
+  ponowieniu — obserwować).
