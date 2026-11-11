@@ -47,3 +47,16 @@ export function ostrzezenieEksportu(
   }
   return czesci.length > 0 ? czesci.join(' ') : null;
 }
+
+/**
+ * Ostrzeżenie przy eksporcie wydatków do CSV (E17-05c): plik niesie sprzedawców i numery dokumentów
+ * (bez historii zmian i bez skanów). Brak wydatków → `null`.
+ */
+export function ostrzezenieEksportuWydatkow(
+  projekt: Partial<Pick<Projekt, 'costs'>>,
+): string | null {
+  const ile = projekt.costs?.expenses.length ?? 0;
+  return ile > 0
+    ? `Plik zawiera ${ile} wydatków (kwoty, sprzedawców, numery dokumentów) — dane finansowe i osobowe. Skanów w pliku nie ma. Przed udostępnieniem pliku pamiętaj o RODO.`
+    : null;
+}

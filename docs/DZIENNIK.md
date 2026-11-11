@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · E17-02a ✅ · E17-02b ✅ · E17-03a ✅ · E17-04a ✅ · E17-05a ✅ · E17-02c ✅ · E17-05b ✅ · E17-03b ✅ · ⬜ reszta wg PLAN-V2                                                     |
+| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · E17-02a ✅ · E17-02b ✅ · E17-03a ✅ · E17-04a ✅ · E17-05a ✅ · E17-02c ✅ · E17-05b ✅ · E17-03b ✅ · E17-04b ✅ · E17-05c ✅ · ⬜ reszta wg PLAN-V2                           |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
@@ -2542,3 +2542,15 @@ Pełny proces z datami i statusami dla wzorca, podgląd 3D per etap i na dzień,
   limit 4, klawiatura, 3 dotknięcia na telefonie. weryfikuj 3433; pełne e2e 857 / 47 pominiętych.
 - JS startowy 488 782 B (zapas 1,2 kB) — przed E17-04b/05c trzeba odzyskać miejsce (kandydaci:
   `ListaObiektow`, `ZnajdzDzialke`).
+
+## 2026-11-11 — E17-04b Porównanie wariantów, E17-05c Przyciski eksportu
+
+- **E17-04b** `SekcjaWariantow.tsx` (leniwie `warianty.json`, `porownajWarianty`, jedno `setCostVariant`,
+  „brak ceny”, „brak opisu — do uzupełnienia”); e2e `warianty-panel` (6 × 2), różnica 4 598 250 gr.
+  `@/projekt/schowek` w leniwym kawałku — naprawiona regresja palety (dwa szybkie kliknięcia = ten sam id).
+- **E17-05c** `EksportKosztorysu.tsx`: osobne przyciski CSV (kosztorys, wydatki, budżet) i PDF, moduły po
+  kliknięciu; RODO tylko przy CSV wydatków. E2e `eksport-kosztorysu` (7 × 2): CSV wydatków i budżetu równe
+  wzorcom bajt w bajt; CSV kosztorysu równy po usunięciu 5 uwag „Brak katalogu mebli…” (wzorzec liczony bez
+  katalogu — **do przeliczenia przez kosztorysanta**); PDF `%PDF-`, > 1 strona. CSV z id etapów (nazwy w PDF).
+- JS startowy 487 369 B. weryfikuj 3519; pełne e2e agenta: wszystkie spec zielone poza niezatwierdzonym
+  jeszcze `akceptacja-etap17` (E17-06 w toku).

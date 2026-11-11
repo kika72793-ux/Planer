@@ -104,3 +104,19 @@ export function noweIdPozycji(zajete: ReadonlySet<string> = new Set()): string {
 /** Grosze → tekst do edycji w polu: „1500,00” (bez separatorów tysięcy i „zł”). */
 export const kwotaDoEdycji = (gr: number): string =>
   `${Math.floor(gr / 100)},${String(gr % 100).padStart(2, '0')}`;
+
+/** Rodzaj pliku eksportu kosztorysu (E17-05c). */
+export type RodzajEksportu = 'kosztorys' | 'wydatki' | 'budzet';
+
+/**
+ * Nazwa pliku CSV: `kosztorys-<projekt>-<RRRR-MM-DD>.csv`; wydatki i budżet z przyrostkiem
+ * (`…-wydatki.csv`, `…-budzet.csv`). `<projekt>` to numer działki (jak w PDF kosztorysu).
+ */
+export function nazwaPlikuCsv(
+  rodzaj: RodzajEksportu,
+  nazwaProjektu: string | null | undefined,
+  data: string,
+): string {
+  const nazwa = (nazwaProjektu ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  return `kosztorys-${nazwa}-${data}${rodzaj === 'kosztorys' ? '' : `-${rodzaj}`}.csv`;
+}

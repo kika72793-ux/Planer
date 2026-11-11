@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { ostrzezenieEksportuWydatkow } from '@/app/eksportRodo';
 import {
   formatujStawke,
+  nazwaPlikuCsv,
   noweIdPozycji,
   parsujIlosc,
   parsujStawke,
@@ -60,5 +62,53 @@ describe('panel kosztorysu — logika (E17-02c)', () => {
   it('id pozycji własnej jest losowe i nie używa zajętych', () => {
     expect(noweIdPozycji()).toMatch(/^pozycja-[a-z0-9]{8}$/);
     expect(noweIdPozycji()).not.toBe(noweIdPozycji());
+  });
+});
+
+describe('eksport kosztorysu — nazwy plików i ostrzeżenie RODO (E17-05c)', () => {
+  it('nazwa pliku CSV: kosztorys-<projekt>-<data>, wydatki i budżet z przyrostkiem', () => {
+    expect(nazwaPlikuCsv('kosztorys', '141201_1.0001.47/69', '2027-09-01')).toBe(
+      'kosztorys-141201_1.0001.47_69-2027-09-01.csv',
+    );
+    expect(nazwaPlikuCsv('wydatki', null, '2027-09-01')).toBe(
+      'kosztorys-projekt-2027-09-01-wydatki.csv',
+    );
+    expect(nazwaPlikuCsv('budzet', undefined, '2027-09-01')).toBe(
+      'kosztorys-projekt-2027-09-01-budzet.csv',
+    );
+  });
+
+  it('ostrzeżenie tylko, gdy są wydatki', () => {
+    const costs = {
+      priceSetId: 'x',
+      region: 'PL' as const,
+      prices: {},
+      vatRates: {},
+      variants: {},
+      budget: {},
+      items: [],
+      expenses: [],
+    };
+    expect(ostrzezenieEksportuWydatkow({})).toBeNull();
+    expect(ostrzezenieEksportuWydatkow({ costs })).toBeNull();
+    const tekst = ostrzezenieEksportuWydatkow({
+      costs: {
+        ...costs,
+        expenses: [
+          {
+            id: 'wydatek-1',
+            date: '2027-01-01',
+            stageId: 'stan-zero',
+            kind: 'expense',
+            amount: 100,
+            includesVat: true,
+            description: 'Beton',
+            photos: [],
+          },
+        ],
+      },
+    });
+    expect(tekst).toContain('RODO');
+    expect(tekst).toContain('1 wydatków');
   });
 });

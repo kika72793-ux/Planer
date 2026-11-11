@@ -22,6 +22,7 @@ import {
   type DaneKosztorysu,
 } from './daneKosztorysu';
 import { dzisiaj } from './dzien';
+import { EksportKosztorysu } from './EksportKosztorysu';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
 import { SekcjaWariantow } from './SekcjaWariantow';
@@ -345,6 +346,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           return <Wydatki kosztorys={k} proces={dane.proces} dzis={dzis} />;
         }}
       </Leniwie>
+      <EksportKosztorysu kosztorys={k} projekt={projekt} proces={dane.proces} dzis={dzis} />
       {k.ostrzezenia.length > 0 && (
         <ul className="mt-3 text-xs text-ostrzezenie" data-testid="ostrzezenia-kosztorysu">
           {k.ostrzezenia.slice(0, 5).map((o) => (
