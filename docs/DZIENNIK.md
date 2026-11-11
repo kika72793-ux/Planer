@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                             |
+| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · E17-02a ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
@@ -2481,3 +2481,13 @@ Pełny proces z datami i statusami dla wzorca, podgląd 3D per etap i na dzień,
   **Budżet:** schemat + operacje +3,2 kB w `index` (ADR-042: ≤ 2,5 kB) — przyjęte przez prowadzącego, bo
   start dalej ≤ 490 kB (test e2e budżetu zielony); dalsze cięcie pogorszyłoby czytelność.
 - weryfikuj 3276 zielone.
+
+## 2026-11-11 — E17-02a Cennik i założenia jako dane
+
+- `dane/ceny/cennik.json` (`ceny-pl` 0.1.0): 29 pozycji (materiał/robocizna/komplet) dla 19 rodzajów elementów,
+  jednostka, etap z `proces.json`, `stawkaVat` = `vat-podstawowa` (stawki obniżonej nie przypisano — to
+  rozstrzygnięcie prawne); **wszystkie `ceny: []`** + `doUzupelnienia`. Cennik fikcyjny
+  `kosztorys-dom.ceny-fikcyjne.json` do testów. `zalozenia.json` (`zweryfikowane: false`, „do ustalenia z
+  projektantem”): ława 600×300, ściana fundamentowa 300×600, ściany garażu/gospodarczego 250 mm — **wartości
+  robocze do zatwierdzenia przez właściciela/projektanta**. `cennik.ts`: schematy, `bledyCennika`,
+  `plakietkaCeny`, wczytywanie przez wstrzyknięte źródło. weryfikuj 3293.

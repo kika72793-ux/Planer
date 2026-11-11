@@ -1,0 +1,11 @@
+{
+  "id": "zalozenia-przedmiaru",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "uwaga": "Typowo — do ustalenia z projektantem. Wartości robocze do przedmiaru wskaźnikowego, nie z projektu konstrukcyjnego.",
+  "lawaSzerokoscMm": 600,
+  "lawaWysokoscMm": 300,
+  "scianaFundamentowaGruboscMm": 300,
+  "scianaFundamentowaWysokoscMm": 600,
+  "gruboscScianBudynkowMm": 250
+}
