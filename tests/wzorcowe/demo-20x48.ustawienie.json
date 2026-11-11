@@ -1,0 +1,50 @@
+{
+  "opis": "Oczekiwane propozycje ustawienia (bez zestawu reguł, odbicie wyłączone, krok 500 mm) liczone niezależnym skryptem tests/wzorcowe/ustawienie-licz.py bez kodu aplikacji (algorytm w jego nagłówku). Ręczny przykład (demo-20x48, układ parterowy 13000 × 10000, kierunek 0): działka 20800 × 48100, dom 13000 szer., luz poziomy 7800; położenia co 500 od x = 0 → x = 4000 daje odstępy 4000 i 3800, x = 3500 daje 3500, więc najlepsze min. 3800 przy x = 4000; wzdłuż y odstępy od boku 0 (y) i od góry są ≥ 3800 od y = 4000, ale istniejący dom (y 12000…22000, x 5400…15400) blokuje pas, więc dom układu staje za nim: y = 22000 (styk krawędzią dozwolony) i to jest pos [4000, 22000] przy najmniejszej odległości 3800.",
+  "dzialka": "demo-20x48",
+  "uklady": {
+    "parterowy-3-sypialnie-dwuspadowy": [
+      {
+        "kat": 9000,
+        "pos": [15500, 22000],
+        "najmniejszaOdlegloscMm": 5300
+      },
+      {
+        "kat": 27000,
+        "pos": [5500, 35000],
+        "najmniejszaOdlegloscMm": 5300
+      },
+      {
+        "kat": 0,
+        "pos": [4000, 22000],
+        "najmniejszaOdlegloscMm": 3800
+      },
+      {
+        "kat": 18000,
+        "pos": [17000, 32000],
+        "najmniejszaOdlegloscMm": 3800
+      }
+    ],
+    "pietrowy-4-sypialnie-garaz": [
+      {
+        "kat": 9000,
+        "pos": [15000, 22000],
+        "najmniejszaOdlegloscMm": 5800
+      },
+      {
+        "kat": 27000,
+        "pos": [6000, 34000],
+        "najmniejszaOdlegloscMm": 5800
+      },
+      {
+        "kat": 0,
+        "pos": [4500, 22000],
+        "najmniejszaOdlegloscMm": 4300
+      },
+      {
+        "kat": 18000,
+        "pos": [16500, 31000],
+        "najmniejszaOdlegloscMm": 4300
+      }
+    ]
+  }
+}
