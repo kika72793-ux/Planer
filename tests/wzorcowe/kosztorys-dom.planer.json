@@ -437,10 +437,11 @@
         "status": "skipped"
       },
       "warunki-przylaczenia": {
-        "status": "doing",
+        "status": "done",
         "planStart": "2027-06-18",
         "planEnd": "2027-08-17",
-        "start": "2027-06-21"
+        "start": "2027-06-21",
+        "end": "2027-08-10"
       },
       "wybor-projektanta": {
         "status": "doing",
@@ -936,7 +937,7 @@
       }
     ]
   },
-  "checklist": ["wypis-mpzp-wz", "mapa-do-celow-projektowych"],
+  "checklist": ["wypis-mpzp-wz", "mapa-do-celow-projektowych", "warunki-przylaczenia"],
   "costs": {
     "priceSetId": "ceny-fikcyjne",
     "region": "14",
@@ -966,7 +967,10 @@
     "variants": {
       "g-sciany": "w-robocizna"
     },
-    "budget": {},
+    "budget": {
+      "dzialka-formalnosci": 500000,
+      "stan-zero": 3300000
+    },
     "items": [
       {
         "id": "wlasna-1",
@@ -988,6 +992,140 @@
         "includesVat": true
       }
     ],
-    "expenses": []
+    "expenses": [
+      {
+        "id": "e-01",
+        "date": "2027-03-20",
+        "stageId": "dzialka-formalnosci",
+        "kind": "expense",
+        "amount": 120000,
+        "includesVat": true,
+        "description": "Wydatek testowy e-01",
+        "photos": [],
+        "stepId": "ocena-dzialki"
+      },
+      {
+        "id": "e-02",
+        "date": "2027-04-10",
+        "stageId": "dzialka-formalnosci",
+        "kind": "expense",
+        "amount": 80000,
+        "includesVat": false,
+        "description": "Wydatek testowy e-02",
+        "photos": [],
+        "vatKey": "vat-podstawowa",
+        "stepId": "ksiega-wieczysta"
+      },
+      {
+        "id": "e-03",
+        "date": "2027-05-01",
+        "stageId": "dzialka-formalnosci",
+        "kind": "refund",
+        "amount": 10000,
+        "includesVat": true,
+        "description": "Wydatek testowy e-03",
+        "photos": []
+      },
+      {
+        "id": "e-04",
+        "date": "2027-01-15",
+        "stageId": "dzialka-formalnosci",
+        "kind": "expense",
+        "amount": 5000,
+        "includesVat": true,
+        "description": "Wydatek testowy e-04",
+        "photos": []
+      },
+      {
+        "id": "e-05",
+        "date": "2035-09-01",
+        "stageId": "stan-zero",
+        "kind": "expense",
+        "amount": 3000000,
+        "includesVat": true,
+        "description": "Wydatek testowy e-05",
+        "photos": [],
+        "itemId": "fundament-komplet"
+      },
+      {
+        "id": "e-06",
+        "date": "2035-09-02",
+        "stageId": "stan-zero",
+        "kind": "expense",
+        "amount": 123457,
+        "includesVat": false,
+        "description": "Wydatek testowy e-06",
+        "photos": [],
+        "itemId": "wlasna-2"
+      },
+      {
+        "id": "e-07",
+        "date": "2035-09-03",
+        "stageId": "stan-zero",
+        "kind": "expense",
+        "amount": 250000,
+        "includesVat": false,
+        "description": "Wydatek testowy e-07",
+        "photos": [],
+        "vatKey": "vat-obnizona-budownictwo",
+        "itemId": "nie-ma-takiej"
+      },
+      {
+        "id": "e-08",
+        "date": "2035-10-01",
+        "stageId": "dach",
+        "kind": "expense",
+        "amount": 4500000,
+        "includesVat": true,
+        "description": "Wydatek testowy e-08",
+        "photos": [],
+        "itemId": "dach-material"
+      },
+      {
+        "id": "e-09",
+        "date": "2035-10-02",
+        "stageId": "dach",
+        "kind": "refund",
+        "amount": 100001,
+        "includesVat": false,
+        "description": "Wydatek testowy e-09",
+        "photos": [],
+        "vatKey": "vat-podstawowa",
+        "itemId": "dach-material"
+      },
+      {
+        "id": "e-10",
+        "date": "2035-11-01",
+        "stageId": "etap-nieznany",
+        "kind": "expense",
+        "amount": 777,
+        "includesVat": true,
+        "description": "Wydatek testowy e-10",
+        "photos": [],
+        "itemId": "wlasna-1"
+      },
+      {
+        "id": "e-11",
+        "date": "2035-08-01",
+        "stageId": "przylacza",
+        "kind": "expense",
+        "amount": 999999,
+        "includesVat": true,
+        "description": "Wydatek testowy e-11",
+        "photos": [],
+        "stepId": "wykopy"
+      },
+      {
+        "id": "e-12",
+        "date": "2035-12-10",
+        "stageId": "wykonczenie",
+        "kind": "expense",
+        "amount": 333,
+        "includesVat": true,
+        "description": "Wydatek testowy e-12",
+        "photos": [],
+        "stepId": "nie-ma-kroku"
+      }
+    ]
   }
 }
