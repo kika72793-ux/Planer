@@ -59,6 +59,14 @@ export default defineConfig({
           branches: 90,
           statements: 95,
         },
+        // Gotowe układy domów (etap 14, ADR-043).
+        'src/gotowce/**/*.ts': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
         // Kosztorys i budżet (etap 17, ADR-042).
         'src/koszty/**': {
           perFile: true,

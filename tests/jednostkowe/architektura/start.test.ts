@@ -75,6 +75,12 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
     ).toEqual([]);
   });
 
+  it('nie sięga do gotowych układów (src/gotowce, dane/gotowce) — ADR-043', () => {
+    expect(
+      start.filter((p) => /^src\/gotowce\//.test(p) || /^dane\/(gotowce|scenariusze)\//.test(p)),
+    ).toEqual([]);
+  });
+
   it('skaner wykrywa zakazany import (próbka)', () => {
     // Plik leniwy ma statyczny import danych — gdyby trafił do startu, test wyżej by to wykrył.
     const panel = join(SRC, 'app/PanelPlanuBudowy.tsx');

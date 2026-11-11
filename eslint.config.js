@@ -25,6 +25,8 @@ const WARSTWY = {
   budowa: ['wspolne', 'geometria', 'projekt', 'reguly'],
   // Przedmiar, kosztorys, budżet i wydatki (etap 17, ADR-042) — warstwa czysta.
   koszty: ['wspolne', 'geometria', 'projekt', 'reguly', 'wnetrza', 'budowa'],
+  // Gotowe układy domów: katalog, dopasowanie do działki, kreator (etap 14, ADR-043) — warstwa czysta.
+  gotowce: ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly', 'wnetrza'],
   widok2d: [
     'wspolne',
     'geometria',
@@ -34,9 +36,11 @@ const WARSTWY = {
     'wnetrza',
     'budowa',
     'koszty',
+    'gotowce',
     'ui',
   ],
-  scena3d: [
+  scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'ui'],
+  ui: [
     'wspolne',
     'geometria',
     'projekt',
@@ -45,9 +49,8 @@ const WARSTWY = {
     'wnetrza',
     'budowa',
     'koszty',
-    'ui',
+    'gotowce',
   ],
-  ui: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'koszty'],
   app: null, // warstwa najwyższa — może importować wszystko
 };
 
@@ -60,6 +63,7 @@ const CZYSTE = [
   'wnetrza',
   'budowa',
   'koszty',
+  'gotowce',
 ];
 
 const WSZYSTKIE = Object.keys(WARSTWY);
