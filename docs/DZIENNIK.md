@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                                                       |
+| 17 Kosztorys i budżet          | 🔵 E17-01a ✅ · E17-01c ✅ · E17-00 ✅ · E17-01d ✅ · E17-01b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                                             |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
@@ -2466,3 +2466,18 @@ Pełny proces z datami i statusami dla wzorca, podgląd 3D per etap i na dzień,
 - **E17-00** cały `Widok3D` leniwy; JS startowy 487 212 → 484 390 B; test statycznego grafu importów
   (`start.test.ts`: brak `koszty`, `dane/ceny`, katalogu mebli, procesu budowy w starcie).
 - weryfikuj 3228 zielone; pełne e2e 824 / 46 pominiętych.
+
+## 2026-11-11 — E17-01d Stawki VAT jako dane, E17-01b Operacje kosztorysu
+
+- **E17-01d** jednostka progu `punkty-bazowe` (0…10 000), rodzaj reguły `stawka-vat`, rozszerzone wpisy
+  `doUzupelnienia` (akt, miejsce, progi do wpisania, daty — mogą być `null`), `informacjaOStawce` — reguła
+  niezweryfikowana → „brak danych — wpisz stawkę” (kosztorys nie użyje stawki z pamięci). `reguly/VAT.json`:
+  `vat-podstawowa`, `vat-obnizona-budownictwo` bez liczb (test danych: brak cyfr, %, „art.”, „§”).
+  **Otwarte:** VAT.json czeka na tekst jednolity ustawy o VAT (`straznik-przepisow`/właściciel).
+- **E17-01b** dziesięć operacji kosztorysu (tabela `KOSZTORYS_OPERACJI`), `brak-kosztorysu`,
+  `brak-w-kosztorysie`, kaskada `removeCostItem` → `itemId` w wydatkach, test właściwości (200 ciągów).
+  **Odstępstwa (do recenzji etapu):** limity rekordów sprawdza walidacja wyniku (`niepoprawny-wynik`,
+  projekt bez zmian) zamiast osobnego warunku przed zmianą; jeden kod dla nieznanej pozycji/wydatku.
+  **Budżet:** schemat + operacje +3,2 kB w `index` (ADR-042: ≤ 2,5 kB) — przyjęte przez prowadzącego, bo
+  start dalej ≤ 490 kB (test e2e budżetu zielony); dalsze cięcie pogorszyłoby czytelność.
+- weryfikuj 3276 zielone.

@@ -1145,6 +1145,7 @@ export const REGIONY_KOSZTORYSU = [
 ] as const;
 
 const kwotaGr = z.int().min(0).max(MAKS_KWOTY_GR);
+const stawkaBp = z.int().min(0).max(MAKS_STAWKI_BP);
 const zVat = z.boolean();
 const idOpc = IdSchemat.optional();
 const tekstOpc = (maks: number) => z.string().max(maks).optional();
@@ -1222,13 +1223,17 @@ export const KosztorysSchemat = z.strictObject({
   priceSetId: IdSchemat,
   region: z.enum(REGIONY_KOSZTORYSU),
   prices: rekord(CenaUzytkownikaSchemat, MAKS_CEN_UZYTKOWNIKA),
-  vatRates: rekord(z.int().min(0).max(MAKS_STAWKI_BP), MAKS_STAWEK_VAT),
+  vatRates: rekord(stawkaBp, MAKS_STAWEK_VAT),
   variants: rekord(IdSchemat, MAKS_WARIANTOW),
   budget: rekord(kwotaGr, MAKS_BUDZETOW_ETAPOW),
   foundation: ZalozeniaFundamentuSchemat.optional(),
   items: z.array(PozycjaWlasnaSchemat).max(MAKS_POZYCJI_WLASNYCH),
   expenses: z.array(WydatekSchemat).max(MAKS_WYDATKOW),
 });
+
+/** Operacja: `type` i pola (od E17-01b; krócej w kodzie startowym). */
+const operacja = <T extends string, S extends z.ZodRawShape>(type: T, pola: S) =>
+  z.strictObject({ type: z.literal(type), ...pola });
 
 /** Operacje zmieniające projekt — jedyna droga zmiany danych (ADR-005). */
 /** Operacje pojedyncze (wszystko poza `batch`). */
@@ -1316,6 +1321,31 @@ const OPERACJE_POJEDYNCZE = [
   z.strictObject({ type: z.literal('setJournalEntry'), entry: WpisNotatnikaSchemat }),
   /** Usuwa wpis notatnika (zdjęć z magazynu nie usuwa — cofnij musi je odzyskać). */
   z.strictObject({ type: z.literal('removeJournalEntry'), entryId: IdSchemat }),
+  /**
+   * Kosztorys (ADR-042, od schematu 16): tworzy `costs` z pustymi rekordami i listami albo
+   * zmienia cennik i region (reszta zostaje); null usuwa cały kosztorys (skany zostają).
+   */
+  operacja('setCostPlan', {
+    plan: KosztorysSchemat.pick({ priceSetId: true, region: true }).nullable(),
+  }),
+  /** Cena użytkownika pozycji cennika; null — wróć do cennika. */
+  operacja('setPriceOverride', { itemId: IdSchemat, price: CenaUzytkownikaSchemat.nullable() }),
+  /** Stawka VAT (pkt bazowe) wpisana przez użytkownika; null — stawka z reguł albo brak. */
+  operacja('setVatRate', { key: IdSchemat, rate: stawkaBp.nullable() }),
+  /** Wybrany wariant grupy; null — wariant domyślny z danych. */
+  operacja('setCostVariant', { groupId: IdSchemat, variantId: IdSchemat.nullable() }),
+  /** Plan etapu podany ręcznie (gr); null — plan z kosztorysu. */
+  operacja('setStageBudget', { stageId: IdSchemat, amount: kwotaGr.nullable() }),
+  /** Założenia fundamentu; null — założenia z danych. */
+  operacja('setFoundationAssumptions', { foundation: ZalozeniaFundamentuSchemat.nullable() }),
+  /** Pozycja własna: dodaje albo zastępuje po `id` (w miejscu listy). */
+  operacja('setCostItem', { item: PozycjaWlasnaSchemat }),
+  /** Usuwa pozycję własną; wydatki, które ją wskazywały, tracą `itemId`. */
+  operacja('removeCostItem', { itemId: IdSchemat }),
+  /** Wydatek: dodaje albo zastępuje po `id` (w miejscu listy). */
+  operacja('setExpense', { expense: WydatekSchemat }),
+  /** Usuwa wydatek (skanów z magazynu nie usuwa — cofnij musi je odzyskać). */
+  operacja('removeExpense', { expenseId: IdSchemat }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
   /**

@@ -45,6 +45,8 @@ export type KodBleduOperacji =
   | 'brak-planu-budowy'
   | 'brak-wykonawcy'
   | 'brak-wpisu'
+  | 'brak-kosztorysu'
+  | 'brak-w-kosztorysie'
   | 'brak-wierzcholka'
   | 'niepoprawny-wynik';
 
@@ -63,6 +65,7 @@ export interface Zmiana {
 
 /** Sprawdza, czy operacja ma do czego się odnieść — przed zmianą, z czytelnym komunikatem. */
 function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOperacji | null {
+  if (jestKosztorysu(op)) return sprawdzKosztorys(projekt, op);
   const obiekt = (id: string) => projekt.objects.find((o) => o.id === id);
   switch (op.type) {
     case 'addObject':
@@ -399,6 +402,90 @@ function sprawdzBudowe(projekt: Projekt, op: OperacjaBudowy): BladOperacji | nul
   }
 }
 
+/**
+ * Operacje kosztorysu (ADR-042) według tabeli zamiast osobnych przypadków (mniej kodu
+ * startowego): [pole `costs` (null — sam kosztorys), a, b].
+ * - rekord (`prices`, `vatRates`, `variants`, `budget`; null — `foundation`): a — pole klucza
+ *   operacji (dla null — stały klucz), b — pole wartości; wartość null usuwa klucz;
+ * - lista (`items`, `expenses`): a — pole elementu (dodaje albo zastępuje po `id`), a gdy jest
+ *   b — pole id elementu do usunięcia, b to nazwa elementu w komunikacie.
+ * Limity rekordów i list sprawdza pełna walidacja wyniku (`ProjektSchemat`) — przy przekroczeniu
+ * operacja jest odrzucona, a projekt zostaje bez zmian.
+ */
+const KOSZTORYS_OPERACJI = {
+  setPriceOverride: ['prices', 'itemId', 'price'],
+  setVatRate: ['vatRates', 'key', 'rate'],
+  setCostVariant: ['variants', 'groupId', 'variantId'],
+  setStageBudget: ['budget', 'stageId', 'amount'],
+  setFoundationAssumptions: [null, 'foundation', 'foundation'],
+  setCostItem: ['items', 'item'],
+  setExpense: ['expenses', 'expense'],
+  removeCostItem: ['items', 'itemId', 'pozycji'],
+  removeExpense: ['expenses', 'expenseId', 'wydatku'],
+} as const;
+
+type OperacjaKosztorysu = Extract<
+  OperacjaPojedyncza,
+  { type: keyof typeof KOSZTORYS_OPERACJI | 'setCostPlan' }
+>;
+/** Pola operacji i kosztorysu po nazwie z tabeli — kształt zapewnia schemat. */
+type Pola = Record<string, unknown>;
+type Lista = { id: string }[];
+
+const jestKosztorysu = (op: OperacjaPojedyncza): op is OperacjaKosztorysu =>
+  op.type in KOSZTORYS_OPERACJI || op.type === 'setCostPlan';
+
+/**
+ * Odniesienia operacji kosztorysu (ADR-042): kosztorys istnieje (poza `setCostPlan`), usuwana
+ * pozycja własna i wydatek istnieją — przed zmianą, z czytelnym komunikatem.
+ */
+function sprawdzKosztorys(projekt: Projekt, op: OperacjaKosztorysu): BladOperacji | null {
+  const k = projekt.costs as unknown as Pola | undefined;
+  if (op.type === 'setCostPlan') return null;
+  if (!k) return { kod: 'brak-kosztorysu', komunikaty: ['Najpierw utwórz kosztorys'] };
+  const [pole, a, b] = KOSZTORYS_OPERACJI[op.type];
+  const lista = pole && k[pole];
+  const id = (op as unknown as Pola)[a];
+  return Array.isArray(lista) && b && !lista.some((e: Lista[number]) => e.id === id)
+    ? { kod: 'brak-w-kosztorysie', komunikaty: [`Nie ma ${b} „${String(id)}”`] }
+    : null;
+}
+
+/** Zmiana kosztorysu na szkicu — odniesienia sprawdził już `sprawdzKosztorys`. */
+function wykonajKosztorys(draft: Draft<Projekt>, op: OperacjaKosztorysu): void {
+  if (op.type === 'setCostPlan') {
+    if (op.plan === null) delete draft.costs;
+    else {
+      draft.costs ??= {
+        ...op.plan,
+        prices: {},
+        vatRates: {},
+        variants: {},
+        budget: {},
+        items: [],
+        expenses: [],
+      };
+      Object.assign(draft.costs, op.plan);
+    }
+    return;
+  }
+  const k = draft.costs;
+  if (!k) throw new Error('Brak kosztorysu');
+  const [pole, a, b] = KOSZTORYS_OPERACJI[op.type];
+  const o = op as unknown as Pola;
+  const kp = k as unknown as Pola;
+  const cel = (pole ? kp[pole] : kp) as Pola;
+  if (!Array.isArray(cel)) {
+    const klucz = (pole ? o[a] : a) as string;
+    if (o[b as string] === null) Reflect.deleteProperty(cel, klucz);
+    else cel[klucz] = o[b as string];
+  } else if (b) {
+    kp[pole as string] = cel.filter((e: Lista[number]) => e.id !== o[a]);
+    // Kaskada: wydatki tracą wskazanie usuniętej pozycji (ADR-042).
+    for (const e of k.expenses) if (e.itemId === o[a]) delete e.itemId;
+  } else ustawPoId(cel as Lista, o[a] as Lista[number]);
+}
+
 /** Plan budowy szkicu — według sprawdzBudowe istnieje; inaczej błąd programisty. */
 function budowa(draft: Draft<Projekt>): Draft<NonNullable<Projekt['construction']>> {
   if (!draft.construction) throw new Error('Brak planu budowy');
@@ -485,6 +572,10 @@ function usunProcedure(draft: Draft<Projekt>, id: string): void {
 }
 
 function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
+  if (jestKosztorysu(op)) {
+    wykonajKosztorys(draft, op);
+    return;
+  }
   switch (op.type) {
     case 'move':
       znajdzZ(draft, op.id, maPolozenie).pos = op.to;
