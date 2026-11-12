@@ -89,6 +89,7 @@ import type { OcenaProjektu } from '@/reguly/ocena';
 import { macierzObrazu, type Podklad } from '@/ui/podklad';
 import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
 import type { WlasciwosciWarstwyGotowca } from './WarstwaGotowca';
+import type { WlasciwosciGeoportalu } from './WarstwaGeoportalu';
 
 /** Typ MIME elementu palety przeciąganego na rzut (zgodny z src/app/Paleta.tsx). */
 export const TYP_PRZECIAGANIA = 'application/x-planer-typ';
@@ -138,6 +139,11 @@ export interface WlasciwosciRzutu {
     WlasciwosciWarstwyGotowca,
     'granica' | 'kondygnacja' | 'kamera' | 'rozmiar'
   > | null;
+  /**
+   * Zdjęcie, warstwice i atrybucja z geoportalu (E11-02b, ADR-045): tylko odczyt, warstwa
+   * doczytuje się leniwie. Null / bez mozaiki i warstwic — nic nie jest ładowane.
+   */
+  geoportal?: WlasciwosciGeoportalu | null;
   /** Aktywna kondygnacja (id; stan widoku, E13-01c) — null: bez filtrowania. */
   kondygnacja?: string | null;
   zaznaczony?: string | null;
@@ -223,6 +229,7 @@ function zmierz(
 const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
 const WarstwaMebli = lazy(() => import('./WarstwaMebli'));
 const WarstwaGotowca = lazy(() => import('./WarstwaGotowca'));
+const WarstwaGeoportalu = lazy(() => import('./WarstwaGeoportalu'));
 const BRAK_MEBLI: readonly MebelWidoku[] = [];
 const BRAK_SCHODOW: readonly SchodyWidoku[] = [];
 const BRAK_POKOI: readonly PokojWidoku[] = [];
@@ -1110,6 +1117,7 @@ export function Rzut({
   schody = null,
   meble = null,
   gotowiec = null,
+  geoportal = null,
   zaznaczony = null,
   zaznaczoneDodatkowo = [],
   naZaznacz,
@@ -1210,6 +1218,8 @@ export function Rzut({
         : BRAK_MEBLI,
     [modulMebli, projektMebli, maMebleProjekt, kondygnacja, daneMebli, podgladMebla],
   );
+  const widocznyGeoportal =
+    !!geoportal && (!!geoportal.mozaika || !!geoportal.warstwice?.linie.length);
   const podkladNizej = useMemo(
     () => podkladKondygnacji(wszystkieObiekty, kondygnacja),
     [wszystkieObiekty, kondygnacja],
@@ -1766,9 +1776,14 @@ export function Rzut({
           aria-label="Rzut działki"
         >
           <Siatka kamera={kamera} rozmiar={rozmiar} />
+          {widocznyGeoportal && geoportal && (
+            <Suspense fallback={null}>
+              <WarstwaGeoportalu czesc="zdjecie" {...geoportal} kamera={kamera} rozmiar={rozmiar} />
+            </Suspense>
+          )}
           <path
             d={sciezka(granica, kamera, rozmiar)}
-            className="fill-rzut-dzialka/70 stroke-rzut-granica"
+            className={`${geoportal?.mozaika ? 'fill-rzut-dzialka/15' : 'fill-rzut-dzialka/70'} stroke-rzut-granica`}
             strokeWidth={2}
             strokeLinejoin="round"
             data-testid="dzialka"
@@ -1785,6 +1800,16 @@ export function Rzut({
               data-testid="podklad-rzutu"
               data-skala={podklad.skala}
             />
+          )}
+          {widocznyGeoportal && geoportal && (
+            <Suspense fallback={null}>
+              <WarstwaGeoportalu
+                czesc="warstwice"
+                {...geoportal}
+                kamera={kamera}
+                rozmiar={rozmiar}
+              />
+            </Suspense>
           )}
           {kalibracja && (
             <g data-testid="kalibracja" pointerEvents="none">
@@ -1941,6 +1966,16 @@ export function Rzut({
             y={NAKLADKI.polnoc.odsuniecie}
           />
           <Podzialka skala={kamera.skala} wysokosc={rozmiar.wysokosc} />
+          {widocznyGeoportal && geoportal && (
+            <Suspense fallback={null}>
+              <WarstwaGeoportalu
+                czesc="atrybucja"
+                {...geoportal}
+                kamera={kamera}
+                rozmiar={rozmiar}
+              />
+            </Suspense>
+          )}
         </svg>
       )}
       {/* Położenie i rozmiar zgodne z NAKLADKI.przyciski (kolizje etykiet). */}
