@@ -24,6 +24,7 @@ describe('granice warstw', () => {
     'koszty',
     'gotowce',
     'wiedza',
+    'gis',
   ])('warstwa czysta %s nie może importować Reacta ani Three.js', async (warstwa) => {
     const kod = `import { useState } from 'react';\nimport * as T from 'three';\nexport const x = [useState, T];\n`;
     expect(await bledyImportu(`src/${warstwa}/plik.ts`, kod)).toHaveLength(2);
@@ -42,6 +43,18 @@ describe('granice warstw', () => {
   it('koszty mogą importować budowę i wnętrza (ADR-042)', async () => {
     const kod = `import { a } from '@/budowa/x';\nimport { b } from '@/wnetrza/y';\nexport const x = [a, b];\n`;
     expect(await bledyImportu('src/koszty/plik.ts', kod)).toHaveLength(0);
+  });
+
+  it('gis nie może importować reguł, wnętrz, budowy, zapisu ani interfejsu (ADR-045)', async () => {
+    const kod = `import { a } from '@/reguly/x';\nimport { b } from '@/wnetrza/y';\nimport { c } from '@/budowa/z';\nimport { d } from '@/zapis/w';\nimport { e } from '@/ui/v';\nexport const x = [a, b, c, d, e];\n`;
+    expect(await bledyImportu('src/gis/plik.ts', kod)).toHaveLength(5);
+  });
+
+  it('ui nie importuje gis — tylko widok2d, scena3d i app (ADR-045)', async () => {
+    const kod = `import { a } from '@/gis/x';\nexport const x = a;\n`;
+    expect(await bledyImportu('src/ui/plik.ts', kod)).toHaveLength(1);
+    expect(await bledyImportu('src/widok2d/plik.ts', kod)).toHaveLength(0);
+    expect(await bledyImportu('src/scena3d/plik.ts', kod)).toHaveLength(0);
   });
 
   it('wiedza nie może importować sceny, rzutu, interfejsu, kosztów, gotowców ani zapisu (ADR-044)', async () => {

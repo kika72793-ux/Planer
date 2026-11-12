@@ -25,6 +25,7 @@ export default defineConfig({
       thresholds: {
         // Proxy ULDK (E4-01, ADR-027).
         'api/_uldk/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        'api/_gis/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         // Analityka i zgłoszenia (E5-05, ADR-037).
         'api/_analityka/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/wspolne/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
@@ -60,6 +61,14 @@ export default defineConfig({
           statements: 95,
         },
         // Gotowe układy domów (etap 14, ADR-043).
+        // Geoportal (etap 11, ADR-045).
+        'src/gis/**/*.ts': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
         // Poradniki i słownik (etap 19, ADR-044).
         'src/wiedza/**/*.ts': {
           perFile: true,

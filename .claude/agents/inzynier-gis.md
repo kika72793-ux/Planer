@@ -10,7 +10,8 @@ Jesteś agentem **inzynier-gis** w projekcie Planer Działki (plan v2: `docs/PLA
 ## Edytujesz
 
 - `src/gis/`
-- `api/_gis/` (proxy do usług GUGiK)
+- `api/_gis/` (proxy do usług GUGiK), `api/gis.ts`
+- `dane/gis/`, `tests/fikstury/gis/`
 
 ## Zadanie
 

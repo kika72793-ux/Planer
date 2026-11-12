@@ -2797,3 +2797,16 @@ start w celu, weryfikuj + e2e zielone, recenzja etapu z próbką ~45 tez i wszys
 **Do decyzji/weryfikacji właściciela:** recenzja treści przez specjalistę (status `gotowy`), źródła dla
 `stan-surowy-zamkniety` i plusów/minusów wariantów (E19-01g), 21 haseł bez definicji, nowe rozporządzenie o
 projekcie budowlanym (dokładność 0,01 m na PZT — do przekazania architektowi przy eksporcie rysunków).
+
+## 2026-11-12 — Etap 11: rozpisanie (ADR-045), warstwa `gis`, dostęp do usług GUGiK
+
+- Architekt: E11-00a…E11-09 w PLAN-V2, ADR-045 (wszystkie usługi przez `api/gis`, 2180 ↔ lokalny jednym
+  przesunięciem i jednym zaokrągleniem, schemat bez zmian — zdjęcie/teren/plan w IndexedDB `planer-gis`,
+  atrybucja GUGiK w 2D/3D/PDF/glTF, zero bajtów w starcie, wymóg 0,01 m na PZT nie dotyczy naszego eksportu
+  — zastrzeżenie w PDF, E11-07 sprawdzi tekst aktu). Decyzje tymczasowe: `GEOPORTAL_WLACZONY` wyłączony w
+  produkcji do zielonego E11-08 i hostingu z `api/` (obecny Netlify nie uruchamia `api/`).
+- Prowadzący: warstwa `gis` (ESLint czysta; importują `widok2d`, `scena3d`, `app`), progi `src/gis/**` i
+  `api/_gis/**`, testy warstw i startu, katalogi z README („PRZYKŁADOWE”), lista katalogów `inzynier-gis`.
+- Sieć: do środowiska „Planer” dodane uldk.gugik.gov.pl, mapy.geoportal.gov.pl, services.gugik.gov.pl,
+  integracja.gugik.gov.pl — po zmianie: ULDK 200, services 200, integracja 200, mapy 302.
+- weryfikuj 4357.

@@ -29,6 +29,8 @@ const WARSTWY = {
   gotowce: ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly', 'wnetrza'],
   // Poradniki i słownik pojęć (etap 19, ADR-044) — warstwa czysta, importowana tylko przez `app`.
   wiedza: ['wspolne', 'geometria', 'projekt', 'reguly', 'budowa'],
+  // Geoportal: układ 2180, kafle, NMT, warstwice, plan miejscowy (etap 11, ADR-045) — warstwa czysta.
+  gis: ['wspolne', 'geometria', 'projekt'],
   widok2d: [
     'wspolne',
     'geometria',
@@ -39,9 +41,10 @@ const WARSTWY = {
     'budowa',
     'koszty',
     'gotowce',
+    'gis',
     'ui',
   ],
-  scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'ui'],
+  scena3d: ['wspolne', 'geometria', 'projekt', 'reguly', 'zapis', 'wnetrza', 'budowa', 'gis', 'ui'],
   ui: [
     'wspolne',
     'geometria',
@@ -67,6 +70,7 @@ const CZYSTE = [
   'koszty',
   'gotowce',
   'wiedza',
+  'gis',
 ];
 
 const WSZYSTKIE = Object.keys(WARSTWY);

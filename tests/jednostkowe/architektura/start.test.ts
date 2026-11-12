@@ -96,6 +96,20 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
     ).toEqual([]);
   });
 
+  it('nie sięga do geoportalu (src/gis, dane/gis, panele i warstwy geoportalu, pomiar) — ADR-045', () => {
+    expect(
+      start.filter(
+        (p) =>
+          /^src\/gis\//.test(p) ||
+          /^dane\/gis\//.test(p) ||
+          /^src\/app\/[^/]*Geoportal[^/]*\.tsx$/.test(p) ||
+          /^src\/app\/magazynGis\.ts$/.test(p) ||
+          /^src\/widok2d\/WarstwaGeoportalu\.tsx$/.test(p) ||
+          /^src\/widok2d\/pomiar[^/]*\.ts$/.test(p),
+      ),
+    ).toEqual([]);
+  });
+
   it('skaner wykrywa zakazany import (próbka)', () => {
     // Plik leniwy ma statyczny import danych — gdyby trafił do startu, test wyżej by to wykrył.
     const panel = join(SRC, 'app/PanelPlanuBudowy.tsx');
