@@ -8,6 +8,7 @@ import type { Operacja, Projekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
+import { OdnosnikPoradnika, Pojecie } from './PojecieLeniwe';
 import {
   ETYKIETA_SZACUNKU,
   etapyKrokow,
@@ -26,6 +27,7 @@ import { wczytajProcesBudowy } from './daneBudowy';
 import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
+import { poradnikiWlaczone } from './poradnikiFlaga';
 
 /** Cele dotyku ≥ 44 px na telefonie (E16-05). */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -80,15 +82,40 @@ const DOKUMENTY_KIEDY: Readonly<Record<string, string>> = {
  * Każda zmiana to jedna operacja (złożone — jeden `batch`, jedno „Cofnij”).
  */
 export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => void }) {
+  // E19-01f: wejście „Poradniki” i okno żyją w tym leniwym panelu (zero bajtów w JS startowym).
+  // `undefined` — okno zamknięte; `null` — lista; slug — od razu ten poradnik.
+  const [poradniki, ustawPoradniki] = useState<string | null>();
+  const poradnikiOn = poradnikiWlaczone();
   const { wynik: proces, ponow } = useProces();
   const idNaglowka = useId();
   // Jeden dzień dla całego panelu (plan, notatnik) — liczony raz na render.
   const dzis = dzisiaj();
   return (
     <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="plan-budowy">
-      <h2 id={idNaglowka} className="mb-2 font-semibold">
-        Plan budowy
-      </h2>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 id={idNaglowka} className="font-semibold">
+          Plan budowy
+        </h2>
+        {poradnikiOn && (
+          <Przycisk
+            rozmiar="s"
+            data-wejscie-poradnikow=""
+            className={DOTYK}
+            aria-haspopup="dialog"
+            onClick={() => ustawPoradniki(null)}
+          >
+            Poradniki
+          </Przycisk>
+        )}
+      </div>
+      {poradniki !== undefined && (
+        <Leniwie opis="poradniki">
+          {(proba) => {
+            const Okno = oknoPoradnikow(proba);
+            return <Okno poczatkowy={poradniki} naZamknij={() => ustawPoradniki(undefined)} />;
+          }}
+        </Leniwie>
+      )}
       {proces === null && <p className="text-sm text-tekst-slaby">Ładowanie: proces budowy…</p>}
       {proces && !proces.ok && (
         <div role="alert" className="text-sm text-blad">
@@ -198,6 +225,20 @@ function TrescPlanu({
         Czasy w planie to {ETYKIETA_SZACUNKU}: {proces.zrodloCzasu.opis}
         {proces.zrodloCzasu.zweryfikowane ? '' : ' Nie zweryfikowano ze źródłem.'}
       </p>
+      <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
+        Pojęcia:
+        <Pojecie id="stan-zero">stan zero</Pojecie>,
+        <Pojecie id="lawa-fundamentowa">ława fundamentowa</Pojecie>,
+        <Pojecie id="plyta-fundamentowa">płyta fundamentowa</Pojecie>,
+        <Pojecie id="strop">strop</Pojecie>,<Pojecie id="wieniec">wieniec</Pojecie>,
+        <Pojecie id="wiezba-dachowa">więźba dachowa</Pojecie>,<Pojecie id="sso">SSO</Pojecie>,
+        <Pojecie id="ssz">SSZ</Pojecie>,<Pojecie id="stan-deweloperski">stan deweloperski</Pojecie>,
+        <Pojecie id="przylacze">przyłącze</Pojecie>,
+        <Pojecie id="odbior-budynku">odbiór budynku</Pojecie>,
+        <Pojecie id="dziennik-budowy">dziennik budowy</Pojecie>,
+        <Pojecie id="kierownik-budowy">kierownik budowy</Pojecie>,
+        <Pojecie id="inspektor-nadzoru">inspektor nadzoru</Pojecie>
+      </p>
       <Planowanie
         proces={proces}
         projekt={projekt}
@@ -277,6 +318,7 @@ function TrescPlanu({
                     {otwarty && (
                       <div id={idTresci} className="border-t border-obramowanie p-2">
                         <p className="mb-1 text-xs text-tekst-slaby">{e.opis}</p>
+                        <OdnosnikPoradnika proces={proces} etapId={e.id} nazwa={e.nazwa} />
                         <ul className="flex flex-col gap-1">
                           {e.kroki.map((k) => {
                             const s = h.kroki.find((x) => x.id === k.id);
@@ -313,6 +355,12 @@ function TrescPlanu({
   );
 }
 
+/** Okno „Poradniki i słownik” (E19-01f) — wiedza i dane poradników doczytują się po kliknięciu. */
+const oknoPoradnikow = fabryka(
+  'PoradnikiOkno',
+  () => import('./PoradnikiOkno'),
+  (m) => m.PoradnikiOkno,
+);
 /** „Utwórz plan” i „Zaplanuj od daty” — plan z dat wyliczonych przejściem w przód (jeden `batch`). */
 function Planowanie({
   proces,
@@ -513,6 +561,7 @@ function KrokBudowyWiersz({
       {otwarty && (
         <div id={idTresci} className="flex flex-col gap-2 border-t border-obramowanie p-2 text-sm">
           <p className="text-xs text-tekst-slaby">{krok.opis}</p>
+          <OdnosnikPoradnika proces={proces} krokId={krok.id} nazwa={krok.nazwa} />
           <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs">
             <dt className="text-tekst-slaby">Czas typowy</dt>
             <dd>

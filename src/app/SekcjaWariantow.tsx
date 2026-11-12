@@ -12,6 +12,7 @@ import {
 import type { Zestaw } from '@/reguly/schemat';
 import type { Operacja, Projekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
+import { OdnosnikPoradnika } from './PojecieLeniwe';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 const BRAK_OPISU = 'brak opisu — do uzupełnienia';
@@ -197,6 +198,9 @@ export function SekcjaWariantow({
           data-grupa={g.id}
         >
           <h4 className="mb-1 text-sm font-semibold">{g.nazwa}</h4>
+          <div className="flex flex-col items-start">
+            <OdnosnikPoradnika grupaId={g.id} nazwa={g.nazwa} />
+          </div>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {g.warianty.map((w) => {
               const koszt = porownania[i]?.find((x) => x.wariantId === w.id);

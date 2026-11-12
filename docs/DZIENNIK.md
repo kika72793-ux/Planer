@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 19 Poradniki i słownik         | 🔵 E19-00a ✅ · E19-00b ✅ · E19-01a ✅ · E19-01b ✅ · E19-02a ✅ · E19-01c ✅ · E19-01d ✅ · E19-01e ✅ · E19-02b ✅ · ⬜ reszta wg PLAN-V2                                                                                                        |
+| 19 Poradniki i słownik         | 🔵 E19-00a ✅ · E19-00b ✅ · E19-01a ✅ · E19-01b ✅ · E19-02a ✅ · E19-01c ✅ · E19-01d ✅ · E19-01e ✅ · E19-02b ✅ · E19-01f ✅ · E19-02c ✅ · E19-04 ✅ (test akceptacyjny; recenzja etapu w toku) · E19-01g ⏸ brak źródeł                      |
 | 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
@@ -2747,3 +2747,22 @@ układy” z migawką i jednym Cofnij, kreator, test akceptacyjny desktop + tele
   18 testów; zastosowany w `Potwierdzenie`, `GotoweUklady`, `Kreator`, podglądzie zdjęć — zachowanie bez
   zmian. Prowadzący: plik w progach pokrycia per plik. Poza zakresem: okno fotorealizmu w `src/scena3d`.
 - weryfikuj 4242; pełne e2e 964 / 54 pominięte, bez ponowień.
+
+## 2026-11-12 — E19-01f Okno poradników, E19-02c Podpowiedzi „co to znaczy”, E19-04 Test akceptacyjny
+
+- **E19-01f** `PoradnikiOkno/Tresc/Odnosnik/Przepisy.tsx`, `danePoradnikow.ts`, `poradnikiFlaga.ts`: okno (hak
+  `useOknoModalne`, zakładki Poradniki/Słownik, wyszukiwarka), plakietka „wersja robocza”, pełne zastrzeżenie,
+  źródła-linki z datą dostępu, luki uczciwie, przepisy z `odwolania` („do uzupełnienia — sprawdź w urzędzie” —
+  dziś wszystkie 41), plusy/minusy wariantów z `warianty.json` („brak opisu — do uzupełnienia”), odnośniki
+  przy etapach/krokach planu i przy grupie wariantów. Wejście w leniwym panelu Plan budowy (niewidoczne przy
+  wyłączonej budowie — **do recenzji**). Prowadzący: `warianty` w 5 wpisach indeksu (z plików poradników).
+  Kontrast: test wykrył 3,85:1 (ciemny motyw, najechana pozycja) → poprawione.
+- **E19-02c** `src/ui/Podpowiedz.tsx`, `Pojecie.tsx`/`PojecieLeniwe.tsx`: podpowiedzi w Planie budowy,
+  Procedurach, Planie miejscowym/WZ, Kosztorysie, Gotowych układach — 32 hasła listy minimalnej.
+- **E19-04** test jednostkowy na prawdziwych danych (53) + e2e (5 × 2): ścieżka plan → poradnik → pojęcie →
+  słownik → wyszukiwanie, podpowiedź VAT, offline, start; 27 zapytań = skrypt `wiedza-prawdziwe-licz.py`.
+  Uwaga: opisy luk `doUzupelnienia` nie podlegają regułom treści (np. „po 2023 roku”) — do decyzji.
+- **E19-01g** (plusy/minusy wariantów materiałowych): **wstrzymane** — źródła instytucjonalne dostępne w
+  środowisku nie zawierają ocen materiałów; teza z pamięci niedopuszczalna (ADR-044). Do decyzji właściciela:
+  wskazanie/dopuszczenie źródeł.
+- JS startowy 486 650 B (cel ≤ 487 277). weryfikuj 4279; pełne e2e 1002 / 56 pominiętych, bez ponowień.

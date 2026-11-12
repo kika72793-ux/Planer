@@ -56,7 +56,8 @@
       "etap": "stan-surowy-otwarty",
       "status": "do-recenzji",
       "krotko": "Mury, stropy, kominy i nadzór nad jakością robót.",
-      "slowa": ["mury", "stropy", "kominy", "nadzór"]
+      "slowa": ["mury", "stropy", "kominy", "nadzór"],
+      "warianty": ["sciany-zewnetrzne"]
     },
     {
       "slug": "dach",
@@ -64,7 +65,8 @@
       "etap": "dach",
       "status": "do-recenzji",
       "krotko": "Pokrycie dachu i całe przekrycie: co opisują zasady wykonania i odbioru.",
-      "slowa": ["dach", "pokrycie", "dachówka", "papa"]
+      "slowa": ["dach", "pokrycie", "dachówka", "papa"],
+      "warianty": ["pokrycie-dachu"]
     },
     {
       "slug": "stan-surowy-zamkniety",
@@ -72,7 +74,8 @@
       "etap": "stan-surowy-zamkniety",
       "status": "do-recenzji",
       "krotko": "Okna i drzwi: montaż, badania, klasyfikacje.",
-      "slowa": ["okna", "drzwi", "montaż", "brama"]
+      "slowa": ["okna", "drzwi", "montaż", "brama"],
+      "warianty": ["stolarka-okienna"]
     },
     {
       "slug": "instalacje",
@@ -88,7 +91,8 @@
       "etap": "tynki-wylewki",
       "status": "do-recenzji",
       "krotko": "Tynki i podkłady podłogowe: zasady wykonania i odbioru.",
-      "slowa": ["tynki", "wylewki", "podkład", "posadzka"]
+      "slowa": ["tynki", "wylewki", "podkład", "posadzka"],
+      "warianty": ["posadzki"]
     },
     {
       "slug": "elewacja",
@@ -104,7 +108,8 @@
       "etap": "wykonczenie",
       "status": "do-recenzji",
       "krotko": "Płytki, hydroizolacja łazienki, wykładziny i odbiór wykończenia.",
-      "slowa": ["wykończenie", "płytki", "łazienka", "podłoga"]
+      "slowa": ["wykończenie", "płytki", "łazienka", "podłoga"],
+      "warianty": ["posadzki"]
     },
     {
       "slug": "zagospodarowanie-dzialki",
