@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Przycisk } from '@/ui/Przycisk';
+import { useOknoModalne } from '@/ui/useOknoModalne';
 import type * as Zdjecia from './zdjeciaBudowy';
 
 /**
@@ -84,14 +85,12 @@ export function Podglad({ id, naZamknij }: { id: string; naZamknij: () => void }
   });
   const okno = useRef<HTMLDivElement>(null);
   const zamknij = useRef<HTMLButtonElement>(null);
-  // Element, który otworzył okno — po zamknięciu wraca na niego fokus.
-  const [otwierajacy] = useState(() => document.activeElement);
-  useEffect(() => {
-    zamknij.current?.focus();
-    return () => {
-      if (otwierajacy instanceof HTMLElement && otwierajacy.isConnected) otwierajacy.focus();
-    };
-  }, [otwierajacy]);
+  const { naKlawisz, naKlikTla } = useOknoModalne({
+    okno,
+    naZamknij,
+    fokusStartowy: zamknij,
+    zwrocFokus: true,
+  });
   useEffect(() => {
     let zywy = true;
     let adres: string | null = null;
@@ -117,17 +116,8 @@ export function Podglad({ id, naZamknij }: { id: string; naZamknij: () => void }
       aria-modal="true"
       aria-label="Podgląd zdjęcia"
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/70 p-3"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) naZamknij();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') naZamknij();
-        else if (e.key === 'Tab') {
-          // Jedyny element do fokusu to „Zamknij” — Tab i Shift+Tab zostają na nim.
-          e.preventDefault();
-          zamknij.current?.focus();
-        }
-      }}
+      onClick={naKlikTla}
+      onKeyDown={naKlawisz}
     >
       {stan.url && (
         <img

@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 import { Przycisk } from '@/ui/Przycisk';
+import { useOknoModalne } from '@/ui/useOknoModalne';
 
 /**
  * Okno potwierdzenia (rola `alertdialog`): lista skutków zmiany, „Anuluj” aktywne na starcie,
@@ -24,14 +25,14 @@ export function Potwierdzenie({
   const idOpisu = useId();
   const anuluj = useRef<HTMLButtonElement>(null);
   const okno = useRef<HTMLDivElement>(null);
-  // Element, który otworzył okno — po zamknięciu (Anuluj, Esc, zgoda) wraca na niego fokus.
-  const [otwierajacy] = useState(() => document.activeElement);
-  useEffect(() => {
-    anuluj.current?.focus();
-    return () => {
-      if (otwierajacy instanceof HTMLElement && otwierajacy.isConnected) otwierajacy.focus();
-    };
-  }, [otwierajacy]);
+  // Fokus startowy na „Anuluj”; po zamknięciu (Anuluj, Esc, zgoda) wraca na element otwierający.
+  const { naKlawisz } = useOknoModalne({
+    okno,
+    naZamknij: naAnuluj,
+    fokusStartowy: anuluj,
+    zwrocFokus: true,
+    zatrzymajKlawisze: true,
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3">
@@ -43,24 +44,7 @@ export function Potwierdzenie({
         aria-describedby={idOpisu}
         data-testid="potwierdzenie"
         className="max-h-full w-full max-w-md overflow-y-auto rounded-karta bg-powierzchnia p-4 shadow-wyskakujace"
-        onKeyDown={(e) => {
-          // Klawisze nie wychodzą z okna: globalne skróty (Delete, Ctrl+Z…) nie działają pod nim.
-          e.stopPropagation();
-          if (e.key === 'Escape') {
-            naAnuluj();
-          } else if (e.key === 'Tab') {
-            const przyciski = [...(okno.current?.querySelectorAll('button') ?? [])];
-            const pierwszy = przyciski[0];
-            const ostatni = przyciski[przyciski.length - 1];
-            if (e.shiftKey && document.activeElement === pierwszy) {
-              e.preventDefault();
-              ostatni?.focus();
-            } else if (!e.shiftKey && document.activeElement === ostatni) {
-              e.preventDefault();
-              pierwszy?.focus();
-            }
-          }
-        }}
+        onKeyDown={naKlawisz}
       >
         <h2 id={idTytulu} className="font-semibold">
           {tytul}

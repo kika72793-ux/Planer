@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'rea
 import { DOPISEK_PRZYKLADOWY, type KatalogGotowcow, type OpisUkladu } from '@/gotowce/katalog';
 import type { Zestaw } from '@/reguly/schemat';
 import { Przycisk } from '@/ui/Przycisk';
+import { useOknoModalne } from '@/ui/useOknoModalne';
 import { katalogGotowcow } from './daneGotowcow';
 import {
   ETYKIETY_GARAZU,
@@ -71,9 +72,6 @@ function PoleWyboru<T extends string>({
     </div>
   );
 }
-
-const ELEMENTY_FOKUSU =
-  'button:not([disabled]), select, input, a[href], [tabindex]:not([tabindex="-1"])';
 
 export default function GotoweUklady(props: WlasciwosciGotowychUkladow) {
   const [katalog, ustawKatalog] = useState<KatalogGotowcow | 'blad' | null>(null);
@@ -180,17 +178,14 @@ function ListaUkladow({
 
   // Fokus na wejściu: samo okno, a po powrocie z ustawienia — karta ostatnio wybranego układu.
   const gotowa = uklady !== null;
-  useEffect(() => {
-    okno.current?.focus();
-  }, []);
-  // Fokus w <body> (np. po zniknięciu klikniętego elementu): Esc nadal zamyka okno.
-  useEffect(() => {
-    const naKlawisz = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && document.activeElement === document.body) naZamknij();
-    };
-    document.addEventListener('keydown', naKlawisz);
-    return () => document.removeEventListener('keydown', naKlawisz);
-  }, [naZamknij]);
+  const { naKlawisz } = useOknoModalne({
+    okno,
+    naZamknij,
+    fokusStartowy: 'okno',
+    zatrzymajKlawisze: true,
+    // Fokus w <body> (np. po zniknięciu klikniętego elementu): Esc nadal zamyka okno.
+    escGdyFokusWBody: true,
+  });
   useEffect(() => {
     if (!gotowa || !fokusNa) return;
     const karta = okno.current?.querySelector(`[data-karta="${fokusNa}"] button`);
@@ -207,25 +202,7 @@ function ListaUkladow({
         tabIndex={-1}
         data-testid="gotowe-uklady"
         className="flex max-h-full w-full max-w-4xl flex-col rounded-t-karta bg-powierzchnia shadow-wyskakujace outline-none sm:rounded-karta"
-        onKeyDown={(e) => {
-          // Klawisze nie wychodzą z okna: globalne skróty (Delete, Ctrl+Z…) nie działają pod nim.
-          e.stopPropagation();
-          if (e.key === 'Escape') {
-            naZamknij();
-          } else if (e.key === 'Tab') {
-            const el = [...(okno.current?.querySelectorAll<HTMLElement>(ELEMENTY_FOKUSU) ?? [])];
-            const pierwszy = el[0];
-            const ostatniEl = el[el.length - 1];
-            const aktywny = document.activeElement;
-            if (e.shiftKey && (aktywny === pierwszy || aktywny === okno.current)) {
-              e.preventDefault();
-              ostatniEl?.focus();
-            } else if (!e.shiftKey && aktywny === ostatniEl) {
-              e.preventDefault();
-              pierwszy?.focus();
-            }
-          }
-        }}
+        onKeyDown={naKlawisz}
       >
         <div className="flex items-center justify-between gap-2 border-b border-obramowanie p-3 sm:p-4">
           <h2 id={idTytulu} className="font-semibold">

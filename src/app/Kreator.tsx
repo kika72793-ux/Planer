@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { dobierzUklady, type Kreator as DaneKreatora, type Pytanie } from '@/gotowce/kreator';
 import type { KatalogGotowcow, OpisUkladu } from '@/gotowce/katalog';
 import { Przycisk } from '@/ui/Przycisk';
+import { useOknoModalne } from '@/ui/useOknoModalne';
 import { katalogGotowcow } from './daneGotowcow';
 import { kreatorDomu } from './daneKreatora';
 import { useProjekt } from './kontekst';
@@ -27,9 +28,6 @@ import {
 const DOTYK = 'max-sm:min-h-11';
 const POLE =
   'min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11';
-const ELEMENTY_FOKUSU =
-  'button:not([disabled]), select, input, a[href], [tabindex]:not([tabindex="-1"])';
-
 export interface WlasciwosciKreatora {
   stan: StanKreatora;
   naStan: (s: StanKreatora) => void;
@@ -236,14 +234,13 @@ export default function Kreator({
     if (gotowe) naglowek.current?.focus();
     else okno.current?.focus();
   }, [gotowe, krok]);
-  // Fokus w <body> (np. po zniknięciu klikniętego przycisku): Esc nadal zamyka okno.
-  useEffect(() => {
-    const naKlawisz = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && document.activeElement === document.body) naZamknij();
-    };
-    document.addEventListener('keydown', naKlawisz);
-    return () => document.removeEventListener('keydown', naKlawisz);
-  }, [naZamknij]);
+  const { naKlawisz } = useOknoModalne({
+    okno,
+    naZamknij,
+    zatrzymajKlawisze: true,
+    // Fokus w <body> (np. po zniknięciu klikniętego przycisku): Esc nadal zamyka okno.
+    escGdyFokusWBody: true,
+  });
 
   const idzDo = (k: number) => naStan({ ...stan, krok: k });
   const budzetPoprawny = Object.keys(bledyBudzetu(stan)).length === 0;
@@ -267,24 +264,7 @@ export default function Kreator({
         tabIndex={-1}
         data-testid="kreator-ukladu"
         className="flex max-h-full w-full max-w-4xl flex-col rounded-t-karta bg-powierzchnia shadow-wyskakujace outline-none sm:rounded-karta"
-        onKeyDown={(e) => {
-          e.stopPropagation();
-          if (e.key === 'Escape') {
-            naZamknij();
-          } else if (e.key === 'Tab') {
-            const el = [...(okno.current?.querySelectorAll<HTMLElement>(ELEMENTY_FOKUSU) ?? [])];
-            const pierwszy = el[0];
-            const ostatni = el[el.length - 1];
-            const aktywny = document.activeElement;
-            if (e.shiftKey && (aktywny === pierwszy || aktywny === okno.current)) {
-              e.preventDefault();
-              ostatni?.focus();
-            } else if (!e.shiftKey && aktywny === ostatni) {
-              e.preventDefault();
-              pierwszy?.focus();
-            }
-          }
-        }}
+        onKeyDown={naKlawisz}
       >
         <div className="flex items-center justify-between gap-2 border-b border-obramowanie p-3 sm:p-4">
           <h2 id={idTytulu} className="font-semibold">
