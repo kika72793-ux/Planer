@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { StanGeoportalu } from './geoportalStan';
 import type { Punkt } from '@/geometria/odcinki';
 import { PUSTE_PODKLADY, type StanPodkladow } from '@/ui/podklad';
 
@@ -10,6 +11,7 @@ export function usePodklady(gotowe: boolean) {
   const [podklady, ustawStan] = useState<StanPodkladow>(PUSTE_PODKLADY);
   const [kalibracja, ustawKalibracje] = useState<Punkt[] | null>(null);
   const zmieniono = useRef(false);
+  const [geo, ustawGeo] = useState<StanGeoportalu | null>(null); // E11-02c
 
   useEffect(() => {
     if (!gotowe) return;
@@ -42,7 +44,15 @@ export function usePodklady(gotowe: boolean) {
     ustawKalibracje((k) => (k && k.length < 2 ? [...k, p] : k));
   }, []);
 
-  return { podklady, zmien, kalibracja, ustawKalibracje, dodajPunktKalibracji };
+  return {
+    podklady,
+    zmien,
+    kalibracja,
+    ustawKalibracje,
+    dodajPunktKalibracji,
+    geo,
+    ustawGeo,
+  };
 }
 
 export type StanUsePodklady = ReturnType<typeof usePodklady>;

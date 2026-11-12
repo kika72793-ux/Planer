@@ -753,6 +753,7 @@ export function App({
             }
             zgodnosc={rysowanie ? undefined : zgodnosc}
             podklad={podkladyLokalne.podklady.rzut}
+            geoportal={podkladyLokalne.geo}
             kalibracja={
               podkladyLokalne.kalibracja && !rysowanie
                 ? {

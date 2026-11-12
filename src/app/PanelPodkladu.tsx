@@ -1,4 +1,4 @@
-import { useId, useState, type ChangeEvent } from 'react';
+import { lazy, Suspense, useId, useState, type ChangeEvent } from 'react';
 import { NAZWA_TYPU, rzutObiektu, maPolozenie } from '@/projekt/obiekty';
 import { obwiednia } from '@/geometria/wielokat';
 import {
@@ -16,6 +16,9 @@ import { useProjekt } from './kontekst';
 import { wczytajObraz } from './podklady';
 import type { StanUsePodklady } from './usePodklady';
 import { Przycisk } from '@/ui/Przycisk';
+import { geoportalWlaczony } from './geoportalFlaga';
+
+const PanelGeoportalu = lazy(() => import('./PanelGeoportalu'));
 
 const SZEROKOSC_DOMYSLNA = 10_000;
 
@@ -120,214 +123,223 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
   };
 
   return (
-    <section aria-label="Podkład (rzut wnętrza)" className="karta p-4">
-      <h2 className="mb-2 font-semibold">Podkład (rzut wnętrza)</h2>
-      <p className="mb-2 text-xs text-tekst-slaby">
-        Obrazy są tylko w tej przeglądarce — nie trafiają do pliku projektu.
-      </p>
-      {blad && (
-        <p role="alert" className="mb-2 text-sm text-blad">
-          {blad}
+    <>
+      <section aria-label="Podkład (rzut wnętrza)" className="karta p-4">
+        <h2 className="mb-2 font-semibold">Podkład (rzut wnętrza)</h2>
+        <p className="mb-2 text-xs text-tekst-slaby">
+          Obrazy są tylko w tej przeglądarce — nie trafiają do pliku projektu.
         </p>
-      )}
-
-      <div className="flex flex-col gap-2">
-        <label htmlFor={idRzutu} className="text-sm">
-          Wczytaj obraz (JPG, PNG)
-        </label>
-        <input
-          id={idRzutu}
-          type="file"
-          accept="image/png,image/jpeg"
-          data-testid="wybor-podkladu"
-          className="text-sm"
-          onChange={(e) => void wybierzRzut(e)}
-        />
-      </div>
-
-      {rzut && (
-        <div className="mt-3 flex flex-col gap-2" data-testid="panel-podkladu">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={rzut.widoczny}
-              onChange={(e) => zmienRzut((p) => ({ ...p, widoczny: e.target.checked }))}
-            />
-            Widoczny
-          </label>
-          <div className="flex items-center gap-2 text-sm">
-            <label htmlFor={idPrzezr}>Przezroczystość</label>
-            <input
-              id={idPrzezr}
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(rzut.przezroczystosc * 100)}
-              onChange={(e) =>
-                zmienRzut((p) => ({ ...p, przezroczystosc: Number(e.target.value) / 100 }))
-              }
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <PoleDlugosci
-              etykieta="Podkład — położenie X"
-              wartosc={rzut.pos[0]}
-              naZatwierdz={(mm) => {
-                zmienRzut((p) => ({ ...p, pos: [mm, p.pos[1]] }));
-                return null;
-              }}
-            />
-            <PoleDlugosci
-              etykieta="Podkład — położenie Y"
-              wartosc={rzut.pos[1]}
-              naZatwierdz={(mm) => {
-                zmienRzut((p) => ({ ...p, pos: [p.pos[0], mm] }));
-                return null;
-              }}
-            />
-          </div>
-          <PoleKata
-            etykieta="Podkład — obrót"
-            wartosc={rzut.rot}
-            naZatwierdz={(k) => {
-              zmienRzut((p) => ({ ...p, rot: k }));
-              return null;
-            }}
-          />
-          <p className="text-sm" data-testid="skala-podkladu" data-skala={rzut.skala}>
-            Skala: 1 piksel = {rzut.skala.toFixed(2).replace('.', ',')} mm (obraz{' '}
-            {formatujM(Math.round(rzut.szerokoscPx * rzut.skala))} szerokości)
+        {blad && (
+          <p role="alert" className="mb-2 text-sm text-blad">
+            {blad}
           </p>
-          {kalibracja === null ? (
-            <Przycisk onClick={() => ustawKalibracje([])}>Kalibruj skalę</Przycisk>
-          ) : (
-            <div
-              className="flex flex-col gap-2 rounded-pole bg-ostrzezenie-tlo p-2 text-sm"
-              role="group"
-              aria-label="Kalibracja skali"
-            >
-              <p role="status">
-                {kalibracja.length < 2
-                  ? `Kliknij na rzucie punkt ${kalibracja.length + 1} z 2 (na obrazie, np. końce znanej ściany).`
-                  : 'Wpisz rzeczywistą odległość między punktami.'}
-              </p>
-              {kalibracja.length === 2 && (
-                <PoleDlugosci
-                  etykieta="Rzeczywista odległość"
-                  wartosc={0}
-                  naZatwierdz={zastosujKalibracje}
-                />
-              )}
-              <Przycisk onClick={() => ustawKalibracje(null)}>Anuluj kalibrację</Przycisk>
-            </div>
-          )}
-          <Przycisk
-            onClick={() => {
-              ustawKalibracje(null);
-              zmien((s) => ({ ...s, rzut: null }));
-            }}
-          >
-            Usuń podkład
-          </Przycisk>
-        </div>
-      )}
+        )}
 
-      <h3 className="mt-5 mb-2 font-semibold">Zdjęcie domu (widok 3D)</h3>
-      <div className="flex flex-col gap-2">
-        <label htmlFor={idZdjecia} className="text-sm">
-          Wczytaj zdjęcie elewacji (JPG, PNG)
-        </label>
-        <input
-          id={idZdjecia}
-          type="file"
-          accept="image/png,image/jpeg"
-          data-testid="wybor-zdjecia"
-          className="text-sm"
-          onChange={(e) => void wybierzZdjecie(e)}
-        />
-      </div>
-      {zdjecie && (
-        <div className="mt-3 flex flex-col gap-2" data-testid="panel-zdjecia">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={zdjecie.widoczny}
-              onChange={(e) => zmienZdjecie((z) => ({ ...z, widoczny: e.target.checked }))}
-            />
-            Widoczne w 3D
+        <div className="flex flex-col gap-2">
+          <label htmlFor={idRzutu} className="text-sm">
+            Wczytaj obraz (JPG, PNG)
           </label>
-          {budynki.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <label className="flex flex-col gap-1 text-sm">
-                Budynek
-                <select
-                  className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
-                  value={wybrany?.id ?? ''}
-                  onChange={(e) => {
-                    ustawBudynek(e.target.value);
-                    ustawBok(0);
-                  }}
-                >
-                  {budynki.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {`${NAZWA_TYPU[b.type]} (${b.id})`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1 text-sm">
-                Ściana
-                <select
-                  className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
-                  value={bok}
-                  onChange={(e) => ustawBok(Number(e.target.value))}
-                >
-                  {Array.from({ length: liczbaBokow }, (_, i) => (
-                    <option key={i} value={i}>{`Ściana ${i + 1}`}</option>
-                  ))}
-                </select>
-              </label>
-              <Przycisk onClick={przyZscianie}>Ustaw przy ścianie</Przycisk>
-            </div>
-          )}
-          <div className="grid grid-cols-2 gap-2">
-            <PoleDlugosci
-              etykieta="Zdjęcie — położenie X"
-              wartosc={zdjecie.pos[0]}
-              naZatwierdz={(mm) => {
-                zmienZdjecie((z) => ({ ...z, pos: [mm, z.pos[1]] }));
-                return null;
-              }}
-            />
-            <PoleDlugosci
-              etykieta="Zdjęcie — położenie Y"
-              wartosc={zdjecie.pos[1]}
-              naZatwierdz={(mm) => {
-                zmienZdjecie((z) => ({ ...z, pos: [z.pos[0], mm] }));
-                return null;
-              }}
-            />
-          </div>
-          <PoleKata
-            etykieta="Zdjęcie — kierunek (na zewnątrz)"
-            wartosc={zdjecie.kierunek}
-            naZatwierdz={(k) => {
-              zmienZdjecie((z) => ({ ...z, kierunek: k }));
-              return null;
-            }}
+          <input
+            id={idRzutu}
+            type="file"
+            accept="image/png,image/jpeg"
+            data-testid="wybor-podkladu"
+            className="text-sm"
+            onChange={(e) => void wybierzRzut(e)}
           />
-          <PoleDlugosci
-            etykieta="Zdjęcie — szerokość"
-            wartosc={zdjecie.szerokosc}
-            naZatwierdz={(mm) => {
-              if (mm <= 0) return 'Szerokość musi być dodatnia';
-              zmienZdjecie((z) => ({ ...z, szerokosc: mm }));
-              return null;
-            }}
-          />
-          <Przycisk onClick={() => zmien((s) => ({ ...s, zdjecie: null }))}>Usuń zdjęcie</Przycisk>
         </div>
+
+        {rzut && (
+          <div className="mt-3 flex flex-col gap-2" data-testid="panel-podkladu">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={rzut.widoczny}
+                onChange={(e) => zmienRzut((p) => ({ ...p, widoczny: e.target.checked }))}
+              />
+              Widoczny
+            </label>
+            <div className="flex items-center gap-2 text-sm">
+              <label htmlFor={idPrzezr}>Przezroczystość</label>
+              <input
+                id={idPrzezr}
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(rzut.przezroczystosc * 100)}
+                onChange={(e) =>
+                  zmienRzut((p) => ({ ...p, przezroczystosc: Number(e.target.value) / 100 }))
+                }
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <PoleDlugosci
+                etykieta="Podkład — położenie X"
+                wartosc={rzut.pos[0]}
+                naZatwierdz={(mm) => {
+                  zmienRzut((p) => ({ ...p, pos: [mm, p.pos[1]] }));
+                  return null;
+                }}
+              />
+              <PoleDlugosci
+                etykieta="Podkład — położenie Y"
+                wartosc={rzut.pos[1]}
+                naZatwierdz={(mm) => {
+                  zmienRzut((p) => ({ ...p, pos: [p.pos[0], mm] }));
+                  return null;
+                }}
+              />
+            </div>
+            <PoleKata
+              etykieta="Podkład — obrót"
+              wartosc={rzut.rot}
+              naZatwierdz={(k) => {
+                zmienRzut((p) => ({ ...p, rot: k }));
+                return null;
+              }}
+            />
+            <p className="text-sm" data-testid="skala-podkladu" data-skala={rzut.skala}>
+              Skala: 1 piksel = {rzut.skala.toFixed(2).replace('.', ',')} mm (obraz{' '}
+              {formatujM(Math.round(rzut.szerokoscPx * rzut.skala))} szerokości)
+            </p>
+            {kalibracja === null ? (
+              <Przycisk onClick={() => ustawKalibracje([])}>Kalibruj skalę</Przycisk>
+            ) : (
+              <div
+                className="flex flex-col gap-2 rounded-pole bg-ostrzezenie-tlo p-2 text-sm"
+                role="group"
+                aria-label="Kalibracja skali"
+              >
+                <p role="status">
+                  {kalibracja.length < 2
+                    ? `Kliknij na rzucie punkt ${kalibracja.length + 1} z 2 (na obrazie, np. końce znanej ściany).`
+                    : 'Wpisz rzeczywistą odległość między punktami.'}
+                </p>
+                {kalibracja.length === 2 && (
+                  <PoleDlugosci
+                    etykieta="Rzeczywista odległość"
+                    wartosc={0}
+                    naZatwierdz={zastosujKalibracje}
+                  />
+                )}
+                <Przycisk onClick={() => ustawKalibracje(null)}>Anuluj kalibrację</Przycisk>
+              </div>
+            )}
+            <Przycisk
+              onClick={() => {
+                ustawKalibracje(null);
+                zmien((s) => ({ ...s, rzut: null }));
+              }}
+            >
+              Usuń podkład
+            </Przycisk>
+          </div>
+        )}
+
+        <h3 className="mt-5 mb-2 font-semibold">Zdjęcie domu (widok 3D)</h3>
+        <div className="flex flex-col gap-2">
+          <label htmlFor={idZdjecia} className="text-sm">
+            Wczytaj zdjęcie elewacji (JPG, PNG)
+          </label>
+          <input
+            id={idZdjecia}
+            type="file"
+            accept="image/png,image/jpeg"
+            data-testid="wybor-zdjecia"
+            className="text-sm"
+            onChange={(e) => void wybierzZdjecie(e)}
+          />
+        </div>
+        {zdjecie && (
+          <div className="mt-3 flex flex-col gap-2" data-testid="panel-zdjecia">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={zdjecie.widoczny}
+                onChange={(e) => zmienZdjecie((z) => ({ ...z, widoczny: e.target.checked }))}
+              />
+              Widoczne w 3D
+            </label>
+            {budynki.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <label className="flex flex-col gap-1 text-sm">
+                  Budynek
+                  <select
+                    className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+                    value={wybrany?.id ?? ''}
+                    onChange={(e) => {
+                      ustawBudynek(e.target.value);
+                      ustawBok(0);
+                    }}
+                  >
+                    {budynki.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {`${NAZWA_TYPU[b.type]} (${b.id})`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  Ściana
+                  <select
+                    className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1"
+                    value={bok}
+                    onChange={(e) => ustawBok(Number(e.target.value))}
+                  >
+                    {Array.from({ length: liczbaBokow }, (_, i) => (
+                      <option key={i} value={i}>{`Ściana ${i + 1}`}</option>
+                    ))}
+                  </select>
+                </label>
+                <Przycisk onClick={przyZscianie}>Ustaw przy ścianie</Przycisk>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <PoleDlugosci
+                etykieta="Zdjęcie — położenie X"
+                wartosc={zdjecie.pos[0]}
+                naZatwierdz={(mm) => {
+                  zmienZdjecie((z) => ({ ...z, pos: [mm, z.pos[1]] }));
+                  return null;
+                }}
+              />
+              <PoleDlugosci
+                etykieta="Zdjęcie — położenie Y"
+                wartosc={zdjecie.pos[1]}
+                naZatwierdz={(mm) => {
+                  zmienZdjecie((z) => ({ ...z, pos: [z.pos[0], mm] }));
+                  return null;
+                }}
+              />
+            </div>
+            <PoleKata
+              etykieta="Zdjęcie — kierunek (na zewnątrz)"
+              wartosc={zdjecie.kierunek}
+              naZatwierdz={(k) => {
+                zmienZdjecie((z) => ({ ...z, kierunek: k }));
+                return null;
+              }}
+            />
+            <PoleDlugosci
+              etykieta="Zdjęcie — szerokość"
+              wartosc={zdjecie.szerokosc}
+              naZatwierdz={(mm) => {
+                if (mm <= 0) return 'Szerokość musi być dodatnia';
+                zmienZdjecie((z) => ({ ...z, szerokosc: mm }));
+                return null;
+              }}
+            />
+            <Przycisk onClick={() => zmien((s) => ({ ...s, zdjecie: null }))}>
+              Usuń zdjęcie
+            </Przycisk>
+          </div>
+        )}
+      </section>
+      {geoportalWlaczony() && (
+        <Suspense fallback={null}>
+          <PanelGeoportalu geoportal={stan.geo} ustaw={stan.ustawGeo} />
+        </Suspense>
       )}
-    </section>
+    </>
   );
 }

@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 11 Geoportal                   | 🔵 E11-07 ◐ (częściowo do uzupełnienia) · E11-01a ✅ · E11-01b ✅ · E11-00a ✅ · E11-04a ✅ · E11-01c ✅ · E11-02a ✅ · E11-03a ✅ · ⬜ reszta wg PLAN-V2                                                                                           |
+| 11 Geoportal                   | 🔵 E11-07 ◐ (częściowo do uzupełnienia) · E11-01a ✅ · E11-01b ✅ · E11-00a ✅ · E11-04a ✅ · E11-01c ✅ · E11-02a ✅ · E11-03a ✅ · E11-02b ✅ · E11-02c ✅ · E11-03b ✅ · ⬜ reszta wg PLAN-V2                                                    |
 | 19 Poradniki i słownik         | ✅ bramka 2026-11-12 (E19-00a … E19-04; E19-01g wstrzymane — brak źródeł)                                                                                                                                                                           |
 | 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
@@ -2851,3 +2851,23 @@ projekcie budowlanym (dokładność 0,01 m na PZT — do przekazania architektow
   `teren-licz.py`. Test czasu warstwic 10 000 węzłów: 18–24 ms pod pokryciem, próg 50 ms. **Do recenzji:**
   definicja spadku średniego (średnia modułów gradientów komórek, kierunek ze średniego gradientu).
 - weryfikuj 4802.
+
+## 2026-11-12 — E11-02b Warstwa w rzucie, E11-02c Panel „Zdjęcie i teren”, E11-03b Teren 3D
+
+- **E11-02b** `WarstwaGeoportalu.tsx` (leniwa): mozaika pod granicą, warstwice (co piąta pogrubiona, etykiety
+  m z 2 miejscami), atrybucja GUGiK z datą w rogu (12 px, kontrast AA); krycie wypełnienia działki 15 % przy
+  zdjęciu (decyzja prowadzącego — 70 % zasłaniało zdjęcie).
+- **E11-02c** `PanelGeoportalu.tsx` w leniwym panelu podkładów (nie w nagłówku), `magazynGis.ts` (IndexedDB
+  `planer-gis`, dodatkowy magazyn `meta` — **odstępstwo od ADR-045**: spis i LRU bez czytania kafli; limit
+  10 MB przy < 100 MB wolnego), pobieranie z postępem i przerwaniem, offline z datą pobrania, zmiana działki
+  usuwa dane starej, „Wyczyść pamięć map”. `GEOPORTAL_WLACZONY = false` w produkcji (do E11-08 i hostingu
+  z `api/`). E2e `geoportal-panel` (12 × 2): brak żądań do `*.gov.pl`. Nie zrobione: wejście z
+  `SzukanieDzialki` po imporcie ULDK.
+- **E11-03b** `terenNmt.ts` + zmiany sceny: teren z NMT, posadowienie (wyliczane), przejście 1 m, spacer po
+  wysokości, budżet trójkątów w tabeli jakości (0 wyłącza); brak NMT → płaska scena. E2e `teren-nmt` (4 × 2).
+  Nie zrobione: glTF z terenem (E11-03c), trawa na terenie NMT wyłączona. Prowadzący: `terenNmt.ts` w
+  progach pokrycia per plik.
+- **Budżet:** E11-02b dołożył ~614 B do `index` (start 487 475 B > cel 487 271) — poprawione (jedna funkcja
+  zamiast 3 bloków `Suspense`, krótsze nazwy stanu) → 487 223 B. Podwójny `role=status` z warstwy (psuł
+  `scena3d.spec`) usunięty.
+- weryfikuj 4869; pełne e2e 1051 / 57 pominiętych, bez ponowień.
