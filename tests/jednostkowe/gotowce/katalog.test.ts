@@ -276,11 +276,10 @@ describe('katalog gotowców', () => {
       const d = domy(w.wartosc.projekt);
       const otwory = (x: Dom, bok: number) =>
         x.walls.find((s) => s.side === bok)?.openings.length ?? 0;
+      expect(u.opis.toLowerCase()).toContain('wymaga sprawdzenia przepisów');
       if (d.length === 1) {
         const x = d[0] as Dom;
-        expect(u.opis).toContain(
-          'do ustawienia przy granicy działki; wymaga sprawdzenia przepisów',
-        );
+        expect(u.opis).toContain('do ustawienia przy granicy działki');
         expect(otwory(x, 1) === 0 || otwory(x, 3) === 0).toBe(true);
       } else {
         const [a, b] = d as [Dom, Dom];
@@ -304,6 +303,27 @@ describe('katalog gotowców', () => {
       return d.length;
     });
     expect(liczbaDomow.sort()).toEqual([1, 1, 2, 2]);
+  });
+
+  it('liczebnik przy „sypialnie” w opisie = liczba pokoi bedroom w całym domu (w parze: na dom)', () => {
+    // Reguła: liczymy pokoje `use: bedroom` na wszystkich kondygnacjach, dzielone przez liczbę domów;
+    // opis może mieć najwyżej jeden liczebnik (jedna/dwie/trzy/cztery) przed słowem „sypialni*”.
+    const liczby: Record<string, number> = { jedna: 1, dwie: 2, trzy: 3, cztery: 4 };
+    for (const u of katalog.uklady) {
+      const w = wczytajTekst(tekstUkladu(u.id));
+      if (!w.ok) throw new Error(u.id);
+      const d = domy(w.wartosc.projekt);
+      const sypialnie = d.reduce(
+        (s, x) =>
+          s + x.floors.reduce((f, k) => f + k.rooms.filter((r) => r.use === 'bedroom').length, 0),
+        0,
+      );
+      const trafienia = [...u.opis.matchAll(/\b(jedna|dwie|trzy|cztery) sypialni/g)].map(
+        (m) => liczby[m[1] as string],
+      );
+      expect(trafienia.length, u.id).toBeLessThanOrEqual(1);
+      for (const n of trafienia) expect(n, u.id).toBe(sypialnie / d.length);
+    }
   });
 
   it('łączny rozmiar układów ≤ 400 kB', () => {

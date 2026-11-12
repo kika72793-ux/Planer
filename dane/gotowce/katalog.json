@@ -194,7 +194,7 @@
     {
       "id": "poddasze-4-sypialnie-dwuspadowy",
       "nazwa": "Z poddaszem, 4 sypialnie, ok. 149 m², dach dwuspadowy",
-      "opis": "Własny, prosty prostokąt 11 × 8 m na siatce 100 mm: kuchnia, salon, przedpokój i pokój gościnny na parterze; dwie sypialnie, łazienka i garderoba na poddaszu (bez redukcji pod skosami). Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "opis": "Własny, prosty prostokąt 11 × 8 m na siatce 100 mm: kuchnia, salon, przedpokój i pokój gościnny na parterze; na poddaszu sypialnie 1–3, łazienka i garderoba (razem cztery sypialnie z pokojem gościnnym; bez redukcji pod skosami). Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
       "rodzaj": "poddasze",
       "kondygnacje": 2,
       "sypialnie": 4,
@@ -467,7 +467,7 @@
     {
       "id": "blizniak-para-pietrowy-po-3-sypialnie",
       "nazwa": "Bliźniak (para domów), 6 sypialni, gabinet, ok. 230 m² razem, dach czterospadowy",
-      "opis": "Własny: dwa domy po 9 × 7,7 m na siatce 100 mm: dwa piętrowe domy (drugi odbity lustrzanie) stykające się ścianą bez okien; każdy ma trzy sypialnie. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "opis": "Własny: dwa domy po 9 × 7,7 m na siatce 100 mm: dwa piętrowe domy (drugi odbity lustrzanie) stykające się ścianą bez okien; każdy ma trzy sypialnie. Wymaga sprawdzenia przepisów. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
       "rodzaj": "blizniak",
       "kondygnacje": 2,
       "sypialnie": 6,
@@ -488,7 +488,7 @@
     {
       "id": "blizniak-para-parterowy-po-2-sypialnie",
       "nazwa": "Bliźniak (para domów), 4 sypialnie, ok. 135 m² razem, dach dwuspadowy",
-      "opis": "Własny: dwa domy po 9 × 9 m na siatce 100 mm: dwa parterowe domy (drugi odbity lustrzanie) stykające się ścianą bez okien; każdy ma dwie sypialnie. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
+      "opis": "Własny: dwa domy po 9 × 9 m na siatce 100 mm: dwa parterowe domy (drugi odbity lustrzanie) stykające się ścianą bez okien; każdy ma dwie sypialnie. Wymaga sprawdzenia przepisów. Układ przykładowy — nie jest projektem budowlanym; przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta.",
       "rodzaj": "blizniak",
       "kondygnacje": 1,
       "sypialnie": 4,

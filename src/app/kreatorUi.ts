@@ -37,6 +37,10 @@ export function bledyBudzetu(stan: Pick<StanKreatora, 'kwota' | 'stawka'>): Bled
     if (tekst.trim() === '') continue;
     const w = parsujKwote(tekst);
     if (!w.ok) bledy[pole] = w.blad;
+    // Koszt 1 m² = 0 nie pozwala policzyć powierzchni (dzielenie przez zero) — komunikat przy polu.
+    else if (pole === 'stawka' && w.wartosc === 0) {
+      bledy[pole] = 'Koszt 1 m² musi być większy od zera.';
+    }
   }
   return bledy;
 }
@@ -73,7 +77,7 @@ export function odpowiedziZeStanu(stan: StanKreatora, kreator: Kreator): Odpowie
   return {
     wybory,
     ...(kwota?.ok ? { kwotaGr: kwota.wartosc } : {}),
-    ...(stawka?.ok ? { stawkaGrZaM2: stawka.wartosc } : {}),
+    ...(stawka?.ok && stawka.wartosc > 0 ? { stawkaGrZaM2: stawka.wartosc } : {}),
   };
 }
 

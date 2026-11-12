@@ -66,4 +66,38 @@ describe('wstawGotowiec', () => {
     expect(wynik.rodzaj).toBe('blad');
     expect(magazyn.getState().historia.projekt).toBe(przed);
   });
+
+  it('operacja liczona z projektu po migawce (funkcja od projektu)', async () => {
+    const { magazyn, op, przed } = przygotuj();
+    const widziane: unknown[] = [];
+    const wynik = await wstawGotowiec((p) => {
+      widziane.push(p);
+      return op;
+    }, magazyn);
+    expect(wynik).toEqual({ rodzaj: 'wstawiono' });
+    expect(widziane).toEqual([przed]);
+    // Wywołana po zapisaniu migawki, nie przed.
+    expect((await listaMigawek()).ok).toBe(true);
+  });
+
+  it('projekt zmienił się w trakcie zapisu migawki: nic nie wstawiono', async () => {
+    const { magazyn, op, przed } = przygotuj();
+    const funkcja = vi.fn(() => op);
+    vi.mocked(utworzMigawke).mockImplementationOnce(async (p, powod) => {
+      magazyn.getState().sprobuj({ type: 'removeObject', id: przed.objects[0]?.id ?? '' });
+      const m = await vi.importActual<typeof Autozapis>('@/zapis/autozapis');
+      return m.utworzMigawke(p, powod);
+    });
+    const wynik = await wstawGotowiec(funkcja, magazyn);
+    expect(wynik.rodzaj).toBe('blad');
+    expect(funkcja).not.toHaveBeenCalled();
+    expect(magazyn.getState().historia.projekt.objects).toHaveLength(przed.objects.length - 1);
+  });
+
+  it('funkcja zwraca null: komunikat, projekt bez zmian', async () => {
+    const { magazyn, przed } = przygotuj();
+    const wynik = await wstawGotowiec(() => null, magazyn);
+    expect(wynik.rodzaj).toBe('blad');
+    expect(magazyn.getState().historia.projekt).toBe(przed);
+  });
 });

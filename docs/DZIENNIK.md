@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 14 Gotowe układy domów         | 🔵 E14-02a ✅ · E14-01a ✅ · E14-01b ✅ · E14-01c ✅ · E14-00b ✅ · E14-02b ✅ · E14-03a ✅ · E14-03b ✅ · E14-00a ✅ · E14-02c ✅ · E14-02d ✅ · E14-03c ✅ · E14-04 ✅ (test akceptacyjny; poprawki po recenzji w toku) reszta wg PLAN-V2         |
+| 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
@@ -2679,3 +2679,39 @@ oczekiwane.json` Hol piętra 25 560 000 → 21 600 000. **Świadoma zmiana testu
 - Usunięty z repozytorium przypadkowy `tests/wzorcowe/__pycache__/*.pyc`; `__pycache__/` i `*.pyc` w
   `.gitignore`.
 - weryfikuj 4065; e2e akceptacja + gotowe-układy + kreator 47/47.
+
+## 2026-11-12 — E14-04 Poprawki po recenzji etapu 14 i bramka
+
+- **Blokujące:** pełny opis układu (pochodzenie, „wymaga sprawdzenia przepisów”) widoczny na karcie, w
+  nagłówku ustawienia i w kreatorze (`KartaUkladu.tsx`, wspólna); szczegóły: obrys, metraż i pokoje per
+  kondygnacja „orientacyjnie”; obie pary bliźniaków mają dopisek (test na wszystkie `blizniak`).
+- **Ważne:** „Wstaw mimo kolizji” / „Wstaw poza działką” z potwierdzeniem i listą problemów; operacja
+  wstawienia liczona po migawce, a zmiana projektu w trakcie migawki przerywa wstawienie z komunikatem;
+  przeciąganie i obrót dotykiem w e2e na telefonie (CDP touch) — **usunięte `test.skip(isMobile…)` z
+  fałszywym uzasadnieniem**; kreator: plakietka i dopisek na kartach, e2e porównuje wszystkie 3 propozycje
+  z `dobierzUklady` na prawdziwym katalogu; etykieta migawki w Historii wersji; kontrast AA okna; test
+  jednostkowy `kreatorUi` — znaleziony błąd: koszt 1 m² = 0 po cichu wyłączał filtr budżetu, teraz
+  komunikat; start.test zakazuje też `przeksztalcenia.ts`; e2e offline okna i wstawienia.
+- **Drobne:** liczebnik sypialń w opisie `poddasze-4-sypialnie-dwuspadowy` + test zgodności opisów z planem,
+  „Zastąp dom (10,00 × 8,00 m, 2 kondygnacje)” zamiast id, 44 px przycisku wejścia, komentarze po E14-00b,
+  kontrast obrysu pokoi na miniaturze (ciemny motyw 1,27:1 → `tekst-slaby`).
+- JS startowy 487 277 B. weryfikuj 4116; pełne e2e 964 / 54 pominięte, bez ponowień.
+
+### Bramka etapu 14 — spełniona
+
+24 własne układy przykładowe, przekształcenia, ocena i propozycje ustawienia, podgląd 2D, okno „Gotowe
+układy” z migawką i jednym Cofnij, kreator, test akceptacyjny desktop + telefon, start ≤ cel ADR, weryfikuj
+
+- e2e zielone, recenzja etapu. **Do decyzji/weryfikacji właściciela:** przegląd układów przez osobę z
+  uprawnieniami, test „≤ 2 min” z 2–3 użytkownikami, decyzje tymczasowe ADR-043 (skład 24, bez mebli,
+  posadzka − otwór, PN-ISO 9836), wejście do kreatora w oknie zamiast obok, przeciąganie palcem na urządzeniu.
+
+## 2026-11-12 — Etap 19: rozpisanie (ADR-044) i dostęp do źródeł
+
+- Architekt: E19-00a…E19-04 w PLAN-V2, ADR-044 (poradniki i słownik jako dane w nowej warstwie `src/wiedza`,
+  źródła https z datą dostępu, bez tez z pamięci, status `do-recenzji` z plakietką, cytaty ≤ 200 znaków,
+  bez kwot i czasów, zero bajtów w starcie).
+- Sieć: środowisko Default blokowało domeny źródeł (CONNECT 403). Utworzone osobiste środowisko „Planer”
+  (allowlist: www.gov.pl, www.gunb.gov.pl, isap.sejm.gov.pl, www.itb.pl, www.piib.org.pl); ta sesja z niego
+  korzysta. Próba: gov.pl, itb.pl, piib.org.pl — 200; isap.sejm.gov.pl — 307 (przekierowanie strony
+  tytułowej); gunb.gov.pl — brak połączenia (do ponownej próby).

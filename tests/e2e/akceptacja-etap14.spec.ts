@@ -91,7 +91,7 @@ const przyciskKreatora = (page: Page, nazwa: string) =>
   kreator(page).getByRole('button', { name: nazwa, exact: true });
 const cofnij = (page: Page) => page.getByRole('button', { name: 'Cofnij', exact: true });
 const wstaw = (page: Page) =>
-  ustawienie(page).getByRole('button', { name: /^(Wstaw|Zastąp dom „)/ });
+  ustawienie(page).getByRole('button', { name: /^(Wstaw|Zastąp dom \()/ });
 
 async function otworzPrzed(page: Page, plik = PRZED): Promise<Zapisany> {
   await page.goto('/');
@@ -103,7 +103,9 @@ async function otworzPrzed(page: Page, plik = PRZED): Promise<Zapisany> {
 }
 
 async function zastapDom(page: Page) {
-  await ustawienie(page).getByLabel('Zastąp dom „dom-1” tym układem').check();
+  await ustawienie(page)
+    .getByLabel(/^Zastąp dom \(.*\) tym układem$/)
+    .check();
   await expect(ustawienie(page).getByRole('button', { name: /^Propozycja 1:/ })).toHaveAttribute(
     'aria-pressed',
     'true',

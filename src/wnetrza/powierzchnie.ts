@@ -15,7 +15,7 @@ import { rozstrzygnijWykonczenie, type WykonczenieWidoczne } from './wykonczenia
  *  - posadzka = pole pomieszczenia (netto, bez ścian działowych i otworów w pokoju) − część otworu
  *    w stropie pod nią (rzut schodów kondygnacji niżej, które prowadzą na tę kondygnację), która
  *    leży w pokoju (E14-00b, ADR-043); metraż pokoju (`poleMm2`) bez zmian;
- *  - sufit = posadzka − część otworu w stropie (rzut schodów tej kondygnacji, które prowadzą
+ *  - sufit = metraż pokoju − część otworu w stropie (rzut schodów tej kondygnacji, które prowadzą
  *    na następną), która leży w pokoju;
  *  - ściany = obwód pokoju (obrys i otwory pokoju) × wysokość w świetle − otwory (okna i drzwi
  *    ścian zewnętrznych tej kondygnacji, drzwi ścian działowych), które leżą na obwodzie pokoju.

@@ -4,8 +4,8 @@ import type { KatalogGotowcow, OpisUkladu } from '@/gotowce/katalog';
 import { Przycisk } from '@/ui/Przycisk';
 import { katalogGotowcow } from './daneGotowcow';
 import { kreatorDomu } from './daneKreatora';
-import { opisKarty } from './gotoweUkladyUi';
 import { useProjekt } from './kontekst';
+import { KartaUkladu } from './KartaUkladu';
 import {
   NIE_MIESCI_SIE,
   bledyBudzetu,
@@ -151,13 +151,13 @@ function Wynik({
           if (!opis) return null;
           const niespelnia = p.niespelnia.filter((t) => t !== NIE_MIESCI_SIE);
           return (
-            <li
+            <KartaUkladu
               key={p.id}
-              data-propozycja={p.id}
-              className="flex flex-col gap-2 rounded-karta border border-obramowanie bg-powierzchnia p-3 text-sm"
+              opis={opis}
+              naWybor={naWybor}
+              naglowek="h4"
+              znacznik={{ 'data-propozycja': p.id }}
             >
-              <h4 className="font-semibold">{opis.nazwa}</h4>
-              <p className="text-xs text-tekst-slaby">{opisKarty(opis)}</p>
               <p data-testid="kreator-dlaczego">{p.dlaczego}</p>
               {p.spelnia.length > 0 && (
                 <ul aria-label="Spełnia" className="list-none text-xs">
@@ -188,15 +188,7 @@ function Wynik({
                   Ten układ nie mieści się na Twojej działce w żadnym położeniu.
                 </p>
               )}
-              <Przycisk
-                wariant="podstawowy"
-                className={`mt-auto ${DOTYK}`}
-                aria-label={`Ustaw na działce — ${opis.nazwa}`}
-                onClick={() => naWybor(opis)}
-              >
-                Ustaw na działce
-              </Przycisk>
-            </li>
+            </KartaUkladu>
           );
         })}
       </ul>

@@ -91,6 +91,43 @@ const powodyMigawek = (page: Page): Promise<string[]> =>
       }),
   );
 
+const srodek = async (l: Locator) => {
+  const r = await l.boundingBox();
+  return [(r?.x ?? 0) + (r?.width ?? 0) / 2, (r?.y ?? 0) + (r?.height ?? 0) / 2] as const;
+};
+
+/**
+ * Przeciągnięcie od punktu do punktu: myszą na komputerze, a na telefonie prawdziwym gestem
+ * dotykowym (CDP `Input.dispatchTouchEvent` — zdarzenia pointer z `pointerType: 'touch'`).
+ */
+async function przeciagnij(
+  page: Page,
+  isMobile: boolean,
+  [x0, y0]: readonly [number, number],
+  [x1, y1]: readonly [number, number],
+  kroki = 8,
+) {
+  if (!isMobile) {
+    await page.mouse.move(x0, y0);
+    await page.mouse.down();
+    await page.mouse.move(x1, y1, { steps: kroki });
+    await page.mouse.up();
+    return;
+  }
+  const cdp = await page.context().newCDPSession(page);
+  const wyslij = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+    });
+  await wyslij('touchStart', x0, y0);
+  for (let i = 1; i <= kroki; i++) {
+    await wyslij('touchMove', x0 + ((x1 - x0) * i) / kroki, y0 + ((y1 - y0) * i) / kroki);
+  }
+  await wyslij('touchEnd', x1, y1);
+  await cdp.detach();
+}
+
 const cofnij = (page: Page) => page.getByRole('button', { name: 'Cofnij', exact: true });
 
 test('otwarcie: 24 układy z miniaturą i dopiskiem, filtry, Esc oddaje fokus przyciskowi wejścia', async ({
@@ -107,6 +144,21 @@ test('otwarcie: 24 układy z miniaturą i dopiskiem, filtry, Esc oddaje fokus pr
   ).toHaveCount(24);
   await expect(dialog(page)).toContainText('nie jest projektem budowlanym');
   await expect(dialog(page)).toContainText('Wczytaj rzut jako podkład');
+  // Karta pokazuje pełny opis z katalogu: bliźniak (segment) — „wymaga sprawdzenia przepisów”.
+  const segment = dialog(page).locator('[data-karta="blizniak-segment-pietrowy-3-sypialnie"]');
+  await segment.scrollIntoViewIfNeeded();
+  await expect(segment.getByTestId('opis-ukladu')).toContainText('wymaga sprawdzenia przepisów');
+  await expect(segment).toContainText('przykładowy');
+  await expect(segment).toContainText(
+    'przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta',
+  );
+  // Szczegóły: metraż per kondygnacja „orientacyjnie”, lista pokoi i wymiary obrysu.
+  const szczegoly = segment.getByTestId('szczegoly-ukladu');
+  await expect(szczegoly).toBeVisible();
+  await szczegoly.locator('summary').click();
+  await expect(szczegoly).toContainText('Obrys: 9,50 × 8,20 m');
+  await expect(szczegoly).toContainText('(orientacyjnie)');
+  await expect(szczegoly.locator('li').first()).toContainText('m²');
   // Miniatura doczytuje się, gdy karta jest widoczna (pierwsza od razu).
   await expect(page.getByTestId('miniatura-ukladu').first()).toBeVisible();
 
@@ -165,6 +217,11 @@ test('wybór, propozycja z pliku wzorcowego, podgląd z oceną, R i Odbij, Wstaw
   expect(nowyDom?.rot).toBe(oczekiwane?.kat);
   expect(domy(po)).toHaveLength(2);
   expect((await powodyMigawek(page)).filter((p) => p === 'przed-gotowcem')).toHaveLength(1);
+  // Historia wersji nazywa migawkę po polsku.
+  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
+    'przed wstawieniem gotowego układu',
+  );
 
   // Jedno „Cofnij” przywraca obiekty sprzed wstawienia.
   await cofnij(page).click();
@@ -194,27 +251,46 @@ test('R i „Odbij” zmieniają przekształcenie wstawianego domu (rachunek: ś
   expect(dom?.pos).toEqual([17000, 33500]);
 });
 
-test('przeciąganie ducha zmienia położenie wstawianego domu (komputer)', async ({
+test('przeciąganie ducha zmienia położenie wstawianego domu (mysz / dotyk)', async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'przeciąganie myszą — dotyk sprawdzają testy widoku 2D');
   await otworz(page);
   await wybierz(page, NAZWA_UKLADU);
   const korpus = page.getByTestId('gotowiec-korpus');
-  const ramka = await korpus.boundingBox();
-  expect(ramka).not.toBeNull();
-  const x = (ramka?.x ?? 0) + (ramka?.width ?? 0) / 2;
-  const y = (ramka?.y ?? 0) + (ramka?.height ?? 0) / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 30, y + 10, { steps: 5 });
-  await page.mouse.up();
-  await ustawienie(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
+  const [x, y] = await srodek(korpus);
+  await przeciagnij(page, isMobile, [x, y], [x + 30, y + 10], 5);
+  // Po przesunięciu układ może kolidować z domem — wtedy wstawienie wymaga potwierdzenia.
+  await ustawienie(page)
+    .getByRole('button', { name: /^Wstaw/ })
+    .click();
+  const potwierdzenie = page.getByTestId('potwierdzenie');
+  if (await potwierdzenie.isVisible()) {
+    await potwierdzenie.getByRole('button', { name: /^Wstaw/ }).click();
+  }
   await expect(dialog(page)).toBeHidden();
   const dom = domy(await zapisz(page)).find((d) => d.id !== 'dom-1');
   expect(dom?.pos).not.toEqual(USTAWIENIE.uklady[ID_UKLADU]?.[0]?.pos);
   expect(dom?.rot).toBe(9000);
+});
+
+test('uchwyt obrotu obraca wstawiany dom co 15° (mysz / dotyk)', async ({ page, isMobile }) => {
+  await otworz(page);
+  await wybierz(page, NAZWA_UKLADU);
+  const uchwyt = page.getByTestId('gotowiec-uchwyt-obrotu');
+  await expect(uchwyt).toHaveAttribute('aria-valuenow', '90');
+  const [ux, uy] = await srodek(page.getByTestId('gotowiec-cel-uchwytu'));
+  const [cx, cy] = await srodek(page.getByTestId('gotowiec-korpus'));
+  // Uchwyt leży „nad” układem; przeciągnięcie go na prawo od środka obraca układ w prawo.
+  const promien = Math.hypot(ux - cx, uy - cy);
+  await przeciagnij(page, isMobile, [ux, uy], [cx + promien, cy], 6);
+  const kat = Number(await uchwyt.getAttribute('aria-valuenow'));
+  expect(kat).not.toBe(90);
+  expect(kat % 15).toBe(0);
+  await ustawienie(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
+  await expect(dialog(page)).toBeHidden();
+  const dom = domy(await zapisz(page)).find((d) => d.id !== 'dom-1');
+  expect(dom?.rot).toBe(kat * 100);
 });
 
 test('Zastąp dom: potwierdzenie z licznikami usuwanych elementów, wynik i jedno Cofnij', async ({
@@ -234,9 +310,17 @@ test('Zastąp dom: potwierdzenie z licznikami usuwanych elementów, wynik i jedn
 
   const przed = await otworz(page, PLIK);
   await wybierz(page, NAZWA_UKLADU);
-  await ustawienie(page).getByLabel('Zastąp dom „dom-1” tym układem').check();
-  const zastap = ustawienie(page).getByRole('button', { name: 'Zastąp dom „dom-1”', exact: true });
+  // Etykieta opisuje dom (wymiary i liczba kondygnacji), nie pokazuje surowego id.
+  const [szer, gl] = (stary?.size ?? [0, 0]).map((mm) => (mm / 1000).toFixed(2).replace('.', ','));
+  const k = stary?.floors?.length ?? 0;
+  const opisDomu = `${szer} × ${gl} m, ${k === 1 ? '1 kondygnacja' : `${k} kondygnacje`}`;
+  await ustawienie(page).getByLabel(`Zastąp dom (${opisDomu}) tym układem`).check();
+  const zastap = ustawienie(page).getByRole('button', {
+    name: `Zastąp dom (${opisDomu})`,
+    exact: true,
+  });
   await expect(zastap).toBeVisible();
+  await expect(ustawienie(page)).not.toContainText('„dom-1”');
   await zastap.click();
   const potwierdzenie = page.getByTestId('potwierdzenie');
   await expect(potwierdzenie).toBeVisible();
@@ -301,28 +385,72 @@ test('para bliźniaków: miniatura z dwoma domami i wstawienie dwóch domów jed
   expect((await zapisz(page)).objects).toEqual(przed.objects);
 });
 
-test('kolizja jest opisana tekstem przy ocenie i na rzucie (komputer)', async ({
+test('kolizja jest opisana tekstem, a wstawienie mimo kolizji wymaga potwierdzenia (mysz / dotyk)', async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'przeciąganie myszą — dotyk sprawdzają testy widoku 2D');
-  await otworz(page);
+  const przed = await otworz(page);
   await wybierz(page, NAZWA_UKLADU);
   await expect(page.getByTestId('gotowiec-etykieta-oceny')).toHaveCount(0);
-  const srodek = async (l: Locator) => {
-    const r = await l.boundingBox();
-    return [(r?.x ?? 0) + (r?.width ?? 0) / 2, (r?.y ?? 0) + (r?.height ?? 0) / 2] as const;
-  };
+  await expect(ustawienie(page).getByRole('button', { name: 'Wstaw', exact: true })).toBeVisible();
   const [x0, y0] = await srodek(page.getByTestId('gotowiec-korpus'));
   const [x1, y1] = await srodek(page.getByTestId('obiekt').first());
-  await page.mouse.move(x0, y0);
-  await page.mouse.down();
-  await page.mouse.move(x1, y1, { steps: 8 });
-  await page.mouse.up();
+  await przeciagnij(page, isMobile, [x0, y0], [x1, y1]);
   await expect(page.getByTestId('ocena-ustawienia')).toContainText(
     'Kolizja z istniejącym obiektem',
   );
   await expect(page.getByTestId('gotowiec-etykieta-oceny')).toContainText('Kolizja');
+
+  // Wstawienie zostaje możliwe, ale pod nazwą mówiącą o kolizji i z potwierdzeniem.
+  await expect(ustawienie(page).getByRole('button', { name: 'Wstaw', exact: true })).toHaveCount(0);
+  const mimo = ustawienie(page).getByRole('button', { name: /^Wstaw mimo kolizji/ });
+  await mimo.click();
+  const potwierdzenie = page.getByTestId('potwierdzenie');
+  await expect(potwierdzenie).toContainText('Wstawić układ mimo kolizji?');
+  await expect(potwierdzenie).toContainText('Koliduje z istniejącym obiektem');
+  await potwierdzenie.getByRole('button', { name: 'Anuluj' }).click();
+  await expect(potwierdzenie).toBeHidden();
+  expect((await powodyMigawek(page)).filter((p) => p === 'przed-gotowcem')).toHaveLength(0);
+
+  await mimo.click();
+  await page
+    .getByTestId('potwierdzenie')
+    .getByRole('button', { name: /^Wstaw mimo kolizji/ })
+    .click();
+  await expect(dialog(page)).toBeHidden();
+  expect(domy(await zapisz(page))).toHaveLength(domy(przed).length + 1);
+  await cofnij(page).click();
+  expect((await zapisz(page)).objects).toEqual(przed.objects);
+});
+
+test('układ poza działką: „Wstaw poza działką” z potwierdzeniem (mysz / dotyk)', async ({
+  page,
+  isMobile,
+}) => {
+  const przed = await otworz(page);
+  await wybierz(page, NAZWA_UKLADU);
+  const [x0, y0] = await srodek(page.getByTestId('gotowiec-korpus'));
+  const dzialka = await page.getByTestId('dzialka').boundingBox();
+  // Środek układu na lewy brzeg działki: połowa domu leży poza granicą.
+  const x1 = Math.max(2, dzialka?.x ?? 0) + 2;
+  await przeciagnij(page, isMobile, [x0, y0], [x1, y0], 10);
+  await expect(page.getByTestId('ocena-ustawienia')).toContainText('Poza granicą działki');
+  const przycisk = ustawienie(page).getByRole('button', {
+    name: /^Wstaw (mimo kolizji i )?poza działką$/,
+  });
+  await expect(przycisk).toBeVisible();
+  await przycisk.click();
+  const potwierdzenie = page.getByTestId('potwierdzenie');
+  await expect(potwierdzenie).toContainText('Poza granicą działki');
+  await potwierdzenie.getByRole('button', { name: 'Anuluj' }).click();
+  expect((await powodyMigawek(page)).filter((p) => p === 'przed-gotowcem')).toHaveLength(0);
+  await przycisk.click();
+  await page
+    .getByTestId('potwierdzenie')
+    .getByRole('button', { name: /poza działką$/ })
+    .click();
+  await expect(dialog(page)).toBeHidden();
+  expect(domy(await zapisz(page))).toHaveLength(domy(przed).length + 1);
 });
 
 test('„Wróć do listy” oddaje fokus karcie, zamknięcie bez „Wstaw” nic nie zmienia', async ({
@@ -464,4 +592,45 @@ test('od otwarcia do wstawionego domu w 3 interakcjach (otwórz, wybierz, wstaw)
   const po = await zapisz(page);
   expect(po.objects.length).toBeGreaterThan(przed.objects.length);
   expect(interakcje).toBeLessThanOrEqual(3);
+});
+
+test('telefon: przycisk wejścia „Gotowe układy” ma ≥ 44 px wysokości', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'cele dotyku sprawdzamy na telefonie');
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await wejscie(page).scrollIntoViewIfNeeded();
+  expect((await wejscie(page).boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+});
+
+test('bez sieci: po pierwszym otwarciu okna (z siecią) okno i wstawienie działają po przeładowaniu', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('planer-sw', '1'));
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  // Pierwsze otwarcie z siecią: katalog i miniatury doczytują się (kawałki trafiają do pamięci SW).
+  await wejscie(page).click();
+  await expect(page.getByTestId('licznik-ukladow')).toHaveText('Pokazano 24 z 24 układów');
+  await expect(page.getByTestId('miniatura-ukladu').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await wejscie(page).click();
+  await expect(page.getByTestId('licznik-ukladow')).toHaveText('Pokazano 24 z 24 układów');
+  await expect(dialog(page)).not.toContainText('Nie udało się wczytać');
+  await wybierz(page, NAZWA_UKLADU);
+  await ustawienie(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.locator('main').getByRole('status')).toContainText('Wstawiono układ');
+  expect(domy(await zapisz(page)).length).toBeGreaterThanOrEqual(2);
+  await context.setOffline(false);
 });

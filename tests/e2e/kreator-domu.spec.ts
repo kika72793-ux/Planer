@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { ZESTAWY_KREATORA } from './zestawyKreatora';
 
 /**
  * E14-03c (ADR-043): kreator „dobierz gotowy układ” — pytania krok po kroku, do 3 propozycji z
@@ -80,6 +81,16 @@ async function otworzKreator(page: Page, plik: string | null = DEMO) {
   return przed;
 }
 
+/** Pytania kreatora (`dane/scenariusze/kreator-domu.json`): id, id opcji i ich etykiety. */
+const PYTANIA = (
+  JSON.parse(readFileSync('dane/scenariusze/kreator-domu.json', 'utf8')) as {
+    pytania: { id: string; opcje?: { id: string; etykieta: string }[] }[];
+  }
+).pytania.map((p) => ({
+  id: p.id,
+  opcje: (p.opcje ?? []).map((o) => [o.id, o.etykieta] as const),
+}));
+
 const karty = (page: Page) => dialog(page).getByRole('list', { name: 'Propozycje układów' });
 
 test('przejście wszystkich pytań: 3 propozycje z „dlaczego”, pierwsza spełnia wszystko', async ({
@@ -131,6 +142,65 @@ test('przejście wszystkich pytań: 3 propozycje z „dlaczego”, pierwsza spe�
   await expect(dialog(page).getByTestId('kreator-uwagi')).toContainText('podpowiedź, nie norma');
 });
 
+/**
+ * Kryterium E14-03c: odpowiedzi z zestawu dają w interfejsie te same 3 id w tej samej kolejności,
+ * które `dobierzUklady` zwraca na prawdziwym katalogu — zgodność zestawu z `dobierzUklady`
+ * sprawdza `tests/jednostkowe/app/kreatorZestawy.test.ts` (e2e nie wczyta modułów z danymi JSON).
+ */
+for (const zestaw of ZESTAWY_KREATORA) {
+  test(`te same odpowiedzi w interfejsie i w dobierzUklady: 3 id w tej samej kolejności — ${zestaw.nazwa}`, async ({
+    page,
+  }) => {
+    await otworzKreator(page);
+    for (const pytanie of PYTANIA) {
+      if (pytanie.id === 'budzet') {
+        if (zestaw.budzet) {
+          await dialog(page).getByLabel('Twoja kwota na budowę (zł)').fill(zestaw.budzet[0]);
+          await dialog(page).getByLabel('Twój koszt 1 m² (zł)').fill(zestaw.budzet[1]);
+          await przycisk(page, 'Dalej').click();
+        } else {
+          await przycisk(page, 'Pomiń').click();
+        }
+        continue;
+      }
+      const etykieta = pytanie.opcje.find(([id]) => id === zestaw.wybory[pytanie.id])?.[1];
+      if (etykieta) {
+        await dialog(page).getByLabel(etykieta, { exact: true }).check();
+        await przycisk(page, 'Dalej').click();
+      } else {
+        await przycisk(page, 'Pomiń').click();
+      }
+    }
+    await expect(naglowek(page)).toHaveText('Propozycje dla Ciebie');
+
+    const oczekiwane = zestaw.id;
+    const wUi = await karty(page)
+      .locator('[data-propozycja]')
+      .evaluateAll((el) => el.map((e) => e.getAttribute('data-propozycja')));
+    expect(wUi).toEqual(oczekiwane);
+  });
+}
+
+test('karty propozycji mają plakietkę „przykładowy”, pełny dopisek i opis z katalogu', async ({
+  page,
+}) => {
+  await otworzKreator(page);
+  await dialog(page).getByLabel('Trzy albo cztery osoby').check();
+  await przycisk(page, 'Dalej').click();
+  await dialog(page).getByLabel('Bliźniak', { exact: false }).first().check();
+  await przycisk(page, 'Dalej').click();
+  for (let i = 0; i < 3; i += 1) await przycisk(page, 'Pomiń').click();
+  const lista = karty(page).locator('[data-propozycja]');
+  await expect(lista).toHaveCount(3);
+  for (const i of [0, 1, 2]) {
+    await expect(lista.nth(i)).toContainText('przykładowy');
+    await expect(lista.nth(i)).toContainText(
+      'przed budową potrzebny projekt i adaptacja przez uprawnionego projektanta',
+    );
+    await expect(lista.nth(i).getByTestId('opis-ukladu')).not.toBeEmpty();
+  }
+});
+
 test('Pomiń i Wstecz: pominięcie czyści wybór, Wstecz zachowuje odpowiedzi', async ({ page }) => {
   await otworzKreator(page);
   await dialog(page).getByLabel('Pięć albo sześć osób').check();
@@ -171,6 +241,9 @@ test('budżet z kosztem 1 m² ogranicza powierzchnię, bez kosztu — uwaga, bł
   await kwota.focus();
   await kwota.fill('500 000');
   await stawka.focus();
+  await stawka.fill('0');
+  await expect(dialog(page).getByRole('alert')).toHaveText('Koszt 1 m² musi być większy od zera.');
+  await expect(przycisk(page, 'Dalej')).toBeDisabled();
   await stawka.fill('5000');
   await przycisk(page, 'Dalej').click();
   const lista = karty(page).locator('[data-propozycja]');

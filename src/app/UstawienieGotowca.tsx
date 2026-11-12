@@ -13,7 +13,7 @@ import {
   type OcenaUstawienia,
   type WynikPropozycji,
 } from '@/gotowce/dopasowanie';
-import { DOPISEK_PRZYKLADOWY, type OpisUkladu } from '@/gotowce/katalog';
+import { type OpisUkladu } from '@/gotowce/katalog';
 import { operacjaWstawUklad, type UsuwaneZastapienia } from '@/projekt/przeksztalcenia';
 import type { Dom, Projekt } from '@/projekt/schemat';
 import type { Zestaw } from '@/reguly/schemat';
@@ -31,6 +31,8 @@ import { formatujKat, formatujM, formatujMWDol } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
 import { ukladGotowca } from './daneGotowcow';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
+import { opisBezDopisku, opisDomu } from './gotoweUkladyUi';
+import { PlakietkaPrzykladowy } from './KartaUkladu';
 import { useMagazyn, useProjekt } from './kontekst';
 import type { Komunikat } from './plikProjektu';
 import { Potwierdzenie } from './Potwierdzenie';
@@ -81,7 +83,8 @@ function wartoscWskaznika(w: OcenaUstawienia['wskazniki'][number]): string {
   return formatujKat(w.wartosc);
 }
 
-const nazwaDomu = (d: Pick<Dom, 'id'>): string => `dom „${d.id}”`;
+/** Dom w etykietach: wymiary i liczba kondygnacji (nie surowe id). */
+const nazwaDomu = (d: Dom): string => `dom (${opisDomu(d)})`;
 
 /** Pozycje potwierdzenia „Zastąp dom” — liczby usuwanych elementów z `operacjaWstawUklad`. */
 export function pozycjeUsuwanych(id: string, u: UsuwaneZastapienia): string[] {
@@ -292,20 +295,20 @@ function Ustaw({
 
   const wykonaj = async () => {
     // Operacja z aktualnego projektu i stanu w chwili kliknięcia (ocena mogła się jeszcze liczyć).
-    const biezacy = magazyn.getState().historia.projekt;
-    const w = operacjaWstawUklad(
-      uklad.objects,
-      biezacy.objects,
-      przeksztalcenieStanu(stan),
-      zastapienie ?? undefined,
-    );
-    if (!w) {
-      naBlad('Nie można wstawić tego układu.');
-      return;
-    }
+    // Operację liczy `wstawGotowiec` z projektu bieżącego PO utworzeniu migawki.
+    const przeksztalcenie = przeksztalcenieStanu(stan);
     ustawZajety(true);
     naBlad(null);
-    const wynik = await wstawGotowiec(w.op, magazyn);
+    const wynik = await wstawGotowiec(
+      (biezacy) =>
+        operacjaWstawUklad(
+          uklad.objects,
+          biezacy.objects,
+          przeksztalcenie,
+          zastapienie ?? undefined,
+        )?.op ?? null,
+      magazyn,
+    );
     if (wynik.rodzaj === 'wstawiono') {
       naKomunikat({
         rodzaj: 'info',
@@ -325,7 +328,29 @@ function Ustaw({
       ? operacjaWstawUklad(uklad.objects, projekt.objects, przeksztalcenieStanu(stan), zastapienie)
           ?.usuwane
       : null;
-  const nazwaPrzyciskuGlownego = zastapienie ? `Zastąp dom „${zastapienie}”` : 'Wstaw';
+  const ocenaOk = ocena?.ok ? ocena.wartosc : null;
+  const kolizja = (ocenaOk?.kolizje.length ?? 0) > 0;
+  const pozaDzialka = ocenaOk !== null && !ocenaOk.miesciSie;
+  const problemy = ocenaOk
+    ? [
+        ...etykietaOceny(ocenaOk).teksty,
+        ...[...new Set(ocenaOk.kolizje.map((k) => k.idIstniejacego))].map(
+          (id) => `Koliduje z istniejącym obiektem „${id}”`,
+        ),
+      ]
+    : [];
+  const domZastapienia = domy.find((d) => d.id === zastapienie);
+  const mimoProblemow = kolizja
+    ? pozaDzialka
+      ? 'Wstaw mimo kolizji i poza działką'
+      : 'Wstaw mimo kolizji'
+    : pozaDzialka
+      ? 'Wstaw poza działką'
+      : null;
+  const nazwaPrzyciskuGlownego = domZastapienia
+    ? `Zastąp ${nazwaDomu(domZastapienia)}`
+    : (mimoProblemow ?? 'Wstaw');
+  const wymagaPotwierdzenia = zastapienie !== null || mimoProblemow !== null;
   const idGrupy = useId();
 
   return (
@@ -429,19 +454,33 @@ function Ustaw({
           wariant="podstawowy"
           className={DOTYK}
           disabled={zajety}
-          onClick={() => (zastapienie ? ustawPotwierdzenie(true) : void wykonaj())}
+          onClick={() => (wymagaPotwierdzenia ? ustawPotwierdzenie(true) : void wykonaj())}
         >
           {nazwaPrzyciskuGlownego}
         </Przycisk>
         <span className="text-xs text-tekst-slaby">Jedno „Cofnij” cofa całe wstawienie.</span>
       </div>
 
-      {potwierdzenie && zastapienie && usuwane && (
+      {potwierdzenie && wymagaPotwierdzenia && (!zastapienie || usuwane) && (
         <Potwierdzenie
-          tytul={`Zastąpić dom „${zastapienie}”?`}
-          opis="Dom i jego wnętrze zostaną usunięte, a na ich miejsce trafi układ. Kopia projektu trafi do historii wersji; całość cofniesz jednym „Cofnij”. Usuwane elementy:"
-          pozycje={pozycjeUsuwanych(zastapienie, usuwane)}
-          zatwierdz="Zastąp dom"
+          tytul={
+            zastapienie
+              ? `Zastąpić ${domZastapienia ? nazwaDomu(domZastapienia) : 'dom'}?`
+              : kolizja
+                ? 'Wstawić układ mimo kolizji?'
+                : 'Wstawić układ poza działką?'
+          }
+          opis={
+            zastapienie && usuwane
+              ? 'Dom i jego wnętrze zostaną usunięte, a na ich miejsce trafi układ. Kopia projektu trafi do historii wersji; całość cofniesz jednym „Cofnij”. Usuwane elementy:'
+              : 'Ustawienie ma problemy (poniżej). Kopia projektu trafi do historii wersji; całość cofniesz jednym „Cofnij”. Problemy:'
+          }
+          pozycje={[
+            ...(zastapienie && usuwane ? pozycjeUsuwanych(zastapienie, usuwane) : []),
+            ...(zastapienie && problemy.length > 0 ? ['Uwaga na ustawienie:'] : []),
+            ...problemy,
+          ]}
+          zatwierdz={zastapienie ? 'Zastąp dom' : (mimoProblemow ?? 'Wstaw')}
           naAnuluj={() => ustawPotwierdzenie(false)}
           naZgode={() => {
             ustawPotwierdzenie(false);
@@ -553,7 +592,8 @@ export function UstawienieGotowca({
           </Przycisk>
         </div>
       </div>
-      <p className="text-xs text-ostrzezenie">{DOPISEK_PRZYKLADOWY}</p>
+      <p className="text-sm">{opisBezDopisku(opis)}</p>
+      <PlakietkaPrzykladowy />
       {blad && (
         <p
           role="alert"

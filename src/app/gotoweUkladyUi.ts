@@ -1,5 +1,14 @@
-import type { OpisUkladu, RodzajGarazu, RodzajUkladu } from '@/gotowce/katalog';
+import {
+  DOPISEK_PRZYKLADOWY,
+  type OpisUkladu,
+  type RodzajGarazu,
+  type RodzajUkladu,
+} from '@/gotowce/katalog';
+import { obrysLokalny } from '@/projekt/obrys';
+import type { Dom, Projekt } from '@/projekt/schemat';
+import { pomieszczeniaKondygnacji } from '@/wnetrza/pomieszczenia';
 import type { WlasciwosciWarstwyGotowca } from '@/widok2d/WarstwaGotowca';
+import { formatujM, formatujPole } from '@/wspolne/jednostki';
 import { wartoscRekordu } from '@/wspolne/rekord';
 
 /** Podgląd ustawienia przekazywany do rzutu 2D (`gotowiec` w `Rzut`): stan widoku, nie projekt. */
@@ -100,4 +109,47 @@ export function opisKarty(u: OpisUkladu): string {
     wartoscRekordu(ETYKIETY_GARAZU, u.garaz) ?? u.garaz,
   ];
   return czesci.join(' · ');
+}
+
+/** Opis z katalogu bez końcowego dopisku „układ przykładowy…” (ten pokazujemy osobno, w całości). */
+export function opisBezDopisku(u: OpisUkladu): string {
+  return u.opis.replace(DOPISEK_PRZYKLADOWY, '').trim();
+}
+
+/** Wymiary obrysu układu: „13,00 × 10,00 m”. */
+export const wymiaryUkladu = (u: OpisUkladu): string =>
+  `${formatujM(u.obwiedniaMm[0]).replace(' m', '')} × ${formatujM(u.obwiedniaMm[1])}`;
+
+export interface KondygnacjaSzczegolow {
+  nazwa: string;
+  /** Suma pól pomieszczeń kondygnacji, sformatowana (orientacyjnie). */
+  metraz: string;
+  pokoje: { nazwa: string; pole: string }[];
+}
+
+/** Metraż i pokoje per kondygnacja (dane pochodne z pliku układu); pary — z prefiksem domu. */
+export function szczegolyUkladu(projekt: Projekt): KondygnacjaSzczegolow[] {
+  const domy = projekt.objects.filter((o): o is Dom => o.type === 'house');
+  return domy.flatMap((dom, i) =>
+    dom.floors.map((f) => {
+      const { pomieszczenia } = pomieszczeniaKondygnacji(projekt, dom.id, f.id);
+      return {
+        nazwa: domy.length > 1 ? `Dom ${i + 1}: ${f.name}` : f.name,
+        metraz: formatujPole(pomieszczenia.reduce((s, p) => s + p.poleMm2, 0)),
+        pokoje: pomieszczenia.map((p) => ({ nazwa: p.nazwa, pole: formatujPole(p.poleMm2) })),
+      };
+    }),
+  );
+}
+
+/** Opis domu w etykiecie „Zastąp dom …”: wymiary obrysu i liczba kondygnacji (nie surowe id). */
+export function opisDomu(d: Dom): string {
+  const obrys = obrysLokalny(d);
+  const xs = obrys.map((p) => p[0]);
+  const ys = obrys.map((p) => p[1]);
+  const szer = Math.max(...xs) - Math.min(...xs);
+  const gl = Math.max(...ys) - Math.min(...ys);
+  const k = d.floors.length;
+  const kond = k === 1 ? '1 kondygnacja' : k < 5 ? `${k} kondygnacje` : `${k} kondygnacji`;
+  return `${formatujM(szer).replace(' m', '')} × ${formatujM(gl)}, ${kond}`;
 }

@@ -81,6 +81,10 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
     ).toEqual([]);
   });
 
+  it('nie sięga do przekształceń projektu (src/projekt/przeksztalcenia.ts)', () => {
+    expect(start.filter((p) => /^src\/projekt\/przeksztalcenia\.ts$/.test(p))).toEqual([]);
+  });
+
   it('skaner wykrywa zakazany import (próbka)', () => {
     // Plik leniwy ma statyczny import danych — gdyby trafił do startu, test wyżej by to wykrył.
     const panel = join(SRC, 'app/PanelPlanuBudowy.tsx');

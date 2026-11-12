@@ -1081,6 +1081,7 @@ export function App({
               <section aria-label="Gotowe układy domów" className="karta p-3 text-sm">
                 <Przycisk
                   ref={przyciskGotowcow}
+                  className="max-sm:min-h-11"
                   aria-haspopup="dialog"
                   aria-expanded={gotoweOtwarte}
                   onClick={() => ustawGotoweOtwarte(true)}
