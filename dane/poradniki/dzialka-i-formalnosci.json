@@ -1,0 +1,132 @@
+{
+  "slug": "dzialka-i-formalnosci",
+  "tytul": "Działka i formalności wstępne krok po kroku",
+  "etap": "dzialka-formalnosci",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-wzory",
+      "tytul": "Wzory wniosków, zgłoszeń i zawiadomień",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/wzory-wnioskow-zgloszen-i-zawiadomien",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-odleglosci",
+      "tytul": "Minimalne odległości budynków od granic działki i między sobą (Akademia GUNB)",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/minimalne-odleglosci-budynkow-od-granic-dzialki-i-miedzy-soba--najnowsze-szkolenie-na-akademii-gunb",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-droga",
+      "tytul": "Ciekawe interpretacje GUNB: odległość budynku od drogi",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/cykl-ciekawe-interpretacje-gunb--odleglosc-budynku-od-drogi-a-nie-drogi-od-budynku",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Zasadą jest, że roboty budowlane zaczyna się na podstawie decyzji o pozwoleniu na budowę. Dla części obiektów wystarczy zgłoszenie, a dla niektórych nie trzeba ani jednego, ani drugiego.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Do wniosku o pozwolenie i do zgłoszenia dołącza się oświadczenie o prawie do dysponowania nieruchomością na cele budowlane. Urząd udostępnia do pobrania wzór takiego oświadczenia.",
+        "zrodla": ["gunb-procedury", "gunb-wzory"]
+      },
+      {
+        "tekst": "Jeśli wymaga tego prawo o planowaniu przestrzennym, dołącza się też decyzję o warunkach zabudowy i zagospodarowania terenu.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Wniosek lub zgłoszenie składa się co do zasady do starosty, a w niektórych sprawach do wojewody. Gdy nie wiesz, czy obiekt wymaga pozwolenia czy zgłoszenia, zapytaj ten urząd.",
+        "zrodla": ["gunb-procedury"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Dokumenty dotyczące działki i prawa do niej są częścią kompletu, który trzeba dołączyć do wniosku lub zgłoszenia, więc warto je zebrać przed zamówieniem projektu.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Gotowe wzory wniosków, zgłoszeń i oświadczeń publikuje Główny Urząd Nadzoru Budowlanego, co ułatwia ich przygotowanie.",
+        "zrodla": ["gunb-wzory"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Zakładanie, że wszystkie roboty na działce z zabytkiem idą zwykłą ścieżką. Przy obiekcie wpisanym do rejestru zabytków potrzebna jest decyzja o pozwoleniu na budowę, a przy robotach na obszarze wpisanym do rejestru wystarczy zgłoszenie.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Pomijanie planowanej drogi w miejscowym planie przy wyborze miejsca na dom. Sąd uznał, że skutki bliskiego sąsiedztwa drogi ponosi inwestor.",
+        "zrodla": ["gunb-droga"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy zasady odległości od granic i od sąsiednich budynków pozwalają na planowany kształt domu?",
+        "zrodla": ["gunb-odleglosci"]
+      }
+    ]
+  },
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dom"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-odpis-ksiegi"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-wypis-wyrys-mpzp"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-mapa-projektowa"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-oswiadczenie-prawo-do-nieruchomosci"
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów (plan miejscowy a decyzja o warunkach zabudowy; własność a inne prawo do gruntu) — brak źródła."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów — brak źródła."
+    },
+    {
+      "klucz": "dzialka-formalnosci-dokumenty",
+      "opis": "Odpis księgi wieczystej, wypis i wyrys z planu, mapa do celów projektowych, uzyskiwanie warunków zabudowy: opis krok po kroku wymaga źródeł (gov.pl, GUGiK/starostwo); status prawny dokumentów w reguly/PB-procedury."
+    }
+  ],
+  "pojecia": ["mpzp", "wz", "zgloszenie", "pozwolenie-na-budowe"]
+}

@@ -1,0 +1,146 @@
+{
+  "slug": "odbior-domu",
+  "tytul": "Odbiór domu i zawiadomienie o zakończeniu budowy",
+  "etap": "odbior",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-pu-dzialka",
+      "tytul": "Ciekawe interpretacje GUNB: pozwolenie na użytkowanie a podział działki",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--pozwolenie-na-uzytkowanie-obiektu-budowlanego-a-podzial-dzialki",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-blizniak",
+      "tytul": "Ciekawe interpretacje GUNB: oddanie do użytkowania budynków w zabudowie bliźniaczej",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--oddanie-do-uzytkowania-budynkow-jednorodzinnych-w-zabudowie-blizniaczej-a-jedno-pozwolenie-na-budowe",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-odbior-lokali",
+      "tytul": "Odbiór lokali mieszkalnych i użytkowych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/odbior-lokali-mieszkalnych-i-uzytkowych/",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Zawiadomienie o zakończeniu budowy składa się co do zasady do powiatowego inspektora nadzoru budowlanego, a w niektórych sprawach do wojewódzkiego. Dołącza się do niego dokumenty z zamkniętego katalogu, a organ nie może żądać innych.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Użytkowanie można zacząć, jeśli organ nadzoru w ustawowym terminie od doręczenia zawiadomienia nie zgłosi sprzeciwu decyzją.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Zamiast zawiadomienia inwestor może wystąpić o pozwolenie na użytkowanie. Jest ono obowiązkowe między innymi wtedy, gdy użytkowanie ma się zacząć przed wykonaniem wszystkich robót. Przed jego wydaniem organ przeprowadza obowiązkową kontrolę, w której inwestor ma obowiązek uczestniczyć.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Do zawiadomienia lub wniosku dołącza się dokumentację geodezyjną z inwentaryzacją powykonawczą i informacją o zgodności usytuowania obiektu z projektem zagospodarowania działki.",
+        "zrodla": ["gunb-pu-dzialka"]
+      },
+      {
+        "tekst": "Poradnik Instytutu Techniki Budowlanej pokazuje, jak samodzielnie odebrać mieszkanie lub lokal, oceniając tynki, podkłady, okładziny, okna i drzwi oraz podstawowe instalacje.",
+        "zrodla": ["itb-odbior-lokali"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Ocenę kompletności dokumentów robi miejscowy organ nadzoru, a gdy dokumenty są niekompletne, wzywa inwestora do uzupełnienia.",
+        "zrodla": ["gunb-pu-dzialka"]
+      },
+      {
+        "tekst": "Punktem odniesienia dla usytuowania budynku jest zatwierdzony projekt zagospodarowania działki, a nie bieżąca numeracja działek.",
+        "zrodla": ["gunb-pu-dzialka"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Złożenie zawiadomienia o zakończeniu budowy, gdy do użytkowania oddaje się tylko jeden z dwóch budynków bliźniaczych objętych jednym pozwoleniem na budowę. W takim przypadku potrzebne jest pozwolenie na użytkowanie.",
+        "zrodla": ["gunb-blizniak"]
+      },
+      {
+        "tekst": "Założenie, że podział działki po uzyskaniu pozwolenia na budowę zablokuje pozwolenie na użytkowanie. Podział nie ma na nie wpływu.",
+        "zrodla": ["gunb-pu-dzialka"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [
+        {
+          "tekst": "Zawiadomienie o zakończeniu budowy pozwala w wielu przypadkach zacząć użytkowanie bez osobnej decyzji, jeśli organ nie zgłosi sprzeciwu.",
+          "zrodla": ["gunb-procedury"]
+        }
+      ],
+      "minusy": [
+        {
+          "tekst": "Pozwolenie na użytkowanie wiąże się z obowiązkową kontrolą budowy i obecnością inwestora przy niej.",
+          "zrodla": ["gunb-procedury"]
+        }
+      ]
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy mamy komplet dokumentów do zawiadomienia, w tym inwentaryzację geodezyjną powykonawczą?",
+        "zrodla": ["gunb-pu-dzialka", "gunb-procedury"]
+      },
+      {
+        "tekst": "Jak zostały odebrane tynki, podkłady, okna i instalacje według kryteriów odbioru?",
+        "zrodla": ["itb-odbior-lokali"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "odbior-domu-wlasciwosc-organu",
+      "opis": "Sprawdzić z aktualnego źródła urzędowego, którzy inwestorzy i jakie obiekty podlegają zawiadomieniu a które pozwoleniu na użytkowanie; w tekście celowo bez kategorii i progów (reguly/PB-procedury)."
+    }
+  ],
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "termin-zawiadomienie-zakonczenie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "termin-pozwolenie-uzytkowanie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-inwentaryzacja-geodezyjna"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-oswiadczenie-kierownika-o-zakonczeniu"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-protokol-kominiarski"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-protokol-elektryczny"
+    }
+  ],
+  "pojecia": ["odbior-budynku", "pozwolenie-na-uzytkowanie", "inwentaryzacja-powykonawcza"]
+}

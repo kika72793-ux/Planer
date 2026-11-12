@@ -1,0 +1,115 @@
+{
+  "slug": "dach",
+  "tytul": "Dach: od więźby do pokrycia",
+  "etap": "dach",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-pokrycia",
+      "tytul": "Pokrycia dachowe",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-dachowki",
+      "tytul": "Pokrycia dachowe z dachówek ceramicznych i cementowych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe-z-dachowek-ceramicznych-i-cementowych/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-rolowe",
+      "tytul": "Pokrycia dachowe z wyrobów rolowych (elastycznych wyrobów wodochronnych)",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/wymagania-w-zakresie-projektowania-wykonania-i-odbioru-pokryc-dachowych-z-wyrobow-rolowych-elastycznych-wyrobow-wodochronnych/",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Pokrycie jest tylko jednym z elementów przekrycia dachowego. Całość powinna spełniać wymagania wytrzymałościowe, przeciwpożarowe, szczelności na wodę opadową i cieplne.",
+        "zrodla": ["itb-pokrycia"]
+      },
+      {
+        "tekst": "Instytut opisał warunki wykonania i odbioru pokryć dachowych: dokumentację techniczną, wykonanie i kryteria odbioru.",
+        "zrodla": ["itb-pokrycia"]
+      },
+      {
+        "tekst": "Zasady dla dachówek ceramicznych i cementowych dotyczą samego pokrycia i podłoża, na którym się je układa.",
+        "zrodla": ["itb-dachowki"]
+      },
+      {
+        "tekst": "Pokrycia z wyrobów rolowych, czyli pap i folii z tworzyw i kauczuku, mają opisany dobór, zalecane układy warstw zależnie od pochylenia połaci, wykonanie, odbiór i odprowadzenie wody.",
+        "zrodla": ["itb-rolowe"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Na jakość pokrycia wpływają przygotowanie podłoża, układ warstw i sposób mocowania, a szczególnej uwagi wymagają miejsca newralgiczne, takie jak ścianki attykowe, dylatacje i wpusty dachowe.",
+        "zrodla": ["itb-rolowe"]
+      },
+      {
+        "tekst": "Inspektor nadzoru inwestorskiego może pilnować jakości robót dachowych w imieniu inwestora.",
+        "zrodla": ["gunb-procedury"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Traktowanie pokrycia jako całego dachu. Zasady dla dachówek nie obejmują warstw ocieplenia ani regulujących przepływ pary, więc trzeba je zaplanować i sprawdzić osobno.",
+        "zrodla": ["itb-dachowki"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": [],
+      "warianty": ["pokrycie-dachu"]
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Jak będzie wyglądał odbiór pokrycia i jakie dokumenty dostanę?",
+        "zrodla": ["itb-pokrycia"]
+      },
+      {
+        "tekst": "Kto wykona i sprawdzi ocieplenie oraz warstwy paroizolacyjne pod pokryciem?",
+        "zrodla": ["itb-dachowki"]
+      },
+      {
+        "tekst": "Jak będą uszczelnione miejsca newralgiczne dachu?",
+        "zrodla": ["itb-rolowe"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów pokrycia (dachówka, blacha): tylko w dane/ceny/warianty.json (grupa pokrycie-dachu); brak źródła do tez."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów pokrycia: j.w."
+    },
+    {
+      "klucz": "dach-wiezba-membrana",
+      "opis": "Więźba, membrana, łatowanie, rynny, obróbki i okna dachowe oraz typowe błędy: opisać z źródeł (strony ITB mają tylko streszczenia publikacji o pokryciach)."
+    }
+  ],
+  "pojecia": ["wiezba-dachowa", "poddasze-uzytkowe"]
+}

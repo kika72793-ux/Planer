@@ -1,101 +1,134 @@
 {
   "wersja": "0.1.0",
+  "zastrzezenie": "Poradnik ma charakter informacyjny. Nie zastępuje projektanta, kierownika budowy, inspektora nadzoru ani porady prawnej. Przepisy, terminy i wymagania sprawdź w aktualnym tekście aktu prawnego i w urzędzie — w aplikacji pokazujemy je tylko z podaną podstawą prawną.",
   "poradniki": [
     {
       "slug": "wybor-dzialki",
       "tytul": "Jak ocenić działkę przed zakupem",
       "etap": "dzialka-formalnosci",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Na co patrzeć przy działce, zanim ją kupisz.",
+      "slowa": ["działka", "zakup", "media", "dojazd"]
     },
     {
       "slug": "dzialka-i-formalnosci",
       "tytul": "Działka i formalności wstępne krok po kroku",
       "etap": "dzialka-formalnosci",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Dokumenty i formalności wstępne dla działki.",
+      "slowa": ["formalności", "mapa", "warunki zabudowy", "dokumenty"]
     },
     {
       "slug": "projekt-domu",
       "tytul": "Jak wybrać i zamówić projekt domu",
       "etap": "projekt",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Jak wybrać projekt gotowy lub indywidualny i co z nim zrobić.",
+      "slowa": ["projekt", "adaptacja", "architekt"]
     },
     {
       "slug": "zgloszenie-i-pozwolenie",
       "tytul": "Zgłoszenie czy pozwolenie na budowę — jak to załatwić",
       "etap": "pozwolenie-zgloszenie",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Zgłoszenie albo pozwolenie na budowę — czym się różnią i jak je załatwić.",
+      "slowa": ["zgłoszenie", "pozwolenie", "wniosek", "urząd"]
     },
     {
       "slug": "przylacza-i-plac-budowy",
       "tytul": "Przyłącza mediów i przygotowanie placu budowy",
       "etap": "przylacza",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Przyłącza mediów i przygotowanie placu budowy.",
+      "slowa": ["przyłącza", "media", "plac budowy", "prąd", "woda"]
     },
     {
       "slug": "stan-zero",
       "tytul": "Stan zero: fundamenty i płyta, na co uważać",
       "etap": "stan-zero",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Fundamenty i płyta: dokumentacja, hydroizolacja, zbrojenie.",
+      "slowa": ["fundamenty", "płyta", "hydroizolacja", "zbrojenie"]
     },
     {
       "slug": "stan-surowy-otwarty",
       "tytul": "Stan surowy otwarty: ściany i stropy",
       "etap": "stan-surowy-otwarty",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Mury, stropy, kominy i nadzór nad jakością robót.",
+      "slowa": ["mury", "stropy", "kominy", "nadzór"]
     },
     {
       "slug": "dach",
       "tytul": "Dach: od więźby do pokrycia",
       "etap": "dach",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Pokrycie dachu i całe przekrycie: co opisują zasady wykonania i odbioru.",
+      "slowa": ["dach", "pokrycie", "dachówka", "papa"]
     },
     {
       "slug": "stan-surowy-zamkniety",
       "tytul": "Stan surowy zamknięty: okna i drzwi",
       "etap": "stan-surowy-zamkniety",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Okna i drzwi: montaż, badania, klasyfikacje.",
+      "slowa": ["okna", "drzwi", "montaż", "brama"]
     },
     {
       "slug": "instalacje",
       "tytul": "Instalacje w domu: woda, prąd, ogrzewanie, wentylacja",
       "etap": "instalacje",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Instalacje elektryczne, gazowe, kominy i wentylacja: odbiory i kontrole.",
+      "slowa": ["instalacje", "elektryka", "gaz", "wentylacja", "komin"]
     },
     {
       "slug": "tynki-i-wylewki",
       "tytul": "Tynki i wylewki: kolejność i czas schnięcia",
       "etap": "tynki-wylewki",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Tynki i podkłady podłogowe: zasady wykonania i odbioru.",
+      "slowa": ["tynki", "wylewki", "podkład", "posadzka"]
     },
     {
       "slug": "elewacja",
       "tytul": "Elewacja i ocieplenie ścian",
       "etap": "elewacja",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Ocieplenie ścian systemem ETICS i elewacja w projekcie.",
+      "slowa": ["elewacja", "ocieplenie", "styropian", "wełna", "tynk"]
     },
     {
       "slug": "wykonczenie-wnetrz",
       "tytul": "Wykończenie wnętrz: podłogi, ściany, łazienki",
       "etap": "wykonczenie",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Płytki, hydroizolacja łazienki, wykładziny i odbiór wykończenia.",
+      "slowa": ["wykończenie", "płytki", "łazienka", "podłoga"]
     },
     {
       "slug": "zagospodarowanie-dzialki",
       "tytul": "Zagospodarowanie działki: dojazd, ogrodzenie, zieleń",
       "etap": "zagospodarowanie",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Wiaty, nasypy, tarasy i ogólne zasady zgłoszeń na działce.",
+      "slowa": ["działka", "wiata", "taras", "ogrodzenie"]
     },
     {
       "slug": "odbior-domu",
       "tytul": "Odbiór domu i zawiadomienie o zakończeniu budowy",
       "etap": "odbior",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Zawiadomienie o zakończeniu budowy albo pozwolenie na użytkowanie.",
+      "slowa": ["odbiór", "użytkowanie", "zakończenie budowy", "dokumenty"]
     },
     {
       "slug": "przeprowadzka-i-meble",
       "tytul": "Przeprowadzka i meble: jak się do niej przygotować",
       "etap": "przeprowadzka-meble",
-      "status": "planowany"
+      "status": "do-recenzji",
+      "krotko": "Co załatwić przed wprowadzeniem się: użytkowanie, źródło ciepła, kominy.",
+      "slowa": ["przeprowadzka", "meble", "komin", "CEEB"]
     }
   ]
 }

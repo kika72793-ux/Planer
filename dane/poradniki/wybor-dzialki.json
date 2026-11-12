@@ -1,0 +1,104 @@
+{
+  "slug": "wybor-dzialki",
+  "tytul": "Jak ocenić działkę przed zakupem",
+  "etap": "dzialka-formalnosci",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-odleglosci",
+      "tytul": "Minimalne odległości budynków od granic działki i między sobą (Akademia GUNB)",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/minimalne-odleglosci-budynkow-od-granic-dzialki-i-miedzy-soba--najnowsze-szkolenie-na-akademii-gunb",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-droga",
+      "tytul": "Ciekawe interpretacje GUNB: odległość budynku od drogi",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/cykl-ciekawe-interpretacje-gunb--odleglosc-budynku-od-drogi-a-nie-drogi-od-budynku",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Przy ocenie działki liczy się nie tylko jej wielkość. Budynek trzeba ustawić w określonych odległościach od granic działki, od innych budynków i od lasu, a liczy się też to, czy ściana ma okna oraz jak daleko wysunięte są okap, schody, balkon lub taras.",
+        "zrodla": ["gunb-odleglosci"]
+      },
+      {
+        "tekst": "Dla terenu może obowiązywać miejscowy plan zagospodarowania. Plan potrafi wskazywać przebieg planowanej drogi, także tuż obok działki.",
+        "zrodla": ["gunb-droga"]
+      },
+      {
+        "tekst": "Gdy planu miejscowego nie ma, do zgłoszenia lub wniosku może być potrzebna decyzja o warunkach zabudowy i zagospodarowania terenu.",
+        "zrodla": ["gunb-procedury"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Zasady sytuowania budynków opisano między innymi po to, by ograniczyć błędy przy ocenie, czy inwestycja mieści się w warunkach technicznych.",
+        "zrodla": ["gunb-odleglosci"]
+      },
+      {
+        "tekst": "Jeśli dom stanie blisko planowanej drogi, skutki takiej lokalizacji ponosi przede wszystkim inwestor, który się na nią zdecydował.",
+        "zrodla": ["gunb-droga"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Stawianie domu tuż przy pasie planowanej drogi. Sąd wskazał, że przepisy dotyczą odległości nowego budynku od drogi, a droga i tak może powstać zgodnie z planem, bardzo blisko domu.",
+        "zrodla": ["gunb-droga"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy planowany dom zmieści się na tej działce przy zachowaniu odległości od granic i od sąsiednich budynków?",
+        "zrodla": ["gunb-odleglosci"]
+      },
+      {
+        "tekst": "Czy miejscowy plan lub decyzja o warunkach zabudowy przewiduje drogę albo inne ograniczenia przy tej działce?",
+        "zrodla": ["gunb-droga", "gunb-procedury"]
+      }
+    ]
+  },
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dom"
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy i minusy wariantów (np. działka w planie miejscowym a z decyzją o warunkach zabudowy) — źródło instytucjonalne."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Jak wyżej: minusy wariantów działki — brak źródła."
+    },
+    {
+      "klucz": "wybor-dzialki-media-grunt",
+      "opis": "Media i dojazd, warunki gruntowo-wodne, zalewowość, księga wieczysta i obciążenia, klasa użytku gruntowego: do opisania z pobranych źródeł urzędowych (geoportal, urząd gminy, PIIB/ITB)."
+    }
+  ],
+  "pojecia": ["mpzp", "wz"]
+}

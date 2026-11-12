@@ -1,0 +1,107 @@
+{
+  "slug": "przeprowadzka-i-meble",
+  "tytul": "Przeprowadzka i meble: jak się do niej przygotować",
+  "etap": "przeprowadzka-meble",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-kominy",
+      "tytul": "Ciekawe interpretacje GUNB: kontrola okresowa przewodów kominowych",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--kontrola-okresowa-przewodow-kominowych",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-ceeb",
+      "tytul": "E-protokół potwierdzi wykonanie przeglądu przewodów kominowych (CEEB)",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/e-protokol-od-18-wrzesnia-potwierdzi-wykonanie-przegladu-przewodow-kominowych",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Do użytkowania nowego domu można przystąpić po zawiadomieniu o zakończeniu budowy, jeśli organ nie zgłosi sprzeciwu, albo po uzyskaniu pozwolenia na użytkowanie.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Właściciel lub zarządca budynku rejestruje źródło ciepła w Centralnej Ewidencji Emisyjności Budynków w ustawowym terminie od pierwszego uruchomienia urządzenia (stan według daty publikacji źródła).",
+        "zrodla": ["gunb-ceeb"]
+      },
+      {
+        "tekst": "Przegląd przewodów kominowych potwierdza protokół elektroniczny kominiarza, dostępny na koncie w systemie (stan według daty publikacji źródła).",
+        "zrodla": ["gunb-ceeb"]
+      },
+      {
+        "tekst": "Instalacje gazowe i przewody kominowe w użytkowanym budynku podlegają okresowej kontroli przez właściciela lub zarządcę.",
+        "zrodla": ["gunb-kominy"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Podczas przeglądu przewodów kominowych warto zapytać kominiarza o protokół elektroniczny.",
+        "zrodla": ["gunb-ceeb"]
+      }
+    ],
+    "czesteBledy": [],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy po przeglądzie przewodów kominowych otrzymam protokół elektroniczny?",
+        "zrodla": ["gunb-ceeb"]
+      },
+      {
+        "tekst": "Czy osoba kontrolująca przewody ma kwalifikacje właściwe dla ich rodzaju?",
+        "zrodla": ["gunb-kominy"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-czeste-bledy",
+      "opis": "Typowe błędy przy przeprowadzce i urządzaniu — brak źródła."
+    },
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów mebli i wyposażenia — brak źródła."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów mebli i wyposażenia — brak źródła."
+    },
+    {
+      "klucz": "przeprowadzka-meble-szczegoly",
+      "opis": "Planowanie przeprowadzki, kolejność wnoszenia mebli, pomiary i ustawienie, wilgotność po wykończeniu, liczniki i zmiany adresowe: źródła dla laika; do weryfikacji także aktualność przepisów o ewidencji emisyjności po 2023 roku."
+    }
+  ],
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "termin-pozwolenie-uzytkowanie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-protokol-kominiarski"
+    }
+  ],
+  "pojecia": ["ceeb", "przewod-kominowy"]
+}

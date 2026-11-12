@@ -20,6 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
+| 19 Poradniki i słownik         | 🔵 E19-01a ✅ · E19-01b ✅ · E19-02a ✅ · E19-01c ✅ · E19-01d ✅ · E19-01e ✅ · E19-02b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                  |
 | 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
@@ -2715,3 +2716,24 @@ układy” z migawką i jednym Cofnij, kreator, test akceptacyjny desktop + tele
   (allowlist: www.gov.pl, www.gunb.gov.pl, isap.sejm.gov.pl, www.itb.pl, www.piib.org.pl); ta sesja z niego
   korzysta. Próba: gov.pl, itb.pl, piib.org.pl — 200; isap.sejm.gov.pl — 307 (przekierowanie strony
   tytułowej); gunb.gov.pl — brak połączenia (do ponownej próby).
+
+## 2026-11-12 — Etap 19: warstwa `wiedza`, E19-01a/01b/02a, treści E19-01c/01d/01e/02b
+
+- Prowadzący: warstwa `wiedza` (ESLint czysta, tylko `app` importuje; progi pokrycia; testy warstw i startu),
+  zasady źródeł w `redaktor-poradnikow.md`, `src/wiedza/` w `kierownik-budowy.md`.
+- **E19-01a** `poradnik.ts` (schematy, `sprawdzPoradnik`: bez kwot, czasów, §/art./Dz.U., firm, HTML; źródła
+  https z datą dostępu, ≥ 3 i ≥ 1 urzędowe; `gotowy` tylko z recenzją człowieka). `src/budowa/poradniki.ts`
+  usunięty (używał go tylko własny test). **Świadoma zmiana testu** (przeniesiony do `wiedza/indeks.test.ts`):
+  „status = planowany” → „status ∈ statusy, `planowany` ⇔ brak pliku”; wzorzec firm z modułu.
+- **E19-01b** `wczytaj.ts`, `powiazania.ts` (krok/etap → poradnik, warianty, ostrzeżenia odwołań do `reguly/`),
+  `spojnosc.test.ts` na prawdziwych danych; tabela `proces.poradniki.json` ze skryptu `poradniki-licz.py`.
+- **E19-02a** `slownik.ts`, `szukaj.ts`, `normalizuj.ts` (polskie znaki, prefiks/rdzeń, ranking); 18 zapytań =
+  wzorzec ze `szukaj-licz.py`; czas 1000 wpisów < 5 ms pod pokryciem.
+- **Treści (redaktor, `do-recenzji`):** 16 poradników (E19-01c/01d/01e) i słownik 44 haseł (E19-02b: 23 z
+  definicją i źródłem, 21 `do-uzupelnienia` — m.in. wskaźniki MPZP, stany budowy, elementy konstrukcji,
+  netto/brutto/VAT). Źródła pobierane `curl` przez proxy (WebFetch nie przechodzi przez proxy środowiska):
+  głównie GUNB na www.gov.pl i ITB; e-budownictwo.gunb.gov.pl 403. Data dostępu 2026-11-12. **Do recenzji
+  człowieka:** słaba różnorodność źródeł; ITB opisuje zakres publikacji, nie zasady; `przeprowadzka-i-meble`
+  i hasło `ceeb` oparte na komunikacie GUNB z 2023 (aktualność); `przylacze` głównie energetyczne. Plusy/minusy
+  wariantów materiałowych (E19-01g): **brak tez ze źródeł instytucjonalnych** — zostają puste.
+- vitest wiedza + budowa + architektura 296.

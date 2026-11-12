@@ -1,0 +1,128 @@
+{
+  "slug": "projekt-domu",
+  "tytul": "Jak wybrać i zamówić projekt domu",
+  "etap": "projekt",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-adaptacja",
+      "tytul": "Ciekawe interpretacje GUNB: adaptacja projektu gotowego a zgoda autora",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb---adaptacja-projektu-gotowego-a-obowiazek-uzyskania-zgody-autora",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-bioz",
+      "tytul": "Ciekawe interpretacje GUNB: informacja BIOZ w projekcie budowlanym",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--obowiazek-dolaczenia-informacji-bioz-do-projektu-budowlanego",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "piib-projekt",
+      "tytul": "Nowe wymagania dotyczące projektu budowlanego",
+      "wydawca": "Polska Izba Inżynierów Budownictwa",
+      "rodzaj": "instytucja",
+      "url": "https://www.piib.org.pl/aktualnosci/informacje-biezace/6031-nowe-wymagania-dotyczace-projektu-budowlanego-od-5-listopada-2026-roku",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Do wniosku o pozwolenie, a także do zgłoszenia z projektem, dołącza się projekt zagospodarowania działki oraz projekt architektoniczno-budowlany, na papierze albo w postaci elektronicznej, razem z wymaganymi opiniami i uzgodnieniami.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Projekt gotowy trzeba dostosować do decyzji o warunkach zabudowy i do warunków otoczenia. Za całość rozwiązań w projekcie odpowiada projektant, który go adaptuje, a nie pierwotny autor.",
+        "zrodla": ["gunb-adaptacja"]
+      },
+      {
+        "tekst": "Informacja dotycząca bezpieczeństwa i ochrony zdrowia (BIOZ) jest obowiązkowym załącznikiem projektu budowlanego i należy do podstawowych obowiązków projektanta.",
+        "zrodla": ["gunb-bioz"]
+      },
+      {
+        "tekst": "Zmieniły się niedawno zasady zapisu wymiarów na rysunku projektu zagospodarowania działki. Przepisy przejściowe pozwalają zachować dawne zasady, jeśli przed zmianą złożono wniosek lub zgłoszenie.",
+        "zrodla": ["piib-projekt"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Projektant adaptujący projekt gotowy ma wszystkie prawa i obowiązki projektanta, więc wybierasz osobę, która poniesie odpowiedzialność za całość.",
+        "zrodla": ["gunb-adaptacja"]
+      },
+      {
+        "tekst": "Informacja BIOZ pozwala rozpoznać zagrożenia na budowie już na etapie projektowania i jest podstawą do oceny, czy kierownik budowy ma sporządzić plan BIOZ.",
+        "zrodla": ["gunb-bioz"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Brak informacji BIOZ w komplecie dokumentacji. Taki projekt jest niekompletny.",
+        "zrodla": ["gunb-bioz"]
+      },
+      {
+        "tekst": "Przekonanie, że odpowiedzialność za projekt gotowy zostaje przy jego pierwotnym autorze. Ponosi ją osoba, która dostosowuje projekt.",
+        "zrodla": ["gunb-adaptacja"]
+      },
+      {
+        "tekst": "Zakładanie, że sama umowa z projektantem lub rozpoczęcie prac projektowych chroni przed nowymi zasadami. O zachowaniu dawnych zasad decydują zdarzenia wskazane w przepisach przejściowych, na przykład złożony wniosek.",
+        "zrodla": ["piib-projekt"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy w komplecie dokumentacji będzie informacja BIOZ?",
+        "zrodla": ["gunb-bioz"]
+      },
+      {
+        "tekst": "Kto zrobi adaptację projektu gotowego i weźmie odpowiedzialność za całość rozwiązań?",
+        "zrodla": ["gunb-adaptacja"]
+      },
+      {
+        "tekst": "Czy projekt jest przygotowany według zasad zapisu wymiarów, które obowiązują w dniu złożenia wniosku?",
+        "zrodla": ["piib-projekt"]
+      }
+    ]
+  },
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dom"
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy projektu gotowego i indywidualnego — brak źródła; trafią do dane/ceny/warianty.json przez kosztorysanta."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy projektu gotowego i indywidualnego — brak źródła."
+    },
+    {
+      "klucz": "projekt-domu-zakres",
+      "opis": "Zakres i etapy projektu (koncepcja, projekt budowlany, techniczny), wybór projektanta, prawa autorskie do projektu gotowego, warunki techniczne: opisać z źródeł urzędowych i izbowych."
+    }
+  ],
+  "pojecia": ["projekt-budowlany", "adaptacja-projektu", "informacja-bioz"]
+}

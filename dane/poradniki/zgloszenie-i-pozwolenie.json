@@ -1,0 +1,153 @@
+{
+  "slug": "zgloszenie-i-pozwolenie",
+  "tytul": "Zgłoszenie czy pozwolenie na budowę — jak to załatwić",
+  "etap": "pozwolenie-zgloszenie",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-wzory",
+      "tytul": "Wzory wniosków, zgłoszeń i zawiadomień",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/wzory-wnioskow-zgloszen-i-zawiadomien",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-kierownik",
+      "tytul": "Ciekawe interpretacje GUNB: termin objęcia obowiązków przez kierownika budowy i kierownika robót",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--termin-objecia-obowiazkow-przez-kierownika-budowy-i-kierownika-robot",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Zgłoszenie z projektem to uproszczona forma realizacji inwestycji, dostępna między innymi dla wolno stojących domów jednorodzinnych o niewielkim oddziaływaniu na sąsiadów. Zamiast zgłoszenia inwestor może zawsze wystąpić o pozwolenie na budowę.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Do zgłoszenia z projektem dołącza się projekt zagospodarowania działki, projekt architektoniczno-budowlany i oświadczenie o prawie do dysponowania nieruchomością, a przy braku planu miejscowego także decyzję o warunkach zabudowy.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Roboty na podstawie zgłoszenia można zacząć, jeśli organ w ustawowym terminie nie wniesie sprzeciwu decyzją. Dla niektórych małych domów budowanych na własne potrzeby można zacząć zaraz po doręczeniu zgłoszenia.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Urząd publikuje wzory wniosku o pozwolenie na budowę, zgłoszenia budowy, oświadczenia o prawie do nieruchomości i innych pism.",
+        "zrodla": ["gunb-wzory"]
+      },
+      {
+        "tekst": "Przed rozpoczęciem robót inwestor zawiadamia organ nadzoru budowlanego i projektanta, dołączając dane kierownika budowy z kopiami zaświadczeń izby i uprawnień oraz oświadczenie projektanta.",
+        "zrodla": ["gunb-procedury"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Wybór ścieżki decyduje o tym, jakie dokumenty składasz i kiedy wolno zacząć roboty, dlatego przy wątpliwościach pytaj starostę lub wojewodę.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Kierownik budowy odpowiada za bezpieczne prowadzenie robót i za wszystko, co dzieje się na terenie budowy, od chwili przejęcia tego terenu.",
+        "zrodla": ["gunb-kierownik", "gunb-procedury"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Rozpoczęcie robót, zanim minie czas na sprzeciw lub zanim zawiadomi się organ nadzoru o ich terminie.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Powierzenie funkcji kierownika budowy bez wpisu w dzienniku budowy. Inwestor wpisuje osobę przed robotami, a ta potwierdza przyjęcie funkcji wpisem z numerem uprawnień.",
+        "zrodla": ["gunb-kierownik"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [
+        {
+          "tekst": "Zgłoszenie z projektem jest uproszczoną formą realizacji inwestycji.",
+          "zrodla": ["gunb-procedury"]
+        },
+        {
+          "tekst": "Przy pozwoleniu na budowę inwestor od razu dostaje decyzję, a nie tylko brak sprzeciwu organu.",
+          "zrodla": ["gunb-procedury"]
+        }
+      ],
+      "minusy": [
+        {
+          "tekst": "Przy zgłoszeniu organ może wnieść sprzeciw w drodze decyzji.",
+          "zrodla": ["gunb-procedury"]
+        },
+        {
+          "tekst": "W postępowaniu o pozwolenie stronami są także właściciele i użytkownicy nieruchomości w obszarze oddziaływania obiektu, a decyzja wygasa, gdy budowy nie rozpocznie się w ustawowym czasie.",
+          "zrodla": ["gunb-procedury"]
+        }
+      ]
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy ma Pan/Pani uprawnienia budowlane i wpis do izby samorządu zawodowego, i czy przyjmie obowiązki wpisem w dzienniku budowy przed robotami?",
+        "zrodla": ["gunb-procedury", "gunb-kierownik"]
+      }
+    ]
+  },
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dom"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "termin-sprzeciw-zgloszenie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "termin-decyzja-pozwolenie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "termin-zawiadomienie-rozpoczecie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-decyzja-pozwolenia"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-zawiadomienie-rozpoczecie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-oswiadczenie-kierownika"
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "zgloszenie-i-pozwolenie-elektroniczne",
+      "opis": "Składanie wniosków przez internet (e-budownictwo, ePUAP, Elektroniczny Dziennik Budowy): domena e-budownictwo.gunb.gov.pl była niedostępna z sesji; do opisania z jej stron lub z PIIB."
+    }
+  ],
+  "pojecia": [
+    "zgloszenie",
+    "pozwolenie-na-budowe",
+    "inwestor",
+    "kierownik-budowy",
+    "kierownik-robot",
+    "dziennik-budowy"
+  ]
+}
