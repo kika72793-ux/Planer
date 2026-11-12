@@ -11,6 +11,8 @@ export interface BladGis {
 /** Zwalidowane zapytanie — jedyna postać, z której budujemy adresy do GUGiK. */
 export type ZapytanieGis =
   | { usluga: 'orto'; poziom: number; wiersz: number; kolumna: number }
+  | { usluga: 'mpzp-mapa'; e0Mm: number; n0Mm: number; e1Mm: number; n1Mm: number; px: number }
+  | { usluga: 'mpzp-info'; eMm: number; nMm: number }
   | { usluga: 'nmt'; e0: number; n0: number; krok: 1 | 2; kolumny: number; wiersze: number };
 
 /**
@@ -59,6 +61,8 @@ const calkowita = (p: URLSearchParams, nazwa: string): number | undefined => {
 
 const DOZWOLONE: Record<string, readonly string[]> = {
   orto: ['usluga', 'poziom', 'wiersz', 'kolumna'],
+  'mpzp-mapa': ['usluga', 'e0', 'n0', 'e1', 'n1', 'px'],
+  'mpzp-info': ['usluga', 'e', 'n'],
   nmt: ['usluga', 'e0', 'n0', 'krok', 'kolumny', 'wiersze'],
 };
 
@@ -132,16 +136,70 @@ function walidujNmt(p: URLSearchParams): Wynik<ZapytanieGis, BladGis> {
   return sukces({ usluga: 'nmt', e0, n0, krok, kolumny, wiersze });
 }
 
+export const MAKS_BOK_MAPY_MM = 500_000;
+export const MAKS_PX_MAPY = 1024;
+
+// Metry z ≤ 3 miejscami po kropce → mm całkowite, bez liczb zmiennoprzecinkowych.
+const METRY = /^(0|[1-9]\d{0,6})(?:\.(\d{1,3}))?$/;
+const metryNaMm = (p: URLSearchParams, nazwa: string): number | undefined => {
+  const m = METRY.exec(p.get(nazwa) ?? '');
+  return m === null ? undefined : Number(m[1]) * 1000 + Number(((m[2] ?? '') + '00').slice(0, 3));
+};
+const wPolsce = (e: number, n: number): boolean =>
+  e >= OBWIEDNIA_PL_MM.minWschod &&
+  e <= OBWIEDNIA_PL_MM.maxWschod &&
+  n >= OBWIEDNIA_PL_MM.minPolnoc &&
+  n <= OBWIEDNIA_PL_MM.maxPolnoc;
+
+function walidujMpzpMapa(p: URLSearchParams): Wynik<ZapytanieGis, BladGis> {
+  const e0Mm = metryNaMm(p, 'e0');
+  const n0Mm = metryNaMm(p, 'n0');
+  const e1Mm = metryNaMm(p, 'e1');
+  const n1Mm = metryNaMm(p, 'n1');
+  const px = calkowita(p, 'px');
+  if (
+    e0Mm === undefined ||
+    n0Mm === undefined ||
+    e1Mm === undefined ||
+    n1Mm === undefined ||
+    px === undefined
+  ) {
+    return blad('Parametry e0, n0, e1, n1 (m, do 3 miejsc po kropce) i px muszą być liczbami.');
+  }
+  if (px < 1 || px > MAKS_PX_MAPY)
+    return blad(`Rozmiar obrazu (px) musi być z zakresu 1–${MAKS_PX_MAPY}.`);
+  if (e1Mm <= e0Mm || n1Mm <= n0Mm) return blad('Obszar musi mieć dodatnią szerokość i wysokość.');
+  if (e1Mm - e0Mm > MAKS_BOK_MAPY_MM || n1Mm - n0Mm > MAKS_BOK_MAPY_MM) {
+    return blad('Obszar mapy planów jest za duży (bok najwyżej 500 m).');
+  }
+  if (!wPolsce(e0Mm, n0Mm) || !wPolsce(e1Mm, n1Mm))
+    return blad('Obszar leży poza Polską (EPSG:2180).');
+  return sukces({ usluga: 'mpzp-mapa', e0Mm, n0Mm, e1Mm, n1Mm, px });
+}
+
+function walidujMpzpInfo(p: URLSearchParams): Wynik<ZapytanieGis, BladGis> {
+  const eMm = metryNaMm(p, 'e');
+  const nMm = metryNaMm(p, 'n');
+  if (eMm === undefined || nMm === undefined) {
+    return blad('Współrzędne e i n muszą być liczbami (m, do 3 miejsc po kropce).');
+  }
+  if (!wPolsce(eMm, nMm)) return blad('Punkt leży poza Polską (EPSG:2180).');
+  return sukces({ usluga: 'mpzp-info', eMm, nMm });
+}
+
 /** Waliduje parametry zapytania; nie przyjmuje żadnych adresów, nazw hostów ani ścieżek. */
 export function waliduj(p: URLSearchParams): Wynik<ZapytanieGis, BladGis> {
   const usluga = p.get('usluga') ?? '';
   const dozwolone = Object.hasOwn(DOZWOLONE, usluga) ? DOZWOLONE[usluga] : undefined;
-  if (dozwolone === undefined) return blad('Nieznana usługa (orto, nmt).');
+  if (dozwolone === undefined) return blad('Nieznana usługa (orto, nmt, mpzp-mapa, mpzp-info).');
   for (const [k] of p) {
     if (!dozwolone.includes(k)) return blad('Nieznany parametr zapytania.');
   }
   for (const k of dozwolone) {
     if (p.getAll(k).length > 1) return blad('Powtórzony parametr zapytania.');
   }
-  return usluga === 'orto' ? walidujOrto(p) : walidujNmt(p);
+  if (usluga === 'orto') return walidujOrto(p);
+  if (usluga === 'mpzp-mapa') return walidujMpzpMapa(p);
+  if (usluga === 'mpzp-info') return walidujMpzpInfo(p);
+  return walidujNmt(p);
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GetFeatureInfoResponse xmlns:p="urn:przyklad">
+  <FeatureInfo>
+    <p:symbol>3MW</p:symbol>
+    <p:przeznaczenie><![CDATA[Tereny zabudowy wielorodzinnej <b>test</b>]]></p:przeznaczenie>
+    <p:numer_uchwaly>Nr 7/2018</p:numer_uchwaly>
+    <p:data_uchwalenia>2018-11-02</p:data_uchwalenia>
+    <p:link>https://bip.gmina-przyklad.example/u/7</p:link>
+    <p:gmina>Przykładowo</p:gmina>
+  </FeatureInfo>
+</GetFeatureInfoResponse>

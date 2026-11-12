@@ -1,4 +1,5 @@
 import { porazka, sukces, type Wynik } from '../../src/wspolne/wynik.ts';
+import { MAKS_ODPOWIEDZ_INFO_B, type PlanMpzp, parsujInfo } from './mpzp.ts';
 import type { BladGis, ZapytanieGis } from './walidacja.ts';
 
 /** Stałe hosty GUGiK — żaden fragment hosta ani ścieżki nie pochodzi z wejścia (brak SSRF). */
@@ -8,11 +9,17 @@ export const ADRES_NMT = 'https://services.gugik.gov.pl/nmt/';
 export const HOSTY_DOZWOLONE: readonly string[] = [
   'mapy.geoportal.gov.pl',
   'services.gugik.gov.pl',
+  'integracja.gugik.gov.pl',
 ];
+export const ADRES_MPZP =
+  'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego';
+/** Warstwa planów (robocza — nazwę potwierdzi capabilities w E11-08; test pilnuje fikstury). */
+export const WARSTWA_MPZP = 'wektor-pow';
 
 export const CZAS_MAKS_MS = 8000;
 export const MAKS_KAFEL_B = 512 * 1024;
 export const MAKS_NMT_B = 1024 * 1024;
+export const MAKS_MAPA_B = 2 * 1024 * 1024;
 export const MAKS_PARTIA = 500;
 export const MAKS_ROWNOLEGLE = 3;
 export const UKLAD_WYSOKOSCI = 'PL-EVRF2007-NH';
@@ -252,4 +259,91 @@ export async function pobierzSiatke(
     h,
     uklad: UKLAD_WYSOKOSCI,
   });
+}
+
+/** Mm → metry tekstem bez zbędnych zer: 500000500 → „500000.5”. */
+export function mmNaM(mm: number): string {
+  const c = Math.trunc(mm / 1000);
+  const r = String(mm - c * 1000)
+    .padStart(3, '0')
+    .replace(/0+$/, '');
+  return r === '' ? String(c) : `${c}.${r}`;
+}
+
+type MapaMpzp = Extract<ZapytanieGis, { usluga: 'mpzp-mapa' }>;
+type InfoMpzp = Extract<ZapytanieGis, { usluga: 'mpzp-info' }>;
+
+/** Wymiary obrazu: dłuższy bok = `px`, krótszy proporcjonalnie (≥ 1). */
+export function wymiaryMapy(z: MapaMpzp): { szer: number; wys: number } {
+  const dE = z.e1Mm - z.e0Mm;
+  const dN = z.n1Mm - z.n0Mm;
+  return dE >= dN
+    ? { szer: z.px, wys: Math.max(1, Math.round((z.px * dN) / dE)) }
+    : { szer: Math.max(1, Math.round((z.px * dE) / dN)), wys: z.px };
+}
+
+const WMS = `SERVICE=WMS&VERSION=1.3.0&LAYERS=${WARSTWA_MPZP}&CRS=EPSG:2180`;
+
+/** `BBOX` w WMS 1.3.0 dla EPSG:2180: **północ, wschód**, północ, wschód (min, potem max). */
+export function adresMapyMpzp(z: MapaMpzp): string {
+  const { szer, wys } = wymiaryMapy(z);
+  return (
+    `${ADRES_MPZP}?${WMS}&REQUEST=GetMap&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE` +
+    `&BBOX=${mmNaM(z.n0Mm)},${mmNaM(z.e0Mm)},${mmNaM(z.n1Mm)},${mmNaM(z.e1Mm)}` +
+    `&WIDTH=${szer}&HEIGHT=${wys}`
+  );
+}
+
+/** Promień okna zapytania o punkt: 5 m (101 × 101 px, punkt w pikselu 50, 50). */
+export const POL_OKNA_INFO_MM = 5000;
+
+export function adresInfoMpzp(z: InfoMpzp): string {
+  const r = POL_OKNA_INFO_MM;
+  return (
+    `${ADRES_MPZP}?${WMS}&REQUEST=GetFeatureInfo&QUERY_LAYERS=${WARSTWA_MPZP}&STYLES=` +
+    `&INFO_FORMAT=text/html&FEATURE_COUNT=10` +
+    `&BBOX=${mmNaM(z.nMm - r)},${mmNaM(z.eMm - r)},${mmNaM(z.nMm + r)},${mmNaM(z.eMm + r)}` +
+    `&WIDTH=101&HEIGHT=101&I=50&J=50`
+  );
+}
+
+const PNG = (b: Uint8Array) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+
+export async function pobierzMapeMpzp(
+  z: MapaMpzp,
+  pobierz: PobierzFn,
+  czasMs = CZAS_MAKS_MS,
+): Promise<Wynik<Uint8Array, BladGis>> {
+  const w = await pobierzTresc(
+    adresMapyMpzp(z),
+    pobierz,
+    (t) => t === 'image/png',
+    MAKS_MAPA_B,
+    czasMs,
+  );
+  if (!w.ok) return w;
+  return PNG(w.wartosc) ? w : porazka(niedostepna());
+}
+
+const TYPY_INFO = new Set(['text/html', 'text/plain', 'text/xml', 'application/xml']);
+
+export async function pobierzInfoMpzp(
+  z: InfoMpzp,
+  pobierz: PobierzFn,
+  czasMs = CZAS_MAKS_MS,
+): Promise<Wynik<PlanMpzp[], BladGis>> {
+  let typ = '';
+  const w = await pobierzTresc(
+    adresInfoMpzp(z),
+    pobierz,
+    (t) => {
+      typ = t;
+      return TYPY_INFO.has(t);
+    },
+    MAKS_ODPOWIEDZ_INFO_B,
+    czasMs,
+  );
+  if (!w.ok) return w;
+  const tekst = new TextDecoder('utf-8').decode(w.wartosc);
+  return sukces(parsujInfo(tekst, typ === 'application/xml' ? 'text/xml' : typ));
 }
