@@ -657,8 +657,10 @@ export function propozycjeUstawienia(
       let min = Infinity;
       let odpada = false;
       // Najpierw bok, który ograniczał poprzedniego kandydata (sąsiednie położenia mają ten sam).
+      // Początek obiegu ustalony przed pętlą — zmiana `ograniczajacy` w środku pomijałaby boki (E14-04).
+      const start = ograniczajacy;
       for (let n = 0; n < krawedzie.length; n++) {
-        const i = (ograniczajacy + n) % krawedzie.length;
+        const i = (start + n) % krawedzie.length;
         const [a, c] = krawedzie[i] as [Punkt, Punkt];
         let d = Infinity;
         for (const w of budynki) d = Math.min(d, odlegloscWielokataOdBoku(w, dx, dy, a, c));

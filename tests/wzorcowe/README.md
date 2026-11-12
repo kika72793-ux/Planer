@@ -202,3 +202,16 @@ projekty (13 plików v0–v10, których `.oczekiwane.json` jest projektem) mają
   (logika w `scripts/raport-regul.ts`, uruchamia ją Vite — bez nowych zależności). Wypisuje liczbę
   zmienionych wyników, projekty i tabelę Markdown; kod wyjścia 0. W CI dopisuje się do
   podsumowania zadania; w E6-06 „stary” = zestaw z gałęzi bazowej.
+
+## Gotowe układy na działce — etap 14 (E14-04, ADR-043)
+
+- `gotowiec-na-dzialce-przed` / `gotowiec-na-dzialce` (v16) — działka trapezowa 1088 m² z drogą (bok 0),
+  fikcyjnym MPZP (linie zabudowy 8000 od drogi i 4000 od boku 3, wskaźniki), garażem 6000 × 6000
+  i domem 10000 × 8000 do zastąpienia („przed”); „po” = układ `pietrowy-4-sypialnie-garaz`
+  wstawiony przez „Zastąp dom”: propozycja 1 → „R” (+90°) → „Odbij”.
+- Wszystkie oczekiwane wartości liczy `gotowiec-na-dzialce-licz.py` bez kodu aplikacji (uruchomienie
+  w jego nagłówku): `.planer.json` (oba), `.ustawienie.json` (propozycje siłowo, bez i z odbiciem),
+  `.gotowce.json` (pos/rot, metraże pokoi, odległości od boków, wskaźniki MPZP, przedmiar posadzek,
+  liczby usuwane przy „Zastąp dom”). Wyniki reguł fikcyjnych w `.reguly-fikcyjne.json`
+  (odległości sprawdzone ręcznie względem skryptu). Czytają je `gotowce/akceptacja-etap14.test.ts`
+  i `e2e/akceptacja-etap14.spec.ts`.

@@ -107,6 +107,35 @@ function sprawdzPropozycje(p: Projekt, u: Projekt, prop: Propozycja) {
   expect(prop.najmniejszaOdlegloscMm).toBe(najmniej);
 }
 
+describe('propozycje — regresja: każdy bok granicy liczony raz (E14-04)', () => {
+  // Obieg boków zaczynał się od boku zmienianego w trakcie pętli — część boków była pomijana, a
+  // minimum odległości zawyżone (na pustej działce dom lądował przy granicy z odległością 0).
+  it('pusta działka prostokątna: minimum = rachunek z rzutu, dom nie stoi przy granicy', () => {
+    const baza = wzorzec('demo-20x48');
+    const p: Projekt = {
+      ...baza,
+      objects: [],
+      site: {
+        ...baza.site,
+        boundary: [
+          [0, 0],
+          [40000, 0],
+          [40000, 32000],
+          [0, 32000],
+        ],
+      },
+    };
+    for (const u of UKLADY) {
+      const wynik = propozycjeUstawienia(p, uklad(u), null, DZIEN);
+      expect(wynik.propozycje.length).toBeGreaterThan(0);
+      for (const prop of wynik.propozycje) {
+        sprawdzPropozycje(p, uklad(u), prop);
+        expect(prop.najmniejszaOdlegloscMm).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
 describe('propozycje — działki „L” i trójkątna (własności)', () => {
   const dzialki = [
     'dzialka-L-dom-i-garaz',

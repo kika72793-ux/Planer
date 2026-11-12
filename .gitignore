@@ -13,3 +13,7 @@ test-results/
 .DS_Store
 *.tsbuildinfo
 raport-regul.md
+
+# Python (skrypty wzorców)
+__pycache__/
+*.pyc

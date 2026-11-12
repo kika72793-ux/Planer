@@ -1,0 +1,130 @@
+{
+  "opis": "Wzorzec gotowiec-na-dzialce liczony niezależnym skryptem gotowiec-na-dzialce-licz.py (bez kodu aplikacji): działka trapezowa 1088 m² z drogą (bok 0), MPZP fikcyjny (linie zabudowy 8000 od drogi i 4000 od boku 3, wskaźniki), istniejący garaż 6000×6000 i dom 10000×8000 do zastąpienia; układ piętrowy 12000×9000 wstawiony po „Zastąp dom”: propozycja 1 (bez odbicia) → „R” (+90°) → „Odbij”, środek obwiedni zostaje.",
+  "uklad": "pietrowy-4-sypialnie-garaz",
+  "przeksztalcenie": {
+    "odbicie": true,
+    "obrot": 9000,
+    "przesuniecie": [9000, 2500],
+    "propozycja1": {
+      "kat": 0,
+      "rect": [14000, 10500, 26000, 19500]
+    }
+  },
+  "dom": {
+    "id": "dom-1",
+    "pos": [24500, 9000],
+    "rot": 9000,
+    "size": [12000, 9000],
+    "rect": [15500, 9000, 24500, 21000]
+  },
+  "garaz": {
+    "id": "garaz-1",
+    "pos": [30000, 9000],
+    "rot": 0
+  },
+  "schody": {
+    "id": "schody-1",
+    "pos": [3400, 3400],
+    "rot": 18000,
+    "kind": "l",
+    "width": 900,
+    "risers": 16,
+    "going": 250,
+    "turn": "left",
+    "split": 8
+  },
+  "pokoje": {
+    "dom-1-parter": {
+      "pokoj-p-garaz": 20400000,
+      "pokoj-p-kotlownia": 7820000,
+      "pokoj-p-salon": 20250000,
+      "pokoj-p-kuchnia": 17100000,
+      "pokoj-p-hol": 14190000,
+      "pokoj-p-wc": 5280000,
+      "pokoj-p-spizarnia": 7590000
+    },
+    "dom-1-pietro": {
+      "pokoj-g-sypialnia-1": 14620000,
+      "pokoj-g-sypialnia-2": 9520000,
+      "pokoj-g-sypialnia-3": 19350000,
+      "pokoj-g-sypialnia-4": 12600000,
+      "pokoj-g-hol": 14190000,
+      "pokoj-g-korytarz": 12540000,
+      "pokoj-g-lazienka": 4760000,
+      "pokoj-g-garderoba": 4200000
+    }
+  },
+  "powierzchniaUzytkowaMm2": 164010000,
+  "odlegloscOdBokowMm": {
+    "dom-1": [9000, 11364, 11000, 11364],
+    "garaz-1": [9000, 1167, 17000, 26721]
+  },
+  "linieZabudowy": [
+    {
+      "bok": 0,
+      "minMm": 8000,
+      "najblizszyBudynek": "dom-1",
+      "odlegloscMm": 9000,
+      "status": "spelnia"
+    },
+    {
+      "bok": 3,
+      "minMm": 4000,
+      "najblizszyBudynek": "dom-1",
+      "odlegloscMm": 11364,
+      "status": "spelnia"
+    }
+  ],
+  "wskazniki": {
+    "poleDzialkiMm2": 1088000000,
+    "powierzchniaZabudowyMm2": 144000000,
+    "powierzchniaBiologicznieCzynnaMm2": 944000000,
+    "udzialZabudowy": 1324,
+    "udzialBiologicznieCzynnej": 8676,
+    "intensywnosc": 1324,
+    "wysokosc": {
+      "dom-1": 7999,
+      "garaz-1": 3000
+    },
+    "katDachu": {
+      "dom-1": 2500,
+      "garaz-1": 0
+    },
+    "obliczenia": "działka (40 000 + 28 000)/2 · 32 000 = 1088000000 mm² (1088 m²); zabudowa dom 12000·9000 + garaż 6000·6000 = 144000000 mm² → 13.2353 %, ceil w setnych = 1324; PBC = 944000000 mm² → 86.7647 %, floor = 8676; intensywność (rzut × 1) jak zabudowa; kalenica dachu czterospadowego 5700 + 4500·tg 25° = 7798.384, + pokrycie 200 → 7999",
+    "porownanie": {
+      "zabudowa": "spelnia",
+      "biologicznie-czynna": "nie-spelnia",
+      "intensywnosc": "wymaga-sprawdzenia",
+      "wysokosc": {
+        "dom-1": "spelnia",
+        "garaz-1": "spelnia"
+      },
+      "kat-dachu": {
+        "dom-1": "spelnia",
+        "garaz-1": "nie-spelnia"
+      }
+    }
+  },
+  "przedmiarPosadzek": {
+    "dom-1/posadzka/dom-1-parter/wylewka-cementowa": 35810000,
+    "dom-1/posadzka/dom-1-parter/deska-dab": 20250000,
+    "dom-1/posadzka/dom-1-parter/plytki-gres-jasne": 36570000,
+    "dom-1/posadzka/dom-1-pietro/panele-laminowane": 68630000,
+    "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne": 10230000,
+    "dom-1/posadzka/dom-1-pietro/plytki-gres-grafit": 4760000,
+    "dom-1/posadzka/dom-1-pietro/wylewka-cementowa": 4200000
+  },
+  "zastap": {
+    "ids": ["dom-1", "sciana-1"],
+    "otwory": 2,
+    "pokoje": 2,
+    "pokojeZNazwa": 2,
+    "schody": 0,
+    "meble": 0,
+    "scianyDzialowe": 1
+  },
+  "ocenaBezPrzepisow": {
+    "miesciSie": true,
+    "kolizje": 0
+  }
+}
