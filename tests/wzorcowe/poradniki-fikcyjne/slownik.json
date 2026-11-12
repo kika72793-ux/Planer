@@ -1,0 +1,99 @@
+{
+  "id": "slownik-pl",
+  "wersja": "0.1.0",
+  "data": "2026-11-10",
+  "autor": { "rola": "redaktor-poradnikow" },
+  "zrodla": [
+    {
+      "id": "urzad-a",
+      "tytul": "Źródło fikcyjne urzędowe",
+      "wydawca": "Wydawca fikcyjny",
+      "rodzaj": "urzad",
+      "url": "https://przyklad.example/urzad-a",
+      "dostep": "2026-11-01"
+    },
+    {
+      "id": "branza-b",
+      "tytul": "Źródło fikcyjne branżowe",
+      "wydawca": "Wydawca fikcyjny",
+      "rodzaj": "branza",
+      "url": "https://przyklad.example/branza-b",
+      "dostep": "2026-11-01"
+    }
+  ],
+  "hasla": [
+    {
+      "id": "sso",
+      "termin": "Stan surowy otwarty",
+      "skrot": "SSO",
+      "synonimy": ["mury bez okien"],
+      "definicja": {
+        "tekst": "Budynek ze ścianami i stropami, jeszcze bez okien i drzwi.",
+        "zrodla": ["urzad-a"]
+      },
+      "poradniki": ["stan-surowy-otwarty"],
+      "status": "do-recenzji"
+    },
+    {
+      "id": "ssz",
+      "termin": "Stan surowy zamknięty",
+      "skrot": "SSZ",
+      "definicja": {
+        "tekst": "Budynek z dachem, oknami i drzwiami zewnętrznymi.",
+        "zrodla": ["branza-b"]
+      },
+      "status": "do-recenzji"
+    },
+    {
+      "id": "laka",
+      "termin": "Łąka kwietna",
+      "synonimy": ["trawnik naturalny"],
+      "definicja": {
+        "tekst": "Zieleń z dziko rosnących roślin, rzadko koszona.",
+        "zrodla": ["branza-b"]
+      },
+      "status": "do-recenzji"
+    },
+    {
+      "id": "lawa-fundamentowa",
+      "termin": "Ława fundamentowa",
+      "definicja": {
+        "tekst": "Podłużny element pod ścianami, przekazujący obciążenia na grunt.",
+        "zrodla": ["urzad-a"]
+      },
+      "poradniki": ["stan-zero"],
+      "status": "do-recenzji"
+    },
+    {
+      "id": "plyta-fundamentowa",
+      "termin": "Płyta fundamentowa",
+      "synonimy": ["płyta denna"],
+      "definicja": {
+        "tekst": "Jedna płyta pod całym budynkiem zamiast ław.",
+        "zrodla": ["urzad-a", "branza-b"]
+      },
+      "poradniki": ["stan-zero"],
+      "status": "do-recenzji"
+    },
+    {
+      "id": "strop",
+      "termin": "Strop gęstożebrowy",
+      "synonimy": ["stropy"],
+      "definicja": { "tekst": "Strop z belek i pustaków między nimi.", "zrodla": ["branza-b"] },
+      "status": "do-recenzji"
+    },
+    {
+      "id": "wieniec",
+      "termin": "Wieniec",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "wiezba",
+      "termin": "Więźba dachowa",
+      "synonimy": ["krokwie"],
+      "definicja": { "tekst": "Drewniany szkielet dachu pod pokrycie.", "zrodla": ["branza-b"] },
+      "status": "do-recenzji"
+    }
+  ],
+  "doUzupelnienia": [{ "klucz": "haslo-wieniec", "opis": "Brak sprawdzonego źródła." }]
+}
