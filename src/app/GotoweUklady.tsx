@@ -4,6 +4,7 @@ import type { Zestaw } from '@/reguly/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import { katalogGotowcow } from './daneGotowcow';
+import { Pojecie } from './PojecieLeniwe';
 import {
   ETYKIETY_GARAZU,
   ETYKIETY_METRAZU,
@@ -216,6 +217,11 @@ function ListaUkladow({
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
           <p className="mb-3 text-sm text-tekst-slaby">
             Własne, proste układy domów do ustawienia na działce. {DOPISEK_PRZYKLADOWY}
+          </p>
+          <p className="mb-3 text-xs text-tekst-slaby" data-testid="slowniczek">
+            Pojęcia:
+            <Pojecie id="poddasze-uzytkowe">poddasze użytkowe</Pojecie>,
+            <Pojecie id="garaz-w-bryle">garaż w bryle</Pojecie>
           </p>
 
           <div className="mb-3 flex flex-wrap items-center gap-2 rounded-karta border border-obramowanie p-3 text-sm">

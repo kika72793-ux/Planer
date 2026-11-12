@@ -11,6 +11,7 @@ import {
 } from '@/reguly/procedury';
 import type { Procedura } from '@/reguly/rodzaje';
 import { opisBledu } from './bledy';
+import { Pojecie } from './PojecieLeniwe';
 import { useMagazyn, useProjekt } from './kontekst';
 import { dzisiaj, listaKontrolna, zestawProcedur } from './zestawAplikacji';
 
@@ -133,6 +134,13 @@ export function PanelListyKontrolnej({ obiekty }: { obiekty: readonly Obiekt[] }
       <h2 id={idNaglowka} className="mb-2 font-semibold">
         Lista kontrolna — {lista.nazwa.toLowerCase()}
       </h2>
+      <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
+        Pojęcia:
+        <Pojecie id="zgloszenie">zgłoszenie</Pojecie>,
+        <Pojecie id="pozwolenie-na-budowe">pozwolenie na budowę</Pojecie>,
+        <Pojecie id="projekt-budowlany">projekt budowlany</Pojecie>,
+        <Pojecie id="adaptacja-projektu">adaptacja projektu</Pojecie>
+      </p>
       <div className="mb-2 flex items-center gap-2 text-sm">
         <progress
           value={postep.zrobione}

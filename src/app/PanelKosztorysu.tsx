@@ -22,6 +22,7 @@ import {
   type DaneKosztorysu,
 } from './daneKosztorysu';
 import { dzisiaj } from './dzien';
+import { Pojecie } from './PojecieLeniwe';
 import { EksportKosztorysu } from './EksportKosztorysu';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
@@ -90,6 +91,13 @@ export function PanelKosztorysu() {
       </h2>
       <p className="mb-2 text-xs text-tekst-slaby" data-testid="zastrzezenie-kosztorysu">
         {ZASTRZEZENIE_KOSZTORYSU}
+      </p>
+      <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
+        Pojęcia:
+        <Pojecie id="przedmiar">przedmiar</Pojecie>,
+        <Pojecie id="kosztorys-inwestorski">kosztorys inwestorski</Pojecie>,
+        <Pojecie id="netto">netto</Pojecie>,<Pojecie id="brutto">brutto</Pojecie>,
+        <Pojecie id="vat">VAT</Pojecie>
       </p>
       {wynik === null && <p className="text-sm text-tekst-slaby">Ładowanie: kosztorys…</p>}
       {wynik && !wynik.ok && (

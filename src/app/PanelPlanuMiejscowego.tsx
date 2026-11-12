@@ -14,6 +14,7 @@ import {
 import { formatujKat, formatujMDokladnie, parsujDlugosc, parsujKat } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
+import { Pojecie } from './PojecieLeniwe';
 import { useMagazyn, useProjekt } from './kontekst';
 
 /** Pola liczbowe planu (bez linii zabudowy). */
@@ -230,6 +231,15 @@ export function PanelPlanuMiejscowego() {
       </h3>
       <p className="mb-2 text-sm text-tekst-slaby">
         Wartości z wypisu MPZP albo decyzji WZ — obowiązują tylko w tym projekcie.
+      </p>
+      <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
+        Pojęcia:
+        <Pojecie id="mpzp">MPZP</Pojecie>,<Pojecie id="wz">WZ</Pojecie>,
+        <Pojecie id="linia-zabudowy">linia zabudowy</Pojecie>,
+        <Pojecie id="powierzchnia-zabudowy">powierzchnia zabudowy</Pojecie>,
+        <Pojecie id="intensywnosc-zabudowy">intensywność zabudowy</Pojecie>,
+        <Pojecie id="powierzchnia-biologicznie-czynna">powierzchnia biologicznie czynna</Pojecie>,
+        <Pojecie id="nmt">NMT</Pojecie>
       </p>
       <div className="mb-3 flex flex-col gap-1">
         <label htmlFor={idRodzaju} className="text-sm">
