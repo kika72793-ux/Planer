@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 /*
@@ -178,7 +181,7 @@ test('offline po pierwszym wczytaniu: poradnik, źródła i słownik bez sieci',
   await context.setOffline(true);
   await page.reload();
   await expect(plan(page)).toBeVisible();
-  await plan(page).getByRole('button', { name: 'Poradniki' }).click();
+  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
   await okno(page).getByRole('button', { name: tytulPoradnika }).first().click();
   await expect(okno(page).getByTestId('poradnik')).toBeVisible();
   await expect(okno(page).getByTestId('zastrzezenie')).toHaveText(indeks.zastrzezenie);
@@ -192,9 +195,10 @@ test('offline po pierwszym wczytaniu: poradnik, źródła i słownik bez sieci',
   await context.setOffline(false);
 });
 
-test('budżet: JS startowy ≤ 490 kB (poradniki i słownik poza startem)', async ({
+test('budżet: JS startowy ≤ 487 277 B (cel ADR-044; poradniki i słownik poza startem)', async ({
   browser,
 }, testInfo) => {
+  testInfo.setTimeout(120_000);
   const kontekst = await browser.newContext(testInfo.project.use);
   const page = await kontekst.newPage();
   await page.goto('/');
@@ -209,4 +213,21 @@ test('budżet: JS startowy ≤ 490 kB (poradniki i słownik poza startem)', asyn
   await kontekst.close();
   expect(js, `JS startowy: ${js} B`).toBeGreaterThan(0);
   expect(js, `JS startowy: ${js} B`).toBeLessThanOrEqual(490_000);
+  // Cel ADR-044 liczymy sumą plików z `dist/index.html` (script + modulepreload) — tak jak dziennik —
+  // w buildzie PRODUKCYJNYM: build e2e (`--mode e2e`) zawiera haki testowe flag i jest większy
+  // o ok. 0,3 kB, a pomiar `decodedBodySize` powyżej liczy też kawałki doczytane przed networkidle
+  // (jego próg to limit 490 000 B, nie cel).
+  const wyjscie = mkdtempSync(join(tmpdir(), `planer-start-${testInfo.project.name}-`));
+  execSync(`npx vite build --outDir ${wyjscie} --emptyOutDir`, { stdio: 'pipe' });
+  const html = readFileSync(join(wyjscie, 'index.html'), 'utf8');
+  const pliki = new Set(
+    [...html.matchAll(/(?:src|href)="\/?(assets\/[^"]+\.js)"/g)].map((m) => m[1] as string),
+  );
+  let suma = 0;
+  for (const f of pliki) suma += statSync(join(wyjscie, f)).size;
+  rmSync(wyjscie, { recursive: true, force: true });
+  expect(pliki.size).toBeGreaterThan(10);
+  expect(suma, `JS startowy (build produkcyjny, suma z index.html): ${suma} B`).toBeLessThanOrEqual(
+    487_277,
+  );
 });

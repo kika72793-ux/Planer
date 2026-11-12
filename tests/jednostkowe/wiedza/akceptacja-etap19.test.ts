@@ -28,6 +28,9 @@ import { wczytajPoradnik } from '@/wiedza/wczytaj';
  */
 
 const KAT = 'dane/poradniki/';
+/** Poradniki świadomie cofnięte do „planowany” po recenzji etapu 19 (DZIENNIK): `stan-surowy-zamkniety`
+ * (po usunięciu tez z ofert ITB zostały 2 źródła < 3). Kolejne ciche cofnięcie ma psuć test. */
+const COFNIETE: readonly string[] = ['stan-surowy-zamkniety'];
 const DZIS = new Date().toISOString().slice(0, 10);
 const json = (sciezka: string): unknown => JSON.parse(readFileSync(sciezka, 'utf8'));
 
@@ -69,13 +72,15 @@ function teksty(p: Poradnik): string[] {
 }
 
 describe('E19-04: komplet poradników i słownik', () => {
-  it('16 poradników widocznych, plik istnieje dla każdego wpisu indeksu', () => {
-    expect(slugi).toHaveLength(16);
+  it('indeks ma 16 wpisów; poradniki „planowany” to dokładnie cofnięte po recenzji, reszta ma plik', () => {
     expect(indeks.poradniki).toHaveLength(16);
-    for (const w of indeks.poradniki) {
-      expect(w.status, w.slug).not.toBe('planowany');
-      expect(existsSync(`${KAT}${w.slug}.json`), w.slug).toBe(true);
-    }
+    const planowane = indeks.poradniki.filter((p) => p.status === 'planowany').map((p) => p.slug);
+    expect(planowane.sort()).toEqual([...COFNIETE]);
+    const widoczne = indeks.poradniki.filter((p) => p.status !== 'planowany');
+    expect(widoczne).toHaveLength(16 - COFNIETE.length);
+    expect(slugi).toHaveLength(widoczne.length);
+    for (const w of widoczne) expect(existsSync(`${KAT}${w.slug}.json`), w.slug).toBe(true);
+    for (const s of COFNIETE) expect(existsSync(`${KAT}${s}.json`), s).toBe(false);
   });
 
   it.each(slugi)(
@@ -98,6 +103,10 @@ describe('E19-04: komplet poradników i słownik', () => {
 
   it('każdy etap procesu ma poradnik: ≥ 3 źródła, plusy/minusy albo wpis „do uzupełnienia”', () => {
     for (const e of proces.etapy) {
+      if (e.poradnik !== undefined && COFNIETE.includes(e.poradnik)) {
+        expect(poradnikEtapu(proces, indeks, e.id), `etap ${e.id}`).toBeNull();
+        continue;
+      }
       const slug = poradnikEtapu(proces, indeks, e.id);
       expect(slug, `etap ${e.id}`).not.toBeNull();
       const p = poradniki.get(slug ?? '');
@@ -113,9 +122,16 @@ describe('E19-04: komplet poradników i słownik', () => {
 
   it('każdy poradnik z procesu (etap i krok) istnieje; każdy krok ma odnośnik (własny albo etapu)', () => {
     for (const e of proces.etapy) {
-      if (e.poradnik !== undefined) expect(poradniki.has(e.poradnik), e.id).toBe(true);
+      const cofniety = (s: string | undefined) => s !== undefined && COFNIETE.includes(s);
+      if (e.poradnik !== undefined && !cofniety(e.poradnik))
+        expect(poradniki.has(e.poradnik), e.id).toBe(true);
       for (const k of e.kroki) {
-        if (k.poradnik !== undefined) expect(poradniki.has(k.poradnik), k.id).toBe(true);
+        if (k.poradnik !== undefined && !cofniety(k.poradnik))
+          expect(poradniki.has(k.poradnik), k.id).toBe(true);
+        if (cofniety(k.poradnik ?? e.poradnik)) {
+          expect(poradnikKroku(proces, indeks, k.id), `krok ${k.id}`).toBeNull();
+          continue;
+        }
         const slug = poradnikKroku(proces, indeks, k.id);
         expect(slug, `krok ${k.id}`).not.toBeNull();
         expect(poradniki.has(slug ?? ''), `krok ${k.id}`).toBe(true);

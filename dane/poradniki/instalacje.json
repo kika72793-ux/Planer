@@ -40,14 +40,6 @@
       "rodzaj": "instytucja",
       "url": "https://www.itb.pl/aktualnosci/badania-odbiorcze-i-eksploatacyjne-urzadzen-i-instalacji-elektrycznych-do-1-kv-w-budynkach/",
       "dostep": "2026-11-12"
-    },
-    {
-      "id": "itb-wentylacja",
-      "tytul": "Wentylacja — ekspertyzy",
-      "wydawca": "Instytut Techniki Budowlanej",
-      "rodzaj": "instytucja",
-      "url": "https://www.itb.pl/wentylacja/",
-      "dostep": "2026-11-12"
     }
   ],
   "sekcje": {
@@ -59,10 +51,6 @@
       {
         "tekst": "Poradnik o pomiarach odbiorczych i eksploatacyjnych instalacji elektrycznych ma ujednolicić metody, zapewnić powtarzalność wyników i ograniczyć błędy pomiarowe.",
         "zrodla": ["itb-badania-elektr"]
-      },
-      {
-        "tekst": "Instytut wykonuje ekspertyzy oceniające problemy wentylacyjne, błędy projektowe i wykonawcze oraz dobór systemu wentylacji.",
-        "zrodla": ["itb-wentylacja"]
       },
       {
         "tekst": "Instalacje gazowe i przewody kominowe, w tym wentylacyjne, w czasie użytkowania podlegają okresowej kontroli przez właściciela lub zarządcę.",
@@ -103,15 +91,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów źródeł ciepła i wentylacji — brak źródła; wariantów nie ma w dane/ceny/warianty.json."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów źródeł ciepła i wentylacji — brak źródła."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "instalacje-woda-ogrzewanie",
-      "opis": "Źródło „dla laika” o instalacji wodnej, kanalizacyjnej i ogrzewaniu (źródło ciepła, ogrzewanie wewnętrzne), wentylacji mechanicznej i próbach szczelności: obecne źródła ITB opisują tylko zakres publikacji, nie zasady; znalezione źródła dotyczą elektryki, gazu i kominów."
+      "opis": "Potrzebne źródło przygotowane dla laików o instalacji wodnej i kanalizacyjnej, ogrzewaniu (źródło ciepła i ogrzewanie wewnętrzne), wentylacji mechanicznej i próbach szczelności. Dotychczasowe źródła opisują tylko zakres publikacji albo dotyczą elektryki, gazu i kominów."
     }
   ],
   "odwolania": [

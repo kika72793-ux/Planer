@@ -3,8 +3,9 @@ import { schematOdwolania } from '@/budowa/proces';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import { normalizuj } from './normalizuj';
 import {
-  ROLE_AGENTOW,
+  bledyOpisu,
   bledyTekstu,
+  czyRolaAgenta,
   schematRecenzji,
   schematZrodla,
   type RodzajZrodla,
@@ -89,10 +90,7 @@ export const schematSlownika = z
         else if (POMOCNICZE.includes(r))
           blad(`Definicja „${h.id}” opiera się tylko na źródle uzupełniającym.`);
       }
-      if (
-        h.status === 'gotowy' &&
-        !(h.recenzja ?? []).some((x) => !(ROLE_AGENTOW as readonly string[]).includes(x.rola))
-      )
+      if (h.status === 'gotowy' && !(h.recenzja ?? []).some((x) => !czyRolaAgenta(x.rola)))
         blad(`Hasło „${h.id}”: status „gotowy” wymaga recenzji człowieka.`);
     }
     for (const id of rodzaje.keys()) if (!uzyte.has(id)) blad(`Źródło „${id}” nie jest użyte.`);
@@ -110,6 +108,7 @@ export function sprawdzSlownik(s: Slownik): string[] {
     if (h.definicja !== undefined)
       bledy.push(...bledyTekstu(`${h.id}/definicja`, h.definicja.tekst));
   }
+  for (const d of s.doUzupelnienia) bledy.push(...bledyOpisu(`doUzupelnienia/${d.klucz}`, d.opis));
   return bledy;
 }
 

@@ -1,5 +1,6 @@
 {
   "wersja": "0.1.0",
+  "zastrzezenie": "Zastrzeżenie fikcyjne do testów.",
   "poradniki": [
     {
       "slug": "stan-surowy-otwarty",

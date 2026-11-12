@@ -64,6 +64,7 @@ import {
   panelRysowania,
   panelListyKontrolnej,
   panelKosztorysu,
+  oknoPoradnikow,
   panelPlanuBudowy,
   panelPlanuMiejscowego,
   panelWymiarow,
@@ -81,6 +82,7 @@ import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
 import { budowaWlaczona } from './budowaFlaga';
 import { gotowceWlaczone } from './gotowceFlaga';
+import { poradnikiWlaczone } from './poradnikiFlaga';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
 import { kosztorysWlaczony } from './kosztorysFlaga';
 
@@ -98,12 +100,17 @@ function czyPoleTekstowe(cel: EventTarget | null): boolean {
 function PrzyciskPaska({
   ikona,
   children,
+  waski,
   ...props
-}: WlasciwosciPrzycisku & { ikona: NazwaIkony }) {
+}: WlasciwosciPrzycisku & { ikona: NazwaIkony; waski?: boolean }) {
+  // `waski`: napis widoczny dopiero na bardzo szerokim ekranie — inaczej sama ikona (tekst dla
+  // czytnika zostaje), żeby pasek nie zawijał się do drugiej linii na zwykłym desktopie.
   return (
     <Przycisk rozmiar="pasek" {...props}>
       <Ikona nazwa={ikona} className="shrink-0" />
-      <span className="sr-only sm:not-sr-only">{children}</span>
+      <span className={waski ? 'sr-only 2xl:not-sr-only' : 'sr-only sm:not-sr-only'}>
+        {children}
+      </span>
     </Przycisk>
   );
 }
@@ -232,6 +239,8 @@ export function App({
   const [gotoweOtwarte, ustawGotoweOtwarte] = useState(false);
   const [podgladGotowca, ustawPodgladGotowca] = useState<GotowiecRzutu | null>(null);
   const przyciskGotowcow = useRef<HTMLButtonElement>(null);
+  // E19-01f: okno poradników z nagłówka (`false` — zamknięte).
+  const [poradniki, ustawPoradniki] = useState(false);
   /** Numer próby doczytania `plikProjektu` (nowy adres kawałka po błędzie, jak w `Leniwe`). */
   const probaPliku = useRef(0);
   const [eksportOtwarty, ustawEksportOtwarty] = useState(false);
@@ -670,10 +679,11 @@ export function App({
             ustawPanelOtwarty(true);
           }}
         >
-          Historia wersji
+          Historia<span className="sr-only"> wersji</span>
         </PrzyciskPaska>
         <PrzyciskPaska
           ikona="keyboard"
+          waski
           ref={przyciskSkrotow}
           aria-expanded={pomocOtwarta}
           aria-controls={pomocOtwarta ? idPomocy : undefined}
@@ -684,6 +694,16 @@ export function App({
         >
           Skróty
         </PrzyciskPaska>
+        {poradnikiWlaczone() && (
+          <PrzyciskPaska
+            ikona="file-text"
+            waski
+            className="max-sm:min-h-11 max-sm:min-w-11"
+            onClick={() => ustawPoradniki(true)}
+          >
+            Poradniki
+          </PrzyciskPaska>
+        )}
         <input
           ref={wyborPliku}
           type="file"
@@ -703,6 +723,15 @@ export function App({
           {(proba) => {
             const Zapis = zapisPliku(proba);
             return <Zapis key={zapis} projekt={projekt} naKoniec={() => ustawZapis(0)} />;
+          }}
+        </Leniwie>
+      )}
+
+      {poradniki && (
+        <Leniwie opis="poradniki">
+          {(proba) => {
+            const Okno = oknoPoradnikow(proba);
+            return <Okno poczatkowy={null} naZamknij={() => ustawPoradniki(false)} />;
           }}
         </Leniwie>
       )}

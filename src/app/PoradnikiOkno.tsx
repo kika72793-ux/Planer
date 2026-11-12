@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import {
   useEffect,
   useId,
@@ -99,7 +98,7 @@ export function PoradnikiOkno({
   naZamknij,
 }: {
   /** Od razu: poradnik (slug), hasło słownika (`{ haslo }`) albo lista (`null`). */
-  poczatkowy: string | null | { haslo: string };
+  poczatkowy: string | null | { haslo: string } | { poradnik: string };
   naZamknij: () => void;
 }) {
   const idTytulu = useId();
@@ -111,10 +110,14 @@ export function PoradnikiOkno({
       ? { rodzaj: 'lista' }
       : typeof poczatkowy === 'string'
         ? { rodzaj: 'poradnik', slug: poczatkowy }
-        : { rodzaj: 'haslo', id: poczatkowy.haslo },
+        : 'poradnik' in poczatkowy
+          ? { rodzaj: 'poradnik', slug: poczatkowy.poradnik }
+          : { rodzaj: 'haslo', id: poczatkowy.haslo },
   );
   const [zakladka, ustawZakladke] = useState<Zakladka>(
-    typeof poczatkowy === 'object' && poczatkowy !== null ? 'slownik' : 'poradniki',
+    typeof poczatkowy === 'object' && poczatkowy !== null && 'haslo' in poczatkowy
+      ? 'slownik'
+      : 'poradniki',
   );
   const [zapytanie, ustawZapytanie] = useState('');
   const maKosztorys = useProjekt((s) => s.historia.projekt.costs !== undefined);
@@ -200,7 +203,7 @@ export function PoradnikiOkno({
           ? 'Poradniki według etapów budowy'
           : 'Słownik pojęć';
 
-  return createPortal(
+  return (
     <div
       className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
       onClick={naKlikTla}
@@ -362,8 +365,7 @@ export function PoradnikiOkno({
           </div>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
 
@@ -400,9 +402,15 @@ function ListaPoradnikow({
                 <button type="button" className={KLASA_POZYCJI} onClick={() => naWybor(p.slug)}>
                   <span className="font-medium">{p.tytul}</span>
                   {p.krotko && <span className="text-xs text-tekst-slaby">{p.krotko}</span>}
-                  <span className="text-xs text-ostrzezenie">
-                    {p.status === 'gotowy' ? 'sprawdzony przez specjalistę' : 'wersja robocza'}
-                  </span>
+                  {p.status === 'gotowy' ? (
+                    <span className="text-xs text-tekst-slaby" data-testid="status-pozycji">
+                      sprawdzony przez specjalistę
+                    </span>
+                  ) : (
+                    <span className="text-xs text-ostrzezenie" data-testid="status-pozycji">
+                      wersja robocza
+                    </span>
+                  )}
                 </button>
               </li>
             ))}

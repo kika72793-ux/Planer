@@ -6,6 +6,7 @@ import tabela from '../../wzorcowe/proces.poradniki.json';
 import { schematProcesu, wszystkieKroki } from '@/budowa/proces';
 import { schematIndeksuPoradnikow, type Poradnik } from '@/wiedza/poradnik';
 import {
+  opisOdwolania,
   ostrzezeniaPowiazan,
   poradnikEtapu,
   poradnikiWariantu,
@@ -131,5 +132,37 @@ describe('ostrzezeniaPowiazan', () => {
     expect(o.join()).toMatch(/nie istnieje/);
     expect(o.join()).toMatch(/nie ma progu/);
     expect(o.join()).toMatch(/Nieznana grupa/);
+  });
+});
+
+describe('opisOdwolania', () => {
+  const zestawy: ZestawyKluczy = {
+    'ZE-1': {
+      reguly: [
+        { klucz: 'regula-a', nazwa: 'Nazwa reguły A', progi: [] },
+        { klucz: 'bez-nazwy', progi: [] },
+      ],
+      doUzupelnienia: [
+        { klucz: 'planowana', opis: 'Opis planowanej reguły' },
+        { klucz: 'regula-a', opis: 'Opis ważniejszy' },
+        { klucz: 'pusta' },
+      ],
+    },
+  };
+  it('opis doUzupelnienia, potem nazwa reguły, inaczej null', () => {
+    expect(opisOdwolania(zestawy, { zestaw: 'ZE-1', klucz: 'planowana' })).toBe(
+      'Opis planowanej reguły',
+    );
+    expect(opisOdwolania(zestawy, { zestaw: 'ZE-1', klucz: 'regula-a' })).toBe('Opis ważniejszy');
+    expect(opisOdwolania(zestawy, { zestaw: 'ZE-1', klucz: 'bez-nazwy' })).toBeNull();
+    expect(opisOdwolania(zestawy, { zestaw: 'ZE-1', klucz: 'pusta' })).toBeNull();
+    expect(opisOdwolania(zestawy, { zestaw: 'ZE-1', klucz: 'nie-ma' })).toBeNull();
+    expect(opisOdwolania(zestawy, { zestaw: 'constructor', klucz: 'x' })).toBeNull();
+  });
+  it('nazwa reguły, gdy brak wpisu doUzupelnienia', () => {
+    const z: ZestawyKluczy = {
+      Z: { reguly: [{ klucz: 'r', nazwa: 'Nazwa', progi: [] }], doUzupelnienia: [] },
+    };
+    expect(opisOdwolania(z, { zestaw: 'Z', klucz: 'r' })).toBe('Nazwa');
   });
 });

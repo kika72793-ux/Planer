@@ -27,7 +27,6 @@ import { wczytajProcesBudowy } from './daneBudowy';
 import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
-import { poradnikiWlaczone } from './poradnikiFlaga';
 
 /** Cele dotyku ≥ 44 px na telefonie (E16-05). */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -82,40 +81,15 @@ const DOKUMENTY_KIEDY: Readonly<Record<string, string>> = {
  * Każda zmiana to jedna operacja (złożone — jeden `batch`, jedno „Cofnij”).
  */
 export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => void }) {
-  // E19-01f: wejście „Poradniki” i okno żyją w tym leniwym panelu (zero bajtów w JS startowym).
-  // `undefined` — okno zamknięte; `null` — lista; slug — od razu ten poradnik.
-  const [poradniki, ustawPoradniki] = useState<string | null>();
-  const poradnikiOn = poradnikiWlaczone();
   const { wynik: proces, ponow } = useProces();
   const idNaglowka = useId();
   // Jeden dzień dla całego panelu (plan, notatnik) — liczony raz na render.
   const dzis = dzisiaj();
   return (
     <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="plan-budowy">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 id={idNaglowka} className="font-semibold">
-          Plan budowy
-        </h2>
-        {poradnikiOn && (
-          <Przycisk
-            rozmiar="s"
-            data-wejscie-poradnikow=""
-            className={DOTYK}
-            aria-haspopup="dialog"
-            onClick={() => ustawPoradniki(null)}
-          >
-            Poradniki
-          </Przycisk>
-        )}
-      </div>
-      {poradniki !== undefined && (
-        <Leniwie opis="poradniki">
-          {(proba) => {
-            const Okno = oknoPoradnikow(proba);
-            return <Okno poczatkowy={poradniki} naZamknij={() => ustawPoradniki(undefined)} />;
-          }}
-        </Leniwie>
-      )}
+      <h2 id={idNaglowka} className="mb-2 font-semibold">
+        Plan budowy
+      </h2>
       {proces === null && <p className="text-sm text-tekst-slaby">Ładowanie: proces budowy…</p>}
       {proces && !proces.ok && (
         <div role="alert" className="text-sm text-blad">
@@ -355,12 +329,6 @@ function TrescPlanu({
   );
 }
 
-/** Okno „Poradniki i słownik” (E19-01f) — wiedza i dane poradników doczytują się po kliknięciu. */
-const oknoPoradnikow = fabryka(
-  'PoradnikiOkno',
-  () => import('./PoradnikiOkno'),
-  (m) => m.PoradnikiOkno,
-);
 /** „Utwórz plan” i „Zaplanuj od daty” — plan z dat wyliczonych przejściem w przód (jeden `batch`). */
 function Planowanie({
   proces,

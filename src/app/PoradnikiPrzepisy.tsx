@@ -3,6 +3,7 @@ import type { Zestaw } from '@/reguly/schemat';
 import { informacjaOTerminie, BRAK_DANYCH_TERMINU } from '@/reguly/terminy';
 import { regulyNaDzien } from '@/reguly/naDzien';
 import { opisPodstawy } from '@/reguly/zestaw';
+import { opisOdwolania } from '@/wiedza/powiazania';
 import type { Poradnik } from '@/wiedza/poradnik';
 import { dzisiaj } from './dzien';
 import { zestawAplikacji, zestawProcedur } from './zestawAplikacji';
@@ -13,7 +14,17 @@ import { zestawAplikacji, zestawProcedur } from './zestawAplikacji';
  */
 
 export const BRAK_OPISU = 'brak opisu — do uzupełnienia';
+export const PRZEPIS_DO_UZUPELNIENIA = 'przepis do uzupełnienia';
 export const DO_UZUPELNIENIA_URZAD = 'do uzupełnienia — sprawdź w urzędzie';
+
+/**
+ * Czytelna nazwa przepisu czekającego na uzupełnienie: początek opisu wpisu `doUzupelnienia` z zestawu
+ * (do pierwszego „:”), np. „Budynek mieszkalny jednorodzinny” — bez surowego klucza (recenzja etapu 19).
+ */
+export function nazwaZOpisu(opis: string | null): string | null {
+  const nazwa = opis?.split(/:| — /)[0]?.trim();
+  return nazwa && nazwa.length <= 80 ? nazwa : null;
+}
 
 function zestawy(): Map<string, Zestaw> {
   const m = new Map<string, Zestaw>();
@@ -21,11 +32,10 @@ function zestawy(): Map<string, Zestaw> {
   return m;
 }
 
-function Wiersz({ nazwa, klucz, tresc }: { nazwa: string; klucz: string; tresc: string }) {
+function Wiersz({ nazwa, klucz, tresc }: { nazwa: string | null; klucz: string; tresc: string }) {
   return (
-    <li data-testid="odwolanie" data-klucz={klucz}>
-      <span className="font-medium">{nazwa}</span>{' '}
-      <span className="text-xs text-tekst-slaby">({klucz})</span>
+    <li data-testid="odwolanie" data-klucz={klucz} title={klucz}>
+      <span className="font-medium">{nazwa ?? PRZEPIS_DO_UZUPELNIENIA}</span>
       <span className="block text-xs">{tresc}</span>
     </li>
   );
@@ -45,14 +55,14 @@ export function PrzepisyPoradnika({
         const klucz = `${o.zestaw}/${o.klucz}`;
         const zestaw = z.get(o.zestaw);
         if (!zestaw)
-          return <Wiersz key={klucz} nazwa={o.klucz} klucz={klucz} tresc={BRAK_DANYCH_TERMINU} />;
+          return <Wiersz key={klucz} nazwa={null} klucz={klucz} tresc={BRAK_DANYCH_TERMINU} />;
         const regula = regulyNaDzien(zestaw, dzien).find((r) => r.klucz === o.klucz);
         if (!regula) {
           const czeka = zestaw.doUzupelnienia.some((d) => d.klucz === o.klucz);
           return (
             <Wiersz
               key={klucz}
-              nazwa={o.klucz}
+              nazwa={czeka ? nazwaZOpisu(opisOdwolania(Object.fromEntries(z), o)) : null}
               klucz={klucz}
               tresc={czeka ? DO_UZUPELNIENIA_URZAD : BRAK_DANYCH_TERMINU}
             />

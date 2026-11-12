@@ -73,11 +73,11 @@
     ],
     "czesteBledy": [
       {
-        "tekst": "Zakładanie, że wszystkie roboty na działce z zabytkiem idą zwykłą ścieżką. Przy obiekcie wpisanym do rejestru zabytków potrzebna jest decyzja o pozwoleniu na budowę, a przy robotach na obszarze wpisanym do rejestru wystarczy zgłoszenie.",
+        "tekst": "Zakładanie, że roboty przy obiekcie lub na obszarze wpisanym do rejestru zabytków idą zwykłą ścieżką. Przy obiekcie wpisanym do rejestru potrzebna jest decyzja o pozwoleniu na budowę, a przy robotach na obszarze wpisanym do rejestru wystarczy zgłoszenie.",
         "zrodla": ["gunb-procedury"]
       },
       {
-        "tekst": "Pomijanie planowanej drogi w miejscowym planie przy wyborze miejsca na dom. Sąd uznał, że skutki bliskiego sąsiedztwa drogi ponosi inwestor.",
+        "tekst": "Pomijanie planowanej drogi w miejscowym planie przy wyborze miejsca na dom. Sąd uznał, że skutki bliskiego sąsiedztwa drogi ponosi przede wszystkim inwestor.",
         "zrodla": ["gunb-droga"]
       }
     ],
@@ -117,15 +117,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów (plan miejscowy a decyzja o warunkach zabudowy; własność a inne prawo do gruntu) — brak źródła."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów — brak źródła."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "dzialka-formalnosci-dokumenty",
-      "opis": "Odpis księgi wieczystej, wypis i wyrys z planu, mapa do celów projektowych, uzyskiwanie warunków zabudowy: opis krok po kroku wymaga źródeł (gov.pl, GUGiK/starostwo); status prawny dokumentów w reguly/PB-procedury."
+      "opis": "Odpis księgi wieczystej, wypis i wyrys z planu, mapa do celów projektowych i uzyskiwanie warunków zabudowy: potrzebny opis krok po kroku z urzędowych źródeł, a status prawny tych dokumentów jest w regułach aplikacji."
     }
   ],
   "pojecia": ["mpzp", "wz", "zgloszenie", "pozwolenie-na-budowe"]

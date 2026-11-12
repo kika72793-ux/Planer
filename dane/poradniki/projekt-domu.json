@@ -57,7 +57,7 @@
         "zrodla": ["gunb-bioz"]
       },
       {
-        "tekst": "Zmieniły się niedawno zasady zapisu wymiarów na rysunku projektu zagospodarowania działki. Przepisy przejściowe pozwalają zachować dawne zasady, jeśli przed zmianą złożono wniosek lub zgłoszenie.",
+        "tekst": "Wymagania dotyczące projektu budowlanego zostały zmienione, co opisuje komunikat Polskiej Izby Inżynierów Budownictwa. Szczegóły sprawdź u projektanta i w aktualnym tekście przepisów.",
         "zrodla": ["piib-projekt"]
       }
     ],
@@ -81,7 +81,7 @@
         "zrodla": ["gunb-adaptacja"]
       },
       {
-        "tekst": "Zakładanie, że sama umowa z projektantem lub rozpoczęcie prac projektowych chroni przed nowymi zasadami. O zachowaniu dawnych zasad decydują zdarzenia wskazane w przepisach przejściowych, na przykład złożony wniosek.",
+        "tekst": "Zakładanie, że zasady dotyczące projektu są stałe. Przed przekazaniem dokumentacji do urzędu warto sprawdzić z projektantem, czy projekt spełnia aktualne wymagania.",
         "zrodla": ["piib-projekt"]
       }
     ],
@@ -99,7 +99,7 @@
         "zrodla": ["gunb-adaptacja"]
       },
       {
-        "tekst": "Czy projekt jest przygotowany według zasad zapisu wymiarów, które obowiązują w dniu złożenia wniosku?",
+        "tekst": "Czy sprawdził Pan/Pani aktualne wymagania dotyczące projektu przed złożeniem dokumentów?",
         "zrodla": ["piib-projekt"]
       }
     ]
@@ -113,15 +113,19 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy projektu gotowego i indywidualnego — brak źródła; trafią do dane/ceny/warianty.json przez kosztorysanta."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy projektu gotowego i indywidualnego — brak źródła."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "projekt-domu-zakres",
-      "opis": "Zakres i etapy projektu (koncepcja, projekt budowlany, techniczny), wybór projektanta, prawa autorskie do projektu gotowego, warunki techniczne: opisać z źródeł urzędowych i izbowych."
+      "opis": "Zakres i etapy projektu (koncepcja, projekt budowlany, projekt techniczny), wybór projektanta, prawa autorskie do projektu gotowego i warunki techniczne: opisać z urzędowych źródeł i źródeł izby inżynierów."
+    },
+    {
+      "klucz": "projekt-domu-zmiany-wymagan",
+      "opis": "Szczegóły zmienionych wymagań wobec projektu budowlanego, w tym zapisu wymiarów na rysunku zagospodarowania działki i opisu dostępności, oraz zasady przejściowe: opisać z aktualnego źródła urzędowego."
     }
   ],
   "pojecia": ["projekt-budowlany", "adaptacja-projektu", "informacja-bioz"]

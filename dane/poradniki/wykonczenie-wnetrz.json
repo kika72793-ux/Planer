@@ -108,15 +108,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów posadzek (płytki gresowe, panele laminowane): tylko w dane/ceny/warianty.json (grupa posadzki); brak źródła do tez."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów posadzek: j.w."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "wykonczenie-szczegoly",
-      "opis": "Kolejność prac wykończeniowych, malowanie, sufity, drzwi wewnętrzne, schody i typowe błędy: opisać z źródeł dla laika; ITB podaje tylko zakres publikacji."
+      "opis": "Kolejność prac wykończeniowych, malowanie, sufity, drzwi wewnętrzne, schody i typowe błędy: potrzebne źródła przygotowane dla laików."
     }
   ]
 }

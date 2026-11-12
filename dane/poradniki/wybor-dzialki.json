@@ -89,15 +89,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy i minusy wariantów (np. działka w planie miejscowym a z decyzją o warunkach zabudowy) — źródło instytucjonalne."
+      "opis": "Plusy wariantów działki, na przykład w planie miejscowym albo z decyzją o warunkach zabudowy: brak źródła instytucjonalnego."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Jak wyżej: minusy wariantów działki — brak źródła."
+      "opis": "Minusy wariantów działki: brak źródła instytucjonalnego."
     },
     {
       "klucz": "wybor-dzialki-media-grunt",
-      "opis": "Media i dojazd, warunki gruntowo-wodne, zalewowość, księga wieczysta i obciążenia, klasa użytku gruntowego: do opisania z pobranych źródeł urzędowych (geoportal, urząd gminy, PIIB/ITB)."
+      "opis": "Media i dojazd, warunki gruntowo-wodne, zalewowość, księga wieczysta z obciążeniami i klasa użytku gruntowego: do opisania z urzędowych źródeł, na przykład z geoportalu, urzędu gminy i izby inżynierów."
     }
   ],
   "pojecia": ["mpzp", "wz"]

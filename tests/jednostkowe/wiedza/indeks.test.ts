@@ -18,7 +18,14 @@ for (const e of etapy) {
   for (const k of e.kroki) if (k.poradnik) slugiProcesu.add(k.poradnik);
 }
 
+const ZASTRZEZENIE_ADR044 =
+  'Poradnik ma charakter informacyjny. Nie zastępuje projektanta, kierownika budowy, inspektora nadzoru ani porady prawnej. Przepisy, terminy i wymagania sprawdź w aktualnym tekście aktu prawnego i w urzędzie — w aplikacji pokazujemy je tylko z podaną podstawą prawną.';
+
 describe('indeks poradników (E16-01e)', () => {
+  it('zastrzeżenie = tekst startowy z ADR-044', () => {
+    expect(indeks.zastrzezenie).toBe(ZASTRZEZENIE_ADR044);
+  });
+
   it('każdy slug procesu ma wpis w indeksie', () => {
     const wIndeksie = new Set(indeks.poradniki.map((p) => p.slug));
     expect([...slugiProcesu].filter((s) => !wIndeksie.has(s))).toEqual([]);

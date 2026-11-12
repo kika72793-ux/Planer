@@ -22,15 +22,21 @@ export function Pojecie({ id, children }: { id: string; children: ReactNode }) {
   const [otwarta, ustawOtwarta] = useState(false);
   const [wczytano, ustawWczytano] = useState(false);
   const [wynik, ustawWynik] = useState<Wynik<Slownik, string[]> | null>(null);
-  const [oknoOtwarte, ustawOkno] = useState(false);
+  const [oknoOtwarte, ustawOkno] = useState<{ haslo: string } | { poradnik: string } | null>(null);
+  const [widoczne, ustawWidoczne] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     if (!wczytano) return;
     let zywy = true;
-    void import('./danePoradnikow')
-      .then((m) => m.slownikPoradnikow())
-      .then((w) => {
-        if (zywy) ustawWynik(w);
-      });
+    void import('./danePoradnikow').then(async (m) => {
+      const [w, i] = await Promise.all([m.slownikPoradnikow(), m.indeksPoradnikow()]);
+      if (!zywy) return;
+      ustawWynik(w);
+      // „Więcej w poradniku” tylko dla poradników o widocznym statusie (nie `planowany`).
+      if (i.ok)
+        ustawWidoczne(
+          new Set(i.wartosc.poradniki.filter((p) => p.status !== 'planowany').map((p) => p.slug)),
+        );
+    });
     return () => {
       zywy = false;
     };
@@ -53,15 +59,16 @@ export function Pojecie({ id, children }: { id: string; children: ReactNode }) {
             wynik={wynik}
             haslo={haslo}
             slownik={slownik}
-            naOkno={() => ustawOkno(true)}
+            poradnik={haslo?.poradniki?.find((p) => widoczne.has(p))}
+            naOkno={ustawOkno}
           />
         )}
       </Podpowiedz>
-      {oknoOtwarte && (
+      {oknoOtwarte !== null && (
         <Leniwie opis="słownik">
           {(proba) => {
             const Okno = okno(proba);
-            return <Okno poczatkowy={{ haslo: id }} naZamknij={() => ustawOkno(false)} />;
+            return <Okno poczatkowy={oknoOtwarte} naZamknij={() => ustawOkno(null)} />;
           }}
         </Leniwie>
       )}
@@ -74,13 +81,15 @@ function Tresc({
   wynik,
   haslo,
   slownik,
+  poradnik,
   naOkno,
 }: {
   id: string;
   wynik: Wynik<Slownik, string[]> | null;
   haslo: Haslo | null;
   slownik: Slownik | null;
-  naOkno: () => void;
+  poradnik: string | undefined;
+  naOkno: (p: { haslo: string } | { poradnik: string }) => void;
 }) {
   if (wynik === null) return <span aria-live="polite">Wczytywanie…</span>;
   if (!wynik.ok || !slownik || !haslo)
@@ -115,11 +124,20 @@ function Tresc({
       ))}
       <button
         type="button"
-        onClick={naOkno}
+        onClick={() => naOkno({ haslo: id })}
         className={`inline-flex items-center self-start text-akcent underline ${DOTYK}`}
       >
         Więcej w słowniku
       </button>
+      {poradnik !== undefined && (
+        <button
+          type="button"
+          onClick={() => naOkno({ poradnik })}
+          className={`inline-flex items-center self-start text-akcent underline ${DOTYK}`}
+        >
+          Więcej w poradniku
+        </button>
+      )}
     </span>
   );
 }

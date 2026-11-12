@@ -56,12 +56,6 @@
         "id": "stan-surowy-otwarty",
         "tytul": "Stan surowy otwarty: ściany i stropy",
         "punkty": 70
-      },
-      {
-        "rodzaj": "poradnik",
-        "id": "stan-surowy-zamkniety",
-        "tytul": "Stan surowy zamknięty: okna i drzwi",
-        "punkty": 70
       }
     ]
   },
@@ -470,6 +464,12 @@
         "id": "instalacje",
         "tytul": "Instalacje w domu: woda, prąd, ogrzewanie, wentylacja",
         "punkty": 85
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "ceeb",
+        "tytul": "Centralna Ewidencja Emisyjności Budynków",
+        "punkty": 2
       },
       {
         "rodzaj": "haslo",

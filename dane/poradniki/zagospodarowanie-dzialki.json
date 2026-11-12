@@ -40,12 +40,20 @@
       "rodzaj": "instytucja",
       "url": "https://www.itb.pl/aktualnosci/izolacje-wodochronne-tarasow-2/",
       "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-przylacza-zabytki",
+      "tytul": "Ciekawe interpretacje GUNB: przyłącza przy zabytkach bez pozwolenia i zgłoszenia",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/cykl-ciekawe-interpretacje-gunb--budowa-przylaczy-przy-zabytkach-bez-pozwolenia-na-budowe-i-zgloszenia",
+      "dostep": "2026-11-12"
     }
   ],
   "sekcje": {
     "co": [
       {
-        "tekst": "Wiata to samodzielna, lekka budowla z dachem wspartym na słupach, czasem z lekkimi ścianami, ale niezabudowana ze wszystkich stron. Jej budowa mieści się wśród obiektów, dla których przewidziano zgłoszenie, a nie pozwolenie na budowę.",
+        "tekst": "Wiata to samodzielna, lekka budowla z dachem wspartym na słupach, czasem z lekkimi ścianami, ale niezabudowana ze wszystkich stron. Jej budowa mieści się wśród obiektów, dla których przewidziano zgłoszenie, a nie pozwolenie na budowę. Zgłoszenie obejmuje wiaty tylko do określonej powierzchni zabudowy i do określonej liczby takich obiektów na działce, a wartości są w regułach aplikacji.",
         "zrodla": ["gunb-wiata"]
       },
       {
@@ -61,8 +69,8 @@
         "zrodla": ["itb-tarasy"]
       },
       {
-        "tekst": "Gdy nie wiesz, czy obiekt na działce wymaga zgłoszenia czy pozwolenia, pytaj starostę. Roboty na obszarze wpisanym do rejestru zabytków wymagają zgłoszenia.",
-        "zrodla": ["gunb-procedury"]
+        "tekst": "Gdy nie wiesz, czy obiekt na działce wymaga zgłoszenia czy pozwolenia, pytaj starostę. Co do zasady roboty przy obiekcie wpisanym do rejestru zabytków wymagają pozwolenia, a na obszarze wpisanym do rejestru zgłoszenia. Wyjątkiem są przyłącza budowane bez zgłoszenia i pozwolenia, choć przepisy o ochronie zabytków nadal obowiązują.",
+        "zrodla": ["gunb-procedury", "gunb-przylacza-zabytki"]
       }
     ],
     "poCo": [
@@ -91,15 +99,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów zagospodarowania (nawierzchnie, ogrodzenia) — brak źródła."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów zagospodarowania — brak źródła."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "zagospodarowanie-dojazd-ogrodzenie-zielen",
-      "opis": "Dojazd i zjazd z drogi, ogrodzenie, odwodnienie i zagospodarowanie wód opadowych, zieleń, szambo lub oczyszczalnia: opisać z źródeł urzędowych (gmina, zarząd dróg, ministerstwo); znalezione źródła dotyczą tylko wiat, kształtowania terenu i tarasów."
+      "opis": "Dojazd i zjazd z drogi, ogrodzenie, odwodnienie i wody opadowe, zieleń oraz szambo lub oczyszczalnia: potrzebne źródła urzędowe, na przykład z gminy, zarządu dróg i ministerstwa. Dotychczasowe źródła dotyczą tylko wiat, kształtowania terenu i tarasów."
     }
   ],
   "odwolania": [

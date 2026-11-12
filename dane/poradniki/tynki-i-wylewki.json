@@ -67,7 +67,7 @@
         "zrodla": ["itb-posadzki-min"]
       },
       {
-        "tekst": "Poradnik o odbiorze jest napisany przystępnie i pozwala samodzielnie ocenić tynki i podkłady, także osobom bez wiedzy technicznej.",
+        "tekst": "Poradnik Instytutu o odbiorze jest napisany przystępnie i skierowany do osób o różnym stopniu wiedzy technicznej. Opisuje, jak ocenić między innymi tynki i podkłady.",
         "zrodla": ["itb-odbior-lokali"]
       }
     ],
@@ -91,19 +91,19 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-czeste-bledy",
-      "opis": "Typowe błędy przy tynkach i wylewkach — brak źródła dla laika."
+      "opis": "Typowe błędy w tym etapie: brak źródła przygotowanego dla laików."
     },
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów posadzek: tylko w dane/ceny/warianty.json (grupa posadzki); brak źródła do tez."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów posadzek: j.w."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "tynki-wylewki-czas-schniecia",
-      "opis": "Kolejność tynków i wylewek oraz warunki i czas schnięcia (czas tylko z procesu budowy): opisać z źródeł; strony ITB mają tylko streszczenia publikacji."
+      "opis": "Kolejność tynków i wylewek oraz warunki schnięcia: potrzebne źródła o zasadach. Czas schnięcia pochodzi z procesu budowy, nie z tego poradnika."
     }
   ]
 }

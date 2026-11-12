@@ -67,7 +67,7 @@
         "zrodla": ["gunb-procedury"]
       },
       {
-        "tekst": "Przy budowie przyłącza bez zgłoszenia i pozwolenia nie składa się dokumentów w urzędzie budowlanym, bo tryb ten opiera się na innych przepisach, na przykład prawie energetycznym i przepisach o wodzie i ściekach.",
+        "tekst": "Budowa przyłącza bez zgłoszenia i pozwolenia nie wymaga składania dokumentów w urzędzie budowlanym, bo tryb ten opiera się na odrębnych przepisach, na przykład prawie energetycznym i przepisach o wodzie i ściekach. Nadal trzeba jednak sporządzić plan sytuacyjny na kopii aktualnej mapy.",
         "zrodla": ["gunb-przylacza-zabytki"]
       }
     ],
@@ -117,15 +117,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów (wodociąg i kanalizacja a studnia i szambo; przyłącze a oczyszczalnia) — brak źródła."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów mediów — brak źródła."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "przylacza-warunki-przylaczenia",
-      "opis": "Warunki przyłączenia i umowy z operatorami, kolejność wniosków, zaplecze budowy, tablica informacyjna, zasilanie placu budowy: opisać z źródeł urzędowych (URE, gmina, operatorzy jako uzupełnienie)."
+      "opis": "Warunki przyłączenia i umowy z dostawcami mediów, kolejność wniosków, zaplecze budowy, tablica informacyjna i zasilanie placu budowy: potrzebne źródła urzędowe, na przykład z urzędu regulacji energetyki i gminy."
     }
   ],
   "pojecia": ["przylacze", "kierownik-budowy"]

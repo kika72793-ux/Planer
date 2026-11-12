@@ -54,7 +54,7 @@ const okno = (page: Page) => page.getByRole('dialog', { name: 'Poradniki i słow
 async function otworz(page: Page) {
   await page.goto('/');
   await expect(plan(page)).toBeVisible();
-  await plan(page).getByRole('button', { name: 'Poradniki' }).click();
+  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
   await expect(okno(page)).toBeVisible();
 }
 
@@ -76,7 +76,7 @@ test('otwarcie: lista poradników wg etapów; otwarcie i zamknięcie nie zmienia
   await expect(plan(page)).toBeVisible();
   const cofnij = page.getByRole('button', { name: /^Cofnij/ });
   await expect(cofnij).toBeDisabled();
-  await plan(page).getByRole('button', { name: 'Poradniki' }).click();
+  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
   await expect(okno(page)).toBeVisible();
   const widoczne = indeks.poradniki.filter((p) => p.status !== 'planowany');
   for (const p of widoczne)
@@ -196,7 +196,7 @@ test('klawiatura: Tab nie wychodzi z okna, Esc zamyka, fokus wraca na przycisk',
 }) => {
   await page.goto('/');
   await expect(plan(page)).toBeVisible();
-  const wejscie = plan(page).getByRole('button', { name: 'Poradniki' });
+  const wejscie = page.locator('header').getByRole('button', { name: 'Poradniki', exact: true });
   await wejscie.focus();
   await page.keyboard.press('Enter');
   await expect(okno(page)).toBeVisible();
@@ -247,7 +247,7 @@ test('offline: po instalacji SW poradnik i słownik otwierają się bez sieci', 
   await context.setOffline(true);
   await page.reload();
   await expect(plan(page)).toBeVisible();
-  await plan(page).getByRole('button', { name: 'Poradniki' }).click();
+  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
   const wpis = zLukami;
   if (!wpis) throw new Error('brak poradnika');
   await otworzPoradnik(page, wpis.tytul);
@@ -263,11 +263,13 @@ test('wyłącznik: bez poradników nie ma wejścia', async ({ page }) => {
   });
   await page.goto('/');
   await expect(plan(page)).toBeVisible();
-  await expect(plan(page).getByRole('button', { name: 'Poradniki' })).toHaveCount(0);
+  await expect(
+    page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }),
+  ).toHaveCount(0);
 });
 
 interface Regula {
-  doUzupelnienia: { klucz: string }[];
+  doUzupelnienia: { klucz: string; opis?: string }[];
 }
 interface Warianty {
   grupy: { id: string; nazwa: string; warianty: { nazwa: string; plusy: { tekst: string }[] }[] }[];
@@ -288,9 +290,15 @@ test('przepisy: odwołania do reguł z podstawą albo „do uzupełnienia — sp
   await expect(wiersze).toHaveCount(dane.odwolania.length);
   for (const o of dane.odwolania) {
     const wiersz = okno(page).locator(`[data-klucz="${o.zestaw}/${o.klucz}"]`);
-    if (zestaw.doUzupelnienia.some((d) => d.klucz === o.klucz))
+    if (zestaw.doUzupelnienia.some((d) => d.klucz === o.klucz)) {
       await expect(wiersz).toContainText('do uzupełnienia — sprawdź w urzędzie');
-    else await expect(wiersz).toContainText('Podstawa:');
+      // Surowy klucz nie jest treścią (najwyżej w title).
+      await expect(wiersz).not.toContainText(o.klucz);
+      // Czytelna nazwa: początek opisu wpisu „do uzupełnienia” z zestawu reguł (recenzja etapu 19).
+      const opis = zestaw.doUzupelnienia.find((d) => d.klucz === o.klucz)?.opis ?? '';
+      const nazwa = opis.split(/:| — /)[0]?.trim() ?? '';
+      if (nazwa && nazwa.length <= 80) await expect(wiersz).toContainText(nazwa);
+    } else await expect(wiersz).toContainText('Podstawa:');
   }
 });
 
@@ -374,4 +382,57 @@ test('porównanie wariantów: odnośnik „Poradnik” przy grupie otwiera porad
   await expect(okno(page).getByRole('heading', { name: powiazane[0]?.tytul ?? '?' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(przycisk).toBeFocused();
+});
+
+test('wejście z nagłówka działa przy wyłączonym planie budowy; cel dotyku ≥ 44 px', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as unknown as Record<string, unknown>).__PLANER_BUDOWA_WLACZONA__ = false;
+  });
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await expect(plan(page)).toHaveCount(0);
+  const wejscie = page.locator('header').getByRole('button', { name: 'Poradniki', exact: true });
+  const b = await wejscie.boundingBox();
+  if (test.info().project.name === 'telefon') {
+    expect(b?.height ?? 0).toBeGreaterThanOrEqual(43.5);
+    expect(b?.width ?? 0).toBeGreaterThanOrEqual(43.5);
+  }
+  await wejscie.click();
+  await expect(okno(page)).toBeVisible();
+  await expect(okno(page).getByTestId('plakietka')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(okno(page)).toHaveCount(0);
+  await expect(wejscie).toBeFocused();
+});
+
+test('lista: skrócona plakietka ostrzeżenia tylko dla „do recenzji”, nie dla „gotowy”', async ({
+  page,
+}) => {
+  const [pierwszy] = indeks.poradniki.filter((p) => p.status !== 'planowany');
+  if (!pierwszy) throw new Error('brak poradnika');
+  await page.addInitScript(
+    (i) => {
+      (
+        window as unknown as { __PLANER_INDEKS_PORADNIKOW__: unknown }
+      ).__PLANER_INDEKS_PORADNIKOW__ = i;
+    },
+    {
+      ...indeks,
+      poradniki: indeks.poradniki.map((p) =>
+        p.slug === pierwszy.slug ? { ...p, status: 'gotowy' } : p,
+      ),
+    },
+  );
+  await otworz(page);
+  const gotowy = okno(page).getByRole('button', { name: pierwszy.tytul }).first();
+  await expect(gotowy.getByTestId('status-pozycji')).toHaveText('sprawdzony przez specjalistę');
+  await expect(gotowy.getByTestId('status-pozycji')).not.toHaveClass(/text-ostrzezenie/);
+  const inny = indeks.poradniki.find((p) => p.status === 'do-recenzji' && p.slug !== pierwszy.slug);
+  const roboczy = okno(page)
+    .getByRole('button', { name: inny?.tytul ?? '?' })
+    .first();
+  await expect(roboczy.getByTestId('status-pozycji')).toHaveText('wersja robocza');
+  await expect(roboczy.getByTestId('status-pozycji')).toHaveClass(/text-ostrzezenie/);
 });

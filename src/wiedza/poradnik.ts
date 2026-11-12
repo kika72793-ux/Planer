@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { schematOdwolania } from '@/budowa/proces';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
+import { normalizuj } from './normalizuj';
 
 /**
  * Format poradnika i indeksu poradników (E19-01a, ADR-044; indeks pochodzi z E16-01e, ADR-041).
@@ -36,6 +37,12 @@ export const ROLE_AGENTOW = [
   'straznik-przepisow',
   'tester',
 ] as const;
+
+/** Czy rola to rola agenta (po trim, małych literach i bez polskich znaków). */
+export function czyRolaAgenta(rola: string): boolean {
+  const n = normalizuj(rola).trim();
+  return ROLE_AGENTOW.some((r) => normalizuj(r) === n);
+}
 
 /** Nazwy firm i marek niedozwolone w tytułach i tekstach (wspólne z testem indeksu). */
 export const WZORZEC_FIRM =
@@ -200,7 +207,7 @@ export const schematPoradnika = z
       blad('Poradnik wymaga co najmniej jednego źródła urzędowego, instytucjonalnego lub normy.');
     if (p.status === 'gotowy') {
       const r = p.recenzja ?? [];
-      if (!r.some((x) => !(ROLE_AGENTOW as readonly string[]).includes(x.rola) && x.data >= p.data))
+      if (!r.some((x) => !czyRolaAgenta(x.rola) && x.data >= p.data))
         blad(
           'Status „gotowy” wymaga recenzji człowieka (rola spoza agentów, data ≥ data poradnika).',
         );
@@ -241,6 +248,21 @@ export function bledyTekstu(gdzie: string, t: string): string[] {
   return bledy;
 }
 
+const WZORCE_OPISU: readonly [RegExp, string][] = [
+  [/\.(json|ts|tsx|md|py)(?![\p{L}\d])/iu, 'nazwa pliku'],
+  [/(?<![\p{L}\d])(dane|reguly|src|tests|docs)\//iu, 'ścieżka katalogu'],
+  [/(?<![\p{L}])j\.\s?w\./iu, 'skrót „j.w.”'],
+  [/z sesji/iu, 'odwołanie do sesji pracy'],
+];
+
+/** Reguły opisu wpisu `doUzupelnienia`: jak treść + brak ścieżek, plików i odwołań do pracy agentów. */
+export function bledyOpisu(gdzie: string, t: string): string[] {
+  const bledy = bledyTekstu(gdzie, t);
+  for (const [wzorzec, opis] of WZORCE_OPISU)
+    if (wzorzec.test(t)) bledy.push(`${gdzie}: niedozwolona treść — ${opis}.`);
+  return bledy;
+}
+
 /** Reguły treści niewyrażalne w Zod. Pusta lista = poradnik poprawny. */
 export function sprawdzPoradnik(p: Poradnik): string[] {
   const bledy: string[] = [];
@@ -263,6 +285,7 @@ export function sprawdzPoradnik(p: Poradnik): string[] {
     teksty.reduce((n, [, t]) => n + t.length, 0) + cytaty.reduce((n, c) => n + c.tekst.length, 0);
   const wCytatach = cytaty.reduce((n, c) => n + c.tekst.length, 0);
   if (wCytatach * 10 > znaki) bledy.push('Cytaty przekraczają 10 % znaków tekstu poradnika.');
+  for (const d of p.doUzupelnienia) bledy.push(...bledyOpisu(`doUzupelnienia/${d.klucz}`, d.opis));
   const klucze = new Set(p.doUzupelnienia.map((d) => d.klucz));
   const puste: [string, number, string][] = [
     ...SEKCJE.map(([n, k]) => [n, s[n].length, k] as [string, number, string]),
@@ -301,7 +324,7 @@ export const schematIndeksuPoradnikow = z
   .strictObject({
     wersja: z.string().min(1),
     /** Pełne zastrzeżenie pokazywane nad każdym poradnikiem (wpisuje redaktor, E19-01c). */
-    zastrzezenie: tekst(400).optional(),
+    zastrzezenie: tekst(400),
     poradniki: z.array(schematWpisuPoradnika),
   })
   .superRefine((i, ctx) => {

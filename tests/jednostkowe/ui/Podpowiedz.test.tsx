@@ -56,6 +56,22 @@ describe('Podpowiedz (E19-02c)', () => {
     expect(wyzej).toHaveBeenCalledTimes(1);
   });
 
+  it('Esc przy fokusie na odnośniku w regionie zwraca fokus na przycisk', () => {
+    render(
+      <Podpowiedz etykieta="SSO" nazwa="Co to znaczy: SSO">
+        <a href="https://example.com">źródło</a>
+      </Podpowiedz>,
+    );
+    const b = screen.getByRole('button', { name: 'SSO' });
+    fireEvent.click(b);
+    const link = screen.getByRole('link', { name: 'źródło' });
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    fireEvent.keyDown(link, { key: 'Escape' });
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(document.activeElement).toBe(b);
+  });
+
   it('cel dotyku na telefonie: klasy min-h-11 i min-w-11', () => {
     const b = przygotuj();
     expect(b.className).toContain('max-sm:min-h-11');

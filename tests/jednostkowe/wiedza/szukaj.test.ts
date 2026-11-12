@@ -59,7 +59,7 @@ describe('szukaj — właściwości', () => {
               status: 'do-uzupelnienia' as const,
             })),
           };
-          const ix = zbudujIndeksSzukania({ wersja: '1', poradniki: [] }, s);
+          const ix = zbudujIndeksSzukania({ wersja: '1', zastrzezenie: 'Z.', poradniki: [] }, s);
           for (const h of s.hasla) {
             for (const z of [h.termin, h.skrot ?? '']) {
               const w = szukaj(ix, z, limit);
@@ -85,7 +85,7 @@ describe('szukaj — czas', () => {
       krotko: 'Krótki opis ścian, dachów i instalacji w domu jednorodzinnym.',
       slowa: ['mury', 'dach', 'woda'],
     }));
-    const ix = zbudujIndeksSzukania({ wersja: '1', poradniki }, null);
+    const ix = zbudujIndeksSzukania({ wersja: '1', zastrzezenie: 'Z.', poradniki }, null);
     const zapytania = ['fundamentowa płyta', 'strop', 'instalacji domu', 'xyz'];
     const raz = () => {
       const t0 = performance.now();

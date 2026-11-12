@@ -65,7 +65,7 @@
         "zrodla": ["itb-dzwiek"]
       },
       {
-        "tekst": "Przewody kominowe, dymowe, spalinowe i wentylacyjne, podlegają kontroli okresowej. Przewody dymowe kontrolują kominiarze, a niektóre rodzaje przewodów wyłącznie osoby z uprawnieniami budowlanymi.",
+        "tekst": "Przewody kominowe, dymowe, spalinowe i wentylacyjne, podlegają kontroli okresowej. Przewody dymowe może kontrolować kominiarz albo osoba z uprawnieniami budowlanymi odpowiedniej specjalności, a przewody z wymuszonym ciągiem, na przykład wentylacji mechanicznej, wyłącznie osoba z uprawnieniami budowlanymi.",
         "zrodla": ["gunb-kominy"]
       },
       {
@@ -108,15 +108,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów ścian zewnętrznych: tylko w dane/ceny/warianty.json (grupa sciany-zewnetrzne); brak źródła do tez."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów ścian zewnętrznych: j.w."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "stan-surowy-otwarty-szczegoly",
-      "opis": "Kolejność murowania i betonowania, wieńce, nadproża, schody konstrukcyjne, typowe błędy murarskie i odbiór stanu surowego otwartego: opisać z źródeł."
+      "opis": "Kolejność murowania i betonowania, wieńce, nadproża, schody konstrukcyjne, typowe błędy murarskie i odbiór stanu surowego otwartego: potrzebne źródła o zasadach."
     }
   ],
   "odwolania": [

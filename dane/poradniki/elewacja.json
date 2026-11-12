@@ -86,19 +86,19 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-czeste-bledy",
-      "opis": "Typowe błędy przy elewacji i ociepleniu — brak źródła dla laika."
+      "opis": "Typowe błędy w tym etapie: brak źródła przygotowanego dla laików."
     },
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów ocieplenia (styropian, wełna) — brak źródła; wariantów elewacji nie ma w dane/ceny/warianty.json."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów ocieplenia — brak źródła."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "elewacja-szczegoly",
-      "opis": "Dobór grubości i materiału ocieplenia, mostki termiczne, warunki pogodowe przy robotach, kolejność prac na elewacji: opisać z źródeł; ITB podaje tylko zakres opracowania."
+      "opis": "Dobór grubości i materiału ocieplenia, mostki termiczne, warunki pogodowe podczas robót i kolejność prac na elewacji: potrzebne źródła o zasadach, a nie tylko o zakresie opracowań."
     }
   ],
   "pojecia": ["etics"]

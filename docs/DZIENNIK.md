@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 19 Poradniki i słownik         | 🔵 E19-00a ✅ · E19-00b ✅ · E19-01a ✅ · E19-01b ✅ · E19-02a ✅ · E19-01c ✅ · E19-01d ✅ · E19-01e ✅ · E19-02b ✅ · E19-01f ✅ · E19-02c ✅ · E19-04 ✅ (test akceptacyjny; recenzja etapu w toku) · E19-01g ⏸ brak źródeł                      |
+| 19 Poradniki i słownik         | ✅ bramka 2026-11-12 (E19-00a … E19-04; E19-01g wstrzymane — brak źródeł)                                                                                                                                                                           |
 | 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
@@ -2766,3 +2766,34 @@ układy” z migawką i jednym Cofnij, kreator, test akceptacyjny desktop + tele
   środowisku nie zawierają ocen materiałów; teza z pamięci niedopuszczalna (ADR-044). Do decyzji właściciela:
   wskazanie/dopuszczenie źródeł.
 - JS startowy 486 650 B (cel ≤ 487 277). weryfikuj 4279; pełne e2e 1002 / 56 pominiętych, bez ponowień.
+
+## 2026-11-12 — E19-04 Poprawki po recenzji etapu 19 i bramka
+
+- **Treść (redaktor):** nadinterpretacje poprawione (zgłoszenie — obszar oddziaływania na działce inwestora;
+  wiata — do określonej powierzchni i liczby; zabytki — „co do zasady”, wyjątek dla przyłączy); e-protokół
+  kominiarski na źródle GUNB 2025, komunikat z 2023 usunięty, termin rejestracji źródła ciepła →
+  `doUzupelnienia`; wymóg nowego rozporządzenia o projekcie bez twierdzenia prawnego (szczegóły →
+  `doUzupelnienia`); tezy ze stron ofertowych ITB usunięte. **`stan-surowy-zamkniety` cofnięty do
+  `planowany`** (2 źródła < 3). Opisy luk dla laika (bez ścieżek, „j.w.”). Hasła przeredagowane.
+- **`src/wiedza`:** `zastrzezenie` wymagane (= tekst ADR-044, test), rola recenzenta normalizowana,
+  `bledyOpisu` dla `doUzupelnienia` (ścieżki, pliki, „j.w.”, „z sesji” + reguły treści), `opisOdwolania`.
+- **UI:** „Poradniki” w nagłówku (także przy wyłączonej budowie), „Więcej w poradniku” w podpowiedzi, Esc w
+  podpowiedzi zwraca fokus, plakietka listy tylko dla `do-recenzji`, czytelna nazwa przepisu (początek opisu
+  `doUzupelnienia` zestawu; klucz tylko w `title`); okno bez `createPortal` (kawałek react-dom w starcie).
+- **Regresja znaleziona w pełnym e2e i naprawiona:** przycisk w nagłówku zawijał pasek do 2 linii na 1280 px
+  (scena 3D niższa o 42 px, zrzuty `scena3d-zrzuty` czerwone) — zrzutów wzorcowych **nie** zmieniono;
+  „Poradniki” i „Skróty” jako ikony do 2xl (nazwa dla czytnika bez zmian), „Historia” z ukrytym „wersji”.
+- **Świadome zmiany testów:** `akceptacja-etap19` — jawna lista cofniętych (`COFNIETE`), etap z cofniętym
+  poradnikiem → `null`; wzorzec wyszukiwania przeliczony skryptem (2 z 27 zapytań: „stan surowy”,
+  „wentylacja”); próg startu w e2e akceptacji = cel ADR mierzony na buildzie produkcyjnym.
+- JS startowy 487 271 B (cel ≤ 487 277 — zapas 6 B). weryfikuj zielone; pełne e2e 1019 / 56 pominiętych;
+  `fotorealizm:67` zielony przy ponowieniu (drugi raz — obserwować).
+
+### Bramka etapu 19 — spełniona (z zastrzeżeniem E19-01g)
+
+15 poradników i słownik 44 haseł jako dane ze źródłami (status `do-recenzji`), okno z wyszukiwaniem offline,
+odnośniki z planu budowy i wariantów, podpowiedzi „co to znaczy”, test akceptacyjny desktop + telefon,
+start w celu, weryfikuj + e2e zielone, recenzja etapu z próbką ~45 tez i wszystkimi 41 linkami.
+**Do decyzji/weryfikacji właściciela:** recenzja treści przez specjalistę (status `gotowy`), źródła dla
+`stan-surowy-zamkniety` i plusów/minusów wariantów (E19-01g), 21 haseł bez definicji, nowe rozporządzenie o
+projekcie budowlanym (dokładność 0,01 m na PZT — do przekazania architektowi przy eksporcie rysunków).

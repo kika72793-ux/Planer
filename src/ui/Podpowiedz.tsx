@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 /**
  * Przycisk-podpowiedź „co to znaczy” (E19-02c, ADR-044): to przycisk, nie dymek `title` ani
@@ -21,6 +21,7 @@ export function Podpowiedz({
   naZmiane?: (otwarta: boolean) => void;
 }) {
   const id = useId();
+  const przycisk = useRef<HTMLButtonElement>(null);
   const [otwarta, ustaw] = useState(false);
   const zmien = (o: boolean) => {
     ustaw(o);
@@ -31,10 +32,13 @@ export function Podpowiedz({
     // Esc zamyka tylko podpowiedź — nie odznacza obiektów ani nie zamyka okna pod spodem.
     e.stopPropagation();
     zmien(false);
+    // Fokus mógł być w regionie (np. na odnośniku) — po jego zniknięciu wraca na przycisk.
+    przycisk.current?.focus();
   };
   return (
     <span onKeyDown={naKlawisz}>
       <button
+        ref={przycisk}
         type="button"
         aria-expanded={otwarta}
         aria-controls={otwarta ? id : undefined}

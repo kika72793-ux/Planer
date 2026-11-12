@@ -113,7 +113,7 @@
   "doUzupelnienia": [
     {
       "klucz": "odbior-domu-wlasciwosc-organu",
-      "opis": "Sprawdzić z aktualnego źródła urzędowego, którzy inwestorzy i jakie obiekty podlegają zawiadomieniu a które pozwoleniu na użytkowanie; w tekście celowo bez kategorii i progów (reguly/PB-procedury)."
+      "opis": "Z aktualnego źródła urzędowego trzeba sprawdzić, którzy inwestorzy i jakie obiekty podlegają zawiadomieniu, a które pozwoleniu na użytkowanie. W treści celowo nie podano kategorii obiektów ani progów, bo są w regułach aplikacji."
     }
   ],
   "odwolania": [

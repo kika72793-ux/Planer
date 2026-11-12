@@ -45,12 +45,27 @@ export function poradnikiWariantu(indeks: IndeksPoradnikow, grupaId: string): Wp
 
 /** Zestaw reguł w minimalnym kształcie: do sprawdzenia kluczy, bez treści prawnych. */
 export interface ZestawKluczy {
-  reguly: readonly { klucz: string; progi: readonly { nazwa: string }[] }[];
-  doUzupelnienia: readonly { klucz: string }[];
+  reguly: readonly { klucz: string; nazwa?: string; progi: readonly { nazwa: string }[] }[];
+  doUzupelnienia: readonly { klucz: string; opis?: string }[];
 }
 
 /** Zestawy po id (`PB-PROCEDURY`…); dostęp przez `wartoscRekordu`. */
 export type ZestawyKluczy = Readonly<Record<string, ZestawKluczy>>;
+
+/**
+ * Czytelna nazwa odwołania do przepisu: opis wpisu `doUzupelnienia`, a gdy go nie ma — nazwa
+ * reguły; `null`, gdy zestawu lub klucza brak. Interfejs pokazuje ją zamiast surowego klucza.
+ */
+export function opisOdwolania(
+  zestawy: ZestawyKluczy,
+  odwolanie: { zestaw: string; klucz: string },
+): string | null {
+  const z = wartoscRekordu(zestawy, odwolanie.zestaw);
+  if (z === undefined) return null;
+  const opis = z.doUzupelnienia.find((d) => d.klucz === odwolanie.klucz)?.opis;
+  if (opis !== undefined) return opis;
+  return z.reguly.find((r) => r.klucz === odwolanie.klucz)?.nazwa ?? null;
+}
 
 /**
  * Ostrzeżenia o powiązaniach poradnika z procesem (nieznany etap, krok spoza etapu) i z regułami

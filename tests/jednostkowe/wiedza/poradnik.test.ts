@@ -117,6 +117,7 @@ describe('poradnik — reguły', () => {
     const wpis = (o: object) =>
       schematIndeksuPoradnikow.safeParse({
         wersja: '1',
+        zastrzezenie: 'Z.',
         poradniki: [{ slug: 'a', tytul: 'A', etap: 'e', status: 'planowany', ...o }],
       }).success;
     expect([wpis({ krotko: 'a'.repeat(200) }), wpis({ krotko: 'a'.repeat(201) })]).toEqual([
@@ -187,7 +188,56 @@ describe('poradnik — reguły', () => {
   });
 });
 
+describe('rola recenzenta i opisy doUzupelnienia (E19-04)', () => {
+  const zRola = (rola: string) => {
+    const p = kopia();
+    p.status = 'gotowy';
+    p.recenzja = [{ rola, data: '2026-11-11', zakres: 'x' }];
+    return schematPoradnika.safeParse(p).success;
+  };
+  it('rola agenta po normalizacji odrzucona, rola człowieka przyjęta', () => {
+    for (const r of [
+      'Recenzent',
+      ' recenzent ',
+      'tester',
+      'Inżynier-Interfejsu',
+      'KIEROWNIK-BUDOWY',
+    ])
+      expect(zRola(r), r).toBe(false);
+    expect(zRola('kierownik budowy z uprawnieniami')).toBe(true);
+  });
+  const zOpisem = (opis: string) => {
+    const p = kopia();
+    p.doUzupelnienia = [{ klucz: 'x', opis }];
+    return sprawdzPoradnik(p);
+  };
+  it.each([
+    ['Zob. dane/ceny/warianty.json.'],
+    ['Patrz plik poradnik.json'],
+    ['Katalog src/wiedza'],
+    ['Jak w reguly/PB.'],
+    ['Tak samo j.w.'],
+    ['Ustalone z sesji pracy.'],
+    ['Tekst <b>pogrubiony</b>'],
+    ['Zobacz [tu](https://x.example)'],
+    ['Koszt 5 zł'],
+    ['Producent Knauf'],
+    ['Trwa 5 dni'],
+    ['Ustawa wymaga 30 cm.'],
+  ])('opis doUzupelnienia odrzucony: %s', (opis) => {
+    expect(zOpisem(opis).length).toBeGreaterThan(0);
+  });
+  it('zwykły opis przechodzi', () => {
+    expect(zOpisem('Brak sprawdzonego źródła dla tej sekcji.')).toEqual([]);
+  });
+});
+
 describe('indeks — format', () => {
+  it('zastrzeżenie jest wymagane i niepuste', () => {
+    const baza = { wersja: '1', poradniki: [] };
+    expect(schematIndeksuPoradnikow.safeParse(baza).success).toBe(false);
+    expect(schematIndeksuPoradnikow.safeParse({ ...baza, zastrzezenie: '  ' }).success).toBe(false);
+  });
   it('obecny indeks.json przechodzi bez zmian', () => {
     expect(schematIndeksuPoradnikow.safeParse(indeksSurowy).success).toBe(true);
   });
@@ -205,11 +255,18 @@ describe('indeks — format', () => {
       }).success,
     ).toBe(false);
     expect(
-      schematIndeksuPoradnikow.safeParse({ wersja: '1', poradniki: [baza, baza] }).success,
+      schematIndeksuPoradnikow.safeParse({
+        wersja: '1',
+        zastrzezenie: 'Z.',
+        poradniki: [baza, baza],
+      }).success,
     ).toBe(false);
     expect(
-      schematIndeksuPoradnikow.safeParse({ wersja: '1', poradniki: [{ ...baza, status: 'zly' }] })
-        .success,
+      schematIndeksuPoradnikow.safeParse({
+        wersja: '1',
+        zastrzezenie: 'Z.',
+        poradniki: [{ ...baza, status: 'zly' }],
+      }).success,
     ).toBe(false);
   });
 });

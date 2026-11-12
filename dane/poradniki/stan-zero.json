@@ -115,15 +115,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów fundamentowania (ławy, płyta) — brak źródła; wariantów nie ma w dane/ceny/warianty.json."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów fundamentowania — brak źródła."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "stan-zero-szczegoly",
-      "opis": "Kolejność robót stanu zero, ocieplenie fundamentów, drenaż, zagęszczenie zasypki, typowe błędy i odbiór stanu zero: opisać z źródeł urzędowych lub instytutowych (strony ITB mają tylko streszczenia publikacji)."
+      "opis": "Kolejność robót stanu zero, ocieplenie fundamentów, drenaż, zagęszczenie zasypki, typowe błędy i odbiór stanu zero: potrzebne źródła o zasadach, a nie tylko streszczenia publikacji."
     }
   ],
   "odwolania": [

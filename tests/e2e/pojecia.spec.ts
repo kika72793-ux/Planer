@@ -91,6 +91,60 @@ test('podpowiedź z definicją: tekst i źródło z danych, „Więcej w słowni
   await expect(wiecej).toBeFocused();
 });
 
+test('„Więcej w poradniku” otwiera okno na poradniku hasła; zamknięcie wraca fokusem', async ({
+  page,
+}) => {
+  const indeks = JSON.parse(readFileSync('dane/poradniki/indeks.json', 'utf8')) as {
+    poradniki: { slug: string; tytul: string; status: string }[];
+  };
+  const etykiety: Record<string, string> = {
+    'stan-zero': 'stan zero',
+    sso: 'SSO',
+    ssz: 'SSZ',
+    strop: 'strop',
+    wieniec: 'wieniec',
+    'dziennik-budowy': 'dziennik budowy',
+    'kierownik-budowy': 'kierownik budowy',
+    'odbior-budynku': 'odbiór budynku',
+  };
+  const h = slownik.hasla.find(
+    (x) =>
+      etykiety[x.id] &&
+      (x as { poradniki?: string[] }).poradniki?.some((s) =>
+        indeks.poradniki.some((p) => p.slug === s && p.status !== 'planowany'),
+      ),
+  );
+  if (!h) throw new Error('brak hasła z poradnikiem');
+  const slug = (h as { poradniki?: string[] }).poradniki?.find((s) =>
+    indeks.poradniki.some((p) => p.slug === s && p.status !== 'planowany'),
+  );
+  const tytul = indeks.poradniki.find((p) => p.slug === slug)?.tytul ?? '?';
+  await otworz(page);
+  await przycisk(page, etykiety[h.id] ?? '?').click();
+  const wiecej = plan(page).getByRole('button', { name: 'Więcej w poradniku' });
+  await wiecej.click();
+  await expect(okno(page).getByTestId('poradnik')).toBeVisible();
+  await expect(okno(page).getByRole('heading', { name: tytul })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(okno(page)).toHaveCount(0);
+  await expect(wiecej).toBeFocused();
+});
+
+test('Esc na odnośniku źródła w podpowiedzi zwraca fokus na przycisk podpowiedzi', async ({
+  page,
+}) => {
+  await otworz(page);
+  const b = przycisk(page, 'stan zero');
+  await b.click();
+  const link = plan(page).getByTestId('pojecie').locator('a').first();
+  if ((await link.count()) > 0) {
+    await link.focus();
+    await page.keyboard.press('Escape');
+    await expect(b).toBeFocused();
+    await expect(b).toHaveAttribute('aria-expanded', 'false');
+  }
+});
+
 test('podpowiedzi w kosztorysie, procedurach i planie miejscowym', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('kosztorys')).toBeVisible();

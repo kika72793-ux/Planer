@@ -101,6 +101,19 @@ describe('słownik — schemat', () => {
     expect(blad(c)).toMatch(/termin/);
     expect(blad({})).not.toBe('');
   });
+  it('opisy doUzupelnienia: ścieżki, pliki, „j.w.”, „z sesji”', () => {
+    for (const opis of ['Zob. dane/x', 'plik a.json', 'j.w.', 'z sesji', 'Cena 5 zł']) {
+      const a = surowy();
+      el(a.doUzupelnienia, 0).opis = opis;
+      expect(blad(a), opis).toMatch(/doUzupelnienia\/haslo-wieniec/);
+    }
+  });
+  it('rola agenta po normalizacji nie daje statusu gotowy', () => {
+    const a = surowy();
+    el(a.hasla, 0).status = 'gotowy';
+    el(a.hasla, 0).recenzja = [{ rola: ' Tester ', data: '2026-11-10', zakres: 'x' }];
+    expect(blad(a)).toMatch(/recenzji człowieka/);
+  });
   it('pusty słownik przechodzi', () => {
     const a = surowy();
     a.hasla = [];

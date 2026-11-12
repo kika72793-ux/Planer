@@ -137,6 +137,12 @@ export const gotoweUklady = fabryka(
   () => import('./GotoweUklady'),
   (m) => m.default,
 );
+/** Okno „Poradniki i słownik” (E19-01f) — wiedza i dane poradników doczytują się po kliknięciu wejścia. */
+export const oknoPoradnikow = fabryka(
+  'PoradnikiOkno',
+  () => import('./PoradnikiOkno'),
+  (m) => m.PoradnikiOkno,
+);
 /** Plan miejscowy / WZ (E4-08) — doczytywany pod paletą (nie przesuwa jej; budżet JS). */
 export const panelPlanuMiejscowego = fabryka(
   'PanelPlanuMiejscowego',

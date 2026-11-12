@@ -100,15 +100,15 @@
   "doUzupelnienia": [
     {
       "klucz": "sekcja-plusy",
-      "opis": "Plusy wariantów pokrycia (dachówka, blacha): tylko w dane/ceny/warianty.json (grupa pokrycie-dachu); brak źródła do tez."
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
     },
     {
       "klucz": "sekcja-minusy",
-      "opis": "Minusy wariantów pokrycia: j.w."
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
     },
     {
       "klucz": "dach-wiezba-membrana",
-      "opis": "Więźba, membrana, łatowanie, rynny, obróbki i okna dachowe oraz typowe błędy: opisać z źródeł (strony ITB mają tylko streszczenia publikacji o pokryciach)."
+      "opis": "Więźba, membrana, łatowanie, rynny, obróbki i okna dachowe oraz typowe błędy: potrzebne źródła o zasadach, a nie tylko opisy publikacji o pokryciach."
     }
   ],
   "pojecia": ["wiezba-dachowa", "poddasze-uzytkowe"]
