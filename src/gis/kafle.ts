@@ -27,6 +27,9 @@ export interface PolozenieKafla {
   readonly mmNaPx: number;
 }
 
+/** Początek komunikatu błędu przy zbyt wielu kafelkach (do rozróżnienia od obszaru poza zakresem). */
+export const BLAD_ZA_DUZO_KAFLI = 'Za dużo kafli do pobrania';
+
 /** Najwięcej kafli jednego obszaru na jednym poziomie (ochrona przed lawiną zapytań). */
 export const MAKS_KAFLI_OBSZARU = 400;
 
@@ -80,7 +83,7 @@ export function kafleObszaru(
   if (k0 > k1 || w0 > w1) return porazka('Obszar leży poza zakresem ortofotomapy.');
   const liczba = (k1 - k0 + 1n) * (w1 - w0 + 1n);
   if (liczba > BigInt(MAKS_KAFLI_OBSZARU)) {
-    return porazka(`Za dużo kafli do pobrania (${liczba}, najwyżej ${MAKS_KAFLI_OBSZARU}).`);
+    return porazka(`${BLAD_ZA_DUZO_KAFLI} (${liczba}, najwyżej ${MAKS_KAFLI_OBSZARU}).`);
   }
   const kafle: Kafel[] = [];
   for (let w = Number(w0); w <= Number(w1); w++) {
