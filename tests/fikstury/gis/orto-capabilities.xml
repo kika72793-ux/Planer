@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PRZYKŁADOWE — format wg dokumentacji WMTS 1.0.0 (GUGiK), nie pobrane z usługi; bez danych osób. Wartości syntetyczne. -->
+<Capabilities xmlns="http://www.opengis.net/wmts/1.0" xmlns:ows="http://www.opengis.net/ows/1.1" version="1.0.0">
+  <ows:ServiceIdentification><ows:Title>Przykładowa ortofotomapa (fikstura)</ows:Title><ows:ServiceType>OGC WMTS</ows:ServiceType></ows:ServiceIdentification>
+  <Contents>
+    <Layer>
+      <ows:Title>ORTO</ows:Title>
+      <ows:Identifier>ORTO</ows:Identifier>
+      <Format>image/jpeg</Format>
+      <TileMatrixSetLink><TileMatrixSet>EPSG:2180</TileMatrixSet></TileMatrixSetLink>
+    </Layer>
+    <TileMatrixSet>
+      <ows:Identifier>EPSG:4326</ows:Identifier>
+      <ows:SupportedCRS>urn:ogc:def:crs:EPSG::4326</ows:SupportedCRS>
+      <TileMatrix><ows:Identifier>EPSG:4326:0</ows:Identifier><ScaleDenominator>279541132.0143589</ScaleDenominator><TopLeftCorner>90.0 -180.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>2</MatrixWidth><MatrixHeight>1</MatrixHeight></TileMatrix>
+    </TileMatrixSet>
+    <TileMatrixSet>
+      <ows:Identifier>EPSG:2180</ows:Identifier>
+      <ows:SupportedCRS>urn:ogc:def:crs:EPSG::2180</ows:SupportedCRS>
+      <TileMatrix><ows:Identifier>EPSG:2180:0</ows:Identifier><ScaleDenominator>8000000</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>2</MatrixWidth><MatrixHeight>2</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:1</ows:Identifier><ScaleDenominator>4000000</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>4</MatrixWidth><MatrixHeight>3</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:2</ows:Identifier><ScaleDenominator>2000000</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>7</MatrixWidth><MatrixHeight>6</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:3</ows:Identifier><ScaleDenominator>1000000</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>13</MatrixWidth><MatrixHeight>12</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:4</ows:Identifier><ScaleDenominator>500000</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>25</MatrixWidth><MatrixHeight>24</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:5</ows:Identifier><ScaleDenominator>250000</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>49</MatrixWidth><MatrixHeight>48</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:6</ows:Identifier><ScaleDenominator>125000</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>98</MatrixWidth><MatrixHeight>96</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:7</ows:Identifier><ScaleDenominator>62500</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>195</MatrixWidth><MatrixHeight>192</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:8</ows:Identifier><ScaleDenominator>31250</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>389</MatrixWidth><MatrixHeight>384</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:9</ows:Identifier><ScaleDenominator>15625</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>777</MatrixWidth><MatrixHeight>768</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:10</ows:Identifier><ScaleDenominator>7812.5</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>1554</MatrixWidth><MatrixHeight>1536</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:11</ows:Identifier><ScaleDenominator>3906.25</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>3108</MatrixWidth><MatrixHeight>3072</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:12</ows:Identifier><ScaleDenominator>1953.125</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>6215</MatrixWidth><MatrixHeight>6143</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:13</ows:Identifier><ScaleDenominator>976.5625</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>12429</MatrixWidth><MatrixHeight>12286</MatrixHeight></TileMatrix>
+      <TileMatrix><ows:Identifier>EPSG:2180:14</ows:Identifier><ScaleDenominator>488.28125</ScaleDenominator><TopLeftCorner>950000.0 50000.0</TopLeftCorner><TileWidth>256</TileWidth><TileHeight>256</TileHeight><MatrixWidth>24858</MatrixWidth><MatrixHeight>24572</MatrixHeight></TileMatrix>
+    </TileMatrixSet>
+  </Contents>
+</Capabilities>

@@ -1,0 +1,716 @@
+{
+  "opis": "Wzorzec z kafle-licz.py (Decimal, bez kodu aplikacji) na fiksturze capabilities. PRZYKŁADOWY — dane syntetyczne.",
+  "macierz": [
+    {
+      "id": "EPSG:2180:0",
+      "skalaMianownik": "8000000",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 2,
+      "wysokoscMacierzy": 2
+    },
+    {
+      "id": "EPSG:2180:1",
+      "skalaMianownik": "4000000",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 4,
+      "wysokoscMacierzy": 3
+    },
+    {
+      "id": "EPSG:2180:2",
+      "skalaMianownik": "2000000",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 7,
+      "wysokoscMacierzy": 6
+    },
+    {
+      "id": "EPSG:2180:3",
+      "skalaMianownik": "1000000",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 13,
+      "wysokoscMacierzy": 12
+    },
+    {
+      "id": "EPSG:2180:4",
+      "skalaMianownik": "500000",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 25,
+      "wysokoscMacierzy": 24
+    },
+    {
+      "id": "EPSG:2180:5",
+      "skalaMianownik": "250000",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 49,
+      "wysokoscMacierzy": 48
+    },
+    {
+      "id": "EPSG:2180:6",
+      "skalaMianownik": "125000",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 98,
+      "wysokoscMacierzy": 96
+    },
+    {
+      "id": "EPSG:2180:7",
+      "skalaMianownik": "62500",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 195,
+      "wysokoscMacierzy": 192
+    },
+    {
+      "id": "EPSG:2180:8",
+      "skalaMianownik": "31250",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 389,
+      "wysokoscMacierzy": 384
+    },
+    {
+      "id": "EPSG:2180:9",
+      "skalaMianownik": "15625",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 777,
+      "wysokoscMacierzy": 768
+    },
+    {
+      "id": "EPSG:2180:10",
+      "skalaMianownik": "7812.5",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 1554,
+      "wysokoscMacierzy": 1536
+    },
+    {
+      "id": "EPSG:2180:11",
+      "skalaMianownik": "3906.25",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 3108,
+      "wysokoscMacierzy": 3072
+    },
+    {
+      "id": "EPSG:2180:12",
+      "skalaMianownik": "1953.125",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 6215,
+      "wysokoscMacierzy": 6143
+    },
+    {
+      "id": "EPSG:2180:13",
+      "skalaMianownik": "976.5625",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 12429,
+      "wysokoscMacierzy": 12286
+    },
+    {
+      "id": "EPSG:2180:14",
+      "skalaMianownik": "488.28125",
+      "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+      "kafelPx": [256, 256],
+      "szerokoscMacierzy": 24858,
+      "wysokoscMacierzy": 24572
+    }
+  ],
+  "przypadki": [
+    {
+      "nazwa": "wnetrze-kafla",
+      "poziom": 13,
+      "origin2180": [637928125, 487123456],
+      "obszar": {
+        "minWschod": 637920000,
+        "minPolnoc": 487100000,
+        "maxWschod": 637950000,
+        "maxPolnoc": 487130000
+      },
+      "kafle": [
+        [6612, 8398],
+        [6612, 8399]
+      ],
+      "polozenia": [
+        {
+          "wiersz": 6612,
+          "kolumna": 8398,
+          "x": -68125,
+          "y": 36544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        },
+        {
+          "wiersz": 6612,
+          "kolumna": 8399,
+          "x": 1875,
+          "y": 36544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        }
+      ]
+    },
+    {
+      "nazwa": "dokladnie-jeden-kafel-na-granicach",
+      "poziom": 13,
+      "origin2180": [637928125, 487123456],
+      "obszar": {
+        "minWschod": 610000000,
+        "minPolnoc": 599930000,
+        "maxWschod": 610070000,
+        "maxPolnoc": 600000000
+      },
+      "kafle": [[5000, 8000]],
+      "polozenia": [
+        {
+          "wiersz": 5000,
+          "kolumna": 8000,
+          "x": -27928125,
+          "y": 112876544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        }
+      ]
+    },
+    {
+      "nazwa": "o-1-mm-za-granica-kafla",
+      "poziom": 13,
+      "origin2180": [637928125, 487123456],
+      "obszar": {
+        "minWschod": 609999999,
+        "minPolnoc": 599930000,
+        "maxWschod": 610070000,
+        "maxPolnoc": 600000000
+      },
+      "kafle": [
+        [5000, 7999],
+        [5000, 8000]
+      ],
+      "polozenia": [
+        {
+          "wiersz": 5000,
+          "kolumna": 7999,
+          "x": -27998125,
+          "y": 112876544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        },
+        {
+          "wiersz": 5000,
+          "kolumna": 8000,
+          "x": -27928125,
+          "y": 112876544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        }
+      ]
+    },
+    {
+      "nazwa": "naroznik-macierzy-z-obcieciem",
+      "poziom": 13,
+      "origin2180": [637928125, 487123456],
+      "obszar": {
+        "minWschod": 919990000,
+        "minPolnoc": 89000000,
+        "maxWschod": 921000000,
+        "maxPolnoc": 90100000
+      },
+      "kafle": [
+        [12284, 12428],
+        [12285, 12428]
+      ],
+      "polozenia": [
+        {
+          "wiersz": 12284,
+          "kolumna": 12428,
+          "x": 282031875,
+          "y": -397003456,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        },
+        {
+          "wiersz": 12285,
+          "kolumna": 12428,
+          "x": 282031875,
+          "y": -397073456,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        }
+      ]
+    },
+    {
+      "nazwa": "skraj-zakresu-polnocny-zachod",
+      "poziom": 13,
+      "origin2180": [637928125, 487123456],
+      "obszar": {
+        "minWschod": 40000000,
+        "minPolnoc": 949900000,
+        "maxWschod": 50100000,
+        "maxPolnoc": 960000000
+      },
+      "kafle": [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1]
+      ],
+      "polozenia": [
+        {
+          "wiersz": 0,
+          "kolumna": 0,
+          "x": -587928125,
+          "y": 462876544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        },
+        {
+          "wiersz": 0,
+          "kolumna": 1,
+          "x": -587858125,
+          "y": 462876544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        },
+        {
+          "wiersz": 1,
+          "kolumna": 0,
+          "x": -587928125,
+          "y": 462806544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        },
+        {
+          "wiersz": 1,
+          "kolumna": 1,
+          "x": -587858125,
+          "y": 462806544,
+          "szerokosc": 70000,
+          "wysokosc": 70000
+        }
+      ]
+    },
+    {
+      "nazwa": "poza-zakresem",
+      "poziom": 13,
+      "origin2180": [637928125, 487123456],
+      "obszar": {
+        "minWschod": 1000000000,
+        "minPolnoc": 100000000,
+        "maxWschod": 1010000000,
+        "maxPolnoc": 110000000
+      },
+      "blad": true
+    },
+    {
+      "nazwa": "poziom-gruby",
+      "poziom": 5,
+      "origin2180": [637928125, 487123456],
+      "obszar": {
+        "minWschod": 600000000,
+        "minPolnoc": 400000000,
+        "maxWschod": 700000000,
+        "maxPolnoc": 500000000
+      },
+      "kafle": [
+        [25, 30],
+        [25, 31],
+        [25, 32],
+        [25, 33],
+        [25, 34],
+        [25, 35],
+        [25, 36],
+        [26, 30],
+        [26, 31],
+        [26, 32],
+        [26, 33],
+        [26, 34],
+        [26, 35],
+        [26, 36],
+        [27, 30],
+        [27, 31],
+        [27, 32],
+        [27, 33],
+        [27, 34],
+        [27, 35],
+        [27, 36],
+        [28, 30],
+        [28, 31],
+        [28, 32],
+        [28, 33],
+        [28, 34],
+        [28, 35],
+        [28, 36],
+        [29, 30],
+        [29, 31],
+        [29, 32],
+        [29, 33],
+        [29, 34],
+        [29, 35],
+        [29, 36],
+        [30, 30],
+        [30, 31],
+        [30, 32],
+        [30, 33],
+        [30, 34],
+        [30, 35],
+        [30, 36]
+      ],
+      "polozenia": [
+        {
+          "wiersz": 25,
+          "kolumna": 30,
+          "x": -50328125,
+          "y": 14876544,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 25,
+          "kolumna": 31,
+          "x": -32408125,
+          "y": 14876544,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 25,
+          "kolumna": 32,
+          "x": -14488125,
+          "y": 14876544,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 25,
+          "kolumna": 33,
+          "x": 3431875,
+          "y": 14876544,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 25,
+          "kolumna": 34,
+          "x": 21351875,
+          "y": 14876544,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 25,
+          "kolumna": 35,
+          "x": 39271875,
+          "y": 14876544,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 25,
+          "kolumna": 36,
+          "x": 57191875,
+          "y": 14876544,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 26,
+          "kolumna": 30,
+          "x": -50328125,
+          "y": -3043456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 26,
+          "kolumna": 31,
+          "x": -32408125,
+          "y": -3043456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 26,
+          "kolumna": 32,
+          "x": -14488125,
+          "y": -3043456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 26,
+          "kolumna": 33,
+          "x": 3431875,
+          "y": -3043456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 26,
+          "kolumna": 34,
+          "x": 21351875,
+          "y": -3043456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 26,
+          "kolumna": 35,
+          "x": 39271875,
+          "y": -3043456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 26,
+          "kolumna": 36,
+          "x": 57191875,
+          "y": -3043456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 27,
+          "kolumna": 30,
+          "x": -50328125,
+          "y": -20963456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 27,
+          "kolumna": 31,
+          "x": -32408125,
+          "y": -20963456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 27,
+          "kolumna": 32,
+          "x": -14488125,
+          "y": -20963456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 27,
+          "kolumna": 33,
+          "x": 3431875,
+          "y": -20963456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 27,
+          "kolumna": 34,
+          "x": 21351875,
+          "y": -20963456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 27,
+          "kolumna": 35,
+          "x": 39271875,
+          "y": -20963456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 27,
+          "kolumna": 36,
+          "x": 57191875,
+          "y": -20963456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 28,
+          "kolumna": 30,
+          "x": -50328125,
+          "y": -38883456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 28,
+          "kolumna": 31,
+          "x": -32408125,
+          "y": -38883456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 28,
+          "kolumna": 32,
+          "x": -14488125,
+          "y": -38883456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 28,
+          "kolumna": 33,
+          "x": 3431875,
+          "y": -38883456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 28,
+          "kolumna": 34,
+          "x": 21351875,
+          "y": -38883456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 28,
+          "kolumna": 35,
+          "x": 39271875,
+          "y": -38883456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 28,
+          "kolumna": 36,
+          "x": 57191875,
+          "y": -38883456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 29,
+          "kolumna": 30,
+          "x": -50328125,
+          "y": -56803456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 29,
+          "kolumna": 31,
+          "x": -32408125,
+          "y": -56803456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 29,
+          "kolumna": 32,
+          "x": -14488125,
+          "y": -56803456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 29,
+          "kolumna": 33,
+          "x": 3431875,
+          "y": -56803456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 29,
+          "kolumna": 34,
+          "x": 21351875,
+          "y": -56803456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 29,
+          "kolumna": 35,
+          "x": 39271875,
+          "y": -56803456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 29,
+          "kolumna": 36,
+          "x": 57191875,
+          "y": -56803456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 30,
+          "kolumna": 30,
+          "x": -50328125,
+          "y": -74723456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 30,
+          "kolumna": 31,
+          "x": -32408125,
+          "y": -74723456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 30,
+          "kolumna": 32,
+          "x": -14488125,
+          "y": -74723456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 30,
+          "kolumna": 33,
+          "x": 3431875,
+          "y": -74723456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 30,
+          "kolumna": 34,
+          "x": 21351875,
+          "y": -74723456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 30,
+          "kolumna": 35,
+          "x": 39271875,
+          "y": -74723456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        },
+        {
+          "wiersz": 30,
+          "kolumna": 36,
+          "x": 57191875,
+          "y": -74723456,
+          "szerokosc": 17920000,
+          "wysokosc": 17920000
+        }
+      ]
+    },
+    {
+      "nazwa": "za-duzo-kafli",
+      "poziom": 14,
+      "origin2180": [637928125, 487123456],
+      "obszar": {
+        "minWschod": 600000000,
+        "minPolnoc": 400000000,
+        "maxWschod": 630000000,
+        "maxPolnoc": 430000000
+      },
+      "blad": true
+    }
+  ]
+}
