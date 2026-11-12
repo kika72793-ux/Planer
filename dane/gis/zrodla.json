@@ -1,0 +1,79 @@
+{
+  "wersja": "0.1.0-propozycja",
+  "opis": "Atrybucja i warunki udostępniania danych GUGiK (ADR-045, E11-07). PROPOZYCJA schematu — formalny schemat Zod powstaje w E11-01a. Pole zweryfikowane=true tylko z cytatem ze źródła (url https + dostep). Teksty atrybucji to propozycja interfejsu (ADR-045: podajemy źródło zawsze), nie wymóg prawny.",
+  "dostep": "2026-11-12",
+  "zrodla": [
+    {
+      "id": "orto",
+      "usluga": "Ortofotomapa — WMTS StandardResolution (mapy.geoportal.gov.pl)",
+      "atrybucja": "Ortofotomapa: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), pobrano {dataPobrania}",
+      "urlWarunkow": [
+        "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities&VERSION=1.0.0",
+        "https://www.gov.pl/web/gugik/dane-udostepniane-bez-platnie-do-pobrania-z-serwisu-wwwgeoportalgovpl"
+      ],
+      "dostep": "2026-11-12",
+      "zweryfikowane": true,
+      "cytaty": [
+        "Korzystanie z usługi danych przestrzennych oznacza akceptację bez ograniczeń i zastrzeżeń Regulaminu dostępnego na stronie internetowej Geoportalu http://www.geoportal.gov.pl/",
+        "I. Materiały centralnego zasobu geodezyjnego i kartograficznego udostępniane nieodpłatnie bez konieczności składania wniosku - zgodnie z art. 40a ust. 2 ustawy Prawo geodezyjne i kartograficzne."
+      ],
+      "wymagaAtrybucji": null,
+      "doUzupelnienia": [
+        "Treść Regulaminu Geoportalu (www.geoportal.gov.pl — host zablokowany w środowisku, 403 proxy): czy wymaga atrybucji, jakiej treści, czy dopuszcza pamięć podręczną, kafle w PDF i użycie przez serwer pośredniczący."
+      ]
+    },
+    {
+      "id": "nmt",
+      "usluga": "NMT — services.gugik.gov.pl/nmt",
+      "atrybucja": "NMT: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), pobrano {dataPobrania}",
+      "urlWarunkow": [
+        "https://www.gov.pl/web/gugik/dane-udostepniane-bez-platnie-do-pobrania-z-serwisu-wwwgeoportalgovpl",
+        "https://services.gugik.gov.pl/nmt/"
+      ],
+      "dostep": "2026-11-12",
+      "zweryfikowane": true,
+      "cytaty": [
+        "I. Materiały centralnego zasobu geodezyjnego i kartograficznego udostępniane nieodpłatnie bez konieczności składania wniosku - zgodnie z art. 40a ust. 2 ustawy Prawo geodezyjne i kartograficzne."
+      ],
+      "uwagi": "Cytat dotyczy materiałów NMT w zasobie (lista na stronie gov.pl zawiera „Numeryczny Model Terenu (NMT)”); strona samej usługi nie zawiera warunków użytkowania, tylko opis wywołań i znak © GUGiK. Strona usługi opisuje x, y jako współrzędne w układzie PUWG92 (przykład GetHByXY: x=486617, y=637928) — zgodne z ADR-045 (x = północ).",
+      "wymagaAtrybucji": null,
+      "doUzupelnienia": [
+        "Warunki użytkowania samej usługi sieciowej NMT i limity zapytań (brak na stronie usługi; Regulamin Geoportalu niedostępny)."
+      ]
+    },
+    {
+      "id": "kimpzp",
+      "usluga": "Krajowa Integracja MPZP — WMS (integracja.gugik.gov.pl)",
+      "atrybucja": "Plany miejscowe: dane gmin w Krajowej Integracji MPZP (GUGiK) — informacyjnie; obowiązuje tekst uchwały i wypis z planu, pobrano {dataPobrania}",
+      "urlWarunkow": [
+        "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?SERVICE=WMS&REQUEST=GetCapabilities"
+      ],
+      "dostep": "2026-11-12",
+      "zweryfikowane": true,
+      "cytaty": ["Fees: „Brak opłat / none”", "AccessConstraints: „NONE”"],
+      "uwagi": "Capabilities WMS opisują usługę jako zbiorczą prezentację planów prowadzonych przez gminy; warunki gminnych usług źródłowych mogą się różnić.",
+      "wymagaAtrybucji": null,
+      "doUzupelnienia": [
+        "Czy warunki gminnych usług WMS (źródeł zbiorczej usługi) narzucają własną atrybucję."
+      ]
+    },
+    {
+      "id": "uldk",
+      "usluga": "ULDK — uldk.gugik.gov.pl",
+      "atrybucja": "Granica działki: ewidencja gruntów i budynków (EGiB) przez ULDK GUGiK, pobrano {dataPobrania}; dokładność punktów wg EGiB",
+      "urlWarunkow": ["https://uldk.gugik.gov.pl/"],
+      "dostep": "2026-11-12",
+      "zweryfikowane": false,
+      "uwagi": "Strona usługi opisuje działanie (lokalizacja działki z powiatowych baz EGiB) i znak © GUGiK; żadnych warunków wykorzystania ani atrybucji nie zawiera.",
+      "wymagaAtrybucji": null,
+      "doUzupelnienia": [
+        "Warunki wykorzystania danych ULDK / EGiB (brak na stronie usługi; Regulamin Geoportalu niedostępny)."
+      ]
+    }
+  ],
+  "zastrzezeniaPdf": {
+    "rysunek": "Rysunek poglądowy — nie jest projektem zagospodarowania działki ani mapą do celów projektowych. Nie zastępuje dokumentacji projektanta ani pomiaru geodety.",
+    "granicaUldk": "Granica działki według danych EGiB (ULDK) — dokładność punktów wg ewidencji, bez pomiaru geodezyjnego.",
+    "terenOrientacyjny": "Ukształtowanie terenu orientacyjne — nie zastępuje mapy do celów projektowych."
+  }
+}

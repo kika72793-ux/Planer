@@ -1,0 +1,131 @@
+{
+  "wersja": 1,
+  "zweryfikowane": false,
+  "orto": {
+    "warstwa": "ORTO",
+    "format": "image/jpeg",
+    "macierz": "EPSG:2180",
+    "poziomy": [
+      {
+        "id": "EPSG:2180:0",
+        "skalaMianownik": "8000000",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 2,
+        "wysokoscMacierzy": 2
+      },
+      {
+        "id": "EPSG:2180:1",
+        "skalaMianownik": "4000000",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 4,
+        "wysokoscMacierzy": 3
+      },
+      {
+        "id": "EPSG:2180:2",
+        "skalaMianownik": "2000000",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 7,
+        "wysokoscMacierzy": 6
+      },
+      {
+        "id": "EPSG:2180:3",
+        "skalaMianownik": "1000000",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 13,
+        "wysokoscMacierzy": 12
+      },
+      {
+        "id": "EPSG:2180:4",
+        "skalaMianownik": "500000",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 25,
+        "wysokoscMacierzy": 24
+      },
+      {
+        "id": "EPSG:2180:5",
+        "skalaMianownik": "250000",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 49,
+        "wysokoscMacierzy": 48
+      },
+      {
+        "id": "EPSG:2180:6",
+        "skalaMianownik": "125000",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 98,
+        "wysokoscMacierzy": 96
+      },
+      {
+        "id": "EPSG:2180:7",
+        "skalaMianownik": "62500",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 195,
+        "wysokoscMacierzy": 192
+      },
+      {
+        "id": "EPSG:2180:8",
+        "skalaMianownik": "31250",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 389,
+        "wysokoscMacierzy": 384
+      },
+      {
+        "id": "EPSG:2180:9",
+        "skalaMianownik": "15625",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 777,
+        "wysokoscMacierzy": 768
+      },
+      {
+        "id": "EPSG:2180:10",
+        "skalaMianownik": "7812.5",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 1554,
+        "wysokoscMacierzy": 1536
+      },
+      {
+        "id": "EPSG:2180:11",
+        "skalaMianownik": "3906.25",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 3108,
+        "wysokoscMacierzy": 3072
+      },
+      {
+        "id": "EPSG:2180:12",
+        "skalaMianownik": "1953.125",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 6215,
+        "wysokoscMacierzy": 6143
+      },
+      {
+        "id": "EPSG:2180:13",
+        "skalaMianownik": "976.5625",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 12429,
+        "wysokoscMacierzy": 12286
+      },
+      {
+        "id": "EPSG:2180:14",
+        "skalaMianownik": "488.28125",
+        "lewyGornyRogPolnocWschod": ["950000.0", "50000.0"],
+        "kafelPx": [256, 256],
+        "szerokoscMacierzy": 24858,
+        "wysokoscMacierzy": 24572
+      }
+    ]
+  }
+}

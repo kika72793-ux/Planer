@@ -2810,3 +2810,15 @@ projekcie budowlanym (dokładność 0,01 m na PZT — do przekazania architektow
 - Sieć: do środowiska „Planer” dodane uldk.gugik.gov.pl, mapy.geoportal.gov.pl, services.gugik.gov.pl,
   integracja.gugik.gov.pl — po zmianie: ULDK 200, services 200, integracja 200, mapy 302.
 - weryfikuj 4357.
+
+## 2026-11-12 — E11-07 Licencja GUGiK i wymóg PZT (częściowo do uzupełnienia)
+
+- `dane/gis/zrodla.json` (atrybucja, url warunków, data dostępu, `zweryfikowane`, cytaty ≤ 200 znaków,
+  zastrzeżenie do PDF), notatka `reguly/propozycje/E11-07-geoportal-pzt.md`, test danych.
+- Potwierdzone (2026-11-12): ORTO i NMT nieodpłatnie bez wniosku (strona GUGiK na gov.pl); WMTS ORTO — brak
+  ograniczeń dostępu, korzystanie = akceptacja Regulaminu Geoportalu; KIMPZP WMS — brak opłat i ograniczeń;
+  rozporządzenie o projekcie budowlanym (strona MRiT) określa zawartość PZT, bez wzmianki o 0,01 m.
+- **Do uzupełnienia:** Regulamin Geoportalu (www.geoportal.gov.pl — host niedopuszczony, właściciel nie
+  zatwierdził dodania), warunki NMT i ULDK, tekst aktu dla 0,01 m (isap.sejm.gov.pl blokuje automaty,
+  dziennikustaw.gov.pl niedopuszczony). Roboczo: PDF aplikacji nie jest PZT → zastrzeżenie „Rysunek poglądowy —
+  nie jest projektem zagospodarowania działki…”; atrybucja GUGiK pokazywana zawsze.
