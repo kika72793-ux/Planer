@@ -23,6 +23,7 @@ describe('granice warstw', () => {
     'budowa',
     'koszty',
     'gotowce',
+    'wiedza',
   ])('warstwa czysta %s nie może importować Reacta ani Three.js', async (warstwa) => {
     const kod = `import { useState } from 'react';\nimport * as T from 'three';\nexport const x = [useState, T];\n`;
     expect(await bledyImportu(`src/${warstwa}/plik.ts`, kod)).toHaveLength(2);
@@ -41,6 +42,18 @@ describe('granice warstw', () => {
   it('koszty mogą importować budowę i wnętrza (ADR-042)', async () => {
     const kod = `import { a } from '@/budowa/x';\nimport { b } from '@/wnetrza/y';\nexport const x = [a, b];\n`;
     expect(await bledyImportu('src/koszty/plik.ts', kod)).toHaveLength(0);
+  });
+
+  it('wiedza nie może importować sceny, rzutu, interfejsu, kosztów, gotowców ani zapisu (ADR-044)', async () => {
+    const kod = `import { a } from '@/scena3d/x';\nimport { b } from '@/widok2d/y';\nimport { c } from '@/ui/z';\nimport { d } from '@/koszty/w';\nimport { e } from '@/gotowce/v';\nimport { f } from '@/zapis/u';\nexport const x = [a, b, c, d, e, f];\n`;
+    expect(await bledyImportu('src/wiedza/plik.ts', kod)).toHaveLength(6);
+  });
+
+  it('ui, widok2d i scena3d nie importują wiedzy — tylko app (ADR-044)', async () => {
+    const kod = `import { a } from '@/wiedza/x';\nexport const x = a;\n`;
+    for (const w of ['ui', 'widok2d', 'scena3d']) {
+      expect(await bledyImportu(`src/${w}/plik.ts`, kod)).toHaveLength(1);
+    }
   });
 
   it('gotowce nie mogą importować sceny, rzutu, interfejsu, kosztów ani budowy (ADR-043)', async () => {

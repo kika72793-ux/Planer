@@ -27,6 +27,8 @@ const WARSTWY = {
   koszty: ['wspolne', 'geometria', 'projekt', 'reguly', 'wnetrza', 'budowa'],
   // Gotowe układy domów: katalog, dopasowanie do działki, kreator (etap 14, ADR-043) — warstwa czysta.
   gotowce: ['wspolne', 'geometria', 'projekt', 'zapis', 'reguly', 'wnetrza'],
+  // Poradniki i słownik pojęć (etap 19, ADR-044) — warstwa czysta, importowana tylko przez `app`.
+  wiedza: ['wspolne', 'geometria', 'projekt', 'reguly', 'budowa'],
   widok2d: [
     'wspolne',
     'geometria',
@@ -64,6 +66,7 @@ const CZYSTE = [
   'budowa',
   'koszty',
   'gotowce',
+  'wiedza',
 ];
 
 const WSZYSTKIE = Object.keys(WARSTWY);

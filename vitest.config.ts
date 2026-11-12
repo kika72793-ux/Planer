@@ -60,6 +60,14 @@ export default defineConfig({
           statements: 95,
         },
         // Gotowe układy domów (etap 14, ADR-043).
+        // Poradniki i słownik (etap 19, ADR-044).
+        'src/wiedza/**/*.ts': {
+          perFile: true,
+          lines: 95,
+          functions: 95,
+          branches: 90,
+          statements: 95,
+        },
         'src/gotowce/**/*.ts': {
           perFile: true,
           lines: 95,

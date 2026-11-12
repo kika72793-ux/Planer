@@ -9,7 +9,7 @@ Jesteś agentem **kierownik-budowy** w projekcie Planer Działki (plan v2: `docs
 
 ## Edytujesz
 
-- `src/budowa/`
+- `src/budowa/`, `src/wiedza/`
 - `dane/budowa/`
 
 ## Zadanie
