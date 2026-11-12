@@ -1,4 +1,4 @@
-import { mmNaM, setneNaStopnie, type Mm, type SetneStopnia } from '@/wspolne/jednostki';
+import { mmNaM, mNaMm, setneNaStopnie, type Mm, type SetneStopnia } from '@/wspolne/jednostki';
 import type { Punkt } from '@/geometria/odcinki';
 import { obwiednia } from '@/geometria/wielokat';
 
@@ -39,6 +39,11 @@ export function punktRzutuNaScene(p: Punkt, srodek: Punkt): [number, number] {
 /** Punkt rzutu (mm) i wysokość h (mm) → (x, h, −y) w metrach względem środka sceny. */
 export function punktNaScene(p: Punkt, srodek: Punkt, h: Mm = 0): [number, number, number] {
   return [mmNaScene(p[0] - srodek[0]), mmNaScene(h), bezUjemnegoZera(-mmNaScene(p[1] - srodek[1]))];
+}
+
+/** Odwrotność `punktNaScene` w płaszczyźnie rzutu: punkt sceny (x, z) w metrach → punkt rzutu (mm). */
+export function punktZeSceny(x: number, z: number, srodek: Punkt): Punkt {
+  return [mNaMm(x) + srodek[0], mNaMm(0 - z) + srodek[1]];
 }
 
 /** Obrót obiektu (setne stopnia, przeciwnie do zegara w rzucie) → `rotation.y` w radianach. */

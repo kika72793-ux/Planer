@@ -63,7 +63,9 @@ import { PrzelacznikKondygnacji } from './PrzelacznikKondygnacji';
 import { EKSPORT_GLTF_WLACZONY, nazwaPlikuEksportu, PODPOWIEDZ_EKSPORTU } from './eksportGltf';
 import { PanelFotorealizmu } from './PanelFotorealizmu';
 import { BRAK_FOTOREALIZMU, FOTOREALIZM_WLACZONA, type InfoFotorealizmu } from './fotorealizm';
-import { Teren } from './Teren';
+import { Teren, type DaneTerenuSceny } from './Teren';
+import { siatkaZBloku, tenSamTeren, zbudujTeren, type TerenNmt } from './terenNmt';
+import type { BlokWysokosci, SiatkaWysokosci } from '@/gis/nmt';
 import {
   informacjaPoUtracie,
   pamiecJakosci,
@@ -87,6 +89,12 @@ import { RozpoznawanieKlikniecia } from './zaznaczanie';
 import { znacznik } from './znaczniki';
 
 const FOV = 45;
+
+/** Dane terenu wstrzyknięte przez test e2e (blok jak w odpowiedzi `api/gis`); poza buildem e2e nieużywane. */
+function siatkaTestowa(): SiatkaWysokosci | null {
+  const blok = (window as { __nmtTestowy?: BlokWysokosci }).__nmtTestowy;
+  return blok ? siatkaZBloku(blok) : null;
+}
 const BRAK_ZAZNACZONYCH: readonly string[] = [];
 /** Zwłoka (ms) między ruchem suwaka godziny a przeliczeniem nieba i cieni. */
 const ZWLOKA_SLONCA_MS = 250;
@@ -227,8 +235,16 @@ export default function Scena3D({
   podklady,
   widokBudowy = null,
   fundamentBudowy,
+  nmt,
 }: {
   projekt: Projekt;
+  /**
+   * Teren z NMT (E11-03b, ADR-045): siatka wysokości działki z `src/gis` (poza projektem — jak podkłady).
+   * Brak (`null`/`undefined`, offline, brak danych) — scena płaska jak dotąd, bez błędów. Wyłącznik:
+   * `PoziomJakosci.terenNmt` (0). W buildzie e2e, gdy prop nie jest podany, dane może wstrzyknąć test
+   * (`window.__nmtTestowy`, blok jak w odpowiedzi `api/gis`).
+   */
+  nmt?: SiatkaWysokosci | null;
   /** Podkłady lokalne (rzut wnętrza, zdjęcie domu) — poza projektem. */
   podklady?: StanPodkladow;
   /** Zmiana (np. wczytanie pliku) dopasowuje kamerę do nowej działki i kończy spacer. */
@@ -255,6 +271,25 @@ export default function Scena3D({
   znacznik('scena-render');
   // Teren, słońce i kamera cienia zależą tylko od działki: zmiana obiektu ich nie przelicza.
   const model = useMemo(() => modelSceny(projekt.site), [projekt.site]);
+  const siatkaNmt = useMemo(
+    () => nmt ?? (import.meta.env.MODE === 'e2e' ? siatkaTestowa() : null),
+    [nmt],
+  );
+  // Model terenu: po zmianie projektu zostaje ta sama referencja, jeśli podłoża (budynki, nawierzchnie) są te same —
+  // inaczej każda edycja (np. nazwy) przebudowywałaby siatkę terenu.
+  const nowyTeren = useMemo(
+    () =>
+      siatkaNmt
+        ? zbudujTeren({ siatka: siatkaNmt, site: projekt.site, obiekty: projekt.objects })
+        : null,
+    [siatkaNmt, projekt.site, projekt.objects],
+  );
+  const [stanTerenu, ustawStanTerenu] = useState<TerenNmt | null>(nowyTeren);
+  let terenNmt = stanTerenu;
+  if (!tenSamTeren(stanTerenu, nowyTeren)) {
+    ustawStanTerenu(nowyTeren);
+    terenNmt = nowyTeren;
+  }
   const dotyk = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
   const jakosc = useMemo(() => profilJakosci(dotyk), [dotyk]);
   // `?trawa=1|0` (E9-04): wymuszenie trawy mimo ograniczenia renderowania programowego albo jej wyłączenie.
@@ -263,6 +298,22 @@ export default function Scena3D({
   // Auto: poziom startowy z profilu, dalej adaptacja po czasach klatek spaceru; inaczej stały poziom.
   const [wybor, ustawWybor] = useState<TrybJakosci>(() => wczytajTryb());
   const [poziom, ustawPoziom] = useState(() => poziomDlaTrybu(wybor, jakosc.poziomStartowy));
+  // Teren z NMT (E11-03b): poziom z `terenNmt` = 0 wyłącza go całkiem (scena płaska jak przed etapem 11).
+  const teren = poziomJakosci(poziom).terenNmt > 0 ? terenNmt : null;
+  const wysokoscTerenu = teren?.wysokosc ?? null;
+  const droga = projekt.site.road?.edge;
+  const daneTerenu = useMemo<DaneTerenuSceny | null>(
+    () =>
+      teren
+        ? {
+            model: teren,
+            srodek: model.srodek,
+            granica: projekt.site.boundary as readonly [number, number][],
+            krawedzDrogi: droga,
+          }
+        : null,
+    [teren, model.srodek, projekt.site.boundary, droga],
+  );
   // Renderer (E9-08) wybieramy wg poziomu na starcie (zapamiętany wybór albo profil): zmiana backendu
   // wymaga nowego `Canvas`, więc późniejszy wybór poziomu go nie przełącza. Wyjątek: odtworzenie sceny
   // po utracie kontekstu przy Ultra (`odtworz`) — nowy `Canvas` dostaje renderer niższego poziomu.
@@ -723,7 +774,7 @@ export default function Scena3D({
             dotyk={dotyk}
             reczny={wybor !== 'auto'}
           />
-          <Teren teren={model.teren} poziom={poziom} />
+          <Teren teren={model.teren} poziom={poziom} nmt={daneTerenu} />
           <Modele
             obiekty={projekt.objects}
             srodek={model.srodek}
@@ -732,11 +783,14 @@ export default function Scena3D({
             naWybor={naWybor}
             doKondygnacji={pokazDo}
             budowa={budowa}
+            teren={teren}
           />
-          {podklady && <Podklady3D podklady={podklady} srodek={model.srodek} />}
+          {podklady && (
+            <Podklady3D podklady={podklady} srodek={model.srodek} wysokoscTerenu={wysokoscTerenu} />
+          )}
           {/* Roślinność (E9-04): wiatr tylko w spacerze (poziomy 0–2), trawa wokół pieszego (0–1). */}
           <Wiatr aktywny={tryb === 'spacer' && poziomJakosci(poziom).roslinnosc.wiatr} />
-          {tryb === 'spacer' && poziomJakosci(poziom).roslinnosc.trawaPromienM > 0 && (
+          {tryb === 'spacer' && !teren && poziomJakosci(poziom).roslinnosc.trawaPromienM > 0 && (
             <Trawa
               boundary={projekt.site.boundary}
               obiekty={projekt.objects}
@@ -753,6 +807,7 @@ export default function Scena3D({
             kluczDopasowania={kluczDopasowania}
             tryb={tryb}
             rejestruj={rejestrujKamere}
+            teren={teren}
           />
           {prezentacja === 'przelot' && tryb === 'orbita' && (
             <PrzelotKamery
@@ -770,6 +825,7 @@ export default function Scena3D({
               sterowanie={sterowanie}
               naKoniec={zakoncz}
               pomiary={pomiary}
+              wysokoscTerenu={wysokoscTerenu}
             />
           )}
           <PrzygotowanieSceny naNarysowana={naNarysowana} />
@@ -790,6 +846,7 @@ export default function Scena3D({
               pokazDo={pokazDo}
               budowa={budowa}
               obiekty={projekt.objects}
+              terenNmt={teren}
             />
           )}
         </Canvas>

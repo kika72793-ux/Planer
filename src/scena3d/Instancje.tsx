@@ -28,6 +28,7 @@ import {
   type RodzajKorony,
 } from './grafika/roslinnosc';
 import { poziomJakosci, rzucaCien } from './jakosc';
+import type { TerenNmt } from './terenNmt';
 
 /** Typ obiektu, od którego zależy cień rodzaju (drzewo — pień i korona, krzew — krzew). */
 const TYP_RODZAJU: Readonly<Record<RodzajInstancji, 'tree' | 'shrub'>> = {
@@ -196,13 +197,19 @@ export function Instancje({
   srodek,
   poziom,
   zaznaczone,
+  teren = null,
 }: {
   obiekty: readonly Obiekt[];
   srodek: Punkt;
   poziom: number;
   zaznaczone: ReadonlySet<string>;
+  /** Teren z NMT (E11-03b): drzewa i krzewy stoją na nim w swoim punkcie; null — płasko. */
+  teren?: TerenNmt | null;
 }) {
-  const grupy = useMemo(() => instancjeZieleni(obiekty, srodek), [obiekty, srodek]);
+  const grupy = useMemo(
+    () => instancjeZieleni(obiekty, srodek, teren?.wysokosc),
+    [obiekty, srodek, teren],
+  );
   return (
     <>
       {grupy.map(

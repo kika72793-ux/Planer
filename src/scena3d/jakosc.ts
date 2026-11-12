@@ -78,6 +78,12 @@ export interface PoziomJakosci {
    * wywołań rysowania (części w siatce domu).
    */
   budowa: boolean;
+  /**
+   * Teren z NMT (E11-03b, ADR-045): największa liczba trójkątów siatki terenu (z otoczeniem; decymacja węzłów
+   * NMT, patrz `krokDecymacji`); 0 — wyłącznik: teren płaski jak przed etapem 11, nawet gdy dane NMT są.
+   * Siatka to dwa węzły sceny (działka i otoczenie, jak dotąd): bez dodatkowych wywołań rysowania.
+   */
+  terenNmt: number;
 }
 
 /**
@@ -181,6 +187,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     wykonczenia: true,
     meble: true,
     budowa: true,
+    terenNmt: 24000,
   },
   {
     dprMaks: 1.5,
@@ -210,6 +217,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     wykonczenia: true,
     meble: true,
     budowa: true,
+    terenNmt: 16000,
   },
   {
     dprMaks: 1.25,
@@ -239,6 +247,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     wykonczenia: true,
     meble: true,
     budowa: true,
+    terenNmt: 8000,
   },
   {
     dprMaks: 1,
@@ -268,6 +277,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     wykonczenia: true,
     meble: true,
     budowa: true,
+    terenNmt: 4000,
   },
   {
     dprMaks: 1,
@@ -297,6 +307,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     wykonczenia: false,
     meble: false,
     budowa: true,
+    terenNmt: 2000,
   },
 ];
 

@@ -759,3 +759,23 @@ kawałek `three` 693 kB wobec 685 kB przed zadaniem (+ UI menu i panelu). Wyłą
   Węzły: `teren` (`teren/dzialka`, `teren/obrzeze`), obiekty = id (`dom-1`), części jako dzieci (`dom-1/sciany`); `extras`: typ i wymiary w mm.
   Metry, Y w górę. Otoczenie (±100 km) pominięte.
 - Test: `eksport-gltf.test.ts` (Node, polyfill `FileReader`, walidator `gltf-validator`), e2e `eksport-gltf.spec.ts`.
+
+## Teren z NMT, posadowienie i spacer po terenie (E11-03b)
+
+- **Źródło:** prop `nmt` sceny (`SiatkaWysokosci` z `src/gis`, poza projektem). Brak (offline, brak danych, działka bez
+  `origin2180`, siatka bez węzłów z danymi) — scena płaska jak dotąd, bez błędów. W buildzie e2e dane może wstrzyknąć
+  test (`window.__nmtTestowy`, blok jak w odpowiedzi `api/gis`). Wyłącznik: `PoziomJakosci.terenNmt` (0).
+- **`terenNmt.ts` (czysty):** wysokości w mm względem `bazaMm` (teren w środku sceny = `y = 0`); braki danych wypełniane
+  średnią sąsiadów; poza siatką — wysokość krawędzi. Podłoża: budynki, zadaszenia i nawierzchnie dostają poziom =
+  posadowienie (`gis/spadki`, najwyższy teren pod obrysem), przejście 1 m liniowo do NMT; budynek wygrywa z nawierzchnią.
+  Dane NMT i projekt bez zmian.
+- **Siatka:** węzły NMT co `krok` (decymacja wg budżetu trójkątów poziomu), komórki przy podłożach dzielone co ≤ 250 mm
+  (najwyżej pół budżetu), sąsiednie komórki bez T-złączy (wachlarz od środka), otoczenie do 100 m od działki na wysokości
+  krawędzi siatki. Dwa węzły sceny jak dotąd (`dzialka`, `otoczenie`) — bez dodatkowych wywołań rysowania; granica
+  i bok przy drodze to linie prowadzone po terenie (obrzeże-pas tylko w scenie płaskiej).
+- **Obiekty:** budynki, nawierzchnie, meble — przesunięcie węzła o poziom obiektu; drzewa i krzewy — instancje na terenie
+  w swoim punkcie; ogrodzenie i ściana działowa — wysokość w każdym wierzchołku (`OpcjeModelu.wysokoscTerenu`).
+  Kępki trawy w spacerze (`grafika/Trawa`) są wyłączone na terenie z NMT do czasu dopasowania ich do wysokości.
+- **Spacer i kamera:** oko = teren + `WYSOKOSC_OCZU` (`kameraPieszego(stan, srodek, teren)`), kolizje w rzucie 2D bez zmian;
+  kamera orbity nie schodzi pod teren (zapas 0,3 m).
+- **Hak:** `__scena.terenNmt` (nie `teren` — to wierzchołki działki): `aktywny`, `bazaMm`, `trojkaty`, `podloza`, `wysokosc(x, y)`.

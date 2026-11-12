@@ -5,6 +5,8 @@ import type { Obiekt } from '@/projekt/schemat';
 import type { KatalogMebli } from '@/wnetrza/katalogMebli';
 import { geometriaZSiatki, MATERIAL_MODELI, MATERIAL_ZAZNACZONY } from './geometriaSceny';
 import { wczytajKatalogSceny } from './katalogSceny';
+import type { TerenNmt } from './terenNmt';
+import { mmNaScene } from './uklad';
 import { domMaMeble, MEBLE_WLACZONE, siatkaMebli } from './meble3d';
 
 /**
@@ -44,6 +46,7 @@ function MeblaDomuBez({
   doKondygnacji,
   rzuca,
   zaznaczony,
+  poziomTerenuMm,
 }: {
   dom: ObiektTypu<'house'>;
   srodek: Punkt;
@@ -51,6 +54,8 @@ function MeblaDomuBez({
   doKondygnacji: string | null;
   rzuca: boolean;
   zaznaczony: boolean;
+  /** Poziom domu na terenie (E11-03b, mm względem `y = 0` sceny); 0 bez NMT. */
+  poziomTerenuMm: number;
 }) {
   const wynik = useMemo(() => {
     const m = siatkaMebli(dom, srodek, katalog, { doKondygnacji });
@@ -71,6 +76,7 @@ function MeblaDomuBez({
     <mesh
       name={`meble:${dom.id}`}
       userData={{ idDomuMebli: dom.id, zakresyMebli: wynik.zakresy }}
+      position={poziomTerenuMm === 0 ? undefined : [0, mmNaScene(poziomTerenuMm), 0]}
       geometry={wynik.g}
       material={zaznaczony ? MATERIAL_ZAZNACZONY : MATERIAL_MODELI}
       castShadow={rzuca}
@@ -87,12 +93,14 @@ export function Meble3D({
   doKondygnacji,
   rzuca,
   zaznaczone,
+  teren = null,
 }: {
   obiekty: readonly Obiekt[];
   srodek: Punkt;
   doKondygnacji: string | null;
   rzuca: boolean;
   zaznaczone: ReadonlySet<string>;
+  teren?: TerenNmt | null;
 }) {
   const domy = useMemo(
     () => obiekty.filter((o): o is ObiektTypu<'house'> => o.type === 'house' && domMaMeble(o)),
@@ -111,6 +119,7 @@ export function Meble3D({
           doKondygnacji={doKondygnacji}
           rzuca={rzuca}
           zaznaczony={zaznaczone.has(d.id)}
+          poziomTerenuMm={teren?.poziomObiektu(d) ?? 0}
         />
       ))}
     </>

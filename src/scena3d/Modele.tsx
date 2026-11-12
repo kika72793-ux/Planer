@@ -12,6 +12,8 @@ import { Meble3D } from './Meble3D';
 import { idMeblaTrafienia, obiektyBezZmianMebli } from './meble3d';
 import { siatkaObiektu } from './modele';
 import type { SiatkaObiektu } from './siatka';
+import type { TerenNmt } from './terenNmt';
+import { mmNaScene } from './uklad';
 import { wykonczeniaDomu, type WykonczeniaDomu } from './wykonczenia3d';
 import { idTrafienia } from './zaznaczanie';
 
@@ -54,6 +56,7 @@ function siatkaZPamiecia(
     opcje.doKondygnacji ?? '',
     opcje.poziom ?? '',
     numer(opcje.wykonczenia ?? null),
+    numer(opcje.wysokoscTerenu ?? null),
   ].join('#');
   let pamiec = PAMIEC_BUDOWY.get(obiekt);
   if (!pamiec) PAMIEC_BUDOWY.set(obiekt, (pamiec = new Map()));
@@ -77,6 +80,8 @@ function ModelBez({
   poziomMm,
   wykonczenia,
   budowa,
+  teren,
+  poziomTerenuMm,
 }: {
   obiekt: Obiekt;
   x: number;
@@ -92,6 +97,10 @@ function ModelBez({
   wykonczenia: WykonczeniaDomu | null;
   /** Budynek „na dzień” (E16-03b); stabilna referencja per wersja widoku, null — pełny. */
   budowa: BudowaSceny | null;
+  /** Teren z NMT (E11-03b): ogrodzenie i ściana działowa stoją na nim w każdym punkcie; null — płasko. */
+  teren: TerenNmt | null;
+  /** Poziom obiektu na terenie (mm względem `y = 0` sceny): cały model jest o to przesunięty; 0 bez NMT. */
+  poziomTerenuMm: number;
 }) {
   const g = useMemo(
     () =>
@@ -102,15 +111,19 @@ function ModelBez({
           poziom: poziomMm,
           wykonczenia,
           budowa,
+          ...(teren && (obiekt.type === 'fence' || obiekt.type === 'partition')
+            ? { wysokoscTerenu: teren.wysokosc }
+            : {}),
         }),
       ),
-    [obiekt, x, y, architektura, stropy, doKondygnacji, poziomMm, wykonczenia, budowa],
+    [obiekt, x, y, architektura, stropy, doKondygnacji, poziomMm, wykonczenia, budowa, teren],
   );
   useEffect(() => () => g.dispose(), [g]);
   return (
     <mesh
       name={`obiekt:${obiekt.id}`}
       userData={{ idObiektu: obiekt.id }}
+      position={poziomTerenuMm === 0 ? undefined : [0, mmNaScene(poziomTerenuMm), 0]}
       geometry={g}
       material={zaznaczony ? MATERIAL_ZAZNACZONY : MATERIAL_MODELI}
       castShadow={rzuca}
@@ -141,6 +154,7 @@ export function Modele({
   naWybor,
   doKondygnacji = null,
   budowa = null,
+  teren = null,
 }: {
   obiekty: readonly Obiekt[];
   srodek: Punkt;
@@ -160,6 +174,11 @@ export function Modele({
    * przebudowane (części, kondygnacje, kolor), obiekty spoza budynków — filtrowane wg `widok.obiekty`.
    */
   budowa?: BudowaSceny | null;
+  /**
+   * Teren z NMT (E11-03b) albo null (scena płaska jak dotąd): budynki i nawierzchnie stoją na swoim poziomie
+   * (posadowienie), drzewa, krzewy, studnie i szamba na terenie w swoim punkcie, ogrodzenie w każdym punkcie.
+   */
+  teren?: TerenNmt | null;
 }) {
   const zbior = useMemo(() => new Set(zaznaczone), [zaznaczone]);
   const {
@@ -221,6 +240,8 @@ export function Modele({
             poziomMm={widok.poziom}
             wykonczenia={wykonczenia && o.type === 'house' ? wykonczeniaDomu(o, bezMebli) : null}
             budowa={widokBudowy}
+            teren={teren}
+            poziomTerenuMm={teren?.poziomObiektu(o) ?? 0}
           />
         );
       })}
@@ -231,9 +252,16 @@ export function Modele({
           doKondygnacji={kondygnacje ? doKondygnacji : null}
           rzuca={rzucaCien('house', poziom)}
           zaznaczone={zbior}
+          teren={teren}
         />
       )}
-      <Instancje obiekty={obiektyWidoku} srodek={srodek} poziom={poziom} zaznaczone={zbior} />
+      <Instancje
+        obiekty={obiektyWidoku}
+        srodek={srodek}
+        poziom={poziom}
+        zaznaczone={zbior}
+        teren={teren}
+      />
     </group>
   );
 }

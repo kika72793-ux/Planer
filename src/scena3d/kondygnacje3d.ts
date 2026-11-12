@@ -39,6 +39,11 @@ export interface OpcjeModelu {
   wykonczenia?: WykonczeniaDomu | null;
   /** Budynek „na dzień” (E16-03b): filtr części, mury i stropy do wskazanej kondygnacji, fundament, kolor surowy. */
   budowa?: BudowaSceny | null;
+  /**
+   * Teren (E11-03b): wysokość terenu w punkcie rzutu (mm względem `y = 0` sceny) — ogrodzenie i ściana działowa
+   * stoją na terenie w każdym swoim punkcie. Pozostałe obiekty przesuwa scena jako całość.
+   */
+  wysokoscTerenu?: (p: Punkt) => number;
 }
 
 /** Strop nad kondygnacją: przedział wysokości (mm nad terenem, tylko część nad terenem). */

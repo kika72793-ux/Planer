@@ -21,6 +21,7 @@ import type { ObwiedniaSiatki } from './siatka';
 import { opisWykonczen, wykonczeniaDomu, type OpisWykonczeniaPokoju } from './wykonczenia3d';
 import { punktNaScene } from './uklad';
 import { kameraPieszego, type SterowanieSpaceru } from './spacer';
+import type { TerenNmt } from './terenNmt';
 
 /** Prostopadłościan obiektu w metrach, w układzie sceny (x, y wzwyż, z). */
 export interface ProstopadloscianM {
@@ -65,6 +66,32 @@ export interface KoronaTestowa {
   losowe: [number, number, number, number] | null;
   /** 1 — pełna bryła (blisko kamery), 0 — uproszczona; `null` bez bogatych brył. */
   lod: 0 | 1 | null;
+}
+
+/** Teren z NMT (E11-03b), tylko odczyt. */
+export interface TerenTestowy {
+  aktywny: boolean;
+  bazaMm: number | null;
+  trojkaty: number;
+  podloza: { id: string; poziomMm: number }[];
+  wysokosc(x: number, y: number): number | null;
+}
+
+/** Opis terenu ze sceny: liczba trójkątów węzłów `dzialka` i `otoczenie` oraz dane modelu wysokości. */
+function odczytajTeren(scena: Object3D, t: TerenNmt | null): TerenTestowy {
+  let trojkaty = 0;
+  scena.getObjectByName('teren')?.traverse((o) => {
+    const g = (o as Mesh).geometry;
+    if (t && (o.name === 'dzialka' || o.name === 'otoczenie') && g)
+      trojkaty += (g.index?.count ?? g.getAttribute('position').count) / 3;
+  });
+  return {
+    aktywny: t !== null,
+    bazaMm: t?.bazaMm ?? null,
+    trojkaty,
+    podloza: t ? t.podloza.map((p) => ({ id: p.id, poziomMm: p.poziomMm + t.bazaMm })) : [],
+    wysokosc: (x, y) => (t ? t.wysokosc([x, y]) + t.bazaMm : null),
+  };
 }
 
 /** Roślinność i teren (E9-04), tylko odczyt. */
@@ -198,6 +225,12 @@ export interface HakScena {
   readonly cienie: OpisCieni;
   /** Roślinność i teren (E9-04): LOD i losowość koron, kępki trawy, wiatr. */
   readonly roslinnosc: RoslinnoscTestowa;
+  /**
+   * Teren z NMT (E11-03b) — nazwa `terenNmt`, bo `teren` to wierzchołki działki. `aktywny` — scena ma teren
+   * z NMT; `bazaMm` — rzędna (mm n.p.m.) odpowiadająca `y = 0`; `trojkaty` — liczba trójkątów narysowanego terenu;
+   * `podloza` — id i poziom (mm n.p.m.) wyrównanych podłoży; `wysokosc(x, y)` — teren w punkcie działki (mm n.p.m.).
+   */
+  readonly terenNmt: TerenTestowy;
   /** Szczegóły architektury budynków (E9-10): liczby elementów i emisja szyb. */
   readonly szczegoly: SzczegolyTestowe;
   /** Tryb prezentacji (E9-05): stan przelotu i zdjęcia, ostatnie zdjęcie, pamięć renderera. */
@@ -353,6 +386,7 @@ export function HakTestowy({
   pokazDo,
   budowa,
   obiekty,
+  terenNmt,
 }: {
   teren: readonly (readonly [number, number])[];
   srodek: Punkt;
@@ -376,6 +410,8 @@ export function HakTestowy({
   budowa: BudowaSceny | null;
   /** Obiekty projektu — źródło opisu wykończeń. */
   obiekty: readonly Obiekt[];
+  /** Teren z NMT (E11-03b) albo null (scena płaska). */
+  terenNmt: TerenNmt | null;
 }) {
   const scena = useThree((s) => s.scene);
   const kamera = useThree((s) => s.camera);
@@ -400,6 +436,7 @@ export function HakTestowy({
     pokazDo,
     budowa,
     obiekty,
+    terenNmt,
   });
   const cienieWKlatce = useRef(false);
   useLayoutEffect(() => {
@@ -418,6 +455,7 @@ export function HakTestowy({
       pokazDo,
       budowa,
       obiekty,
+      terenNmt,
     };
   });
 
@@ -437,7 +475,7 @@ export function HakTestowy({
         const { kamera: k, sterowanie: st, srodek: sr } = dane.current;
         const p = spacer.stan;
         const cel = p
-          ? kameraPieszego(p, sr).cel
+          ? kameraPieszego(p, sr, dane.current.terenNmt?.wysokosc).cel
           : st
             ? trojka(st.target)
             : ([0, 0, 0] as [number, number, number]);
@@ -464,6 +502,9 @@ export function HakTestowy({
       },
       get rysowania() {
         return wywolaniaRysowania(dane.current.gl);
+      },
+      get terenNmt() {
+        return odczytajTeren(scena, dane.current.terenNmt);
       },
       get roslinnosc() {
         return odczytajRoslinnosc(scena, dane.current.poziom);

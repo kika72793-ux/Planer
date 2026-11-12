@@ -54,6 +54,7 @@ export function PetlaSpaceru({
   sterowanie,
   naKoniec,
   pomiary,
+  wysokoscTerenu,
 }: {
   projekt: Projekt;
   /** Indeks przeszkód tego projektu (jeden na całą scenę, budowany w `Scena3D`). */
@@ -65,6 +66,8 @@ export function PetlaSpaceru({
   naKoniec: (komunikat: string) => void;
   /** Pomiary klatek (ADR-025): próbka tylko z klatki ciągłego ruchu (poprzednia też miała wejście). */
   pomiary: readonly PomiarKlatek[];
+  /** Teren (E11-03b): wysokość terenu w punkcie (mm względem `y = 0` sceny); brak — płasko. */
+  wysokoscTerenu?: ((p: Punkt) => number) | null;
 }) {
   const kamera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
@@ -74,10 +77,16 @@ export function PetlaSpaceru({
   const ustawKamere = useEffectEvent(() => {
     const stan = sterowanie.stan;
     if (!stan) return;
-    const k = kameraPieszego(stan, srodek);
+    const k = kameraPieszego(stan, srodek, wysokoscTerenu);
     kamera.position.set(...k.pozycja);
     kamera.lookAt(...k.cel);
   });
+
+  // Zmiana terenu w trakcie spaceru (np. dane NMT doszły) — oczy od razu na nowej wysokości.
+  useLayoutEffect(() => {
+    ustawKamere();
+    invalidate();
+  }, [wysokoscTerenu, invalidate]);
 
   useLayoutEffect(() => {
     sterowanie.ustawStan(start);
@@ -129,7 +138,7 @@ export function PetlaSpaceru({
     } else akumulator.current = 0;
     bylaAktywnosc.current = jestWejscie;
     sterowanie.ustawStan(stan);
-    const k = kameraPieszego(stan, srodek);
+    const k = kameraPieszego(stan, srodek, wysokoscTerenu);
     kamera.position.set(...k.pozycja);
     kamera.lookAt(...k.cel);
     // Bez wejścia scena stoi (frameloop="demand"); z wejściem — kolejna klatka.

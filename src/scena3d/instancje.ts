@@ -100,6 +100,9 @@ export function siatkaJednostkowa(rodzaj: RodzajInstancji): SiatkaObiektu {
   return siatka;
 }
 
+/** Wysokość terenu w punkcie (mm względem `y = 0` sceny, E11-03b): zieleń stoi na terenie w swoim punkcie. */
+export type WysokoscTerenu = (p: Punkt) => number;
+
 /** Instancja o środku rzutu `srodekRzutu`, podstawie/środku na `h0` i półosiach (mm). */
 function instancja(
   id: string,
@@ -108,10 +111,11 @@ function instancja(
   h0: number,
   promien: number,
   wysokosc: number,
+  teren: WysokoscTerenu | undefined,
 ): Instancja {
   return {
     id,
-    przesuniecie: punktNaScene(srodekRzutu, srodekSceny, h0),
+    przesuniecie: punktNaScene(srodekRzutu, srodekSceny, h0 + (teren ? teren(srodekRzutu) : 0)),
     skala: [mmNaScene(promien), mmNaScene(wysokosc), mmNaScene(promien)],
   };
 }
@@ -120,16 +124,20 @@ function instancja(
  * Zieleń projektu pogrupowana w rodzaje instancji — zawsze 4 grupy w kolejności
  * `RODZAJE_INSTANCJI`; instancje w kolejności obiektów. Drzewo = pień + korona, krzew = jedna.
  */
-export function instancjeZieleni(obiekty: readonly Obiekt[], srodek: Punkt): GrupaInstancji[] {
+export function instancjeZieleni(
+  obiekty: readonly Obiekt[],
+  srodek: Punkt,
+  teren?: WysokoscTerenu,
+): GrupaInstancji[] {
   const grupy = new Map<RodzajInstancji, Instancja[]>(RODZAJE_INSTANCJI.map((r) => [r, []]));
   const dodaj = (rodzaj: RodzajInstancji, i: Instancja) => grupy.get(rodzaj)?.push(i);
   for (const o of obiekty) {
     if (!czyInstancjonowany(o)) continue;
     if (o.type === 'shrub') {
       const s = srodekObiektu(o);
-      dodaj('krzew', instancja(o.id, s, srodek, o.height / 2, o.size[0] / 2, o.height / 2));
+      dodaj('krzew', instancja(o.id, s, srodek, o.height / 2, o.size[0] / 2, o.height / 2, teren));
     } else if (o.type === 'tree') {
-      dodajDrzewo(dodaj, o, srodekObiektu(o), srodek);
+      dodajDrzewo(dodaj, o, srodekObiektu(o), srodek, teren);
     }
   }
   return RODZAJE_INSTANCJI.map((rodzaj) => ({
@@ -144,18 +152,22 @@ function dodajDrzewo(
   o: ObiektTypu<'tree'>,
   s: Punkt,
   srodek: Punkt,
+  teren: WysokoscTerenu | undefined,
 ): void {
   const promien = o.size[0] / 2;
-  dodaj('pien', instancja(o.id, s, srodek, 0, srednicaPnia(o) / 2, wierzchPnia(o)));
+  dodaj('pien', instancja(o.id, s, srodek, 0, srednicaPnia(o) / 2, wierzchPnia(o), teren));
   if (o.kind === 'deciduous') {
     const wysokoscKorony = wysokoscKoronyLisciastej(o);
     dodaj(
       'korona-lisciasta',
-      instancja(o.id, s, srodek, o.height - wysokoscKorony / 2, promien, wysokoscKorony / 2),
+      instancja(o.id, s, srodek, o.height - wysokoscKorony / 2, promien, wysokoscKorony / 2, teren),
     );
   } else {
     const podstawa = podstawaKoronyIglastej(o);
-    dodaj('korona-iglasta', instancja(o.id, s, srodek, podstawa, promien, o.height - podstawa));
+    dodaj(
+      'korona-iglasta',
+      instancja(o.id, s, srodek, podstawa, promien, o.height - podstawa, teren),
+    );
   }
 }
 

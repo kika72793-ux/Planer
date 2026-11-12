@@ -116,7 +116,7 @@ export default defineConfig({
           statements: 95,
         },
         // Grafika (E9): czyste pliki sceny i grafiki, progi na każdy plik.
-        'src/scena3d/{kaskady,trybJakosci,cienie,znaczniki,prezentacja,fotorealizm,eksportGltf}.ts':
+        'src/scena3d/{kaskady,trybJakosci,cienie,znaczniki,prezentacja,fotorealizm,eksportGltf,terenNmt}.ts':
           {
             perFile: true,
             lines: 95,

@@ -137,9 +137,17 @@ export interface KameraPieszego {
   cel: [number, number, number];
 }
 
-/** Kamera pieszego: oczy na wysokości `WYSOKOSC_OCZU` nad posadzką (`poziom`), cel 1 m przed nimi (metry przez `uklad`). */
-export function kameraPieszego(stan: StanPieszego, srodek: Punkt): KameraPieszego {
-  const oczy = (stan.poziom ?? 0) + WYSOKOSC_OCZU;
+/**
+ * Kamera pieszego: oczy na wysokości `WYSOKOSC_OCZU` nad posadzką (`poziom`), cel 1 m przed nimi (metry przez
+ * `uklad`). `teren` (E11-03b) — wysokość terenu w punkcie (mm względem `y = 0` sceny): oczy = teren + wysokość
+ * oka; kolizje zostają w rzucie 2D. Bez terenu pieszy chodzi po płaszczyźnie `y = 0`.
+ */
+export function kameraPieszego(
+  stan: StanPieszego,
+  srodek: Punkt,
+  teren?: ((p: Punkt) => number) | null,
+): KameraPieszego {
+  const oczy = (teren ? teren(stan.pozycja) : 0) + (stan.poziom ?? 0) + WYSOKOSC_OCZU;
   const pozycja = punktNaScene(stan.pozycja, srodek, oczy);
   // Cel liczony w mm w układzie działki, do sceny dopiero przez `punktNaScene`.
   const poziomo = Math.cos(stan.pochylenie) * ODLEGLOSC_CELU;

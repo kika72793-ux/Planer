@@ -1,11 +1,12 @@
 import { useEffectEvent, useLayoutEffect, useRef, type ComponentRef } from 'react';
 import { OrbitControls } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import type { PerspectiveCamera } from 'three';
 import { kameraPoczatkowa, MAKS_KAT_BIEGUNOWY, MIN_ODLEGLOSC } from './kamera';
 import type { ObwiedniaM } from './uklad';
 import type { Punkt } from '@/geometria/odcinki';
 import { mmNaScene } from './uklad';
+import { ponadTerenM, type TerenNmt } from './terenNmt';
 
 /** Zapamiętana poza orbity na czas spaceru (ADR-024): kamera, cel i granice odległości. */
 export interface PozaOrbity {
@@ -37,6 +38,7 @@ export function Kamera({
   kluczDopasowania,
   tryb,
   rejestruj,
+  teren = null,
 }: {
   obwiednia: ObwiedniaM;
   srodek: Punkt;
@@ -45,6 +47,8 @@ export function Kamera({
   tryb: 'orbita' | 'spacer';
   /** Rejestruje uchwyt kamery w `Scena3D` (`null` przy odmontowaniu). */
   rejestruj: (uchwyt: UchwytKamery | null) => void;
+  /** Teren z NMT (E11-03b): kamera orbity nie schodzi pod teren (zapas `ZAPAS_KAMERY_M`); null — bez ograniczenia. */
+  teren?: TerenNmt | null;
 }) {
   const sterowanie = useRef<ComponentRef<typeof OrbitControls>>(null);
   // Kamerę bierzemy ze sklepu R3F dopiero w efektach — to obiekt Three.js, który wolno zmieniać.
@@ -149,6 +153,14 @@ export function Kamera({
     }
     invalidate();
   }, [srodek, kluczDopasowania, pobierz, invalidate]);
+
+  // Przed rysowaniem klatki: kamera orbity nad terenem (rysowanie na żądanie — liczymy w klatce, która i tak powstaje).
+  useFrame(() => {
+    if (!teren || tryb !== 'orbita') return;
+    const k = pobierz().camera;
+    const y = ponadTerenM(teren, srodek, k.position.x, k.position.y, k.position.z);
+    if (y > k.position.y) k.position.y = y;
+  });
 
   if (tryb === 'spacer') return null;
   return (

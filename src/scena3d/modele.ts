@@ -54,7 +54,10 @@ export function siatkaObiektu(
   opcje: OpcjeModelu = {},
 ): SiatkaObiektu {
   if (o.type === 'fence' || o.type === 'partition') {
-    const bld = new BudowniczySiatki(([x, y, h]) => punktNaScene([x, y], srodek, h));
+    const teren = opcje.wysokoscTerenu;
+    const bld = new BudowniczySiatki(([x, y, h]) =>
+      punktNaScene([x, y], srodek, teren ? h + teren([x, y]) : h),
+    );
     if (o.type === 'fence') dodajOgrodzenie(bld, o);
     else dodajScianeDzialowa(bld, o, opcje.poziom ?? 0);
     return bld.zbuduj();
