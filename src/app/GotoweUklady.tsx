@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { DOPISEK_PRZYKLADOWY, type KatalogGotowcow, type OpisUkladu } from '@/gotowce/katalog';
 import type { Projekt } from '@/projekt/schemat';
 import type { Zestaw } from '@/reguly/schemat';
@@ -18,7 +18,11 @@ import {
   type GotowiecRzutu,
 } from './gotoweUkladyUi';
 import type { Komunikat } from './plikProjektu';
+import { STAN_KREATORA_POCZATKOWY, type StanKreatora } from './kreatorUi';
 import { UstawienieGotowca } from './UstawienieGotowca';
+
+/** Kreator „dobierz układ” (E14-03c) — osobny kawałek, doczytywany po kliknięciu wejścia. */
+const Kreator = lazy(() => import('./Kreator'));
 
 /**
  * Dialog „Gotowe układy” (E14-02d, ADR-043): lista 24 układów z filtrami i miniaturami rzutu, potem
@@ -205,6 +209,11 @@ export default function GotoweUklady(props: WlasciwosciGotowychUkladow) {
   const [wybrany, ustawWybrany] = useState<OpisUkladu | null>(null);
   /** Id ostatnio wybranego układu — po powrocie do listy fokus wraca na jego kartę. */
   const [ostatni, ustawOstatni] = useState<string | null>(null);
+  /** Kreator (E14-03c): widok i odpowiedzi to stan widoku — znikają z zamknięciem dialogu. */
+  const [kreator, ustawKreator] = useState(false);
+  const [stanKreatora, ustawStanKreatora] = useState<StanKreatora>(STAN_KREATORA_POCZATKOWY);
+  /** Skąd wybrano układ — „Wróć” wraca do listy albo do propozycji kreatora. */
+  const [zKreatora, ustawZKreatora] = useState(false);
 
   useEffect(() => {
     let zywy = true;
@@ -226,11 +235,30 @@ export default function GotoweUklady(props: WlasciwosciGotowychUkladow) {
         naPodglad={props.naPodglad}
         naKomunikat={props.naKomunikat}
         naZamknij={props.naZamknij}
+        etykietaWstecz={zKreatora ? 'Wróć do propozycji' : undefined}
         naWstecz={() => {
-          ustawOstatni(wybrany.id);
+          if (!zKreatora) ustawOstatni(wybrany.id);
           ustawWybrany(null);
         }}
       />
+    );
+  }
+  if (kreator) {
+    return (
+      <Suspense
+        fallback={<p className="fixed inset-x-0 top-1/2 text-center">Wczytywanie kreatora…</p>}
+      >
+        <Kreator
+          stan={stanKreatora}
+          naStan={ustawStanKreatora}
+          naWybor={(o) => {
+            ustawZKreatora(true);
+            ustawWybrany(o);
+          }}
+          naLista={() => ustawKreator(false)}
+          naZamknij={props.naZamknij}
+        />
+      </Suspense>
     );
   }
   return (
@@ -242,7 +270,11 @@ export default function GotoweUklady(props: WlasciwosciGotowychUkladow) {
         ustawKatalog(null);
         ustawProbe((p) => p + 1);
       }}
-      naWybor={ustawWybrany}
+      naWybor={(o) => {
+        ustawZKreatora(false);
+        ustawWybrany(o);
+      }}
+      naKreator={() => ustawKreator(true)}
       naZamknij={props.naZamknij}
       fokusNa={ostatni}
     />
@@ -255,6 +287,7 @@ function ListaUkladow({
   naFiltr,
   naPonow,
   naWybor,
+  naKreator,
   naZamknij,
   fokusNa,
 }: {
@@ -263,6 +296,7 @@ function ListaUkladow({
   naFiltr: (f: FiltrUkladow) => void;
   naPonow: () => void;
   naWybor: (o: OpisUkladu) => void;
+  naKreator: () => void;
   naZamknij: () => void;
   fokusNa: string | null;
 }) {
@@ -333,6 +367,15 @@ function ListaUkladow({
           <p className="mb-3 text-sm text-tekst-slaby">
             Własne, proste układy domów do ustawienia na działce. {DOPISEK_PRZYKLADOWY}
           </p>
+
+          <div className="mb-3 flex flex-wrap items-center gap-2 rounded-karta border border-obramowanie p-3 text-sm">
+            <Przycisk wariant="podstawowy" className={DOTYK} onClick={naKreator}>
+              Dobierz układ pytaniami
+            </Przycisk>
+            <span className="text-tekst-slaby">
+              Kilka prostych pytań, na końcu do 3 propozycji.
+            </span>
+          </div>
 
           {katalog === null && <p aria-live="polite">Wczytywanie listy układów…</p>}
           {katalog === 'blad' && (

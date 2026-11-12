@@ -462,6 +462,7 @@ export function UstawienieGotowca({
   naKomunikat,
   naZamknij,
   naWstecz,
+  etykietaWstecz = 'Wróć do listy',
 }: {
   opis: OpisUkladu;
   zestaw: Zestaw | null;
@@ -470,6 +471,8 @@ export function UstawienieGotowca({
   naKomunikat: (k: Komunikat) => void;
   naZamknij: () => void;
   naWstecz: () => void;
+  /** Podpis przycisku powrotu (z kreatora: „Wróć do propozycji”). */
+  etykietaWstecz?: string;
 }) {
   const [wczytany, ustawWczytany] = useState<{
     klucz: string;
@@ -543,7 +546,7 @@ export function UstawienieGotowca({
         </h2>
         <div className="flex gap-1">
           <Przycisk className={DOTYK} onClick={naWstecz}>
-            Wróć do listy
+            {etykietaWstecz}
           </Przycisk>
           <Przycisk className={DOTYK} onClick={naZamknij}>
             Zamknij

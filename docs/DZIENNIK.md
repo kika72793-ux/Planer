@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 14 Gotowe układy domów         | 🔵 E14-02a ✅ · E14-01a ✅ · E14-01b ✅ · E14-01c ✅ · E14-00b ✅ · E14-02b ✅ · E14-03a ✅ · E14-03b ✅ · E14-00a ✅ · E14-02c ✅ · E14-02d ✅ · ⬜ reszta wg PLAN-V2                                                                              |
+| 14 Gotowe układy domów         | 🔵 E14-02a ✅ · E14-01a ✅ · E14-01b ✅ · E14-01c ✅ · E14-00b ✅ · E14-02b ✅ · E14-03a ✅ · E14-03b ✅ · E14-00a ✅ · E14-02c ✅ · E14-02d ✅ · E14-03c ✅ · ⬜ reszta wg PLAN-V2                                                                 |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
@@ -2653,3 +2653,15 @@ oczekiwane.json` Hol piętra 25 560 000 → 21 600 000. **Świadoma zmiana testu
   (posadzka piętra mniejsza o otwór schodów po E14-00b) + asercja, że posadzka < suma metraży.
 - weryfikuj 4032; pełne e2e 925 / 53 pominięte (wcześniejszy przebieg: `fotorealizm:67` zielony dopiero przy
   ponowieniu — obserwować).
+
+## 2026-11-12 — E14-03c Kreator w interfejsie
+
+- `Kreator.tsx` (leniwy), `kreatorUi.ts`, `daneKreatora.ts`: 5 pytań z paskiem postępu (Wstecz/Pomiń/Dalej),
+  budżet z kosztu 1 m² użytkownika (`parsujKwote`, placeholdery bez liczb), ≤ 3 karty z „dlaczego”,
+  spełnia/nie spełnia, „nie mieści się na działce”, uwagi; „Ustaw na działce” → istniejące ustawienie,
+  „Wróć do propozycji” zachowuje odpowiedzi; odpowiedzi tylko w stanie widoku. E2e `kreator-domu` (8 × 2):
+  9 interakcji od otwarcia do wstawienia (limit 10). **Odstępstwo:** wejście do kreatora w oknie „Gotowe
+  układy”, nie obok w `App.tsx` (zapas startu ~40 B). Start 487 329 B. **Brak:** test jednostkowy
+  `kreatorUi` (do poprawek po recenzji).
+- weryfikuj 4032; pełne e2e 938 / 55 pominiętych; `scena3d-zielen:230` (wysokość krzewu) zielony przy
+  ponowieniu — drugi raz w tym pliku (`:157`, `:181` wcześniej pod obciążeniem) — **do zbadania**.
