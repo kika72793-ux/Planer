@@ -118,21 +118,335 @@ koszt GPU w chmurze na użytkownika, bez offline; decyzja właściciela.
 - **E10-07 Pamięć siatek budowy na telefonie** (recenzja etapu 16, drobne 4) — pojemność pamięci
   podręcznej siatek „na dzień” zależna od poziomu jakości; pomiar na urządzeniu.
 
-## Etap 11 — Działka z geoportalu (agent: `inzynier-gis`)
+## Etap 11 — Działka z geoportalu (agenci: `inzynier-gis`, `inzynier-widoku-2d`, `inzynier-3d`, `grafik-3d`, `inzynier-interfejsu`)
 
 Źródła publiczne GUGiK (bezpłatne): **ULDK** (granice), **ortofotomapa** (WMTS), **NMT**
 (numeryczny model terenu, siatka 1 m), **KIMPZP** (plany miejscowe, WMS). Wymagają odblokowania
 domen w środowisku i proxy po stronie serwera (CORS).
 
-- **E11-01 Ortofotomapa pod działką** — kafelki WMTS w EPSG:2180 jako podkład 2D i tekstura
-  terenu 3D, z atrybucją. _Gotowe, gdy:_ działka z ULDK leży na zdjęciu z dokładnością ≤ 0,5 m.
-- **E11-02 Ukształtowanie terenu (NMT)** — siatka wysokości w obrębie działki + 20 m, teren 3D,
-  warstwice w 2D, spadek i różnica wysokości; schemat: wysokości w mm. _Gotowe, gdy:_ teren 3D
-  z NMT; kolizje i spacer po terenie; budynek „posadowiony” (poziom ±0,00).
-- **E11-03 Plan miejscowy z mapy** — warstwa KIMPZP, odczyt symbolu przeznaczenia; podpowiedź do
-  formularza MPZP (E4-08). _Gotowe, gdy:_ dla działki z planem pokazuje symbol i link do uchwały.
-- **E11-04 Pomiar działki** — narzędzie „zmierz” na ortofotomapie (odcinek, pole), porównanie
-  z ewidencją. _Gotowe, gdy:_ pomiar boku zgodny z ULDK ±1%.
+Decyzje: **ADR-045** (usługi i formaty: ortofotomapa WMTS `StandardResolution` w EPSG:2180 (JPEG),
+NMT przez `GetHByPointList` (tekst), KIMPZP WMS 1.3.0 `GetMap` (PNG) i `GetFeatureInfo`, ULDK bez
+zmian; NMPT, WCS GeoTIFF, BDOT, GESUT — poza etapem; **wszystko przez nasze `api/gis`** — stałe hosty,
+zwalidowane parametry, limity na IP, pamięć CDN, HTML i dane spoza białej listy odcinane po stronie
+serwera, bez sekretów; kontrakt JSON i kodów błędów jak ADR-027; lokalny układ działki = przesunięcie
+EPSG:2180 o `origin2180` w mm bez obrotu (ADR-028), dane w mm całkowitych z zaokrągleniem raz
+(wysokości — w proxy, z tekstu dziesiętnego bez liczb zmiennoprzecinkowych); **schemat bez zmian
+(v16)** — zdjęcie, teren i odczyt planu poza plikiem projektu (jak podkłady E8-02), w IndexedDB
+`planer-gis` z limitem 50 MB i LRU; ustalenia planu wchodzą do projektu tylko istniejącą operacją
+`setLocalPlan` po migawce; atrybucja GUGiK widoczna w 2D, 3D, PDF i glTF; bez danych osobowych;
+**zero bajtów netto w starcie**; wyłącznik `GEOPORTAL_WLACZONY`, w produkcji wyłączony do E11-08).
+Uzupełnia ADR-027, ADR-028, ADR-034, ADR-035, ADR-038, ADR-039 (posadowienie wyliczane, nie pole
+domu). Etap rusza po bramce etapu 19 (spełniona
+2026-11-12; kolejność 19 → 11).
+
+**Środowisko:** usługi GUGiK są niedostępne z sieci kontenera. Całość E11-00a…E11-07 i E11-09 powstaje
+i jest testowana na **fiksturach formatu** (`tests/fikstury/gis/`, opis „PRZYKŁADOWE — nie pobrane
+z GUGiK”, jak `tests/fikstury/uldk/`): WMTS capabilities, kafle syntetyczne ze znacznikami w znanych
+współrzędnych, odpowiedzi NMT dla powierzchni analitycznych, odpowiedzi KIMPZP w kilku wariantach —
+tylko format, żadnych prawdziwych danych osób. CI nigdy nie łączy się z usługą (test e2e: przeglądarka
+nie wysyła żadnego żądania do `*.gov.pl`). **E11-08 (próba z prawdziwą usługą) jest poza bramką** —
+zależy od decyzji właściciela o dostępie sieciowym i hostingu z funkcjami `api/`. Bramka etapu 11 może
+zostać spełniona „na fiksturach (z zastrzeżeniem E11-08)” — wtedy funkcja zostaje wyłączona
+w produkcji do czasu E11-08.
+
+Numeracja: dawne E11-01…E11-04 (zdjęcie, NMT, plan, pomiar) to teraz E11-02…E11-05 — zakres bez
+zmian, rozpisany na podzadania; „schemat: wysokości w mm” z dawnego E11-02 zastępuje decyzja ADR-045
+(wysokości w mm całkowitych w modelu `src/gis`, poza plikiem projektu).
+
+Poza etapem: wyszukiwanie działki po adresie (geokodowanie), wybór działki kliknięciem na mapie
+w małej skali (asystent, etap 12), NMPT i budynki sąsiednie (cień), BDOT10k, uzbrojenie terenu
+(GESUT), plan ogólny gminy, zapis terenu w pliku projektu i ręczna rzędna ±0,00 (wymagałyby schematu
+17 — ADR-045 „odrzucone teraz”), teren poza pasem 20 m wokół działki z NMT, reguły zależne od terenu
+(wysokość budynku od poziomu terenu przy wejściu), przeniesienie `api/` na Netlify Functions.
+
+Kolejność: **E11-00a ‖ E11-01a ‖ E11-07 → E11-01b ‖ E11-01c → E11-02a ‖ E11-04a → E11-02b ‖ E11-03a →
+E11-02c ‖ E11-06a → E11-03b ‖ E11-05a → E11-03c ‖ E11-04b → E11-05b → E11-06b → E11-09.** E11-08 —
+osobno, gdy właściciel odblokuje hosty (po E11-02c i E11-04a; najpóźniej przed włączeniem
+w produkcji). Równolegle (‖) tylko rozłączne katalogi, najwyżej jedno zadanie z e2e w parze: 00a
+(`src/app`, e2e przeniesionych sekcji) ‖ 01a (`src/gis`, `dane/gis`) ‖ 07 (`reguly/propozycje`, bez
+kodu); 01b (`api/_gis`, `tests/fikstury/gis`) ‖ 01c (`src/gis`) — bez e2e, oba według kontraktu
+z ADR-045; 02a (`src/gis`) ‖ 04a (`api/_gis`) — bez e2e; 02b (`src/widok2d`) ‖ 03a (`src/gis`) — bez
+e2e; 02c (`src/app`, e2e) ‖ 06a (`src/widok2d`, tylko jednostkowe); 03b (`src/scena3d` bez `grafika/`,
+e2e) ‖ 05a (`src/widok2d`, jednostkowe); 03c (`src/scena3d/grafika`, jednostkowe — obraz sprawdza
+e2e E11-09) ‖ 04b (`src/app`, e2e). Zadania `src/app` (00a, 02c, 04b, 05b, 06b) idą po kolei; zadania
+`src/gis` (01a, 01c, 02a, 03a) po kolei; `api/_gis` (01b, 04a) po kolei. Każdy wykonawca uruchamia
+tylko swoje spec; pełne `weryfikuj` + `e2e` raz na paczkę zadań interfejsu (po 02c, po 04b + 05b + 06b
+i w 09), przy spokojnej maszynie.
+
+Warunki wstępne (prowadzący, przed E11-01a): bramka etapu 19 w dzienniku (jest); warstwa
+`gis: ['wspolne', 'geometria', 'projekt']` w `eslint.config.js`, `gis` w `CZYSTE`, importują ją tylko
+`widok2d`, `scena3d` i `app` (dopisać `gis` do ich list; `ui` bez `gis`); test
+`tests/jednostkowe/architektura/warstwy.test.ts` obejmuje `gis`; `api/_gis/` importuje wyłącznie
+`src/wspolne/wynik.ts` ścieżką względną (jak `api/_uldk`, test źródeł) i nigdy nie jest importowane
+przez `src/`; progi pokrycia per plik `src/gis/**` i `api/_gis/**` w `vitest.config.ts` (jak
+`src/wiedza/**`); katalogi `tests/jednostkowe/gis/`, `tests/fikstury/gis/` (README: „PRZYKŁADOWE —
+format wg dokumentacji GUGiK, nie pobrane z usługi; bez danych osób”), `src/gis/README.md`,
+`dane/gis/`; lista katalogów `inzynier-gis` (`.claude/agents/inzynier-gis.md`): `src/gis/`, `api/_gis/`,
+`api/gis.ts`, `dane/gis/`, `tests/fikstury/gis/`; test budżetu (`start.test.ts`): zakaz statycznego
+importu `@/gis/*`, `@dane/gis/*`, `src/app/*Geoportal*.tsx`, `src/app/magazynGis.ts`,
+`src/widok2d/WarstwaGeoportalu.tsx`, `src/widok2d/pomiar*.ts` z `index`; reguła SW `/api/*` → sieć
+bez zmian (istniejący test `decyzja` obejmuje `/api/gis`). Tabela „Decyzje właściciela”: hosty do
+odblokowania i hosting z `api/` (niżej).
+
+- **E11-00 Przygotowanie** — zapas startu.
+  - **E11-00a Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: —) — przeniesienie do
+    leniwych kawałków kolejnych rzadkich fragmentów startu (kandydaci wskazani pomiarem kawałków po
+    `npm run build`, nie z góry; bez dodawania przycisków do nagłówka). _Gotowe, gdy:_ JS startowy
+    ≤ 486 771 B (odzysk ≥ 500 B względem 487 271 B; próg testu 520 kB bez zmian, wartość w dzienniku);
+    e2e przeniesionych sekcji zielone bez zmian testów; czas startu 2D nie gorszy (`start-2d.spec.ts`);
+    nagłówek na 1280 px w jednej linii (wysokość jak przed zmianą — asercja `boundingBox`).
+- **E11-01 Podstawy: układ, proxy, klient i pamięć**
+  - **E11-01a Układ współrzędnych i siatka kafli** (`inzynier-gis`; zależy od: warunki wstępne) —
+    `src/gis/uklad.ts` (`Punkt2180Mm`, `naLokalny(p, site)` / `na2180(p, site)` — odejmowanie /
+    dodawanie `origin2180` w mm całkowitych; `mmZTekstu('637928.125')` — liczba dziesiętna z tekstu
+    na mm bez liczb zmiennoprzecinkowych, > 3 miejsca → zaokrąglenie połówek od zera, raz;
+    `obszarPobrania(site, margines = 20 000)` — obwiednia granicy w EPSG:2180 z marginesem,
+    wyrównana do wielokrotności kroku; `Wynik` z błędem dla działki bez `origin2180` — „Zaimportuj
+    granicę z ULDK…”), `src/gis/kafle.ts` (`kafleObszaru(obszar, poziom)`, `polozenieKafla` w mm
+    lokalnych jako liczby widoku, `poziomDlaRozdzielczosci(maksMmNaPx)`), `dane/gis/uslugi.json`
+    (macierz kafli EPSG:2180 z capabilities: `TopLeftCorner` w kolejności **północ, wschód**,
+    `ScaleDenominator`, rozmiar kafla, `MatrixWidth/Height`; warstwa, format; `zweryfikowane: false`)
+    ze schematem Zod, `dane/gis/zrodla.json` (teksty atrybucji i zastrzeżeń z ADR-045, `url`
+    warunków, `dostep`). Klucze z danych przez `Map` albo `wartoscRekordu`. _Gotowe, gdy:_ testy
+    właściwości (fast-check): `naLokalny(na2180(p)) = p` dla całkowitych |x|, |y| ≤ 10 km i `origin2180`
+    w zakresie PL-1992; `mmZTekstu(formatM(n)) = n` dla całkowitych n w zakresie wysokości i
+    współrzędnych; spis kafli i położenia dla 6 obszarów (w tym na granicy kafla, w narożniku macierzy,
+    na skraju zakresu) = wzorzec `tests/wzorcowe/gis.kafle.json` ze skryptu `kafle-licz.py` (bez kodu
+    aplikacji, liczy z fikstury capabilities) — położenie ±0,5 px; test pułapki osi (`TopLeftCorner`
+    zamieniony miejscami daje inny, odrzucony wynik); `uslugi.json` zgodny z fiksturą capabilities
+    (skrypt); klucze `constructor`, `__proto__`, `toString` → brak; `index` bez zmian.
+  - **E11-01b Proxy `api/gis` — ortofotomapa i NMT** (`inzynier-gis`; zależy od: 01a) — `api/gis.ts`
+    (`export default { fetch }`), `api/_gis/walidacja.ts`, `klient.ts`, `obsluga.ts` wg ADR-045:
+    `usluga=orto` (poziom, wiersz, kolumna w zakresie macierzy i Polski → JPEG bez zmian),
+    `usluga=nmt` (siatka ≤ 2 500 węzłów → partie ≤ 500 punktów do usługi, ≤ 3 równolegle; odpowiedź
+    JSON z wysokościami w mm całkowitych — zamiana tekstu dziesiętnego po stronie serwera własną
+    kopią reguły `mmZTekstu` (test zgodności z `src/gis/uklad.ts` na tych samych przypadkach), `null`
+    dla braku danych;
+    jawna kolejność osi usługi `x` = północ, `y` = wschód); stałe hosty, `redirect: 'manual'` (inne
+    hosty → 503), limit czasu 8 s, limity rozmiaru i typów treści, limity zapytań na IP, nagłówki CDN,
+    `X-Content-Type-Options: nosniff`, CORS jak ADR-027, bez logowania parametrów; fikstury surowych
+    odpowiedzi w `tests/fikstury/gis/` (capabilities, 3 kafle syntetyczne PNG/JPEG ze skryptu
+    generującego bez kodu aplikacji, NMT: płaszczyzna, stożek, braki danych, zły format).
+    _Gotowe, gdy:_ testy obsługi na fiksturach (wstrzykiwany `fetch`): poprawne zapytanie → adres
+    usługi równy oczekiwanemu znak w znak; 400 dla poziomu/wiersza/kolumny poza zakresem, NaN,
+    `1e3`, ujemnych, > 2 500 węzłów, współrzędnych poza Polską, `%0d%0a` i `&` w parametrach; 503 dla
+    5xx, przekroczenia czasu, przekierowania, złego typu treści, odpowiedzi ponad limit, złego formatu
+    NMT; 429 z `Retry-After`; błędy `no-store`, sukces z `s-maxage` wg ADR-045; brak `Set-Cookie`;
+    wysokości „105.37” → 105 370, „105.3755” → 105 376, „-0.0004” → 0; kolejność osi sprawdzona na
+    fiksturze z niesymetrycznym punktem; pokrycie `api/_gis/**` w progach.
+  - **E11-01c Klient i pamięć danych geoportalu** (`inzynier-gis`; zależy od: 01a; kontrakt z ADR-045,
+    równolegle z 01b) — `src/gis/klient.ts` (`pobierzKafel`, `pobierzSiatke`, `pobierzPlan` →
+    `Wynik` z kodami ADR-027 + `offline` + `przerwano`; Zod na odpowiedzi JSON; wstrzykiwany
+    `pobierz`; limit czasu 10 s; przerwanie z zewnątrz; ≤ 6 równoległych kafli), `src/gis/pamiec.ts`
+    (interfejs `MagazynGis` i czysta polityka: klucze, TTL per rodzaj, LRU do 50 MB, tryb „bez
+    zapisu” po przekroczeniu kwoty; magazyn w pamięci do testów). _Gotowe, gdy:_ testy (magazyn
+    w pamięci, zegar wstrzykiwany): trafienie w pamięci nie wysyła zapytania; offline z wpisem →
+    dane z `pobrano`; po TTL i offline → dane z oznaczeniem „nieaktualne”; po TTL i online →
+    pobranie i nadpisanie; offline bez wpisu → `offline`; 503 bez wpisu → `usluga-niedostepna`
+    z komunikatem z ADR-045; zapis ponad 50 MB usuwa najdawniej używane, aż się zmieści; błąd kwoty →
+    jedno ponowienie po usunięciu, potem „bez zapisu” (dane i tak pokazane); kolejność usuwania =
+    wzorzec ręczny w teście; odpowiedź niezgodna z kontraktem → `usluga-niedostepna`; klucze
+    `constructor` / `__proto__` bezpieczne; `index` bez zmian.
+- **E11-02 Ortofotomapa pod działką** — kafelki WMTS w EPSG:2180 jako podkład 2D i tekstura terenu
+  3D, z atrybucją.
+  - **E11-02a Mozaika zdjęcia** (`inzynier-gis`; zależy od: 01a, 01c) — `src/gis/ortofoto.ts`
+    (`planMozaiki(site, cel)` — poziom ≤ 250 mm/px dla obszaru działki + 20 m i poziom przeglądowy
+    ≈ 1 m/px dla obszaru + 100 m; lista kafli, prostokąt mozaiki w mm lokalnych, brakujące kafle
+    jako luki; `zlozMozaike` przez wstrzyknięte płótno — bez DOM w warstwie). _Gotowe, gdy:_ na
+    kaflach syntetycznych znaczniki w znanych punktach EPSG:2180 trafiają w mozaice w miejsce
+    `naLokalny(punkt)` z błędem ≤ 1 px (≤ 250 mm — kryterium „≤ 0,5 m” po naszej stronie; na prawdziwym
+    zdjęciu — E11-08); plan mozaiki dla 4 działek (prostokąt, trapez, „L”, działka na styku 4 kafli) =
+    wzorzec `gis.mozaika.json` ze skryptu `mozaika-licz.py`; brak kafla → luka w planie, nie błąd
+    całości; rozmiar mozaiki ≤ 4096 px na bok (większa działka → poziom niżej z ostrzeżeniem); `index`
+    bez zmian.
+  - **E11-02b Warstwa geoportalu w rzucie** (`inzynier-widoku-2d`; zależy od: 02a) —
+    `src/widok2d/WarstwaGeoportalu.tsx` (leniwa w `Rzut.tsx` — jedyny dodatek do startu, ≤ 0,3 kB):
+    obraz mozaiki pod granicą i obiektami (`pointer-events: none`), przezroczystość, luki jako
+    szare pole z napisem, warstwice z typu `Warstwica` z ADR-045 (kontrakt z E11-03a,
+    w teście dane ręczne) i plan miejscowy (E11-04b); **atrybucja**
+    z `dane/gis/zrodla.json` w rogu rzutu, zawsze gdy warstwa widoczna, nad warstwą, ≥ 12 px, kontrast
+    AA w obu motywach. _Gotowe, gdy:_ test jednostkowy (jsdom): obraz w prostokącie mozaiki
+    w układzie rzutu (macierz jak `macierzObrazu`), atrybucja obecna przy każdej widocznej warstwie
+    i nieobecna bez niej, luka z napisem; test kontrastu atrybucji na tle jasnym i ciemnym; `Rzut.tsx`
+    importuje warstwę wyłącznie przez `lazy` (test grafu startu).
+  - **E11-02c Panel „Zdjęcie i teren z geoportalu”** (`inzynier-interfejsu`; zależy od: 02b, 03a, 00a) —
+    sekcja w leniwym `PanelPodkladu` (bez nowych przycisków w nagłówku): przełączniki „Ortofotomapa”,
+    „Warstwice”, przezroczystość, „Pobierz” / „Odśwież”, „Wyczyść dane geoportalu” (z potwierdzeniem
+    przez `useOknoModalne`), stan pełnym tekstem (pobrano dnia…, offline — pokazuję zapisane
+    z dnia…, usługa niedostępna — komunikat z ADR-045, działka bez `origin2180` — „Zaimportuj granicę
+    z ULDK…” z odnośnikiem do wyszukiwania); dane terenu: różnica wysokości w działce, spadek
+    średni i największy (%, kierunek wg `site.north`), rzędna posadowienia domu „≈ … m n.p.m.
+    (PL-EVRF2007-NH), orientacyjnie”, ostrzeżenie bez liczb prawnych przy dużym spadku pod domem;
+    po imporcie z ULDK w `SzukanieDzialki` przycisk „Pobierz zdjęcie i teren”; `src/app/magazynGis.ts`
+    (IndexedDB `planer-gis` wg `MagazynGis`); `src/app/geoportalFlaga.ts` (`GEOPORTAL_WLACZONY`,
+    nadpisanie z `window` jak `gotowceFlaga.ts`, parametr `?geoportal=1`). _Gotowe, gdy:_ e2e
+    (desktop + telefon, `page.route('**/api/gis**')` z fikstur): import z ULDK → „Pobierz zdjęcie
+    i teren” → zdjęcie pod granicą, atrybucja widoczna (`toHaveText` = tekst z danych), warstwice
+    włączane i wyłączane, liczby terenu = wzorzec 03a; **offline** (kontekst bez sieci, po
+    wcześniejszym pobraniu) → zdjęcie i teren z pamięci z napisem „offline — pokazuję zapisane z dnia…”;
+    503 i 429 → komunikat i „Spróbuj ponownie”, rysowanie i edycja działają; częściowa awaria (2 kafle 503) → luki i komunikat; działka ręczna → komunikat o imporcie; `GEOPORTAL_WLACZONY = false` →
+    brak sekcji i przycisku; **przeglądarka nie wysyła żadnego żądania do `*.gov.pl`** (nasłuch
+    `request`); brak operacji w historii po pobraniu, przełączaniu i czyszczeniu; plik projektu bajt
+    w bajt bez zmian po pobraniu danych; cele ≥ 44 px (`boundingBox` na telefonie), fokus przed
+    `fill`; kontrast AA; nagłówek na 1280 px w jednej linii; JS startowy ≤ 487 271 B.
+- **E11-03 Ukształtowanie terenu (NMT)** — siatka wysokości w obrębie działki + 20 m, teren 3D,
+  warstwice w 2D, spadek i różnica wysokości; wysokości w mm całkowitych (w modelu `src/gis`, nie
+  w pliku projektu — ADR-045).
+  - **E11-03a Siatka, warstwice, spadki** (`inzynier-gis`; zależy od: 01c) — `src/gis/nmt.ts`
+    (`SiatkaWysokosci`: węzły wyrównane do wielokrotności kroku w EPSG:2180, krok 1 m — do 10 000
+    węzłów, inaczej 2 m — do 10 000, inaczej odmowa „działka za duża dla terenu”; `Int32Array` mm
+    n.p.m.; braki danych; `planZapytan` w blokach ≤ 2 500 węzłów; `wysokoscW(siatka, p)` —
+    dwuliniowo, zaokrąglenie raz; `null` przy braku w sąsiedztwie), `src/gis/warstwice.ts`
+    (marching squares z rozstrzyganiem siodeł średnią z komórki; cięcie na poziomie dokładnie
+    w węźle — reguła „≥ poziom” bez podwójnych odcinków; interwał wg ADR-045, co piąta pogrubiona;
+    łamane w mm lokalnych całkowitych), `src/gis/spadki.ts` (różnica wysokości w granicy działki,
+    spadek średni i największy w setnych procenta, kierunek spadku w setnych stopnia względem
+    północy siatki i `site.north`, `posadowienie(siatka, rzut)` = najwyższy teren pod obrysem —
+    wierzchołki i węzły wewnątrz). _Gotowe, gdy:_ na powierzchniach analitycznych (płaszczyzna 5 %
+    w 3 kierunkach, stożek, siodło, plateau na wysokości warstwicy, wyspa braku danych) poziomy,
+    liczba i długości warstwic, spadki, różnica i posadowienie = wzorzec `gis.teren.json` ze
+    skryptu `teren-licz.py` (bez kodu aplikacji); właściwości: warstwice płaszczyzny są prostymi
+    równoległymi w odstępie interwał/spadek ±1 mm, każdy punkt warstwicy ma wysokość poziomu
+    ±1 mm (interpolacja), posadowienie ≥ każdej wysokości pod obrysem; czas warstwic dla 10 000
+    węzłów — próg ≥ 2× pomiaru pod pokryciem (rozgrzewka 3, najlepszy z 15, budowa siatki poza
+    pomiarem; wartość w dzienniku); `index` bez zmian.
+  - **E11-03b Teren 3D, posadowienie i spacer** (`inzynier-3d`; zależy od: 03a) — `src/scena3d`
+    (bez `grafika/`): siatka terenu z `SiatkaWysokosci` w układzie sceny (poza pasem NMT — otoczenie
+    na wysokości krawędzi siatki), wyrównanie terenu pod budynkami i nawierzchniami do poziomu
+    obiektu z przejściem 1 m (tylko w scenie), budynki na rzędnej posadowienia, drzewa, krzewy,
+    słupki ogrodzenia, samochód — na terenie w swoim punkcie; spacer: oko = teren + wysokość oka,
+    kolizje 2D bez zmian; kamera orbitalna nie schodzi pod teren; eksport glTF z terenem;
+    pole `terenNmt` w poziomach jakości (`jakosc.ts`), hak `__scena.teren`. Bez NMT — scena jak
+    dziś. _Gotowe, gdy:_ testy jednostkowe: wysokości wierzchołków = siatka ±0,5 mm, pod domem =
+    posadowienie, przejście 1 m monotoniczne, otoczenie bez szczelin; e2e (desktop + telefon, fikstury):
+    teren z NMT widoczny (hak), dom na rzędnej z 03a ±1 mm, spacer w górę stoku podnosi oko zgodnie
+    z `wysokoscW` ±10 mm w 3 punktach, kamera nad terenem; **zrzuty `scena3d-zrzuty` bez NMT bez zmian**
+    (bez odświeżania wzorców); liczba wywołań rysowania w budżecie (+1); czas budowy siatki 10 000
+    węzłów — próg ≥ 2× pomiaru (rozgrzewka 3, najlepszy z 15).
+  - **E11-03c Ortofotomapa jako tekstura terenu** (`grafik-3d`; zależy od: 03b, 02a) —
+    `src/scena3d/grafika/`: materiał terenu z mozaiką jako albedo w prostokącie mozaiki (UV z mm
+    lokalnych), poza nim dotychczasowa trawa, przejście na krawędzi; sRGB, mipmapy, zwolnienie
+    tekstury przy zmianie działki; atrybucja w nakładce sceny (`grafika/AtrybucjaGeoportalu.tsx`)
+    i w `asset.copyright` glTF; pole `teksturaOrto` w poziomach jakości. _Gotowe, gdy:_ testy
+    jednostkowe: UV narożników mozaiki = 0/1 ±1e-6, znacznik z kafla syntetycznego w UV punktu
+    `naLokalny` ±1 px, tekstura zwalniana (licznik), bez mozaiki materiał jak dziś; nakładka
+    z atrybucją przy włączonej teksturze; `asset.copyright` z tekstem z danych; obraz sprawdza e2e
+    E11-09 (hak `__scena.teren.tekstura`).
+- **E11-04 Plan miejscowy z mapy** — warstwa KIMPZP, odczyt symbolu przeznaczenia; podpowiedź do
+  formularza MPZP (E4-08).
+  - **E11-04a Proxy KIMPZP** (`inzynier-gis`; zależy od: 01b) — `usluga=mpzp-mapa` (WMS 1.3.0
+    `GetMap` PNG, BBOX w kolejności **północ, wschód**, bok ≤ 500 m, ≤ 1024 px) i `usluga=mpzp-info`
+    (`GetFeatureInfo` w punkcie): parser wariantów odpowiedzi do białej listy pól (`jest`, `symbol`
+    ≤ 20, `przeznaczenie` ≤ 200, `uchwala.numer` ≤ 100, `uchwala.data`, `uchwala.url` — tylko https,
+    host nie IP, bez danych logowania; `gmina` ≤ 100), tekst bez znaczników, przycięty, pola spoza
+    listy odrzucane (`Map`, nie obiekt); odpowiedź > 64 kB → 503; fikstury: tabela HTML, `text/plain`,
+    XML, „brak planu”, gmina bez usługi, HTML ze `<script>` i `javascript:` w odnośniku, dwa plany
+    w punkcie. _Gotowe, gdy:_ każdy wariant fikstury → oczekiwany JSON (wzorzec ręczny z opisem
+    w fiksturze); `<script>`, `on…=`, `javascript:` i `http:` nie przechodzą; dwa plany → oba z
+    oznaczeniem „kilka planów — sprawdź w gminie”; klucze `constructor` / `__proto__` w odpowiedzi
+    nie wywracają parsera; BBOX w adresie w kolejności północ, wschód (test z niesymetrycznym
+    prostokątem); limity i kody jak 01b; pokrycie w progach.
+  - **E11-04b Odczyt planu w panelu „Plan miejscowy / WZ”** (`inzynier-interfejsu`; zależy od: 04a,
+    02c) — w leniwym `PanelPlanuMiejscowego`: „Odczytaj z mapy planów” (punkt = środek ciężkości
+    działki), wynik: symbol, przeznaczenie, uchwała z odnośnikiem (nowa karta,
+    `rel="noopener noreferrer"`, opis „odnośnik z danych gminy”), pełne zastrzeżenie z
+    `dane/gis/zrodla.json` („informacyjnie — obowiązuje tekst uchwały i wypis z planu”); „Wstaw do
+    formularza” → potwierdzenie (`Potwierdzenie` / `useOknoModalne`) → `utworzMigawke('przed-planem-
+z-mapy')` → jedna operacja `setLocalPlan` (`kind: 'MPZP'`, `reference` = „Uchwała … — teren …”
+    ≤ 200 zn., `date` gdy odczytana; wskaźników nie wypełnia — „wpisz z wypisu”); przełącznik
+    „Plan miejscowy na mapie” (warstwa `mpzp-mapa` w `WarstwaGeoportalu`) z atrybucją gminy/KIMPZP.
+    _Gotowe, gdy:_ e2e (desktop + telefon, fikstury): dla działki z planem pokazuje symbol i odnośnik
+    do uchwały z `href` z danych; „brak planu” → „W tym miejscu nie ma planu miejscowego w krajowej
+    integracji — zapytaj w gminie o WZ”; wstawienie = jedna operacja i jedno Cofnij, migawka
+    z etykietą w Historii wersji, istniejące wskaźniki zostają; HTML z fikstury nigdy nie trafia do
+    DOM jako znaczniki; offline / 503 → komunikat, formularz działa ręcznie; Tab nie wychodzi
+    z potwierdzenia, Esc zamyka, fokus wraca; cele ≥ 44 px; JS startowy ≤ 487 271 B.
+- **E11-05 Pomiar działki** — narzędzie „zmierz” na ortofotomapie (odcinek, pole), porównanie
+  z ewidencją.
+  - **E11-05a Logika i warstwa pomiaru** (`inzynier-widoku-2d`; zależy od: 02b) —
+    `src/widok2d/pomiar.ts` (czyste: łamana i wielokąt w mm lokalnych całkowitych, długość, pole,
+    przyciąganie do wierzchołków granicy — wyłączalne, najbliższy bok granicy i różnica % względem
+    jego długości z ULDK, Esc kończy, Backspace cofa punkt), `src/widok2d/WarstwaPomiaru.tsx`
+    (leniwa, w tym samym kawałku co `WarstwaGeoportalu`; klawiatura jak w narzędziu rysowania).
+    Pomiar nie zmienia projektu. _Gotowe, gdy:_ testy: długość i pole dla 5 kształtów = wzorzec
+    ręczny; wielokąt samoprzecinający się → komunikat zamiast pola; przyciąganie daje dokładnie
+    wierzchołek; różnica % = (pomiar − bok) / bok w setnych procenta; wyniki w m z 2 miejscami
+    i opisem „długość w układzie PL-1992, jak w ewidencji”.
+  - **E11-05b Pomiar w interfejsie** (`inzynier-interfejsu`; zależy od: 05a, 04b) — przycisk
+    „Zmierz na zdjęciu” w leniwym `PanelWymiarow` (tylko przy widocznej ortofotomapie), wynik
+    w regionie `aria-live`, „Zapisz jako wymiar” (odcinek) istniejącą operacją wymiaru.
+    _Gotowe, gdy:_ e2e (desktop — mysz, telefon — dotyk): pomiar boku działki z fikstury przez
+    kliknięcie przy narożnikach bez przyciągania zgodny z bokiem z ULDK ±1 %, z przyciąganiem — równy;
+    pole działki przez obejście narożników ±1 %; „Zapisz jako wymiar” = jedna operacja i jedno
+    Cofnij; samo mierzenie nie dodaje operacji; Esc kończy; cele ≥ 44 px; JS startowy ≤ 487 271 B.
+- **E11-06 Geoportal w PDF** — zdjęcie i warstwice w eksporcie z atrybucją.
+  - **E11-06a Prymitywy PDF** (`inzynier-widoku-2d`; zależy od: 02a, 03a) — `opisRysunku` dostaje
+    opcjonalny obraz mozaiki (prostokąt w mm papieru, przycięty do ramki rysunku) i warstwice
+    (wektorowo, opis poziomów co 5.), pas atrybucji z datą pobrania pod rysunkiem, w tabelce
+    zastrzeżenie „Rysunek poglądowy — nie jest projektem zagospodarowania działki ani mapą do celów
+    projektowych” i przy `source = 'uldk'` „granica z ewidencji — dokładność punktów wg EGiB”;
+    `pdf.ts` osadza JPEG (`embedJpg`). _Gotowe, gdy:_ PDF odczytany ponownie: znacznik z kafla
+    syntetycznego w miejscu `naLokalny` ±0,5 mm papieru przy 1:200; odcinki granicy 10 m nadal
+    100 mm ± 0,1 mm przy 1:100; tekst atrybucji i obu zastrzeżeń obecny; wymiary boków z dokładnością
+    0,01 m (`formatujM` 2 miejsca); bez opcji — PDF jak dziś (porównanie prymitywów na wzorcu).
+  - **E11-06b Opcja w eksporcie** (`inzynier-interfejsu`; zależy od: 06a, 05b) — w leniwym
+    `EksportPdf`: „Dołącz ortofotomapę i warstwice” (domyślnie wyłączona; nieaktywna z opisem, gdy
+    danych nie ma w pamięci). _Gotowe, gdy:_ e2e: PDF z opcją zawiera atrybucję i zastrzeżenie
+    (odczyt tekstu PDF), bez opcji — bez obrazu; offline z danymi w pamięci eksport działa; JS
+    startowy ≤ 487 271 B.
+- **E11-07 Licencja GUGiK i wymóg dokładności PZT** (`straznik-przepisow`; zależy od: —) — sprawdzenie
+  na stronach dostępnych w środowisku (`www.gov.pl/web/gugik`, `isap.sejm.gov.pl`) warunków
+  bezpłatnego udostępniania i oznaczania źródła danych GUGiK oraz tekstu nowego rozporządzenia
+  o projekcie budowlanym (zgłoszenie z recenzji etapu 19: dokładność 0,01 m na PZT) — notatka
+  `reguly/propozycje/E11-07-geoportal-pzt.md` z cytatem, adresem aktu (tekst jednolity z Dziennika
+  Ustaw), datą obowiązywania i oceną. _Gotowe, gdy:_ notatka ma cytaty ze źródeł z datą dostępu albo
+  wprost „nie zweryfikowano — brak dostępu”; ocena PZT: czy wymóg dotyczy dokumentów projektanta
+  (wtedy reguły bez zmian, w PDF zastrzeżenie z E11-06a) czy czegoś, co aplikacja sprawdza (wtedy
+  osobne zadanie w etapie reguł z propozycją danych); prowadzący przenosi teksty atrybucji do
+  `dane/gis/zrodla.json` (`inzynier-gis`, drobna poprawka, `zweryfikowane: true` tylko z cytatem).
+- **E11-08 Próba z prawdziwą usługą** (`inzynier-gis`, `tester`; zależy od: decyzja właściciela —
+  hosty dopuszczone w środowisku „Planer”; 01b, 02c, 04a) — **poza bramką etapu 11**. Nagranie
+  prawdziwych odpowiedzi (capabilities, 3 kafle, NMT dla siatki 10 × 10 i 3 punktów `GetHByXY`,
+  KIMPZP w 3 miejscach z planem i 1 bez, ULDK 10 działek na gruntach publicznych — bez danych osób)
+  do `tests/fikstury/gis/prawdziwe/` (≤ 300 kB, z datą i adresem), porównanie z fiksturami formatu,
+  poprawki adapterów osobnym commitem (`E11-08`). Domyka otwarte sprawy ADR-027/028: format ULDK,
+  kolejność osi WKT, pole 10 działek. _Gotowe, gdy:_ wszystkie testy 01b/04a przechodzą także na
+  nagraniach; macierz kafli w `uslugi.json` = prawdziwe capabilities (`zweryfikowane: true`); granica
+  z ULDK na zdjęciu z dokładnością ≤ 0,5 m na 3 działkach (pomiar 2 punktów charakterystycznych przez
+  E11-05, zrzuty w dzienniku, ocena właściciela); NMT z listy = `GetHByXY` ±1 mm w 3 punktach; limity
+  usług (rozmiar partii, czas) wpisane w ADR-045. Po zielonym E11-08 i hostingu z `api/` —
+  włączenie `GEOPORTAL_WLACZONY` w produkcji (decyzja właściciela).
+- **E11-09 Test akceptacyjny etapu** (`tester`; zależy od: 00a…07, bez 08) — wzorzec
+  `geoportal-dzialka` (działka „z ULDK” z `origin2180` na fiksturach: kafle ze znacznikami, NMT
+  — stok 6 % z garbem, KIMPZP z planem; dom, taras, drzewa, ogrodzenie) i oczekiwane ze skryptu
+  `geoportal-licz.py` (bez kodu aplikacji): spis kafli, położenie znaczników, warstwice (poziomy
+  i liczba), spadki, posadowienie, odczyt planu, pomiar boku. _Gotowe (etap), gdy:_ test jednostkowy
+  na wzorcu = oczekiwane; e2e desktop + telefon: import → zdjęcie i atrybucja → warstwice → 3D teren
+  z teksturą i dom na rzędnej (hak, zrzut porównawczy nowego widoku z tolerancją jak `scena3d-zrzuty`)
+  → spacer w górę stoku → plan z mapy → wstaw → Cofnij → pomiar → PDF ze zdjęciem → zapis i odczyt
+  pliku (schemat 16, plik bez danych geoportalu) → offline (wszystko z pamięci z napisem) → 503
+  (komunikaty, edycja działa) → wyłącznik; żadnego żądania do `*.gov.pl` z przeglądarki; JS startowy
+  ≤ 487 271 B; pełne `weryfikuj` + `e2e` zielone przy spokojnej maszynie; recenzja etapu
+  (+ `recenzent` bezpieczeństwa proxy: SSRF, wstrzyknięcia, nagłówki, limity, HTML).
+
+Ryzyka etapu: formaty usług niezweryfikowane na żywo (adaptery w jednym miejscu — `api/_gis`, E11-08
+poprawia); pułapki kolejności osi (WMTS i WMS 1.3.0 w EPSG:2180 — północ, wschód; usługa NMT — `x` =
+północ; WKT — wschód, północ); hosting: funkcje `api/` działają na Vercelu, a nie na obecnym Netlify —
+bez tego funkcja niedostępna w produkcji (komunikaty, reszta działa); limity i dostępność GUGiK
+(partie NMT, czas funkcji serverless ~10 s); transfer kafli przez proxy (koszt hostingu — CDN
+`s-maxage` 30 dni); niejednorodne odpowiedzi KIMPZP z gmin i reforma planowania (plan ogólny gminy
+w innym rejestrze); rozmiar danych w IndexedDB na telefonie (limit 50 MB, LRU, tryb „bez zapisu”);
+płynność 3D z teksturą i siatką 10 000 węzłów na telefonie (pole jakości, pomiar właściciela);
+zapas startu 6 B bez E11-00a; teren tylko w scenie — dwie osoby z różnym stanem pamięci mogą chwilowo
+zobaczyć różny teren (dane z tej samej usługi, data pobrania widoczna); fałszywe poczucie dokładności
+(zdjęcie ~0,25 m, EGiB 0,1–0,3 m, NMT — dziesiąte części metra) — zastrzeżenia w UI i PDF. Decyzje
+właściciela (rekomendacje jako decyzje tymczasowe prowadzącego w ADR-045): odblokowanie hostów
+GUGiK w środowisku „Planer” (rekomendacja: tak — lista w ADR-045); hosting z `api/` (rekomendacja:
+Vercel; alternatywa — przeniesienie `api/` na Netlify Functions osobnym zadaniem `inzynier-serwera`);
+geoportal w produkcji dopiero po E11-08 (rekomendacja: tak); schemat bez zmian — teren i zdjęcie poza
+plikiem (rekomendacja: tak; ręczna rzędna ±0,00 i teren w pliku — później, schemat 17); limit pamięci
+50 MB (rekomendacja: tak); PDF ze zdjęciem domyślnie bez (rekomendacja: tak); wypełnienie formularza
+MPZP tylko numerem uchwały i symbolem, bez wskaźników (rekomendacja: tak).
 
 ## Etap 12 — Asystent prowadzący (agenci: `projektant-ux`, `inzynier-serwera`)
 
@@ -1213,7 +1527,7 @@ Nowi (pliki w `.claude/agents/`):
 | Agent                 | Obszar                                                         | Katalogi                                                       |
 | --------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
 | `grafik-3d`           | materiały PBR, światło, postprocessing, LOD, wydajność grafiki | `src/scena3d/grafika/`, `public/tekstury/`                     |
-| `inzynier-gis`        | geoportal: WMTS, NMT, KIMPZP, układy współrzędnych             | `src/gis/`, `api/_gis/`                                        |
+| `inzynier-gis`        | geoportal: WMTS, NMT, KIMPZP, układy współrzędnych             | `src/gis/`, `api/_gis/`, `api/gis.ts`, `dane/gis/`             |
 | `inzynier-backendu`   | konta, baza, synchronizacja, RODO                              | `src/konta/`, `api/_konta/`, `supabase/`                       |
 | `inzynier-wnetrz`     | kondygnacje, pomieszczenia, schody, meble, gotowce             | `src/wnetrza/`, `src/gotowce/`, `dane/meble/`, `dane/gotowce/` |
 | `projektant-ux`       | przepływy, asystent (scenariusze), prostota dla laika          | `src/asystent/`, `dane/scenariusze/`                           |
@@ -1246,7 +1560,8 @@ Nowi (pliki w `.claude/agents/`):
 | Decyzja / akcja                                                                       | Blokuje                                                              | Rekomendacja     |
 | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------- |
 | Backend kont: Supabase (darmowy plan, UE)                                             | 10, 12 (AI), 18, 19-03                                               | Supabase         |
-| Odblokować domeny GUGiK (`uldk`, `mapy.geoportal.gov.pl`, `integracja.gugik.gov.pl`)  | 11, E4 na żywo                                                       | tak              |
+| Odblokować hosty GUGiK w środowisku „Planer” (lista w ADR-045)                        | E11-08 (poza bramką 11), E4 na żywo, geoportal w produkcji           | tak              |
+| Hosting z funkcjami `api/` (Vercel) albo przeniesienie `api/` na Netlify Functions    | ULDK i geoportal w produkcji (etapy 4, 11)                           | Vercel           |
 | Odblokować `ambientcg.com`, `polyhaven.com`, `dl.polyhaven.org` (tekstury i HDRI CC0) | E9-09, HDRI w E9-02 (bez tego: niebo proceduralne jako źródło odbić) | tak              |
 | Klucz API Claude (serwer, limit kosztów)                                              | 12-02                                                                | po etapie 12-01  |
 | Model biznesowy cen (partnerzy sklepów)                                               | 18-03                                                                | później          |
