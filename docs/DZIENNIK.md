@@ -20,6 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
+| 11 Geoportal                   | 🔵 E11-07 ◐ (częściowo do uzupełnienia) · E11-01a ✅ · E11-01b ✅ · E11-00a ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                               |
 | 19 Poradniki i słownik         | ✅ bramka 2026-11-12 (E19-00a … E19-04; E19-01g wstrzymane — brak źródeł)                                                                                                                                                                           |
 | 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
@@ -2822,3 +2823,17 @@ projekcie budowlanym (dokładność 0,01 m na PZT — do przekazania architektow
   zatwierdził dodania), warunki NMT i ULDK, tekst aktu dla 0,01 m (isap.sejm.gov.pl blokuje automaty,
   dziennikustaw.gov.pl niedopuszczony). Roboczo: PDF aplikacji nie jest PZT → zastrzeżenie „Rysunek poglądowy —
   nie jest projektem zagospodarowania działki…”; atrybucja GUGiK pokazywana zawsze.
+
+## 2026-11-12 — E11-01a, E11-01b, E11-00a
+
+- **E11-01a** `src/gis/uklad.ts` (2180 ↔ lokalny, `mmZTekstu` bez float, `obszarPobrania`), `uslugi.ts`
+  (macierz kafli, walidacja osi — zamienione `TopLeftCorner` odrzucane), `kafle.ts`; `dane/gis/uslugi.json`
+  (wartości syntetyczne, `zweryfikowane: false`); 8 przypadków kafli ze skryptu `kafle-licz.py` (Decimal).
+- **E11-01b** `GET /api/gis` (orto: kafel w macierzy i w obwiedni Polski, JPEG ≤ 512 kB, 300/min/IP; nmt:
+  ≤ 2 500 węzłów, partie ≤ 500, 30/min/IP), biała lista hostów, `redirect: 'manual'` (3xx → 503), bez
+  nagłówków klienta, testy SSRF i złych parametrów; fikstury formatu ze skryptu `generuj.py`. **Założenie do
+  weryfikacji w E11-08:** format odpowiedzi NMT („x y h”, brak = `-9999`/`nodata`).
+- **E11-00a** start 487 271 → 486 716 B (zapas 555 B): wklej/powiel/usuń/dodaj z palety (`schowekUi.ts`) i
+  wstawienie otworu (`otworyUi.ts`) doczytywane; nagłówek bez zmian. E2e agenta 229 (w tym `scena3d-zrzuty`,
+  `uklad`); pełne e2e — z paczką UI etapu 11.
+- weryfikuj 4541.

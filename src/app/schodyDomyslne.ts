@@ -1,3 +1,4 @@
+import type { Magazyn } from '@/projekt/magazyn';
 import type { Dom, Operacja, Schody } from '@/projekt/schemat';
 import { ERGONOMIA_SCHODOW } from '@/wnetrza/ergonomiaSchodow';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
@@ -50,4 +51,11 @@ export function operacjaDodajSchody(
     going,
   };
   return sukces({ op: { type: 'setStairs', objectId: dom.id, floorId, stairs }, id });
+}
+
+/** Dodaje schody do domu przez magazyn; zwraca id schodów albo powód odrzucenia (komunikat). */
+export function dodajSchodyDoDomu(magazyn: Magazyn, dom: Dom, floorId: string): Wynik<string> {
+  const w = operacjaDodajSchody(dom, floorId);
+  if (!w.ok) return w;
+  return magazyn.getState().wykonaj(w.wartosc.op) ? sukces(w.wartosc.id) : porazka('');
 }

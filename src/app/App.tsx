@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
-import { MAKS_OPERACJI_ZBIORCZEJ, type Obiekt, type Operacja } from '@/projekt/schemat';
+import type { Obiekt } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
 import { danePrzelacznika } from '@/widok2d/kondygnacje2d';
 import type { KluczMebla } from '@/widok2d/meble2d';
@@ -44,7 +44,7 @@ import { usePodklady } from './usePodklady';
 import { najblizszyBok } from './najblizszyBok';
 import { noweIdWymiaru } from './idWymiaru';
 import { Paleta } from './Paleta';
-import type * as Schowek from '@/projekt/schowek';
+import type * as SchowekUi from './schowekUi';
 import type { TypObiektu } from '@/projekt/obiekty';
 import type { Punkt } from '@/geometria/odcinki';
 import type { RodzajOtworu } from '@/projekt/otwory';
@@ -396,96 +396,65 @@ export function App({
     });
   };
 
-  /**
-   * Zbiorcza zmiana projektu; odrzucenie (także zbyt duża operacja) pokazuje powód w panelu,
-   * jak w polach wymiarów.
-   */
-  const wykonajZbiorczo = (op: Operacja): boolean => {
-    const blad = (tresc: string) => {
-      ustawKomunikat({ rodzaj: 'blad', tresc });
-      ustawPanelOtwarty(true);
-      return false;
-    };
-    if (op.type === 'batch' && op.ops.length > MAKS_OPERACJI_ZBIORCZEJ) {
-      return blad(
-        `Za dużo obiektów naraz (${op.ops.length}); jedna zmiana obejmuje najwyżej ${MAKS_OPERACJI_ZBIORCZEJ}. Zaznacz mniej obiektów.`,
-      );
-    }
-    const wynik = magazyn.getState().sprobuj(op);
-    if (!wynik.ok) return blad(`Nie wykonano zmiany: ${opisBledu(wynik.blad)}`);
-    ustawKomunikat((k) => (k?.rodzaj === 'blad' ? null : k));
-    return true;
-  };
-
   /** Kopiuj, wklej, powiel, usuń zaznaczone — każda zbiorcza zmiana jedną operacją. */
   const kopiuj = () => {
     if (zaznaczone.length > 0) ustawSchowek({ obiekty: structuredClone(zaznaczone), wklejen: 0 });
   };
   // Operacje schowka (wklej, powiel, usuń, paleta) doczytują się przy pierwszym użyciu (budżet JS startowego).
-  const zeSchowkiem = (f: (m: typeof Schowek) => void) =>
-    void import('@/projekt/schowek').then(f, () =>
-      ustawKomunikat({
-        rodzaj: 'blad',
-        tresc: 'Nie udało się wczytać: schowek. Spróbuj ponownie.',
-      }),
+  const zeSchowkiem = (f: (m: typeof SchowekUi, k: SchowekUi.KontekstSchowka) => void) =>
+    void import('./schowekUi').then(
+      (m) =>
+        f(m, {
+          magazyn,
+          ustawKomunikat,
+          ustawPanelOtwarty,
+          czyscBlad: () => ustawKomunikat((k) => (k?.rodzaj === 'blad' ? null : k)),
+          ustawSchowek,
+          zaznaczWiele,
+          zaznacz: (id) => zaznacz(id),
+          wyczysc: () => ustawZaznaczenie(null),
+        }),
+      () =>
+        ustawKomunikat({
+          rodzaj: 'blad',
+          tresc: 'Nie udało się wczytać: schowek. Spróbuj ponownie.',
+        }),
     );
-  // Kawałek wczytuje się asynchronicznie — obiekty czytamy z magazynu w chwili wykonania, nie z renderu.
-  const obiektyTeraz = () => magazyn.getState().historia.projekt.objects;
   const wklej = (z: { obiekty: Obiekt[]; wklejen: number } | null = schowek) => {
-    if (!z) return;
-    const n = z.wklejen + 1;
-    zeSchowkiem((m) => {
-      const wynik = m.operacjaWklej(z.obiekty, obiektyTeraz(), [
-        m.PRZESUNIECIE_WKLEJENIA[0] * n,
-        m.PRZESUNIECIE_WKLEJENIA[1] * n,
-      ]);
-      if (wynik && wykonajZbiorczo(wynik.op)) {
-        ustawSchowek({ ...z, wklejen: n });
-        zaznaczWiele(wynik.ids);
-      }
-    });
+    if (z) zeSchowkiem((m, k) => m.wklej(k, z));
   };
   const powiel = () => {
-    if (zaznaczone.length === 0) return;
-    zeSchowkiem((m) => {
-      const wynik = m.operacjaWklej(zaznaczone, obiektyTeraz());
-      if (wynik && wykonajZbiorczo(wynik.op)) zaznaczWiele(wynik.ids);
-    });
+    if (zaznaczone.length > 0) zeSchowkiem((m, k) => m.powiel(k, zaznaczone));
   };
   const usunZaznaczone = () => {
-    zeSchowkiem((m) => {
-      const op = m.operacjaUsunWiele(zaznaczone.map((o) => o.id));
-      if (op && wykonajZbiorczo(op)) ustawZaznaczenie(null);
-    });
+    zeSchowkiem((m, k) =>
+      m.usun(
+        k,
+        zaznaczone.map((o) => o.id),
+      ),
+    );
   };
-  /** Dodanie z palety: kliknięcie — środek działki, przeciągnięcie — miejsce upuszczenia. */
   /** Schody z palety (E13-03c): proste, na aktywnej kondygnacji domu z przełącznika. */
   const dodajSchody = () => {
     const dom = projekt.objects.find((o) => o.id === przelacznik?.domId);
     if (dom?.type !== 'house' || !przelacznik) return;
     const floorId = przelacznik.aktywna;
     // Domyślne schody (i ich wyliczenia) doczytują się dopiero przy dodawaniu (budżet JS).
-    void import('./schodyDomyslne').then(({ operacjaDodajSchody }) => {
-      const w = operacjaDodajSchody(dom, floorId);
-      if (!w.ok) {
-        ustawKomunikat({ rodzaj: 'blad', tresc: w.blad });
-        return;
-      }
-      if (magazyn.getState().wykonaj(w.wartosc.op)) {
+    void import('./schodyDomyslne').then(({ dodajSchodyDoDomu }) => {
+      const w = dodajSchodyDoDomu(magazyn, dom, floorId);
+      if (w.ok) {
         zaznacz(dom.id);
-        ustawSchody({ domId: dom.id, floorId, id: w.wartosc.id });
-      }
+        ustawSchody({ domId: dom.id, floorId, id: w.wartosc });
+      } else if (w.blad) ustawKomunikat({ rodzaj: 'blad', tresc: w.blad });
     });
   };
+  /** Dodanie z palety: kliknięcie — środek działki, przeciągnięcie — miejsce upuszczenia. */
   const dodajZPalety = (typ: TypObiektu, srodek?: Punkt) => {
     const o = obwiednia(projekt.site.boundary);
     const punkt: Punkt = srodek ?? [(o.min[0] + o.max[0]) / 2, (o.min[1] + o.max[1]) / 2];
-    zeSchowkiem((m) => {
-      const obiekty = obiektyTeraz();
-      const { op: opPalety, id } = m.operacjaZPalety(obiekty, typ, punkt);
-      const op = naAktywnejKondygnacji(opPalety, obiekty, kondygnacja);
-      if (magazyn.getState().wykonaj(op)) zaznacz(id);
-    });
+    zeSchowkiem((m, k) =>
+      m.zPalety(k, typ, punkt, (op, obiekty) => naAktywnejKondygnacji(op, obiekty, kondygnacja)),
+    );
   };
   // Skróty czytają bieżący stan przez ref (obsługa klawiszy rejestrowana raz na zmianę trybu).
   const akcje = useRef({
@@ -805,13 +774,12 @@ export function App({
                       const cel = zaznaczony;
                       const rodzaj = dodawanieOtworu;
                       const kondygnacja = kondygnacjaOtworow ?? undefined;
-                      void import('@/projekt/otwory').then(({ operacjaDodajOtwor }) => {
-                        const op = operacjaDodajOtwor(cel, bok, rodzaj, t, kondygnacja);
+                      void import('./otworyUi').then(({ wstawOtwor }) => {
+                        const blad = wstawOtwor(magazyn, cel, bok, rodzaj, t, kondygnacja);
                         // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie; na telefonie
                         // panel bywa zwinięty (rzut potrzebny do klikania), więc go rozwijamy.
-                        if (op.ok) magazyn.getState().wykonaj(op.wartosc);
-                        else {
-                          ustawKomunikat({ rodzaj: 'blad', tresc: op.blad });
+                        if (blad) {
+                          ustawKomunikat({ rodzaj: 'blad', tresc: blad });
                           ustawPanelOtwarty(true);
                         }
                       });
