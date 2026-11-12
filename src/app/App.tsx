@@ -8,15 +8,11 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentType,
 } from 'react';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
-import {
-  MAKS_OPERACJI_ZBIORCZEJ,
-  type Obiekt,
-  type Operacja,
-  type Projekt,
-} from '@/projekt/schemat';
+import { MAKS_OPERACJI_ZBIORCZEJ, type Obiekt, type Operacja } from '@/projekt/schemat';
 import { Rzut } from '@/widok2d/Rzut';
 import { danePrzelacznika } from '@/widok2d/kondygnacje2d';
 import type { KluczMebla } from '@/widok2d/meble2d';
@@ -40,7 +36,6 @@ import {
 } from './preferencje';
 import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
-import { nazwaPliku, serializuj } from '@/zapis/plikLekki';
 import type { StatusAutozapisu } from './autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
@@ -80,8 +75,6 @@ import {
   wczytajKawalek,
 } from './Leniwe';
 import { dzisiaj } from './dzien';
-import { useOnline } from './siec';
-import { odswiezNaNowaWersje, useNowaWersja } from './sw';
 import type * as PlikProjektu from './plikProjektu';
 import type { Komunikat } from './plikProjektu';
 import { trybRysowania, type StanRysowania } from './stanRysowania';
@@ -90,15 +83,6 @@ import { budowaWlaczona } from './budowaFlaga';
 import { gotowceWlaczone } from './gotowceFlaga';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
 import { kosztorysWlaczony } from './kosztorysFlaga';
-
-function pobierzPlik(projekt: Projekt) {
-  const url = URL.createObjectURL(new Blob([serializuj(projekt)], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nazwaPliku(projekt);
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 function czyPoleTekstowe(cel: EventTarget | null): boolean {
   return (
@@ -151,23 +135,22 @@ const czySzerokiEkran = () => window.matchMedia(SZEROKI_EKRAN).matches;
  * bez role=status — stopka ma już jeden status (autozapis), na który wskazują testy i czytniki.
  */
 function StanSieci() {
-  const online = useOnline();
-  const nowa = useNowaWersja();
+  // Treść (i service worker) doczytuje się zaraz po starcie; region aria-live jest w DOM od razu.
+  const [Tresc, ustawTresc] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    // Stan po odmontowaniu nie szkodzi (App żyje do zamknięcia karty).
+    import('./TrescStanuSieci').then(
+      (m) => ustawTresc(() => m.TrescStanuSieci),
+      () => undefined,
+    );
+  }, []);
   return (
     <span
       aria-live="polite"
       data-testid="stan-sieci"
       className="flex flex-wrap gap-x-3 text-ostrzezenie"
     >
-      {!online && <span>Offline — zapis lokalny działa, wyszukiwanie działki wymaga sieci</span>}
-      {nowa && (
-        <span>
-          Nowa wersja —{' '}
-          <button type="button" className="underline" onClick={odswiezNaNowaWersje}>
-            odśwież
-          </button>
-        </span>
-      )}
+      {Tresc && <Tresc />}
     </span>
   );
 }
@@ -719,14 +702,7 @@ export function App({
         <Leniwie opis="zapis pliku">
           {(proba) => {
             const Zapis = zapisPliku(proba);
-            return (
-              <Zapis
-                key={zapis}
-                projekt={projekt}
-                pobierz={pobierzPlik}
-                naKoniec={() => ustawZapis(0)}
-              />
-            );
+            return <Zapis key={zapis} projekt={projekt} naKoniec={() => ustawZapis(0)} />;
           }}
         </Leniwie>
       )}

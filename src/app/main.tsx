@@ -5,7 +5,6 @@ import { App } from './App';
 import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
 import { DostawcaMagazynu } from './kontekst';
 import { wczytajMotyw, zastosujMotyw } from './motyw';
-import { zarejestrujSw } from './sw';
 import { projektStartowy } from './start';
 import './style.css';
 
@@ -21,7 +20,8 @@ const autozapis = start.autozapisDozwolony
   ? uruchomAutozapis(magazyn, { znacznik: start.znacznik })
   : autozapisWylaczony('wyłączony, by nie nadpisać poprzedniego stanu');
 
-zarejestrujSw();
+// Service worker rejestruje się po starcie (leniwy kawałek, poza JS startowym).
+void import('./sw').then((m) => m.zarejestrujSw());
 
 createRoot(korzen).render(
   <StrictMode>

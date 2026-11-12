@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 19 Poradniki i słownik         | 🔵 E19-01a ✅ · E19-01b ✅ · E19-02a ✅ · E19-01c ✅ · E19-01d ✅ · E19-01e ✅ · E19-02b ✅ · ⬜ reszta wg PLAN-V2                                                                                                                                  |
+| 19 Poradniki i słownik         | 🔵 E19-00a ✅ · E19-00b ✅ · E19-01a ✅ · E19-01b ✅ · E19-02a ✅ · E19-01c ✅ · E19-01d ✅ · E19-01e ✅ · E19-02b ✅ · ⬜ reszta wg PLAN-V2                                                                                                        |
 | 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
 | 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
@@ -2737,3 +2737,13 @@ układy” z migawką i jednym Cofnij, kreator, test akceptacyjny desktop + tele
   i hasło `ceeb` oparte na komunikacie GUNB z 2023 (aktualność); `przylacze` głównie energetyczne. Plusy/minusy
   wariantów materiałowych (E19-01g): **brak tez ze źródeł instytucjonalnych** — zostają puste.
 - vitest wiedza + budowa + architektura 296.
+
+## 2026-11-12 — E19-00a Zapas startu, E19-00b Wspólny hak okna modalnego
+
+- **E19-00a** `StanSieci` zostawia w starcie sam region `aria-live`, treść (`TrescStanuSieci.tsx` z `siec.ts`,
+  `sw.ts`) doczytywana zaraz po starcie; rejestracja SW przez dynamiczny `import('./sw')`; `pobierzPlik`
+  przeniesiony do `OknoRodo`. JS startowy 487 277 → 486 256 B (cel ≤ 486 277 — zapas 21 B).
+- **E19-00b** `src/ui/useOknoModalne.ts` (pułapka Tab, Esc, fokus startowy, zwrot fokusu, opcjonalnie tło) +
+  18 testów; zastosowany w `Potwierdzenie`, `GotoweUklady`, `Kreator`, podglądzie zdjęć — zachowanie bez
+  zmian. Prowadzący: plik w progach pokrycia per plik. Poza zakresem: okno fotorealizmu w `src/scena3d`.
+- weryfikuj 4242; pełne e2e 964 / 54 pominięte, bez ponowień.
