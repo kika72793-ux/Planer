@@ -1,0 +1,86 @@
+{
+  "slug": "przyklad",
+  "tytul": "Poradnik fikcyjny do testów",
+  "etap": "etap-testowy",
+  "kroki": ["krok-a"],
+  "wersja": "0.1.0",
+  "data": "2026-11-10",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "urzad-a",
+      "tytul": "Źródło urzad-a",
+      "wydawca": "Wydawca fikcyjny",
+      "rodzaj": "urzad",
+      "url": "https://przyklad.example/urzad-a",
+      "dostep": "2026-11-01"
+    },
+    {
+      "id": "branza-b",
+      "tytul": "Źródło branza-b",
+      "wydawca": "Wydawca fikcyjny",
+      "rodzaj": "branza",
+      "url": "https://przyklad.example/branza-b",
+      "dostep": "2026-11-01"
+    },
+    {
+      "id": "forum-c",
+      "tytul": "Źródło forum-c",
+      "wydawca": "Wydawca fikcyjny",
+      "rodzaj": "forum",
+      "url": "https://przyklad.example/forum-c",
+      "dostep": "2026-11-01"
+    }
+  ],
+  "cytaty": [
+    {
+      "tekst": "Krótki cytat testowy.",
+      "zrodlo": "urzad-a",
+      "miejsce": "rozdział 1"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "To jest opis własnymi słowami, bez liczb i kwot.",
+        "zrodla": []
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Po to, by uniknąć typowych kłopotów na budowie.",
+        "zrodla": ["urzad-a", "forum-c"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Najczęściej zaniedbuje się odbiór prac ukrytych.",
+        "zrodla": ["branza-b"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [
+        {
+          "tekst": "Jedna zaleta wynikająca ze źródła.",
+          "zrodla": ["branza-b"]
+        }
+      ],
+      "minusy": [
+        {
+          "tekst": "Jedna wada wynikająca ze źródła.",
+          "zrodla": ["urzad-a"]
+        }
+      ]
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Jak wygląda kontrola jakości?",
+        "zrodla": ["branza-b"]
+      }
+    ]
+  },
+  "doUzupelnienia": []
+}

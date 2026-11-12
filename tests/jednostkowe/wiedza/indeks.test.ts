@@ -1,7 +1,8 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import indeksSurowy from '@dane/poradniki/indeks.json';
 import proces from '@dane/budowa/proces.json';
-import { schematIndeksuPoradnikow } from '@/budowa/poradniki';
+import { schematIndeksuPoradnikow, STATUSY_WPISU, WZORZEC_FIRM } from '@/wiedza/poradnik';
 
 const indeks = schematIndeksuPoradnikow.parse(indeksSurowy);
 
@@ -27,10 +28,13 @@ describe('indeks poradników (E16-01e)', () => {
     expect(indeks.poradniki.filter((p) => !slugiProcesu.has(p.slug))).toEqual([]);
   });
 
-  it('slugi są unikalne, a status to planowany', () => {
+  it('slugi są unikalne, a status należy do dozwolonych', () => {
     const slugi = indeks.poradniki.map((p) => p.slug);
     expect(new Set(slugi).size).toBe(slugi.length);
-    expect(indeks.poradniki.every((p) => p.status === 'planowany')).toBe(true);
+    expect(indeks.poradniki.every((p) => STATUSY_WPISU.includes(p.status))).toBe(true);
+    // planowany ⇔ brak pliku treści
+    for (const p of indeks.poradniki)
+      expect(existsSync(`dane/poradniki/${p.slug}.json`), p.slug).toBe(p.status !== 'planowany');
   });
 
   it('etap wpisu istnieje w procesie i zawiera ten slug', () => {
@@ -43,11 +47,9 @@ describe('indeks poradników (E16-01e)', () => {
   });
 
   it('slugi w formacie a-z0-9 z łącznikami, tytuły bez nazw firm i sklepów', () => {
-    const FIRMY =
-      /\b(castorama|leroy merlin|obi|psb|bricomarch[eé]|mr[oó]wka|ikea|wienerberger|solbet|xella|ytong|silka|knauf|atlas|baumit|fakro|velux|rockwool|isover)\b/i;
     for (const p of indeks.poradniki) {
       expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-      expect(p.tytul, p.slug).not.toMatch(FIRMY);
+      expect(p.tytul, p.slug).not.toMatch(WZORZEC_FIRM);
     }
   });
 });
