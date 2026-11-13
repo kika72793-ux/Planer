@@ -111,7 +111,9 @@ async function zaznacz(page: Page, id: string) {
 /**
  * W jednym zadaniu przeglądarki: wpisanie wartości w pole panelu (`input` + Enter) albo wybór
  * pozycji listy (`select`, zdarzenie `change`), potem znacznik `requestAnimationFrame`; zwraca
- * pierwszą klatkę sceny o czasie ≥ znacznik (procedura „ta sama klatka” z ADR-021).
+ * pierwszą klatkę sceny o czasie ≥ znacznik (procedura „ta sama klatka” z ADR-021) i `opoznienie` (dokładnie 1 = pierwsza klatka po operacji) —
+ * o ile numerów klatek wyprzedza ostatnią klatkę sprzed operacji. Limit w klatkach, nie w ms: czas
+ * klatki na programowym GL zależy od obciążenia maszyny (166 ms przy 4 procesach), liczba klatek nie.
  */
 async function pierwszaKlatkaPoZmianie(page: Page, etykieta: string, wartosc: string) {
   return page.evaluate(
@@ -137,10 +139,11 @@ async function pierwszaKlatkaPoZmianie(page: Page, etykieta: string, wartosc: st
           new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
         );
       }
+      const numerPrzed = sc().klatki.at(-1)?.numer ?? 0;
       const znacznik = await new Promise<number>((r) => requestAnimationFrame(r));
       for (let i = 0; i < 60; i++) {
         const k = sc().klatki.find((x) => x.czas >= znacznik);
-        if (k) return { klatka: k, znacznik };
+        if (k) return { klatka: k, znacznik, opoznienie: k.numer - numerPrzed };
         await new Promise<number>((r) => requestAnimationFrame(r));
       }
       return null;
@@ -203,7 +206,7 @@ test('ta sama klatka: średnica korony, wysokość i rodzaj drzewa w panelu zmie
     ma(korona).klatka.obiekty['drzewo-1'],
     naScene({ min: [4500, 4500, bazowa.min[2]], max: [9500, 9500, 6000] }, srodek),
   );
-  expect(ma(korona).klatka.czas - ma(korona).znacznik).toBeLessThan(100);
+  expect(ma(korona).opoznienie, 'klatek od operacji do klatki ze zmianą').toBe(1);
   innePoZmianie(ma(korona).klatka);
 
   // Wysokość 8 m: pion [0, 8000], rzut bez zmian.
@@ -214,7 +217,7 @@ test('ta sama klatka: średnica korony, wysokość i rodzaj drzewa w panelu zmie
     srodek,
   );
   zgodne('drzewo-1', ma(wysokosc).klatka.obiekty['drzewo-1'], poWysokosci);
-  expect(ma(wysokosc).klatka.czas - ma(wysokosc).znacznik).toBeLessThan(100);
+  expect(ma(wysokosc).opoznienie, 'klatek od operacji do klatki ze zmianą').toBe(1);
   innePoZmianie(ma(wysokosc).klatka);
 
   // Rodzaj iglaste: stożek zamiast elipsoidy — obwiednia (korona w rzucie, pion do wysokości)
@@ -222,7 +225,7 @@ test('ta sama klatka: średnica korony, wysokość i rodzaj drzewa w panelu zmie
   const rodzaj = await pierwszaKlatkaPoZmianie(page, 'Rodzaj', 'conifer');
   expect(rodzaj, 'brak klatki po zmianie rodzaju').not.toBeNull();
   zgodne('drzewo-1', ma(rodzaj).klatka.obiekty['drzewo-1'], poWysokosci);
-  expect(ma(rodzaj).klatka.czas - ma(rodzaj).znacznik).toBeLessThan(100);
+  expect(ma(rodzaj).opoznienie, 'klatek od operacji do klatki ze zmianą').toBe(1);
   innePoZmianie(ma(rodzaj).klatka);
   await expect(panelObiektu(page).getByLabel('Rodzaj', { exact: true })).toHaveValue('conifer');
 });
@@ -239,7 +242,7 @@ test('ta sama klatka: wysokość krzewu w panelu', async ({ page }) => {
     ma(wynik).klatka.obiekty['krzew-1'],
     naScene({ min: bazowa.min, max: [bazowa.max[0], bazowa.max[1], 2000] }, srodek),
   );
-  expect(ma(wynik).klatka.czas - ma(wynik).znacznik).toBeLessThan(100);
+  expect(ma(wynik).opoznienie, 'klatek od operacji do klatki ze zmianą').toBe(1);
 });
 
 /** Paleta → [id nowego obiektu w demo, nazwa w palecie]. */

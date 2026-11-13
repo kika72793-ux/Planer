@@ -2985,3 +2985,12 @@ punkt pod obrysem (decyzja tymczasowa).
   asystenta zaczynało od początku); skrypty `asystent-licz.py` i `co-dalej-licz.py` zsynchronizowane; test.
 - weryfikuj 5216; pełne e2e 1137 / 65 pominiętych; **ponowienia:** `scena3d-zielen:181` (trzeci raz w tym pliku —
   do naprawy przyczyny) i `budowa-3d:56` (telefon).
+
+## 2026-11-13 — Naprawa niestabilnych testów 3D (przyczyna, nie ponowienia)
+
+- `scena3d-zielen` (:157, :181, :230 — trzy razy w ponowieniach): asercja `klatka.czas − znacznik < 100 ms` mierzyła czas
+  ścienny; na SwiftShader przy 4 procesach klatka trwa 100–167 ms. **Świadoma zmiana testu:** liczenie klatek zamiast
+  ms — nowa geometria dokładnie w pierwszej klatce po operacji (`opoznienie` = 1), geometria co do 1 mm bez zmian.
+- `budowa-3d:56` (telefon): test czytał hak przed klatką po zatwierdzeniu Reacta; teraz `expect.poll` na spójny stan
+  (części domu i ściany w ostatniej klatce); asercje wyniku bez zmian.
+- 20 powtórzeń × 2 projekty: 80 + 120 przebiegów, 0 ponowień. `src/scena3d` bez zmian.

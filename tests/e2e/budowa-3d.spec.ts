@@ -48,6 +48,7 @@ async function wejdz(page: Page) {
   await page.waitForFunction(() => (window as unknown as OknoZHakiem).__scena !== undefined);
 }
 
+const CZESCI = ['fundamenty', 'sciany', 'stropy', 'schody', 'dach', 'szyby', 'skrzydla'];
 const dzien = (page: Page, d: string | null) =>
   page.evaluate((x) => (window as unknown as OknoZHakiem).__scena?.ustawDzienBudowy(x), d);
 const budowa = (page: Page) =>
@@ -69,21 +70,35 @@ test('osiem dni wzorca: części siatki domu w haku zgodne z widokiem budowy', a
         return w.aktywna ? w.czesci : null;
       }, d.opis)
       .toEqual(d.czesci);
+    // Siatka domu w scenie zmienia się w efekcie po zatwierdzeniu — czekamy na zgodny zestaw części.
+    const oczekiwaneCzesci = CZESCI.filter((c) => d.czesci.includes(c));
+    await expect
+      .poll(async () => {
+        const dom = (await budowa(page)).domy['dom-1']?.czesci ?? [];
+        return CZESCI.filter((c) => dom.includes(c));
+      }, d.opis)
+      .toEqual(oczekiwaneCzesci);
     const b = await budowa(page);
     const dom = b.domy['dom-1']?.czesci ?? [];
     for (const c of dom) expect(d.czesci, `${d.opis}: ${c}`).toContain(c);
-    for (const c of ['fundamenty', 'sciany', 'stropy', 'schody', 'dach', 'szyby', 'skrzydla']) {
+    for (const c of CZESCI) {
       if (d.czesci.includes(c)) expect(dom, `${d.opis}: brak ${c}`).toContain(c);
       else expect(dom, `${d.opis}: nadmiarowa ${c}`).not.toContain(c);
     }
-    // Obiekty spoza budynków (ściany działowe) — dokładnie te z widoku.
-    const klatka = await page.evaluate(() => {
-      const h = (window as unknown as OknoZHakiem).__scena;
-      return Object.keys(h?.klatki.at(-1)?.obiekty ?? {});
-    });
-    expect(klatka.filter((id) => id.startsWith('sciana-')).sort(), d.opis).toEqual(
-      [...d.obiekty].sort(),
-    );
+    // Obiekty spoza budynków (ściany działowe) — dokładnie te z widoku. Hak `budowa` zmienia się przy
+    // zatwierdzeniu Reacta, a `klatki` dopiero w klatce narysowanej po nim — czekamy na tę klatkę.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const h = (window as unknown as OknoZHakiem).__scena;
+            return Object.keys(h?.klatki.at(-1)?.obiekty ?? {})
+              .filter((id) => id.startsWith('sciana-'))
+              .sort();
+          }),
+        d.opis,
+      )
+      .toEqual([...d.obiekty].sort());
   }
 
   // „Pełny dom” wraca po zdjęciu widoku.
