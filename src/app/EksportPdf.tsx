@@ -6,6 +6,7 @@ import {
   obwiedniaRzutu,
   opisRysunku,
   type Arkusz,
+  type GeoportalPdf,
   type Skala,
 } from '@/widok2d/eksportPdf';
 import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?url';
@@ -75,6 +76,23 @@ export function PanelEksportuPdf({
     (o) => o.type === 'house' && o.floors.some((f) => f.furniture.length > 0),
   );
   const [zMeblami, ustawZMeblami] = useState(true);
+  // Zdjęcie i warstwice z pamięci geoportalu (E11-06b): domyślnie wyłączone, nieaktywne bez danych.
+  // Moduł geoportalu doczytuje się osobno (wyłącznik też tam): bez geoportalu `undefined` = bez opcji.
+  const [zGeoportalem, ustawZGeoportalem] = useState(false);
+  const [dostepnoscGeo, ustawDostepnoscGeo] = useState<'sprawdzam' | 'tak' | string | undefined>();
+  const siteGeo = projekt.site;
+  useEffect(() => {
+    let aktywny = true;
+    void import('./PanelGeoportalu').then(async (m) => {
+      if (!m.geoportalWlaczony()) return;
+      if (aktywny) ustawDostepnoscGeo('sprawdzam');
+      const w = await m.danePdfZPamieci(siteGeo, false);
+      if (aktywny) ustawDostepnoscGeo(w.ok ? 'tak' : w.blad);
+    });
+    return () => {
+      aktywny = false;
+    };
+  }, [siteGeo]);
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => panelRef.current?.focus(), []);
   const opis = useMemo(
@@ -115,27 +133,50 @@ export function PanelEksportuPdf({
               meble,
             )
           : { strony: [], uwagi: [] };
+      // Zdjęcie i warstwice: tylko z pamięci (bez sieci); brak danych przerywa eksport komunikatem.
+      let geoportal: GeoportalPdf | null = null;
+      if (dostepnoscGeo === 'tak' && zGeoportalem) {
+        const m = await import('./PanelGeoportalu');
+        const dane = await m.danePdfZPamieci(projekt.site, true);
+        if (!dane.ok) {
+          ustawStan({ blad: true, tekst: dane.blad });
+          return;
+        }
+        geoportal = m.geoportalDlaPdf(dane.wartosc);
+      }
+      const opisPdf =
+        geoportal && uklad.ok
+          ? opisRysunku(
+              {
+                projekt,
+                zestaw: informacjaOZestawie(zestawAplikacji()),
+                dataWydruku: dzisiaj(),
+                geoportal,
+              },
+              uklad.wartosc,
+            )
+          : opis;
       const [{ zbudujPdf }, lacinska, rozszerzona, raport] = await Promise.all([
         import('@/widok2d/pdf'),
         pobierzBajty(lacUrl),
         pobierzBajty(ekstUrl),
         zRaportem ? stronyRaportuProjektu(projekt) : Promise.resolve([]),
       ]);
-      const bajty = await zbudujPdf(opis, { lacinska, rozszerzona }, [
+      const bajty = await zbudujPdf(opisPdf, { lacinska, rozszerzona }, [
         ...kondygnacje.strony,
         ...raport,
       ]);
       const url = URL.createObjectURL(new Blob([bajty as BlobPart], { type: 'application/pdf' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = opis.nazwaPliku;
+      a.download = opisPdf.nazwaPliku;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
       wyslijZdarzenie('eksport-pdf');
       ustawStan({
         blad: false,
         tekst:
-          `Zapisano ${opis.nazwaPliku}. Drukuj w 100%, bez dopasowania do strony. ${kondygnacje.uwagi.join(' ')}`.trim(),
+          `Zapisano ${opisPdf.nazwaPliku}. Drukuj w 100%, bez dopasowania do strony. ${kondygnacje.uwagi.join(' ')}`.trim(),
       });
     } catch {
       ustawStan({ blad: true, tekst: 'Nie udało się utworzyć PDF. Spróbuj ponownie.' });
@@ -214,6 +255,31 @@ export function PanelEksportuPdf({
             />
             Meble na rzutach
           </label>
+        )}
+        {dostepnoscGeo !== undefined && (
+          <div className="flex flex-col gap-1">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={zGeoportalem && dostepnoscGeo === 'tak'}
+                disabled={zajety || dostepnoscGeo !== 'tak'}
+                aria-describedby={`${id}-geo`}
+                onChange={(e) => ustawZGeoportalem(e.target.checked)}
+              />
+              Dołącz zdjęcie i warstwice
+            </label>
+            <p
+              id={`${id}-geo`}
+              className="max-w-xs text-xs text-tekst-slaby"
+              data-testid="pdf-geoportal-opis"
+            >
+              {dostepnoscGeo === 'sprawdzam'
+                ? 'Sprawdzam zapisane dane geoportalu…'
+                : dostepnoscGeo === 'tak'
+                  ? 'Z pamięci tej przeglądarki, bez pobierania; z atrybucją i zastrzeżeniami.'
+                  : dostepnoscGeo}
+            </p>
+          </div>
         )}
         <Przycisk
           wariant="podstawowy"
