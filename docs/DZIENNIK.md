@@ -2961,3 +2961,13 @@ punkt pod obrysem (decyzja tymczasowa).
   działki 1–500 m — kontrola wejścia, nie przepis), `propozycja.ts` (`przygotujPropozycje` → jedna operacja +
   `OpisZmian`); przejścia 6 scenariuszy × 8 projektów × 2 odpowiedzi = wzorzec Python.
 - weryfikuj 5137.
+
+## 2026-11-13 — E12-01c Treść scenariusza, E12-03a „Co dalej?” i format pomocy
+
+- **E12-01c** `dane/scenariusze/asystent.json`: kroki `dzialka` → `droga` → `plan` (MPZP / WZ / „nie wiem”) → `dom`
+  (kreator, 5 pytań) → `uklad` → `ustawienie` → `koniec`; najdłuższa ścieżka 10 pytań (ścieżka „od zera” na demo).
+  Test treści: bez cyfr i twierdzeń prawnych, zdania ≤ 110 znaków, pojęcia ∈ słownik, poradniki widoczne, plik ≤ 16 kB.
+  **Do recenzji etapu:** treść nie była czytana przez strażnika przepisów.
+- **E12-03a** `pomoc.ts` (19 paneli, schemat pomocy), `coDalej.ts` (wskazówki z priorytetem); wzorzec ze skryptu
+  `co-dalej-licz.py`. `coDalej` na 1000 obiektach: 0,071 ms pod pokryciem (najlepszy z 15), próg 10 ms. Slugi
+  paneli z planu — mapowanie regionów UI na slugi w E12-03c.
