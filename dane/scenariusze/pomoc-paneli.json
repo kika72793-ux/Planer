@@ -120,7 +120,11 @@
       "panel": "kondygnacje",
       "tytul": "Kondygnacje",
       "krotko": "Tu zarządzasz poziomami domu: parterem, piętrem, poddaszem. Wybierasz aktywny poziom, na którym pracujesz.",
-      "jak": ["Wybierz kondygnację z listy.", "Kliknij „Dodaj piętro”.", "Rzut pokaże wybrany poziom."],
+      "jak": [
+        "Wybierz kondygnację z listy.",
+        "Kliknij „Dodaj piętro”.",
+        "Rzut pokaże wybrany poziom."
+      ],
       "pojecia": ["poddasze-uzytkowe"]
     },
     {
@@ -183,7 +187,11 @@
       "panel": "eksport-pdf",
       "tytul": "Eksport PDF",
       "krotko": "Tu zapisujesz rzut w skali do pliku PDF. Możesz dołączyć raport zgodności, rzuty kondygnacji i meble.",
-      "jak": ["Wybierz, co dołączyć.", "Kliknij „Pobierz PDF”.", "Drukuj bez dopasowania do strony."]
+      "jak": [
+        "Wybierz, co dołączyć.",
+        "Kliknij „Pobierz PDF”.",
+        "Drukuj bez dopasowania do strony."
+      ]
     },
     {
       "panel": "historia-wersji",
