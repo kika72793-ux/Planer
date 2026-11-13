@@ -102,7 +102,7 @@ export function roznicaWysokosci(s: SiatkaWysokosci, site: DzialkaGis): Wynik<Ro
 }
 
 export interface SpadekTerenu {
-  /** Spadek średni i największy w setnych procenta (5 % = 500). */
+  /** Spadek średni (moduł średniego gradientu) i największy (komórka) w setnych procenta (5 % = 500). */
   readonly sredniSetne: number;
   readonly najwiekszySetne: number;
   /** Kierunek spadku (w dół stoku) średniego gradientu, setne stopnia od osi +y siatki; `null` dla terenu płaskiego. */
@@ -125,7 +125,7 @@ function kierunekSetne(gx: number, gy: number, north: number): [number, number] 
 
 /**
  * Spadek terenu w granicy działki: komórki siatki z kompletem czterech węzłów, których środek leży
- * w granicy. Gradient komórki = różnice central z jej węzłów; spadek średni = średnia modułów,
+ * w granicy. Gradient komórki = różnice central z jej węzłów; spadek średni = moduł średniego gradientu (szum NMT się uśrednia),
  * kierunek z sumy gradientów; największy = komórka o największym module.
  */
 export function spadek(s: SiatkaWysokosci, site: DzialkaTerenu): Wynik<SpadekTerenu> {
@@ -135,7 +135,6 @@ export function spadek(s: SiatkaWysokosci, site: DzialkaTerenu): Wynik<SpadekTer
   const k = s.krokMm;
   // środek komórki = węzeł + k/2: pracujemy na podwojonych współrzędnych (liczby całkowite)
   const poligon2 = g.wartosc.map(([x, y]) => [2 * x, 2 * y] as const);
-  let suma = 0;
   let sumaX = 0;
   let sumaY = 0;
   let ile = 0;
@@ -155,7 +154,6 @@ export function spadek(s: SiatkaWysokosci, site: DzialkaTerenu): Wynik<SpadekTer
       const sy =
         (h[i01] as number) + (h[i01 + 1] as number) - (h[i00] as number) - (h[i00 + 1] as number);
       const modul = Math.hypot(sx, sy);
-      suma += modul;
       sumaX += sx;
       sumaY += sy;
       ile++;
@@ -171,7 +169,7 @@ export function spadek(s: SiatkaWysokosci, site: DzialkaTerenu): Wynik<SpadekTer
   const sredni = kierunekSetne(sumaX, sumaY, north);
   const najw = kierunekSetne(maksX, maksY, north);
   return sukces({
-    sredniSetne: naSetne(suma / ile),
+    sredniSetne: naSetne(Math.hypot(sumaX, sumaY) / ile),
     najwiekszySetne: naSetne(maks),
     kierunekSiatkiSetne: sredni?.[0] ?? null,
     kierunekGeograficznySetne: sredni?.[1] ?? null,

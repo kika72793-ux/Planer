@@ -43,6 +43,8 @@ export interface MagazynGis {
   pobierz(klucz: string): Promise<WpisGis | undefined>;
   zapisz(wpis: WpisGis): Promise<Wynik<true, BladMagazynu>>;
   /** Tylko metadane wszystkich wpisów. */
+  /** Ustawia tylko `uzyto` (bez przepisywania danych); brak wpisu — nic nie robi. */
+  dotknij(klucz: string, uzyto: number): Promise<void>;
   spis(): Promise<readonly MetaWpisu[]>;
   usun(klucze: readonly string[]): Promise<void>;
   wyczysc(): Promise<void>;
@@ -136,9 +138,9 @@ export function utworzPamiec(magazyn: MagazynGis, opcje: OpcjePamieci = {}): Pam
     async odczytaj(klucz) {
       const wpis = await magazyn.pobierz(klucz);
       if (wpis === undefined) return undefined;
-      const odswiezony: WpisGis = { ...wpis, uzyto: teraz() };
-      await magazyn.zapisz(odswiezony); // błąd odświeżenia nie psuje odczytu
-      return { wpis: odswiezony, aktualny: czyAktualny(wpis, teraz()) };
+      const t = teraz();
+      await magazyn.dotknij(klucz, t); // tylko `uzyto` — bez przepisywania danych
+      return { wpis: { ...wpis, uzyto: t }, aktualny: czyAktualny(wpis, t) };
     },
 
     async zapisz(klucz, rodzaj, dane, rozmiar) {
@@ -186,6 +188,11 @@ export function utworzMagazynWPamieci(
       if (suma(wpis.klucz) + wpis.rozmiar > kwotaBajtow) return Promise.resolve(porazka('kwota'));
       wpisy.set(wpis.klucz, wpis);
       return Promise.resolve(sukces(true as const));
+    },
+    dotknij(klucz, uzyto) {
+      const w = wpisy.get(klucz);
+      if (w !== undefined) wpisy.set(klucz, { ...w, uzyto });
+      return Promise.resolve();
     },
     spis: () =>
       Promise.resolve(

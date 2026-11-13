@@ -107,7 +107,7 @@ const PlanOdpowiedz = z.object({
             numer: tekst.optional(),
             data: tekst.optional(),
             url: z
-              .url({ protocol: /^https?$/ })
+              .url({ protocol: /^https$/ })
               .max(500)
               .optional(),
           })

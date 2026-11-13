@@ -18,7 +18,7 @@ Reguły (ADR-045):
   (EPSG:2180 − origin2180) zaokrąglone raz; długość = suma odcinków między ZAOKRĄGLONYMI punktami;
 - różnica wysokości: wierzchołki granicy (dwuliniowo) + węzły w granicy (brzeg włącznie); braki pomijane;
 - spadek: komórki z 4 węzłami, środek w granicy (brzeg włącznie); gradient komórki z różnic centralnych;
-  średni = średnia modułów, kierunek ze średniego gradientu; w setnych procenta / setnych stopnia;
+  średni = MODUŁ ŚREDNIEGO gradientu (szum NMT się uśrednia; E11-09), kierunek z tego samego gradientu; w setnych procenta / setnych stopnia;
 - posadowienie: max z wierzchołków obrysu i węzłów w obrysie; brak danych w próbce → null.
 """
 import json, math, os
@@ -203,7 +203,7 @@ def spadek(s, poly, north):
     setne = lambda m: int((m / (2 * k) * 10000).quantize(D(1), rounding=ROUND_HALF_UP))
     a, b = kat(sx_t, sy_t, north)
     c, _ = kat(mx, my, north)
-    return {'sredniSetne': setne(suma / n), 'najwiekszySetne': setne(maks), 'kierunekSiatkiSetne': a,
+    return {'sredniSetne': setne(D(sx_t * sx_t + sy_t * sy_t).sqrt() / n), 'najwiekszySetne': setne(maks), 'kierunekSiatkiSetne': a,
             'kierunekGeograficznySetne': b, 'kierunekNajwiekszegoSetne': c, 'komorek': n}
 
 
@@ -287,6 +287,10 @@ def pierw_zaokr(x):
 prz = []
 prz.append(przypadek('plaszczyzna-5-wschod', z_funkcji(lambda i, j: 100000 + 50 * i), O, PROST, OBRYS, north=350))
 prz.append(przypadek('plaszczyzna-5-polnoc', z_funkcji(lambda i, j: 100000 + 50 * j), O, PROST, OBRYS, north=12000))
+# płaszczyzna 5 % + deterministyczny szum ±50 mm (spadek średni ≈ nachylenie płaszczyzny)
+szum = lambda i, j: (i * 7919 + j * 104729 + i * j * 31) % 101 - 50
+prz.append(przypadek('plaszczyzna-5-szum-50mm', z_funkcji(lambda i, j: 100000 + 30 * i + 40 * j + szum(i, j)), O, PROST, OBRYS, north=0))
+prz.append(przypadek('plaszczyzna-plaska-szum-50mm', z_funkcji(lambda i, j: 100000 + szum(i, j)), O, PROST, OBRYS, north=0))
 prz.append(przypadek('plaszczyzna-5-ukos', z_funkcji(lambda i, j: 100000 + 30 * i + 40 * j), O, PROST, OBRYS, north=0))
 prz.append(przypadek('stozek', z_funkcji(lambda i, j: 120000 - int((D(200) * D((i - 20) ** 2 + (j - 15) ** 2).sqrt()).quantize(D(1), rounding=ROUND_HALF_UP))), O, TRAPEZ, OBRYS, north=35000))
 prz.append(przypadek('siodlo', z_funkcji(lambda i, j: 100000 + 5 * ((i - 20) ** 2 - (j - 15) ** 2)), O, PROST, OBRYS))

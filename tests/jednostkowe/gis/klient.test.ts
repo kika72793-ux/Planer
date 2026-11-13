@@ -423,6 +423,7 @@ describe('klient: plan miejscowy', () => {
   it('niezgodne: zły adres uchwały, za długi tekst, brak pola; niepoprawny punkt', async () => {
     for (const x of [
       { ok: true, plany: [{ uchwala: { url: 'javascript:alert(1)' } }] },
+      { ok: true, plany: [{ uchwala: { url: 'http://example.org/u' } }] },
       { ok: true, plany: [{ symbol: 'x'.repeat(501) }] },
       { ok: true },
     ]) {

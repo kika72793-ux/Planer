@@ -77,6 +77,35 @@ describe('spadki: wzorzec z teren-licz.py (Fraction/Decimal, bez kodu aplikacji)
   });
 });
 
+describe('spadek średni: moduł średniego gradientu (szum NMT się uśrednia)', () => {
+  const dla = (n: string) => {
+    const p = przypadki.find((x) => x.nazwa === n) as (typeof przypadki)[number];
+    return ok(
+      spadek(siatkaZPrzypadku(p), {
+        boundary: p.boundary,
+        origin2180: p.origin2180,
+        north: p.north,
+      }),
+    );
+  };
+  it('płaszczyzna 5 % + szum ±50 mm: średni ≈ 5 % (±0,1 p.p.), największy pokazuje szum', () => {
+    const w = dla('plaszczyzna-5-szum-50mm');
+    expect(Math.abs(w.sredniSetne - 500)).toBeLessThanOrEqual(10);
+    expect(w.najwiekszySetne).toBeGreaterThan(w.sredniSetne);
+  });
+  it('teren płaski + szum ±50 mm: średni ≈ 0 (nie kilka %), największy bez zmian', () => {
+    const w = dla('plaszczyzna-plaska-szum-50mm');
+    expect(w.sredniSetne).toBeLessThanOrEqual(10);
+    expect(w.najwiekszySetne).toBeGreaterThan(100);
+  });
+  it('symetryczny stożek: gradienty się znoszą → średni ≈ 0, brak kierunku średniego', () => {
+    const w = dla('fikstura-stozek');
+    expect(w.sredniSetne).toBe(0);
+    expect(w.kierunekSiatkiSetne).toBeNull();
+    expect(w.najwiekszySetne).toBe(5000);
+  });
+});
+
 describe('wPoligonie', () => {
   const L: Poligon = [
     [0, 0],

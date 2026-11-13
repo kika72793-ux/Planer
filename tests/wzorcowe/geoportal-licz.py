@@ -334,7 +334,7 @@ def spadek():
     setne = lambda m: int((m / 2000 * 10000).quantize(D(1), rounding=ROUND_HALF_UP))
     a, b = kat(sx_t, sy_t)
     c, _ = kat(mxx, myy)
-    return {'sredniSetne': setne(suma / n), 'najwiekszySetne': setne(maks), 'kierunekSiatkiSetne': a,
+    return {'sredniSetne': setne(D(sx_t * sx_t + sy_t * sy_t).sqrt() / n), 'najwiekszySetne': setne(maks), 'kierunekSiatkiSetne': a,
             'kierunekGeograficznySetne': b, 'kierunekNajwiekszegoSetne': c, 'komorek': n}
 
 

@@ -140,6 +140,48 @@ describe('utworzPamiec', () => {
     expect([...magazyn.wpisy.keys()].sort()).toEqual(['b', 'd']);
   });
 
+  it('odczyt tylko dotyka `uzyto` — nie przepisuje wpisu z danymi', async () => {
+    const magazyn = utworzMagazynWPamieci();
+    const wywolania: string[] = [];
+    const sledzony = {
+      ...magazyn,
+      zapisz: (w: Parameters<typeof magazyn.zapisz>[0]) => {
+        wywolania.push(`zapisz:${w.klucz}`);
+        return magazyn.zapisz(w);
+      },
+      dotknij: (k: string, u: number) => {
+        wywolania.push(`dotknij:${k}:${u}`);
+        return magazyn.dotknij(k, u);
+      },
+    };
+    const pamiec = utworzPamiec(sledzony, { teraz: () => 777 });
+    await pamiec.zapisz('a', 'orto', { duze: 1 }, 10);
+    wywolania.length = 0;
+    const o = await pamiec.odczytaj('a');
+    expect(wywolania).toEqual(['dotknij:a:777']);
+    expect(o?.wpis.uzyto).toBe(777);
+    expect(magazyn.wpisy.get('a')?.uzyto).toBe(777);
+    wywolania.length = 0;
+    expect(await pamiec.odczytaj('brak')).toBeUndefined();
+    expect(wywolania).toEqual([]);
+  });
+
+  it('magazyn w pamięci: dotknij zmienia tylko uzyto; brak wpisu — nic', async () => {
+    const m = utworzMagazynWPamieci();
+    await m.zapisz({ klucz: 'k', rodzaj: 'plan', dane: 'd', rozmiar: 3, pobrano: 5, uzyto: 5 });
+    await m.dotknij('k', 99);
+    await m.dotknij('nie-ma', 1);
+    expect(m.wpisy.get('k')).toEqual({
+      klucz: 'k',
+      rodzaj: 'plan',
+      dane: 'd',
+      rozmiar: 3,
+      pobrano: 5,
+      uzyto: 99,
+    });
+    expect(m.wpisy.has('nie-ma')).toBe(false);
+  });
+
   it('wpis większy niż limit: niezapisany, bez trybu „bez zapisu”', async () => {
     const { pamiec, magazyn } = srodowisko(100);
     expect(await pamiec.zapisz('duzy', 'orto', 1, 101)).toBe(false);
