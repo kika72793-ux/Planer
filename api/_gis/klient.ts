@@ -20,6 +20,8 @@ export const CZAS_MAKS_MS = 8000;
 export const MAKS_KAFEL_B = 512 * 1024;
 export const MAKS_NMT_B = 1024 * 1024;
 export const MAKS_MAPA_B = 2 * 1024 * 1024;
+/** Wspólny termin całej siatki NMT (limit funkcji ~10 s). */
+export const TERMIN_SIATKI_MS = 9000;
 export const MAKS_PARTIA = 500;
 export const MAKS_ROWNOLEGLE = 3;
 export const UKLAD_WYSOKOSCI = 'PL-EVRF2007-NH';
@@ -163,6 +165,7 @@ async function pobierzTresc(
   akceptuj: (typ: string) => boolean,
   maks: number,
   czasMs: number,
+  termin?: AbortSignal,
 ): Promise<Wynik<Uint8Array, BladGis>> {
   let u: URL;
   try {
@@ -178,7 +181,7 @@ async function pobierzTresc(
   try {
     // Nagłówki klienta nie są przekazywane (cookie, authorization) — tylko stałe.
     const odp = await pobierz(url, {
-      signal: ac.signal,
+      signal: termin ? AbortSignal.any([ac.signal, termin]) : ac.signal,
       redirect: 'manual',
       headers: { Accept: '*/*' },
     });
@@ -220,7 +223,14 @@ export async function pobierzSiatke(
   z: Extract<ZapytanieGis, { usluga: 'nmt' }>,
   pobierz: PobierzFn,
   czasMs = CZAS_MAKS_MS,
+  terminMs = TERMIN_SIATKI_MS,
 ): Promise<Wynik<SiatkaNmt, BladGis>> {
+  const wspolny = new AbortController();
+  let przekroczony = false;
+  const stoperSiatki = setTimeout(() => {
+    przekroczony = true;
+    wspolny.abort();
+  }, terminMs);
   const wezly = wezlySiatki(z);
   const partie: PunktNmt[][] = [];
   for (let i = 0; i < wezly.length; i += MAKS_PARTIA) partie.push(wezly.slice(i, i + MAKS_PARTIA));
@@ -237,13 +247,24 @@ export async function pobierzSiatke(
         (t) => t.startsWith('text/'),
         MAKS_NMT_B,
         czasMs,
+        wspolny.signal,
       );
       const w = odp.ok ? parsujPartie(new TextDecoder('utf-8').decode(odp.wartosc), punkty) : odp;
       wyniki[i] = w;
       if (!w.ok) przerwane = true;
     }
   };
-  await Promise.all(Array.from({ length: Math.min(MAKS_ROWNOLEGLE, partie.length) }, robotnik));
+  try {
+    await Promise.all(Array.from({ length: Math.min(MAKS_ROWNOLEGLE, partie.length) }, robotnik));
+  } finally {
+    clearTimeout(stoperSiatki);
+  }
+  if (przekroczony) {
+    return porazka({
+      kod: 'usluga-niedostepna',
+      komunikat: 'Pobieranie terenu trwało za długo — spróbuj ponownie lub zmniejsz obszar.',
+    });
+  }
   const h: (number | null)[] = [];
   for (const w of wyniki) {
     if (w === undefined) continue;

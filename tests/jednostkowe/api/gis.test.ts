@@ -457,3 +457,29 @@ describe('obsługa: protokół, CORS, limity', () => {
     expect(r.status).toBe(200);
   });
 });
+
+describe('wspólny termin siatki NMT', () => {
+  it('wolne partie → 503 z własnym komunikatem i no-store, bez rzeczywistego czekania', async () => {
+    vi.useFakeTimers();
+    try {
+      let wywolania = 0;
+      const pobierz = (_u: string, init: { signal: AbortSignal }) =>
+        new Promise<Response>((_res, rej) => {
+          wywolania++;
+          init.signal.addEventListener('abort', () => rej(new Error('abort')));
+        });
+      const h = utworzObsluge({ pobierz, czasMs: 60_000 });
+      const wynik = h(zadanie('usluga=nmt&e0=500000&n0=400000&krok=1&kolumny=50&wiersze=50'));
+      await vi.advanceTimersByTimeAsync(9000);
+      const r = await wynik;
+      expect(r.status).toBe(503);
+      expect(r.headers.get('cache-control')).toBe('no-store');
+      const j = await r.json();
+      expect(j.blad.kod).toBe('usluga-niedostepna');
+      expect(j.blad.komunikat).toMatch(/za długo/);
+      expect(wywolania).toBe(3); // kolejne partie nie startują po terminie
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
