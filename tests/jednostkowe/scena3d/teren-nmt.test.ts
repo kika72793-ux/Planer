@@ -206,12 +206,13 @@ describe('zbudujTeren: podłoża', () => {
     expect(t.poziomObiektu(plot)).toBeNull();
   });
 
-  it('brak danych pod obrysem — bez podłoża, obiekt stoi na wypełnionym terenie', () => {
+  it('brak danych pod obrysem — podłoże z dostępnych próbek, oznaczone jako niepewne (E11-09)', () => {
     const s = siatka(plaszczyzna);
     for (let i = 0; i < s.brak.length; i++) s.brak[i] = i % 7 === 0 ? 1 : 0;
     const t = zbudujTeren(dane(s, [DOM]));
     if (!t) throw new Error('brak terenu');
-    expect(t.podloza).toHaveLength(0);
+    expect(t.podloza.map((p) => p.id)).toEqual([DOM.id]);
+    expect(t.niepewne).toEqual([DOM.id]);
     expect(typeof t.poziomObiektu(DOM)).toBe('number');
   });
 

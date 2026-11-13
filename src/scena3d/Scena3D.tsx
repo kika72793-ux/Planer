@@ -83,6 +83,7 @@ import { Powierzchnie } from './grafika/Powierzchnie';
 import { SwiatloNocne } from './grafika/SwiatloNocne';
 import { Trawa } from './grafika/Trawa';
 import { AtrybucjaGeoportalu } from './grafika/AtrybucjaGeoportalu';
+import { atrybucjaNmt, polaczAtrybucje } from './grafika/atrybucje';
 import type { OrtofotoSceny } from './grafika/ortofoto';
 import { useTeksturaOrto } from './grafika/useTeksturaOrto';
 import { Wiatr } from './grafika/Wiatr';
@@ -244,6 +245,7 @@ export default function Scena3D({
   fundamentBudowy,
   nmt,
   ortofoto,
+  atrybucjaNmt: atrybucjaNmtProp,
 }: {
   projekt: Projekt;
   /**
@@ -260,6 +262,11 @@ export default function Scena3D({
    * nie jest podany: `window.__ortofotoTestowe`.
    */
   ortofoto?: OrtofotoSceny | null;
+  /**
+   * Atrybucja NMT z datą pobrania (z aplikacji; E11-09): pokazywana, gdy scena ma teren z NMT — także bez zdjęcia.
+   * Brak — tekst z `dane/gis/zrodla.json` bez daty.
+   */
+  atrybucjaNmt?: string | null;
   /** Podkłady lokalne (rzut wnętrza, zdjęcie domu) — poza projektem. */
   podklady?: StanPodkladow;
   /** Zmiana (np. wczytanie pliku) dopasowuje kamerę do nowej działki i kończy spacer. */
@@ -323,6 +330,11 @@ export default function Scena3D({
   const maksBokOrto = poziomJakosci(poziom).teksturaOrto;
   const orto = maksBokOrto > 0 ? ortofotoWejscie : null;
   const teksturaOrto = useTeksturaOrto(orto, maksBokOrto);
+  // Atrybucje (ADR-045): NMT zawsze przy terenie z NMT, zdjęcie przy wczytanej teksturze.
+  const tekstAtrybucji = polaczAtrybucje(
+    teren ? (atrybucjaNmtProp ?? atrybucjaNmt()) : null,
+    orto && teksturaOrto ? orto.atrybucja : null,
+  );
   const droga = projekt.site.road?.edge;
   const daneTerenu = useMemo<DaneTerenuSceny | null>(
     () =>
@@ -657,7 +669,11 @@ export default function Scena3D({
       await poMalowaniu();
       const { eksportujGlb, pobierzPlikGlb } = await import('./grafika/eksportGltf');
       // Teren z NMT i zdjęcie trafiają do pliku, gdy włączone poziomem jakości (E11-03c); atrybucja → asset.copyright.
-      const dane = await eksportujGlb(projekt, { nmt: teren ? siatkaNmt : null, ortofoto: orto });
+      const dane = await eksportujGlb(projekt, {
+        nmt: teren ? siatkaNmt : null,
+        ortofoto: orto,
+        atrybucjaNmt: atrybucjaNmtProp ?? atrybucjaNmt(),
+      });
       const nazwa = nazwaPlikuEksportu(new Date());
       pobierzPlikGlb(dane, nazwa);
       ustawInformacje(
@@ -982,7 +998,7 @@ export default function Scena3D({
         {FOTOREALIZM_WLACZONA && fotoOtwarte && tryb === 'orbita' && (
           <PanelFotorealizmu uchwyt={uchwytZdjecia} naStan={naStanFoto} naKoniec={naKoniecFoto} />
         )}
-        {orto && teksturaOrto && <AtrybucjaGeoportalu tekst={orto.atrybucja} />}
+        {tekstAtrybucji && <AtrybucjaGeoportalu tekst={tekstAtrybucji} />}
         {tryb === 'orbita' && (
           <PanelSlonca
             czas={czas}

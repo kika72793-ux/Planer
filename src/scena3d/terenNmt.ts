@@ -74,6 +74,12 @@ export interface TerenNmt {
   readonly wypelnione: Float64Array;
   /** Położenie siatki NMT względem układu działki. */
   readonly origin: readonly [number, number];
+  /**
+   * Id budynków i nawierzchni, których posadowienie jest niepewne: pod obrysem brakuje danych NMT, więc rzędna
+   * to maksimum z dostępnych próbek (teren wypełniony sąsiadami), nie wynik `posadowienie()`. UI może pokazać
+   * „posadowienie niepewne — brak danych NMT pod domem”. Obiekty bez żadnej próbki nie mają podłoża.
+   */
+  readonly niepewne: readonly string[];
 }
 
 /** Wypełnia braki danych średnią sąsiadów warstwa po warstwie; `null`, gdy wszystkie węzły są puste. */
@@ -164,9 +170,40 @@ function wyrownaj(podloza: readonly PodlozeTerenu[], p: Punkt, h0: number): numb
 }
 
 /**
+ * Posadowienie przy brakach danych pod obrysem: najwyższy teren z wypełnionej siatki — w wierzchołkach obrysu
+ * (dwuliniowo) i w węzłach leżących wewnątrz. Dom nie „tonie”: stoi nie niżej niż wypełniony teren w żadnym
+ * narożniku. `null` — brak jakichkolwiek próbek (obrys poza siatką liczony po brzegu siatki, więc praktycznie nie
+ * zachodzi).
+ */
+function posadowienieZBrakami(
+  s: SiatkaWysokosci,
+  h: Float64Array,
+  origin: readonly [number, number],
+  obrys: readonly Punkt[],
+): number | null {
+  if (obrys.length < 3) return null;
+  let maks = -Infinity;
+  for (const [x, y] of obrys) maks = Math.max(maks, probka(s, h, x + origin[0], y + origin[1]));
+  const { min, max } = obwiednia(obrys);
+  const k = s.krokMm;
+  const i0 = Math.max(0, Math.ceil((min[0] + origin[0] - s.e0Mm) / k));
+  const i1 = Math.min(s.kolumny - 1, Math.floor((max[0] + origin[0] - s.e0Mm) / k));
+  const j0 = Math.max(0, Math.ceil((min[1] + origin[1] - s.n0Mm) / k));
+  const j1 = Math.min(s.wiersze - 1, Math.floor((max[1] + origin[1] - s.n0Mm) / k));
+  for (let j = j0; j <= j1; j++) {
+    for (let i = i0; i <= i1; i++) {
+      const p: Punkt = [s.e0Mm + i * k - origin[0], s.n0Mm + j * k - origin[1]];
+      if (polozeniePunktu(p, obrys) !== 'na-zewnatrz')
+        maks = Math.max(maks, h[j * s.kolumny + i] as number);
+    }
+  }
+  return Number.isFinite(maks) ? zaokraglijMm(maks) : null;
+}
+
+/**
  * Model terenu z siatki NMT i obiektów. `null` — nie ma z czego zbudować (działka bez `origin2180` albo
  * siatka bez żadnych danych): scena zostaje płaska. Posadowienie to najwyższy teren pod obrysem
- * (`gis/spadki`); gdy w obrysie brakuje danych, obiekt nie dostaje podłoża i stoi na terenie w środku.
+ * (`gis/spadki`); gdy w obrysie brakuje danych, liczone z dostępnych próbek i zapisane w `niepewne`.
  * Podłoża: najpierw nawierzchnie i zadaszenia nie, potem budynki — budynek wygrywa z nawierzchnią.
  */
 export function zbudujTeren(dane: DaneTerenu): TerenNmt | null {
@@ -182,13 +219,21 @@ export function zbudujTeren(dane: DaneTerenu): TerenNmt | null {
 
   const podloza: PodlozeTerenu[] = [];
   const poziomy = new Map<string, number>();
+  const niepewne: string[] = [];
   for (const typy of [NAWIERZCHNIE, BUDYNKI]) {
     for (const ob of dane.obiekty) {
       if (!typy.has(ob.type) || !maPolozenie(ob)) continue;
       const obrys = rzutObiektu(ob);
       const p = posadowienie(siatka, dane.site, obrys);
-      if (!p.ok) continue;
-      const poziomMm = p.wartosc - bazaMm;
+      let poziomAbs: number;
+      if (p.ok) poziomAbs = p.wartosc;
+      else {
+        const z = posadowienieZBrakami(siatka, wypelnione, o, obrys);
+        if (z === null) continue;
+        poziomAbs = z;
+        niepewne.push(ob.id);
+      }
+      const poziomMm = poziomAbs - bazaMm;
       const { min, max } = obwiednia(obrys);
       poziomy.set(ob.id, poziomMm);
       podloza.push({
@@ -212,6 +257,7 @@ export function zbudujTeren(dane: DaneTerenu): TerenNmt | null {
     klucz: JSON.stringify([bazaMm, podloza.map((p) => [p.id, p.poziomMm, p.obrys])]),
     wypelnione,
     origin: o,
+    niepewne,
   };
 }
 

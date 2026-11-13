@@ -19,6 +19,7 @@ import {
   wagaOrto,
   type OrtofotoSceny,
 } from '@/scena3d/grafika/ortofoto';
+import { atrybucjaNmt } from '@/scena3d/grafika/atrybucje';
 import { stanTeksturyOrto, utworzTeksturaOrto } from '@/scena3d/grafika/teksturaOrto';
 import { POZIOMY_JAKOSCI } from '@/scena3d/jakosc';
 import { siatkaTerenu, siatkaZBloku, zbudujTeren } from '@/scena3d/terenNmt';
@@ -222,14 +223,42 @@ describe('eksport glTF: teren i zdjęcie', () => {
     z.zwolnij();
   });
 
-  it('asset.copyright z tekstu z danych, tylko gdy zdjęcie jest w pliku', () => {
-    expect(copyrightEksportu(orto())).toBe('GUGiK 2026-11-12');
+  it('asset.copyright: teren bez zdjęcia, zdjęcie bez terenu, oba, nic (E11-09)', () => {
+    const nmt = atrybucjaNmt('2026-11-12');
+    expect(nmt).toBe(
+      'NMT: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), pobrano 2026-11-12',
+    );
+    expect(copyrightEksportu(null, nmt)).toBe(nmt);
+    expect(copyrightEksportu(orto(), null)).toBe('GUGiK 2026-11-12');
+    expect(copyrightEksportu(orto(), nmt)).toBe(`GUGiK 2026-11-12 · ${nmt}`);
+    expect(copyrightEksportu(null, null)).toBeNull();
     expect(copyrightEksportu({ ...orto(), atrybucja: '  ' })).toBeNull();
-    expect(copyrightEksportu(null)).toBeNull();
+    expect(atrybucjaNmt()).toBe('NMT: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl)');
+  });
+
+  it('opcje parsowania: copyright przy terenie z NMT także bez zdjęcia; bez obu — brak pola', () => {
     expect(opcjeParseEksportu(true, orto())).toEqual({
       binary: true,
       copyright: 'GUGiK 2026-11-12',
     });
     expect(opcjeParseEksportu(false, orto())).toEqual({ binary: true });
+    expect(opcjeParseEksportu(false, null, true, 'NMT-tekst')).toEqual({
+      binary: true,
+      copyright: 'NMT-tekst',
+    });
+    expect(opcjeParseEksportu(true, orto(), true, 'NMT-tekst')).toEqual({
+      binary: true,
+      copyright: 'GUGiK 2026-11-12 · NMT-tekst',
+    });
+    expect(opcjeParseEksportu(false, null, false, 'NMT-tekst')).toEqual({ binary: true });
+  });
+
+  it('scena eksportu: terenZNmt tylko z siatką NMT', () => {
+    const a = zbudujSceneEksportu(baza());
+    expect(a.terenZNmt).toBe(false);
+    a.zwolnij();
+    const b = zbudujSceneEksportu(baza(), null, { nmt: siatkaZBloku(blok((x) => 100_000 + x)) });
+    expect(b.terenZNmt).toBe(true);
+    b.zwolnij();
   });
 });

@@ -17,6 +17,7 @@ import type { SiatkaWysokosci } from '@/gis/nmt';
 import type { Projekt } from '@/projekt/schemat';
 import { siatkaTerenu, zbudujTeren, type TerenNmt } from '@/scena3d/terenNmt';
 import { mmNaScene } from '@/scena3d/uklad';
+import { atrybucjaNmt, polaczAtrybucje } from './atrybucje';
 import { uvZPozycjiSceny, type OrtofotoSceny } from './ortofoto';
 import { rozmiarTekstury } from './ortofoto';
 import { extrasObiektu, nazwaCzesciWezla } from '@/scena3d/eksportGltf';
@@ -148,6 +149,8 @@ export interface OpcjeEksportuTerenu {
   ortofoto?: OrtofotoSceny | null;
   /** Gotowa tekstura zdjęcia (płótno/obraz) — eksport w przeglądarce wczytuje ją z `ortofoto.adres`. */
   obrazOrtofoto?: { width: number; height: number } | null;
+  /** Tekst atrybucji NMT z datą (z aplikacji); brak — tekst z danych bez daty. */
+  atrybucjaNmt?: string | null;
 }
 
 /**
@@ -194,23 +197,35 @@ function meshyTerenuNmt(
   return wynik;
 }
 
-/** Tekst praw do `asset.copyright` glTF: atrybucja zdjęcia z danych (puste — brak pola). */
-export function copyrightEksportu(ortofoto: OrtofotoSceny | null | undefined): string | null {
-  const t = ortofoto?.atrybucja.trim();
-  return t ? t : null;
+/**
+ * Tekst praw do `asset.copyright` glTF (ADR-045): atrybucja zdjęcia (gdy jest w pliku) i atrybucja NMT (gdy plik ma
+ * teren z NMT — także bez zdjęcia), połączone; `null` — nic do zapisania.
+ */
+export function copyrightEksportu(
+  ortofoto: OrtofotoSceny | null | undefined,
+  nmt: string | null | undefined = null,
+): string | null {
+  return polaczAtrybucje(ortofoto?.atrybucja, nmt);
 }
 
-/** Opcje `GLTFExporter.parseAsync`: binarnie, a gdy plik niesie zdjęcie — `asset.copyright` z atrybucji (ADR-045). */
+/** Opcje `GLTFExporter.parseAsync`: binarnie, a gdy plik niesie zdjęcie i/lub teren z NMT — `asset.copyright`. */
 export function opcjeParseEksportu(
   zdjecieWPliku: boolean,
   ortofoto: OrtofotoSceny | null | undefined,
+  terenWPliku = false,
+  atrybucjaNmtTekst: string | null | undefined = atrybucjaNmt(),
 ): { binary: true; copyright?: string } {
-  const prawa = zdjecieWPliku ? copyrightEksportu(ortofoto) : null;
+  const prawa = copyrightEksportu(
+    zdjecieWPliku ? ortofoto : null,
+    terenWPliku ? atrybucjaNmtTekst : null,
+  );
   return prawa ? { binary: true, copyright: prawa } : { binary: true };
 }
 
 export interface SceneEksportu {
   korzen: Group;
+  /** Scena ma teren z NMT (siatka zamiast płaskiej działki) — wymaga atrybucji NMT w `asset.copyright`. */
+  terenZNmt: boolean;
   /** Zwalnia geometrie i materiały po eksporcie. */
   zwolnij: () => void;
 }
@@ -304,6 +319,7 @@ export function zbudujSceneEksportu(
 
   return {
     korzen,
+    terenZNmt: terenNmt !== null,
     zwolnij: () => {
       for (const g of geometrie) g.dispose();
       for (const m of materialy) m.dispose();
@@ -338,7 +354,7 @@ export async function eksportujGlb(
       obraz = z.tekstura.image as { width: number; height: number };
     }
   }
-  const { korzen, zwolnij } = zbudujSceneEksportu(projekt, katalog, {
+  const { korzen, zwolnij, terenZNmt } = zbudujSceneEksportu(projekt, katalog, {
     ...opcjeTerenu,
     obrazOrtofoto: obraz,
   });
@@ -346,7 +362,12 @@ export async function eksportujGlb(
     const eksporter = new GLTFExporter();
     const wynik = await eksporter.parseAsync(
       korzen,
-      opcjeParseEksportu(obraz !== null, opcjeTerenu.ortofoto),
+      opcjeParseEksportu(
+        obraz !== null,
+        opcjeTerenu.ortofoto,
+        terenZNmt,
+        opcjeTerenu.atrybucjaNmt ?? atrybucjaNmt(),
+      ),
     );
     if (!(wynik instanceof ArrayBuffer)) throw new Error('Eksporter nie zwrócił pliku binarnego');
     return wynik;
