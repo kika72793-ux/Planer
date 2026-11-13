@@ -82,8 +82,6 @@ import {
   type Przyciagniecie,
 } from './przeciaganie';
 import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
-import { NakladkaZgodnosci } from './NakladkaZgodnosci';
-import { rysunkiWynikow } from './zgodnosc';
 import type { OcenaProjektu } from '@/reguly/ocena';
 
 import { macierzObrazu, type Podklad } from '@/ui/podklad';
@@ -230,6 +228,7 @@ const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
 const WarstwaMebli = lazy(() => import('./WarstwaMebli'));
 const WarstwaGotowca = lazy(() => import('./WarstwaGotowca'));
 const Nakladki = lazy(() => import('./NakladkiRzutu'));
+const ZgodnoscRzutu = lazy(() => import('./ZgodnoscRzutu'));
 
 const BRAK_MEBLI: readonly MebelWidoku[] = [];
 const BRAK_SCHODOW: readonly SchodyWidoku[] = [];
@@ -1307,10 +1306,6 @@ export function Rzut({
     if (!trwaPodglad) return [ocenaZgodnosci, 0];
     return zmierz(oceniaj, obiektyWidoku);
   }, [ocenaZgodnosci, oceniaj, trwaPodglad, obiektyWidoku]);
-  const rysunkiZgodnosci = useMemo(
-    () => (ocenaWidoku ? rysunkiWynikow(ocenaWidoku.wyniki, obiektyWidoku) : []),
-    [ocenaWidoku, obiektyWidoku],
-  );
   useEffect(() => {
     naPodglad?.(trwaPodglad ? ocenaWidoku : null);
   }, [naPodglad, trwaPodglad, ocenaWidoku]);
@@ -1846,14 +1841,17 @@ export function Rzut({
             </line>
           )}
           {zgodnosc && (
-            <NakladkaZgodnosci
-              granica={granica}
-              szerokosci={zgodnosc.szerokosci}
-              rysunki={rysunkiZgodnosci}
-              kamera={kamera}
-              rozmiar={rozmiar}
-              pasyDane={{ 'data-czas-oceny-ms': czasOceny.toFixed(2) }}
-            />
+            <Suspense>
+              <ZgodnoscRzutu
+                granica={granica}
+                szerokosci={zgodnosc.szerokosci}
+                wyniki={ocenaWidoku?.wyniki ?? []}
+                obiekty={obiektyWidoku}
+                kamera={kamera}
+                rozmiar={rozmiar}
+                pasyDane={{ 'data-czas-oceny-ms': czasOceny.toFixed(2) }}
+              />
+            </Suspense>
           )}
           <Obiekty
             obiekty={obiektyWidoku}
