@@ -3468,3 +3468,244 @@ EGiB, NMT) — zastrzeżenia w UI i PDF.
   czytają/zmieniają tylko `meta`; zapis obu w jednej transakcji.
 - **Atrybucja:** NMT zawsze przy terenie z NMT, zdjęcie przy wczytanej teksturze; w glTF oba w `asset.copyright`.
 - **Posadowienie przy brakach danych:** maksimum z dostępnych próbek pod obrysem, oznaczone jako niepewne w UI.
+
+## ADR-046 Asystent prowadzący: scenariusz jako dane, jedno Cofnij na krok, pomoc i „co dalej?”, AI dopiero po etapie 10 (etap 12)
+
+**Data:** 2026-11-13 · **Status:** przyjęta (plan; implementacja E12-00a…E12-04; E12-02 poza bramką).
+Uzupełnia ADR-003, ADR-005, ADR-006 (nowy powód migawki — poza plikiem), ADR-028, ADR-030, ADR-033,
+ADR-043, ADR-044, ADR-045.
+
+**Kontekst.** Laik po pierwszym uruchomieniu widzi przykładowy projekt i kilkanaście paneli. Etap 12
+ma go przeprowadzić „od zera do domu na działce” w ≤ 10 pytaniach i dać pomoc w każdym panelu.
+Większość potrzebnych ścieżek już istnieje (wyszukiwanie działki z ULDK, kreator domu i gotowce,
+propozycje ustawienia z podglądem, wstawienie z migawką, słownik i poradniki). Ograniczenia: ULDK
+i geoportal nie działają dziś w produkcji (Netlify bez `api/`), etap 10 (konta) czeka na decyzje
+właściciela, budżet startu ma 44 B zapasu, a asystent AI wymaga klucza, limitów kosztu na użytkownika
+i usunięcia danych osobowych z projektu przed wysłaniem.
+
+### Gdzie leżą dane
+
+| Co                                                                   | Gdzie                                                        | Kto zmienia                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------- |
+| Kroki asystenta, teksty, odpowiedzi, przejścia, warunki pominięcia   | `dane/scenariusze/asystent.json`                             | `projektant-ux`                 |
+| Pytania o dom i ich przełożenie na kryteria (bez kopii w asystencie) | `dane/scenariusze/kreator-domu.json` (ADR-043)               | `projektant-ux`                 |
+| Pomoc paneli                                                         | `dane/scenariusze/pomoc-paneli.json`                         | `projektant-ux`                 |
+| Wskazówki „co dalej?”                                                | `dane/scenariusze/co-dalej.json`                             | `projektant-ux`                 |
+| Schematy, graf, silnik, akcje, warunki, propozycje, „co dalej?”      | `src/asystent/` (nowa warstwa czysta)                        | `projektant-ux`                 |
+| Panel asystenta, przyciski pomocy, wyłączniki                        | `src/app/`                                                   | `inzynier-interfejsu`           |
+| Pojęcia, poradniki, przepisy                                         | `dane/poradniki/` (ADR-044), `reguly/` (ADR-029) — odwołania | `redaktor-poradnikow`, strażnik |
+| Stan rozmowy (krok, odpowiedzi, wybrany układ, podgląd)              | stan widoku — nie projekt, nie `localStorage`                | —                               |
+| Zmiany projektu                                                      | istniejące operacje (ADR-005)                                | operacje                        |
+
+### Scenariusz jako dane z zamkniętymi wyliczeniami
+
+- `Scenariusz = { id, wersja (semver), zweryfikowane: false, start, kroki: Krok[] }` — **tablica**
+  kroków; dostęp przez `Map` zbudowaną przy wczytaniu; pola-rekordy (gdyby się pojawiły) tylko przez
+  `wartoscRekordu`.
+- `Krok = { id, rodzaj, tresc ≤ 200, pomoc? ≤ 400, pojecia? (≤ 5 id słownika), odwolania? (klucze
+reguly/), poradnik? (slug), pomin?: Warunek[], opcje? (2–6), nastepny? }`;
+  `Opcja = { id, etykieta ≤ 80, opis? ≤ 200, akcja?: Akcja, nastepny? }`.
+- `rodzaj` ∈ `wybor` | `dzialka` | `droga` | `kreator-domu` | `uklad` | `ustawienie` | `koniec`. Rodzaje
+  inne niż `wybor` mają w kodzie własny widok i własne źródło odpowiedzi (wyszukiwanie działki, boki
+  działki, pytania kreatora, `dobierzUklady`, `propozycjeUstawienia`).
+- `Akcja` ∈ `dzialka-z-ewidencji` | `dzialka-z-wymiarow` | `droga` | `plan-mpzp` | `plan-wz` |
+  `bez-zmian`; `Warunek` ∈ `jest-przykladem` | `ma-dzialke-z-ewidencji` | `ma-wlasna-granice` | `ma-droge` |
+  `ma-plan-miejscowy` | `ma-dom` | `ma-pokoje` | `ma-plan-budowy` | `ma-kosztorys` |
+  `ma-ostrzezenia-regul`. **Dane nie zawierają operacji** — operację buduje kod (`akcje.ts`)
+  z deklaratywnej akcji i parametrów z widoku. Nowy rodzaj kroku, akcji albo warunku = zmiana kodu
+  z testami, nie samych danych. Powód: plik danych nie może zmienić projektu w sposób, którego nie
+  sprawdzają testy, a predykaty da się policzyć niezależnym skryptem.
+- `sprawdzScenariusz` (reguły grafu niewyrażalne w Zod): id unikalne, przejścia do istniejących
+  kroków, brak cykli, każdy krok osiągalny ze `start`, z każdego osiągalny `koniec`, **najdłuższa
+  ścieżka ≤ 10 ekranów z pytaniem** (`kreator-domu` liczy się jako liczba pytań kreatora — zmiana
+  `kreator-domu.json` może więc zaczerwienić test asystenta; tak ma być).
+- Kroki, których warunki `pomin` są spełnione w projekcie, są pomijane przy przejściu dalej.
+  `krokStartowy(projekt)` = pierwszy niepominięty krok ścieżki domyślnej — wznowienie po zamknięciu
+  bez zapisywania rozmowy.
+
+### Jeden krok = jedna operacja = jedno Cofnij
+
+- Krok zmieniający projekt wysyła **dokładnie jedną operację** (kilka zmian — `batch`, ADR-019).
+  Pytania o preferencje (kreator, wybór układu, podgląd miejsca) nie dodają nic do historii.
+- Ścieżka „od zera”: działka (`setParcel` albo `setBoundary`; przy przykładzie w `batch`
+  z `removeObject` wszystkich obiektów przykładu), droga (`setRoad`), plan (`setLocalPlan` z samym
+  rodzajem), dom (`wstawGotowiec` — `batch` z ADR-043). Razem 4 operacje; 4 × Cofnij przywraca
+  przykład.
+- **Migawki:** przed pierwszą zmianą w sesji asystenta `utworzMigawke('przed-asystentem')` (nowa
+  wartość `PowodMigawki` z etykietą w Historii wersji — poza plikiem projektu, bez zmiany schematu);
+  ścieżki ponownie użyte zachowują własne migawki (`przed-importem`, `przed-gotowcem`). Błąd migawki —
+  pytanie jak w `importDzialki.ts`.
+- **„Wstecz” nie cofa** — zmienia tylko pytanie. Ponowna odpowiedź na krok, który już zmienił projekt,
+  wysyła nową operację zastępującą (nowa granica, inna droga, „Zastąp dom”) — też jedno Cofnij.
+  Automatyczne cofanie za użytkownika odrzucone: po edycji poza asystentem cofnęłoby nie tę zmianę.
+- **Przykład** (`jest-przykladem`: `site.source = 'demo'` i wszystkie id obiektów z `projektDemo()`)
+  usuwany razem z ustawieniem działki; tekst kroku mówi to wprost. Projekt użytkownika (nie przykład)
+  **nigdy** nie traci obiektów przez asystenta — dom zastępuje istniejąca ścieżka „Zastąp dom”
+  z potwierdzeniem.
+- Krok planu ustawia tylko rodzaj (`MPZP` / `WZ`, `reference: ''`, bez wskaźników) i odsyła do
+  panelu „Plan miejscowy / WZ” („wpisz z wypisu”; z geoportalem — „Odczytaj z mapy planów”).
+  Istniejący plan → krok pominięty, wskaźniki nietknięte.
+
+### Propozycje operacji — wspólny kontrakt (dziś scenariusz, potem AI)
+
+`przygotujPropozycje(projekt, wejscie: unknown, { maks = 200 })` w `src/asystent/propozycja.ts`:
+parsowanie `OperacjaSchemat` (Zod), limit podoperacji, kilka → jeden `batch`, próba `zastosuj` na
+kopii (projekt wejściowy nienaruszony), wynik `Wynik<{ operacja, zmiany: OpisZmian }>` — opis dodanych,
+usuniętych i zmienionych obiektów oraz zmian działki, drogi i planu do pokazania „Co się zmieni”.
+Każda operacja asystenta przechodzi tę drogę; w E12-02 ta sama funkcja przyjmie listę od modelu.
+Test właściwości: dla dowolnego JSON nigdy wyjątek.
+
+### Ponowne użycie zamiast kopii
+
+Wyszukiwanie działki (`ZnajdzDzialke`, `importujDzialke`), pytania i stan kreatora (`kreator-domu.json`,
+`kreatorUi.ts`, wspólny komponent pytania wydzielony z `Kreator.tsx`), `dobierzUklady`, `KartaUkladu`
+(pełny opis i „wymaga sprawdzenia przepisów” — ADR-043), `propozycjeUstawienia`, podgląd przez
+istniejącą `WarstwaGotowca` i stan podglądu w `App` (**bez nowego `lazy` w `Rzut.tsx`** — jedyne
+zostaje `NakladkiRzutu`), `wstawGotowiec`, `Pojecie` i okno poradników (ADR-044). E2e kreatora
+i gotowych układów zostają zielone bez zmian.
+
+### Interfejs
+
+- **Panel niemodalny** (`section aria-label="Asystent"`) na górze kolumny paneli, leniwy. Okno modalne
+  odrzucone: zasłania rzut, a przy wyborze miejsca domu użytkownik musi widzieć podgląd. Telefon:
+  przycisk „Pokaż na rzucie”.
+- Fokus na nagłówku pytania (`h2`, `tabIndex=-1`) po każdym przejściu; „Pytanie N — zostało najwyżej K”
+  w regionie `aria-live`; potwierdzenia (wstawienie mimo kolizji, zastąpienie domu, brak migawki)
+  przez `useOknoModalne` / `Potwierdzenie`; cele ≥ 44 px; kontrast AA w obu motywach.
+- **Wejście:** przycisk „Asystent — krok po kroku” w istniejącej karcie z „Gotowe układy” (region
+  „Na start”; żaden test nie szuka starej nazwy regionu); **bez przycisku w nagłówku** (regresja
+  etapu 19: zawijanie na 1280 px) i bez samoczynnego otwierania (stabilność e2e, nienarzucanie się).
+  Dodatkowe wejścia: „Co dalej?” w pomocy paneli, cel `asystent` we wskazówkach.
+- Błędy usług: ULDK 503 / 404 / offline → komunikat i przejście do „podaję wymiary działki”;
+  geoportal wyłączony — przycisk „Pobierz zdjęcie i teren” po imporcie (E11) po prostu niewidoczny.
+- Zmiana projektu poza asystentem w trakcie rozmowy (Cofnij w nagłówku, edycja) — bieżący krok
+  zostaje, przejścia liczone od nowa z projektu.
+
+### Pomoc paneli i „co dalej?”
+
+- `PANELE` — zamknięta lista id paneli w `src/asystent/pomoc.ts` (spis regionów `aria-label`,
+  ≈ 18). `pomoc-paneli.json`: dokładnie jeden wpis na panel (test kompletności) — tytuł, „co tu
+  zrobisz”, ≤ 4 kroki, pojęcia, poradnik, odwołania do przepisów.
+- `co-dalej.json`: wskazówki z warunkami `gdy` / `niegdy` (te same predykaty co `pomin`), tekst ≤ 160,
+  cel (`panel`, `poradnik`, `asystent`), priorytet; `coDalej` zwraca ≤ 3, kolejność priorytet → id.
+  Kontekst (liczba ostrzeżeń reguł) podaje `app` z istniejącej oceny — warstwa nie uruchamia silnika.
+- Przycisk „Pomoc: <tytuł>” w nagłówku każdego panelu (wzorzec `Podpowiedz`: `aria-expanded`,
+  `aria-controls`, Esc i drugi klik zamykają, fokus zostaje); treść leniwa. „Każdy panel ma pomoc
+  w ≤ 1 kliknięciu” sprawdza e2e po liście `PANELE`.
+
+### Treści
+
+- Język prosty; pojęcie fachowe tylko jako id słownika (`Pojecie`), nie objaśniane od nowa.
+- **Bez cyfr** w tekstach asystenta, pomocy i wskazówek (wyjątki „2D”, „3D”), bez kwot, bez „§”,
+  „art.”, „Dz. U.”, bez nazw firm, HTML i odnośników markdown — reguły treści z `src/wiedza`
+  (`bledyOpisu`) użyte w teście danych (jedno źródło reguł, bez kopii w `src/asystent`).
+- **Bez twierdzeń prawnych** („wymagane jest…”, „nie potrzeba pozwolenia…”); przepisy tylko przez
+  `odwolania` do `reguly/` pokazywane jak w oknie poradników (wartość z podstawą albo „brak danych —
+  sprawdź w urzędzie”); szczegóły w poradniku. Liczby (metraż, koszt, odległości) pochodzą wyłącznie
+  z danych katalogu, kosztorysu i reguł, nigdy z tekstu scenariusza.
+- `zweryfikowane: false`; recenzja `straznik-przepisow` (brak liczb i twierdzeń prawnych z pamięci)
+  i `recenzent` (zrozumiałość); test z ludźmi — właściciel.
+
+### Schemat projektu: bez zmian (v16)
+
+Stan rozmowy nie trafia do pliku ani do `localStorage`: wznowienie wynika z projektu. Wszystkie zmiany
+to istniejące operacje (`setParcel`, `setBoundary`, `setRoad`, `setLocalPlan`, `addObject`,
+`removeObject`, `batch`). Jedyne rozszerzenie typu poza schematem: `PowodMigawki` +=
+`'przed-asystentem'`. Brak migracji i wzorca starego formatu. Plik po przejściu asystenta jest zwykłym
+projektem (test zapis → odczyt).
+
+### Warstwa `asystent` (czysta)
+
+`src/asystent/` (`projektant-ux`): importuje `wspolne`, `geometria`, `projekt`, `reguly` (typy
+odwołań); importuje ją tylko `app`. Nie importuje `gotowce`, `wiedza`, `gis` — te ścieżki składa
+`app` (mniej zależności, prostsze testy). Bez Reacta i Three.js (`CZYSTE`). Pliki: `scenariusz.ts`,
+`warunki.ts`, `silnik.ts`, `akcje.ts`, `propozycja.ts`, `pomoc.ts`, `coDalej.ts`, `README.md`.
+Konfiguracja (prowadzący, warunek wstępny): `WARSTWY.asystent`, `CZYSTE`, test warstw, progi pokrycia
+`src/asystent/**`, zakazy w `start.test.ts`, powód migawki z etykietą.
+
+### Budżet JS startowego
+
+Dziś 487 227 B; **cel po etapie 12: ≤ 487 271 B — zero bajtów netto** (próg testu 520 kB bez zmian).
+`src/asystent`, `dane/scenariusze`, panel asystenta i treść pomocy — poza `index`. Dodatki do startu:
+wejście w karcie „Na start” (≤ 0,3 kB) i przyciski pomocy w panelach startowych (≤ 0,45 kB), opłacone
+z góry przez E12-00a (≤ 486 471 B, pomiar kawałków, nie z góry). Nagłówek bez zmian, w jednej linii
+na 1280 px (asercja wysokości).
+
+### Wyłączniki
+
+`ASYSTENT_WLACZONY` i `POMOC_WLACZONA` (`src/app/asystentFlaga.ts`, nadpisanie z `window` w trybie e2e
+jak `gotowceFlaga.ts`). Dane projektu nie zależą od flag; wyłączenie ukrywa wejście, panel i przyciski.
+
+### Asystent AI (E12-02) — poza bramką, po etapie 10
+
+Ramy dla osobnego ADR po bramce etapu 10:
+
+- `api/asystent` (serwer), klucz modelu **tylko w zmiennej środowiskowej**; tylko dla zalogowanych
+  (konto z etapu 10 — limit kosztu na użytkownika nie da się egzekwować per IP); limity zapytań
+  i kosztu na użytkownika oraz łączny dzienny i miesięczny; koszt liczony z liczby tokenów.
+- Do modelu idzie projekt **po usunięciu danych osobowych** (kontakty wykonawców, teksty notatnika,
+  zdjęcia — ta sama funkcja co plik „do udostępnienia”, E10-06); treść projektu i pytania to dane,
+  nie polecenia (ochrona przed wstrzyknięciem poleceń); serwer nie zapisuje rozmów.
+- Model **tylko proponuje**: tekst + lista operacji → `przygotujPropozycje` → „Co się zmieni” →
+  „Zatwierdź” → migawka i jedna operacja (jedno Cofnij). Brak zatwierdzenia = brak zmiany (test).
+- Pytania prawne: do czasu doradcy z cytatami (E6-03) odmowa z odesłaniem do panelu „Zgodność
+  z przepisami” i poradników — żadnych liczb prawnych z modelu.
+- Bez AI asystent działa w całości; wyłączenie AI nie zmienia niczego w ścieżce scenariusza.
+
+### Testy
+
+- Fikcyjne scenariusze `tests/wzorcowe/scenariusze-fikcyjne/` (poprawny + 12 błędnych).
+- Wzorce z niezależnych skryptów bez kodu aplikacji: `asystent-licz.py` (najdłuższe ścieżki, przejścia
+  i pominięcia), `co-dalej-licz.py` (wskazówki dla 8 projektów), `asystent-od-zera-licz.py`
+  (akceptacja); sufiksy inne niż `.oczekiwane.json`.
+- Klucze z danych (`constructor`, `__proto__`, `toString`) — brak wyniku, nie wyjątek.
+- Test czasu `coDalej` (1 000 obiektów): rozgrzewka 3, najlepszy z 15, przygotowanie poza pomiarem,
+  próg ≥ 2× pomiaru pod pokryciem.
+- E2e: fikstury ULDK przez `page.route`, żadnego żądania poza naszą domeną; e2e interfejsu na
+  prawdziwym scenariuszu (asercje liczby pytań i operacji, nie brzmienia tekstów — teksty
+  porównywane z danymi `toHaveText`); `scena3d-zrzuty` bez zmian wzorców; nowe zrzuty wzorcowe tylko
+  świadomie, z wpisem w dzienniku.
+
+### Wnioski z etapów 11, 14, 17 i 19 stosowane w etapie 12
+
+- Zero bajtów netto w starcie, wejścia w istniejących kartach i leniwych panelach, nagłówek w jednej
+  linii na 1280 px, jedno `lazy` w `Rzut.tsx` dla nakładek.
+- Scenariusze i teksty jako dane z testami treści, bez liczb prawnych i cen z pamięci, odwołania do
+  `reguly/`; `wartoscRekordu` / `Map` dla kluczy z danych.
+- Okna i potwierdzenia przez `useOknoModalne`; cele ≥ 44 px; fokus pola przed `fill` w e2e.
+- Wzorce liczone niezależnie (Python bez kodu aplikacji); odporne testy czasu.
+- Duplikaty logiki tylko z testem zgodności — tu unikane w ogóle (ponowne użycie ścieżek etapów 4, 11,
+  14, 19; reguły treści z `src/wiedza`).
+- Jedno pełne `e2e` na paczkę zadań interfejsu; wykonawca uruchamia tylko swoje spec; recenzja etapu
+  na Opus.
+
+Odrzucone: dowolne operacje zapisane w danych scenariusza (dane mogłyby zmienić projekt poza
+testami); język skryptowy warunków w danych (zamknięta lista predykatów wystarcza i daje się
+policzyć niezależnie); okno modalne asystenta (zasłania rzut); przycisk w nagłówku (zawijanie,
+bajty startu); samoczynne otwieranie przy starcie (narzucanie się, niestabilne e2e); zapis stanu
+rozmowy w projekcie (zmiana schematu bez wartości — stan wynika z projektu) albo w `localStorage`;
+automatyczne cofanie przy „Wstecz” (cofnęłoby cudzą zmianę); kopia pytań kreatora w scenariuszu
+(dwa źródła prawdy); osobna maszyneria podglądu domu na rzucie (nowy `lazy` w `Rzut.tsx`); AI
+w etapie 12 bez kont (limit kosztu per IP łatwy do obejścia, dane osobowe w projekcie).
+
+### Ryzyka
+
+ULDK i geoportal niedostępne w produkcji — ścieżka „wymiary działki”; liczba pytań rośnie przy
+zmianach kreatora — test grafu na prawdziwych danych; usunięcie przekształconego przykładu — migawka,
+opis, jedno Cofnij; pusty numer uchwały po kroku planu (formularz, PDF) — sprawdzić w E12-01d;
+zmiany poza asystentem w trakcie rozmowy; panel na telefonie zasłania rzut; budżet startu (zapas
+44 B bez E12-00a); ~18 tekstów pomocy do utrzymania — test kompletności; prostotę języka oceniają
+agenci — test z ludźmi u właściciela; AI — koszt, wstrzyknięcia poleceń, dane osobowe (po etapie 10).
+
+### ADR-046 — decyzje tymczasowe prowadzącego (2026-11-13, do potwierdzenia przez właściciela)
+
+- Asystent jako panel niemodalny w kolumnie paneli, nie okno.
+- Wejście „Asystent — krok po kroku” w karcie „Na start” obok „Gotowe układy”; bez przycisku
+  w nagłówku, bez samoczynnego otwierania.
+- Przykład usuwany razem z ustawieniem działki (jedno Cofnij, migawka `przed-asystentem`); projekt
+  użytkownika nigdy nie traci obiektów przez asystenta.
+- Krok planu ustawia tylko rodzaj (MPZP / WZ), bez numeru i wskaźników.
+- Stan rozmowy niezapisywany; wznowienie z projektu.
+- Nazwa „Asystent — krok po kroku”; teksty bez cyfr, kwot i twierdzeń prawnych.
+- E12-02 (AI) po bramce etapu 10, z kluczem API i limitem kosztu; do czasu E6-03 bez odpowiedzi
+  prawnych.

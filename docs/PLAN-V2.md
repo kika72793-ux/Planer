@@ -24,7 +24,7 @@ PDF z raportem, PWA offline, strona produktu. ~500 testów e2e, ~1700 jednostkow
 | 9    | Grafika 3D „premium”        | dom i działka wyglądają jak wizualizacja, płynnie              | —                              |
 | 10   | Konta i pulpit projektów    | logowanie, lista projektów, synchronizacja między urządzeniami | hosting + backend              |
 | 11   | Działka z geoportalu        | ortofotomapa, granice, ukształtowanie terenu (NMT), warstwice  | 10 (opcjonalnie), dostęp sieci |
-| 12   | Asystent prowadzący         | rozmowa krok po kroku: działka → dom → budowa                  | 11, 13                         |
+| 12   | Asystent prowadzący         | rozmowa krok po kroku: działka → dom → budowa                  | 11, 13, 14 (AI — E12-02: 10)   |
 | 13   | Kondygnacje i pomieszczenia | piętra, pokoje, schody, stropy, podłogi, sufity                | —                              |
 | 14   | Kreator domu i gotowce      | wybór gotowego projektu i dopasowanie, generowanie bryły       | 13                             |
 | 15   | Wnętrza i meble             | katalog mebli 3D, ustawianie, kolizje, style                   | 13                             |
@@ -37,7 +37,8 @@ PDF z raportem, PWA offline, strona produktu. ~500 testów e2e, ~1700 jednostkow
 Kolejność realizacji (najwięcej wartości najszybciej, najmniej zależności z zewnątrz):
 **9 → 13 → 15 → 16 → 17 → 14 → 19 → 11 → 10 → 12 → 18 → 20.**
 Etapy 10, 11, 12, 18 wymagają rzeczy spoza kodu (hosting, klucze, dostęp do usług) — patrz
-„Decyzje właściciela”.
+„Decyzje właściciela”. Aktualizacja 2026-11-13: etap 10 czeka na decyzje właściciela, więc po 11
+realizujemy 12 (bez E12-02, które zależy od etapu 10).
 
 ---
 
@@ -448,18 +449,278 @@ plikiem (rekomendacja: tak; ręczna rzędna ±0,00 i teren w pliku — później
 50 MB (rekomendacja: tak); PDF ze zdjęciem domyślnie bez (rekomendacja: tak); wypełnienie formularza
 MPZP tylko numerem uchwały i symbolem, bez wskaźników (rekomendacja: tak).
 
-## Etap 12 — Asystent prowadzący (agenci: `projektant-ux`, `inzynier-serwera`)
+## Etap 12 — Asystent prowadzący (agenci: `projektant-ux`, `inzynier-interfejsu`, `inzynier-serwera`)
 
-- **E12-01 Kreator rozmowy bez AI** — okno dialogowe z pytaniami i odpowiedziami do wyboru
-  (scenariusze jako dane JSON): „masz numer działki?” → ULDK → „ile osób w domu?” → propozycja
-  metrażu → … Każda odpowiedź = operacje na projekcie (jedno „cofnij” na krok).
-  _Gotowe, gdy:_ od zera do domu na działce w ≤ 10 pytaniach (e2e).
+Decyzje: **ADR-046** (asystent jako **scenariusz danych** `dane/scenariusze/asystent.json` z zamkniętą
+listą rodzajów kroków, akcji i warunków — dane nie niosą operacji, operacje buduje kod z deklaratywnej
+akcji; nowa czysta warstwa `src/asystent` importowana tylko przez `app`; **schemat bez zmian (v16)** —
+stan rozmowy jest stanem widoku, a wznowienie wynika z projektu (`krokStartowy(projekt)`); **jeden krok
+zmieniający projekt = jedna operacja = jedno Cofnij** (kilka zmian → `batch`), pytania o preferencje bez
+operacji; migawka `przed-asystentem` przed pierwszą zmianą w sesji, istniejące ścieżki (import ULDK,
+wstawienie gotowca) z własnymi migawkami bez zmian; przykładowy projekt (demo) usuwany razem
+z ustawieniem działki; ponowna odpowiedź na krok = nowa operacja zastępująca (bez automatycznego
+cofania); ponowne użycie ścieżek etapów 4, 11, 14 i 19 (wyszukiwanie działki, kreator domu, karta
+układu, propozycje ustawienia i podgląd na rzucie, wstawienie gotowca, `Pojecie`); **panel niemodalny**
+w kolumnie paneli zamiast okna (rzut widoczny przy ustawianiu domu); pomoc panelu i „co dalej?” jako
+dane z warunkami z zamkniętej listy; wspólny kontrakt **propozycji operacji** (walidacja Zod, próba na
+kopii projektu, opis zmian) — dziś dla kroków scenariusza, po etapie 10 dla AI; teksty bez cyfr, kwot
+i twierdzeń prawnych — przepisy tylko odwołaniem do `reguly/`; **zero bajtów netto w starcie**;
+wyłącznik `ASYSTENT_WLACZONY`). Uzupełnia ADR-005, ADR-006 (nowy powód migawki poza plikiem),
+ADR-028, ADR-030, ADR-043, ADR-044, ADR-045.
+
+Etap rusza po bramce etapu 11 (spełniona 2026-11-13 na fiksturach). Etap 10 (konta, chmura) czeka na
+decyzje właściciela (dostawca backendu, klucze, hosting z `api/`), więc kolejność to **11 → 12**,
+a etap 10 — gdy zapadną decyzje. **E12-02 (asystent AI) jest poza bramką etapu 12** — wymaga etapu 10
+(konta: limit kosztu na użytkownika, uwierzytelnienie zapytań; E10-06: usuwanie danych osobowych
+z projektu przed wysłaniem), klucza API, hostingu z `api/` i — dla odpowiedzi prawnych — doradcy
+z cytatami (E6-03). Bez AI asystent działa w całości (offline także, poza wyszukiwaniem w ewidencji).
+
+**Środowisko:** ULDK i geoportal nie działają dziś w produkcji (Netlify bez `api/`,
+`GEOPORTAL_WLACZONY = false`). Asystent nie może od nich zależeć: krok działki ma zawsze drogę „podaję
+wymiary działki”, a błąd usługi (503, 404, offline) prowadzi do niej z komunikatem. Testy e2e używają
+fikstur ULDK (`page.route('**/api/uldk**')`), żadnego żądania poza naszą domeną.
+
+Ścieżka „od zera” (projekt przykładowy po pierwszym uruchomieniu, numer działki z ewidencji):
+**działka → droga → plan miejscowy / WZ → 5 pytań kreatora domu (z `kreator-domu.json`, budżet
+można pominąć) → wybór jednego z ≤ 3 układów → miejsce na działce (≤ 4 propozycje, podgląd na rzucie)
+→ podsumowanie i „co dalej?”** — 10 ekranów z pytaniem, 4 operacje (działka, droga, plan, dom). Kroki,
+których warunek jest już spełniony w projekcie (np. plan miejscowy ustawiony, droga wskazana), są
+pomijane.
+
+Poza etapem: wybór działki kliknięciem na mapie w małej skali (nowe zapytanie ULDK po punkcie i mapa
+przeglądowa — po E11-08 i hostingu z `api/`), asystent wnętrz i mebli, prowadzenie przez plan budowy
+dzień po dniu, rozpoznawanie mowy, odpowiedzi swobodnym tekstem bez AI, zapamiętywanie rozmowy
+między urządzeniami (etap 10), zdarzenia analityki z przebiegu rozmowy.
+
+Kolejność: **E12-00a ‖ E12-01a → E12-01b ‖ E12-01c → E12-03a ‖ E12-01d → E12-03b → E12-03c →
+E12-04.** E12-02 — osobno, po bramce etapu 10 i decyzjach właściciela (osobny ADR). Równolegle (‖)
+tylko rozłączne katalogi, najwyżej jedno zadanie z e2e w parze: 00a (`src/app`, e2e przeniesionych
+sekcji) ‖ 01a (`src/asystent`, jednostkowe); 01b (`src/asystent`) ‖ 01c (`dane/scenariusze`) — bez e2e,
+oba według formatu z 01a; 03a (`src/asystent`, jednostkowe) ‖ 01d (`src/app`, e2e). Zadania
+`src/app` (00a, 01d, 03c) idą po kolei; `src/asystent` (01a, 01b, 03a) po kolei; `dane/scenariusze`
+(01c, 03b) po kolei. Każdy wykonawca uruchamia tylko swoje spec; pełne `weryfikuj` + `e2e` raz na
+paczkę zadań interfejsu (po 01d i w 04 po 03c), przy spokojnej maszynie. **Jedno `lazy` w `Rzut.tsx`
+(`NakladkiRzutu`) zostaje jedyne** — asystent nie dodaje warstw rzutu (podgląd domu przez istniejącą
+`WarstwaGotowca` i stan podglądu w `App`).
+
+Warunki wstępne (prowadzący, przed E12-01a): bramka etapu 11 w dzienniku (jest); warstwa
+`asystent: ['wspolne', 'geometria', 'projekt', 'reguly']` w `eslint.config.js`, `asystent` w `CZYSTE`,
+importuje ją tylko `app` (bez `ui`, `widok2d`, `scena3d`); test
+`tests/jednostkowe/architektura/warstwy.test.ts` obejmuje `asystent`; progi pokrycia per plik
+`src/asystent/**` w `vitest.config.ts` (jak `src/wiedza/**`); katalogi `tests/jednostkowe/asystent/`,
+`tests/wzorcowe/scenariusze-fikcyjne/`, `src/asystent/README.md`; `PowodMigawki` +=
+`'przed-asystentem'` z etykietą „Przed asystentem” w Historii wersji (`src/zapis/autozapis.ts`,
+`HistoriaWersji.tsx`, test etykiety — jak `przed-planem-z-mapy`); test budżetu (`start.test.ts`):
+zakaz statycznego importu `@/asystent/*`, `@dane/scenariusze/*` (jest), `src/app/Asystent*.tsx`,
+`src/app/asystentUi.ts`, `src/app/daneAsystenta.ts`, `src/app/PomocPanelu.tsx` z `index`;
+w `.claude/agents/projektant-ux.md` zasady treści z ADR-046 (bez cyfr, kwot, twierdzeń prawnych,
+pojęcia przez id słownika, przepisy przez `odwolania`).
+
+- **E12-00 Przygotowanie** — zapas startu.
+  - **E12-00a Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: —) — przeniesienie do
+    leniwych kawałków kolejnych rzadkich fragmentów startu (kandydaci wskazani pomiarem kawałków po
+    `npm run build`, nie z góry; bez dodawania i bez zmiany przycisków nagłówka). _Gotowe, gdy:_ JS
+    startowy ≤ 486 471 B (odzysk ≥ 756 B względem 487 227 B, ≥ 800 B poniżej celu etapu 487 271 B;
+    próg testu 520 kB bez zmian, wartość w dzienniku); e2e przeniesionych sekcji zielone bez zmian
+    testów; czas startu 2D nie gorszy (`start-2d.spec.ts`); nagłówek na 1280 px w jednej linii
+    (wysokość jak przed zmianą — asercja `boundingBox`); `scena3d-zrzuty` bez zmian wzorców.
+- **E12-01 Kreator rozmowy bez AI** — panel z pytaniami i odpowiedziami do wyboru (scenariusz jako dane
+  JSON): „masz numer działki?” → ULDK → „ile osób w domu?” → propozycja metrażu → … Każdy krok
+  zmieniający projekt = jedna operacja (jedno „cofnij” na krok). Cel: od zera do domu na działce
+  w ≤ 10 pytaniach (e2e).
+  - **E12-01a Format scenariusza i sprawdzenie grafu** (`projektant-ux`; zależy od: warunki wstępne) —
+    `src/asystent/scenariusz.ts` (schematy Zod wg ADR-046: `Scenariusz` — `id`, `wersja` (semver),
+    `zweryfikowane: false`, `start`, `kroki: Krok[]` (**tablica**, nie rekord); `Krok` — `id`
+    (`^[a-z0-9]+(-[a-z0-9]+)*$`), `rodzaj` ∈ `wybor` | `dzialka` | `droga` | `kreator-domu` | `uklad` |
+    `ustawienie` | `koniec`, `tresc` ≤ 200 zn., `pomoc?` ≤ 400, `pojecia?` (≤ 5 id słownika),
+    `odwolania?` (klucze `reguly/`), `poradnik?` (slug), `pomin?: Warunek[]`, `opcje?` (2–6:
+    `id`, `etykieta` ≤ 80, `opis?` ≤ 200, `akcja?`, `nastepny?`), `nastepny?`; `Akcja` i `Warunek`
+    — zamknięte wyliczenia z ADR-046), `src/asystent/warunki.ts` (`spelniony(warunek, projekt,
+kontekst)` — czyste predykaty na projekcie: `jest-przykladem`, `ma-dzialke-z-ewidencji`,
+    `ma-wlasna-granice`, `ma-droge`, `ma-plan-miejscowy`, `ma-dom`, `ma-pokoje`, `ma-plan-budowy`,
+    `ma-kosztorys`, `ma-ostrzezenia-regul` (liczba z kontekstu, nie z wywołania silnika reguł)),
+    `sprawdzScenariusz(s, { pytaniaKreatora }) → string[]` (reguły niewyrażalne w Zod: id unikalne,
+    `start` i każde `nastepny` istnieją, brak cykli, każdy krok osiągalny ze `start`, z każdego kroku
+    osiągalny `koniec`, `wybor` ma opcje, `kreator-domu` liczy się jako tyle pytań, ile ma kreator,
+    **najdłuższa ścieżka ≤ 10 ekranów z pytaniem**); kroki i opcje przez `Map`, rekordy z danych przez
+    `wartoscRekordu`; fikcyjne scenariusze `tests/wzorcowe/scenariusze-fikcyjne/` (poprawny
+    i 12 błędnych). _Gotowe, gdy:_ poprawny przechodzi, każdy błędny odrzucony z oczekiwanym
+    komunikatem: cykl, krok nieosiągalny, brak `koniec`, `nastepny` do nieistniejącego kroku, ścieżka
+    11 pytań (także przez kreator z 6 pytaniami przy 5 pozostałych), `wybor` z 1 opcją, duplikat id,
+    nieznana akcja, nieznany warunek, `tresc` 201 zn., id z wielką literą, krok `koniec` z opcjami;
+    testy graniczne (`tresc` 200/201, `etykieta` 80/81, 6/7 opcji); długość najdłuższej ścieżki dla
+    6 scenariuszy fikcyjnych = wzorzec `tests/wzorcowe/asystent.sciezki.json` ze skryptu
+    `asystent-licz.py` (bez kodu aplikacji); predykaty na 8 projektach (demo, pusty, ULDK bez domu,
+    dom bez planu, `kosztorys-dom`, `budowa-dom-pietrowy`, `geoportal-dzialka`, projekt
+    z `constructor` jako id obiektu) = tabela ręczna w teście; id kroku `constructor`, `__proto__`,
+    `toString` → brak kroku, nie wyjątek; pokrycie `src/asystent/**` w progach; `index` bez zmian.
+  - **E12-01b Silnik rozmowy, akcje i propozycje operacji** (`projektant-ux`; zależy od: 01a) —
+    `src/asystent/silnik.ts` (`krokStartowy(scenariusz, projekt)` — pierwszy krok ścieżki
+    domyślnej, którego warunki `pomin` nie są spełnione; `nastepnyKrok(scenariusz, krokId, opcjaId,
+projekt)` → id albo `koniec`, z pominięciem kroków spełnionych; `numerPytania` i `zostaloNajwyzej`
+    dla napisu „Pytanie N — zostało najwyżej K”), `src/asystent/akcje.ts` (`operacjaAkcji(akcja,
+projekt, parametry)` → `Wynik<Operacja | null>`: `dzialka-z-wymiarow` (szerokość × głębokość
+    w mm całkowitych → `setBoundary` prostokąta z narożnikiem w 0,0; zakres wymiarów jako stała
+    sprawdzająca dane wejściowe, nie próg prawny), `dzialka-z-ewidencji` (przekazany `setParcel`
+    z wyszukiwania), przy `jest-przykladem` obie w `batch` z `removeObject` wszystkich obiektów
+    przykładu (i `setLocalPlan(null)`, gdy przykład ma plan); `droga` → `setRoad(edge)`; `plan-mpzp` / `plan-wz` →
+    `setLocalPlan({ kind, reference: '', buildingLines: [] })` tylko gdy planu nie ma; `bez-zmian`
+    → `null`), `src/asystent/propozycja.ts` (`przygotujPropozycje(projekt, wejscie: unknown, { maks
+= 200 })` → `Wynik<{ operacja, zmiany: OpisZmian }>`: parsowanie `OperacjaSchemat`, ≤ `maks`
+    podoperacji, kilka → jeden `batch`, próba `zastosuj` na kopii, `OpisZmian` = dodane / usunięte /
+    zmienione obiekty (id, typ), zmiana działki, drogi, planu — do pokazania „co się zmieni”).
+    _Gotowe, gdy:_ ścieżki 6 scenariuszy fikcyjnych dla zadanych odpowiedzi i 8 projektów (01a) =
+    wzorzec `asystent.sciezki.json` (te same przypadki, skrypt liczy przejścia i pominięcia);
+    `dzialka-z-wymiarow` 20 800 × 48 100 → granica dokładnie `[[0,0],[20800,0],[20800,48100],
+[0,48100]]`, wymiary niecałkowite, ujemne, `NaN` i poza zakresem → błąd `Wynik`; na demo jedna
+    operacja `batch` usuwa wszystkie obiekty przykładu i po `zastosuj` projekt ma 0 obiektów;
+    poza demo żadna akcja nie usuwa obiektów (właściwość na projektach wzorcowych); `plan-*` przy
+    istniejącym planie → `null` (wskaźniki zostają); `przygotujPropozycje`: nieznany typ, 1,5 mm,
+    `NaN`, nieistniejące id, `batch` ponad limit, klucze `__proto__` / `constructor` → błąd z opisem,
+    projekt wejściowy nienaruszony (głęboko zamrożony w teście); test właściwości (fast-check):
+    dla dowolnego JSON nigdy wyjątek, a sukces ⇔ `zastosuj` daje ten sam projekt; `OpisZmian` dla
+    5 przypadków = wzorzec ręczny; `index` bez zmian.
+  - **E12-01c Treść scenariusza** (`projektant-ux`; zależy od: 01a; równolegle z 01b) —
+    `dane/scenariusze/asystent.json`: kroki `dzialka` (numer z ewidencji albo wymiary; przy
+    przykładzie tekst „przykładowe obiekty zostaną usunięte — Cofnij je przywróci”), `droga`
+    („z której strony jest droga lub wjazd?”, odpowiedzi z boków działki opisanych kierunkiem
+    i długością, „nie wiem — pomiń”), `plan` (plan miejscowy / warunki zabudowy / nie wiem, pojęcia
+    `mpzp`, `wz`, poradnik `dzialka-i-formalnosci`), `dom` (`kreator-domu`, pytania z
+    `kreator-domu.json` — bez kopii), `uklad`, `ustawienie`, `koniec`; język prosty, każde pojęcie
+    fachowe jako id słownika. _Gotowe, gdy:_ plik przechodzi schemat i `sprawdzScenariusz` z
+    prawdziwym kreatorem; najdłuższa ścieżka ≤ 10 ekranów z pytaniem i ścieżka „od zera” = 10
+    (wzorzec ze skryptu `asystent-licz.py` na prawdziwych plikach); **test treści**
+    (`tests/jednostkowe/asystent/tresc.test.ts`): reguły treści z `src/wiedza` (`bledyOpisu` — bez
+    „zł”, „§”, „art.”, „Dz. U.”, HTML, odnośników markdown, nazw firm) i dodatkowo **brak cyfr**
+    w tekstach (wyjątki: „2D”, „3D”); `pojecia` ∈ `slownik.json`, `poradnik` ∈ indeks ze statusem
+    widocznym, `odwolania` rozwiązywalne jak w E19-01b; plik ≤ 16 kB; recenzja: `straznik-przepisow`
+    — brak twierdzeń prawnych i liczb z pamięci; `recenzent` — zrozumiałość dla laika (lista
+    zastrzeżeń w raporcie).
+  - **E12-01d Panel asystenta w interfejsie** (`inzynier-interfejsu`; zależy od: 01b, 01c, 00a,
+    warunki wstępne) — `src/app/Asystent.tsx` (leniwy panel niemodalny na górze kolumny paneli:
+    `section aria-label="Asystent"`, nagłówek pytania `h2` z `tabIndex=-1` i fokusem po każdym
+    przejściu, „Pytanie N — zostało najwyżej K” w `aria-live`, „Wstecz”, „Zamknij”, „Co się zmieni”
+    z `OpisZmian` przy krokach zmieniających projekt), `AsystentKrok*.tsx`, `src/app/asystentUi.ts`
+    (stan rozmowy w widoku; wznowienie po zamknięciu z `krokStartowy`), `src/app/daneAsystenta.ts`
+    (leniwe wczytanie, scenariusz wstrzykiwany w buildzie e2e jak cennik), `src/app/asystentFlaga.ts`
+    (`ASYSTENT_WLACZONY`, nadpisanie z `window` jak `gotowceFlaga.ts`). Ponowne użycie bez kopii:
+    wyszukiwanie działki (`ZnajdzDzialke` / `importujDzialke`), pytania kreatora (`kreatorUi.ts`,
+    wspólny komponent pytania wydzielony z `Kreator.tsx` bez zmiany jego zachowania), `dobierzUklady`,
+    `KartaUkladu` (pełny opis i „wymaga sprawdzenia przepisów”), `propozycjeUstawienia` z podglądem
+    przez istniejący stan podglądu gotowca (`WarstwaGotowca`), `wstawGotowiec` (migawka
+    `przed-gotowcem`, „Zastąp dom”, „Wstaw mimo kolizji” z potwierdzeniem), `Pojecie`, odnośnik do
+    poradnika. Przed pierwszą zmianą w sesji `utworzMigawke('przed-asystentem')` (błąd migawki —
+    pytanie jak w `importDzialki.ts`). Wejście: przycisk „Asystent — krok po kroku” w istniejącej
+    karcie z „Gotowe układy” (sekcja widoczna, gdy włączony asystent albo gotowce; region „Na start”)
+    — jedyny dodatek do startu, ≤ 0,3 kB; bez przycisku w nagłówku, bez otwierania samoczynnie.
+    _Gotowe, gdy:_ e2e (desktop + telefon, fikstury ULDK, prawdziwy scenariusz): pierwsze
+    uruchomienie → „Asystent” → numer działki → droga → plan → 5 pytań kreatora (budżet pominięty)
+    → wybór układu → miejsce → „Wstaw” → podsumowanie: **≤ 10 ekranów z pytaniem** (licznik
+    w teście = napis), dom wewnątrz działki z ewidencji, droga i plan ustawione, w historii dokładnie
+    4 nowe operacje, 4 × Cofnij → projekt równy przykładowi (`toEqual`), migawka „Przed asystentem”
+    w Historii wersji; ścieżka „podaję wymiary” (20 × 30 m) → granica 20 000 × 30 000 mm; ULDK 503
+    i offline → komunikat i przejście do wymiarów, rysowanie i edycja działają; „Wstecz” nie zmienia
+    projektu, ponowna odpowiedź = jedna nowa operacja (jedno Cofnij); zamknięcie i ponowne otwarcie
+    → krok z `krokStartowy`; projekt z planem miejscowym → krok planu pominięty; działka za mała
+    na każdy układ → komunikat „żaden układ nie mieści się na działce” z „Wstecz” i „Gotowe
+    układy”; `ASYSTENT_WLACZONY = false` → brak wejścia; Tab po panelu w kolejności czytania,
+    potwierdzenia przez `useOknoModalne` (Tab nie wychodzi, Esc zamyka, fokus wraca); cele ≥ 44 px
+    (`boundingBox` na telefonie), fokus pola przed `fill`; kontrast AA w obu motywach; nagłówek na
+    1280 px w jednej linii; `kreator-domu.spec.ts` i `gotowe-uklady.spec.ts` zielone bez zmian;
+    `scena3d-zrzuty` bez zmian wzorców; JS startowy ≤ 487 271 B.
 - **E12-02 Asystent AI (opcjonalnie)** — Claude przez nasz serwer (klucz tylko w env), odpowiada
-  z kontekstem projektu, **proponuje operacje**, które użytkownik zatwierdza (AI nie zmienia
-  projektu samo). Odpowiedzi prawne tylko z podstawą (etap 6). _Gotowe, gdy:_ propozycje
-  przechodzą walidację schematu; koszt rozmowy liczony i ograniczony.
-- **E12-03 Podpowiedzi kontekstowe** — „co dalej?” na każdym ekranie, wyjaśnienia pojęć
-  (słownik budowlany). _Gotowe, gdy:_ każdy panel ma pomoc w ≤ 1 kliknięciu.
+  z kontekstem projektu, **proponuje operacje**, które użytkownik zatwierdza (AI nie zmienia projektu
+  samo). Odpowiedzi prawne tylko z podstawą (etap 6). **Poza bramką etapu 12 — zależy od etapu 10**
+  (`inzynier-serwera`, `inzynier-backendu`, `inzynier-interfejsu`; zależy od: bramka etapu 10, E10-06,
+  decyzja właściciela — klucz API z limitem kosztów, hosting z `api/`; E12-01b). Rozpisanie po bramce
+  etapu 10 osobnym ADR; ramy z ADR-046: `api/asystent` z kluczem w zmiennej środowiskowej, tylko dla
+  zalogowanych, limit zapytań i kosztu na użytkownika i łączny (dzienny, miesięczny), projekt wysyłany
+  po usunięciu danych osobowych (kontakty wykonawców, notatnik, zdjęcia — jak plik „do udostępnienia”
+  z E10-06), treść projektu jako dane, nie polecenia; odpowiedź modelu = tekst + lista operacji
+  przechodząca **`przygotujPropozycje`** z E12-01b, pokazana jako „Co się zmieni” i stosowana dopiero
+  po „Zatwierdź” jedną operacją (jedno Cofnij, migawka); pytania prawne bez doradcy E6-03 — odmowa
+  z odesłaniem do panelu „Zgodność z przepisami” i poradników. _Gotowe, gdy:_ propozycje przechodzą
+  walidację schematu, a niepoprawne są odrzucane z komunikatem; żadna operacja bez zatwierdzenia
+  (test); koszt rozmowy liczony i ograniczony (test limitu na użytkownika i łącznego); przegląd
+  bezpieczeństwa (`recenzent`: klucz, wstrzyknięcia poleceń, dane osobowe, limity).
+- **E12-03 Podpowiedzi kontekstowe** — „co dalej?” na każdym ekranie, wyjaśnienia pojęć (słownik
+  budowlany — `Pojecie` z E19-02c). Cel: każdy panel ma pomoc w ≤ 1 kliknięciu.
+  - **E12-03a Logika „co dalej?” i format pomocy** (`projektant-ux`; zależy od: 01b) —
+    `src/asystent/pomoc.ts` (`PANELE` — zamknięta lista id paneli ustalona spisem regionów
+    `aria-label` w `src/app` przy starcie zadania (≈ 18: działka, paleta, schowek, na start, wymiary,
+    lista obiektów, plan miejscowy, podkład i geoportal, zgodność, procedury, kondygnacje,
+    pomieszczenia, obiekt, plan budowy, notatnik, kosztorys, eksport PDF, historia wersji, widok 3D);
+    schemat `PomocPaneli` — `{ panel, tytul ≤ 60, krotko ≤ 300, jak?: string[] ≤ 4 × 160, pojecia?,
+poradnik?, odwolania? }[]`; `pomocPanelu(dane, id)` przez `Map`), `src/asystent/coDalej.ts`
+    (schemat `WskazowkiCoDalej` — `{ id, gdy: Warunek[], niegdy?: Warunek[], tekst ≤ 160, cel:
+{ rodzaj: 'panel', panel } | { rodzaj: 'poradnik', slug } | { rodzaj: 'asystent' }, priorytet }[]`;
+    `coDalej(projekt, wskazowki, kontekst, limit = 3)` — warunki z `warunki.ts`, kolejność:
+    priorytet, potem id; deterministyczne), fikcyjne dane testowe. _Gotowe, gdy:_ wskazówki dla
+    8 projektów z 01a (z kontekstem ostrzeżeń 0 i > 0) = wzorzec `tests/wzorcowe/asystent.co-dalej.json`
+    ze skryptu `co-dalej-licz.py` (bez kodu aplikacji, predykaty liczone na JSON projektu); wynik
+    ≤ `limit`, bez powtórzeń; `pomocPanelu` i cel z panelem `constructor`, `__proto__`, `toString` →
+    `null` / błąd schematu; panel spoza `PANELE` odrzucony; czas `coDalej` na projekcie
+    z 1 000 obiektami — próg ≥ 2× pomiaru pod pokryciem (rozgrzewka 3, najlepszy z 15, budowa
+    projektu poza pomiarem; wartość w dzienniku); `index` bez zmian.
+  - **E12-03b Treść pomocy paneli i wskazówek** (`projektant-ux`; zależy od: 03a, 01c) —
+    `dane/scenariusze/pomoc-paneli.json` (wpis dla każdego panelu z `PANELE`: co tu zrobisz, jak
+    w ≤ 4 krokach, pojęcia, poradnik) i `dane/scenariusze/co-dalej.json` (≥ 12 wskazówek od „wskaż
+    swoją działkę” po „sprawdź koszt w kosztorysie” i „przeczytaj poradnik etapu”). _Gotowe, gdy:_
+    oba pliki przechodzą schemat; każdy panel z `PANELE` ma dokładnie jeden wpis, bez nadmiarowych;
+    test treści jak 01c (reguły z `src/wiedza`, bez cyfr); `pojecia` ∈ słownik, `poradnik` ∈ indeks
+    ze statusem widocznym, `odwolania` rozwiązywalne; każdy `cel.panel` ∈ `PANELE`; dla każdego
+    z 8 projektów z 03a co najmniej jedna wskazówka (test); łącznie ≤ 24 kB; recenzja jak 01c.
+  - **E12-03c Pomoc w panelach** (`inzynier-interfejsu`; zależy od: 03b, 01d) — `src/app/PomocPanelu.tsx`
+    (leniwa treść: tytuł, „co tu zrobisz”, kroki, `Pojecie`, „Więcej w poradniku”, przepisy
+    z `odwolania` jak w oknie poradników, sekcja „Co dalej?” z ≤ 3 wskazówkami z `coDalej` i
+    przyciskami: panel — rozwinięcie i fokus nagłówka panelu, poradnik — okno poradników, asystent
+    — panel asystenta) i mały statyczny przycisk „Pomoc: <tytuł>” (`aria-expanded`, `aria-controls`,
+    region obok, Esc i drugi klik zamykają, fokus zostaje na przycisku — jak `Podpowiedz`)
+    w nagłówku każdego panelu z `PANELE`; w panelach startowych (działka, paleta, schowek, na start)
+    tylko przycisk z leniwą treścią — dodatek do startu ≤ 0,45 kB; w panelach leniwych bez bajtów
+    startu. „Co dalej?” także na ekranie podsumowania asystenta. _Gotowe, gdy:_ test jednostkowy
+    przycisku (jsdom: otwórz / zamknij klawiaturą i klikiem, role, Esc); e2e (desktop + telefon) na
+    wzorcu z widocznymi wszystkimi panelami (`kosztorys-dom` z planem budowy): **każdy panel
+    z `PANELE` widoczny na ekranie ma przycisk pomocy, a jedno kliknięcie pokazuje `krotko` z danych
+    (`toHaveText`)**; „Co dalej?” pokazuje wskazówki = wzorzec 03a dla tego projektu, każda prowadzi
+    do celu (fokus na nagłówku panelu / okno poradnika / asystent); Esc zamyka, fokus wraca; brak
+    operacji w historii po otwieraniu pomocy; offline po instalacji SW pomoc działa; cele ≥ 44 px,
+    kontrast AA; nagłówek na 1280 px w jednej linii; `POMOC_WLACZONA = false` (`asystentFlaga.ts`)
+    → brak przycisków; JS startowy ≤ 487 271 B.
+- **E12-04 Test akceptacyjny etapu** (`tester`; zależy od: 00a…03c, bez 02) — wzorzec `asystent-od-zera`
+  (przykład po starcie + działka z fikstury ULDK + odpowiedzi) i oczekiwane ze skryptu
+  `asystent-od-zera-licz.py` (bez kodu aplikacji): lista ekranów i ich liczba, operacje (rodzaj
+  i kolejność), granica, bok drogi, rodzaj planu, układy spełniające kryteria z `katalog.json`
+  (wybrany jest wśród nich i mieści się w działce), wskazówki „co dalej?” po zakończeniu.
+  _Gotowe (etap), gdy:_ test jednostkowy przebiegu silnika na wzorcu = oczekiwane; e2e desktop +
+  telefon: start → asystent ≤ 10 pytań → dom na działce → 4 × Cofnij i 4 × Ponów → podsumowanie →
+  „Co dalej?” → plan budowy → pomoc panelu → poradnik → zapis i odczyt pliku (schemat 16, plik bez
+  stanu rozmowy) → offline (asystent z wymiarami działki, pomoc) → ULDK 503 → wyłączniki; żadnego
+  żądania poza naszą domeną; JS startowy ≤ 487 271 B; pełne `weryfikuj` + `e2e` zielone przy
+  spokojnej maszynie; recenzja etapu na Opus (+ `straznik-przepisow`: brak liczb i twierdzeń
+  prawnych w `dane/scenariusze`; `recenzent`: prostota języka, dostępność, jedno Cofnij na krok).
+  Test z 2–3 osobami bez doświadczenia (czas i liczba pytań) — pozycja 🟡 dla właściciela.
+
+Ryzyka etapu: ULDK i geoportal niedostępne w produkcji (Netlify bez `api/`) — ścieżka „wymiary
+działki” zawsze dostępna; dwie drogi do tego samego (kreator w „Gotowych układach” i asystent) —
+wspólny komponent pytania i te same dane, e2e kreatora bez zmian; liczba pytań rośnie po zmianie
+`kreator-domu.json` — test grafu na prawdziwych danych pilnuje ≤ 10; usuwanie przykładu przy
+przekształconym przez użytkownika projekcie demo — migawka, opis w kroku, jedno Cofnij; plan
+miejscowy z pustym numerem uchwały w formularzu i PDF (sprawdzić w 01d, ewentualnie napis „do
+uzupełnienia z wypisu”); zmiana projektu poza asystentem w trakcie rozmowy (Cofnij w nagłówku,
+edycja) — kroki liczone od nowa z projektu, bez cofania za użytkownika; na telefonie panel
+asystenta zasłania rzut przy ustawianiu domu — przycisk „Pokaż na rzucie”; budżet startu (zapas
+44 B bez E12-00a; dwa dodatki: wejście i przyciski pomocy); pomoc w ~18 panelach to dużo tekstu
+do utrzymania — dane z testem kompletności; język dla laika oceniany przez agentów — test
+z ludźmi u właściciela; AI (E12-02) — koszty, wstrzyknięcia poleceń i dane osobowe, dlatego dopiero
+po etapie 10. Decyzje właściciela (rekomendacje jako decyzje tymczasowe prowadzącego w ADR-046):
+asystent jako panel niemodalny, a nie okno (rekomendacja: tak); wejście w karcie „Na start” obok
+„Gotowe układy”, bez przycisku w nagłówku i bez samoczynnego otwierania (rekomendacja: tak);
+przykład usuwany w kroku działki z jednym Cofnij (rekomendacja: tak); krok planu ustawia tylko
+rodzaj (MPZP / WZ) bez numeru i wskaźników — „wpisz z wypisu” (rekomendacja: tak); stan rozmowy
+niezapisywany, wznowienie z projektu (rekomendacja: tak); nazwa „Asystent — krok po kroku”
+(rekomendacja: tak); E12-02 po etapie 10, kluczu API i z odmową odpowiedzi prawnych do czasu E6-03
+(rekomendacja: tak).
 
 ## Etap 13 — Kondygnacje i pomieszczenia (agenci: `inzynier-geometrii`, `inzynier-wnetrz`)
 
@@ -1563,7 +1824,8 @@ Nowi (pliki w `.claude/agents/`):
 | Odblokować hosty GUGiK w środowisku „Planer” (lista w ADR-045)                        | E11-08 (poza bramką 11), E4 na żywo, geoportal w produkcji           | tak              |
 | Hosting z funkcjami `api/` (Vercel) albo przeniesienie `api/` na Netlify Functions    | ULDK i geoportal w produkcji (etapy 4, 11)                           | Vercel           |
 | Odblokować `ambientcg.com`, `polyhaven.com`, `dl.polyhaven.org` (tekstury i HDRI CC0) | E9-09, HDRI w E9-02 (bez tego: niebo proceduralne jako źródło odbić) | tak              |
-| Klucz API Claude (serwer, limit kosztów)                                              | 12-02                                                                | po etapie 12-01  |
+| Klucz API Claude (serwer, limit kosztów)                                              | 12-02 (poza bramką 12; wymaga też etapu 10)                          | po etapie 10     |
+| Test asystenta z 2–3 osobami bez doświadczenia (czas, liczba pytań, zrozumiałość)     | ocena etapu 12 (pozycja 🟡 bramki)                                   | tak              |
 | Model biznesowy cen (partnerzy sklepów)                                               | 18-03                                                                | później          |
 | Konta deweloperskie Google Play / App Store                                           | 20-02                                                                | na końcu         |
 | Prawnik: regulamin, prywatność, treści z forów                                        | publikację, 19                                                       | przed publikacją |
