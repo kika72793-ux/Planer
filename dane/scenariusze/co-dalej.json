@@ -1,0 +1,172 @@
+{
+  "id": "co-dalej",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "wskazowki": [
+    {
+      "id": "zacznij-asystentem",
+      "gdy": ["jest-przykladem"],
+      "tekst": "Zacznij od asystenta. Przeprowadzi Cię od działki do domu.",
+      "cel": {
+        "rodzaj": "asystent"
+      },
+      "priorytet": 1
+    },
+    {
+      "id": "wskaz-dzialke",
+      "gdy": ["jest-przykladem"],
+      "tekst": "Wskaż swoją działkę zamiast przykładowej.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "dzialka"
+      },
+      "priorytet": 2
+    },
+    {
+      "id": "wskaz-droge",
+      "gdy": ["ma-wlasna-granice"],
+      "tekst": "Wskaż, od której strony jest droga.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "dzialka"
+      },
+      "priorytet": 3,
+      "niegdy": ["ma-droge"]
+    },
+    {
+      "id": "wpisz-plan",
+      "gdy": ["ma-wlasna-granice"],
+      "tekst": "Wpisz plan miejscowy lub warunki zabudowy, jeśli je masz.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "plan-miejscowy"
+      },
+      "priorytet": 4,
+      "niegdy": ["ma-plan-miejscowy"]
+    },
+    {
+      "id": "pobierz-zdjecie",
+      "gdy": ["ma-dzialke-z-ewidencji"],
+      "tekst": "Pobierz zdjęcie i teren działki, żeby widzieć ją na mapie.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "podklad-i-geoportal"
+      },
+      "priorytet": 9
+    },
+    {
+      "id": "postaw-dom",
+      "gdy": ["ma-wlasna-granice"],
+      "tekst": "Postaw dom na działce z pomocą asystenta.",
+      "cel": {
+        "rodzaj": "asystent"
+      },
+      "priorytet": 5,
+      "niegdy": ["ma-dom"]
+    },
+    {
+      "id": "sprawdz-zgodnosc",
+      "gdy": ["ma-dom", "ma-ostrzezenia-regul"],
+      "tekst": "Są uwagi do projektu. Zajrzyj do zgodności z przepisami.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "zgodnosc"
+      },
+      "priorytet": 1
+    },
+    {
+      "id": "zgodnosc-bez-uwag",
+      "gdy": ["ma-dom"],
+      "tekst": "Sprawdź zgodność z przepisami.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "zgodnosc"
+      },
+      "priorytet": 8,
+      "niegdy": ["ma-ostrzezenia-regul"]
+    },
+    {
+      "id": "podziel-na-pokoje",
+      "gdy": ["ma-dom"],
+      "tekst": "Podziel dom na pokoje i nazwij je.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "pomieszczenia"
+      },
+      "priorytet": 6,
+      "niegdy": ["ma-pokoje"]
+    },
+    {
+      "id": "procedura",
+      "gdy": ["ma-dom"],
+      "tekst": "Sprawdź, czy potrzebujesz zgłoszenia, czy pozwolenia.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "procedury"
+      },
+      "priorytet": 7
+    },
+    {
+      "id": "przeczytaj-poradnik-pozwolenia",
+      "gdy": ["ma-dom"],
+      "tekst": "Przeczytaj, jak załatwić zgłoszenie albo pozwolenie.",
+      "cel": {
+        "rodzaj": "poradnik",
+        "slug": "zgloszenie-i-pozwolenie"
+      },
+      "priorytet": 10
+    },
+    {
+      "id": "plan-budowy",
+      "gdy": ["ma-dom"],
+      "tekst": "Zaplanuj budowę etap po etapie.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "plan-budowy"
+      },
+      "priorytet": 11,
+      "niegdy": ["ma-plan-budowy"]
+    },
+    {
+      "id": "przeczytaj-poradnik-etapu",
+      "gdy": ["ma-plan-budowy"],
+      "tekst": "Przeczytaj poradnik do swojego etapu budowy.",
+      "cel": {
+        "rodzaj": "poradnik",
+        "slug": "stan-zero"
+      },
+      "priorytet": 13
+    },
+    {
+      "id": "sprawdz-koszt",
+      "gdy": ["ma-plan-budowy"],
+      "tekst": "Sprawdź koszt w kosztorysie.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "kosztorys"
+      },
+      "priorytet": 12,
+      "niegdy": ["ma-kosztorys"]
+    },
+    {
+      "id": "zapisz-pdf",
+      "gdy": ["ma-dom", "ma-pokoje"],
+      "tekst": "Zapisz rzut do PDF, żeby pokazać go projektantowi.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "eksport-pdf"
+      },
+      "priorytet": 14
+    },
+    {
+      "id": "obejrzyj-3d",
+      "gdy": ["ma-dom"],
+      "tekst": "Obejrzyj dom w widoku 3D.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "widok-3d"
+      },
+      "priorytet": 15
+    }
+  ]
+}
