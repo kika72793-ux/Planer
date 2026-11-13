@@ -2947,3 +2947,17 @@ punkt pod obrysem (decyzja tymczasowa).
   „Na start”, zero bajtów w starcie); **E12-02 (AI) poza bramką** — po etapie 10 i E10-06.
 - Prowadzący: warstwa `asystent` (ESLint czysta, tylko `app`), progi pokrycia, testy warstw i startu, powód migawki
   `przed-asystentem` z etykietą, zasady treści w `projektant-ux.md`, katalogi. weryfikuj 4989; start 487 227 B.
+
+## 2026-11-13 — E12-00a, E12-01a, E12-01b
+
+- **E12-00a** nakładka zgodności w rzucie (`ZgodnoscRzutu.tsx`: `NakladkaZgodnosci` + `rysunkiWynikow`) doczytywana
+  leniwie — start 487 227 → **483 158 B** (zapas 3,3 kB do celu). Pasy stref pojawiają się po doczytaniu kawałka.
+  E2e agenta 115 (rzut, zgodność, start, zrzuty); pełne e2e z paczką UI etapu 12.
+- **E12-01a** `scenariusz.ts` (Zod, zamknięta lista kroków/akcji/warunków), `graf.ts` (osiągalność, brak cykli i
+  martwych końców, najdłuższa ścieżka ≤ 10 pytań; „pytanie” = każdy krok poza `koniec`, kreator = 6), `warunki.ts`
+  (10 warunków; w przykładzie `ma-droge`/`ma-plan-miejscowy`/`ma-dom`/`ma-pokoje` fałszywe, żeby `pomin` nie
+  pomijał kroków w demo). Wzorzec ze skryptu `asystent-licz.py`.
+- **E12-01b** `silnik.ts` (przejścia, numer pytania, pomijanie), `akcje.ts` (operacje budowane w kodzie; wymiary
+  działki 1–500 m — kontrola wejścia, nie przepis), `propozycja.ts` (`przygotujPropozycje` → jedna operacja +
+  `OpisZmian`); przejścia 6 scenariuszy × 8 projektów × 2 odpowiedzi = wzorzec Python.
+- weryfikuj 5137.
