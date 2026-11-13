@@ -90,6 +90,7 @@ import { macierzObrazu, type Podklad } from '@/ui/podklad';
 import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
 import type { WlasciwosciWarstwyGotowca } from './WarstwaGotowca';
 import type { CzescWarstwyGeoportalu, WlasciwosciGeoportalu } from './WarstwaGeoportalu';
+import type { WlasciwosciWarstwyPomiaru } from './WarstwaPomiaru';
 
 /** Typ MIME elementu palety przeciąganego na rzut (zgodny z src/app/Paleta.tsx). */
 export const TYP_PRZECIAGANIA = 'application/x-planer-typ';
@@ -144,6 +145,11 @@ export interface WlasciwosciRzutu {
    * doczytuje się leniwie. Null / bez mozaiki i warstwic — nic nie jest ładowane.
    */
   geoportal?: WlasciwosciGeoportalu | null;
+  /**
+   * Narzędzie pomiaru (E11-05a): klik dodaje punkt, Backspace cofa, Esc kończy. Tylko odczyt —
+   * stan pomiaru jest w widoku, nic nie trafia do projektu. Warstwa doczytuje się leniwie.
+   */
+  pomiar?: Omit<WlasciwosciWarstwyPomiaru, 'granica' | 'kamera' | 'rozmiar'> | null;
   /** Aktywna kondygnacja (id; stan widoku, E13-01c) — null: bez filtrowania. */
   kondygnacja?: string | null;
   zaznaczony?: string | null;
@@ -229,7 +235,7 @@ function zmierz(
 const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
 const WarstwaMebli = lazy(() => import('./WarstwaMebli'));
 const WarstwaGotowca = lazy(() => import('./WarstwaGotowca'));
-const WarstwaGeoportalu = lazy(() => import('./WarstwaGeoportalu'));
+const Nakladki = lazy(() => import('./NakladkiRzutu'));
 
 const BRAK_MEBLI: readonly MebelWidoku[] = [];
 const BRAK_SCHODOW: readonly SchodyWidoku[] = [];
@@ -1119,6 +1125,7 @@ export function Rzut({
   meble = null,
   gotowiec = null,
   geoportal,
+  pomiar,
   zaznaczony = null,
   zaznaczoneDodatkowo = [],
   naZaznacz,
@@ -1136,12 +1143,12 @@ export function Rzut({
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
   const [kamera, ustawKamere] = useState<Kamera | null>(null);
-  const geo = (czesc: CzescWarstwyGeoportalu) =>
-    geoportal &&
+  const nak = (c: CzescWarstwyGeoportalu | 'pomiar') =>
+    (geoportal || pomiar) &&
     kamera &&
     rozmiar && (
-      <Suspense fallback={null}>
-        <WarstwaGeoportalu czesc={czesc} {...geoportal} kamera={kamera} rozmiar={rozmiar} />
+      <Suspense>
+        <Nakladki c={c} g={geoportal} p={pomiar} b={granica} k={kamera} r={rozmiar} />
       </Suspense>
     );
   const wskazniki = useRef(new Map<number, Punkt>());
@@ -1783,7 +1790,7 @@ export function Rzut({
           aria-label="Rzut działki"
         >
           <Siatka kamera={kamera} rozmiar={rozmiar} />
-          {geo('zdjecie')}
+          {nak('zdjecie')}
           <path
             d={sciezka(granica, kamera, rozmiar)}
             className={`${geoportal?.mozaika ? 'fill-rzut-dzialka/15' : 'fill-rzut-dzialka/70'} stroke-rzut-granica`}
@@ -1804,7 +1811,7 @@ export function Rzut({
               data-skala={podklad.skala}
             />
           )}
-          {geo('warstwice')}
+          {nak('warstwice')}
           {kalibracja && (
             <g data-testid="kalibracja" pointerEvents="none">
               {kalibracja.punkty.length === 2 && (
@@ -1960,7 +1967,8 @@ export function Rzut({
             y={NAKLADKI.polnoc.odsuniecie}
           />
           <Podzialka skala={kamera.skala} wysokosc={rozmiar.wysokosc} />
-          {geo('atrybucja')}
+          {nak('pomiar')}
+          {nak('atrybucja')}
         </svg>
       )}
       {/* Położenie i rozmiar zgodne z NAKLADKI.przyciski (kolizje etykiet). */}
