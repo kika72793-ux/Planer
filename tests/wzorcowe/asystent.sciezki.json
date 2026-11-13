@@ -21,6 +21,92 @@
     "pomijanie": 10,
     "poprawny": 10
   },
+  "prawdziwy": {
+    "dlugosc": 10,
+    "przejscia": {
+      "asystent|budowa-dom-pietrowy|ostatnia": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|budowa-dom-pietrowy|pierwsza": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|constructor|ostatnia": {
+        "numery": [1, 2, null],
+        "sciezka": ["dzialka", "plan", "koniec"],
+        "zostalo": [9, 7, 0]
+      },
+      "asystent|constructor|pierwsza": {
+        "numery": [1, 2, null],
+        "sciezka": ["dzialka", "plan", "koniec"],
+        "zostalo": [9, 7, 0]
+      },
+      "asystent|demo|ostatnia": {
+        "numery": [1, 2, 3, 4, 9, 10, null],
+        "sciezka": ["dzialka", "droga", "plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [9, 8, 7, 6, 1, 0, 0]
+      },
+      "asystent|demo|pierwsza": {
+        "numery": [1, 2, 3, 4, 9, 10, null],
+        "sciezka": ["dzialka", "droga", "plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [9, 8, 7, 6, 1, 0, 0]
+      },
+      "asystent|dom-bez-planu|ostatnia": {
+        "numery": [1, 2, null],
+        "sciezka": ["droga", "plan", "koniec"],
+        "zostalo": [8, 7, 0]
+      },
+      "asystent|dom-bez-planu|pierwsza": {
+        "numery": [1, 2, null],
+        "sciezka": ["droga", "plan", "koniec"],
+        "zostalo": [8, 7, 0]
+      },
+      "asystent|geoportal-dzialka|ostatnia": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|geoportal-dzialka|pierwsza": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|kosztorys-dom|ostatnia": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|kosztorys-dom|pierwsza": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|pusty|ostatnia": {
+        "numery": [1, 2, 7, 8, null],
+        "sciezka": ["plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [7, 6, 1, 0, 0]
+      },
+      "asystent|pusty|pierwsza": {
+        "numery": [1, 2, 7, 8, null],
+        "sciezka": ["plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [7, 6, 1, 0, 0]
+      },
+      "asystent|uldk-bez-domu|ostatnia": {
+        "numery": [1, 2, 7, 8, null],
+        "sciezka": ["plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [7, 6, 1, 0, 0]
+      },
+      "asystent|uldk-bez-domu|pierwsza": {
+        "numery": [1, 2, 7, 8, null],
+        "sciezka": ["plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [7, 6, 1, 0, 0]
+      }
+    },
+    "pytaniaKreatora": 5
+  },
   "przejscia": {
     "kreator-4-plus-6|budowa-dom-pietrowy|ostatnia": {
       "numery": [1, 7, 8, 9, 10, null],

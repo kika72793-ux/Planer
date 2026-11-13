@@ -1,0 +1,86 @@
+{
+  "id": "asystent",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "start": "dzialka",
+  "kroki": [
+    {
+      "id": "dzialka",
+      "rodzaj": "dzialka",
+      "tresc": "Zacznijmy od działki. Podaj jej numer albo wymiary.",
+      "pomoc": "Numer działki znajdziesz w wypisie z ewidencji albo w akcie zakupu. Nie masz go? Wpisz długość boków. Jeśli widzisz przykładowy projekt, jego obiekty zostaną usunięte. Cofnij je przywróci.",
+      "pojecia": ["dzialka-ewidencyjna"],
+      "poradnik": "wybor-dzialki",
+      "pomin": ["ma-wlasna-granice"],
+      "nastepny": "droga"
+    },
+    {
+      "id": "droga",
+      "rodzaj": "droga",
+      "tresc": "Z której strony jest droga albo wjazd?",
+      "pomoc": "Wskaż bok działki przy drodze. Nie wiesz? Pomiń, wskażesz go później.",
+      "pomin": ["ma-droge"],
+      "nastepny": "plan"
+    },
+    {
+      "id": "plan",
+      "rodzaj": "wybor",
+      "tresc": "Czy dla działki jest plan miejscowy albo warunki zabudowy?",
+      "pomoc": "To dokumenty z urzędu gminy. Mówią, co wolno zbudować. Szczegóły wpiszesz później, z wypisu, w panelu planu.",
+      "pojecia": ["mpzp", "wz"],
+      "poradnik": "dzialka-i-formalnosci",
+      "pomin": ["ma-plan-miejscowy"],
+      "opcje": [
+        {
+          "id": "plan-miejscowy",
+          "etykieta": "Jest plan miejscowy",
+          "akcja": "plan-mpzp",
+          "nastepny": "dom"
+        },
+        {
+          "id": "warunki-zabudowy",
+          "etykieta": "Mam warunki zabudowy",
+          "akcja": "plan-wz",
+          "nastepny": "dom"
+        },
+        {
+          "id": "nie-wiem",
+          "etykieta": "Nie wiem, pomiń",
+          "opis": "Zapytasz w urzędzie gminy albo wpiszesz plan później.",
+          "akcja": "bez-zmian",
+          "nastepny": "dom"
+        }
+      ]
+    },
+    {
+      "id": "dom",
+      "rodzaj": "kreator-domu",
+      "tresc": "Opowiedz o domu, a dobierzemy pasujące układy.",
+      "pomoc": "To podpowiedzi, nie wymagania. Zawsze możesz wybrać inaczej.",
+      "pomin": ["ma-dom"],
+      "nastepny": "uklad"
+    },
+    {
+      "id": "uklad",
+      "rodzaj": "uklad",
+      "tresc": "Wybierz układ domu.",
+      "pomoc": "Pokazujemy układy, które mieszczą się na Twojej działce. Po wstawieniu możesz je zmienić.",
+      "pomin": ["ma-dom"],
+      "nastepny": "ustawienie"
+    },
+    {
+      "id": "ustawienie",
+      "rodzaj": "ustawienie",
+      "tresc": "Gdzie postawić dom na działce?",
+      "pomoc": "Podgląd pokaże miejsce na rzucie. Wstawienie domu cofniesz jednym kliknięciem.",
+      "pomin": ["ma-dom"],
+      "nastepny": "koniec"
+    },
+    {
+      "id": "koniec",
+      "rodzaj": "koniec",
+      "tresc": "Gotowe. Dom stoi na działce. Sprawdź teraz zgodność z przepisami i dopracuj wnętrza.",
+      "pomoc": "Do każdego kroku wrócisz w panelach. Asystent nie zmienia nic bez Twojej zgody."
+    }
+  ]
+}

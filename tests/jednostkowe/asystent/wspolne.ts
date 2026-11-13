@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { bledyOpisu } from '@/wiedza/poradnik';
 import { ProjektSchemat, type Projekt } from '@/projekt/schemat';
 import { ScenariuszSchemat, type Scenariusz } from '@/asystent/scenariusz';
 
@@ -42,4 +43,28 @@ export function glebokoZamroz<T>(o: T): T {
     for (const v of Object.values(o)) glebokoZamroz(v);
   }
   return o;
+}
+
+/** Odczyt prawdziwego scenariusza i liczby pytań kreatora (źródło: `kreator-domu.json`). */
+export function prawdziwyScenariusz(): { s: Scenariusz; opcje: { pytaniaKreatora: number } } {
+  const kreator = JSON.parse(readFileSync('dane/scenariusze/kreator-domu.json', 'utf8')) as {
+    pytania: unknown[];
+  };
+  const surowy: unknown = JSON.parse(readFileSync('dane/scenariusze/asystent.json', 'utf8'));
+  return {
+    s: ScenariuszSchemat.parse(surowy),
+    opcje: { pytaniaKreatora: kreator.pytania.length },
+  };
+}
+
+const NAJDLUZSZE_ZDANIE = 110;
+
+/** Reguły treści asystenta: reguły z `src/wiedza`, brak cyfr (wyjątki 2D, 3D) i krótkie zdania. */
+export function bledyTresci(gdzie: string, tekst: string): string[] {
+  const bledy = bledyOpisu(gdzie, tekst);
+  if (/\d/.test(tekst.replace(/\b[23]D\b/g, ''))) bledy.push(`${gdzie}: cyfra w tekście`);
+  for (const zdanie of tekst.split(/[.!?]+/)) {
+    if (zdanie.trim().length > NAJDLUZSZE_ZDANIE) bledy.push(`${gdzie}: zdanie za długie`);
+  }
+  return bledy;
 }

@@ -111,9 +111,9 @@ def pierwszy(kroki, i, p):
     return None
 
 SCENARIUSZE = ['poprawny', 'pomijanie', 'lancuch-10', 'kreator-4-plus-6', 'kreator-5-plus-6', 'lancuch-11-za-dlugi']
-przejscia = {}
-for sn in SCENARIUSZE:
-    s = wczytaj(KAT + sn + '.json')
+
+def licz_przejscia(s, nazwa):
+    wynik = {}
     kroki = indeks(s)
     for pn, p in projekty.items():
         for odp in ('pierwsza', 'ostatnia'):
@@ -135,6 +135,20 @@ for sn in SCENARIUSZE:
                 numery.append(None if k['rodzaj'] == 'koniec' else suma + 1)
                 zostalo.append(0 if k['rodzaj'] == 'koniec' else (najdluzsza(kroki, id_) or 0) - 1)
                 suma += pyt(k)
-            przejscia[sn + '|' + pn + '|' + odp] = {'sciezka': sciezka, 'numery': numery, 'zostalo': zostalo}
+            wynik[nazwa + '|' + pn + '|' + odp] = {'sciezka': sciezka, 'numery': numery, 'zostalo': zostalo}
+    return wynik
 
-print(json.dumps({'dlugosci': dlugosci, 'warunki': warunki, 'przejscia': przejscia}, ensure_ascii=False, indent=1, sort_keys=True))
+przejscia = {}
+for sn in SCENARIUSZE:
+    przejscia.update(licz_przejscia(wczytaj(KAT + sn + '.json'), sn))
+
+# Prawdziwy scenariusz: kreator ma tyle pytań, ile `pytania` w kreator-domu.json.
+KREATOR = len(wczytaj('dane/scenariusze/kreator-domu.json')['pytania'])
+prawdziwy_s = wczytaj('dane/scenariusze/asystent.json')
+prawdziwy = {
+    'pytaniaKreatora': KREATOR,
+    'dlugosc': najdluzsza(indeks(prawdziwy_s), prawdziwy_s['start']),
+    'przejscia': licz_przejscia(prawdziwy_s, 'asystent'),
+}
+
+print(json.dumps({'dlugosci': dlugosci, 'warunki': warunki, 'przejscia': przejscia, 'prawdziwy': prawdziwy}, ensure_ascii=False, indent=1, sort_keys=True))
