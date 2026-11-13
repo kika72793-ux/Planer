@@ -104,3 +104,29 @@ test('ze zdjęciem: tekstura i atrybucja; poziom 4 wyłącza i zwalnia; powrót 
   await expect(page.getByTestId('atrybucja-geoportalu-3d')).toBeVisible();
   expect(bledy).toEqual([]);
 });
+
+test('nakładka atrybucji nie zasłania kontrolek sceny', async ({ page }) => {
+  await otworz3D(page, true);
+  await poziom(page, 1);
+  await expect(page.getByTestId('atrybucja-geoportalu-3d')).toBeVisible();
+  const wynik = await page.evaluate(() => {
+    const a = document.querySelector('[data-testid="atrybucja-geoportalu-3d"]');
+    const scena = document.querySelector('[data-testid="scena-3d"]');
+    if (!a || !scena) return { blad: 'brak elementów' };
+    const r = a.getBoundingClientRect();
+    const kolizje: string[] = [];
+    let liczba = 0;
+    for (const el of scena.querySelectorAll('button, input, select, [role="group"]')) {
+      if (a.contains(el) || el.contains(a)) continue;
+      const b = el.getBoundingClientRect();
+      if (b.width === 0 || b.height === 0) continue;
+      liczba++;
+      if (r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)
+        kolizje.push(el.textContent?.trim().slice(0, 30) || el.tagName);
+    }
+    return { kolizje, liczba, fontPx: parseFloat(getComputedStyle(a).fontSize) };
+  });
+  expect(wynik).toMatchObject({ kolizje: [] });
+  expect((wynik as { liczba: number }).liczba).toBeGreaterThan(3);
+  expect((wynik as { fontPx: number }).fontPx).toBeGreaterThanOrEqual(12);
+});

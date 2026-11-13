@@ -998,14 +998,29 @@ export default function Scena3D({
         {FOTOREALIZM_WLACZONA && fotoOtwarte && tryb === 'orbita' && (
           <PanelFotorealizmu uchwyt={uchwytZdjecia} naStan={naStanFoto} naKoniec={naKoniecFoto} />
         )}
-        {tekstAtrybucji && <AtrybucjaGeoportalu tekst={tekstAtrybucji} />}
-        {tryb === 'orbita' && (
-          <PanelSlonca
-            czas={czas}
-            naZmiane={ustawCzas}
-            azymut={polozenieSlonca.azymut}
-            wysokosc={polozenieSlonca.wysokosc}
-          />
+        {/* Lewy dolny róg: atrybucja (ADR-045) nad panelem słońca — nie zasłania przycisków ani statusu. */}
+        {tekstAtrybucji ? (
+          <div className="pointer-events-none absolute bottom-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
+            <AtrybucjaGeoportalu tekst={tekstAtrybucji} />
+            {tryb === 'orbita' && (
+              <PanelSlonca
+                czas={czas}
+                naZmiane={ustawCzas}
+                azymut={polozenieSlonca.azymut}
+                wysokosc={polozenieSlonca.wysokosc}
+                wUkladzie
+              />
+            )}
+          </div>
+        ) : (
+          tryb === 'orbita' && (
+            <PanelSlonca
+              czas={czas}
+              naZmiane={ustawCzas}
+              azymut={polozenieSlonca.azymut}
+              wysokosc={polozenieSlonca.wysokosc}
+            />
+          )
         )}
         {tryb === 'spacer' && dotyk && <NakladkaDotyku sterowanie={sterowanie} />}
         {diagnostyka && (

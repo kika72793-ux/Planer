@@ -43,7 +43,10 @@ export function PanelSlonca({
   naZmiane,
   azymut,
   wysokosc,
+  wUkladzie = false,
 }: {
+  /** Panel w kontenerze nakładek (nad nim atrybucja): bez własnego pozycjonowania bezwzględnego. */
+  wUkladzie?: boolean;
   czas: CzasSlonca;
   naZmiane: (czas: CzasSlonca) => void;
   azymut: number;
@@ -56,7 +59,7 @@ export function PanelSlonca({
       role="group"
       aria-label="Słońce i cień"
       data-testid="slonce-panel"
-      className="absolute bottom-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded border border-obramowanie-mocne bg-powierzchnia/90 px-3 py-1.5 text-sm text-tekst sm:py-2"
+      className={`${wUkladzie ? 'pointer-events-auto' : 'absolute bottom-2 left-2 z-20'} flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded border border-obramowanie-mocne bg-powierzchnia/90 px-3 py-1.5 text-sm text-tekst sm:py-2`}
     >
       <label htmlFor={`${id}-data`} className="flex items-center gap-1.5">
         Data

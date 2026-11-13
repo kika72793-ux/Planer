@@ -3459,3 +3459,12 @@ EGiB, NMT) — zastrzeżenia w UI i PDF.
 - Atrybucja zawsze widoczna, także jeśli warunki GUGiK jej nie wymagają.
 - Wymóg 0,01 m na PZT nie obejmuje eksportu; zastrzeżenie w PDF; weryfikacja aktu w E11-07.
 - Limity proxy (300 / 30 / 60 / 30 zapytań na minutę, partie NMT ≤ 500 punktów) robocze do E11-08.
+
+### ADR-045 — uzupełnienia po recenzji etapu 11 (2026-11-13)
+
+- **Spadek średni** = moduł średniego gradientu komórek siatki (nachylenie działki jako całości; odporne na szum
+  NMT); „spadek największy” = maksimum modułów gradientów komórek (lokalne nachylenie).
+- **Pamięć `planer-gis`:** dwa magazyny — `wpisy` (dane) i `meta` (rozmiar, daty, rodzaj); spis, LRU i `dotknij`
+  czytają/zmieniają tylko `meta`; zapis obu w jednej transakcji.
+- **Atrybucja:** NMT zawsze przy terenie z NMT, zdjęcie przy wczytanej teksturze; w glTF oba w `asset.copyright`.
+- **Posadowienie przy brakach danych:** maksimum z dostępnych próbek pod obrysem, oznaczone jako niepewne w UI.

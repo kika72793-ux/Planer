@@ -7,25 +7,25 @@ Nowe wpisy dopisujemy **na górze** sekcji „Wpisy”.
 
 Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 
-| Etap                           | Zadania                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 Fundamenty                   | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                                                                                                                                                                                                                                       |
-| 1 Działka i widok 2D           | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                                                                                                                                                                                                                                       |
-| 2 Obiekty i edytor             | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11                                                                                                                                                                                                                      |
-| 3 Scena 3D i spacer            | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                                                                                                                                                                                                                                                  |
-| 4 Reguły, ULDK                 | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10                                                                                                                                                                                                                                 |
-| 5 Eksport, publikacja          | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                                                                                                                                                                                                                                             |
-| 6–7                            | ⬜                                                                                                                                                                                                                                                                                                                                          |
-| 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                                                                                                              |
-| 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                                                                                                             |
-| 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2                                                                                         |
-| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                                                                                                                    |
-| 11 Geoportal                   | 🔵 E11-07 ◐ (częściowo do uzupełnienia) · E11-01a ✅ · E11-01b ✅ · E11-00a ✅ · E11-04a ✅ · E11-01c ✅ · E11-02a ✅ · E11-03a ✅ · E11-02b ✅ · E11-02c ✅ · E11-03b ✅ · E11-06a ✅ · E11-05a ✅ · E11-03c ✅ · E11-04b ✅ · E11-05b ✅ · E11-06b ✅ · E11-09 ✅ (test akceptacyjny; poprawki po recenzji w toku) · ⬜ reszta wg PLAN-V2 |
-| 19 Poradniki i słownik         | ✅ bramka 2026-11-12 (E19-00a … E19-04; E19-01g wstrzymane — brak źródeł)                                                                                                                                                                                                                                                                   |
-| 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                                                                                                                     |
-| 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                                                                                                                      |
-| 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                                                                                                                      |
-| 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                                                                                                          |
+| Etap                           | Zadania                                                                                                                                                                                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Fundamenty                   | ✅ E0-01 · ✅ E0-02 · 🟡 E0-03 · ✅ E0-04 · ✅ E0-05 · ✅ E0-06 · ✅ E0-07 · 🟡 E0-08                                                                                                                                                               |
+| 1 Działka i widok 2D           | ✅ E1-01 · ✅ E1-02 · ✅ E1-03 · ✅ E1-04 · ✅ E1-05 · ✅ E1-06 · ✅ E1-07 · ✅ E1-08                                                                                                                                                               |
+| 2 Obiekty i edytor             | ✅ E2-01 · ✅ E2-02 · ✅ E2-03 · ✅ E2-04 · ✅ E2-05 · ✅ E2-06 · ✅ E2-07 · ✅ E2-08 · ✅ E2-09 · ✅ E2-10 · ✅ E2-11                                                                                                                              |
+| 3 Scena 3D i spacer            | ✅ E3-01 · ✅ E3-02 · ✅ E3-03 · ✅ E3-04 · 🟡 E3-05 · ✅ E3-06 · ✅ E3-07                                                                                                                                                                          |
+| 4 Reguły, ULDK                 | 🟡 E4-01 · 🟡 E4-02 · 🟡 E4-03 · 🟡 E4-04 · 🟡 E4-05 · 🟡 E4-06 · 🟡 E4-07 · ✅ E4-08 · 🟡 E4-09 · 🟡 E4-10                                                                                                                                         |
+| 5 Eksport, publikacja          | ✅ E5-01 · ✅ E5-02 · ✅ E5-03 · ✅ E5-04 · 🟡 E5-05 · ⬜ E5-06                                                                                                                                                                                     |
+| 6–7                            | ⬜                                                                                                                                                                                                                                                  |
+| 8 Tryb osobisty                | ✅ E8-01 · ✅ E8-02 · 🟡 E8-03                                                                                                                                                                                                                      |
+| 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
+| 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
+| 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
+| 11 Geoportal                   | ✅ bramka 2026-11-13 (E11-00a … E11-09; E11-07 częściowo do uzupełnienia; E11-08 poza bramką)                                                                                                                                                       |
+| 19 Poradniki i słownik         | ✅ bramka 2026-11-12 (E19-00a … E19-04; E19-01g wstrzymane — brak źródeł)                                                                                                                                                                           |
+| 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
+| 17 Kosztorys i budżet          | ✅ bramka 2026-11-11 (E17-00 … E17-06)                                                                                                                                                                                                              |
+| 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
+| 10–20 Plan v2                  | ⬜ zaplanowane w `docs/PLAN-V2.md`                                                                                                                                                                                                                  |
 
 **Bramka etapu 0:** testy modelu danych, operacji i zapisu ✅ · CI ✅ (pierwszy przebieg po
 wypchnięciu) · aplikacja pod publicznym adresem ⬜ — czeka na podłączenie hostingu
@@ -2905,3 +2905,35 @@ projekcie budowlanym (dokładność 0,01 m na PZT — do przekazania architektow
 - Recenzja etapu: **do poprawy** (atrybucja samego NMT w 3D/glTF, akceptacja niepełna, posadowienie przy brakach,
   definicja spadku, duplikaty bez testu zgodności, cichy eksport bez zdjęcia, zapis całych kafli przy odczycie, łączny
   limit czasu NMT w proxy) — poprawki w toku.
+
+## 2026-11-13 — E11-09 Poprawki po recenzji etapu 11 i bramka
+
+- **Blokujące:** atrybucja NMT zawsze przy terenie z NMT (scena i `asset.copyright` glTF, łączona ze zdjęciem
+  „ · ”; `grafika/atrybucje.ts`); test akceptacyjny uzupełniony (pomiar, PDF ze zdjęciem, spacer po stoku, zrzut
+  terenu 3D, 503 z działającą edycją, wyłącznik, data przez `page.clock`); wejście „Pobierz zdjęcie i teren” w
+  `SzukanieDzialki` po imporcie ULDK (bez bajtów w starcie).
+- **Ważne:** posadowienie przy brakach NMT = maksimum z dostępnych próbek pod obrysem (dom nie tonie) +
+  `TerenNmt.niepewne` i komunikat w panelu; **świadoma zmiana testu** `teren-nmt.test.ts` (zakładał brak podłoża
+  przy brakach). **Spadek średni = moduł średniego gradientu** (był średnią modułów — zawyżał przy szumie);
+  **świadoma zmiana wzorców**: stożek 1991 → 1407, siodło 673 → 541, plateau 206 → 164, fikstura-stożek 4268 → 0
+  (działka symetryczna na szczycie nie jest nachylona — lokalnie pokazuje „największy”), `geoportal-dzialka`
+  737 → 600; nowe przypadki „płaszczyzna 5 % + szum ±50 mm” → 501, „płasko + szum” → 4. `MagazynGis.dotknij`
+  (odczyt nie przepisuje kafli; transakcja tylko na `meta`). Wspólny termin 9 s siatki NMT w proxy (503 z
+  `no-store`). Testy zgodności kopii (`geoportalDlaPdf` = `przygotujGeoportalPdf`, `pomiarStan` = przejścia
+  `widok2d/pomiar`), teksty tylko z `zrodla.json`. PDF: błąd zamiast cichego eksportu bez zdjęcia. Test pomiaru:
+  plik bajt w bajt.
+- **Drobne:** `uchwala.url` tylko https w kliencie; plan z mapy czyta stan po migawce; asercja `granicaUldk` i brak
+  `*.gov.pl` w PDF offline; nakładka atrybucji 3D przeniesiona (zasłaniała przyciski) + test nienakładania.
+  **Zrzuty wzorcowe** `akceptacja-etap11.spec.ts-snapshots/teren-nmt-orbita-{desktop,telefon}-linux.png` — nowe
+  (świadomie wygenerowane; teren czerwony, bo fikstura kafla jest czerwona).
+- JS startowy 487 227 B (cel ≤ 487 271). weryfikuj 4985; pełne e2e 1120 / 64 pominięte, bez ponowień.
+
+### Bramka etapu 11 — spełniona (na fiksturach)
+
+Układ 2180, kafle i mozaika, proxy `api/gis` (orto, NMT, KIMPZP) z białą listą i ochroną SSRF, klient z pamięcią i
+offline, zdjęcie i warstwice w 2D, teren i tekstura w 3D, posadowienie, plan z mapy po migawce, pomiar, PDF i glTF
+z atrybucją, test akceptacyjny desktop + telefon, start w celu, weryfikuj + e2e zielone, recenzja etapu.
+**Do decyzji/weryfikacji właściciela:** hosting z `api/` (obecny Netlify go nie uruchamia — geoportal w produkcji
+wyłączony `GEOPORTAL_WLACZONY`), E11-08 (próba z prawdziwymi usługami: format NMT, ścieżki KIMPZP, prawdziwy róg
+macierzy WMTS), Regulamin Geoportalu i tekst aktu dla PZT (E11-07 — hosty niedopuszczone), posadowienie = najwyższy
+punkt pod obrysem (decyzja tymczasowa).
