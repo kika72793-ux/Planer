@@ -16,6 +16,7 @@ export const BEZ_KONTEKSTU: KontekstWarunkow = { ostrzezeniaRegul: 0 };
 type Predykat = (p: Projekt, k: KontekstWarunkow) => boolean;
 
 const ID_PRZYKLADU: ReadonlySet<string> = new Set(projektDemo().objects.map((o) => o.id));
+const GRANICA_PRZYKLADU = JSON.stringify(projektDemo().site.boundary);
 
 const przyklad = (p: Projekt): boolean =>
   p.site.source === 'demo' &&
@@ -32,7 +33,9 @@ const PREDYKATY: Readonly<Record<Warunek, Predykat>> = {
   // Przykład: działka demo i same obiekty z `projektDemo()`; pusta działka demo to już nie przykład.
   'jest-przykladem': przyklad,
   'ma-dzialke-z-ewidencji': (p) => p.site.source === 'uldk',
-  'ma-wlasna-granice': (p) => p.site.source !== 'demo',
+  // Własna granica: z ewidencji lub narysowana, albo działka przykładu z innym obrysem (np. z wymiarów w asystencie).
+  'ma-wlasna-granice': (p) =>
+    p.site.source !== 'demo' || JSON.stringify(p.site.boundary) !== GRANICA_PRZYKLADU,
   'ma-droge': wlasny((p) => p.site.road !== undefined),
   'ma-plan-miejscowy': wlasny((p) => p.site.rules.local !== undefined),
   'ma-dom': wlasny((p) => p.objects.some((o) => o.type === 'house')),

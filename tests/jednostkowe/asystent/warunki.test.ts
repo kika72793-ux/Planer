@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WARUNKI, type Warunek } from '@/asystent/scenariusz';
 import { spelniony } from '@/asystent/warunki';
+import { projektDemo } from '@/projekt/demo';
 import { PROJEKTY, projekt, wzorzec } from './wspolne';
 
 describe('predykaty warunków na 8 projektach = wzorzec ze skryptu Python', () => {
@@ -41,5 +42,25 @@ describe('predykaty warunków na 8 projektach = wzorzec ze skryptu Python', () =
     for (const w of ['constructor', '__proto__', 'toString', 'nie-ma']) {
       expect(spelniony(w as Warunek, projekt('demo'))).toBe(false);
     }
+  });
+});
+
+describe('ma-wlasna-granice — działka przykładu z innym obrysem (wznowienie asystenta)', () => {
+  it('przykład z obrysem z wymiarów to już własna granica', () => {
+    const demo = projektDemo();
+    expect(spelniony('ma-wlasna-granice', demo, { ostrzezeniaRegul: 0 })).toBe(false);
+    const zWymiarow = {
+      ...demo,
+      site: {
+        ...demo.site,
+        boundary: [
+          [0, 0],
+          [20000, 0],
+          [20000, 30000],
+          [0, 30000],
+        ] as typeof demo.site.boundary,
+      },
+    };
+    expect(spelniony('ma-wlasna-granice', zWymiarow, { ostrzezeniaRegul: 0 })).toBe(true);
   });
 });

@@ -2,6 +2,7 @@
 Uruchom z katalogu głównego: python3 tests/wzorcowe/co-dalej-licz.py > tests/wzorcowe/asystent.co-dalej.json
 Wskazówka pasuje, gdy wszystkie `gdy` są spełnione i żadne `niegdy`; kolejność: priorytet, potem id."""
 import json
+import os
 
 W = 'tests/wzorcowe/'
 KAT = W + 'scenariusze-fikcyjne/'
@@ -17,6 +18,9 @@ PROJEKTY = {
 }
 ID_PRZYKLADU = {o['id'] for o in json.load(open(PROJEKTY['demo']))['objects']}
 
+GRANICA_DEMO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenariusze-fikcyjne', 'projekt-demo.planer.json')))['site']['boundary']
+
+
 def predykaty(p, ostrzezenia):
     s = p['site']
     domy = [o for o in p['objects'] if o['type'] == 'house']
@@ -24,7 +28,7 @@ def predykaty(p, ostrzezenia):
     return {
         'jest-przykladem': przyklad,
         'ma-dzialke-z-ewidencji': s['source'] == 'uldk',
-        'ma-wlasna-granice': s['source'] in ('manual', 'uldk'),
+        'ma-wlasna-granice': s['source'] in ('manual', 'uldk') or s['boundary'] != GRANICA_DEMO,
         'ma-droge': not przyklad and 'road' in s,
         'ma-plan-miejscowy': not przyklad and 'local' in s['rules'],
         'ma-dom': not przyklad and len(domy) > 0,
