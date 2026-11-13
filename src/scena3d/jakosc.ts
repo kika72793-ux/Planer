@@ -84,6 +84,12 @@ export interface PoziomJakosci {
    * Siatka to dwa węzły sceny (działka i otoczenie, jak dotąd): bez dodatkowych wywołań rysowania.
    */
   terenNmt: number;
+  /**
+   * Ortofotomapa jako tekstura terenu (E11-03c, ADR-045): dłuższy bok tekstury w pikselach (zdjęcie skalowane
+   * w dół do tej wartości, z mipmapami); 0 — wyłącznik: teren z trawą jak dotąd, tekstura nie jest wczytywana.
+   * Telefon (poziomy 1–3) ≤ 2048 px = ≤ 22 MB (`LIMIT_PAMIECI_ORTO_B`). Bez dodatkowych wywołań rysowania.
+   */
+  teksturaOrto: number;
 }
 
 /**
@@ -188,6 +194,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     meble: true,
     budowa: true,
     terenNmt: 24000,
+    teksturaOrto: 4096,
   },
   {
     dprMaks: 1.5,
@@ -218,6 +225,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     meble: true,
     budowa: true,
     terenNmt: 16000,
+    teksturaOrto: 2048,
   },
   {
     dprMaks: 1.25,
@@ -248,6 +256,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     meble: true,
     budowa: true,
     terenNmt: 8000,
+    teksturaOrto: 2048,
   },
   {
     dprMaks: 1,
@@ -278,6 +287,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     meble: true,
     budowa: true,
     terenNmt: 4000,
+    teksturaOrto: 1024,
   },
   {
     dprMaks: 1,
@@ -308,6 +318,7 @@ export const POZIOMY_JAKOSCI: readonly PoziomJakosci[] = [
     meble: false,
     budowa: true,
     terenNmt: 2000,
+    teksturaOrto: 0,
   },
 ];
 

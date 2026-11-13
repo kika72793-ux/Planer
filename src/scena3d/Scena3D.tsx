@@ -82,6 +82,9 @@ import { polozenieDzialki, polozenieSloncaWarszawa } from './grafika/polozenieSl
 import { Powierzchnie } from './grafika/Powierzchnie';
 import { SwiatloNocne } from './grafika/SwiatloNocne';
 import { Trawa } from './grafika/Trawa';
+import { AtrybucjaGeoportalu } from './grafika/AtrybucjaGeoportalu';
+import type { OrtofotoSceny } from './grafika/ortofoto';
+import { useTeksturaOrto } from './grafika/useTeksturaOrto';
 import { Wiatr } from './grafika/Wiatr';
 import { PrzygotowanieSceny } from './grafika/Przygotowanie';
 import { fabrykaRenderera } from './grafika/renderer';
@@ -94,6 +97,10 @@ const FOV = 45;
 function siatkaTestowa(): SiatkaWysokosci | null {
   const blok = (window as { __nmtTestowy?: BlokWysokosci }).__nmtTestowy;
   return blok ? siatkaZBloku(blok) : null;
+}
+/** Zdjęcie terenu wstrzyknięte przez test e2e (`window.__ortofotoTestowe`); poza buildem e2e nieużywane. */
+function ortofotoTestowe(): OrtofotoSceny | null {
+  return (window as { __ortofotoTestowe?: OrtofotoSceny }).__ortofotoTestowe ?? null;
 }
 const BRAK_ZAZNACZONYCH: readonly string[] = [];
 /** Zwłoka (ms) między ruchem suwaka godziny a przeliczeniem nieba i cieni. */
@@ -236,6 +243,7 @@ export default function Scena3D({
   widokBudowy = null,
   fundamentBudowy,
   nmt,
+  ortofoto,
 }: {
   projekt: Projekt;
   /**
@@ -245,6 +253,13 @@ export default function Scena3D({
    * (`window.__nmtTestowy`, blok jak w odpowiedzi `api/gis`).
    */
   nmt?: SiatkaWysokosci | null;
+  /**
+   * Zdjęcie jako tekstura terenu (E11-03c, ADR-045): układ mozaiki, adres obrazu i atrybucja z danych (poza
+   * projektem). Brak — teren z trawą jak dotąd. Wyłącznik: `PoziomJakosci.teksturaOrto` (0; rozmiar tekstury
+   * w px). Atrybucja widoczna w nakładce sceny, dopóki tekstura jest wczytana. W buildzie e2e, gdy prop
+   * nie jest podany: `window.__ortofotoTestowe`.
+   */
+  ortofoto?: OrtofotoSceny | null;
   /** Podkłady lokalne (rzut wnętrza, zdjęcie domu) — poza projektem. */
   podklady?: StanPodkladow;
   /** Zmiana (np. wczytanie pliku) dopasowuje kamerę do nowej działki i kończy spacer. */
@@ -301,6 +316,13 @@ export default function Scena3D({
   // Teren z NMT (E11-03b): poziom z `terenNmt` = 0 wyłącza go całkiem (scena płaska jak przed etapem 11).
   const teren = poziomJakosci(poziom).terenNmt > 0 ? terenNmt : null;
   const wysokoscTerenu = teren?.wysokosc ?? null;
+  const ortofotoWejscie = useMemo(
+    () => ortofoto ?? (import.meta.env.MODE === 'e2e' ? ortofotoTestowe() : null),
+    [ortofoto],
+  );
+  const maksBokOrto = poziomJakosci(poziom).teksturaOrto;
+  const orto = maksBokOrto > 0 ? ortofotoWejscie : null;
+  const teksturaOrto = useTeksturaOrto(orto, maksBokOrto);
   const droga = projekt.site.road?.edge;
   const daneTerenu = useMemo<DaneTerenuSceny | null>(
     () =>
@@ -634,7 +656,8 @@ export default function Scena3D({
     try {
       await poMalowaniu();
       const { eksportujGlb, pobierzPlikGlb } = await import('./grafika/eksportGltf');
-      const dane = await eksportujGlb(projekt);
+      // Teren z NMT i zdjęcie trafiają do pliku, gdy włączone poziomem jakości (E11-03c); atrybucja → asset.copyright.
+      const dane = await eksportujGlb(projekt, { nmt: teren ? siatkaNmt : null, ortofoto: orto });
       const nazwa = nazwaPlikuEksportu(new Date());
       pobierzPlikGlb(dane, nazwa);
       ustawInformacje(
@@ -774,7 +797,14 @@ export default function Scena3D({
             dotyk={dotyk}
             reczny={wybor !== 'auto'}
           />
-          <Teren teren={model.teren} poziom={poziom} nmt={daneTerenu} />
+          <Teren
+            teren={model.teren}
+            poziom={poziom}
+            nmt={daneTerenu}
+            srodek={model.srodek}
+            orto={orto}
+            tekstura={teksturaOrto}
+          />
           <Modele
             obiekty={projekt.objects}
             srodek={model.srodek}
@@ -952,6 +982,7 @@ export default function Scena3D({
         {FOTOREALIZM_WLACZONA && fotoOtwarte && tryb === 'orbita' && (
           <PanelFotorealizmu uchwyt={uchwytZdjecia} naStan={naStanFoto} naKoniec={naKoniecFoto} />
         )}
+        {orto && teksturaOrto && <AtrybucjaGeoportalu tekst={orto.atrybucja} />}
         {tryb === 'orbita' && (
           <PanelSlonca
             czas={czas}

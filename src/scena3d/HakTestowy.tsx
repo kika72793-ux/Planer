@@ -22,6 +22,7 @@ import { opisWykonczen, wykonczeniaDomu, type OpisWykonczeniaPokoju } from './wy
 import { punktNaScene } from './uklad';
 import { kameraPieszego, type SterowanieSpaceru } from './spacer';
 import type { TerenNmt } from './terenNmt';
+import { stanTeksturyOrto } from './grafika/teksturaOrto';
 
 /** Prostopadłościan obiektu w metrach, w układzie sceny (x, y wzwyż, z). */
 export interface ProstopadloscianM {
@@ -75,6 +76,8 @@ export interface TerenTestowy {
   trojkaty: number;
   podloza: { id: string; poziomMm: number }[];
   wysokosc(x: number, y: number): number | null;
+  /** Tekstura zdjęcia terenu (E11-03c): liczba żywych tekstur i rozmiar (px) najnowszej. */
+  tekstura: { zywych: number; szerokoscPx: number | null; wysokoscPx: number | null };
 }
 
 /** Opis terenu ze sceny: liczba trójkątów węzłów `dzialka` i `otoczenie` oraz dane modelu wysokości. */
@@ -91,6 +94,7 @@ function odczytajTeren(scena: Object3D, t: TerenNmt | null): TerenTestowy {
     trojkaty,
     podloza: t ? t.podloza.map((p) => ({ id: p.id, poziomMm: p.poziomMm + t.bazaMm })) : [],
     wysokosc: (x, y) => (t ? t.wysokosc([x, y]) + t.bazaMm : null),
+    tekstura: stanTeksturyOrto(),
   };
 }
 

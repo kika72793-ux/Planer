@@ -779,3 +779,18 @@ kawałek `three` 693 kB wobec 685 kB przed zadaniem (+ UI menu i panelu). Wyłą
 - **Spacer i kamera:** oko = teren + `WYSOKOSC_OCZU` (`kameraPieszego(stan, srodek, teren)`), kolizje w rzucie 2D bez zmian;
   kamera orbity nie schodzi pod teren (zapas 0,3 m).
 - **Hak:** `__scena.terenNmt` (nie `teren` — to wierzchołki działki): `aktywny`, `bazaMm`, `trojkaty`, `podloza`, `wysokosc(x, y)`.
+
+### Zdjęcie jako tekstura terenu i teren w glTF (E11-03c)
+
+- Prop `Scena3D.ortofoto` (`OrtofotoSceny`: układ mozaiki z `planMozaiki`, adres obrazu, tekst atrybucji) — poza projektem.
+  Wyłącznik: `PoziomJakosci.teksturaOrto` (dłuższy bok tekstury w px; 4096/2048/2048/1024/0; 0 = trawa jak dotąd, nic
+  nie jest wczytywane). Telefon ≤ 2048 px ≈ 22 MB < `LIMIT_PAMIECI_ORTO_B`. Bez dodatkowych wywołań rysowania.
+- `grafika/ortofoto.ts` (czyste): UV z mm lokalnych (u: zachód→wschód, v: południe→północ, zgodnie z `pikselMozaiki`),
+  rozmiar/pamięć tekstury, przejście 5 m na krawędzi. `teksturaOrto.ts` (tekstura sRGB + mipmapy, licznik żywych),
+  `useTeksturaOrto.ts` (leniwe wczytanie, zwolnienie), `materialOrto.ts` (nakładka TSL, waga gładko do 0 na krawędzi —
+  poza mozaiką trawa), `AtrybucjaGeoportalu.tsx` (nakładka z tekstem z danych).
+- Zdjęcie działa na terenie płaskim i z NMT. Hak: `__scena.terenNmt.tekstura` (`zywych`, `szerokoscPx`, `wysokoscPx`);
+  e2e: `window.__ortofotoTestowe` (jak `__nmtTestowy`).
+- glTF: `eksportujGlb(projekt, { nmt, ortofoto })` — teren `teren/dzialka` + `teren/otoczenie` z siatki NMT (≤ 16 000
+  trójkątów), budynki podniesione o posadowienie, ogrodzenia po terenie; zdjęcie (≤ 2048 px) jako materiał `ortofoto`;
+  `asset.copyright` = atrybucja z danych. Trawa 3D (kępki) nadal tylko na terenie płaskim.

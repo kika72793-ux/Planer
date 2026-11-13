@@ -6,12 +6,19 @@ import {
   Group,
   Mesh,
   MeshStandardMaterial,
+  CanvasTexture,
+  SRGBColorSpace,
   Shape,
   ShapeGeometry,
   Vector2,
   type Material,
 } from 'three';
+import type { SiatkaWysokosci } from '@/gis/nmt';
 import type { Projekt } from '@/projekt/schemat';
+import { siatkaTerenu, zbudujTeren, type TerenNmt } from '@/scena3d/terenNmt';
+import { mmNaScene } from '@/scena3d/uklad';
+import { uvZPozycjiSceny, type OrtofotoSceny } from './ortofoto';
+import { rozmiarTekstury } from './ortofoto';
 import { extrasObiektu, nazwaCzesciWezla } from '@/scena3d/eksportGltf';
 import { ARCHITEKTURA_PELNA } from '@/scena3d/jakosc';
 import { widokiObiektow, widokObiektu } from '@/scena3d/kondygnacje3d';
@@ -130,6 +137,78 @@ function meshDzialki(punkty: readonly (readonly [number, number])[], material: M
   return m;
 }
 
+/** Najwięcej trójkątów terenu w eksporcie (jak poziom 1 jakości: plik zostaje niewielki). */
+export const MAKS_TROJKATOW_TERENU_EKSPORTU = 16_000;
+/** Dłuższy bok tekstury zdjęcia w pliku glTF (px). */
+export const MAKS_BOK_ORTO_EKSPORTU = 2048;
+
+/** Dane opcjonalne eksportu (poza projektem, jak w widoku): teren z NMT i zdjęcie jako tekstura terenu. */
+export interface OpcjeEksportuTerenu {
+  nmt?: SiatkaWysokosci | null;
+  ortofoto?: OrtofotoSceny | null;
+  /** Gotowa tekstura zdjęcia (płótno/obraz) — eksport w przeglądarce wczytuje ją z `ortofoto.adres`. */
+  obrazOrtofoto?: { width: number; height: number } | null;
+}
+
+/**
+ * Teren z NMT jako siatki `teren/dzialka` i `teren/otoczenie` (położenie i wysokości jak w scenie). Materiał
+ * zdjęcia (`ortofoto`: tekstura sRGB + UV) tylko gdy podano obraz; inaczej materiał trawy z kolorem wierzchołków.
+ */
+function meshyTerenuNmt(
+  teren: TerenNmt,
+  projekt: Projekt,
+  srodek: readonly [number, number],
+  trawa: Material,
+  orto: { ortofoto: OrtofotoSceny; materialOrto: Material } | null,
+): Mesh[] {
+  const siatka = siatkaTerenu(
+    teren,
+    [...srodek] as [number, number],
+    projekt.site.boundary as readonly [number, number][],
+    MAKS_TROJKATOW_TERENU_EKSPORTU,
+  );
+  if (!siatka) return [];
+  const n = siatka.pozycje.length / 3;
+  const kolor = new Color('#8fb56b');
+  const kolory = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) kolory.set([kolor.r, kolor.g, kolor.b], 3 * i);
+  const uv = orto
+    ? uvZPozycjiSceny(siatka.pozycje, srodek as [number, number], orto.ortofoto.plan)
+    : null;
+  const wynik: Mesh[] = [];
+  for (const [nazwa, indeksy] of [
+    ['dzialka', siatka.indeksyDzialki],
+    ['otoczenie', siatka.indeksyOtoczenia],
+  ] as const) {
+    if (indeksy.length === 0) continue;
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(siatka.pozycje, 3));
+    g.setAttribute('normal', new BufferAttribute(siatka.normalne, 3));
+    if (orto && uv) g.setAttribute('uv', new BufferAttribute(uv, 2));
+    else g.setAttribute('color', new BufferAttribute(kolory, 3));
+    g.setIndex(new BufferAttribute(indeksy, 1));
+    const m = new Mesh(g, orto ? orto.materialOrto : trawa);
+    m.name = `teren/${nazwa}`;
+    wynik.push(m);
+  }
+  return wynik;
+}
+
+/** Tekst praw do `asset.copyright` glTF: atrybucja zdjęcia z danych (puste — brak pola). */
+export function copyrightEksportu(ortofoto: OrtofotoSceny | null | undefined): string | null {
+  const t = ortofoto?.atrybucja.trim();
+  return t ? t : null;
+}
+
+/** Opcje `GLTFExporter.parseAsync`: binarnie, a gdy plik niesie zdjęcie — `asset.copyright` z atrybucji (ADR-045). */
+export function opcjeParseEksportu(
+  zdjecieWPliku: boolean,
+  ortofoto: OrtofotoSceny | null | undefined,
+): { binary: true; copyright?: string } {
+  const prawa = zdjecieWPliku ? copyrightEksportu(ortofoto) : null;
+  return prawa ? { binary: true, copyright: prawa } : { binary: true };
+}
+
 export interface SceneEksportu {
   korzen: Group;
   /** Zwalnia geometrie i materiały po eksporcie. */
@@ -140,6 +219,7 @@ export interface SceneEksportu {
 export function zbudujSceneEksportu(
   projekt: Projekt,
   katalogMebli: KatalogMebli | null = null,
+  opcjeTerenu: OpcjeEksportuTerenu = {},
 ): SceneEksportu {
   const model = modelSceny(projekt.site);
   const materialy = materialyRodzajow();
@@ -151,7 +231,31 @@ export function zbudujSceneEksportu(
   const teren = new Group();
   teren.name = 'teren';
   teren.userData = { typ: 'site' };
-  teren.add(meshDzialki(model.teren.dzialka, trawa));
+  const terenNmt = opcjeTerenu.nmt
+    ? zbudujTeren({ siatka: opcjeTerenu.nmt, site: projekt.site, obiekty: projekt.objects })
+    : null;
+  const dodatkowe: { dispose(): void }[] = [];
+  let orto: { ortofoto: OrtofotoSceny; materialOrto: Material } | null = null;
+  const ortofoto = opcjeTerenu.ortofoto ?? null;
+  const obraz = opcjeTerenu.obrazOrtofoto ?? null;
+  if (ortofoto && obraz && rozmiarTekstury(ortofoto.plan, MAKS_BOK_ORTO_EKSPORTU)) {
+    const tekstura = new CanvasTexture(obraz as unknown as HTMLCanvasElement);
+    tekstura.colorSpace = SRGBColorSpace;
+    tekstura.needsUpdate = true;
+    const materialOrto = new MeshStandardMaterial({
+      name: 'ortofoto',
+      map: tekstura,
+      roughness: 1,
+      metalness: 0,
+    });
+    dodatkowe.push(tekstura, materialOrto);
+    orto = { ortofoto, materialOrto };
+  }
+  if (terenNmt) {
+    const meshe = meshyTerenuNmt(terenNmt, projekt, model.srodek, trawa, orto);
+    for (const m of meshe) teren.add(m);
+    if (meshe.length === 0) teren.add(meshDzialki(model.teren.dzialka, trawa));
+  } else teren.add(meshDzialki(model.teren.dzialka, trawa));
   teren.add(...wezlyCzesci(model.teren.obrzeze, 'teren', materialy, 'obrzeze'));
   korzen.add(teren);
 
@@ -161,9 +265,13 @@ export function zbudujSceneEksportu(
   for (const o of projekt.objects) {
     const siatka = siatkaObiektu(o, model.srodek, ARCHITEKTURA_PELNA, {
       poziom: widokObiektu(widoki, o.id).poziom,
+      ...(terenNmt && (o.type === 'fence' || o.type === 'partition')
+        ? { wysokoscTerenu: terenNmt.wysokosc }
+        : {}),
     });
     const grupa = new Group();
     grupa.name = o.id;
+    if (terenNmt) grupa.position.y = mmNaScene(terenNmt.poziomObiektu(o) ?? 0);
     grupa.userData = { ...extrasObiektu(o) };
     grupa.add(...wezlyCzesci(siatka, o.id, materialy, 'bryla'));
     // Meble (E15-01e): węzeł `<domId>/meble/<mebelId>` z `extras.catalogId`; kolor i rodzaj jak w widoku.
@@ -199,25 +307,52 @@ export function zbudujSceneEksportu(
     zwolnij: () => {
       for (const g of geometrie) g.dispose();
       for (const m of materialy) m.dispose();
+      for (const d of dodatkowe) d.dispose();
     },
   };
 }
 
 /** Eksportuje projekt do binarnego glTF (`.glb`). `GLTFExporter` ładowany leniwie. */
-export async function eksportujGlb(projekt: Projekt): Promise<ArrayBuffer> {
+export async function eksportujGlb(
+  projekt: Projekt,
+  opcjeTerenu: Omit<OpcjeEksportuTerenu, 'obrazOrtofoto'> = {},
+): Promise<ArrayBuffer> {
   const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
   const katalog = projekt.objects.some(
     (o) => o.type === 'house' && o.floors.some((f) => f.furniture.length > 0),
   )
     ? await (await import('@/scena3d/katalogSceny')).wczytajKatalogSceny()
     : null;
-  const { korzen, zwolnij } = zbudujSceneEksportu(projekt, katalog);
+  // Zdjęcie terenu: wczytane i zmniejszone do `MAKS_BOK_ORTO_EKSPORTU`; błąd wczytania — teren z trawą.
+  let zasob: { tekstura: { dispose(): void }; zwolnij(): void } | null = null;
+  let obraz: { width: number; height: number } | null = null;
+  if (opcjeTerenu.ortofoto && opcjeTerenu.nmt !== undefined) {
+    const { wczytajTeksturaOrto } = await import('./teksturaOrto');
+    const z = await wczytajTeksturaOrto(
+      opcjeTerenu.ortofoto.adres,
+      opcjeTerenu.ortofoto.plan,
+      MAKS_BOK_ORTO_EKSPORTU,
+    );
+    if (z) {
+      zasob = z;
+      obraz = z.tekstura.image as { width: number; height: number };
+    }
+  }
+  const { korzen, zwolnij } = zbudujSceneEksportu(projekt, katalog, {
+    ...opcjeTerenu,
+    obrazOrtofoto: obraz,
+  });
   try {
-    const wynik = await new GLTFExporter().parseAsync(korzen, { binary: true });
+    const eksporter = new GLTFExporter();
+    const wynik = await eksporter.parseAsync(
+      korzen,
+      opcjeParseEksportu(obraz !== null, opcjeTerenu.ortofoto),
+    );
     if (!(wynik instanceof ArrayBuffer)) throw new Error('Eksporter nie zwrócił pliku binarnego');
     return wynik;
   } finally {
     zwolnij();
+    zasob?.zwolnij();
   }
 }
 

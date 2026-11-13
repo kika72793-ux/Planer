@@ -17,6 +17,7 @@ import {
   clamp,
   materialColor,
   materialEmissive,
+  mix,
   normalize,
   normalView,
   pmremTexture,
@@ -65,6 +66,8 @@ let tryb: TrybSzczegolu = 0;
 const materialy = new Set<MeshStandardNodeMaterial>();
 /** Dodatkowy mnożnik koloru materiału (np. odcień drzewa, łaty trawy), niezależny od trybu szczegółu. */
 const mnozniki = new WeakMap<MeshStandardNodeMaterial, () => W>();
+/** Nakładka koloru (np. zdjęcie terenu, E11-03c): vec4 (rgb, waga) mieszany z kolorem powierzchni. */
+const nakladki = new WeakMap<MeshStandardNodeMaterial, () => W>();
 
 const parametry = uniformArray(
   RODZAJE.map((r) => new Vector4(r.roughness, r.metalness, r.skalaM, r.normalna)),
@@ -125,8 +128,9 @@ const tsl = {
   clamp,
   normalize,
   pmremTexture,
+  mix,
 } as unknown as Record<
-  'attribute' | 'texture' | 'vec3' | 'vec4' | 'clamp' | 'normalize' | 'pmremTexture',
+  'attribute' | 'texture' | 'vec3' | 'vec4' | 'clamp' | 'normalize' | 'pmremTexture' | 'mix',
   W
 >;
 const wezelTsl = {
@@ -246,6 +250,12 @@ function przebuduj(m: MeshStandardNodeMaterial): void {
     m.metalnessNode = w.metalness as never;
     m.normalNode = w.normalna as never;
   }
+  const nakladka = nakladki.get(m);
+  if (nakladka) {
+    const baza = (m.colorNode ?? wezelTsl.materialColor) as unknown as W;
+    const n = nakladka();
+    m.colorNode = tsl.vec4(tsl.mix(baza.rgb, n.rgb, n.a), 1) as never;
+  }
   m.emissiveNode = zSwieceniem.has(m) ? (wezelSwiecenia() as never) : null;
   m.needsUpdate = true;
 }
@@ -307,6 +317,11 @@ export interface OpcjePowierzchni {
    * każdej przebudowie węzłów materiału.
    */
   mnoznik?: () => unknown;
+  /**
+   * Nakładka koloru (węzeł vec4: rgb i waga w `a`) mieszana z kolorem powierzchni po szczególe i mnożniku —
+   * zdjęcie terenu (E11-03c). Bez niej materiał jak dotąd.
+   */
+  nakladka?: () => unknown;
 }
 
 /**
@@ -321,6 +336,7 @@ export function zarejestrujPowierzchnie(
 ): () => void {
   materialy.add(material);
   if (opcje.mnoznik) mnozniki.set(material, opcje.mnoznik as () => W);
+  if (opcje.nakladka) nakladki.set(material, opcje.nakladka as () => W);
   if (opcje.swiecenie) zSwieceniem.add(material);
   przebuduj(material);
   if (opcje.srodowisko) {
@@ -332,6 +348,7 @@ export function zarejestrujPowierzchnie(
     zSrodowiskiem.delete(material);
     zSwieceniem.delete(material);
     mnozniki.delete(material);
+    nakladki.delete(material);
   };
 }
 

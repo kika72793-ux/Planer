@@ -1,7 +1,15 @@
 import { memo, useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Linia } from './grafika/Linia';
-import { BufferAttribute, BufferGeometry, Path, Shape, ShapeGeometry, Vector2 } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Path,
+  Shape,
+  ShapeGeometry,
+  Vector2,
+  type Texture,
+} from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { geometriaZSiatki, MATERIAL_MODELI } from './geometriaSceny';
 import { makroTerenu } from './grafika/materialRoslin';
@@ -9,6 +17,8 @@ import { dodajPowierzchnie, zarejestrujPowierzchnie } from './grafika/materialPo
 import { WYSOKOSC_KRAWEZNIKA } from './grafika/obrzeze';
 import { indeksRodzaju } from './grafika/powierzchnie';
 import { poziomJakosci } from './jakosc';
+import { nakladkaOrto } from './grafika/materialOrto';
+import { uvZPozycjiKsztaltu, uvZPozycjiSceny, type OrtofotoSceny } from './grafika/ortofoto';
 import type { Punkt } from '@/geometria/odcinki';
 import type { ModelTerenu, Punkt2M } from './teren';
 import { liniaNaTerenie, siatkaTerenu, type SiatkaTerenu, type TerenNmt } from './terenNmt';
@@ -30,7 +40,7 @@ const NAD_KRAWEZNIKIEM_M = WYSOKOSC_KRAWEZNIKA / 1000 + 0.005;
  * (dev) odtwarza efekty bez ponownego liczenia `useMemo`, więc rejestracja w pamiętanej wartości
  * zostałaby cofnięta sprzątaniem i teren zostałby bez tekstur.
  */
-function useMaterialyTerenu(makro: boolean) {
+function useMaterialyTerenu(makro: boolean, nakladka: (() => unknown) | null) {
   const materialy = useMemo(
     () => ({
       dzialka: new MeshStandardNodeMaterial({ color: '#8fb56b' }),
@@ -42,14 +52,17 @@ function useMaterialyTerenu(makro: boolean) {
   useEffect(() => {
     // Makro szum (łaty ciemniejszej i jaśniejszej trawy) tylko na działce — otoczenie jest daleko.
     const wyrejestruj = [
-      zarejestrujPowierzchnie(materialy.dzialka, makro ? { mnoznik: makroTerenu } : {}),
-      zarejestrujPowierzchnie(materialy.otoczenie),
+      zarejestrujPowierzchnie(materialy.dzialka, {
+        ...(makro ? { mnoznik: makroTerenu } : {}),
+        ...(nakladka ? { nakladka } : {}),
+      }),
+      zarejestrujPowierzchnie(materialy.otoczenie, nakladka ? { nakladka } : {}),
     ];
     invalidate();
     return () => {
       for (const w of wyrejestruj) w();
     };
-  }, [materialy, makro, invalidate]);
+  }, [materialy, makro, nakladka, invalidate]);
   // Zwolnienie materiałów przy odmontowaniu (osobno od rejestracji: zmiana `makro` ich nie zwalnia).
   useEffect(
     () => () => {
@@ -61,6 +74,12 @@ function useMaterialyTerenu(makro: boolean) {
   return materialy;
 }
 
+/** Nakładka zdjęcia dla materiałów terenu: `null`, dopóki tekstura się nie wczytała albo gdy zdjęcie wyłączone. */
+function useNakladkaOrto(orto: OrtofotoSceny | null, tekstura: Texture | null) {
+  const plan = orto?.plan;
+  return useMemo(() => (tekstura && plan ? nakladkaOrto(tekstura, plan) : null), [tekstura, plan]);
+}
+
 /**
  * Teren: działka i otoczenie to dwie płaskie siatki na y = 0 bez nachodzenia (brak migotania
  * głębi); otoczenie ma otwór w kształcie granicy. Siatki tylko przyjmują cień (ADR-021).
@@ -68,15 +87,34 @@ function useMaterialyTerenu(makro: boolean) {
  * Granica (E9-04): na poziomach z obrzeżem niski pas (krawężnik przy drodze) zamiast cienkiej linii
  * — jedno wywołanie rysowania w obu wariantach; trawa działki ma makro szum koloru (łaty).
  */
-function TerenBez({ teren, poziom }: { teren: ModelTerenu; poziom: number }) {
+function TerenBez({
+  teren,
+  poziom,
+  srodek,
+  orto,
+  tekstura,
+}: {
+  tekstura: Texture | null;
+  teren: ModelTerenu;
+  poziom: number;
+  srodek: Punkt;
+  orto: OrtofotoSceny | null;
+}) {
   const { obrzeze, makro } = poziomJakosci(poziom).roslinnosc;
   const geometrie = useMemo(() => {
     const dzialka = new ShapeGeometry(ksztalt(teren.dzialka));
     const otoczenie = new ShapeGeometry(ksztalt(teren.otoczenie.zewnatrz, teren.otoczenie.otwor));
     dodajPowierzchnie(dzialka, indeksRodzaju('trawa'));
     dodajPowierzchnie(otoczenie, indeksRodzaju('trawa'));
+    if (orto) {
+      for (const g of [dzialka, otoczenie]) {
+        const uv = uvZPozycjiKsztaltu(g.getAttribute('position').array, srodek, orto.plan);
+        g.setAttribute('uv', new BufferAttribute(uv, 2));
+      }
+    }
     return { dzialka, otoczenie };
-  }, [teren]);
+  }, [teren, orto, srodek]);
+  const nakladka = useNakladkaOrto(orto, tekstura);
   useEffect(
     () => () => {
       geometrie.dzialka.dispose();
@@ -99,7 +137,7 @@ function TerenBez({ teren, poziom }: { teren: ModelTerenu; poziom: number }) {
         : teren.bokDrogi,
     [teren.bokDrogi, obrzeze],
   );
-  const materialy = useMaterialyTerenu(makro);
+  const materialy = useMaterialyTerenu(makro, nakladka);
   return (
     <group name="teren">
       <mesh
@@ -131,11 +169,13 @@ function geometriaTerenu(
   indeksy: Uint32Array,
   pozycje: BufferAttribute,
   normalne: BufferAttribute,
+  uv: BufferAttribute | null,
 ): BufferGeometry | null {
   if (indeksy.length === 0) return null;
   const g = new BufferGeometry();
   g.setAttribute('position', pozycje);
   g.setAttribute('normal', normalne);
+  if (uv) g.setAttribute('uv', uv);
   g.setIndex(new BufferAttribute(indeksy, 1));
   dodajPowierzchnie(g, indeksRodzaju('trawa'));
   g.computeBoundingSphere();
@@ -155,7 +195,11 @@ function TerenZNmt({
   granica,
   krawedzDrogi,
   poziom,
+  orto,
+  tekstura,
 }: {
+  orto: OrtofotoSceny | null;
+  tekstura: Texture | null;
   siatka: SiatkaTerenu;
   model: TerenNmt;
   srodek: Punkt;
@@ -167,11 +211,15 @@ function TerenZNmt({
   const geometrie = useMemo(() => {
     const pozycje = new BufferAttribute(siatka.pozycje, 3);
     const normalne = new BufferAttribute(siatka.normalne, 3);
+    const uv = orto
+      ? new BufferAttribute(uvZPozycjiSceny(siatka.pozycje, srodek, orto.plan), 2)
+      : null;
     return {
-      dzialka: geometriaTerenu(siatka.indeksyDzialki, pozycje, normalne),
-      otoczenie: geometriaTerenu(siatka.indeksyOtoczenia, pozycje, normalne),
+      dzialka: geometriaTerenu(siatka.indeksyDzialki, pozycje, normalne, uv),
+      otoczenie: geometriaTerenu(siatka.indeksyOtoczenia, pozycje, normalne, uv),
     };
-  }, [siatka]);
+  }, [siatka, orto, srodek]);
+  const nakladka = useNakladkaOrto(orto, tekstura);
   useEffect(
     () => () => {
       geometrie.dzialka?.dispose();
@@ -179,7 +227,7 @@ function TerenZNmt({
     },
     [geometrie],
   );
-  const materialy = useMaterialyTerenu(makro);
+  const materialy = useMaterialyTerenu(makro, nakladka);
   const linie = useMemo(() => {
     const n = granica.length;
     const a = krawedzDrogi === undefined ? undefined : granica[krawedzDrogi];
@@ -225,10 +273,19 @@ function TerenWybor({
   teren,
   poziom,
   nmt,
+  srodek,
+  orto,
+  tekstura,
 }: {
   teren: ModelTerenu;
   poziom: number;
   nmt: DaneTerenuSceny | null;
+  /** Środek sceny (mm), potrzebny do UV zdjęcia. */
+  srodek: Punkt;
+  /** Zdjęcie terenu (E11-03c) albo null — poziom jakości z `teksturaOrto` = 0 daje null. */
+  orto: OrtofotoSceny | null;
+  /** Wczytana tekstura zdjęcia (z `useTeksturaOrto`) albo null — teren z trawą. */
+  tekstura: Texture | null;
 }) {
   const maks = poziomJakosci(poziom).terenNmt;
   const siatka = useMemo(
@@ -244,10 +301,12 @@ function TerenWybor({
         granica={nmt.granica}
         krawedzDrogi={nmt.krawedzDrogi}
         poziom={poziom}
+        orto={orto}
+        tekstura={tekstura}
       />
     );
   }
-  return <TerenBez teren={teren} poziom={poziom} />;
+  return <TerenBez teren={teren} poziom={poziom} srodek={srodek} orto={orto} tekstura={tekstura} />;
 }
 
 /** Porównanie po referencji: `modelSceny` jest pamiętany po `site`, więc zmiana obiektu nie dotyka terenu. */
