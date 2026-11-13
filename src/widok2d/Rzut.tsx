@@ -90,7 +90,6 @@ import { macierzObrazu, type Podklad } from '@/ui/podklad';
 import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
 import type { WlasciwosciWarstwyGotowca } from './WarstwaGotowca';
 import type { CzescWarstwyGeoportalu, WlasciwosciGeoportalu } from './WarstwaGeoportalu';
-import type { WlasciwosciWarstwyPomiaru } from './WarstwaPomiaru';
 
 /** Typ MIME elementu palety przeciąganego na rzut (zgodny z src/app/Paleta.tsx). */
 export const TYP_PRZECIAGANIA = 'application/x-planer-typ';
@@ -145,11 +144,6 @@ export interface WlasciwosciRzutu {
    * doczytuje się leniwie. Null / bez mozaiki i warstwic — nic nie jest ładowane.
    */
   geoportal?: WlasciwosciGeoportalu | null;
-  /**
-   * Narzędzie pomiaru (E11-05a): klik dodaje punkt, Backspace cofa, Esc kończy. Tylko odczyt —
-   * stan pomiaru jest w widoku, nic nie trafia do projektu. Warstwa doczytuje się leniwie.
-   */
-  pomiar?: Omit<WlasciwosciWarstwyPomiaru, 'granica' | 'kamera' | 'rozmiar'> | null;
   /** Aktywna kondygnacja (id; stan widoku, E13-01c) — null: bez filtrowania. */
   kondygnacja?: string | null;
   zaznaczony?: string | null;
@@ -1125,7 +1119,6 @@ export function Rzut({
   meble = null,
   gotowiec = null,
   geoportal,
-  pomiar,
   zaznaczony = null,
   zaznaczoneDodatkowo = [],
   naZaznacz,
@@ -1144,11 +1137,11 @@ export function Rzut({
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
   const [kamera, ustawKamere] = useState<Kamera | null>(null);
   const nak = (c: CzescWarstwyGeoportalu | 'pomiar') =>
-    (geoportal || pomiar) &&
+    geoportal &&
     kamera &&
     rozmiar && (
       <Suspense>
-        <Nakladki c={c} g={geoportal} p={pomiar} b={granica} k={kamera} r={rozmiar} />
+        <Nakladki c={c} g={geoportal} b={granica} k={kamera} r={rozmiar} />
       </Suspense>
     );
   const wskazniki = useRef(new Map<number, Punkt>());

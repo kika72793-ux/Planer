@@ -21,6 +21,9 @@ import uslugiDane from '@dane/gis/uslugi.json';
 import zrodlaDane from '@dane/gis/zrodla.json';
 import { zajetoscMagazynu } from './magazynGis';
 import { uslugiGis } from './uslugiGis';
+
+/** Dane do eksportu PDF (E11-06b) — w tym samym kawałku, żeby eksport nie tworzył nowych wspólnych kawałków. */
+export { danePdfZPamieci, geoportalDlaPdf, geoportalWlaczony } from './geoportalDoPdf';
 import { zlozObrazMozaiki } from './geoportalMozaika';
 import {
   OSTRZEZENIE_SPADEK_POD_DOMEM,
@@ -33,6 +36,7 @@ import {
 import type { StanGeoportalu } from './geoportalStan';
 import { useProjekt } from './kontekst';
 import { Potwierdzenie } from './Potwierdzenie';
+import { PomiarNaZdjeciu } from './PomiarNaZdjeciu';
 
 const OdczytPlanuMapa = lazy(() => import('./OdczytPlanuMapa'));
 
@@ -207,9 +211,17 @@ export default function PanelGeoportalu({
   ) => {
     if (!geoportal) return;
     const n = { ...geoportal, ...zmiana };
-    ustaw(
-      zStanem(geoportal.dane, geoportal.klucz, n.pokazZdjecie, n.pokazWarstwice, n.przezroczystosc),
-    );
+    ustaw({
+      ...zStanem(
+        geoportal.dane,
+        geoportal.klucz,
+        n.pokazZdjecie,
+        n.pokazWarstwice,
+        n.przezroczystosc,
+      ),
+      // pomiar działa na widocznym zdjęciu: jego wyłączenie kończy pomiar
+      pomiar: n.pokazZdjecie ? geoportal.pomiar : null,
+    });
   };
 
   const wyczysc = async () => {
@@ -349,6 +361,10 @@ export default function PanelGeoportalu({
               onChange={(e) => przelacz({ przezroczystosc: Number(e.target.value) / 100 })}
             />
           </label>
+
+          {geoportal.pokazZdjecie && dane.plan && (
+            <PomiarNaZdjeciu geoportal={geoportal} ustaw={ustaw} />
+          )}
 
           {teren && (
             <div className="flex flex-col gap-1 text-sm" data-testid="geoportal-teren">

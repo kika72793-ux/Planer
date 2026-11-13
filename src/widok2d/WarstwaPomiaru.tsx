@@ -30,6 +30,8 @@ export interface WlasciwosciWarstwyPomiaru {
   przyciaganie?: boolean;
   /** Wynik (liczby i tekst) przy każdej zmianie — do regionu `aria-live` w interfejsie. */
   naWynik?: (opis: OpisPomiaru) => void;
+  /** „Przesuń widok”: warstwa nie przechwytuje wskaźnika (przesuwanie i przybliżanie działają), rysunek zostaje. */
+  przesuwanie?: boolean;
   granica: readonly Punkt[];
   kamera: Kamera;
   rozmiar: Rozmiar;
@@ -44,6 +46,7 @@ export default function WarstwaPomiaru({
   naWyjscie,
   przyciaganie = true,
   naWynik,
+  przesuwanie = false,
   granica,
   kamera,
   rozmiar,
@@ -126,6 +129,7 @@ export default function WarstwaPomiaru({
         width={rozmiar.szerokosc}
         height={rozmiar.wysokosc}
         fill="transparent"
+        pointerEvents={przesuwanie ? 'none' : undefined}
         className="cursor-crosshair"
         data-testid="pomiar-tlo"
         onPointerDown={naDol}

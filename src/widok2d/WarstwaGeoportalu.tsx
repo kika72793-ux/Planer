@@ -4,6 +4,7 @@ import { lokalneZPiksela, type PlanMozaiki } from '@/gis/ortofoto';
 import { wczytajZrodla, zrodloPoId, type ZrodlaGis } from '@/gis/uslugi';
 import { formatujM } from '@/wspolne/jednostki';
 import zrodlaDane from '@dane/gis/zrodla.json';
+import type { WlasciwosciWarstwyPomiaru } from './WarstwaPomiaru';
 import { swiatNaEkran, type Kamera, type Rozmiar } from './kamera';
 
 /**
@@ -27,7 +28,12 @@ export interface WarstwiceWarstwy {
   linie: readonly Warstwica[];
 }
 
+/** Narzędzie pomiaru (E11-05b) — stan i zwrotki z panelu; geometria (granica, kamera) dochodzi z rzutu. */
+export type PomiarWarstwy = Omit<WlasciwosciWarstwyPomiaru, 'granica' | 'kamera' | 'rozmiar'>;
+
 export interface WlasciwosciGeoportalu {
+  /** Pomiar na zdjęciu (tylko odczyt, nic nie trafia do projektu); brak — narzędzie wyłączone. */
+  pomiar?: PomiarWarstwy | null;
   /** Null / brak — zdjęcie niewidoczne (i bez atrybucji ortofotomapy). */
   mozaika?: MozaikaWarstwy | null;
   /** Null / brak lub pusta lista — warstwice niewidoczne (i bez atrybucji NMT). */
