@@ -1,5 +1,17 @@
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, degrees, grayscale, type PDFFont, type PDFPage } from 'pdf-lib';
+import {
+  PDFDocument,
+  clip,
+  degrees,
+  endPath,
+  grayscale,
+  popGraphicsState,
+  pushGraphicsState,
+  rectangle,
+  type PDFFont,
+  type PDFImage,
+  type PDFPage,
+} from 'pdf-lib';
 import { mmPapieruNaPunkty, type OpisRysunku, type Prymityw } from './eksportPdf';
 import type { StronaRaportu } from './raportZgodnosci';
 
@@ -44,6 +56,11 @@ export async function zbudujPdf(
   const lac = await dok.embedFont(czcionki.lacinska, { subset: true });
   const ext = await dok.embedFont(czcionki.rozszerzona, { subset: true });
   const czarny = grayscale(0);
+  // Obrazy (E11-06a): każdy JPEG osadzany raz, nawet gdy występuje w kilku prymitywach.
+  const obrazy = new Map<Uint8Array, PDFImage>();
+  for (const p of opis.prymitywy) {
+    if (p.rodzaj === 'obraz' && !obrazy.has(p.jpeg)) obrazy.set(p.jpeg, await dok.embedJpg(p.jpeg));
+  }
   const rysujStrone = (szerokosc: number, wysokosc: number, prymitywy: readonly Prymityw[]) => {
     const strona: PDFPage = dok.addPage([
       mmPapieruNaPunkty(szerokosc),
@@ -81,6 +98,30 @@ export async function zbudujPdf(
             borderColor: czarny,
             ...(p.wypelnienie === null ? {} : { color: grayscale(p.wypelnienie) }),
           });
+          return;
+        }
+        case 'obraz': {
+          const obraz = obrazy.get(p.jpeg);
+          if (!obraz) return;
+          const lg = pt([p.x, p.y + p.wysokosc]);
+          const r = pt([p.przytnij.x, p.przytnij.y + p.przytnij.wysokosc]);
+          strona.pushOperators(
+            pushGraphicsState(),
+            rectangle(
+              r.x,
+              r.y,
+              mmPapieruNaPunkty(p.przytnij.szerokosc),
+              mmPapieruNaPunkty(p.przytnij.wysokosc),
+            ),
+            clip(),
+            endPath(),
+          );
+          strona.drawImage(obraz, {
+            ...lg,
+            width: mmPapieruNaPunkty(p.szerokosc),
+            height: mmPapieruNaPunkty(p.wysokosc),
+          });
+          strona.pushOperators(popGraphicsState());
           return;
         }
         case 'okrag':

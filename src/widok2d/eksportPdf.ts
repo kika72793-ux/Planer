@@ -1,5 +1,7 @@
 import { odlegloscPunktow, type Punkt } from '@/geometria/odcinki';
 import { obwiednia, orientacja, pole, type Obwiednia } from '@/geometria/wielokat';
+import type { PlanMozaiki } from '@/gis/ortofoto';
+import type { Warstwica } from '@/gis/warstwice';
 import type { Projekt } from '@/projekt/schemat';
 import type { InformacjaOZestawie } from '@/reguly/zestaw';
 import { formatujM, formatujPole } from '@/wspolne/jednostki';
@@ -159,6 +161,16 @@ export type Prymityw =
       /** Kąt obrotu w stopniach zgodnie z ruchem wskazówek zegara (y w dół). */
       kat: number;
       kotwica: 'srodek' | 'lewo';
+    }
+  | {
+      /** Obraz JPEG (E11-06a): prostokąt w mm papieru, przycięty do `przytnij`. */
+      rodzaj: 'obraz';
+      jpeg: Uint8Array;
+      x: number;
+      y: number;
+      szerokosc: number;
+      wysokosc: number;
+      przytnij: { x: number; y: number; szerokosc: number; wysokosc: number };
     };
 
 export interface OpisRysunku {
@@ -170,7 +182,24 @@ export interface OpisRysunku {
   uwagi: string[];
 }
 
+/**
+ * Zdjęcie i warstwice w PDF (E11-06a, ADR-045). Opcja domyślnie wyłączona — bez `geoportal`
+ * opis rysunku jest taki jak dotąd. Teksty (atrybucja z datą, zastrzeżenia) dostarcza wywołujący
+ * (`przygotujGeoportalPdf` w `geoportalPdf.ts`), więc ten moduł nie czyta danych geoportalu.
+ */
+export interface GeoportalPdf {
+  /** Mozaika (plan w mm lokalnych działki) i jej obraz JPEG; null — bez zdjęcia. */
+  mozaika?: { plan: PlanMozaiki; jpeg: Uint8Array } | null;
+  /** Warstwice w mm lokalnych; puste/brak — bez warstwic. */
+  warstwice?: readonly Warstwica[] | null;
+  /** Gotowe teksty atrybucji widocznych warstw (z datą pobrania). */
+  atrybucje: readonly string[];
+  zastrzezenia: { rysunek: string; granicaUldk: string; terenOrientacyjny: string };
+}
+
 export interface DaneEksportu {
+  /** Zdjęcie i warstwice z geoportalu (opcjonalne, domyślnie brak). */
+  geoportal?: GeoportalPdf | null;
   projekt: Projekt;
   zestaw: InformacjaOZestawie | null;
   /** Data wydruku, RRRR-MM-DD. */
@@ -182,6 +211,10 @@ const GR_OBIEKT = 0.3;
 const GR_CIENKA = 0.15;
 const TEKST_ETYKIETA = 2.2;
 const TEKST_TABELKA = 2.4;
+/** Pismo i interlinia tabelki oraz pasa atrybucji przy zdjęciu (mm papieru). */
+const TEKST_GEO = 1.9;
+const INTERLINIA_GEO = 3;
+const TEKST_WARSTWICY = 1.8;
 /**
  * Przybliżona szerokość znaku jako ułamek wysokości czcionki (Roboto z zapasem): szerokie
  * M W m w @ %, wielkie litery szerzej, reszta 0,6 — górne ograniczenie metryk (recenzja E5-02).
@@ -226,6 +259,42 @@ export function zawin(tekst: string, szerokosc: number, rozmiar: number): string
   }
   if (biezacy) wiersze.push(biezacy);
   return wiersze;
+}
+
+/** Odcinek przycięty do prostokąta (Liang–Barsky) albo null, gdy leży poza nim. */
+export function przytnijOdcinek(
+  a: Punkt,
+  b: Punkt,
+  r: { x: number; y: number; szerokosc: number; wysokosc: number },
+): [Punkt, Punkt] | null {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const krawedzie: [number, number][] = [
+    [-dx, a[0] - r.x],
+    [dx, r.x + r.szerokosc - a[0]],
+    [-dy, a[1] - r.y],
+    [dy, r.y + r.wysokosc - a[1]],
+  ];
+  for (const [p, q] of krawedzie) {
+    if (p === 0) {
+      if (q < 0) return null;
+    } else {
+      const t = q / p;
+      if (p < 0) {
+        if (t > t1) return null;
+        t0 = Math.max(t0, t);
+      } else {
+        if (t < t0) return null;
+        t1 = Math.min(t1, t);
+      }
+    }
+  }
+  return [
+    [a[0] + t0 * dx, a[1] + t0 * dy],
+    [a[0] + t1 * dx, a[1] + t1 * dy],
+  ];
 }
 
 /** Wszystkie punkty rzutu (mm świata), z których liczymy obwiednię. */
@@ -295,6 +364,47 @@ export function opisRysunku(dane: DaneEksportu, uklad: Uklad): OpisRysunku {
     kat = 0,
     kotwica: 'srodek' | 'lewo' = 'srodek',
   ) => prymitywy.push({ rodzaj: 'tekst', tekst: t, pozycja, rozmiar, kat, kotwica });
+
+  // Zdjęcie i warstwice (E11-06a): pod obiektami, przycięte do pola rysunku.
+  const geo = dane.geoportal ?? null;
+  const widoczneWarstwice = geo?.warstwice && geo.warstwice.length > 0 ? geo.warstwice : null;
+  const wierszeAtrybucji = geo
+    ? geo.atrybucje.flatMap((t) => zawin(t, pole0.szerokosc - 2, TEKST_GEO))
+    : [];
+  const wysPasa = wierszeAtrybucji.length > 0 ? wierszeAtrybucji.length * INTERLINIA_GEO + 1 : 0;
+  const dolPola = pole0.y + pole0.wysokosc;
+  if (geo?.mozaika) {
+    const r = geo.mozaika.plan.prostokat;
+    const lg = naPapier([r.xMm, r.yMm]);
+    prymitywy.push({
+      rodzaj: 'obraz',
+      jpeg: geo.mozaika.jpeg,
+      x: lg[0],
+      y: lg[1],
+      szerokosc: mmSwiataNaMmPapieru(r.szerokoscMm, skala),
+      wysokosc: mmSwiataNaMmPapieru(r.wysokoscMm, skala),
+      przytnij: pole0,
+    });
+  }
+  if (widoczneWarstwice) {
+    for (const w of widoczneWarstwice) {
+      const p = w.punkty.map(naPapier);
+      const n = w.zamknieta ? p.length : p.length - 1;
+      for (let i = 0; i < n; i++) {
+        const c = przytnijOdcinek(p[i] as Punkt, p[(i + 1) % p.length] as Punkt, pole0);
+        if (c) linia(c[0], c[1], w.pogrubiona ? GR_OBIEKT : GR_CIENKA);
+      }
+      const sr = p[Math.floor(p.length / 2)];
+      if (w.pogrubiona && sr) {
+        const wewnatrz =
+          sr[0] >= pole0.x + 6 &&
+          sr[0] <= pole0.x + pole0.szerokosc - 6 &&
+          sr[1] >= pole0.y + 2 &&
+          sr[1] <= dolPola - wysPasa - 2;
+        if (wewnatrz) tekst(formatujM(w.poziomMm, 2), sr, TEKST_WARSTWICY);
+      }
+    }
+  }
 
   // Obiekty (pod granicą, żeby jej linia była na wierzchu).
   for (const o of projekt.objects) {
@@ -401,6 +511,25 @@ export function opisRysunku(dane: DaneEksportu, uklad: Uklad): OpisRysunku {
     );
   }
 
+  // Pas atrybucji pod rysunkiem (E11-06a): białe tło, opis źródła z datą pobrania.
+  if (wysPasa > 0) {
+    const y0 = dolPola - wysPasa;
+    prymitywy.push({
+      rodzaj: 'wielokat',
+      punkty: [
+        [pole0.x, y0],
+        [pole0.x + pole0.szerokosc, y0],
+        [pole0.x + pole0.szerokosc, dolPola],
+        [pole0.x, dolPola],
+      ],
+      grubosc: GR_CIENKA,
+      wypelnienie: 1,
+    });
+    wierszeAtrybucji.forEach((w, i) =>
+      tekst(w, [pole0.x + 1, y0 + 0.5 + (i + 0.5) * INTERLINIA_GEO + 0.4], TEKST_GEO, 0, 'lewo'),
+    );
+  }
+
   // Pas z tabelką: podziałka i północ po lewej, opisy po prawej.
   const yTab = uklad.wysokosc - MARGINES - WYSOKOSC_TABELKI;
   const xl = MARGINES;
@@ -472,6 +601,13 @@ export function opisRysunku(dane: DaneEksportu, uklad: Uklad): OpisRysunku {
 
   const xt = xl + KOLUMNA + 4;
   const szerKolumny = xp - 3 - xt;
+  const zastrzezenia: string[] = [];
+  if (geo && (geo.mozaika || widoczneWarstwice)) {
+    zastrzezenia.push(geo.zastrzezenia.rysunek);
+    if (projekt.site.source === 'uldk') zastrzezenia.push(geo.zastrzezenia.granicaUldk);
+    if (widoczneWarstwice) zastrzezenia.push(geo.zastrzezenia.terenOrientacyjny);
+  }
+  const rozmiarTabeli = zastrzezenia.length > 0 ? TEKST_GEO : TEKST_TABELKA;
   const wiersze = [
     `Działka: ${projekt.site.parcelId ?? '—'} · Pole działki: ${formatujPole(pole(granica))}`,
     `Data wydruku: ${dataWydruku}`,
@@ -482,10 +618,14 @@ export function opisRysunku(dane: DaneEksportu, uklad: Uklad): OpisRysunku {
     !zestaw || !zestaw.kompletny ? 'Zestaw niekompletny' : null,
     `Skala 1:${skala} — drukować w 100%, bez dopasowania do strony`,
     'Pomoc w planowaniu, nie projekt budowlany ani opinia projektanta',
+    ...zastrzezenia,
   ]
     .filter((w): w is string => w !== null)
-    .flatMap((w) => zawin(w, szerKolumny, TEKST_TABELKA));
-  wiersze.forEach((w, i) => tekst(w, [xt, yTab + 5 + i * 4.2], TEKST_TABELKA, 0, 'lewo'));
+    .flatMap((w) => zawin(w, szerKolumny, rozmiarTabeli));
+  const odstep = zastrzezenia.length > 0 ? INTERLINIA_GEO : 4.2;
+  wiersze.forEach((w, i) =>
+    tekst(w, [xt, yTab + (zastrzezenia.length > 0 ? 4 : 5) + i * odstep], rozmiarTabeli, 0, 'lewo'),
+  );
 
   return { uklad, prymitywy, nazwaPliku: nazwaPlikuPdf(projekt, skala), uwagi };
 }
