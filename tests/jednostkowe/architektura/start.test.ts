@@ -110,6 +110,18 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
     ).toEqual([]);
   });
 
+  it('nie sięga do asystenta (src/asystent, panel asystenta, pomoc paneli) — ADR-046', () => {
+    expect(
+      start.filter(
+        (p) =>
+          /^src\/asystent\//.test(p) ||
+          /^src\/app\/Asystent[^/]*\.tsx$/.test(p) ||
+          /^src\/app\/(asystentUi|daneAsystenta)\.ts$/.test(p) ||
+          /^src\/app\/PomocPanelu\.tsx$/.test(p),
+      ),
+    ).toEqual([]);
+  });
+
   it('skaner wykrywa zakazany import (próbka)', () => {
     // Plik leniwy ma statyczny import danych — gdyby trafił do startu, test wyżej by to wykrył.
     const panel = join(SRC, 'app/PanelPlanuBudowy.tsx');

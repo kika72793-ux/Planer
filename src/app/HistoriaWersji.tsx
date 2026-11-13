@@ -12,6 +12,7 @@ const OPIS_POWODU: Record<PowodMigawki, string> = {
   'przed-gotowcem': 'przed wstawieniem gotowego układu',
   'przed-rysowaniem-granicy': 'przed narysowaniem nowej granicy',
   'przed-planem-z-mapy': 'przed wstawieniem planu miejscowego z mapy',
+  'przed-asystentem': 'przed zmianą przez asystenta',
   'uszkodzony-autozapis': 'uszkodzony autozapis',
   'konflikt-kart': 'z innej karty przeglądarki',
 };

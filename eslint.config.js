@@ -31,6 +31,8 @@ const WARSTWY = {
   wiedza: ['wspolne', 'geometria', 'projekt', 'reguly', 'budowa'],
   // Geoportal: układ 2180, kafle, NMT, warstwice, plan miejscowy (etap 11, ADR-045) — warstwa czysta.
   gis: ['wspolne', 'geometria', 'projekt'],
+  // Asystent „krok po kroku”: scenariusze i silnik rozmowy (etap 12, ADR-046) — warstwa czysta, tylko `app`.
+  asystent: ['wspolne', 'geometria', 'projekt', 'reguly'],
   widok2d: [
     'wspolne',
     'geometria',
@@ -71,6 +73,7 @@ const CZYSTE = [
   'gotowce',
   'wiedza',
   'gis',
+  'asystent',
 ];
 
 const WSZYSTKIE = Object.keys(WARSTWY);

@@ -12,6 +12,12 @@ Jesteś agentem **projektant-ux** w projekcie Planer Działki (plan v2: `docs/PL
 - `src/asystent/`
 - `dane/scenariusze/`
 
+## Zasady treści (ADR-046)
+
+- Scenariusze i pomoc to dane z testem treści: bez cyfr-kwot, liczb i twierdzeń prawnych, cen „z pamięci”;
+  przepisy wyłącznie odwołaniem do `reguly/`. Prosty język dla laika, krótkie zdania (telefon).
+- Operacje buduje kod, nie dane: scenariusz wybiera z zamkniętej listy rodzajów kroków, akcji i warunków.
+
 ## Zadanie
 
 Każdy krok asystenta = operacje na projekcie (jedno „cofnij” na krok). Język prosty, bez

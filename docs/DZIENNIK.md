@@ -20,6 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
+| 12 Asystent krok po kroku      | 🔵 ⬜ wg PLAN-V2 (E12-02 AI poza bramką — po etapie 10)                                                                                                                                                                                             |
 | 11 Geoportal                   | ✅ bramka 2026-11-13 (E11-00a … E11-09; E11-07 częściowo do uzupełnienia; E11-08 poza bramką)                                                                                                                                                       |
 | 19 Poradniki i słownik         | ✅ bramka 2026-11-12 (E19-00a … E19-04; E19-01g wstrzymane — brak źródeł)                                                                                                                                                                           |
 | 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
@@ -2937,3 +2938,12 @@ z atrybucją, test akceptacyjny desktop + telefon, start w celu, weryfikuj + e2e
 wyłączony `GEOPORTAL_WLACZONY`), E11-08 (próba z prawdziwymi usługami: format NMT, ścieżki KIMPZP, prawdziwy róg
 macierzy WMTS), Regulamin Geoportalu i tekst aktu dla PZT (E11-07 — hosty niedopuszczone), posadowienie = najwyższy
 punkt pod obrysem (decyzja tymczasowa).
+
+## 2026-11-13 — Etap 12: rozpisanie (ADR-046) i warstwa `asystent`
+
+- Etap 10 czeka na decyzje właściciela (backend, klucze, hosting z `api/`) — zgodnie z PLAN-V2 po 11 idzie 12.
+- Architekt: E12-00a…E12-04 w PLAN-V2, ADR-046 (scenariusz jako dane z zamkniętą listą kroków/akcji/warunków,
+  operacje buduje kod, schemat 16 bez zmian, jeden krok = jedna operacja, panel niemodalny, wejście w karcie
+  „Na start”, zero bajtów w starcie); **E12-02 (AI) poza bramką** — po etapie 10 i E10-06.
+- Prowadzący: warstwa `asystent` (ESLint czysta, tylko `app`), progi pokrycia, testy warstw i startu, powód migawki
+  `przed-asystentem` z etykietą, zasady treści w `projektant-ux.md`, katalogi. weryfikuj 4989; start 487 227 B.

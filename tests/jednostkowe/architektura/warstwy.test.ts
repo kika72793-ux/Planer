@@ -25,6 +25,7 @@ describe('granice warstw', () => {
     'gotowce',
     'wiedza',
     'gis',
+    'asystent',
   ])('warstwa czysta %s nie może importować Reacta ani Three.js', async (warstwa) => {
     const kod = `import { useState } from 'react';\nimport * as T from 'three';\nexport const x = [useState, T];\n`;
     expect(await bledyImportu(`src/${warstwa}/plik.ts`, kod)).toHaveLength(2);
@@ -43,6 +44,18 @@ describe('granice warstw', () => {
   it('koszty mogą importować budowę i wnętrza (ADR-042)', async () => {
     const kod = `import { a } from '@/budowa/x';\nimport { b } from '@/wnetrza/y';\nexport const x = [a, b];\n`;
     expect(await bledyImportu('src/koszty/plik.ts', kod)).toHaveLength(0);
+  });
+
+  it('asystent nie może importować zapisu, wnętrz, budowy, kosztów, gotowców ani interfejsu (ADR-046)', async () => {
+    const kod = `import { a } from '@/zapis/x';\nimport { b } from '@/wnetrza/y';\nimport { c } from '@/budowa/z';\nimport { d } from '@/koszty/w';\nimport { e } from '@/gotowce/v';\nimport { f } from '@/ui/u';\nexport const x = [a, b, c, d, e, f];\n`;
+    expect(await bledyImportu('src/asystent/plik.ts', kod)).toHaveLength(6);
+  });
+
+  it('ui, widok2d i scena3d nie importują asystenta — tylko app (ADR-046)', async () => {
+    const kod = `import { a } from '@/asystent/x';\nexport const x = a;\n`;
+    for (const w of ['ui', 'widok2d', 'scena3d']) {
+      expect(await bledyImportu(`src/${w}/plik.ts`, kod)).toHaveLength(1);
+    }
   });
 
   it('gis nie może importować reguł, wnętrz, budowy, zapisu ani interfejsu (ADR-045)', async () => {
