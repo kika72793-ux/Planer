@@ -1,0 +1,58 @@
+{
+  "id": "fikcyjny",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "start": "dzialka",
+  "kroki": [
+    {
+      "id": "dzialka",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku dzialka.",
+      "nastepny": "droga",
+      "pomin": ["ma-wlasna-granice"]
+    },
+    {
+      "id": "droga",
+      "rodzaj": "droga",
+      "tresc": "Treść kroku droga.",
+      "nastepny": "plan",
+      "pomin": ["ma-droge"]
+    },
+    {
+      "id": "plan",
+      "rodzaj": "wybor",
+      "tresc": "Treść kroku plan.",
+      "pomin": ["ma-plan-miejscowy"],
+      "opcje": [
+        {
+          "id": "mpzp",
+          "etykieta": "Plan",
+          "nastepny": "dom"
+        },
+        {
+          "id": "nie-wiem",
+          "etykieta": "Nie wiem",
+          "nastepny": "dom"
+        }
+      ]
+    },
+    {
+      "id": "dom",
+      "rodzaj": "kreator-domu",
+      "tresc": "Treść kroku dom.",
+      "nastepny": "uklad",
+      "pomin": ["ma-dom"]
+    },
+    {
+      "id": "uklad",
+      "rodzaj": "uklad",
+      "tresc": "Treść kroku uklad.",
+      "nastepny": "koniec"
+    },
+    {
+      "id": "koniec",
+      "rodzaj": "koniec",
+      "tresc": "Treść kroku koniec."
+    }
+  ]
+}

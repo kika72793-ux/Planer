@@ -1,0 +1,31 @@
+{
+  "id": "fikcyjny",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "start": "a",
+  "kroki": [
+    {
+      "id": "a",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku a.",
+      "nastepny": "koniec"
+    },
+    {
+      "id": "koniec",
+      "rodzaj": "koniec",
+      "tresc": "Treść kroku koniec.",
+      "opcje": [
+        {
+          "id": "tak",
+          "etykieta": "Tak",
+          "nastepny": "a"
+        },
+        {
+          "id": "nie",
+          "etykieta": "Nie",
+          "nastepny": "a"
+        }
+      ]
+    }
+  ]
+}

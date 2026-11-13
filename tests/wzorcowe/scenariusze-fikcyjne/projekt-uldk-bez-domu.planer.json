@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 16,
+  "units": "mm",
+  "site": {
+    "source": "uldk",
+    "parcelId": "146501_8.0101.123/4",
+    "origin2180": [637928125, 487123456],
+    "boundary": [
+      [0, 0],
+      [32000, 0],
+      [30000, 38000],
+      [2000, 38000]
+    ],
+    "north": 1250,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "taras-1",
+      "type": "terrace",
+      "pos": [8000, 19000],
+      "rot": 0,
+      "size": [4000, 3000],
+      "elevation": 0
+    },
+    {
+      "id": "drzewo-1",
+      "type": "tree",
+      "pos": [4000, 30000],
+      "rot": 0,
+      "size": [4000, 4000],
+      "kind": "deciduous",
+      "height": 6000
+    },
+    {
+      "id": "drzewo-2",
+      "type": "tree",
+      "pos": [24000, 8000],
+      "rot": 0,
+      "size": [3000, 3000],
+      "kind": "conifer",
+      "height": 9000
+    },
+    {
+      "id": "ogrodzenie-1",
+      "type": "fence",
+      "points": [
+        [0, 0],
+        [32000, 0],
+        [30000, 38000],
+        [2000, 38000],
+        [0, 0]
+      ],
+      "height": 1500,
+      "gates": [
+        {
+          "id": "brama-1",
+          "kind": "gate",
+          "at": 10000,
+          "width": 4000
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

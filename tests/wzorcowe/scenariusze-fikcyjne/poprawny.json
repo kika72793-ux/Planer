@@ -1,0 +1,65 @@
+{
+  "id": "fikcyjny",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "start": "start",
+  "kroki": [
+    {
+      "id": "start",
+      "rodzaj": "wybor",
+      "tresc": "Treść kroku start.",
+      "opcje": [
+        {
+          "id": "tak",
+          "etykieta": "Tak",
+          "nastepny": "dzialka"
+        },
+        {
+          "id": "nie",
+          "etykieta": "Nie",
+          "nastepny": "wymiary"
+        }
+      ],
+      "pomin": ["ma-dzialke-z-ewidencji"]
+    },
+    {
+      "id": "dzialka",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku dzialka.",
+      "nastepny": "droga",
+      "pomoc": "Pomoc.",
+      "pojecia": ["dzialka"],
+      "odwolania": ["klucz-reguly"],
+      "poradnik": "jak-zaczac"
+    },
+    {
+      "id": "wymiary",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku wymiary.",
+      "nastepny": "droga"
+    },
+    {
+      "id": "droga",
+      "rodzaj": "droga",
+      "tresc": "Treść kroku droga.",
+      "nastepny": "dom"
+    },
+    {
+      "id": "dom",
+      "rodzaj": "kreator-domu",
+      "tresc": "Treść kroku dom.",
+      "nastepny": "uklad"
+    },
+    {
+      "id": "uklad",
+      "rodzaj": "uklad",
+      "tresc": "Treść kroku uklad.",
+      "nastepny": "koniec"
+    },
+    {
+      "id": "koniec",
+      "rodzaj": "koniec",
+      "tresc": "Treść kroku koniec."
+    }
+  ]
+}

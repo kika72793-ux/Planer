@@ -1,0 +1,73 @@
+{
+  "id": "fikcyjny",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "start": "p1",
+  "kroki": [
+    {
+      "id": "p1",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p1.",
+      "nastepny": "p2"
+    },
+    {
+      "id": "p2",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p2.",
+      "nastepny": "p3"
+    },
+    {
+      "id": "p3",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p3.",
+      "nastepny": "p4"
+    },
+    {
+      "id": "p4",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p4.",
+      "nastepny": "p5"
+    },
+    {
+      "id": "p5",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p5.",
+      "nastepny": "p6"
+    },
+    {
+      "id": "p6",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p6.",
+      "nastepny": "p7"
+    },
+    {
+      "id": "p7",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p7.",
+      "nastepny": "p8"
+    },
+    {
+      "id": "p8",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p8.",
+      "nastepny": "p9"
+    },
+    {
+      "id": "p9",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p9.",
+      "nastepny": "p10"
+    },
+    {
+      "id": "p10",
+      "rodzaj": "dzialka",
+      "tresc": "Treść kroku p10.",
+      "nastepny": "koniec"
+    },
+    {
+      "id": "koniec",
+      "rodzaj": "koniec",
+      "tresc": "Treść kroku koniec."
+    }
+  ]
+}
