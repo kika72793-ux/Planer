@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react';
+import type { Operacja } from '@/projekt/schemat';
 import type { ZapytanieDzialki } from '@/uslugi/uldk';
+import type { WynikImportu } from './importDzialki';
 import {
   PODPOWIEDZ_ID,
   PODPOWIEDZ_NUMERU,
@@ -19,7 +21,15 @@ const szukanieDzialki = fabryka(
 type Tryb = 'id' | 'nr';
 
 /** Sekcja „Znajdź działkę” (E4-03): wyszukanie w ULDK, podgląd kształtu, import jedną operacją. */
-export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
+export function ZnajdzDzialke({
+  naRysuj,
+  importer,
+  poImporcie,
+}: {
+  naRysuj: () => void;
+  importer?: (operacja: Operacja) => Promise<WynikImportu>;
+  poImporcie?: () => void;
+}) {
   const id = useId();
   const [tryb, ustawTryb] = useState<Tryb>('id');
   const [idDzialki, ustawId] = useState('');
@@ -152,6 +162,8 @@ export function ZnajdzDzialke({ naRysuj }: { naRysuj: () => void }) {
                 naRysuj={naRysuj}
                 naKoniecSzukania={() => ustawSzuka(false)}
                 naImportuje={ustawImportuje}
+                importer={importer}
+                poImporcie={poImporcie}
               />
             );
           }}

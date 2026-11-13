@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { dobierzUklady, type Kreator as DaneKreatora, type Pytanie } from '@/gotowce/kreator';
+import { dobierzUklady, type Kreator as DaneKreatora } from '@/gotowce/kreator';
 import type { KatalogGotowcow, OpisUkladu } from '@/gotowce/katalog';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
@@ -7,13 +7,13 @@ import { katalogGotowcow } from './daneGotowcow';
 import { kreatorDomu } from './daneKreatora';
 import { useProjekt } from './kontekst';
 import { KartaUkladu } from './KartaUkladu';
+import { PolaBudzetu, PytanieWyboru } from './KreatorPytania';
 import {
   NIE_MIESCI_SIE,
   bledyBudzetu,
   odpowiedziZeStanu,
   pominBudzet,
   pominPytanie,
-  ustawWybor,
   wybranaOpcja,
   type StanKreatora,
 } from './kreatorUi';
@@ -26,8 +26,6 @@ import {
  */
 
 const DOTYK = 'max-sm:min-h-11';
-const POLE =
-  'min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11';
 export interface WlasciwosciKreatora {
   stan: StanKreatora;
   naStan: (s: StanKreatora) => void;
@@ -38,80 +36,12 @@ export interface WlasciwosciKreatora {
   naZamknij: () => void;
 }
 
-interface Dane {
+export interface Dane {
   kreator: DaneKreatora;
   katalog: KatalogGotowcow;
 }
 
-function PytanieWyboru({
-  pytanie,
-  stan,
-  naStan,
-}: {
-  pytanie: Pytanie;
-  stan: StanKreatora;
-  naStan: (s: StanKreatora) => void;
-}) {
-  const idTytulu = useId();
-  const wybrana = wybranaOpcja(stan, pytanie.id);
-  return (
-    <div role="radiogroup" aria-labelledby={idTytulu} className="flex flex-col gap-2">
-      <span id={idTytulu} className="sr-only">
-        {pytanie.tresc}
-      </span>
-      {pytanie.opcje?.map((o) => (
-        <label
-          key={o.id}
-          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-karta border border-obramowanie px-3 py-2 text-sm"
-        >
-          <input
-            type="radio"
-            name={`kreator-${pytanie.id}`}
-            checked={wybrana === o.id}
-            onChange={() => naStan(ustawWybor(stan, pytanie.id, o.id))}
-          />
-          {o.etykieta}
-        </label>
-      ))}
-    </div>
-  );
-}
-
-function PolaBudzetu({ stan, naStan }: { stan: StanKreatora; naStan: (s: StanKreatora) => void }) {
-  const bledy = bledyBudzetu(stan);
-  const idKwoty = useId();
-  const idStawki = useId();
-  const pole = (id: string, etykieta: string, nazwa: 'kwota' | 'stawka', podpowiedz: string) => (
-    <div className="flex flex-col gap-1 text-sm">
-      <label htmlFor={id}>{etykieta}</label>
-      <input
-        id={id}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        className={POLE}
-        value={stan[nazwa]}
-        placeholder={podpowiedz}
-        aria-invalid={bledy[nazwa] !== undefined}
-        aria-describedby={bledy[nazwa] ? `${id}-blad` : undefined}
-        onChange={(e) => naStan({ ...stan, [nazwa]: e.target.value })}
-      />
-      {bledy[nazwa] && (
-        <span id={`${id}-blad`} role="alert" className="text-blad">
-          {bledy[nazwa]}
-        </span>
-      )}
-    </div>
-  );
-  return (
-    <div className="flex flex-col gap-3">
-      {pole(idKwoty, 'Twoja kwota na budowę (zł)', 'kwota', 'Wpisz własną kwotę')}
-      {pole(idStawki, 'Twój koszt 1 m² (zł)', 'stawka', 'Wpisz koszt z oferty lub kosztorysu')}
-    </div>
-  );
-}
-
-function Wynik({
+export function Wynik({
   dane,
   stan,
   naWybor,

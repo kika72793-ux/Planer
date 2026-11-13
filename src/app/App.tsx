@@ -56,6 +56,7 @@ import {
   Doczytywane,
   fabryka,
   Leniwie,
+  asystent,
   gotoweUklady,
   historiaWersji,
   listaObiektow,
@@ -81,6 +82,7 @@ import type { Komunikat } from './plikProjektu';
 import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
 import { budowaWlaczona } from './budowaFlaga';
+import { asystentWlaczony } from './asystentFlaga';
 import { gotowceWlaczone } from './gotowceFlaga';
 import { poradnikiWlaczone } from './poradnikiFlaga';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
@@ -237,8 +239,11 @@ export function App({
   const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
   /** „Gotowe układy” (E14-02d): dialog i podgląd ustawienia na rzucie — stan widoku, nie projekt. */
   const [gotoweOtwarte, ustawGotoweOtwarte] = useState(false);
+  /** Asystent „krok po kroku” (E12-01d): panel niemodalny, otwierany tylko przyciskiem (stan widoku). */
+  const [asystentOtwarty, ustawAsystentOtwarty] = useState(false);
   const [podgladGotowca, ustawPodgladGotowca] = useState<GotowiecRzutu | null>(null);
   const przyciskGotowcow = useRef<HTMLButtonElement>(null);
+  const przyciskAsystenta = useRef<HTMLButtonElement>(null);
   // E19-01f: okno poradników z nagłówka (`false` — zamknięte).
   const [poradniki, ustawPoradniki] = useState(false);
   /** Numer próby doczytania `plikProjektu` (nowy adres kawałka po błędzie, jak w `Leniwe`). */
@@ -863,6 +868,27 @@ export function App({
               panelOtwarty ? 'flex' : 'hidden'
             }`}
           >
+            {asystentOtwarty && !rysowanie && (
+              <Leniwie opis="asystent">
+                {(proba) => {
+                  const Asystent = asystent(proba);
+                  return (
+                    <Asystent
+                      zestaw={zestaw}
+                      dzien={dzien}
+                      naPodglad={ustawPodgladGotowca}
+                      naKomunikat={ustawKomunikat}
+                      naGotowe={() => ustawGotoweOtwarte(true)}
+                      naZamknij={() => {
+                        ustawAsystentOtwarty(false);
+                        przyciskAsystenta.current?.focus();
+                      }}
+                    />
+                  );
+                }}
+              </Leniwie>
+            )}
+
             {komunikat && (
               <div
                 role={komunikat.rodzaj === 'blad' ? 'alert' : 'status'}
@@ -1051,17 +1077,29 @@ export function App({
               />
             )}
 
-            {!rysowanie && gotowceWlaczone() && (
-              <section aria-label="Gotowe układy domów" className="karta p-3 text-sm">
-                <Przycisk
-                  ref={przyciskGotowcow}
-                  className="max-sm:min-h-11"
-                  aria-haspopup="dialog"
-                  aria-expanded={gotoweOtwarte}
-                  onClick={() => ustawGotoweOtwarte(true)}
-                >
-                  Gotowe układy
-                </Przycisk>
+            {!rysowanie && (gotowceWlaczone() || asystentWlaczony()) && (
+              <section aria-label="Na start" className="karta flex flex-wrap gap-2 p-3 text-sm">
+                {asystentWlaczony() && (
+                  <Przycisk
+                    ref={przyciskAsystenta}
+                    className="max-sm:min-h-11"
+                    aria-expanded={asystentOtwarty}
+                    onClick={() => ustawAsystentOtwarty(true)}
+                  >
+                    Asystent — krok po kroku
+                  </Przycisk>
+                )}
+                {gotowceWlaczone() && (
+                  <Przycisk
+                    ref={przyciskGotowcow}
+                    className="max-sm:min-h-11"
+                    aria-haspopup="dialog"
+                    aria-expanded={gotoweOtwarte}
+                    onClick={() => ustawGotoweOtwarte(true)}
+                  >
+                    Gotowe układy
+                  </Przycisk>
+                )}
               </section>
             )}
 

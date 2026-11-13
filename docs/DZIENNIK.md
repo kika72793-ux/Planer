@@ -2971,3 +2971,17 @@ punkt pod obrysem (decyzja tymczasowa).
 - **E12-03a** `pomoc.ts` (19 paneli, schemat pomocy), `coDalej.ts` (wskazówki z priorytetem); wzorzec ze skryptu
   `co-dalej-licz.py`. `coDalej` na 1000 obiektach: 0,071 ms pod pokryciem (najlepszy z 15), próg 10 ms. Slugi
   paneli z planu — mapowanie regionów UI na slugi w E12-03c.
+
+## 2026-11-13 — E12-03b Treść pomocy, E12-01d Panel asystenta
+
+- **E12-03b** `pomoc-paneli.json` (19 paneli), `co-dalej.json` (16 wskazówek) z testem treści; prowadzący poprawił dwa
+  sformułowania do prawdziwych etykiet („Dodaj piętro”, „Pobierz PDF”).
+- **E12-01d** `Asystent.tsx`, `AsystentKroki.tsx`, `asystentUi.ts`, `daneAsystenta.ts`, `asystentFlaga.ts`; region „Na
+  start” z wejściem obok gotowych układów; jeden krok = jedna operacja przez `przygotujPropozycje`, migawka
+  `przed-asystentem` przed każdą zmianą; „Co się zmieni” z `OpisZmian`. E2e `asystent` (od zera na przykładzie: 10
+  pytań, 4 operacje, 4 × Cofnij → projekt równy przykładowi `toEqual` — **nie bajt w bajt**: Cofnij zmienia kolejność
+  kluczy w pliku). Start 484 641 B (+1 483 B, zapas 2,6 kB). Nie zrobione: „Co dalej?” i poradnik w panelu.
+- Prowadzący: `ma-wlasna-granice` prawdziwy także dla przykładu z innym obrysem (działka z wymiarów — wznowienie
+  asystenta zaczynało od początku); skrypty `asystent-licz.py` i `co-dalej-licz.py` zsynchronizowane; test.
+- weryfikuj 5216; pełne e2e 1137 / 65 pominiętych; **ponowienia:** `scena3d-zielen:181` (trzeci raz w tym pliku —
+  do naprawy przyczyny) i `budowa-3d:56` (telefon).

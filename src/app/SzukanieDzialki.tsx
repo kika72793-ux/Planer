@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Operacja } from '@/projekt/schemat';
 import type { BladPobrania, ZapytanieDzialki } from '@/uslugi/uldk';
 import { useMagazyn } from './kontekst';
 import { wczytajKawalek } from './Leniwe';
 import type { Podglad } from './PodgladDzialki';
 import type * as KlientUldk from './uldkKlient';
 import { Przycisk } from '@/ui/Przycisk';
+import type { WynikImportu } from './importDzialki';
 
 /** Numer próby wczytania kawałka z klientem ULDK (nowy adres po błędzie, jak w `Leniwe`). */
 let probaUldk = 0;
@@ -25,11 +27,17 @@ export function SzukanieDzialki({
   naRysuj,
   naKoniecSzukania,
   naImportuje,
+  importer,
+  poImporcie,
 }: {
   zapytanie: ZapytanieDzialki;
   naRysuj: () => void;
   naKoniecSzukania: () => void;
   naImportuje: (importuje: boolean) => void;
+  /** Własny sposób importu (asystent: migawka i propozycja operacji); domyślnie `importujDzialke`. */
+  importer?: (operacja: Operacja) => Promise<WynikImportu>;
+  /** Po udanym imporcie (asystent przechodzi do następnego kroku). */
+  poImporcie?: () => void;
 }) {
   const magazyn = useMagazyn();
   const [importuje, ustawImportuje] = useState(false);
@@ -92,13 +100,15 @@ export function SzukanieDzialki({
     if (!podglad || !klient) return;
     ustawImportuje(true);
     naImportuje(true);
-    const wynik = await klient.importujDzialke(podglad.import.operacja, magazyn);
+    const operacja = podglad.import.operacja;
+    const wynik = await (importer ? importer(operacja) : klient.importujDzialke(operacja, magazyn));
     ustawImportuje(false);
     naImportuje(false);
     if (wynik.rodzaj === 'anulowano') return;
     if (wynik.rodzaj === 'blad') return ustawBlad({ komunikat: wynik.komunikat });
     ustawPodglad(null);
     ustawZaimportowano(true);
+    poImporcie?.();
   };
 
   const ponow =

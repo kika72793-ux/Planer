@@ -226,6 +226,7 @@ function Ustaw({
   naKomunikat,
   naZamknij,
   naBlad,
+  poWstawieniu,
 }: {
   opis: OpisUkladu;
   uklad: Projekt;
@@ -235,6 +236,7 @@ function Ustaw({
   naKomunikat: (k: Komunikat) => void;
   naZamknij: () => void;
   naBlad: (komunikat: string | null) => void;
+  poWstawieniu?: () => void;
 }) {
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
@@ -316,7 +318,7 @@ function Ustaw({
           `${zastapienie ? 'Zastąpiono dom układem' : 'Wstawiono układ'} „${opis.nazwa}”. ` +
           'Jedno „Cofnij” przywraca projekt sprzed wstawienia.',
       });
-      naZamknij();
+      (poWstawieniu ?? naZamknij)();
       return;
     }
     ustawZajety(false);
@@ -502,6 +504,7 @@ export function UstawienieGotowca({
   naZamknij,
   naWstecz,
   etykietaWstecz = 'Wróć do listy',
+  poWstawieniu,
 }: {
   opis: OpisUkladu;
   zestaw: Zestaw | null;
@@ -512,6 +515,8 @@ export function UstawienieGotowca({
   naWstecz: () => void;
   /** Podpis przycisku powrotu (z kreatora: „Wróć do propozycji”). */
   etykietaWstecz?: string;
+  /** Po udanym wstawieniu zamiast `naZamknij` (asystent przechodzi do podsumowania). */
+  poWstawieniu?: () => void;
 }) {
   const [wczytany, ustawWczytany] = useState<{
     klucz: string;
@@ -558,6 +563,7 @@ export function UstawienieGotowca({
         naKomunikat={naKomunikat}
         naZamknij={naZamknij}
         naBlad={ustawBlad}
+        poWstawieniu={poWstawieniu}
       />
     );
   }

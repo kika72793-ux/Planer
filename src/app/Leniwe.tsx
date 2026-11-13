@@ -137,6 +137,12 @@ export const gotoweUklady = fabryka(
   () => import('./GotoweUklady'),
   (m) => m.default,
 );
+/** Panel asystenta „krok po kroku” (E12-01d, ADR-046) — scenariusz, kreator i układy doczytują się po kliknięciu wejścia. */
+export const asystent = fabryka(
+  'Asystent',
+  () => import('./Asystent'),
+  (m) => m.default,
+);
 /** Okno „Poradniki i słownik” (E19-01f) — wiedza i dane poradników doczytują się po kliknięciu wejścia. */
 export const oknoPoradnikow = fabryka(
   'PoradnikiOkno',
