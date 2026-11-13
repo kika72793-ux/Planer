@@ -831,7 +831,7 @@ export function App({
                   widoczny={widokEfektywny !== '2d'}
                   zaznaczone={rysowanie ? [] : zaznaczone.map((o) => o.id)}
                   naZaznacz={rysowanie ? undefined : zaznacz3d}
-                  podklady={podkladyLokalne.podklady}
+                  stan={podkladyLokalne}
                 />
               </Suspense>
             </div>

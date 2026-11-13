@@ -333,7 +333,7 @@ test('zmiana działki usuwa zdjęcie starej działki', async ({ page }) => {
   await zZdjeciem(page);
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(page.getByTestId('geoportal-zdjecie')).toHaveCount(0);
-  await expect(panel(page).getByText('Zaimportuj granicę z ULDK')).toBeVisible();
+  await expect(page.getByTestId('geoportal-brak-polozenia')).toBeVisible();
 });
 
 test('wyłącznik GEOPORTAL_WLACZONY = false: brak sekcji i przycisku', async ({ page }) => {

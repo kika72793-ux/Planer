@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -8,20 +10,17 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import {
-  KOMUNIKAT_NIEDOSTEPNA,
-  utworzKlienta,
-  type BladKlienta,
-  type KlientGis,
-} from '@/gis/klient';
-import { dataPobrania, utworzPamiec, type PamiecGis } from '@/gis/pamiec';
-import { wczytajUslugi } from '@/gis/uslugi';
+import { KOMUNIKAT_NIEDOSTEPNA, type BladKlienta } from '@/gis/klient';
+import { dataPobrania } from '@/gis/pamiec';
+import { wczytajUslugi, wczytajZrodla, zrodloPoId } from '@/gis/uslugi';
 import { budynkiDoWyboru } from '@/ui/podklad';
 import { Przycisk } from '@/ui/Przycisk';
 import { formatujM } from '@/wspolne/jednostki';
 import { rzutObiektu } from '@/projekt/obiekty';
 import uslugiDane from '@dane/gis/uslugi.json';
-import { dostosujLimit, utworzMagazynIndexedDb, zajetoscMagazynu } from './magazynGis';
+import zrodlaDane from '@dane/gis/zrodla.json';
+import { zajetoscMagazynu } from './magazynGis';
+import { uslugiGis } from './uslugiGis';
 import { zlozObrazMozaiki } from './geoportalMozaika';
 import {
   OSTRZEZENIE_SPADEK_POD_DOMEM,
@@ -35,6 +34,8 @@ import type { StanGeoportalu } from './geoportalStan';
 import { useProjekt } from './kontekst';
 import { Potwierdzenie } from './Potwierdzenie';
 
+const OdczytPlanuMapa = lazy(() => import('./OdczytPlanuMapa'));
+
 /**
  * Sekcja „Zdjęcie i teren z geoportalu” (E11-02c, ADR-045) w leniwym panelu podkładów: pobranie
  * zdjęcia lotniczego i terenu (NMT) dla działki z ULDK, przełączniki warstw, przezroczystość,
@@ -46,27 +47,14 @@ const NOTATKA_TERENU =
   'Ukształtowanie terenu orientacyjne — nie zastępuje mapy do celów projektowych.';
 const PRZEZROCZYSTOSC_DOMYSLNA = 0.7;
 
-interface UslugiGis {
-  readonly klient: KlientGis;
-  readonly pamiec: PamiecGis;
-  readonly magazyn: ReturnType<typeof utworzMagazynIndexedDb>;
-}
-
-let wspolne: UslugiGis | undefined;
-/** Klient i pamięć tworzone przy pierwszym użyciu panelu (jedna para na kartę przeglądarki). */
-function uslugiGis(): UslugiGis {
-  if (!wspolne) {
-    const magazyn = utworzMagazynIndexedDb();
-    const pamiec = utworzPamiec(magazyn);
-    void dostosujLimit(pamiec);
-    const klient = utworzKlienta({
-      pobierz: (url, init) => fetch(url, init),
-      pamiec,
-      czyOnline: () => navigator.onLine,
-    });
-    wspolne = { klient, pamiec, magazyn };
-  }
-  return wspolne;
+/** Tekst atrybucji zdjęcia z `dane/gis/zrodla.json` z datą pobrania (nakładka sceny, glTF). */
+function atrybucjaOrto(data: string): string {
+  const z = wczytajZrodla(zrodlaDane);
+  const t = z.ok ? zrodloPoId(z.wartosc, 'orto')?.atrybucja : undefined;
+  return (
+    t ??
+    'Ortofotomapa: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), pobrano {dataPobrania}'
+  ).replaceAll('{dataPobrania}', data);
 }
 
 function zStanem(
@@ -79,6 +67,15 @@ function zStanem(
   return {
     klucz,
     dane,
+    nmt: dane.siatka,
+    ortofoto:
+      pokazZdjecie && dane.plan && dane.obraz
+        ? {
+            plan: dane.plan,
+            adres: dane.obraz,
+            atrybucja: atrybucjaOrto(dataPobrania(dane.pobrano)),
+          }
+        : null,
     pokazZdjecie,
     pokazWarstwice,
     przezroczystosc,
@@ -387,6 +384,17 @@ export default function PanelGeoportalu({
           )}
         </div>
       )}
+
+      <div className="mt-3 border-t border-obramowanie pt-3">
+        <h3 className="mb-2 font-semibold">Plan miejscowy z mapy</h3>
+        <p className="mb-2 text-xs text-tekst-slaby">
+          Odczyt ustaleń z Krajowej Integracji MPZP; wstawienie trafia do formularza „Plan miejscowy
+          / WZ”.
+        </p>
+        <Suspense fallback={null}>
+          <OdczytPlanuMapa />
+        </Suspense>
+      </div>
 
       <div className="mt-3 flex flex-col gap-2 border-t border-obramowanie pt-3 text-sm">
         <p data-testid="geoportal-zajetosc">

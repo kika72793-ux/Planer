@@ -12,6 +12,9 @@ import type { WidokBudowy } from '@/budowa/model3dWCzasie';
 import type { Projekt } from '@/projekt/schemat';
 import type { StanPodkladow } from '@/ui/podklad';
 import { Przycisk } from '@/ui/Przycisk';
+import type { SiatkaWysokosci } from '@/gis/nmt';
+import type { OrtofotoDlaSceny } from './geoportalStan';
+import type { StanUsePodklady } from './usePodklady';
 import { budowaWlaczona } from './budowaFlaga';
 
 /** Parametry poglądowego fundamentu (z `dane/budowa/model-3d.json`); kształt jak w scenie. */
@@ -22,6 +25,9 @@ export interface ParametryFundamentu {
 
 interface ScenaProps {
   projekt: Projekt;
+  /** Teren z NMT (E11-04b): siatka z panelu „Zdjęcie i teren”; brak — scena płaska. */
+  nmt?: SiatkaWysokosci | null | undefined;
+  ortofoto?: OrtofotoDlaSceny | null | undefined;
   podklady?: StanPodkladow;
   kluczDopasowania: number;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
@@ -182,9 +188,10 @@ export function Widok3D({
   widoczny = true,
   zaznaczone,
   naZaznacz,
-  podklady,
+  stan,
 }: {
-  podklady?: StanPodkladow;
+  /** Podkłady lokalne i dane z panelu „Zdjęcie i teren” (E11-04b: teren NMT i zdjęcie dla sceny). */
+  stan?: StanUsePodklady;
   projekt: Projekt;
   kluczDopasowania: number;
   widoczny?: boolean;
@@ -210,7 +217,9 @@ export function Widok3D({
             widoczny={widoczny}
             zaznaczone={zaznaczone}
             naZaznacz={naZaznacz}
-            podklady={podklady}
+            podklady={stan?.podklady}
+            nmt={stan?.geo?.nmt}
+            ortofoto={stan?.geo?.ortofoto}
           />
         </GranicaBledu>
       </div>

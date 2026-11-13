@@ -54,6 +54,8 @@ export interface DaneGeoportalu {
   readonly obraz: string | null;
   readonly linie: readonly Warstwica[] | null;
   readonly teren: InfoTerenu | null;
+  /** Siatka wysokości (dla sceny 3D); `null` bez danych terenu. */
+  readonly siatka: SiatkaWysokosci | null;
   /** Najstarsza data pobrania użytych danych (ms od epoki). */
   readonly pobrano: number;
   /** Wszystko z pamięci (bez zapytania do usługi). */
@@ -263,6 +265,7 @@ export async function pobierzGeoportal(
     obraz,
     linie,
     teren,
+    siatka,
     pobrano: Math.min(...wyniki.map((r) => r.pobrano)),
     zPamieci,
     nieaktualne: wyniki.some((r) => r.nieaktualne),
