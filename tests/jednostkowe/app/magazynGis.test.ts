@@ -38,6 +38,22 @@ describe('magazyn IndexedDB planer-gis (E11-02c)', () => {
     expect(await m.pobierz('orto:1:2:3')).toBeUndefined();
   });
 
+  it('dotknij ustawia tylko uzyto w metadanych, dane zostają, brak wpisu — nic', async () => {
+    const m = utworzMagazynIndexedDb(new IDBFactory());
+    await m.zapisz(wpis('orto:a'));
+    await m.dotknij('orto:a', 5000);
+    await m.dotknij('brak', 7);
+    const spis = await m.spis();
+    expect(spis).toHaveLength(1);
+    expect(spis[0]?.uzyto).toBe(5000);
+    expect(spis[0]?.pobrano).toBe(1000);
+    const w = await m.pobierz('orto:a');
+    expect(new Uint8Array(w?.dane as ArrayBuffer)).toEqual(new Uint8Array([1, 2, 3]));
+    expect(await m.pobierz('brak')).toBeUndefined();
+    // bez IndexedDB nie rzuca
+    await utworzMagazynIndexedDb(null).dotknij('x', 1);
+  });
+
   it('klucze z nazwami z prototypu to zwykłe klucze', async () => {
     const m = utworzMagazynIndexedDb(new IDBFactory());
     for (const k of ['constructor', '__proto__', 'toString']) await m.zapisz(wpis(k));

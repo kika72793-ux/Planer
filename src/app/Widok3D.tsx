@@ -28,6 +28,7 @@ interface ScenaProps {
   /** Teren z NMT (E11-04b): siatka z panelu „Zdjęcie i teren”; brak — scena płaska. */
   nmt?: SiatkaWysokosci | null | undefined;
   ortofoto?: OrtofotoDlaSceny | null | undefined;
+  atrybucjaNmt?: string | null | undefined;
   podklady?: StanPodkladow;
   kluczDopasowania: number;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
@@ -220,6 +221,7 @@ export function Widok3D({
             podklady={stan?.podklady}
             nmt={stan?.geo?.nmt}
             ortofoto={stan?.geo?.ortofoto}
+            atrybucjaNmt={stan?.geo?.atrybucjaNmt}
           />
         </GranicaBledu>
       </div>

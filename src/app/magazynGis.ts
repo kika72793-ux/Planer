@@ -96,6 +96,19 @@ export function utworzMagazynIndexedDb(
       }
     },
 
+    async dotknij(klucz, uzyto) {
+      try {
+        const b = await polaczenie();
+        const t = b.transaction(META, 'readwrite');
+        const sklep = t.objectStore(META);
+        const meta = (await jakWynik(sklep.get(klucz))) as MetaWpisu | undefined;
+        if (meta !== undefined) sklep.put({ ...meta, uzyto }, klucz);
+        await koniecTransakcji(t);
+      } catch {
+        /* nie odświeżono — LRU zadziała na starszej dacie, dane bez zmian */
+      }
+    },
+
     async spis() {
       try {
         const b = await polaczenie();

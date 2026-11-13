@@ -43,6 +43,8 @@ export interface InfoTerenu {
   readonly kierunekSetne: number | null;
   /** Najwyższy teren pod obrysem domu (mm n.p.m.); `null` bez domu albo bez danych. */
   readonly posadowienieMm: number | null;
+  /** Pod obrysem domu brakuje danych NMT — rzędna posadowienia niepewna (dom jest, rzędnej nie ma). */
+  readonly posadowienieNiepewne: boolean;
   readonly ostrzezeniePodDomem: boolean;
   /** Liczba próbek granicy bez danych terenu. */
   readonly brakujacychProbek: number;
@@ -116,11 +118,13 @@ function infoTerenu(
   if (!roznica.ok) return null;
   const s = spadek(siatka, site);
   let pos: number | null = null;
+  let niepewne = false;
   let pod = false;
   if (obrys !== null && obrys.length >= 3) {
     const o = obrys.map(([x, y]) => [Math.round(x), Math.round(y)] as const);
     const p = posadowienie(siatka, site, o);
     if (p.ok) pos = p.wartosc;
+    else niepewne = true;
     const r = roznicaWysokosci(siatka, { boundary: o, origin2180: site.origin2180 });
     pod = r.ok && r.wartosc.roznicaMm >= PROG_OSTRZEZENIA_POD_DOMEM_MM;
   }
@@ -132,6 +136,7 @@ function infoTerenu(
     najwiekszySetne: s.ok ? s.wartosc.najwiekszySetne : null,
     kierunekSetne: s.ok ? s.wartosc.kierunekGeograficznySetne : null,
     posadowienieMm: pos,
+    posadowienieNiepewne: niepewne,
     ostrzezeniePodDomem: pod,
     brakujacychProbek: roznica.wartosc.brakujacych,
   };

@@ -343,11 +343,13 @@ test('teren 3D z NMT: po pobraniu w panelu „Zdjęcie i teren” scena dostaje 
       ),
     )
     .toBe(true);
-  // zdjęcie z panelu trafia do sceny: nakładka z atrybucją z danych (tekst „orto”)
-  await expect(page.getByTestId('atrybucja-geoportalu-3d')).toHaveText(
-    (ZRODLA.zrodla.find((z) => z.id === 'orto')?.atrybucja ?? '').replaceAll(
+  // zdjęcie i teren z panelu trafiają do sceny: nakładka z atrybucjami z danych (NMT, ortofotomapa)
+  const tekst = (id: string) =>
+    (ZRODLA.zrodla.find((z) => z.id === id)?.atrybucja ?? '').replaceAll(
       '{dataPobrania}',
       dzisiaj(),
-    ),
+    );
+  await expect(page.getByTestId('atrybucja-geoportalu-3d')).toHaveText(
+    `${tekst('nmt')} · ${tekst('orto')}`,
   );
 });

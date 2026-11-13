@@ -1,20 +1,12 @@
 import { useCallback, useState, type Dispatch, type SetStateAction } from 'react';
 import { Przycisk } from '@/ui/Przycisk';
-import type { OpisPomiaru, RodzajPomiaru, StanPomiaru } from '@/widok2d/pomiar';
+import type { OpisPomiaru, RodzajPomiaru } from '@/widok2d/pomiar';
 import type { PomiarWarstwy } from '@/widok2d/WarstwaGeoportalu';
 import { opisBledu } from './bledy';
 import type { StanGeoportalu } from './geoportalStan';
 import { noweIdWymiaru } from './idWymiaru';
 import { useMagazyn, useProjekt } from './kontekst';
-
-// Dwa proste przejścia stanu jak `pustyPomiar` / `cofnijPunkt` z `widok2d/pomiar.ts` — zapisane tu, żeby
-// panel nie tworzył wspólnego kawałka z warstwą pomiaru (budżet JS startowego, lista kawałków w `index`).
-const pusty = (rodzaj: RodzajPomiaru): StanPomiaru => ({ rodzaj, punkty: [], zakonczony: false });
-const bezOstatniego = (s: StanPomiaru): StanPomiaru => ({
-  ...s,
-  punkty: s.punkty.slice(0, -1),
-  zakonczony: false,
-});
+import { bezOstatniego, pusty } from './pomiarStan';
 
 /**
  * Pomiar na zdjęciu (E11-05b, ADR-045): długość łamanej i pole wskazywane na rzucie, przyciąganie do

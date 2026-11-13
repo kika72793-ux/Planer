@@ -38,6 +38,11 @@ export function SzukanieDzialki({
   /** Doczytany kawałek ULDK (klient, import, podgląd). */
   const [klient, ustawKlienta] = useState<typeof KlientUldk | null>(null);
   const [zaimportowano, ustawZaimportowano] = useState(false);
+  // Wyłącznik geoportalu doczytywany osobno (dynamiczny import — bez wpływu na kawałek startowy).
+  const [geoportal, ustawGeoportal] = useState(false);
+  useEffect(() => {
+    void import('./geoportalFlaga').then((m) => ustawGeoportal(m.geoportalWlaczony()));
+  }, []);
   const naglowekPodgladu = useRef<HTMLHeadingElement>(null);
   // Reakcja rodzica na koniec szukania w ref: efekt zależy tylko od zapytania.
   const koniec = useRef(naKoniecSzukania);
@@ -121,6 +126,14 @@ export function SzukanieDzialki({
         <p role="status" className="mt-2 text-sm text-sukces">
           Granica zaimportowana. Cofnij przywróci poprzednią.
         </p>
+      )}
+      {zaimportowano && geoportal && (
+        <Przycisk
+          className="mt-2 min-h-11"
+          onClick={() => window.dispatchEvent(new CustomEvent('planer:pobierz-geoportal'))}
+        >
+          Pobierz zdjęcie i teren
+        </Przycisk>
       )}
 
       {podglad && klient && (

@@ -145,6 +145,23 @@ describe('pobieranie zdjęcia i terenu (E11-02c)', () => {
     expect(w.ok && w.wartosc.teren?.ostrzezeniePodDomem).toBe(true);
   });
 
+  it('brak danych NMT pod domem → posadowienie niepewne', async () => {
+    const w = await pobierzGeoportal(
+      srodowisko().wejscie({
+        obrys: [
+          [200_000, 200_000],
+          [206_000, 200_000],
+          [206_000, 206_000],
+          [200_000, 206_000],
+        ],
+      }),
+    );
+    expect(w.ok && w.wartosc.teren?.posadowienieMm).toBeNull();
+    expect(w.ok && w.wartosc.teren?.posadowienieNiepewne).toBe(true);
+    const z = await pobierzGeoportal(srodowisko().wejscie());
+    expect(z.ok && z.wartosc.teren?.posadowienieNiepewne).toBe(false);
+  });
+
   it('bez budynku: bez posadowienia', async () => {
     const w = await pobierzGeoportal(srodowisko().wejscie({ obrys: null }));
     expect(w.ok && w.wartosc.teren?.posadowienieMm).toBeNull();

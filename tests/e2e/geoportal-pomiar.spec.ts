@@ -52,6 +52,12 @@ async function podlacz(page: Page) {
   });
 }
 
+async function zapiszTekst(page: Page): Promise<string> {
+  const pobieranie = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
+}
+
 const panel = (page: Page) => page.getByRole('region', { name: 'Zdjęcie i teren z geoportalu' });
 const opis = (page: Page) => page.getByTestId('pomiar-opis');
 
@@ -149,22 +155,29 @@ test('pole działki przez obejście narożników: ±1 % bez przyciągania, 600,0
   await expect(opis(page)).toContainText('Pole: 600,00 m²');
 });
 
-test('„Zapisz jako wymiar”: jedna operacja i jedno Cofnij; samo mierzenie nic nie dodaje', async ({
+test('„Zapisz jako wymiar”: jedna operacja i jedno Cofnij; plik bajt w bajt przed i po pomiarze', async ({
   page,
   isMobile,
 }) => {
   await przygotuj(page);
+  const przed = await zapiszTekst(page);
   await panel(page).getByRole('button', { name: 'Zmierz długość' }).click();
   await wskaz(page, [0, 1], isMobile, 3);
   await expect(opis(page)).toContainText('Długość: 20,00 m');
+  // samo mierzenie nie dotyka projektu: plik bez zapisu wymiaru jest bajt w bajt ten sam
+  expect(await zapiszTekst(page)).toBe(przed);
   await expect(page.getByRole('region', { name: 'Wymiary' }).getByText(/^wymiar-1/)).toHaveCount(0);
+
   await panel(page).getByRole('button', { name: 'Zapisz jako wymiar' }).click();
   const wymiary = page.getByRole('region', { name: 'Wymiary' });
   await wymiary.scrollIntoViewIfNeeded();
   await expect(wymiary.getByText(/wymiar-1/)).toBeVisible();
+  expect(await zapiszTekst(page)).not.toBe(przed);
+
+  // jedno Cofnij = stan sprzed pomiaru (plik bajt w bajt), granica z importu zostaje
   await page.getByRole('button', { name: 'Cofnij', exact: true }).click();
   await expect(wymiary.getByText(/wymiar-1/)).toHaveCount(0);
-  // granica nadal z importu: kolejne Cofnij cofa dopiero import (pomiar nie dodał operacji)
+  expect(await zapiszTekst(page)).toBe(przed);
   await expect(page.getByTestId('pole-dzialki')).toContainText('600,00 m²');
 });
 

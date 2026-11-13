@@ -12,18 +12,23 @@ import {
 } from 'react';
 import { KOMUNIKAT_NIEDOSTEPNA, type BladKlienta } from '@/gis/klient';
 import { dataPobrania } from '@/gis/pamiec';
-import { wczytajUslugi, wczytajZrodla, zrodloPoId } from '@/gis/uslugi';
+import { wczytajUslugi, zrodloPoId } from '@/gis/uslugi';
 import { budynkiDoWyboru } from '@/ui/podklad';
 import { Przycisk } from '@/ui/Przycisk';
 import { formatujM } from '@/wspolne/jednostki';
 import { rzutObiektu } from '@/projekt/obiekty';
 import uslugiDane from '@dane/gis/uslugi.json';
-import zrodlaDane from '@dane/gis/zrodla.json';
 import { zajetoscMagazynu } from './magazynGis';
+import { ZRODLA_GEOPORTALU } from './geoportalDoPdf';
 import { uslugiGis } from './uslugiGis';
 
 /** Dane do eksportu PDF (E11-06b) — w tym samym kawałku, żeby eksport nie tworzył nowych wspólnych kawałków. */
-export { danePdfZPamieci, geoportalDlaPdf, geoportalWlaczony } from './geoportalDoPdf';
+export {
+  OPIS_NIE_ZLOZONO,
+  danePdfZPamieci,
+  geoportalDlaPdf,
+  geoportalWlaczony,
+} from './geoportalDoPdf';
 import { zlozObrazMozaiki } from './geoportalMozaika';
 import {
   OSTRZEZENIE_SPADEK_POD_DOMEM,
@@ -47,18 +52,18 @@ const OdczytPlanuMapa = lazy(() => import('./OdczytPlanuMapa'));
  * (nic do cofnięcia, nic do migawki).
  */
 
-const NOTATKA_TERENU =
-  'Ukształtowanie terenu orientacyjne — nie zastępuje mapy do celów projektowych.';
+/** Zastrzeżenie o terenie z `dane/gis/zrodla.json` (jedno źródło prawdy z PDF). */
+const NOTATKA_TERENU = ZRODLA_GEOPORTALU.ok
+  ? ZRODLA_GEOPORTALU.wartosc.zastrzezeniaPdf.terenOrientacyjny
+  : '';
 const PRZEZROCZYSTOSC_DOMYSLNA = 0.7;
+/** Zdarzenie okna z `SzukanieDzialki`: rozpocznij pobieranie dla bieżącej działki. */
+const ZDARZENIE_POBIERZ = 'planer:pobierz-geoportal';
 
-/** Tekst atrybucji zdjęcia z `dane/gis/zrodla.json` z datą pobrania (nakładka sceny, glTF). */
-function atrybucjaOrto(data: string): string {
-  const z = wczytajZrodla(zrodlaDane);
-  const t = z.ok ? zrodloPoId(z.wartosc, 'orto')?.atrybucja : undefined;
-  return (
-    t ??
-    'Ortofotomapa: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), pobrano {dataPobrania}'
-  ).replaceAll('{dataPobrania}', data);
+/** Tekst atrybucji zdjęcia („orto”) albo terenu („nmt”) z `dane/gis/zrodla.json` z datą pobrania (nakładka sceny, glTF). */
+function atrybucjaZrodla(id: 'orto' | 'nmt', data: string): string {
+  const t = ZRODLA_GEOPORTALU.ok ? zrodloPoId(ZRODLA_GEOPORTALU.wartosc, id)?.atrybucja : undefined;
+  return (t ?? '').replaceAll('{dataPobrania}', data);
 }
 
 function zStanem(
@@ -72,12 +77,13 @@ function zStanem(
     klucz,
     dane,
     nmt: dane.siatka,
+    atrybucjaNmt: dane.siatka ? atrybucjaZrodla('nmt', dataPobrania(dane.pobrano)) : null,
     ortofoto:
       pokazZdjecie && dane.plan && dane.obraz
         ? {
             plan: dane.plan,
             adres: dane.obraz,
-            atrybucja: atrybucjaOrto(dataPobrania(dane.pobrano)),
+            atrybucja: atrybucjaZrodla('orto', dataPobrania(dane.pobrano)),
           }
         : null,
     pokazZdjecie,
@@ -205,6 +211,17 @@ export default function PanelGeoportalu({
       ),
     );
   };
+
+  // „Pobierz zdjęcie i teren” z wyniku importu ULDK (SzukanieDzialki): zdarzenie okna, bez wspólnego modułu.
+  const pobierzRef = useRef(pobierz);
+  useEffect(() => {
+    pobierzRef.current = pobierz;
+  });
+  useEffect(() => {
+    const naZdarzenie = () => void pobierzRef.current();
+    window.addEventListener(ZDARZENIE_POBIERZ, naZdarzenie);
+    return () => window.removeEventListener(ZDARZENIE_POBIERZ, naZdarzenie);
+  }, []);
 
   const przelacz = (
     zmiana: Partial<Pick<StanGeoportalu, 'pokazZdjecie' | 'pokazWarstwice' | 'przezroczystosc'>>,
@@ -385,6 +402,11 @@ export default function PanelGeoportalu({
                 <p data-testid="geoportal-posadowienie">
                   Rzędna posadowienia domu: ≈ {formatujM(teren.posadowienieMm, 2)} n.p.m.
                   (PL-EVRF2007-NH), orientacyjnie
+                </p>
+              )}
+              {teren.posadowienieNiepewne && (
+                <p data-testid="geoportal-posadowienie-niepewne">
+                  Posadowienie niepewne — brak danych NMT pod domem.
                 </p>
               )}
               {teren.ostrzezeniePodDomem && (

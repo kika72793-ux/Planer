@@ -1,14 +1,7 @@
 import { readFileSync } from 'node:fs';
-import {
-  PDFArray,
-  PDFDict,
-  PDFDocument,
-  PDFName,
-  PDFRawStream,
-  PDFRef,
-  decodePDFRawStream,
-} from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
+import { tekstPdf } from './tekstPdf';
 
 /*
  * E11-06b: opcja „Dołącz zdjęcie i warstwice” w eksporcie PDF (domyślnie wyłączona; dane tylko z pamięci
@@ -18,7 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
 const KAFEL = readFileSync('tests/fikstury/gis/kafel-a.jpg');
 const ZRODLA = JSON.parse(readFileSync('dane/gis/zrodla.json', 'utf8')) as {
   zrodla: { id: string; atrybucja: string }[];
-  zastrzezeniaPdf: { rysunek: string; terenOrientacyjny: string };
+  zastrzezeniaPdf: { rysunek: string; granicaUldk: string; terenOrientacyjny: string };
 };
 const dzisiaj = () => new Date().toISOString().slice(0, 10);
 const atrybucja = (id: string) =>
@@ -102,55 +95,6 @@ async function otworzEksport(page: Page) {
   await expect(eksport(page)).toBeVisible();
 }
 
-/** Tekst stron PDF: strumienie treści + mapy ToUnicode osadzonych czcionek. */
-async function tekstPdf(bajty: Buffer): Promise<string> {
-  const dok = await PDFDocument.load(bajty);
-  const utf16 = (hex: string) =>
-    (hex.match(/.{4}/g) ?? []).map((c) => String.fromCharCode(parseInt(c, 16))).join('');
-  const strumien = (o: unknown): string => {
-    const r = o instanceof PDFRef ? dok.context.lookup(o) : o;
-    return r instanceof PDFRawStream
-      ? Buffer.from(decodePDFRawStream(r).decode()).toString('latin1')
-      : '';
-  };
-  let wszystko = '';
-  for (const strona of dok.getPages()) {
-    const fonty = strona.node.Resources()?.lookup(PDFName.of('Font'), PDFDict);
-    const mapy = new Map<string, Map<number, string>>();
-    for (const [nazwa, ref] of fonty?.entries() ?? []) {
-      const cmap = strumien(dok.context.lookup(ref, PDFDict).get(PDFName.of('ToUnicode')));
-      const m = new Map<number, string>();
-      for (const [, blok] of cmap.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) {
-        for (const [, g, u] of (blok ?? '').matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi)) {
-          m.set(parseInt(g ?? '', 16), utf16(u ?? ''));
-        }
-      }
-      for (const [, blok] of cmap.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
-        for (const [, a, b, u] of (blok ?? '').matchAll(
-          /<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi,
-        )) {
-          for (let g = parseInt(a ?? '', 16); g <= parseInt(b ?? '', 16); g++) {
-            m.set(g, String.fromCharCode(parseInt(u ?? '', 16) + g - parseInt(a ?? '', 16)));
-          }
-        }
-      }
-      mapy.set(nazwa.decodeText(), m);
-    }
-    const tresc = strona.node.Contents();
-    const kod = (tresc instanceof PDFArray ? tresc.asArray() : [tresc]).map(strumien).join('\n');
-    let biezacy = new Map<number, string>();
-    for (const [, font, hex] of Array.from(kod.matchAll(/\/(\S+) [\d.]+ Tf|<([0-9a-f]+)> Tj/gi))) {
-      if (font !== undefined) biezacy = mapy.get(font) ?? new Map();
-      else if (hex !== undefined) {
-        for (let i = 0; i < hex.length; i += 4) {
-          wszystko += biezacy.get(parseInt(hex.slice(i, i + 4), 16)) ?? '?';
-        }
-      }
-    }
-  }
-  return wszystko;
-}
-
 async function pobierzPdf(page: Page): Promise<Buffer> {
   const pobranie = page.waitForEvent('download');
   await eksport(page).getByRole('button', { name: 'Pobierz PDF' }).click();
@@ -174,6 +118,7 @@ test('PDF: z opcją zawiera atrybucję i zastrzeżenia oraz obraz, bez opcji —
   const bezOpcji = await pobierzPdf(page);
   const tekstBez = bez(await tekstPdf(bezOpcji));
   expect(tekstBez).not.toContain(bez(ZRODLA.zastrzezeniaPdf.rysunek));
+  expect(tekstBez).not.toContain(bez(ZRODLA.zastrzezeniaPdf.granicaUldk));
   expect(tekstBez).not.toContain(bez(atrybucja('orto')));
   const obrazyBez = (await PDFDocument.load(bezOpcji)).context
     .enumerateIndirectObjects()
@@ -188,6 +133,7 @@ test('PDF: z opcją zawiera atrybucję i zastrzeżenia oraz obraz, bez opcji —
   expect(tekst).toContain(bez(atrybucja('orto')));
   expect(tekst).toContain(bez(atrybucja('nmt')));
   expect(tekst).toContain(bez(ZRODLA.zastrzezeniaPdf.rysunek));
+  expect(tekst).toContain(bez(ZRODLA.zastrzezeniaPdf.granicaUldk));
   expect(tekst).toContain(bez(ZRODLA.zastrzezeniaPdf.terenOrientacyjny));
   const obrazyZ = (await PDFDocument.load(zOpcja)).context
     .enumerateIndirectObjects()
@@ -206,7 +152,7 @@ test('PDF offline: dane z pamięci wystarczają, eksport z opcją działa bez si
   test.skip(info.project.name !== 'desktop', 'Pobieranie sprawdzamy na desktopie.');
   // PWA (E5-03): w buildzie e2e service worker działa po `planer-sw=1`; czcionki PDF trzyma jego cache.
   await page.addInitScript(() => localStorage.setItem('planer-sw', '1'));
-  await podlacz(page);
+  const inne = await podlacz(page);
   await otworz(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
@@ -223,6 +169,7 @@ test('PDF offline: dane z pamięci wystarczają, eksport z opcją działa bez si
   await opcja.check();
   const tekst = bez(await tekstPdf(await pobierzPdf(page)));
   expect(tekst).toContain(bez(atrybucja('orto')));
+  expect(inne).toEqual([]); // ani przed, ani po odcięciu sieci żadnego żądania do *.gov.pl
   await context.setOffline(false);
 });
 
@@ -258,4 +205,33 @@ test('wyłącznik: brak opcji w eksporcie', async ({ page }) => {
   await otworzEksport(page);
   await expect(eksport(page).getByLabel('Dołącz raport zgodności')).toBeVisible();
   await expect(eksport(page).getByLabel('Dołącz zdjęcie i warstwice')).toHaveCount(0);
+});
+
+test('opcja zaznaczona, a zdjęcia nie da się złożyć z pamięci: błąd zamiast cichego eksportu', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Pobieranie sprawdzamy na desktopie.');
+  await podlacz(page);
+  await otworz(page);
+  await zaimportuj(page);
+  await pobierzDane(page);
+  await otworzEksport(page);
+  const opcja = eksport(page).getByLabel('Dołącz zdjęcie i warstwice');
+  await expect(opcja).toBeEnabled();
+  await opcja.check();
+  // składanie mozaiki na płótnie przestaje działać (np. brak pamięci na płótno)
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = (zwrotka) => zwrotka(null);
+  });
+  let pobrano = false;
+  page.on('download', () => (pobrano = true));
+  await eksport(page).getByRole('button', { name: 'Pobierz PDF' }).click();
+  await expect(eksport(page).getByRole('alert')).toContainText(
+    'Nie udało się złożyć zdjęcia z pamięci',
+  );
+  expect(pobrano).toBe(false);
+  // bez opcji eksport nadal działa
+  await opcja.uncheck();
+  const bajty = await pobierzPdf(page);
+  expect(bajty.subarray(0, 5).toString()).toBe('%PDF-');
 });

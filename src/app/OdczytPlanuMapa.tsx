@@ -118,9 +118,12 @@ function Odczyt() {
     ) {
       return;
     }
-    const w = magazyn
-      .getState()
-      .sprobuj({ type: 'setLocalPlan', plan: planDoFormularza(wybrany, stan.site.rules.local) });
+    // stan po migawce: edycja w czasie jej tworzenia (await) nie może zostać nadpisana starym planem
+    const aktualny = magazyn.getState().historia.projekt;
+    const w = magazyn.getState().sprobuj({
+      type: 'setLocalPlan',
+      plan: planDoFormularza(wybrany, aktualny.site.rules.local),
+    });
     if (!w.ok) {
       ustawBlad(opisBledu(w.blad));
       return;

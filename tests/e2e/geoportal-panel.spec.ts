@@ -372,3 +372,21 @@ test('telefon: cele dotyku sekcji ≥ 44 px, bez przewijania poziomego od 360 px
   ]);
   expect(szerokosc[0]).toBeLessThanOrEqual(szerokosc[1] ?? 0);
 });
+
+test('po imporcie z ULDK: przycisk „Pobierz zdjęcie i teren” przy wyniku wyszukiwania uruchamia pobranie', async ({
+  page,
+}) => {
+  await podlacz(page);
+  await otworz(page);
+  await zaimportuj(page);
+  // przycisk stoi tuż pod komunikatem o imporcie (nie ten z panelu „Zdjęcie i teren”)
+  const wejscie = page
+    .getByText('Granica zaimportowana')
+    .locator('xpath=following-sibling::button[normalize-space()="Pobierz zdjęcie i teren"]');
+  await expect(wejscie).toBeVisible();
+  const b = await wejscie.boundingBox();
+  expect(b?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await wejscie.click();
+  await expect(page.getByTestId('geoportal-mozaika')).toBeAttached();
+  await expect(page.getByTestId('geoportal-roznica')).toBeVisible();
+});

@@ -143,6 +143,11 @@ export function PanelEksportuPdf({
           return;
         }
         geoportal = m.geoportalDlaPdf(dane.wartosc);
+        if (geoportal === null) {
+          // opcja zaznaczona, a nic z pamięci nie da się dołączyć: błąd zamiast cichego eksportu bez zdjęcia
+          ustawStan({ blad: true, tekst: m.OPIS_NIE_ZLOZONO });
+          return;
+        }
       }
       const opisPdf =
         geoportal && uklad.ok

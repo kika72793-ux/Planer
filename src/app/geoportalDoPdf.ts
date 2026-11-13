@@ -1,6 +1,6 @@
 import { utworzKlienta } from '@/gis/klient';
 import { dataPobrania } from '@/gis/pamiec';
-import { wczytajUslugi, wczytajZrodla, zrodloPoId } from '@/gis/uslugi';
+import { wczytajUslugi, wczytajZrodla, zrodloPoId, type ZrodlaGis } from '@/gis/uslugi';
 import type { PlanMozaiki } from '@/gis/ortofoto';
 import type { Warstwica } from '@/gis/warstwice';
 import type { DzialkaTerenu } from '@/gis/spadki';
@@ -19,8 +19,15 @@ import { uslugiGis } from './uslugiGis';
  * w tle. Brak zapisanych danych → komunikat zamiast opcji.
  */
 
+/** Teksty źródeł z `dane/gis/zrodla.json` (zła struktura pliku wykrywa test, nie zapasowy literał). */
+export const ZRODLA_GEOPORTALU = wczytajZrodla(zrodlaDane);
+const zrodlaDanych = (): ZrodlaGis | null =>
+  ZRODLA_GEOPORTALU.ok ? ZRODLA_GEOPORTALU.wartosc : null;
+
 export const OPIS_BRAK_POLOZENIA =
   'Zaimportuj granicę z ULDK, żeby dołączyć zdjęcie i warstwice do PDF.';
+export const OPIS_NIE_ZLOZONO =
+  'Nie udało się złożyć zdjęcia z pamięci — wyłącz opcję „Dołącz zdjęcie i warstwice” albo pobierz dane geoportalu ponownie.';
 export const OPIS_BRAK_DANYCH =
   'Brak zapisanych danych geoportalu — pobierz je najpierw w panelu „Zdjęcie i teren z geoportalu”.';
 
@@ -77,16 +84,18 @@ export async function danePdfZPamieci(
   });
   if (!w.ok) return porazka(OPIS_BRAK_DANYCH);
   const d = w.wartosc;
+  const linie = d.linie && d.linie.length > 0 ? d.linie : null; // pusta lista = brak warstwic
   // Zdjęcie bez obrazu (nie złożono) nie trafia do PDF; same warstwice mogą.
   const jpeg = adres === null ? null : await bajtyObrazu(adres);
-  if (zObrazem && d.plan !== null && jpeg === null && d.linie === null) {
-    return porazka(OPIS_BRAK_DANYCH);
+  if (zObrazem && d.plan !== null && jpeg === null) {
+    // zdjęcie jest w pamięci, ale nie złożyło się: nie eksportujemy po cichu bez niego
+    return porazka(OPIS_NIE_ZLOZONO);
   }
-  if (d.plan === null && d.linie === null) return porazka(OPIS_BRAK_DANYCH);
+  if (d.plan === null && linie === null) return porazka(OPIS_BRAK_DANYCH);
   return sukces({
     plan: d.plan,
     jpeg,
-    linie: d.linie,
+    linie,
     dataPobrania: dataPobrania(d.pobrano),
   });
 }
@@ -99,16 +108,16 @@ export async function danePdfZPamieci(
 export function geoportalDlaPdf(d: DanePdfGeoportalu): GeoportalPdf | null {
   const mozaika = d.plan && d.jpeg ? { plan: d.plan, jpeg: d.jpeg } : null;
   const warstwice = d.linie && d.linie.length > 0 ? d.linie : null;
-  const z = wczytajZrodla(zrodlaDane);
-  if ((!mozaika && !warstwice) || !z.ok) return null;
+  const z = zrodlaDanych();
+  if ((!mozaika && !warstwice) || !z) return null;
   const teksty = [
-    mozaika ? zrodloPoId(z.wartosc, 'orto')?.atrybucja : undefined,
-    warstwice ? zrodloPoId(z.wartosc, 'nmt')?.atrybucja : undefined,
+    mozaika ? zrodloPoId(z, 'orto')?.atrybucja : undefined,
+    warstwice ? zrodloPoId(z, 'nmt')?.atrybucja : undefined,
   ].flatMap((t) => (t === undefined ? [] : [t.replaceAll('{dataPobrania}', d.dataPobrania)]));
   return {
     mozaika,
     warstwice,
     atrybucje: teksty,
-    zastrzezenia: z.wartosc.zastrzezeniaPdf,
+    zastrzezenia: z.zastrzezeniaPdf,
   };
 }

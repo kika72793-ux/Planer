@@ -24,6 +24,8 @@ export interface StanGeoportalu extends WlasciwosciGeoportalu {
   readonly nmt: SiatkaWysokosci | null;
   /** Zdjęcie dla sceny 3D (tekstura terenu i glTF); `null`, gdy zdjęcie wyłączone albo go nie ma. */
   readonly ortofoto: OrtofotoDlaSceny | null;
+  /** Tekst atrybucji NMT z datą pobrania (nakładka sceny, glTF); `null` bez terenu. */
+  readonly atrybucjaNmt: string | null;
   readonly pokazZdjecie: boolean;
   readonly pokazWarstwice: boolean;
   /** 0–1. */
