@@ -447,6 +447,13 @@ body,
   .przycisk-ikonowy {
     @apply border-transparent bg-transparent text-tekst-slaby enabled:hover:bg-powierzchnia-2 enabled:hover:text-tekst enabled:active:bg-obramowanie aria-pressed:bg-akcent-tlo aria-pressed:text-akcent;
   }
+  /* Przycisk „?” pomocy panelu i jej region (E12-03c): klasy tutaj, nie w JS startowym. */
+  .przycisk-pomocy {
+    @apply inline-flex min-h-8 min-w-8 items-center justify-center rounded-przycisk border border-obramowanie-mocne bg-powierzchnia text-sm text-tekst-slaby hover:bg-powierzchnia-2 max-sm:min-h-11 max-sm:min-w-11;
+  }
+  .pomoc-region {
+    @apply w-full rounded-pole border border-info-obw bg-info-tlo p-2 text-xs font-normal;
+  }
   .przycisk-m {
     @apply px-3 py-1.5;
   }

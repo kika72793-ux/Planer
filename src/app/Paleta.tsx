@@ -9,6 +9,7 @@ import {
 import { formatujM, formatujPojemnosc } from '@/wspolne/jednostki';
 import { TYP_PRZECIAGANIA } from '@/widok2d/Rzut';
 import { klasyPrzycisku } from '@/ui/Przycisk';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /** Typowe wymiary do opisu w palecie: „3,00 × 6,00 m”, „ø 1,00 m”, „10,00 m”. */
 function opisWymiarow(typ: TypObiektu): string {
@@ -36,6 +37,7 @@ export function Paleta({
   return (
     <section aria-label="Paleta obiektów" className="karta p-4">
       <h2 className="mb-2 font-semibold">Dodaj obiekt</h2>
+      <PrzyciskPomocy panel="paleta" tytul="Dodaj obiekt" />
       <ul className="grid grid-cols-2 gap-1.5">
         {TYPY_OBIEKTOW.map((typ) => (
           <li key={typ}>

@@ -72,8 +72,13 @@ test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', as
   // Pierwszy w panelu jest pasek schowka (przyciski bez zaznaczenia są wyłączone — Tab je pomija).
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Zaznacz wiele' })).toBeFocused();
+  // Przyciski pomocy paneli (E12-03c) stoją w kolejności czytania: na końcu paska schowka i pod nagłówkiem działki.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Pomoc: Kopiowanie i powielanie' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Narysuj granicę od nowa' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Pomoc: Działka' })).toBeFocused();
   // Sekcja „Znajdź działkę” (E4-03): grupa radio (jeden przystanek), identyfikator, Szukaj.
   await page.keyboard.press('Tab');
   await expect(page.getByRole('radio', { name: 'Pełny identyfikator' })).toBeFocused();

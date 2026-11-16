@@ -357,7 +357,7 @@ test('Ctrl+A zaznacza wszystkie obiekty; sekcja „Zaznaczenie wielu” pokazuje
   await expect(page.getByTestId('liczba-zaznaczonych')).toHaveText(/11/);
   await expect(sekcja.getByRole('button', { name: 'Usuń zaznaczone' })).toBeVisible();
   for (const nazwa of ['Zaznacz wiele', 'Kopiuj', 'Wklej', 'Powiel']) {
-    await expect(schowek(page).getByRole('button', { name: nazwa })).toBeVisible();
+    await expect(schowek(page).getByRole('button', { name: nazwa, exact: true })).toBeVisible();
   }
 });
 
@@ -479,12 +479,12 @@ test('przyciski „Zaznaczenie wielu”: Kopiuj + Ctrl+V, Powiel, Usuń zaznaczo
   const wszystkie = page.getByTestId('obiekt');
   const sekcja = page.getByRole('region', { name: 'Zaznaczenie wielu' });
   await ctrl(page, 'a');
-  await schowek(page).getByRole('button', { name: 'Powiel' }).click();
+  await schowek(page).getByRole('button', { name: 'Powiel', exact: true }).click();
   await expect(wszystkie).toHaveCount(22);
   await expect(zaznaczone(page)).toHaveCount(11);
   await expect(page.getByTestId('liczba-zaznaczonych')).toContainText('11');
   // Skopiowane przyciskiem i wklejone skrótem.
-  await schowek(page).getByRole('button', { name: 'Kopiuj' }).click();
+  await schowek(page).getByRole('button', { name: 'Kopiuj', exact: true }).click();
   await ctrl(page, 'v');
   await expect(wszystkie).toHaveCount(33);
   // Usuń zaznaczone (wklejone 11).
@@ -565,9 +565,9 @@ test('wymiar ręczny z klawiatury: zły wpis pokazuje komunikat i nic nie dodaje
 });
 
 test('schowek przyciskami (także telefon): Kopiuj → Wklej → Cofnij', async ({ page }) => {
-  const kopiuj = schowek(page).getByRole('button', { name: 'Kopiuj' });
-  const wklej = schowek(page).getByRole('button', { name: 'Wklej' });
-  const powiel = schowek(page).getByRole('button', { name: 'Powiel' });
+  const kopiuj = schowek(page).getByRole('button', { name: 'Kopiuj', exact: true });
+  const wklej = schowek(page).getByRole('button', { name: 'Wklej', exact: true });
+  const powiel = schowek(page).getByRole('button', { name: 'Powiel', exact: true });
   // Bez zaznaczenia i bez schowka nic nie jest dostępne.
   await expect(kopiuj).toBeDisabled();
   await expect(wklej).toBeDisabled();
@@ -590,14 +590,14 @@ test('„Wklej” działa bez zaznaczenia, gdy schowek jest pełny; „Powiel”
   page,
 }) => {
   await naListe(page, 'dom „dom-1”').click();
-  await schowek(page).getByRole('button', { name: 'Kopiuj' }).click();
+  await schowek(page).getByRole('button', { name: 'Kopiuj', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(zaznaczone(page)).toHaveCount(0);
-  const wklej = schowek(page).getByRole('button', { name: 'Wklej' });
+  const wklej = schowek(page).getByRole('button', { name: 'Wklej', exact: true });
   await expect(wklej).toBeEnabled();
   await wklej.click();
   await expect(obiekt(page, 'dom-2')).toHaveCount(1);
-  await schowek(page).getByRole('button', { name: 'Powiel' }).click();
+  await schowek(page).getByRole('button', { name: 'Powiel', exact: true }).click();
   await expect(obiekt(page, 'dom-3')).toHaveAttribute('data-zaznaczony', 'true');
   await expect(historia(page, 2)).toBeVisible();
 });
@@ -606,7 +606,7 @@ test('tryb „Zaznacz wiele” (także telefon): dotknięcie dokłada i zdejmuje
   page,
 }) => {
   await otworz(page, WZORZEC);
-  const tryb = schowek(page).getByRole('button', { name: 'Zaznacz wiele' });
+  const tryb = schowek(page).getByRole('button', { name: 'Zaznacz wiele', exact: true });
   await expect(tryb).toHaveAttribute('aria-pressed', 'false');
   const g = await srodekObiektu(page, 'garaz-1');
   await page.mouse.click(g.x, g.y);
@@ -654,7 +654,7 @@ test('lista obiektów pokazuje całe zaznaczenie; Shift/Ctrl+klik dokłada, tryb
   await expect(zaznaczone(page)).toHaveCount(2);
   await expect(studnia).toHaveAttribute('aria-pressed', 'false');
   // Tryb wielu: zwykłe kliknięcie w liście przełącza.
-  await schowek(page).getByRole('button', { name: 'Zaznacz wiele' }).click();
+  await schowek(page).getByRole('button', { name: 'Zaznacz wiele', exact: true }).click();
   await studnia.click();
   await expect(zaznaczone(page)).toHaveCount(3);
   await garaz.click();

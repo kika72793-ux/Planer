@@ -27,12 +27,14 @@ import {
   type WynikZastosowania,
 } from './AsystentKroki';
 import { opisBledu } from './bledy';
+import { fabryka, Leniwie } from './Leniwe';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
 import type { WynikImportu } from './importDzialki';
 import type { Dane } from './Kreator';
 import { useMagazyn, useProjekt } from './kontekst';
 import type { Komunikat } from './plikProjektu';
 import { Pojecie } from './PojecieLeniwe';
+import { useEtykietyPojec } from './useEtykietyPojec';
 import { UstawienieGotowca } from './UstawienieGotowca';
 
 /**
@@ -43,6 +45,13 @@ import { UstawienieGotowca } from './UstawienieGotowca';
  */
 
 const DOTYK = 'max-sm:min-h-11';
+
+/** „Co dalej?” na ekranie podsumowania (E12-03c) — osobny kawałek, jak w pomocy panelu. */
+const coDalej = fabryka(
+  'CoDalej',
+  () => import('./CoDalej'),
+  (m) => m.default,
+);
 
 export interface WlasciwosciAsystenta {
   zestaw: Zestaw | null;
@@ -56,27 +65,6 @@ export interface WlasciwosciAsystenta {
 }
 
 type Zaladowane = Dane & { scenariusz: Scenariusz };
-
-/** Etykiety pojęć ze słownika (osobny kawałek danych, doczytywany przy kroku z pojęciami). */
-function useEtykietyPojec(ids: readonly string[] | undefined): ReadonlyMap<string, string> {
-  const [mapa, ustawMape] = useState<ReadonlyMap<string, string>>(new Map());
-  const klucz = ids?.join(',') ?? '';
-  useEffect(() => {
-    if (klucz === '') return;
-    let zywy = true;
-    void import('@dane/poradniki/slownik.json').then(
-      (m) => {
-        const hasla = (m.default as { hasla: { id: string; termin: string }[] }).hasla;
-        if (zywy) ustawMape(new Map(hasla.map((h) => [h.id, h.termin] as const)));
-      },
-      () => undefined, // bez słownika pojęcia po prostu nie są pokazane
-    );
-    return () => {
-      zywy = false;
-    };
-  }, [klucz]);
-  return mapa;
-}
 
 export default function Asystent(props: WlasciwosciAsystenta) {
   const magazyn = useMagazyn();
@@ -295,6 +283,12 @@ export default function Asystent(props: WlasciwosciAsystenta) {
       tresc = (
         <div className="flex flex-col gap-2 text-sm">
           <p data-testid="asystent-koniec">Gotowe.</p>
+          <Leniwie opis="co dalej" cicho zastepczy={null}>
+            {(proba) => {
+              const CoDalej = coDalej(proba);
+              return <CoDalej />;
+            }}
+          </Leniwie>
           <div>
             <Przycisk wariant="podstawowy" className={DOTYK} onClick={props.naZamknij}>
               Zamknij asystenta

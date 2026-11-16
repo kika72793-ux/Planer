@@ -3,6 +3,7 @@ import { ZglosBlad } from './ZglosBlad';
 import type { MagazynOceny } from './ocenaNaZywo';
 import type { OcenaProjektu } from '@/reguly/ocena';
 import { komunikatWyniku, NAZWA_STATUSU } from '@/widok2d/zgodnosc';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 const IKONA = { spelnia: '✓', 'nie-spelnia': '✗', 'wymaga-sprawdzenia': '?', 'brak-danych': '–' };
 const KOLOR = {
@@ -41,6 +42,7 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
   return (
     <section aria-label="Zgodność z przepisami" data-testid="panel-zgodnosci" className="karta p-4">
       <h2 className="mb-2 font-semibold">Zgodność z przepisami</h2>
+      <PrzyciskPomocy panel="zgodnosc" tytul="Zgodność z przepisami" />
       {ocena.liczbaRegul === 0 ? (
         <p className="text-sm font-medium text-ostrzezenie" data-testid="zestaw-niekompletny">
           Zestaw przepisów niekompletny — brak reguł do sprawdzenia. Brak komunikatów nie oznacza

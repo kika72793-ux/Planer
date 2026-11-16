@@ -21,6 +21,7 @@ import { przedmiarKondygnacji } from '@/wnetrza/powierzchnie';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { kluczPokojuWPunkcie, noweIdPokoju, punktWPokoju } from './pomieszczeniaPanel';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 type Dom = Obiekt & { type: 'house' };
 
@@ -112,6 +113,7 @@ export function PanelPomieszczen({
       <h3 className="mb-2 text-sm font-semibold">
         Pomieszczenia{kondygnacja ? ` — ${kondygnacja.name}` : ''}
       </h3>
+      <PrzyciskPomocy panel="pomieszczenia" tytul="Pomieszczenia" />
 
       {wybrany ? (
         <div className="mb-2 grid grid-cols-1 gap-2 rounded-pole border border-zaznaczenie-obw p-2 sm:grid-cols-2">

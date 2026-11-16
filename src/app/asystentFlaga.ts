@@ -13,3 +13,19 @@ export function asystentWlaczony(): boolean {
   }
   return ASYSTENT_WLACZONY;
 }
+
+/** Wyłącznik bez wdrożenia: `false` — brak przycisków „Pomoc” w panelach (ADR-046, E12-03c). */
+export const POMOC_WLACZONA = true;
+
+/**
+ * Czy pomoc paneli jest włączona. Tylko w trybie e2e test może ją wyłączyć przez
+ * `window.__PLANER_POMOC_WLACZONA__ = false` (w buildzie produkcyjnym gałąź jest usuwana).
+ */
+export function pomocWlaczona(): boolean {
+  if (import.meta.env.MODE === 'e2e') {
+    const podmiana = (window as unknown as { __PLANER_POMOC_WLACZONA__?: unknown })
+      .__PLANER_POMOC_WLACZONA__;
+    if (typeof podmiana === 'boolean') return podmiana;
+  }
+  return POMOC_WLACZONA;
+}

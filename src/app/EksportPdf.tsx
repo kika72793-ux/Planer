@@ -15,6 +15,7 @@ import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { dzisiaj } from './dzien';
 import { listaKontrolna, zestawAplikacji, zestawProcedur } from './zestawAplikacji';
 import { Przycisk } from '@/ui/Przycisk';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /**
  * Eksport rzutu do PDF w skali (E5-01, ADR-034). Cały moduł (z pdf-lib i czcionkami) ładuje
@@ -200,6 +201,7 @@ export function PanelEksportuPdf({
       className="karta p-4 text-sm"
     >
       <h2 className="mb-2 font-semibold">Eksport PDF w skali</h2>
+      <PrzyciskPomocy panel="eksport-pdf" tytul="Eksport PDF" />
       <div className="flex flex-wrap items-end gap-3">
         <label htmlFor={`${id}-skala`} className="flex flex-col gap-1">
           Skala

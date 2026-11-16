@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { listaMigawek, type OpisMigawki, type PowodMigawki } from '@/zapis/autozapis';
 import { Przycisk } from '@/ui/Przycisk';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 const OPIS_POWODU: Record<PowodMigawki, string> = {
   reczna: 'zapisana ręcznie',
@@ -38,6 +39,7 @@ export function HistoriaWersji({
         <h2 className="font-semibold">Historia wersji</h2>
         <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
       </div>
+      <PrzyciskPomocy panel="historia-wersji" tytul="Historia wersji" />
       {migawki === null && <p className="text-tekst-slaby">Wczytywanie…</p>}
       {typeof migawki === 'string' && <p className="text-blad">{migawki}</p>}
       {Array.isArray(migawki) && migawki.length === 0 && (

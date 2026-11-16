@@ -41,6 +41,7 @@ import {
   zalozeniaZProjektu,
   ZASTRZEZENIE_KOSZTORYSU,
 } from './kosztorysUi';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /** Budżet i wydatki (E17-03b) — osobny leniwy kawałek (wykres, skany), doczytywany z panelem. */
 const sekcjaWydatkow = fabryka(
@@ -89,6 +90,7 @@ export function PanelKosztorysu() {
       <h2 id={idNaglowka} className="mb-2 font-semibold">
         Kosztorys
       </h2>
+      <PrzyciskPomocy panel="kosztorys" tytul="Kosztorys" />
       <p className="mb-2 text-xs text-tekst-slaby" data-testid="zastrzezenie-kosztorysu">
         {ZASTRZEZENIE_KOSZTORYSU}
       </p>

@@ -36,6 +36,7 @@ import { parterKondygnacji } from '@/projekt/kondygnacje';
 import { maPodzialPomieszczen, type KluczPokoju } from '@/widok2d/pomieszczenia2d';
 import type { KluczSchodow } from '@/widok2d/schody2d';
 import { Przycisk } from '@/ui/Przycisk';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /**
  * Paleta mebli i panel mebla (E15-02d) — fabryka tu, w kawałku panelu obiektu, a nie w `Leniwe.tsx`:
@@ -207,6 +208,7 @@ export function PanelObiektu({
           Odznacz
         </Przycisk>
       </div>
+      <PrzyciskPomocy panel="obiekt" tytul="Zaznaczony obiekt" />
 
       <div className="mb-3 grid grid-cols-[minmax(0,1fr)_8rem] items-end gap-2 rounded-karta border border-zaznaczenie-obw bg-zaznaczenie-tlo/50 p-2">
         <div className="flex min-w-0 flex-col gap-1">

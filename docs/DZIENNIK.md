@@ -2994,3 +2994,26 @@ punkt pod obrysem (decyzja tymczasowa).
 - `budowa-3d:56` (telefon): test czytał hak przed klatką po zatwierdzeniu Reacta; teraz `expect.poll` na spójny stan
   (części domu i ściany w ostatniej klatce); asercje wyniku bez zmian.
 - 20 powtórzeń × 2 projekty: 80 + 120 przebiegów, 0 ponowień. `src/scena3d` bez zmian.
+
+## 2026-11-16 — E12-03c Pomoc w panelach i „Co dalej?”, E11-08 Próba z prawdziwymi usługami
+
+- **E12-03c** `PrzyciskPomocy`, `PomocPanelu`, `PomocTresc`, `CoDalej`, `danePomocy`, `pomocPaneli`,
+  `useEtykietyPojec`; przycisk „Pomoc: <tytuł>” (`data-pomoc` = slug) w 19 panelach, „Co dalej?” w asystencie.
+  Pomoc „Widok 3D” w osobnej karcie w kolumnie paneli — nakładka na scenie zasłaniała suwak budowy (telefon) i pasek
+  pory dnia; test e2e nienakładania na kontrolki sceny. **Świadoma zmiana testów:** selektory schowka w
+  `paleta.spec.ts` z `exact: true` (nazwa „Powiel” była podciągiem „Pomoc: Kopiowanie i powielanie”); asercje bez
+  zmian. Start 487 127 B (cel ADR-045 ≤ 487 271 B).
+- **E11-08** proxy (`api/_gis`): nagrania prawdziwych odpowiedzi w `tests/fikstury/gis/prawdziwe/`; NMT brak = 0.0
+  → `null`, limit URL ~8 kB; KIMPZP przez `mapy.geoportal.gov.pl/wss/ext`, zapytania o punkt do `wektor-str`,
+  przekierowania 302 GetMap na serwery gmin → 503 z komunikatem, różne formaty gmin w `mpzp.ts`.
+- **E11-08** dane: prawdziwa macierz WMTS (ORTOFOTOMAPA, kafle 512 px, narożnik 850000.0 100000.0, 17 poziomów,
+  `zweryfikowane: true` + wymagany blok `zrodlo`, dostęp 2026-11-13). Obwiednia pokrycia E 140–860 km, N 130–800 km.
+  Poziom roboczy 14 → 15 (132,3 mm/px), przegląd 12 → 13; działka demo 4 kafle zamiast 9. Wzorce przeliczone
+  skryptami z pełnej precyzji `ScaleDenominator`. **Świadoma zmiana testów:** prawdziwe kafle nie mają całkowitych
+  mm — wzorce porównywane z tolerancją 0,05 mm (różnica ≤ 0,005 mm), własności algebraiczne na syntetycznej macierzy
+  kratowej (`macierzKratowa()`); zrzuty `teren-nmt-orbita` (desktop, telefon) odświeżone — zmienił się tylko zasięg
+  mozaiki, dom i teren identyczne (obejrzane), próg 0,02 bez zmian. `GEOPORTAL_WLACZONY` w produkcji nadal wyłączony
+  (czeka na hosting z `api/`).
+- Pełne e2e: 1108 OK; 3 czerwone → 2 zrzuty (wyżej), `geoportal-pomiar:116` (telefon) nieodtwarzalne w 11 powtórzeniach
+  i 2 przebiegach geoportalu (86/86) — **otwarte: obserwować** (pierwszy test pliku pod obciążeniem). teren-ortofoto,
+  teren-nmt 14/14. Recenzja obu zadań w recenzji etapu 12.

@@ -16,6 +16,7 @@ import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { ZnajdzDzialke } from './ZnajdzDzialke';
 import { Przycisk } from '@/ui/Przycisk';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /**
  * Panel działki (E1-06): wierzchołki edytowane liczbowo — współrzędne, długości boków, kąty,
@@ -47,6 +48,7 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
         <h2 className="font-semibold">Działka — wierzchołki i boki</h2>
         <Przycisk onClick={naRysuj}>Narysuj granicę od nowa</Przycisk>
       </div>
+      <PrzyciskPomocy panel="dzialka" tytul="Działka" />
       <ZnajdzDzialke naRysuj={naRysuj} />
       <div className="mb-3 flex flex-col gap-1">
         <label htmlFor={idDrogi} className="text-sm">

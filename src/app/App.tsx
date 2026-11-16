@@ -83,6 +83,7 @@ import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
 import { budowaWlaczona } from './budowaFlaga';
 import { asystentWlaczony } from './asystentFlaga';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 import { gotowceWlaczone } from './gotowceFlaga';
 import { poradnikiWlaczone } from './poradnikiFlaga';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
@@ -981,6 +982,7 @@ export function App({
                 <span data-testid="stan-schowka" className="text-tekst-slaby">
                   {schowek ? `W schowku: ${schowek.obiekty.length}` : 'Schowek pusty'}
                 </span>
+                <PrzyciskPomocy panel="schowek" tytul="Kopiowanie i powielanie" />
               </section>
             )}
 
@@ -1077,8 +1079,16 @@ export function App({
               />
             )}
 
+            {/* Pomoc widoku 3D: osobna karta w kolumnie paneli — nic nie zasłania sceny ani suwaka budowy. */}
+            {byl3d && widokEfektywny !== '2d' && !rysowanie && (
+              <section aria-label="Widok 3D" className="karta p-3 text-sm">
+                <PrzyciskPomocy panel="widok-3d" tytul="Widok 3D" />
+              </section>
+            )}
+
             {!rysowanie && (gotowceWlaczone() || asystentWlaczony()) && (
               <section aria-label="Na start" className="karta flex flex-wrap gap-2 p-3 text-sm">
+                <PrzyciskPomocy panel="na-start" tytul="Na start" />
                 {asystentWlaczony() && (
                   <Przycisk
                     ref={przyciskAsystenta}

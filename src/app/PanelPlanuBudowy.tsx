@@ -27,6 +27,7 @@ import { wczytajProcesBudowy } from './daneBudowy';
 import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /** Cele dotyku ≥ 44 px na telefonie (E16-05). */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -90,6 +91,7 @@ export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => vo
       <h2 id={idNaglowka} className="mb-2 font-semibold">
         Plan budowy
       </h2>
+      <PrzyciskPomocy panel="plan-budowy" tytul="Plan budowy" />
       {proces === null && <p className="text-sm text-tekst-slaby">Ładowanie: proces budowy…</p>}
       {proces && !proces.ok && (
         <div role="alert" className="text-sm text-blad">
@@ -114,6 +116,7 @@ export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => vo
           <h3 id={`${idNaglowka}-notatnik`} className="mb-1 text-sm font-semibold">
             Notatnik budowy
           </h3>
+          <PrzyciskPomocy panel="notatnik" tytul="Notatnik budowy" />
           <Leniwie opis="notatnik budowy">
             {(proba) => {
               const Notatnik = notatnik(proba);

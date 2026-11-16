@@ -16,6 +16,7 @@ import {
   type RodzajDodawany,
 } from './kondygnacjePanel';
 import { Potwierdzenie } from './Potwierdzenie';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 type Dom = Obiekt & { type: 'house' };
 
@@ -54,6 +55,7 @@ export function PanelKondygnacji({
       data-testid="panel-kondygnacji"
     >
       <h3 className="mb-2 text-sm font-semibold">Kondygnacje</h3>
+      <PrzyciskPomocy panel="kondygnacje" tytul="Kondygnacje" />
       <div className="mb-2 flex flex-wrap gap-1">
         {RODZAJE.map((r) => (
           <Przycisk

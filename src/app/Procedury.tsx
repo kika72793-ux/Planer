@@ -14,6 +14,7 @@ import { opisBledu } from './bledy';
 import { Pojecie } from './PojecieLeniwe';
 import { useMagazyn, useProjekt } from './kontekst';
 import { dzisiaj, listaKontrolna, zestawProcedur } from './zestawAplikacji';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 const NAZWA_PROCEDURY: Record<Procedura, string> = {
   'bez-formalnosci': 'bez formalności',
@@ -134,6 +135,7 @@ export function PanelListyKontrolnej({ obiekty }: { obiekty: readonly Obiekt[] }
       <h2 id={idNaglowka} className="mb-2 font-semibold">
         Lista kontrolna — {lista.nazwa.toLowerCase()}
       </h2>
+      <PrzyciskPomocy panel="procedury" tytul="Formalności i lista kontrolna" />
       <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
         Pojęcia:
         <Pojecie id="zgloszenie">zgłoszenie</Pojecie>,

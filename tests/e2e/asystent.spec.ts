@@ -206,6 +206,10 @@ test('od zera na projekcie przykładowym: ≤ 10 pytań, 4 operacje, 4 × Cofnij
   await zapamietaj();
   await panel(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
   await expect(page.getByTestId('asystent-koniec')).toBeVisible();
+  // podsumowanie ma „Co dalej?” (E12-03c): do 3 wskazówek z danych
+  const co = page.getByTestId('asystent').getByTestId('co-dalej');
+  await expect(co).toBeVisible();
+  expect(await co.locator('[data-wskazowka]').count()).toBeLessThanOrEqual(3);
 
   // ≤ 10 ekranów z pytaniem (licznik sprawdzony na każdym)
   expect(ekranow).toBeLessThanOrEqual(10);

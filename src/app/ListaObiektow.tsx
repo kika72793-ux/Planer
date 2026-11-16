@@ -1,6 +1,7 @@
 import { NAZWA_TYPU } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 // E14-00a: lista doczytuje się po pierwszej interakcji (`Doczytywane`); `najblizszyBok` jest w osobnym pliku.
 
@@ -21,6 +22,7 @@ export function ListaObiektow({
   return (
     <section aria-label="Obiekty" className="karta p-4">
       <h2 className="mb-2 font-semibold">Obiekty na działce</h2>
+      <PrzyciskPomocy panel="lista-obiektow" tytul="Obiekty na działce" />
       <ul className="flex flex-wrap gap-1.5">
         {obiekty.map((o) => (
           <li key={o.id}>

@@ -16,6 +16,7 @@ import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
 import { Pojecie } from './PojecieLeniwe';
 import { useMagazyn, useProjekt } from './kontekst';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /** Pola liczbowe planu (bez linii zabudowy). */
 type PoleLiczbowePlanu =
@@ -229,6 +230,7 @@ export function PanelPlanuMiejscowego() {
       <h3 id={`${idRodzaju}-naglowek`} className="mb-2 font-semibold">
         Plan miejscowy / WZ
       </h3>
+      <PrzyciskPomocy panel="plan-miejscowy" tytul="Plan miejscowy i warunki zabudowy" />
       <p className="mb-2 text-sm text-tekst-slaby">
         Wartości z wypisu MPZP albo decyzji WZ — obowiązują tylko w tym projekcie.
       </p>

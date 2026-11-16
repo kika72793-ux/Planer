@@ -8,6 +8,7 @@ import { opisBledu } from './bledy';
 import { noweIdWymiaru } from './idWymiaru';
 import { useMagazyn } from './kontekst';
 import { Przycisk } from '@/ui/Przycisk';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /** Punkt „x;y” w metrach (jak w polach długości: „12,5;3”, „1250 cm;300 cm”). */
 export function parsujPunkt(tekst: string): Wynik<Punkt> {
@@ -65,6 +66,7 @@ export function PanelWymiarow({
           Dodaj wymiar
         </Przycisk>
       </div>
+      <PrzyciskPomocy panel="wymiary" tytul="Wymiary" />
       {dodawanie && (
         <p className="mb-2 text-sm text-wymiar" role="status">
           Kliknij dwa punkty na rzucie (przyciąganie do narożników, inaczej 1 cm). Esc kończy.
