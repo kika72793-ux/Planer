@@ -196,6 +196,18 @@
       "pojecia": ["netto", "brutto"]
     },
     {
+      "panel": "lista-zakupow",
+      "tytul": "Lista zakupów",
+      "krotko": "Tu widzisz materiały z przedmiaru modelu i ilości do kupienia. Ceny pochodzą tylko z Twoich notowań, a aplikacja niczego nie pobiera ze sklepów. Gdy brakuje normy zużycia, wpisz zużycie lub ilość sam.",
+      "jak": [
+        "Sprawdź ilości i uzupełnij zużycie tam, gdzie go brakuje.",
+        "Porównaj ceny w sklepach i wybierz tryb koszyka.",
+        "Zaznacz kupione materiały.",
+        "Użyj linku, żeby sprawdzić ofertę w sklepie."
+      ],
+      "pojecia": ["przedmiar", "brutto"]
+    },
+    {
       "panel": "eksport-pdf",
       "tytul": "Eksport PDF",
       "krotko": "Tu zapisujesz rzut w skali do pliku PDF. Możesz dołączyć raport zgodności, rzuty kondygnacji i meble.",

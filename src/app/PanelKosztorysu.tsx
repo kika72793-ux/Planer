@@ -64,6 +64,13 @@ const cenyCelu = fabryka(
   (m) => m.CenyCelu,
 );
 
+/** Lista zakupów (E18-02c, ADR-047) — osobny leniwy kawałek, doczytywany z panelem. */
+const sekcjaZakupow = fabryka(
+  'ListaZakupow',
+  () => import('./ListaZakupow'),
+  (m) => m.SekcjaListyZakupow,
+);
+
 /** Cele dotyku ≥ 44 px na telefonie. */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 const POLE =
@@ -408,6 +415,14 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           {(proba) => {
             const Ceny = sekcjaCen(proba);
             return <Ceny cennik={dane.cennik} dzis={dzis} />;
+          }}
+        </Leniwie>
+      )}
+      {cenyWlaczone() && (
+        <Leniwie opis="lista zakupów">
+          {(proba) => {
+            const Zakupy = sekcjaZakupow(proba);
+            return <Zakupy przedmiar={prz} dzis={dzis} />;
           }}
         </Leniwie>
       )}

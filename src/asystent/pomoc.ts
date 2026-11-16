@@ -25,6 +25,7 @@ export const PANELE = [
   'notatnik',
   'kosztorys',
   'ceny-sklepy',
+  'lista-zakupow',
   'eksport-pdf',
   'historia-wersji',
   'widok-3d',

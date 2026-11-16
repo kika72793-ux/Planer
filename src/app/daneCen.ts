@@ -12,13 +12,21 @@ export interface DaneCen {
   materialy: ZestawMaterialow | null;
 }
 
+/** W trybie e2e test może podstawić materiały (fikcyjne normy) przez `window.__PLANER_KOSZTORYS__`. */
+const materialyE2e = (): unknown =>
+  import.meta.env.MODE === 'e2e'
+    ? (window as unknown as { __PLANER_KOSZTORYS__?: { materialy?: unknown } }).__PLANER_KOSZTORYS__
+        ?.materialy
+    : undefined;
+
 async function zaladuj(): Promise<Wynik<DaneCen, string[]>> {
   const m = await import('@dane/ceny/baza-cen.json');
   const ustawienia = wczytajUstawieniaBazyCen((m as { default?: unknown }).default ?? m);
   if (!ustawienia.ok) return porazka([ustawienia.blad]);
-  const materialy = await wczytajMaterialy(() => import('@dane/ceny/materialy.json')).catch(
-    () => null,
-  );
+  const materialy = await wczytajMaterialy(() => {
+    const p = materialyE2e();
+    return p !== undefined ? Promise.resolve(p) : import('@dane/ceny/materialy.json');
+  }).catch(() => null);
   return sukces({
     ustawienia: ustawienia.wartosc,
     materialy: materialy?.ok ? materialy.wartosc : null,
