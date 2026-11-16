@@ -31,15 +31,15 @@ export interface DaneKosztorysuPdf {
   data: string;
 }
 
-const A4_SZER = 297;
-const A4_WYS = 210;
-const LEWY = MARGINES + 5;
-const PRAWY = A4_SZER - MARGINES - 5;
-const T_TYTUL = 6;
-const T_NAGLOWEK = 3.4;
-const T_TEKST = 2.6;
-const T_MALY = 2.1;
-const WIERSZ = 4.2;
+export const A4_SZER = 297;
+export const A4_WYS = 210;
+export const LEWY = MARGINES + 5;
+export const PRAWY = A4_SZER - MARGINES - 5;
+export const T_TYTUL = 6;
+export const T_NAGLOWEK = 3.4;
+export const T_TEKST = 2.6;
+export const T_MALY = 2.1;
+export const WIERSZ = 4.2;
 const DOL = A4_WYS - MARGINES - 8;
 const GORA = MARGINES + 6;
 const GR = 0.15;
@@ -69,7 +69,7 @@ const POCHODZENIE: Readonly<Record<PochodzenieCeny, string>> = {
   'cennik-pl': 'cennik, cała Polska',
 };
 
-const BEZ_NBSP = (t: string) => t.replaceAll(' ', ' ');
+export const BEZ_NBSP = (t: string) => t.replaceAll(' ', ' ');
 /** Kwota do wydruku: spacje zwykłe (pewne w czcionce i w wyszukiwaniu tekstu). */
 export const kwotaPdf = (gr: number | bigint): string => BEZ_NBSP(formatujKwote(gr));
 
@@ -106,11 +106,14 @@ const szerokoscTekstu = (t: string, rozmiar: number): number =>
   rozmiar;
 
 /** Układacz stron: bieżąca strona, pozycja pionowa, nagłówek strony (powtarzany) i przenoszenie. */
-class Uklad {
+export class Uklad {
   readonly strony: StronaRaportu[] = [];
   private biezaca: Prymityw[] = [];
   y = 0;
-  constructor(private readonly naglowekStrony: string) {}
+  constructor(
+    private readonly naglowekStrony: string,
+    private readonly tekstStopki = 'Szacunek poglądowy — nie oferta ani kosztorys inwestorski',
+  ) {}
 
   nowaStrona(): void {
     this.biezaca = [];
@@ -178,7 +181,7 @@ class Uklad {
       });
       s.prymitywy.push({
         rodzaj: 'tekst',
-        tekst: 'Szacunek poglądowy — nie oferta ani kosztorys inwestorski',
+        tekst: this.tekstStopki,
         pozycja: [LEWY, A4_WYS - MARGINES + 1],
         rozmiar: T_MALY,
         kat: 0,
@@ -189,7 +192,7 @@ class Uklad {
 }
 
 /** Plakietka „przykładowa” obok tekstu (ramka + napis); zwraca x za plakietką. */
-function plakietka(u: Uklad, x: number, y: number, napis: string): number {
+export function plakietka(u: Uklad, x: number, y: number, napis: string): number {
   const szer = szerokoscTekstu(napis, T_MALY) + 2;
   u.prostokat(x, y - 1.6, x + szer, y + 1.6, 0.85);
   u.tekst(napis, x + 1, y, T_MALY);
@@ -262,7 +265,7 @@ function wierszSum(
   u.linia(LEWY, u.y - 0.5, PRAWY, u.y - 0.5, 0.3);
 }
 
-function akapit(u: Uklad, t: string, rozmiar = T_TEKST, wciecie = 0): void {
+export function akapit(u: Uklad, t: string, rozmiar = T_TEKST, wciecie = 0): void {
   for (const l of zawin(t, PRAWY - LEWY - wciecie, rozmiar)) {
     u.zapewnij(WIERSZ);
     u.tekst(l, LEWY + wciecie, u.y + WIERSZ / 2, rozmiar);
@@ -270,7 +273,7 @@ function akapit(u: Uklad, t: string, rozmiar = T_TEKST, wciecie = 0): void {
   }
 }
 
-function naglowekSekcji(u: Uklad, t: string, wymagane = 20): void {
+export function naglowekSekcji(u: Uklad, t: string, wymagane = 20): void {
   u.zapewnij(wymagane);
   u.y += 2;
   u.tekst(t, LEWY, u.y + 2, T_NAGLOWEK);
@@ -479,14 +482,13 @@ export function nazwaPlikuKosztorysu(d: Pick<DaneKosztorysuPdf, 'nazwaProjektu' 
   return `kosztorys-${nazwa}-${d.data}.pdf`;
 }
 
-/** PDF kosztorysu: pierwsza strona jako „rysunek”, reszta jak strony raportu. */
-export async function zbudujPdfKosztorysu(
-  d: DaneKosztorysuPdf,
+/** PDF z gotowych stron (A4 poziomo): pierwsza strona jako „rysunek”, reszta jak strony raportu. */
+export async function pdfZeStron(
+  strony: readonly StronaRaportu[],
+  nazwaPliku: string,
   czcionki: Czcionki,
-): Promise<{ bajty: Uint8Array; nazwaPliku: string }> {
-  const strony = stronyKosztorysu(d);
+): Promise<Uint8Array> {
   const [pierwsza, ...reszta] = strony;
-  const nazwaPliku = nazwaPlikuKosztorysu(d);
   const opis: OpisRysunku = {
     uklad: {
       skala: 100,
@@ -499,5 +501,14 @@ export async function zbudujPdfKosztorysu(
     nazwaPliku,
     uwagi: [],
   };
-  return { bajty: await zbudujPdf(opis, czcionki, reszta), nazwaPliku };
+  return zbudujPdf(opis, czcionki, reszta);
+}
+
+/** PDF kosztorysu. */
+export async function zbudujPdfKosztorysu(
+  d: DaneKosztorysuPdf,
+  czcionki: Czcionki,
+): Promise<{ bajty: Uint8Array; nazwaPliku: string }> {
+  const nazwaPliku = nazwaPlikuKosztorysu(d);
+  return { bajty: await pdfZeStron(stronyKosztorysu(d), nazwaPliku, czcionki), nazwaPliku };
 }

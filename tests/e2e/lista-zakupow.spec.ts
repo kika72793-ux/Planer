@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { tekstPdf } from './tekstPdf';
 
 /*
  * E18-02c — sekcja „Lista zakupów” w panelu „Kosztorys” na wzorcu `ceny-dom` z cennikiem i
@@ -149,6 +150,24 @@ test('sumy koszyków we wszystkich trzech trybach = ręczny rachunek wzorca', as
   await expect(pozycja(page, 'beton-fundamentowy').getByTestId('plakietka-najtanszy')).toHaveCount(
     1,
   );
+});
+
+test('PDF listy zakupów: nazwa pliku, sumy koszyków i zastrzeżenie w tekście', async ({ page }) => {
+  await otworz(page, { wzorzec: true });
+  await tryb(page, /Najtaniej/);
+  const pobieranie = page.waitForEvent('download');
+  await lista(page).getByRole('button', { name: 'Pobierz PDF: lista zakupów' }).click();
+  const d = await pobieranie;
+  expect(d.suggestedFilename()).toMatch(/^lista-zakupow-[\w.-]+-2026-06-01\.pdf$/);
+  await expect(lista(page).getByTestId('stan-eksportu-zakupow')).toContainText('Zapisano lista-');
+  const t = (await tekstPdf(readFileSync((await d.path()) ?? ''))).replace(/\u00a0/g, ' ');
+  const zl = (gr: string) => {
+    const w = BigInt(gr);
+    const zlote = (w / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `${zlote},${(w % 100n).toString().padStart(2, '0')} zł`;
+  };
+  for (const k of oczek('najtaniej').koszyki) expect(t).toContain(zl(k.suma ?? '0'));
+  expect(t).toContain('sprawdź w sklepie przed zakupem');
 });
 
 test('„Kupione” zmniejsza sumę „do kupienia” o kwotę pozycji, jedno „Cofnij” przywraca', async ({

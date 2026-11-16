@@ -21,6 +21,8 @@ import { wczytajDaneCen, type DaneCen } from './daneCen';
 import { NAZWA_JEDNOSTKI_ZAKUPU, opisBleduCen, opisWieku } from './cenyUi';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
+import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?url';
+import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
 
 /**
  * Sekcja „Lista zakupów” (E18-02c, ADR-047) — leniwy kawałek panelu „Kosztorys”: materiały
@@ -28,7 +30,7 @@ import { PrzyciskPomocy } from './PrzyciskPomocy';
  * w trzech trybach, „Kupione” i wybór sklepu (jedna operacja `setPurchase` każda), edycja zużycia
  * i ilości, link „Sprawdź w sklepie”. Pozycje bez normy zużycia są „do uzupełnienia” — ilości nie
  * zgadujemy. Ceny pochodzą tylko z notowań użytkownika; nic nie jest pobierane ze sklepów.
- * Miejsce na eksport CSV i PDF: E18-02d/e.
+ * PDF listy zakupów (E18-02e) doczytuje się dopiero po kliknięciu. Miejsce na CSV: E18-02f.
  */
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -85,6 +87,71 @@ function parsujCalkowita(tekst: string, min: number, maks: number): number | nul
   if (!/^\d{1,10}$/.test(t)) return null;
   const n = Number(t);
   return n >= min && n <= maks ? n : null;
+}
+
+const pobierzBajty = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Nie udało się pobrać czcionki (${res.status}).`);
+  return new Uint8Array(await res.arrayBuffer());
+};
+
+/** Przycisk „Pobierz PDF”: moduł PDF, pdf-lib i czcionki doczytują się po kliknięciu. */
+function EksportPdfZakupow({
+  lista,
+  wynik,
+  costs,
+  dzis,
+}: {
+  lista: readonly PozycjaZakupu[];
+  wynik: ReturnType<typeof koszyki>;
+  costs: NonNullable<Projekt['costs']>;
+  dzis: string;
+}) {
+  const nazwaProjektu = useProjekt((s) => s.historia.projekt.site.parcelId) ?? null;
+  const [zajety, ustawZajety] = useState(false);
+  const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
+  const pobierz = async () => {
+    if (zajety) return;
+    ustawZajety(true);
+    ustawStan({ blad: false, tekst: 'Przygotowanie: plik PDF…' });
+    try {
+      const [{ zbudujPdfListyZakupow }, lacinska, rozszerzona] = await Promise.all([
+        import('@/widok2d/listaZakupowPdf'),
+        pobierzBajty(lacUrl),
+        pobierzBajty(ekstUrl),
+      ]);
+      const { bajty, nazwaPliku } = await zbudujPdfListyZakupow(
+        { lista, wynik, projekt: { costs }, nazwaProjektu, data: dzis },
+        { lacinska, rozszerzona },
+      );
+      const url = URL.createObjectURL(new Blob([bajty as BlobPart], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nazwaPliku;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      ustawStan({ blad: false, tekst: `Zapisano ${nazwaPliku}.` });
+    } catch {
+      ustawStan({ blad: true, tekst: 'Nie udało się przygotować: plik PDF. Spróbuj ponownie.' });
+    } finally {
+      ustawZajety(false);
+    }
+  };
+  return (
+    <div className="mt-3" data-testid="eksport-zakupow">
+      <Przycisk rozmiar="xs" className={DOTYK} disabled={zajety} onClick={() => void pobierz()}>
+        Pobierz PDF: lista zakupów
+      </Przycisk>
+      <p
+        aria-live="polite"
+        role={stan?.blad ? 'alert' : undefined}
+        className={`mt-1 text-xs ${stan?.blad ? 'text-blad' : 'text-tekst-slaby'}`}
+        data-testid="stan-eksportu-zakupow"
+      >
+        {stan?.tekst ?? ''}
+      </p>
+    </div>
+  );
 }
 
 const Blad = ({ tekst }: { tekst: string | null }) =>
@@ -268,7 +335,8 @@ function Tresc({
         nazwaSklepu={nazwaSklepu}
         jednostka={(mid) => NAZWA_JEDNOSTKI_ZAKUPU[material(mid)?.jednostkaZakupu ?? 'szt']}
       />
-      {/* Eksport listy zakupów (CSV, PDF) — E18-02d/e. */}
+      <EksportPdfZakupow lista={lista} wynik={wynik} costs={costs} dzis={dzis} />
+      {/* Eksport CSV listy zakupów — E18-02f. */}
     </>
   );
 }
