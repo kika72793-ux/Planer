@@ -1,6 +1,6 @@
-import { useCallback, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { Przycisk } from '@/ui/Przycisk';
-import type { OpisPomiaru, RodzajPomiaru } from '@/widok2d/pomiar';
+import { opiszPomiar, type RodzajPomiaru } from '@/widok2d/pomiar';
 import type { PomiarWarstwy } from '@/widok2d/WarstwaGeoportalu';
 import { opisBledu } from './bledy';
 import type { StanGeoportalu } from './geoportalStan';
@@ -23,10 +23,17 @@ export function PomiarNaZdjeciu({
 }) {
   const magazyn = useMagazyn();
   const wymiary = useProjekt((s) => s.historia.projekt.dimensions);
-  const [opis, ustawOpis] = useState<OpisPomiaru | null>(null);
+  const granica = useProjekt((s) => s.historia.projekt.site.boundary);
   const [blad, ustawBlad] = useState<string | null>(null);
   const [info, ustawInfo] = useState<string | null>(null);
   const pomiar = geoportal.pomiar;
+  // Jedno źródło prawdy: opis liczony wprost ze stanu pomiaru (te same punkty co na rzucie), bez
+  // przekazywania wyniku z warstwy przez efekt (opóźniony efekt zostawiał stary opis przy nowych punktach).
+  const stanPomiaru = pomiar?.stan;
+  const opis = useMemo(
+    () => (stanPomiaru ? opiszPomiar(stanPomiaru, granica) : null),
+    [stanPomiaru, granica],
+  );
 
   const zmien = useCallback(
     (f: (p: PomiarWarstwy) => PomiarWarstwy) =>
@@ -39,7 +46,6 @@ export function PomiarNaZdjeciu({
   );
   const naWyjscie = useCallback(() => {
     ustaw((s) => (s ? { ...s, pomiar: null } : s));
-    ustawOpis(null);
     ustawInfo(null);
   }, [ustaw]);
 
@@ -54,7 +60,6 @@ export function PomiarNaZdjeciu({
               stan: pusty(rodzaj),
               naStan,
               naWyjscie,
-              naWynik: ustawOpis,
               przyciaganie: pomiar?.przyciaganie ?? true,
               przesuwanie: false,
             },
