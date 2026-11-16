@@ -242,6 +242,8 @@ export function App({
   const [gotoweOtwarte, ustawGotoweOtwarte] = useState(false);
   /** Asystent „krok po kroku” (E12-01d): panel niemodalny, otwierany tylko przyciskiem (stan widoku). */
   const [asystentOtwarty, ustawAsystentOtwarty] = useState(false);
+  /** Migawka „przed-asystentem” raz na sesję (od otwarcia do zamknięcia panelu; rysowanie granicy sesji nie kończy). */
+  const migawkaAsystenta = useRef(false);
   const [podgladGotowca, ustawPodgladGotowca] = useState<GotowiecRzutu | null>(null);
   const przyciskGotowcow = useRef<HTMLButtonElement>(null);
   const przyciskAsystenta = useRef<HTMLButtonElement>(null);
@@ -880,6 +882,7 @@ export function App({
                       naPodglad={ustawPodgladGotowca}
                       naKomunikat={ustawKomunikat}
                       naGotowe={() => ustawGotoweOtwarte(true)}
+                      migawkaSesji={migawkaAsystenta}
                       naZamknij={() => {
                         ustawAsystentOtwarty(false);
                         przyciskAsystenta.current?.focus();
@@ -1094,7 +1097,10 @@ export function App({
                     ref={przyciskAsystenta}
                     className="max-sm:min-h-11"
                     aria-expanded={asystentOtwarty}
-                    onClick={() => ustawAsystentOtwarty(true)}
+                    onClick={() => {
+                      migawkaAsystenta.current = false;
+                      ustawAsystentOtwarty(true);
+                    }}
                   >
                     Asystent — krok po kroku
                   </Przycisk>

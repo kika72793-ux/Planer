@@ -173,16 +173,17 @@ test('od zera: start → asystent ≤ 10 pytań → dom na działce → 4 × Cof
   expect(koniec.objects.map((o) => o.type)).toEqual(
     oczek.uklady[wybrany?.id ?? '']?.dodawaneObiekty,
   );
-  expect(await powodyMigawek(page)).toContain('przed-asystentem');
+  expect((await powodyMigawek(page)).filter((p) => p === 'przed-asystentem')).toHaveLength(1);
 
-  // „Co dalej?” na podsumowaniu = wzorzec dla wybranego układu (uwagi reguł 0 albo > 0)
+  // „Co dalej?” na podsumowaniu = wzorzec dla wybranego układu; zestaw aplikacji nie zgłasza tu żadnej uwagi
+  // reguł (działka 20 × 30 m z planem miejscowym), więc obowiązuje wariant „ostrzezenia-0”
   const co = panel(page).getByTestId('co-dalej');
   await expect(co).toBeVisible();
   const ids = await co
     .locator('[data-wskazowka]')
     .evaluateAll((el) => el.map((e) => e.getAttribute('data-wskazowka') ?? ''));
   const wzor = oczek.uklady[wybrany?.id ?? ''];
-  expect([wzor?.coDalej['ostrzezenia-0'], wzor?.coDalej['ostrzezenia-3']]).toContainEqual(ids);
+  expect(ids).toEqual(wzor?.coDalej['ostrzezenia-0']);
 
   // 4 × Cofnij → przykład, 4 × Ponów → projekt po asystencie
   for (let i = 0; i < 4; i++) {

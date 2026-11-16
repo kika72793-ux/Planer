@@ -227,10 +227,10 @@ describe('przebieg silnika asystenta na wzorcu = oczekiwane ze skryptu', () => {
     expect(p.ekrany.filter((e) => e.numer !== null)).toHaveLength(oczek.liczbaEkranowZPytaniem);
     expect(oczek.liczbaEkranowZPytaniem).toBeLessThanOrEqual(10);
     expect(p.ekrany.map((e) => e.numer)).toEqual(oczek.ekrany.map((e) => e.numer));
-    // „zostało najwyżej K” nigdy nie jest mniejsze od liczby pytań, które faktycznie czekają na tej ścieżce
+    // „zostało najwyżej K” = najdłuższa ścieżka od kroku minus bieżące pytanie (PLAN-V2 E12-01b), dokładnie jak we wzorcu
     for (const [i, e] of p.ekrany.entries()) {
       const wzor = oczek.ekrany[i];
-      expect(e.zostaloNajwyzej).toBeGreaterThanOrEqual(wzor?.pozostalo ?? 0);
+      expect(e.zostaloNajwyzej).toEqual(wzor?.zostaloNajwyzej);
     }
     // krok „koniec” kończy rozmowę
     expect(p.ekrany[p.ekrany.length - 1]?.krok).toBe('koniec');
@@ -260,7 +260,7 @@ describe('przebieg silnika asystenta na wzorcu = oczekiwane ze skryptu', () => {
   });
 
   it('granica, punkt zerowy, bok drogi i rodzaj planu w projekcie końcowym', async () => {
-    const { historia } = await przejdz();
+    const { historia, wybrany } = await przejdz();
     const site = historia.projekt.site;
     expect(site.source).toBe('uldk');
     expect(site.parcelId).toBe(wejscie.identyfikator);
@@ -270,10 +270,8 @@ describe('przebieg silnika asystenta na wzorcu = oczekiwane ze skryptu', () => {
     expect(site.rules.local?.kind).toBe(oczek.rodzajPlanu);
     expect(historia.projekt.objects.filter((o) => o.type === 'house')).toHaveLength(1);
     // obiekty przykładu usunięte, zostały tylko obiekty układu
-    expect(historia.projekt.objects.map((o) => o.type)).toHaveLength(
-      Object.values(oczek.uklady).find(
-        (u) => u.dodawaneObiekty.length === historia.projekt.objects.length,
-      )?.dodawaneObiekty.length ?? -1,
+    expect(historia.projekt.objects.map((o) => o.type)).toEqual(
+      oczek.uklady[wybrany]?.dodawaneObiekty,
     );
   });
 

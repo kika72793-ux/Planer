@@ -40,7 +40,8 @@ export interface Zapisany {
 
 export async function podlacz(page: Page, status = 200, dzialka: unknown = DZIALKA) {
   const obce: string[] = [];
-  page.on('request', (r) => {
+  // na kontekście (nie na stronie): łapie też żądania service workera
+  page.context().on('request', (r) => {
     const u = new URL(r.url());
     const swoje = u.hostname === 'localhost';
     if (!swoje || (u.pathname.startsWith('/api/') && !u.pathname.startsWith('/api/uldk'))) {

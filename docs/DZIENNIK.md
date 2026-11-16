@@ -20,7 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
-| 12 Asystent krok po kroku      | 🔵 ⬜ wg PLAN-V2 (E12-02 AI poza bramką — po etapie 10)                                                                                                                                                                                             |
+| 12 Asystent krok po kroku      | ✅ bramka 2026-11-16 (E12-00a … E12-04; E12-02 AI poza bramką — po etapie 10)                                                                                                                                                                       |
 | 11 Geoportal                   | ✅ bramka 2026-11-13 (E11-00a … E11-09; E11-07 częściowo do uzupełnienia; E11-08 poza bramką)                                                                                                                                                       |
 | 19 Poradniki i słownik         | ✅ bramka 2026-11-12 (E19-00a … E19-04; E19-01g wstrzymane — brak źródeł)                                                                                                                                                                           |
 | 14 Gotowe układy domów         | ✅ bramka 2026-11-12 (E14-00a … E14-04)                                                                                                                                                                                                             |
@@ -3026,3 +3026,18 @@ punkt pod obrysem (decyzja tymczasowa).
   (5 × desktop + telefon; bez obcych żądań, offline, ULDK 503, wyłączniki); pomocnicze w `asystentPomocnicze.ts`.
 - Strażnik przepisów (treść `dane/scenariusze`): bez liczb i twierdzeń prawnych jako pewnik; poprawione 8
   sformułowań (procedura i zgodność jako podpowiedź do potwierdzenia w urzędzie, MPZP/WZ, puste pole planu).
+
+## 2026-11-16 — E12-04 Poprawki po recenzji etapu 12, bramka etapu 12
+
+- Recenzja etapu (Opus): bez blokujących. Poprawione: migawka `przed-asystentem` **raz na sesję rozmowy** (zgodnie
+  z ADR-046; było przed każdą zmianą — 3 z 20 miejsc na jedno przejście), test: 4 kroki → 1 migawka, nowa sesja →
+  kolejna; region ze stałym `aria-label="Asystent"`; testy akceptacyjne dokładnie (`zostaloNajwyzej`, obiekty
+  wybranego układu, jeden wariant „Co dalej?” — 0 uwag reguł); wznowienie po rysowaniu w e2e; nasłuch obcych żądań
+  przez `context` (także service worker). Tolerancja 0,05 mm we wzorcach kafli E11-08 uznana za uzasadnioną.
+- **Świadoma zmiana testu** `wydajnosc.spec:784` (adaptacja wyłączona przy dławieniu ×6): pierwsze 20 s trasy → do
+  60 s. Na SwiftShader klatka ~0,4–0,5 s niezależnie od dławienia (rasteryzacja programowa), więc 20 s dawało 25–40
+  próbek przy progu 30 — także na 86a06dc (bisekcja: bez regresji w kodzie). Próg 30 próbek i cel 80 bez zmian;
+  3 × z rzędu zielony.
+- weryfikuj 5254/5254; pełne e2e 1135 OK / 65 pominiętych (1 czerwony: powyższy), łańcuch wydajność + roślinność
+  po poprawce 44/44. Start 487 127 B (cel ≤ 487 271 B). Otwarte: `geoportal-pomiar:116` (telefon) obserwować.
+- **Bramka etapu 12 ✅** (bez E12-02). Pozycja 🟡 dla właściciela: test z 2–3 osobami bez doświadczenia.

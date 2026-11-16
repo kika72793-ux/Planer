@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { operacjaAkcji } from '@/asystent/akcje';
 import { przygotujPropozycje } from '@/asystent/propozycja';
 import { mapaKrokow, type Scenariusz } from '@/asystent/scenariusz';
@@ -40,7 +40,7 @@ import { UstawienieGotowca } from './UstawienieGotowca';
 /**
  * Asystent „krok po kroku” (E12-01d, ADR-046): panel niemodalny na górze kolumny paneli. Scenariusz to dane
  * (`dane/scenariusze/asystent.json`), operacje buduje kod (`src/asystent`). Jeden krok = jedna operacja
- * przez `przygotujPropozycje` = jedno „Cofnij”; przed każdą zmianą migawka „przed-asystentem”. „Wstecz”
+ * przez `przygotujPropozycje` = jedno „Cofnij”; migawka „przed-asystentem” raz na sesję (przed pierwszą zmianą). „Wstecz”
  * zmienia tylko pytanie. Stan rozmowy jest stanem widoku — nie trafia do projektu ani do pliku.
  */
 
@@ -62,11 +62,14 @@ export interface WlasciwosciAsystenta {
   naZamknij: () => void;
   /** „Gotowe układy” — gdy żaden układ z propozycji nie pasuje albo użytkownik chce pełną listę. */
   naGotowe: () => void;
+  /** Czy w tej sesji (otwarcie → zamknięcie panelu) powstała już migawka „przed-asystentem” (stan trzyma App). */
+  migawkaSesji: MutableRefObject<boolean>;
 }
 
 type Zaladowane = Dane & { scenariusz: Scenariusz };
 
 export default function Asystent(props: WlasciwosciAsystenta) {
+  const migawkaSesji = props.migawkaSesji;
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
   const [dane, ustawDane] = useState<Zaladowane | string[] | null>(null);
@@ -74,7 +77,6 @@ export default function Asystent(props: WlasciwosciAsystenta) {
   const [stan, ustawStan] = useState<StanAsystenta | null>(null);
   const [blad, ustawBlad] = useState<string | null>(null);
   const naglowek = useRef<HTMLHeadingElement>(null);
-  const idTytulu = useId();
 
   useEffect(() => {
     let zywy = true;
@@ -110,7 +112,9 @@ export default function Asystent(props: WlasciwosciAsystenta) {
       const przed = magazyn.getState().historia.projekt;
       const propozycja = przygotujPropozycje(przed, wejscie);
       if (!propozycja.ok) return { ok: false, komunikat: propozycja.blad };
-      const kopia = await utworzMigawke(przed, 'przed-asystentem');
+      const kopia = migawkaSesji.current
+        ? { ok: true as const }
+        : await utworzMigawke(przed, 'przed-asystentem');
       if (
         !kopia.ok &&
         !window.confirm(
@@ -127,10 +131,11 @@ export default function Asystent(props: WlasciwosciAsystenta) {
             'Projekt zmienił się w trakcie zapisu kopii. Nic nie zmieniono — spróbuj ponownie.',
         };
       }
+      migawkaSesji.current = true;
       const w = magazyn.getState().sprobuj(propozycja.wartosc.operacja);
       return w.ok ? { ok: true } : { ok: false, komunikat: opisBledu(w.blad) };
     },
-    [magazyn],
+    [magazyn, migawkaSesji],
   );
 
   /** Import działki z ULDK jako krok asystenta: akcja `dzialka-z-ewidencji` + `zastosuj`. */
@@ -307,11 +312,7 @@ export default function Asystent(props: WlasciwosciAsystenta) {
   });
 
   return (
-    <section
-      aria-labelledby={idTytulu}
-      data-testid="asystent"
-      className="karta flex flex-col gap-3 p-4"
-    >
+    <section aria-label="Asystent" data-testid="asystent" className="karta flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium text-tekst-slaby">Asystent — krok po kroku</p>
         {!wLasnymWidoku && (
@@ -342,7 +343,6 @@ export default function Asystent(props: WlasciwosciAsystenta) {
         </div>
       )}
       <h2
-        id={idTytulu}
         ref={naglowek}
         tabIndex={-1}
         data-testid="asystent-naglowek"

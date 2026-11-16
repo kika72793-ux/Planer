@@ -103,7 +103,9 @@ test('od zera na projekcie przykładowym: ≤ 10 pytań, 4 operacje, 4 × Cofnij
   );
 
   // migawka przed zmianą w Historii wersji
-  expect(await powodyMigawek(page)).toContain('przed-asystentem');
+  // ADR-046: jedna migawka na sesję rozmowy, nie na każdy krok (4 operacje → 1 migawka)
+  expect((await powodyMigawek(page)).filter((p) => p === 'przed-asystentem')).toHaveLength(1);
+  await expect(page.getByRole('region', { name: 'Asystent', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Historia wersji' }).click();
   await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'przed zmianą przez asystenta',
@@ -179,6 +181,44 @@ test('zamknięcie i ponowne otwarcie: rozmowa wznawia się od kroku wyliczonego 
   // działka z ewidencji jest już własna → krok działki pominięty
   await expect(naglowek(page)).toHaveText(tresc('droga'));
   await expect(naglowek(page)).toBeFocused();
+});
+
+test('migawka „przed-asystentem”: raz na sesję; ponowne otwarcie = nowa sesja; rysowanie sesji nie kończy', async ({
+  page,
+}) => {
+  const migawki = async () =>
+    (await powodyMigawek(page)).filter((p) => p === 'przed-asystentem').length;
+  await podlacz(page);
+  await otworz(page);
+  await otworzAsystenta(page);
+  await wymiary(page, '20', '30');
+  await expect(naglowek(page)).toHaveText(tresc('droga'));
+  expect(await migawki()).toBe(1);
+  await panel(page)
+    .getByLabel(/^Bok 1–2/)
+    .check();
+  await przycisk(page, 'Ustaw drogę i dalej').click();
+  await expect(naglowek(page)).toHaveText(tresc('plan'));
+  expect(await migawki()).toBe(1);
+
+  // rysowanie granicy zamyka panel na czas rysowania; po nim rozmowa wraca od kroku z projektu, w tej samej sesji
+  await page.getByRole('button', { name: 'Narysuj granicę od nowa' }).click();
+  await expect(panel(page)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeVisible();
+  await expect(naglowek(page)).toHaveText(tresc('plan'));
+  expect(await migawki()).toBe(1);
+
+  // zamknięcie i ponowne otwarcie = nowa sesja: kolejna migawka przy pierwszej zmianie (plan miejscowy)
+  await przycisk(page, 'Zamknij').click();
+  await expect(panel(page)).toHaveCount(0);
+  await wejscie(page).click();
+  await expect(naglowek(page)).toHaveText(tresc('plan'));
+  expect(await migawki()).toBe(1);
+  await panel(page).getByRole('radio', { name: 'Jest plan miejscowy', exact: true }).check();
+  await przycisk(page, 'Dalej').click();
+  await expect(panel(page).getByRole('radiogroup').first()).toBeVisible();
+  expect(await migawki()).toBe(2);
 });
 
 test('projekt użytkownika z domem: kroki działki, kreatora i układu są pominięte, nic nie jest usuwane', async ({

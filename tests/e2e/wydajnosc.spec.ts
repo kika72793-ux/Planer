@@ -789,7 +789,9 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
     await panel.getByRole('checkbox', { name: 'Adaptacja jakości' }).uncheck();
     const cdp = await dlawienie(page, 6);
     try {
-      await trasaDo(page, 80, 20_000);
+      // Okno do 60 s: na SwiftShader klatka ~0,4–0,5 s niezależnie od dławienia (rasteryzacja
+      // programowa), więc 20 s dawało 25–40 próbek tuż przy progu. Próg 30 próbek bez zmian.
+      await trasaDo(page, 80, 60_000);
     } finally {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     }
