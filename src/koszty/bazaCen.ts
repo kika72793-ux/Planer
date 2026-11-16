@@ -156,7 +156,7 @@ export function zmianaCeny(historia: readonly Notowanie[]): ZmianaCeny | null {
   return { roznicaGr: roznica, roznicaBp: roznica < 0 && bp > 0 ? -bp : bp };
 }
 
-const ETYKIETY_ZRODLA: Record<Notowanie['source']['kind'], string> = {
+export const ETYKIETY_ZRODLA: Record<Notowanie['source']['kind'], string> = {
   receipt: 'paragon',
   shelf: 'cena z półki',
   website: 'strona sklepu',
