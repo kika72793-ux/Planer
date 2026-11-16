@@ -1299,8 +1299,11 @@ export const KosztorysSchemat = z.strictObject({
   items: z.array(PozycjaWlasnaSchemat).max(MAKS_POZYCJI_WLASNYCH),
   expenses: z.array(WydatekSchemat).max(MAKS_WYDATKOW),
   /** Baza cen (od schematu 17, ADR-047): sklepy, historia notowań, decyzje zakupowe. */
-  shops: z.array(SklepSchemat).max(MAKS_SKLEPOW).optional(),
-  quotes: z.array(NotowanieSchemat).max(MAKS_NOTOWAN).optional(),
+  shops: z.array(SklepSchemat).max(MAKS_SKLEPOW, `Najwyżej ${MAKS_SKLEPOW} sklepów`).optional(),
+  quotes: z
+    .array(NotowanieSchemat)
+    .max(MAKS_NOTOWAN, `Najwyżej ${MAKS_NOTOWAN} notowań`)
+    .optional(),
   purchases: rekord(ZakupSchemat, MAKS_ZAKUPOW).optional(),
 });
 
@@ -1419,6 +1422,21 @@ const OPERACJE_POJEDYNCZE = [
   operacja('setExpense', { expense: WydatekSchemat }),
   /** Usuwa wydatek (skanów z magazynu nie usuwa — cofnij musi je odzyskać). */
   operacja('removeExpense', { expenseId: IdSchemat }),
+  /** Sklep bazy cen (ADR-047): dodaje albo zastępuje po `id`. */
+  operacja('setShop', { shop: SklepSchemat }),
+  /** Usuwa sklep wraz z jego notowaniami; zakupy tracą `shopId` tego sklepu. */
+  operacja('removeShop', { shopId: IdSchemat }),
+  /** Notowanie ceny: dodaje albo zastępuje po `id` (sklep musi istnieć). */
+  operacja('setPriceQuote', { quote: NotowanieSchemat }),
+  /** Usuwa notowanie (bez kaskady — `quoteId` w nadpisaniu zostaje). */
+  operacja('removePriceQuote', { quoteId: IdSchemat }),
+  /** Decyzja zakupowa materiału; null — usuń decyzję. */
+  operacja('setPurchase', { materialId: IdSchemat, purchase: ZakupSchemat.nullable() }),
+  /** Import bazy cen: dodaje albo zastępuje po id (jedna operacja, jeden wpis historii). */
+  operacja('mergePriceBook', {
+    shops: z.array(SklepSchemat).max(MAKS_SKLEPOW, `Najwyżej ${MAKS_SKLEPOW} sklepów`),
+    quotes: z.array(NotowanieSchemat).max(MAKS_NOTOWAN, `Najwyżej ${MAKS_NOTOWAN} notowań`),
+  }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
   /**

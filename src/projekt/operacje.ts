@@ -65,6 +65,7 @@ export interface Zmiana {
 
 /** Sprawdza, czy operacja ma do czego się odnieść — przed zmianą, z czytelnym komunikatem. */
 function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOperacji | null {
+  if (jestBazyCen(op)) return sprawdzBazeCen(projekt, op);
   if (jestKosztorysu(op)) return sprawdzKosztorys(projekt, op);
   const obiekt = (id: string) => projekt.objects.find((o) => o.id === id);
   switch (op.type) {
@@ -486,6 +487,97 @@ function wykonajKosztorys(draft: Draft<Projekt>, op: OperacjaKosztorysu): void {
   } else ustawPoId(cel as Lista, o[a] as Lista[number]);
 }
 
+type OperacjaBazyCen = Extract<
+  OperacjaPojedyncza,
+  {
+    type:
+      | 'setShop'
+      | 'removeShop'
+      | 'setPriceQuote'
+      | 'removePriceQuote'
+      | 'setPurchase'
+      | 'mergePriceBook';
+  }
+>;
+
+const jestBazyCen = (op: OperacjaPojedyncza): op is OperacjaBazyCen =>
+  ['setShop', 'removeShop', 'setPriceQuote', 'removePriceQuote', 'setPurchase'].includes(op.type) ||
+  op.type === 'mergePriceBook';
+
+/** Odniesienia operacji bazy cen (ADR-047): kosztorys, sklep i notowanie istnieją. */
+function sprawdzBazeCen(projekt: Projekt, op: OperacjaBazyCen): BladOperacji | null {
+  const k = projekt.costs;
+  if (!k) return { kod: 'brak-kosztorysu', komunikaty: ['Najpierw utwórz kosztorys'] };
+  const brak = (co: string, id: string): BladOperacji => ({
+    kod: 'brak-w-kosztorysie',
+    komunikaty: [`Nie ma ${co} „${id}”`],
+  });
+  const sklepy = (op.type === 'mergePriceBook' ? op.shops : []).concat(k.shops ?? []);
+  const jestSklep = (id: string) => sklepy.some((s) => s.id === id);
+  switch (op.type) {
+    case 'removeShop':
+      return jestSklep(op.shopId) ? null : brak('sklepu', op.shopId);
+    case 'setPriceQuote':
+      return jestSklep(op.quote.shopId) ? null : brak('sklepu', op.quote.shopId);
+    case 'removePriceQuote':
+      return k.quotes?.some((q) => q.id === op.quoteId) ? null : brak('notowania', op.quoteId);
+    case 'setPurchase': {
+      const id = op.purchase?.shopId;
+      return id !== undefined && !jestSklep(id) ? brak('sklepu', id) : null;
+    }
+    case 'mergePriceBook': {
+      const zly = op.quotes.find((q) => !jestSklep(q.shopId));
+      return zly ? brak('sklepu', zly.shopId) : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/** Zastępuje po `id` albo dopisuje — wiele elementów naraz, w czasie liniowym. */
+function scalPoId<T extends { id: string }>(lista: T[], nowe: T[]): void {
+  const indeks = new Map(lista.map((e, i) => [e.id, i]));
+  for (const x of nowe) {
+    const i = indeks.get(x.id);
+    if (i === undefined) {
+      indeks.set(x.id, lista.length);
+      lista.push(x);
+    } else lista[i] = x;
+  }
+}
+
+/** Zmiana bazy cen na szkicu — odniesienia sprawdził już `sprawdzBazeCen`. */
+function wykonajBazeCen(draft: Draft<Projekt>, op: OperacjaBazyCen): void {
+  const k = draft.costs;
+  if (!k) throw new Error('Brak kosztorysu');
+  switch (op.type) {
+    case 'setShop':
+      scalPoId((k.shops ??= []), [op.shop]);
+      return;
+    case 'setPriceQuote':
+      scalPoId((k.quotes ??= []), [op.quote]);
+      return;
+    case 'mergePriceBook':
+      scalPoId((k.shops ??= []), op.shops);
+      scalPoId((k.quotes ??= []), op.quotes);
+      return;
+    case 'removePriceQuote':
+      if (k.quotes) k.quotes = k.quotes.filter((q) => q.id !== op.quoteId);
+      return;
+    case 'removeShop':
+      if (k.shops) k.shops = k.shops.filter((s) => s.id !== op.shopId);
+      if (k.quotes) k.quotes = k.quotes.filter((q) => q.shopId !== op.shopId);
+      for (const z of Object.values(k.purchases ?? {})) {
+        if (z.shopId === op.shopId) delete z.shopId;
+      }
+      return;
+    case 'setPurchase':
+      if (op.purchase === null) Reflect.deleteProperty(k.purchases ?? {}, op.materialId);
+      else (k.purchases ??= {})[op.materialId] = op.purchase;
+      return;
+  }
+}
+
 /** Plan budowy szkicu — według sprawdzBudowe istnieje; inaczej błąd programisty. */
 function budowa(draft: Draft<Projekt>): Draft<NonNullable<Projekt['construction']>> {
   if (!draft.construction) throw new Error('Brak planu budowy');
@@ -572,6 +664,10 @@ function usunProcedure(draft: Draft<Projekt>, id: string): void {
 }
 
 function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
+  if (jestBazyCen(op)) {
+    wykonajBazeCen(draft, op);
+    return;
+  }
   if (jestKosztorysu(op)) {
     wykonajKosztorys(draft, op);
     return;
