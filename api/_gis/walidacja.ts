@@ -16,28 +16,29 @@ export type ZapytanieGis =
   | { usluga: 'nmt'; e0: number; n0: number; krok: 1 | 2; kolumny: number; wiersze: number };
 
 /**
- * Macierz kafli ortofotomapy (kopia `dane/gis/uslugi.json` — test zgodności pilnuje, by były
- * identyczne): skala (mianownik, tekst dziesiętny), wymiary macierzy. Narożnik i rozmiar kafla wspólne.
+ * Macierz kafli ortofotomapy (kopia macierzy z prawdziwych capabilities, E11-08 — test zgodności z `dane/gis/uslugi.json`): skala (mianownik, tekst dziesiętny), wymiary macierzy. Narożnik i rozmiar kafla wspólne.
  */
-export const KAFEL_PX = 256;
-export const ROG_POLNOC_MM = 950_000_000;
-export const ROG_WSCHOD_MM = 50_000_000;
+export const KAFEL_PX = 512;
+export const ROG_POLNOC_MM = 850_000_000;
+export const ROG_WSCHOD_MM = 100_000_000;
 export const POZIOMY_ORTO: readonly { skala: string; szer: number; wys: number }[] = [
-  { skala: '8000000', szer: 2, wys: 2 },
-  { skala: '4000000', szer: 4, wys: 3 },
-  { skala: '2000000', szer: 7, wys: 6 },
-  { skala: '1000000', szer: 13, wys: 12 },
-  { skala: '500000', szer: 25, wys: 24 },
-  { skala: '250000', szer: 49, wys: 48 },
-  { skala: '125000', szer: 98, wys: 96 },
-  { skala: '62500', szer: 195, wys: 192 },
-  { skala: '31250', szer: 389, wys: 384 },
-  { skala: '15625', szer: 777, wys: 768 },
-  { skala: '7812.5', szer: 1554, wys: 1536 },
-  { skala: '3906.25', szer: 3108, wys: 3072 },
-  { skala: '1953.125', szer: 6215, wys: 6143 },
-  { skala: '976.5625', szer: 12429, wys: 12286 },
-  { skala: '488.28125', szer: 24858, wys: 24572 },
+  { skala: '30238155.71428572', szer: 1, wys: 1 },
+  { skala: '15119077.85714286', szer: 1, wys: 1 },
+  { skala: '7559538.92857143', szer: 1, wys: 1 },
+  { skala: '3779769.46428571', szer: 2, wys: 2 },
+  { skala: '1889884.73214286', szer: 3, wys: 3 },
+  { skala: '944942.36607143', szer: 6, wys: 6 },
+  { skala: '472471.18303571', szer: 12, wys: 11 },
+  { skala: '236235.59151786', szer: 23, wys: 22 },
+  { skala: '94494.23660714', szer: 57, wys: 54 },
+  { skala: '47247.11830357', szer: 114, wys: 107 },
+  { skala: '23623.55915179', szer: 227, wys: 214 },
+  { skala: '9449.42366071', szer: 567, wys: 533 },
+  { skala: '4724.71183036', szer: 1133, wys: 1066 },
+  { skala: '1889.88473214', szer: 2831, wys: 2664 },
+  { skala: '944.94236607', szer: 5662, wys: 5328 },
+  { skala: '472.47118304', szer: 11323, wys: 10656 },
+  { skala: '236.23559152', szer: 22645, wys: 21312 },
 ];
 
 /** Obwiednia Polski w PL-1992 (mm) z zapasem — jak `OBWIEDNIA_POLSKI_MM` w `src/gis/uslugi.ts`. */

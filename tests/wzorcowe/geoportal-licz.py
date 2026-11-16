@@ -3,7 +3,7 @@
 ani wyników innych skryptów (kafle-licz.py, mozaika-licz.py, teren-licz.py są tylko wzorem; reguły
 liczone tu od nowa z opisu w ADR-045 i PLAN-V2).
 
-Wejście: fikstura capabilities `tests/fikstury/gis/orto-capabilities.xml` (PRZYKŁADOWA), `dane/gis/zrodla.json`
+Wejście: fikstura capabilities `tests/fikstury/gis/orto-capabilities.xml` (PRAWDZIWE nagranie GUGiK, E11-08), `dane/gis/zrodla.json`
 (teksty atrybucji) i definicja działki „z ULDK” niżej: czworokąt (trapez) z `origin2180`, dom, taras, dwa
 drzewa i ogrodzenie. Teren NMT to powierzchnia analityczna (stok 6 % w dół na północ + garb stożkowy 1,2 m
 o promieniu 6 m), liczona dokładnie (Fraction / Decimal), wysokości w mm całkowitych, połówki od zera.

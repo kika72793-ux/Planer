@@ -6,7 +6,9 @@ import {
   adresMapyMpzp,
   mmNaM,
   pobierzInfoMpzp,
+  BLAD_GMINA_WLASNY_SERWER,
   WARSTWA_MPZP,
+  WARSTWA_MPZP_INFO,
   wymiaryMapy,
 } from '../../../api/_gis/klient';
 import { czystaData, czystyUrl, czysty, parsujInfo } from '../../../api/_gis/mpzp';
@@ -66,6 +68,71 @@ describe('fikstury → oczekiwany JSON', () => {
   it('plain: puste linie rozdzielają plany; powtórzone pole też', () => {
     expect(parsujInfo('Symbol: 1A\n\nSymbol: 2B', 'text/plain')).toHaveLength(2);
     expect(parsujInfo('Symbol: 1A\nSymbol: 2B', 'text/plain')).toHaveLength(2);
+  });
+});
+
+describe('nagrania z usług (E11-08) — struktura, wartości zastąpione przykładowymi', () => {
+  const pr = (n: string) => txt(`prawdziwe/${n}`);
+  it('capabilities KIMPZP: warstwa mapy i warstwa zapytań z flagą queryable', () => {
+    const cap = pr('kimpzp-capabilities.xml');
+    const warstwa = (n: string) =>
+      new RegExp(`<Layer queryable="(\\d)"[^>]*>\\s*<Name>${n}</Name>`).exec(cap)?.[1];
+    expect(warstwa(WARSTWA_MPZP)).toBe('0');
+    expect(warstwa(WARSTWA_MPZP_INFO)).toBe('1');
+    expect(cap).toContain('<Format>text/html</Format>');
+    expect(cap).toContain('<Format>image/png</Format>');
+  });
+  it('XML gminy (ROWSET/ROW) z duplikatem: jeden plan, względny odnośnik odrzucony', () => {
+    expect(parsujInfo(pr('kimpzp-info-xml-gmina.xml'), 'text/xml')).toEqual([
+      { symbol: '4XX-Z', przeznaczenie: 'teren przykładowy' },
+    ]);
+  });
+  it('tabela kolumnowa ArcGIS w trzech skalach: jeden plan z odnośnikiem i datą', () => {
+    expect(parsujInfo(pr('kimpzp-info-arcgis.odp'), 'text/html')).toEqual([
+      {
+        symbol: 'MW/U.1',
+        przeznaczenie: 'Tereny przykładowe (MW/U.1)',
+        uchwala: {
+          numer: 'XX/000/20',
+          data: '2020-02-01',
+          url: 'https://bip.gmina-przyklad.example/?dok_id=1',
+        },
+      },
+    ]);
+  });
+  it('MapServer (zagnieżdżone tabele, warstwy): tylko mpzp i mpzp_meta, NULL pomijany', () => {
+    expect(parsujInfo(pr('kimpzp-info-mapserver.odp'), 'text/html')).toEqual([
+      {
+        symbol: '3RN',
+        przeznaczenie: 'Teren przykładowy',
+        uchwala: { numer: '1/I/25', data: '2025-01-02' },
+      },
+    ]);
+  });
+  it.each([
+    ['kimpzp-info-arcgis-pusty.odp', 'text/html'],
+    ['kimpzp-info-brak-serwisu.txt', 'text/html'],
+    ['kimpzp-info-brak-wyniku.txt', 'text/html'],
+  ])('brak planu: %s → []', (n, typ) => {
+    expect(parsujInfo(pr(n), typ)).toEqual([]);
+  });
+  it('XML z Content-Type text/html (jak w usłudze) rozpoznany po treści', async () => {
+    for (const plik of ['kimpzp-info-xml-gmina.xml']) {
+      const w = await pobierzInfoMpzp(
+        { usluga: 'mpzp-info', eMm: 500_000_000, nMm: 400_000_000 },
+        async () => odp(pr(plik), 'text/html; charset=UTF-8'),
+      );
+      expect(w.ok && w.wartosc[0]?.symbol).toBe('4XX-Z');
+    }
+  });
+  it('302 na serwer gminy → 503 z komunikatem o serwerze gminy (mapa i odczyt)', async () => {
+    const przekierowanie = async () =>
+      odp(null, 'text/html', 302, { location: 'https://wms.gmina.example/serwis' });
+    for (const q of [MAPA, INFO]) {
+      const r = await utworzObsluge({ pobierz: przekierowanie })(zad(q));
+      expect(r.status).toBe(503);
+      expect((await r.json()).blad).toEqual(BLAD_GMINA_WLASNY_SERWER);
+    }
   });
 });
 
@@ -158,7 +225,7 @@ describe('adresy WMS (znak w znak)', () => {
     const w = waliduj(q('usluga=mpzp-mapa&e0=500000&n0=400000&e1=500200.5&n1=400100&px=512'));
     if (!w.ok || w.wartosc.usluga !== 'mpzp-mapa') throw new Error('walidacja');
     expect(adresMapyMpzp(w.wartosc)).toBe(
-      'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego' +
+      'https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego' +
         '?SERVICE=WMS&VERSION=1.3.0&LAYERS=wektor-pow&CRS=EPSG:2180&REQUEST=GetMap&STYLES=&FORMAT=image/png' +
         '&TRANSPARENT=TRUE&BBOX=400000,500000,400100,500200.5&WIDTH=512&HEIGHT=255',
     );
@@ -172,9 +239,9 @@ describe('adresy WMS (znak w znak)', () => {
     const w = waliduj(q(INFO));
     if (!w.ok || w.wartosc.usluga !== 'mpzp-info') throw new Error('walidacja');
     expect(adresInfoMpzp(w.wartosc)).toBe(
-      'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego' +
-        '?SERVICE=WMS&VERSION=1.3.0&LAYERS=wektor-pow&CRS=EPSG:2180&REQUEST=GetFeatureInfo' +
-        '&QUERY_LAYERS=wektor-pow&STYLES=&INFO_FORMAT=text/html&FEATURE_COUNT=10' +
+      'https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego' +
+        '?SERVICE=WMS&VERSION=1.3.0&LAYERS=wektor-str&CRS=EPSG:2180&REQUEST=GetFeatureInfo' +
+        '&QUERY_LAYERS=wektor-str&STYLES=&INFO_FORMAT=text/html&FEATURE_COUNT=10' +
         '&BBOX=399995.25,499995.5,400005.25,500005.5&WIDTH=101&HEIGHT=101&I=50&J=50',
     );
   });
@@ -200,7 +267,7 @@ describe('obsługa mpzp', () => {
     expect(r.headers.get('set-cookie')).toBeNull();
     expect(Buffer.from(await r.arrayBuffer()).equals(PNG)).toBe(true);
     const [url, init] = pobierz.mock.calls[0] as unknown as [string, RequestInit];
-    expect(new URL(url).hostname).toBe('integracja.gugik.gov.pl');
+    expect(new URL(url).hostname).toBe('mapy.geoportal.gov.pl');
     expect(init.redirect).toBe('manual');
     expect(JSON.stringify(init.headers)).not.toMatch(/cookie|authorization/i);
   });

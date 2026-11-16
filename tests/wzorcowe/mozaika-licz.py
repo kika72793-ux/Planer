@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Niezależny rachunek planu mozaiki zdjęcia (E11-02a, ADR-045) — NIE używa kodu aplikacji.
 
-Wejście: fikstura capabilities `tests/fikstury/gis/orto-capabilities.xml` (PRZYKŁADOWA) i 5 działek
+Wejście: fikstura capabilities `tests/fikstury/gis/orto-capabilities.xml` (PRAWDZIWE nagranie GUGiK, E11-08) i 5 działek
 zdefiniowanych niżej (prostokąt, trapez, „L”, działka na styku 4 kafli, działka za duża). Na `Decimal`.
 Reguły (ADR-045, PLAN-V2 E11-02a): obszar = obwiednia granicy w EPSG:2180 + margines, wyrównana na
 zewnątrz do 2000 mm; cel „roboczy” — margines 20 000 mm, najgrubszy poziom o pikselu ≤ 250 mm;
@@ -83,11 +83,17 @@ def plan(boundary, origin, maks, margines):
 
 
 O = [637928125, 487123456]
+# „styk 4 kafli” na poziomie roboczym 15 (kafel 512 px ≈ 67,7 m; krawędzie kafli NIE leżą na pełnych mm):
+# róg kafla (kolumna 8398, wiersz 5357) zaokrąglony do mm leży w lokalnym punkcie (10000, 10000).
+m15 = M[15]
+span15 = m15['piksel'] * m15['px']
+rog_e = int((m15['lewy'] + 8398 * span15).to_integral_value())
+rog_n = int((m15['gora'] - 5357 * span15).to_integral_value())
 DZIALKI = [
     ('prostokat', O, [[0, 0], [40000, 0], [40000, 25000], [0, 25000]]),
     ('trapez', O, [[0, 0], [90000, 0], [70000, 30000], [20000, 30000]]),
     ('L', O, [[0, 0], [40000, 0], [40000, 15000], [15000, 15000], [15000, 120000], [0, 120000]]),
-    ('styk-4-kafli', [637920000, 487115000], [[0, 0], [20000, 0], [20000, 20000], [0, 20000]]),
+    ('styk-4-kafli', [rog_e - 10000, rog_n - 10000], [[0, 0], [20000, 0], [20000, 20000], [0, 20000]]),
     ('za-duza', O, [[0, 0], [600000, 0], [600000, 400000], [0, 400000]]),
 ]
 wynik = {'opis': 'Wzorzec z mozaika-licz.py (Decimal, bez kodu aplikacji) na fiksturze capabilities. PRZYKŁADOWY — dane syntetyczne.',

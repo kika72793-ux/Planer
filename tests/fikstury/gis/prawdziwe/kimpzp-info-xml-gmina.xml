@@ -1,0 +1,25 @@
+<hr/><?xml version="1.0" encoding="UTF-8"?>
+<GetFeatureInfo_Result>
+  <ROWSET name="MPZP_PRZEZNACZENIE_TERENU" >
+    <ROW num="1">
+      <INTEN_ZAB> </INTEN_ZAB>
+      <MAX_WYS> </MAX_WYS>
+      <FUN_NAZWA>teren przykładowy</FUN_NAZWA>
+      <FUN_SYMB>4XX-Z</FUN_SYMB>
+      <DZIELNICA>null</DZIELNICA>
+      <NAZWA_PLAN>Plan przykładowy</NAZWA_PLAN>
+      <WWW>../dane/plany/0.00.html</WWW>
+    </ROW>
+  </ROWSET>
+  <ROWSET name="MPZP_PRZEZNACZENIE_TERENU" >
+    <ROW num="1">
+      <INTEN_ZAB> </INTEN_ZAB>
+      <MAX_WYS> </MAX_WYS>
+      <FUN_NAZWA>teren przykładowy</FUN_NAZWA>
+      <FUN_SYMB>4XX-Z</FUN_SYMB>
+      <DZIELNICA>null</DZIELNICA>
+      <NAZWA_PLAN>Plan przykładowy</NAZWA_PLAN>
+      <WWW>../dane/plany/0.00.html</WWW>
+    </ROW>
+  </ROWSET>
+</GetFeatureInfo_Result>

@@ -9,7 +9,14 @@ import {
 } from '@/gis/kafle';
 import type { Obszar2180Mm } from '@/gis/uklad';
 import { wczytajUslugi } from '@/gis/uslugi';
-import { jsonZRepo, macierzUlamkowa, macierzZDanych, ORIGIN, surowaUsluga } from './pomocnicze-gis';
+import {
+  jsonZRepo,
+  macierzKratowa,
+  macierzUlamkowa,
+  macierzZDanych,
+  ORIGIN,
+  surowaUsluga,
+} from './pomocnicze-gis';
 
 /** Pomiar pod pokryciem: najlepszy z 15 ≈ 0,3–0,6 ms; próg ≈ 2× najgorszego pomiaru. */
 const PROG_MS = 1.2;
@@ -35,6 +42,11 @@ const wzorzec = jsonZRepo('tests/wzorcowe/gis.kafle.json') as {
   przypadki: Przypadek[];
 };
 const macierz = macierzZDanych();
+/** Macierz z całkowitym rozmiarem kafla (140 000 mm) — do własności algebraicznych kafli. */
+const kratowa = macierzKratowa();
+const LEWY = 100_000_000;
+const GORA = 850_000_000;
+const BOK = 140_000;
 
 function ok<T>(w: { ok: true; wartosc: T } | { ok: false; blad: unknown }): T {
   if (!w.ok) throw new Error(String(w.blad));
@@ -69,9 +81,10 @@ describe('kafle: wzorzec ze skryptu kafle-licz.py (Decimal, bez kodu aplikacji)'
       ] as const) {
         expect(Math.abs(wynik - (wzor ?? Number.NaN))).toBeLessThanOrEqual(0.5 * mmNaPx);
       }
-      // dla tej fikstury kafle mają całkowite mm — wynik jest dokładny
-      expect(pol.xMm).toBe(oczekiwane?.x);
-      expect(pol.yMm).toBe(oczekiwane?.y);
+      // prawdziwe skale mają 8 miejsc po kropce (dane aplikacji) vs pełna precyzja capabilities (wzorzec):
+      // rozbieżność ≪ piksela — sprawdzamy ją jawnie (≤ 0,05 mm)
+      expect(Math.abs(pol.xMm - (oczekiwane?.x ?? Number.NaN))).toBeLessThan(0.05);
+      expect(Math.abs(pol.yMm - (oczekiwane?.y ?? Number.NaN))).toBeLessThan(0.05);
     });
   });
 
@@ -116,14 +129,15 @@ describe('kafle: pułapka osi TopLeftCorner (północ, wschód)', () => {
 });
 
 describe('kafle: błędy', () => {
+  // jeden kafel macierzy kratowej (kolumna 1000, wiersz 1000)
   const obszar: Obszar2180Mm = {
-    minWschod: 610_000_000,
-    minPolnoc: 599_930_000,
-    maxWschod: 610_070_000,
-    maxPolnoc: 600_000_000,
+    minWschod: LEWY + 1000 * BOK,
+    minPolnoc: GORA - 1001 * BOK,
+    maxWschod: LEWY + 1001 * BOK,
+    maxPolnoc: GORA - 1000 * BOK,
   };
 
-  it.each([-1, 1.5, 15, 99, Number.NaN])('nieznany poziom %d', (poziom) => {
+  it.each([-1, 1.5, 17, 99, Number.NaN])('nieznany poziom %d', (poziom) => {
     expect(kafleObszaru(obszar, poziom, macierz).ok).toBe(false);
     expect(
       polozenieKafla({ poziom, wiersz: 0, kolumna: 0 }, { origin2180: ORIGIN }, macierz).ok,
@@ -131,33 +145,29 @@ describe('kafle: błędy', () => {
   });
 
   it('niepoprawny obszar', () => {
-    expect(kafleObszaru({ ...obszar, minWschod: 0.5 }, 13, macierz).ok).toBe(false);
-    expect(kafleObszaru({ ...obszar, maxWschod: Number.NaN }, 13, macierz).ok).toBe(false);
-    expect(kafleObszaru({ ...obszar, maxWschod: obszar.minWschod - 1 }, 13, macierz).ok).toBe(
-      false,
-    );
-    expect(kafleObszaru({ ...obszar, maxPolnoc: obszar.minPolnoc - 1 }, 13, macierz).ok).toBe(
-      false,
-    );
+    expect(kafleObszaru({ ...obszar, minWschod: 0.5 }, 0, kratowa).ok).toBe(false);
+    expect(kafleObszaru({ ...obszar, maxWschod: Number.NaN }, 0, kratowa).ok).toBe(false);
+    expect(kafleObszaru({ ...obszar, maxWschod: obszar.minWschod - 1 }, 0, kratowa).ok).toBe(false);
+    expect(kafleObszaru({ ...obszar, maxPolnoc: obszar.minPolnoc - 1 }, 0, kratowa).ok).toBe(false);
   });
 
   it('limit kafli: dokładnie MAKS jeszcze przechodzi, MAKS+1 nie', () => {
-    const wys = 70_000;
+    const wys = BOK;
     const wierszy = MAKS_KAFLI_OBSZARU / 20;
     const dobry = {
       ...obszar,
       maxWschod: obszar.minWschod + 20 * wys,
       minPolnoc: obszar.maxPolnoc - wierszy * wys,
     };
-    expect(ok(kafleObszaru(dobry, 13, macierz))).toHaveLength(MAKS_KAFLI_OBSZARU);
+    expect(ok(kafleObszaru(dobry, 0, kratowa))).toHaveLength(MAKS_KAFLI_OBSZARU);
     const za = { ...dobry, minPolnoc: dobry.minPolnoc - wys };
-    expect(kafleObszaru(za, 13, macierz).ok).toBe(false);
+    expect(kafleObszaru(za, 0, kratowa).ok).toBe(false);
   });
 
   it('położenie: brak origin2180 i kafel poza macierzą', () => {
-    const k: Kafel = { poziom: 13, wiersz: 0, kolumna: 0 };
-    expect(polozenieKafla(k, {}, macierz).ok).toBe(false);
-    const p = macierz.poziomy[13];
+    const k: Kafel = { poziom: 0, wiersz: 0, kolumna: 0 };
+    expect(polozenieKafla(k, {}, kratowa).ok).toBe(false);
+    const p = kratowa.poziomy[0];
     for (const zly of [
       { ...k, wiersz: -1 },
       { ...k, kolumna: -1 },
@@ -166,20 +176,20 @@ describe('kafle: błędy', () => {
       { ...k, wiersz: 0.5 },
       { ...k, kolumna: Number.NaN },
     ]) {
-      expect(polozenieKafla(zly, { origin2180: ORIGIN }, macierz).ok).toBe(false);
+      expect(polozenieKafla(zly, { origin2180: ORIGIN }, kratowa).ok).toBe(false);
     }
   });
 });
 
 describe('kafle: własności', () => {
-  const p13 = macierz.poziomy[13];
-  const szer = 70_000; // kafel poziomu 13 w mm (z fikstury: 976,5625 × 0,28 mm × 256)
+  const pKrat = kratowa.poziomy[0];
+  const szer = BOK;
   const pole = fc
     .record({
-      e: fc.integer({ min: 100_000_000, max: 880_000_000 }),
-      n: fc.integer({ min: 120_000_000, max: 900_000_000 }),
-      dE: fc.integer({ min: 1, max: 600_000 }),
-      dN: fc.integer({ min: 1, max: 600_000 }),
+      e: fc.integer({ min: LEWY, max: 840_000_000 }),
+      n: fc.integer({ min: 140_000_000, max: 840_000_000 }),
+      dE: fc.integer({ min: 1, max: 1_200_000 }),
+      dN: fc.integer({ min: 1, max: 1_200_000 }),
     })
     .map(({ e, n, dE, dN }): Obszar2180Mm => ({
       minWschod: e,
@@ -192,8 +202,8 @@ describe('kafle: własności', () => {
   it('granice: kafle pokrywają obszar, są najmniejsze i mieszczą się w macierzy', () => {
     fc.assert(
       fc.property(pole, (o) => {
-        const kafle = ok(kafleObszaru(o, 13, macierz));
-        const polozenia = kafle.map((k) => ok(polozenieKafla(k, zero, macierz)));
+        const kafle = ok(kafleObszaru(o, 0, kratowa));
+        const polozenia = kafle.map((k) => ok(polozenieKafla(k, zero, kratowa)));
         const lewe = Math.min(...polozenia.map((p) => p.xMm));
         const prawe = Math.max(...polozenia.map((p) => p.xMm + p.szerokoscMm));
         const gora = Math.max(...polozenia.map((p) => p.yMm));
@@ -208,9 +218,9 @@ describe('kafle: własności', () => {
         expect(dol + szer).toBeGreaterThan(o.minPolnoc);
         for (const k of kafle) {
           expect(k.kolumna).toBeGreaterThanOrEqual(0);
-          expect(k.kolumna).toBeLessThan(p13?.szerokoscMacierzy ?? 0);
+          expect(k.kolumna).toBeLessThan(pKrat?.szerokoscMacierzy ?? 0);
           expect(k.wiersz).toBeGreaterThanOrEqual(0);
-          expect(k.wiersz).toBeLessThan(p13?.wysokoscMacierzy ?? 0);
+          expect(k.wiersz).toBeLessThan(pKrat?.wysokoscMacierzy ?? 0);
         }
         expect(kafle).toHaveLength(new Set(kafle.map((k) => `${k.wiersz}/${k.kolumna}`)).size);
       }),
@@ -221,20 +231,20 @@ describe('kafle: własności', () => {
   it('przesunięcie o kafel: kolumny +1 na wschód, wiersze +1 na południe', () => {
     fc.assert(
       fc.property(pole, (o) => {
-        const a = ok(kafleObszaru(o, 13, macierz));
+        const a = ok(kafleObszaru(o, 0, kratowa));
         const wschod = ok(
           kafleObszaru(
             { ...o, minWschod: o.minWschod + szer, maxWschod: o.maxWschod + szer },
-            13,
-            macierz,
+            0,
+            kratowa,
           ),
         );
         expect(wschod).toEqual(a.map((k) => ({ ...k, kolumna: k.kolumna + 1 })));
         const poludnie = ok(
           kafleObszaru(
             { ...o, minPolnoc: o.minPolnoc - szer, maxPolnoc: o.maxPolnoc - szer },
-            13,
-            macierz,
+            0,
+            kratowa,
           ),
         );
         expect(poludnie).toEqual(a.map((k) => ({ ...k, wiersz: k.wiersz + 1 })));
@@ -249,10 +259,10 @@ describe('kafle: własności', () => {
         fc.integer({ min: 0, max: 20_000_000 }),
         fc.integer({ min: 0, max: 20_000_000 }),
         (dx, dy) => {
-          const k: Kafel = { poziom: 13, wiersz: 5000, kolumna: 8000 };
-          const a = ok(polozenieKafla(k, { origin2180: ORIGIN }, macierz));
+          const k: Kafel = { poziom: 0, wiersz: 1000, kolumna: 1000 };
+          const a = ok(polozenieKafla(k, { origin2180: ORIGIN }, kratowa));
           const b = ok(
-            polozenieKafla(k, { origin2180: [ORIGIN[0] + dx, ORIGIN[1] + dy] }, macierz),
+            polozenieKafla(k, { origin2180: [ORIGIN[0] + dx, ORIGIN[1] + dy] }, kratowa),
           );
           expect(a.xMm - b.xMm).toBe(dx);
           expect(a.yMm - b.yMm).toBe(dy);
@@ -263,9 +273,9 @@ describe('kafle: własności', () => {
 
   it('niecałkowity rozmiar kafla: kafel punktu zawiera ten punkt (±0,001 mm), też na granicach', () => {
     const m = macierzUlamkowa();
-    const lewy = 50_000_000;
-    const gora = 950_000_000;
-    const bok = 1234.5678 * 0.28 * 256; // mm, tylko do generowania punktów testowych
+    const lewy = LEWY;
+    const gora = GORA;
+    const bok = 1234.5678 * 0.28 * 512; // mm, tylko do generowania punktów testowych
     fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 5000 }),
@@ -292,24 +302,21 @@ describe('kafle: własności', () => {
   it('ułamkowy rozmiar: położenie bez -0 i ze skończonymi liczbami', () => {
     const m = macierzUlamkowa();
     const pol = ok(
-      polozenieKafla(
-        { poziom: 0, wiersz: 0, kolumna: 0 },
-        { origin2180: [50_000_000, 950_000_000] },
-        m,
-      ),
+      polozenieKafla({ poziom: 0, wiersz: 0, kolumna: 0 }, { origin2180: [LEWY, GORA] }, m),
     );
     expect(Object.is(pol.xMm, 0)).toBe(true);
     expect(Object.is(pol.yMm, 0)).toBe(true);
-    expect(pol.szerokoscMm).toBeCloseTo(1234.5678 * 71.68, 6);
+    expect(pol.szerokoscMm).toBeCloseTo(1234.5678 * 143.36, 6);
   });
 });
 
 describe('poziomDlaRozdzielczosci', () => {
-  it('wybiera najgrubszy poziom o pikselu ≤ żądanego', () => {
-    expect(ok(poziomDlaRozdzielczosci(300, macierz))).toBe(13); // 273,4375 mm/px
-    expect(ok(poziomDlaRozdzielczosci(273.4375, macierz))).toBe(13);
-    expect(ok(poziomDlaRozdzielczosci(273.43, macierz))).toBe(14);
-    expect(ok(poziomDlaRozdzielczosci(546.875, macierz))).toBe(12);
+  it('wybiera najgrubszy poziom o pikselu ≤ żądanego (prawdziwa macierz GUGiK)', () => {
+    expect(ok(poziomDlaRozdzielczosci(300, macierz))).toBe(14); // 264,58 mm/px
+    expect(ok(poziomDlaRozdzielczosci(264.5838625, macierz))).toBe(14);
+    expect(ok(poziomDlaRozdzielczosci(264.58, macierz))).toBe(15); // 132,29 mm/px
+    expect(ok(poziomDlaRozdzielczosci(250, macierz))).toBe(15); // roboczy cel mozaiki
+    expect(ok(poziomDlaRozdzielczosci(1000, macierz))).toBe(13); // 529,17 mm/px — przegląd
     expect(ok(poziomDlaRozdzielczosci(1e12, macierz))).toBe(0);
   });
 
@@ -340,15 +347,15 @@ describe('poziomDlaRozdzielczosci', () => {
 describe('kafle: czas', () => {
   it('spis 400 kafli i ich położeń mieści się w progu (rozgrzewka 3, najlepszy z 15)', () => {
     const obszar: Obszar2180Mm = {
-      minWschod: 610_000_000,
-      minPolnoc: 598_600_000,
-      maxWschod: 610_000_000 + 20 * 70_000,
-      maxPolnoc: 600_000_000,
+      minWschod: LEWY + 1000 * BOK,
+      minPolnoc: GORA - 1020 * BOK,
+      maxWschod: LEWY + 1020 * BOK,
+      maxPolnoc: GORA - 1000 * BOK,
     };
     const przebieg = (): number => {
-      const kafle = ok(kafleObszaru(obszar, 13, macierz));
+      const kafle = ok(kafleObszaru(obszar, 0, kratowa));
       let s = 0;
-      for (const k of kafle) s += ok(polozenieKafla(k, { origin2180: ORIGIN }, macierz)).xMm;
+      for (const k of kafle) s += ok(polozenieKafla(k, { origin2180: ORIGIN }, kratowa)).xMm;
       return s;
     };
     for (let i = 0; i < 3; i++) przebieg();

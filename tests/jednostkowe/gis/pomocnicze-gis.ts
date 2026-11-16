@@ -26,8 +26,7 @@ export function macierzZDanych(): MacierzKafli {
   return w.wartosc;
 }
 
-/** Jednopoziomowa macierz z niecałkowitym rozmiarem kafla (skala 1234.5678) — do rachunku ułamkowego. */
-export function macierzUlamkowa(): MacierzKafli {
+function macierzJednopoziomowa(skala: string): MacierzKafli {
   const surowa = surowaUsluga();
   const w = wczytajUslugi({
     ...surowa,
@@ -36,17 +35,27 @@ export function macierzUlamkowa(): MacierzKafli {
       poziomy: [
         {
           id: 'EPSG:2180:0',
-          skalaMianownik: '1234.5678',
-          lewyGornyRogPolnocWschod: ['950000.0', '50000.0'],
-          kafelPx: [256, 256],
-          szerokoscMacierzy: 20000,
-          wysokoscMacierzy: 20000,
+          skalaMianownik: skala,
+          lewyGornyRogPolnocWschod: ['850000.0', '100000.0'],
+          kafelPx: [512, 512],
+          szerokoscMacierzy: 6000,
+          wysokoscMacierzy: 6000,
         },
       ],
     },
   });
   if (!w.ok) throw new Error(w.blad.join('; '));
   return w.wartosc;
+}
+
+/** Jednopoziomowa macierz z niecałkowitym rozmiarem kafla (skala 1234.5678) — do rachunku ułamkowego. */
+export function macierzUlamkowa(): MacierzKafli {
+  return macierzJednopoziomowa('1234.5678');
+}
+
+/** Jednopoziomowa macierz z kaflem 140 000 mm × 140 000 mm (skala 976.5625 × 0,28 mm × 512 px). */
+export function macierzKratowa(): MacierzKafli {
+  return macierzJednopoziomowa('976.5625');
 }
 
 export const ORIGIN: readonly [number, number] = [637928125, 487123456];

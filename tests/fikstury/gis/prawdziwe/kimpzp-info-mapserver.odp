@@ -1,0 +1,48 @@
+<HEAD>
+<TITLE> GetFeatureInfo results </TITLE>
+</HEAD>
+<BODY>
+<TABLE border=1 width=100%>
+<TR><TH width=25%>Layer</TH><TD>mpzp_meta</TD></TR>
+</BR><TABLE border=1 width=100%>
+<TR><TH>Feature</TH><TD>1</TD></TR>
+<TR><TH>nazwa</TH><TD>Plan przykładowy</TD></TR>
+<TR><TH>numer</TH><TD>1_rys</TD></TR>
+<TR><TH>numer_uchwaly</TH><TD>1/I/25</TD></TR>
+<TR><TH>data</TH><TD>2025-01-02</TD></TR>
+<TR><TH>status</TH><TD>obowiazujacy</TD></TR>
+<TR><TH>raster</TH><TD>1_rys.jpg</TD></TR>
+<TR><TH>uchwala</TH><TD>1_tekst.pdf</TD></TR>
+<TR><TH>metadane</TH><TD></TD></TR>
+<TR><TH>app_gml</TH><TD>NULL</TD></TR>
+</TABLE>
+</BR></TABLE>
+<BR></BR>
+<TABLE border=1 width=100%>
+<TR><TH width=25%>Layer</TH><TD>dod_info_pkt</TD></TR>
+</BR></TABLE>
+<BR></BR>
+<TABLE border=1 width=100%>
+<TR><TH width=25%>Layer</TH><TD>dod_info_pow</TD></TR>
+</BR><TABLE border=1 width=100%>
+<TR><TH>Feature</TH><TD>2</TD></TR>
+<TR><TH>id</TH><TD>2</TD></TR>
+<TR><TH>symbol</TH><TD>NULL</TD></TR>
+<TR><TH>opis</TH><TD>Uwaga przykładowa, nie przeznaczenie terenu</TD></TR>
+<TR><TH>uchwala</TH><TD>1/I/25</TD></TR>
+</TABLE>
+</BR></TABLE>
+<BR></BR>
+<TABLE border=1 width=100%>
+<TR><TH width=25%>Layer</TH><TD>mpzp</TD></TR>
+</BR><TABLE border=1 width=100%>
+<TR><TH>Feature</TH><TD>3</TD></TR>
+<TR><TH>oznaczenie</TH><TD>3RN</TD></TR>
+<TR><TH>opis</TH><TD>Teren przykładowy</TD></TR>
+<TR><TH>numer</TH><TD>NULL</TD></TR>
+<TR><TH>numer_uchwaly</TH><TD>1/I/25</TD></TR>
+<TR><TH>oid</TH><TD>3</TD></TR>
+</TABLE>
+</BR></TABLE>
+<BR></BR>
+</BODY>

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Niezależny rachunek siatki kafli WMTS EPSG:2180 (E11-01a, ADR-045) — NIE używa kodu aplikacji.
 
-Wejście: fikstura capabilities `tests/fikstury/gis/orto-capabilities.xml` (PRZYKŁADOWA, nie pobrana
-z usługi). Liczy na `Decimal` i liczbach całkowitych (bez liczb zmiennoprzecinkowych):
+Wejście: fikstura capabilities `tests/fikstury/gis/orto-capabilities.xml` (PRAWDZIWE nagranie z usługi
+GUGiK z 2026-11-13, E11-08; bez danych kontaktowych). Liczy na `Decimal` i liczbach całkowitych (bez liczb zmiennoprzecinkowych):
   - macierz EPSG:2180 z capabilities (TopLeftCorner w kolejności północ, wschód) — test porównuje ją
     z `dane/gis/uslugi.json`,
   - dla przypadków obszarów: spis kafli (wiersz, kolumna) i położenia kafli w mm lokalnych.
-Reguły: rozmiar kafla w mm = ScaleDenominator × 0,28 mm × TileWidth; obszar półotwarty [min, max);
+Reguły: rozmiar kafla w mm = ScaleDenominator (pełna precyzja z capabilities) × 0,28 mm × TileWidth; obszar półotwarty [min, max);
 indeksy kolumn od zachodu, wierszy od północy; część poza macierzą obcinana, całkowicie poza → błąd;
 więcej niż 400 kafli → błąd; lokalne = EPSG:2180 − origin2180.
 Wyjście: tests/wzorcowe/gis.kafle.json. Uruchomienie: python3 -I tests/wzorcowe/kafle-licz.py
@@ -29,12 +29,16 @@ for m in zestaw.iterfind('w:TileMatrix', NS):
     polnoc, wschod = m.findtext('w:TopLeftCorner', namespaces=NS).split()
     macierz.append({
         'id': m.findtext('ows:Identifier', namespaces=NS),
-        'skalaMianownik': m.findtext('w:ScaleDenominator', namespaces=NS),
+        # w capabilities zapis wykładniczy (3.0238155714285716E7); w danych aplikacji — 8 miejsc po kropce
+        'skalaMianownik': format(D(m.findtext('w:ScaleDenominator', namespaces=NS)).quantize(D('0.00000001')), 'f'),
         'lewyGornyRogPolnocWschod': [polnoc, wschod],
         'kafelPx': [int(m.findtext('w:TileWidth', namespaces=NS)), int(m.findtext('w:TileHeight', namespaces=NS))],
         'szerokoscMacierzy': int(m.findtext('w:MatrixWidth', namespaces=NS)),
         'wysokoscMacierzy': int(m.findtext('w:MatrixHeight', namespaces=NS)),
     })
+
+
+PELNE = [m.findtext('w:ScaleDenominator', namespaces=NS) for m in zestaw.iterfind('w:TileMatrix', NS)]
 
 
 def mm(tekst):
@@ -43,7 +47,7 @@ def mm(tekst):
 
 def licz(poziom, obszar, origin):
     m = macierz[poziom]
-    span = D(m['skalaMianownik']) * D('0.28') * m['kafelPx'][0]  # mm, dokładnie
+    span = D(PELNE[poziom]) * D('0.28') * m['kafelPx'][0]  # mm, z pełnej precyzji ScaleDenominator
     lewy, gora = mm(m['lewyGornyRogPolnocWschod'][1]), mm(m['lewyGornyRogPolnocWschod'][0])
     min_e, min_n, max_e, max_n = obszar
     k0 = math.floor((D(min_e) - lewy) / span)
@@ -69,18 +73,46 @@ def liczba(d):
 
 
 ORIGIN = [637928125, 487123456]
-# Poziom 13: kafel 70 000 mm; kolumna c zaczyna się od 50 000 000 + c·70 000 (wschód),
-# wiersz r od 950 000 000 − r·70 000 (północ). Poziom 5: kafel 17 920 000 mm. Poziom 14: 35 000 mm.
+
+
+def granica_kolumny(poziom, c):
+    """wschód (mm, Decimal) lewej krawędzi kolumny c"""
+    m = macierz[poziom]
+    return mm(m['lewyGornyRogPolnocWschod'][1]) + c * D(PELNE[poziom]) * D('0.28') * m['kafelPx'][0]
+
+
+def rozmiar(poziom):
+    return D(PELNE[poziom]) * D('0.28') * macierz[poziom]['kafelPx'][0]
+
+
+def ulamkowa(x):
+    f = x - x.to_integral_value(rounding='ROUND_FLOOR')
+    assert D('0.01') < f < D('0.99'), 'krawędź kafla zbyt blisko pełnego mm — zmień kolumnę'
+    return x
+
+
+# Poziom 15: piksel 132,29 mm, kafel 512 px (≈ 67,7 m). Granice kafli NIE są pełnymi mm.
+P = 15
+KOL = 8398                                   # kolumna ze „styku” w pobliżu ORIGIN
+xb = ulamkowa(granica_kolumny(P, KOL))       # lewa krawędź kolumny KOL
+xb = int(xb.to_integral_value(rounding='ROUND_CEILING'))   # pierwszy pełny mm należący do kolumny KOL
+m15 = macierz[P]
+lewy15, gora15 = mm(m15['lewyGornyRogPolnocWschod'][1]), mm(m15['lewyGornyRogPolnocWschod'][0])
+sz15 = rozmiar(P)
+prawy = lewy15 + m15['szerokoscMacierzy'] * sz15      # prawa krawędź macierzy (mm)
+dolny = gora15 - m15['wysokoscMacierzy'] * sz15       # dolna krawędź macierzy (mm)
 PRZYPADKI = [
-    ('wnetrze-kafla', 13, [637920000, 487100000, 637950000, 487130000]),
-    ('dokladnie-jeden-kafel-na-granicach', 13, [610000000, 599930000, 610070000, 600000000]),
-    ('o-1-mm-za-granica-kafla', 13, [609999999, 599930000, 610070000, 600000000]),
-    ('naroznik-macierzy-z-obcieciem', 13, [919990000, 89000000, 921000000, 90100000]),
-    ('skraj-zakresu-polnocny-zachod', 13, [40000000, 949900000, 50100000, 960000000]),
-    ('poza-zakresem', 13, [1000000000, 100000000, 1010000000, 110000000]),
-    ('poziom-gruby', 5, [600000000, 400000000, 700000000, 500000000]),
-    ('za-duzo-kafli', 14, [600000000, 400000000, 630000000, 430000000]),
+    ('wnetrze-kafla', P, [637920000, 487100000, 637950000, 487130000]),
+    ('pierwszy-pelny-mm-kolumny', P, [xb, 487100000, xb + 10000, 487110000]),
+    ('o-1-mm-przed-krawedzia-kafla', P, [xb - 1, 487100000, xb + 10000, 487110000]),
+    ('naroznik-macierzy-z-obcieciem', P, [int(prawy) - 5000, int(dolny) - 5000, int(prawy) + 5000, int(dolny) + 5000]),
+    ('skraj-zakresu-polnocny-zachod', P, [lewy15 - 10000, gora15 - 10000, lewy15 + 10000, gora15 + 10000]),
+    ('poza-zakresem', P, [2000000000, 100000000, 2010000000, 110000000]),
+    ('poziom-gruby', 8, [600000000, 400000000, 700000000, 500000000]),
+    ('poziom-zerowy-jeden-kafel', 0, [600000000, 400000000, 700000000, 500000000]),
+    ('za-duzo-kafli', 16, [600000000, 400000000, 630000000, 430000000]),
 ]
+
 przypadki = []
 for nazwa, poziom, obszar in PRZYPADKI:
     p = {'nazwa': nazwa, 'poziom': poziom, 'origin2180': ORIGIN,

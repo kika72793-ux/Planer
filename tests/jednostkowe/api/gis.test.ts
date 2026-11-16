@@ -12,7 +12,15 @@ import {
 } from '../../../api/_gis/klient';
 import { utworzObsluge } from '../../../api/_gis/obsluga';
 import { utworzLimiter } from '../../../api/_gis/pamiec';
-import { kafelWPolsce, POZIOMY_ORTO, waliduj } from '../../../api/_gis/walidacja';
+import {
+  KAFEL_PX,
+  kafelWPolsce,
+  POZIOMY_ORTO,
+  ROG_POLNOC_MM,
+  ROG_WSCHOD_MM,
+  waliduj,
+} from '../../../api/_gis/walidacja';
+import { parsujOdpowiedz } from '../../../api/_uldk/klient';
 import uslugi from '../../../dane/gis/uslugi.json';
 import { mmZTekstu as mmApp } from '../../../src/gis/uklad';
 
@@ -27,13 +35,39 @@ const odp = (cialo: BodyInit | null, typ: string, status = 200, h: Record<string
   new Response(cialo, { status, headers: { 'content-type': typ, ...h } });
 const stale = (cialo: BodyInit, typ: string, status = 200) =>
   vi.fn(async () => odp(cialo, typ, status));
-const ORTO = 'usluga=orto&poziom=8&wiersz=200&kolumna=200';
+const ORTO = 'usluga=orto&poziom=14&wiersz=2687&kolumna=3963';
 const NMT = 'usluga=nmt&e0=500000&n0=400000&krok=2&kolumny=4&wiersze=3';
 const q = (s: string) => new URLSearchParams(s);
 
 describe('zgodność z danymi i src/gis', () => {
-  it('macierz kafli w api/_gis = dane/gis/uslugi.json', () => {
-    const z = uslugi.orto.poziomy;
+  const prawdziwe = JSON.parse(tekstFix('prawdziwe/uslugi-prawdziwe.json')) as typeof uslugi;
+  it('macierz kafli w api/_gis = prawdziwe capabilities (nagranie E11-08)', () => {
+    const xml = tekstFix('prawdziwe/orto-capabilities.xml');
+    const zestaw =
+      /<ows:Identifier>EPSG:2180<\/ows:Identifier>[\s\S]*?(?=<ows:Identifier>EPSG:4326<\/ows:Identifier>)/.exec(
+        xml.slice(xml.indexOf('<TileMatrixSet>\n<ows:Identifier>EPSG:2180')),
+      )?.[0];
+    const macierze = [...(zestaw ?? '').matchAll(/<TileMatrix>([\s\S]*?)<\/TileMatrix>/g)].map(
+      (m) => m[1] ?? '',
+    );
+    const pole = (t: string, n: string) => new RegExp(`<${n}>([^<]*)</${n}>`).exec(t)?.[1] ?? '';
+    expect(macierze).toHaveLength(POZIOMY_ORTO.length);
+    macierze.forEach((m, i) => {
+      const p = POZIOMY_ORTO[i];
+      expect(pole(m, 'ows:Identifier')).toBe(`EPSG:2180:${i}`);
+      expect(Math.abs(Number(pole(m, 'ScaleDenominator')) / Number(p?.skala) - 1)).toBeLessThan(
+        1e-10,
+      );
+      expect(pole(m, 'TopLeftCorner')).toBe(`${ROG_POLNOC_MM / 1000}.0 ${ROG_WSCHOD_MM / 1000}.0`);
+      expect(Number(pole(m, 'TileWidth'))).toBe(KAFEL_PX);
+      expect(Number(pole(m, 'TileHeight'))).toBe(KAFEL_PX);
+      expect(Number(pole(m, 'MatrixWidth'))).toBe(p?.szer);
+      expect(Number(pole(m, 'MatrixHeight'))).toBe(p?.wys);
+    });
+  });
+  it('macierz api/_gis = dane/gis/uslugi.json (gdy zweryfikowane) albo kandydat z nagrania', () => {
+    const dane = uslugi.zweryfikowane ? uslugi : prawdziwe;
+    const z = dane.orto.poziomy;
     expect(POZIOMY_ORTO.length).toBe(z.length);
     z.forEach((p, i) => {
       expect(POZIOMY_ORTO[i]).toEqual({
@@ -41,8 +75,8 @@ describe('zgodność z danymi i src/gis', () => {
         szer: p.szerokoscMacierzy,
         wys: p.wysokoscMacierzy,
       });
-      expect(p.lewyGornyRogPolnocWschod).toEqual(['950000.0', '50000.0']);
-      expect(p.kafelPx).toEqual([256, 256]);
+      expect(p.lewyGornyRogPolnocWschod).toEqual(['850000.0', '100000.0']);
+      expect(p.kafelPx).toEqual([KAFEL_PX, KAFEL_PX]);
     });
   });
   it.each([
@@ -78,7 +112,7 @@ describe('walidacja', () => {
   it('przyjmuje poprawne zapytania', () => {
     expect(waliduj(q(ORTO))).toEqual({
       ok: true,
-      wartosc: { usluga: 'orto', poziom: 8, wiersz: 200, kolumna: 200 },
+      wartosc: { usluga: 'orto', poziom: 14, wiersz: 2687, kolumna: 3963 },
     });
     expect(waliduj(q(NMT))).toEqual({
       ok: true,
@@ -92,20 +126,20 @@ describe('walidacja', () => {
     'usluga=__proto__',
     'usluga=toString',
     'usluga=orto',
-    'usluga=orto&poziom=15&wiersz=0&kolumna=0',
+    'usluga=orto&poziom=17&wiersz=0&kolumna=0',
     'usluga=orto&poziom=-1&wiersz=0&kolumna=0',
-    'usluga=orto&poziom=8&wiersz=384&kolumna=200',
-    'usluga=orto&poziom=8&wiersz=200&kolumna=389',
-    'usluga=orto&poziom=8&wiersz=NaN&kolumna=200',
-    'usluga=orto&poziom=8&wiersz=1e3&kolumna=200',
-    'usluga=orto&poziom=8&wiersz=-5&kolumna=200',
-    'usluga=orto&poziom=8&wiersz=2.5&kolumna=200',
-    'usluga=orto&poziom=08&wiersz=200&kolumna=200',
-    'usluga=orto&poziom=8&wiersz=200&kolumna=200%0d%0aSet-Cookie:x',
-    'usluga=orto&poziom=8&wiersz=200&kolumna=200%26host=evil',
+    'usluga=orto&poziom=14&wiersz=5328&kolumna=3963',
+    'usluga=orto&poziom=14&wiersz=2687&kolumna=5662',
+    'usluga=orto&poziom=14&wiersz=NaN&kolumna=3963',
+    'usluga=orto&poziom=14&wiersz=1e3&kolumna=3963',
+    'usluga=orto&poziom=14&wiersz=-5&kolumna=3963',
+    'usluga=orto&poziom=14&wiersz=2.5&kolumna=3963',
+    'usluga=orto&poziom=014&wiersz=2687&kolumna=3963',
+    'usluga=orto&poziom=14&wiersz=2687&kolumna=3963%0d%0aSet-Cookie:x',
+    'usluga=orto&poziom=14&wiersz=2687&kolumna=3963%26host=evil',
     `${ORTO}&host=evil.example`,
     `${ORTO}&poziom=9`,
-    'usluga=orto&poziom=8&wiersz=0&kolumna=0', // kafel poza obwiednią Polski
+    'usluga=orto&poziom=14&wiersz=0&kolumna=0', // kafel poza obwiednią Polski
     'usluga=nmt&e0=500000&n0=400000&krok=3&kolumny=4&wiersze=3',
     'usluga=nmt&e0=500001&n0=400000&krok=2&kolumny=4&wiersze=3',
     'usluga=nmt&e0=500000&n0=400000&krok=1&kolumny=51&wiersze=50',
@@ -123,15 +157,15 @@ describe('walidacja', () => {
   });
   it('kafelWPolsce: poza macierzą i nieistniejący poziom → false', () => {
     expect(kafelWPolsce(99, 0, 0)).toBe(false);
-    expect(kafelWPolsce(8, 200, 200)).toBe(true);
-    expect(kafelWPolsce(8, 0, 0)).toBe(false);
+    expect(kafelWPolsce(14, 2687, 3963)).toBe(true);
+    expect(kafelWPolsce(14, 0, 0)).toBe(false);
   });
 });
 
 describe('adresy usług (znak w znak)', () => {
   it('kafel WMTS', () => {
-    expect(adresKafla(8, 200, 201)).toBe(
-      'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTO&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=EPSG:2180&TILEMATRIX=EPSG:2180:8&TILEROW=200&TILECOL=201',
+    expect(adresKafla(14, 2687, 3964)).toBe(
+      'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTOFOTOMAPA&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=EPSG:2180&TILEMATRIX=EPSG:2180:14&TILEROW=2687&TILECOL=3964',
     );
   });
   it('NMT: pierwsza w parze północ, potem wschód', () => {
@@ -171,7 +205,7 @@ describe('obsługa: orto', () => {
     expect(r.headers.get('set-cookie')).toBeNull();
     expect(Buffer.from(await r.arrayBuffer()).equals(A)).toBe(true);
     const [url, init] = pobierz.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe(adresKafla(8, 200, 200));
+    expect(url).toBe(adresKafla(14, 2687, 3963));
     expect(init.redirect).toBe('manual');
     expect(JSON.stringify(init.headers)).not.toMatch(/cookie|authorization/i);
   });
@@ -207,7 +241,7 @@ describe('obsługa: orto', () => {
     expect((await wolna(zadanie(ORTO))).status).toBe(503);
   });
   it('kafel bez treści (body null) → 503 (zła sygnatura)', async () => {
-    const w = await pobierzKafel(8, 200, 200, async () => odp(null, 'image/jpeg'));
+    const w = await pobierzKafel(14, 2687, 3963, async () => odp(null, 'image/jpeg'));
     expect(!w.ok && w.blad.kod).toBe('usluga-niedostepna');
   });
 });
@@ -357,9 +391,9 @@ describe('SSRF i nagłówki', () => {
     for (const s of [
       'usluga=http://evil.example/',
       'usluga=orto&poziom=../../etc&wiersz=1&kolumna=1',
-      'usluga=orto&host=evil.example&poziom=8&wiersz=200&kolumna=200',
+      'usluga=orto&host=evil.example&poziom=14&wiersz=2687&kolumna=3963',
       'usluga=orto&url=http://evil.example',
-      'usluga=orto&poziom=8&wiersz=200&kolumna=200@evil.example',
+      'usluga=orto&poziom=14&wiersz=2687&kolumna=3963@evil.example',
       'usluga=nmt&e0=1.1.1.1&n0=2&krok=1&kolumny=1&wiersze=1',
     ]) {
       const { pobierz } = nieudany(s);
@@ -481,5 +515,58 @@ describe('wspólny termin siatki NMT', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('nagrania z usług (E11-08)', () => {
+  const pr = (n: string) => tekstFix(`prawdziwe/${n}`);
+  it('kafel 14/2687/3963: JPEG o 512 px przechodzi proxy bez zmian', async () => {
+    const jpeg = fix('prawdziwe/kafel-14-2687-3963.jpg');
+    const r = await utworzObsluge({ pobierz: stale(jpeg, 'image/jpeg') })(zadanie(ORTO));
+    expect(r.status).toBe(200);
+    expect(Buffer.from(await r.arrayBuffer()).equals(jpeg)).toBe(true);
+  });
+  it('lista punktów: „x y h” po przecinku, x = północ (trzy punkty)', () => {
+    const w = parsujPartie(pr('nmt-lista-3pkt.txt'), [
+      { e: 637000, n: 486000 },
+      { e: 637000, n: 486001 },
+      { e: 637001, n: 486000 },
+    ]);
+    expect(w.ok && w.wartosc).toEqual([114700, 114800, 114700]);
+  });
+  it('GetHByXY (kontrola) = wynik listy w tym punkcie', () => {
+    expect(mmApi(pr('nmt-xy.txt'))).toBe(114700);
+  });
+  it('brak danych: usługa daje „0.0” (morze, zagranica) → null; 28.4 poza tym zostaje', () => {
+    const w = parsujPartie(pr('nmt-lista-brak-danych.txt'), [
+      { e: 300000, n: 300000 },
+      { e: 300000, n: 700000 },
+      { e: 500000, n: 800000 },
+      { e: 400000, n: 780000 },
+    ]);
+    expect(w.ok && w.wartosc).toEqual([28400, null, null, null]);
+  });
+  it('powtórzony punkt: usługa dopisuje czwarte pole — odrzucone (siatka nie ma duplikatów)', () => {
+    const w = parsujPartie(pr('nmt-lista-duplikat.txt'), [
+      { e: 637000, n: 486000 },
+      { e: 637000, n: 486000 },
+    ]);
+    expect(w.ok).toBe(false);
+  });
+  it('ULDK: struktura prawdziwej odpowiedzi parsowana przez api/_uldk (oś: wschód, północ)', () => {
+    const w = parsujOdpowiedz(pr('uldk-xy-struktura.txt'));
+    expect(w.ok && w.wartosc).toMatchObject({
+      teryt: '146510_8.0503.1/1',
+      obreb: '5-05-03',
+      wojewodztwo: 'mazowieckie',
+    });
+    expect(w.ok && w.wartosc.geometriaWkt.startsWith('POLYGON((637010.5 486000.25')).toBe(true);
+  });
+  it('najdłuższa partia (500 punktów, 6 cyfr) mieści się w limicie adresu serwera (< 8 000 znaków)', () => {
+    const punkty = Array.from({ length: 500 }, (_, i) => ({
+      e: 879_000 + (i % 25),
+      n: 909_000 + i,
+    }));
+    expect(adresPartiiNmt(punkty).length).toBeLessThan(8000);
   });
 });

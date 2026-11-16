@@ -9,12 +9,17 @@ export const ADRES_NMT = 'https://services.gugik.gov.pl/nmt/';
 export const HOSTY_DOZWOLONE: readonly string[] = [
   'mapy.geoportal.gov.pl',
   'services.gugik.gov.pl',
-  'integracja.gugik.gov.pl',
 ];
+/**
+ * Usługa integrująca KIMPZP (E11-08: `integracja.gugik.gov.pl/cgi-bin/…` odsyła 302 na tę ścieżkę).
+ * Dla większości gmin GetMap kończy się przekierowaniem 302 na serwer gminy (host spoza białej listy).
+ */
 export const ADRES_MPZP =
-  'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego';
-/** Warstwa planów (robocza — nazwę potwierdzi capabilities w E11-08; test pilnuje fikstury). */
+  'https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego';
+/** Warstwa rysowana na mapie (capabilities: `queryable="0"`, więc nie nadaje się do GetFeatureInfo). */
 export const WARSTWA_MPZP = 'wektor-pow';
+/** Warstwa pytana o punkt (capabilities: `queryable="1"`; E11-08: zwraca dane planu gminy). */
+export const WARSTWA_MPZP_INFO = 'wektor-str';
 
 export const CZAS_MAKS_MS = 8000;
 export const MAKS_KAFEL_B = 512 * 1024;
@@ -51,7 +56,7 @@ const niedostepna = (): BladGis => ({
 /** Adres kafla WMTS (KVP GetTile); tylko liczby z walidacji i stałe teksty. */
 export function adresKafla(poziom: number, wiersz: number, kolumna: number): string {
   return (
-    `${ADRES_ORTO}?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTO&STYLE=default` +
+    `${ADRES_ORTO}?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTOFOTOMAPA&STYLE=default` +
     `&FORMAT=image/jpeg&TILEMATRIXSET=EPSG:2180&TILEMATRIX=EPSG:2180:${poziom}` +
     `&TILEROW=${wiersz}&TILECOL=${kolumna}`
   );
@@ -120,7 +125,8 @@ export function parsujPartie(
       return porazka(niedostepna());
     }
     const surowa = (c[2] ?? '').toLowerCase();
-    if (BRAK_DANYCH.has(surowa)) {
+    // E11-08: usługa daje „0” / „0.0” poza zasięgiem NMT (morze, zagranica) — dosłowne zero = brak danych.
+    if (BRAK_DANYCH.has(surowa) || /^[+-]?0+(?:\.0+)?$/.test(surowa)) {
       h.push(null);
       continue;
     }
@@ -166,6 +172,7 @@ async function pobierzTresc(
   maks: number,
   czasMs: number,
   termin?: AbortSignal,
+  blad3xx: BladGis = niedostepna(),
 ): Promise<Wynik<Uint8Array, BladGis>> {
   let u: URL;
   try {
@@ -185,6 +192,7 @@ async function pobierzTresc(
       redirect: 'manual',
       headers: { Accept: '*/*' },
     });
+    if (odp.status >= 300 && odp.status < 400) return porazka(blad3xx);
     if (odp.status < 200 || odp.status > 299) return porazka(niedostepna());
     const typ = (odp.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
     if (!akceptuj(typ)) return porazka(niedostepna());
@@ -303,13 +311,13 @@ export function wymiaryMapy(z: MapaMpzp): { szer: number; wys: number } {
     : { szer: Math.max(1, Math.round((z.px * dE) / dN)), wys: z.px };
 }
 
-const WMS = `SERVICE=WMS&VERSION=1.3.0&LAYERS=${WARSTWA_MPZP}&CRS=EPSG:2180`;
+const WMS = (warstwy: string) => `SERVICE=WMS&VERSION=1.3.0&LAYERS=${warstwy}&CRS=EPSG:2180`;
 
 /** `BBOX` w WMS 1.3.0 dla EPSG:2180: **północ, wschód**, północ, wschód (min, potem max). */
 export function adresMapyMpzp(z: MapaMpzp): string {
   const { szer, wys } = wymiaryMapy(z);
   return (
-    `${ADRES_MPZP}?${WMS}&REQUEST=GetMap&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE` +
+    `${ADRES_MPZP}?${WMS(WARSTWA_MPZP)}&REQUEST=GetMap&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE` +
     `&BBOX=${mmNaM(z.n0Mm)},${mmNaM(z.e0Mm)},${mmNaM(z.n1Mm)},${mmNaM(z.e1Mm)}` +
     `&WIDTH=${szer}&HEIGHT=${wys}`
   );
@@ -321,7 +329,7 @@ export const POL_OKNA_INFO_MM = 5000;
 export function adresInfoMpzp(z: InfoMpzp): string {
   const r = POL_OKNA_INFO_MM;
   return (
-    `${ADRES_MPZP}?${WMS}&REQUEST=GetFeatureInfo&QUERY_LAYERS=${WARSTWA_MPZP}&STYLES=` +
+    `${ADRES_MPZP}?${WMS(WARSTWA_MPZP_INFO)}&REQUEST=GetFeatureInfo&QUERY_LAYERS=${WARSTWA_MPZP_INFO}&STYLES=` +
     `&INFO_FORMAT=text/html&FEATURE_COUNT=10` +
     `&BBOX=${mmNaM(z.nMm - r)},${mmNaM(z.eMm - r)},${mmNaM(z.nMm + r)},${mmNaM(z.eMm + r)}` +
     `&WIDTH=101&HEIGHT=101&I=50&J=50`
@@ -329,6 +337,13 @@ export function adresInfoMpzp(z: InfoMpzp): string {
 }
 
 const PNG = (b: Uint8Array) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+
+/** E11-08: usługa odsyła 302 na serwer gminy (inny host) — nie podążamy za przekierowaniem. */
+export const BLAD_GMINA_WLASNY_SERWER: BladGis = {
+  kod: 'usluga-niedostepna',
+  komunikat:
+    'Plan dla tej gminy jest udostępniany tylko przez serwer gminy — sprawdź go w urzędzie gminy.',
+};
 
 export async function pobierzMapeMpzp(
   z: MapaMpzp,
@@ -341,6 +356,8 @@ export async function pobierzMapeMpzp(
     (t) => t === 'image/png',
     MAKS_MAPA_B,
     czasMs,
+    undefined,
+    BLAD_GMINA_WLASNY_SERWER,
   );
   if (!w.ok) return w;
   return PNG(w.wartosc) ? w : porazka(niedostepna());
@@ -363,8 +380,14 @@ export async function pobierzInfoMpzp(
     },
     MAKS_ODPOWIEDZ_INFO_B,
     czasMs,
+    undefined,
+    BLAD_GMINA_WLASNY_SERWER,
   );
   if (!w.ok) return w;
   const tekst = new TextDecoder('utf-8').decode(w.wartosc);
-  return sukces(parsujInfo(tekst, typ === 'application/xml' ? 'text/xml' : typ));
+  // E11-08: usługa często oznacza XML gminy jako `text/html` — rozpoznajemy po początku treści.
+  const xml =
+    typ === 'application/xml' ||
+    /^\s*(?:<hr\s*\/?>\s*)?<(?:\?xml|[\w.-]*GetFeatureInfo)/i.test(tekst);
+  return sukces(parsujInfo(tekst, xml ? 'text/xml' : typ));
 }

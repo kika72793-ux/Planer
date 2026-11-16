@@ -258,15 +258,15 @@ describe('E11-09: obszar → kafle → mozaika (zdjęcie)', () => {
       const e = O.zdjecie[cel];
       const p = w.wartosc;
       expect(p.poziom).toBe(e.poziom);
-      expect(p.mmNaPx).toBe(e.mmNaPx);
+      // skale w danych aplikacji zaokrąglone do 8 miejsc, wzorzec — pełna precyzja capabilities
+      expect(p.mmNaPx).toBeCloseTo(e.mmNaPx, 6);
       expect(p.kafle.map((k) => [k.kafel.wiersz, k.kafel.kolumna])).toEqual(e.kafle);
       expect([p.szerokoscPx, p.wysokoscPx]).toEqual([e.szerokoscPx, e.wysokoscPx]);
-      expect(p.prostokat).toEqual({
-        xMm: e.prostokat.x,
-        yMm: e.prostokat.y,
-        szerokoscMm: e.prostokat.szerokosc,
-        wysokoscMm: e.prostokat.wysokosc,
-      });
+      // krawędzie kafli nie leżą na pełnych mm — zgodność ≤ 0,05 mm (≪ piksela)
+      expect(Math.abs(p.prostokat.xMm - e.prostokat.x)).toBeLessThan(0.05);
+      expect(Math.abs(p.prostokat.yMm - e.prostokat.y)).toBeLessThan(0.05);
+      expect(Math.abs(p.prostokat.szerokoscMm - e.prostokat.szerokosc)).toBeLessThan(0.05);
+      expect(Math.abs(p.prostokat.wysokoscMm - e.prostokat.wysokosc)).toBeLessThan(0.05);
       expect(p.liczbaLuk).toBe(0);
       expect(p.ostrzezenia).toEqual([]);
     });

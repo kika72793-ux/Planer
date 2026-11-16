@@ -16,25 +16,63 @@ function bledy(dane: unknown): string {
 }
 
 describe('dane/gis/uslugi.json', () => {
-  it('przechodzi schemat; niezweryfikowane do E11-08', () => {
+  it('przechodzi schemat; zweryfikowane z proweniencją (E11-08: prawdziwe capabilities)', () => {
     const w = wczytajUslugi(surowaUsluga());
     expect(w.ok).toBe(true);
     if (w.ok) {
-      expect(w.wartosc.zweryfikowane).toBe(false);
-      expect(w.wartosc.poziomy).toHaveLength(15);
-      expect(w.wartosc.warstwa).toBe('ORTO');
+      expect(w.wartosc.zweryfikowane).toBe(true);
+      expect(w.wartosc.zrodlo?.dostep).toBe('2026-11-13');
+      expect(w.wartosc.zrodlo?.url.startsWith('https://mapy.geoportal.gov.pl/')).toBe(true);
+      expect(w.wartosc.poziomy).toHaveLength(17);
+      expect(w.wartosc.warstwa).toBe('ORTOFOTOMAPA');
       expect(w.wartosc.format).toBe('image/jpeg');
+      expect(w.wartosc.poziomy.every((p) => p.kafelPx[0] === 512 && p.kafelPx[1] === 512)).toBe(
+        true,
+      );
     }
+  });
+
+  it('zweryfikowane wymaga proweniencji (data dostępu i adres https)', () => {
+    expect(
+      bledy(
+        zmien((u) => {
+          delete (u as { zrodlo?: unknown }).zrodlo;
+        }),
+      ),
+    ).toContain('proweniencj');
+    expect(
+      bledy(
+        zmien((u) => {
+          (u as { zrodlo?: unknown }).zrodlo = {
+            dostep: '2026-11-13',
+            url: 'http://mapy.geoportal.gov.pl/',
+          };
+        }),
+      ),
+    ).toBeTruthy();
+    expect(
+      bledy(
+        zmien((u) => {
+          (u as { zrodlo?: unknown }).zrodlo = {
+            dostep: '13.11.2026',
+            url: 'https://mapy.geoportal.gov.pl/',
+          };
+        }),
+      ),
+    ).toBeTruthy();
+    expect(wczytajUslugi({ ...surowaUsluga(), zweryfikowane: false, zrodlo: undefined }).ok).toBe(
+      true,
+    );
   });
 
   it('rozmiar piksela = ScaleDenominator × 0,28 mm (dokładnie, także z ułamkiem)', () => {
     const w = wczytajUslugi(surowaUsluga());
     if (!w.ok) throw new Error('dane');
-    expect(w.wartosc.poziomy[13]?.mmNaPx).toBe(273.4375); // 976,5625 × 0,28
-    expect(w.wartosc.poziomy[10]?.mmNaPx).toBeCloseTo(2187.5, 9);
-    const k = w.wartosc.poziomy[13];
-    expect(k?.szerokoscKaflaMm.licznik).toBe(9765625n * 28n * 256n);
-    expect(k?.szerokoscKaflaMm.mianownik).toBe(100n * 10_000n);
+    expect(w.wartosc.poziomy[14]?.mmNaPx).toBeCloseTo(264.5838625, 6); // 944,94236607 × 0,28
+    expect(w.wartosc.poziomy[10]?.mmNaPx).toBeCloseTo(6614.59656, 4); // 23623,55915179 × 0,28
+    const k = w.wartosc.poziomy[14];
+    expect(k?.szerokoscKaflaMm.licznik).toBe(94_494_236_607n * 28n * 512n);
+    expect(k?.szerokoscKaflaMm.mianownik).toBe(100n * 100_000_000n);
   });
 
   it('odrzuca zamienioną kolejność osi (pułapka TopLeftCorner)', () => {
@@ -43,7 +81,7 @@ describe('dane/gis/uslugi.json', () => {
         zmien((u) => {
           u.orto.poziomy[3] = {
             ...u.orto.poziomy[3],
-            lewyGornyRogPolnocWschod: ['50000.0', '950000.0'],
+            lewyGornyRogPolnocWschod: ['100000.0', '850000.0'],
           };
         }),
       ),
@@ -132,8 +170,8 @@ describe('dane/gis/uslugi.json', () => {
   it('poziomZDanych: rozmiary dokładne; niepoprawny róg to błąd (obrona poza schematem)', () => {
     const p = surowaUsluga().orto.poziomy[13] as Parameters<typeof poziomZDanych>[0];
     const dobry = poziomZDanych(p);
-    expect(dobry.ok && dobry.wartosc.lewyWschodMm).toBe(50_000_000);
-    expect(dobry.ok && dobry.wartosc.gornyPolnocMm).toBe(950_000_000);
+    expect(dobry.ok && dobry.wartosc.lewyWschodMm).toBe(100_000_000);
+    expect(dobry.ok && dobry.wartosc.gornyPolnocMm).toBe(850_000_000);
     const zly = poziomZDanych({ ...p, lewyGornyRogPolnocWschod: ['x', '1'] });
     expect(zly.ok).toBe(false);
   });

@@ -25,27 +25,37 @@ const LIMITY: ReadonlyMap<Pole, number> = new Map([
   ['gmina', 100],
 ]);
 
-const KLUCZE: ReadonlyMap<string, Pole> = new Map([
-  ['symbol', 'symbol'],
-  ['symbol_terenu', 'symbol'],
-  ['oznaczenie', 'symbol'],
-  ['oznaczenie_terenu', 'symbol'],
-  ['przeznaczenie', 'przeznaczenie'],
-  ['przeznaczenie_terenu', 'przeznaczenie'],
-  ['uchwala', 'numer'],
-  ['numer_uchwaly', 'numer'],
-  ['uchwala_numer', 'numer'],
-  ['numer_aktu', 'numer'],
-  ['data_uchwaly', 'data'],
-  ['data_uchwalenia', 'data'],
-  ['data_aktu', 'data'],
-  ['data', 'data'],
-  ['url', 'url'],
-  ['link', 'url'],
-  ['odnosnik', 'url'],
-  ['link_do_dokumentu', 'url'],
-  ['gmina', 'gmina'],
-  ['nazwa_gminy', 'gmina'],
+/** Pole planu i priorytet (wyższy nadpisuje niższy w jednym planie). */
+const KLUCZE: ReadonlyMap<string, readonly [Pole, number]> = new Map<
+  string,
+  readonly [Pole, number]
+>([
+  ['symbol', ['symbol', 0]],
+  ['symbol_terenu', ['symbol', 0]],
+  ['oznaczenie', ['symbol', 0]],
+  ['oznaczenie_terenu', ['symbol', 0]],
+  ['fun_symb', ['symbol', 0]],
+  ['przeznaczenie', ['przeznaczenie', 1]],
+  ['przeznaczenie_terenu', ['przeznaczenie', 1]],
+  ['fun_nazwa', ['przeznaczenie', 0]],
+  ['opis_oznac', ['przeznaczenie', 0]],
+  ['opis', ['przeznaczenie', 0]],
+  ['uchwala', ['numer', 0]],
+  ['uchwalenie', ['numer', 1]],
+  ['numer_uchwaly', ['numer', 1]],
+  ['uchwala_numer', ['numer', 1]],
+  ['numer_aktu', ['numer', 1]],
+  ['data_uchwaly', ['data', 1]],
+  ['data_uchwalenia', ['data', 1]],
+  ['data_aktu', ['data', 1]],
+  ['data', ['data', 0]],
+  ['url', ['url', 1]],
+  ['www', ['url', 1]],
+  ['link', ['url', 1]],
+  ['odnosnik', ['url', 1]],
+  ['link_do_dokumentu', ['url', 1]],
+  ['gmina', ['gmina', 0]],
+  ['nazwa_gminy', ['gmina', 0]],
 ]);
 
 const ENCJE: ReadonlyMap<string, string> = new Map([
@@ -154,7 +164,11 @@ interface Para {
   /** Odnośnik z komórki HTML (`<a href>`), gdy był. */
   href?: string;
 }
-type Grupa = Para[];
+/** Grupa par = jeden plan (lub jego część); `warstwa` — nazwa warstwy w odpowiedzi MapServer. */
+interface Grupa {
+  pary: Para[];
+  warstwa?: string;
+}
 
 const HREF = /<a\b[^<>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
 
@@ -164,41 +178,80 @@ function grupyHtml(html: string): Grupa[] {
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
     .replace(/<(?:script|style)\b[\s\S]*$/i, ' ');
   const grupy: Grupa[] = [];
-  for (const tabela of bez.split(/<table\b/i).slice(1)) {
-    const g: Grupa = [];
-    for (const w of tabela.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/gi)) {
-      const komorki = [...(w[1] ?? '').matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]\s*>/gi)];
-      const k0 = komorki[0]?.[1];
-      const k1 = komorki[1]?.[1];
-      if (k0 === undefined || k1 === undefined) continue;
-      const a = HREF.exec(k1);
-      const para: Para = { klucz: k0, wartosc: k1 };
-      const href = a?.[1] ?? a?.[2];
-      if (href !== undefined) para.href = href;
-      g.push(para);
+  let biezaca: Grupa | undefined;
+  let warstwa: string | undefined;
+  let naglowki: string[] | undefined;
+  const nowa = (): Grupa => {
+    const g: Grupa = warstwa === undefined ? { pary: [] } : { pary: [], warstwa };
+    grupy.push(g);
+    return g;
+  };
+  for (const m of bez.matchAll(/(<table\b)|<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/gi)) {
+    if (m[1] !== undefined) {
+      biezaca = nowa();
+      naglowki = undefined;
+      continue;
     }
-    if (g.length > 0) grupy.push(g);
+    const komorki = [...(m[2] ?? '').matchAll(/<(t[hd])\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)];
+    const tresci = komorki.map((k) => k[2] ?? '');
+    if (komorki.length >= 3 && komorki.every((k) => (k[1] ?? '').toLowerCase() === 'th')) {
+      // Tabela kolumnowa (np. ArcGIS): wiersz nagłówków, potem wiersze danych.
+      naglowki = tresci;
+      continue;
+    }
+    if (komorki.length >= 3 && naglowki?.length === komorki.length) {
+      // Każdy wiersz danych to osobny plan.
+      const g = nowa();
+      tresci.forEach((t, i) => g.pary.push(paraZKomorki(naglowki?.[i] ?? '', t)));
+      continue;
+    }
+    const k0 = tresci[0];
+    const k1 = tresci[1];
+    if (komorki.length !== 2 || k0 === undefined || k1 === undefined) continue;
+    if (normalizujKlucz(k0) === 'layer') {
+      warstwa = normalizujKlucz(k1);
+      continue;
+    }
+    biezaca ??= nowa();
+    biezaca.pary.push(paraZKomorki(k0, k1));
   }
-  if (grupy.length > 0) return grupy;
+  const znane = grupy.filter((g) => g.warstwa !== undefined);
+  if (znane.length > 0) {
+    // Odpowiedź z listą warstw (MapServer): tylko warstwy planu (`mpzp`, `mpzp_meta`), jako jeden plan.
+    const pary = znane.filter((g) => /^mpzp/.test(g.warstwa ?? '')).flatMap((g) => g.pary);
+    return pary.length > 0 ? [{ pary }] : [];
+  }
+  const dane = grupy.filter((g) => g.pary.length > 0);
+  if (dane.length > 0) return dane;
   // Bez tabel: HTML jako tekst „klucz: wartość”.
   return grupyTekst(bez.replace(/<(?:br|\/p|\/div|\/li|\/tr)\b[^>]*>/gi, '\n'));
 }
 
+function paraZKomorki(klucz: string, wartosc: string): Para {
+  const para: Para = { klucz, wartosc };
+  const a = HREF.exec(wartosc);
+  const href = a?.[1] ?? a?.[2];
+  if (href !== undefined) para.href = href;
+  return para;
+}
+
 function grupyTekst(tekst: string): Grupa[] {
   const grupy: Grupa[] = [];
-  let g: Grupa = [];
+  let g: Grupa = { pary: [] };
   for (const linia of tekst.split(/\r?\n/)) {
     if (linia.trim() === '') {
-      if (g.length > 0) grupy.push(g);
-      g = [];
+      if (g.pary.length > 0) grupy.push(g);
+      g = { pary: [] };
       continue;
     }
     const m = /^([^:=]{1,80})[:=]\s*(.*)$/.exec(linia.replace(ZNACZNIKI, ' ').trim());
-    if (m !== null) g.push({ klucz: m[1] ?? '', wartosc: m[2] ?? '' });
+    if (m !== null) g.pary.push({ klucz: m[1] ?? '', wartosc: m[2] ?? '' });
   }
-  if (g.length > 0) grupy.push(g);
+  if (g.pary.length > 0) grupy.push(g);
   return grupy;
 }
+
+const LISC_XML = /<(?:[\w.-]+:)?([\w.-]+)\b[^<>]*>([^<>]*)<\/(?:[\w.-]+:)?\1\s*>/g;
 
 function grupyXml(xml: string): Grupa[] {
   const bez = xml
@@ -206,58 +259,82 @@ function grupyXml(xml: string): Grupa[] {
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_m, c: string) =>
       c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
     );
-  const g: Grupa = [];
-  for (const m of bez.matchAll(/<(?:[\w.-]+:)?([\w.-]+)\b[^<>]*>([^<>]*)<\/(?:[\w.-]+:)?\1\s*>/g)) {
-    g.push({ klucz: m[1] ?? '', wartosc: m[2] ?? '' });
+  // Odpowiedzi z wierszami (`<ROW>`): każdy wiersz to osobny plan.
+  const wiersze = bez.split(/<row\b[^>]*>/i);
+  const zrodla = wiersze.length > 1 ? wiersze.slice(1) : [bez];
+  const grupy: Grupa[] = [];
+  for (const z of zrodla) {
+    const pary: Para[] = [];
+    for (const m of z.matchAll(LISC_XML)) pary.push({ klucz: m[1] ?? '', wartosc: m[2] ?? '' });
+    if (pary.length > 0) grupy.push({ pary });
   }
-  return g.length > 0 ? [g] : [];
+  return grupy;
 }
 
-/** Para → plany; powtórzone pole w grupie zaczyna nowy plan. */
+const PUSTE = /^(?:null|nil|brak|nie dotyczy|-+)$/i;
+
+/** Pary → plany; powtórzone pole o tym samym priorytecie i innej wartości zaczyna nowy plan. */
 function planyZGrup(grupy: Grupa[]): PlanMpzp[] {
-  const wynik: Map<Pole, string>[] = [];
+  const wynik: Map<Pole, { w: string; p: number }>[] = [];
   for (const g of grupy) {
-    let biezacy = new Map<Pole, string>();
+    let biezacy = new Map<Pole, { w: string; p: number }>();
     const zamknij = () => {
       if (biezacy.size > 0) wynik.push(biezacy);
       biezacy = new Map();
     };
-    for (const p of g) {
-      const pole = KLUCZE.get(normalizujKlucz(p.klucz));
-      if (pole === undefined) continue;
-      let wartosc: string | undefined;
-      if (pole === 'url') wartosc = czystyUrl(p.href ?? p.wartosc.replace(ZNACZNIKI, ''));
-      else if (pole === 'data') wartosc = czystaData(p.wartosc);
-      else wartosc = czysty(p.wartosc, LIMITY.get(pole) ?? 100);
-      // Odnośnik przy numerze uchwały (komórka z <a>), gdy nie ma osobnego pola.
-      if (pole === 'numer' && p.href !== undefined && !biezacy.has('url')) {
-        const u = czystyUrl(p.href);
-        if (u !== undefined) biezacy.set('url', u);
+    const ustaw = (pole: Pole, w: string, p: number) => {
+      const stare = biezacy.get(pole);
+      if (stare !== undefined) {
+        if (p > stare.p) {
+          biezacy.set(pole, { w, p });
+          return;
+        }
+        if (p < stare.p || stare.w === w) return;
+        zamknij();
       }
-      if (wartosc === undefined) continue;
-      if (biezacy.has(pole)) zamknij();
-      biezacy.set(pole, wartosc);
+      biezacy.set(pole, { w, p });
+    };
+    for (const para of g.pary) {
+      const wpis = KLUCZE.get(normalizujKlucz(para.klucz));
+      if (wpis === undefined) continue;
+      const [pole, priorytet] = wpis;
+      let wartosc: string | undefined;
+      if (pole === 'url') wartosc = czystyUrl(para.href ?? para.wartosc.replace(ZNACZNIKI, ''));
+      else if (pole === 'data') wartosc = czystaData(para.wartosc);
+      else wartosc = czysty(para.wartosc, LIMITY.get(pole) ?? 100);
+      if (wartosc !== undefined && PUSTE.test(wartosc)) wartosc = undefined;
+      // Odnośnik przy numerze uchwały (komórka z <a>), gdy nie ma osobnego pola.
+      if (pole === 'numer' && para.href !== undefined) {
+        const u = czystyUrl(para.href);
+        if (u !== undefined && !biezacy.has('url')) ustaw('url', u, 0);
+      }
+      if (wartosc !== undefined) ustaw(pole, wartosc, priorytet);
     }
     zamknij();
   }
   const plany: PlanMpzp[] = [];
+  const widziane = new Set<string>();
   for (const m of wynik) {
     if (!m.has('symbol') && !m.has('przeznaczenie') && !m.has('numer')) continue;
     const plan: PlanMpzp = {};
-    const symbol = m.get('symbol');
-    const przeznaczenie = m.get('przeznaczenie');
-    const gmina = m.get('gmina');
+    const symbol = m.get('symbol')?.w;
+    const przeznaczenie = m.get('przeznaczenie')?.w;
+    const gmina = m.get('gmina')?.w;
     if (symbol !== undefined) plan.symbol = symbol;
     if (przeznaczenie !== undefined) plan.przeznaczenie = przeznaczenie;
     const uchwala: NonNullable<PlanMpzp['uchwala']> = {};
-    const numer = m.get('numer');
-    const data = m.get('data');
-    const url = m.get('url');
+    const numer = m.get('numer')?.w;
+    const data = m.get('data')?.w;
+    const url = m.get('url')?.w;
     if (numer !== undefined) uchwala.numer = numer;
     if (data !== undefined) uchwala.data = data;
     if (url !== undefined) uchwala.url = url;
     if (Object.keys(uchwala).length > 0) plan.uchwala = uchwala;
     if (gmina !== undefined) plan.gmina = gmina;
+    // Usługa często powtarza ten sam plan (warstwy w kilku skalach) — duplikaty usuwamy.
+    const klucz = JSON.stringify(plan);
+    if (widziane.has(klucz)) continue;
+    widziane.add(klucz);
     plany.push(plan);
   }
   if (plany.length > 1) for (const p of plany) p.uwaga = UWAGA_KILKA_PLANOW;

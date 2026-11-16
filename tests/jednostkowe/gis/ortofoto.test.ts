@@ -58,15 +58,15 @@ describe('mozaika: wzorzec z mozaika-licz.py (Decimal, bez kodu aplikacji)', () 
       const o = d[cel];
       const plan = ok(planMozaiki(site(d), cel, macierz));
       expect(plan.poziom).toBe(o.poziom);
-      expect(plan.mmNaPx).toBe(o.mmNaPx);
+      // dane aplikacji mają skale zaokrąglone do 8 miejsc, wzorzec — pełną precyzję capabilities
+      expect(plan.mmNaPx).toBeCloseTo(o.mmNaPx, 6);
       expect(plan.kafle.map((k) => [k.kafel.wiersz, k.kafel.kolumna])).toEqual(o.kafle);
       expect([plan.szerokoscPx, plan.wysokoscPx]).toEqual([o.szerokoscPx, o.wysokoscPx]);
-      expect(plan.prostokat).toEqual({
-        xMm: o.prostokat.x,
-        yMm: o.prostokat.y,
-        szerokoscMm: o.prostokat.szerokosc,
-        wysokoscMm: o.prostokat.wysokosc,
-      });
+      // krawędzie kafli nie leżą na pełnych mm: zgodność ≤ 0,05 mm (≪ piksela)
+      expect(Math.abs(plan.prostokat.xMm - o.prostokat.x)).toBeLessThan(0.05);
+      expect(Math.abs(plan.prostokat.yMm - o.prostokat.y)).toBeLessThan(0.05);
+      expect(Math.abs(plan.prostokat.szerokoscMm - o.prostokat.szerokosc)).toBeLessThan(0.05);
+      expect(Math.abs(plan.prostokat.wysokoscMm - o.prostokat.wysokosc)).toBeLessThan(0.05);
       expect(plan.ostrzezenia.length > 0).toBe(o.ostrzezenie);
       expect(plan.cel).toBe(cel);
       expect(plan.liczbaLuk).toBe(0);
@@ -105,8 +105,8 @@ function plotnoTestowe() {
 }
 
 describe('mozaika: znaczniki w znanych punktach EPSG:2180', () => {
-  const lewy = 50_000_000;
-  const gora = 950_000_000;
+  const lewy = 100_000_000;
+  const gora = 850_000_000;
 
   it.each(wzorzec.dzialki.flatMap((d) => CELE.map((c) => [d.nazwa, c, d] as const)))(
     '%s / %s: znacznik ląduje w miejscu naLokalny(punkt) z błędem ≤ 1 px',
@@ -157,11 +157,11 @@ describe('mozaika: znaczniki w znanych punktach EPSG:2180', () => {
   });
 
   it('znaczniki na granicy kafla (styk 4 kafli): róg działki w pikselu styku', () => {
-    const d = wzorzec.dzialki[3] as Dzialka; // środek (10 000, 10 000) = styk kafli poziomu 14
+    const d = wzorzec.dzialki[3] as Dzialka; // środek (10 000, 10 000) = styk kafli poziomu 15 (róg zaokrąglony do mm)
     const plan = ok(planMozaiki(site(d), 'roboczy', macierz));
     const [x, y] = pikselMozaiki(plan, [10_000, 10_000]);
-    expect(x).toBeCloseTo(plan.szerokoscPx / 2, 9);
-    expect(y).toBeCloseTo(plan.wysokoscPx / 2, 9);
+    expect(x).toBeCloseTo(plan.szerokoscPx / 2, 1); // ≤ 0,05 px (róg zaokrąglony do 1 mm ≪ piksela)
+    expect(y).toBeCloseTo(plan.wysokoscPx / 2, 1);
   });
 });
 
@@ -170,16 +170,17 @@ describe('mozaika: luki i składanie', () => {
 
   it('brakujący kafel to luka w planie, nie błąd całości', () => {
     const plan0 = ok(planMozaiki(site(d), 'roboczy', macierz));
-    const brak = [plan0.kafle[4]?.kafel ?? { wiersz: 0, kolumna: 0 }, { wiersz: -9, kolumna: -9 }];
+    const brak = [plan0.kafle[2]?.kafel ?? { wiersz: 0, kolumna: 0 }, { wiersz: -9, kolumna: -9 }];
     const plan = ok(planMozaiki(site(d), 'roboczy', macierz, brak));
     expect(plan.liczbaLuk).toBe(1);
     expect(plan.kafle.filter((k) => k.luka)).toHaveLength(1);
     expect(plan.kafle.map((k) => k.kafel)).toEqual(plan0.kafle.map((k) => k.kafel));
     const c = plotnoTestowe();
     const wynik = zlozMozaike(plan, c.plotno, (k) => ({ id: `${k.wiersz}/${k.kolumna}` }));
-    expect(wynik).toEqual({ narysowane: 8, luki: 1 });
+    expect(plan0.kafle).toHaveLength(4); // 2 × 2 kafle 512 px
+    expect(wynik).toEqual({ narysowane: 3, luki: 1 });
     expect(c.rozmiar()).toEqual([plan.szerokoscPx, plan.wysokoscPx]);
-    expect(c.luki).toEqual([{ x: plan.kafle[4]?.xPx, y: plan.kafle[4]?.yPx }]);
+    expect(c.luki).toEqual([{ x: plan.kafle[2]?.xPx, y: plan.kafle[2]?.yPx }]);
   });
 
   it('kafel bez obrazu (undefined) też jest luką; wszystkie na swoich miejscach', () => {
@@ -188,9 +189,9 @@ describe('mozaika: luki i składanie', () => {
     const w = zlozMozaike(plan, c.plotno, (k) =>
       k.kolumna === plan.kafle[0]?.kafel.kolumna ? undefined : { id: 'x' },
     );
-    expect(w.luki).toBe(3);
+    expect(w.luki).toBe(2); // kolumna pierwszego kafla ma 2 wiersze
     expect(w.narysowane + w.luki).toBe(plan.kafle.length);
-    expect(c.rysunki.every((r) => r.szer === 256 && r.wys === 256)).toBe(true);
+    expect(c.rysunki.every((r) => r.szer === 512 && r.wys === 512)).toBe(true);
     expect(new Set(plan.kafle.map((k) => `${k.xPx}/${k.yPx}`)).size).toBe(plan.kafle.length);
   });
 });

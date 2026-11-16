@@ -12,12 +12,15 @@ import { mmZTekstu } from './uklad';
  * Oś: `TopLeftCorner` w WMTS dla EPSG:2180 to **północ, wschód** — pole `lewyGornyRogPolnocWschod`.
  */
 
-/** Obwiednia Polski w PL-1992 (mm) z zapasem — macierz musi ją pokrywać (wykrywa zamianę osi). */
+/**
+ * Obwiednia Polski w PL-1992 (mm) z zapasem (północ 130–800 km, wschód 140–860 km; prawdziwa macierz sięga E ≈ 867 km, N ≥ 128 km) — macierz musi ją
+ * pokrywać (wykrywa zamianę osi `TopLeftCorner`; prawdziwa macierz GUGiK: północ 850 000, wschód 100 000 m).
+ */
 export const OBWIEDNIA_POLSKI_MM = {
   minWschod: 140_000_000,
-  maxWschod: 880_000_000,
-  minPolnoc: 120_000_000,
-  maxPolnoc: 910_000_000,
+  maxWschod: 860_000_000,
+  minPolnoc: 130_000_000,
+  maxPolnoc: 800_000_000,
 } as const;
 
 /** Rozmiar piksela wg OGC WMTS: 0,28 mm (`ScaleDenominator` × 0,28 mm = mm terenu na piksel). */
@@ -42,17 +45,29 @@ export const PoziomSchemat = z.strictObject({
   wysokoscMacierzy: z.int().min(1).max(10_000_000),
 });
 
-export const UslugiSchemat = z.strictObject({
-  wersja: z.literal(1),
-  /** `false`, dopóki E11-08 nie porówna z prawdziwymi capabilities. */
-  zweryfikowane: z.boolean(),
-  orto: z.strictObject({
-    warstwa: z.string().min(1),
-    format: z.enum(['image/jpeg', 'image/png']),
-    macierz: z.literal('EPSG:2180'),
-    poziomy: z.array(PoziomSchemat).min(1).max(30),
-  }),
+/** Proweniencja danych: kiedy i z jakiego adresu (https) pobrano capabilities. */
+const ProwenienciaSchemat = z.strictObject({
+  dostep: z.iso.date(),
+  url: z.url({ protocol: /^https$/ }),
 });
+
+export const UslugiSchemat = z
+  .strictObject({
+    wersja: z.literal(1),
+    /** `true` tylko po porównaniu z prawdziwymi capabilities (E11-08) — wymaga `zrodlo`. */
+    zweryfikowane: z.boolean(),
+    zrodlo: ProwenienciaSchemat.optional(),
+    orto: z.strictObject({
+      warstwa: z.string().min(1),
+      format: z.enum(['image/jpeg', 'image/png']),
+      macierz: z.literal('EPSG:2180'),
+      poziomy: z.array(PoziomSchemat).min(1).max(30),
+    }),
+  })
+  .refine((u) => !u.zweryfikowane || u.zrodlo !== undefined, {
+    message: 'Dane zweryfikowane muszą mieć proweniencję (zrodlo: data dostępu i adres https).',
+    path: ['zrodlo'],
+  });
 
 const adresHttps = z.url({ protocol: /^https$/ });
 const dataIso = z.iso.date();
@@ -119,6 +134,8 @@ export interface MacierzKafli {
   readonly warstwa: string;
   readonly format: 'image/jpeg' | 'image/png';
   readonly zweryfikowane: boolean;
+  /** Proweniencja (data dostępu, adres capabilities). */
+  readonly zrodlo?: { readonly dostep: string; readonly url: string };
   /** Od najgrubszego (0) do najdokładniejszego; indeks = numer poziomu. */
   readonly poziomy: readonly PoziomKafli[];
 }
@@ -201,6 +218,7 @@ export function wczytajUslugi(dane: unknown): Wynik<MacierzKafli, string[]> {
     warstwa: p.data.orto.warstwa,
     format: p.data.orto.format,
     zweryfikowane: p.data.zweryfikowane,
+    ...(p.data.zrodlo ? { zrodlo: p.data.zrodlo } : {}),
     poziomy,
   });
 }
