@@ -1,0 +1,178 @@
+{
+  "id": "materialy-fikcyjne-ceny-dom",
+  "nazwa": "Materiały fikcyjne do testów listy zakupów",
+  "wersja": "1.0.0",
+  "zweryfikowane": false,
+  "opis": "FIKCYJNE normy zużycia wyłącznie do testów (E18-02b); nie wolno ich używać w aplikacji ani traktować jak norm.",
+  "materialy": [
+    {
+      "id": "beton-fundamentowy",
+      "nazwa": "Beton fundamentowy",
+      "jednostkaZakupu": "m3",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "beton fundamentowy",
+      "zrodla": [
+        {
+          "element": "fundament",
+          "miara": "objetoscMm3",
+          "zuzycie": {
+            "ilosc": 1,
+            "na": 1,
+            "zrodlo": {
+              "opis": "Fikcyjne źródło testowe",
+              "url": "https://example.com/norma",
+              "dostep": "2026-01-01"
+            }
+          }
+        }
+      ],
+      "zapasBp": 500
+    },
+    {
+      "id": "stal-zbrojeniowa",
+      "nazwa": "Stal zbrojeniowa",
+      "jednostkaZakupu": "kg",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "pręty zbrojeniowe",
+      "zrodla": [
+        {
+          "element": "fundament",
+          "miara": "objetoscMm3",
+          "zuzycie": {
+            "ilosc": 80,
+            "na": 1,
+            "zrodlo": {
+              "opis": "Fikcyjne źródło testowe",
+              "url": "https://example.com/norma",
+              "dostep": "2026-01-01"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cegla-scienna",
+      "nazwa": "Cegła ścienna",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "cegła ścienna",
+      "zrodla": [
+        {
+          "element": "sciany-zewnetrzne",
+          "miara": "poleMm2",
+          "zuzycie": {
+            "ilosc": 60,
+            "na": 1,
+            "zrodlo": {
+              "opis": "Fikcyjne źródło testowe",
+              "url": "https://example.com/norma",
+              "dostep": "2026-01-01"
+            }
+          }
+        },
+        {
+          "element": "sciany-szczytowe",
+          "miara": "poleMm2",
+          "zuzycie": {
+            "ilosc": 60,
+            "na": 1,
+            "zrodlo": {
+              "opis": "Fikcyjne źródło testowe",
+              "url": "https://example.com/norma",
+              "dostep": "2026-01-01"
+            }
+          }
+        }
+      ],
+      "zapasBp": 300
+    },
+    {
+      "id": "klej-do-plytek",
+      "nazwa": "Klej do płytek",
+      "jednostkaZakupu": "kg",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "klej do płytek",
+      "zrodla": [
+        {
+          "element": "posadzka",
+          "miara": "poleMm2",
+          "zuzycie": {
+            "ilosc": 5,
+            "na": 3,
+            "zrodlo": {
+              "opis": "Fikcyjne źródło testowe",
+              "url": "https://example.com/norma",
+              "dostep": "2026-01-01"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "farba-wewnetrzna",
+      "nazwa": "Farba wewnętrzna",
+      "jednostkaZakupu": "l",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "farba wewnętrzna",
+      "zrodla": [
+        {
+          "element": "sufit",
+          "miara": "poleMm2",
+          "zuzycie": {
+            "ilosc": 1,
+            "na": 8,
+            "zrodlo": {
+              "opis": "Fikcyjne źródło testowe",
+              "url": "https://example.com/norma",
+              "dostep": "2026-01-01"
+            }
+          }
+        },
+        { "element": "sciany-wewnetrzne", "miara": "poleMm2" }
+      ]
+    },
+    {
+      "id": "tynk-gipsowy",
+      "nazwa": "Tynk gipsowy",
+      "jednostkaZakupu": "kg",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "tynk gipsowy",
+      "zrodla": [{ "element": "sciany-wewnetrzne", "miara": "poleMm2" }]
+    },
+    {
+      "id": "okno-pcv",
+      "nazwa": "Okno PCV",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "okno pcv",
+      "zrodla": [
+        {
+          "element": "okna",
+          "miara": "sztuki",
+          "zuzycie": {
+            "ilosc": 1,
+            "na": 1,
+            "zrodlo": {
+              "opis": "Fikcyjne źródło testowe",
+              "url": "https://example.com/norma",
+              "dostep": "2026-01-01"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "membrana-dachowa",
+      "nazwa": "Membrana dachowa",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "membrana dachowa",
+      "zrodla": [{ "element": "dach", "miara": "poleMm2" }]
+    }
+  ],
+  "doUzupelnienia": [
+    { "klucz": "farba-wewnetrzna-sciany-wewnetrzne", "opis": "Brak źródła normy (fikcyjnie)" },
+    { "klucz": "tynk-gipsowy-sciany-wewnetrzne", "opis": "Brak źródła normy (fikcyjnie)" },
+    { "klucz": "membrana-dachowa-dach", "opis": "Brak źródła normy (fikcyjnie)" }
+  ]
+}

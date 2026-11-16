@@ -1,0 +1,1026 @@
+{
+  "opis": "Oczekiwania listy zakupów wzorca ceny-dom (zakupy-licz.py; materiały fikcyjne, próg z dane/ceny/baza-cen.json). Kwoty-wartości jako tekst (BigInt).",
+  "scenariusze": [
+    {
+      "nazwa": "swieze",
+      "dzien": "2026-06-01",
+      "takzeNieaktualne": false,
+      "lista": [
+        {
+          "materialId": "beton-fundamentowy",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 14,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 1250,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "cegla-scienna",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 6867,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-d"
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 110,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 9,
+          "bezNormy": ["farba-wewnetrzna-sciany-wewnetrzne"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 120,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-pcv",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 5,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        }
+      ],
+      "porownanie": [
+        {
+          "materialId": "beton-fundamentowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-035",
+              "nieaktualne": false,
+              "bruttoGr": 27394,
+              "powodBraku": null,
+              "wartoscGr": "383516"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-056",
+              "nieaktualne": false,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-043",
+              "nieaktualne": false,
+              "bruttoGr": 33821,
+              "powodBraku": null,
+              "wartoscGr": "473494"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 27394,
+          "roznicaGr": 6427,
+          "roznicaWartosciGr": "89978",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-045",
+              "nieaktualne": false,
+              "bruttoGr": 46584,
+              "powodBraku": null,
+              "wartoscGr": "58230000"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-053",
+              "nieaktualne": false,
+              "bruttoGr": 49936,
+              "powodBraku": null,
+              "wartoscGr": "62420000"
+            }
+          ],
+          "najtanszy": "hurtownia-b",
+          "najtanszyGr": 46584,
+          "roznicaGr": 3352,
+          "roznicaWartosciGr": "4190000",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "cegla-scienna",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-044",
+              "nieaktualne": false,
+              "bruttoGr": 38665,
+              "powodBraku": null,
+              "wartoscGr": "265512555"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-059",
+              "nieaktualne": false,
+              "bruttoGr": 150,
+              "powodBraku": null,
+              "wartoscGr": "1030050"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 150,
+          "roznicaGr": 38515,
+          "roznicaWartosciGr": "264482505",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-014",
+              "nieaktualne": false,
+              "bruttoGr": 41095,
+              "powodBraku": null,
+              "wartoscGr": "4520450"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-022",
+              "nieaktualne": false,
+              "bruttoGr": 48892,
+              "powodBraku": null,
+              "wartoscGr": "5378120"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 41095,
+          "roznicaGr": 7797,
+          "roznicaWartosciGr": "857670",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-040",
+              "nieaktualne": false,
+              "bruttoGr": 7688,
+              "powodBraku": null,
+              "wartoscGr": "69192"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-048",
+              "nieaktualne": false,
+              "bruttoGr": 10341,
+              "powodBraku": null,
+              "wartoscGr": "93069"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 7688,
+          "roznicaGr": 2653,
+          "roznicaWartosciGr": "23877",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "okno-pcv",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        }
+      ],
+      "koszyki": {
+        "jeden-sklep": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy", "farba-wewnetrzna"],
+              "sumaPozycjiGr": "452708",
+              "dostawaGr": 0,
+              "suma": "452708",
+              "brakujace": ["stal-zbrojeniowa", "cegla-scienna", "tynk-gipsowy"],
+              "komplet": false
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["stal-zbrojeniowa", "cegla-scienna"],
+              "sumaPozycjiGr": "323742555",
+              "dostawaGr": 16500,
+              "suma": "323759055",
+              "brakujace": ["beton-fundamentowy", "farba-wewnetrzna", "tynk-gipsowy"],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": ["beton-fundamentowy", "farba-wewnetrzna"],
+              "sumaPozycjiGr": "566563",
+              "dostawaGr": 0,
+              "suma": "566563",
+              "brakujace": ["stal-zbrojeniowa", "cegla-scienna", "tynk-gipsowy"],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["stal-zbrojeniowa", "cegla-scienna"],
+              "sumaPozycjiGr": "63450050",
+              "dostawaGr": 0,
+              "suma": "63450050",
+              "brakujace": ["beton-fundamentowy", "farba-wewnetrzna", "tynk-gipsowy"],
+              "komplet": false
+            }
+          ],
+          "bezCeny": ["tynk-gipsowy"],
+          "bezIlosci": [],
+          "nieprzypisane": [],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": null
+        },
+        "najtaniej": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy", "farba-wewnetrzna"],
+              "sumaPozycjiGr": "452708",
+              "dostawaGr": 0,
+              "suma": "452708",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "58230000",
+              "dostawaGr": 16500,
+              "suma": "58246500",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["cegla-scienna"],
+              "sumaPozycjiGr": "1030050",
+              "dostawaGr": 0,
+              "suma": "1030050",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": ["tynk-gipsowy"],
+          "bezIlosci": [],
+          "nieprzypisane": [],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": "59729258"
+        },
+        "reczny": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy"],
+              "sumaPozycjiGr": "383516",
+              "dostawaGr": 0,
+              "suma": "383516",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "58230000",
+              "dostawaGr": 16500,
+              "suma": "58246500",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["cegla-scienna"],
+              "sumaPozycjiGr": "1030050",
+              "dostawaGr": 0,
+              "suma": "1030050",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [],
+          "nieprzypisane": ["farba-wewnetrzna", "tynk-gipsowy"],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": "59660066"
+        }
+      }
+    },
+    {
+      "nazwa": "stare-bez",
+      "dzien": "2026-08-01",
+      "takzeNieaktualne": false,
+      "lista": [
+        {
+          "materialId": "beton-fundamentowy",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 14,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 1250,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "cegla-scienna",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 6867,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-d"
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 110,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 9,
+          "bezNormy": ["farba-wewnetrzna-sciany-wewnetrzne"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 120,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-pcv",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 5,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        }
+      ],
+      "porownanie": [
+        {
+          "materialId": "beton-fundamentowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-035",
+              "nieaktualne": false,
+              "bruttoGr": 27394,
+              "powodBraku": null,
+              "wartoscGr": "383516"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-056",
+              "nieaktualne": true,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-043",
+              "nieaktualne": false,
+              "bruttoGr": 33821,
+              "powodBraku": null,
+              "wartoscGr": "473494"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 27394,
+          "roznicaGr": 6427,
+          "roznicaWartosciGr": "89978",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-045",
+              "nieaktualne": true,
+              "bruttoGr": 46584,
+              "powodBraku": null,
+              "wartoscGr": "58230000"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-053",
+              "nieaktualne": true,
+              "bruttoGr": 49936,
+              "powodBraku": null,
+              "wartoscGr": "62420000"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "cegla-scienna",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-044",
+              "nieaktualne": true,
+              "bruttoGr": 38665,
+              "powodBraku": null,
+              "wartoscGr": "265512555"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-059",
+              "nieaktualne": false,
+              "bruttoGr": 150,
+              "powodBraku": null,
+              "wartoscGr": "1030050"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 150,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-014",
+              "nieaktualne": false,
+              "bruttoGr": 41095,
+              "powodBraku": null,
+              "wartoscGr": "4520450"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-022",
+              "nieaktualne": false,
+              "bruttoGr": 48892,
+              "powodBraku": null,
+              "wartoscGr": "5378120"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 41095,
+          "roznicaGr": 7797,
+          "roznicaWartosciGr": "857670",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-040",
+              "nieaktualne": true,
+              "bruttoGr": 7688,
+              "powodBraku": null,
+              "wartoscGr": "69192"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-048",
+              "nieaktualne": false,
+              "bruttoGr": 10341,
+              "powodBraku": null,
+              "wartoscGr": "93069"
+            }
+          ],
+          "najtanszy": "sklep-online-c",
+          "najtanszyGr": 10341,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "okno-pcv",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        }
+      ],
+      "koszyki": {
+        "jeden-sklep": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy"],
+              "sumaPozycjiGr": "383516",
+              "dostawaGr": 0,
+              "suma": "383516",
+              "brakujace": [
+                "stal-zbrojeniowa",
+                "cegla-scienna",
+                "farba-wewnetrzna",
+                "tynk-gipsowy"
+              ],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": ["beton-fundamentowy", "farba-wewnetrzna"],
+              "sumaPozycjiGr": "566563",
+              "dostawaGr": 0,
+              "suma": "566563",
+              "brakujace": ["stal-zbrojeniowa", "cegla-scienna", "tynk-gipsowy"],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["cegla-scienna"],
+              "sumaPozycjiGr": "1030050",
+              "dostawaGr": 0,
+              "suma": "1030050",
+              "brakujace": [
+                "beton-fundamentowy",
+                "stal-zbrojeniowa",
+                "farba-wewnetrzna",
+                "tynk-gipsowy"
+              ],
+              "komplet": false
+            }
+          ],
+          "bezCeny": ["stal-zbrojeniowa", "tynk-gipsowy"],
+          "bezIlosci": [],
+          "nieprzypisane": [],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": null
+        },
+        "najtaniej": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy"],
+              "sumaPozycjiGr": "383516",
+              "dostawaGr": 0,
+              "suma": "383516",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": ["farba-wewnetrzna"],
+              "sumaPozycjiGr": "93069",
+              "dostawaGr": 0,
+              "suma": "93069",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["cegla-scienna"],
+              "sumaPozycjiGr": "1030050",
+              "dostawaGr": 0,
+              "suma": "1030050",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": ["stal-zbrojeniowa", "tynk-gipsowy"],
+          "bezIlosci": [],
+          "nieprzypisane": [],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": "1506635"
+        },
+        "reczny": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy"],
+              "sumaPozycjiGr": "383516",
+              "dostawaGr": 0,
+              "suma": "383516",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "58230000",
+              "dostawaGr": 16500,
+              "suma": "58246500",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["cegla-scienna"],
+              "sumaPozycjiGr": "1030050",
+              "dostawaGr": 0,
+              "suma": "1030050",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [],
+          "nieprzypisane": ["farba-wewnetrzna", "tynk-gipsowy"],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": "59660066"
+        }
+      }
+    },
+    {
+      "nazwa": "stare-z",
+      "dzien": "2026-08-01",
+      "takzeNieaktualne": true,
+      "lista": [
+        {
+          "materialId": "beton-fundamentowy",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 14,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 1250,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "cegla-scienna",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 6867,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-d"
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 110,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "zrodloIlosci": "norma-z-danych",
+          "ilosc": 9,
+          "bezNormy": ["farba-wewnetrzna-sciany-wewnetrzne"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 120,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-pcv",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 5,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        }
+      ],
+      "porownanie": [
+        {
+          "materialId": "beton-fundamentowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-035",
+              "nieaktualne": false,
+              "bruttoGr": 27394,
+              "powodBraku": null,
+              "wartoscGr": "383516"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-056",
+              "nieaktualne": true,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-043",
+              "nieaktualne": false,
+              "bruttoGr": 33821,
+              "powodBraku": null,
+              "wartoscGr": "473494"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 27394,
+          "roznicaGr": 6427,
+          "roznicaWartosciGr": "89978",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-045",
+              "nieaktualne": true,
+              "bruttoGr": 46584,
+              "powodBraku": null,
+              "wartoscGr": "58230000"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-053",
+              "nieaktualne": true,
+              "bruttoGr": 49936,
+              "powodBraku": null,
+              "wartoscGr": "62420000"
+            }
+          ],
+          "najtanszy": "hurtownia-b",
+          "najtanszyGr": 46584,
+          "roznicaGr": 3352,
+          "roznicaWartosciGr": "4190000",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "cegla-scienna",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-044",
+              "nieaktualne": true,
+              "bruttoGr": 38665,
+              "powodBraku": null,
+              "wartoscGr": "265512555"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-059",
+              "nieaktualne": false,
+              "bruttoGr": 150,
+              "powodBraku": null,
+              "wartoscGr": "1030050"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 150,
+          "roznicaGr": 38515,
+          "roznicaWartosciGr": "264482505",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-014",
+              "nieaktualne": false,
+              "bruttoGr": 41095,
+              "powodBraku": null,
+              "wartoscGr": "4520450"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-022",
+              "nieaktualne": false,
+              "bruttoGr": 48892,
+              "powodBraku": null,
+              "wartoscGr": "5378120"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 41095,
+          "roznicaGr": 7797,
+          "roznicaWartosciGr": "857670",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-040",
+              "nieaktualne": true,
+              "bruttoGr": 7688,
+              "powodBraku": null,
+              "wartoscGr": "69192"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-048",
+              "nieaktualne": false,
+              "bruttoGr": 10341,
+              "powodBraku": null,
+              "wartoscGr": "93069"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 7688,
+          "roznicaGr": 2653,
+          "roznicaWartosciGr": "23877",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "okno-pcv",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        }
+      ],
+      "koszyki": {
+        "jeden-sklep": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy", "farba-wewnetrzna"],
+              "sumaPozycjiGr": "452708",
+              "dostawaGr": 0,
+              "suma": "452708",
+              "brakujace": ["stal-zbrojeniowa", "cegla-scienna", "tynk-gipsowy"],
+              "komplet": false
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["stal-zbrojeniowa", "cegla-scienna"],
+              "sumaPozycjiGr": "323742555",
+              "dostawaGr": 16500,
+              "suma": "323759055",
+              "brakujace": ["beton-fundamentowy", "farba-wewnetrzna", "tynk-gipsowy"],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": ["beton-fundamentowy", "farba-wewnetrzna"],
+              "sumaPozycjiGr": "566563",
+              "dostawaGr": 0,
+              "suma": "566563",
+              "brakujace": ["stal-zbrojeniowa", "cegla-scienna", "tynk-gipsowy"],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["stal-zbrojeniowa", "cegla-scienna"],
+              "sumaPozycjiGr": "63450050",
+              "dostawaGr": 0,
+              "suma": "63450050",
+              "brakujace": ["beton-fundamentowy", "farba-wewnetrzna", "tynk-gipsowy"],
+              "komplet": false
+            }
+          ],
+          "bezCeny": ["tynk-gipsowy"],
+          "bezIlosci": [],
+          "nieprzypisane": [],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": null
+        },
+        "najtaniej": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy", "farba-wewnetrzna"],
+              "sumaPozycjiGr": "452708",
+              "dostawaGr": 0,
+              "suma": "452708",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "58230000",
+              "dostawaGr": 16500,
+              "suma": "58246500",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["cegla-scienna"],
+              "sumaPozycjiGr": "1030050",
+              "dostawaGr": 0,
+              "suma": "1030050",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": ["tynk-gipsowy"],
+          "bezIlosci": [],
+          "nieprzypisane": [],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": "59729258"
+        },
+        "reczny": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy"],
+              "sumaPozycjiGr": "383516",
+              "dostawaGr": 0,
+              "suma": "383516",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "58230000",
+              "dostawaGr": 16500,
+              "suma": "58246500",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["cegla-scienna"],
+              "sumaPozycjiGr": "1030050",
+              "dostawaGr": 0,
+              "suma": "1030050",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [],
+          "nieprzypisane": ["farba-wewnetrzna", "tynk-gipsowy"],
+          "kupione": ["klej-do-plytek", "okno-pcv"],
+          "sumaDoKupienia": "59660066"
+        }
+      }
+    }
+  ]
+}

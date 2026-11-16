@@ -19,6 +19,8 @@ Etap 18 (ADR-047) — baza cen, materiały, koszyki; pliki dochodzą z kolejnymi
   normy zużycia → lista zakupów w jednostkach zakupu (E18-02a). Dane wchodzą leniwie, `index` bez zmian.
 - `linkiSklepow.ts` — `linkSprawdz`: szablony adresów wyszukiwania (https, fraza zakodowana, bez danych
   projektu) (E18-02a).
-- koszyki (trzy tryby, dostawa) i eksport listy zakupów CSV (E18-02b, E18-02d).
+- `zakupy.ts` — `listaZakupow` (ilość z normy na `BigInt`, bez normy → „wpisz zużycie”), `porownanie` (cena brutto per sklep,
+  najtańszy), `koszyki` (`jeden-sklep`, `najtaniej` — pełny przegląd podzbiorów sklepów z dostawą, `reczny`) (E18-02b).
+- eksport listy zakupów CSV (E18-02d).
 
 Żadnego pobierania stron sklepów (ani w kodzie, ani w testach i skryptach). Dane: `dane/ceny/`.
