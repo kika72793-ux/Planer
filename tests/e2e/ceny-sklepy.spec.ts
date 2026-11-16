@@ -35,7 +35,12 @@ const sekcja = (page: Page) => page.getByTestId('ceny-sklepy');
 const cofnij = (page: Page) => page.getByRole('button', { name: /^Cofnij/ });
 const gr = async (l: Locator) => Number(await l.getAttribute('data-gr'));
 
-async function otworz(page: Page, baseURL: string | undefined, wylacz = false) {
+async function otworz(
+  page: Page,
+  baseURL: string | undefined,
+  wylacz = false,
+  projekt: string = PROJEKT,
+) {
   const obce: string[] = [];
   const wlasny = new URL(baseURL ?? 'http://localhost').origin;
   await page.route('**/*', (r) => {
@@ -57,7 +62,7 @@ async function otworz(page: Page, baseURL: string | undefined, wylacz = false) {
   await page.getByTestId('wybor-pliku').setInputFiles({
     name: 'ceny-dom.planer.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(PROJEKT),
+    buffer: Buffer.from(projekt),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
   return obce;
@@ -290,6 +295,31 @@ test('klawiatura i role: formularz sklepu wysyła Enter, pola mają etykiety, ce
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(przewija).toBe(false);
+});
+
+test('sklep z niepoprawnym szablonem (plik v17 go przepuszcza) pokazuje komunikat, a formularz go nie przyjmuje', async ({
+  page,
+  baseURL,
+}) => {
+  // Dane logowania w adresie: schemat pliku to przepuszcza, `linkSprawdz` odrzuca.
+  const dane = JSON.parse(PROJEKT) as { costs: { shops: { searchUrl?: string }[] } };
+  const pierwszy = dane.costs.shops[0];
+  if (!pierwszy) throw new Error('Wzorzec bez sklepów');
+  pierwszy.searchUrl = 'https://u:p@sklep.example/szukaj?q={q}';
+  await otworz(page, baseURL, false, JSON.stringify(dane));
+  const s = sekcja(page);
+  await expect(s.getByTestId('sklep').first()).toContainText(
+    'Link sklepu niepoprawny — popraw w edycji',
+  );
+  await expect(s.getByTestId('sklep').nth(1)).not.toContainText('Link sklepu niepoprawny');
+  await s.getByRole('button', { name: `Edytuj sklep ${SKLEP_A}` }).click();
+  await s.getByRole('button', { name: 'Zapisz sklep' }).click();
+  await expect(s.getByRole('alert')).toContainText('Szablon wyszukiwania:');
+  await s
+    .getByLabel('Szablon wyszukiwania (https, z jednym {q})')
+    .fill('https://sklep.example/?q={q}');
+  await s.getByRole('button', { name: 'Zapisz sklep' }).click();
+  await expect(s.getByTestId('sklep').first()).not.toContainText('Link sklepu niepoprawny');
 });
 
 type Rgb = readonly [number, number, number];

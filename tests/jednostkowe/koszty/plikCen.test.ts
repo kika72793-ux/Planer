@@ -89,6 +89,63 @@ describe('import pliku cen', () => {
     expect(w.zmienioneId).toBe(1);
   });
 
+  it('niepoprawny szablon: sklep przyjęty bez searchUrl, licznik w wyniku, poprawny zostaje', () => {
+    const t = plik(
+      [
+        {
+          id: 'zly',
+          name: 'Zły',
+          region: 'PL',
+          kind: 'online',
+          searchUrl: 'https://u@a.example/?q={q}',
+        },
+        {
+          id: 'dobry',
+          name: 'Dobry',
+          region: 'PL',
+          kind: 'online',
+          searchUrl: 'https://b.example/?q={q}',
+        },
+      ],
+      [],
+    );
+    const w = dane(importBazyCen(t, pusty()));
+    expect(w.odrzuconeSzablony).toBe(1);
+    const zly = w.shops.find((s) => s.id === 'zly');
+    expect(zly).toBeDefined();
+    expect(zly && 'searchUrl' in zly).toBe(false);
+    expect(w.shops.find((s) => s.id === 'dobry')?.searchUrl).toBe('https://b.example/?q={q}');
+  });
+
+  it('nowe id omija całą wspólną przestrzeń: obiekty, pozycje, wydatki, sklepy, notowania', () => {
+    const baza = {
+      objects: [{ id: 'dom-x' }],
+      costs: {
+        items: [{ id: 'poz-x' }],
+        expenses: [{ id: 'wyd-1' }],
+        shops: [{ id: 'sklep-z', name: 'Z', region: 'PL', kind: 'store' }],
+        quotes: [],
+      },
+    } as never;
+    const t = plik(
+      [
+        { id: 'wyd-1', name: 'Obcy', region: 'PL', kind: 'other' },
+        { id: 'dom-x', name: 'Obcy 2', region: 'PL', kind: 'other' },
+      ],
+      [
+        { ...nowe('poz-x', 'wyd-1'), amount: 11 },
+        { ...nowe('sklep-z', 'wyd-1'), amount: 12 },
+      ],
+    );
+    const w = dane(importBazyCen(t, baza));
+    expect(w.shops.map((s) => s.id)).toEqual(['wyd-1-2', 'dom-x-2']);
+    expect(w.quotes.map((q) => q.id)).toEqual(['poz-x-2', 'sklep-z-2']);
+    expect(w.quotes.every((q) => q.shopId === 'wyd-1-2')).toBe(true);
+    expect(w.zmienioneId).toBe(4);
+    const wszystkie = [...w.shops, ...w.quotes].map((x) => x.id);
+    expect(new Set(wszystkie).size).toBe(wszystkie.length);
+  });
+
   it('duplikaty w samym pliku są pomijane', () => {
     const t = plik(SKLEPY.slice(0, 1), [nowe('a', 'sklep-a'), nowe('b', 'sklep-a')]);
     const w = dane(importBazyCen(t, pusty()));

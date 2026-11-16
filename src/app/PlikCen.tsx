@@ -186,6 +186,11 @@ export function SekcjaPlikuCen({ dzis }: { dzis: string }) {
             `${w.shops.length} ${mnoga(w.shops.length, 'nowy sklep', 'nowe sklepy', 'nowych sklepów')}`,
             `${w.pominiete} ${mnoga(w.pominiete, 'pominięte jako duplikat', 'pominięte jako duplikaty', 'pominiętych jako duplikaty')}`,
             ...(w.zmienioneId > 0 ? [`${w.zmienioneId} z nowym identyfikatorem (kolizja)`] : []),
+            ...(w.odrzuconeSzablony > 0
+              ? [
+                  `${w.odrzuconeSzablony} ${mnoga(w.odrzuconeSzablony, 'sklep', 'sklepy', 'sklepów')} bez linku „sprawdź w sklepie” (niepoprawny szablon adresu)`,
+                ]
+              : []),
           ]}
           zatwierdz="Wczytaj"
           naAnuluj={() => ustawOczekuje(null)}

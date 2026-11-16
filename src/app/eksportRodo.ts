@@ -3,7 +3,8 @@ import type { Operacja, Projekt } from '@/projekt/schemat';
 /**
  * Ostrzeżenie przy eksporcie pliku (RODO): kontakty wykonawców są w pliku, zdjęcia nie (tylko ich
  * id — zostają w tej przeglądarce). Plik niesie też `history`: usunięty wykonawca albo wpis notatnika
- * nadal są w dzienniku operacji, więc sprawdzamy i jego. Brak kontaktów, wpisów i zdjęć → `null`.
+ * nadal są w dzienniku operacji, więc sprawdzamy i jego. Wydatki oraz baza cen (sklepy, notowania) —
+ * też. Brak tych danych → `null`.
  */
 
 /** Operacje z historii (z rozwinięciem `batch`). */
@@ -21,6 +22,11 @@ export function ostrzezenieEksportu(
   );
   const wpisyWHistorii = zHistorii.some((o) => o.type === 'setJournalEntry');
   const wydatkiWHistorii = zHistorii.some((o) => o.type === 'setExpense');
+  const bazaCenWHistorii = zHistorii.some((o) =>
+    ['setShop', 'removeShop', 'setPriceQuote', 'removePriceQuote', 'mergePriceBook'].includes(
+      o.type,
+    ),
+  );
   const czesci: string[] = [];
   if (b?.contractors.some((w) => w.contact) || kontaktWHistorii) {
     czesci.push(
@@ -43,6 +49,15 @@ export function ostrzezenieEksportu(
       `Plik zawiera wydatki (kwoty, sprzedawców, numery dokumentów) — dane finansowe i osobowe, także w historii zmian${
         skany > 0 ? `; ${skany} skanów zostaje w tej przeglądarce i nie jest w pliku` : ''
       }.`,
+    );
+  }
+  // Baza cen (E18, ADR-047): sklepy (nazwy, regiony, notatki, szablony adresów) i notowania cen
+  // z notatkami o źródle — w pliku projektu, także w historii zmian.
+  const sklepy = projekt.costs?.shops?.length ?? 0;
+  const notowania = projekt.costs?.quotes?.length ?? 0;
+  if (sklepy > 0 || notowania > 0 || bazaCenWHistorii) {
+    czesci.push(
+      `Plik zawiera bazę cen (sklepy: ${sklepy}, notowania: ${notowania} — nazwy sklepów, ceny, notatki o źródłach), także w historii zmian. Przed udostępnieniem pliku pamiętaj o RODO.`,
     );
   }
   return czesci.length > 0 ? czesci.join(' ') : null;

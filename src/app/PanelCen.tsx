@@ -7,6 +7,7 @@ import {
   type CelNotowania,
 } from '@/koszty/bazaCen';
 import type { Cennik } from '@/koszty/cennik';
+import { szablonPoprawny } from '@/koszty/linkiSklepow';
 import { formatujKwote, parsujKwote } from '@/koszty/kwoty';
 import {
   REGIONY_KOSZTORYSU,
@@ -186,6 +187,10 @@ function Sklepy({ costs }: { costs: Koszty }) {
       dostawa = { amount: k.wartosc, includesVat: form.dostawaZVat };
     }
     const szablon = form.szablon.trim();
+    if (szablon !== '') {
+      const poprawny = szablonPoprawny(szablon);
+      if (!poprawny.ok) return ustawBlad(`Szablon wyszukiwania: ${poprawny.blad}`);
+    }
     const notatka = form.notatka.trim();
     const sklep: Sklep = {
       id:
@@ -228,6 +233,11 @@ function Sklepy({ costs }: { costs: Koszty }) {
                   ? `, dostawa ${formatujKwote(s.delivery.amount)} ${s.delivery.includesVat ? 'z VAT' : 'netto'}`
                   : ''}
                 , notowań: {liczba(s.id)}
+                {s.searchUrl !== undefined && !szablonPoprawny(s.searchUrl).ok && (
+                  <span role="status" className="block text-blad">
+                    Link sklepu niepoprawny — popraw w edycji
+                  </span>
+                )}
               </span>
               <span className="flex gap-1">
                 <Przycisk

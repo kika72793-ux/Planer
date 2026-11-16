@@ -36,3 +36,13 @@ export function linkSprawdz(szablon: string, fraza: string): Wynik<string> {
   }
   return sukces(wynik);
 }
+
+/**
+ * Czy szablon da się użyć w `linkSprawdz` (ta sama funkcja, więc te same reguły). Schemat pliku
+ * projektu jest łagodniejszy (pliki v17 muszą się wczytywać), więc formularz i import sprawdzają
+ * szablon tutaj. Porażka niesie komunikat dla użytkownika.
+ */
+export function szablonPoprawny(szablon: string): Wynik<string> {
+  const w = linkSprawdz(szablon, 'a');
+  return w.ok ? sukces(szablon) : w;
+}

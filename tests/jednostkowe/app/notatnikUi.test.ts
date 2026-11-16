@@ -118,6 +118,25 @@ describe('notatnik budowy — logika (E16-04b/E16-05)', () => {
         ],
       }),
     ).toContain('wydatki');
+    // Baza cen (E18): sklepy, notowania i historia ich zmian.
+    const sklep = { id: 'sklep-1', name: 'A', region: 'PL' as const, kind: 'store' as const };
+    const zBaza = (shops: (typeof sklep)[], quotes: never[] = []): Projekt => ({
+      ...projektDemo(),
+      costs: { ...koszty, expenses: [], shops, quotes },
+    });
+    expect(ostrzezenieEksportu(zBaza([]))).toBeNull();
+    expect(ostrzezenieEksportu(zBaza([sklep]))).toContain('bazę cen (sklepy: 1, notowania: 0');
+    expect(
+      ostrzezenieEksportu({
+        ...projektDemo(),
+        history: [
+          {
+            op: { type: 'batch', ops: [{ type: 'removeShop', shopId: 'sklep-1' }] },
+            time: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+      }),
+    ).toContain('bazę cen');
     const wpisWHistorii: Projekt = {
       ...zBudowa({}),
       history: [

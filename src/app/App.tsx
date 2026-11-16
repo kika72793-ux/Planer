@@ -729,7 +729,13 @@ export function App({
             north={projekt.site.north}
             bokDrogi={projekt.site.road?.edge}
             kluczDopasowania={numerWczytania}
-            rysowanie={rysowanie ? trybRysowania(rysowanie, ustawRysowanie) : undefined}
+            rysowanie={
+              rysowanie
+                ? trybRysowania(rysowanie, ustawRysowanie, (tresc) =>
+                    ustawKomunikat({ rodzaj: 'blad', tresc }),
+                  )
+                : undefined
+            }
             kondygnacja={kondygnacja}
             gotowiec={rysowanie ? null : podgladGotowca}
             meble={rysowanie ? null : { projekt, zaznaczony: mebel, naWybor: ustawMebel }}

@@ -8,6 +8,7 @@ import {
   type Projekt,
   type Sklep,
 } from '@/projekt/schemat';
+import { szablonPoprawny } from './linkiSklepow';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 
 /**
@@ -81,6 +82,11 @@ export interface WynikImportuCen {
   pominiete: number;
   /** Ile sklepów i notowań dostało nowe `id` z powodu kolizji. */
   zmienioneId: number;
+  /**
+   * Nowe sklepy, którym pominięto `searchUrl`, bo szablon nie przechodzi `szablonPoprawny`
+   * (sklep zostaje, bez linku „sprawdź w sklepie”; reszta pliku jest przyjmowana).
+   */
+  odrzuconeSzablony: number;
 }
 
 const kluczSklepu = (s: Pick<Sklep, 'name' | 'region'>) =>
@@ -104,7 +110,7 @@ function noweId(id: string, zajete: ReadonlySet<string>): string {
  */
 export function importBazyCen(
   tekst: string,
-  projekt: Pick<Projekt, 'costs'>,
+  projekt: Pick<Projekt, 'costs'> & Partial<Pick<Projekt, 'objects'>>,
 ): Wynik<WynikImportuCen, string[]> {
   if (new TextEncoder().encode(tekst).length > MAKS_ROZMIAR_PLIKU_CEN) {
     return porazka(['Plik cen jest większy niż 1 MB']);
@@ -135,11 +141,20 @@ export function importBazyCen(
 
   const istniejaceSklepy = projekt.costs?.shops ?? [];
   const istniejaceNotowania = projekt.costs?.quotes ?? [];
-  const idSklepow = new Set(istniejaceSklepy.map((s) => s.id));
+  // Id sklepów i notowań to jedna przestrzeń z całym kosztorysem i obiektami (schemat): nowe id
+  // nie może kolidować z obiektami, pozycjami, wydatkami, sklepami ani notowaniami.
+  const zajete = new Set<string>([
+    ...(projekt.objects ?? []).map((o) => o.id),
+    ...(projekt.costs?.items ?? []).map((x) => x.id),
+    ...(projekt.costs?.expenses ?? []).map((x) => x.id),
+    ...istniejaceSklepy.map((s) => s.id),
+    ...istniejaceNotowania.map((n) => n.id),
+  ]);
   const sklepPoNazwie = new Map(istniejaceSklepy.map((s) => [kluczSklepu(s), s.id] as const));
   const przypisanie = new Map<string, string>();
   const noweSklepy: Sklep[] = [];
   let zmienione = 0;
+  let odrzucone = 0;
 
   for (const s of plik.shops) {
     if (przypisanie.has(s.id)) return porazka([`Powtórzony identyfikator sklepu „${s.id}”`]);
@@ -150,20 +165,22 @@ export function importBazyCen(
       continue;
     }
     let id = s.id;
-    if (idSklepow.has(id)) {
-      id = noweId(id, idSklepow);
+    if (zajete.has(id)) {
+      id = noweId(id, zajete);
       zmienione++;
     }
-    idSklepow.add(id);
+    zajete.add(id);
     sklepPoNazwie.set(klucz, id);
     przypisanie.set(s.id, id);
-    noweSklepy.push({ ...s, id });
+    const { searchUrl, ...reszta } = s;
+    const szablonOk = searchUrl !== undefined && szablonPoprawny(searchUrl).ok;
+    if (searchUrl !== undefined && !szablonOk) odrzucone++;
+    noweSklepy.push(szablonOk ? { ...reszta, id, searchUrl } : { ...reszta, id });
   }
   if (istniejaceSklepy.length + noweSklepy.length > MAKS_SKLEPOW) {
     return porazka([`Po scaleniu byłoby ponad ${MAKS_SKLEPOW} sklepów`]);
   }
 
-  const idNotowan = new Set(istniejaceNotowania.map((n) => n.id));
   const znane = new Set(istniejaceNotowania.map((n) => kluczNotowania(n, n.shopId)));
   const noweNotowania: Notowanie[] = [];
   let pominiete = 0;
@@ -179,11 +196,11 @@ export function importBazyCen(
     }
     znane.add(klucz);
     let id = n.id;
-    if (idNotowan.has(id)) {
-      id = noweId(id, idNotowan);
+    if (zajete.has(id)) {
+      id = noweId(id, zajete);
       zmienione++;
     }
-    idNotowan.add(id);
+    zajete.add(id);
     noweNotowania.push({ ...n, id, shopId: sklepId });
   }
   if (istniejaceNotowania.length + noweNotowania.length > MAKS_NOTOWAN) {
@@ -194,5 +211,6 @@ export function importBazyCen(
     quotes: noweNotowania,
     pominiete,
     zmienioneId: zmienione,
+    odrzuconeSzablony: odrzucone,
   });
 }
