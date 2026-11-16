@@ -7,16 +7,19 @@ Reguły: historia = data malejąco, potem id rosnąco; aktualne = najnowsze z da
 (kolejność sklepów jak w costs.shops), nieaktualne gdy wiek w dniach > próg; brutto: z VAT = kwota,
 netto = kwota + (2·kwota·st + 10⁴) // 2·10⁴, netto bez stawki → null; zmiana = dwa najnowsze
 notowania jednego sklepu i celu (ta sama jednostka i podstawa VAT), połowa od zera w pb.
-Uruchomienie: python3 -I tests/wzorcowe/ceny-licz.py; potem prettier --write na wyniku.
+Uruchomienie: python3 -I tests/wzorcowe/ceny-licz.py [wzorzec]; potem prettier --write na wyniku.
+Wzorzec (domyślnie `ceny-dom`; `ceny-dom-pietrowy` z E18-04 — cennik z kosztorys-dom-pietrowy, dzień 2027-09-15).
 """
-import datetime, json, os
+import datetime, json, os, sys
 K = os.path.dirname(os.path.abspath(__file__))
 L = lambda *s: json.load(open(os.path.join(K, *s), encoding='utf8'))
-costs = L('ceny-dom.planer.json')['costs']
-cennik = {x['id']: x for x in L('kosztorys-dom.ceny-fikcyjne.json')['pozycje']}
+NAZWA = sys.argv[1] if len(sys.argv) > 1 else 'ceny-dom'
+CENNIK, DZIEN = {'ceny-dom': ('kosztorys-dom.ceny-fikcyjne.json', '2026-06-01'),
+                 'ceny-dom-pietrowy': ('kosztorys-dom-pietrowy.ceny-fikcyjne.json', '2027-09-15')}[NAZWA]
+costs = L(NAZWA + '.planer.json')['costs']
+cennik = {x['id']: x for x in L(CENNIK)['pozycje']}
 mater = {x['id']: x for x in L('..', '..', 'dane', 'ceny', 'materialy.json')['materialy']}
 PROG = L('..', '..', 'dane', 'ceny', 'baza-cen.json')['dniAktualnosci']
-DZIEN = '2026-06-01'
 quotes, shops = costs['quotes'], [s['id'] for s in costs['shops']]
 dni = lambda a: datetime.date.fromisoformat(a).toordinal()
 
@@ -87,8 +90,8 @@ for k, v in costs['prices'].items():
     if 'quoteId' in v and v['quoteId'] not in ids:
         ost.append(('usuniete-notowanie', k))
 ost = [dict(rodzaj=r, id=i) for r, i in sorted(ost)]
-wynik = dict(opis='Oczekiwania bazy cen wzorca ceny-dom (ceny-licz.py, dzień 2026-06-01, próg z dane/ceny/baza-cen.json).',
+wynik = dict(opis=f'Oczekiwania bazy cen wzorca {NAZWA} (ceny-licz.py, dzień {DZIEN}, próg z dane/ceny/baza-cen.json).',
              dzien=DZIEN, dniAktualnosci=PROG, historia=historia, aktualne=aktualne, brutto=brutto,
              zmiany=zmiany, ostrzezenia=ost)
-json.dump(wynik, open(os.path.join(K, 'ceny-dom.ceny-oczekiwane.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=2)
+json.dump(wynik, open(os.path.join(K, NAZWA + '.ceny-oczekiwane.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=2)
 print(len(klucze), 'celów,', len(quotes), 'notowań,', len(ost), 'ostrzeżeń')

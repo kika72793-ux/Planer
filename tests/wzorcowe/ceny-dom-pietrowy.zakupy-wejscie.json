@@ -1,0 +1,31 @@
+{
+  "opis": "Wejście listy zakupów wzorca ceny-dom-pietrowy (E18-04): decyzje zakupowe (10 norm wpisanych przez użytkownika jako usage, 6 wpisanych ilości, 8 pozycji kupionych) i scenariusze. Materiały PRAWDZIWE z dane/ceny/materialy.json (bez norm zużycia — normy wpisuje użytkownik); przedmiar z kosztorys-dom-pietrowy.oczekiwane.json (liczony skryptem, bez kodu aplikacji). Sklepy i notowania: ceny-dom-pietrowy.planer.json.",
+  "stawki": { "vat-podstawowa": 1100 },
+  "materialy": "../../dane/ceny/materialy.json",
+  "przedmiarZ": "kosztorys-dom-pietrowy.oczekiwane.json",
+  "scenariuszPorownania": "swieze",
+  "opisWyniku": "Oczekiwania listy zakupów wzorca ceny-dom-pietrowy (zakupy-licz.py; materiały z dane/ceny/materialy.json, próg z dane/ceny/baza-cen.json). Kwoty-wartości jako tekst (BigInt).",
+  "purchases": {
+    "beton-fundamentowy": { "usage": { "qty": 1, "per": 1 }, "shopId": "hurtownia-b" },
+    "stal-zbrojeniowa": { "usage": { "qty": 90, "per": 1 }, "shopId": "hurtownia-e" },
+    "bloczki-scienne": { "usage": { "qty": 12, "per": 1 }, "shopId": "sklep-a" },
+    "zaprawa-murarska": { "usage": { "qty": 30, "per": 1 }, "bought": true },
+    "bloczki-dzialowe": { "usage": { "qty": 11, "per": 1 }, "shopId": "sklep-d" },
+    "plyta-gipsowo-kartonowa": { "usage": { "qty": 11, "per": 10 } },
+    "farba-wewnetrzna": { "usage": { "qty": 1, "per": 8 }, "bought": true },
+    "tynk-gipsowy": { "usage": { "qty": 9, "per": 1 }, "shopId": "sklep-a", "bought": true },
+    "klej-do-plytek": { "usage": { "qty": 5, "per": 3 }, "bought": true },
+    "plytki-podlogowe": { "usage": { "qty": 105, "per": 100 }, "bought": true },
+    "okno-pcv": { "quantity": 10, "bought": true },
+    "drzwi-zewnetrzne": { "quantity": 4, "bought": true },
+    "drzwi-wewnetrzne": { "quantity": 7, "shopId": "sklep-online-c" },
+    "blacha-dachowa": { "quantity": 130, "shopId": "hurtownia-b" },
+    "siatka-ogrodzeniowa": { "quantity": 94, "shopId": "sklep-a" },
+    "slupki-ogrodzeniowe": { "quantity": 48, "bought": true }
+  },
+  "scenariusze": [
+    { "nazwa": "swieze", "dzien": "2027-09-15", "takzeNieaktualne": false },
+    { "nazwa": "stare-bez", "dzien": "2027-12-15", "takzeNieaktualne": false },
+    { "nazwa": "stare-z", "dzien": "2027-12-15", "takzeNieaktualne": true }
+  ]
+}

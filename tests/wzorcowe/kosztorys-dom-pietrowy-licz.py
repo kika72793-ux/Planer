@@ -22,15 +22,18 @@ Zasady (ADR-042), arytmetyka całkowita Pythona:
   budżet: plan = budget[etap] albo brutto etapu z kosztorysu (> 0); wydatek netto → brutto wg costs.vatRates
     (brak stawki → bez zmiany, etap „niepełny”); zwrot odejmuje; odchylenie = wydatki − plan,
     w pb: znak·((2·|odch|·10⁴ + plan) // (2·plan)); etap zakończony = zrobione == obowiązujące (E16-05).
-Uruchomienie: python3 -I tests/wzorcowe/kosztorys-dom-pietrowy-licz.py
+Uruchomienie: python3 -I tests/wzorcowe/kosztorys-dom-pietrowy-licz.py [wzorzec]
   a potem: npx prettier --write tests/wzorcowe/kosztorys-dom-pietrowy.oczekiwane.json
+Wzorzec `ceny-dom-pietrowy` (E18-04): ten sam dom, cennik, warianty i plan budowy (pliki `kosztorys-dom-pietrowy.*`), ale projekt
+  `ceny-dom-pietrowy.planer.json` z 6 cenami „Użyj w kosztorysie” (z notowań) — wyniki trafiają do `ceny-dom-pietrowy.*`.
 """
-import csv, io, json, math, os
+import csv, io, json, math, os, sys
 
 K = os.path.dirname(os.path.abspath(__file__))
 N = 'kosztorys-dom-pietrowy'
+W = sys.argv[1] if len(sys.argv) > 1 else N
 L = lambda n: json.load(open(os.path.join(K, n), encoding='utf8'))
-proj = L(N + '.planer.json')
+proj = L(W + '.planer.json')
 cennik = L(N + '.ceny-fikcyjne.json')['pozycje']
 grupy = L(N + '.warianty-fikcyjne.json')['grupy']
 dom_przedmiar = L('budowa-dom-pietrowy.przedmiar.json')
@@ -422,7 +425,7 @@ for w in wiersze:
         uw = '' if w['_st'] is not None else ('Cena z VAT bez znanej stawki — pozycja w netto' if it['includesVat'] else 'Brak stawki VAT — pozycja w netto')
         t1.append([w['etap'], 'pozycja własna', it['name'], 'własna', JEDN[it['unit']], LICZBA(ilosc(it['quantity'], it['unit'])),
                    LICZBA(str(it['quantity'])), LICZBA(zl(it['unitPrice'])), 'tak' if it['includesVat'] else 'nie', 'Twoja', '', st] + kwoty + [uw])
-zapisz_csv(N + '.kosztorys.csv', t1)
+zapisz_csv(W + '.kosztorys.csv', t1)
 
 DOK = {'invoice': 'faktura', 'receipt': 'paragon', 'other': 'inny'}
 t2 = [['Data', 'Etap', 'Krok', 'Rodzaj', 'Opis', 'Płatnik', 'Dokument', 'Numer dokumentu', 'Kwota (zł)', 'Kwota zawiera VAT',
@@ -432,7 +435,8 @@ for e in costs['expenses']:
     t2.append([e['date'], e['stageId'], e.get('stepId', ''), 'zwrot' if e['kind'] == 'refund' else 'wydatek', e['description'],
                e.get('payee', ''), DOK[d['kind']] if d else '', (d or {}).get('number', ''), LICZBA(zl(e['amount'])),
                'tak' if e['includesVat'] else 'nie', e.get('vatKey', ''), e.get('itemId', ''), LICZBA(str(len(e['photos'])))])
-zapisz_csv(N + '.wydatki.csv', t2)
+if W == N:  # te dwa pliki wzorzec ceny-dom-pietrowy dzieli z kosztorys-dom-pietrowy (wydatki i plan bez zmian)
+    zapisz_csv(W + '.wydatki.csv', t2)
 
 t3 = [['Etap', 'Plan (zł)', 'Źródło planu', 'Wydatki (zł)', 'Odchylenie (zł)', 'Odchylenie (%)', 'Etap zakończony']]
 for e in budzet['etapy']:
@@ -441,7 +445,8 @@ for e in budzet['etapy']:
                LICZBA(zl(e['wydatkiGr'])), '' if pl is None else LICZBA(zl(e['odchylenieGr'])),
                '' if b is None else LICZBA(('-' if b < 0 else '') + proc(abs(b))),
                'nie wiadomo' if e['zakonczony'] is None else ('tak' if e['zakonczony'] else 'nie')])
-zapisz_csv(N + '.budzet.csv', t3)
+if W == N:  # te dwa pliki wzorzec ceny-dom-pietrowy dzieli z kosztorys-dom-pietrowy (wydatki i plan bez zmian)
+    zapisz_csv(W + '.budzet.csv', t3)
 
 # ------------------------------------------------------------------ zapis
 res = dict(
@@ -458,9 +463,13 @@ res = dict(
     warianty=warianty,
     budzet=budzet,
     sciezkaE2e=sciezka,
-    csv=dict(kosztorys=N + '.kosztorys.csv', wydatki=N + '.wydatki.csv', budzet=N + '.budzet.csv'),
+    csv=dict(kosztorys=W + '.kosztorys.csv', wydatki=N + '.wydatki.csv', budzet=N + '.budzet.csv'),
 )
-with open(os.path.join(K, N + '.oczekiwane.json'), 'w', encoding='utf8') as fh:
+if W != N:
+    res['opis'] = ('Kosztorys wzorca akceptacyjnego etapu 18 (E18-04) po nadpisaniach cen z notowań („Użyj w kosztorysie”): dom, cennik, '
+                   'warianty, plan budowy, wydatki i 5 nadpisań jak w kosztorys-dom-pietrowy + 6 cen z notowań (z quoteId). '
+                   'Liczone skryptem kosztorys-dom-pietrowy-licz.py — bez kodu aplikacji.')
+with open(os.path.join(K, W + '.oczekiwane.json'), 'w', encoding='utf8') as fh:
     json.dump(res, fh, ensure_ascii=False, indent=2)
     fh.write('\n')
 print(razem_k, len(wiersze), 'bez ceny:', bez_ceny, 'bez stawki:', bez_stawki)

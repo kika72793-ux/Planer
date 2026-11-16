@@ -3,11 +3,14 @@
 
 Wejście: ceny-dom.planer.json (`costs.shops/quotes`). Wyjście: ceny-dom.ceny.json — format
 `planer-ceny` v1, `exported` 2026-06-01, klucze w stałej kolejności, wcięcie 2, końcowy `\\n`.
-Uruchomienie: python3 -I tests/wzorcowe/ceny-plik-licz.py; potem prettier --check na wyniku.
+Uruchomienie: python3 -I tests/wzorcowe/ceny-plik-licz.py [wzorzec]; potem prettier --check na wyniku.
+Wzorzec: `ceny-dom` (domyślnie, eksport 2026-06-01) albo `ceny-dom-pietrowy` (E18-04, eksport 2027-09-15).
 """
-import json, os
+import json, os, sys
 K = os.path.dirname(os.path.abspath(__file__))
-costs = json.load(open(os.path.join(K, 'ceny-dom.planer.json'), encoding='utf8'))['costs']
+NAZWA = sys.argv[1] if len(sys.argv) > 1 else 'ceny-dom'
+EKSPORT = {'ceny-dom': '2026-06-01', 'ceny-dom-pietrowy': '2027-09-15'}[NAZWA]
+costs = json.load(open(os.path.join(K, NAZWA + '.planer.json'), encoding='utf8'))['costs']
 
 
 def wybierz(d, klucze):
@@ -32,8 +35,8 @@ def notowanie(n):
     return o
 
 
-plik = dict(format='planer-ceny', version=1, exported='2026-06-01',
+plik = dict(format='planer-ceny', version=1, exported=EKSPORT,
             shops=[sklep(s) for s in costs['shops']], quotes=[notowanie(n) for n in costs['quotes']])
-with open(os.path.join(K, 'ceny-dom.ceny.json'), 'w', encoding='utf8', newline='\n') as f:
+with open(os.path.join(K, NAZWA + '.ceny.json'), 'w', encoding='utf8', newline='\n') as f:
     f.write(json.dumps(plik, ensure_ascii=False, indent=2) + '\n')
 print(len(plik['shops']), 'sklepów,', len(plik['quotes']), 'notowań')

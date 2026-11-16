@@ -8,14 +8,18 @@ Reguły: ilość materiału = ceil(Σ miara·ilosc·(10⁴+zapas) / (na·dzielni
 Ceny: najnowsze notowanie ≤ dzień w sklepie, nieaktualne > 90 dni, brutto netto + (2·k·st+10⁴)//2·10⁴,
 inna jednostka lub netto bez stawki → brak ceny. Koszyki: jeden sklep; najtaniej = pełny przegląd
 podzbiorów sklepów (remis: mniej sklepów, potem mniejsza maska użytych); ręczny = purchases[].shopId.
-Uruchomienie: python3 -I tests/wzorcowe/zakupy-licz.py; potem prettier --write na wyniku.
+Uruchomienie: python3 -I tests/wzorcowe/zakupy-licz.py [wzorzec]; potem prettier --write na wyniku.
+Wzorzec: `ceny-dom` (domyślnie; materiały fikcyjne, przedmiar w wejściu) albo `ceny-dom-pietrowy` (E18-04; materiały
+prawdziwe z dane/ceny/materialy.json, normy tylko wpisane przez użytkownika, przedmiar z kosztorys-dom-pietrowy.oczekiwane.json).
 """
-import datetime, itertools, json, os
+import datetime, itertools, json, os, sys
 K = os.path.dirname(os.path.abspath(__file__))
 L = lambda *s: json.load(open(os.path.join(K, *s), encoding='utf8'))
-W = L('ceny-dom.zakupy-wejscie.json')
-MAT = L('ceny-dom.materialy-fikcyjne.json')['materialy']
-costs = L('ceny-dom.planer.json')['costs']
+NAZWA = sys.argv[1] if len(sys.argv) > 1 else 'ceny-dom'
+W = L(NAZWA + '.zakupy-wejscie.json')
+MAT = L(W.get('materialy', 'ceny-dom.materialy-fikcyjne.json'))['materialy']
+POZ = W['pozycje'] if 'pozycje' in W else L(W['przedmiarZ'])['przedmiar']['pozycje']
+costs = L(NAZWA + '.planer.json')['costs']
 PROG = L('..', '..', 'dane', 'ceny', 'baza-cen.json')['dniAktualnosci']
 SHOPS = costs['shops']
 SID = [s['id'] for s in SHOPS]
@@ -29,8 +33,8 @@ def ilosc_materialu(m, zk):
     num, den, znaleziono, bez = 0, 1, False, []
     pokryte = 0
     for z in m['zrodla']:
-        s = sum(p['miary'][z['miara']] for p in W['pozycje'] if p['element'] == z['element'] and z['miara'] in p['miary'])
-        if not any(p['element'] == z['element'] and z['miara'] in p['miary'] for p in W['pozycje']):
+        s = sum(p['miary'][z['miara']] for p in POZ if p['element'] == z['element'] and z['miara'] in p['miary'])
+        if not any(p['element'] == z['element'] and z['miara'] in p['miary'] for p in POZ):
             continue
         znaleziono = True
         n = {'ilosc': zk['usage']['qty'], 'na': zk['usage']['per']} if 'usage' in zk else z.get('zuzycie')
@@ -171,7 +175,7 @@ def scenariusz(sc):
         porownanie=por, koszyki=wynik)
 
 
-wyn = dict(opis='Oczekiwania listy zakupów wzorca ceny-dom (zakupy-licz.py; materiały fikcyjne, próg z dane/ceny/baza-cen.json). Kwoty-wartości jako tekst (BigInt).',
+wyn = dict(opis=W.get('opisWyniku', 'Oczekiwania listy zakupów wzorca ceny-dom (zakupy-licz.py; materiały fikcyjne, próg z dane/ceny/baza-cen.json). Kwoty-wartości jako tekst (BigInt).'),
            scenariusze=[scenariusz(s) for s in W['scenariusze']])
-json.dump(wyn, open(os.path.join(K, 'ceny-dom.zakupy-oczekiwane.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=2)
+json.dump(wyn, open(os.path.join(K, NAZWA + '.zakupy-oczekiwane.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=2)
 print(len(wyn['scenariusze']), 'scenariuszy')

@@ -7,14 +7,18 @@ Wyjście (UTF-8 z BOM, `;`, CRLF, przecinek dziesiętny, moduł `csv` Pythona):
   ceny-dom.zakupy.csv      — scenariusz „swieze”, koszyki trybu „najtaniej” (+ wiersze „Dostawa”),
   ceny-dom.porownanie.csv  — scenariusz „stare-bez” (są ceny nieaktualne),
   ceny-dom.notowania.csv   — historia cen (cele-materiały z nazwą, pozycje cennika po id).
-Uruchomienie: python3 -I tests/wzorcowe/zakupy-csv-licz.py
+Uruchomienie: python3 -I tests/wzorcowe/zakupy-csv-licz.py [wzorzec]
+Wzorzec: `ceny-dom` (domyślnie; porównanie ze scenariusza „stare-bez”) albo `ceny-dom-pietrowy` (E18-04; materiały
+z wejścia `materialy`, porównanie ze scenariusza „scenariuszPorownania” — tu „swieze”, bo część cen jest nieaktualna).
 """
-import csv, io, json, os
+import csv, io, json, os, sys
 K = os.path.dirname(os.path.abspath(__file__))
 L = lambda n: json.load(open(os.path.join(K, n), encoding='utf8'))
-costs = L('ceny-dom.planer.json')['costs']
-mat = {m['id']: m for m in L('ceny-dom.materialy-fikcyjne.json')['materialy']}
-oczek = {s['nazwa']: s for s in L('ceny-dom.zakupy-oczekiwane.json')['scenariusze']}
+NAZWA = sys.argv[1] if len(sys.argv) > 1 else 'ceny-dom'
+WEJSCIE = L(NAZWA + '.zakupy-wejscie.json')
+costs = L(NAZWA + '.planer.json')['costs']
+mat = {m['id']: m for m in L(WEJSCIE.get('materialy', 'ceny-dom.materialy-fikcyjne.json'))['materialy']}
+oczek = {s['nazwa']: s for s in L(NAZWA + '.zakupy-oczekiwane.json')['scenariusze']}
 sklepy = costs['shops']
 SK = {s['id']: s['name'] for s in sklepy}
 JEDN = {'szt': 'szt.', 'opak': 'opak.', 'kg': 'kg', 't': 't', 'm': 'm', 'm2': 'm²', 'm3': 'm³', 'l': 'l', 'kpl': 'kpl.'}
@@ -62,10 +66,10 @@ for l in sc['lista']:
 for k in kosz:
     if k['dostawaGr']:
         w1.append(['Dostawa', '', '', SK[k['sklepId']], '', N(zl(k['dostawaGr'])), ''])
-zapisz('ceny-dom.zakupy.csv', w1)
+zapisz(NAZWA + '.zakupy.csv', w1)
 
 # --- porównanie: stare-bez ---
-sc = oczek['stare-bez']
+sc = oczek[WEJSCIE.get('scenariuszPorownania', 'stare-bez')]
 ilosci = {l['materialId']: l['ilosc'] for l in sc['lista']}
 UWAGI = {'netto-bez-stawki': 'netto bez znanej stawki VAT', 'inna-jednostka': 'inna jednostka niż zakup'}
 naglowek = ['Materiał', 'Ilość', 'Jednostka']
@@ -87,7 +91,7 @@ for p in sc['porownanie']:
     r += [SK[p['najtanszy']] if p['najtanszy'] else '', N(zl(p['najtanszyGr'])) if p['najtanszy'] else '',
           '' if p['roznicaGr'] is None else N(zl(p['roznicaGr']))]
     w2.append(r)
-zapisz('ceny-dom.porownanie.csv', w2)
+zapisz(NAZWA + '.porownanie.csv', w2)
 
 # --- notowania ---
 w3 = [['Rodzaj celu', 'Cel', 'Sklep', 'Data', 'Cena (zł)', 'Cena zawiera VAT', 'Jednostka', 'Źródło', 'Uwaga do źródła', 'Produkt', 'Kod']]
@@ -98,4 +102,4 @@ for n in sorted(costs['quotes'], key=lambda n: (n['target']['kind'], n['target']
     w3.append(['materiał' if t['kind'] == 'material' else 'pozycja cennika', cel, SK[n['shopId']], n['date'], N(zl(n['amount'])),
                'tak' if n['includesVat'] else 'nie', JEDN[n['unit']], ZRODLA[n['source']['kind']], n['source'].get('note', ''),
                n.get('product', ''), n.get('code', '')])
-zapisz('ceny-dom.notowania.csv', w3)
+zapisz(NAZWA + '.notowania.csv', w3)
