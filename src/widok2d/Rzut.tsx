@@ -51,14 +51,7 @@ import {
   type PokojWidoku,
 } from './pomieszczenia2d';
 import { kondygnacjaDomu, obiektyKondygnacji, podkladKondygnacji } from './kondygnacje2d';
-import { odlegloscDoPokazania, odlegloscOdBoku } from '@/projekt/odleglosci';
-import {
-  formatujKat,
-  formatujM,
-  formatujMDokladnie,
-  formatujPole,
-  parsujDlugosc,
-} from '@/wspolne/jednostki';
+import { formatujKat, formatujM, formatujPole, parsujDlugosc } from '@/wspolne/jednostki';
 import {
   dlugosciOdcinkow,
   obiektPodPunktem,
@@ -85,7 +78,7 @@ import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
 import type { OcenaProjektu } from '@/reguly/ocena';
 
 import { macierzObrazu, type Podklad } from '@/ui/podklad';
-import { lancuchWymiarow, wymiaryOdObiektu } from './wymiaryObiektu';
+import { LiniaWymiaru } from './LiniaWymiaru';
 import type { WlasciwosciWarstwyGotowca } from './WarstwaGotowca';
 import type { CzescWarstwyGeoportalu, WlasciwosciGeoportalu } from './WarstwaGeoportalu';
 
@@ -227,6 +220,8 @@ function zmierz(
 const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
 const WarstwaMebli = lazy(() => import('./WarstwaMebli'));
 const WarstwaGotowca = lazy(() => import('./WarstwaGotowca'));
+const WymiaryZaznaczonego = lazy(() => import('./WymiaryZaznaczonego'));
+const PodgladRysowania = lazy(() => import('./PodgladRysowania'));
 const Nakladki = lazy(() => import('./NakladkiRzutu'));
 const ZgodnoscRzutu = lazy(() => import('./ZgodnoscRzutu'));
 
@@ -422,70 +417,6 @@ function Wymiary({
             {k.etykieta}
           </text>
         ))}
-    </g>
-  );
-}
-
-function PodgladRysowania({
-  tryb,
-  kamera,
-  rozmiar,
-}: {
-  tryb: TrybRysowania;
-  kamera: Kamera;
-  rozmiar: Rozmiar;
-}) {
-  const widok = prostokatWidoku(rozmiar);
-  const ekran = tryb.punkty.map((p) => swiatNaEkran(kamera, rozmiar, p));
-  const ostatni = ekran.at(-1);
-  const kursor = tryb.kursor ? swiatNaEkran(kamera, rozmiar, tryb.kursor) : null;
-  const odcinki = ekran.slice(1).map((p, i) => przytnijOdcinek(ekran[i] as Punkt, p, widok));
-  const gumka = ostatni && kursor ? przytnijOdcinek(ostatni, kursor, widok) : null;
-  return (
-    <g data-testid="rysowana-granica">
-      {odcinki.map(
-        (o, i) =>
-          o && (
-            <line
-              key={i}
-              x1={o[0][0]}
-              y1={o[0][1]}
-              x2={o[1][0]}
-              y2={o[1][1]}
-              className="stroke-info"
-              strokeWidth={2}
-            />
-          ),
-      )}
-      {gumka && (
-        <line
-          x1={gumka[0][0]}
-          y1={gumka[0][1]}
-          x2={gumka[1][0]}
-          y2={gumka[1][1]}
-          className="stroke-info"
-          strokeWidth={1.5}
-          strokeDasharray="6 4"
-          data-testid="gumka"
-        />
-      )}
-      {ekran.map(
-        (p, i) =>
-          czyWProstokacie(p, widok) && (
-            <circle
-              key={i}
-              cx={p[0]}
-              cy={p[1]}
-              r={i === 0 ? 6 : 4}
-              className={i === 0 ? 'fill-rzut-tlo stroke-info' : 'fill-info'}
-              strokeWidth={2}
-              data-testid="punkt-rysowania"
-            />
-          ),
-      )}
-      {kursor && czyWProstokacie(kursor, widok) && (
-        <circle cx={kursor[0]} cy={kursor[1]} r={3} className="fill-info" data-testid="kursor" />
-      )}
     </g>
   );
 }
@@ -796,172 +727,6 @@ function Obiekty({
           </g>
         );
       })}
-    </g>
-  );
-}
-
-/** Linia wymiaru w mm świata z etykietą (przycięta do widoku; etykieta, gdy się mieści). */
-function LiniaWymiaru({
-  od,
-  do: doP,
-  dlugosc,
-  kamera,
-  rozmiar,
-  klasaLinii,
-  klasaTekstu,
-  testid,
-  testidEtykiety,
-  dane,
-  znaczniki = false,
-  zawszeEtykieta = false,
-}: {
-  od: Punkt;
-  do: Punkt;
-  dlugosc: number;
-  kamera: Kamera;
-  rozmiar: Rozmiar;
-  klasaLinii: string;
-  klasaTekstu: string;
-  testid: string;
-  testidEtykiety?: string;
-  dane?: Record<string, string | number>;
-  /** Kreski na końcach (wymiar ręczny i łańcuch). */
-  znaczniki?: boolean;
-  /** Etykieta także przy krótkiej linii (bok edytowany w panelu — E2-06). */
-  zawszeEtykieta?: boolean;
-}) {
-  const a0 = swiatNaEkran(kamera, rozmiar, od);
-  const b0 = swiatNaEkran(kamera, rozmiar, doP);
-  const odc = przytnijOdcinek(a0, b0, prostokatWidoku(rozmiar));
-  if (!odc) return null;
-  const [a, b] = odc;
-  const m: Punkt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const tekst = formatujMDokladnie(odlegloscDoPokazania(dlugosc));
-  const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const pokaz = zawszeEtykieta || dl > tekst.length * SZEROKOSC_ZNAKU_WYMIARU + 8;
-  // Kreska końcowa prostopadła do linii, 5 px w każdą stronę.
-  const n: Punkt = dl > 0 ? [-(b[1] - a[1]) / dl, (b[0] - a[0]) / dl] : [0, 0];
-  const kreska = (p: Punkt) =>
-    `M${p[0] - n[0] * 5} ${p[1] - n[1] * 5} L${p[0] + n[0] * 5} ${p[1] + n[1] * 5}`;
-  const daneAtrybuty = Object.fromEntries(
-    Object.entries(dane ?? {}).map(([k, v]) => [`data-${k}`, v]),
-  );
-  return (
-    <g data-testid={testid} {...daneAtrybuty}>
-      <line
-        x1={a[0]}
-        y1={a[1]}
-        x2={b[0]}
-        y2={b[1]}
-        className={klasaLinii}
-        strokeWidth={1.25}
-        strokeDasharray="4 3"
-      />
-      {znaczniki && (
-        <path d={`${kreska(a0)} ${kreska(b0)}`} className={klasaLinii} strokeWidth={1.25} />
-      )}
-      {pokaz && (
-        <text
-          x={m[0]}
-          y={m[1] - 7}
-          textAnchor="middle"
-          dominantBaseline="central"
-          strokeWidth={3}
-          className={`${OBWODKA} text-[11px] font-semibold ${klasaTekstu}`}
-          data-testid={testidEtykiety}
-        >
-          {tekst}
-        </text>
-      )}
-    </g>
-  );
-}
-
-/** Przybliżona szerokość znaku etykiety wymiaru (px). */
-const SZEROKOSC_ZNAKU_WYMIARU = 6.5;
-
-/**
- * Wymiary zaznaczonego obiektu (E2-07): do granic i sąsiednich obiektów w 4 kierunkach,
- * opcjonalnie łańcuch; bok wybrany w panelu (E2-06) wyróżniony. Liczone z podglądu — na żywo.
- */
-function WymiaryZaznaczonego({
-  obiekt,
-  obiekty,
-  granica,
-  bok,
-  lancuch,
-  kamera,
-  rozmiar,
-}: {
-  obiekt: Obiekt;
-  obiekty: readonly Obiekt[];
-  granica: Wielokat;
-  bok: number | null;
-  lancuch: boolean;
-  kamera: Kamera;
-  rozmiar: Rozmiar;
-}) {
-  const { doGranic, doObiektow } = wymiaryOdObiektu(obiekt, granica, obiekty);
-  const wybrany = bok === null ? null : odlegloscOdBoku(obiekt, granica, bok);
-  const inneGranice = doGranic.filter((w) => w.cel.rodzaj !== 'granica' || w.cel.bok !== bok);
-  const ogniwa = lancuch
-    ? [
-        ...lancuchWymiarow(obiekt, granica, obiekty, 'x'),
-        ...lancuchWymiarow(obiekt, granica, obiekty, 'y'),
-      ]
-    : [];
-  const wspolne = { kamera, rozmiar };
-  return (
-    <g data-testid="wymiary-obiektu">
-      {inneGranice.map((w) => (
-        <LiniaWymiaru
-          key={`g-${w.cel.rodzaj === 'granica' ? w.cel.bok : ''}`}
-          {...w}
-          {...wspolne}
-          klasaLinii="stroke-rzut-do-granicy"
-          klasaTekstu="fill-rzut-do-granicy-tekst"
-          testid="wymiar-do-granicy"
-          dane={{ kierunek: w.kierunek, bok: w.cel.rodzaj === 'granica' ? w.cel.bok : -1 }}
-        />
-      ))}
-      {doObiektow.map((w) => (
-        <LiniaWymiaru
-          key={`o-${w.cel.rodzaj === 'obiekt' ? w.cel.id : ''}`}
-          {...w}
-          {...wspolne}
-          klasaLinii="stroke-rzut-do-obiektu"
-          klasaTekstu="fill-rzut-do-obiektu-tekst"
-          testid="wymiar-do-obiektu"
-          testidEtykiety="etykieta-do-obiektu"
-          dane={{ kierunek: w.kierunek, cel: w.cel.rodzaj === 'obiekt' ? w.cel.id : '' }}
-        />
-      ))}
-      {ogniwa.map((w, i) => (
-        <LiniaWymiaru
-          key={`l-${i}`}
-          {...w}
-          {...wspolne}
-          klasaLinii="stroke-rzut-linia-wymiaru"
-          klasaTekstu="fill-rzut-etykieta-slaby"
-          testid="ogniwo-lancucha"
-          testidEtykiety="etykieta-lancucha"
-          znaczniki
-        />
-      ))}
-      {wybrany && bok !== null && (
-        <LiniaWymiaru
-          od={wybrany.naObiekcie}
-          do={wybrany.naBoku}
-          dlugosc={wybrany.odleglosc}
-          {...wspolne}
-          klasaLinii="stroke-zaznaczenie"
-          klasaTekstu="fill-rzut-zaznaczenie-tekst"
-          testid="wymiar-odleglosci"
-          testidEtykiety="etykieta-odleglosci"
-          dane={{ bok }}
-          zawszeEtykieta
-        />
-      )}
     </g>
   );
 }
@@ -1917,15 +1682,17 @@ export function Rzut({
             />
           )}
           {!rysowanie && (podglad?.obiekt ?? zaznaczonyObiekt) && (
-            <WymiaryZaznaczonego
-              obiekt={(podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt}
-              obiekty={obiektyWidoku}
-              granica={granica}
-              bok={wymiarOdBoku}
-              lancuch={lancuch}
-              kamera={kamera}
-              rozmiar={rozmiar}
-            />
+            <Suspense>
+              <WymiaryZaznaczonego
+                obiekt={(podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt}
+                obiekty={obiektyWidoku}
+                granica={granica}
+                bok={wymiarOdBoku}
+                lancuch={lancuch}
+                kamera={kamera}
+                rozmiar={rozmiar}
+              />
+            </Suspense>
           )}
           {wpis !== null && podglad && (
             <text
@@ -1948,7 +1715,9 @@ export function Rzut({
             />
           )}
           {rysowanie ? (
-            <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />
+            <Suspense>
+              <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />
+            </Suspense>
           ) : (
             <Wymiary granica={granica} obiekty={obiektyWidoku} kamera={kamera} rozmiar={rozmiar} />
           )}

@@ -3041,3 +3041,20 @@ punkt pod obrysem (decyzja tymczasowa).
 - weryfikuj 5254/5254; pełne e2e 1135 OK / 65 pominiętych (1 czerwony: powyższy), łańcuch wydajność + roślinność
   po poprawce 44/44. Start 487 127 B (cel ≤ 487 271 B). Otwarte: `geoportal-pomiar:116` (telefon) obserwować.
 - **Bramka etapu 12 ✅** (bez E12-02). Pozycja 🟡 dla właściciela: test z 2–3 osobami bez doświadczenia.
+
+## 2026-11-16 — Etap 18: rozpisanie, E18-00a, E18-01a, E18-02a
+
+- **Rozpisanie** (architekt): ADR-047 — baza cen w pliku projektu (decyzja tymczasowa), schemat 17, kwoty w groszach,
+  zero pobierania stron sklepów, `sklepy.json` na start pusty, próg nieaktualności ceny 90 dni (tymczasowo);
+  E18-03a/03b poza bramką (backend, umowy).
+- **Warunki wstępne:** `przed-importem-cen` z etykietą w Historii wersji, zakazy importów w `start.test.ts`, README
+  `src/koszty`, zasada „bez pobierania stron sklepów” dla kosztorysanta.
+- **E18-00a:** JS startowy 487 178 → 484 210 B (cel ≤ 485 200 B). Pierwsza wersja (leniwy panel „Działka”, potem
+  leniwe „Znajdź działkę”) zepsuła `uklad.spec:61` — Tab szybszy niż doczytanie pól (regresja dostępności); test
+  bez zmian, panel działki statyczny. Leniwie: `WymiaryZaznaczonego` (po zaznaczeniu), `PodgladRysowania` i
+  `rysowanie.ts` (tryb rysowania). `tokeny.test.ts`: lista źródeł widoku 2D uzupełniona o nowe pliki.
+- **E18-01a:** schemat 17 (`costs.shops`, `quotes`, `purchases`, `quoteId`), migracja `z16na17` (tylko numer),
+  wzorzec `stary-format-v16-kosztorys`; **świadomie** podbite `schemaVersion` 16 → 17 we wzorcach i gotowcach
+  (wyjścia, nie wejścia starego formatu). Chunk schematu +1,3 kB w starcie.
+- **E18-02a:** `materialy.json` (29 materiałów), `sklepy.json` (pusty), `linkSprawdz`; norm zużycia **brak** —
+  40 wpisów w `doUzupelnienia` (brak źródeł producentów). Pokrycie: martwe gałęzie usunięte, testy dopisane.

@@ -157,6 +157,9 @@ const ZRODLA_WIDOKU2D = [
   'pomieszczenia2d.ts',
   'WarstwaSchodow.tsx',
   'WarstwaMebli.tsx',
+  'LiniaWymiaru.tsx',
+  'WymiaryZaznaczonego.tsx',
+  'PodgladRysowania.tsx',
 ].map((n) => readFileSync(new URL(`../../../src/widok2d/${n}`, import.meta.url), 'utf8'));
 
 /** Wypełnienia obiektów wg typu: nazwa tokenu z klasy `fill-<token>` (ogrodzenie ma `fill-none`). */
