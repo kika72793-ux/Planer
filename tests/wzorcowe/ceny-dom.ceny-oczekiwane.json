@@ -1,0 +1,364 @@
+{
+  "opis": "Oczekiwania bazy cen wzorca ceny-dom (ceny-licz.py, dzień 2026-06-01, próg z dane/ceny/baza-cen.json).",
+  "dzien": "2026-06-01",
+  "dniAktualnosci": 90,
+  "historia": {
+    "material:beton-fundamentowy": [
+      "notow-043",
+      "notow-027",
+      "notow-035",
+      "notow-056",
+      "notow-019",
+      "notow-011",
+      "notow-051"
+    ],
+    "material:cegla-scienna": [
+      "notow-059",
+      "notow-052",
+      "notow-036",
+      "notow-044",
+      "notow-028",
+      "notow-012",
+      "notow-020"
+    ],
+    "material:farba-wewnetrzna": ["notow-048", "notow-040", "notow-024", "notow-032", "notow-016"],
+    "material:klej-do-plytek": [
+      "notow-022",
+      "notow-014",
+      "notow-054",
+      "notow-046",
+      "notow-030",
+      "notow-038"
+    ],
+    "material:nieznany-material": ["notow-057"],
+    "material:stal-zbrojeniowa": [
+      "notow-045",
+      "notow-053",
+      "notow-037",
+      "notow-021",
+      "notow-029",
+      "notow-013"
+    ],
+    "price-item:constructor": ["notow-060"],
+    "price-item:dach-material": [
+      "notow-058",
+      "notow-049",
+      "notow-033",
+      "notow-041",
+      "notow-025",
+      "notow-009",
+      "notow-017"
+    ],
+    "price-item:ogrodzenie-material": [
+      "notow-039",
+      "notow-047",
+      "notow-031",
+      "notow-015",
+      "notow-023"
+    ],
+    "price-item:okna-material": [
+      "notow-007",
+      "notow-005",
+      "notow-006",
+      "notow-004",
+      "notow-003",
+      "notow-002",
+      "notow-008",
+      "notow-001"
+    ],
+    "price-item:posadzka-material": [
+      "notow-018",
+      "notow-026",
+      "notow-010",
+      "notow-042",
+      "notow-050",
+      "notow-034"
+    ],
+    "price-item:sufit-komplet": ["notow-055"]
+  },
+  "aktualne": {
+    "material:beton-fundamentowy": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-035",
+        "wiekDni": 20,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-056",
+        "wiekDni": 30,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-043",
+        "wiekDni": 4,
+        "nieaktualne": false
+      }
+    ],
+    "material:cegla-scienna": [
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-044",
+        "wiekDni": 44,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-059",
+        "wiekDni": 0,
+        "nieaktualne": false
+      }
+    ],
+    "material:farba-wewnetrzna": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-040",
+        "wiekDni": 44,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-048",
+        "wiekDni": 20,
+        "nieaktualne": false
+      }
+    ],
+    "material:klej-do-plytek": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-014",
+        "wiekDni": 20,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-022",
+        "wiekDni": 4,
+        "nieaktualne": false
+      }
+    ],
+    "material:nieznany-material": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-057",
+        "wiekDni": 29,
+        "nieaktualne": false
+      }
+    ],
+    "material:stal-zbrojeniowa": [
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-045",
+        "wiekDni": 63,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-053",
+        "wiekDni": 63,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:constructor": [
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-060",
+        "wiekDni": 27,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:dach-material": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-041",
+        "wiekDni": 96,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-049",
+        "wiekDni": 63,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:ogrodzenie-material": [
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-039",
+        "wiekDni": 4,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-047",
+        "wiekDni": 4,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:okna-material": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-005",
+        "wiekDni": 17,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-007",
+        "wiekDni": 12,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-008",
+        "wiekDni": 111,
+        "nieaktualne": true
+      }
+    ],
+    "price-item:posadzka-material": [
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-018",
+        "wiekDni": 4,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-026",
+        "wiekDni": 4,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:sufit-komplet": [
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-055",
+        "wiekDni": 31,
+        "nieaktualne": false
+      }
+    ]
+  },
+  "brutto": {
+    "notow-001": 84000,
+    "notow-002": 86000,
+    "notow-003": 85000,
+    "notow-004": 89900,
+    "notow-005": 91000,
+    "notow-006": 90500,
+    "notow-007": 79200,
+    "notow-008": 88000,
+    "notow-009": 1500,
+    "notow-010": 10361,
+    "notow-011": 17338,
+    "notow-012": 25257,
+    "notow-013": 36494,
+    "notow-014": 41095,
+    "notow-015": 49014,
+    "notow-016": 62626,
+    "notow-017": 4852,
+    "notow-018": 12771,
+    "notow-019": 22759,
+    "notow-020": 28609,
+    "notow-021": 36528,
+    "notow-022": 48892,
+    "notow-023": 52366,
+    "notow-024": 60285,
+    "notow-025": 9024,
+    "notow-026": 16123,
+    "notow-027": 24042,
+    "notow-028": 35157,
+    "notow-029": 39880,
+    "notow-030": 47799,
+    "notow-031": 61290,
+    "notow-032": 3637,
+    "notow-033": 11556,
+    "notow-034": 21423,
+    "notow-035": 27394,
+    "notow-036": 35313,
+    "notow-037": 47555,
+    "notow-038": 51151,
+    "notow-039": 59070,
+    "notow-040": 7688,
+    "notow-041": 14908,
+    "notow-042": 22827,
+    "notow-043": 33821,
+    "notow-044": 38665,
+    "notow-045": 46584,
+    "notow-046": 59953,
+    "notow-047": 2422,
+    "notow-048": 10341,
+    "notow-049": 20086,
+    "notow-050": 26179,
+    "notow-051": 34098,
+    "notow-052": 46219,
+    "notow-053": 49936,
+    "notow-054": 57855,
+    "notow-055": 4620,
+    "notow-056": 31000,
+    "notow-057": null,
+    "notow-058": 2500,
+    "notow-059": 150,
+    "notow-060": 100
+  },
+  "zmiany": {
+    "material:beton-fundamentowy:sklep-a": null,
+    "material:beton-fundamentowy:sklep-online-c": null,
+    "material:cegla-scienna:hurtownia-b": null,
+    "material:cegla-scienna:sklep-d": null,
+    "material:farba-wewnetrzna:sklep-a": null,
+    "material:farba-wewnetrzna:sklep-online-c": {
+      "roznicaGr": 6704,
+      "roznicaBp": 18433
+    },
+    "material:klej-do-plytek:sklep-a": null,
+    "material:klej-do-plytek:sklep-online-c": null,
+    "material:stal-zbrojeniowa:hurtownia-b": {
+      "roznicaGr": 6704,
+      "roznicaBp": 1681
+    },
+    "material:stal-zbrojeniowa:sklep-d": null,
+    "price-item:dach-material:sklep-a": {
+      "roznicaGr": -12408,
+      "roznicaBp": -8323
+    },
+    "price-item:dach-material:sklep-online-c": null,
+    "price-item:ogrodzenie-material:hurtownia-b": {
+      "roznicaGr": 6704,
+      "roznicaBp": 1280
+    },
+    "price-item:ogrodzenie-material:sklep-d": null,
+    "price-item:okna-material:sklep-a": {
+      "roznicaGr": 500,
+      "roznicaBp": 55
+    },
+    "price-item:posadzka-material:hurtownia-b": {
+      "roznicaGr": -13408,
+      "roznicaBp": -5122
+    },
+    "price-item:posadzka-material:sklep-d": null
+  },
+  "ostrzezenia": [
+    {
+      "rodzaj": "data-z-przyszlosci",
+      "id": "notow-058"
+    },
+    {
+      "rodzaj": "inna-jednostka",
+      "id": "notow-056"
+    },
+    {
+      "rodzaj": "nieznany-cel",
+      "id": "notow-057"
+    },
+    {
+      "rodzaj": "nieznany-cel",
+      "id": "notow-060"
+    },
+    {
+      "rodzaj": "usuniete-notowanie",
+      "id": "dach-material"
+    }
+  ]
+}

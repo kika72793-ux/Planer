@@ -3,6 +3,7 @@ import type { Zestaw } from '@/reguly/schemat';
 import type { CenaUzytkownika, Projekt } from '@/projekt/schemat';
 import { wartoscRekordu } from '@/wspolne/rekord';
 import type { Cena, Cennik, PozycjaCennika } from './cennik';
+import { opisZrodlaNotowania } from './bazaCen';
 import { MIARA_JEDNOSTKI, type JednostkaCennika, type RodzajElementu } from './jednostki';
 import { formatujKwote, mnozKwote, rozbijBrutto, vatOdNetto } from './kwoty';
 import type { DopasowaniePozycji, PozycjaPrzedmiaru } from './przedmiar';
@@ -42,7 +43,7 @@ export interface CenaPozycji {
   data: string;
   /** Opis źródła; plakietka „przykładowa” wynika z `rodzajZrodla`. */
   zrodlo: string | null;
-  rodzajZrodla: Cena['zrodlo']['rodzaj'] | 'uzytkownik';
+  rodzajZrodla: Cena['zrodlo']['rodzaj'] | 'uzytkownik' | 'notowanie';
 }
 
 export interface PozycjaKosztorysu {
@@ -165,14 +166,22 @@ function cenaZCennika(c: PozycjaCennika, region: string): CenaPozycji | null {
   };
 }
 
-const cenaUzytkownika = (u: CenaUzytkownika): CenaPozycji => ({
-  kwotaGr: u.amount,
-  zawieraVat: u.includesVat,
-  pochodzenie: 'uzytkownik',
-  data: u.date,
-  zrodlo: u.source ?? null,
-  rodzajZrodla: 'uzytkownik',
-});
+/**
+ * Nadpisanie użytkownika. Z `quoteId` istniejącego notowania: `rodzajZrodla` „notowanie”, a w
+ * `zrodlo` nazwa sklepu (z bieżącej bazy cen); bez notowania — jak zwykłe nadpisanie.
+ */
+function cenaUzytkownika(u: CenaUzytkownika, costs: Projekt['costs']): CenaPozycji {
+  const n = u.quoteId === undefined ? undefined : costs?.quotes?.find((x) => x.id === u.quoteId);
+  const sklep = n ? costs?.shops?.find((s) => s.id === n.shopId) : undefined;
+  return {
+    kwotaGr: u.amount,
+    zawieraVat: u.includesVat,
+    pochodzenie: 'uzytkownik',
+    data: u.date,
+    zrodlo: n && sklep ? opisZrodlaNotowania(n, sklep) : (u.source ?? null),
+    rodzajZrodla: n && sklep ? 'notowanie' : 'uzytkownik',
+  };
+}
 
 interface Rozliczenie {
   netto: bigint;
@@ -321,7 +330,7 @@ export function kosztorys(
           ilosc,
           zapasBp: c.zapasBp ?? BEZ_ZAPASU,
         },
-        uz ? cenaUzytkownika(uz) : cenaZCennika(c, region),
+        uz ? cenaUzytkownika(uz, costs) : cenaZCennika(c, region),
         c.stawkaVat,
         [...p.ostrzezenia],
       );
