@@ -18,11 +18,12 @@ const z14na15 = (dane: Record<string, unknown>) => {
   return m(dane);
 };
 
-/** 15 → 16 (ADR-042, tylko numer) — do porównań z aktualnym schematem. */
+/** 15 → 16 (ADR-042) i 16 → 17 (ADR-047), tylko numer — do porównań z aktualnym schematem. */
 const naV16 = (dane: Record<string, unknown>) => {
   const m = MIGRACJE[15];
-  if (!m) throw new Error('brak migracji 15');
-  return m(dane);
+  const m17 = MIGRACJE[16];
+  if (!m || !m17) throw new Error('brak migracji 15–16');
+  return m17(m(dane));
 };
 
 describe('migracja 14 → 15 (E16-01a, ADR-041): plan budowy', () => {
@@ -32,7 +33,7 @@ describe('migracja 14 → 15 (E16-01a, ADR-041): plan budowy', () => {
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
     // Oczekiwany podbity do v16 (ADR-042: tylko numer).
-    expect(w.wartosc.zastosowane).toEqual([14, 15]);
+    expect(w.wartosc.zastosowane).toEqual([14, 15, 16]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v14-meble.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
     expect('construction' in (w.wartosc.dane as object)).toBe(false);
@@ -92,7 +93,7 @@ describe('własność: dowolny poprawny projekt v14 → poprawny v15 (E16-01a)',
   const wzorce = readdirSync(KATALOG)
     .filter((p) => p.endsWith('.planer.json'))
     .map((p) => plik(p))
-    .filter((d) => d.schemaVersion === 16 && !('construction' in d) && !('costs' in d))
+    .filter((d) => d.schemaVersion === 17 && !('construction' in d) && !('costs' in d))
     .map((d) => ({ ...d, schemaVersion: 14 }) as Record<string, unknown>);
 
   const dodatki = fc.record({
@@ -137,8 +138,8 @@ describe('własność: dowolny poprawny projekt v14 → poprawny v15 (E16-01a)',
         if (x.kroki.length > 0) dane.checklist = x.kroki;
         const w = migruj(dane);
         if (!w.ok) throw new Error(w.blad.komunikat);
-        expect(w.wartosc.zastosowane).toEqual([14, 15]);
-        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 16 });
+        expect(w.wartosc.zastosowane).toEqual([14, 15, 16]);
+        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 17 });
         const p = ProjektSchemat.safeParse(w.wartosc.dane);
         expect(p.success ? [] : opiszBledy(p.error)).toEqual([]);
       }),

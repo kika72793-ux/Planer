@@ -220,8 +220,8 @@ const sortuj = (p: readonly (readonly [number, number])[]): P[] =>
   p.map(([x, y]) => [x, y] as P).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 
 describe('E11-09: wzorzec geoportal-dzialka (projekt)', () => {
-  it('działka z ULDK, schemat 16, dom, taras, drzewa i ogrodzenie; położenie z origin2180', () => {
-    expect(projekt.schemaVersion).toBe(16);
+  it('działka z ULDK, schemat 17, dom, taras, drzewa i ogrodzenie; położenie z origin2180', () => {
+    expect(projekt.schemaVersion).toBe(17);
     expect(projekt.site.source).toBe('uldk');
     expect(projekt.site.origin2180).toEqual(O.origin2180);
     expect(projekt.site.boundary).toEqual(O.boundary);

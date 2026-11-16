@@ -64,9 +64,11 @@ z.config(z.locales.pl());
  *   planu budowy, kroków, wykonawców i notatnika — E16-01b (ta sama wersja);
  * - 16 — kosztorys i wydatki (`costs`, opcjonalny: cennik i region, nadpisania cen, stawki VAT,
  *   warianty, budżety etapów, założenia fundamentu, pozycje własne, wydatki z id skanów; kwoty
- *   w groszach) — E17-01a, ADR-042; operacje kosztorysu — E17-01b (ta sama wersja).
+ *   w groszach) — E17-01a, ADR-042; operacje kosztorysu — E17-01b (ta sama wersja);
+ * - 17 — baza cen w kosztorysie (`costs.shops`, `costs.quotes`, `costs.purchases`, wszystkie
+ *   opcjonalne; `CenaUzytkownika.quoteId`; kwoty w groszach) — E18-01a, ADR-047.
  */
-export const WERSJA_SCHEMATU = 16;
+export const WERSJA_SCHEMATU = 17;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */
@@ -1164,6 +1166,73 @@ export const CenaUzytkownikaSchemat = z.strictObject({
   date: DzienSchemat,
   source: tekstOpc(200),
   note: tekstOpc(500),
+  /** Notowanie, z którego powstało nadpisanie (od schematu 17; istnienia nie sprawdzamy). */
+  quoteId: idOpc,
+});
+
+export const MAKS_SKLEPOW = 12;
+export const MAKS_NOTOWAN = 2000;
+export const MAKS_ZAKUPOW = 500;
+/** Jednostki zakupu w bazie cen (ADR-047). */
+export const JEDNOSTKI_ZAKUPU = ['szt', 'opak', 'kg', 't', 'm', 'm2', 'm3', 'l', 'kpl'] as const;
+export const RODZAJE_SKLEPU = ['store', 'wholesale', 'online', 'other'] as const;
+export const RODZAJE_ZRODLA_CENY = [
+  'receipt',
+  'shelf',
+  'website',
+  'offer',
+  'phone',
+  'other',
+] as const;
+
+/** Szablon linku „sprawdź w sklepie”: https, ≤ 300 znaków, dokładnie jedno `{q}`. */
+const SzablonWyszukiwaniaSchemat = z
+  .string()
+  .max(300)
+  .regex(/^https:\/\/[^\s/]+/, 'Adres musi zaczynać się od https://')
+  .refine((t) => !/\s/.test(t), 'Adres nie może zawierać odstępów')
+  .refine((t) => t.split('{q}').length === 2, 'Adres musi zawierać dokładnie jedno {q}');
+
+/** Sklep w bazie cen użytkownika (ADR-047). */
+export const SklepSchemat = z.strictObject({
+  id: IdSchemat,
+  name: TekstSchemat(80),
+  region: z.enum(REGIONY_KOSZTORYSU),
+  kind: z.enum(RODZAJE_SKLEPU),
+  searchUrl: SzablonWyszukiwaniaSchemat.optional(),
+  delivery: z.strictObject({ amount: kwotaGr, includesVat: zVat }).optional(),
+  note: tekstOpc(200),
+});
+
+/** Notowanie ceny: kwota w gr > 0 za jednostkę zakupu, z datą i źródłem (ADR-047). */
+export const NotowanieSchemat = z.strictObject({
+  id: IdSchemat,
+  target: z.strictObject({ kind: z.enum(['price-item', 'material']), id: IdSchemat }),
+  shopId: IdSchemat,
+  amount: kwotaGr.min(1),
+  includesVat: zVat,
+  unit: z.enum(JEDNOSTKI_ZAKUPU),
+  date: DzienSchemat,
+  source: z.strictObject({ kind: z.enum(RODZAJE_ZRODLA_CENY), note: tekstOpc(200) }),
+  product: tekstOpc(120),
+  code: z
+    .string()
+    .max(40)
+    .regex(/^[0-9A-Za-z-]+$/, 'Kod: cyfry, litery i myślnik')
+    .optional(),
+});
+
+/** Decyzja zakupowa dla materiału: sklep, ilość do kupienia, zużycie i znacznik „kupione”. */
+export const ZakupSchemat = z.strictObject({
+  shopId: idOpc,
+  quantity: z.int().min(0).max(1_000_000_000).optional(),
+  usage: z
+    .strictObject({
+      qty: z.int().min(1).max(1_000_000),
+      per: z.int().min(1).max(1_000_000),
+    })
+    .optional(),
+  bought: z.boolean().optional(),
 });
 
 /** Pozycja własna kosztorysu: ilość w jednostkach całkowitych (mm, mm², mm³, szt), cena w gr. */
@@ -1229,6 +1298,10 @@ export const KosztorysSchemat = z.strictObject({
   foundation: ZalozeniaFundamentuSchemat.optional(),
   items: z.array(PozycjaWlasnaSchemat).max(MAKS_POZYCJI_WLASNYCH),
   expenses: z.array(WydatekSchemat).max(MAKS_WYDATKOW),
+  /** Baza cen (od schematu 17, ADR-047): sklepy, historia notowań, decyzje zakupowe. */
+  shops: z.array(SklepSchemat).max(MAKS_SKLEPOW).optional(),
+  quotes: z.array(NotowanieSchemat).max(MAKS_NOTOWAN).optional(),
+  purchases: rekord(ZakupSchemat, MAKS_ZAKUPOW).optional(),
 });
 
 /** Operacja: `type` i pola (od E17-01b; krócej w kodzie startowym). */
@@ -1547,6 +1620,19 @@ export const ProjektSchemat = z
       const idKosztow = new Set(id);
       walidujUnikalne(projekt.costs.items, ['costs', 'items'], ctx, idKosztow);
       walidujUnikalne(projekt.costs.expenses, ['costs', 'expenses'], ctx, idKosztow);
+      // Sklepy i notowania (ADR-047): wspólna przestrzeń id; sklep notowania musi istnieć.
+      walidujUnikalne(projekt.costs.shops ?? [], ['costs', 'shops'], ctx, idKosztow);
+      walidujUnikalne(projekt.costs.quotes ?? [], ['costs', 'quotes'], ctx, idKosztow);
+      const sklepy = new Set((projekt.costs.shops ?? []).map((x) => x.id));
+      (projekt.costs.quotes ?? []).forEach((n, i) => {
+        if (!sklepy.has(n.shopId)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `Nie ma sklepu „${n.shopId}”`,
+            path: ['costs', 'quotes', i, 'shopId'],
+          });
+        }
+      });
     }
     const kroki = projekt.checklist ?? [];
     if (new Set(kroki).size !== kroki.length) {
@@ -1583,6 +1669,10 @@ export type KrokBudowy = z.infer<typeof KrokBudowySchemat>;
 export type Wykonawca = z.infer<typeof WykonawcaSchemat>;
 export type WpisNotatnika = z.infer<typeof WpisNotatnikaSchemat>;
 export type Kosztorys = z.infer<typeof KosztorysSchemat>;
+export type Sklep = z.infer<typeof SklepSchemat>;
+export type Notowanie = z.infer<typeof NotowanieSchemat>;
+export type Zakup = z.infer<typeof ZakupSchemat>;
+export type JednostkaZakupu = (typeof JEDNOSTKI_ZAKUPU)[number];
 export type CenaUzytkownika = z.infer<typeof CenaUzytkownikaSchemat>;
 export type PozycjaWlasna = z.infer<typeof PozycjaWlasnaSchemat>;
 export type Wydatek = z.infer<typeof WydatekSchemat>;

@@ -505,6 +505,15 @@ function z15na16(dane: Dane): Dane {
   return { ...dane, schemaVersion: 16 };
 }
 
+/**
+ * Wersja 16 → 17 (ADR-047): opcjonalna baza cen w kosztorysie (`costs.shops`, `quotes`,
+ * `purchases`, `CenaUzytkownika.quoteId`). Plik wersji 16 jest poprawnym plikiem wersji 17 —
+ * zmienia się tylko numer, historia bez zmian.
+ */
+function z16na17(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 17 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -522,6 +531,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   13: z13na14,
   14: z14na15,
   15: z15na16,
+  16: z16na17,
 };
 
 export interface WynikMigracji {
