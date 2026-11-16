@@ -1,0 +1,623 @@
+{
+  "bokDrogi": 0,
+  "ekrany": [
+    {
+      "ekran": "dzialka",
+      "krok": "dzialka",
+      "numer": 1,
+      "pozostalo": 9,
+      "zostaloNajwyzej": 9
+    },
+    {
+      "ekran": "droga",
+      "krok": "droga",
+      "numer": 2,
+      "pozostalo": 8,
+      "zostaloNajwyzej": 8
+    },
+    {
+      "ekran": "plan",
+      "krok": "plan",
+      "numer": 3,
+      "pozostalo": 7,
+      "zostaloNajwyzej": 7
+    },
+    {
+      "ekran": "dom:osoby",
+      "krok": "dom",
+      "numer": 4,
+      "pozostalo": 6,
+      "zostaloNajwyzej": 6
+    },
+    {
+      "ekran": "dom:kondygnacje",
+      "krok": "dom",
+      "numer": 5,
+      "pozostalo": 5,
+      "zostaloNajwyzej": 6
+    },
+    {
+      "ekran": "dom:garaz",
+      "krok": "dom",
+      "numer": 6,
+      "pozostalo": 4,
+      "zostaloNajwyzej": 6
+    },
+    {
+      "ekran": "dom:gabinet",
+      "krok": "dom",
+      "numer": 7,
+      "pozostalo": 3,
+      "zostaloNajwyzej": 6
+    },
+    {
+      "ekran": "dom:budzet",
+      "krok": "dom",
+      "numer": 8,
+      "pozostalo": 2,
+      "zostaloNajwyzej": 6
+    },
+    {
+      "ekran": "uklad",
+      "krok": "uklad",
+      "numer": 9,
+      "pozostalo": 1,
+      "zostaloNajwyzej": 1
+    },
+    {
+      "ekran": "ustawienie",
+      "krok": "ustawienie",
+      "numer": 10,
+      "pozostalo": 0,
+      "zostaloNajwyzej": 0
+    },
+    {
+      "ekran": "koniec",
+      "krok": "koniec",
+      "numer": null,
+      "pozostalo": 0,
+      "zostaloNajwyzej": 0
+    }
+  ],
+  "granica": [
+    [0, 0],
+    [12000, 16000],
+    [-26400, 44800],
+    [-38400, 28800]
+  ],
+  "liczbaEkranowZPytaniem": 10,
+  "operacje": [
+    {
+      "ops": ["removeObject:dom-1", "setParcel"],
+      "rodzaj": "batch"
+    },
+    {
+      "edge": 0,
+      "rodzaj": "setRoad"
+    },
+    {
+      "kind": "WZ",
+      "rodzaj": "setLocalPlan"
+    },
+    {
+      "ops": ["addObject"],
+      "rodzaj": "batch"
+    }
+  ],
+  "origin2180": [637412350, 486215700],
+  "rodzajPlanu": "WZ",
+  "uklady": {
+    "blizniak-para-parterowy-po-2-sypialnie": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "blizniak-para-pietrowy-po-3-sypialnie": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "blizniak-segment-pietrowy-3-sypialnie": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "blizniak-segment-poddasze-3-sypialnie": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "parterowy-1-sypialnia-gabinet-kompakt": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "parterowy-2-sypialnie-gabinet-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "parterowy-2-sypialnie-garaz-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "parterowy-2-sypialnie-jednospadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "parterowy-3-sypialnie-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "parterowy-3-sypialnie-gabinet-garaz-czterospadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "parterowy-3-sypialnie-plaski": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "parterowy-4-sypialnie-jednospadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "pietrowy-3-sypialnie-gabinet-czterospadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "pietrowy-3-sypialnie-garaz-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "pietrowy-3-sypialnie-korytarz-jednospadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "pietrowy-3-sypialnie-nowoczesny-plaski": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "pietrowy-4-sypialnie-gabinet-garaz-czterospadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "pietrowy-4-sypialnie-garaz": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "poddasze-2-sypialnie-gabinet": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": true
+    },
+    "poddasze-3-sypialnie-gabinet-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": true
+    },
+    "poddasze-3-sypialnie-gabinet-garaz-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "poddasze-3-sypialnie-spizarnia-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "poddasze-4-sypialnie-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": false
+    },
+    "poddasze-4-sypialnie-korytarz-dwuspadowy": {
+      "coDalej": {
+        "ostrzezenia-0": ["procedura", "zgodnosc-bez-uwag", "pobierz-zdjecie"],
+        "ostrzezenia-3": ["sprawdz-zgodnosc", "procedura", "pobierz-zdjecie"]
+      },
+      "dodawaneObiekty": [
+        "house",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition",
+        "partition"
+      ],
+      "miesciSieWDzialce": true,
+      "spelniaKryteria": true
+    }
+  },
+  "ukladySpelniajaceKryteria": [
+    "poddasze-2-sypialnie-gabinet",
+    "poddasze-3-sypialnie-gabinet-dwuspadowy",
+    "poddasze-4-sypialnie-korytarz-dwuspadowy"
+  ],
+  "usuwaneObiektyPrzykladu": ["dom-1"],
+  "wymiaryDzialkiMm": [20000, 48000]
+}

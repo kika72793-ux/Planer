@@ -75,7 +75,7 @@
         "Wybierz, czy to plan, czy decyzja.",
         "Wpisz ustalenia z wypisu.",
         "Dodaj linie zabudowy od boków działki.",
-        "Puste pole znaczy, że plan niczego nie ustala."
+        "Puste pole znaczy tylko, że nic nie wpisano."
       ],
       "pojecia": ["mpzp", "wz", "linia-zabudowy"],
       "poradnik": "dzialka-i-formalnosci"
@@ -100,14 +100,14 @@
         "Przeczytaj uwagi.",
         "Rozwiń cytat z przepisu.",
         "Popraw projekt i sprawdź jeszcze raz.",
-        "Wątpliwości omów z projektantem."
+        "Wątpliwości omów z projektantem lub w urzędzie."
       ],
       "poradnik": "zgloszenie-i-pozwolenie"
     },
     {
       "panel": "procedury",
       "tytul": "Formalności i lista kontrolna",
-      "krotko": "Tu wybierasz procedurę dla obiektu, na przykład zgłoszenie albo pozwolenie, i odhaczasz kroki listy kontrolnej. Pasek pokazuje postęp.",
+      "krotko": "Tu wybierasz procedurę dla obiektu, na przykład zgłoszenie albo pozwolenie, i odhaczasz kroki listy kontrolnej. Pasek pokazuje postęp. Wynik to podpowiedź, nie decyzja urzędu.",
       "jak": [
         "Wybierz procedurę dla obiektu.",
         "Odhaczaj zrobione kroki.",
@@ -140,7 +140,7 @@
     {
       "panel": "obiekt",
       "tytul": "Zaznaczony obiekt",
-      "krotko": "Tu edytujesz zaznaczony obiekt: jego wymiary, wysokość i położenie. Widzisz też odległość od granicy działki.",
+      "krotko": "Tu edytujesz zaznaczony obiekt: jego wymiary, wysokość i położenie. Widzisz też odległość od granicy działki. Wymagane odległości sprawdzisz w panelu zgodności.",
       "jak": [
         "Zaznacz obiekt na rzucie.",
         "Zmień wymiary lub położenie.",

@@ -77,7 +77,7 @@
     {
       "id": "zgodnosc-bez-uwag",
       "gdy": ["ma-dom"],
-      "tekst": "Sprawdź zgodność z przepisami.",
+      "tekst": "Uruchom wstępne sprawdzenie zgodności z przepisami.",
       "cel": {
         "rodzaj": "panel",
         "panel": "zgodnosc"
@@ -99,7 +99,7 @@
     {
       "id": "procedura",
       "gdy": ["ma-dom"],
-      "tekst": "Sprawdź, czy potrzebujesz zgłoszenia, czy pozwolenia.",
+      "tekst": "Zobacz, jaka procedura może dotyczyć obiektu. Potwierdź ją w urzędzie.",
       "cel": {
         "rodzaj": "panel",
         "panel": "procedury"

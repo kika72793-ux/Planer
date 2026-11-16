@@ -3017,3 +3017,12 @@ punkt pod obrysem (decyzja tymczasowa).
 - Pełne e2e: 1108 OK; 3 czerwone → 2 zrzuty (wyżej), `geoportal-pomiar:116` (telefon) nieodtwarzalne w 11 powtórzeniach
   i 2 przebiegach geoportalu (86/86) — **otwarte: obserwować** (pierwszy test pliku pod obciążeniem). teren-ortofoto,
   teren-nmt 14/14. Recenzja obu zadań w recenzji etapu 12.
+
+## 2026-11-16 — E12-04 Test akceptacyjny etapu 12
+
+- Wzorzec `asystent-od-zera` (przykład + fikstura ULDK „prostokat-20x48-obrocony” + odpowiedzi), oczekiwane ze
+  skryptu `asystent-od-zera-licz.py` (tylko pliki danych): 11 ekranów (10 pytań), 4 operacje, granica, bok drogi,
+  plan WZ, 3 układy spełniające kryteria, „co dalej?”. Jednostkowy `akceptacja-etap12` (8), e2e `akceptacja-etap12`
+  (5 × desktop + telefon; bez obcych żądań, offline, ULDK 503, wyłączniki); pomocnicze w `asystentPomocnicze.ts`.
+- Strażnik przepisów (treść `dane/scenariusze`): bez liczb i twierdzeń prawnych jako pewnik; poprawione 8
+  sformułowań (procedura i zgodność jako podpowiedź do potwierdzenia w urzędzie, MPZP/WZ, puste pole planu).

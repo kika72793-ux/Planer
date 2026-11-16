@@ -1,5 +1,25 @@
-import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import {
+  WLASNY,
+  tresc,
+  KREATOR,
+  podlacz,
+  otworz,
+  zapiszTekst,
+  zapisz,
+  rowneProjektowi,
+  panel,
+  naglowek,
+  postep,
+  wejscie,
+  cofnij,
+  przycisk,
+  otworzAsystenta,
+  dzialkaZUldk,
+  wymiary,
+  powodyMigawek,
+  kreatorPierwszeOpcje,
+} from './asystentPomocnicze';
 
 /*
  * E12-01d (ADR-046): asystent „krok po kroku” — „od zera” na projekcie przykładowym w ≤ 10 pytaniach,
@@ -7,149 +27,6 @@ import { expect, test, type Page } from '@playwright/test';
  * pominięcia przy istniejącym projekcie, migawka przed zmianą, ULDK 503, za mała działka, wyłącznik.
  * Scenariusz i pytania kreatora — prawdziwe dane (`dane/scenariusze/`); ULDK z fikstury, żadnych innych żądań.
  */
-
-const DEMO = 'tests/wzorcowe/demo-20x48.planer.json';
-const WLASNY = 'tests/wzorcowe/geoportal-dzialka.planer.json';
-const SCENARIUSZ = JSON.parse(readFileSync('dane/scenariusze/asystent.json', 'utf8')) as {
-  kroki: { id: string; tresc: string }[];
-};
-const tresc = (id: string) => SCENARIUSZ.kroki.find((k) => k.id === id)?.tresc ?? '';
-const KREATOR = JSON.parse(readFileSync('dane/scenariusze/kreator-domu.json', 'utf8')) as {
-  pytania: { id: string; rodzaj: string; opcje?: { id: string; etykieta: string }[] }[];
-};
-
-const DZIALKA = {
-  ok: true,
-  dzialka: {
-    teryt: '146501_8.0101.12',
-    geometriaWkt:
-      'POLYGON((500000 400000,500020 400000,500020 400030,500000 400030,500000 400000))',
-    srid: 2180,
-    numer: '12',
-    obreb: '0101',
-    gmina: 'Przykładowa',
-    powiat: 'przykładowy',
-    wojewodztwo: 'mazowieckie',
-  },
-};
-
-interface Zapisany {
-  site: {
-    source?: string;
-    boundary: number[][];
-    road?: { edge: number };
-    rules: { local?: { kind: string } };
-  };
-  objects: { id: string; type: string; pos?: [number, number]; size?: [number, number] }[];
-}
-
-async function podlacz(page: Page, status = 200) {
-  const obce: string[] = [];
-  page.on('request', (r) => {
-    const u = new URL(r.url());
-    const swoje = u.hostname === 'localhost';
-    if (!swoje || (u.pathname.startsWith('/api/') && !u.pathname.startsWith('/api/uldk'))) {
-      obce.push(r.url());
-    }
-  });
-  await page.route('**/api/uldk**', (r) =>
-    status === 200
-      ? r.fulfill({ json: DZIALKA })
-      : r.fulfill({
-          status,
-          json: { ok: false, blad: { kod: 'usluga-niedostepna', komunikat: 'x' } },
-        }),
-  );
-  return obce;
-}
-
-async function otworz(page: Page, plik: string | null = DEMO) {
-  await page.goto('/');
-  await expect(page.getByTestId('dzialka')).toBeVisible();
-  if (plik) {
-    await page.getByTestId('wybor-pliku').setInputFiles(plik);
-    await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  }
-}
-
-async function zapiszTekst(page: Page): Promise<string> {
-  const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
-  return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
-}
-const zapisz = async (page: Page) => JSON.parse(await zapiszTekst(page)) as Zapisany;
-/** Po Cofnij kolejność kluczy w pliku może się różnić (łatki), więc porównujemy zawartość (`toEqual`). */
-const rowneProjektowi = async (page: Page, oczekiwany: string) =>
-  expect(JSON.parse(await zapiszTekst(page))).toEqual(JSON.parse(oczekiwany));
-
-const panel = (page: Page) => page.getByTestId('asystent');
-const naglowek = (page: Page) => page.getByTestId('asystent-naglowek');
-const postep = (page: Page) => page.getByTestId('asystent-postep');
-const wejscie = (page: Page) =>
-  page
-    .getByRole('region', { name: 'Na start' })
-    .getByRole('button', { name: 'Asystent — krok po kroku' });
-const cofnij = (page: Page) => page.getByRole('button', { name: 'Cofnij', exact: true });
-const przycisk = (page: Page, nazwa: string) =>
-  panel(page).getByRole('button', { name: nazwa, exact: true });
-
-async function otworzAsystenta(page: Page) {
-  await wejscie(page).click();
-  await expect(panel(page)).toBeVisible();
-  await expect(naglowek(page)).toBeFocused();
-}
-
-/** Działka z ULDK jako pierwsza odpowiedź (pole poprzedzone fokusem). */
-async function dzialkaZUldk(page: Page) {
-  const pole = panel(page).getByLabel('Identyfikator działki');
-  await pole.focus();
-  await pole.fill('146501_8.0101.12');
-  await panel(page).getByRole('button', { name: 'Szukaj' }).click();
-  await panel(page).getByRole('button', { name: 'Importuj granicę' }).click();
-}
-
-async function wymiary(page: Page, szer: string, gl: string) {
-  await przycisk(page, 'Podaję wymiary').click();
-  const s = panel(page).getByLabel('Szerokość działki');
-  await s.focus();
-  await s.fill(szer);
-  const g = panel(page).getByLabel('Głębokość działki');
-  await g.focus();
-  await g.fill(gl);
-  await przycisk(page, 'Ustaw działkę i dalej').click();
-}
-
-const powodyMigawek = (page: Page): Promise<string[]> =>
-  page.evaluate(
-    () =>
-      new Promise<string[]>((resolve, reject) => {
-        const otwarcie = indexedDB.open('planer-dzialki');
-        otwarcie.onerror = () => reject(otwarcie.error);
-        otwarcie.onsuccess = () => {
-          const odczyt = otwarcie.result
-            .transaction('autozapis', 'readonly')
-            .objectStore('autozapis')
-            .get('migawki');
-          odczyt.onerror = () => reject(odczyt.error);
-          odczyt.onsuccess = () =>
-            resolve(((odczyt.result ?? []) as { powod: string }[]).map((m) => m.powod));
-        };
-      }),
-  );
-
-/** Odpowiada na wszystkie pytania kreatora (pierwsza opcja, budżet — „Pomiń”); zwraca liczbę ekranów. */
-async function kreatorPierwszeOpcje(page: Page, ekran: () => Promise<void>) {
-  for (const p of KREATOR.pytania) {
-    await ekran();
-    if (p.rodzaj === 'kwota') await przycisk(page, 'Pomiń').click();
-    else {
-      await panel(page)
-        .getByLabel(p.opcje?.[0]?.etykieta ?? '', { exact: true })
-        .check();
-      await przycisk(page, 'Dalej').click();
-    }
-  }
-}
 
 test('od zera na projekcie przykładowym: ≤ 10 pytań, 4 operacje, 4 × Cofnij = przykład bajt w bajt', async ({
   page,

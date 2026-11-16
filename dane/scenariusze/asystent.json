@@ -26,7 +26,7 @@
       "id": "plan",
       "rodzaj": "wybor",
       "tresc": "Czy dla działki jest plan miejscowy albo warunki zabudowy?",
-      "pomoc": "To dokumenty z urzędu gminy. Mówią, co wolno zbudować. Szczegóły wpiszesz później, z wypisu, w panelu planu.",
+      "pomoc": "To ustalenia gminy o zabudowie działki. Czy i jakie obowiązują, potwierdzisz w urzędzie. Szczegóły wpiszesz później, z wypisu, w panelu planu.",
       "pojecia": ["mpzp", "wz"],
       "poradnik": "dzialka-i-formalnosci",
       "pomin": ["ma-plan-miejscowy"],
@@ -79,7 +79,7 @@
     {
       "id": "koniec",
       "rodzaj": "koniec",
-      "tresc": "Gotowe. Dom stoi na działce. Sprawdź teraz zgodność z przepisami i dopracuj wnętrza.",
+      "tresc": "Gotowe. Dom stoi na działce. Uruchom teraz wstępne sprawdzenie zgodności i dopracuj wnętrza.",
       "pomoc": "Do każdego kroku wrócisz w panelach. Asystent nie zmienia nic bez Twojej zgody."
     }
   ]
