@@ -124,7 +124,7 @@ describe('wczytajBiezacy', () => {
     const w = await wczytajBiezacy(m, czas(1));
     if (!w.ok || !w.wartosc.wczytany) throw new Error('brak projektu');
     expect(w.wartosc.wczytany.migracje).toEqual([
-      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
     ]);
     expect(w.wartosc.wczytany.projekt.site.boundary[2]).toEqual([20800, 48100]);
     expect(w.wartosc.komunikat).toMatch(/Kopia sprzed aktualizacji/);

@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest';
+import { OPIS_POWODU } from '@/app/HistoriaWersji';
+
+describe('Historia wersji — etykiety powodów migawek', () => {
+  it('migawka „przed-importem-cen” ma etykietę „Przed importem cen”', () => {
+    expect(OPIS_POWODU['przed-importem-cen']).toBe('Przed importem cen');
+  });
+
+  it('migawka „przed-asystentem” zachowuje etykietę', () => {
+    expect(OPIS_POWODU['przed-asystentem']).toBe('przed zmianą przez asystenta');
+  });
+});

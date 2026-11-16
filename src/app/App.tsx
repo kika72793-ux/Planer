@@ -39,7 +39,6 @@ import { formatujPole } from '@/wspolne/jednostki';
 import type { StatusAutozapisu } from './autozapis';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
-import { PanelDzialki } from './PanelDzialki';
 import { usePodklady } from './usePodklady';
 import { najblizszyBok } from './najblizszyBok';
 import { noweIdWymiaru } from './idWymiaru';
@@ -60,6 +59,7 @@ import {
   gotoweUklady,
   historiaWersji,
   listaObiektow,
+  panelDzialki,
   panelEksportuPdf,
   panelObiektu,
   panelRysowania,
@@ -1072,14 +1072,21 @@ export function App({
                 }}
               </Leniwie>
             ) : (
-              <PanelDzialki
-                naRysuj={() => {
-                  // Rysowanie granicy wyłącza tryb dodawania wymiaru (nie wraca po nim sam).
-                  ustawDodawanieWymiaru(false);
-                  ustawDodawanieOtworu(null);
-                  ustawRysowanie({ punkty: [], kursor: null });
+              <Doczytywane opis="panel działki">
+                {(proba) => {
+                  const Dzialka = panelDzialki(proba);
+                  return (
+                    <Dzialka
+                      naRysuj={() => {
+                        // Rysowanie granicy wyłącza tryb dodawania wymiaru (nie wraca po nim sam).
+                        ustawDodawanieWymiaru(false);
+                        ustawDodawanieOtworu(null);
+                        ustawRysowanie({ punkty: [], kursor: null });
+                      }}
+                    />
+                  );
                 }}
-              />
+              </Doczytywane>
             )}
 
             {/* Pomoc widoku 3D: osobna karta w kolumnie paneli — nic nie zasłania sceny ani suwaka budowy. */}

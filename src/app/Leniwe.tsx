@@ -170,6 +170,12 @@ export const panelRysowania = fabryka(
   () => import('./PanelRysowania'),
   (m) => m.PanelRysowania,
 );
+/** Panel „Działka” (E18-00a) — wierzchołki, boki, kąty i „Znajdź działkę” doczytują się po starcie. */
+export const panelDzialki = fabryka(
+  'PanelDzialki',
+  () => import('./PanelDzialki'),
+  (m) => m.PanelDzialki,
+);
 export const pomocSkrotow = fabryka(
   'PomocSkrotow',
   () => import('./PomocSkrotow'),

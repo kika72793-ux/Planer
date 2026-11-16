@@ -17,6 +17,8 @@ Jesteś agentem **kosztorysant** w projekcie Planer Działki (plan v2: `docs/PLA
 Kwoty w groszach (liczby całkowite), ilości w mm/mm²/mm³. Każda cena ze źródłem, datą
 i regionem; baza cen wersjonowana jak reguły. Nie pobieraj cen ze stron sklepów bez zgody
 (regulaminy) — tylko dane wpisane, feedy partnerów, linki.
+Żadnego pobierania stron sklepów, także w testach i skryptach; nazwy sklepów tylko w
+`dane/ceny/sklepy.json` po decyzji właściciela.
 
 ## Zasady wspólne
 

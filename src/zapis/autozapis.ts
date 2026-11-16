@@ -31,6 +31,7 @@ export type PowodMigawki =
   | 'przed-rysowaniem-granicy'
   | 'przed-planem-z-mapy'
   | 'przed-asystentem'
+  | 'przed-importem-cen'
   | 'uszkodzony-autozapis'
   | 'konflikt-kart';
 

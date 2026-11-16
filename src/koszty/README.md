@@ -10,3 +10,15 @@ Czysta warstwa (bez Reacta i Three.js). Importuje `wspolne`, `geometria`, `proje
 
 Oczekiwane przedmiary wzorców: `tests/wzorcowe/*.przedmiar.json`, liczone niezależnym skryptem
 `tests/wzorcowe/przedmiar-licz.py` (nie kodem aplikacji).
+
+Etap 18 (ADR-047) — baza cen, materiały, koszyki; pliki dochodzą z kolejnymi zadaniami:
+
+- `bazaCen.ts` — historia i aktualne notowania, brutto z VAT, zmiana ceny, ostrzeżenia (E18-01c).
+- `plikCen.ts` — eksport i import pliku `*.ceny.json` (E18-01d).
+- `materialy.ts` — schemat i wczytywanie materiałów i sklepów (`dane/ceny/materialy.json`, `sklepy.json`);
+  normy zużycia → lista zakupów w jednostkach zakupu (E18-02a). Dane wchodzą leniwie, `index` bez zmian.
+- `linkiSklepow.ts` — `linkSprawdz`: szablony adresów wyszukiwania (https, fraza zakodowana, bez danych
+  projektu) (E18-02a).
+- koszyki (trzy tryby, dostawa) i eksport listy zakupów CSV (E18-02b, E18-02d).
+
+Żadnego pobierania stron sklepów (ani w kodzie, ani w testach i skryptach). Dane: `dane/ceny/`.

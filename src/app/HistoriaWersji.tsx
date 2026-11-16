@@ -3,7 +3,7 @@ import { listaMigawek, type OpisMigawki, type PowodMigawki } from '@/zapis/autoz
 import { Przycisk } from '@/ui/Przycisk';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 
-const OPIS_POWODU: Record<PowodMigawki, string> = {
+export const OPIS_POWODU: Record<PowodMigawki, string> = {
   reczna: 'zapisana ręcznie',
   okresowa: 'automatyczna',
   'przed-wczytaniem': 'przed otwarciem pliku',
@@ -14,6 +14,7 @@ const OPIS_POWODU: Record<PowodMigawki, string> = {
   'przed-rysowaniem-granicy': 'przed narysowaniem nowej granicy',
   'przed-planem-z-mapy': 'przed wstawieniem planu miejscowego z mapy',
   'przed-asystentem': 'przed zmianą przez asystenta',
+  'przed-importem-cen': 'Przed importem cen',
   'uszkodzony-autozapis': 'uszkodzony autozapis',
   'konflikt-kart': 'z innej karty przeglądarki',
 };

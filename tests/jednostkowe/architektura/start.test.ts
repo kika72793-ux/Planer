@@ -122,6 +122,18 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
     ).toEqual([]);
   });
 
+  it('nie sięga do paneli cen i listy zakupów (E18) — ADR-047', () => {
+    expect(
+      start.filter(
+        (p) =>
+          /^src\/app\/PanelCen[^/]*\.tsx$/.test(p) ||
+          /^src\/app\/ListaZakupow[^/]*\.tsx$/.test(p) ||
+          /^src\/app\/(cenyUi|daneCen)\.ts$/.test(p) ||
+          /^src\/widok2d\/listaZakupowPdf\.ts$/.test(p),
+      ),
+    ).toEqual([]);
+  });
+
   it('skaner wykrywa zakazany import (próbka)', () => {
     // Plik leniwy ma statyczny import danych — gdyby trafił do startu, test wyżej by to wykrył.
     const panel = join(SRC, 'app/PanelPlanuBudowy.tsx');
