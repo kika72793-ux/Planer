@@ -1,0 +1,563 @@
+{
+  "id": "materialy-pl",
+  "nazwa": "Materiały budowlane i normy zużycia",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "opis": "Materiały do listy zakupów (E18-02): nazwy i frazy wyszukiwania bez marek, jednostka zakupu, stawka VAT jako klucz odwołania. Norma zużycia ma sens tylko ze źródłem (https + data dostępu, ADR-047); do czasu zebrania źródeł zużycia są puste, a każda brakująca norma jest w doUzupelnienia.",
+  "materialy": [
+    {
+      "id": "beton-fundamentowy",
+      "nazwa": "Beton towarowy na fundamenty",
+      "jednostkaZakupu": "m3",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "beton towarowy fundamentowy",
+      "zrodla": [
+        {
+          "element": "fundament",
+          "miara": "objetoscMm3"
+        }
+      ],
+      "pozycjaCennika": "fundament-komplet"
+    },
+    {
+      "id": "stal-zbrojeniowa",
+      "nazwa": "Stal zbrojeniowa (pręty żebrowane)",
+      "jednostkaZakupu": "kg",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "pręty zbrojeniowe żebrowane",
+      "zrodla": [
+        {
+          "element": "fundament",
+          "miara": "objetoscMm3"
+        }
+      ],
+      "pozycjaCennika": "fundament-komplet"
+    },
+    {
+      "id": "bloczki-scienne",
+      "nazwa": "Bloczki ścienne z betonu komórkowego",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "bloczki z betonu komórkowego",
+      "zrodla": [
+        {
+          "element": "sciany-zewnetrzne",
+          "miara": "poleMm2"
+        },
+        {
+          "element": "sciany-szczytowe",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "sciany-zewnetrzne-bloczek-material"
+    },
+    {
+      "id": "cegla-scienna",
+      "nazwa": "Cegła ścienna ceramiczna",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "cegła ceramiczna pełna",
+      "zrodla": [
+        {
+          "element": "sciany-zewnetrzne",
+          "miara": "poleMm2"
+        },
+        {
+          "element": "sciany-szczytowe",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "sciany-zewnetrzne-cegla-material"
+    },
+    {
+      "id": "zaprawa-murarska",
+      "nazwa": "Zaprawa murarska",
+      "jednostkaZakupu": "kg",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "zaprawa murarska",
+      "zrodla": [
+        {
+          "element": "sciany-zewnetrzne",
+          "miara": "poleMm2"
+        },
+        {
+          "element": "sciany-szczytowe",
+          "miara": "poleMm2"
+        },
+        {
+          "element": "sciany-dzialowe",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "sciany-zewnetrzne-bloczek-material"
+    },
+    {
+      "id": "bloczki-dzialowe",
+      "nazwa": "Bloczki na ścianki działowe",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "bloczki ścianki działowe",
+      "zrodla": [
+        {
+          "element": "sciany-dzialowe",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "sciany-dzialowe-material"
+    },
+    {
+      "id": "beton-stropowy",
+      "nazwa": "Beton towarowy na strop",
+      "jednostkaZakupu": "m3",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "beton towarowy stropowy",
+      "zrodla": [
+        {
+          "element": "strop",
+          "miara": "objetoscMm3"
+        }
+      ],
+      "pozycjaCennika": "strop-komplet"
+    },
+    {
+      "id": "plyta-stropowa",
+      "nazwa": "Płyta stropowa prefabrykowana",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "płyta stropowa prefabrykowana",
+      "zrodla": [
+        {
+          "element": "strop",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "strop-komplet"
+    },
+    {
+      "id": "dachowka-ceramiczna",
+      "nazwa": "Dachówka ceramiczna",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "dachówka ceramiczna",
+      "zrodla": [
+        {
+          "element": "dach",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "dach-dachowka-material"
+    },
+    {
+      "id": "blacha-dachowa",
+      "nazwa": "Blacha dachowa płaska",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "blachodachówka",
+      "zrodla": [
+        {
+          "element": "dach",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "dach-blacha-material"
+    },
+    {
+      "id": "membrana-dachowa",
+      "nazwa": "Membrana dachowa wysokoparoprzepuszczalna",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "membrana dachowa",
+      "zrodla": [
+        {
+          "element": "dach",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "dach-material"
+    },
+    {
+      "id": "okno-dachowe",
+      "nazwa": "Okno dachowe",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "okno dachowe",
+      "zrodla": [
+        {
+          "element": "okna-dachowe",
+          "miara": "sztuki"
+        }
+      ],
+      "pozycjaCennika": "okna-dachowe-material"
+    },
+    {
+      "id": "okno-pcv",
+      "nazwa": "Okno z profili PCV",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "okno PCV",
+      "zrodla": [
+        {
+          "element": "okna",
+          "miara": "sztuki"
+        }
+      ],
+      "pozycjaCennika": "okna-pcv-material"
+    },
+    {
+      "id": "okno-drewniane",
+      "nazwa": "Okno drewniane",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "okno drewniane",
+      "zrodla": [
+        {
+          "element": "okna",
+          "miara": "sztuki"
+        }
+      ],
+      "pozycjaCennika": "okna-drewniane-material"
+    },
+    {
+      "id": "drzwi-zewnetrzne",
+      "nazwa": "Drzwi zewnętrzne",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "drzwi zewnętrzne",
+      "zrodla": [
+        {
+          "element": "drzwi-zewnetrzne",
+          "miara": "sztuki"
+        }
+      ],
+      "pozycjaCennika": "drzwi-zewnetrzne-material"
+    },
+    {
+      "id": "drzwi-wewnetrzne",
+      "nazwa": "Drzwi wewnętrzne",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "drzwi wewnętrzne",
+      "zrodla": [
+        {
+          "element": "drzwi-wewnetrzne",
+          "miara": "sztuki"
+        }
+      ],
+      "pozycjaCennika": "drzwi-wewnetrzne-material"
+    },
+    {
+      "id": "schody-gotowe",
+      "nazwa": "Schody gotowe (zestaw)",
+      "jednostkaZakupu": "kpl",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "schody wewnętrzne",
+      "zrodla": [
+        {
+          "element": "schody",
+          "miara": "sztuki"
+        }
+      ],
+      "pozycjaCennika": "schody-komplet"
+    },
+    {
+      "id": "plytki-podlogowe",
+      "nazwa": "Płytki podłogowe",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "płytki podłogowe gres",
+      "zrodla": [
+        {
+          "element": "posadzka",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "posadzka-plytki-material"
+    },
+    {
+      "id": "klej-do-plytek",
+      "nazwa": "Klej do płytek",
+      "jednostkaZakupu": "kg",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "klej do płytek",
+      "zrodla": [
+        {
+          "element": "posadzka",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "posadzka-plytki-material"
+    },
+    {
+      "id": "panele-podlogowe",
+      "nazwa": "Panele podłogowe",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "panele podłogowe",
+      "zrodla": [
+        {
+          "element": "posadzka",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "posadzka-panele-material"
+    },
+    {
+      "id": "plyta-gipsowo-kartonowa",
+      "nazwa": "Płyta gipsowo-kartonowa",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "płyta gipsowo-kartonowa",
+      "zrodla": [
+        {
+          "element": "sufit",
+          "miara": "poleMm2"
+        },
+        {
+          "element": "sciany-wewnetrzne",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "sufit-komplet"
+    },
+    {
+      "id": "farba-wewnetrzna",
+      "nazwa": "Farba wewnętrzna do ścian i sufitów",
+      "jednostkaZakupu": "l",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "farba do ścian wewnętrznych",
+      "zrodla": [
+        {
+          "element": "sufit",
+          "miara": "poleMm2"
+        },
+        {
+          "element": "sciany-wewnetrzne",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "sufit-komplet"
+    },
+    {
+      "id": "tynk-gipsowy",
+      "nazwa": "Tynk gipsowy maszynowy",
+      "jednostkaZakupu": "kg",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "tynk gipsowy",
+      "zrodla": [
+        {
+          "element": "sciany-wewnetrzne",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "sciany-wewnetrzne-komplet"
+    },
+    {
+      "id": "siatka-ogrodzeniowa",
+      "nazwa": "Siatka ogrodzeniowa",
+      "jednostkaZakupu": "m",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "siatka ogrodzeniowa",
+      "zrodla": [
+        {
+          "element": "ogrodzenie",
+          "miara": "dlugoscMm"
+        }
+      ],
+      "pozycjaCennika": "ogrodzenie-material"
+    },
+    {
+      "id": "slupki-ogrodzeniowe",
+      "nazwa": "Słupki ogrodzeniowe",
+      "jednostkaZakupu": "szt",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "słupki ogrodzeniowe",
+      "zrodla": [
+        {
+          "element": "ogrodzenie",
+          "miara": "dlugoscMm"
+        }
+      ],
+      "pozycjaCennika": "ogrodzenie-material"
+    },
+    {
+      "id": "brama-furtka",
+      "nazwa": "Brama lub furtka (zestaw)",
+      "jednostkaZakupu": "kpl",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "furtka ogrodowa",
+      "zrodla": [
+        {
+          "element": "brama-furtka",
+          "miara": "sztuki"
+        }
+      ],
+      "pozycjaCennika": "brama-furtka-komplet"
+    },
+    {
+      "id": "kostka-brukowa",
+      "nazwa": "Kostka brukowa betonowa",
+      "jednostkaZakupu": "m2",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "kostka brukowa",
+      "zrodla": [
+        {
+          "element": "nawierzchnia",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "nawierzchnia-komplet"
+    },
+    {
+      "id": "kruszywo-podbudowa",
+      "nazwa": "Kruszywo na podbudowę",
+      "jednostkaZakupu": "t",
+      "stawkaVat": "vat-podstawowa",
+      "fraza": "kruszywo na podbudowę",
+      "zrodla": [
+        {
+          "element": "nawierzchnia",
+          "miara": "poleMm2"
+        }
+      ],
+      "pozycjaCennika": "nawierzchnia-komplet"
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "beton-fundamentowy-fundament",
+      "opis": "Norma zużycia „Beton towarowy na fundamenty” na element „fundament” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "stal-zbrojeniowa-fundament",
+      "opis": "Norma zużycia „Stal zbrojeniowa (pręty żebrowane)” na element „fundament” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "bloczki-scienne-sciany-zewnetrzne",
+      "opis": "Norma zużycia „Bloczki ścienne z betonu komórkowego” na element „sciany-zewnetrzne” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "bloczki-scienne-sciany-szczytowe",
+      "opis": "Norma zużycia „Bloczki ścienne z betonu komórkowego” na element „sciany-szczytowe” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "cegla-scienna-sciany-zewnetrzne",
+      "opis": "Norma zużycia „Cegła ścienna ceramiczna” na element „sciany-zewnetrzne” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "cegla-scienna-sciany-szczytowe",
+      "opis": "Norma zużycia „Cegła ścienna ceramiczna” na element „sciany-szczytowe” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "zaprawa-murarska-sciany-zewnetrzne",
+      "opis": "Norma zużycia „Zaprawa murarska” na element „sciany-zewnetrzne” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "zaprawa-murarska-sciany-szczytowe",
+      "opis": "Norma zużycia „Zaprawa murarska” na element „sciany-szczytowe” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "zaprawa-murarska-sciany-dzialowe",
+      "opis": "Norma zużycia „Zaprawa murarska” na element „sciany-dzialowe” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "bloczki-dzialowe-sciany-dzialowe",
+      "opis": "Norma zużycia „Bloczki na ścianki działowe” na element „sciany-dzialowe” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "beton-stropowy-strop",
+      "opis": "Norma zużycia „Beton towarowy na strop” na element „strop” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "plyta-stropowa-strop",
+      "opis": "Norma zużycia „Płyta stropowa prefabrykowana” na element „strop” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "dachowka-ceramiczna-dach",
+      "opis": "Norma zużycia „Dachówka ceramiczna” na element „dach” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "blacha-dachowa-dach",
+      "opis": "Norma zużycia „Blacha dachowa płaska” na element „dach” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "membrana-dachowa-dach",
+      "opis": "Norma zużycia „Membrana dachowa wysokoparoprzepuszczalna” na element „dach” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "okno-dachowe-okna-dachowe",
+      "opis": "Norma zużycia „Okno dachowe” na element „okna-dachowe” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "okno-pcv-okna",
+      "opis": "Norma zużycia „Okno z profili PCV” na element „okna” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "okno-drewniane-okna",
+      "opis": "Norma zużycia „Okno drewniane” na element „okna” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "drzwi-zewnetrzne-drzwi-zewnetrzne",
+      "opis": "Norma zużycia „Drzwi zewnętrzne” na element „drzwi-zewnetrzne” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "drzwi-wewnetrzne-drzwi-wewnetrzne",
+      "opis": "Norma zużycia „Drzwi wewnętrzne” na element „drzwi-wewnetrzne” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "schody-gotowe-schody",
+      "opis": "Norma zużycia „Schody gotowe (zestaw)” na element „schody” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "plytki-podlogowe-posadzka",
+      "opis": "Norma zużycia „Płytki podłogowe” na element „posadzka” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "klej-do-plytek-posadzka",
+      "opis": "Norma zużycia „Klej do płytek” na element „posadzka” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "panele-podlogowe-posadzka",
+      "opis": "Norma zużycia „Panele podłogowe” na element „posadzka” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "plyta-gipsowo-kartonowa-sufit",
+      "opis": "Norma zużycia „Płyta gipsowo-kartonowa” na element „sufit” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "plyta-gipsowo-kartonowa-sciany-wewnetrzne",
+      "opis": "Norma zużycia „Płyta gipsowo-kartonowa” na element „sciany-wewnetrzne” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "farba-wewnetrzna-sufit",
+      "opis": "Norma zużycia „Farba wewnętrzna do ścian i sufitów” na element „sufit” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "farba-wewnetrzna-sciany-wewnetrzne",
+      "opis": "Norma zużycia „Farba wewnętrzna do ścian i sufitów” na element „sciany-wewnetrzne” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "tynk-gipsowy-sciany-wewnetrzne",
+      "opis": "Norma zużycia „Tynk gipsowy maszynowy” na element „sciany-wewnetrzne” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "siatka-ogrodzeniowa-ogrodzenie",
+      "opis": "Norma zużycia „Siatka ogrodzeniowa” na element „ogrodzenie” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "slupki-ogrodzeniowe-ogrodzenie",
+      "opis": "Norma zużycia „Słupki ogrodzeniowe” na element „ogrodzenie” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "brama-furtka-brama-furtka",
+      "opis": "Norma zużycia „Brama lub furtka (zestaw)” na element „brama-furtka” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "kostka-brukowa-nawierzchnia",
+      "opis": "Norma zużycia „Kostka brukowa betonowa” na element „nawierzchnia” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    },
+    {
+      "klucz": "kruszywo-podbudowa-nawierzchnia",
+      "opis": "Norma zużycia „Kruszywo na podbudowę” na element „nawierzchnia” — wpisać ze źródła (karta techniczna, katalog nakładów) z adresem https i datą dostępu; do tego czasu zużycie wpisuje użytkownik."
+    }
+  ]
+}
