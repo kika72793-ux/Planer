@@ -71,6 +71,13 @@ const sekcjaZakupow = fabryka(
   (m) => m.SekcjaListyZakupow,
 );
 
+/** Plik bazy cen (E18-02f) — osobny leniwy kawałek, doczytywany z panelem. */
+const sekcjaPlikuCen = fabryka(
+  'PlikCen',
+  () => import('./PlikCen'),
+  (m) => m.SekcjaPlikuCen,
+);
+
 /** Cele dotyku ≥ 44 px na telefonie. */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 const POLE =
@@ -426,7 +433,14 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           }}
         </Leniwie>
       )}
-      {/* Import i eksport pliku cen — E18-02f. */}
+      {cenyWlaczone() && (
+        <Leniwie opis="plik bazy cen">
+          {(proba) => {
+            const PlikCen = sekcjaPlikuCen(proba);
+            return <PlikCen dzis={dzis} />;
+          }}
+        </Leniwie>
+      )}
       <EksportKosztorysu
         kosztorys={k}
         projekt={projekt}

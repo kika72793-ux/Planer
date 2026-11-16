@@ -18,7 +18,14 @@ import type { Operacja, Projekt, Sklep, Zakup } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 import type { Wynik } from '@/wspolne/wynik';
 import { wczytajDaneCen, type DaneCen } from './daneCen';
-import { NAZWA_JEDNOSTKI_ZAKUPU, opisBleduCen, opisWieku } from './cenyUi';
+import {
+  NAZWA_JEDNOSTKI_ZAKUPU,
+  nazwaPlikuZakupow,
+  opisBleduCen,
+  opisWieku,
+  pobierzPlik,
+  type RodzajPlikuZakupow,
+} from './cenyUi';
 import { useMagazyn, useProjekt } from './kontekst';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?url';
@@ -30,7 +37,7 @@ import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
  * w trzech trybach, „Kupione” i wybór sklepu (jedna operacja `setPurchase` każda), edycja zużycia
  * i ilości, link „Sprawdź w sklepie”. Pozycje bez normy zużycia są „do uzupełnienia” — ilości nie
  * zgadujemy. Ceny pochodzą tylko z notowań użytkownika; nic nie jest pobierane ze sklepów.
- * PDF listy zakupów (E18-02e) doczytuje się dopiero po kliknięciu. Miejsce na CSV: E18-02f.
+ * PDF listy zakupów (E18-02e) doczytuje się dopiero po kliknięciu. CSV (lista, porównanie, historia cen) liczy się po kliknięciu (E18-02f).
  */
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -147,6 +154,87 @@ function EksportPdfZakupow({
         role={stan?.blad ? 'alert' : undefined}
         className={`mt-1 text-xs ${stan?.blad ? 'text-blad' : 'text-tekst-slaby'}`}
         data-testid="stan-eksportu-zakupow"
+      >
+        {stan?.tekst ?? ''}
+      </p>
+    </div>
+  );
+}
+
+/** Przyciski „Pobierz CSV”: moduł `csv` doczytuje się po kliknięciu; plik = bieżący widok listy. */
+function EksportCsvZakupow({
+  lista,
+  wiersze,
+  wynik,
+  costs,
+  materialy,
+  dzis,
+}: {
+  lista: readonly PozycjaZakupu[];
+  wiersze: readonly WierszPorownania[];
+  wynik: ReturnType<typeof koszyki>;
+  costs: NonNullable<Projekt['costs']>;
+  materialy: Material[];
+  dzis: string;
+}) {
+  const nazwaProjektu = useProjekt((s) => s.historia.projekt.site.parcelId) ?? null;
+  const [zajety, ustawZajety] = useState(false);
+  const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
+  const pobierz = async (rodzaj: Exclude<RodzajPlikuZakupow, 'ceny'>) => {
+    if (zajety) return;
+    ustawZajety(true);
+    ustawStan({ blad: false, tekst: 'Przygotowanie: plik CSV…' });
+    try {
+      const m = await import('@/koszty/csv');
+      const projekt = { costs };
+      const tekst =
+        rodzaj === 'zakupy'
+          ? m.zakupyCsv(lista, wynik, projekt)
+          : rodzaj === 'porownanie'
+            ? m.porownanieCsv(wiersze, projekt)
+            : m.notowaniaCsv(projekt, { cennik: null, materialy: { materialy } });
+      const nazwa = nazwaPlikuZakupow(rodzaj, nazwaProjektu, dzis);
+      pobierzPlik(tekst, 'text/csv;charset=utf-8', nazwa);
+      ustawStan({ blad: false, tekst: `Zapisano ${nazwa}.` });
+    } catch {
+      ustawStan({ blad: true, tekst: 'Nie udało się przygotować: plik CSV. Spróbuj ponownie.' });
+    } finally {
+      ustawZajety(false);
+    }
+  };
+  return (
+    <div className="mt-3" data-testid="eksport-csv-zakupow">
+      <div className="flex flex-wrap gap-2">
+        <Przycisk
+          rozmiar="xs"
+          className={DOTYK}
+          disabled={zajety}
+          onClick={() => void pobierz('zakupy')}
+        >
+          Pobierz CSV: lista zakupów
+        </Przycisk>
+        <Przycisk
+          rozmiar="xs"
+          className={DOTYK}
+          disabled={zajety}
+          onClick={() => void pobierz('porownanie')}
+        >
+          Pobierz CSV: porównanie cen
+        </Przycisk>
+        <Przycisk
+          rozmiar="xs"
+          className={DOTYK}
+          disabled={zajety}
+          onClick={() => void pobierz('notowania')}
+        >
+          Pobierz CSV: historia cen
+        </Przycisk>
+      </div>
+      <p
+        aria-live="polite"
+        role={stan?.blad ? 'alert' : undefined}
+        className={`mt-1 text-xs ${stan?.blad ? 'text-blad' : 'text-tekst-slaby'}`}
+        data-testid="stan-csv-zakupow"
       >
         {stan?.tekst ?? ''}
       </p>
@@ -335,8 +423,15 @@ function Tresc({
         nazwaSklepu={nazwaSklepu}
         jednostka={(mid) => NAZWA_JEDNOSTKI_ZAKUPU[material(mid)?.jednostkaZakupu ?? 'szt']}
       />
+      <EksportCsvZakupow
+        lista={lista}
+        wiersze={wiersze}
+        wynik={wynik}
+        costs={costs}
+        materialy={materialy}
+        dzis={dzis}
+      />
       <EksportPdfZakupow lista={lista} wynik={wynik} costs={costs} dzis={dzis} />
-      {/* Eksport CSV listy zakupów — E18-02f. */}
     </>
   );
 }

@@ -125,3 +125,31 @@ export function punktyWykresu(
 export const LISTA_RODZAJOW_SKLEPU = Object.keys(NAZWA_RODZAJU_SKLEPU) as Sklep['kind'][];
 export const LISTA_ZRODEL_CENY = Object.keys(NAZWA_ZRODLA_CENY) as Notowanie['source']['kind'][];
 export const LISTA_JEDNOSTEK_ZAKUPU = Object.keys(NAZWA_JEDNOSTKI_ZAKUPU) as JednostkaZakupu[];
+
+export type RodzajPlikuZakupow = 'zakupy' | 'porownanie' | 'notowania' | 'ceny';
+
+/**
+ * Nazwa pliku eksportu cen (E18-02f): `zakupy-<projekt>-<RRRR-MM-DD>` z przyrostkiem
+ * (`-porownanie.csv`, `-notowania.csv`) albo `.ceny.json` dla bazy cen. `<projekt>` to numer działki.
+ */
+export function nazwaPlikuZakupow(
+  rodzaj: RodzajPlikuZakupow,
+  nazwaProjektu: string | null | undefined,
+  data: string,
+): string {
+  const nazwa = (nazwaProjektu ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  const baza = `zakupy-${nazwa}-${data}`;
+  return rodzaj === 'ceny'
+    ? `${baza}.ceny.json`
+    : `${baza}${rodzaj === 'zakupy' ? '' : `-${rodzaj}`}.csv`;
+}
+
+/** Zapis tekstu jako pobrany plik (adres tymczasowy zwalniany po chwili). */
+export function pobierzPlik(tresc: BlobPart, typ: string, nazwa: string): void {
+  const url = URL.createObjectURL(new Blob([tresc], { type: typ }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nazwa;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
