@@ -216,6 +216,8 @@ describe('linkSprawdz (E18-02a)', () => {
     ['fragment', 'https://a.pl/s#{q}'],
     ['białe znaki', 'https://a.pl/s ?q={q}'],
     ['pusty', ''],
+    ['host w nawiasach', 'https://[x]/{q}'],
+    ['bez ścieżki', 'https://a.pl'],
   ])('odrzuca szablon: %s', (_nazwa, szablon) => {
     expect(linkSprawdz(szablon, 'cement').ok).toBe(false);
   });
@@ -224,5 +226,45 @@ describe('linkSprawdz (E18-02a)', () => {
     expect(linkSprawdz('https://a.pl/s?q={q}', '   ').ok).toBe(false);
     expect(linkSprawdz('https://a.pl/s?q={q}', 'x'.repeat(2000)).ok).toBe(false);
     expect(linkSprawdz('https://a.pl/s?q={q}', 'x'.repeat(100)).ok).toBe(true);
+  });
+});
+
+describe('wczytywanie danych — ścieżki błędów (E18-02a)', () => {
+  it('materiały: niezgodny schemat, spójność i moduł z default', async () => {
+    expect((await wczytajMaterialy(async () => ({ id: 'x' }))).ok).toBe(false);
+    expect((await wczytajMaterialy(async () => 5)).ok).toBe(false);
+    const ok = await wczytajMaterialy(async () => ({ default: materialyDane() }));
+    expect(ok.ok).toBe(true);
+    const dane = JSON.parse(JSON.stringify(materialyDane())) as ZestawMaterialow;
+    dane.materialy.push(dane.materialy[0] as never);
+    const zly = await wczytajMaterialy(async () => dane);
+    expect(zly.ok).toBe(false);
+  });
+
+  it('sklepy: błąd źródła, schematu i szablonu', async () => {
+    const baza = { id: 'x', wersja: '0.1.0', opis: 'o' };
+    const wczytaj = async (d: unknown) => (await wczytajSklepy(async () => d)).ok;
+    expect(
+      await wczytajSklepy(async () => {
+        throw new Error('x');
+      }).then((w) => w.ok),
+    ).toBe(false);
+    expect(await wczytaj({ id: 'x' })).toBe(false);
+    expect(
+      await wczytaj({ ...baza, sklepy: [{ id: 'a', nazwa: 'A', szablon: 'https://a.pl/' }] }),
+    ).toBe(false);
+    expect(
+      await wczytaj({
+        default: { ...baza, sklepy: [{ id: 'a', nazwa: 'A', szablon: 'https://a.pl/?q={q}' }] },
+      }),
+    ).toBe(true);
+  });
+
+  it('doUzupelnienia: powtórzony klucz', async () => {
+    const dane = JSON.parse(JSON.stringify(materialyDane())) as ZestawMaterialow;
+    const d = dane.doUzupelnienia[0];
+    if (!d) throw new Error('brak');
+    dane.doUzupelnienia.push(d);
+    expect(bledyMaterialow(dane).join()).toMatch(/Powtórzony wpis/);
   });
 });

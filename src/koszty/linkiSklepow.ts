@@ -15,13 +15,11 @@ const SZABLON = /^https:\/\/([^/?#@\\\s{}]+)([/?][^#\s]*)?$/;
 export function linkSprawdz(szablon: string, fraza: string): Wynik<string> {
   const m = SZABLON.exec(szablon);
   if (!m)
-    return porazka('Szablon musi mieć postać https://host/… bez danych logowania i fragmentu.');
-  const reszta = m[2] ?? '';
+    return porazka(
+      'Szablon musi mieć postać https://host/… bez danych logowania, znaczników {} w hoście i fragmentu.',
+    );
   if (szablon.split(ZNACZNIK_ZAPYTANIA).length !== 2) {
     return porazka('Szablon musi zawierać dokładnie jeden znacznik {q}.');
-  }
-  if (!reszta.includes(ZNACZNIK_ZAPYTANIA)) {
-    return porazka('Znacznik {q} musi być w ścieżce lub zapytaniu, nie w nazwie hosta.');
   }
   const szukana = fraza.trim();
   if (szukana === '') return porazka('Fraza wyszukiwania jest pusta.');
@@ -29,21 +27,12 @@ export function linkSprawdz(szablon: string, fraza: string): Wynik<string> {
   if (wynik.length > MAKS_DLUGOSC_LINKU) {
     return porazka(`Link jest dłuższy niż ${MAKS_DLUGOSC_LINKU} znaków.`);
   }
-  let url: URL;
-  let wzor: URL;
   try {
-    url = new URL(wynik);
-    wzor = new URL(`https://${m[1] ?? ''}`);
+    // Host wyniku = host szablonu z konstrukcji: wyrażenie wyklucza `@`, `\\`, białe znaki i
+    // `{}` w hoście, a `{q}` jest tylko za nim; tu sprawdzamy już tylko poprawność adresu.
+    new URL(wynik);
   } catch {
     return porazka('Szablon nie tworzy poprawnego adresu.');
-  }
-  if (
-    url.protocol !== 'https:' ||
-    url.username !== '' ||
-    url.password !== '' ||
-    url.host !== wzor.host
-  ) {
-    return porazka('Adres wyniku musi prowadzić do hosta z szablonu.');
   }
   return sukces(wynik);
 }
