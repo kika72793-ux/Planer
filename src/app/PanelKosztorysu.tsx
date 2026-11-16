@@ -42,12 +42,26 @@ import {
   ZASTRZEZENIE_KOSZTORYSU,
 } from './kosztorysUi';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
+import { cenyWlaczone } from './cenyFlaga';
+import { liczbaNotowanCelu } from './cenyUi';
 
 /** Budżet i wydatki (E17-03b) — osobny leniwy kawałek (wykres, skany), doczytywany z panelem. */
 const sekcjaWydatkow = fabryka(
   'SekcjaWydatkow',
   () => import('./SekcjaWydatkow'),
   (m) => m.SekcjaWydatkow,
+);
+
+/** Ceny i sklepy (E18-01e, ADR-047) — osobny leniwy kawałek (baza cen, wykres), doczytywany z panelem. */
+const sekcjaCen = fabryka(
+  'PanelCen',
+  () => import('./PanelCen'),
+  (m) => m.SekcjaCenISklepow,
+);
+const cenyCelu = fabryka(
+  'PanelCen',
+  () => import('./PanelCen'),
+  (m) => m.CenyCelu,
 );
 
 /** Cele dotyku ≥ 44 px na telefonie. */
@@ -389,6 +403,15 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           return <Wydatki kosztorys={k} proces={dane.proces} dzis={dzis} />;
         }}
       </Leniwie>
+      {cenyWlaczone() && (
+        <Leniwie opis="ceny i sklepy">
+          {(proba) => {
+            const Ceny = sekcjaCen(proba);
+            return <Ceny cennik={dane.cennik} dzis={dzis} />;
+          }}
+        </Leniwie>
+      )}
+      {/* Import i eksport pliku cen — E18-02f. */}
       <EksportKosztorysu
         kosztorys={k}
         projekt={projekt}
@@ -412,6 +435,13 @@ function Plakietka({ p }: { p: PozycjaKosztorysu }) {
     return (
       <span data-testid="plakietka-ceny" className="font-semibold text-blad">
         brak ceny
+      </span>
+    );
+  }
+  if (p.cena.rodzajZrodla === 'notowanie') {
+    return (
+      <span data-testid="plakietka-ceny" className="font-semibold text-sukces">
+        Twoja — z notowania: {p.cena.zrodlo}
       </span>
     );
   }
@@ -447,6 +477,8 @@ function WierszKosztorysu({
 }) {
   // Rodzaj ceny z projektu (odświeża go „Cofnij”); stan lokalny tylko dla pozycji bez ceny (W1).
   const [zVatBezCeny, ustawZVatBezCeny] = useState(false);
+  const [cenyOtwarte, ustawCenyOtwarte] = useState(false);
+  const idCen = useId();
   const zVat = p.cena ? p.cena.zawieraVat : zVatBezCeny;
   const idVat = useId();
   const edytowalna = p.zrodlo === 'przedmiar' && p.pozycjaCennikaId !== undefined;
@@ -559,6 +591,38 @@ function WierszKosztorysu({
             >
               Wróć do cennika
             </Przycisk>
+          )}
+        </div>
+      )}
+      {cenyWlaczone() && itemId && (
+        <div className="mt-2">
+          <Przycisk
+            rozmiar="xs"
+            className={DOTYK}
+            aria-expanded={cenyOtwarte}
+            aria-controls={cenyOtwarte ? idCen : undefined}
+            aria-label={`Ceny w sklepach (${liczbaNotowanCelu(costs, 'price-item', itemId)}): ${p.nazwa}`}
+            onClick={() => ustawCenyOtwarte((o) => !o)}
+          >
+            Ceny w sklepach ({liczbaNotowanCelu(costs, 'price-item', itemId)})
+          </Przycisk>
+          {cenyOtwarte && (
+            <div id={idCen} className="mt-2">
+              <Leniwie opis="ceny w sklepach">
+                {(proba) => {
+                  const Ceny = cenyCelu(proba);
+                  return (
+                    <Ceny
+                      cel={{ kind: 'price-item', id: itemId }}
+                      nazwa={p.nazwa}
+                      jednostka={p.jednostka}
+                      stawkaBp={p.stawka.bp}
+                      dzis={dzis}
+                    />
+                  );
+                }}
+              </Leniwie>
+            </div>
           )}
         </div>
       )}

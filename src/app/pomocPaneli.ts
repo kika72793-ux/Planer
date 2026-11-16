@@ -34,6 +34,7 @@ export const CELE_PANELI: Readonly<Record<Panel, CelPanelu>> = {
   'plan-budowy': { region: ['[data-testid="plan-budowy"]'] },
   notatnik: { region: ['[data-testid="notatnik-budowy"]'] },
   kosztorys: { region: ['[data-testid="kosztorys"]'] },
+  'ceny-sklepy': { region: ['[data-testid="ceny-sklepy"]'] },
   'eksport-pdf': { region: ['[data-testid="panel-eksportu-pdf"]'] },
   'historia-wersji': { region: ['section[aria-label="Historia wersji"]'] },
   // Widok 3D nie ma nagłówka: cel to przycisk „3D” w grupie „Widok” (wciśnięcie przełącza widok).

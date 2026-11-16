@@ -19,8 +19,8 @@ const wpis = dane.panele[0];
 if (wpis === undefined) throw new Error('brak');
 
 describe('format pomocy paneli', () => {
-  it('lista paneli: 19 unikalnych id w postaci slugów', () => {
-    expect(PANELE).toHaveLength(19);
+  it('lista paneli: 20 unikalnych id w postaci slugów', () => {
+    expect(PANELE).toHaveLength(20);
     expect(new Set(PANELE).size).toBe(PANELE.length);
     for (const p of PANELE) expect(p).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });

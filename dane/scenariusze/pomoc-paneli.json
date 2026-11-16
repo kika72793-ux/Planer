@@ -184,6 +184,18 @@
       "pojecia": ["przedmiar", "netto", "brutto", "vat"]
     },
     {
+      "panel": "ceny-sklepy",
+      "tytul": "Ceny i sklepy",
+      "krotko": "Tu zapisujesz ceny, które sam znalazłeś w sklepach: z paragonu, półki lub oferty. Aplikacja niczego nie pobiera ze sklepów. Cenę z notowania możesz wstawić do kosztorysu.",
+      "jak": [
+        "Dodaj sklep.",
+        "Wpisz notowanie ceny z datą i źródłem.",
+        "Porównaj ceny i sprawdź, czy nie są stare.",
+        "Użyj wybranej ceny w kosztorysie."
+      ],
+      "pojecia": ["netto", "brutto"]
+    },
+    {
       "panel": "eksport-pdf",
       "tytul": "Eksport PDF",
       "krotko": "Tu zapisujesz rzut w skali do pliku PDF. Możesz dołączyć raport zgodności, rzuty kondygnacji i meble.",
