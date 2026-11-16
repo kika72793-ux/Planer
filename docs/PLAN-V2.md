@@ -30,7 +30,7 @@ PDF z raportem, PWA offline, strona produktu. ~500 testów e2e, ~1700 jednostkow
 | 15   | Wnętrza i meble             | katalog mebli 3D, ustawianie, kolizje, style                   | 13                             |
 | 16   | Plan budowy A–Z             | harmonogram etapów od formalności po meble, checklisty         | 13                             |
 | 17   | Kosztorys i budżet          | przedmiar z modelu, ceny, budżet vs wydatki, oszczędności      | 16                             |
-| 18   | Ceny i porównywarka         | ceny materiałów z wielu źródeł, historia cen                   | 17                             |
+| 18   | Ceny i porównywarka         | ceny materiałów z wielu źródeł, historia cen                   | 17 (E18-03: 10, umowy)         |
 | 19   | Wiedza i społeczność        | poradniki per etap, plusy/minusy, sprawdzone źródła            | 16                             |
 | 20   | Aplikacje mobilne           | PWA → telefon/tablet (Capacitor), tryb budowy                  | 10                             |
 
@@ -1546,15 +1546,248 @@ tekstu; do tego czasu użytkownik); region = województwo (rekomendacja: tak, pl
 skany paragonów w magazynie zdjęć (rekomendacja: tak, ≤ 4); PDF kosztorysu jako osobny plik
 (rekomendacja: tak, nie sekcja raportu zgodności).
 
-## Etap 18 — Ceny i porównywarka (agent: `inzynier-serwera`, `kosztorysant`)
+## Etap 18 — Ceny i porównywarka (agenci: `kosztorysant`, `inzynier-geometrii`, `inzynier-interfejsu`, `inzynier-widoku-2d`; E18-03: `inzynier-serwera`, `inzynier-backendu`)
 
-Uczciwie: sklepy nie dają publicznych API, a automatyczne pobieranie stron może naruszać
-regulaminy. Plan: (1) ceny wpisywane i udostępniane przez użytkowników, (2) programy
-partnerskie / feedy produktowe tam, gdzie są (umowa), (3) linki „sprawdź w sklepie”.
+Decyzje: **ADR-047** (baza cen użytkownika **w pliku projektu** — sklepy, notowania cen z datą,
+źródłem i regionem, decyzje zakupowe — w `costs` schematu **17** jednym podbiciem; przenoszenie bazy
+między projektami plikiem `*.ceny.json` importowanym jedną operacją z migawką `przed-importem-cen`,
+bez drugiego magazynu w IndexedDB; **historia = lista notowań** (notowanie się nie nadpisuje, nowa cena
+= nowe notowanie); kwoty w groszach całkowitych, PLN, brutto jako podstawa porównania, netto przez
+stawkę VAT jak w ADR-042; kosztorys bierze cenę z notowania tylko przez jawne „Użyj w kosztorysie”
+(nadpisanie `prices[itemId]` z `quoteId`), bez automatycznego wyboru; **materiały i normy zużycia
+jako dane** `dane/ceny/materialy.json` — przedmiar wskaźnikowy → lista zakupów w jednostkach zakupu,
+zużycie tylko ze źródłem, inaczej wpisuje użytkownik; koszyki w trzech trybach (jeden sklep,
+najtaniej per pozycja, przypisanie ręczne) z kosztem dostawy, dokładne dla ≤ 12 sklepów; **linki
+„sprawdź w sklepie” jako szablony adresów wyszukiwania** (dane albo wpisane przez użytkownika,
+tylko `https`, fraza zakodowana, bez danych projektu w adresie, bez parametrów partnerskich);
+**żadnego pobierania stron sklepów** — ani przez serwer, ani w przeglądarce; eksport CSV (wzór ADR-042)
+i PDF (pdf-lib z ADR-034); **zero bajtów netto ponad cel startu** — schemat i operacje ≤ 2 kB po
+zapasie E18-00a, reszta leniwie; wyłącznik `CENY_WLACZONE`). Uzupełnia ADR-005, ADR-006, ADR-034,
+ADR-042.
 
-- **E18-01 Baza cen z historią** — cena, sklep, data, źródło, region.
-- **E18-02 Porównanie i lista zakupów** — lista materiałów z przedmiaru → koszyk w kilku sklepach.
-- **E18-03 Partnerzy** — feedy cen (po umowie). _Gotowe, gdy:_ ≥ 2 źródła cen z datą dla 50 pozycji.
+Bramka etapu 17 spełniona (dziennik 2026-11-11), etap 12 w bramce. Etap 10 (konta, Supabase, hosting
+z `api/`) czeka na decyzje właściciela, dlatego etap dzielimy: **część bez backendu (E18-00 … E18-02,
+E18-04) ma własną bramkę** i działa w całości offline; **E18-03 (wspólna baza cen użytkowników,
+feedy partnerów) jest poza bramką etapu 18** — po bramce etapu 10, regulaminie i umowach
+(osobny ADR). Uczciwie: sklepy nie dają publicznych API, a automatyczne pobieranie stron może
+naruszać regulaminy i prawo baz danych — ceny pochodzą tylko od użytkownika (paragon, półka, strona
+obejrzana samodzielnie, oferta), a w przyszłości z feedów na umowę.
+
+Poza etapem: rozpoznawanie paragonów ze zdjęcia (OCR), import cen z CSV innego formatu niż własny
+eksport, wielowalutowość, powiadomienia o zmianie cen, mapa sklepów i odległości, parametry
+partnerskie w linkach (po umowach, E18-03b), tworzenie notowania z wydatku (E17-03) — ewentualnie
+później osobną decyzją.
+
+Kolejność: **E18-00a ‖ E18-01a ‖ E18-02a → E18-01b ‖ E18-01c → E18-01e ‖ E18-01d → E18-02b →
+E18-02c ‖ E18-02d → E18-02e → E18-02f → E18-04.** E18-03a, E18-03b — osobno, po bramce etapu 10
+i decyzjach właściciela. Równolegle (‖) tylko rozłączne katalogi, najwyżej jedno zadanie z e2e
+w parze: 00a (`src/app`, e2e przeniesionych sekcji) ‖ 01a (`src/projekt`, `src/zapis`, podbicie
+`*.planer.json`) ‖ 02a (`dane/ceny`, `src/koszty/materialy.ts`, `src/koszty/linkiSklepow.ts` — bez
+dotykania `*.planer.json`); 01b (`src/projekt`) ‖ 01c (`src/koszty`) — bez e2e; 01e (`src/app`, e2e)
+‖ 01d (`src/koszty`); 02c (`src/app`, e2e) ‖ 02d (`src/koszty/csv.ts`). Zadania `src/app` (00a, 01e,
+02c, 02f) idą po kolei; `src/koszty` (02a, 01c, 01d, 02b, 02d) po kolei. Każdy wykonawca uruchamia
+tylko swoje spec; pełne `weryfikuj` + `e2e` raz na paczkę zadań interfejsu (po 01e i po 02f / 04),
+przy spokojnej maszynie.
+
+Warunki wstępne (prowadzący, przed E18-01a): bramka etapu 12 w dzienniku; `PowodMigawki` +=
+`'przed-importem-cen'` z etykietą „Przed importem cen” w Historii wersji (`src/zapis/autozapis.ts`,
+`HistoriaWersji.tsx`, test etykiety — jak `przed-asystentem`); test budżetu (`start.test.ts`): zakaz
+statycznego importu `src/app/PanelCen*.tsx`, `src/app/ListaZakupow*.tsx`, `src/app/cenyUi.ts`,
+`src/app/daneCen.ts`, `src/widok2d/listaZakupowPdf.ts` z `index` (`@/koszty/*` i `@dane/ceny/*` —
+już są); `src/koszty/README.md` uzupełniony o nowe pliki; `.claude/agents/kosztorysant.md` — zasada
+„żadnego pobierania stron sklepów, także w testach i skryptach; nazwy sklepów tylko w
+`dane/ceny/sklepy.json` po decyzji właściciela”. Warstwa `koszty` i progi pokrycia `src/koszty/**`
+już są (ADR-042).
+
+- **E18-00 Przygotowanie** — zapas startu.
+  - **E18-00a Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: —) — przeniesienie do
+    leniwych kawałków kolejnych rzadkich sekcji startu (kandydaci wskazani pomiarem kawałków po
+    `npm run build`, nie z góry). _Gotowe, gdy:_ JS startowy ≤ 485 200 B (wartość w dzienniku; próg
+    testu 520 kB bez zmian); e2e przeniesionych sekcji zielone bez zmian testów; czas startu 2D nie
+    gorszy (`start-2d.spec.ts`).
+- **E18-01 Baza cen z historią** — sklep, cena, data, źródło, region; historia notowań.
+  - **E18-01a Schemat 17 i migracja** (`inzynier-geometrii`; zależy od: —) — w `costs` pola
+    opcjonalne wg ADR-047: `shops` ≤ 12 (`id`, `name` 1…80, `region`, `kind`
+    `store`/`wholesale`/`online`/`other`, `searchUrl?` — szablon https ≤ 300 zn. z dokładnie jednym
+    `{q}`, `delivery?` `{ amount gr, includesVat }`, `note?` ≤ 200), `quotes` ≤ 2000 (`id`, `target`
+    `{ kind: 'price-item' | 'material', id }`, `shopId`, `amount` 1…10¹¹ gr, `includesVat`, `unit`
+    z listy jednostek zakupu, `date`, `source` `{ kind: 'receipt' | 'shelf' | 'website' | 'offer' |
+'phone' | 'other', note? ≤ 200 }`, `product?` ≤ 120, `code?` ≤ 40 cyfr i liter), `purchases` ≤ 500
+    (rekord po id materiału: `shopId?`, `quantity?` int 0…10⁹, `usage?` `{ qty: int 1…10⁶, per: int
+1…10⁶ }`, `bought?`), `CenaUzytkownika.quoteId?`; unikalne id sklepów i notowań (wspólna
+    przestrzeń id), `quotes[].shopId` istnieje w `shops` (błąd schematu — spójność wewnątrz pliku),
+    `target.id` i `quoteId` nie są sprawdzane (ostrzeżenia w `src/koszty`); migracja 16 → 17 tylko
+    numer; wzorzec `stary-format-v16-kosztorys` (kosztorys z nadpisaniami, wydatkami ze skanem
+    i wariantami, historia z `setPriceOverride` i `batch`). _Gotowe, gdy:_ wzorzec v16 migruje do
+    ręcznego `.oczekiwane.json`; wszystkie wzorce przechodzą schemat 17 (podbite świadomie, wpis
+    w dzienniku); test właściwości: dowolny poprawny v16 → poprawny v17; testy graniczne (12/13
+    sklepów, 2000/2001 notowań, 500/501 zakupów, kwota 0 i 10¹¹ + 1 odrzucone, 0,5 gr odrzucone,
+    `searchUrl` `http://` i bez `{q}` / z dwoma `{q}` / `javascript:` odrzucone, notowanie z
+    nieznanym `shopId` odrzucone, powtórzone id notowania, data `2027-02-29`, `usage.per = 0`,
+    `name` 80/81 zn.); pokrycie `schemat.ts`, `migracje.ts` bez spadku; `index` +≤ 1,2 kB.
+  - **E18-01b Operacje bazy cen** (`inzynier-geometrii`; zależy od: 01a) — `setShop`, `removeShop`
+    (kaskada: usuwa notowania sklepu, czyści `purchases[*].shopId`), `setPriceQuote`,
+    `removePriceQuote` (bez kaskady — `quoteId` w nadpisaniu zostaje, ostrzeżenie w `src/koszty`),
+    `setPurchase` (`materialId`, `purchase | null`), `mergePriceBook` (`shops`, `quotes` — dodaje albo
+    zastępuje po id; jedna operacja na cały import). _Gotowe, gdy:_ każda operacja ma test wykonania,
+    odrzucenia (brak `costs` → „Najpierw utwórz kosztorys”, nieznany sklep / notowanie, limit
+    z przyczyną „Najwyżej 2000 notowań”) i cofnięcia (`toEqual`); `removeShop` z 50 notowaniami
+    - cofnij przywraca notowania w tej samej kolejności i `shopId` zakupów; `setCostPlan(null)` +
+      cofnij przywraca bazę cen; `mergePriceBook` z 2000 notowań < 100 ms (spokojna maszyna) i daje
+      jeden wpis historii; `index` +≤ 0,8 kB (razem z 01a ≤ 2 kB).
+  - **E18-01c Logika bazy cen** (`kosztorysant`; zależy od: 01a) — `src/koszty/bazaCen.ts`:
+    `historiaCen(projekt, cel) → Notowanie[]` (malejąco po dacie, potem po id), `aktualneNotowania
+(projekt, cel, dzien) → { sklepId, notowanie, wiekDni, nieaktualne }[]` (najnowsze per sklep,
+    `nieaktualne` po `DNI_AKTUALNOSCI = 90`), `bruttoNotowania(n, stawka)` (VAT jak ADR-042; netto bez
+    stawki → `null`, „nieporównywalne”), `zmianaCeny(historia) → { roznicaGr, roznicaBp }`,
+    `cenaZNotowania(n, sklep) → CenaUzytkownika` (`source` „<sklep>, <rodzaj źródła>”, `quoteId`),
+    ostrzeżenia (cel spoza cennika i materiałów, jednostka notowania ≠ jednostka celu, data
+    z przyszłości, `quoteId` usuniętego notowania); `kosztorys.ts`: nadpisanie z `quoteId` ma
+    `rodzajZrodla: 'notowanie'` i nazwę sklepu w `zrodlo`. _Gotowe, gdy:_ wzorzec `ceny-dom`
+    (`kosztorys-dom` + 4 sklepy, 60 notowań w tym historia 6 notowań jednej pozycji, notowanie netto
+    bez stawki, notowanie z przyszłości, nieznany cel) — historia, aktualne, zmiany i ostrzeżenia
+    = ręczny `ceny-dom.ceny-oczekiwane.json` (niezależny skrypt `ceny-licz.py`, bez kodu
+    aplikacji); test właściwości: aktualne ⊆ historia, jedno na sklep, najnowsze; brutto notowania
+    z VAT = kwota; kosztorys z „Użyj w kosztorysie” = kosztorys z ręcznym nadpisaniem tej kwoty;
+    klucze `constructor`/`__proto__` jako id celu — brak wyniku, nie wyjątek; 2000 notowań < 10 ms.
+  - **E18-01d Plik bazy cen** (`kosztorysant`; zależy od: 01c) — `src/koszty/plikCen.ts`:
+    `eksportBazyCen(projekt, dzien) → string` (JSON `{ format: 'planer-ceny', version: 1, exported,
+shops, quotes }`, bez danych projektu poza bazą), `importBazyCen(tekst, projekt) →
+Wynik<{ shops, quotes, pominiete, zmienioneId }, string[]>` (schemat Zod, ≤ 1 MB, deduplikacja
+    po (cel, sklep po nazwie i regionie, data, kwota, jednostka), nowe id przy kolizji, łączenie
+    sklepów o tej samej nazwie i regionie, limity po scaleniu → porażka z przyczyną). _Gotowe, gdy:_
+    eksport wzorca `ceny-dom` = ręczny `ceny-dom.ceny.json` bajt w bajt; eksport → import do pustego
+    kosztorysu odtwarza bazę (`toEqual` po normalizacji id); import dwa razy tego samego → 0 nowych
+    notowań; plik innego formatu, wersji 2, 1 MB + 1 B, z polem `__proto__`, z 2001 notowaniami →
+    porażka z komunikatem, nie wyjątek; test właściwości: import(eksport(b)) ≡ b.
+  - **E18-01e Panel „Ceny i sklepy”** (`inzynier-interfejsu`; zależy od: 01b, 01c, 00a) — leniwa
+    sekcja panelu „Kosztorys” (`src/koszty` i dane dynamicznym `import()`): lista sklepów (dodaj,
+    edytuj, usuń z potwierdzeniem „usunie N notowań”, region, rodzaj, koszt dostawy, szablon
+    wyszukiwania), przy wierszu kosztorysu i materiale „Ceny w sklepach (N)”: notowania aktualne
+    per sklep z datą, źródłem i plakietką „może być nieaktualna” (> 90 dni), formularz notowania
+    (sklep, kwota `parsujKwote`, z VAT domyślnie tak, data domyślnie dziś, źródło, produkt), historia
+    jako tabela i wykres SVG (punkty `data-gr`, `data-data`), „Użyj w kosztorysie” (jedna operacja
+    `setPriceOverride`), stała `CENY_WLACZONE` (`cenyFlaga.ts`). _Gotowe, gdy:_ e2e (desktop
+    - telefon) na wzorcu `ceny-dom` z cennikiem fikcyjnym: dodanie sklepu i notowania „12,34” →
+      przeładowanie → notowanie jest; „Użyj w kosztorysie” zmienia wartość wiersza i sumę o oczekiwaną
+      kwotę, plakietka źródła pokazuje sklep, jedno „Cofnij” przywraca; usunięcie sklepu + cofnij
+      przywraca notowania; wykres ma tyle punktów, ile notowań w historii, wysokości zgodne z `data-gr`
+      (±1 px); żadnego żądania sieciowego poza naszą domeną (`page.route` na `**/*` poza originem →
+      test nie zalicza); klawiatura i role; cele ≥ 44 px; kontrast AA; `CENY_WLACZONE = false` → brak
+      sekcji, plik v17 wczytuje się bez błędu; JS startowy ≤ 487 271 B.
+- **E18-02 Porównanie i lista zakupów** — materiały z przedmiaru → koszyki w kilku sklepach,
+  eksport CSV/PDF, linki „sprawdź w sklepie”.
+  - **E18-02a Materiały, normy i szablony linków jako dane** (`kosztorysant`; zależy od: —) —
+    `dane/ceny/materialy.json` (zestaw semver: materiał `{ id (kontrakt), nazwa bez marek,
+jednostkaZakupu: 'szt'|'opak'|'kg'|'t'|'m'|'m2'|'m3'|'l'|'kpl', stawkaVat, fraza (wyszukiwanie,
+bez marek), zrodla: [{ element, dopasowanie?, miara: 'dlugoscMm'|'poleMm2'|'objetoscMm3'|
+'sztuki', zuzycie?: { ilosc: int, na: int, zrodlo: { opis, url https, dostep } } }], zapasBp?,
+pozycjaCennika? }`, `doUzupelnienia` dla norm bez źródła), `dane/ceny/sklepy.json` (szablony
+    linków `{ id, nazwa, szablon }` — **pusta lista** do decyzji właściciela, schemat i test gotowe),
+    `src/koszty/materialy.ts` (schemat, `wczytajMaterialy`, spójność), `src/koszty/linkiSklepow.ts`
+    (`linkSprawdz(szablon, fraza) → Wynik<string>`: tylko `https:`, dokładnie jeden `{q}` w ścieżce
+    lub zapytaniu, `encodeURIComponent`, host wyniku = host szablonu, długość ≤ 2000). _Gotowe,
+    gdy:_ test danych: id unikalne, każdy element przedmiaru z materiałem budowlanym ma ≥ 1 materiał,
+    `miara` zgodna z elementem, `pozycjaCennika` istnieje, każda norma ma źródło `https` z datą
+    dostępu (bez źródła → brak `zuzycie` i wpis `doUzupelnienia`), brak nazw firm i marek w `nazwa`
+    i `fraza` (lista wzorców jak E17-02a), id materiałów to kontrakt (test migawki listy id);
+    `linkSprawdz`: fraza „bloczek 24 & cement/?#” zakodowana, szablony `http:`, `javascript:`,
+    `data:`, bez `{q}`, z `{q}` w hoście, `https://a.pl@b.pl/{q}` odrzucone; `index` bez zmian.
+  - **E18-02b Lista zakupów i koszyki** (`kosztorysant`; zależy od: 02a, 01c) — `src/koszty/
+zakupy.ts`: `listaZakupow(przedmiar, materialy, projekt) → PozycjaZakupu[]` (ilość zakupu =
+    ⌈miara · ilosc · (10000 + zapasBp) / (na · dzielnik · 10000)⌉ na `BigInt`; `purchases[].usage`
+    zastępuje normę z danych, `quantity` — całą ilość; bez normy → ilość w jednostce przedmiaru
+    z „wpisz zużycie”), `porownanie(lista, projekt, stawki, dzien) → per materiał: cena brutto per
+sklep, najtańszy, różnica do najdroższego, brak notowania`, `koszyki(porownanie, projekt, tryb)`
+    dla trybów `jeden-sklep` (suma per sklep + brakujące), `najtaniej` (podział z kosztem dostawy:
+    dokładnie, przegląd podzbiorów sklepów ≤ 12), `reczny` (`purchases[].shopId`); pozycje kupione
+    (`bought`) poza sumą „do kupienia”. _Gotowe, gdy:_ wzorzec `ceny-dom` — lista zakupów,
+    porównanie i trzy koszyki = ręczny `ceny-dom.zakupy-oczekiwane.json` (skrypt `ceny-licz.py`,
+    pełny przegląd podzbiorów niezależnie); testy graniczne (ilość 1 mm² × norma → 1 szt w górę,
+    norma `na` 3 bez ułamków, 10¹⁵ mm³ bez utraty dokładności); test właściwości: koszyk `najtaniej`
+    ≤ każdy koszyk `jeden-sklep` z kompletem; suma koszyka = suma pozycji + dostawy; notowanie
+    nieaktualne i netto bez stawki nie wchodzą do „najtaniej” bez zaznaczenia (opcja
+    `takzeNieaktualne`); 500 materiałów × 12 sklepów < 50 ms.
+  - **E18-02c Panel „Lista zakupów”** (`inzynier-interfejsu`; zależy od: 02b, 01e) — leniwa sekcja:
+    tabela materiałów (ilość w jednostce zakupu, źródło normy „z danych / wpisana przez Ciebie /
+    brak — wpisz”), porównanie per sklep (najtańsza zaznaczona nie tylko kolorem), przełącznik
+    trybu koszyka, koszyki per sklep z sumą i dostawą, „Kupione” (jedna operacja `setPurchase`),
+    wybór sklepu w trybie ręcznym, edycja zużycia i ilości, „Sprawdź w sklepie” (link z szablonu,
+    `target="_blank"`, `rel="noopener noreferrer"`, `referrerpolicy="no-referrer"`). _Gotowe, gdy:_
+    e2e (desktop + telefon) na wzorcu `ceny-dom`: sumy trzech koszyków = `.zakupy-oczekiwane.json`;
+    zaznaczenie „Kupione” zmniejsza sumę „do kupienia” o oczekiwaną kwotę, jedno „Cofnij” przywraca;
+    wpisanie zużycia zmienia ilość i koszyki; dodanie okna w 2D zwiększa ilość okien na liście
+    o 1; link ma oczekiwany `href` z zakodowaną frazą i atrybuty bezpieczeństwa, kliknięcie nie
+    wysyła żadnego żądania z danymi projektu; na telefonie karty, cele ≥ 44 px; klawiatura i role;
+    JS startowy ≤ 487 271 B.
+  - **E18-02d CSV listy zakupów i porównania** (`kosztorysant`; zależy od: 02b) — w `src/koszty/
+csv.ts`: `zakupyCsv` (materiał, ilość, jednostka, sklep, cena, wartość, kupione), `porownanieCsv`
+    (materiał × sklepy), `notowaniaCsv` (historia cen) — zasady ADR-042 (BOM, `;`, CRLF, przecinek
+    dziesiętny, RFC 4180, ochrona przed formułami). _Gotowe, gdy:_ trzy pliki wzorca `ceny-dom`
+    = ręczne `.csv` bajt w bajt; nazwa sklepu `=HYPERLINK("x")` i produkt `@SUMA` wychodzą
+    z prefiksem `'`; test właściwości: parser RFC 4180 z testu odtwarza komórki; suma kolumny
+    wartości = suma koszyka.
+  - **E18-02e PDF listy zakupów** (`inzynier-widoku-2d`; zależy od: 02d) — `src/widok2d/
+listaZakupowPdf.ts` (leniwie, `pdf-lib` i fonty ADR-034): strona na koszyk sklepu (nazwa,
+    pozycje, ilości, ceny z datą i źródłem, suma, dostawa, pole „kupione” do odhaczenia na papierze),
+    zestawienie koszyków, materiały bez ceny, zastrzeżenie „ceny wpisane przez Ciebie — sprawdź
+    w sklepie przed zakupem”. _Gotowe, gdy:_ test jednostkowy: PDF wzorca `ceny-dom` ma oczekiwaną
+    liczbę stron, tekst wyciągnięty z PDF zawiera każdą sumę koszyka z `.zakupy-oczekiwane.json`,
+    polskie znaki poprawne; 500 pozycji — żaden wiersz nie jest ucięty na granicy strony.
+  - **E18-02f Eksport i plik bazy cen w panelu** (`inzynier-interfejsu`; zależy od: 02e, 02c,
+    01d) — „Pobierz CSV” (lista, porównanie, historia cen), „Pobierz PDF”, „Zapisz bazę cen”
+    (`*.ceny.json`) i „Wczytaj bazę cen” (migawka `przed-importem-cen`, podsumowanie „dodano N,
+    pominięto M” przed zatwierdzeniem, jedna operacja `mergePriceBook`), nazwy plików
+    `zakupy-<projekt>-<RRRR-MM-DD>`. _Gotowe, gdy:_ e2e (desktop + telefon): pobrane CSV = pliki
+    wzorcowe z 02d; PDF zaczyna się od `%PDF-` i ma > 0 stron; zapis bazy z projektu A → wczytanie
+    w pustym projekcie B → porównanie cen identyczne; ponowne wczytanie → „dodano 0”; jedno
+    „Cofnij” usuwa cały import; migawka widoczna w Historii wersji; plik błędny → komunikat, projekt
+    bez zmian; JS startowy ≤ 487 271 B.
+- **E18-03 Ceny od innych i partnerzy — poza bramką etapu 18** (decyzja tymczasowa ADR-047).
+  - **E18-03a Wspólna baza cen użytkowników** (`inzynier-backendu`, `inzynier-serwera`; zależy od:
+    bramka etapu 10, regulamin i opinia prawnika) — dobrowolne udostępnianie notowań (bez danych
+    osobowych, kwota, jednostka, region, data, rodzaj źródła; bez zdjęć paragonów), moderacja
+    i odporność na manipulacje (limity per konto, mediana z ≥ 3 zgłoszeń, odrzucanie odstających),
+    `zrodlo.rodzaj: 'uzytkownicy'` w kształcie `Cena` z ADR-042, usuwanie na żądanie. Rozpisanie
+    osobnym ADR po bramce etapu 10.
+  - **E18-03b Feedy partnerów** (`inzynier-serwera`; zależy od: umowy właściciela, model biznesowy)
+    — feed produktowy na podstawie umowy (licencja i częstotliwość w danych), mapowanie produktów
+    na materiały, `zrodlo.rodzaj: 'partner'`, parametry partnerskie w linkach tylko po umowie
+    i z oznaczeniem „link partnerski”. _Gotowe, gdy:_ ≥ 2 źródła cen z datą dla 50 pozycji.
+- **E18-04 Test akceptacyjny etapu (część bez backendu)** (`tester`; zależy od: 00a…02f, bez 03) —
+  wzorzec `ceny-dom-pietrowy` (`kosztorys-dom-pietrowy` z E17-06 + 5 sklepów z kosztem dostawy, 120
+  notowań w 3 regionach, historia ≥ 5 notowań dla 3 pozycji, 10 norm wpisanych przez użytkownika,
+  8 pozycji „kupione”, 6 cen „Użyj w kosztorysie”) z oczekiwanymi ze skryptu `ceny-licz.py` (bez kodu
+  aplikacji): historia, aktualne, lista zakupów, porównanie, trzy koszyki, kosztorys po nadpisaniach,
+  CSV. _Gotowe (etap), gdy:_ wyniki = oczekiwane; e2e desktop + telefon (sklep → notowania →
+  historia → użyj w kosztorysie → lista zakupów → koszyki → kupione → CSV/PDF → zapis bazy → wczytanie
+  w innym projekcie → zapis/odczyt pliku schematu 17 bez zmian → cofnij → offline po instalacji SW
+  → wyłącznik); żadnego żądania poza naszą domeną w całym przebiegu; test repozytorium: brak
+  `fetch`/`XMLHttpRequest`/`api/` do domen sklepów w `src/koszty`, `src/app/*Cen*`, `api/`; JS
+  startowy ≤ 487 271 B; pełne `weryfikuj` + `e2e` zielone przy spokojnej maszynie; recenzja etapu na
+  Opus (+ `straznik-przepisow`: brak stawek VAT z pamięci; `recenzent`: brak nazw firm w danych bez
+  decyzji właściciela, bezpieczeństwo linków i importu).
+
+Ryzyka etapu: baza cen pusta, dopóki użytkownik nie wpisze notowań (świadomie — jak etap 17; wartość
+od pierwszych wpisów: porównanie i koszyki); ręczne wpisywanie pracochłonne — formularz z domyślnym
+sklepem i datą, na telefonie ≤ 4 dotknięcia; normy zużycia bez źródeł (kosztorysant nie ma WebFetch —
+źródła przez `redaktor-poradnikow` i odblokowanie domen, do tego czasu „wpisz zużycie”); ceny się
+starzeją — data, plakietka po 90 dniach, bez automatycznego odświeżania; porównywanie
+nieporównywalnych (różne opakowania i jakości) — jednostka zakupu i produkt przy notowaniu,
+ostrzeżenie o niezgodnej jednostce; rozmiar pliku projektu (2000 notowań ≈ 400 kB) i autozapis —
+test czasu zapisu; baza cen w pliku przy udostępnianiu projektu (ostrzeżenie `eksportRodo.ts`
+obejmuje sklepy i notowania); import pliku z obcego źródła (limit rozmiaru, schemat, migawka);
+linki jako wektor ataku (tylko `https`, host z szablonu, bez danych projektu); nazwy sklepów w danych
+(neutralność, znaki towarowe) — decyzja właściciela; budżet startu (zapas 144 B bez E18-00a).
+Decyzje właściciela (rekomendacje jako decyzje tymczasowe prowadzącego w ADR-047): baza cen w pliku
+projektu z przenoszeniem plikiem `*.ceny.json`, bez osobnego magazynu (rekomendacja: tak); czy
+`dane/ceny/sklepy.json` zawiera szablony wyszukiwania konkretnych sklepów i których (rekomendacja: na
+start pusto — sklepy i szablony wpisuje użytkownik; lista sklepów po decyzji, alfabetycznie, bez
+parametrów partnerskich); źródła norm zużycia (rekomendacja: karty techniczne producentów i katalogi
+nakładów przez WebFetch `redaktor-poradnikow` po odblokowaniu domen; do tego czasu użytkownik);
+próg „może być nieaktualna” 90 dni (rekomendacja: tak); E18-03a po etapie 10 i prawniku, E18-03b po
+umowach (rekomendacja: tak); ceny poglądowe w cenniku (ADR-042) nadal bez zmian — dopiero z feedu na
+umowę (rekomendacja: tak).
 
 ## Etap 19 — Wiedza i społeczność (agenci: `redaktor-poradnikow`, `kierownik-budowy`, `inzynier-interfejsu`)
 
@@ -1820,13 +2053,15 @@ Nowi (pliki w `.claude/agents/`):
 
 | Decyzja / akcja                                                                       | Blokuje                                                              | Rekomendacja     |
 | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------- |
-| Backend kont: Supabase (darmowy plan, UE)                                             | 10, 12 (AI), 18, 19-03                                               | Supabase         |
+| Backend kont: Supabase (darmowy plan, UE)                                             | 10, 12 (AI), 18-03, 19-03                                            | Supabase         |
 | Odblokować hosty GUGiK w środowisku „Planer” (lista w ADR-045)                        | E11-08 (poza bramką 11), E4 na żywo, geoportal w produkcji           | tak              |
 | Hosting z funkcjami `api/` (Vercel) albo przeniesienie `api/` na Netlify Functions    | ULDK i geoportal w produkcji (etapy 4, 11)                           | Vercel           |
 | Odblokować `ambientcg.com`, `polyhaven.com`, `dl.polyhaven.org` (tekstury i HDRI CC0) | E9-09, HDRI w E9-02 (bez tego: niebo proceduralne jako źródło odbić) | tak              |
 | Klucz API Claude (serwer, limit kosztów)                                              | 12-02 (poza bramką 12; wymaga też etapu 10)                          | po etapie 10     |
 | Test asystenta z 2–3 osobami bez doświadczenia (czas, liczba pytań, zrozumiałość)     | ocena etapu 12 (pozycja 🟡 bramki)                                   | tak              |
-| Model biznesowy cen (partnerzy sklepów)                                               | 18-03                                                                | później          |
+| Model biznesowy cen (partnerzy sklepów)                                               | 18-03 (poza bramką 18)                                               | później          |
+| Szablony linków „sprawdź w sklepie” dla konkretnych sklepów w `dane/ceny/sklepy.json` | lista sklepów w danych w E18-02a (bez tego wpisuje użytkownik)       | na start pusto   |
+| Źródła norm zużycia materiałów (domeny producentów dla WebFetch, ADR-047)             | normy w `dane/ceny/materialy.json` (bez tego „wpisz zużycie”)        | tak              |
 | Konta deweloperskie Google Play / App Store                                           | 20-02                                                                | na końcu         |
 | Prawnik: regulamin, prywatność, treści z forów                                        | publikację, 19                                                       | przed publikacją |
 | Recenzent treści poradników i słownika (osoba z uprawnieniami budowlanymi)            | status `gotowy` w E19 (do tego czasu plakietka „wersja robocza”)     | tak              |

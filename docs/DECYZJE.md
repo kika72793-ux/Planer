@@ -3709,3 +3709,159 @@ agenci — test z ludźmi u właściciela; AI — koszt, wstrzyknięcia poleceń
 - Nazwa „Asystent — krok po kroku”; teksty bez cyfr, kwot i twierdzeń prawnych.
 - E12-02 (AI) po bramce etapu 10, z kluczem API i limitem kosztu; do czasu E6-03 bez odpowiedzi
   prawnych.
+
+## ADR-047 Ceny i porównywarka: baza cen użytkownika w pliku projektu, lista zakupów z norm jako danych, linki bez pobierania stron, schemat 17 (etap 18)
+
+**Data:** 2026-11-16 · **Status:** przyjęta (plan; implementacja E18-00a…E18-02f, E18-04; E18-03 poza
+bramką). Uzupełnia ADR-005, ADR-006, ADR-034, ADR-042.
+
+### Kontekst
+
+Etap 17 dał przedmiar wskaźnikowy, cennik bez cen (`ceny: []`) i nadpisania cen w projekcie. Sklepy
+nie udostępniają publicznych API, a automatyczne pobieranie stron (scraping) może naruszać regulaminy
+i prawo producenta bazy danych. Backend (etap 10) czeka na decyzje właściciela. Etap 18 musi więc dać
+wartość bez serwera: ceny, które użytkownik sam zebrał, ich historię, porównanie sklepów i listę
+zakupów — offline.
+
+### Gdzie są dane
+
+| Co                                                          | Gdzie                                              | Kto zmienia        |
+| ----------------------------------------------------------- | -------------------------------------------------- | ------------------ |
+| Sklepy, notowania cen (historia), decyzje zakupowe          | plik projektu, `costs.shops/quotes/purchases` (17) | operacje (ADR-005) |
+| Materiały, jednostki zakupu, normy zużycia (ze źródłem)     | `dane/ceny/materialy.json` (leniwie)               | `kosztorysant`     |
+| Szablony linków „sprawdź w sklepie” dla konkretnych sklepów | `dane/ceny/sklepy.json` — **pusto do decyzji**     | `kosztorysant`     |
+| Przenoszenie bazy cen między projektami                     | plik `*.ceny.json` (eksport/import)                | użytkownik         |
+| Lista zakupów, porównanie, koszyki                          | **nie zapisywane** — liczone (`src/koszty`)        | —                  |
+| Ceny od innych użytkowników, feedy partnerów (E18-03)       | serwer — po etapie 10 i umowach (osobny ADR)       | —                  |
+
+Odrzucone: osobny magazyn bazy cen w IndexedDB jako drugie źródło prawdy (traci cofnij/ponów,
+migawki, historię i plik jako kopię; rozjeżdża się z projektem; ginie przy czyszczeniu danych
+przeglądarki); zapis listy zakupów w projekcie (rozjeżdża się z modelem — jak przedmiar w ADR-042);
+pobieranie stron sklepów przez `api/` albo przeglądarkę (regulaminy, prawo baz danych, kruchość);
+automatyczny wybór ceny z notowań w kosztorysie (kosztorys zmieniałby się bez akcji użytkownika).
+
+### Schemat 17 (jedno podbicie na etap, E18-01a)
+
+```
+costs.shops?: Sklep[]            // ≤ 12
+Sklep = { id, name (1…80), region: 'PL'|KodWojewodztwa, kind: 'store'|'wholesale'|'online'|'other',
+          searchUrl? (https, ≤ 300, dokładnie jedno '{q}'), delivery?: { amount: int gr, includesVat },
+          note? (≤ 200) }
+costs.quotes?: Notowanie[]       // ≤ 2000
+Notowanie = { id, target: { kind: 'price-item'|'material', id }, shopId, amount: int 1…10¹¹ gr,
+              includesVat, unit: JednostkaZakupu, date,
+              source: { kind: 'receipt'|'shelf'|'website'|'offer'|'phone'|'other', note? (≤ 200) },
+              product? (≤ 120), code? (≤ 40, [0-9A-Za-z-]) }
+costs.purchases?: Record<IdMaterialu, { shopId?, quantity?: int 0…10⁹, usage?: { qty: int 1…10⁶,
+              per: int 1…10⁶ }, bought?: boolean }>   // ≤ 500
+CenaUzytkownika.quoteId?: Id     // nadpisanie ceny utworzone z notowania
+JednostkaZakupu = 'szt'|'opak'|'kg'|'t'|'m'|'m2'|'m3'|'l'|'kpl'
+```
+
+- Pola opcjonalne; migracja 16 → 17 tylko numer (wzór `z15na16`), zamrożona; wzorzec
+  `tests/wzorcowe/stary-format-v16-kosztorys.planer.json` + ręczny `.oczekiwane.json`.
+- **Błąd schematu:** liczby niecałkowite i zakresy, niepoprawny `searchUrl`, powtórzone id (wspólna
+  przestrzeń id projektu), `quotes[].shopId` spoza `shops` (spójność wewnątrz pliku). **Ostrzeżenia
+  w `src/koszty`, nie błąd:** `target.id` nieznany w danych, `quoteId` usuniętego notowania,
+  jednostka notowania ≠ jednostka celu, data z przyszłości (dane i wersje się zmieniają).
+- Historia = lista notowań; notowania się nie edytuje „w miejscu” w interfejsie (poprawka literówki
+  — `setPriceQuote` z tym samym id; nowa cena — nowe notowanie).
+
+#### Operacje (v17)
+
+| Operacja           | Pola                             | Uwagi                                                          |
+| ------------------ | -------------------------------- | -------------------------------------------------------------- |
+| `setShop`          | `shop`                           | dodaje albo zastępuje po `id`                                  |
+| `removeShop`       | `shopId`                         | kaskada: notowania sklepu, `purchases[*].shopId`; cofnij pełne |
+| `setPriceQuote`    | `quote`                          | dodaje albo zastępuje po `id`                                  |
+| `removePriceQuote` | `quoteId`                        | bez kaskady (`quoteId` w nadpisaniu zostaje → ostrzeżenie)     |
+| `setPurchase`      | `materialId`, `purchase \| null` | `null` = usuń decyzję                                          |
+| `mergePriceBook`   | `shops`, `quotes`                | import pliku: dodaje albo zastępuje po id; jeden wpis historii |
+
+Bez `costs` odrzucane („Najpierw utwórz kosztorys”); panel tworzy kosztorys `batch`em z pierwszym
+sklepem. Limity sprawdza walidacja wyniku (jak odstępstwo ADR-042) z przyczyną w komunikacie.
+
+### Ceny, VAT, porównanie
+
+- Kwoty w groszach całkowitych, PLN. Podstawa porównania **brutto**; notowanie netto → brutto przez
+  stawkę jak w ADR-042 (użytkownik → zweryfikowana reguła → brak). Netto bez stawki =
+  „nieporównywalne”, poza „najtaniej”.
+- Aktualne notowanie = najnowsze w sklepie (data, potem id). Plakietka „może być nieaktualna” po
+  `DNI_AKTUALNOSCI = 90` (parametr interfejsu w `src/koszty/bazaCen.ts`, nie przepis).
+- Kosztorys: pierwszeństwo bez zmian (nadpisanie → cennik regionu → cennik `PL` → brak). Notowanie
+  trafia do kosztorysu tylko przez „Użyj w kosztorysie” = `setPriceOverride` z kopią kwoty
+  i `quoteId`; plakietka źródła pokazuje sklep i datę.
+
+### Lista zakupów i koszyki
+
+- `dane/ceny/materialy.json`: materiał z jednostką zakupu, frazą wyszukiwania (bez marek), stawką VAT,
+  powiązaniem z elementami przedmiaru (`miara`) i normą `zuzycie: { ilosc, na, zrodlo }` — **ilosc
+  jednostek zakupu na `na` jednostek miary**, liczby całkowite (bez ułamków w danych). Norma tylko ze
+  źródłem `https` z datą dostępu; bez źródła — brak normy i wpis `doUzupelnienia`, a użytkownik wpisuje
+  zużycie (`purchases[].usage`). Żadnych norm „z pamięci”.
+- Ilość zakupu = ⌈miara · ilosc · (10000 + zapasBp) / (na · dzielnik · 10000)⌉ na `BigInt`
+  (`dzielnik` jak w ADR-042), zaokrąglenie **w górę** (kupuje się całe sztuki).
+- Koszyki: `jeden-sklep` (suma per sklep + lista brakujących), `najtaniej` (podział między sklepy
+  z kosztem dostawy; dokładnie — przegląd podzbiorów, dlatego limit 12 sklepów), `reczny`
+  (`purchases[].shopId`). Pozycje `bought` poza sumą „do kupienia”.
+
+### Linki „sprawdź w sklepie”
+
+- Szablon adresu wyszukiwania `https://…{q}…` — z danych (`sklepy.json`, po decyzji właściciela)
+  albo wpisany przez użytkownika (`shops[].searchUrl`). `linkSprawdz`: tylko `https:`, dokładnie jeden
+  `{q}` w ścieżce lub zapytaniu (nie w hoście ani w danych logowania), fraza `encodeURIComponent`,
+  host wyniku = host szablonu, ≤ 2000 zn. W adresie tylko fraza materiału — żadnych danych projektu.
+- Odnośnik `target="_blank"`, `rel="noopener noreferrer"`, `referrerpolicy="no-referrer"`. Aplikacja
+  **nie pobiera** strony — otwiera ją użytkownik. Bez parametrów partnerskich do czasu umowy (E18-03b,
+  oznaczenie „link partnerski”).
+
+### Plik bazy cen `*.ceny.json`
+
+`{ format: 'planer-ceny', version: 1, exported, shops, quotes }` — bez danych projektu poza bazą.
+Import: schemat Zod, ≤ 1 MB, deduplikacja (cel, sklep po nazwie i regionie, data, kwota, jednostka),
+łączenie sklepów o tej samej nazwie i regionie, nowe id przy kolizji, limity po scaleniu; migawka
+`przed-importem-cen` przed operacją `mergePriceBook`; podsumowanie przed zatwierdzeniem. Format
+wersjonowany jak plik projektu (zmiana = nowa `version` i odczyt starej).
+
+### Eksport
+
+CSV (`zakupyCsv`, `porownanieCsv`, `notowaniaCsv` w `src/koszty/csv.ts`) według zasad ADR-042 (BOM, `;`,
+CRLF, przecinek dziesiętny, RFC 4180, ochrona przed formułami). PDF listy zakupów
+`src/widok2d/listaZakupowPdf.ts` (leniwie, `pdf-lib` i fonty ADR-034), strona na koszyk. Ostrzeżenie
+`eksportRodo.ts` przy „Zapisz plik” obejmuje sklepy i notowania.
+
+### Budżet JS i wyłącznik
+
+- Start 487 127 B przy celu ≤ 487 271 B (zapas 144 B). E18-00a robi zapas (≤ 485 200 B); do `index`
+  wolno dołożyć tylko schemat 17 i operacje (≤ 2 kB). Logika, dane, panele, CSV, PDF — leniwie.
+  Po etapie JS startowy ≤ 487 271 B.
+- `CENY_WLACZONE` (`src/app/cenyFlaga.ts`) ukrywa sekcje „Ceny i sklepy” i „Lista zakupów”; dane v17
+  zostają. Schemat 17 nieodwracalny (ADR-006) — wzorzec v16 + migawka.
+
+### Testy
+
+Wzorzec `ceny-dom` (z `kosztorys-dom`) i akceptacyjny `ceny-dom-pietrowy`; oczekiwane ze skryptu
+`ceny-licz.py` bez kodu aplikacji (sufiksy `.ceny-oczekiwane.json`, `.zakupy-oczekiwane.json`); cennik
+fikcyjny jak w E17; e2e z blokadą żądań spoza naszej domeny; test repozytorium bez pobierania stron
+sklepów (`fetch`/`XMLHttpRequest` do obcych domen w `src/koszty`, panelach cen i `api/`).
+
+### Ryzyka
+
+Pusta baza do pierwszych wpisów; pracochłonne wpisywanie; normy zużycia bez źródeł (kosztorysant bez
+WebFetch); starzenie się cen; porównywanie różnych opakowań i jakości; rozmiar pliku (2000 notowań
+≈ 400 kB) i autozapis; baza cen w udostępnianym pliku; import obcego pliku; linki jako wektor ataku;
+nazwy sklepów w danych (neutralność, znaki towarowe); budżet startu.
+
+### ADR-047 — decyzje tymczasowe prowadzącego (2026-11-16, do potwierdzenia przez właściciela)
+
+- Baza cen w pliku projektu (`costs`, schemat 17), przenoszona plikiem `*.ceny.json`; bez osobnego
+  magazynu offline.
+- `dane/ceny/sklepy.json` na start pusty — sklepy i szablony wyszukiwania wpisuje użytkownik; lista
+  konkretnych sklepów po decyzji właściciela (alfabetycznie, bez parametrów partnerskich).
+- Normy zużycia tylko ze źródłem (karty techniczne, katalogi nakładów — przez `redaktor-poradnikow`
+  po odblokowaniu domen); do tego czasu zużycie wpisuje użytkownik.
+- Notowanie do kosztorysu tylko przez „Użyj w kosztorysie”.
+- Próg „może być nieaktualna” — 90 dni.
+- E18-03a (wspólna baza cen) po bramce etapu 10, regulaminie i opinii prawnika; E18-03b (feedy
+  partnerów) po umowach — oba osobnym ADR, poza bramką etapu 18. Ceny poglądowe w cenniku (ADR-042)
+  bez zmian — dopiero ze źródła z licencją.
