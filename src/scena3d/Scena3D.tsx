@@ -433,6 +433,8 @@ export default function Scena3D({
   const nakladka = useRef<HTMLParagraphElement>(null);
   const naNarysowana = useCallback(() => {
     if (nakladka.current) nakladka.current.style.display = 'none';
+    // E20-08: koniec wstrzymania doczytań paneli (flaga z `app/Widok3D`).
+    delete document.documentElement.dataset.l3d;
   }, []);
   // Spacer (ADR-024): tryb kamery, start pieszego (null poza spacerem) i komunikat.
   const [start, ustawStart] = useState<StanPieszego | null>(null);

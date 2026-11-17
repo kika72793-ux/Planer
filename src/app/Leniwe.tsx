@@ -34,7 +34,9 @@ export function zaplanuj(fn: () => void): () => void {
   const probuj = () => {
     t = setTimeout(() => {
       const teraz = performance.now();
-      if (teraz - ostatniDotyk < 600) return probuj();
+      // Także w trakcie wejścia w 3D (E20-08, flaga `l3d` z `Widok3D`: czas końca wstrzymania).
+      if (teraz - ostatniDotyk < 600 || Number(document.documentElement.dataset.l3d) > teraz)
+        return probuj();
       ostatniDotyk = teraz - 500; // kolejne doczytania ~100 ms później, nie w tym samym zadaniu
       fn();
     }, 50);

@@ -202,6 +202,11 @@ export function Widok3D({
   naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
 }) {
   const [proba, ustawProbe] = useState(0);
+  // E20-08: do pierwszej klatki sceny (najwyżej 10 s) doczytania paneli (`Leniwe.zaplanuj`) czekają —
+  // nie konkurują z wejściem w 3D. Flagę zdejmuje scena po pierwszej klatce.
+  useEffect(() => {
+    document.documentElement.dataset.l3d = String(performance.now() + 10_000);
+  }, []);
   const [budowa, ustawBudowe] = useState<{
     widok: WidokBudowy;
     fundament: ParametryFundamentu;

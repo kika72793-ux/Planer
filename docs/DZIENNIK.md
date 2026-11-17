@@ -3296,3 +3296,19 @@ na decyzję właściciela.
   na telefon/tablet/desktop: 79 OK, 0 czerwonych; vitest app/ui 682/682. Start 487 027 B (+14 B, zapas 61 B).
 - Ograniczenie: szybkie przeciągnięcie jako pierwszy dotyk w sesji, zanim kawałek się doczyta, jest pomijane
   (stuknięcie działa).
+
+## 2026-11-17 — E20-08 pierwsza klatka 3D na tablecie
+
+- Profil CDP (HEAD vs 678bd78): w trakcie wejścia w 3D równolegle szły doczytania paneli (`Leniwe.zaplanuj`,
+  przedmiar kosztorysu) — rywalizowały ze ściągnięciem i budową sceny. Poprawka: `Widok3D` przy montowaniu
+  ustawia na `<html>` flagę `data-l3d` (czas końca wstrzymania, najwyżej 10 s), `zaplanuj` czeka, dopóki trwa,
+  scena zdejmuje ją po pierwszej klatce. Pierwsza wersja (zdarzenie + eksport w `Leniwe`) przekraczała budżet
+  startu o ~120 B — uproszczona do jednego warunku w `Leniwe`.
+- Pomiary (`mobilne-wydajnosc`, 3 przebiegi po 5): telefon 3D 4,8 / 5,1 / 4,8 s, tablet 5,0 / 5,3 / 5,5 s
+  (baza 5835 / 5758 ms; cel ≤ baza + 5 % spełniony). **Uwaga:** kontener zrestartował się w trakcie zadania
+  (inna maszyna, wszystkie metryki szybsze: zimny ~2,45 s, SW 0,51–0,66 s) — porównanie z bazą tylko orientacyjne.
+- Szczypanie na nowej maszynie: pojedyncze zadania 51–66 ms w 1–2 z 25 próbek (wcześniej 0 w 12 przebiegach);
+  p95 0 ms w 5 z 6 przebiegów, raz 51 ms (test czerwony). Uchwyt panelu (E20-07) wykluczony — nasłuchuje tylko w
+  trakcie przeciągania uchwytu. **Otwarte: obserwować** (pełne e2e).
+- e2e: uklad, doczytywanie, scena3d*, zaznaczanie-3d, mobilne-gesty-3d, akceptacja-etap20, kosztorys-panel,
+  start-2d, mobilne-panel na desktop/telefon/tablet: 163 OK, 0 czerwonych. Start 487 075 B (limit 487 088 B).
