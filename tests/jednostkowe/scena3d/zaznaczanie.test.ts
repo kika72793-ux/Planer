@@ -32,10 +32,13 @@ describe('RozpoznawanieKlikniecia', () => {
     r.dol(w(1, 0, 0));
     expect(r.gora(w(1, PROG_KLIKU_PX.mysz + 1, 0))).toBe(false);
   });
-  it('dotyk ma większy próg', () => {
+  it('dotyk ma większy próg: ruch < 8 px to stuknięcie, ≥ 8 px już nie (E20-01d)', () => {
     const r = new RozpoznawanieKlikniecia();
     r.dol(w(1, 0, 0, 'touch'));
-    expect(r.gora(w(1, 10, 0, 'touch'))).toBe(true);
+    expect(r.gora(w(1, 7, 0, 'touch'))).toBe(true);
+    r.dol(w(1, 0, 0, 'touch'));
+    expect(r.gora(w(1, 8, 0, 'touch'))).toBe(false);
+    expect(PROG_KLIKU_PX.dotyk).toBeGreaterThan(PROG_KLIKU_PX.mysz);
   });
   it('tylko przycisk główny', () => {
     const r = new RozpoznawanieKlikniecia();

@@ -3168,7 +3168,8 @@ punkt pod obrysem (decyzja tymczasowa).
 ## 2026-11-17 — E20-01d gesty w scenie 3D
 
 - `OrbitControls` z jawnym `touches` (jeden palec obrót, dwa palce `DOLLY_PAN`), `touch-none` na kontenerze sceny,
-  próg stuknięcia dotyku 10 → 8 px (jak na rzucie 2D). Joystick + palec patrzący w spacerze działały już wcześniej
+  próg stuknięcia dotyku 10 → 7 px włącznie, czyli ruch < 8 px (jak na rzucie 2D; świadoma zmiana testu
+  `zaznaczanie.test.ts`: granica 7/8 px zamiast 10 px). Joystick + palec patrzący w spacerze działały już wcześniej
   (osobne `pointerId`) — doszedł test. `mobilne-gesty-3d.spec.ts` (telefon, tablet), `joystick`, `zaznaczanie-3d`,
   `scena3d-zrzuty` zielone, zrzuty bez zmian; start bez zmian (487 242 B).
 - Pomiar zastępczy kl./s (`telefon-wydajnosc`): HEAD 7,7/7,7, po zmianie 6,0/9,1/7,6/6,1 — rozrzut z adaptacji
