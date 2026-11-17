@@ -99,6 +99,10 @@ export function PoleLiczbowe({
           tekstPoczatkowy.current = doEdycji(wartosc);
           ustawTekst(tekstPoczatkowy.current);
           const pole = e.target;
+          // Wartość do edycji od razu w DOM i zaznaczona: tekst wpisany zaraz po wejściu w pole
+          // (zanim React przerysuje) zastępuje ją, zamiast dopisać się za starym zaznaczeniem.
+          pole.value = tekstPoczatkowy.current;
+          pole.select();
           // Na telefonie samo select() nie zawsze zaznacza — zakres jawnie (recenzja etapu 17, D3).
           requestAnimationFrame(() => {
             pole.select();
@@ -117,9 +121,10 @@ export function PoleLiczbowe({
         }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
-            // Najpierw zatwierdzenie (jedna operacja); przejście dalej tylko przy poprawnej wartości.
+            // Najpierw zatwierdzenie (jedna operacja); przejście dalej tylko przy poprawnej wartości i na
+            // ekranie dotykowym (klawisz „dalej” klawiatury ekranowej) — z myszą Enter zostawia fokus w polu.
             const pole = e.currentTarget;
-            if (zatwierdz() && dalej) {
+            if (zatwierdz() && dalej && matchMedia('(pointer: coarse)').matches) {
               const lista = [...document.querySelectorAll('input')];
               const nastepne = lista[lista.indexOf(pole) + 1];
               if (nastepne) {
