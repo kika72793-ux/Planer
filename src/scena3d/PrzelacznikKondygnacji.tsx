@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 const POLE =
-  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm text-tekst hover:bg-powierzchnia-2 focus-visible:outline-2 focus-visible:outline-fokus sm:px-3';
+  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm text-tekst hover:bg-powierzchnia-2 focus-visible:outline-2 focus-visible:outline-fokus sm:px-3 niski:px-1.5 niski:text-xs';
 
 /** Wartość opcji „wszystkie kondygnacje” (pełny dom z dachem). */
 const WSZYSTKIE = '';

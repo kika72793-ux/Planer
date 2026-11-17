@@ -25,7 +25,7 @@ import type { WynikZdjecia } from './grafika/zdjecie';
 import type { ObwiedniaM } from './uklad';
 
 const PRZYCISK =
-  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 focus-visible:outline-2 focus-visible:outline-fokus aria-disabled:opacity-60 sm:px-3';
+  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 focus-visible:outline-2 focus-visible:outline-fokus aria-disabled:opacity-60 sm:px-3 niski:px-1.5 niski:text-xs';
 
 /** Najdłuższy krok czasu (s) jednej klatki przelotu: po przerwie (karta w tle) kamera nie skacze. */
 const NAJDLUZSZY_KROK_S = 0.1;

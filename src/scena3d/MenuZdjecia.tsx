@@ -20,7 +20,7 @@ import {
 } from './prezentacja';
 
 const PRZYCISK =
-  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 focus-visible:outline-2 focus-visible:outline-fokus aria-disabled:opacity-60 sm:px-3';
+  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 focus-visible:outline-2 focus-visible:outline-fokus aria-disabled:opacity-60 sm:px-3 niski:px-1.5 niski:text-xs';
 
 /** Odstęp (px) menu od krawędzi sceny (dołu i lewej strony). */
 const MARGINES = 8;

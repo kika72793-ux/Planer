@@ -127,7 +127,7 @@ function poMalowaniu(): Promise<void> {
 }
 
 const PRZYCISK =
-  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 sm:px-3';
+  'rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-sm whitespace-nowrap text-tekst hover:bg-powierzchnia-2 sm:px-3 niski:px-1.5 niski:text-xs';
 
 function Komunikat({ tresc, dzialanie }: { tresc: string; dzialanie?: ReactNode }) {
   return (
@@ -928,7 +928,7 @@ export default function Scena3D({
         </p>
         <div
           ref={rzadPrzyciskow}
-          className="absolute top-2 right-2 z-40 flex max-w-[calc(100%-0.5rem)] flex-wrap justify-end gap-1.5 sm:gap-2"
+          className="absolute top-2 right-2 z-40 flex max-w-[calc(100%-0.5rem)] flex-wrap justify-end gap-1.5 sm:gap-2 niski:flex-nowrap niski:gap-1"
         >
           {tryb === 'orbita' && (
             <PrzelacznikJakosci tryb={wybor} naWybor={wybierzJakosc} kontener={kontener} />
