@@ -46,34 +46,38 @@ export function PoleLiczbowe({
   // Ref, nie stan: blur() wywołany w obsłudze Escape widzi go od razu, bez czekania na render.
   const anulowano = useRef(false);
   const tekstPoczatkowy = useRef('');
+  // Enter z przejściem dalej już zatwierdził — `onBlur` (ze starym tekstem w domknięciu) nie powtarza.
+  const pominBlur = useRef(false);
 
   const zakoncz = () => {
     ustawTekst(null);
     ustawBlad(null);
   };
 
-  const zatwierdz = () => {
+  /** Zwraca `false`, gdy wartość odrzucono (pole zostaje z komunikatem). */
+  const zatwierdz = (): boolean => {
     if (anulowano.current) {
       anulowano.current = false;
       zakoncz();
-      return;
+      return true;
     }
-    if (tekst === null) return;
+    if (tekst === null) return true;
     if (tekst.trim() === tekstPoczatkowy.current) {
       zakoncz();
-      return;
+      return true;
     }
     const wynik = parsuj(tekst);
     if (!wynik.ok) {
       ustawBlad(wynik.blad);
-      return;
+      return false;
     }
     const odrzucenie = !pusta && wynik.wartosc === wartosc ? null : naZatwierdz(wynik.wartosc);
     if (odrzucenie) {
       ustawBlad(odrzucenie);
-      return;
+      return false;
     }
     zakoncz();
+    return true;
   };
 
   return (
@@ -91,6 +95,7 @@ export function PoleLiczbowe({
         aria-describedby={blad ? `${id}-blad` : undefined}
         onFocus={(e) => {
           anulowano.current = false;
+          pominBlur.current = false;
           tekstPoczatkowy.current = doEdycji(wartosc);
           ustawTekst(tekstPoczatkowy.current);
           const pole = e.target;
@@ -106,15 +111,22 @@ export function PoleLiczbowe({
           if (tekst === null) tekstPoczatkowy.current = doEdycji(wartosc);
           ustawTekst(e.target.value);
         }}
-        onBlur={zatwierdz}
+        onBlur={() => {
+          if (pominBlur.current) pominBlur.current = false;
+          else zatwierdz();
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
-            // Przejście do następnego pola odbiera fokus obecnemu — zatwierdzi je `onBlur` (jedna operacja).
+            // Najpierw zatwierdzenie (jedna operacja); przejście dalej tylko przy poprawnej wartości.
             const pole = e.currentTarget;
-            const lista = [...document.querySelectorAll('input')];
-            const nastepne = dalej && lista[lista.indexOf(pole) + 1];
-            if (nastepne) nastepne.focus();
-            else zatwierdz();
+            if (zatwierdz() && dalej) {
+              const lista = [...document.querySelectorAll('input')];
+              const nastepne = lista[lista.indexOf(pole) + 1];
+              if (nastepne) {
+                pominBlur.current = true;
+                nastepne.focus();
+              }
+            }
           }
           if (e.key === 'Escape') {
             anulowano.current = true;
