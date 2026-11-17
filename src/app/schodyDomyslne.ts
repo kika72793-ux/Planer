@@ -59,3 +59,19 @@ export function dodajSchodyDoDomu(magazyn: Magazyn, dom: Dom, floorId: string): 
   if (!w.ok) return w;
   return magazyn.getState().wykonaj(w.wartosc.op) ? sukces(w.wartosc.id) : porazka('');
 }
+
+/**
+ * Schody z palety (E20-00a: poza JS startowym): dodaje je do domu i zgłasza zaznaczenie albo
+ * powód odrzucenia.
+ */
+export function dodajSchodyZPalety(
+  magazyn: Magazyn,
+  dom: Dom,
+  floorId: string,
+  naSukces: (id: string) => void,
+  naBlad: (tresc: string) => void,
+): void {
+  const w = dodajSchodyDoDomu(magazyn, dom, floorId);
+  if (w.ok) naSukces(w.wartosc);
+  else if (w.blad) naBlad(w.blad);
+}

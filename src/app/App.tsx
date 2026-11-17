@@ -37,7 +37,6 @@ import {
 import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
 import type { StatusAutozapisu } from './autozapis';
-import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { usePodklady } from './usePodklady';
 import { najblizszyBok } from './najblizszyBok';
@@ -130,6 +129,13 @@ const zapisPliku = fabryka(
   'OknoRodo',
   () => import('./OknoRodo'),
   (m) => m.ZapisPliku,
+);
+
+// E20-00a: paski „Nie wykonano zmiany” i „Zaznaczenie wielu” — leniwie (pojawiają się po akcji).
+const paskiZmian = fabryka(
+  'PaskiZmian',
+  () => import('./PaskiZmian'),
+  (m) => m.default,
 );
 
 const SZEROKI_EKRAN = '(min-width: 1024px)';
@@ -448,13 +454,18 @@ export function App({
     if (dom?.type !== 'house' || !przelacznik) return;
     const floorId = przelacznik.aktywna;
     // Domyślne schody (i ich wyliczenia) doczytują się dopiero przy dodawaniu (budżet JS).
-    void import('./schodyDomyslne').then(({ dodajSchodyDoDomu }) => {
-      const w = dodajSchodyDoDomu(magazyn, dom, floorId);
-      if (w.ok) {
-        zaznacz(dom.id);
-        ustawSchody({ domId: dom.id, floorId, id: w.wartosc });
-      } else if (w.blad) ustawKomunikat({ rodzaj: 'blad', tresc: w.blad });
-    });
+    void import('./schodyDomyslne').then((m) =>
+      m.dodajSchodyZPalety(
+        magazyn,
+        dom,
+        floorId,
+        (id) => {
+          zaznacz(dom.id);
+          ustawSchody({ domId: dom.id, floorId, id });
+        },
+        (tresc) => ustawKomunikat({ rodzaj: 'blad', tresc }),
+      ),
+    );
   };
   /** Dodanie z palety: kliknięcie — środek działki, przeciągnięcie — miejsce upuszczenia. */
   const dodajZPalety = (typ: TypObiektu, srodek?: Punkt) => {
@@ -780,24 +791,22 @@ export function App({
               dodawanieOtworu && zaznaczony && jestBudynkiem(zaznaczony) && !rysowanie
                 ? {
                     naKlik: (bok, t) => {
-                      // Bok 0 to ściana — brak trafienia to tylko null.
-                      if (bok === null) {
-                        ustawKomunikat({ rodzaj: 'info', tresc: 'Kliknij bliżej ściany budynku' });
-                        return;
-                      }
-                      // E14-00a: logika otworów doczytuje się dopiero przy pierwszym wstawieniu.
+                      // E14-00a, E20-00a: logika otworów doczytuje się dopiero przy pierwszym kliknięciu.
                       const cel = zaznaczony;
                       const rodzaj = dodawanieOtworu;
                       const kondygnacja = kondygnacjaOtworow ?? undefined;
-                      void import('./otworyUi').then(({ wstawOtwor }) => {
-                        const blad = wstawOtwor(magazyn, cel, bok, rodzaj, t, kondygnacja);
-                        // Powód odrzucenia (np. miejsce zajęte) — w ogólnym komunikacie; na telefonie
-                        // panel bywa zwinięty (rzut potrzebny do klikania), więc go rozwijamy.
-                        if (blad) {
-                          ustawKomunikat({ rodzaj: 'blad', tresc: blad });
-                          ustawPanelOtwarty(true);
-                        }
-                      });
+                      void import('./otworyUi').then((m) =>
+                        m.kliknijWSciane(
+                          magazyn,
+                          cel,
+                          bok,
+                          rodzaj,
+                          t,
+                          kondygnacja,
+                          ustawKomunikat,
+                          () => ustawPanelOtwarty(true),
+                        ),
+                      );
                     },
                   }
                 : null
@@ -921,15 +930,6 @@ export function App({
                 <Przycisk onClick={() => ustawKomunikat(null)}>OK</Przycisk>
               </div>
             )}
-            {ostatniBlad && (
-              <p
-                role="alert"
-                className="rounded-karta border border-blad-obw bg-blad-tlo p-3 text-blad"
-              >
-                Nie wykonano zmiany: {opisBledu(ostatniBlad)}
-              </p>
-            )}
-
             {pomocOtwarta && (
               <Leniwie opis="skróty klawiaturowe">
                 {(proba) => {
@@ -995,18 +995,19 @@ export function App({
               </section>
             )}
 
-            {zaznaczone.length > 1 && !rysowanie && (
-              <section
-                aria-label="Zaznaczenie wielu"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-karta border border-zaznaczenie-obw bg-zaznaczenie-tlo p-3 text-sm"
-              >
-                <span data-testid="liczba-zaznaczonych">
-                  Zaznaczono obiektów: {zaznaczone.length}
-                </span>
-                <span className="flex gap-1">
-                  <Przycisk onClick={usunZaznaczone}>Usuń zaznaczone</Przycisk>
-                </span>
-              </section>
+            {(ostatniBlad || (zaznaczone.length > 1 && !rysowanie)) && (
+              <Leniwie opis="paski zmian" zastepczy={null}>
+                {(proba) => {
+                  const Paski = paskiZmian(proba);
+                  return (
+                    <Paski
+                      ostatniBlad={ostatniBlad}
+                      liczbaZaznaczonych={rysowanie ? 0 : zaznaczone.length}
+                      naUsun={usunZaznaczone}
+                    />
+                  );
+                }}
+              </Leniwie>
             )}
 
             {eksportOtwarty && (
