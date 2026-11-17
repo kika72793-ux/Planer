@@ -1,16 +1,5 @@
-import { expect, test, type CDPSession, type Page } from '@playwright/test';
-
-/** Gesty dotykowe przez CDP (zdarzenia pointer z pointerType „touch”). */
-async function dotyk(
-  cdp: CDPSession,
-  typ: 'touchStart' | 'touchMove' | 'touchEnd',
-  punkty: { x: number; y: number }[],
-) {
-  await cdp.send('Input.dispatchTouchEvent', {
-    type: typ,
-    touchPoints: punkty.map((p, i) => ({ ...p, id: i + 1 })),
-  });
-}
+import { expect, test, type Page } from '@playwright/test';
+import { dotyk, sesjaDotyku } from './dotyk';
 
 async function srodekDomu(page: Page) {
   const box = await page
@@ -34,7 +23,7 @@ test.beforeEach(async ({ page, isMobile, browserName }) => {
 });
 
 test('palec na niezaznaczonym domu przesuwa widok, nie dom', async ({ page }) => {
-  const cdp = await page.context().newCDPSession(page);
+  const cdp = await sesjaDotyku(page);
   const s = await srodekDomu(page);
   await dotyk(cdp, 'touchStart', [s]);
   for (let i = 1; i <= 6; i++) await dotyk(cdp, 'touchMove', [{ x: s.x + i * 8, y: s.y }]);
@@ -47,7 +36,7 @@ test('palec na niezaznaczonym domu przesuwa widok, nie dom', async ({ page }) =>
 test('zaznaczony dom: jedno przeciągnięcie palcem = jedna operacja; drugi palec anuluje', async ({
   page,
 }) => {
-  const cdp = await page.context().newCDPSession(page);
+  const cdp = await sesjaDotyku(page);
   await page.getByRole('button', { name: 'dom „dom-1”' }).click();
   await page.getByRole('button', { name: 'Zwiń panel' }).click();
   // Po zwinięciu panelu rzut jest większy — położenie domu liczymy dopiero teraz.

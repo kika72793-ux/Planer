@@ -28,6 +28,12 @@ export default defineConfig({
       use: { ...devices['Pixel 7'] },
       testIgnore: /(wydajnosc|roslinnosc)\.spec\.ts/,
     },
+    // E20-00b (ADR-048): tablet (Galaxy Tab S4, Chromium) tylko dla wybranych spec — nie rośnie czas CI.
+    {
+      name: 'tablet',
+      use: { ...devices['Galaxy Tab S4'] },
+      testMatch: /dotyk-pomocnik\.spec\.ts/,
+    },
     {
       name: 'desktop-wydajnosc',
       use: { ...devices['Desktop Chrome'] },

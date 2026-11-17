@@ -3082,3 +3082,20 @@ punkt pod obrysem (decyzja tymczasowa).
 - **Bramka etapu 18 ✅** (część bez backendu). Do decyzji właściciela (ADR-047, tymczasowe): baza cen w pliku
   projektu, sklepy na start puste, próg 90 dni, źródła norm zużycia (hosty producentów).
 - Etap 20 rozpisany (ADR-048): część przeglądarkowa z bramką; Capacitor/sklepy poza bramką.
+
+## 2026-11-17 — Etap 20: E20-00a, E20-04b, E20-03b, E20-00b
+
+- **E20-00a** start 486 666 → 486 128 B (cel ≤ 486 271 B): leniwie paski „Nie wykonano zmiany”/„Zaznaczenie wielu”,
+  wstawianie otworu w ścianę i schodów z palety (po akcji). **E20-04b** `src/ui/udostepnianie.ts` (Web Share z
+  pobraniem zastępczym, Wynik). **E20-03b** SW: lista „na zapas” (`__DOCACHE__`), pobieranie tylko po wyraźnej
+  zgodzie (odpowiedź klienta w E20-03c); dziś na zapas tylko scena 3D (668 kB), PDF już w precache.
+- **E20-00b** pomocnik `tests/e2e/dotyk.ts` (CDP: stuknij, przytrzymaj, przeciągnij, szczypnij, dwa palce), projekt
+  Playwright `tablet` (Galaxy Tab S4, tylko wybrane spec), audyt `mobilne-audyt.spec.ts` (6 rozmiarów × 7 widoków,
+  tylko raport). **Świadoma zmiana testu:** `przeciaganie-dotyk.spec.ts` używa pomocnika (asercje bez zmian).
+- **Pomiar bazowy** (Pixel 7, CPU 4×, 9 Mb/s / 170 ms, mediana z 3): rzut zimny ~2,7 s, z SW ~0,65 s, pierwsza
+  klatka 3D ~5,4 s, sterta po 3D ~14,7 MB. Progi ustali E20-05.
+- **Braki z audytu (do E20-01a):** cele < 44 px przez wspólne klasy `style.css` (`.przycisk-m/-s/-xs/-pasek`,
+  `.segment`, `.przycisk-pomocy` na ≥ sm), pola 29–34 px, checkboxy 20 px, przyciski 3D (`Scena3D.tsx:129`) —
+  szczególnie telefon poziomo i tablet (poza `max-sm`); poziome przewijanie w 3D orbita na 360/412 px; przykryte
+  stopką: „Pobierz PDF”/„Zamknij” w eksporcie PDF (telefon), schowek i „Pomoc” (telefon poziomo), „Pomoc: Działka”
+  pod „O Planerze” (telefon pionowo).
