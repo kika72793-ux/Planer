@@ -319,39 +319,22 @@ function sciezka(w: Wielokat, k: Kamera, r: Rozmiar): string {
 const OBWODKA = 'paint-order-stroke stroke-rzut-etykieta-obwodka';
 
 function Siatka({ kamera, rozmiar }: { kamera: Kamera; rozmiar: Rozmiar }) {
+  // Linie siatki w dwóch ścieżkach (zwykłe i główne) zamiast osobnych elementów: po geście
+  // przerysowanie to dwa atrybuty `d`, a nie kilkadziesiąt elementów do utworzenia i ułożenia.
   const s = linieSiatki(kamera, rozmiar);
-  const klasa = (v: number) =>
-    Math.round(v / s.krok) % s.glowneCo === 0 ? 'stroke-rzut-siatka-glowna' : 'stroke-rzut-siatka';
+  let zwykle = '';
+  let glowne = '';
+  const dodaj = (v: number, odcinek: (e: number) => string, os: 0 | 1) => {
+    const e = swiatNaEkran(kamera, rozmiar, os === 0 ? [v, 0] : [0, v])[os];
+    if (Math.round(v / s.krok) % s.glowneCo === 0) glowne += odcinek(e);
+    else zwykle += odcinek(e);
+  };
+  for (const x of s.pionowe) dodaj(x, (e) => `M${e} 0V${rozmiar.wysokosc}`, 0);
+  for (const y of s.poziome) dodaj(y, (e) => `M0 ${e}H${rozmiar.szerokosc}`, 1);
   return (
-    <g aria-hidden="true">
-      {s.pionowe.map((x) => {
-        const [ex] = swiatNaEkran(kamera, rozmiar, [x, 0]);
-        return (
-          <line
-            key={`x${x}`}
-            x1={ex}
-            x2={ex}
-            y1={0}
-            y2={rozmiar.wysokosc}
-            className={klasa(x)}
-            strokeWidth={1}
-          />
-        );
-      })}
-      {s.poziome.map((y) => {
-        const [, ey] = swiatNaEkran(kamera, rozmiar, [0, y]);
-        return (
-          <line
-            key={`y${y}`}
-            x1={0}
-            x2={rozmiar.szerokosc}
-            y1={ey}
-            y2={ey}
-            className={klasa(y)}
-            strokeWidth={1}
-          />
-        );
-      })}
+    <g aria-hidden="true" fill="none" strokeWidth={1} pointerEvents="none">
+      <path d={zwykle} className="stroke-rzut-siatka" />
+      <path d={glowne} className="stroke-rzut-siatka-glowna" />
     </g>
   );
 }
@@ -382,7 +365,7 @@ function Wymiary({
     ),
   );
   return (
-    <g data-testid="wymiary">
+    <g data-testid="wymiary" pointerEvents="none">
       {wymiary.flatMap((w) => {
         const linia = w.liniaWidoczna ? przytnijOdcinek(w.od, w.do, widok) : null;
         if (!linia) return [];
@@ -807,6 +790,7 @@ function Podzialka({ skala, wysokosc }: { skala: number; wysokosc: number }) {
       transform={`translate(${x + zapasPoziomy} ${y})`}
       data-testid="podzialka"
       data-mm={p.dlugosc}
+      pointerEvents="none"
     >
       <rect
         x={-zapasPoziomy}
