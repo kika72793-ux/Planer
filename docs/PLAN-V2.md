@@ -2232,6 +2232,18 @@ Promise<Wynik<'udostepniono' | 'pobrano' | 'anulowano'>>` (`canShare({ files })`
   procedura E20-05 na prawdziwym telefonie i tablecie (wymaga podglądu HTTPS — hosting), wynik
   w dzienniku.
 
+**Po bramce etapu 20 (porządki, 2026-11-17):**
+
+- **E20-07 Uchwyt panelu na tablecie pionowo** (`inzynier-interfejsu`) — panel jako arkusz od dołu z
+  uchwytem: przeciągnięcie palcem w górę/dół rozwija i zwija (próg połowy drogi albo szybki ruch), przycisk
+  „Zwiń/Rozwiń panel” zostaje (klawiatura, czytniki ekranu). Logika przeciągania doczytywana przy pierwszym
+  dotyku uchwytu (JS startowy zero netto). _Gotowe, gdy:_ e2e (tablet pionowo): przeciągnięcie rozwija i
+  zwija, krótki ruch < 8 px to stuknięcie; audyt 44 px i `mobilne-uklad` zielone; budżet startu w limicie.
+- **E20-08 Pierwsza klatka 3D na tablecie** (`inzynier-3d`) — od etapu 20 pierwsza klatka 3D na tablecie
+  6,0–6,9 s wobec 5,76 s przed etapem (próg 6910 ms). Profil CDP wejścia w 3D, przyczyna i poprawka.
+  _Gotowe, gdy:_ mediana pierwszej klatki 3D na tablecie i telefonie ≤ baza (5835/5758 ms) + 5 % w
+  `mobilne-wydajnosc` (3 przebiegi) albo opisana w dzienniku przyczyna, której nie da się usunąć.
+
 Ryzyka etapu: emulacja Chromium ≠ Safari na iOS (klawiatura i `visualViewport`, brak
 `beforeinstallprompt`, usuwanie danych po 7 dniach bez instalacji, limity pamięci) — dlatego pomiar
 właściciela jako 🟡; konflikty gestów (stuknięcie / przeciągnięcie / szczypanie / przytrzymanie
