@@ -27,6 +27,19 @@
         document.documentElement.setAttribute('data-motyw', motyw);
       })();
     </script>
+    <!-- Klawiatura ekranowa (E20-01b, E20-07): wysokość odniesienia widoku od startu — obsługa w
+         src/app/klawiatura.ts doczytuje się przy pierwszym dotyku i może nie zdążyć przed klawiaturą. -->
+    <script>
+      (function () {
+        var v = window.visualViewport;
+        if (!v) return;
+        var r = (window.__wysokoscWidoku = { w: v.width, m: v.height });
+        v.addEventListener('resize', function () {
+          r.m = v.width === r.w ? Math.max(r.m, v.height) : v.height; // obrót: nowe odniesienie
+          r.w = v.width;
+        });
+      })();
+    </script>
     <title>Planer Działki</title>
   </head>
   <body>

@@ -170,8 +170,8 @@ function testyPol(sufiks: string) {
     }) => {
       const pole = await p.otworz(page);
       await pole.scrollIntoViewIfNeeded();
-      // Stuknięcie jak palcem (obsługa klawiatury doczytuje się od pierwszego dotyku), potem fokus.
-      await pole.tap();
+      // Sam fokus i od razu klawiatura: obsługa doczytuje się leniwie, a wysokość odniesienia jest
+      // śledzona od startu (index.html) — wysunięcie przed doczytaniem nie może przepaść (E20-07).
       await pole.focus();
       const stopka = page.locator('#root > * > footer');
       await expect(stopka).toBeVisible();

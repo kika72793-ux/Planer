@@ -3312,3 +3312,10 @@ na decyzję właściciela.
   trakcie przeciągania uchwytu. **Otwarte: obserwować** (pełne e2e).
 - e2e: uklad, doczytywanie, scena3d*, zaznaczanie-3d, mobilne-gesty-3d, akceptacja-etap20, kosztorys-panel,
   start-2d, mobilne-panel na desktop/telefon/tablet: 163 OK, 0 czerwonych. Start 487 075 B (limit 487 088 B).
+- **Pełne e2e po E20-07/08:** 1413 OK, 3 czerwone (`mobilne-klawiatura:168`, telefon/tablet), 50 nieuruchomionych
+  (łańcuch wydajności po czerwonym projekcie). Przyczyna: od E20-07 obsługa klawiatury doczytuje się przez moduł
+  uchwytu — pod obciążeniem klawiatura (zdarzenie `resize`) przychodziła przed doczytaniem i przepadała; to samo
+  grozi na wolnym telefonie. **Poprawka:** wysokość odniesienia widoku śledzi od startu skrypt w `index.html`
+  (`window.__wysokoscWidoku`, poza JS startowym), `klawiatura.ts` po doczytaniu od razu sprawdza bieżący stan.
+  **Świadoma zmiana testu (zaostrzenie):** `mobilne-klawiatura` znów daje sam fokus i od razu klawiaturę (bez
+  stuknięcia z E20-01b-fix). `mobilne-klawiatura`, `mobilne-panel`, `mobilne-uklad` × 2 (telefon, tablet) 184/184.
