@@ -97,9 +97,12 @@ async function docache(klient) {
   }
 }
 
+// Otwarty cache wersji — jeden na życie SW, nie przy każdym zapytaniu (start z SW to ~50 plików JS).
+let otwarty;
+const cacheWersji = () => (otwarty ??= caches.open(NAZWA));
+
 async function zCache(sciezka) {
-  const c = await caches.open(NAZWA);
-  return c.match(sciezka);
+  return (await cacheWersji()).match(sciezka);
 }
 
 async function nawigacja(zadanie) {
@@ -119,7 +122,7 @@ async function runtime(zadanie, sciezka, czekaj) {
   if (odp.ok) {
     const kopia = odp.clone();
     // waitUntil — zapis do cache nie zostanie przerwany po wysłaniu odpowiedzi.
-    czekaj(caches.open(NAZWA).then((c) => c.put(sciezka, kopia)));
+    czekaj(cacheWersji().then((c) => c.put(sciezka, kopia)));
   }
   return odp;
 }
@@ -135,6 +138,8 @@ self.addEventListener('fetch', (e) => {
     precache: ZESTAW,
   });
   if (d === 'siec') return;
-  if (d === 'nawigacja') e.respondWith(nawigacja(z));
+  // Aplikacja z powłoki w cache (bez czekania na sieć); nowa wersja przychodzi przez SW + „odśwież”.
+  if (d === 'powloka') e.respondWith(zCache('/index.html').then((p) => p || nawigacja(z)));
+  else if (d === 'nawigacja') e.respondWith(nawigacja(z));
   else e.respondWith(runtime(z, u.pathname, (p) => e.waitUntil(p)));
 });

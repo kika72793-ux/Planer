@@ -72,15 +72,17 @@ export function wersjaPrecache(adresy) {
 }
 
 /**
- * Co zrobić z żądaniem: 'siec' (nie obsługujemy), 'nawigacja' (sieć, a offline powłoka),
+ * Co zrobić z żądaniem: 'siec' (nie obsługujemy), 'powloka' (nawigacja do aplikacji `/` — powłoka
+ * z cache, sieć gdy jej brak; E20-05, uzupełnienie ADR-035), 'nawigacja' (inne strony: sieć, a offline powłoka),
  * 'cache-pierwszy' (precache) albo 'runtime' (kawałki /assets/ — cache przy pierwszym użyciu).
  * /api/* (ULDK, doradca) zawsze z sieci.
  * @param {{ sciezka: string, wlasnyOrigin: boolean, metoda: string, nawigacja: boolean, precache: Set<string> }} z
- * @returns {'siec' | 'nawigacja' | 'cache-pierwszy' | 'runtime'}
+ * @returns {'siec' | 'powloka' | 'nawigacja' | 'cache-pierwszy' | 'runtime'}
  */
 export function decyzja(z) {
   if (z.metoda !== 'GET' || !z.wlasnyOrigin || z.sciezka.startsWith('/api/')) return 'siec';
-  if (z.nawigacja) return 'nawigacja';
+  if (z.nawigacja)
+    return z.sciezka === '/' || z.sciezka === '/index.html' ? 'powloka' : 'nawigacja';
   if (z.precache.has(z.sciezka)) return 'cache-pierwszy';
   if (z.sciezka.startsWith('/assets/')) return 'runtime';
   return 'siec';

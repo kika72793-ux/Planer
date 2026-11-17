@@ -1766,6 +1766,13 @@ Opcja „Dołącz raport zgodności” w panelu eksportu, domyślnie włączona.
 
 Po recenzji E5-03: precache z `cache: 'reload'` (bez starego `index.html` z cache HTTP); przycisk „odśwież” przeładowuje od razu, gdy nowa wersja jest już aktywna (inna karta); zapis runtime cache przez `waitUntil`. Po każdym wdrożeniu `activate` usuwa runtime cache, więc 3D i PDF offline działają znów dopiero po ponownym użyciu z siecią.
 
+**Uzupełnienie (E20-05/E20-06, 2026-11-17):** nawigacja do aplikacji (`/`, `/index.html`) — powłoka z cache
+(sieć tylko, gdy powłoki brak); inne strony (`/o-planerze/` itd.) bez zmian: sieć, a offline powłoka. Powód:
+start z SW na telefonie czekał na sieć (~170 ms RTT w pomiarze) i mieścił się w progu E20-05 tylko na granicy
+rozrzutu (810–943 ms przy progu 780). Stara powłoka wskazuje kawałki ze swojego cache, więc wersja jest spójna;
+nową wersję przynosi aktualizacja SW i komunikat „Nowa wersja — odśwież” (bez zmian). Otwarty cache wersji
+trzymany przez życie SW (bez `caches.open` przy każdym z ~50 zapytań startu).
+
 ## ADR-036 Strona produktu i SEO (E5-04)
 
 - **Bez przenoszenia aplikacji:** aplikacja zostaje pod `/` (przeniesienie zmieniłoby ścieżki, service worker i
