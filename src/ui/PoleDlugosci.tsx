@@ -1,7 +1,7 @@
 import { formatujMDokladnie, parsujDlugosc, type Mm } from '@/wspolne/jednostki';
 import { PoleLiczbowe, type WlasciwosciPolaLiczbowego } from './PoleLiczbowe';
 
-type Wlasciwosci = Pick<WlasciwosciPolaLiczbowego, 'etykieta' | 'etykietaWidoczna'> & {
+type Wlasciwosci = Pick<WlasciwosciPolaLiczbowego, 'etykieta' | 'etykietaWidoczna' | 'dalej'> & {
   wartosc: Mm;
   naZatwierdz: (mm: Mm) => string | null;
 };

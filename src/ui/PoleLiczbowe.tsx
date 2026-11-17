@@ -18,6 +18,11 @@ export interface WlasciwosciPolaLiczbowego {
    * liczby (np. 0) też zapisuje (recenzja etapu 17, W1).
    */
   pusta?: boolean;
+  /**
+   * Pole w formularzu wielopolowym, nie ostatnie: klawisz Enter (`enterkeyhint="next"`) zatwierdza
+   * wartość i przechodzi do następnego pola; w ostatnim polu klawisz ma podpis „gotowe”.
+   */
+  dalej?: boolean;
 }
 
 /**
@@ -33,6 +38,7 @@ export function PoleLiczbowe({
   parsuj,
   naZatwierdz,
   pusta = false,
+  dalej = false,
 }: WlasciwosciPolaLiczbowego) {
   const id = useId();
   const [tekst, ustawTekst] = useState<string | null>(null);
@@ -78,6 +84,7 @@ export function PoleLiczbowe({
       <input
         id={id}
         inputMode="decimal"
+        enterKeyHint={dalej ? 'next' : 'done'}
         className="w-full min-w-0 rounded-pole border border-obramowanie-mocne px-2 py-1 tabular-nums aria-invalid:border-blad"
         value={tekst ?? formatuj(wartosc)}
         aria-invalid={blad !== null}
@@ -101,7 +108,14 @@ export function PoleLiczbowe({
         }}
         onBlur={zatwierdz}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') zatwierdz();
+          if (e.key === 'Enter') {
+            // Przejście do następnego pola odbiera fokus obecnemu — zatwierdzi je `onBlur` (jedna operacja).
+            const pole = e.currentTarget;
+            const lista = [...document.querySelectorAll('input')];
+            const nastepne = dalej && lista[lista.indexOf(pole) + 1];
+            if (nastepne) nastepne.focus();
+            else zatwierdz();
+          }
           if (e.key === 'Escape') {
             anulowano.current = true;
             zakoncz();

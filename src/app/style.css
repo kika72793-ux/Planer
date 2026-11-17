@@ -536,3 +536,9 @@ body,
 @utility paint-order-stroke {
   paint-order: stroke;
 }
+
+/* E20-01b: przy klawiaturze ekranowej (> 25 % wysokości) elementy przyklejone do dołu znikają. */
+html.klawiatura #root > * > footer,
+html.klawiatura [data-testid='joystick'] {
+  display: none;
+}

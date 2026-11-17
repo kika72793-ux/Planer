@@ -6,6 +6,7 @@ import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
 import { DostawcaMagazynu } from './kontekst';
 import { wczytajMotyw, zastosujMotyw } from './motyw';
 import { projektStartowy } from './start';
+import './klawiatura';
 import './style.css';
 
 // Skrypt w index.html ustawił motyw przed malowaniem; tu tylko pewność, gdyby go zabrakło.

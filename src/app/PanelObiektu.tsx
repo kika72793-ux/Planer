@@ -247,6 +247,7 @@ export function PanelObiektu({
         <div className="grid grid-cols-2 gap-2">
           <PoleDlugosci
             etykieta="Położenie x"
+            dalej
             wartosc={obiekt.pos[0]}
             naZatwierdz={(x) => wykonaj({ type: 'move', id: obiekt.id, to: [x, obiekt.pos[1]] })}
           />
@@ -270,6 +271,7 @@ export function PanelObiektu({
                 <>
                   <PoleDlugosci
                     etykieta="Szerokość"
+                    dalej
                     wartosc={obiekt.size[0]}
                     naZatwierdz={(w) =>
                       wykonaj({ type: 'resize', id: obiekt.id, size: [w, obiekt.size[1]] })

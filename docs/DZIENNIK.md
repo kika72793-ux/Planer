@@ -3116,3 +3116,18 @@ punkt pod obrysem (decyzja tymczasowa).
 - weryfikuj zielone; e2e telefon+tablet 627 OK / 46 pominiętych; desktop 599 OK / 41 pominiętych / 1 czerwony
   (`paleta:225`, przeciąganie HTML5 pod obciążeniem) — ponownie 3/3 osobno i 176/176 równolegle (`--repeat-each=4`),
   obserwować. Start 486 825 B (≤ 487 271 B).
+
+## 2026-11-17 — E20-01b klawiatura ekranowa
+
+- `interactive-widget=resizes-content`; `src/app/klawiatura.ts` (w starcie): przy `visualViewport` < 75 % wysokości
+  odniesienia klasa `klawiatura` na `<html>` ukrywa stopkę i joystick, pole z fokusem → `scrollIntoView`. Obrót
+  (zmiana szerokości) ustawia nową wysokość odniesienia. `PoleLiczbowe`: `enterkeyhint` (`next` z propem `dalej`,
+  inaczej `done`); Enter w polu `dalej` przechodzi do następnego pola, zatwierdzenie przez `onBlur` (jedna operacja).
+- **Odstępstwa od planu:** wszystkie pola liczbowe `inputmode="decimal"` (w UI wpisujemy metry z przecinkiem; pól w
+  mm nie ma, więc `numeric` nie występuje); „długość ściany” = szerokość budynku w panelu obiektu, „pole asystenta”
+  = identyfikator działki, „cena w sklepie” = kwota notowania; test „każde pole liczbowe ma `inputmode`” jako skan
+  źródeł (`pola-inputmode.test.ts`) + sprawdzenie DOM w e2e.
+- Testy: `mobilne-klawiatura.spec.ts` (10 pól × telefon pionowo/poziomo, tablet; Enter = historia +1) i
+  `mobilne-uklad` telefon+tablet 62 OK / 10 pominiętych.
+- **Start 487 250 B — zapas 21 B do limitu 487 271 B.** Kolejne zadania ze startu (E20-03a) muszą najpierw odchudzić
+  start (kandydaci: rzadkie moduły rzutu, jak w E18-00a).

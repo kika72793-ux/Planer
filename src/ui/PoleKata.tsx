@@ -1,7 +1,7 @@
 import { formatujKat, parsujKat, type SetneStopnia } from '@/wspolne/jednostki';
 import { PoleLiczbowe, type WlasciwosciPolaLiczbowego } from './PoleLiczbowe';
 
-type Wlasciwosci = Pick<WlasciwosciPolaLiczbowego, 'etykieta' | 'etykietaWidoczna'> & {
+type Wlasciwosci = Pick<WlasciwosciPolaLiczbowego, 'etykieta' | 'etykietaWidoczna' | 'dalej'> & {
   wartosc: SetneStopnia;
   naZatwierdz: (kat: SetneStopnia) => string | null;
 };
