@@ -278,12 +278,13 @@ sceny (`SterowanieSpaceru`), nie projektu, historii ani `localStorage`.
 ## Zaznaczanie w 3D (E3-06, ADR-026)
 
 - `zaznaczanie.ts` (czysty): `idTrafienia(userData, instanceId)`, `RozpoznawanieKlikniecia`
-  (przycisk główny, jeden wskaźnik, ≤ 6 px mysz/pióro, ≤ 10 px dotyk). `Scena3D` dostaje
+  (przycisk główny, jeden wskaźnik, ≤ 6 px mysz/pióro, < 8 px dotyk; liczy się największe oddalenie
+  od startu — `ruch` z `pointermove` w capture, więc obrót tam i z powrotem nie zaznacza, E20-06). `Scena3D` dostaje
   `zaznaczone` i `naZaznacz(id | null, shift)`; scena nic nie zapisuje, decyduje `App`.
 - Jeden `onClick` na grupie `modele` (`stopPropagation` → wybór tylko najbliższego trafienia);
   klik w pustkę → `onPointerMissed` → `naZaznacz(null, shift)`. Ocena „klik czy przeciągnięcie”
   przy `pointerup` (capture na kontenerze), przed `click` R3F. W spacerze oraz bez `naZaznacz`
-  nic nie jest podpinane; bez `onPointerOver/Move` (brak raycastingu przy ruchu).
+  nic nie jest podpinane; bez `onPointerOver/Move` na modelach (brak raycastingu przy ruchu).
 - R3F 9.8.2: `onPointerMissed` działa tylko, gdy `click` nie trafił w nic **i** przesunięcie od
   `pointerdown` ≤ 2 px (`offsetX/Y`, na sztywno w `events`); `onClick` obiektów nie ma progu (dostaje
   `e.delta`). Nasz próg 6/10 px stosuje się więc do trafień, a dla pustego miejsca obowiązuje

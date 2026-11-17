@@ -46,42 +46,55 @@ self.addEventListener('message', (e) => {
 
 async function rozmiarDocache(klient) {
   const c = await caches.open(NAZWA);
-  let gotowe = true;
-  for (const p of DOCACHE) if (!(await c.match(p.adres))) gotowe = false;
+  const brak = [];
+  for (const p of DOCACHE) if (!(await c.match(p.adres))) brak.push(p);
   if (klient) {
     klient.postMessage({
       typ: 'DOCACHE_ROZMIAR',
       razem: DOCACHE.length,
       suma: sumaBajtow(DOCACHE),
-      gotowe,
+      // Bajty jeszcze niepobrane (po częściowym docache mniej niż `suma`).
+      brakuje: sumaBajtow(brak),
+      gotowe: brak.length === 0,
     });
   }
 }
 
+// Jedna pętla pobierania naraz: kolejny komunikat DOCACHE dołącza się do trwającej (dostaje postęp i koniec).
+const odbiorcy = new Set();
+let wToku = false;
+
 // Pobiera listę „na zapas” po jednym pliku; odpowiada postępem i sumą bajtów.
 async function docache(klient) {
-  const suma = sumaBajtow(DOCACHE);
-  const c = await caches.open(NAZWA);
-  let bajty = 0;
-  let zrobione = 0;
-  let blad = false;
-  for (const p of DOCACHE) {
-    try {
-      if (!(await c.match(p.adres))) {
-        const odp = await fetch(new Request(p.adres, { cache: 'reload' }));
-        if (!odp.ok) throw new Error(String(odp.status));
-        await c.put(p.adres, odp);
+  if (klient) odbiorcy.add(klient);
+  if (wToku) return;
+  wToku = true;
+  const wyslij = (m) => odbiorcy.forEach((k) => k.postMessage(m));
+  try {
+    const suma = sumaBajtow(DOCACHE);
+    const c = await caches.open(NAZWA);
+    let bajty = 0;
+    let zrobione = 0;
+    let blad = false;
+    for (const p of DOCACHE) {
+      try {
+        if (!(await c.match(p.adres))) {
+          const odp = await fetch(new Request(p.adres, { cache: 'reload' }));
+          if (!odp.ok) throw new Error(String(odp.status));
+          await c.put(p.adres, odp);
+        }
+      } catch {
+        blad = true;
       }
-    } catch {
-      blad = true;
+      bajty += p.bajty;
+      zrobione += 1;
+      wyslij({ typ: 'DOCACHE_POSTEP', zrobione, razem: DOCACHE.length, bajty, suma });
     }
-    bajty += p.bajty;
-    zrobione += 1;
-    if (klient) {
-      klient.postMessage({ typ: 'DOCACHE_POSTEP', zrobione, razem: DOCACHE.length, bajty, suma });
-    }
+    wyslij({ typ: 'DOCACHE_KONIEC', razem: DOCACHE.length, suma, blad });
+  } finally {
+    wToku = false;
+    odbiorcy.clear();
   }
-  if (klient) klient.postMessage({ typ: 'DOCACHE_KONIEC', razem: DOCACHE.length, suma, blad });
 }
 
 async function zCache(sciezka) {

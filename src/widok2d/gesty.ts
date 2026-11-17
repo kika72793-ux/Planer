@@ -1,6 +1,8 @@
 import type { Punkt } from '@/geometria/odcinki';
+import { przesun, przybliz, type Kamera, type Rozmiar } from './kamera';
 
 import {
+  gestyRozszerzone,
   PROG_RUCHU_PX,
   CZAS_PRZYTRZYMANIA_MS,
   CZAS_PODWOJNEGO_MS,
@@ -86,9 +88,11 @@ export function utworzDotyk(naPrzytrzymanie: (p: Punkt) => void) {
   let czasomierz: ReturnType<typeof setTimeout> | undefined;
   return {
     krok(typ: ZdarzenieGestu['typ'], id: number, p: Punkt, t: number): EfektGestu {
+      // Przy wyłączonych gestach rozszerzonych automat nie działa (moduł służy tylko szczypaniu).
+      if (!gestyRozszerzone()) return null;
       const [nowy, efekt] = krokGestu(stan, { typ, id, p, t });
       stan = nowy;
-      clearTimeout(czasomierz);
+      if (typ === 'dol' || nowy.faza !== 'dotyk') clearTimeout(czasomierz);
       if (typ === 'dol' && nowy.faza === 'dotyk') {
         czasomierz = setTimeout(() => {
           const [po, e] = krokGestu(stan, { typ: 'czas', id, p, t: performance.now() });
@@ -103,3 +107,16 @@ export function utworzDotyk(naPrzytrzymanie: (p: Punkt) => void) {
 }
 
 export type Dotyk = ReturnType<typeof utworzDotyk>;
+
+/** Szczypanie dwoma palcami: przybliżenie o stosunek odległości wokół środka i przesunięcie środka. */
+export function szczypanie(k: Kamera, r: Rozmiar, przed: Punkt, po: Punkt, drugi: Punkt): Kamera {
+  const odlPrzed = Math.hypot(przed[0] - drugi[0], przed[1] - drugi[1]);
+  const odlPo = Math.hypot(po[0] - drugi[0], po[1] - drugi[1]);
+  if (odlPrzed === 0) return k;
+  const sx = (po[0] - przed[0]) / 2;
+  const sy = (po[1] - przed[1]) / 2;
+  return przybliz(przesun(k, sx, sy), r, odlPo / odlPrzed, [
+    (po[0] + drugi[0]) / 2,
+    (po[1] + drugi[1]) / 2,
+  ]);
+}

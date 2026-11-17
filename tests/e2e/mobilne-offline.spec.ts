@@ -108,3 +108,22 @@ test('persist → true: dane chronione przed usunięciem', async ({ page }) => {
   await expect(pomoc.getByTestId('trwalosc')).toHaveText('Dane chronione przed usunięciem.');
   await expect(pomoc.getByRole('status')).toContainText('Gotowe', { timeout: 30_000 });
 });
+
+test('service worker nie odpowiada: po 10 s koniec oczekiwania z komunikatem', async ({ page }) => {
+  test.setTimeout(60_000);
+  const pomoc = await otworzPomoc(page);
+  const przycisk = pomoc.getByRole('button', { name: PRZYCISK });
+  await expect(przycisk).toBeEnabled();
+  // Wiadomość do service workera ginie (jak przy ubitym procesie).
+  await page.evaluate(() => {
+    const c = navigator.serviceWorker.controller as ServiceWorker;
+    c.postMessage = () => undefined;
+  });
+  await przycisk.click();
+  await expect(pomoc.getByRole('progressbar')).toBeVisible();
+  await expect(pomoc.getByRole('alert')).toContainText('nie odpowiedziała w ciągu 10 s', {
+    timeout: 20_000,
+  });
+  await expect(pomoc.getByRole('progressbar')).toHaveCount(0);
+  await expect(przycisk).toBeEnabled();
+});

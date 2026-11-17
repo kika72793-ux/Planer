@@ -12,8 +12,13 @@ type OknoZZdarzeniem = Window & { __bip?: ZdarzenieInstalacji };
 const PracaOffline = lazy(() => import('./PracaOffline'));
 
 const czyStandalone = () => window.matchMedia('(display-mode: standalone)').matches;
-/** Safari na iOS: brak zdarzenia instalacji, ale `navigator.standalone` jest zdefiniowane. */
-const czyIos = () => (navigator as Navigator & { standalone?: boolean }).standalone !== undefined;
+/**
+ * Safari na iOS/iPadOS: brak zdarzenia instalacji, ale `navigator.standalone` jest zdefiniowane.
+ * Safari na macOS też je ma — instrukcja „iPhone/iPad” tylko na urządzeniu dotykowym.
+ */
+const czyIos = () =>
+  (navigator as Navigator & { standalone?: boolean }).standalone !== undefined &&
+  navigator.maxTouchPoints > 1;
 const czyIosStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 

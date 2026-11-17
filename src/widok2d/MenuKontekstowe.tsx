@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Punkt } from '@/geometria/odcinki';
 import { CEL_DOTYKU_PX } from './gestyProgi';
 
@@ -22,8 +22,21 @@ export default function MenuKontekstowe({
     window.addEventListener('keydown', klawisz);
     return () => window.removeEventListener('keydown', klawisz);
   }, [naZamknij]);
+  const ref = useRef<HTMLDivElement>(null);
+  // Menu mieści się w rzucie (rodzic z overflow-hidden); fokus na pierwszej pozycji,
+  // a po zamknięciu wraca na rzut.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const rodzic = el?.offsetParent as HTMLElement | null;
+    if (!el || !rodzic) return;
+    el.style.left = `${Math.max(0, Math.min(p[0], rodzic.clientWidth - el.offsetWidth))}px`;
+    el.style.top = `${Math.max(0, Math.min(p[1], rodzic.clientHeight - el.offsetHeight))}px`;
+    el.querySelector<HTMLElement>('[role=menuitem]')?.focus();
+    return () => rodzic.focus();
+  }, [p]);
   return (
     <div
+      ref={ref}
       role="menu"
       aria-label="Menu obiektu"
       data-testid="menu-kontekstowe"

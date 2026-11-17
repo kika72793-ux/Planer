@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Przycisk } from '@/ui/Przycisk';
 
 /** Klucz jak w `pracaOffline.ts` (bez wspólnego modułu: nie powiększa listy zależności JS startowego). */
@@ -13,6 +13,8 @@ function zapamietajWybor(): void {
 
 interface Rozmiar {
   suma: number;
+  /** Bajty jeszcze niepobrane (starszy service worker nie przysyła — wtedy `suma`). */
+  brakuje: number;
   razem: number;
   gotowe: boolean;
 }
@@ -23,6 +25,8 @@ interface Postep {
   suma: number;
 }
 
+/** Najdłuższe oczekiwanie na service worker (ms), zanim pokażemy błąd. */
+const LIMIT_MS = 10_000;
 const mb = (b: number) => `${(b / 1_048_576).toFixed(1).replace('.', ',')} MB`;
 
 /**
@@ -39,6 +43,17 @@ export default function PracaOffline() {
   const [sw, ustawSw] = useState(() => !!navigator.serviceWorker?.controller);
   const [chroniony, ustawChroniony] = useState<boolean | null>(null);
   const [zajetosc, ustawZajetosc] = useState<string | null>(null);
+  const limit = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  /** (Od nowa) odlicza limit czasu na odpowiedź service workera. */
+  const czekaj = () => {
+    clearTimeout(limit.current);
+    limit.current = setTimeout(() => {
+      limit.current = undefined;
+      ustawTrwa(false);
+      ustawBlad(true);
+    }, LIMIT_MS);
+  };
 
   const odswiezMagazyn = () => {
     const s = navigator.storage;
@@ -68,13 +83,22 @@ export default function PracaOffline() {
     const naWiadomosc = (e: MessageEvent) => {
       const d = e.data;
       if (d?.typ === 'DOCACHE_ROZMIAR') {
-        ustawRozmiar({ suma: d.suma, razem: d.razem, gotowe: d.gotowe });
+        ustawRozmiar({
+          suma: d.suma,
+          brakuje: d.brakuje ?? d.suma,
+          razem: d.razem,
+          gotowe: d.gotowe,
+        });
       } else if (d?.typ === 'DOCACHE_POSTEP') {
+        // Postęp to dowód życia — limit liczy się od ostatniej wiadomości.
+        if (limit.current) czekaj();
         ustawPostep({ zrobione: d.zrobione, razem: d.razem, bajty: d.bajty, suma: d.suma });
       } else if (d?.typ === 'DOCACHE_KONIEC') {
+        clearTimeout(limit.current);
+        limit.current = undefined;
         ustawTrwa(false);
         ustawBlad(d.blad === true);
-        ustawRozmiar({ suma: d.suma, razem: d.razem, gotowe: d.blad !== true });
+        ustawRozmiar({ suma: d.suma, brakuje: 0, razem: d.razem, gotowe: d.blad !== true });
         odswiezMagazyn();
       }
     };
@@ -82,6 +106,7 @@ export default function PracaOffline() {
     kontener.addEventListener('controllerchange', zapytaj);
     zapytaj();
     return () => {
+      clearTimeout(limit.current);
       kontener.removeEventListener('message', naWiadomosc);
       kontener.removeEventListener('controllerchange', zapytaj);
     };
@@ -89,6 +114,11 @@ export default function PracaOffline() {
 
   const przygotuj = async () => {
     ustawBlad(false);
+    const sw = navigator.serviceWorker?.controller;
+    if (!sw) {
+      ustawSw(false);
+      return;
+    }
     ustawTrwa(true);
     ustawPostep(null);
     zapamietajWybor();
@@ -97,7 +127,9 @@ export default function PracaOffline() {
     } catch {
       ustawChroniony(false);
     }
-    navigator.serviceWorker?.controller?.postMessage({ typ: 'DOCACHE' });
+    sw.postMessage({ typ: 'DOCACHE' });
+    // Service worker nie odpowiedział (ubity, brak wiadomości): koniec oczekiwania z komunikatem.
+    czekaj();
   };
 
   const procent =
@@ -122,7 +154,7 @@ export default function PracaOffline() {
       ) : (
         <>
           <Przycisk onClick={() => void przygotuj()} disabled={trwa || rozmiar === null}>
-            Przygotuj do pracy bez sieci{rozmiar ? ` (ok. ${mb(rozmiar.suma)})` : ''}
+            Przygotuj do pracy bez sieci{rozmiar ? ` (ok. ${mb(rozmiar.brakuje)})` : ''}
           </Przycisk>
           {trwa && (
             <div className="mt-2">
@@ -136,7 +168,8 @@ export default function PracaOffline() {
           )}
           {blad && (
             <p role="alert" className="mt-1">
-              Nie wszystko udało się pobrać. Spróbuj ponownie przy połączeniu z siecią.
+              Nie wszystko udało się pobrać albo przeglądarka nie odpowiedziała w ciągu 10 s.
+              Spróbuj ponownie przy połączeniu z siecią.
             </p>
           )}
         </>

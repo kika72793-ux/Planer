@@ -125,6 +125,55 @@ test('przytrzymanie na domu: menu z 3 akcjami (cele ≥ 44 px), „Powiel” = 1
   await zmianWHistorii(page, 1);
 });
 
+test('stuknięcie z drżeniem 6 px na zaznaczonym domu: 0 operacji', async ({ page }) => {
+  const cdp = await sesjaDotyku(page);
+  await zaznaczDomIZwinPanel(page);
+  const t = await srodekDomu(page);
+  await przeciagnij(cdp, t, { x: t.x + 6, y: t.y }, 2);
+  await zmianWHistorii(page, 0);
+});
+
+test('stuknięcie z drżeniem 6 px na niezaznaczonym domu zaznacza go', async ({ page }) => {
+  const cdp = await sesjaDotyku(page);
+  const dom0 = await srodekDomu(page);
+  await przeciagnij(cdp, dom0, { x: dom0.x + 6, y: dom0.y }, 2);
+  await expect(page.locator('[data-testid="obiekt"][data-id="dom-1"]')).toHaveAttribute(
+    'data-zaznaczony',
+    'true',
+  );
+  const dom1 = await srodekDomu(page);
+  expect(Math.abs(dom1.x - dom0.x)).toBeLessThanOrEqual(1);
+});
+
+for (const krawedz of ['prawej', 'dolnej'] as const) {
+  test(`menu przytrzymaniem przy ${krawedz} krawędzi mieści się w rzucie, fokus na pozycji`, async ({
+    page,
+  }) => {
+    const cdp = await sesjaDotyku(page);
+    const box = await page.getByTestId('rzut').boundingBox();
+    if (!box) throw new Error('brak rzutu');
+    // Przesuwa widok tak, by środek domu był tuż przy wybranej krawędzi rzutu (środek drugiej osi).
+    const dom = await srodekDomu(page);
+    const c = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const dx = krawedz === 'prawej' ? box.x + box.width - 20 - dom.x : c.x - dom.x;
+    const dy = krawedz === 'dolnej' ? box.y + box.height - 20 - dom.y : c.y - dom.y;
+    await przesunDwomaPalcami(cdp, c, { x: dx, y: dy }, { odstep: 40 });
+    await expect
+      .poll(async () => Math.abs((await srodekDomu(page)).x - dom.x - dx))
+      .toBeLessThan(4);
+    await przytrzymaj(cdp, await srodekDomu(page), 700);
+    const menu = page.getByRole('menu', { name: 'Menu obiektu' });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitem').first()).toBeFocused();
+    const m = await menu.boundingBox();
+    expect(m).not.toBeNull();
+    expect((m?.x ?? 0) + (m?.width ?? 0)).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    expect((m?.y ?? 0) + (m?.height ?? 0)).toBeLessThanOrEqual(box.y + box.height + 0.5);
+    expect(m?.x ?? 0).toBeGreaterThanOrEqual(box.x - 0.5);
+    expect(m?.y ?? 0).toBeGreaterThanOrEqual(box.y - 0.5);
+  });
+}
+
 test('przytrzymanie krócej niż 500 ms nie otwiera menu', async ({ page }) => {
   const cdp = await sesjaDotyku(page);
   await przytrzymaj(cdp, await srodekDomu(page), 300);

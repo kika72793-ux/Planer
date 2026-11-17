@@ -173,6 +173,8 @@ for (const rozmiar of ROZMIARY) {
       await expect(page.getByTestId('dzialka')).toBeVisible();
       await widok.otworz(page);
       await page.waitForTimeout(300);
+      // Doczytywane sekcje (leniwe kawałki) muszą się pojawić przed audytem.
+      await expect(page.getByText('Ładowanie:')).toHaveCount(0);
       const w = await page.evaluate(zmierz, widok.korzen);
       const gdzie = `${rozmiar.nazwa} / ${widok.nazwa}`;
       expect(w.liczba, `${gdzie}: audyt nic nie zmierzył`).toBeGreaterThan(0);

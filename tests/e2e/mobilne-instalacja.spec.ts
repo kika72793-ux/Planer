@@ -99,6 +99,8 @@ test('iOS (navigator.standalone = false, bez zdarzenia): instrukcja w oknie z pu
 }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'standalone', { value: false, configurable: true });
+    // iPhone/iPad są dotykowe (Safari na macOS nie — osobny test poniżej).
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
   });
   await page.goto('/');
   await otworzPomoc(page);
@@ -136,5 +138,17 @@ test('MOBILNE_WLACZONE = false: brak przycisku instalacji', async ({ page }) => 
   await page.goto('/');
   await otworzPomoc(page);
   await page.waitForTimeout(300);
+  await expect(page.getByRole('button', { name: PRZYCISK })).toHaveCount(0);
+});
+
+test('Safari na macOS (navigator.standalone, brak dotyku): bez instrukcji iPhone/iPad', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: false, configurable: true });
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 0, configurable: true });
+  });
+  await page.goto('/');
+  await otworzPomoc(page);
   await expect(page.getByRole('button', { name: PRZYCISK })).toHaveCount(0);
 });

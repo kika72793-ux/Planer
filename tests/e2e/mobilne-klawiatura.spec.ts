@@ -170,6 +170,8 @@ function testyPol(sufiks: string) {
     }) => {
       const pole = await p.otworz(page);
       await pole.scrollIntoViewIfNeeded();
+      // Stuknięcie jak palcem (obsługa klawiatury doczytuje się od pierwszego dotyku), potem fokus.
+      await pole.tap();
       await pole.focus();
       const stopka = page.locator('#root > * > footer');
       await expect(stopka).toBeVisible();
@@ -237,5 +239,21 @@ test.describe('klawiatura ekranowa', () => {
     await cofnij.click();
     await expect(x).not.toHaveValue('7,00 m');
     await expect(cofnij).toBeDisabled();
+  });
+
+  test('po Enterze „dalej” wyjście z następnego pola też zatwierdza wartość', async ({ page }) => {
+    await start(page);
+    await zaznaczDom(page);
+    const panel = page.getByTestId('panel-obiektu');
+    const x = panel.getByLabel('Położenie x');
+    const y = panel.getByLabel('Położenie y');
+    await x.focus();
+    await x.fill('7,00');
+    await page.keyboard.press('Enter');
+    await expect(y).toBeFocused();
+    await y.fill('3,00');
+    await page.keyboard.press('Tab');
+    await expect(y).not.toBeFocused();
+    await expect(y).toHaveValue('3,00 m');
   });
 });

@@ -6,12 +6,14 @@ import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
 import { DostawcaMagazynu } from './kontekst';
 import { wczytajMotyw, zastosujMotyw } from './motyw';
 import { projektStartowy } from './start';
-import './klawiatura';
 import './instalacjaStart';
 import './style.css';
 
 // Skrypt w index.html ustawił motyw przed malowaniem; tu tylko pewność, gdyby go zabrakło.
 zastosujMotyw(wczytajMotyw());
+// Obsługa klawiatury ekranowej (E20-01b) od pierwszego dotyku lub fokusu — poza JS startowym.
+for (const z of ['pointerdown', 'focusin'])
+  addEventListener(z, () => import('./klawiatura'), { once: true });
 
 const korzen = document.getElementById('root');
 if (!korzen) throw new Error('Brak elementu #root w index.html');

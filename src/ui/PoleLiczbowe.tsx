@@ -105,7 +105,6 @@ export function PoleLiczbowe({
           pole.select();
           // Na telefonie samo select() nie zawsze zaznacza — zakres jawnie (recenzja etapu 17, D3).
           requestAnimationFrame(() => {
-            pole.select();
             pole.setSelectionRange(0, pole.value.length);
           });
         }}
@@ -125,11 +124,18 @@ export function PoleLiczbowe({
             // ekranie dotykowym (klawisz „dalej” klawiatury ekranowej) — z myszą Enter zostawia fokus w polu.
             const pole = e.currentTarget;
             if (zatwierdz() && dalej && matchMedia('(pointer: coarse)').matches) {
-              const lista = [...document.querySelectorAll('input')];
+              // Tylko widoczne (hidden → brak prostokątów), aktywne pola tekstowe; nie plik ani pole wyboru.
+              const lista = [
+                ...document.querySelectorAll<HTMLInputElement>(
+                  'input:not(:disabled,[type=file],[type=checkbox],[type=radio])',
+                ),
+              ].filter((i) => i.getClientRects().length);
               const nastepne = lista[lista.indexOf(pole) + 1];
               if (nastepne) {
                 pominBlur.current = true;
                 nastepne.focus();
+                // Blur pola odpalił się synchronicznie w focus() — flaga nie może przetrwać do kolejnego wyjścia.
+                pominBlur.current = false;
               }
             }
           }

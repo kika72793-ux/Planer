@@ -26,3 +26,7 @@ export const CZAS_PODWOJNEGO_MS = 300;
 export const ODLEGLOSC_PODWOJNEGO_PX = 30;
 /** Najmniejszy cel dotyku (px ekranu): uchwyt ma promień połowy tej wartości. */
 export const CEL_DOTYKU_PX = 44;
+
+/** Ruch (px), od którego stuknięcie staje się przeciągnięciem; dotyk — próg automatu gestów. */
+export const progKlikniecia = (typWskaznika: string) =>
+  typWskaznika === 'touch' && gestyRozszerzone() ? PROG_RUCHU_PX : 4;

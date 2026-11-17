@@ -159,6 +159,17 @@ describe('utworzDotyk (czasomierz przytrzymania)', () => {
     d.zatrzymaj();
   });
 
+  it('drżenie palca (ruch < 8 px) nie odwołuje przytrzymania', () => {
+    const wywolanie = vi.fn();
+    const d = utworzDotyk(wywolanie);
+    d.krok('dol', 1, [0, 0], performance.now());
+    vi.advanceTimersByTime(100);
+    d.krok('ruch', 1, [3, 0], performance.now());
+    vi.advanceTimersByTime(CZAS_PRZYTRZYMANIA_MS);
+    expect(wywolanie).toHaveBeenCalledWith([0, 0]);
+    d.zatrzymaj();
+  });
+
   it('ruch, puszczenie albo drugi palec odwołują przytrzymanie', () => {
     const wywolanie = vi.fn();
     const d = utworzDotyk(wywolanie);

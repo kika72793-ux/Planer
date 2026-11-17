@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { useKameraZywa } from './kameraZywa';
 import type { AkcjaMenu } from './MenuKontekstowe';
-import { CEL_DOTYKU_PX, gestyRozszerzone } from './gestyProgi';
+import { CEL_DOTYKU_PX, gestyRozszerzone, progKlikniecia } from './gestyProgi';
 import type * as Gesty from './gesty';
 import { maMeble, type KluczMebla, type MebelWidoku } from './meble2d';
 import type * as ModulMebli from './mebleWidoku';
@@ -201,7 +201,6 @@ export interface WlasciwosciRzutu {
 const TOLERANCJA_PRZYCIAGANIA = 8;
 /** Odsunięcie uchwytu obrotu od ściany N obiektu (px) i promień jego trafienia. */
 const ODSUNIECIE_UCHWYTU = 28;
-const PROMIEN_UCHWYTU = () => (gestyRozszerzone() ? CEL_DOTYKU_PX / 2 : 12);
 
 /** Gest na obiekcie: przesuwanie albo obrót (podgląd do puszczenia — ADR-015). */
 type GestObiektu =
@@ -225,6 +224,9 @@ function zmierz(
   const ocena = oceniaj(obiekty);
   return [ocena, performance.now() - t0];
 }
+
+/** Schody i meble to nakładki — brak kawałka (offline) nie psuje rzutu. */
+const brakKawalka = () => {};
 
 const LeniwyDodatek = lazy(() => import('./DodatkiRzutu'));
 /** Rzadki dodatek rzutu (podkład, kalibracja, uchwyt, menu) z własną granicą doczytywania. */
@@ -296,9 +298,6 @@ export interface TrybRysowania {
   naKlik: (punkt: Punkt, dokladnie: boolean) => void;
   naKursor: (punkt: Punkt | null, dokladnie: boolean) => void;
 }
-
-/** Przesunięcie wskaźnika (px), do którego kliknięcie nie jest przesuwaniem widoku. */
-const PROG_KLIKNIECIA = 4;
 
 const KROK_PRZYBLIZENIA = 1.25;
 const KROK_PRZESUNIECIA = 50; // px
@@ -912,9 +911,7 @@ export function Rzut({
       .then((m) => {
         if (zywy) ustawSchody(m.schodyWidoku(projektSchodow, kondygnacja));
       })
-      .catch(() => {
-        // Schody to nakładka — brak kawałka (offline) nie psuje rzutu.
-      });
+      .catch(brakKawalka);
     return () => {
       zywy = false;
     };
@@ -942,9 +939,7 @@ export function Rzut({
         const dane = await m.wczytajDaneMebli();
         if (zywy) ustawMebliStan({ m, dane });
       })
-      .catch(() => {
-        // Meble to nakładka — brak kawałka (offline) nie psuje rzutu.
-      });
+      .catch(brakKawalka);
     return () => {
       zywy = false;
     };
@@ -1055,26 +1050,28 @@ export function Rzut({
   const trybKlikania = rysowanie || dodawanieWymiaru || dodawanieOtworu || kalibracja;
   /** Automat gestów dotykowych (E20-01c, doczytywany po starcie) i menu kontekstowe. */
   const dotyk = useRef<Gesty.Dotyk | null>(null);
+  const modulGestow = useRef<typeof Gesty | null>(null);
   const naPrzytrzymanie = useRef<(p: Punkt) => void>(() => {});
   const [menu, ustawMenu] = useState<{ p: Punkt; id: string } | null>(null);
-  const zamknijMenu = useCallback(() => ustawMenu(null), []);
   // Automat gestów doczytywany przy pierwszym dotyku (poza startem). Zdarzenia z czasu doczytywania
   // czekają w kolejce i trafiają do automatu po kolei — także pierwszy gest jest rozpoznany.
   const kolejkaGestow = useRef<Parameters<Gesty.Dotyk['krok']>[] | null>(null);
   const krokDotyku = (e: PointerEvent, typ: Gesty.ZdarzenieGestu['typ']) => {
-    if (e.pointerType !== 'touch') return undefined;
+    if (e.pointerType !== 'touch') return;
     const krok: Parameters<Gesty.Dotyk['krok']> = [typ, e.pointerId, pozycja(e), e.timeStamp];
     if (dotyk.current) return dotyk.current.krok(...krok);
     if (kolejkaGestow.current) kolejkaGestow.current.push(krok);
-    else if (typ === 'dol' && gestyRozszerzone()) {
+    else if (typ === 'dol') {
       const kolejka = (kolejkaGestow.current = [krok]);
-      void import('./gesty').then((m) => {
-        const d = m.utworzDotyk((p) => naPrzytrzymanie.current(p));
-        for (const k of kolejka) d.krok(...k);
-        dotyk.current = d;
-      });
+      import('./gesty')
+        .then((m) => {
+          modulGestow.current = m;
+          const d = m.utworzDotyk((p) => naPrzytrzymanie.current(p));
+          for (const k of kolejka) d.krok(...k);
+          dotyk.current = d;
+        })
+        .catch(() => (kolejkaGestow.current = null));
     }
-    return undefined;
   };
   useEffect(() => () => dotyk.current?.zatrzymaj(), []);
   /** Dodawanie wymiaru: pierwszy punkt (mm) i kursor (mm) do podglądu. */
@@ -1129,13 +1126,11 @@ export function Rzut({
     };
   });
 
-  const katWskaznika = (o: { pos: [number, number] }, p: Punkt) =>
-    kamera && rozmiar
-      ? (() => {
-          const w = ekranNaSwiat(kamera, rozmiar, p);
-          return (Math.atan2(w[1] - o.pos[1], w[0] - o.pos[0]) * 18_000) / Math.PI;
-        })()
-      : 0;
+  const katWskaznika = (o: { pos: [number, number] }, p: Punkt) => {
+    if (!kamera || !rozmiar) return 0;
+    const w = ekranNaSwiat(kamera, rozmiar, p);
+    return (Math.atan2(w[1] - o.pos[1], w[0] - o.pos[0]) * 18_000) / Math.PI;
+  };
 
   /** Mebel z gestu dla wskaźnika w `p` (px): siatka, przyciąganie (Alt je wyłącza), obrót. */
   const mebelGestu = (
@@ -1184,7 +1179,10 @@ export function Rzut({
     // Uchwyt obrotu zaznaczonego obiektu — przed trafieniem w obiekt.
     const uchwyt = zaznaczonyObiekt && uchwytObrotu(zaznaczonyObiekt, kamera, rozmiar);
     if (zaznaczonyObiekt && maPolozenie(zaznaczonyObiekt) && uchwyt) {
-      if (Math.hypot(p[0] - uchwyt[0], p[1] - uchwyt[1]) <= PROMIEN_UCHWYTU()) {
+      if (
+        Math.hypot(p[0] - uchwyt[0], p[1] - uchwyt[1]) <=
+        (gestyRozszerzone() ? CEL_DOTYKU_PX / 2 : 12)
+      ) {
         gestObiektu.current = {
           rodzaj: 'obrot',
           obiekt: zaznaczonyObiekt,
@@ -1330,7 +1328,8 @@ export function Rzut({
     if (!poprzedni || !rozmiar || gestZakonczony.current) return;
     const gest = poczatekGestu.current;
     if (gest && gest.id === e.pointerId && !gest.przesuniety) {
-      if (Math.hypot(teraz[0] - gest.p[0], teraz[1] - gest.p[1]) < PROG_KLIKNIECIA) return;
+      if (Math.hypot(teraz[0] - gest.p[0], teraz[1] - gest.p[1]) < progKlikniecia(e.pointerType))
+        return;
       gest.przesuniety = true;
     }
     // Przeciąganie mebla: widok stoi, mebel pokazuje podgląd (z przyciąganiem, Alt je wyłącza).
@@ -1352,23 +1351,10 @@ export function Rzut({
     if (mapa.size === 1) {
       ruchKamery((k) => przesun(k, teraz[0] - poprzedni[0], teraz[1] - poprzedni[1]));
     } else if (mapa.size === 2) {
-      // Dwa palce: przybliżenie o stosunek odległości wokół środka gestu + przesunięcie środka.
+      // Dwa palce: przybliżenie i przesunięcie wokół środka gestu (obliczenia w module gestów).
       const drugi = [...mapa.entries()].find(([id]) => id !== e.pointerId)?.[1];
-      if (drugi) {
-        const odlPrzed = Math.hypot(poprzedni[0] - drugi[0], poprzedni[1] - drugi[1]);
-        const odlPo = Math.hypot(teraz[0] - drugi[0], teraz[1] - drugi[1]);
-        const srodekPrzed: Punkt = [(poprzedni[0] + drugi[0]) / 2, (poprzedni[1] + drugi[1]) / 2];
-        const srodekPo: Punkt = [(teraz[0] + drugi[0]) / 2, (teraz[1] + drugi[1]) / 2];
-        if (odlPrzed > 0)
-          ruchKamery((k) => {
-            const przesuniety = przesun(
-              k,
-              srodekPo[0] - srodekPrzed[0],
-              srodekPo[1] - srodekPrzed[1],
-            );
-            return przybliz(przesuniety, rozmiar, odlPo / odlPrzed, srodekPo);
-          });
-      }
+      const szczypanie = modulGestow.current?.szczypanie;
+      if (drugi && szczypanie) ruchKamery((k) => szczypanie(k, rozmiar, poprzedni, teraz, drugi));
     }
     mapa.set(e.pointerId, teraz);
   };
@@ -1423,8 +1409,6 @@ export function Rzut({
       return;
     }
     if (dodawanieOtworu) {
-      // Ściana zaznaczonego budynku najbliżej kliknięcia (w promieniu przyciągania); kliknięcie
-      // dalej od ścian — informacja zamiast cichego braku reakcji.
       if (zaznaczonyObiekt && jestBudynkiem(zaznaczonyObiekt)) {
         const trafiona = scianaPodPunktem(
           zaznaczonyObiekt,
@@ -1755,7 +1739,12 @@ export function Rzut({
         ))}
       </div>
       {menu && akcjeObiektu && (
-        <Dodatek c="menu" p={menu.p} akcje={akcjeObiektu(menu.id)} naZamknij={zamknijMenu} />
+        <Dodatek
+          c="menu"
+          p={menu.p}
+          akcje={akcjeObiektu(menu.id)}
+          naZamknij={() => ustawMenu(null)}
+        />
       )}
     </div>
   );

@@ -20,7 +20,11 @@ export function useKameraZywa(rozmiar: Rozmiar | null) {
   const ustawKamere = useCallback((f: Kamera | null | ((k: Kamera | null) => Kamera | null)) => {
     const z = zywa.current;
     zywa.current = null;
-    if (z) ustawKamereStan(z);
+    if (z) {
+      // Wartość równa stanowi nie wywoła renderu, więc transformację zdejmujemy sami.
+      czyscTransformacje();
+      ustawKamereStan(z);
+    }
     ustawKamereStan(f);
   }, []);
 
@@ -28,7 +32,7 @@ export function useKameraZywa(rozmiar: Rozmiar | null) {
     const z = zywa.current;
     if (!z) return;
     zywa.current = null;
-    if (z === kamera) czyscTransformacje();
+    czyscTransformacje();
     ustawKamereStan(z);
   };
 

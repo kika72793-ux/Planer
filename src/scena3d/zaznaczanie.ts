@@ -7,8 +7,9 @@
 /**
  * Największe przesunięcie (px CSS) od wciśnięcia, które nadal jest kliknięciem. Dotyk jak na rzucie 2D
  * (E20-01d): ruch < 8 px = stuknięcie, ≥ 8 px już nie.
+ * Mysz i pióro: ruch ≤ próg = kliknięcie.
  */
-export const PROG_KLIKU_PX = { mysz: 6, pioro: 6, dotyk: 7 } as const;
+export const PROG_KLIKU_PX = { mysz: 6, pioro: 6, dotyk: 8 } as const;
 
 /**
  * Id obiektu trafionego węzła: `userData.idObiektu` (zwykły model) albo
@@ -41,6 +42,8 @@ interface Poczatek {
   x: number;
   y: number;
   typ: keyof typeof PROG_KLIKU_PX;
+  /** Największe dotąd oddalenie od punktu wciśnięcia (px). */
+  maks: number;
 }
 
 const typWskaznika = (t: string): keyof typeof PROG_KLIKU_PX =>
@@ -48,7 +51,7 @@ const typWskaznika = (t: string): keyof typeof PROG_KLIKU_PX =>
 
 /**
  * Śledzi wskaźniki kontenera sceny. `gora` zwraca `true`, gdy zakończony gest to kliknięcie:
- * przycisk główny, w trakcie gestu tylko jeden wskaźnik, przesunięcie ≤ próg typu wskaźnika.
+ * przycisk główny, w trakcie gestu tylko jeden wskaźnik, największe przesunięcie w trakcie gestu w granicach progu typu wskaźnika.
  */
 export class RozpoznawanieKlikniecia {
   private readonly aktywne = new Map<number, Poczatek>();
@@ -60,9 +63,16 @@ export class RozpoznawanieKlikniecia {
       x: e.clientX,
       y: e.clientY,
       typ: e.button === 0 ? typWskaznika(e.pointerType) : 'mysz',
+      maks: 0,
     });
     // Inny przycisk niż główny nie jest kliknięciem: oznaczamy przez `wielu`.
     if (e.button !== 0 || this.aktywne.size > 1) this.wielu = true;
+  }
+
+  /** Wywoływać z pointermove: zapamiętuje największe oddalenie od startu (ruch tam i z powrotem). */
+  ruch(e: WskaznikZdarzenia): void {
+    const p = this.aktywne.get(e.pointerId);
+    if (p) p.maks = Math.max(p.maks, Math.hypot(e.clientX - p.x, e.clientY - p.y));
   }
 
   gora(e: WskaznikZdarzenia): boolean {
@@ -72,7 +82,8 @@ export class RozpoznawanieKlikniecia {
     const ok = !this.wielu && e.button === 0;
     if (this.aktywne.size === 0) this.wielu = false;
     if (!ok) return false;
-    return Math.hypot(e.clientX - p.x, e.clientY - p.y) <= PROG_KLIKU_PX[p.typ];
+    const d = Math.max(p.maks, Math.hypot(e.clientX - p.x, e.clientY - p.y));
+    return p.typ === 'dotyk' ? d < PROG_KLIKU_PX.dotyk : d <= PROG_KLIKU_PX[p.typ];
   }
 
   anuluj(pointerId: number): void {

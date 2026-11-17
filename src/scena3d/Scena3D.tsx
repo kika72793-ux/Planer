@@ -729,6 +729,7 @@ export default function Scena3D({
   };
   const zdarzeniaKlikniecia = zaznaczanie
     ? {
+        onPointerMoveCapture: (e: React.PointerEvent) => rozpoznawanie.ruch(e),
         onPointerUpCapture: (e: React.PointerEvent) => {
           bylKlik.current = rozpoznawanie.gora(e);
         },
