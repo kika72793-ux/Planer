@@ -149,13 +149,14 @@ export default defineConfig({
           statements: 95,
         },
         // Zaznaczanie i podział widoków (E3-06, ADR-026): czyste pliki, progi na każdy plik.
-        'src/{scena3d/zaznaczanie,ui/rozdzielacz,ui/useOknoModalne,app/preferencje}.ts': {
-          perFile: true,
-          lines: 95,
-          functions: 95,
-          branches: 90,
-          statements: 95,
-        },
+        'src/{scena3d/zaznaczanie,ui/rozdzielacz,ui/useOknoModalne,ui/udostepnianie,app/preferencje}.ts':
+          {
+            perFile: true,
+            lines: 95,
+            functions: 95,
+            branches: 90,
+            statements: 95,
+          },
       },
     },
   },
