@@ -917,7 +917,7 @@ export function App({
         >
           <button
             type="button"
-            className="flex items-center justify-center gap-2 border-b border-obramowanie bg-powierzchnia py-1.5 text-sm text-tekst-slaby lg:hidden niski:hidden"
+            className="flex items-center justify-center gap-2 border-b border-obramowanie bg-powierzchnia text-sm text-tekst-slaby lg:hidden niski:hidden"
             aria-expanded={panelOtwarty}
             aria-controls="panel-tresc"
             onClick={() => ustawPanelOtwarty((o) => !o)}

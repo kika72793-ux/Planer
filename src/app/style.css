@@ -542,3 +542,9 @@ html.klawiatura #root > * > footer,
 html.klawiatura [data-testid='joystick'] {
   display: none;
 }
+
+/* E20-07: uchwyt panelu — cel dotyku ≥ 44 px, przeciąganie palcem nie przewija strony. */
+button[aria-controls='panel-tresc'] {
+  min-height: 2.75rem;
+  touch-action: none;
+}

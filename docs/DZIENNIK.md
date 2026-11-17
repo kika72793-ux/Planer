@@ -3284,3 +3284,15 @@ wyżej; pojedynczy wynik 3D na tablecie +13 ms ponad próg w 1 z 7 pomiarów); J
 telefonie i tablecie wg `docs/WDROZENIE.md` („Test na telefonie”) — wymaga hostingu HTTPS (propozycja: Vercel,
 podłączenie po stronie właściciela); akceptacja nowych baz wydajności telefonu. E20-02 (Capacitor) nadal czeka
 na decyzję właściciela.
+
+## 2026-11-17 — E20-07 uchwyt panelu (tablet i telefon pionowo)
+
+- Etap 10 (konta) przesunięty przez właściciela na koniec planu; przerwane E10-01/E10-06 wycofane z drzewa.
+- Uchwytem jest istniejący przycisk „Zwiń/Rozwiń panel” (`aria-expanded`, klawiatura i czytniki bez zmian):
+  przeciągnięcie palcem przesuwa arkusz transformacją na żywo, po puszczeniu przełącza przy połowie drogi albo
+  szybkim ruchu (> 0,3 px/ms); ruch < 8 px to zwykłe stuknięcie. Logika w leniwym `uchwytPanelu.ts`, doczytywana
+  przy pierwszym dotyku (razem z obsługą klawiatury ekranowej); przycisk ≥ 44 px, `touch-action: none`.
+- `mobilne-panel.spec.ts` (telefon 360×780, tablet 712×1138) 14/14; `mobilne-uklad`, `uklad`, `akceptacja-etap20`
+  na telefon/tablet/desktop: 79 OK, 0 czerwonych; vitest app/ui 682/682. Start 487 027 B (+14 B, zapas 61 B).
+- Ograniczenie: szybkie przeciągnięcie jako pierwszy dotyk w sesji, zanim kawałek się doczyta, jest pomijane
+  (stuknięcie działa).

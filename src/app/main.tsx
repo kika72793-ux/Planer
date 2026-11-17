@@ -11,9 +11,9 @@ import './style.css';
 
 // Skrypt w index.html ustawił motyw przed malowaniem; tu tylko pewność, gdyby go zabrakło.
 zastosujMotyw(wczytajMotyw());
-// Obsługa klawiatury ekranowej (E20-01b) od pierwszego dotyku lub fokusu — poza JS startowym.
+// Klawiatura ekranowa (E20-01b) i uchwyt panelu (E20-07) od pierwszego dotyku lub fokusu — poza JS startowym.
 for (const z of ['pointerdown', 'focusin'])
-  addEventListener(z, () => import('./klawiatura'), { once: true });
+  addEventListener(z, (e) => import('./uchwytPanelu').then((m) => m.start(e)), { once: true });
 
 const korzen = document.getElementById('root');
 if (!korzen) throw new Error('Brak elementu #root w index.html');
