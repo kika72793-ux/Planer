@@ -1,5 +1,6 @@
 import {
   lazy,
+  type ComponentProps,
   Suspense,
   useCallback,
   useEffect,
@@ -9,6 +10,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import type { AkcjaMenu } from './MenuKontekstowe';
+import { CEL_DOTYKU_PX, gestyRozszerzone } from './gestyProgi';
+import type * as Gesty from './gesty';
 import { maMeble, type KluczMebla, type MebelWidoku } from './meble2d';
 import type * as ModulMebli from './mebleWidoku';
 import { maSchody, type KluczSchodow, type SchodyWidoku } from './schody2d';
@@ -51,7 +55,7 @@ import {
   type PokojWidoku,
 } from './pomieszczenia2d';
 import { kondygnacjaDomu, obiektyKondygnacji, podkladKondygnacji } from './kondygnacje2d';
-import { formatujKat, formatujM, formatujPole, parsujDlugosc } from '@/wspolne/jednostki';
+import { formatujM, formatujPole, parsujDlugosc } from '@/wspolne/jednostki';
 import {
   dlugosciOdcinkow,
   obiektPodPunktem,
@@ -77,7 +81,7 @@ import {
 import { bokPrzycisku, NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
 import type { OcenaProjektu } from '@/reguly/ocena';
 
-import { macierzObrazu, type Podklad } from '@/ui/podklad';
+import type { Podklad } from '@/ui/podklad';
 import type { WlasciwosciWarstwyGotowca } from './WarstwaGotowca';
 import type { CzescWarstwyGeoportalu, WlasciwosciGeoportalu } from './WarstwaGeoportalu';
 
@@ -185,20 +189,25 @@ export interface WlasciwosciRzutu {
    * (mm świata); `punkty` to już wskazane punkty.
    */
   kalibracja?: { punkty: readonly Punkt[]; naKlik: (p: Punkt) => void } | null;
+  /**
+   * Akcje menu kontekstowego obiektu (E20-01c, po przytrzymaniu dotykiem): rzut zaznacza obiekt
+   * i pokazuje te akcje; bez tej funkcji przytrzymanie nic nie robi.
+   */
+  akcjeObiektu?: (id: string) => readonly AkcjaMenu[];
 }
 
 /** Promień przyciągania do narożników i krawędzi (px ekranu). */
 const TOLERANCJA_PRZYCIAGANIA = 8;
 /** Odsunięcie uchwytu obrotu od ściany N obiektu (px) i promień jego trafienia. */
 const ODSUNIECIE_UCHWYTU = 28;
-const PROMIEN_UCHWYTU = 12;
+const PROMIEN_UCHWYTU = () => (gestyRozszerzone() ? CEL_DOTYKU_PX / 2 : 12);
 
 /** Gest na obiekcie: przesuwanie albo obrót (podgląd do puszczenia — ADR-015). */
 type GestObiektu =
   | { rodzaj: 'przesun'; obiekt: Obiekt; start: Punkt; cele: CelePrzyciagania }
   | { rodzaj: 'obrot'; obiekt: ObiektProstokatny; katStart: number };
 
-interface Podglad {
+export interface Podglad {
   obiekt: Obiekt;
   /** Położenie wskaźnika (px) — m.in. dla wpisu długości przy kursorze. */
   wskaznik: Punkt;
@@ -216,6 +225,13 @@ function zmierz(
   return [ocena, performance.now() - t0];
 }
 
+const LeniwyDodatek = lazy(() => import('./DodatkiRzutu'));
+/** Rzadki dodatek rzutu (podkład, kalibracja, uchwyt, menu) z własną granicą doczytywania. */
+const Dodatek = (p: ComponentProps<typeof LeniwyDodatek>) => (
+  <Suspense fallback={null}>
+    <LeniwyDodatek {...p} />
+  </Suspense>
+);
 const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
 const WarstwaMebli = lazy(() => import('./WarstwaMebli'));
 const WarstwaGotowca = lazy(() => import('./WarstwaGotowca'));
@@ -768,64 +784,6 @@ function WymiaryReczne({
   );
 }
 
-/** Uchwyt obrotu zaznaczonego obiektu, znacznik przyciągnięcia i kąt w trakcie obrotu. */
-function UchwytIPrzyciagniecie({
-  obiekt,
-  podglad,
-  kamera,
-  rozmiar,
-}: {
-  obiekt: Obiekt | null;
-  podglad: Podglad | null;
-  kamera: Kamera;
-  rozmiar: Rozmiar;
-}) {
-  const uchwyt = obiekt && uchwytObrotu(obiekt, kamera, rozmiar);
-  const punkt = podglad?.przyciagniecie?.punkt;
-  const p = punkt ? swiatNaEkran(kamera, rozmiar, punkt) : null;
-  return (
-    <g>
-      {uchwyt && (
-        <g data-testid="uchwyt-obrotu" className="cursor-grab">
-          <title>Obróć (przeciągnij)</title>
-          <circle
-            cx={uchwyt[0]}
-            cy={uchwyt[1]}
-            r={7}
-            className="fill-rzut-tlo stroke-zaznaczenie"
-            strokeWidth={2}
-          />
-          {podglad?.obrot && obiekt && maPolozenie(obiekt) && (
-            <text
-              x={uchwyt[0] + 12}
-              y={uchwyt[1]}
-              dominantBaseline="central"
-              strokeWidth={3}
-              className={`${OBWODKA} fill-rzut-zaznaczenie-tekst text-[11px] font-semibold`}
-              data-testid="kat-obrotu"
-              data-do-granicy={podglad.obrot.doGranicy || undefined}
-            >
-              {formatujKat(podglad.obrot.rot)}
-              {podglad.obrot.doGranicy ? ' ∥ granica' : ''}
-            </text>
-          )}
-        </g>
-      )}
-      {p && podglad?.przyciagniecie && (
-        <circle
-          cx={p[0]}
-          cy={p[1]}
-          r={5}
-          className="fill-none stroke-zaznaczenie"
-          strokeWidth={2}
-          data-testid="przyciagniecie"
-          data-rodzaj={podglad.przyciagniecie.rodzaj}
-        />
-      )}
-    </g>
-  );
-}
-
 function StrzalkaPolnocy({ north, x, y }: { north: SetneStopnia; x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${north / 100})`} data-testid="polnoc">
@@ -901,6 +859,7 @@ export function Rzut({
   zgodnosc,
   podklad = null,
   kalibracja = null,
+  akcjeObiektu,
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
@@ -1086,6 +1045,23 @@ export function Rzut({
   const [bladWpisu, ustawBladWpisu] = useState<string | null>(null);
   /** Gest zakończony wpisem (Enter) — do puszczenia przycisku nic się nie przesuwa. */
   const gestZakonczony = useRef(false);
+  const trybKlikania = rysowanie || dodawanieWymiaru || dodawanieOtworu || kalibracja;
+  /** Automat gestów dotykowych (E20-01c, doczytywany po starcie) i menu kontekstowe. */
+  const dotyk = useRef<Gesty.Dotyk | null>(null);
+  const naPrzytrzymanie = useRef<(p: Punkt) => void>(() => {});
+  const [menu, ustawMenu] = useState<{ p: Punkt; id: string } | null>(null);
+  const zamknijMenu = useCallback(() => ustawMenu(null), []);
+  const krokDotyku = (e: PointerEvent, typ: Gesty.ZdarzenieGestu['typ']) =>
+    e.pointerType === 'touch'
+      ? dotyk.current?.krok(typ, e.pointerId, pozycja(e), e.timeStamp)
+      : undefined;
+  useEffect(() => {
+    if (!gestyRozszerzone()) return;
+    void import('./gesty').then(
+      (m) => (dotyk.current = m.utworzDotyk((p) => naPrzytrzymanie.current(p))),
+    );
+    return () => dotyk.current?.zatrzymaj();
+  }, []);
   /** Dodawanie wymiaru: pierwszy punkt (mm) i kursor (mm) do podglądu. */
   const [pierwszyPunktWymiaru, ustawPierwszyPunktWymiaru] = useState<Punkt | null>(null);
   const [kursorWymiaru, ustawKursorWymiaru] = useState<Punkt | null>(null);
@@ -1120,6 +1096,24 @@ export function Rzut({
     ustawBladWpisu(null);
   };
 
+  useEffect(() => {
+    naPrzytrzymanie.current = (p) => {
+      if (!akcjeObiektu || !kamera || !rozmiar) return;
+      if (trybKlikania) return;
+      const id = obiektPodPunktem(
+        obiekty,
+        ekranNaSwiat(kamera, rozmiar, p),
+        TOLERANCJA_KLIKNIECIA / kamera.skala,
+      );
+      if (!id) return;
+      anulujGest();
+      // Puszczenie palca po menu niczego nie zaznacza ani nie przesuwa.
+      gestZakonczony.current = true;
+      if (id !== zaznaczony && !zaznaczoneDodatkowo.includes(id)) naZaznacz?.(id);
+      ustawMenu({ p, id });
+    };
+  });
+
   const katWskaznika = (o: { pos: [number, number] }, p: Punkt) =>
     kamera && rozmiar
       ? (() => {
@@ -1144,6 +1138,8 @@ export function Rzut({
 
   const naWcisniecie = (e: PointerEvent<HTMLDivElement>) => {
     if ((e.target as Element).closest('button')) return;
+    ustawMenu(null);
+    krokDotyku(e, 'dol');
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pozycja(e);
     wskazniki.current.set(e.pointerId, p);
@@ -1155,17 +1151,7 @@ export function Rzut({
     // Drugi palec (albo inny przycisk) przerywa gest na obiekcie — podgląd znika od razu.
     anulujGest();
     ostatniaPozycja.current = p;
-    if (
-      !pierwszy ||
-      rysowanie ||
-      dodawanieWymiaru ||
-      dodawanieOtworu ||
-      kalibracja ||
-      !naOperacje ||
-      !kamera ||
-      !rozmiar
-    )
-      return;
+    if (!pierwszy || trybKlikania || !naOperacje || !kamera || !rozmiar) return;
     // Mebel (E15-02c): uchwyt obrotu zaznaczonego albo mebel — przed obiektami; dotykiem
     // przeciąga się tylko zaznaczony mebel (palec na innym przesuwa widok).
     if (modulMebli && projektMebli && listaMebli.length > 0) {
@@ -1182,7 +1168,7 @@ export function Rzut({
     // Uchwyt obrotu zaznaczonego obiektu — przed trafieniem w obiekt.
     const uchwyt = zaznaczonyObiekt && uchwytObrotu(zaznaczonyObiekt, kamera, rozmiar);
     if (zaznaczonyObiekt && maPolozenie(zaznaczonyObiekt) && uchwyt) {
-      if (Math.hypot(p[0] - uchwyt[0], p[1] - uchwyt[1]) <= PROMIEN_UCHWYTU) {
+      if (Math.hypot(p[0] - uchwyt[0], p[1] - uchwyt[1]) <= PROMIEN_UCHWYTU()) {
         gestObiektu.current = {
           rodzaj: 'obrot',
           obiekt: zaznaczonyObiekt,
@@ -1318,6 +1304,7 @@ export function Rzut({
     const mapa = wskazniki.current;
     const poprzedni = mapa.get(e.pointerId);
     const teraz = pozycja(e);
+    krokDotyku(e, 'ruch');
     if (rysowanie && kamera && rozmiar && mapa.size <= 1) {
       rysowanie.naKursor(ekranNaSwiat(kamera, rozmiar, teraz), e.shiftKey);
     }
@@ -1371,6 +1358,7 @@ export function Rzut({
   };
 
   const naPuszczenie = (e: PointerEvent<HTMLDivElement>) => {
+    const efektDotyku = krokDotyku(e, 'gora');
     wskazniki.current.delete(e.pointerId);
     if (gestZakonczony.current) {
       if (wskazniki.current.size === 0) gestZakonczony.current = false;
@@ -1443,6 +1431,11 @@ export function Rzut({
     if (rysowanie) rysowanie.naKlik(swiat, e.shiftKey);
     else if (g?.rodzaj !== 'obrot') {
       const id = obiektPodPunktem(obiekty, swiat, TOLERANCJA_KLIKNIECIA / kamera.skala);
+      // Podwójne stuknięcie w puste miejsce przybliża ×2 (E20-01c).
+      if (efektDotyku === 'podwojne' && !id) {
+        ustawKamere((k) => (k ? przybliz(k, rozmiar, 2, gest.p) : k));
+        return;
+      }
       // Schody aktywnej kondygnacji wygrywają z domem (ściana działowa czy drzewo — nie).
       const wSchodach = listaSchodow.find(
         (x) =>
@@ -1517,12 +1510,14 @@ export function Rzut({
       onPointerMove={naRuch}
       onPointerUp={naPuszczenie}
       onPointerCancel={(e) => {
+        krokDotyku(e, 'anuluj');
         wskazniki.current.delete(e.pointerId);
         poczatekGestu.current = null;
         if (wskazniki.current.size === 0) gestZakonczony.current = false;
         anulujGest();
       }}
       onPointerLeave={naWyjscie}
+      onContextMenu={gestyRozszerzone() ? (e) => e.preventDefault() : undefined}
       onKeyDown={naKlawisz}
       // Upuszczenie elementu palety (E2-09) — obiekt w miejscu upuszczenia.
       onDragOver={(e) => {
@@ -1557,44 +1552,11 @@ export function Rzut({
             data-testid="dzialka"
           />
           {podklad?.widoczny && (
-            <image
-              href={podklad.obraz}
-              width={podklad.szerokoscPx}
-              height={podklad.wysokoscPx}
-              transform={`matrix(${macierzObrazu(podklad, (p) => swiatNaEkran(kamera, rozmiar, p)).join(' ')})`}
-              opacity={podklad.przezroczystosc}
-              preserveAspectRatio="none"
-              pointerEvents="none"
-              data-testid="podklad-rzutu"
-              data-skala={podklad.skala}
-            />
+            <Dodatek c="podklad" podklad={podklad} kamera={kamera} rozmiar={rozmiar} />
           )}
           {nak('warstwice')}
           {kalibracja && (
-            <g data-testid="kalibracja" pointerEvents="none">
-              {kalibracja.punkty.length === 2 && (
-                <line
-                  x1={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[0] as Punkt)[0]}
-                  y1={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[0] as Punkt)[1]}
-                  x2={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[1] as Punkt)[0]}
-                  y2={swiatNaEkran(kamera, rozmiar, kalibracja.punkty[1] as Punkt)[1]}
-                  className="stroke-wymiar"
-                  strokeWidth={2}
-                />
-              )}
-              {kalibracja.punkty.map((p, i) => {
-                const e = swiatNaEkran(kamera, rozmiar, p);
-                return (
-                  <circle
-                    key={i}
-                    cx={e[0]}
-                    cy={e[1]}
-                    r={5}
-                    className="fill-wymiar stroke-rzut-tlo"
-                  />
-                );
-              })}
-            </g>
+            <Dodatek c="kalibracja" punkty={kalibracja.punkty} kamera={kamera} rozmiar={rozmiar} />
           )}
           {liniaDrogi && (
             <line
@@ -1714,8 +1676,13 @@ export function Rzut({
             </text>
           )}
           {!rysowanie && naOperacje && (
-            <UchwytIPrzyciagniecie
+            <Dodatek
+              c="uchwyt"
               obiekt={podglad?.obiekt ?? zaznaczonyObiekt}
+              uchwyt={
+                (podglad?.obiekt ?? zaznaczonyObiekt) &&
+                uchwytObrotu((podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt, kamera, rozmiar)
+              }
               podglad={podglad}
               kamera={kamera}
               rozmiar={rozmiar}
@@ -1766,6 +1733,9 @@ export function Rzut({
           </button>
         ))}
       </div>
+      {menu && akcjeObiektu && (
+        <Dodatek c="menu" p={menu.p} akcje={akcjeObiektu(menu.id)} naZamknij={zamknijMenu} />
+      )}
     </div>
   );
 }

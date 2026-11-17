@@ -72,6 +72,12 @@ export function powiel(k: KontekstSchowka, zaznaczone: readonly Obiekt[]): void 
   if (wynik && wykonajZbiorczo(k, wynik.op)) k.zaznaczWiele(wynik.ids);
 }
 
+/** Obrót o 90° (menu kontekstowe rzutu, E20-01c) — jedna operacja; obiekty bez położenia pomija. */
+export function obroc(k: KontekstSchowka, id: string): void {
+  const o = obiektyTeraz(k).find((x) => x.id === id);
+  if (o && 'rot' in o) wykonajZbiorczo(k, { type: 'rotate', id, rot: (o.rot + 9000) % 36000 });
+}
+
 export function usun(k: KontekstSchowka, ids: readonly string[]): void {
   const op = operacjaUsunWiele(ids);
   if (op && wykonajZbiorczo(k, op)) k.wyczysc();

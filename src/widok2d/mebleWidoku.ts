@@ -1,3 +1,4 @@
+import { CEL_DOTYKU_PX, gestyRozszerzone } from './gestyProgi';
 import type { Punkt } from '@/geometria/odcinki';
 import { naUkladLokalny } from '@/geometria/ukladLokalny';
 import { pole, polozeniePunktu, type Wielokat } from '@/geometria/wielokat';
@@ -226,7 +227,10 @@ export function trafienie(
   const wybrany = zaznaczony && lista.find((w) => w.klucz.id === zaznaczony.id);
   if (wybrany) {
     const u = polozenieUchwytu(wybrany, ODSUNIECIE_UCHWYTU_PX / skala);
-    if (Math.hypot(u[0] - swiat[0], u[1] - swiat[1]) <= PROMIEN_UCHWYTU_PX / skala) {
+    if (
+      Math.hypot(u[0] - swiat[0], u[1] - swiat[1]) <=
+      (gestyRozszerzone() ? CEL_DOTYKU_PX / 2 : PROMIEN_UCHWYTU_PX) / skala
+    ) {
       return { rodzaj: 'uchwyt', klucz: wybrany.klucz };
     }
   }

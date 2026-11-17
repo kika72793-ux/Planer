@@ -3146,3 +3146,21 @@ punkt pod obrysem (decyzja tymczasowa).
 - Paczka (po 03a): weryfikuj 5489/5489; pełne e2e 1275 OK / 119 pominiętych / 4 czerwone (wyżej, poprawione) / 46
   nieuruchomionych (łańcuch wydajności po błędzie) → po poprawce `edycja-i-zapis`, `mobilne-klawiatura`, `obiekty`
   (desktop/telefon/tablet) 71 OK, łańcuch wydajności `--no-deps` 45 OK / 1 pominięty.
+
+## 2026-11-17 — E20-01b poprawka 2, E20-01c gesty 2D
+
+- **E20-01b poprawka 2:** `edycja-i-zapis:82` padał 8/10 (desktop) i okresowo na telefonie — po przejściu Enterem
+  do następnego pola wpisanie tekstu w pole tuż po wejściu dopisywało się do starej wartości (React przerysowywał
+  wartość po zaznaczeniu). Teraz `onFocus` ustawia wartość do edycji w DOM i zaznacza ją od razu; przejście dalej
+  tylko na ekranie dotykowym (`pointer: coarse`), z myszą Enter zostawia fokus w polu. `edycja-i-zapis` +
+  `mobilne-klawiatura` × 5 powtórzeń na desktop/telefon/tablet: 270/270.
+- **E20-01c:** czysty automat gestów `widok2d/gesty.ts` (progi w `gestyProgi.ts`: 8 px, 500 ms, 300 ms, 44 px;
+  doczytywany po starcie), przytrzymanie na obiekcie → leniwe `MenuKontekstowe` (Powiel, Usuń, Obróć — „Obróć”
+  tylko dla obiektów z kątem; `schowekUi.obroc` = jedna operacja `rotate`), podwójne stuknięcie w puste miejsce →
+  ×2 (nie w trybach rysowania/wymiaru/otworu/kalibracji), drugi palec anuluje przeciąganie, uchwyty obrotu 44 px.
+  Wyłącznik `gestyRozszerzone()` (podmiana tylko w trybie e2e) z testami e2e. Do startu zmieściło się dzięki
+  przeniesieniu podkładu, kalibracji, uchwytu obrotu i znacznika przyciągnięcia do leniwego `DodatkiRzutu`.
+- Testy: `gesty.test.ts` (11), `schowekObroc.test.ts`, `mobilne-gesty-2d.spec.ts` (telefon, tablet), rzut/meble-2d/
+  obiekty/uklad/podklad/paleta desktop+telefon 156 OK. `mobilne-uklad` „obrót ekranu” na tablecie raz padł w serii
+  (osobno zielony) — obserwować.
+- **Start 487 242 B — zapas 29 B.** Następne zadania (03c, 04a, 04c) wyłącznie leniwie albo z odchudzeniem.

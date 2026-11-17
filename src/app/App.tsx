@@ -475,6 +475,18 @@ export function App({
       ),
     );
   };
+  /** Menu kontekstowe rzutu po przytrzymaniu (E20-01c): te same akcje co przyciski schowka. */
+  const akcjeObiektu = (id: string) => {
+    const o = projekt.objects.find((x) => x.id === id);
+    return [
+      { etykieta: 'Powiel', wykonaj: powiel },
+      { etykieta: 'Usuń', wykonaj: usunZaznaczone },
+      // Obrót ma sens tylko dla obiektów z położeniem i kątem (nie dla łamanych: ogrodzenie, ściana).
+      ...(o && 'rot' in o
+        ? [{ etykieta: 'Obróć', wykonaj: () => zeSchowkiem((m, k) => m.obroc(k, id)) }]
+        : []),
+    ];
+  };
   /** Schody z palety (E13-03c): proste, na aktywnej kondygnacji domu z przełącznika. */
   const dodajSchody = () => {
     const dom = projekt.objects.find((o) => o.id === przelacznik?.domId);
@@ -785,6 +797,7 @@ export function App({
             zaznaczony={rysowanie ? null : (zaznaczony?.id ?? null)}
             zaznaczoneDodatkowo={rysowanie ? [] : zaznaczone.slice(0, -1).map((o) => o.id)}
             naZaznacz={zaznacz}
+            akcjeObiektu={rysowanie ? undefined : akcjeObiektu}
             naUpusc={rysowanie ? undefined : dodajZPalety}
             naOperacje={(op) => void magazyn.getState().wykonaj(op)}
             wymiarOdBoku={rysowanie ? null : bok}
