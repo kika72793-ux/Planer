@@ -20,6 +20,7 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 9 Grafika maksimum             | ✅ E9-01 · ✅ E9-08 · ✅ E9-02 · 🟡 E9-09 (domeny) · ✅ E9-03 · ✅ E9-12 · ✅ E9-11 · ✅ E9-04 · ✅ E9-10 · ✅ E9-05 · ✅ E9-07 · ✅ E9-06 · ⬜ E9-05b (warianty), E9-07, E9-06                                                                     |
 | 13 Kondygnacje i pomieszczenia | ✅ E13-01a ✅ · E13-01b ✅ · E13-02a ✅ · E13-02b ✅ · E13-01c ✅ · E13-01d ✅ · E13-02c ✅ · E13-03a ✅ · E13-03b ✅ · E13-03c ✅ · E13-04a ✅ · E13-01e ✅ · E13-03d ✅ · E13-04b ✅ · E13-04c ✅ · E13-02d ✅ · E13-05 ✅ · ⬜ reszta wg PLAN-V2 |
 | 15 Wnętrza i meble             | 🔵 E15-01a ✅ · E15-01c ✅ · E15-01d ✅ · E15-01b ✅ · E15-01e ✅ · E15-02a ✅ · E15-01f ✅ · E15-02b ✅ · E15-02c ✅ · E15-03a ✅ · E15-02d ✅ · E15-06 ✅ · E15-02e ✅ · E15-03b ✅ · E15-04 ✅ · ⬜ reszta wg PLAN-V2                            |
+| 18 Ceny i porównywarka         | ✅ bramka 2026-11-17 (E18-00a … E18-04, część bez backendu; E18-03a/03b poza bramką)                                                                                                                                                                |
 | 12 Asystent krok po kroku      | ✅ bramka 2026-11-16 (E12-00a … E12-04; E12-02 AI poza bramką — po etapie 10)                                                                                                                                                                       |
 | 11 Geoportal                   | ✅ bramka 2026-11-13 (E11-00a … E11-09; E11-07 częściowo do uzupełnienia; E11-08 poza bramką)                                                                                                                                                       |
 | 19 Poradniki i słownik         | ✅ bramka 2026-11-12 (E19-00a … E19-04; E19-01g wstrzymane — brak źródeł)                                                                                                                                                                           |
@@ -3058,3 +3059,26 @@ punkt pod obrysem (decyzja tymczasowa).
   (wyjścia, nie wejścia starego formatu). Chunk schematu +1,3 kB w starcie.
 - **E18-02a:** `materialy.json` (29 materiałów), `sklepy.json` (pusty), `linkSprawdz`; norm zużycia **brak** —
   40 wpisów w `doUzupelnienia` (brak źródeł producentów). Pokrycie: martwe gałęzie usunięte, testy dopisane.
+
+## 2026-11-17 — Etap 18: E18-01b … E18-04, recenzja, bramka etapu 18
+
+- **E18-01b** operacje `setShop`, `removeShop`, `setPriceQuote`, `removePriceQuote`, `setPurchase`, `mergePriceBook`
+  (jedna operacja = jeden wpis historii; usunięcie sklepu kasuje jego notowania). **E18-01c** `bazaCen.ts` (historia,
+  aktualne, zmiany, ostrzeżenia; próg nieaktualności z `baza-cen.json`); test 2000 notowań: agent dał 100 ms —
+  prowadzący przywrócił próg planu < 10 ms (rozgrzewka 3 + najlepszy z 15). **E18-01d** `plikCen.ts` (eksport/import,
+  1 MB, łączenie sklepów po regionie i nazwie); próg importu 2000 notowań 150 ms ustalony przez agenta (plan bez
+  progu). **E18-01e** panel „Ceny i sklepy”. **E18-02b** `zakupy.ts` (ilości na BigInt, pozycje bez normy jako „do
+  uzupełnienia”, trzy tryby koszyków, < 50 ms dla 500 × 12). **E18-02c** panel „Lista zakupów”. **E18-02d** CSV
+  (zakupy, porównanie, notowania). **E18-02e** PDF listy zakupów. **E18-02f** zapis/wczytanie bazy cen, przyciski CSV.
+- **E11-05b** (przy okazji): opis pomiaru liczony z tego samego stanu co punkty — `geoportal-pomiar:116` (telefon)
+  padał w 3 pełnych przebiegach; od poprawki zielony w każdym pełnym przebiegu.
+- **E18-04** wzorzec `ceny-dom-pietrowy` (5 sklepów, 120 notowań, 10 norm użytkownika, 8 kupionych, 6 nadpisań) ze
+  skryptów; jednostkowy i e2e całego przebiegu (bez obcych żądań, offline, wyłącznik).
+- Strażnik przepisów: bez stawek VAT w kodzie i danych, bez nazw firm, pomoc bez twierdzeń prawnych. Recenzja (Opus):
+  bez blokujących; poprawione: ostrzeżenie przy zapisie obejmuje sklepy i notowania (ADR-047), walidacja szablonu
+  linku w formularzu i imporcie (schemat pliku bez zmian), ponowna próba i komunikat przy błędzie doczytania modułu
+  rysowania, nowe id importu w całej przestrzeni id kosztorysu, test czasu serializacji z 2000 notowań (300 ms).
+- weryfikuj 5471/5471; pełne e2e 1221 OK / 65 pominiętych / 0 czerwonych. Start 486 666 B (≤ 487 271 B).
+- **Bramka etapu 18 ✅** (część bez backendu). Do decyzji właściciela (ADR-047, tymczasowe): baza cen w pliku
+  projektu, sklepy na start puste, próg 90 dni, źródła norm zużycia (hosty producentów).
+- Etap 20 rozpisany (ADR-048): część przeglądarkowa z bramką; Capacitor/sklepy poza bramką.
