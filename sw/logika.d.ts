@@ -11,3 +11,9 @@ export function decyzja(z: {
   nawigacja: boolean;
   precache: Set<string>;
 }): 'siec' | 'nawigacja' | 'cache-pierwszy' | 'runtime';
+export function listaDocache(
+  pliki: { nazwa: string; rozmiar: number; dynamiczny: boolean; bajty?: number }[],
+  limitDynamicznych?: number,
+): { adres: string; bajty: number }[];
+export function sumaBajtow(lista: { adres: string; bajty: number }[]): number;
+export function doCachePoAktywacji(wybor: unknown): boolean;

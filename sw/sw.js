@@ -1,8 +1,9 @@
 // Service worker (E5-03, ADR-035). Wtyczka w vite.config.ts dokleja logika.js i podstawia listę
 // precache oraz wersję w poniższych stałych; plik wynikowy: dist/sw.js.
-import { decyzja } from './logika.js';
+import { decyzja, doCachePoAktywacji, sumaBajtow } from './logika.js';
 
 const PRECACHE = '__PRECACHE__';
+const DOCACHE = '__DOCACHE__';
 const NAZWA = 'planer-' + '__WERSJA__';
 const ZESTAW = new Set(PRECACHE);
 
@@ -26,13 +27,46 @@ self.addEventListener('activate', (e) => {
           k.filter((n) => n.startsWith('planer-') && n !== NAZWA).map((n) => caches.delete(n)),
         ),
       )
-      .then(() => self.clients.claim()),
+      .then(() => self.clients.claim())
+      // Cache poprzedniej wersji skasowany — zapytaj klientów, czy zapamiętali wybór docache.
+      .then(() => self.clients.matchAll())
+      .then((k) => k.forEach((c) => c.postMessage({ typ: 'DOCACHE_ZAPYTAJ' }))),
   );
 });
 
 self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
+  const typ = e.data && e.data.typ;
+  if (typ === 'DOCACHE') e.waitUntil(docache(e.source));
+  // Wiadomość od klienta po starcie: docache po aktywacji tylko przy zapamiętanym wyborze.
+  if (typ === 'DOCACHE_WYBOR' && doCachePoAktywacji(e.data.wybor)) e.waitUntil(docache(e.source));
 });
+
+// Pobiera listę „na zapas” po jednym pliku; odpowiada postępem i sumą bajtów.
+async function docache(klient) {
+  const suma = sumaBajtow(DOCACHE);
+  const c = await caches.open(NAZWA);
+  let bajty = 0;
+  let zrobione = 0;
+  let blad = false;
+  for (const p of DOCACHE) {
+    try {
+      if (!(await c.match(p.adres))) {
+        const odp = await fetch(new Request(p.adres, { cache: 'reload' }));
+        if (!odp.ok) throw new Error(String(odp.status));
+        await c.put(p.adres, odp);
+      }
+    } catch {
+      blad = true;
+    }
+    bajty += p.bajty;
+    zrobione += 1;
+    if (klient) {
+      klient.postMessage({ typ: 'DOCACHE_POSTEP', zrobione, razem: DOCACHE.length, bajty, suma });
+    }
+  }
+  if (klient) klient.postMessage({ typ: 'DOCACHE_KONIEC', razem: DOCACHE.length, suma, blad });
+}
 
 async function zCache(sciezka) {
   const c = await caches.open(NAZWA);

@@ -27,6 +27,43 @@ export function listaPrecache(pliki, limitDynamicznych = 300_000) {
   return [...new Set([...adresy, ...PLIKI_PUBLICZNE])].sort();
 }
 
+/** Dane ładowane leniwie (poradniki, słownik, cennik, katalog mebli) — kandydaci do docache. */
+const DANE_LENIWE = /^assets\/(poradnik|slownik|cennik|katalog)[^/]*\.js$/i;
+
+/**
+ * Lista do pobrania „na zapas” (E20-03b, ADR-048): to, czego nie ma w precache — duże kawałki
+ * dynamiczne (Scena3D, PDF) i dane leniwe. Bez `index`, precache, map źródeł, /api/* i obcych
+ * originów (nazwy z paczki są ścieżkami względnymi). Kolejność deterministyczna (po adresie).
+ * @param {{ nazwa: string, rozmiar: number, dynamiczny: boolean, bajty?: number }[]} pliki
+ * @param {number} limitDynamicznych
+ * @returns {{ adres: string, bajty: number }[]}
+ */
+export function listaDocache(pliki, limitDynamicznych = 300_000) {
+  const precache = new Set(listaPrecache(pliki, limitDynamicznych));
+  const wynik = new Map();
+  for (const p of pliki) {
+    const adres = '/' + p.nazwa;
+    if (!ROZSZERZENIA.test(p.nazwa) || /^(assets\/)?index[-.]/.test(p.nazwa)) continue;
+    if (/^[a-z][a-z0-9+.-]*:|^\/|^api\//i.test(p.nazwa)) continue;
+    if (precache.has(adres)) continue;
+    const duzy = p.dynamiczny && p.rozmiar > limitDynamicznych;
+    if (duzy || DANE_LENIWE.test(p.nazwa)) wynik.set(adres, p.bajty ?? p.rozmiar);
+  }
+  return [...wynik.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([adres, bajty]) => ({ adres, bajty }));
+}
+
+/** Suma bajtów listy docache (do pokazania rozmiaru przed pobraniem i do paska postępu). */
+export function sumaBajtow(lista) {
+  return lista.reduce((s, p) => s + p.bajty, 0);
+}
+
+/** Docache po aktywacji nowej wersji tylko wtedy, gdy klient zapamiętał wybór (jawne `true`). */
+export function doCachePoAktywacji(wybor) {
+  return wybor === true;
+}
+
 /** Krótka, deterministyczna wersja z listy (nazwy w paczce zawierają skróty treści). */
 export function wersjaPrecache(adresy) {
   let h = 2166136261;

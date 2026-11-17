@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { decyzja, listaPrecache, PLIKI_PUBLICZNE, wersjaPrecache } from '../../../sw/logika.js';
+import {
+  decyzja,
+  doCachePoAktywacji,
+  listaDocache,
+  listaPrecache,
+  PLIKI_PUBLICZNE,
+  sumaBajtow,
+  wersjaPrecache,
+} from '../../../sw/logika.js';
 
 describe('listaPrecache', () => {
   const pliki = [
@@ -46,5 +54,50 @@ describe('decyzja', () => {
     [{ sciezka: '/inne' }, 'siec'],
   ])('%j -> %s', (z, wynik) => {
     expect(decyzja({ ...baza, ...z })).toBe(wynik);
+  });
+});
+
+describe('listaDocache (E20-03b)', () => {
+  const pliki = [
+    { nazwa: 'index.html', rozmiar: 0, dynamiczny: false },
+    { nazwa: 'assets/index-a.js', rozmiar: 366_000, dynamiczny: false, bajty: 366_000 },
+    { nazwa: 'assets/Scena3D-d.js', rozmiar: 650_000, dynamiczny: true, bajty: 660_000 },
+    { nazwa: 'assets/pdf-z.js', rozmiar: 1_100_000, dynamiczny: true, bajty: 1_130_000 },
+    { nazwa: 'assets/pdf-w.js', rozmiar: 4_000, dynamiczny: true, bajty: 4_100 },
+    { nazwa: 'assets/Scena3D-d.js.map', rozmiar: 0, dynamiczny: false, bajty: 9 },
+    { nazwa: 'assets/poradniki-q.js', rozmiar: 400_000, dynamiczny: false, bajty: 410_000 },
+    { nazwa: 'assets/Panel-e.js', rozmiar: 12_000, dynamiczny: true, bajty: 12_500 },
+  ];
+  it('zawiera 3D i PDF, nie zawiera index ani precache ani map', () => {
+    const adresy = listaDocache(pliki).map((p) => p.adres);
+    expect(adresy).toEqual(['/assets/Scena3D-d.js', '/assets/pdf-z.js']);
+    const pre = listaPrecache(pliki);
+    for (const a of adresy) expect(pre).not.toContain(a);
+    expect(adresy.some((a) => a.includes('index'))).toBe(false);
+  });
+  it('dane leniwe spoza precache (duże, dynamiczne) trafiają na listę', () => {
+    const l = listaDocache([
+      { nazwa: 'assets/cennik-x.js', rozmiar: 350_000, dynamiczny: true, bajty: 20 },
+      ...pliki,
+    ]);
+    expect(l.map((p) => p.adres)).toContain('/assets/cennik-x.js');
+  });
+  it('suma bajtów i deterministyczna kolejność', () => {
+    const l = listaDocache(pliki);
+    expect(sumaBajtow(l)).toBe(660_000 + 1_130_000);
+    expect(listaDocache([...pliki].reverse())).toEqual(l);
+  });
+  it('bez /api/*, obcych originów i ścieżek bezwzględnych', () => {
+    const l = listaDocache([
+      { nazwa: 'api/uldk.js', rozmiar: 9e5, dynamiczny: true },
+      { nazwa: 'https://obcy.example/x.js', rozmiar: 9e5, dynamiczny: true },
+      { nazwa: '//obcy.example/y.js', rozmiar: 9e5, dynamiczny: true },
+      { nazwa: 'assets/ok.js', rozmiar: 9e5, dynamiczny: true },
+    ]);
+    expect(l.map((p) => p.adres)).toEqual(['/assets/ok.js']);
+  });
+  it('docache po aktywacji tylko przy wyborze', () => {
+    expect(doCachePoAktywacji(true)).toBe(true);
+    for (const w of [false, undefined, null, 'true', 1]) expect(doCachePoAktywacji(w)).toBe(false);
   });
 });
