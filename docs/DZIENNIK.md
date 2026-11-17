@@ -3319,3 +3319,5 @@ na decyzję właściciela.
   (`window.__wysokoscWidoku`, poza JS startowym), `klawiatura.ts` po doczytaniu od razu sprawdza bieżący stan.
   **Świadoma zmiana testu (zaostrzenie):** `mobilne-klawiatura` znów daje sam fokus i od razu klawiaturę (bez
   stuknięcia z E20-01b-fix). `mobilne-klawiatura`, `mobilne-panel`, `mobilne-uklad` × 2 (telefon, tablet) 184/184.
+- Łańcuch wydajności po poprawce: 48 OK, 0 czerwonych. Telefon 2770 / 615 / 5453 ms, 14,6 MB; tablet 2537 / 582 /
+  5048 ms, 14,6 MB; szczypanie p95 0 ms (wszystkie 25 próbek 0) na obu. E20-07 i E20-08 zamknięte.
