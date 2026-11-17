@@ -1,7 +1,7 @@
 import { useEffectEvent, useLayoutEffect, useRef, type ComponentRef } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { PerspectiveCamera } from 'three';
+import { TOUCH, type PerspectiveCamera } from 'three';
 import { kameraPoczatkowa, MAKS_KAT_BIEGUNOWY, MIN_ODLEGLOSC } from './kamera';
 import type { ObwiedniaM } from './uklad';
 import type { Punkt } from '@/geometria/odcinki';
@@ -168,6 +168,8 @@ export function Kamera({
       ref={sterowanie}
       makeDefault
       enableDamping
+      // E20-01d: jeden palec obraca, dwa palce — szczypanie przybliża, przesuw przesuwa cel.
+      touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
       maxPolarAngle={MAKS_KAT_BIEGUNOWY}
       minDistance={MIN_ODLEGLOSC}
     />

@@ -4,8 +4,8 @@
  * od przeciągnięcia orbity i od szczypania.
  */
 
-/** Największe przesunięcie (px CSS) od wciśnięcia, które nadal jest kliknięciem. */
-export const PROG_KLIKU_PX = { mysz: 6, pioro: 6, dotyk: 10 } as const;
+/** Największe przesunięcie (px CSS) od wciśnięcia, które nadal jest kliknięciem (dotyk: jak na rzucie 2D, E20-01d). */
+export const PROG_KLIKU_PX = { mysz: 6, pioro: 6, dotyk: 8 } as const;
 
 /**
  * Id obiektu trafionego węzła: `userData.idObiektu` (zwykły model) albo

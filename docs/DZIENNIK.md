@@ -3164,3 +3164,12 @@ punkt pod obrysem (decyzja tymczasowa).
   obiekty/uklad/podklad/paleta desktop+telefon 156 OK. `mobilne-uklad` „obrót ekranu” na tablecie raz padł w serii
   (osobno zielony) — obserwować.
 - **Start 487 242 B — zapas 29 B.** Następne zadania (03c, 04a, 04c) wyłącznie leniwie albo z odchudzeniem.
+
+## 2026-11-17 — E20-01d gesty w scenie 3D
+
+- `OrbitControls` z jawnym `touches` (jeden palec obrót, dwa palce `DOLLY_PAN`), `touch-none` na kontenerze sceny,
+  próg stuknięcia dotyku 10 → 8 px (jak na rzucie 2D). Joystick + palec patrzący w spacerze działały już wcześniej
+  (osobne `pointerId`) — doszedł test. `mobilne-gesty-3d.spec.ts` (telefon, tablet), `joystick`, `zaznaczanie-3d`,
+  `scena3d-zrzuty` zielone, zrzuty bez zmian; start bez zmian (487 242 B).
+- Pomiar zastępczy kl./s (`telefon-wydajnosc`): HEAD 7,7/7,7, po zmianie 6,0/9,1/7,6/6,1 — rozrzut z adaptacji
+  jakości (różna liczba trójkątów w próbach); zmiana nie dotyka pętli renderu. Sprawdzić w pomiarze E20-05.

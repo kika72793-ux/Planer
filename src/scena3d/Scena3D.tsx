@@ -756,7 +756,7 @@ export default function Scena3D({
         }
         tabIndex={tryb === 'spacer' ? 0 : undefined}
         data-testid="scena-3d"
-        className="relative h-full w-full outline-none"
+        className="relative h-full w-full touch-none outline-none"
         {...zdarzenia}
         {...zdarzeniaKlikniecia}
         onPointerDownCapture={naDolCapture}
