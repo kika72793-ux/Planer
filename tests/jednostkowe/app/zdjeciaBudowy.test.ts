@@ -3,6 +3,10 @@ import { createStore, set, type UseStore } from 'idb-keyval';
 import { describe, expect, it } from 'vitest';
 import {
   dodajZdjecie,
+  KOMUNIKAT_BRAKU_MIEJSCA,
+  KOMUNIKAT_ODCZYTU,
+  odczytajNaglowekJpeg,
+  opcjeDekodowania,
   sprzatnijZdjecia,
   usunZdjecie,
   wczytajZdjecie,
@@ -123,7 +127,7 @@ describe('zdjeciaBudowy: zapis i odczyt', () => {
   it('brak miejsca → błąd Wynik, bez wyjątku', async () => {
     const pelny: UseStore = () => Promise.reject(new Error('QuotaExceededError'));
     const w = await dodajZdjecie(PLIK, { sklep: pelny, przetwarzacz: przetwarzacz(10, 10) });
-    expect(!w.ok && w.blad).toContain('brak miejsca');
+    expect(!w.ok && w.blad).toBe(KOMUNIKAT_BRAKU_MIEJSCA);
     const o = await wczytajZdjecie(IDY.a, pelny);
     expect(o.ok).toBe(false);
     expect((await usunZdjecie(IDY.a, pelny)).ok).toBe(false);
@@ -251,5 +255,142 @@ describe('zdjeciaBudowy: sprzątanie', () => {
       ok: true,
       wartosc: { usuniete: 1, zachowane: 0 },
     });
+  });
+});
+
+/** Najmniejszy JPEG-owy nagłówek: SOI, APP1 „Exif” z orientacją i SOF0. */
+function naglowek(opcje: {
+  szer: number;
+  wys: number;
+  orientacja?: number;
+  bigEndian?: boolean;
+  bezSof?: boolean;
+}): Uint8Array {
+  const big = opcje.bigEndian ?? false;
+  const l16 = (n: number) => (big ? [n >> 8, n & 255] : [n & 255, n >> 8]);
+  const l32 = (n: number) => (big ? [0, 0, n >> 8, n & 255] : [n & 255, n >> 8, 0, 0]);
+  const tiff = [
+    ...(big ? [0x4d, 0x4d, 0, 42] : [0x49, 0x49, 42, 0]),
+    ...l32(8),
+    ...l16(2),
+    ...[...l16(0x010f), ...l16(2), ...l32(1), 65, 0, 0, 0], // Make (inny znacznik)
+    ...[...l16(0x0112), ...l16(3), ...l32(1), ...l16(opcje.orientacja ?? 1), 0, 0],
+  ];
+  const exif = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff];
+  const u16 = (n: number) => [n >> 8, n & 255];
+  const app1 = opcje.orientacja === undefined ? [] : [0xff, 0xe1, ...u16(exif.length + 2), ...exif];
+  const sof = opcje.bezSof
+    ? [0xff, 0xda, 0, 2]
+    : [0xff, 0xc0, ...u16(11), 8, ...u16(opcje.wys), ...u16(opcje.szer), 1, 1, 0x11, 0];
+  return new Uint8Array([0xff, 0xd8, ...app1, ...sof]);
+}
+
+describe('zdjeciaBudowy: nagłówek JPEG i opcje dekodowania', () => {
+  it('wymiary z SOF i orientacja EXIF (little i big endian)', () => {
+    expect(odczytajNaglowekJpeg(naglowek({ szer: 4000, wys: 3000, orientacja: 6 }))).toEqual({
+      szerokosc: 4000,
+      wysokosc: 3000,
+      orientacja: 6,
+    });
+    expect(
+      odczytajNaglowekJpeg(naglowek({ szer: 640, wys: 480, orientacja: 8, bigEndian: true })),
+    ).toEqual({ szerokosc: 640, wysokosc: 480, orientacja: 8 });
+    expect(odczytajNaglowekJpeg(naglowek({ szer: 640, wys: 480 }))?.orientacja).toBe(1);
+  });
+
+  it('orientacja spoza 1–8 → 1; nietypowy lub uszkodzony plik → null, bez wyjątku', () => {
+    expect(odczytajNaglowekJpeg(naglowek({ szer: 10, wys: 10, orientacja: 9 }))?.orientacja).toBe(
+      1,
+    );
+    expect(odczytajNaglowekJpeg(new Uint8Array([1, 2, 3, 4]))).toBeNull();
+    expect(odczytajNaglowekJpeg(naglowek({ szer: 10, wys: 10, bezSof: true }))).toBeNull();
+    expect(odczytajNaglowekJpeg(naglowek({ szer: 0, wys: 10 }))).toBeNull();
+    expect(odczytajNaglowekJpeg(new Uint8Array([0xff, 0xd8, 0x12, 0x34, 0x56]))).toBeNull();
+    const ucięty = naglowek({ szer: 4000, wys: 3000, orientacja: 6 });
+    expect(odczytajNaglowekJpeg(ucięty.slice(0, 20))).toBeNull();
+    expect(odczytajNaglowekJpeg(ucięty.slice(0, ucięty.length - 5))).toBeNull();
+  });
+
+  it('wypełnienie 0xFF przed znacznikiem jest pomijane', () => {
+    const b = naglowek({ szer: 10, wys: 20 });
+    const z = new Uint8Array([...b.slice(0, 2), 0xff, ...b.slice(2)]);
+    expect(odczytajNaglowekJpeg(z)).toMatchObject({ szerokosc: 10, wysokosc: 20 });
+  });
+
+  it('opcje: zawsze orientacja z pliku; zmniejszanie tylko powyżej 2048 px, wymiary po obrocie', () => {
+    expect(opcjeDekodowania(null)).toEqual({ imageOrientation: 'from-image' });
+    const o = (szerokosc: number, wysokosc: number, orientacja: number) =>
+      opcjeDekodowania({ szerokosc, wysokosc, orientacja });
+    expect(o(2048, 1000, 1)).toEqual({ imageOrientation: 'from-image' });
+    expect(o(4000, 3000, 1)).toMatchObject({ resizeWidth: 2048, resizeHeight: 1536 });
+    expect(o(4000, 3000, 6)).toMatchObject({ resizeWidth: 1536, resizeHeight: 2048 });
+    expect(o(8000, 6000, 3)).toMatchObject({ resizeWidth: 2048, resizeHeight: 1536 });
+    expect(o(3000, 4000, 8)).toMatchObject({ resizeWidth: 2048, resizeHeight: 1536 });
+  });
+});
+
+describe('zdjeciaBudowy: ścieżki błędów (Wynik, bez wyjątku)', () => {
+  const blad = async (o: Parameters<typeof dodajZdjecie>) => {
+    const w = await dodajZdjecie(...o);
+    return w.ok ? null : w.blad;
+  };
+
+  it('niedekodowalny plik (HEIC, uszkodzony) → komunikat o formacie JPEG', async () => {
+    const heic = new Blob([new Uint8Array(8)], { type: 'image/heic' });
+    const popsuty: Przetwarzacz = {
+      wymiary: () => Promise.reject(new Error('Nie da się zdekodować')),
+      zmniejsz: () => Promise.reject(new Error('nie powinno być wywołane')),
+    };
+    expect(await blad([heic, { sklep: nowyMagazyn(), przetwarzacz: popsuty }])).toBe(
+      KOMUNIKAT_ODCZYTU,
+    );
+    expect(KOMUNIKAT_ODCZYTU).toBe(
+      'Nie udało się odczytać zdjęcia. Ustaw w aparacie format JPEG albo wybierz inne zdjęcie.',
+    );
+    // Bez przeglądarki (Node) przetwarzacz domyślny nie ma czym dekodować — też `Wynik`.
+    expect(await blad([heic, { sklep: nowyMagazyn() }])).toBe(KOMUNIKAT_ODCZYTU);
+  });
+
+  it('plik bez typu obrazu → stary komunikat o obsługiwanych formatach', async () => {
+    expect(await blad([new Blob(['x'], { type: '' }), { sklep: nowyMagazyn() }])).toContain(
+      'Obsługiwane są zdjęcia',
+    );
+  });
+
+  it('zerowe wymiary po dekodowaniu → komunikat o odczycie', async () => {
+    expect(await blad([PLIK, { sklep: nowyMagazyn(), przetwarzacz: przetwarzacz(0, 0) }])).toBe(
+      KOMUNIKAT_ODCZYTU,
+    );
+  });
+
+  it('QuotaExceededError przy zapisie i przy rysowaniu → komunikat o braku miejsca', async () => {
+    const pelny: UseStore = () => Promise.reject(new DOMException('pełno', 'QuotaExceededError'));
+    expect(await blad([PLIK, { sklep: pelny, przetwarzacz: przetwarzacz(10, 10) }])).toBe(
+      KOMUNIKAT_BRAKU_MIEJSCA,
+    );
+    expect(KOMUNIKAT_BRAKU_MIEJSCA).toBe(
+      'Brak miejsca na zdjęcia w przeglądarce — usuń stare albo zapisz projekt do pliku.',
+    );
+    const pelnePlotno: Przetwarzacz = {
+      wymiary: async () => ({ szerokosc: 10, wysokosc: 10 }),
+      zmniejsz: () => Promise.reject(new DOMException('pełno', 'QuotaExceededError')),
+    };
+    expect(await blad([PLIK, { sklep: nowyMagazyn(), przetwarzacz: pelnePlotno }])).toBe(
+      KOMUNIKAT_BRAKU_MIEJSCA,
+    );
+  });
+
+  it('inny błąd zapisu i rysowania → komunikat z przyczyną, nie o braku miejsca', async () => {
+    const zepsuty: UseStore = () => Promise.reject(new Error('uszkodzona baza'));
+    expect(await blad([PLIK, { sklep: zepsuty, przetwarzacz: przetwarzacz(10, 10) }])).toBe(
+      'Nie udało się zapisać zdjęcia: uszkodzona baza',
+    );
+    const plotno: Przetwarzacz = {
+      wymiary: async () => ({ szerokosc: 10, wysokosc: 10 }),
+      zmniejsz: () => Promise.reject(new Error('brak kontekstu')),
+    };
+    expect(await blad([PLIK, { sklep: nowyMagazyn(), przetwarzacz: plotno }])).toBe(
+      'Nie udało się przetworzyć zdjęcia: brak kontekstu',
+    );
   });
 });

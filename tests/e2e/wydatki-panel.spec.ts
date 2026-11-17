@@ -168,6 +168,25 @@ test('wydatek ze skanem: miniatura, przeładowanie, w pliku tylko id; usuń + co
   ).toBeVisible();
 });
 
+test('zdjęcie dokumentu z aparatu (capture): miniatura; plik HEIC → komunikat bez zmiany wydatku', async ({
+  page,
+}) => {
+  await otworz(page);
+  const aparat = formularz(page).getByTestId('skan-aparat');
+  await expect(aparat).toHaveAttribute('capture', 'environment');
+  await aparat.setInputFiles({ name: 'IMG_1.png', mimeType: 'image/png', buffer: PNG });
+  await expect(formularz(page).getByTestId('miniatura')).toHaveCount(1);
+  await aparat.setInputFiles({
+    name: 'IMG_2.heic',
+    mimeType: 'image/heic',
+    buffer: Buffer.from([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0, 0, 0, 0]),
+  });
+  await expect(formularz(page).getByRole('alert')).toHaveText(
+    'Nie udało się odczytać zdjęcia. Ustaw w aparacie format JPEG albo wybierz inne zdjęcie.',
+  );
+  await expect(formularz(page).getByTestId('miniatura')).toHaveCount(1);
+});
+
 test('edycja wydatku to jedna operacja (jedno „Cofnij”)', async ({ page }) => {
   await otworz(page);
   await dodaj(page, '10', 'Do edycji');

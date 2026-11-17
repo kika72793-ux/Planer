@@ -3183,3 +3183,14 @@ punkt pod obrysem (decyzja tymczasowa).
   (nie w projekcie), odpowiedź na `DOCACHE_ZAPYTAJ` w leniwym `TrescStanuSieci.tsx`.
 - `mobilne-offline.spec.ts` (telefon, tablet) 8/8; `offline`, `mobilne-instalacja`, `notatnik-budowy` 37/37; vitest
   5509/5509. 0 operacji, zrzuty bez zmian. Start 487 245 B (zapas 26 B).
+
+## 2026-11-17 — E20-04a zdjęcia z aparatu
+
+- `zdjeciaBudowy.ts`: wymiary i orientacja EXIF z nagłówka JPEG, `createImageBitmap(..., { imageOrientation:
+'from-image', resizeWidth/Height })` dla zdjęć > 2048 px (rezerwa `<img>`), zapis zawsze przez canvas (bez
+  metadanych, bez GPS — ADR-048), kolejno; HEIC próbowany, niedekodowalny → komunikat o JPEG; `QuotaExceededError`
+  → komunikat o braku miejsca (teksty z planu). Generator `tests/wzorcowe/zdjecia/generuj.mjs` (syntetyczny EXIF,
+  fikcyjny GPS; pliki tworzone w locie).
+- **Świadoma zmiana testu:** `zdjeciaBudowy.test.ts` sprawdza pełny nowy komunikat braku miejsca.
+- `mobilne-aparat.spec.ts` 14/14 (telefon, tablet), `wydatki-panel` (+ test aparatu) 16, `notatnik-budowy` 47/47;
+  vitest 5518/5518. Start bez zmian (487 245 B).

@@ -16,7 +16,6 @@ export const BOK_MINIATURY_PX = 320;
 /** Zdjęcia młodsze niż to nie są sprzątane (wpis mógł jeszcze nie trafić do projektu). */
 export const MIN_WIEK_SPRZATANIA_MS = 60 * 60 * 1000;
 
-const TYPY = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const WZORZEC_ID = /zdj-[a-z0-9]{12,32}/g;
 const DOKLADNY_ID = /^zdj-[a-z0-9]{12,32}$/;
 
@@ -60,6 +59,94 @@ const liczbaDodatnia = (x: unknown): x is number =>
 
 const komunikat = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
+/** Komunikaty dla użytkownika (E20-04a). */
+export const KOMUNIKAT_ODCZYTU =
+  'Nie udało się odczytać zdjęcia. Ustaw w aparacie format JPEG albo wybierz inne zdjęcie.';
+export const KOMUNIKAT_BRAKU_MIEJSCA =
+  'Brak miejsca na zdjęcia w przeglądarce — usuń stare albo zapisz projekt do pliku.';
+
+const brakMiejsca = (e: unknown) =>
+  (typeof e === 'object' && e !== null && (e as { name?: string }).name === 'QuotaExceededError') ||
+  /quota/i.test(komunikat(e));
+
+/** Błąd dekodowania pliku (np. HEIC, uszkodzony plik) — odróżniony od błędów rysowania i zapisu. */
+class BladOdczytu extends Error {}
+
+interface NaglowekJpeg {
+  szerokosc: number;
+  wysokosc: number;
+  /** Orientacja EXIF 1–8 (1, gdy brak znacznika). */
+  orientacja: number;
+}
+
+const POCZATEK_PLIKU_B = 256 * 1024;
+
+/**
+ * Wymiary i orientacja EXIF z początku JPEG-a, bez dekodowania obrazu (nie ładujemy do pamięci
+ * zdjęcia 8000 × 6000 w całości). Nie jest to walidator: cokolwiek nietypowego → `null`.
+ */
+export function odczytajNaglowekJpeg(b: Uint8Array): NaglowekJpeg | null {
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let orientacja = 1;
+  let i = 2;
+  while (i + 4 <= b.length) {
+    if (b[i] !== 0xff) return null;
+    const znacznik = b[i + 1] as number;
+    if (znacznik === 0xff) {
+      i++;
+      continue;
+    }
+    if (znacznik === 0xd9 || znacznik === 0xda) return null;
+    const dlugosc = v.getUint16(i + 2);
+    if (znacznik >= 0xc0 && znacznik <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(znacznik)) {
+      if (i + 9 > b.length) return null;
+      const wysokosc = v.getUint16(i + 5);
+      const szerokosc = v.getUint16(i + 7);
+      return szerokosc > 0 && wysokosc > 0 ? { szerokosc, wysokosc, orientacja } : null;
+    }
+    if (znacznik === 0xe1)
+      orientacja = orientacjaExif(v, i + 4, Math.min(i + 2 + dlugosc, b.length));
+    i += 2 + dlugosc;
+  }
+  return null;
+}
+
+/** Znacznik Orientation (0x0112) z APP1 „Exif”; wszystko poza zakresem 1–8 → 1. */
+function orientacjaExif(v: DataView, od: number, do_: number): number {
+  const jest = (i: number, n: number) => i >= od && i + n <= do_;
+  if (!jest(od, 14) || v.getUint32(od) !== 0x45786966) return 1; // „Exif”
+  const tiff = od + 6;
+  const little = v.getUint16(tiff) === 0x4949;
+  const ifd = tiff + v.getUint32(tiff + 4, little);
+  if (!jest(ifd, 2)) return 1;
+  const ile = v.getUint16(ifd, little);
+  for (let k = 0; k < ile; k++) {
+    const wpis = ifd + 2 + k * 12;
+    if (!jest(wpis, 12)) return 1;
+    if (v.getUint16(wpis, little) === 0x0112) {
+      const o = v.getUint16(wpis + 8, little);
+      return o >= 1 && o <= 8 ? o : 1;
+    }
+  }
+  return 1;
+}
+
+/**
+ * Opcje `createImageBitmap`: orientacja z EXIF-a i — dla dużych JPEG-ów — zmniejszanie już przy
+ * dekodowaniu (wymiary podajemy po obrocie, bo `from-image` obraca przed zmianą rozmiaru).
+ */
+export function opcjeDekodowania(naglowek: NaglowekJpeg | null): ImageBitmapOptions {
+  const opcje: ImageBitmapOptions = { imageOrientation: 'from-image' };
+  if (!naglowek) return opcje;
+  const obrocony = naglowek.orientacja >= 5;
+  const sz = obrocony ? naglowek.wysokosc : naglowek.szerokosc;
+  const wy = obrocony ? naglowek.szerokosc : naglowek.wysokosc;
+  if (Math.max(sz, wy) <= MAKS_BOK_PX) return opcje;
+  const d = wymiaryPoZmniejszeniu(sz, wy, MAKS_BOK_PX);
+  return { ...opcje, resizeWidth: d.szerokosc, resizeHeight: d.wysokosc, resizeQuality: 'high' };
+}
+
 /** Wymiary po zmniejszeniu tak, by dłuższy bok ≤ `maks`; nigdy nie powiększa. */
 export function wymiaryPoZmniejszeniu(
   szerokosc: number,
@@ -92,10 +179,20 @@ interface Zdekodowany {
   zamknij(): void;
 }
 
-/** Dekodowanie raz: `createImageBitmap`, a bez niego (albo przy błędzie) — element `<img>`. */
+/**
+ * Dekodowanie raz: `createImageBitmap` (orientacja z EXIF, duże JPEG-i zmniejszane przy dekodowaniu),
+ * a bez niego (albo przy błędzie) — element `<img>`. Plik, którego żadna z dróg nie odczyta (np. HEIC
+ * w przeglądarce bez dekodera), kończy się błędem, który `dodajZdjecie` zamienia na `KOMUNIKAT_ODCZYTU`.
+ */
 async function dekoduj(zrodlo: Blob): Promise<Zdekodowany> {
   try {
-    const bmp = await createImageBitmap(zrodlo);
+    const naglowek =
+      zrodlo.type === 'image/jpeg'
+        ? odczytajNaglowekJpeg(
+            new Uint8Array(await zrodlo.slice(0, POCZATEK_PLIKU_B).arrayBuffer()),
+          )
+        : null;
+    const bmp = await createImageBitmap(zrodlo, opcjeDekodowania(naglowek));
     return {
       szerokosc: bmp.width,
       wysokosc: bmp.height,
@@ -210,14 +307,16 @@ export async function dodajZdjecie(
   plik: Blob,
   opcje: OpcjeMagazynu = {},
 ): Promise<Wynik<MetadaneZdjecia>> {
-  if (!(TYPY as readonly string[]).includes(plik.type))
-    return porazka('Obsługiwane są zdjęcia JPG, PNG i WebP');
+  // Typ obrazu spoza listy (np. HEIC z aparatu) próbujemy odczytać: przeglądarka może go znać.
+  if (!plik.type.startsWith('image/')) return porazka('Obsługiwane są zdjęcia JPG, PNG i WebP');
   let wpis: WpisZdjecia;
   const p = opcje.przetwarzacz ?? przetwarzaczPrzegladarki();
   try {
-    const zrodlo = await p.wymiary(plik);
+    const zrodlo = await p.wymiary(plik).catch((e: unknown) => {
+      throw new BladOdczytu(komunikat(e));
+    });
     if (!liczbaDodatnia(zrodlo.szerokosc) || !liczbaDodatnia(zrodlo.wysokosc))
-      return porazka('Nie udało się odczytać zdjęcia');
+      return porazka(KOMUNIKAT_ODCZYTU);
     const duze = wymiaryPoZmniejszeniu(zrodlo.szerokosc, zrodlo.wysokosc, MAKS_BOK_PX);
     const male = wymiaryPoZmniejszeniu(zrodlo.szerokosc, zrodlo.wysokosc, BOK_MINIATURY_PX);
     const typ = plik.type === 'image/png' ? 'image/png' : 'image/jpeg';
@@ -236,6 +335,8 @@ export async function dodajZdjecie(
       miniatura,
     };
   } catch (e) {
+    if (e instanceof BladOdczytu) return porazka(KOMUNIKAT_ODCZYTU);
+    if (brakMiejsca(e)) return porazka(KOMUNIKAT_BRAKU_MIEJSCA);
     return porazka(`Nie udało się przetworzyć zdjęcia: ${komunikat(e)}`);
   } finally {
     await p.zwolnij?.().catch(() => undefined);
@@ -244,7 +345,9 @@ export async function dodajZdjecie(
     await set(wpis.id, wpis, opcje.sklep ?? domyslny());
     return sukces(meta(wpis));
   } catch (e) {
-    return porazka(`Nie udało się zapisać zdjęcia (brak miejsca?): ${komunikat(e)}`);
+    return porazka(
+      brakMiejsca(e) ? KOMUNIKAT_BRAKU_MIEJSCA : `Nie udało się zapisać zdjęcia: ${komunikat(e)}`,
+    );
   }
 }
 
