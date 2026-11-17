@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 
@@ -7,6 +7,9 @@ interface ZdarzenieInstalacji extends Event {
   prompt: () => Promise<void>;
 }
 type OknoZZdarzeniem = Window & { __bip?: ZdarzenieInstalacji };
+
+// E20-03c: „Przygotuj do pracy bez sieci” — osobny leniwy kawałek (nie w JS startowym).
+const PracaOffline = lazy(() => import('./PracaOffline'));
 
 const czyStandalone = () => window.matchMedia('(display-mode: standalone)').matches;
 /** Safari na iOS: brak zdarzenia instalacji, ale `navigator.standalone` jest zdefiniowane. */
@@ -61,7 +64,7 @@ function InstrukcjaIos({ naZamknij }: { naZamknij: () => void }) {
  * „Zainstaluj aplikację” (E20-03a) — w pomocy. Chromium: `prompt()` na odłożonym zdarzeniu; Safari
  * na iOS: okno z instrukcją. W trybie samodzielnym (zainstalowana) nic.
  */
-export default function Instalacja() {
+function PrzyciskInstalacji() {
   const [zdarzenie, ustawZdarzenie] = useState<ZdarzenieInstalacji | null>(
     () => (window as OknoZZdarzeniem).__bip ?? null,
   );
@@ -100,5 +103,17 @@ export default function Instalacja() {
       <Przycisk onClick={kliknij}>Zainstaluj aplikację</Przycisk>
       {instrukcja && <InstrukcjaIos naZamknij={() => ustawInstrukcje(false)} />}
     </div>
+  );
+}
+
+/** Pomoc: instalacja (E20-03a) i przygotowanie do pracy bez sieci (E20-03c). */
+export default function Instalacja() {
+  return (
+    <>
+      <PrzyciskInstalacji />
+      <Suspense fallback={null}>
+        <PracaOffline />
+      </Suspense>
+    </>
   );
 }

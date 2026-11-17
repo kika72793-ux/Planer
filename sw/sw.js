@@ -38,9 +38,25 @@ self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
   const typ = e.data && e.data.typ;
   if (typ === 'DOCACHE') e.waitUntil(docache(e.source));
+  // Zapytanie klienta o rozmiar listy (E20-03c): suma bajtów i czy wszystko już jest w cache.
+  if (typ === 'DOCACHE_ROZMIAR') e.waitUntil(rozmiarDocache(e.source));
   // Wiadomość od klienta po starcie: docache po aktywacji tylko przy zapamiętanym wyborze.
   if (typ === 'DOCACHE_WYBOR' && doCachePoAktywacji(e.data.wybor)) e.waitUntil(docache(e.source));
 });
+
+async function rozmiarDocache(klient) {
+  const c = await caches.open(NAZWA);
+  let gotowe = true;
+  for (const p of DOCACHE) if (!(await c.match(p.adres))) gotowe = false;
+  if (klient) {
+    klient.postMessage({
+      typ: 'DOCACHE_ROZMIAR',
+      razem: DOCACHE.length,
+      suma: sumaBajtow(DOCACHE),
+      gotowe,
+    });
+  }
+}
 
 // Pobiera listę „na zapas” po jednym pliku; odpowiada postępem i sumą bajtów.
 async function docache(klient) {

@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { odpowiadajNaZapytanieDocache } from './pracaOffline';
 import { useOnline } from './siec';
 import { odswiezNaNowaWersje, useNowaWersja } from './sw';
 
@@ -5,6 +7,8 @@ import { odswiezNaNowaWersje, useNowaWersja } from './sw';
 export function TrescStanuSieci() {
   const online = useOnline();
   const nowa = useNowaWersja();
+  // E20-03c: po aktualizacji SW pyta, czy odtworzyć dane „na zapas” (wybór z localStorage).
+  useEffect(() => odpowiadajNaZapytanieDocache(), []);
   return (
     <>
       {!online && <span>Offline — zapis lokalny działa, wyszukiwanie działki wymaga sieci</span>}

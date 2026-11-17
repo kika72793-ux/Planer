@@ -3174,3 +3174,12 @@ punkt pod obrysem (decyzja tymczasowa).
   `scena3d-zrzuty` zielone, zrzuty bez zmian; start bez zmian (487 242 B).
 - Pomiar zastępczy kl./s (`telefon-wydajnosc`): HEAD 7,7/7,7, po zmianie 6,0/9,1/7,6/6,1 — rozrzut z adaptacji
   jakości (różna liczba trójkątów w próbach); zmiana nie dotyka pętli renderu. Sprawdzić w pomiarze E20-05.
+
+## 2026-11-17 — E20-03c „Przygotuj do pracy bez sieci”
+
+- Leniwe `PracaOffline.tsx` (pod przyciskiem instalacji w pomocy „Skróty”): rozmiar „ok. X MB” z SW (nowy komunikat
+  `DOCACHE_ROZMIAR` w `sw/sw.js`, liczony z listy docache), pasek postępu, `storage.persist()` przy akcji (przy
+  pierwszym zdjęciu w notatniku już był), stan trwałości i zajętość (`storage.estimate`). Wybór w `localStorage`
+  (nie w projekcie), odpowiedź na `DOCACHE_ZAPYTAJ` w leniwym `TrescStanuSieci.tsx`.
+- `mobilne-offline.spec.ts` (telefon, tablet) 8/8; `offline`, `mobilne-instalacja`, `notatnik-budowy` 37/37; vitest
+  5509/5509. 0 operacji, zrzuty bez zmian. Start 487 245 B (zapas 26 B).
