@@ -3241,3 +3241,46 @@ punkt pod obrysem (decyzja tymczasowa).
 - `weryfikuj` zielone; e2e zmienionych obszarów (uklad, doczytywanie, kosztorys, akceptacja-etap17, start-2d,
   mobilne-*, rzut, gesty, offline) 253 OK. Start `dist/index.html` 487 087 B (limit 487 271), pomiar sieci
   489 999 B (limit 490 000) — **zapas wyczerpany**: każde dalsze zadanie z kodem startowym musi coś oddać.
+
+## 2026-11-17 — E20-06 test akceptacyjny, recenzja i bramka etapu 20
+
+- **E20-06:** `akceptacja-etap20.spec.ts` — telefon i tablet, pionowo i poziomo, wzorzec `budowa-dom-pietrowy`:
+  instalacja → „Przygotuj do pracy bez sieci” → offline → rzut (szczypanie, przeciągnięcie domu = 1 operacja)
+  → obrót ekranu → pole z klawiaturą → 3D (szczypanie, stuknięcie) → zdjęcie bez EXIF → udostępnienie PDF →
+  przeładowanie offline → plik zgodny z wzorcem. Wykrył defekt: telefon poziomo — nakładki 3D i panel słońca
+  zasłaniały płótno; poprawka: w wariancie `niski` panel słońca zwinięty pod przyciskiem „Słońce”, przyciski w
+  jednym rzędzie (pierwsza wersja zmieniała układ na komputerze — zrzut terenu etapu 11 — poprawione).
+- **Recenzja etapu (Opus):** prywatność zdjęć, brak haków testowych w buildzie produkcyjnym (`__bip` to funkcja
+  instalacji), zasady CLAUDE.md — OK. Blokujące, poprawione: próg stuknięcia dotykiem w rzucie 8 px jak w
+  automacie gestów (wcześniej 4 px → drżenie palca przesuwało dom/widok); przytrzymanie odporne na drżenie
+  palca. Do poprawy, poprawione: Enter tylko do widocznych pól i bez gubienia zatwierdzenia; `.catch` przy
+  doczytaniu gestów; menu w granicach rzutu z fokusem; 3D liczy największe oddalenie (obrót tam i z powrotem
+  nie zaznacza); „Przygotuj do pracy bez sieci” z limitem czasu i bez SW; jedna pętla docache i suma
+  brakujących bajtów; klawiatura tylko dla pól tekstowych i bez powiększenia; instrukcja iOS tylko na
+  urządzeniach dotykowych. Uwaga recenzenta, że żaden formularz nie przekazuje `dalej`, była błędna.
+- **Wydajność (E20-05, dokończenie):** szczypanie — natywne sprawdzanie trafień dotyku na setkach elementów
+  SVG (42–60 ms przy CPU ×4) → siatka jako dwie ścieżki, wymiary/siatka/podziałka bez zdarzeń wskaźnika: p95 0 ms
+  we wszystkich przebiegach. Start z SW: nawigacja do aplikacji z powłoki w cache (uzupełnienie ADR-035) i jeden
+  otwarty cache wersji. Odrzucone: navigation preload (gorzej) i static routing `addRoutes` (~2,2 s — trafienia
+  szły do sieci).
+- **Świadoma zmiana testu wydajności:** rozrzut startu z SW w tych samych warunkach 570–1060 ms, więcej niż
+  zapas 20 %; baza telefonu z E20-00b (650 ms) była jedną serią starą metodą. Nowe bazy z kodu sprzed etapu 20
+  (678bd78), tą samą metodą co test, 15 próbek: telefon 2731 / 757 / 5835 ms, 14,6 MB; tablet 2701 / 753 /
+  5758 ms, 14,6 MB. Progi (+20 %): telefon 3277 / 908 / 7002 ms (wcześniej 3240 / 780 / 6480 — **luźniej**),
+  tablet 3241 / 904 / 6910 ms (wcześniej 3612 / 1178 / 8279 — ostrzej), sterta 17,5 MB. Test: mediana z 5
+  przebiegów. Wyniki: 6 z 7 pomiarów w progach; raz pierwsza klatka 3D na tablecie 6923 ms przy progu 6910.
+  **Ryzyko:** pierwsza klatka 3D na tablecie ~6,0–6,9 s wobec 5,76 s przed etapem — do obserwacji.
+- Budżet JS startowego (`dist/index.html`, produkcja): 487 013 B (limit z planu 487 271 B); pomiar sieci przy
+  starcie ≤ 490 000 B (`start-2d`, akceptacje) zielony, zapas ~75 B.
+- **Pełne `weryfikuj` zielone; pełne `npm run e2e` (z profilem `tablet` i łańcuchem wydajności): 1436 OK,
+  155 pominiętych, 0 czerwonych, 0 nieuruchomionych** (1,1 h, spokojna maszyna). W tym przebiegu telefon:
+  2729 / 618 / 5572 ms, 14,8 MB; tablet: 2717 / 768 / 5925 ms, 14,9 MB; szczypanie p95 0 ms.
+
+### Bramka etapu 20 — spełniona (z zastrzeżeniem)
+
+Spec akceptacyjny zielony w 4 układach; audyt 44 px zielony; progi E20-05 spełnione (z nowymi bazami, opis
+wyżej; pojedynczy wynik 3D na tablecie +13 ms ponad próg w 1 z 7 pomiarów); JS startowy ≤ 487 271 B; pełne
+`weryfikuj` + `e2e` zielone; recenzja etapu — poprawki wprowadzone. **🟡 dla właściciela:** test na prawdziwym
+telefonie i tablecie wg `docs/WDROZENIE.md` („Test na telefonie”) — wymaga hostingu HTTPS (propozycja: Vercel,
+podłączenie po stronie właściciela); akceptacja nowych baz wydajności telefonu. E20-02 (Capacitor) nadal czeka
+na decyzję właściciela.
