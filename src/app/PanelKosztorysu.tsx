@@ -25,7 +25,7 @@ import { dzisiaj } from './dzien';
 import { Pojecie } from './PojecieLeniwe';
 import { EksportKosztorysu } from './EksportKosztorysu';
 import { useMagazyn, useProjekt } from './kontekst';
-import { fabryka, Leniwie } from './Leniwe';
+import { fabryka, Leniwie, zaplanuj } from './Leniwe';
 import { SekcjaWariantow } from './SekcjaWariantow';
 import {
   formatujStawke,
@@ -83,10 +83,14 @@ const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 const POLE =
   'min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11';
 
-function useDane(): { wynik: Wynik<DaneKosztorysu, string[]> | null; ponow: () => void } {
+function useDane(start: boolean): {
+  wynik: Wynik<DaneKosztorysu, string[]> | null;
+  ponow: () => void;
+} {
   const [wynik, ustaw] = useState<Wynik<DaneKosztorysu, string[]> | null>(null);
   const [proba, ustawProbe] = useState(0);
   useEffect(() => {
+    if (!start) return;
     let zywy = true;
     void wczytajDaneKosztorysu().then((w) => {
       if (zywy) ustaw(w);
@@ -94,7 +98,7 @@ function useDane(): { wynik: Wynik<DaneKosztorysu, string[]> | null; ponow: () =
     return () => {
       zywy = false;
     };
-  }, [proba]);
+  }, [proba, start]);
   return {
     wynik,
     ponow: () => {
@@ -111,7 +115,10 @@ function useDane(): { wynik: Wynik<DaneKosztorysu, string[]> | null; ponow: () =
  * Każda zmiana to jedna operacja (cofnij/ponów). Cennik, kosztorys i dane cen — leniwie.
  */
 export function PanelKosztorysu() {
-  const { wynik, ponow } = useDane();
+  // Przedmiar i walidacja liczą się dopiero w swojej kolejce (bezczynność, poza gestem dotyku).
+  const [start, ustawStart] = useState(false);
+  useEffect(() => zaplanuj(() => ustawStart(true)), []);
+  const { wynik, ponow } = useDane(start);
   const idNaglowka = useId();
   return (
     <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="kosztorys">

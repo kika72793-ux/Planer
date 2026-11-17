@@ -31,6 +31,29 @@ Wdrożenie wymaga konta Vercel (lub Netlify) połączonego z prywatnym repozytor
 4. Sekrety (od etapu 4: proxy ULDK, od etapu 6: klucz API doradcy) tylko w _Environment
    Variables_ Vercela — nigdy w repozytorium. Pliki `.env*` są w `.gitignore`.
 
+## Test na telefonie
+
+Wykonaj to raz po większej zmianie (rozszerzenie ADR-025). Najlepiej na średnim telefonie z Androidem
+i, jeśli masz, na iPhonie albo iPadzie. Potrzebny jest adres podglądu: **[WSTAW ADRES PODGLĄDU]**
+(hosting jeszcze niepodłączony — bez niego punkty 1–3 i 12 nie zadziałają). Wynik każdego punktu
+zapisz: działa / nie działa / uwagi (i model telefonu).
+
+1. Otwórz adres podglądu w Chrome (Android) albo Safari (iPhone). Czy rzut działki pojawia się w kilka sekund?
+2. Zainstaluj aplikację: Android — przycisk „Zainstaluj”; iPhone — Udostępnij → „Dodaj do ekranu początkowego”.
+3. Uruchom aplikację z ikony — powinna otworzyć się bez paska przeglądarki.
+4. Kliknij „Przygotuj do pracy bez sieci”, poczekaj na potwierdzenie.
+5. Włącz tryb samolotowy i uruchom aplikację ponownie — projekt i rzut mają być widoczne.
+6. Rzut: szczypnij dwoma palcami (przybliżanie), przesuń dwoma palcami, przeciągnij dom.
+7. Cofnij zmianę przyciskiem „Cofnij” — dom wraca na miejsce.
+8. Zakładka „Działka”: stuknij pole liczbowe — klawiatura nie może zasłonić pola.
+9. Widok 3D: obracaj, przybliżaj szczypnięciem, stuknij ścianę, aby ją zaznaczyć.
+10. Notatnik: dodaj zdjęcie z aparatu (albo z galerii); zdjęcie ma być widoczne w notatce.
+11. Udostępnij PDF (Eksport → Udostępnij) i obróć telefon w poziom i z powrotem — nic nie znika ani nie wychodzi poza ekran.
+12. Otwórz adres z dopiskiem `?diagnostyka=1`, wejdź w 3D i spacer; odczytaj „kl./s”
+    (klatki na sekundę) i wpisz do wyniku. Ma być płynnie (docelowo co najmniej 20 kl./s).
+
+Wyniki wklej do rozmowy z prowadzącym — trafią do dziennika.
+
 ## Ochrona gałęzi `main` (do zrobienia przez właściciela)
 
 GitHub → _Settings → Branches → Add branch ruleset_ dla `main`:

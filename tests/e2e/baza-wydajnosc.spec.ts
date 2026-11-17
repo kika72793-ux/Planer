@@ -14,6 +14,20 @@ import { devices, expect, test } from '@playwright/test';
 const PRZEBIEGI = 3;
 const mediana = (w: number[]) => [...w].sort((a, b) => a - b)[Math.floor(w.length / 2)] ?? NaN;
 
+// Chwila pojawienia się rzutu zapisana przez stronę (pierwsza klatka z `[data-testid=dzialka]`),
+// bez opóźnienia odpytywania `toBeVisible` (100/250/500 ms) — E20-05, opis w dzienniku.
+const zapiszChwileRzutu = () => {
+  const w = window as never as { __rzutMs?: number };
+  const sprawdz = () => {
+    if (w.__rzutMs === undefined && document.querySelector('[data-testid="dzialka"]')) {
+      requestAnimationFrame(() => (w.__rzutMs ??= performance.now()));
+      return;
+    }
+    if (w.__rzutMs === undefined) requestAnimationFrame(sprawdz);
+  };
+  requestAnimationFrame(sprawdz);
+};
+
 test.describe.configure({ timeout: 300_000 });
 
 test('pomiar bazowy: rzut zimny i z SW, pierwsza klatka 3D, sterta JS po 3D (CPU ×4, 9 Mb/s, 170 ms)', async ({
@@ -29,9 +43,12 @@ test('pomiar bazowy: rzut zimny i z SW, pierwsza klatka 3D, sterta JS po 3D (CPU
   const sterta: number[] = [];
 
   for (let i = 0; i < PRZEBIEGI; i++) {
-    const context = await browser.newContext({ ...devices['Pixel 7'], baseURL });
+    // Telefon: Pixel 7; tablet (E20-05): Galaxy Tab S4 — osobny pomiar bazowy tabletu.
+    const urzadzenie = testInfo.project.name.startsWith('tablet') ? 'Galaxy Tab S4' : 'Pixel 7';
+    const context = await browser.newContext({ ...devices[urzadzenie], baseURL });
     try {
       // W buildzie e2e SW rejestruje się tylko po `planer-sw=1` (jak w `offline.spec.ts`).
+      await context.addInitScript(zapiszChwileRzutu);
       await context.addInitScript(() => localStorage.setItem('planer-sw', '1'));
       const page = await context.newPage();
       const cdp = await context.newCDPSession(page);
@@ -47,7 +64,10 @@ test('pomiar bazowy: rzut zimny i z SW, pierwsza klatka 3D, sterta JS po 3D (CPU
       // Czas od początku nawigacji do widocznego rzutu (zegar strony: `performance.now()`).
       const doRzutu = async () => {
         await expect(page.getByTestId('dzialka')).toBeVisible({ timeout: 60_000 });
-        return page.evaluate(() => performance.now());
+        const t = await page.waitForFunction(
+          () => (window as never as { __rzutMs?: number }).__rzutMs,
+        );
+        return Number(await t.jsonValue());
       };
       await page.goto('/');
       zimny.push(await doRzutu());

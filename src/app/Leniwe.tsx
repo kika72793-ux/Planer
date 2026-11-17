@@ -16,6 +16,33 @@ const OPOZNIENIE_MS = 2000;
 
 let wszystkoGotowe = false;
 
+/* Doczytania poza gestem dotyku (E20-05): w trakcie ruchu palca i ~0,6 s po nim czekają. */
+let ostatniDotyk = 0;
+if (typeof window !== 'undefined') {
+  for (const z of ['pointerdown', 'pointermove', 'pointerup']) {
+    addEventListener(
+      z,
+      (e) => (e as PointerEvent).pointerType === 'touch' && (ostatniDotyk = performance.now()),
+      true,
+    );
+  }
+}
+
+/** Uruchamia `fn` poza gestem dotykowym (po nim ~0,6 s ciszy). Zwraca anulowanie. */
+export function zaplanuj(fn: () => void): () => void {
+  let t: ReturnType<typeof setTimeout>;
+  const probuj = () => {
+    t = setTimeout(() => {
+      const teraz = performance.now();
+      if (teraz - ostatniDotyk < 600) return probuj();
+      ostatniDotyk = teraz - 500; // kolejne doczytania ~100 ms później, nie w tym samym zadaniu
+      fn();
+    }, 50);
+  };
+  probuj();
+  return () => clearTimeout(t);
+}
+
 /** Doczytanie sekcji od razu (np. skrót z adresu `?panel=budowa`) — przed pierwszym renderem. */
 export function wymusGotowe() {
   wszystkoGotowe = true;
@@ -27,25 +54,29 @@ export function useGotowe(): boolean {
   useEffect(() => {
     if (gotowe) return;
     const zdarzenia = ['keydown', 'focusin', 'pointerdown'] as const;
-    const koniec = (e: Event) => {
+    const koniec = (e?: Event) => {
       // Dotyk palety lub rzutu (przeciąganie) nie może wywołać zmiany układu w trakcie gestu.
-      if (e.type === 'pointerdown' && e.target instanceof Element) {
-        if (e.target.closest('[data-testid="rzut"], [aria-label="Paleta obiektów"]')) return;
+      if (e?.type === 'pointerdown' && e.target instanceof Element) {
+        if (e.target.closest('[data-testid="rzut"],[aria-label="Paleta obiektów"]')) return;
       }
       wszystkoGotowe = true;
       ustaw(true);
     };
-    const t = setTimeout(() => koniec(new Event('czas')), OPOZNIENIE_MS);
-    zdarzenia.forEach((z) => window.addEventListener(z, koniec));
+    // Po czasie: w kolejce (bezczynność, nie w trakcie gestu) — render całego panelu to ~100 ms.
+    let anuluj: (() => void) | undefined;
+    const t = setTimeout(() => (anuluj = zaplanuj(koniec)), OPOZNIENIE_MS);
+    const k = new AbortController();
+    zdarzenia.forEach((z) => addEventListener(z, koniec, { signal: k.signal }));
     return () => {
       clearTimeout(t);
-      zdarzenia.forEach((z) => window.removeEventListener(z, koniec));
+      anuluj?.();
+      k.abort();
     };
   }, [gotowe]);
   return gotowe;
 }
 
-const adresyKawalkow = new Map<string, string>();
+const adresyKawalkow: Record<string, string | undefined> = {};
 
 /**
  * Wczytanie fragmentu z ponowieniem. Przeglądarka zapamiętuje nieudany dynamiczny import danego
@@ -58,21 +89,15 @@ export function wczytajKawalek<T>(
   proba: number,
 ): Promise<T> {
   const zapamietaj = (blad: unknown): never => {
-    const adres = /https?:\/\/[^\s'"]+\.js/.exec(blad instanceof Error ? blad.message : '');
-    if (adres) {
-      try {
-        const url = new URL(adres[0]);
-        if (url.origin === window.location.origin && url.pathname.includes('/assets/')) {
-          adresyKawalkow.set(klucz, adres[0]);
-        }
-      } catch {
-        /* adres nieparsowalny — bez ponowienia z parametrem */
-      }
+    const adres = /https?:\/\/[^\s'"]+\.js/.exec(blad instanceof Error ? blad.message : '')?.[0];
+    // Tylko własne pliki z `/assets/` (adres z komunikatu błędu pochodzi z przeglądarki).
+    if (adres?.startsWith(`${window.location.origin}/`) && adres.includes('/assets/')) {
+      adresyKawalkow[klucz] = adres;
     }
     throw blad;
   };
   if (proba === 0) return importer().catch(zapamietaj);
-  const adres = adresyKawalkow.get(klucz);
+  const adres = adresyKawalkow[klucz];
   if (!adres) return Promise.reject(new Error('Odśwież stronę, aby ponowić wczytanie.'));
   return (import(/* @vite-ignore */ `${adres}?proba=${proba}`) as Promise<T>).catch(zapamietaj);
 }
@@ -96,101 +121,58 @@ export function fabryka<P, M>(
   };
 }
 
+/** `fabryka` dla modułu, którego eksport nazywa się tak samo jak klucz (krócej — budżet JS startowego). */
+function leniwy<K extends string, M extends Record<K, (p: never) => unknown>>(
+  importer: () => Promise<M>,
+  nazwa: K,
+  klucz: string = nazwa,
+): Fabryka<Wlasciwosci<M[K]>> {
+  return fabryka(klucz, importer, (m) => m[nazwa] as unknown as ComponentType<Wlasciwosci<M[K]>>);
+}
+type Wlasciwosci<C> = C extends (p: infer P) => unknown ? P : never;
+
 /** Sekcje panelu doczytywane po pierwszym rysunku (ADR-021: budżet JS startowego). */
-export const panelZgodnosci = fabryka(
-  'PanelZgodnosci',
-  () => import('./PanelZgodnosci'),
-  (m) => m.PanelZgodnosci,
-);
-export const panelListyKontrolnej = fabryka(
-  'Procedury',
+export const panelZgodnosci = leniwy(() => import('./PanelZgodnosci'), 'PanelZgodnosci');
+export const panelListyKontrolnej = leniwy(
   () => import('./Procedury'),
-  (m) => m.PanelListyKontrolnej,
+  'PanelListyKontrolnej',
+  'Procedury',
 );
 /** Panel „Plan budowy” (E16-02b) — proces budowy i harmonogram doczytują się razem z nim. */
-export const panelPlanuBudowy = fabryka(
-  'PanelPlanuBudowy',
-  () => import('./PanelPlanuBudowy'),
-  (m) => m.PanelPlanuBudowy,
-);
+export const panelPlanuBudowy = leniwy(() => import('./PanelPlanuBudowy'), 'PanelPlanuBudowy');
 /** Panel wymiarów ręcznych (E16-05) — poza JS startowym, doczytywany po pierwszej interakcji. */
-export const panelWymiarow = fabryka(
-  'PanelWymiarow',
-  () => import('./PanelWymiarow'),
-  (m) => m.PanelWymiarow,
-);
+export const panelWymiarow = leniwy(() => import('./PanelWymiarow'), 'PanelWymiarow');
 /** Panel „Kosztorys” (E17-02c) — cennik, `src/koszty` i dane cen doczytują się razem z nim. */
-export const panelKosztorysu = fabryka(
-  'PanelKosztorysu',
-  () => import('./PanelKosztorysu'),
-  (m) => m.PanelKosztorysu,
-);
-export const panelEksportuPdf = fabryka(
-  'EksportPdf',
+export const panelKosztorysu = leniwy(() => import('./PanelKosztorysu'), 'PanelKosztorysu');
+export const panelEksportuPdf = leniwy(
   () => import('./EksportPdf'),
-  (m) => m.PanelEksportuPdf,
+  'PanelEksportuPdf',
+  'EksportPdf',
 );
 /** Lista obiektów (E14-00a) — doczytywana po pierwszej interakcji. */
-export const listaObiektow = fabryka(
-  'ListaObiektow',
-  () => import('./ListaObiektow'),
-  (m) => m.ListaObiektow,
-);
+export const listaObiektow = leniwy(() => import('./ListaObiektow'), 'ListaObiektow');
 /** Dialog „Gotowe układy” (E14-02d) — lista, podgląd i wstawienie doczytują się po kliknięciu wejścia. */
-export const gotoweUklady = fabryka(
-  'GotoweUklady',
-  () => import('./GotoweUklady'),
-  (m) => m.default,
-);
+export const gotoweUklady = leniwy(() => import('./GotoweUklady'), 'default', 'GotoweUklady');
 /** Panel asystenta „krok po kroku” (E12-01d, ADR-046) — scenariusz, kreator i układy doczytują się po kliknięciu wejścia. */
-export const asystent = fabryka(
-  'Asystent',
-  () => import('./Asystent'),
-  (m) => m.default,
-);
+export const asystent = leniwy(() => import('./Asystent'), 'default', 'Asystent');
 /** Okno „Poradniki i słownik” (E19-01f) — wiedza i dane poradników doczytują się po kliknięciu wejścia. */
-export const oknoPoradnikow = fabryka(
-  'PoradnikiOkno',
-  () => import('./PoradnikiOkno'),
-  (m) => m.PoradnikiOkno,
-);
+export const oknoPoradnikow = leniwy(() => import('./PoradnikiOkno'), 'PoradnikiOkno');
 /** Plan miejscowy / WZ (E4-08) — doczytywany pod paletą (nie przesuwa jej; budżet JS). */
-export const panelPlanuMiejscowego = fabryka(
-  'PanelPlanuMiejscowego',
+export const panelPlanuMiejscowego = leniwy(
   () => import('./PanelPlanuMiejscowego'),
-  (m) => m.PanelPlanuMiejscowego,
+  'PanelPlanuMiejscowego',
 );
 
 /**
  * Rzadko otwierane panele i dialogi (E9-11b, budżet JS startowego): panel zaznaczonego obiektu
  * (po pierwszym zaznaczeniu), rysowanie granicy, skróty klawiaturowe, historia wersji.
  */
-export const panelObiektu = fabryka(
-  'PanelObiektu',
-  () => import('./PanelObiektu'),
-  (m) => m.PanelObiektu,
-);
-export const panelRysowania = fabryka(
-  'PanelRysowania',
-  () => import('./PanelRysowania'),
-  (m) => m.PanelRysowania,
-);
-export const pomocSkrotow = fabryka(
-  'PomocSkrotow',
-  () => import('./PomocSkrotow'),
-  (m) => m.PomocSkrotow,
-);
+export const panelObiektu = leniwy(() => import('./PanelObiektu'), 'PanelObiektu');
+export const panelRysowania = leniwy(() => import('./PanelRysowania'), 'PanelRysowania');
+export const pomocSkrotow = leniwy(() => import('./PomocSkrotow'), 'PomocSkrotow');
 /** Rozdzielacz widoków „2D + 3D” — tylko w tym układzie (od 1024 px). */
-export const rozdzielacz = fabryka(
-  'Rozdzielacz',
-  () => import('@/ui/Rozdzielacz'),
-  (m) => m.Rozdzielacz,
-);
-export const historiaWersji = fabryka(
-  'HistoriaWersji',
-  () => import('./HistoriaWersji'),
-  (m) => m.HistoriaWersji,
-);
+export const rozdzielacz = leniwy(() => import('@/ui/Rozdzielacz'), 'Rozdzielacz');
+export const historiaWersji = leniwy(() => import('./HistoriaWersji'), 'HistoriaWersji');
 
 /** Silnik oceny (dynamiczny import) z obsługą błędu i ponowieniem. */
 type Silnik = typeof SilnikOceny;
@@ -299,7 +281,6 @@ export function Doczytywane({
   opis: string;
   children: (proba: number) => ReactNode;
 }) {
-  const gotowe = useGotowe();
-  if (!gotowe) return <p className="mb-3 text-sm text-tekst-slaby">Ładowanie: {opis}…</p>;
+  if (!useGotowe()) return <p className="mb-3 text-sm text-tekst-slaby">Ładowanie: {opis}…</p>;
   return <Leniwie opis={opis}>{children}</Leniwie>;
 }

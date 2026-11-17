@@ -34,6 +34,8 @@ export default defineConfig({
       use: { ...devices['Galaxy Tab S4'] },
       testMatch:
         /(dotyk-pomocnik|mobilne-.*|uklad|przeciaganie-dotyk|joystick|offline|akceptacja-etap20)\.spec\.ts/,
+      // E20-05: pomiary wydajności biegną w osobnym, serialnym `tablet-wydajnosc`.
+      testIgnore: /wydajnosc\.spec\.ts/,
     },
     {
       name: 'desktop-wydajnosc',
@@ -63,6 +65,14 @@ export default defineConfig({
       testMatch: /roslinnosc\.spec\.ts/,
       fullyParallel: false,
       dependencies: ['desktop-roslinnosc'],
+    },
+    // E20-05: tablet (Galaxy Tab S4) — pomiar bazowy i progi mobilne; po `telefon-roslinnosc`.
+    {
+      name: 'tablet-wydajnosc',
+      use: { ...devices['Galaxy Tab S4'] },
+      testMatch: /(baza|mobilne)-wydajnosc\.spec\.ts/,
+      fullyParallel: false,
+      dependencies: ['telefon-roslinnosc'],
     },
   ],
   webServer: {

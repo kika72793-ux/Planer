@@ -232,7 +232,19 @@ test.describe('rzut i obrót ekranu', () => {
     await expect(panel).toBeVisible();
     const pole = panel.locator('input:not([type=checkbox]):not([type=radio])').first();
     await pole.focus();
-    const opisZaznaczenia = await panel.innerText();
+    // Sekcje panelu doczytują się leniwie po jednej (E20-05) — porównujemy treść już ustaloną.
+    let opisZaznaczenia = '';
+    await expect
+      .poll(
+        async () => {
+          const teraz = await panel.innerText();
+          const stala = teraz === opisZaznaczenia;
+          opisZaznaczenia = teraz;
+          return stala;
+        },
+        { intervals: [500] },
+      )
+      .toBe(true);
     const historia = () =>
       page
         .getByText(/zmian w historii: \d+/)

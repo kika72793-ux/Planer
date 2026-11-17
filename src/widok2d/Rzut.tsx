@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import { useKameraZywa } from './kameraZywa';
 import type { AkcjaMenu } from './MenuKontekstowe';
 import { CEL_DOTYKU_PX, gestyRozszerzone } from './gestyProgi';
 import type * as Gesty from './gesty';
@@ -863,7 +864,7 @@ export function Rzut({
 }: WlasciwosciRzutu) {
   const kontener = useRef<HTMLDivElement>(null);
   const [rozmiar, ustawRozmiar] = useState<Rozmiar | null>(null);
-  const [kamera, ustawKamere] = useState<Kamera | null>(null);
+  const { kamera, ustawKamere, ruchKamery, zatwierdzKamere, svgRzutu } = useKameraZywa(rozmiar);
   const nak = (c: CzescWarstwyGeoportalu | 'pomiar') =>
     geoportal &&
     kamera &&
@@ -974,7 +975,7 @@ export function Rzut({
 
   const dopasujWidok = useCallback(() => {
     if (rozmiar) ustawKamere(dopasuj(zakres, rozmiar));
-  }, [rozmiar, zakres]);
+  }, [rozmiar, zakres, ustawKamere]);
 
   // Dopasowanie przy pierwszym pomiarze i po wczytaniu innego projektu — nie przy każdej
   // edycji granicy (obraz skakałby w trakcie pracy).
@@ -984,7 +985,7 @@ export function Rzut({
     if (ostatniKlucz.current === kluczDopasowania && kamera) return;
     ostatniKlucz.current = kluczDopasowania;
     ustawKamere(dopasuj(zakres, rozmiar));
-  }, [rozmiar, kluczDopasowania, zakres, kamera]);
+  }, [rozmiar, kluczDopasowania, zakres, kamera, ustawKamere]);
 
   const przyblizO = useCallback(
     (wspolczynnik: number, wokol?: Punkt) => {
@@ -992,7 +993,7 @@ export function Rzut({
       const punkt = wokol ?? [rozmiar.szerokosc / 2, rozmiar.wysokosc / 2];
       ustawKamere((k) => (k ? przybliz(k, rozmiar, wspolczynnik, punkt) : k));
     },
-    [rozmiar],
+    [rozmiar, ustawKamere],
   );
 
   // Kółko myszy: zdarzenie musi być nie-pasywne, żeby nie przewijać strony.
@@ -1008,8 +1009,14 @@ export function Rzut({
     return () => el.removeEventListener('wheel', naKolko);
   }, [przyblizO]);
 
+  // Ramka kontenera z początku gestu: odczyt `getBoundingClientRect` przy każdym ruchu wymuszałby
+  // przeliczenie układu strony po każdej zmianie transformacji (koszt na telefonie).
+  const ramkaGestu = useRef<DOMRect | null>(null);
   const pozycja = (e: PointerEvent): Punkt => {
-    const r = e.currentTarget.getBoundingClientRect();
+    const r =
+      wskazniki.current.size > 0 && ramkaGestu.current
+        ? ramkaGestu.current
+        : e.currentTarget.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   };
 
@@ -1149,6 +1156,7 @@ export function Rzut({
     ustawMenu(null);
     krokDotyku(e, 'dol');
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (wskazniki.current.size === 0) ramkaGestu.current = e.currentTarget.getBoundingClientRect();
     const p = pozycja(e);
     wskazniki.current.set(e.pointerId, p);
     // Narożnik dodaje tylko lewy przycisk (dotyk i pióro też mają button 0); środkowy i prawy
@@ -1342,7 +1350,7 @@ export function Rzut({
       return;
     }
     if (mapa.size === 1) {
-      ustawKamere((k) => (k ? przesun(k, teraz[0] - poprzedni[0], teraz[1] - poprzedni[1]) : k));
+      ruchKamery((k) => przesun(k, teraz[0] - poprzedni[0], teraz[1] - poprzedni[1]));
     } else if (mapa.size === 2) {
       // Dwa palce: przybliżenie o stosunek odległości wokół środka gestu + przesunięcie środka.
       const drugi = [...mapa.entries()].find(([id]) => id !== e.pointerId)?.[1];
@@ -1351,21 +1359,22 @@ export function Rzut({
         const odlPo = Math.hypot(teraz[0] - drugi[0], teraz[1] - drugi[1]);
         const srodekPrzed: Punkt = [(poprzedni[0] + drugi[0]) / 2, (poprzedni[1] + drugi[1]) / 2];
         const srodekPo: Punkt = [(teraz[0] + drugi[0]) / 2, (teraz[1] + drugi[1]) / 2];
-        ustawKamere((k) => {
-          if (!k || odlPrzed === 0) return k;
-          const przesuniety = przesun(
-            k,
-            srodekPo[0] - srodekPrzed[0],
-            srodekPo[1] - srodekPrzed[1],
-          );
-          return przybliz(przesuniety, rozmiar, odlPo / odlPrzed, srodekPo);
-        });
+        if (odlPrzed > 0)
+          ruchKamery((k) => {
+            const przesuniety = przesun(
+              k,
+              srodekPo[0] - srodekPrzed[0],
+              srodekPo[1] - srodekPrzed[1],
+            );
+            return przybliz(przesuniety, rozmiar, odlPo / odlPrzed, srodekPo);
+          });
       }
     }
     mapa.set(e.pointerId, teraz);
   };
 
   const naPuszczenie = (e: PointerEvent<HTMLDivElement>) => {
+    zatwierdzKamere();
     const efektDotyku = krokDotyku(e, 'gora');
     wskazniki.current.delete(e.pointerId);
     if (gestZakonczony.current) {
@@ -1519,6 +1528,7 @@ export function Rzut({
       onPointerUp={naPuszczenie}
       onPointerCancel={(e) => {
         krokDotyku(e, 'anuluj');
+        zatwierdzKamere();
         wskazniki.current.delete(e.pointerId);
         poczatekGestu.current = null;
         if (wskazniki.current.size === 0) gestZakonczony.current = false;
@@ -1544,6 +1554,7 @@ export function Rzut({
     >
       {rozmiar && kamera && (
         <svg
+          ref={svgRzutu}
           width={rozmiar.szerokosc}
           height={rozmiar.wysokosc}
           className="absolute inset-0"

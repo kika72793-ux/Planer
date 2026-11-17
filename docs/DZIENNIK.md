@@ -3214,3 +3214,30 @@ punkt pod obrysem (decyzja tymczasowa).
   w notatniku „Pobierz/Udostępnij” tylko przy dostępnym share (istniejący test okna z jednym „Zamknij”); CSV wydatków
   i budżetu bez „Udostępnij” (RODO). `mobilne-udostepnianie.spec.ts` tylko telefon/tablet (18/18). Trzy rzadkie
   komunikaty skrócone dla budżetu („Nie wczytano rysowania/obsługi plików. Spróbuj ponownie.”).
+
+## 2026-11-17 — E20-05 wydajność na telefonie
+
+- `mobilne-wydajnosc.spec.ts` w `telefon-wydajnosc` (Pixel 7) i nowym `tablet-wydajnosc` (Galaxy Tab S4; łańcuch
+  `… → telefon-roslinnosc → tablet-wydajnosc`, `tablet` bez specs wydajności). CPU ×4, 9 Mb/s / 170 ms, mediana z 3.
+  **Progi = baza + 20 %:** telefon (baza E20-00b 2700 / 650 / 5400 ms, 14,7 MB) → rzut zimny 3240 ms, z SW 780 ms,
+  pierwsza klatka 3D 6480 ms, sterta 17,6 MB; tablet (nowy pomiar bazowy `baza-wydajnosc` na Galaxy Tab, E20-00b
+  go nie miał: 3010 / 982 / 6899 ms, 14,7 MB) → 3612 / 1178 / 8279 ms, 17,6 MB. Dodatkowo start z SW ≤ zimny i
+  najdłuższe zadanie podczas szczypania rzutu p95 ≤ 50 ms.
+- **Wyniki (3 przebiegi po kolei, `--workers=1`):** telefon zimny 2735–2800 ms, z SW 663–729 ms, 3D 5730–5961 ms,
+  sterta 14,9 MB, szczypanie p95 0 ms; tablet 2606–2676 / 651–712 / 5962–6366 ms, 14,9 MB, p95 0 ms. Przed
+  poprawkami szczypanie p95 115 ms (telefon) i 130 ms (tablet).
+- **Poprawki:** (1) `widok2d/kameraZywa.ts` — w trakcie przesuwu i szczypania kamera poza stanem Reacta, SVG
+  przesuwane transformacją CSS, jedno przerysowanie po puszczeniu; ramka kontenera z początku gestu. (2) Profil CDP:
+  długie zadania to praca w tle po starcie (render wszystkich `Doczytywane` naraz po 2 s, przedmiar kosztorysu) —
+  `Leniwe.tsx`: `zaplanuj(fn)` czeka na ~0,6 s bez dotyku i uruchamia doczytania po jednym co ~100 ms (klawiatura
+  i focus nadal od razu — `uklad:61` zielony); `PanelKosztorysu` ładuje dane i liczy przedmiar przez `zaplanuj`.
+  Navigation preload w SW sprawdzony i odrzucony (start z SW gorszy, 870–920 ms).
+- **Świadoma zmiana testów:** (a) `baza-wydajnosc` i `mobilne-wydajnosc` — chwila pojawienia się rzutu zapisywana
+  przez stronę (`requestAnimationFrame` po wstawieniu `[data-testid=dzialka]`) zamiast `performance.now()` po
+  `toBeVisible`; odpytywanie Playwrighta (100/250/500 ms) dawało rozrzut 700–920 ms dla tego samego kodu (HEAD
+  przed zmianami: 712 i 846 ms). Progi bez zmian. (b) `mobilne-uklad:224` — treść panelu porównywana po ustaleniu
+  (sekcje doczytują się teraz po jednej); 84/84 przy `--repeat-each=3`.
+- Procedura „Test na telefonie” (12 czynności) w `docs/WDROZENIE.md` — 🟡 dla właściciela, wymaga hostingu HTTPS.
+- `weryfikuj` zielone; e2e zmienionych obszarów (uklad, doczytywanie, kosztorys, akceptacja-etap17, start-2d,
+  mobilne-*, rzut, gesty, offline) 253 OK. Start `dist/index.html` 487 087 B (limit 487 271), pomiar sieci
+  489 999 B (limit 490 000) — **zapas wyczerpany**: każde dalsze zadanie z kodem startowym musi coś oddać.
