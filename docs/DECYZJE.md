@@ -3865,3 +3865,117 @@ nazwy sklepów w danych (neutralność, znaki towarowe); budżet startu.
 - E18-03a (wspólna baza cen) po bramce etapu 10, regulaminie i opinii prawnika; E18-03b (feedy
   partnerów) po umowach — oba osobnym ADR, poza bramką etapu 18. Ceny poglądowe w cenniku (ADR-042)
   bez zmian — dopiero ze źródła z licencją.
+
+## ADR-048 Telefon i tablet: najpierw przeglądarka (PWA, dotyk, układ, aparat, Web Share) z własną bramką; Capacitor, sklepy i push poza bramką (etap 20)
+
+**Data:** 2026-11-16 · **Status:** przyjęta (plan; implementacja E20-00a…E20-06; E20-02 poza bramką).
+Uzupełnia ADR-025 (pomiar na urządzeniu), ADR-035 (PWA i offline), ADR-044 (budżet startu, cele
+≥ 44 px), ADR-021 (bez haków testowych z parametru adresu).
+
+### Kontekst
+
+Właściciel chce jak najszybciej używać Planera na telefonie i tablecie (tablet jako urządzenie „na
+budowie”). Aplikacja jest już PWA (manifest, własny SW, offline 2D), ma profil e2e `telefon` (Pixel 7),
+przeciąganie i szczypanie na rzucie, joystick w spacerze, aparat przez `<input capture>` w notatniku
+budowy i wydatkach (E16, zdjęcia zmniejszane do 2048 px w IndexedDB) i cele ≥ 44 px sprawdzane
+w części paneli. Brakuje: projektu tabletu i orientacji poziomej w testach, obsługi klawiatury
+ekranowej, instalacji z interfejsu (Android) i instrukcji (iOS), offline 3D/PDF bez wcześniejszego
+użycia, trwałego magazynu (`navigator.storage.persist` — iOS usuwa dane stron nieużywanych 7 dni),
+udostępniania plików (Web Share) i pomiaru wydajności na wolnym CPU. W środowisku agentów nie ma
+Xcode, Android SDK ani urządzeń; backend (etap 10) i hosting czekają na decyzje właściciela.
+
+### Decyzja
+
+1. **Etap 20 = część przeglądarkowa z własną bramką.** Wszystko, co potrafi przeglądarka (PWA,
+   dotyk, układ, klawiatura, aparat przez `<input capture>`, Web Share, wydajność) robimy teraz, na
+   jednej bazie kodu, bez nowych zależności. Bramka opiera się na e2e z emulacją (Chromium, dotyk
+   przez CDP `Input.dispatchTouchEvent`), a **pomiar na prawdziwym urządzeniu** jest pozycją 🟡 dla
+   właściciela (jak ADR-025) — emulacja go nie zastępuje.
+2. **Natywne opakowanie poza bramką** (E20-02): Capacitor (Android/iOS), sklepy, podpisywanie,
+   powiadomienia push — dopiero po decyzjach właściciela (konta deweloperskie, klucze podpisu jako
+   sekrety CI, runner macOS, polityka prywatności, backend etapu 10 dla push). Alternatywa dla
+   Androida bez Capacitora: TWA (PWA w Google Play) — do wyboru przez właściciela. Zasada: natywne
+   tylko to, czego PWA nie umie; kod `src/` bez warunków „jeśli Capacitor” poza jednym modułem
+   w `mobile/`.
+3. **Profil e2e `tablet`** — `devices['Galaxy Tab S4']` (Chromium, dotyk, 712 × 1138; poziomo
+   1138 × 712 przez `setViewportSize` — powyżej progu `SZEROKI_EKRAN` 1024 px, więc szeroki układ
+   z dotykiem). Uruchamia **tylko** wybrane spec (`testMatch`: `mobilne-*.spec.ts`, `uklad`,
+   `przeciaganie-dotyk`, `joystick`, `offline`, `akceptacja-etap20`), żeby nie podwajać czasu CI.
+   Orientację poziomą telefonu (863 × 360, `Pixel 7 landscape`) sprawdzają spec `mobilne-*` przez
+   `setViewportSize`. WebKit (iOS Safari) — poza CI (koszt instalacji i minut); iOS sprawdza właściciel
+   na urządzeniu.
+4. **Wspólny pomocnik gestów** `tests/e2e/dotyk.ts` (stuknięcie, przytrzymanie, przeciągnięcie,
+   szczypanie, przesuw dwoma palcami przez CDP) zamiast kopii w spec.
+5. **Gesty bez nowych operacji.** Widok (skala, przesunięcie, kamera) nie jest projektem — gesty
+   widoku nie dodają wpisów do historii; przeciągnięcie obiektu = jedna istniejąca operacja (ADR-005),
+   przesunięcie w całkowitych mm. Drugi palec w trakcie przeciągania anuluje przeciąganie (0 operacji)
+   i przechodzi w szczypanie. Schemat projektu **bez zmian** (bez nowej `schemaVersion`).
+6. **Klawiatura ekranowa:** `interactive-widget=resizes-content` w `<meta viewport>` (Chromium) plus
+   reakcja na `visualViewport` (Safari): pole z fokusem przewijane do widoku, elementy przyklejone do
+   dołu ekranu (stopka, joystick) ukryte, gdy klawiatura zajmuje > 25 % wysokości. Pola liczbowe mają
+   `inputmode` (`numeric` / `decimal`) i `enterkeyhint`. Test: zmniejszenie widoku do 55 % wysokości
+   po fokusie = zastępnik klawiatury.
+7. **Instalacja:** zdarzenie `beforeinstallprompt` łapie mały słuchacz w starcie (≤ 150 B; zdarzenie
+   przychodzi wcześnie), reszta (przycisk „Zainstaluj aplikację”, okno z instrukcją dla iOS „Udostępnij
+   → Do ekranu początkowego”) leniwie; nic nie pokazujemy w trybie `display-mode: standalone`.
+   Manifest: `id`, `orientation: "any"`, `shortcuts` („Na budowie” → plan budowy i notatnik), `screenshots`
+   (wąski i szeroki; poza precache). `viewport-fit=cover` + `env(safe-area-inset-*)`.
+8. **Offline na budowie** — przycisk „Przygotuj do pracy bez sieci” (zgoda użytkownika, rozmiar
+   podany przed pobraniem): SW dociąga kawałki dynamiczne > 300 kB (3D, PDF) i dane leniwe
+   (poradniki, cennik) do runtime cache i zapamiętuje wybór; po aktywacji nowej wersji dociąga je
+   ponownie (ADR-035 kasuje runtime cache przy aktualizacji). `navigator.storage.persist()` przy tej
+   akcji i przy pierwszym zdjęciu; stan i zajętość (`storage.estimate`) widoczne w oknie. Bez zgody —
+   zachowanie ADR-035 bez zmian.
+9. **Aparat:** zostaje `<input type="file" accept="image/*" capture="environment">` (bez
+   `getUserMedia` — brak uprawnień kamery na stałe, działa w PWA i w Capacitorze). Uzupełnienia:
+   dekodowanie z `resizeWidth`/`resizeHeight` (bez pełnej rozdzielczości w pamięci — 48 Mpx na
+   telefonie), orientacja EXIF uwzględniona, zapis przez canvas **bez metadanych** (GPS, model
+   aparatu — prywatność), niedekodowalny HEIC i brak miejsca (`QuotaExceededError`) → zrozumiały
+   komunikat jako `Wynik`, projekt bez zmian.
+10. **Web Share:** jedna funkcja `udostepnijPlik` w `src/ui/udostepnianie.ts` (warstwa `ui` — dostępna
+    dla `app`, `widok2d`, `scena3d`): `navigator.canShare({ files })` → `navigator.share`, `AbortError`
+    = anulowanie bez komunikatu, inaczej pobranie przez `<a download>`. Przycisk „Udostępnij” tylko,
+    gdy `canShare` z plikiem zwraca `true`; „Pobierz” zawsze. Plik generujemy **przed** wywołaniem
+    `share` (aktywacja użytkownika wygasa podczas długiego PDF) — przy długiej generacji drugi klik
+    „Udostępnij gotowy plik”. Odbieranie plików (Web Share Target) — poza etapem.
+11. **Budżet startu:** po etapie JS startowy ≤ **487 271 B** (zero bajtów netto; próg testu 520 kB
+    bez zmian). Do startu wolno dołożyć tylko słuchacz instalacji i reakcję na `visualViewport`
+    (razem ≤ 0,6 kB) — gdy zapas po etapie 18 < 1 kB, najpierw E20-00a. Wszystko inne leniwie.
+12. **Wyłącznik bez wdrożenia:** `MOBILNE_WLACZONE` (`src/app/mobilneFlaga.ts`, nadpisanie z `window`
+    jak `gotowceFlaga.ts`) ukrywa instalację, „Przygotuj do pracy bez sieci” i „Udostępnij” (zostaje
+    „Pobierz”); gesty 2D/3D — stała w module widoku (`GESTY_ROZSZERZONE`), w 3D pole w tabeli jakości
+    nie jest potrzebne (sterowanie, nie grafika).
+
+Odrzucone: `vite-plugin-pwa`/Workbox (ADR-035 bez zmian); `getUserMedia` z własnym podglądem aparatu
+(uprawnienia, bateria, gorsza jakość niż aparat systemowy); pełny zestaw e2e w profilu tablet (czas
+CI); WebKit w CI (koszt; iOS i tak różni się od WebKit na Linuksie); Capacitor przed bramką
+przeglądarkową (brak SDK i kont, a 95 % pracy jest wspólne z PWA); osobny „tryb budowy” jako druga
+aplikacja (jedna baza kodu; skrót w manifeście wystarcza).
+
+### Testy
+
+Profile `telefon` i `tablet` (plus orientacje przez `setViewportSize`); spec `mobilne-*.spec.ts`;
+audyt celów ≥ 44 × 44 px i braku poziomego przewijania w głównych widokach (jawna lista wyjątków
+z uzasadnieniem w spec); pomiar wydajności z CDP `Emulation.setCPUThrottlingRate` 4 × i ograniczeniem
+sieci w projekcie `telefon-wydajnosc` (progi = pomiar bazowy E20-00b + 20 %, wpis w dzienniku);
+pliki zdjęć wzorcowych generowane skryptem (syntetyczny EXIF, bez prawdziwych danych) w
+`tests/wzorcowe/zdjecia/`; `navigator.share`, `beforeinstallprompt`, `storage.persist` podstawiane
+w `addInitScript` (nie w kodzie aplikacji).
+
+### Ryzyka
+
+Emulacja ≠ urządzenie (Safari na iOS: klawiatura, `visualViewport`, brak `beforeinstallprompt`, limity
+pamięci i usuwanie danych); konflikt gestów (stuknięcie vs. przeciągnięcie vs. szczypanie, przytrzymanie
+vs. przewijanie panelu); czas CI z nowym profilem; budżet startu; rozmiar cache przy pełnym offline
+(~3 MB) na telefonach z małą pamięcią; aktywacja użytkownika dla `share`; HEIC z iPhone'a; czas
+podglądów bez hostingu — właściciel nie przetestuje PWA na iOS bez HTTPS.
+
+### ADR-048 — decyzje tymczasowe prowadzącego (2026-11-16, do potwierdzenia przez właściciela)
+
+- Bramka etapu 20 bez Capacitora; E20-02 (natywne, sklepy, push) osobnym ADR po decyzjach właściciela.
+- Profil `tablet` = Galaxy Tab S4 (Chromium), tylko wybrane spec; bez WebKit w CI.
+- „Przygotuj do pracy bez sieci” tylko na żądanie (bez automatycznego pobierania ~3 MB).
+- Zdjęcia zapisywane bez metadanych (bez lokalizacji) — bez opcji „zachowaj GPS”.
+- Etap rusza po bramce etapu 18 (kolejność 18 → 20); zadania w katalogach rozłącznych z etapem 18
+  (E20-04b `src/ui`, E20-03b `sw/`, E20-00b `tests/`) wolno zacząć wcześniej tylko na polecenie
+  właściciela (wpis w dzienniku).

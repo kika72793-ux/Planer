@@ -19,20 +19,20 @@ PDF z raportem, PWA offline, strona produktu. ~500 testów e2e, ~1700 jednostkow
 
 ## Mapa etapów v2
 
-| Etap | Nazwa                       | Wynik dla użytkownika                                          | Zależy od                      |
-| ---- | --------------------------- | -------------------------------------------------------------- | ------------------------------ |
-| 9    | Grafika 3D „premium”        | dom i działka wyglądają jak wizualizacja, płynnie              | —                              |
-| 10   | Konta i pulpit projektów    | logowanie, lista projektów, synchronizacja między urządzeniami | hosting + backend              |
-| 11   | Działka z geoportalu        | ortofotomapa, granice, ukształtowanie terenu (NMT), warstwice  | 10 (opcjonalnie), dostęp sieci |
-| 12   | Asystent prowadzący         | rozmowa krok po kroku: działka → dom → budowa                  | 11, 13, 14 (AI — E12-02: 10)   |
-| 13   | Kondygnacje i pomieszczenia | piętra, pokoje, schody, stropy, podłogi, sufity                | —                              |
-| 14   | Kreator domu i gotowce      | wybór gotowego projektu i dopasowanie, generowanie bryły       | 13                             |
-| 15   | Wnętrza i meble             | katalog mebli 3D, ustawianie, kolizje, style                   | 13                             |
-| 16   | Plan budowy A–Z             | harmonogram etapów od formalności po meble, checklisty         | 13                             |
-| 17   | Kosztorys i budżet          | przedmiar z modelu, ceny, budżet vs wydatki, oszczędności      | 16                             |
-| 18   | Ceny i porównywarka         | ceny materiałów z wielu źródeł, historia cen                   | 17 (E18-03: 10, umowy)         |
-| 19   | Wiedza i społeczność        | poradniki per etap, plusy/minusy, sprawdzone źródła            | 16                             |
-| 20   | Aplikacje mobilne           | PWA → telefon/tablet (Capacitor), tryb budowy                  | 10                             |
+| Etap | Nazwa                       | Wynik dla użytkownika                                           | Zależy od                      |
+| ---- | --------------------------- | --------------------------------------------------------------- | ------------------------------ |
+| 9    | Grafika 3D „premium”        | dom i działka wyglądają jak wizualizacja, płynnie               | —                              |
+| 10   | Konta i pulpit projektów    | logowanie, lista projektów, synchronizacja między urządzeniami  | hosting + backend              |
+| 11   | Działka z geoportalu        | ortofotomapa, granice, ukształtowanie terenu (NMT), warstwice   | 10 (opcjonalnie), dostęp sieci |
+| 12   | Asystent prowadzący         | rozmowa krok po kroku: działka → dom → budowa                   | 11, 13, 14 (AI — E12-02: 10)   |
+| 13   | Kondygnacje i pomieszczenia | piętra, pokoje, schody, stropy, podłogi, sufity                 | —                              |
+| 14   | Kreator domu i gotowce      | wybór gotowego projektu i dopasowanie, generowanie bryły        | 13                             |
+| 15   | Wnętrza i meble             | katalog mebli 3D, ustawianie, kolizje, style                    | 13                             |
+| 16   | Plan budowy A–Z             | harmonogram etapów od formalności po meble, checklisty          | 13                             |
+| 17   | Kosztorys i budżet          | przedmiar z modelu, ceny, budżet vs wydatki, oszczędności       | 16                             |
+| 18   | Ceny i porównywarka         | ceny materiałów z wielu źródeł, historia cen                    | 17 (E18-03: 10, umowy)         |
+| 19   | Wiedza i społeczność        | poradniki per etap, plusy/minusy, sprawdzone źródła             | 16                             |
+| 20   | Telefon i tablet            | PWA, dotyk, aparat, udostępnianie; potem Capacitor, tryb budowy | 18 (E20-02: 10, konta sklepów) |
 
 Kolejność realizacji (najwięcej wartości najszybciej, najmniej zależności z zewnątrz):
 **9 → 13 → 15 → 16 → 17 → 14 → 19 → 11 → 10 → 12 → 18 → 20.**
@@ -2002,11 +2002,249 @@ i prawniku (rekomendacja: tak); limit cytatów (rekomendacja: ≤ 200 zn., ≤ 3
 tekstu); fora tylko jako źródło uzupełniające (rekomendacja: tak); wyszukiwanie bez pełnego tekstu
 (rekomendacja: tak, do czasu potrzeby); nazwa wejścia „Poradniki” (rekomendacja: tak).
 
-## Etap 20 — Telefon i tablet (agent: `inzynier-mobilny`)
+## Etap 20 — Telefon i tablet (agenci: `inzynier-interfejsu`, `inzynier-widoku-2d`, `inzynier-3d`, `tester`; E20-02: `inzynier-mobilny`)
 
+Decyzje: **ADR-048** (część przeglądarkowa z własną bramką — PWA, dotyk, układ telefonu i tabletu
+w obu orientacjach, klawiatura ekranowa, aparat przez `<input capture>`, Web Share, wydajność;
+jedna baza kodu bez nowych zależności; schemat projektu bez zmian; gesty widoku bez operacji, gest
+na obiekcie = jedna istniejąca operacja; profil e2e `tablet` (Galaxy Tab S4, Chromium) tylko dla
+wybranych spec; dotyk przez CDP we wspólnym `tests/e2e/dotyk.ts`; **JS startowy ≤ 487 271 B** —
+w starcie tylko słuchacz instalacji i reakcja na klawiaturę, razem ≤ 0,6 kB; wyłącznik
+`MOBILNE_WLACZONE`). Uzupełnia ADR-025 (pomiar na urządzeniu — pozycja 🟡 właściciela) i ADR-035
+(offline 3D/PDF na żądanie). **E20-02 (Capacitor, sklepy, push) jest poza bramką etapu 20** —
+po decyzjach właściciela (konta deweloperskie, podpisywanie, runner macOS; push także po etapie 10).
+Etap rusza po wpisie bramki etapu 18 w dzienniku (kolejność 18 → 20); E20-04b, E20-03b i E20-00b
+(rozłączne z etapem 18: `src/ui`, `sw/`, `tests/`) wcześniej tylko na polecenie właściciela.
+Poza etapem: odbieranie plików z innych aplikacji (Web Share Target), własny podgląd aparatu
+(`getUserMedia`), rysik z naciskiem, WebKit w CI, tryb budowy jako osobna aplikacja.
+
+**Jak właściciel testuje na telefonie już teraz** (bez czekania na etap 20 — obecna wersja działa na
+telefonie): (1) **rekomendacja** — podłączyć Vercel wg `docs/WDROZENIE.md` („Podłączenie hostingu”,
+ok. 5 min): każdy PR dostaje podgląd HTTPS (instalacja PWA i offline działają, także na iPhonie),
+`api/` działa, podglądy domyślnie chronione logowaniem Vercel (sprawdzić _Deployment Protection_);
+produkcję z `main` można włączyć później; (2) Netlify — `netlify.toml` jest gotowy (E8-03), po
+połączeniu repozytorium podgląd każdego PR (_Deploy Previews_) też działa przez HTTPS, ale bez `api/`
+(ULDK, geoportal — komunikat „narysuj ręcznie”) i bez ochrony hasłem w darmowym planie (adres
+podglądu zna każdy, kto go dostanie); (3) bez hostingu, tylko Android i komputer z repozytorium:
+`npm run build && npm run preview -- --host` i na telefonie w tej samej sieci Wi-Fi
+`http://<IP komputera>:4173` — dotyk i układ działają, ale bez SW (HTTP to nie bezpieczny kontekst);
+pełne PWA przez kabel USB: Chrome na komputerze → `chrome://inspect` → _Port forwarding_ 4173 →
+na telefonie `http://localhost:4173`. iPhone/iPad wymaga HTTPS — tylko (1) lub (2). Agenci nie
+wdrażają (brak kont) — podłączenie robi właściciel.
+
+Kolejność: **E20-00a ‖ E20-04b → E20-00b ‖ E20-03b → E20-01a → E20-01b → E20-03a → E20-01c →
+E20-01d → E20-03c → E20-04a → E20-04c → E20-05 → E20-06.** Równolegle (‖) tylko rozłączne katalogi,
+najwyżej jedno zadanie z e2e w parze: 00a (`src/app`, e2e przeniesionych sekcji) ‖ 04b (`src/ui`,
+tylko jednostkowe); 00b (`tests/`, pomiar bazowy e2e) ‖ 03b (`sw/`, tylko jednostkowe). Zadania
+`src/app` (00a, 01a, 01b, 03a, 03c, 04a, 04c) idą po kolei; najpierw to, co właściciel od razu
+zobaczy na telefonie (układ, klawiatura, instalacja), potem gesty, offline, aparat, udostępnianie.
+01c (`src/widok2d`) i 01d (`src/scena3d`) mają e2e — po kolei. Każdy wykonawca uruchamia tylko swoje
+spec w profilach `telefon` i `tablet`; pełne `weryfikuj` + `e2e` raz na paczkę (po 03a, po 04c i
+w 06), przy spokojnej maszynie.
+
+Warunki wstępne (prowadzący, przed E20-01a): bramka etapu 18 w dzienniku (albo polecenie właściciela);
+projekt `tablet` w `playwright.config.ts` (`devices['Galaxy Tab S4']`, `testMatch`:
+`/(mobilne-.*|uklad|przeciaganie-dotyk|joystick|offline|akceptacja-etap20)\.spec\.ts/`, ten sam
+`testIgnore` wydajności) i `tablet-wydajnosc` w łańcuchu zależności po `telefon-roslinnosc`; nazwa
+zadania CI „Testy e2e (desktop + telefon + tablet)” — **uwaga:** zmiana nazwy kontroli wymaga
+poprawki reguły ochrony gałęzi u właściciela (albo zostawić nazwę bez zmian — rekomendacja); test
+budżetu (`start.test.ts`): zakaz statycznego importu `src/ui/udostepnianie.ts`,
+`src/app/Instalacja*.tsx`, `src/app/PracaOffline*.tsx` z `index`; wartość zapasu startu po etapie 18
+w dzienniku (decyduje o E20-00a); `.claude/agents/inzynier-mobilny.md` bez zmian (tylko `mobile/`,
+E20-02) — zadania przeglądarkowe robią właściciele katalogów.
+
+- **E20-00 Przygotowanie** — budżet startu i narzędzia dotyku.
+  - **E20-00a Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: bramka 18) — tylko, gdy
+    zapas po etapie 18 < 1 kB: przeniesienie do leniwych kawałków kolejnych rzadkich sekcji startu
+    (kandydaci z pomiaru kawałków po `npm run build`). _Gotowe, gdy:_ JS startowy ≤ 486 271 B
+    (zapas ≥ 1 kB do 487 271 B; próg testu 520 kB bez zmian; wartość w dzienniku); e2e przeniesionych
+    sekcji zielone bez zmian testów; `start-2d.spec.ts` bez pogorszenia. Zapas ≥ 1 kB już jest →
+    zadanie zamknięte wpisem w dzienniku bez kodu.
+  - **E20-00b Pomocnik gestów i pomiar bazowy** (`tester`; zależy od: warunki wstępne) —
+    `tests/e2e/dotyk.ts` (`stuknij`, `przytrzymaj(ms)`, `przeciagnij`, `szczypnij(srodek, skala)`,
+    `przesunDwomaPalcami(delta)`, `klawiaturaEkranowa(page, ulamek)` — zmniejsza widok do ułamka
+    wysokości i wysyła `resize` `visualViewport`; wszystko przez CDP `Input.dispatchTouchEvent`);
+    przeniesienie lokalnej funkcji z `przeciaganie-dotyk.spec.ts` do pomocnika (świadoma zmiana testu,
+    wpis w dzienniku); jednorazowy audyt: w widokach start 2D, każda zakładka panelu, 3D orbita,
+    spacer, okna (Poradniki, Kreator, Eksport) w 6 rozmiarach (360 × 780, 780 × 360, 412 × 839,
+    863 × 360, 712 × 1138, 1138 × 712) — elementy interaktywne < 44 × 44 px, poziome przewijanie
+    strony, elementy przykryte; pomiar bazowy wydajności (CPU 4 ×, sieć 9 Mb/s / 170 ms): czas do
+    interaktywnego rzutu zimny i z SW, pierwsza klatka 3D, sterta JS po 3D (mediana z 3). _Gotowe,
+    gdy:_ pomocnik ma test samosprawdzający (szczypnięcie 2 × na elemencie testowym z
+    `pointer`-ami daje dwa wskaźniki `touch` i odległość ×2 ± 1 px); `przeciaganie-dotyk.spec.ts`
+    zielone na pomocniku; lista braków z audytu i liczby bazowe w dzienniku (wejście dla 01a–01d i 05).
 - **E20-01 Interfejs dotykowy pełny** — tablet jako główne urządzenie na budowie.
-- **E20-02 Aplikacja (Capacitor)** — Android/iOS z tej samej bazy kodu, aparat do dziennika budowy.
-  _Gotowe, gdy:_ aplikacja w sklepach (konta deweloperskie właściciela).
+  - **E20-01a Układ telefonu i tabletu w obu orientacjach** (`inzynier-interfejsu`; zależy od: 00a,
+    00b) — `src/app` / `src/ui`: telefon poziomo (wysokość < 500 px) — panel boczny zamiast dolnego,
+    nagłówek ≤ 48 px; tablet pionowo (640–1023 px) — rzut nad panelem z wysuwanym uchwytem
+    (`Rozdzielacz`); tablet poziomo — szeroki układ jak komputer, ale cele dotyku 44 px (`pointer:
+coarse`, nie szerokość); `viewport-fit=cover` i `env(safe-area-inset-*)`; braki z audytu 00b.
+    Obrót ekranu nie przemontowuje rzutu ani sceny. _Gotowe, gdy:_ `mobilne-uklad.spec.ts` (telefon,
+    tablet) w 6 rozmiarach z 00b: brak poziomego przewijania (`scrollWidth ≤ innerWidth`), rzut zajmuje
+    ≥ 50 % powierzchni w widoku 2D, każdy widoczny element interaktywny ≥ 44 × 44 px (`boundingBox`;
+    wyjątki jawną listą w spec z uzasadnieniem — np. tekst w akapicie), żaden nie jest przykryty
+    (`elementFromPoint` w środku = element); obrót w trakcie edycji (zaznaczony obiekt, otwarta
+    zakładka, wpisana wartość) zachowuje zaznaczenie, zakładkę, fokus i liczbę wpisów historii;
+    istniejące `uklad.spec.ts` zielone bez zmian; JS startowy ≤ 487 271 B.
+  - **E20-01b Klawiatura ekranowa nie zasłania pól** (`inzynier-interfejsu`; zależy od: 01a) —
+    `interactive-widget=resizes-content` w `<meta viewport>`; mały moduł w starcie (≤ 0,3 kB):
+    przy `visualViewport` `resize` pole z fokusem → `scrollIntoView({ block: 'nearest' })`, klasa na
+    `<html>` ukrywa elementy przyklejone do dołu (stopka stanu, joystick) przy klawiaturze > 25 %
+    wysokości; pola liczbowe (`PoleLiczbowe`, `PoleDlugosci`, `PoleKata`) z `inputmode` (`numeric` dla mm, `decimal` dla
+    m i kwot) i `enterkeyhint` (`next` w formularzach wielopolowych, `done` w ostatnim). _Gotowe, gdy:_
+    `mobilne-klawiatura.spec.ts` (telefon pionowo i poziomo, tablet): dla 10 pól (długość boku działki,
+    współrzędna wierzchołka, długość ściany, wysokość kondygnacji, nazwa pomieszczenia, kwota wydatku,
+    cena w sklepie, tekst notatki, wyszukiwanie poradników, pole asystenta) — fokus, `klawiaturaEkranowa(0,55)`
+    → pole całe w widocznym obszarze i nieprzykryte (`elementFromPoint`), stopka ukryta; po zamknięciu
+    (pełna wysokość) stopka wraca; test DOM: każde `input[type=number]` i pole liczbowe w `src/app`/`src/ui`
+    ma `inputmode`; wpisanie wartości i Enter zatwierdza jedną operacją (historia +1); JS startowy
+    ≤ 487 271 B.
+  - **E20-01c Gesty na rzucie 2D** (`inzynier-widoku-2d`; zależy od: 00b) — `src/widok2d/Rzut.tsx`
+    i moduł gestów (czysta funkcja rozpoznawania z progami w px ekranu: ruch < 8 px = stuknięcie,
+    przytrzymanie ≥ 500 ms bez ruchu = menu): szczypanie wokół środka gestu (punkt pod palcami
+    nieruchomy), przesuw dwoma palcami, podwójne stuknięcie w puste miejsce = przybliżenie ×2,
+    przytrzymanie na obiekcie = menu kontekstowe (Powiel, Usuń, Obróć — istniejące akcje
+    `schowekUi`), drugi palec w trakcie przeciągania obiektu anuluje przeciąganie i przechodzi
+    w szczypanie; w trybie rysowania podwójne stuknięcie nie przybliża (kończy jak dziś); uchwyty
+    ≥ 44 px ekranu przy każdej skali; `touch-action: none` tylko na rzucie; stała `GESTY_ROZSZERZONE`.
+    _Gotowe, gdy:_ testy jednostkowe rozpoznawania (progi 7/8 px, 499/500 ms, dwa wskaźniki,
+    anulowanie); `mobilne-gesty-2d.spec.ts` (telefon, tablet): szczypnięcie ×2 → skala ×2 ± 2 %, punkt
+    środka przesunięty ≤ 2 px; przesuw dwoma palcami o (120, −80) px → widok o tyle ± 2 px; podwójne
+    stuknięcie ×2 ± 2 %; gesty widoku → 0 wpisów historii; przytrzymanie na domu → menu z 3 akcjami
+    (cele ≥ 44 px), „Powiel” = 1 operacja; przeciągnięcie domu dotykiem = 1 operacja, przesunięcie w
+    całkowitych mm równe przeliczeniu px → mm z bieżącej skali ± 1 jednostka przyciągania; drugi
+    palec w trakcie przeciągania → 0 operacji, projekt bez zmian; przewijanie panelu palcem poza
+    rzutem nie przesuwa rzutu; `przeciaganie-dotyk.spec.ts` zielone; `GESTY_ROZSZERZONE = false` →
+    zachowanie sprzed zadania; `index` nie rośnie ponad 487 271 B.
+  - **E20-01d Gesty w scenie 3D** (`inzynier-3d`; zależy od: 01c) — `OrbitControls`: jeden palec
+    obrót, dwa palce szczypanie = przybliżenie i przesuw (`TOUCH.DOLLY_PAN`); stuknięcie (ruch < 8 px)
+    = zaznaczenie, ruch ≥ 8 px nie zaznacza; dwa palce nigdy nie zaznaczają; spacer: joystick + patrzenie
+    palcem jak dziś, bez konfliktu z drugim palcem na joysticku; strona nie przewija się w trakcie gestu.
+    _Gotowe, gdy:_ `mobilne-gesty-3d.spec.ts` (telefon, tablet; odczyt kamery i zaznaczenia przez
+    istniejące mechanizmy testowe sceny, jak `zaznaczanie-3d.spec.ts` — bez haków z parametru adresu):
+    szczypnięcie rozsuwające zmniejsza odległość kamery od celu, zsuwające zwiększa; przesuw dwoma
+    palcami przesuwa cel kamery; stuknięcie w dom zaznacza go (to samo zaznaczenie w panelu), obrót
+    jednym palcem o 100 px — nie; joystick + drugi palec patrzący działają jednocześnie (pozycja
+    i kierunek się zmieniają); 0 wpisów historii po gestach; `joystick.spec.ts`, `zaznaczanie-3d.spec.ts`
+    zielone; pomiar zastępczy kl./s (`telefon-wydajnosc`) bez pogorszenia.
+- **E20-02 Aplikacja natywna (Capacitor)** — Android/iOS z tej samej bazy kodu. **Poza bramką etapu
+  20** (ADR-048); rozpisanie osobnym ADR po decyzjach właściciela (tabela „Decyzje właściciela”):
+  konta Google Play / Apple Developer, wybór Capacitor albo TWA dla Androida, klucze podpisu jako
+  sekrety CI (nigdy w repozytorium), runner macOS w CI (minuty prywatnego repozytorium liczone
+  wielokrotnie), polityka prywatności w sklepach, push (wymaga etapu 10 i FCM/APNs). Szkic:
+  E20-02a `mobile/` — `capacitor.config.ts` (`webDir: dist`), generowane projekty Android/iOS,
+  budowanie w CI bez publikacji; E20-02b natywne tylko tam, gdzie PWA nie wystarcza (zapis plików
+  w systemie, udostępnianie natywne, trwały magazyn na iOS) — jeden moduł w `mobile/`, `src/` bez
+  warunków; E20-02c sklepy (ikony, zrzuty, opis, wersjonowanie); E20-02d powiadomienia push
+  (przypomnienia z planu budowy — po etapie 10). _Gotowe, gdy:_ aplikacja w sklepach (konta
+  deweloperskie właściciela), e2e profilu `telefon` bez zmian.
+- **E20-03 PWA na telefonie** — instalacja i praca bez sieci na budowie.
+  - **E20-03a Instalacja** (`inzynier-interfejsu`; zależy od: 01b) — słuchacz `beforeinstallprompt`
+    w starcie (≤ 150 B, odkłada zdarzenie); leniwe `src/app/Instalacja.tsx`: przycisk „Zainstaluj
+    aplikację” (menu pomocy, nie nagłówek) → `prompt()`, po `appinstalled` znika; Safari na iOS (brak
+    zdarzenia, `navigator.standalone` zdefiniowane) → okno z instrukcją „Udostępnij → Do ekranu
+    początkowego”; w `display-mode: standalone` nic; manifest: `id`, `orientation: "any"`, `shortcuts`
+    („Na budowie” → `/?panel=budowa`, otwiera Plan budowy i notatnik; nieznana wartość parametru =
+    zwykły start), `screenshots` wąski i szeroki (poza precache); `MOBILNE_WLACZONE`
+    (`src/app/mobilneFlaga.ts`). _Gotowe, gdy:_ `mobilne-instalacja.spec.ts` (telefon, tablet):
+    manifest ma `id`, `shortcuts`, `screenshots` (pliki istnieją, wymiary jak w manifeście) i ikony
+    z `offline.spec.ts`; podstawione zdarzenie `beforeinstallprompt` (`addInitScript`) → przycisk
+    widoczny, klik wywołuje `prompt` raz, `appinstalled` → przycisk znika; podstawione `matchMedia`
+    standalone → brak przycisku; podstawione `navigator.standalone = false` bez zdarzenia → instrukcja
+    iOS, okno z pułapką fokusu (`useOknoModalne`), Esc zamyka; `/?panel=budowa` otwiera Plan budowy;
+    `MOBILNE_WLACZONE = false` → brak przycisku; JS startowy ≤ 487 271 B.
+  - **E20-03b Docache w service workerze** (`inzynier-interfejsu`; zależy od: warunki wstępne) —
+    `sw/logika.js`: `listaDocache(pliki)` (kawałki dynamiczne > 300 kB i dane leniwe: poradniki,
+    słownik, cennik, katalog mebli), `doCachePoAktywacji(wybor)`; `sw/sw.js`: wiadomość `DOCACHE`
+    (pobiera listę, odpowiada postępem i sumą bajtów), po `activate` — ponowny docache, gdy klient
+    zapamiętał wybór (wiadomość od klienta po starcie); lista i rozmiar wstrzykiwane przez wtyczkę
+    w `vite.config.ts` (prowadzący). _Gotowe, gdy:_ testy `tests/jednostkowe/sw/` — lista z paczki
+    wzorcowej (3D i PDF w liście, `index` i precache nie), suma bajtów, deterministyczna kolejność,
+    brak `/api/*` i obcych originów, docache po aktywacji tylko przy wyborze; pokrycie `sw/logika.js`
+    bez spadku; `offline.spec.ts` bez zmian.
+  - **E20-03c „Przygotuj do pracy bez sieci”** (`inzynier-interfejsu`; zależy od: 03a, 03b) — leniwe
+    `src/app/PracaOffline.tsx` w menu pomocy: rozmiar przed pobraniem („ok. 3,1 MB”), pasek postępu,
+    `navigator.storage.persist()` przy tej akcji i przy pierwszym zdjęciu w notatniku, stan („dane
+    chronione przed usunięciem” / „przeglądarka może usunąć dane przy braku miejsca”) i zajętość
+    (`storage.estimate`); wybór zapamiętany lokalnie (nie w projekcie). _Gotowe, gdy:_
+    `mobilne-offline.spec.ts` (telefon, tablet; SW jak w `offline.spec.ts`): po „Przygotuj” i
+    przejściu kontekstu w offline — scena 3D otwiera się bez wcześniejszego użycia, eksport PDF
+    działa, poradnik się otwiera; bez „Przygotuj” 3D offline daje dotychczasowy komunikat; podstawione
+    `persist → false` → komunikat o możliwym usunięciu; brak operacji w historii; projekt bez zmian;
+    JS startowy ≤ 487 271 B.
+- **E20-04 Aparat i udostępnianie**
+  - **E20-04a Zdjęcia z aparatu do dziennika budowy** (`inzynier-interfejsu`; zależy od: 03c) —
+    `src/app/zdjeciaBudowy.ts`: dekodowanie `createImageBitmap(plik, { resizeWidth, resizeHeight,
+imageOrientation: 'from-image' })` z rezerwą `<img>`, zapis przez canvas bez metadanych, kolejno
+    (nie równolegle) przy wielu plikach, `QuotaExceededError` i niedekodowalny plik (HEIC) → `Wynik`
+    z komunikatem („Nie udało się odczytać zdjęcia. Ustaw w aparacie format JPEG albo wybierz inne
+    zdjęcie.”, „Brak miejsca na zdjęcia w przeglądarce — usuń stare albo zapisz projekt do pliku.”);
+    `capture="environment"` zostaje w notatniku i wydatkach. Zdjęcia wzorcowe ze skryptu
+    `tests/wzorcowe/zdjecia/generuj.mjs` (tester; syntetyczny EXIF: orientacja 6, fikcyjny GPS).
+    _Gotowe, gdy:_ testy jednostkowe ścieżek błędów (`Wynik`, bez wyjątku); `mobilne-aparat.spec.ts`
+    (telefon, tablet; `setInputFiles`): JPEG z orientacją 6 (4000 × 3000) → zapisane 1536 × 2048
+    (pionowo) i miniatura pionowa; zapisany blob bez segmentu APP1 `Exif` i bez ciągu GPS (test
+    bajtów); 8000 × 6000 → dłuższy bok 2048, bez błędu; plik HEIC (niedekodowalny) → komunikat,
+    wpis bez zdjęcia, 0 operacji; podstawiony `QuotaExceededError` → komunikat, projekt bez zmian;
+    5 zdjęć naraz → 5 miniatur w kolejności wyboru; przycisk „Zrób zdjęcie” ma `capture` i cel ≥ 44 px;
+    `notatnik-budowy.spec.ts` zielone.
+  - **E20-04b Funkcja udostępniania** (`inzynier-interfejsu`; zależy od: —) — `src/ui/udostepnianie.ts`:
+    `czyMoznaUdostepnic(plik: File): boolean`, `udostepnijPlik(plik: File, tytul: string):
+Promise<Wynik<'udostepniono' | 'pobrano' | 'anulowano'>>` (`canShare({ files })` → `share`;
+    `AbortError` → `'anulowano'`; `NotAllowedError` i brak API → pobranie `<a download>`;
+    `pobierzPlik(plik)` jako jedna wspólna implementacja). _Gotowe, gdy:_ testy jednostkowe (jsdom,
+    podstawiony `navigator`): brak `share`; `canShare` → `false`; sukces; `AbortError`;
+    `NotAllowedError` → pobranie; nazwa i typ pliku zachowane; URL obiektu zwolniony; pokrycie pliku
+    w progach; `index` bez zmian (test grafu).
+  - **E20-04c „Udostępnij” w eksportach** (`inzynier-interfejsu`, `inzynier-3d` — zdjęcie sceny;
+    zależy od: 04a, 04b) — przycisk „Udostępnij” obok „Pobierz” (tylko gdy `czyMoznaUdostepnic`) dla:
+    pliku projektu, PDF, kosztorysu (CSV/PDF), listy zakupów, zdjęcia sceny 3D, zdjęcia z notatnika;
+    plik generowany przed `share` — gdy generacja trwa > 1 s, drugi przycisk „Udostępnij gotowy plik”
+    (aktywacja użytkownika); kopie `pobierzPlik` w `cenyUi.ts` i `scena3d/grafika/zdjecie.ts`
+    zastąpione wspólną funkcją. _Gotowe, gdy:_ `mobilne-udostepnianie.spec.ts` (telefon, tablet;
+    `navigator.share`/`canShare` podstawione w `addInitScript`): dla każdego z 6 eksportów
+    przekazany `File` ma nazwę, typ MIME i rozmiar takie jak plik z „Pobierz” (zdarzenie `download`);
+    `AbortError` → brak komunikatu błędu; bez API → brak przycisku „Udostępnij”, „Pobierz” działa;
+    PDF: `share` wywołane w obsłudze kliknięcia (licznik aktywacji w podstawce); istniejące e2e
+    eksportów zielone bez zmian; `MOBILNE_WLACZONE = false` → tylko „Pobierz”; JS startowy ≤ 487 271 B.
+- **E20-05 Wydajność na telefonie** (`tester`, poprawki — właściciele katalogów; zależy od: 01a…04c) —
+  `mobilne-wydajnosc.spec.ts` w `telefon-wydajnosc` i `tablet-wydajnosc` (CPU 4 ×, sieć 9 Mb/s /
+  170 ms przez CDP, mediana z 3): czas do interaktywnego rzutu (zimny i z SW), pierwsza klatka 3D,
+  sterta JS po otwarciu 3D, najdłuższe zadanie w trakcie szczypania rzutu; procedura dla właściciela
+  na urządzeniu (rozszerzenie ADR-025: średni Android + iPhone/iPad, jeśli są; lista 12 czynności —
+  instalacja, offline, gesty, klawiatura, aparat, udostępnianie, obrót, kl./s spaceru z
+  `?diagnostyka=1`). _Gotowe, gdy:_ progi = pomiar bazowy E20-00b + 20 % zapisane w spec i dzienniku,
+  wszystkie spełnione po zadaniach 01–04; najdłuższe zadanie podczas szczypania ≤ 50 ms (p95);
+  start z SW ≤ zimny start; procedura w `docs/WDROZENIE.md` (prowadzący, sekcja „Test na telefonie”).
+- **E20-06 Test akceptacyjny etapu** (`tester`; zależy od: 00a…05, bez 02) — `akceptacja-etap20.spec.ts`
+  (telefon pionowo i poziomo, tablet pionowo i poziomo), wzorzec `budowa-dom-pietrowy`: instalacja
+  (podstawione zdarzenie) → „Przygotuj do pracy bez sieci” → offline → rzut: szczypanie, przesuw,
+  przeciągnięcie domu (1 operacja) → obrót ekranu → zakładka działki: pole z klawiaturą widoczne →
+  3D: szczypanie i zaznaczenie → notatnik: zdjęcie z pliku wzorcowego (bez EXIF) → udostępnienie PDF
+  (podstawka) → przeładowanie offline → projekt i zdjęcie zachowane, zapis/odczyt pliku bez zmian
+  względem wzorca (poza zmianami z operacji). _Gotowe (etap), gdy:_ spec zielony we wszystkich
+  4 układach; audyt 01a (44 px, brak poziomego przewijania) zielony; progi E20-05 spełnione; JS
+  startowy ≤ 487 271 B; pełne `weryfikuj` + `e2e` (z profilem `tablet`) zielone przy spokojnej
+  maszynie; recenzja etapu (`recenzent`: dostępność dotyku, prywatność zdjęć, brak haków testowych
+  w kodzie aplikacji). **Pozycje 🟡 dla właściciela** (nie blokują wpisu bramki, jak ADR-025):
+  procedura E20-05 na prawdziwym telefonie i tablecie (wymaga podglądu HTTPS — hosting), wynik
+  w dzienniku.
+
+Ryzyka etapu: emulacja Chromium ≠ Safari na iOS (klawiatura i `visualViewport`, brak
+`beforeinstallprompt`, usuwanie danych po 7 dniach bez instalacji, limity pamięci) — dlatego pomiar
+właściciela jako 🟡; konflikty gestów (stuknięcie / przeciągnięcie / szczypanie / przytrzymanie
+vs. przewijanie panelu) — progi w jednej czystej funkcji z testami granic; dłuższe CI przez profil
+`tablet` (ograniczony `testMatch`); budżet startu (słuchacz instalacji i klawiatury muszą być w
+starcie); ~3 MB cache przy pełnym offline; wygasająca aktywacja użytkownika przy `share` po długim
+PDF; HEIC z iPhone'a; bez hostingu właściciel nie sprawdzi PWA na iPhonie; zmiana nazwy kontroli CI
+psuje regułę ochrony gałęzi. Decyzje właściciela (rekomendacje jako decyzje tymczasowe prowadzącego
+w ADR-048): podłączenie hostingu z podglądami PR (rekomendacja: Vercel z ochroną podglądów — od razu,
+niezależnie od etapu 20); start etapu przed bramką 18 dla zadań rozłącznych (rekomendacja: tak, jeśli
+zależy na czasie — E20-04b, E20-03b, E20-00b); pomiar na urządzeniach (rekomendacja: średni Android
+
+- iPhone, jeśli jest); zdjęcia bez lokalizacji (rekomendacja: tak); E20-02: Capacitor czy TWA,
+  konta deweloperskie, podpisywanie, runner macOS, push po etapie 10 (rekomendacja: na końcu, po
+  bramce 20 i decyzji o hostingu i kontach).
 
 ---
 
@@ -2028,7 +2266,7 @@ Nowi (pliki w `.claude/agents/`):
 | `kierownik-budowy`    | proces budowy A–Z, harmonogram, dziennik, kod wiedzy (E19)     | `src/budowa/`, `src/wiedza/`, `dane/budowa/`                   |
 | `kosztorysant`        | przedmiar, ceny, budżet, warianty                              | `src/koszty/`, `dane/ceny/`                                    |
 | `redaktor-poradnikow` | poradniki, słownik, źródła (WebFetch), recenzja tez wariantów  | `dane/poradniki/`                                              |
-| `inzynier-mobilny`    | Capacitor, natywne funkcje (etap 20)                           | `mobile/`                                                      |
+| `inzynier-mobilny`    | Capacitor, natywne funkcje (E20-02, poza bramką 20)            | `mobile/`                                                      |
 
 ## Proces — szybko, tanio, bezpiecznie
 
@@ -2062,7 +2300,8 @@ Nowi (pliki w `.claude/agents/`):
 | Model biznesowy cen (partnerzy sklepów)                                               | 18-03 (poza bramką 18)                                               | później          |
 | Szablony linków „sprawdź w sklepie” dla konkretnych sklepów w `dane/ceny/sklepy.json` | lista sklepów w danych w E18-02a (bez tego wpisuje użytkownik)       | na start pusto   |
 | Źródła norm zużycia materiałów (domeny producentów dla WebFetch, ADR-047)             | normy w `dane/ceny/materialy.json` (bez tego „wpisz zużycie”)        | tak              |
-| Konta deweloperskie Google Play / App Store                                           | 20-02                                                                | na końcu         |
+| Hosting z podglądami PR (HTTPS) — test na telefonie, PWA na iPhonie (ADR-048)         | 🟡 pomiar na urządzeniu w bramce 20 (bez tego tylko emulacja i USB)  | Vercel, od razu  |
+| Konta deweloperskie Google Play / App Store, Capacitor czy TWA, podpisywanie, macOS   | 20-02 (poza bramką 20)                                               | na końcu         |
 | Prawnik: regulamin, prywatność, treści z forów                                        | publikację, 19                                                       | przed publikacją |
 | Recenzent treści poradników i słownika (osoba z uprawnieniami budowlanymi)            | status `gotowy` w E19 (do tego czasu plakietka „wersja robocza”)     | tak              |
 | Odblokować dla WebFetch domeny źródeł poradników (lista w ADR-044)                    | treść E19-01c…01e, E19-02b (bez tego `doUzupelnienia`)               | tak              |
