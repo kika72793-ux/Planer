@@ -3,7 +3,7 @@ import { sesjaDotyku, srodekElementu, szczypnij } from './dotyk';
 
 /*
  * E20-05 (ADR-048) — progi wydajności na telefonie i tablecie. Warunki jak w pomiarze bazowym
- * (`baza-wydajnosc.spec.ts`): CPU ×4, sieć 9 Mb/s / 170 ms, mediana z 3 przebiegów, każdy w świeżym
+ * (`baza-wydajnosc.spec.ts`): CPU ×4, sieć 9 Mb/s / 170 ms, mediana z 5 przebiegów, każdy w świeżym
  * kontekście. Progi = pomiar bazowy + 20 % (stałe niżej, nie luzować; poprawa kodu, nie progów).
  * Dodatkowo: start z SW ≤ start zimny oraz najdłuższe zadanie głównego wątku podczas szczypania
  * rzutu (Long Tasks) w p95 ≤ 50 ms. Wyniki: załącznik `mobilne-wydajnosc.json` i adnotacja.
@@ -25,25 +25,24 @@ const zProgiem = (b: Progi): Progi => ({
   stertaJsPo3dMB: Math.round(b.stertaJsPo3dMB * WZROST * 10) / 10,
 });
 
-// Źródło: docs/DZIENNIK.md, wpis „Etap 20: E20-00a, E20-04b, E20-03b, E20-00b” (Pixel 7, mediana z 3):
-// rzut zimny ~2,7 s, z SW ~0,65 s, pierwsza klatka 3D ~5,4 s, sterta po 3D ~14,7 MB.
+// Bazy: kod sprzed etapu 20 (commit 678bd78) zmierzony `baza-wydajnosc.spec.ts` tą samą metodą co niżej
+// (chwila rzutu zapisana przez stronę), 5 serii × 3 = 15 próbek, mediana; 2026-11-17 (E20-06, dziennik).
+// Wcześniejsza baza telefonu (E20-00b: 2700 / 650 / 5400 ms) pochodziła z jednej serii starą metodą.
 const BAZA_TELEFON: Progi = {
-  rzutZimnyMs: 2700,
-  rzutZSwMs: 650,
-  pierwszaKlatka3dMs: 5400,
-  stertaJsPo3dMB: 14.7,
+  rzutZimnyMs: 2731,
+  rzutZSwMs: 757,
+  pierwszaKlatka3dMs: 5835,
+  stertaJsPo3dMB: 14.6,
 };
-// Źródło: `baza-wydajnosc.spec.ts` w projekcie `tablet-wydajnosc` (Galaxy Tab S4, mediana z 3,
-// 2026-11-17): rzut zimny 3010 ms, z SW 982 ms, pierwsza klatka 3D 6899 ms, sterta 14,7 MB.
 const BAZA_TABLET: Progi = {
-  rzutZimnyMs: 3010,
-  rzutZSwMs: 982,
-  pierwszaKlatka3dMs: 6899,
-  stertaJsPo3dMB: 14.7,
+  rzutZimnyMs: 2701,
+  rzutZSwMs: 753,
+  pierwszaKlatka3dMs: 5758,
+  stertaJsPo3dMB: 14.6,
 };
 const PROG_DLUGIE_ZADANIE_MS = 50; // p95 najdłuższego zadania na gest szczypania
 
-const PRZEBIEGI = 3;
+const PRZEBIEGI = 5; // rozrzut startu z SW ±150 ms — mediana z 3 nie odróżniała zmian od szumu
 const SZCZYPNIEC_NA_PRZEBIEG = 5;
 const mediana = (w: number[]) => [...w].sort((a, b) => a - b)[Math.floor(w.length / 2)] ?? NaN;
 const percentyl95 = (w: number[]) => {
@@ -65,7 +64,7 @@ const zapiszChwileRzutu = () => {
   requestAnimationFrame(sprawdz);
 };
 
-test.describe.configure({ timeout: 400_000 });
+test.describe.configure({ timeout: 600_000 });
 
 test('wydajność mobilna: progi bazowe + 20 %, SW ≤ zimny, szczypanie rzutu ≤ 50 ms (CPU ×4, 9 Mb/s, 170 ms)', async ({
   browser,
