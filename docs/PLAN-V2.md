@@ -38,7 +38,9 @@ Kolejność realizacji (najwięcej wartości najszybciej, najmniej zależności 
 **9 → 13 → 15 → 16 → 17 → 14 → 19 → 11 → 10 → 12 → 18 → 20.**
 Etapy 10, 11, 12, 18 wymagają rzeczy spoza kodu (hosting, klucze, dostęp do usług) — patrz
 „Decyzje właściciela”. Aktualizacja 2026-11-13: etap 10 czeka na decyzje właściciela, więc po 11
-realizujemy 12 (bez E12-02, które zależy od etapu 10).
+realizujemy 12 (bez E12-02, które zależy od etapu 10). Aktualizacja 2026-11-17 (decyzja właściciela):
+**etap 10 (konta i logowanie) przesunięty na sam koniec** — po wszystkich pozostałych pracach; razem z nim
+zadania od niego zależne (E10-06, E10-07, E12-02, E18-03, E19-03, E20-02).
 
 ---
 
