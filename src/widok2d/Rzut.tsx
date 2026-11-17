@@ -1051,17 +1051,25 @@ export function Rzut({
   const naPrzytrzymanie = useRef<(p: Punkt) => void>(() => {});
   const [menu, ustawMenu] = useState<{ p: Punkt; id: string } | null>(null);
   const zamknijMenu = useCallback(() => ustawMenu(null), []);
-  const krokDotyku = (e: PointerEvent, typ: Gesty.ZdarzenieGestu['typ']) =>
-    e.pointerType === 'touch'
-      ? dotyk.current?.krok(typ, e.pointerId, pozycja(e), e.timeStamp)
-      : undefined;
-  useEffect(() => {
-    if (!gestyRozszerzone()) return;
-    void import('./gesty').then(
-      (m) => (dotyk.current = m.utworzDotyk((p) => naPrzytrzymanie.current(p))),
-    );
-    return () => dotyk.current?.zatrzymaj();
-  }, []);
+  // Automat gestów doczytywany przy pierwszym dotyku (poza startem). Zdarzenia z czasu doczytywania
+  // czekają w kolejce i trafiają do automatu po kolei — także pierwszy gest jest rozpoznany.
+  const kolejkaGestow = useRef<Parameters<Gesty.Dotyk['krok']>[] | null>(null);
+  const krokDotyku = (e: PointerEvent, typ: Gesty.ZdarzenieGestu['typ']) => {
+    if (e.pointerType !== 'touch') return undefined;
+    const krok: Parameters<Gesty.Dotyk['krok']> = [typ, e.pointerId, pozycja(e), e.timeStamp];
+    if (dotyk.current) return dotyk.current.krok(...krok);
+    if (kolejkaGestow.current) kolejkaGestow.current.push(krok);
+    else if (typ === 'dol' && gestyRozszerzone()) {
+      const kolejka = (kolejkaGestow.current = [krok]);
+      void import('./gesty').then((m) => {
+        const d = m.utworzDotyk((p) => naPrzytrzymanie.current(p));
+        for (const k of kolejka) d.krok(...k);
+        dotyk.current = d;
+      });
+    }
+    return undefined;
+  };
+  useEffect(() => () => dotyk.current?.zatrzymaj(), []);
   /** Dodawanie wymiaru: pierwszy punkt (mm) i kursor (mm) do podglądu. */
   const [pierwszyPunktWymiaru, ustawPierwszyPunktWymiaru] = useState<Punkt | null>(null);
   const [kursorWymiaru, ustawKursorWymiaru] = useState<Punkt | null>(null);
@@ -1675,19 +1683,21 @@ export function Rzut({
               {bladWpisu ? `${wpis} — ${bladWpisu}` : `${wpis} ↵`}
             </text>
           )}
-          {!rysowanie && naOperacje && (
-            <Dodatek
-              c="uchwyt"
-              obiekt={podglad?.obiekt ?? zaznaczonyObiekt}
-              uchwyt={
-                (podglad?.obiekt ?? zaznaczonyObiekt) &&
-                uchwytObrotu((podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt, kamera, rozmiar)
-              }
-              podglad={podglad}
-              kamera={kamera}
-              rozmiar={rozmiar}
-            />
-          )}
+          {!rysowanie &&
+            naOperacje &&
+            ((podglad?.obiekt ?? zaznaczonyObiekt) || podglad?.przyciagniecie) && (
+              <Dodatek
+                c="uchwyt"
+                obiekt={podglad?.obiekt ?? zaznaczonyObiekt}
+                uchwyt={
+                  (podglad?.obiekt ?? zaznaczonyObiekt) &&
+                  uchwytObrotu((podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt, kamera, rozmiar)
+                }
+                podglad={podglad}
+                kamera={kamera}
+                rozmiar={rozmiar}
+              />
+            )}
           {rysowanie ? (
             <Suspense>
               <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StanGeoportalu } from './geoportalStan';
 import type { Punkt } from '@/geometria/odcinki';
-import { PUSTE_PODKLADY, type StanPodkladow } from '@/ui/podklad';
+import type { StanPodkladow } from '@/ui/podklad';
 
 /**
  * Stan podkładów (lokalny, poza projektem): odczyt przy starcie, zapis z opóźnieniem po
  * zmianie. Kalibracja skali: `kalibracja` to kliknięte dotąd punkty (mm świata) albo null.
  */
 export function usePodklady(gotowe: boolean) {
-  const [podklady, ustawStan] = useState<StanPodkladow>(PUSTE_PODKLADY);
+  const [podklady, ustawStan] = useState<StanPodkladow>(() => ({ rzut: null, zdjecie: null })); // bez importu `ui/podklad` w starcie;
   const [kalibracja, ustawKalibracje] = useState<Punkt[] | null>(null);
   const zmieniono = useRef(false);
   const [geo, ustawGeo] = useState<StanGeoportalu | null>(null); // E11-02c
