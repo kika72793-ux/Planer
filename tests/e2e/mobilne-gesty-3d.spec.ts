@@ -47,12 +47,15 @@ const zaznaczone = (page: Page) =>
 
 async function stabilnaKamera(page: Page) {
   let poprzednia = '';
-  for (let i = 0; i < 80; i++) {
+  let stale = 0;
+  for (let i = 0; i < 120; i++) {
     await page.waitForTimeout(150);
     const k = await kamera(page);
-    // Po obrocie tłumienie dogasa powoli (render programowy): bezruch z dokładnością 5 cm.
+    // Po obrocie tłumienie dogasa powoli (render programowy): bezruch z dokładnością 5 cm w trzech
+    // kolejnych odczytach (pod obciążeniem klatki są rzadkie, jeden odczyt bywa przed następną).
     const teraz = JSON.stringify([...k.pozycja, ...k.cel].map((v) => Math.round(v * 20)));
-    if (teraz === poprzednia) return;
+    stale = teraz === poprzednia ? stale + 1 : 0;
+    if (stale >= 3) return;
     poprzednia = teraz;
   }
   throw new Error('kamera się nie ustabilizowała');
