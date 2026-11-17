@@ -55,6 +55,7 @@ import {
   Doczytywane,
   fabryka,
   Leniwie,
+  wymusGotowe,
   asystent,
   gotoweUklady,
   historiaWersji,
@@ -87,6 +88,7 @@ import { gotowceWlaczone } from './gotowceFlaga';
 import { poradnikiWlaczone } from './poradnikiFlaga';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
 import { kosztorysWlaczony } from './kosztorysFlaga';
+import { mobilneWlaczone } from './mobilneFlaga';
 
 function czyPoleTekstowe(cel: EventTarget | null): boolean {
   return (
@@ -137,6 +139,18 @@ const paskiZmian = fabryka(
   () => import('./PaskiZmian'),
   (m) => m.default,
 );
+
+// E20-03a: „Zainstaluj aplikację” — leniwie, w pomocy (nie w nagłówku).
+const instalacja = fabryka(
+  'Instalacja',
+  () => import('./Instalacja'),
+  (m) => m.default,
+);
+
+// E20-03a: skrót „Na budowie” (`/?panel=budowa`) — Plan budowy doczytuje się od razu; inna wartość = zwykły start.
+const PANEL_BUDOWY_Z_ADRESU =
+  mobilneWlaczone() && new URLSearchParams(location.search).get('panel') === 'budowa';
+if (PANEL_BUDOWY_Z_ADRESU) wymusGotowe();
 
 const SZEROKI_EKRAN = '(min-width: 1024px)';
 const naZmianeEkranu = (cb: () => void) => {
@@ -272,6 +286,19 @@ export function App({
   const [aktywnaKondygnacja, ustawAktywnaKondygnacje] = useState<string | null>(null);
   /** Arkusz panelu na telefonie (na komputerze panel jest zawsze widoczny obok rzutu). */
   const [panelOtwarty, ustawPanelOtwarty] = useState(true);
+  // Skrót „Na budowie”: gdy Plan budowy się doczyta, przewiń do niego (na telefonie panel jest pod rzutem).
+  useEffect(() => {
+    if (!PANEL_BUDOWY_Z_ADRESU) return;
+    const szukaj = () => {
+      const plan = document.querySelector('[data-testid="plan-budowy"]');
+      plan?.scrollIntoView({ block: 'start' });
+      return plan !== null;
+    };
+    if (szukaj()) return;
+    const obserwator = new MutationObserver(() => szukaj() && obserwator.disconnect());
+    obserwator.observe(document.body, { childList: true, subtree: true });
+    return () => obserwator.disconnect();
+  }, []);
   // Widok to stan interfejsu, nie projektu (ADR-021). Scenę montujemy przy pierwszym wyborze 3D;
   // rzut 2D zostaje zamontowany (ukryty), żeby nie tracił powiększenia.
   // Zapamiętany widok i proporcje (ADR-026) czytamy raz, przy montażu.
@@ -947,6 +974,14 @@ export function App({
                       }}
                     />
                   );
+                }}
+              </Leniwie>
+            )}
+            {pomocOtwarta && mobilneWlaczone() && (
+              <Leniwie opis="instalacja" zastepczy={<></>} cicho>
+                {(proba) => {
+                  const Instaluj = instalacja(proba);
+                  return <Instaluj />;
                 }}
               </Leniwie>
             )}

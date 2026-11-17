@@ -16,6 +16,11 @@ const OPOZNIENIE_MS = 2000;
 
 let wszystkoGotowe = false;
 
+/** Doczytanie sekcji od razu (np. skrót z adresu `?panel=budowa`) — przed pierwszym renderem. */
+export function wymusGotowe() {
+  wszystkoGotowe = true;
+}
+
 /** Prawda po pierwszej interakcji albo po krótkim czasie od startu — wtedy sekcje się doczytują. */
 export function useGotowe(): boolean {
   const [gotowe, ustaw] = useState(wszystkoGotowe);

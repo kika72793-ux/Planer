@@ -3131,3 +3131,18 @@ punkt pod obrysem (decyzja tymczasowa).
   `mobilne-uklad` telefon+tablet 62 OK / 10 pominiętych.
 - **Start 487 250 B — zapas 21 B do limitu 487 271 B.** Kolejne zadania ze startu (E20-03a) muszą najpierw odchudzić
   start (kandydaci: rzadkie moduły rzutu, jak w E18-00a).
+
+## 2026-11-17 — E20-01b poprawka, E20-03a instalacja
+
+- **E20-01b poprawka (regresja):** pełne e2e wykryło 4 czerwone `edycja-i-zapis` (:58, :82; desktop i telefon) —
+  Enter w polu z `dalej` przenosił fokus przed zatwierdzeniem, więc błędna wartość zostawała w polu bez komunikatu.
+  Teraz Enter najpierw zatwierdza (jedna operacja), dalej przechodzi tylko przy poprawnej wartości, a `onBlur` po
+  takim przejściu nie zatwierdza drugi raz. Testy bez zmian.
+- **E20-03a:** słuchacz `beforeinstallprompt` w starcie (`instalacjaStart.ts`), leniwe `Instalacja.tsx` — przycisk
+  „Zainstaluj aplikację” w pomocy „Skróty” (osobnego menu pomocy nie ma), okno z instrukcją na iOS
+  (`useOknoModalne`), w trybie standalone brak; `MOBILNE_WLACZONE`; manifest `id`, `orientation`, `shortcuts` („Na
+  budowie” → `/?panel=budowa`), `screenshots` (540×960, 1280×720, poza precache). Start odchudzony: `LiniaWymiaru`
+  w rzucie leniwa (−1 028 B) → **start 487 019 B** (zapas 252 B). `mobilne-instalacja.spec.ts` 12/12.
+- Paczka (po 03a): weryfikuj 5489/5489; pełne e2e 1275 OK / 119 pominiętych / 4 czerwone (wyżej, poprawione) / 46
+  nieuruchomionych (łańcuch wydajności po błędzie) → po poprawce `edycja-i-zapis`, `mobilne-klawiatura`, `obiekty`
+  (desktop/telefon/tablet) 71 OK, łańcuch wydajności `--no-deps` 45 OK / 1 pominięty.

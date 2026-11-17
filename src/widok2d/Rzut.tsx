@@ -78,7 +78,6 @@ import { bokPrzycisku, NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
 import type { OcenaProjektu } from '@/reguly/ocena';
 
 import { macierzObrazu, type Podklad } from '@/ui/podklad';
-import { LiniaWymiaru } from './LiniaWymiaru';
 import type { WlasciwosciWarstwyGotowca } from './WarstwaGotowca';
 import type { CzescWarstwyGeoportalu, WlasciwosciGeoportalu } from './WarstwaGeoportalu';
 
@@ -220,6 +219,10 @@ function zmierz(
 const WarstwaSchodow = lazy(() => import('./WarstwaSchodow'));
 const WarstwaMebli = lazy(() => import('./WarstwaMebli'));
 const WarstwaGotowca = lazy(() => import('./WarstwaGotowca'));
+// E20-03a: linia wymiaru (wymiary ręczne) poza JS startowym — pojawia się dopiero z wymiarem.
+const LiniaWymiaru = lazy(() =>
+  import('./LiniaWymiaru').then((m) => ({ default: m.LiniaWymiaru })),
+);
 const WymiaryZaznaczonego = lazy(() => import('./WymiaryZaznaczonego'));
 const PodgladRysowania = lazy(() => import('./PodgladRysowania'));
 const Nakladki = lazy(() => import('./NakladkiRzutu'));
@@ -743,22 +746,24 @@ function WymiaryReczne({
 }) {
   return (
     <g data-testid="wymiary-reczne">
-      {wymiary.map((w) => (
-        <LiniaWymiaru
-          key={w.id}
-          od={w.a}
-          do={w.b}
-          dlugosc={Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])}
-          kamera={kamera}
-          rozmiar={rozmiar}
-          klasaLinii="stroke-wymiar"
-          klasaTekstu="fill-wymiar"
-          testid="wymiar-reczny"
-          testidEtykiety="etykieta-wymiaru-recznego"
-          dane={{ id: w.id }}
-          znaczniki
-        />
-      ))}
+      <Suspense fallback={null}>
+        {wymiary.map((w) => (
+          <LiniaWymiaru
+            key={w.id}
+            od={w.a}
+            do={w.b}
+            dlugosc={Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])}
+            kamera={kamera}
+            rozmiar={rozmiar}
+            klasaLinii="stroke-wymiar"
+            klasaTekstu="fill-wymiar"
+            testid="wymiar-reczny"
+            testidEtykiety="etykieta-wymiaru-recznego"
+            dane={{ id: w.id }}
+            znaczniki
+          />
+        ))}
+      </Suspense>
     </g>
   );
 }
@@ -1662,24 +1667,26 @@ export function Rzut({
           )}
           <WymiaryReczne wymiary={wymiaryReczne} kamera={kamera} rozmiar={rozmiar} />
           {dodawanieWymiaru && pierwszyPunktWymiaru && (
-            <LiniaWymiaru
-              od={pierwszyPunktWymiaru}
-              do={kursorWymiaru ?? pierwszyPunktWymiaru}
-              dlugosc={
-                kursorWymiaru
-                  ? Math.hypot(
-                      kursorWymiaru[0] - pierwszyPunktWymiaru[0],
-                      kursorWymiaru[1] - pierwszyPunktWymiaru[1],
-                    )
-                  : 0
-              }
-              kamera={kamera}
-              rozmiar={rozmiar}
-              klasaLinii="stroke-wymiar/60"
-              klasaTekstu="fill-wymiar"
-              testid="podglad-wymiaru"
-              znaczniki
-            />
+            <Suspense fallback={null}>
+              <LiniaWymiaru
+                od={pierwszyPunktWymiaru}
+                do={kursorWymiaru ?? pierwszyPunktWymiaru}
+                dlugosc={
+                  kursorWymiaru
+                    ? Math.hypot(
+                        kursorWymiaru[0] - pierwszyPunktWymiaru[0],
+                        kursorWymiaru[1] - pierwszyPunktWymiaru[1],
+                      )
+                    : 0
+                }
+                kamera={kamera}
+                rozmiar={rozmiar}
+                klasaLinii="stroke-wymiar/60"
+                klasaTekstu="fill-wymiar"
+                testid="podglad-wymiaru"
+                znaczniki
+              />
+            </Suspense>
           )}
           {!rysowanie && (podglad?.obiekt ?? zaznaczonyObiekt) && (
             <Suspense>

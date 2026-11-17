@@ -7,6 +7,7 @@ import { DostawcaMagazynu } from './kontekst';
 import { wczytajMotyw, zastosujMotyw } from './motyw';
 import { projektStartowy } from './start';
 import './klawiatura';
+import './instalacjaStart';
 import './style.css';
 
 // Skrypt w index.html ustawił motyw przed malowaniem; tu tylko pewność, gdyby go zabrakło.
