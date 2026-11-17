@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { PrzyciskUdostepnij, pobierzPlik } from '@/ui/Udostepnij';
+import { flagi } from './kontekst';
 import type { Projekt } from '@/projekt/schemat';
 import { informacjaOZestawie } from '@/reguly/zestaw';
 import {
@@ -21,6 +23,9 @@ import { PrzyciskPomocy } from './PrzyciskPomocy';
  * Eksport rzutu do PDF w skali (E5-01, ADR-034). Cały moduł (z pdf-lib i czcionkami) ładuje
  * się dopiero po kliknięciu „Eksport PDF” — nie wchodzi do JS startowego (ADR-021).
  */
+/** Błąd eksportu z komunikatem dla użytkownika. */
+class BladEksportu extends Error {}
+
 const pobierzBajty = async (url: string) => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Nie udało się pobrać czcionki (${res.status}).`);
@@ -111,81 +116,89 @@ export function PanelEksportuPdf({
     [projekt, uklad],
   );
 
+  /** Buduje plik PDF (te same opcje dla „Pobierz” i „Udostępnij”); błąd z opisem → `BladEksportu`. */
+  const zrobPlik = async (): Promise<{ plik: File; uwagi: string }> => {
+    if (!opis) throw new BladEksportu('Nie udało się utworzyć PDF. Spróbuj ponownie.');
+    // Katalog mebli (leniwy kawałek) ładuje się razem z PDF, tylko gdy meble są potrzebne.
+    const meble =
+      wielokondygnacyjny && rzuty !== 'brak' && maMeble && zMeblami
+        ? await import('@/widok2d/mebleWidoku').then(async (m) => {
+            const dane = await m.wczytajDaneMebli();
+            return (dom: { id: string }, floorId: string) =>
+              m.mebleWidoku(projekt, floorId, dane).filter((w) => w.klucz.domId === dom.id);
+          })
+        : undefined;
+    const kondygnacje =
+      wielokondygnacyjny && rzuty !== 'brak'
+        ? (await import('@/widok2d/rzutKondygnacjiPdf')).stronyKondygnacji(
+            projekt,
+            rzuty,
+            kondygnacja,
+            meble,
+          )
+        : { strony: [], uwagi: [] };
+    // Zdjęcie i warstwice: tylko z pamięci (bez sieci); brak danych przerywa eksport komunikatem.
+    let geoportal: GeoportalPdf | null = null;
+    if (dostepnoscGeo === 'tak' && zGeoportalem) {
+      const m = await import('./PanelGeoportalu');
+      const dane = await m.danePdfZPamieci(projekt.site, true);
+      if (!dane.ok) {
+        throw new BladEksportu(dane.blad);
+      }
+      geoportal = m.geoportalDlaPdf(dane.wartosc);
+      if (geoportal === null) {
+        // opcja zaznaczona, a nic z pamięci nie da się dołączyć: błąd zamiast cichego eksportu bez zdjęcia
+        throw new BladEksportu(m.OPIS_NIE_ZLOZONO);
+      }
+    }
+    const opisPdf =
+      geoportal && uklad.ok
+        ? opisRysunku(
+            {
+              projekt,
+              zestaw: informacjaOZestawie(zestawAplikacji()),
+              dataWydruku: dzisiaj(),
+              geoportal,
+            },
+            uklad.wartosc,
+          )
+        : opis;
+    const [{ zbudujPdf }, lacinska, rozszerzona, raport] = await Promise.all([
+      import('@/widok2d/pdf'),
+      pobierzBajty(lacUrl),
+      pobierzBajty(ekstUrl),
+      zRaportem ? stronyRaportuProjektu(projekt) : Promise.resolve([]),
+    ]);
+    const bajty = await zbudujPdf(opisPdf, { lacinska, rozszerzona }, [
+      ...kondygnacje.strony,
+      ...raport,
+    ]);
+    return {
+      plik: new File([bajty as BlobPart], opisPdf.nazwaPliku, { type: 'application/pdf' }),
+      uwagi: kondygnacje.uwagi.join(' '),
+    };
+  };
+
   const pobierz = async () => {
     if (!opis || zajety) return;
     ustawZajety(true);
     ustawStan({ blad: false, tekst: 'Generowanie PDF…' });
     try {
-      // Katalog mebli (leniwy kawałek) ładuje się razem z PDF, tylko gdy meble są potrzebne.
-      const meble =
-        wielokondygnacyjny && rzuty !== 'brak' && maMeble && zMeblami
-          ? await import('@/widok2d/mebleWidoku').then(async (m) => {
-              const dane = await m.wczytajDaneMebli();
-              return (dom: { id: string }, floorId: string) =>
-                m.mebleWidoku(projekt, floorId, dane).filter((w) => w.klucz.domId === dom.id);
-            })
-          : undefined;
-      const kondygnacje =
-        wielokondygnacyjny && rzuty !== 'brak'
-          ? (await import('@/widok2d/rzutKondygnacjiPdf')).stronyKondygnacji(
-              projekt,
-              rzuty,
-              kondygnacja,
-              meble,
-            )
-          : { strony: [], uwagi: [] };
-      // Zdjęcie i warstwice: tylko z pamięci (bez sieci); brak danych przerywa eksport komunikatem.
-      let geoportal: GeoportalPdf | null = null;
-      if (dostepnoscGeo === 'tak' && zGeoportalem) {
-        const m = await import('./PanelGeoportalu');
-        const dane = await m.danePdfZPamieci(projekt.site, true);
-        if (!dane.ok) {
-          ustawStan({ blad: true, tekst: dane.blad });
-          return;
-        }
-        geoportal = m.geoportalDlaPdf(dane.wartosc);
-        if (geoportal === null) {
-          // opcja zaznaczona, a nic z pamięci nie da się dołączyć: błąd zamiast cichego eksportu bez zdjęcia
-          ustawStan({ blad: true, tekst: m.OPIS_NIE_ZLOZONO });
-          return;
-        }
-      }
-      const opisPdf =
-        geoportal && uklad.ok
-          ? opisRysunku(
-              {
-                projekt,
-                zestaw: informacjaOZestawie(zestawAplikacji()),
-                dataWydruku: dzisiaj(),
-                geoportal,
-              },
-              uklad.wartosc,
-            )
-          : opis;
-      const [{ zbudujPdf }, lacinska, rozszerzona, raport] = await Promise.all([
-        import('@/widok2d/pdf'),
-        pobierzBajty(lacUrl),
-        pobierzBajty(ekstUrl),
-        zRaportem ? stronyRaportuProjektu(projekt) : Promise.resolve([]),
-      ]);
-      const bajty = await zbudujPdf(opisPdf, { lacinska, rozszerzona }, [
-        ...kondygnacje.strony,
-        ...raport,
-      ]);
-      const url = URL.createObjectURL(new Blob([bajty as BlobPart], { type: 'application/pdf' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = opisPdf.nazwaPliku;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      const { plik, uwagi } = await zrobPlik();
+      pobierzPlik(plik);
       wyslijZdarzenie('eksport-pdf');
       ustawStan({
         blad: false,
-        tekst:
-          `Zapisano ${opisPdf.nazwaPliku}. Drukuj w 100%, bez dopasowania do strony. ${kondygnacje.uwagi.join(' ')}`.trim(),
+        tekst: `Zapisano ${plik.name}. Drukuj w 100%, bez dopasowania do strony. ${uwagi}`.trim(),
       });
-    } catch {
-      ustawStan({ blad: true, tekst: 'Nie udało się utworzyć PDF. Spróbuj ponownie.' });
+    } catch (blad) {
+      ustawStan({
+        blad: true,
+        tekst:
+          blad instanceof BladEksportu
+            ? blad.message
+            : 'Nie udało się utworzyć PDF. Spróbuj ponownie.',
+      });
     } finally {
       ustawZajety(false);
     }
@@ -296,6 +309,15 @@ export function PanelEksportuPdf({
         >
           Pobierz PDF
         </Przycisk>
+        {flagi.mobilne && (
+          <PrzyciskUdostepnij
+            disabled={!uklad.ok || zajety}
+            generuj={async () => (await zrobPlik()).plik}
+            probka={{ nazwa: 'rzut.pdf', typ: 'application/pdf' }}
+            tytul="Rzut działki (PDF)"
+            etykieta="Udostępnij PDF"
+          />
+        )}
         <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
       </div>
       {uklad.ok ? (

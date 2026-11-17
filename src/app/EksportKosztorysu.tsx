@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { PrzyciskUdostepnij, pobierzPlik } from '@/ui/Udostepnij';
+import { flagi } from './kontekst';
 import type { Proces } from '@/budowa/proces';
 import type { Kosztorys } from '@/koszty/kosztorys';
 import type { Projekt } from '@/projekt/schemat';
@@ -16,15 +18,6 @@ const pobierzBajty = async (url: string) => {
   if (!res.ok) throw new Error(`Nie udało się pobrać czcionki (${res.status}).`);
   return new Uint8Array(await res.arrayBuffer());
 };
-
-function zapiszPlik(tresc: BlobPart, typ: string, nazwa: string) {
-  const url = URL.createObjectURL(new Blob([tresc], { type: typ }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nazwa;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 /** Budżet z harmonogramem na dziś — te same dane, co w sekcji „Budżet i wydatki”. */
 async function policzBudzet(k: Kosztorys, projekt: Projekt, proces: Proces, dzis: string) {
@@ -63,6 +56,7 @@ export function EksportKosztorysu({
   const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
   const [rodo, ustawRodo] = useState<string | null>(null);
   const nazwaProjektu = projekt.site.parcelId ?? null;
+  const udostepnianie = flagi.mobilne;
 
   const wykonaj = async (opis: string, praca: () => Promise<string>) => {
     if (zajety) return;
@@ -77,40 +71,51 @@ export function EksportKosztorysu({
     }
   };
 
+  const plikCsv = async (rodzaj: RodzajEksportu): Promise<File> => {
+    const m = await import('@/koszty/csv');
+    const tekst =
+      rodzaj === 'kosztorys'
+        ? m.kosztorysCsv(kosztorys)
+        : rodzaj === 'wydatki'
+          ? m.wydatkiCsv(projekt)
+          : m.budzetCsv(await policzBudzet(kosztorys, projekt, proces, dzis));
+    return new File([tekst], nazwaPlikuCsv(rodzaj, nazwaProjektu, dzis), {
+      type: 'text/csv;charset=utf-8',
+    });
+  };
+
   const csv = (rodzaj: RodzajEksportu) =>
     wykonaj('plik CSV', async () => {
-      const m = await import('@/koszty/csv');
-      const tekst =
-        rodzaj === 'kosztorys'
-          ? m.kosztorysCsv(kosztorys)
-          : rodzaj === 'wydatki'
-            ? m.wydatkiCsv(projekt)
-            : m.budzetCsv(await policzBudzet(kosztorys, projekt, proces, dzis));
-      const nazwa = nazwaPlikuCsv(rodzaj, nazwaProjektu, dzis);
-      zapiszPlik(tekst, 'text/csv;charset=utf-8', nazwa);
-      return nazwa;
+      const plik = await plikCsv(rodzaj);
+      pobierzPlik(plik);
+      return plik.name;
     });
+
+  const plikPdf = async (): Promise<File> => {
+    const [{ zbudujPdfKosztorysu }, lacinska, rozszerzona, budzet] = await Promise.all([
+      import('@/widok2d/kosztorysPdf'),
+      pobierzBajty(lacUrl),
+      pobierzBajty(ekstUrl),
+      policzBudzet(kosztorys, projekt, proces, dzis),
+    ]);
+    const { bajty, nazwaPliku } = await zbudujPdfKosztorysu(
+      {
+        kosztorys,
+        budzet,
+        nazwyEtapow: Object.fromEntries(proces.etapy.map((e) => [e.id, e.nazwa])),
+        nazwaProjektu,
+        data: dzis,
+      },
+      { lacinska, rozszerzona },
+    );
+    return new File([bajty as BlobPart], nazwaPliku, { type: 'application/pdf' });
+  };
 
   const pdf = () =>
     wykonaj('plik PDF', async () => {
-      const [{ zbudujPdfKosztorysu }, lacinska, rozszerzona, budzet] = await Promise.all([
-        import('@/widok2d/kosztorysPdf'),
-        pobierzBajty(lacUrl),
-        pobierzBajty(ekstUrl),
-        policzBudzet(kosztorys, projekt, proces, dzis),
-      ]);
-      const { bajty, nazwaPliku } = await zbudujPdfKosztorysu(
-        {
-          kosztorys,
-          budzet,
-          nazwyEtapow: Object.fromEntries(proces.etapy.map((e) => [e.id, e.nazwa])),
-          nazwaProjektu,
-          data: dzis,
-        },
-        { lacinska, rozszerzona },
-      );
-      zapiszPlik(bajty as BlobPart, 'application/pdf', nazwaPliku);
-      return nazwaPliku;
+      const plik = await plikPdf();
+      pobierzPlik(plik);
+      return plik.name;
     });
 
   const wydatki = () => {
@@ -135,6 +140,17 @@ export function EksportKosztorysu({
         >
           Pobierz CSV: kosztorys
         </Przycisk>
+        {udostepnianie && (
+          <PrzyciskUdostepnij
+            rozmiar="xs"
+            className={DOTYK}
+            disabled={zajety}
+            generuj={() => plikCsv('kosztorys')}
+            probka={{ nazwa: 'kosztorys.csv', typ: 'text/csv' }}
+            tytul="Kosztorys"
+            etykieta="Udostępnij CSV: kosztorys"
+          />
+        )}
         <Przycisk rozmiar="xs" className={DOTYK} disabled={zajety} onClick={wydatki}>
           Pobierz CSV: wydatki
         </Przycisk>
@@ -149,6 +165,17 @@ export function EksportKosztorysu({
         <Przycisk rozmiar="xs" className={DOTYK} disabled={zajety} onClick={() => void pdf()}>
           Pobierz PDF
         </Przycisk>
+        {udostepnianie && (
+          <PrzyciskUdostepnij
+            rozmiar="xs"
+            className={DOTYK}
+            disabled={zajety}
+            generuj={plikPdf}
+            probka={{ nazwa: 'kosztorys.pdf', typ: 'application/pdf' }}
+            tytul="Kosztorys"
+            etykieta="Udostępnij PDF: kosztorys"
+          />
+        )}
       </div>
       {czeka !== null && (
         <p className="mt-1 text-xs text-tekst-slaby" data-testid="eksport-czeka">

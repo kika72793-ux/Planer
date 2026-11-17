@@ -18,3 +18,10 @@ export function useMagazyn(): Magazyn {
 export function useProjekt<T>(wybor: (stan: StanMagazynu) => T): T {
   return useStore(useMagazyn(), wybor);
 }
+
+/**
+ * Flagi ustawiane raz przy starcie (`App`), czytane przez kawałki leniwe. Wyłącznik mobilny nie
+ * jest importowany z `mobilneFlaga` w kawałkach leniwych: wspólny import wydzieliłby osobny plik
+ * w JS startowym (budżet, ADR-035).
+ */
+export const flagi = { mobilne: false };

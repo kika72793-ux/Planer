@@ -2,7 +2,8 @@ import { useId, useRef, useState } from 'react';
 import type { WynikImportuCen } from '@/koszty/plikCen';
 import { utworzMigawke } from '@/zapis/autozapis';
 import { Przycisk } from '@/ui/Przycisk';
-import { nazwaPlikuZakupow, opisBleduCen, pobierzPlik } from './cenyUi';
+import { pobierzPlik } from '@/ui/Udostepnij';
+import { nazwaPlikuZakupow, opisBleduCen } from './cenyUi';
 import { useMagazyn, useProjekt } from './kontekst';
 import { Potwierdzenie } from './Potwierdzenie';
 
@@ -44,7 +45,7 @@ export function SekcjaPlikuCen({ dzis }: { dzis: string }) {
       const { eksportBazyCen } = await import('@/koszty/plikCen');
       const projekt = magazyn.getState().historia.projekt;
       const nazwa = nazwaPlikuZakupow('ceny', projekt.site.parcelId ?? null, dzis);
-      pobierzPlik(eksportBazyCen(projekt, dzis), 'application/json', nazwa);
+      pobierzPlik(new File([eksportBazyCen(projekt, dzis)], nazwa, { type: 'application/json' }));
       ustawStan({ blad: false, tekst: `Zapisano ${nazwa}.` });
     } catch {
       ustawStan({ blad: true, tekst: 'Nie udało się zapisać bazy cen. Spróbuj ponownie.' });

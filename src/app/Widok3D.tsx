@@ -8,6 +8,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from 'react';
+import { flagi } from './kontekst';
 import type { WidokBudowy } from '@/budowa/model3dWCzasie';
 import type { Projekt } from '@/projekt/schemat';
 import type { StanPodkladow } from '@/ui/podklad';
@@ -29,6 +30,7 @@ interface ScenaProps {
   nmt?: SiatkaWysokosci | null | undefined;
   ortofoto?: OrtofotoDlaSceny | null | undefined;
   atrybucjaNmt?: string | null | undefined;
+  udostepnianie?: boolean;
   podklady?: StanPodkladow;
   kluczDopasowania: number;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
@@ -222,6 +224,7 @@ export function Widok3D({
             nmt={stan?.geo?.nmt}
             ortofoto={stan?.geo?.ortofoto}
             atrybucjaNmt={stan?.geo?.atrybucjaNmt}
+            udostepnianie={flagi.mobilne}
           />
         </GranicaBledu>
       </div>

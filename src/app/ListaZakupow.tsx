@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { PrzyciskUdostepnij, pobierzPlik } from '@/ui/Udostepnij';
 import {
   koszyki,
   listaZakupow,
@@ -23,10 +24,9 @@ import {
   nazwaPlikuZakupow,
   opisBleduCen,
   opisWieku,
-  pobierzPlik,
   type RodzajPlikuZakupow,
 } from './cenyUi';
-import { useMagazyn, useProjekt } from './kontekst';
+import { flagi, useMagazyn, useProjekt } from './kontekst';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?url';
 import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
@@ -117,27 +117,26 @@ function EksportPdfZakupow({
   const nazwaProjektu = useProjekt((s) => s.historia.projekt.site.parcelId) ?? null;
   const [zajety, ustawZajety] = useState(false);
   const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
+  const zrobPlik = async (): Promise<File> => {
+    const [{ zbudujPdfListyZakupow }, lacinska, rozszerzona] = await Promise.all([
+      import('@/widok2d/listaZakupowPdf'),
+      pobierzBajty(lacUrl),
+      pobierzBajty(ekstUrl),
+    ]);
+    const { bajty, nazwaPliku } = await zbudujPdfListyZakupow(
+      { lista, wynik, projekt: { costs }, nazwaProjektu, data: dzis },
+      { lacinska, rozszerzona },
+    );
+    return new File([bajty as BlobPart], nazwaPliku, { type: 'application/pdf' });
+  };
   const pobierz = async () => {
     if (zajety) return;
     ustawZajety(true);
     ustawStan({ blad: false, tekst: 'Przygotowanie: plik PDF…' });
     try {
-      const [{ zbudujPdfListyZakupow }, lacinska, rozszerzona] = await Promise.all([
-        import('@/widok2d/listaZakupowPdf'),
-        pobierzBajty(lacUrl),
-        pobierzBajty(ekstUrl),
-      ]);
-      const { bajty, nazwaPliku } = await zbudujPdfListyZakupow(
-        { lista, wynik, projekt: { costs }, nazwaProjektu, data: dzis },
-        { lacinska, rozszerzona },
-      );
-      const url = URL.createObjectURL(new Blob([bajty as BlobPart], { type: 'application/pdf' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = nazwaPliku;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      ustawStan({ blad: false, tekst: `Zapisano ${nazwaPliku}.` });
+      const plik = await zrobPlik();
+      pobierzPlik(plik);
+      ustawStan({ blad: false, tekst: `Zapisano ${plik.name}.` });
     } catch {
       ustawStan({ blad: true, tekst: 'Nie udało się przygotować: plik PDF. Spróbuj ponownie.' });
     } finally {
@@ -149,6 +148,17 @@ function EksportPdfZakupow({
       <Przycisk rozmiar="xs" className={DOTYK} disabled={zajety} onClick={() => void pobierz()}>
         Pobierz PDF: lista zakupów
       </Przycisk>
+      {flagi.mobilne && (
+        <PrzyciskUdostepnij
+          rozmiar="xs"
+          className={`${DOTYK} ml-2`}
+          disabled={zajety}
+          generuj={zrobPlik}
+          probka={{ nazwa: 'zakupy.pdf', typ: 'application/pdf' }}
+          tytul="Lista zakupów"
+          etykieta="Udostępnij PDF: lista zakupów"
+        />
+      )}
       <p
         aria-live="polite"
         role={stan?.blad ? 'alert' : undefined}
@@ -180,22 +190,27 @@ function EksportCsvZakupow({
   const nazwaProjektu = useProjekt((s) => s.historia.projekt.site.parcelId) ?? null;
   const [zajety, ustawZajety] = useState(false);
   const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
+  const zrobPlik = async (rodzaj: Exclude<RodzajPlikuZakupow, 'ceny'>): Promise<File> => {
+    const m = await import('@/koszty/csv');
+    const projekt = { costs };
+    const tekst =
+      rodzaj === 'zakupy'
+        ? m.zakupyCsv(lista, wynik, projekt)
+        : rodzaj === 'porownanie'
+          ? m.porownanieCsv(wiersze, projekt)
+          : m.notowaniaCsv(projekt, { cennik: null, materialy: { materialy } });
+    return new File([tekst], nazwaPlikuZakupow(rodzaj, nazwaProjektu, dzis), {
+      type: 'text/csv;charset=utf-8',
+    });
+  };
   const pobierz = async (rodzaj: Exclude<RodzajPlikuZakupow, 'ceny'>) => {
     if (zajety) return;
     ustawZajety(true);
     ustawStan({ blad: false, tekst: 'Przygotowanie: plik CSV…' });
     try {
-      const m = await import('@/koszty/csv');
-      const projekt = { costs };
-      const tekst =
-        rodzaj === 'zakupy'
-          ? m.zakupyCsv(lista, wynik, projekt)
-          : rodzaj === 'porownanie'
-            ? m.porownanieCsv(wiersze, projekt)
-            : m.notowaniaCsv(projekt, { cennik: null, materialy: { materialy } });
-      const nazwa = nazwaPlikuZakupow(rodzaj, nazwaProjektu, dzis);
-      pobierzPlik(tekst, 'text/csv;charset=utf-8', nazwa);
-      ustawStan({ blad: false, tekst: `Zapisano ${nazwa}.` });
+      const plik = await zrobPlik(rodzaj);
+      pobierzPlik(plik);
+      ustawStan({ blad: false, tekst: `Zapisano ${plik.name}.` });
     } catch {
       ustawStan({ blad: true, tekst: 'Nie udało się przygotować: plik CSV. Spróbuj ponownie.' });
     } finally {
@@ -213,6 +228,17 @@ function EksportCsvZakupow({
         >
           Pobierz CSV: lista zakupów
         </Przycisk>
+        {flagi.mobilne && (
+          <PrzyciskUdostepnij
+            rozmiar="xs"
+            className={DOTYK}
+            disabled={zajety}
+            generuj={() => zrobPlik('zakupy')}
+            probka={{ nazwa: 'zakupy.csv', typ: 'text/csv' }}
+            tytul="Lista zakupów"
+            etykieta="Udostępnij CSV: lista zakupów"
+          />
+        )}
         <Przycisk
           rozmiar="xs"
           className={DOTYK}

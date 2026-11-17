@@ -3194,3 +3194,23 @@ punkt pod obrysem (decyzja tymczasowa).
 - **Świadoma zmiana testu:** `zdjeciaBudowy.test.ts` sprawdza pełny nowy komunikat braku miejsca.
 - `mobilne-aparat.spec.ts` 14/14 (telefon, tablet), `wydatki-panel` (+ test aparatu) 16, `notatnik-budowy` 47/47;
   vitest 5518/5518. Start bez zmian (487 245 B).
+
+## 2026-11-17 — paczka po E20-04c: budżet startu, E20-04c „Udostępnij”
+
+- **Pełne e2e po 04c:** 1352 OK / 145 pominiętych / 14 czerwonych / 46 nieuruchomionych. 11 czerwonych to budżet JS
+  pobranego przy starcie (`start-2d`, `akceptacja-etap11/14/16/17/19`; pomiar sieci 494 205 B > 490 000 B). Przyczyna
+  (E20-01c): `DodatkiRzutu` (2,8 kB) renderowany zawsze, a `gesty` (1,2 kB) importowane przy montowaniu — leniwe,
+  ale pobierane od razu, więc pomiar `dist/index.html` tego nie widział. **Poprawka E20-01c:** dodatek tylko gdy
+  jest uchwyt/przyciągnięcie, automat gestów doczytywany przy pierwszym dotyku (zdarzenia z czasu doczytywania w
+  kolejce); `usePodklady` bez importu `ui/podklad` (−1,3 kB pobierane przy starcie). Teraz pomiar sieci 489 067 B,
+  `dist/index.html` 486 155 B (zapas 1 116 B). **Wniosek:** budżet startu sprawdzać także pomiarem sieci
+  (`start-2d`), nie tylko sumą z `index.html`.
+- Pozostałe czerwone: `mobilne-gesty-3d:131` (tablet) i `mobilne-uklad:224` (telefon, znany z E20-01a) — ponownie
+  zielone w przebiegu 103 OK; `gesty-2d` + `przeciaganie-dotyk` × 3 na telefon/tablet 78/78.
+- **E20-04c:** `ui/Udostepnij.tsx` (`PrzyciskUdostepnij` tylko przy `czyMoznaUdostepnic`; generacja > 1 s →
+  „Udostępnij gotowy plik”) w eksporcie PDF, kosztorysie (CSV/PDF), liście zakupów (CSV/PDF), oknie po zapisie pliku
+  projektu, zdjęciu sceny 3D i podglądzie zdjęcia notatnika; kopie `pobierzPlik` z `cenyUi.ts` i
+  `scena3d/grafika/zdjecie.ts` usunięte. Odstępstwa: plik projektu — „Udostępnij” w okienku po „Zapisz plik”;
+  w notatniku „Pobierz/Udostępnij” tylko przy dostępnym share (istniejący test okna z jednym „Zamknij”); CSV wydatków
+  i budżetu bez „Udostępnij” (RODO). `mobilne-udostepnianie.spec.ts` tylko telefon/tablet (18/18). Trzy rzadkie
+  komunikaty skrócone dla budżetu („Nie wczytano rysowania/obsługi plików. Spróbuj ponownie.”).

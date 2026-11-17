@@ -121,7 +121,7 @@ export function uruchomAutozapis(magazyn: Magazyn, opcje: OpcjeAutozapisu): Auto
         status.setState(
           {
             stan: 'konflikt',
-            komunikat: 'w innej karcie zmieniono projekt — tamta wersja jest w historii wersji',
+            komunikat: 'zmiana w innej karcie — tamta wersja jest w historii wersji',
           },
           true,
         );

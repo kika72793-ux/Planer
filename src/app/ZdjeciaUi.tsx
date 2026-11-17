@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { PrzyciskUdostepnij, czyMoznaUdostepnic, pobierzPlik } from '@/ui/Udostepnij';
+import { flagi } from './kontekst';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import type * as Zdjecia from './zdjeciaBudowy';
@@ -83,6 +85,9 @@ export function Podglad({ id, naZamknij }: { id: string; naZamknij: () => void }
     url: null,
     brak: false,
   });
+  const [plik, ustawPlik] = useState<File | null>(null);
+  // „Pobierz” i „Udostępnij” tylko, gdy przeglądarka umie udostępnić (bez tego okno ma samo „Zamknij”).
+  const udostepnianie = flagi.mobilne && plik !== null && czyMoznaUdostepnic(plik);
   const okno = useRef<HTMLDivElement>(null);
   const zamknij = useRef<HTMLButtonElement>(null);
   const { naKlawisz, naKlikTla } = useOknoModalne({
@@ -102,6 +107,16 @@ export function Podglad({ id, naZamknij }: { id: string; naZamknij: () => void }
         return;
       }
       adres = URL.createObjectURL(w.wartosc.obraz);
+      const typ = w.wartosc.obraz.type || 'image/jpeg';
+      ustawPlik(
+        new File(
+          [w.wartosc.obraz],
+          `zdjecie-budowy.${typ === 'image/jpeg' ? 'jpg' : typ.split('/')[1]}`,
+          {
+            type: typ,
+          },
+        ),
+      );
       ustawStan({ url: adres, brak: false });
     });
     return () => {
@@ -132,9 +147,25 @@ export function Podglad({ id, naZamknij }: { id: string; naZamknij: () => void }
         </p>
       )}
       {!stan.url && !stan.brak && <p className="text-white">Wczytywanie zdjęcia…</p>}
-      <Przycisk ref={zamknij} className={PRZYCISK} onClick={naZamknij}>
-        Zamknij
-      </Przycisk>
+      <div className="flex flex-wrap justify-center gap-2">
+        {udostepnianie && plik && (
+          <Przycisk className={PRZYCISK} onClick={() => pobierzPlik(plik)}>
+            Pobierz zdjęcie
+          </Przycisk>
+        )}
+        {udostepnianie && plik && (
+          <PrzyciskUdostepnij
+            className={PRZYCISK}
+            generuj={async () => plik}
+            probka={{ nazwa: plik.name, typ: plik.type }}
+            tytul="Zdjęcie z budowy"
+            etykieta="Udostępnij zdjęcie"
+          />
+        )}
+        <Przycisk ref={zamknij} className={PRZYCISK} onClick={naZamknij}>
+          Zamknij
+        </Przycisk>
+      </div>
     </div>
   );
 }

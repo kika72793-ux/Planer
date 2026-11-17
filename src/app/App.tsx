@@ -37,7 +37,8 @@ import {
 import { obwiednia, pole } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
 import type { StatusAutozapisu } from './autozapis';
-import { useMagazyn, useProjekt } from './kontekst';
+import { flagi, useMagazyn, useProjekt } from './kontekst';
+import { mobilneWlaczone } from './mobilneFlaga';
 import { usePodklady } from './usePodklady';
 import { najblizszyBok } from './najblizszyBok';
 import { noweIdWymiaru } from './idWymiaru';
@@ -88,7 +89,6 @@ import { gotowceWlaczone } from './gotowceFlaga';
 import { poradnikiWlaczone } from './poradnikiFlaga';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
 import { kosztorysWlaczony } from './kosztorysFlaga';
-import { mobilneWlaczone } from './mobilneFlaga';
 
 function czyPoleTekstowe(cel: EventTarget | null): boolean {
   return (
@@ -150,6 +150,7 @@ const instalacja = fabryka(
 // E20-03a: skrót „Na budowie” (`/?panel=budowa`) — Plan budowy doczytuje się od razu; inna wartość = zwykły start.
 const PANEL_BUDOWY_Z_ADRESU =
   mobilneWlaczone() && new URLSearchParams(location.search).get('panel') === 'budowa';
+flagi.mobilne = mobilneWlaczone();
 if (PANEL_BUDOWY_Z_ADRESU) wymusGotowe();
 
 const SZEROKI_EKRAN = '(min-width: 1024px)';
@@ -611,7 +612,7 @@ export function App({
         probaPliku.current++;
         ustawKomunikat({
           rodzaj: 'blad',
-          tresc: 'Nie udało się wczytać modułu obsługi plików (brak sieci?). Spróbuj ponownie.',
+          tresc: 'Nie wczytano obsługi plików. Spróbuj ponownie.',
         });
       },
     );
@@ -1026,7 +1027,7 @@ export function App({
               >
                 <Przycisk
                   aria-pressed={trybWielu}
-                  title="Dotknięcie obiektu dokłada go do zaznaczenia albo zdejmuje"
+                  title="Dotyk dokłada obiekt do zaznaczenia albo go zdejmuje"
                   onClick={() => ustawTrybWielu((w) => !w)}
                 >
                   Zaznacz wiele

@@ -12,6 +12,7 @@ import {
   type IdRozdzielczosciFoto,
   type InfoFotorealizmu,
 } from './fotorealizm';
+import { pobierzPlik } from '@/ui/Udostepnij';
 import { nazwaPlikuZdjecia } from './prezentacja';
 import type { UchwytZdjecia } from './Prezentacja';
 import type { SesjaFotorealizmu } from './grafika/pathtracing';
@@ -85,8 +86,7 @@ export function PanelFotorealizmu({
     try {
       const blob = await s.zatrzymajIZapisz();
       sesja.current = null;
-      const { pobierzPlik } = await import('./grafika/zdjecie');
-      pobierzPlik(blob, nazwaPlikuZdjecia(new Date()));
+      pobierzPlik(new File([blob], nazwaPlikuZdjecia(new Date()), { type: blob.type }));
       naKoniecRef.current(
         `Zapisano zdjęcie fotorealistyczne (${Math.max(1, Math.round(blob.size / 1024))} kB).`,
       );

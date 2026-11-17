@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { PrzyciskUdostepnij, pobierzPlik } from '@/ui/Udostepnij';
 import { Canvas, useThree } from '@react-three/fiber';
 import type { Projekt } from '@/projekt/schemat';
 import { AdaptacjaJakosci } from './AdaptacjaJakosci';
@@ -246,8 +247,11 @@ export default function Scena3D({
   nmt,
   ortofoto,
   atrybucjaNmt: atrybucjaNmtProp,
+  udostepnianie = false,
 }: {
   projekt: Projekt;
+  /** Przycisk „Udostępnij” przy zdjęciu sceny (E20-04c); wyłącznik z `app`. */
+  udostepnianie?: boolean;
   /**
    * Teren z NMT (E11-03b, ADR-045): siatka wysokości działki z `src/gis` (poza projektem — jak podkłady).
    * Brak (`null`/`undefined`, offline, brak danych) — scena płaska jak dotąd, bez błędów. Wyłącznik:
@@ -438,6 +442,7 @@ export default function Scena3D({
   const [prezentacja, ustawPrezentacje] = useState<StanPrezentacji>('brak');
   const [ujecie, ustawUjecie] = useState<number | null>(null);
   const [ostatnieZdjecie, ustawOstatnieZdjecie] = useState<InfoZdjecia | null>(null);
+  const [plikZdjecia, ustawPlikZdjecia] = useState<File | null>(null);
   const uchwytZdjecia = useRef<UchwytZdjecia | null>(null);
   // Zdjęcie fotorealistyczne (E9-07): panel otwarty / zamknięty i ostatni stan (hak e2e, zaznaczenia).
   const [fotoOtwarte, ustawFotoOtwarte] = useState(false);
@@ -641,8 +646,9 @@ export default function Scena3D({
     try {
       await poMalowaniu();
       const wynik = await uchwyt.zrob({ rozdzielczosc, glebia: rozmycie });
-      const { pobierzPlik } = await import('./grafika/zdjecie');
-      pobierzPlik(wynik.blob, nazwaPlikuZdjecia(new Date()));
+      const plik = new File([wynik.blob], nazwaPlikuZdjecia(new Date()), { type: wynik.blob.type });
+      pobierzPlik(plik);
+      ustawPlikZdjecia(plik);
       const { szerokosc, wysokosc, bajty, lancuch, glebia } = wynik;
       ustawOstatnieZdjecie({ szerokosc, wysokosc, bajty, lancuch, glebia });
       ustawInformacje(
@@ -995,6 +1001,17 @@ export default function Scena3D({
         >
           {komunikat || informacja || opisUjecia}
         </div>
+        {udostepnianie && plikZdjecia && (
+          <div className="absolute top-1/2 right-2 z-20 flex -translate-y-1/2 items-center gap-2">
+            <PrzyciskUdostepnij
+              className="min-h-11 min-w-11"
+              generuj={async () => plikZdjecia}
+              probka={{ nazwa: plikZdjecia.name, typ: plikZdjecia.type }}
+              tytul="Zdjęcie sceny 3D"
+              etykieta="Udostępnij zdjęcie"
+            />
+          </div>
+        )}
         {FOTOREALIZM_WLACZONA && fotoOtwarte && tryb === 'orbita' && (
           <PanelFotorealizmu uchwyt={uchwytZdjecia} naStan={naStanFoto} naKoniec={naKoniecFoto} />
         )}

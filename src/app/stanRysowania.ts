@@ -21,8 +21,7 @@ let proba: Promise<typeof Rysowanie | null> | null = null;
 /** Ostatnie wczytanie się nie udało — wstępne wczytanie z renderu nie ponawia (bez pętli błędów). */
 let nieudane = false;
 
-export const KOMUNIKAT_BLEDU_RYSOWANIA =
-  'Nie udało się wczytać narzędzia rysowania. Sprawdź połączenie i kliknij ponownie.';
+export const KOMUNIKAT_BLEDU_RYSOWANIA = 'Nie wczytano rysowania. Spróbuj ponownie.';
 
 /**
  * Jedna wspólna próba na raz. Błąd: pamięć obietnicy jest czyszczona (następne kliknięcie próbuje

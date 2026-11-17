@@ -200,17 +200,3 @@ export async function wykonajZdjecie(w: WejscieZdjecia): Promise<WynikZdjecia> {
   }
   throw ostatniBlad instanceof Error ? ostatniBlad : new Error('Nie udało się zrobić zdjęcia');
 }
-
-/** Pobranie pliku przez `<a download>` (Firefox wymaga elementu w dokumencie). */
-export function pobierzPlik(blob: Blob, nazwa: string): void {
-  const adres = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = adres;
-  a.download = nazwa;
-  a.style.display = 'none';
-  document.body.append(a);
-  a.click();
-  a.remove();
-  // Pobieranie startuje synchronicznie z kliknięcia; adres zwalniamy z zapasem.
-  setTimeout(() => URL.revokeObjectURL(adres), 30_000);
-}

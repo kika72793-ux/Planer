@@ -143,13 +143,3 @@ export function nazwaPlikuZakupow(
     ? `${baza}.ceny.json`
     : `${baza}${rodzaj === 'zakupy' ? '' : `-${rodzaj}`}.csv`;
 }
-
-/** Zapis tekstu jako pobrany plik (adres tymczasowy zwalniany po chwili). */
-export function pobierzPlik(tresc: BlobPart, typ: string, nazwa: string): void {
-  const url = URL.createObjectURL(new Blob([tresc], { type: typ }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nazwa;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
