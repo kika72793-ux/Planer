@@ -3099,3 +3099,20 @@ punkt pod obrysem (decyzja tymczasowa).
   szczególnie telefon poziomo i tablet (poza `max-sm`); poziome przewijanie w 3D orbita na 360/412 px; przykryte
   stopką: „Pobierz PDF”/„Zamknij” w eksporcie PDF (telefon), schowek i „Pomoc” (telefon poziomo), „Pomoc: Działka”
   pod „O Planerze” (telefon pionowo).
+
+## 2026-11-17 — E20-01a układ telefonu i tabletu
+
+- `style.css`: `@media (pointer: coarse)` — cele ≥ 44 px (przyciski, pola, `select`, `summary`, etykiety
+  checkbox/radio, linki `nav`); desktop z myszą bez zmian (zrzuty desktop nietknięte). Telefon poziomo: panel obok
+  rzutu, nagłówek ≤ 48 px; telefon pionowo na dotyku: bez `h1` na ekranie, stopka w jednym wierszu; tablet pionowo:
+  panel ≤ 40vh. `viewport-fit=cover` + `env(safe-area-inset-*)`. Poza `src/app`: `bokPrzycisku()` w
+  `widok2d/wymiary.ts` (etykiety wymiarów nie nachodzą na przyciski przybliżania), `PanelSlonca` (poziome
+  przewijanie 3D na 360/412 px), dolny próg wysokości `Diagnostyka`.
+- **Świadoma zmiana testu:** audyt `mobilne-audyt.spec.ts` → twardy `mobilne-uklad.spec.ts` (6 rozmiarów × 7
+  widoków: 0 poziomego przewijania, cele ≥ 44 px, 0 przykryć; rzut ≥ 50 % obszaru `main`; panel obok rzutu w
+  poziomie; obrót bez przemontowania rzutu). Jedyny wyjątek: link `sr-only` „Przejdź do panelu”. Projekt `tablet`
+  obejmuje nowy spec. 4 zrzuty `*-telefon` 3D zregenerowane (przyciski sceny 44 px).
+- Zostaje: wysuwany uchwyt panelu dla tabletu pionowo (dziś zwijanie przyciskiem).
+- weryfikuj zielone; e2e telefon+tablet 627 OK / 46 pominiętych; desktop 599 OK / 41 pominiętych / 1 czerwony
+  (`paleta:225`, przeciąganie HTML5 pod obciążeniem) — ponownie 3/3 osobno i 176/176 równolegle (`--repeat-each=4`),
+  obserwować. Start 486 825 B (≤ 487 271 B).

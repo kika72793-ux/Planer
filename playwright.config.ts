@@ -32,7 +32,8 @@ export default defineConfig({
     {
       name: 'tablet',
       use: { ...devices['Galaxy Tab S4'] },
-      testMatch: /dotyk-pomocnik\.spec\.ts/,
+      testMatch:
+        /(dotyk-pomocnik|mobilne-.*|uklad|przeciaganie-dotyk|joystick|offline|akceptacja-etap20)\.spec\.ts/,
     },
     {
       name: 'desktop-wydajnosc',

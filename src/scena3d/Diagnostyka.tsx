@@ -174,8 +174,8 @@ export function Diagnostyka({
       // Zawsze wewnątrz sceny: pod przyciskami sceny (górny prawy róg; `gora` — wysokość ich rzędu, który
       // na telefonie zawija się do dwóch linii), nad pasem joysticka (120 px + 16 px marginesu → zostawiamy
       // 9,5 rem od dołu). Szerokość: prawa połowa sceny — lewą zajmuje komunikat spaceru
-      // (`scena-3d-status`), więc się nie zasłaniają. Rozwinięty panel się przewija (działa od 360 px).
-      style={{ top: gora, maxHeight: `calc(100% - ${gora + DOL_PX}px)` }}
+      // (`scena-3d-status`), więc się nie zasłaniają. Rozwinięty panel się przewija (działa od 360 px); na ekranie dotykowym przyciski sceny mają 44 px i zawijają się wyżej, więc wysokość ma dolny próg 9 rem (E20-01a).
+      style={{ top: gora, maxHeight: `max(9rem, calc(100% - ${gora + DOL_PX}px))` }}
       className="pointer-events-auto absolute right-2 z-30 flex w-fit max-w-[calc(50%-0.75rem)] flex-col rounded border border-obramowanie-mocne bg-powierzchnia/90 p-2 text-xs text-tekst"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

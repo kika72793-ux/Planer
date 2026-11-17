@@ -27,6 +27,16 @@ export const NAKLADKI = {
   przyciski: { margines: 8, bok: 36, odstep: 4, liczba: 3 },
 } as const;
 
+/**
+ * Bok przycisku przybliżania (px): 44 na ekranie dotykowym (E20-01a, `pointer: coarse`), inaczej
+ * `NAKLADKI.przyciski.bok`. Jedno źródło dla rysowania i kolizji etykiet.
+ */
+export function bokPrzycisku(): number {
+  const dotyk =
+    typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches === true;
+  return dotyk ? Math.max(44, NAKLADKI.przyciski.bok) : NAKLADKI.przyciski.bok;
+}
+
 const prostokatOsiowy = (x0: number, y0: number, x1: number, y1: number): Punkt[] => [
   [x0, y0],
   [x1, y0],
@@ -39,8 +49,8 @@ export function nakladkiRzutu(r: Rozmiar, szerokoscPodzialki: number): Punkt[][]
   const { polnoc, podzialka, przyciski } = NAKLADKI;
   const cx = r.szerokosc - polnoc.odsuniecie;
   const cy = polnoc.odsuniecie;
-  const wysokoscPrzyciskow =
-    przyciski.liczba * przyciski.bok + (przyciski.liczba - 1) * przyciski.odstep;
+  const bok = bokPrzycisku();
+  const wysokoscPrzyciskow = przyciski.liczba * bok + (przyciski.liczba - 1) * przyciski.odstep;
   return [
     prostokatOsiowy(
       cx - polnoc.promien,
@@ -55,7 +65,7 @@ export function nakladkiRzutu(r: Rozmiar, szerokoscPodzialki: number): Punkt[][]
       r.wysokosc - podzialka.dol,
     ),
     prostokatOsiowy(
-      r.szerokosc - przyciski.margines - przyciski.bok,
+      r.szerokosc - przyciski.margines - bok,
       r.wysokosc - przyciski.margines - wysokoscPrzyciskow,
       r.szerokosc - przyciski.margines,
       r.wysokosc - przyciski.margines,

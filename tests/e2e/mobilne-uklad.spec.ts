@@ -1,15 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /*
- * E20-00b (ADR-048) — jednorazowy audyt układu dotykowego, wejście dla E20-01a…01d. Dla każdego
- * widoku (start 2D, panel obiektu, 3D orbita, spacer, okna Poradniki, Kreator, Eksport PDF) w 6
- * rozmiarach ekranu zbiera: elementy interaktywne < 44 × 44 px, poziome przewijanie strony i
- * elementy przykryte (`elementFromPoint` w środku ≠ element). Wynik trafia do załącznika
- * `audyt-dotyk.json` i do wyjścia (linie `AUDYT|…`) — audyt NIE wymusza progu (braki są wejściem do
- * dziennika); asercje pilnują tylko, że widok się otworzył i audyt coś zmierzył. Próg 44 px
- * wymusi `mobilne-uklad.spec.ts` (E20-01a). Panel aplikacji nie ma zakładek — jest jednym
- * przewijanym panelem z sekcjami, więc „zakładką panelu” jest tu panel działki i panel obiektu.
+ * E20-01a (ADR-048) — układ dotykowy w 6 rozmiarach ekranu (profile `telefon` i `tablet`). Dla
+ * każdego widoku (start 2D, panel obiektu, 3D orbita, spacer, okna Poradniki, Kreator, Eksport PDF)
+ * wymusza: brak poziomego przewijania (`scrollWidth ≤ innerWidth`), każdy widoczny element
+ * interaktywny ≥ 44 × 44 px (`boundingBox`) i żaden nie jest przykryty (`elementFromPoint` w środku
+ * = element). Element w przewijanym panelu przewijamy do widoku przed pomiarem (przykrycie
+ * mierzymy po przewinięciu — poza widokiem „przykrywa” go brzeg przewijanego obszaru). Rzut w
+ * widoku 2D zajmuje ≥ 50 % obszaru roboczego (między nagłówkiem a stopką). Obrót ekranu w trakcie
+ * edycji nie przemontowuje rzutu i zachowuje zaznaczenie, fokus i historię. Panel aplikacji nie
+ * ma zakładek — jest jednym przewijanym panelem z sekcjami.
+ *
+ * Wyjątki (jawna lista `WYJATKI`): link „Przejdź do panelu” — niewidoczny (`sr-only`), pojawia się
+ * dopiero z fokusem klawiatury.
  */
+
+/** Jawna lista wyjątków od progu 44 px (opis w nagłówku pliku). */
+const WYJATKI = [/^a «Przejdź do panelu»/];
 
 const ROZMIARY = [
   { nazwa: 'telefon pion 360x780', width: 360, height: 780 },
@@ -119,10 +126,12 @@ function zmierz(korzenSel: string) {
     if (st.visibility === 'hidden' || st.display === 'none' || st.pointerEvents === 'none')
       continue;
     if ((e as HTMLInputElement).disabled && e.tagName !== 'BUTTON') continue;
+    const et = (e as HTMLInputElement).labels?.[0];
+    const celPrzewiniecia = et && e.matches('[type=checkbox],[type=radio]') ? et : e;
+    celPrzewiniecia.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     let r = e.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
     // Pole wyboru/radio ukryte pod etykietą: liczy się etykieta.
-    const et = (e as HTMLInputElement).labels?.[0];
     if (et && (e.matches('[type=checkbox],[type=radio]') || st.opacity === '0')) {
       r = et.getBoundingClientRect();
     }
@@ -152,9 +161,8 @@ function zmierz(korzenSel: string) {
 test.describe.configure({ timeout: 120_000 });
 
 for (const rozmiar of ROZMIARY) {
-  test(`audyt dotyku: ${rozmiar.nazwa}`, async ({ context, isMobile, browserName }, testInfo) => {
-    test.skip(!isMobile || browserName !== 'chromium', 'audyt układu dotykowego (Chromium, dotyk)');
-    const wyniki: Record<string, unknown> = {};
+  test(`układ dotyku: ${rozmiar.nazwa}`, async ({ context, isMobile, browserName }) => {
+    test.skip(!isMobile || browserName !== 'chromium', 'układ dotykowy (Chromium, dotyk)');
     for (const widok of WIDOKI) {
       // Nowa karta na widok (ADR-026: ostatni widok jest zapamiętywany).
       const page = await context.newPage();
@@ -166,21 +174,93 @@ for (const rozmiar of ROZMIARY) {
       await widok.otworz(page);
       await page.waitForTimeout(300);
       const w = await page.evaluate(zmierz, widok.korzen);
-      expect(w.liczba, `${widok.nazwa}: audyt nic nie zmierzył`).toBeGreaterThan(0);
-      wyniki[widok.nazwa] = w;
-      const uwagi = w.uwagi as Uwaga[];
-      console.warn(
-        `AUDYT|${rozmiar.nazwa}|${widok.nazwa}|elementów ${w.liczba}|poziomy przesuw ${w.przewijaPoziomo} (${w.scrollWidth}/${w.innerWidth})|<44 px: ${uwagi.filter((u) => u.rodzaj === 'maly').length}|przykryte: ${uwagi.filter((u) => u.rodzaj === 'przykryty').length}`,
-      );
-      for (const u of uwagi)
-        console.warn(
-          `AUDYT-POZ|${rozmiar.nazwa}|${widok.nazwa}|${u.rodzaj}|${u.w}x${u.h}|${u.element}`,
-        );
+      const gdzie = `${rozmiar.nazwa} / ${widok.nazwa}`;
+      expect(w.liczba, `${gdzie}: audyt nic nie zmierzył`).toBeGreaterThan(0);
+      expect(w.przewijaPoziomo, `${gdzie}: poziomy przesuw ${w.scrollWidth}/360`).toBe(false);
+      const uwagi = (w.uwagi as Uwaga[]).filter((u) => !WYJATKI.some((re) => re.test(u.element)));
+      expect(
+        uwagi.map((u) => `${u.rodzaj} ${u.w}x${u.h} ${u.element}`),
+        `${gdzie}: cele < 44 px lub przykryte`,
+      ).toEqual([]);
       await page.close();
     }
-    await testInfo.attach('audyt-dotyk.json', {
-      body: JSON.stringify(wyniki, null, 2),
-      contentType: 'application/json',
-    });
   });
 }
+
+test.describe('rzut i obrót ekranu', () => {
+  test.beforeEach(({ isMobile, browserName }) => {
+    test.skip(!isMobile || browserName !== 'chromium', 'układ dotykowy (Chromium, dotyk)');
+  });
+
+  for (const rozmiar of ROZMIARY) {
+    test(`rzut ≥ 50 % obszaru roboczego: ${rozmiar.nazwa}`, async ({ page }) => {
+      await page.setViewportSize({ width: rozmiar.width, height: rozmiar.height });
+      await page.goto('/');
+      await expect(page.getByTestId('dzialka')).toBeVisible();
+      const [rzut, glowny] = await Promise.all([
+        page.getByTestId('rzut').boundingBox(),
+        page.locator('main').boundingBox(),
+      ]);
+      if (!rzut || !glowny) throw new Error('brak rzutu lub obszaru roboczego');
+      const udzial = (rzut.width * rzut.height) / (glowny.width * glowny.height);
+      expect(udzial, `udział rzutu ${udzial.toFixed(2)}`).toBeGreaterThanOrEqual(0.5);
+    });
+  }
+
+  test('telefon poziomo: panel obok rzutu, nagłówek ≤ 48 px', async ({ page }) => {
+    await page.setViewportSize({ width: 780, height: 360 });
+    await page.goto('/');
+    await expect(page.getByTestId('dzialka')).toBeVisible();
+    const [rzut, panel, naglowek] = await Promise.all([
+      page.getByTestId('rzut').boundingBox(),
+      page.getByTestId('panel').boundingBox(),
+      page.locator('header').boundingBox(),
+    ]);
+    if (!rzut || !panel || !naglowek) throw new Error('brak rzutu, panelu lub nagłówka');
+    expect(panel.x).toBeGreaterThanOrEqual(rzut.x + rzut.width - 1);
+    expect(naglowek.height).toBeLessThanOrEqual(48);
+  });
+
+  test('obrót ekranu w trakcie edycji nie przemontowuje rzutu i zachowuje stan', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 839 });
+    await page.goto('/');
+    await expect(page.getByTestId('dzialka')).toBeVisible();
+    await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+    const panel = page.getByTestId('panel-obiektu');
+    await expect(panel).toBeVisible();
+    const pole = panel.locator('input:not([type=checkbox]):not([type=radio])').first();
+    await pole.focus();
+    const opisZaznaczenia = await panel.innerText();
+    const historia = () =>
+      page
+        .getByText(/zmian w historii: \d+/)
+        .first()
+        .innerText();
+    const historiaPrzed = await historia();
+    await page.evaluate(() => {
+      (window as unknown as { __rzut: Element | null }).__rzut =
+        document.querySelector('[data-testid="rzut"]');
+    });
+    for (const [width, height] of [
+      [863, 360],
+      [412, 839],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(200);
+      await expect(panel).toBeVisible();
+      expect(await panel.innerText()).toBe(opisZaznaczenia);
+      await expect(pole).toBeFocused();
+      expect(await historia()).toBe(historiaPrzed);
+      expect(
+        await page.evaluate(
+          () =>
+            (window as unknown as { __rzut: Element | null }).__rzut ===
+            document.querySelector('[data-testid="rzut"]'),
+        ),
+        'rzut przemontowany po obrocie',
+      ).toBe(true);
+    }
+  });
+});

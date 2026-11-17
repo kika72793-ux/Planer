@@ -110,7 +110,7 @@ function PrzyciskPaska({
   return (
     <Przycisk rozmiar="pasek" {...props}>
       <Ikona nazwa={ikona} className="shrink-0" />
-      <span className={waski ? 'sr-only 2xl:not-sr-only' : 'sr-only sm:not-sr-only'}>
+      <span className={waski ? 'sr-only 2xl:not-sr-only' : 'sr-only sm:not-sr-only niski:sr-only'}>
         {children}
       </span>
     </Przycisk>
@@ -589,7 +589,7 @@ export function App({
     );
 
   return (
-    <div className="flex h-full flex-col bg-tlo text-tekst">
+    <div className="flex h-full flex-col bg-tlo pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-tekst">
       <a
         href="#panel"
         // Na telefonie panel może być zwinięty — link najpierw go rozwija (5. recenzja, D7).
@@ -598,8 +598,10 @@ export function App({
       >
         Przejdź do panelu
       </a>
-      <header className="flex flex-wrap items-center gap-2 border-b border-obramowanie bg-powierzchnia px-3 py-2 sm:px-4">
-        <h1 className="mr-auto text-base font-semibold sm:text-lg">Planer Działki</h1>
+      <header className="flex flex-wrap items-center gap-2 border-b border-obramowanie bg-powierzchnia px-3 py-2 sm:px-4 niski:flex-nowrap niski:gap-1 niski:px-2 niski:py-0">
+        <h1 className="mr-auto text-base font-semibold sm:text-lg niski:sr-only max-sm:pointer-coarse:sr-only">
+          Planer Działki
+        </h1>
         <div role="group" aria-label="Widok" className={KLASY_GRUPY_SEGMENTOW}>
           {(
             [
@@ -724,13 +726,13 @@ export function App({
         </Leniwie>
       )}
 
-      <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <main className="flex min-h-0 flex-1 flex-col lg:flex-row niski:flex-row">
         <section
           ref={sekcjaRzutu}
           aria-label="Rzut 2D"
           hidden={widokEfektywny === '3d'}
           style={podzielony ? { flex: `${podzial} 1 0%` } : undefined}
-          className="relative min-h-[40vh] flex-1 lg:min-h-0"
+          className="relative min-h-[40vh] flex-1 lg:min-h-0 niski:min-h-0"
         >
           {przelacznik && !rysowanie && (
             <PrzelacznikKondygnacji dane={przelacznik} naWybor={ustawAktywnaKondygnacje} />
@@ -844,7 +846,7 @@ export function App({
             data-testid="widok-3d"
             hidden={widokEfektywny === '2d'}
             style={podzielony ? { flex: `${100 - podzial} 1 0%` } : undefined}
-            className="relative min-h-[40vh] flex-1 lg:min-h-0"
+            className="relative min-h-[40vh] flex-1 lg:min-h-0 niski:min-h-0"
           >
             <div className="absolute inset-0">
               <Suspense fallback={null}>
@@ -866,13 +868,15 @@ export function App({
           aria-label="Panel"
           tabIndex={-1}
           data-testid="panel"
-          className={`flex min-h-0 flex-col border-t border-obramowanie bg-tlo outline-none lg:max-h-none lg:w-[28rem] lg:border-t-0 lg:border-l ${
-            panelOtwarty ? 'max-h-[55vh]' : ''
+          className={`flex min-h-0 flex-col border-t border-obramowanie bg-tlo outline-none lg:max-h-none lg:w-[28rem] lg:border-t-0 lg:border-l niski:w-[min(22rem,42vw)] niski:border-t-0 niski:border-l ${
+            panelOtwarty
+              ? 'max-h-[55vh] min-[640px]:max-h-[40vh] lg:max-h-none niski:max-h-none'
+              : ''
           }`}
         >
           <button
             type="button"
-            className="flex items-center justify-center gap-2 border-b border-obramowanie bg-powierzchnia py-1.5 text-sm text-tekst-slaby lg:hidden"
+            className="flex items-center justify-center gap-2 border-b border-obramowanie bg-powierzchnia py-1.5 text-sm text-tekst-slaby lg:hidden niski:hidden"
             aria-expanded={panelOtwarty}
             aria-controls="panel-tresc"
             onClick={() => ustawPanelOtwarty((o) => !o)}
@@ -882,7 +886,7 @@ export function App({
           </button>
           <div
             id="panel-tresc"
-            className={`min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3 sm:p-4 lg:flex ${
+            className={`min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3 sm:p-4 lg:flex niski:flex ${
               panelOtwarty ? 'flex' : 'hidden'
             }`}
           >
@@ -1234,15 +1238,22 @@ export function App({
         </aside>
       </main>
 
-      <footer className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-obramowanie bg-powierzchnia px-3 py-1.5 text-xs sm:px-4">
-        <StatusZapisu status={statusAutozapisu} />
-        <StanSieci />
-        <span className="text-tekst-slaby">
-          Narzędzie poglądowe
-          {/* Na wąskim ekranie skrót (pełne zastrzeżenie — „O Planerze”), żeby stopka miała
+      <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-obramowanie bg-powierzchnia px-3 py-1.5 text-xs sm:px-4 niski:flex-nowrap niski:py-0">
+        {/* Lewa część zawija się we własnym pudle, obok linku (cel dotyku 44 px) — stopka nie rośnie. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-0.5">
+          <StatusZapisu status={statusAutozapisu} />
+          <StanSieci />
+          <span className="text-tekst-slaby">
+            Narzędzie poglądowe
+            {/* Na wąskim ekranie skrót (pełne zastrzeżenie — „O Planerze”), żeby stopka miała
               jeden wiersz i nie zabierała wysokości rzutowi. */}
-          <span className="hidden sm:inline"> — wiążące są projekt, MPZP/WZ i decyzje urzędu</span>.
-        </span>
+            <span className="hidden sm:inline">
+              {' '}
+              — wiążące są projekt, MPZP/WZ i decyzje urzędu
+            </span>
+            .
+          </span>
+        </div>
         <nav aria-label="Informacje" className="flex gap-3">
           <a className="text-akcent underline" href="/o-planerze/">
             O Planerze

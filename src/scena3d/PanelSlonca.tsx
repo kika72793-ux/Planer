@@ -74,7 +74,10 @@ export function PanelSlonca({
           className={POLE}
         />
       </label>
-      <label htmlFor={`${id}-godzina`} className="flex min-w-0 flex-1 items-center gap-1.5">
+      <label
+        htmlFor={`${id}-godzina`}
+        className="flex min-w-0 flex-1 pointer-coarse:min-w-56 pointer-coarse:max-w-full items-center gap-1.5"
+      >
         <span className="whitespace-nowrap">
           Godzina{' '}
           {/* Bez `<output>`: ma niejawną rolę `status`, a strona ma jeden komunikat `status` w `main`. */}
@@ -98,10 +101,7 @@ export function PanelSlonca({
           className="h-8 min-w-24 flex-1 touch-pan-x accent-akcent"
         />
       </label>
-      <p
-        data-testid="slonce-opis"
-        className="sr-only w-full text-xs text-tekst-slaby sm:not-sr-only"
-      >
+      <p data-testid="slonce-opis" className="sr-only text-xs text-tekst-slaby sm:not-sr-only">
         {nad
           ? `Słońce: wysokość ${Math.round(wysokosc)}°, azymut ${Math.round(azymut)}°`
           : 'Słońce pod horyzontem (noc)'}

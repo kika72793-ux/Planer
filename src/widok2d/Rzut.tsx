@@ -74,7 +74,7 @@ import {
   type CelePrzyciagania,
   type Przyciagniecie,
 } from './przeciaganie';
-import { NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
+import { bokPrzycisku, NAKLADKI, nakladkiRzutu, opisyRzutu } from './wymiary';
 import type { OcenaProjektu } from '@/reguly/ocena';
 
 import { macierzObrazu, type Podklad } from '@/ui/podklad';
@@ -1752,7 +1752,7 @@ export function Rzut({
             aria-label={etykieta}
             title={etykieta}
             onClick={akcja}
-            style={{ width: NAKLADKI.przyciski.bok, height: NAKLADKI.przyciski.bok }}
+            style={{ width: bokPrzycisku(), height: bokPrzycisku() }}
             className="rounded border border-obramowanie-mocne bg-powierzchnia/95 text-lg leading-none shadow-sm hover:bg-powierzchnia-2"
           >
             {znak}

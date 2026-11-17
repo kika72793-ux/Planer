@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* E20-01a: telefon poziomo (niski ekran) — panel obok rzutu, wąski nagłówek. */
+@custom-variant niski (@media (max-height: 499px) and (orientation: landscape));
+
 /*
  * System wyglądu (E9-11a). Komponenty używają TOKENÓW semantycznych (bg-powierzchnia,
  * text-tekst-slaby, border-obramowanie, bg-akcent …), nie kolorów z palety Tailwinda.
@@ -491,6 +494,41 @@ body,
   }
   .segment {
     @apply border-obramowanie-mocne text-sm text-tekst transition-colors not-first:border-l hover:bg-powierzchnia-2 aria-pressed:bg-akcent aria-pressed:text-akcent-tekst aria-pressed:hover:bg-akcent-hover focus-visible:ring-2 focus-visible:ring-fokus focus-visible:outline-none focus-visible:ring-inset;
+  }
+}
+
+/*
+ * E20-01a (ADR-048): cele dotyku ≥ 44 × 44 px na każdym ekranie dotykowym (telefon, tablet — także
+ * poziomo i szeroko), niezależnie od szerokości. Wyłącznie `pointer: coarse` — komputer z myszą
+ * zostaje bez zmian. Warstwa components, więc klasy narzędziowe w kodzie nadal mogą ją przesłonić.
+ */
+@layer components {
+  @media (pointer: coarse) {
+    button,
+    summary,
+    select,
+    textarea,
+    input:not([type='checkbox'], [type='radio'], [type='hidden']) {
+      min-height: 44px;
+    }
+    button,
+    .przycisk-pomocy {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    /* Pole wyboru i radio: cały wiersz z etykietą jest celem. */
+    label:has(> input[type='checkbox'], > input[type='radio']) {
+      min-height: 44px;
+      min-width: 44px;
+      align-items: center;
+    }
+    /* Linki nawigacji (stopka) — wysoki cel; linki w akapitach to wyjątek. */
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+    }
   }
 }
 
