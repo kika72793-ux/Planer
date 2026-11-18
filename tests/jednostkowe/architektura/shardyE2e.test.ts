@@ -32,6 +32,8 @@ function wypisz(shard?: string): string[] {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'ignore'],
+    // Projekty dymne (WebKit, Firefox) są w konfiguracji tylko w CI albo z PLANER_DYMNE=1 — lista jak w CI.
+    env: { ...process.env, PLANER_DYMNE: '1' },
   });
   const raport = JSON.parse(wyjscie) as { suites: Suite[]; errors: unknown[] };
   expect(raport.errors).toEqual([]);

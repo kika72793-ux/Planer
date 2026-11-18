@@ -3761,3 +3761,13 @@ otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 
   niewidoczna dla skanera Tailwinda — poprawione spacją przed `${ukryj}` (3 miejsca); obejście `@source inline` w
   `style.css` usunięte. `motyw-rzut` rozwija zwinięty panel „Słońce” na telefonie (świadoma zmiana testu).
   Decyzja tymczasowa: „Skróty” zostają na dotyku (w nich „Zainstaluj aplikację”). Rzut/scena min. 44 vh.
+
+## 2026-11-18 — pełne e2e po E23-01b i poprawki
+
+- Pełne `npm run e2e`: 1508 OK, 24 czerwone, 50 nieuruchomionych (łańcuch wydajności po czerwonych). Przyczyny:
+  (1) 12 × `dymne` WebKit/Firefox — przeglądarek nie ma lokalnie → projekty dymne tylko w CI lub z `PLANER_DYMNE=1`
+  (test shardów listuje z tą zmienną); (2) `StrzalkiRzutu` (E23-09b) miał `role="status"` — drugi status w `main`
+  łamał lokatory komunikatów (`awarie-pamieci`, `ksztalt-budynku-pliki`) → samo `aria-live`; (3) `jakosc:275`
+  sprawdza zaznaczony obiekt po `data-obiekt-id`; (4) `cienie`, `szczegoly-3d` na telefonie — wspólny pomocnik
+  `tests/e2e/slonceUi.ts` rozwija zwinięty panel „Słońce” (świadome zmiany testów). Po poprawkach te specy na
+  desktop + telefon: 74/74.

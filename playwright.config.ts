@@ -39,16 +39,22 @@ export default defineConfig({
     },
     // E23-08: testy dymne w innych silnikach (WebKit — iPhone 15, Firefox). Jeden plik, bez łańcucha
     // wydajności. Argumenty startowe Chromium (SwiftShader) nie dotyczą tych silników.
-    {
-      name: 'webkit-telefon',
-      use: { ...devices['iPhone 15'], launchOptions: {} },
-      testMatch: /dymne\.spec\.ts/,
-    },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'], launchOptions: {} },
-      testMatch: /dymne\.spec\.ts/,
-    },
+    // Tylko w CI (job „dymne” instaluje WebKit i Firefox) albo z PLANER_DYMNE=1 — lokalnie jest sam Chromium,
+    // a `npm run e2e` nie może padać na braku przeglądarki.
+    ...(process.env.CI || process.env.PLANER_DYMNE
+      ? [
+          {
+            name: 'webkit-telefon',
+            use: { ...devices['iPhone 15'], launchOptions: {} },
+            testMatch: /dymne\.spec\.ts/,
+          },
+          {
+            name: 'firefox',
+            use: { ...devices['Desktop Firefox'], launchOptions: {} },
+            testMatch: /dymne\.spec\.ts/,
+          },
+        ]
+      : []),
     {
       name: 'desktop-wydajnosc',
       use: { ...devices['Desktop Chrome'] },

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { suwakGodziny } from './slonceUi';
 
 /*
  * E9-10 — szczegóły architektury budynków w scenie 3D (desktop i telefon): parapety, rynny, rury,
@@ -150,7 +151,7 @@ test.describe('szczegóły architektury w 3D (E9-10)', () => {
     expect((await hak(page, (h) => h.slonce.wysokosc)) > 0).toBe(true);
     expect(await emisja(page)).toEqual({ szyb: 0, lampy: 0 });
 
-    await page.getByTestId('slonce-godzina').fill('1380');
+    await (await suwakGodziny(page)).fill('1380');
     await expect.poll(() => hak(page, (h) => h.slonce.wysokosc), DLUGO).toBeLessThan(0);
     await expect.poll(async () => (await emisja(page)).szyb, DLUGO).toBeGreaterThan(0);
     const w = await emisja(page);
@@ -158,7 +159,7 @@ test.describe('szczegóły architektury w 3D (E9-10)', () => {
     // Świecące okna wzorca (dom-1: jedno okno, świeci).
     expect((await budynki(page))['dom-1']?.oknaSwiecace).toBe(1);
 
-    await page.getByTestId('slonce-godzina').fill('720');
+    await (await suwakGodziny(page)).fill('720');
     await expect.poll(() => hak(page, (h) => h.slonce.wysokosc), DLUGO).toBeGreaterThan(0);
     await expect.poll(async () => await emisja(page), DLUGO).toEqual({ szyb: 0, lampy: 0 });
     expect(bledy).toEqual([]);
@@ -168,7 +169,7 @@ test.describe('szczegóły architektury w 3D (E9-10)', () => {
     page,
   }) => {
     await otworz(page);
-    await page.getByTestId('slonce-godzina').fill('1380');
+    await (await suwakGodziny(page)).fill('1380');
     await expect.poll(async () => (await emisja(page)).szyb, DLUGO).toBeGreaterThan(0);
 
     await hak(page, (h) => h.ustawPoziom(4));
@@ -192,7 +193,7 @@ test.describe('szczegóły architektury w 3D (E9-10)', () => {
       page,
       (h) => Object.keys(h.klatki[h.klatki.length - 1]?.obiekty ?? {}).length,
     );
-    await page.getByTestId('slonce-godzina').fill('1380');
+    await (await suwakGodziny(page)).fill('1380');
     await expect.poll(async () => (await emisja(page)).szyb, DLUGO).toBeGreaterThan(0);
     await expect.poll(() => hak(page, (h) => h.rysowania), DLUGO).toBeGreaterThan(0);
     const rysowania = await hak(page, (h) => h.rysowania);

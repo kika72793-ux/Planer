@@ -110,7 +110,7 @@ export default function StrzalkiRzutu(p: {
   return (
     <div
       ref={status}
-      role="status"
+      // Bez `role="status"`: strona ma jeden komunikat `status` w `main` (autozapis, otwarcie pliku).
       aria-live="polite"
       className="sr-only"
       data-testid="komunikat-strzalek"

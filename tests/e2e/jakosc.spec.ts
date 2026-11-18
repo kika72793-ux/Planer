@@ -288,7 +288,7 @@ test.describe('przełącznik jakości 3D (E9-03b)', () => {
     await expect(przyciskJakosci(page)).toBeVisible();
     await page.getByRole('button', { name: /„drzewo-1”/ }).click();
     const panelObiektu = page.getByTestId('panel-obiektu');
-    await expect(panelObiektu).toContainText('„drzewo-1”');
+    await expect(panelObiektu).toHaveAttribute('data-obiekt-id', 'drzewo-1');
 
     await przyciskJakosci(page).focus();
     await page.keyboard.press('Enter');
@@ -298,7 +298,7 @@ test.describe('przełącznik jakości 3D (E9-03b)', () => {
     await expect(lista(page)).toBeHidden();
     await expect(przyciskJakosci(page)).toBeFocused();
     // Esc w edytorze odznacza obiekt — tu został zamknięty tylko popup.
-    await expect(panelObiektu).toContainText('„drzewo-1”');
+    await expect(panelObiektu).toHaveAttribute('data-obiekt-id', 'drzewo-1');
     // Kontrola: ten sam Esc poza listą odznacza obiekt.
     await page.keyboard.press('Escape');
     await expect(panelObiektu).toBeHidden();

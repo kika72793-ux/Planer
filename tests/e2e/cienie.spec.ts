@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { suwakGodziny } from './slonceUi';
 
 /**
  * E9-03 (część c): cienie kaskadowe z oknami wokół kamery i miękkie krawędzie. Tryb cieni czytamy
@@ -210,7 +211,7 @@ test.describe('cienie kaskadowe (E9-03c)', () => {
     await sceneSpokojna(page);
     await zacznijNagrywac(page);
 
-    const suwak = page.getByTestId('slonce-godzina');
+    const suwak = await suwakGodziny(page);
     const azymutPrzed = (await hak(page, (h) => h.slonce)).azymut;
     const klatkiPrzed = await numerKlatki(page);
     await suwak.fill('1020'); // 17:00
