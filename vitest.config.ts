@@ -18,7 +18,7 @@ export default defineConfig({
     setupFiles: ['tests/ustawienia-vitest.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}', 'api/**/*.ts'],
+      include: ['src/**/*.{ts,tsx}', 'api/**/*.ts', 'sw/**/*.js', 'strony.ts'],
       exclude: ['src/app/main.tsx', 'src/**/*.d.ts'],
       reporter: ['text', 'html', 'json-summary'],
       // Warstwy rdzenia muszą być w pełni przetestowane (PLAN.md, zasady).
@@ -28,6 +28,11 @@ export default defineConfig({
         'api/_gis/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         // Analityka i zgłoszenia (E5-05, ADR-037).
         'api/_analityka/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        // Service worker i strony produktu (E23-08, ADR-035/036): logika SW i strony — wysoki próg;
+        // `sw/sw.js` ćwiczony w piaskownicy z atrapami API (v8 nie zlicza gałęzi `??=`/zdarzeń precyzyjnie).
+        'sw/logika.js': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        'sw/sw.js': { lines: 90, functions: 85, branches: 50, statements: 90 },
+        'strony.ts': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/wspolne/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'src/geometria/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'src/projekt/**': { lines: 95, functions: 95, branches: 90, statements: 95 },

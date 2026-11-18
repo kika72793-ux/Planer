@@ -10,7 +10,7 @@ export function decyzja(z: {
   metoda: string;
   nawigacja: boolean;
   precache: Set<string>;
-}): 'siec' | 'nawigacja' | 'cache-pierwszy' | 'runtime';
+}): 'siec' | 'powloka' | 'nawigacja' | 'cache-pierwszy' | 'runtime';
 export function listaDocache(
   pliki: { nazwa: string; rozmiar: number; dynamiczny: boolean; bajty?: number }[],
   limitDynamicznych?: number,

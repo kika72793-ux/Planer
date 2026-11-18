@@ -21,12 +21,12 @@ export default defineConfig({
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: /(wydajnosc|roslinnosc)\.spec\.ts/,
+      testIgnore: /(wydajnosc|roslinnosc|dymne)\.spec\.ts/,
     },
     {
       name: 'telefon',
       use: { ...devices['Pixel 7'] },
-      testIgnore: /(wydajnosc|roslinnosc)\.spec\.ts/,
+      testIgnore: /(wydajnosc|roslinnosc|dymne)\.spec\.ts/,
     },
     // E20-00b (ADR-048): tablet (Galaxy Tab S4, Chromium) tylko dla wybranych spec — nie rośnie czas CI.
     {
@@ -36,6 +36,18 @@ export default defineConfig({
         /(dotyk-pomocnik|mobilne-.*|uklad|przeciaganie-dotyk|joystick|offline|akceptacja-etap20)\.spec\.ts/,
       // E20-05: pomiary wydajności biegną w osobnym, serialnym `tablet-wydajnosc`.
       testIgnore: /wydajnosc\.spec\.ts/,
+    },
+    // E23-08: testy dymne w innych silnikach (WebKit — iPhone 15, Firefox). Jeden plik, bez łańcucha
+    // wydajności. Argumenty startowe Chromium (SwiftShader) nie dotyczą tych silników.
+    {
+      name: 'webkit-telefon',
+      use: { ...devices['iPhone 15'], launchOptions: {} },
+      testMatch: /dymne\.spec\.ts/,
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], launchOptions: {} },
+      testMatch: /dymne\.spec\.ts/,
     },
     {
       name: 'desktop-wydajnosc',

@@ -3334,3 +3334,24 @@ na decyzję właściciela.
   0/37 cen — panel zgodności i kosztorys działają, ale bez danych (czekają na źródła; decyzje właściciela). CI na
   GitHubie nie startuje (płatność/limit konta) — jakość pilnowana lokalnie (`weryfikuj`, pełne e2e).
 - Kolejność: … → 20 → **23 → 21 → 22** → 10.
+
+## 2026-11-18 — E23-08 CI: shardy, noc, dymne WebKit i Firefox (konfiguracja; bez uruchomienia w CI)
+
+- `.github/workflows/ci.yml`: job `e2e` w macierzy `shard: [1,2,3,4]` (`--project=desktop --project=telefon
+--shard=i/4`, `fail-fast: false`, `timeout-minutes: 20` na shard, osobny artefakt raportu); nowy job `dymne`
+  (`npx playwright install --with-deps webkit firefox chromium`, projekty `webkit-telefon` i `firefox`, 20 min).
+  Nowy `nocne.yml` (`schedule` 02:17 UTC + `workflow_dispatch`): pełne `npx playwright test` — wydajność,
+  roślinność, tablet, dymne — `timeout-minutes: 120`. Wydajność i roślinność nie biegną już w PR.
+- `playwright.config.ts`: projekty `webkit-telefon` (iPhone 15) i `firefox` (Desktop Firefox), `testMatch`
+  `dymne.spec.ts`, `launchOptions: {}` (argument SwiftShader jest tylko dla Chromium); `desktop`/`telefon`
+  ignorują `dymne.spec.ts`. `tests/e2e/dymne.spec.ts`: start, edycja + autozapis + przeładowanie, rysowanie
+  granicy z klawiatury, „Zapisz plik”/„Otwórz plik”, offline (SW), widok 3D (6 testów × 2 projekty).
+- `vitest.config.ts`: `sw/**/*.js` i `strony.ts` w `coverage.include`; progi `sw/logika.js` i `strony.ts`
+  95/95/90/95, `sw/sw.js` 90/85/50/90 (v8 niedokładnie liczy gałęzie przy wielokrotnym wczytywaniu skryptu w
+  piaskownicy — pomiar 94,73 / 91,66 / 57,5 %; inne progi bez zmian). Nowe testy: `tests/jednostkowe/sw/sw.test.ts`
+  (SW w piaskownicy z atrapami API), `strony.test.ts`, `tests/jednostkowe/architektura/shardyE2e.test.ts`
+  (shardy 1/4…4/4 = pełna lista bez powtórzeń i pominięć).
+- Stan lokalny: WebKit i Firefox nie są zainstalowane w środowisku (tylko Chromium w `/opt/pw-browsers`),
+  instalacji nie próbowano — **dymne w WebKit/Firefox niesprawdzone lokalnie (🟡)**; `actionlint` niedostępny
+  (YAML sprawdzony parserem). 🟡 właściciela bez zmian: pierwszy zielony przebieg CI po odblokowaniu rozliczeń
+  GitHub; do tego czasu jedyną kontrolą jest `pre-push`.

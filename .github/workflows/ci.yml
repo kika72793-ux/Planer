@@ -43,8 +43,37 @@ jobs:
           path: coverage/
           retention-days: 14
 
+  # E23-08: e2e desktop + telefon w 4 shardach (macierz). Pomiary wydajności i roślinności oraz tablet
+  # biegną w nocy (nocne.yml) — w PR zakłócałyby się nawzajem i wydłużały przebieg.
   e2e:
-    name: Testy e2e (desktop + telefon)
+    name: e2e desktop + telefon (shard ${{ matrix.shard }}/4)
+    needs: weryfikacja
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=desktop --project=telefon --shard=${{ matrix.shard }}/4
+      # Zawsze — raport shardu do podglądu po awarii.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raport-playwright-${{ matrix.shard }}
+          path: playwright-report/
+          retention-days: 14
+
+  # E23-08: testy dymne w WebKit (iPhone 15) i Firefoksie — kilka kluczowych ścieżek (dymne.spec.ts).
+  dymne:
+    name: Testy dymne (WebKit, Firefox)
     needs: weryfikacja
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -55,12 +84,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-      # Zawsze — raport zawiera też załącznik pomiaru zastępczego wydajności (ADR-025).
+      - run: npx playwright install --with-deps webkit firefox chromium
+      - run: npx playwright test --project=webkit-telefon --project=firefox
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: raport-playwright
+          name: raport-playwright-dymne
           path: playwright-report/
           retention-days: 14
