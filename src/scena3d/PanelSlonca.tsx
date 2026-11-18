@@ -64,7 +64,7 @@ export function PanelSlonca({
       aria-label="Słońce i cień"
       data-testid="slonce-panel"
       id={`${id}-tresc`}
-      className={`${wUkladzie ? 'pointer-events-auto' : 'absolute bottom-2 left-2 z-20'} flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded border border-obramowanie-mocne bg-powierzchnia/90 px-3 py-1.5 text-sm text-tekst sm:py-2`}
+      className={`${wUkladzie ? 'pointer-events-auto' : 'absolute bottom-2 left-2 z-20'} flex max-w-[calc(100%-6rem)] flex-wrap items-center sm:max-w-[calc(100%-11rem)] gap-x-3 gap-y-1 rounded border border-obramowanie-mocne bg-powierzchnia/90 px-3 py-1.5 text-sm text-tekst sm:py-2`}
     >
       <button
         type="button"

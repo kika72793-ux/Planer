@@ -54,7 +54,10 @@ export function PanelWidoku({ naAkcje }: { naAkcje: (akcja: AkcjaOrbity) => void
       >
         ⋯ Widok
       </button>
-      <div id={`${id}-przyciski`} className={`flex flex-wrap justify-end gap-1.5${ukryj}`}>
+      <div
+        id={`${id}-przyciski`}
+        className={`flex flex-wrap justify-end gap-1.5 sm:grid sm:grid-cols-2${ukryj}`}
+      >
         {PRZYCISKI.map((p) => (
           <button
             key={p.id}

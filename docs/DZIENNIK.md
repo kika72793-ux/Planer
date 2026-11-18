@@ -3669,3 +3669,12 @@ otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 
 - **Czerwone nie z tej zmiany:** `mobilne-uklad` „układ dotyku: tablet pion/poziom” (telefon i tablet): „3D orbita:
   cele < 44 px lub przykryte” — suwak `input[range]` w `src/scena3d/PanelSlonca.tsx` przykryty przez przyciski orbity
   (praca E23-04b, katalog `scena3d`).
+- **Prowadzący po E23-01a/03b/04b:** (1) `data-obiekt-id` na panelu obiektu — testy 3D (`zaznaczanie-3d`,
+  `scena3d-modele`, `scena3d-zielen`) sprawdzają zaznaczony obiekt po id zamiast po nagłówku (nagłówek to teraz
+  „Dom”); (2) nakładki 3D: od 640 px przyciski widoku w siatce 2×3 przy prawej krawędzi, panel słońca i atrybucja
+  węższe (`sm:` 100%−11rem, poniżej 100%−6rem) — na telefonie pionowo „⋯ Widok” zasłaniał prawą część suwaka
+  godziny (błąd UI, wykryty przez `slonce.spec`); `slonce.spec` rozwija zwinięty panel „Słońce”. Zrzuty
+  odświeżone świadomie (różnią się tylko nakładki): `scena3d-zrzuty` demo/modele desktop, `akceptacja-etap11`
+  teren desktop i telefon. (3) Suma kosztorysu „Razem brutto (z ceną: N z M)” — bez rzeczownika po liczbie.
+  e2e: slonce, mobilne-uklad, mobilne-klawiatura-3d, scena3d-zrzuty, akceptacja-etap20/11 na
+  desktop/telefon/tablet — 106 OK po odświeżeniu zrzutów.

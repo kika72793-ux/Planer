@@ -41,6 +41,9 @@ async function otworz3D(page: Page) {
     () => (window as never as { __scena?: { klatki: unknown[] } }).__scena?.klatki.length,
   );
   await sceneSpokojna(page);
+  // Na wąskim i niskim ekranie panel słońca jest zwinięty pod przyciskiem „Słońce” (E20-06, E23-04b).
+  const rozwin = page.getByTestId('slonce-przycisk');
+  if (await rozwin.isVisible()) await rozwin.click();
 }
 
 test.describe('słońce i cień (E9-02)', () => {

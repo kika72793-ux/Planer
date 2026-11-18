@@ -1056,7 +1056,7 @@ export default function Scena3D({
         )}
         {/* Lewy dolny róg: atrybucja (ADR-045) nad panelem słońca — nie zasłania przycisków ani statusu. */}
         {tekstAtrybucji ? (
-          <div className="pointer-events-none absolute bottom-2 left-2 z-20 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
+          <div className="pointer-events-none absolute bottom-2 left-2 z-20 flex max-w-[calc(100%-6rem)] sm:max-w-[calc(100%-11rem)] flex-col items-start gap-1">
             <AtrybucjaGeoportalu tekst={tekstAtrybucji} />
             {tryb === 'orbita' && (
               <PanelSlonca
