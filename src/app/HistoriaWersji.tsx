@@ -4,6 +4,7 @@ import {
   plikBezHistorii,
   ustawPlikBezHistorii,
 } from '@/zapis/bezHistorii';
+import { zLiczba, type FormyLiczebnika } from '@/wspolne/liczebniki';
 import { serializuj } from '@/zapis/plikLekki';
 import type * as PlikProjektu from './plikProjektu';
 import { useProjekt } from './kontekst';
@@ -12,6 +13,8 @@ import { listaMigawek, type OpisMigawki, type PowodMigawki } from '@/zapis/autoz
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
+
+const WPISY: FormyLiczebnika = ['wpis', 'wpisy', 'wpisów'];
 
 export const OPIS_POWODU: Record<PowodMigawki, string> = {
   reczna: 'zapisana ręcznie',
@@ -72,7 +75,7 @@ export function HistoriaWersji({
         <PrzyciskPomocy panel="historia-wersji" tytul="Historia wersji" />
       </div>
       <p className="mb-2 text-sm" data-testid="historia-rozmiar">
-        Historia zmian: {wpisy} wpisów; projekt zajmuje ok. {kb} kB.
+        Historia zmian: {zLiczba(wpisy, WPISY)}; projekt zajmuje ok. {kb} kB.
       </p>
       {czyProponowacCzyszczenie(wpisy, rozmiar) && (
         <p role="note" className="mb-2 text-sm" data-testid="historia-propozycja">

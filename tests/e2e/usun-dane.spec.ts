@@ -97,7 +97,10 @@ test('kopia przed usunięciem przechodzi schemat, potem nic nie zostaje, po prze
 
   await okno.getByTestId('usun-dane-slowo').fill('usuń');
   await okno.getByRole('button', { name: 'Usuń wszystkie dane', exact: true }).click();
-  await expect(okno.getByTestId('usun-dane-wynik')).toContainText('zostały usunięte');
+  // Połączenie tej karty z bazą projektu może wstrzymać usunięcie bazy do przeładowania (dane są opróżnione).
+  await expect(okno.getByTestId('usun-dane-wynik')).toContainText(
+    /zostały usunięte|dokończy się po zamknięciu kart z Planerem/,
+  );
   expect(await stanPamieci(page, false)).toEqual({
     rekordy: 0,
     klucze: [],
@@ -117,6 +120,46 @@ test('kopia przed usunięciem przechodzi schemat, potem nic nie zostaje, po prze
   expect(po.rekordy).toBe(0);
   expect(po.klucze.filter((k) => k !== 'planer-dzialki:widok')).toEqual([]);
   expect(po.pamieci).toEqual(['cudza-pamiec']);
+});
+
+test('okno prosi o zamknięcie innych kart; druga karta zatrzymuje autozapis i przeładowuje się, nic nie wraca', async ({
+  browser,
+}) => {
+  const kontekst = await browser.newContext();
+  const a = await kontekst.newPage();
+  const b = await kontekst.newPage();
+  try {
+    await przygotuj(a);
+    await b.goto('/');
+    await expect(b.getByTestId('dzialka')).toBeVisible();
+    await b.evaluate(() => ((window as unknown as { __karta: number }).__karta = 1));
+    // Niezapisana jeszcze zmiana w drugiej karcie: bez zatrzymania autozapisu (także awaryjnego) wróciłaby.
+    await b.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await poleX(b).fill('2,00');
+    await poleX(b).press('Enter');
+
+    const okno = await otworzOkno(a);
+    await expect(okno).toContainText('Zamknij inne karty z Planerem');
+    await okno.getByTestId('usun-dane-slowo').fill('usuń');
+    await okno.getByRole('button', { name: 'Usuń wszystkie dane', exact: true }).click();
+    await expect(okno.getByTestId('usun-dane-wynik')).toBeVisible();
+
+    // Druga karta przeładowała się (znacznik w pamięci strony zniknął).
+    await expect
+      .poll(() =>
+        b.evaluate(() => (window as unknown as { __karta?: number }).__karta ?? 0).catch(() => 1),
+      )
+      .toBe(0);
+    await expect(b.getByTestId('dzialka')).toBeVisible();
+    await okno.getByTestId('usun-dane-przeladuj').click();
+    for (const strona of [a, b]) {
+      await expect(strona.getByTestId('dzialka')).toBeVisible();
+      await strona.getByRole('button', { name: 'dom „dom-1”' }).click();
+      await expect(poleX(strona)).toHaveValue('5,40 m');
+    }
+  } finally {
+    await kontekst.close();
+  }
 });
 
 test('okno „Skróty” pokazuje wersję aplikacji z package.json', async ({ page }) => {

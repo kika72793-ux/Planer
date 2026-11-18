@@ -5,6 +5,7 @@ import { App } from './App';
 import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
 import { BladTestowy, GranicaBledu } from './GranicaBledu';
 import { DostawcaMagazynu } from './kontekst';
+import { ZDARZENIE_ZATRZYMAJ_AUTOZAPIS } from './kartyPlanera';
 import { wczytajMotyw, zastosujMotyw } from './motyw';
 import { projektStartowy } from './start';
 import './instalacjaStart';
@@ -31,6 +32,9 @@ try {
     ? uruchomAutozapis(magazyn, { znacznik: start.znacznik })
     : autozapisWylaczony('wyłączony, by nie nadpisać poprzedniego stanu');
 
+  // „Usuń wszystkie dane” (ta karta albo inna): autozapis staje, żeby nie zapisał projektu z powrotem.
+  addEventListener(ZDARZENIE_ZATRZYMAJ_AUTOZAPIS, autozapis.zatrzymaj, { once: true });
+
   // Service worker i trwałość danych (E23-05) doczytują się po starcie (leniwe kawałki, poza JS startowym).
   void import('./sw').then((m) => m.zarejestrujSw());
   void import('./trwalosc').then((m) => m.start(magazyn));
@@ -40,7 +44,11 @@ try {
       <GranicaBledu projekt={() => magazyn.getState().historia.projekt}>
         {import.meta.env.MODE === 'e2e' && <BladTestowy />}
         <DostawcaMagazynu magazyn={magazyn}>
-          <App komunikatStartowy={start.komunikat} statusAutozapisu={autozapis.status} />
+          <App
+            komunikatStartowy={start.komunikat}
+            statusAutozapisu={autozapis.status}
+            przyklad={start.przyklad}
+          />
         </DostawcaMagazynu>
       </GranicaBledu>
     </StrictMode>,

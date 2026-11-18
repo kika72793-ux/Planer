@@ -273,6 +273,7 @@ describe('projektStartowy', () => {
       komunikat: null,
       znacznik: null,
       autozapisDozwolony: true,
+      przyklad: true,
     });
   });
 
@@ -285,6 +286,7 @@ describe('projektStartowy', () => {
       komunikat: null,
       znacznik: z.ok ? z.wartosc.znacznik : null,
       autozapisDozwolony: true,
+      przyklad: false,
     });
   });
 

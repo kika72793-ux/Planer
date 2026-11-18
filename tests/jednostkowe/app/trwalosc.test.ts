@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ZDARZENIE_PLIKU } from '@/ui/udostepnianie';
+import { ROZSZERZENIE } from '@/zapis/plikLekki';
 import { utworzMagazyn } from '@/projekt/magazyn';
 import { projektDemo } from '@/projekt/demo';
 import {
@@ -113,6 +115,24 @@ describe('start: pierwsza zmiana użytkownika', () => {
     magazyn.getState().cofnij();
     expect(persist).toHaveBeenCalledTimes(1);
     expect(odczytajStan()).toEqual({ zapis: T0, zmiany: true });
+    odepnij();
+  });
+
+  it('zmiana → zapis pliku → zmiana: przypomnienie znów wie o zmianach (persist nadal raz)', () => {
+    const persist = vi.fn().mockResolvedValue(true);
+    vi.stubGlobal('localStorage', pamiec());
+    vi.stubGlobal('navigator', { storage: { persist } });
+    const okno = new EventTarget();
+    vi.stubGlobal('window', okno);
+    const magazyn = utworzMagazyn(projektDemo());
+    const odepnij = start(magazyn, () => T0);
+    expect(magazyn.getState().wykonaj({ type: 'move', id: 'dom-1', to: [4000, 12000] })).toBe(true);
+    expect(odczytajStan()).toEqual({ zapis: T0, zmiany: true });
+    okno.dispatchEvent(new CustomEvent(ZDARZENIE_PLIKU, { detail: `dom${ROZSZERZENIE}` }));
+    expect(odczytajStan()).toEqual({ zapis: T0, zmiany: false });
+    expect(magazyn.getState().wykonaj({ type: 'move', id: 'dom-1', to: [5000, 12000] })).toBe(true);
+    expect(odczytajStan()?.zmiany).toBe(true);
+    expect(persist).toHaveBeenCalledTimes(1);
     odepnij();
   });
 });

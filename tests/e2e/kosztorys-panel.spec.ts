@@ -270,7 +270,7 @@ test('plan 0 zł etapu bez planu ręcznego zapisuje się', async ({ page }) => {
   const wiersze = panel(page).getByTestId('wiersz-budzetu');
   await expect(wiersze.first()).toBeVisible();
   const bezPlanu = wiersze.filter({
-    hasNot: page.getByRole('button', { name: /^Plan z kosztorysu:/ }),
+    hasNot: page.getByRole('button', { name: /^z kosztorysu: plan etapu/ }),
   });
   const w = bezPlanu.first();
   const etap = await w.getAttribute('data-etap');
@@ -279,7 +279,7 @@ test('plan 0 zł etapu bez planu ręcznego zapisuje się', async ({ page }) => {
   await pole.fill('0');
   await pole.press('Enter');
   const poZapisie = panel(page).locator(`[data-testid="wiersz-budzetu"][data-etap="${etap}"]`);
-  await expect(poZapisie.getByRole('button', { name: /^Plan z kosztorysu:/ })).toBeVisible();
+  await expect(poZapisie.getByRole('button', { name: /^z kosztorysu: plan etapu/ })).toBeVisible();
   await expect(poZapisie.locator('td[data-gr]').first()).toHaveAttribute('data-gr', '0');
 });
 

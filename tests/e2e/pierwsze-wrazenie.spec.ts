@@ -105,11 +105,45 @@ test.describe('karta „Zacznij tutaj”', () => {
 
   test('„Zamknij” chowa kartę i pamięta wybór po odświeżeniu (to urządzenie)', async ({ page }) => {
     await start(page);
-    await karta(page).getByRole('button', { name: 'Zamknij', exact: true }).click();
+    await karta(page).getByRole('button', { name: 'Zamknij kartę startową' }).click();
     await expect(karta(page)).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Dodaj obiekt' })).toBeVisible();
     await expect(karta(page)).toHaveCount(0);
+  });
+
+  test('projekt użytkownika z pustą historią (autozapis) po odświeżeniu — bez karty „To przykład”', async ({
+    page,
+  }) => {
+    await start(page);
+    await pierwszaZmiana(page);
+    await expect(page.locator('footer').getByRole('status')).toHaveText('Zapisano w przeglądarce');
+    // Autozapis tej samej treści, ale z pustą historią (jak po „Wyczyść historię” albo po pliku bez historii).
+    await page.evaluate(
+      () =>
+        new Promise<void>((ok, blad) => {
+          const r = indexedDB.open('planer-dzialki');
+          r.onerror = () => blad(r.error);
+          r.onsuccess = () => {
+            const baza = r.result;
+            const t = baza.transaction('autozapis', 'readwrite');
+            const magazyn = t.objectStore('autozapis');
+            const g = magazyn.get('biezacy');
+            g.onsuccess = () => {
+              const wpis = g.result as { tekst: string };
+              const projekt = JSON.parse(wpis.tekst) as { history: unknown[] };
+              projekt.history = [];
+              magazyn.put({ ...wpis, tekst: JSON.stringify(projekt) }, 'biezacy');
+            };
+            t.oncomplete = () => (baza.close(), ok());
+            t.onerror = () => blad(t.error);
+          };
+        }),
+    );
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Dodaj obiekt' })).toBeVisible();
+    await expect(karta(page)).toHaveCount(0);
+    await expect(page.getByText('To przykład — możesz go obejrzeć w 3D.')).toHaveCount(0);
   });
 
   test('pamięć niedostępna: karta działa, a zamknięcie nie wywala aplikacji', async ({ page }) => {
@@ -121,7 +155,7 @@ test.describe('karta „Zacznij tutaj”', () => {
       Storage.prototype.getItem = blad;
     });
     await start(page);
-    await karta(page).getByRole('button', { name: 'Zamknij', exact: true }).click();
+    await karta(page).getByRole('button', { name: 'Zamknij kartę startową' }).click();
     await expect(karta(page)).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Dodaj obiekt' })).toBeVisible();
   });

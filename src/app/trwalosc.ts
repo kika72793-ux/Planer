@@ -1,4 +1,5 @@
 import type { Magazyn } from '@/projekt/magazyn';
+import { nasluchujInnychKart } from './kartyPlanera';
 import { ZDARZENIE_PLIKU } from '@/ui/udostepnianie';
 import { ROZSZERZENIE } from '@/zapis/plikLekki';
 
@@ -139,22 +140,31 @@ export function start(magazyn: Magazyn, zegar: () => number = Date.now): () => v
     zamknij = null;
   };
   let zmieniono = false;
+  /** Czy zmiany po ostatnim zapisie pliku są już zapisane w `localStorage`. */
+  let znacznikZmian = false;
   const odpiecieMagazynu = magazyn.subscribe((s, p) => {
     // Zmiana projektu bez nowego numeru wczytania = operacja użytkownika (także Cofnij).
     if (s.historia.projekt === p.historia.projekt || s.numerWczytania !== p.numerWczytania) return;
-    if (zmieniono) return;
-    zmieniono = true;
-    void zapytajOTrwalosc();
+    // Prośba o trwałość raz na sesję; znacznik zmian po każdym zapisie pliku od nowa.
+    if (!zmieniono) {
+      zmieniono = true;
+      void zapytajOTrwalosc();
+    }
+    if (znacznikZmian) return;
+    znacznikZmian = true;
     oznaczZmiane(zegar());
     void sprawdz();
   });
   const naPlik = (e: Event) => {
     if (!String((e as CustomEvent).detail).endsWith(ROZSZERZENIE)) return;
     oznaczZapisPliku(zegar());
+    znacznikZmian = false;
   };
   window.addEventListener(ZDARZENIE_PLIKU, naPlik);
+  const odpiecieKart = nasluchujInnychKart();
   void sprawdz();
   return () => {
+    odpiecieKart();
     odpiecieMagazynu();
     window.removeEventListener(ZDARZENIE_PLIKU, naPlik);
     ukryj();

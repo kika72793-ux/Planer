@@ -608,7 +608,7 @@ function CenyCeluTresc({
                   <Przycisk
                     rozmiar="xs"
                     className={`mt-1 ${DOTYK}`}
-                    aria-label={`Użyj w kosztorysie: ${s.name}, ${nazwa}`}
+                    aria-label={`${uzywane === n.id ? 'Użyte w kosztorysie' : 'Użyj w kosztorysie'}: ${s.name}, ${nazwa}`}
                     disabled={uzywane === n.id}
                     onClick={() =>
                       wykonaj({

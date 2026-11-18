@@ -1,4 +1,5 @@
-import { createStore, del, get, getMany, keys, set, type UseStore } from 'idb-keyval';
+import { del, get, getMany, keys, set, type UseStore } from 'idb-keyval';
+import { utworzMagazynZamykany } from '@/zapis/magazynIdb';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import type { StanHistorii } from '@/projekt/historia';
 import type { Projekt } from '@/projekt/schemat';
@@ -52,7 +53,7 @@ export interface Przetwarzacz {
 }
 
 let magazyn: UseStore | undefined;
-const domyslny = (): UseStore => (magazyn ??= createStore('planer-dzialki-zdjecia', 'zdjecia'));
+const domyslny = (): UseStore => (magazyn ??= utworzMagazynZamykany('planer-dzialki-zdjecia', 'zdjecia'));
 
 const liczbaDodatnia = (x: unknown): x is number =>
   typeof x === 'number' && Number.isFinite(x) && x > 0;

@@ -18,6 +18,8 @@ export interface Start {
    * zachować kopii — nadpisanie mogłoby zniszczyć projekt użytkownika.
    */
   autozapisDozwolony: boolean;
+  /** Projekt to przykład (demo), a nie projekt użytkownika wczytany z autozapisu. */
+  przyklad: boolean;
 }
 
 /** Projekt na start: ostatni autozapis, a gdy go nie ma — demo. */
@@ -29,6 +31,7 @@ export async function projektStartowy(): Promise<Start> {
       komunikat: `${autozapis.blad.komunikat}. Otworzono projekt demo, a autozapis jest wyłączony, żeby niczego nie nadpisać. Odśwież stronę, aby spróbować ponownie, albo zapisz pracę do pliku.`,
       znacznik: null,
       autozapisDozwolony: false,
+      przyklad: true,
     };
   }
   const { wczytany, znacznik, komunikat } = autozapis.wartosc;
@@ -39,5 +42,6 @@ export async function projektStartowy(): Promise<Start> {
     komunikat,
     znacznik,
     autozapisDozwolony: true,
+    przyklad: !wczytany,
   };
 }

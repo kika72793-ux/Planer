@@ -27,6 +27,8 @@ export interface WynikUsuniecia {
   pamieci: number;
   rejestracje: number;
   bledy: string[];
+  /** Bazy opróżnione, ale jeszcze nie usunięte (połączenie innej karty albo tej karty blokuje `deleteDatabase`). */
+  oczekujace: string[];
 }
 
 const jakTekst = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -59,14 +61,15 @@ function oproznij(fabryka: IDBFactory, nazwa: string): Promise<void> {
 }
 
 /**
- * Usuwa bazę. Otwarte w tej karcie połączenia (autozapis) nie zamykają się na `versionchange`, więc
- * usunięcie bywa wstrzymane do przeładowania — dane są już wtedy opróżnione, a baza znika przy przeładowaniu.
+ * Usuwa bazę; `true` dopiero po `onsuccess`. Otwarte połączenia (inna karta, autozapis) nie zamykają się
+ * na `versionchange`, więc usunięcie bywa wstrzymane — po `czekajMs` zwraca `false` (żądanie nadal
+ * czeka; dane są już opróżnione, a baza zniknie po zamknięciu połączeń).
  */
-function usunBaze(fabryka: IDBFactory, nazwa: string, czekajMs: number): Promise<void> {
+function usunBaze(fabryka: IDBFactory, nazwa: string, czekajMs: number): Promise<boolean> {
   return new Promise((ok, blad) => {
     const zadanie = fabryka.deleteDatabase(nazwa);
-    const zegar = setTimeout(ok, czekajMs);
-    zadanie.onsuccess = () => (clearTimeout(zegar), ok());
+    const zegar = setTimeout(() => ok(false), czekajMs);
+    zadanie.onsuccess = () => (clearTimeout(zegar), ok(true));
     zadanie.onerror = () => (clearTimeout(zegar), blad(zadanie.error ?? new Error('Błąd')));
   });
 }
@@ -93,7 +96,14 @@ export async function usunWszystkieDane(zal: Zaleznosci = {}): Promise<WynikUsun
       : typeof navigator !== 'undefined' && 'serviceWorker' in navigator
         ? navigator.serviceWorker
         : undefined;
-  const wynik: WynikUsuniecia = { bazy: [], klucze: 0, pamieci: 0, rejestracje: 0, bledy: [] };
+  const wynik: WynikUsuniecia = {
+    bazy: [],
+    klucze: 0,
+    pamieci: 0,
+    rejestracje: 0,
+    bledy: [],
+    oczekujace: [],
+  };
   const zapisz = (co: string, e: unknown) => wynik.bledy.push(`${co}: ${jakTekst(e)}`);
 
   if (idb) {
@@ -108,8 +118,9 @@ export async function usunWszystkieDane(zal: Zaleznosci = {}): Promise<WynikUsun
     for (const nazwa of nazwy) {
       try {
         await oproznij(idb, nazwa);
-        await usunBaze(idb, nazwa, zal.czekajMs ?? CZAS_BLOKADY_MS);
+        const usunieta = await usunBaze(idb, nazwa, zal.czekajMs ?? CZAS_BLOKADY_MS);
         wynik.bazy.push(nazwa);
+        if (!usunieta) wynik.oczekujace.push(nazwa);
       } catch (e) {
         zapisz(nazwa, e);
       }

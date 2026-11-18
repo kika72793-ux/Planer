@@ -21,14 +21,15 @@ function zamknieta(): boolean {
 /**
  * Czy karta jest widoczna: projekt przykładowy, bez zmian w tej sesji (flaga w pamięci, bez zapisu —
  * „Cofnij” do przykładu karty nie przywraca), nie zamknięta na urządzeniu. Zwraca też zamknięcie
- * (zapamiętane w `localStorage`, `try/catch`).
+ * (zapamiętane w `localStorage`, `try/catch`). `przyklad` — projekt nie pochodzi z autozapisu ani pliku.
  */
-export function useStart(): [boolean, () => void] {
+export function useStart(przyklad = true): [boolean, () => void] {
   const zmieniony = useProjekt(
     (s) => s.numerWczytania > 0 || s.historia.projekt.history.length > 0,
   );
   const [ukryta, ustaw] = useState(zamknieta);
-  if (zmieniony && !ukryta) ustaw(true);
+  // Projekt wczytany z autozapisu lub pliku nie jest przykładem — także z pustą historią.
+  if ((zmieniony || !przyklad) && !ukryta) ustaw(true);
   return [
     !ukryta,
     () => {
@@ -58,7 +59,9 @@ export function KartaStart({ akcje }: { akcje: AkcjeStartu }) {
   return (
     <section className="karta-start">
       <h2>Zacznij tutaj</h2>
-      <Przycisk onClick={akcje.naZamknij}>Zamknij</Przycisk>
+      <Przycisk onClick={akcje.naZamknij} aria-label="Zamknij kartę startową">
+        Zamknij
+      </Przycisk>
       <p>To przykład — możesz go obejrzeć w 3D.</p>
       {przyciski.map(([nazwa, f], i) => (
         <Przycisk

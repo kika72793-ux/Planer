@@ -4012,3 +4012,53 @@ wariant: …"`, a widoczny tekst to „Wybrany”, którego nie ma w nazwie dost
   `SekcjaWariantow` — wybrany wariant: widoczny „Wybrany”, nazwa „Wybierz wariant: …”. Poprawka: nazwa zaczyna się od
   widocznego tekstu („Wybrany wariant: …”). Świadoma zmiana `warianty-panel` (wybrany przycisk po nowej nazwie).
   `akceptacja-etap23`, `warianty-panel`, `akceptacja-etap17`, `dostepnosc-axe` (desktop + telefon): 49/49.
+
+## 2026-11-18 — E23 poprawka po recenzji: adres klienta do limitu w `api/` (inzynier-serwera; bez commitu)
+
+- Problem: `x-real-ip` i pierwszy wpis `x-forwarded-for` mogły podać klient na Netlify — limit na adres dało się obejść.
+- Zmiana: wspólna `adresKlienta` w `api/_wspolne/odpowiedz.ts` (kolejność: `x-nf-client-connection-ip`, `x-vercel-forwarded-for`,
+  `x-real-ip`, ostatni wpis `x-forwarded-for`; wartość musi być adresem IP, inaczej pomijana; brak → `nieznany`). Użyta w ULDK,
+  GIS i analityce (zdarzenie, zgłoszenie, statystyki). `adresDoLimitu` usunięte z `api/_analityka/wspolne.ts`.
+- Świadoma zmiana testów: `uldk.test.ts` (429 per IP) i `gis.test.ts` (limit NMT) dawniej zakładały pierwszy wpis
+  `x-forwarded-for`; zmieniono je na regułę ostatniego wpisu (dokładnie ten błąd). Nowy `adres-klienta.test.ts`.
+- Otwarte: ADR-027 w `docs/DECYZJE.md` nadal opisuje starą regułę — do aktualizacji przez architekta.
+
+## 2026-11-18 — E23-09b poprawka po recenzji: strzałki a Ctrl+Z (inzynier-widoku-2d; bez commitu)
+
+- **Błąd z recenzji etapu 23:** zaległe przesunięcie strzałek (`move` po 700 ms pauzy) nie było zatwierdzane przed
+  Ctrl/Cmd+Z, więc cofało poprzednią operację, a odłożone `move` wykonywało się po cofnięciu.
+- **Poprawka** (`src/widok2d/StrzalkiRzutu.tsx`): nasłuch `keydown` w fazie przechwytywania na `window` zatwierdza
+  zaległe przesunięcie przed każdym klawiszem, który nie jest strzałką ani samym modyfikatorem (Ctrl/Cmd+Z, Ctrl/Cmd+Y,
+  Delete, Ctrl+D…). Shift/Alt między strzałkami nie dzielą serii. Pure helper `czyKlawiszKonczySerie`.
+- **Testy:** jednostkowe `tests/jednostkowe/widok2d/StrzalkiRzutu.test.tsx` (helper + fake timers: Ctrl+Z po 3 strzałkach
+  = jedna `move`, brak drugiego wykonania po pauzie; Cmd+Z, Ctrl+Y; Shift nie dzieli serii). E2e w
+  `tests/e2e/wyrazenia-menu-strzalki.spec.ts` (desktop): „Ctrl+Z zaraz po strzałkach” (cofnięty cały ruch, historia 0,
+  brak zaległego wpisu po 1 s) i „Ctrl+Y po Ctrl+Z” (+30 mm, jeden wpis).
+- **Decyzja:** zatwierdzenie na każdy nie-strzałkowy klawisz (nie tylko Ctrl+Z/Y), żeby Delete i kopiowanie też nie
+  zostawiały zaległego `move` na usuniętym obiekcie.
+
+## 2026-11-18 — E23 poprawki po recenzji: karta startu, trwałość, usuwanie danych, WCAG 2.5.3 (inzynier-interfejsu; bez commitu)
+
+- **1. Karta „To przykład”:** `projektStartowy()` zwraca `przyklad` (`!wczytany`; demo po błędzie odczytu także `true`),
+  `main.tsx` przekazuje je do `App`, a `useStart(przyklad)` ukrywa kartę, gdy projekt pochodzi z autozapisu (także z pustą
+  historią). Test jednostkowy `KartaStart` + e2e `pierwsze-wrazenie` (autozapis z `history: []` → brak karty).
+- **2. Przypomnienie o zapisie pliku:** `trwalosc.start` zeruje znacznik „zmiany zapisane w localStorage” po zdarzeniu zapisu
+  pliku (`persist()` nadal raz na sesję). Test: zmiana → zapis → zmiana → `zmiany: true`, `persist` 1×.
+- **3. Usuwanie danych:** nowy mały moduł `kartyPlanera.ts` (`BroadcastChannel('planer')`, zdarzenie
+  `planer:zatrzymaj-autozapis`). „Usuń” najpierw zatrzymuje autozapis tej karty (`main.tsx` podpina `autozapis.zatrzymaj`),
+  prosi inne karty (nasłuch w leniwym `trwalosc.ts`: zatrzymanie autozapisu + `location.reload()`) i czeka 400 ms.
+  `usunBaze` zwraca `true` dopiero po `onsuccess`; `WynikUsuniecia.oczekujace` = bazy opróżnione, ale nieusunięte —
+  wtedy komunikat „usunięcie dokończy się po zamknięciu kart z Planerem”. W oknie: „Zamknij inne karty z Planerem”;
+  „Kopia projektu pobrana” z `aria-live="polite"` zamiast drugiego `role="status"`.
+  **Ograniczenie (poza `src/app`):** połączenie IndexedDB tej karty z `src/zapis/autozapis.ts` (idb-keyval, bez
+  `onversionchange` → `close()`) blokuje `deleteDatabase` do przeładowania, więc w karcie usuwającej komunikat to zwykle
+  wariant „dokończy się…”. Pełne „usunięto” wymaga w `src/zapis` obsługi `onversionchange` (do zlecenia inzynierowi-danych).
+- **4. WCAG 2.5.3:** „Wróć do cennika: …”, „Użyte/Użyj w kosztorysie: …” (nazwa zależna od stanu), „z kosztorysu: plan etapu …”
+  (`SekcjaWydatkow`); lokator `kosztorys-panel` zmieniony na nowy. Skan AST (aria-label vs widoczny tekst) w
+  `src/app`, `src/ui`, `src/widok2d`, `src/scena3d`: pozostałe niezgodności to tylko przyciski z symbolem (`+ okno`,
+  `+ wierzchołek`, `×`) i `src/scena3d/PanelWidoku` („Z góry” → „Widok z góry”, zawiera tekst, nie zaczyna) — poza zakresem.
+  `dostepnosc-axe.spec.ts`: nowy test (jasny i ciemny motyw) — kosztorys z ceną własną i panel cen z notowaniem.
+- **5.** „Historia zmian: N wpisów” z odmianą (`zLiczba`); „Zamknij” karty startowej ma nazwę „Zamknij kartę startową”
+  (lokatory w `pierwsze-wrazenie` zaktualizowane).
+- Testy jednostkowe: 300 plików, 5961 testów zielonych; `tsc`, `eslint` (0 błędów), `prettier --check` czyste. E2e i build
+  nie uruchomione (trwa przebieg tła) — do wykonania po jego zakończeniu.

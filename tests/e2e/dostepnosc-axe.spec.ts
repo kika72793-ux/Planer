@@ -106,3 +106,71 @@ for (const motyw of MOTYWY) {
     });
   });
 }
+
+/*
+ * Kosztorys z ceną własną i panel cen z notowaniem (WCAG 2.5.3 `label-content-name-mismatch`: „Wróć do
+ * cennika”, „Użyte w kosztorysie”). Wzorzec `ceny-dom` z cennikiem FIKCYJNYM (`__PLANER_KOSZTORYS__`,
+ * tylko w trybie e2e) — jak `ceny-sklepy.spec.ts`.
+ */
+const wzor = (n: string) => readFileSync(new URL(`../wzorcowe/${n}`, import.meta.url), 'utf8');
+const ZALOZENIA_CEN = {
+  id: 'zalozenia-testowe',
+  wersja: '0.1.0',
+  zweryfikowane: false,
+  uwaga: 'Założenia testowe.',
+  lawaSzerokoscMm: 500,
+  lawaWysokoscMm: 300,
+  scianaFundamentowaGruboscMm: 250,
+  scianaFundamentowaWysokoscMm: 600,
+  gruboscScianBudynkowMm: 250,
+};
+
+for (const motyw of MOTYWY) {
+  test(`axe, motyw ${motyw}: kosztorys z ceną własną i panel cen z notowaniem`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: motyw, reducedMotion: 'reduce' });
+    await page.addInitScript(
+      (d) => {
+        (window as unknown as { __PLANER_KOSZTORYS__: unknown }).__PLANER_KOSZTORYS__ = d;
+      },
+      {
+        cennik: JSON.parse(wzor('kosztorys-dom.ceny-fikcyjne.json')) as unknown,
+        zalozenia: ZALOZENIA_CEN,
+        warianty: JSON.parse(wzor('kosztorys-dom.warianty-fikcyjne.json')) as unknown,
+      },
+    );
+    await page.goto('/');
+    await expect(page.getByTestId('dzialka')).toBeVisible();
+    await page.getByTestId('wybor-pliku').setInputFiles({
+      name: 'ceny-dom.planer.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(wzor('ceny-dom.planer.json')),
+    });
+    await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+
+    const kosztorys = page.getByTestId('kosztorys');
+    await expect(kosztorys.getByTestId('suma-brutto')).toBeVisible();
+    const etapy = kosztorys.getByRole('list', { name: 'Etapy kosztorysu' }).locator('> li');
+    for (let i = 0; i < (await etapy.count()); i++) {
+      const przycisk = etapy.nth(i).getByRole('button').first();
+      if ((await przycisk.getAttribute('aria-expanded')) !== 'true') await przycisk.click();
+    }
+    const wiersz = kosztorys
+      .locator('[data-testid="wiersz-kosztorysu"][data-klucz$="|okna-material"]')
+      .first();
+    await wiersz.scrollIntoViewIfNeeded();
+    await wiersz.getByRole('button', { name: /^Ceny w sklepach \(\d+\)/ }).click();
+    const sklepA = wiersz.locator('[data-testid="notowanie-aktualne"][data-sklep="sklep-a"]');
+    await expect(sklepA).toBeVisible();
+    // Przed użyciem: „Użyj w kosztorysie” (nazwa zaczyna się od widocznego tekstu).
+    await expect(sklepA.getByRole('button', { name: /^Użyj w kosztorysie: / })).toBeVisible();
+    await sprawdz(page, 'panel cen z notowaniem');
+
+    await sklepA.getByRole('button', { name: /^Użyj w kosztorysie: / }).click();
+    // Cena własna (z notowania): „Wróć do cennika” i „Użyte w kosztorysie”.
+    await expect(wiersz.getByRole('button', { name: /^Wróć do cennika: / })).toBeVisible();
+    await expect(sklepA.getByRole('button', { name: /^Użyte w kosztorysie: / })).toBeDisabled();
+    await sprawdz(page, 'kosztorys z ceną własną');
+  });
+}

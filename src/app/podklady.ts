@@ -1,4 +1,5 @@
-import { createStore, del, get, set, type UseStore } from 'idb-keyval';
+import { del, get, set, type UseStore } from 'idb-keyval';
+import { utworzMagazynZamykany } from '@/zapis/magazynIdb';
 import type { Punkt } from '@/geometria/odcinki';
 import type { Podklad, StanPodkladow, ZdjecieDomu } from '@/ui/podklad';
 import { PUSTE_PODKLADY } from '@/ui/podklad';
@@ -13,7 +14,7 @@ const KLUCZ = 'globalne';
 const MAKS_BOK_PX = 2048;
 
 let magazyn: UseStore | undefined;
-const domyslny = (): UseStore => (magazyn ??= createStore('planer-dzialki-podklady', 'podklady'));
+const domyslny = (): UseStore => (magazyn ??= utworzMagazynZamykany('planer-dzialki-podklady', 'podklady'));
 
 const liczba = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const punkt = (x: unknown): x is Punkt => Array.isArray(x) && x.length === 2 && x.every(liczba);

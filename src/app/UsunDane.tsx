@@ -4,6 +4,7 @@ import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import { nazwaPliku, serializuj } from '@/zapis/plikLekki';
 import { useMagazyn } from './kontekst';
+import { poprosInneKartyOUsuniecie, zatrzymajAutozapisTejKarty } from './kartyPlanera';
 import { usunWszystkieDane, type WynikUsuniecia } from './usunDane';
 
 /** Słowo potwierdzające (porównanie bez rozróżniania wielkości liter i polskich znaków). */
@@ -21,6 +22,9 @@ export const CO_ZNIKNIE: readonly string[] = [
   'preferencje (motyw, widok, jakość 3D, zamknięte karty) i kopie awaryjne',
   'pamięć pracy bez sieci (zainstalowana wersja aplikacji zostanie pobrana ponownie)',
 ];
+
+/** Czas na zatrzymanie autozapisu i przeładowanie innych kart przed usuwaniem. */
+const CZEKANIE_NA_KARTY_MS = 400;
 
 /**
  * Okno „Usuń wszystkie dane z tej przeglądarki” (E23-10a): ostrzeżenie, propozycja „Najpierw pobierz
@@ -51,6 +55,10 @@ export default function UsunDane({ naZamknij }: { naZamknij: () => void }) {
   };
   const usun = async () => {
     ustawEtap('trwa');
+    // Najpierw koniec zapisów: ta karta (migawka okresowa, zapis awaryjny przy zamknięciu) i inne karty.
+    zatrzymajAutozapisTejKarty();
+    if (poprosInneKartyOUsuniecie())
+      await new Promise((ok) => setTimeout(ok, CZEKANIE_NA_KARTY_MS));
     ustawWynik(await usunWszystkieDane());
     ustawEtap('gotowe');
   };
@@ -74,7 +82,9 @@ export default function UsunDane({ naZamknij }: { naZamknij: () => void }) {
             <p className="mt-1 text-sm" role="status" data-testid="usun-dane-wynik">
               {wynik && wynik.bledy.length > 0
                 ? `Usunięto część danych. Nie udało się: ${wynik.bledy.join('; ')}.`
-                : 'Wszystkie dane aplikacji zostały usunięte z tej przeglądarki.'}{' '}
+                : wynik && wynik.oczekujace.length > 0
+                  ? 'Dane zostały opróżnione, a usunięcie dokończy się po zamknięciu kart z Planerem.'
+                  : 'Wszystkie dane aplikacji zostały usunięte z tej przeglądarki.'}{' '}
               Wczytaj aplikację ponownie, żeby zacząć od przykładu.
             </p>
             <div className="mt-4 flex justify-end">
@@ -100,11 +110,14 @@ export default function UsunDane({ naZamknij }: { naZamknij: () => void }) {
             <p className="mt-2 text-sm text-tekst-slaby">
               Plików zapisanych na dysku to nie dotyczy. Najpierw możesz pobrać kopię projektu.
             </p>
+            <p className="mt-2 text-sm">
+              Zamknij inne karty z Planerem. Te, które zostaną otwarte, przeładują się same.
+            </p>
             <Przycisk className="mt-2" onClick={pobierz} disabled={etap === 'trwa'}>
               Najpierw pobierz kopię projektu
             </Przycisk>
             {pobrano && (
-              <p className="mt-1 text-sm" role="status">
+              <p className="mt-1 text-sm" aria-live="polite">
                 Kopia projektu pobrana.
               </p>
             )}

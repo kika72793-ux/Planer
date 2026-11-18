@@ -673,7 +673,7 @@ function WierszKosztorysu({
             <Przycisk
               rozmiar="xs"
               className={DOTYK}
-              aria-label={`Wróć do ceny z cennika: ${p.nazwa}`}
+              aria-label={`Wróć do cennika: ${p.nazwa}`}
               onClick={() => wykonaj({ type: 'setPriceOverride', itemId, price: null })}
             >
               Wróć do cennika

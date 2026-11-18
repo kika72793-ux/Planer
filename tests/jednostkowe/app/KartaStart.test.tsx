@@ -9,15 +9,21 @@ import { projektDemo } from '@/projekt/demo';
 
 const KLUCZ = 'planer-dzialki:start-zamkniety';
 
-function Probnik({ magazyn }: { magazyn: ReturnType<typeof utworzMagazyn> }) {
+function Probnik({
+  magazyn,
+  przyklad,
+}: {
+  magazyn: ReturnType<typeof utworzMagazyn>;
+  przyklad?: boolean;
+}) {
   return (
     <DostawcaMagazynu magazyn={magazyn}>
-      <Karta />
+      <Karta przyklad={przyklad} />
     </DostawcaMagazynu>
   );
 }
-function Karta() {
-  const [widoczna, zamknij] = useStart();
+function Karta({ przyklad }: { przyklad?: boolean }) {
+  const [widoczna, zamknij] = useStart(przyklad);
   return widoczna ? (
     <KartaStart
       akcje={{ naZamknij: zamknij, naAsystenta: () => {}, naNumer: () => {}, naPlik: () => {} }}
@@ -55,9 +61,14 @@ describe('karta „Zacznij tutaj” (E23-01a)', () => {
     expect(screen.getByText('ukryta')).toBeTruthy();
   });
 
+  it('projekt użytkownika z pustą historią (nie przykład) — karty nie ma', () => {
+    render(<Probnik magazyn={utworzMagazyn(projektDemo())} przyklad={false} />);
+    expect(screen.getByText('ukryta')).toBeTruthy();
+  });
+
   it('„Zamknij” zapamiętuje wybór na urządzeniu', () => {
     const { unmount } = render(<Probnik magazyn={utworzMagazyn(projektDemo())} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Zamknij' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zamknij kartę startową' }));
     expect(localStorage.getItem(KLUCZ)).toBe('1');
     unmount();
     render(<Probnik magazyn={utworzMagazyn(projektDemo())} />);
@@ -72,7 +83,7 @@ describe('karta „Zacznij tutaj” (E23-01a)', () => {
       throw new DOMException('x', 'QuotaExceededError');
     });
     render(<Probnik magazyn={utworzMagazyn(projektDemo())} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Zamknij' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zamknij kartę startową' }));
     expect(screen.getByText('ukryta')).toBeTruthy();
   });
 });

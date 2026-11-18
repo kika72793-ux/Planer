@@ -218,8 +218,11 @@ function StatusZapisu({ status }: { status: StoreApi<StatusAutozapisu> }) {
 export function App({
   komunikatStartowy,
   statusAutozapisu,
+  przyklad = true,
 }: {
   komunikatStartowy: string | null;
+  /** Projekt startowy to przykład, nie projekt użytkownika (karta „Zacznij tutaj”). */
+  przyklad?: boolean;
   statusAutozapisu: StoreApi<StatusAutozapisu>;
 }) {
   const magazyn = useMagazyn();
@@ -285,7 +288,7 @@ export function App({
   const [numeryAsystenta, ustawNumeryAsystenta] = useState(false);
   const [numeryPanelu, ustawNumeryPanelu] = useState(false);
   const [podgladGotowca, ustawPodgladGotowca] = useState<GotowiecRzutu | null>(null);
-  const [startWidoczny, zamknijStart] = useStart();
+  const [startWidoczny, zamknijStart] = useStart(przyklad);
   const przyciskGotowcow = useRef<HTMLButtonElement>(null);
   const przyciskAsystenta = useRef<HTMLButtonElement>(null);
   // E19-01f: okno poradników z nagłówka (`false` — zamknięte).

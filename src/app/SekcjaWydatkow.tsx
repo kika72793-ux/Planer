@@ -388,7 +388,7 @@ export function SekcjaWydatkow({
                       <Przycisk
                         rozmiar="xs"
                         className={DOTYK}
-                        aria-label={`Plan z kosztorysu: ${nazwaEtapu(s.etap)}`}
+                        aria-label={`z kosztorysu: plan etapu ${nazwaEtapu(s.etap)}`}
                         onClick={() =>
                           wykonaj({ type: 'setStageBudget', stageId: s.etap, amount: null })
                         }

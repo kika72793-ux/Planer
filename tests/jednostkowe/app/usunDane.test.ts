@@ -88,7 +88,7 @@ describe('usunWszystkieDane', () => {
       ],
     } as unknown as ServiceWorkerContainer;
 
-    const w = await usunWszystkieDane({ pamieci, sw, czekajMs: 20 });
+    const w = await usunWszystkieDane({ pamieci, sw, czekajMs: 3000 });
 
     expect(w).toEqual({
       bazy: expect.arrayContaining([...BAZY_APLIKACJI]),
@@ -96,6 +96,7 @@ describe('usunWszystkieDane', () => {
       pamieci: 1,
       rejestracje: 1,
       bledy: [],
+      oczekujace: [],
     });
     expect(usuniete).toEqual(['planer-abc']);
     expect(localStorage.length).toBe(1);
@@ -109,7 +110,7 @@ describe('usunWszystkieDane', () => {
 
   it('usuwa też bazy o prefiksie planer- spoza listy (z indexedDB.databases)', async () => {
     await zapisz('planer-przyszla', 'k', 1);
-    const w = await usunWszystkieDane({ czekajMs: 20 });
+    const w = await usunWszystkieDane({ czekajMs: 3000 });
     expect(w.bazy).toContain('planer-przyszla');
     expect((await indexedDB.databases()).map((b) => b.name)).not.toContain('planer-przyszla');
   });
@@ -176,7 +177,11 @@ describe('usunWszystkieDane', () => {
     const w = await usunWszystkieDane({ czekajMs: 30 });
     expect(Date.now() - t0).toBeLessThan(2000);
     expect(w.bledy).toEqual([]);
+    // Baza czeka na zamknięcie połączenia — nie jest „usunięta”, a reszta tak.
+    expect(w.oczekujace).toEqual(['planer-otwarta']);
     expect(await odczytaj(otwarta, 'projekt')).toBeUndefined();
     otwarta.close();
+    await new Promise((ok) => setTimeout(ok, 30));
+    expect((await indexedDB.databases()).map((b) => b.name)).not.toContain('planer-otwarta');
   });
 });
