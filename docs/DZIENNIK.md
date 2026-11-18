@@ -84,6 +84,25 @@ prawnych.
 
 ## Wpisy
 
+### 2026-11-18 · E23-04c — ogon tłumienia orbity blokował stuknięcie po obrocie (flaky `mobilne-gesty-3d:134`, tablet)
+
+Objaw: po obrocie jednym palcem o 100 px stuknięcie w dom nie otwierało panelu „Dom” w ~50–75 %
+przebiegów (`--repeat-each=4`). Diagnoza (logi w `Scena3D`/`App`, długie zadania, profil CDP):
+`RozpoznawanieKlikniecia`, `kadr`, fokus kontenera i `PanelWidoku` są niewinne — `pointerup` i `click`
+docierały, `zaznacz3d('dom-1')` wołane zawsze, `elementFromPoint` = CANVAS. Przyczyna: `OrbitControls`
+z `enableDamping` gasi ruch w stałym ułamku KAŻDEJ klatki, więc przy rysowaniu programowym (SwiftShader,
+~300 ms/klatkę, 3–4 kl./s) ogon po obrocie trwał dziesiątki sekund, choć `stabilnaKamera` (tolerancja 5 cm)
+już przechodziła. Przed obrotem 0 długich zadań, po nim ciągły łańcuch zadań 300–500 ms (kamera nadal
+dryfowała ~1,6 cm/0,4 s); pod obciążeniem dwóch workerów panel pojawiał się dopiero 2,4–5,5 s po
+`zaznacz3d` (limit `expect` 5 s) — stąd losowość; drugi `stabilnaKamera` trwał ~32 s, cały test 55–70 s przy
+limicie 90 s (raz przekroczony w pełnym przebiegu). Poprawka (`src/scena3d/Kamera.tsx`, `kamera.ts`):
+(1) tłumienie niezależne od tempa klatek — `dampingFactor = 1 − 0,95^(60·dt)` (`wspolczynnikTlumienia`, dt ≤ 0,25 s),
+ustawiane w `useFrame` o priorytecie −2, przed `update()` orbity; przy 60 kl./s bez zmian, przy 3–4 kl./s ogon
+trwa tyle samo sekund; (2) zabezpieczenie: gdy ruch kamery w klatce spada poniżej `PROG_OGONA_TLUMIENIA` (1e-4)
+odległości od celu, a palec/mysz nie trzyma sceny (`start`/`end` orbity), ogon domykany jednym `update()` bez
+tłumienia (reszta ≈ 0,2 % odległości). Po obrocie scena przestaje rysować (0 klatek/2,5 s zamiast ~9);
+test e2e: 19 s zamiast 55–70 s. Test: `tests/jednostkowe/scena3d/ogon-tlumienia.test.ts`. Testów e2e nie zmieniano.
+
 ### 2026-11-01 · Etap 8 — tryb osobisty właściciela (E8-01, E8-02, E8-03)
 
 Na polecenie właściciela (planowanie dla siebie teraz, publikacja na świat na końcu) —

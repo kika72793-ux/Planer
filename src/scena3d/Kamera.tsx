@@ -1,8 +1,14 @@
-import { useEffectEvent, useLayoutEffect, useRef, type ComponentRef } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ComponentRef } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { TOUCH, type PerspectiveCamera } from 'three';
-import { kameraPoczatkowa, MAKS_KAT_BIEGUNOWY, MIN_ODLEGLOSC } from './kamera';
+import { TOUCH, Vector3, type PerspectiveCamera } from 'three';
+import {
+  czyOgonTlumienia,
+  kameraPoczatkowa,
+  MAKS_KAT_BIEGUNOWY,
+  MIN_ODLEGLOSC,
+  wspolczynnikTlumienia,
+} from './kamera';
 import type { ObwiedniaM } from './uklad';
 import type { Punkt } from '@/geometria/odcinki';
 import { mmNaScene } from './uklad';
@@ -200,6 +206,49 @@ export function Kamera({
     }
     invalidate();
   }, [srodek, kluczDopasowania, pobierz, invalidate]);
+
+  // Ogon tłumienia (E23-04c): po puszczeniu palca/myszy orbita gasi ruch w stałym ułamku klatki; przy wolnym
+  // rysowaniu trwałoby to dziesiątki sekund (ciągłe klatki blokują główny wątek). Gdy ruch w klatce jest
+  // już tylko ogonem, domykamy go jednym `update()` bez tłumienia (reszta ≈ 0,2 % odległości od celu).
+  const trzymany = useRef(false);
+  const poprzedniaPozycja = useRef<Vector3 | null>(null);
+  useEffect(() => {
+    const s = sterowanie.current;
+    if (tryb !== 'orbita' || !s) return;
+    const start = () => {
+      trzymany.current = true;
+    };
+    const koniec = () => {
+      trzymany.current = false;
+    };
+    s.addEventListener('start', start);
+    s.addEventListener('end', koniec);
+    return () => {
+      s.removeEventListener('start', start);
+      s.removeEventListener('end', koniec);
+      trzymany.current = false;
+      poprzedniaPozycja.current = null;
+    };
+  }, [tryb]);
+  // Tłumienie w czasie, nie w klatkach (priorytet −2: przed `update()` orbity, który ma −1).
+  useFrame((_, dt) => {
+    const s = sterowanie.current;
+    if (s && tryb === 'orbita') s.dampingFactor = wspolczynnikTlumienia(dt);
+  }, -2);
+  useFrame(() => {
+    const s = sterowanie.current;
+    if (!s || tryb !== 'orbita') return;
+    const k = pobierz().camera;
+    const przed = poprzedniaPozycja.current;
+    if (przed && !trzymany.current && s.enableDamping) {
+      if (czyOgonTlumienia(k.position.distanceTo(przed), k.position.distanceTo(s.target))) {
+        s.enableDamping = false;
+        s.update();
+        s.enableDamping = true;
+      }
+    }
+    poprzedniaPozycja.current = (poprzedniaPozycja.current ?? new Vector3()).copy(k.position);
+  });
 
   // Przed rysowaniem klatki: kamera orbity nad terenem (rysowanie na żądanie — liczymy w klatce, która i tak powstaje).
   useFrame(() => {

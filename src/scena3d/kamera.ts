@@ -109,3 +109,37 @@ export function ustawKadrOdDrogi(
     maxOdleglosc: domyslna.maxOdleglosc,
   };
 }
+
+/**
+ * Ogon tłumienia orbity (E23-04c). `OrbitControls` z `enableDamping` gasi ruch w stałym ułamku
+ * KAŻDEJ klatki, więc przy wolnym rysowaniu (telefon, render programowy: 3–4 kl./s) ogon trwa dziesiątki
+ * sekund i blokuje główny wątek kolejnymi klatkami (stuknięcie po obrocie reaguje po kilku sekundach).
+ * Gdy przesunięcie kamery w klatce spadnie poniżej tego ułamka odległości od celu, ogon domykamy
+ * jednym skokiem (pozostałe ≈ 20× przesunięcie klatki, poniżej 0,2 % odległości — niewidoczne).
+ */
+export const PROG_OGONA_TLUMIENIA = 1e-4;
+
+/** Czy ruch kamery w klatce (m) jest już tylko ogonem tłumienia, który wolno domknąć. */
+export function czyOgonTlumienia(przesuniecieM: number, odlegloscOdCeluM: number): boolean {
+  return (
+    Number.isFinite(przesuniecieM) &&
+    Number.isFinite(odlegloscOdCeluM) &&
+    przesuniecieM > 0 &&
+    odlegloscOdCeluM > 0 &&
+    przesuniecieM < PROG_OGONA_TLUMIENIA * odlegloscOdCeluM
+  );
+}
+
+/** Bazowy współczynnik tłumienia `OrbitControls` (`dampingFactor`) przy 60 kl./s. */
+export const TLUMIENIE_BAZOWE = 0.05;
+
+/**
+ * Współczynnik tłumienia niezależny od tempa klatek: ten sam przebieg w czasie co 0,05 przy 60 kl./s.
+ * `OrbitControls` stosuje `dampingFactor` do każdej klatki, więc bez tego przy 3 kl./s ogon po obrocie
+ * trwa 20× dłużej. `dt` w sekundach; ograniczony do 0,25 s (po bezczynności klatka „na żądanie” ma
+ * dużą różnicę czasu, a wtedy ruch palca ma być odwzorowany prawie wprost).
+ */
+export function wspolczynnikTlumienia(dt: number): number {
+  if (!Number.isFinite(dt) || dt <= 0) return TLUMIENIE_BAZOWE;
+  return 1 - Math.pow(1 - TLUMIENIE_BAZOWE, Math.min(dt, 0.25) * 60);
+}
