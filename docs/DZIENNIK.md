@@ -3841,7 +3841,7 @@ otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 
 - **Rozdzielacz (2.5.7):** `src/ui/Rozdzielacz.tsx` — przyciski „Węższy widok po lewej” / „Szerszy widok po lewej” (24 px,
   krok 5 %, wyłączone na krańcach 20/80) jako rodzeństwo separatora (nie dzieci — separator ma dzieci prezentacyjne).
 - **Streszczenie rzutu (1.1.1):** `src/widok2d/streszczenie.ts` (czysta funkcja) + `<p class="sr-only"
-  data-testid="streszczenie-rzutu">` i `aria-describedby` na `rzut`: pole i liczba boków działki, liczba obiektów,
+data-testid="streszczenie-rzutu">` i `aria-describedby` na `rzut`: pole i liczba boków działki, liczba obiektów,
   zaznaczony obiekt z wymiarami i najmniejszą odległością od granicy, liczba niezgodności (gdy jest ocena). Moduł
   doczytywany leniwie (`import()` w efekcie).
 - **scroll-margin (2.4.11):** `scroll-margin-block: 4.5rem` dla nagłówków, pól, przycisków, `summary`, `[tabindex]`
