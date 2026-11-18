@@ -1,9 +1,12 @@
 import { porazka, sukces, type Wynik } from '../../src/wspolne/wynik.ts';
+import { czytajOgraniczone } from '../_wspolne/odpowiedz.ts';
 import type { BladUldk, ZapytanieUldk } from './walidacja.ts';
 
 /** Stały host GUGiK — żaden fragment adresu nie pochodzi z wejścia (brak SSRF). */
 export const ADRES_ULDK = 'https://uldk.gugik.gov.pl/';
 export const CZAS_MAKS_MS = 8000;
+/** Limit odpowiedzi ULDK (E23-07): działka to kilka kB WKT; więcej = błąd usługi. */
+export const MAKS_ODPOWIEDZ_B = 256 * 1024;
 
 export interface DzialkaUldk {
   teryt: string;
@@ -86,7 +89,9 @@ export async function pobierzDzialke(
   try {
     const odp = await pobierz(zbudujAdres(z), { signal: ac.signal, redirect: 'error' });
     if (!odp.ok) return porazka(niedostepna());
-    return parsujOdpowiedz(await odp.text());
+    const tresc = await czytajOgraniczone(odp, MAKS_ODPOWIEDZ_B);
+    if (tresc === undefined) return porazka(niedostepna());
+    return parsujOdpowiedz(new TextDecoder().decode(tresc));
   } catch {
     return porazka(niedostepna());
   } finally {

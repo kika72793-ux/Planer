@@ -42,6 +42,13 @@ jobs:
           name: pokrycie
           path: coverage/
           retention-days: 14
+      # E23-07: mapy źródeł (`sourcemap: 'hidden'`) nie trafiają do dist/ — tylko artefakt CI.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mapy-zrodel
+          path: dist-mapy/
+          if-no-files-found: error
+          retention-days: 14
 
   # E23-08: e2e desktop + telefon w 4 shardach (macierz). Pomiary wydajności i roślinności oraz tablet
   # biegną w nocy (nocne.yml) — w PR zakłócałyby się nawzajem i wydłużały przebieg.

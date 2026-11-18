@@ -1,4 +1,5 @@
 import { utworzLimiter } from '../_uldk/pamiec.ts';
+import { NAGLOWKI_BAZOWE, czytajOgraniczone } from '../_wspolne/odpowiedz.ts';
 
 /** Wspólne elementy funkcji analityki i zgłoszeń (E5-05, ADR-037). */
 export type Limiter = ReturnType<typeof utworzLimiter>;
@@ -22,6 +23,7 @@ export function adresDoLimitu(z: Request): string {
 
 export function utworzOdpowiedzi(u: UstawieniaOdpowiedzi) {
   const naglowki: Record<string, string> = {
+    ...NAGLOWKI_BAZOWE,
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
   };
@@ -43,14 +45,14 @@ export function utworzOdpowiedzi(u: UstawieniaOdpowiedzi) {
   };
 }
 
-/** Czyta JSON z ograniczeniem rozmiaru; null = niepoprawne lub za duże. */
+/** Czyta JSON strumieniowo; po przekroczeniu `MAKS_CIALO_B` bajtów przerywa. null = niepoprawne lub za duże. */
 export async function czytajJson(z: Request): Promise<unknown> {
   const deklarowana = Number(z.headers.get('content-length') ?? 0);
   if (deklarowana > MAKS_CIALO_B) return null;
   try {
-    const tekst = await z.text();
-    if (tekst.length > MAKS_CIALO_B) return null;
-    return JSON.parse(tekst) as unknown;
+    const tresc = await czytajOgraniczone(z, MAKS_CIALO_B);
+    if (tresc === undefined) return null;
+    return JSON.parse(new TextDecoder().decode(tresc)) as unknown;
   } catch {
     return null;
   }

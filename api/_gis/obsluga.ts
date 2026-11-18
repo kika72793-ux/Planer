@@ -5,6 +5,7 @@ import {
   pobierzMapeMpzp,
   pobierzSiatke,
 } from './klient.ts';
+import { NAGLOWKI_BAZOWE } from '../_wspolne/odpowiedz.ts';
 import { utworzLimiter } from './pamiec.ts';
 import { type BladGis, waliduj } from './walidacja.ts';
 
@@ -37,7 +38,7 @@ export function utworzObsluge(zal: Zaleznosci): (zadanie: Request) => Promise<Re
   const limiterMpzpInfo = zal.limiterMpzpInfo ?? utworzLimiter(30, 60_000);
 
   return async (zadanie) => {
-    const naglowki: Record<string, string> = { 'X-Content-Type-Options': 'nosniff' };
+    const naglowki: Record<string, string> = { ...NAGLOWKI_BAZOWE };
     if (zal.origin) {
       naglowki['Access-Control-Allow-Origin'] = zal.origin;
       naglowki['Access-Control-Allow-Methods'] = 'GET, OPTIONS';

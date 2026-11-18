@@ -1,0 +1,26 @@
+{
+  "_opis": "Jedyne źródło nagłówków bezpieczeństwa i pamięci podręcznej (E23-07, ADR-050 p. 7). Z niego powstaje dist/_headers (Netlify); vercel.json jest sprawdzany testem zgodności i przy budowaniu (npm run naglowki:vercel przepisuje go z tego pliku). Hashe skryptów wbudowanych liczone z index.html (token {hashe-skryptow}).",
+  "csp": {
+    "default-src": ["'self'"],
+    "script-src": ["'self'", "{hashe-skryptow}"],
+    "worker-src": ["'self'", "blob:"],
+    "img-src": ["'self'", "data:", "blob:"],
+    "connect-src": ["'self'"],
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "frame-ancestors": ["'none'"],
+    "base-uri": ["'none'"],
+    "form-action": ["'self'"],
+    "object-src": ["'none'"],
+    "manifest-src": ["'self'"]
+  },
+  "naglowki": {
+    "Strict-Transport-Security": "max-age=63072000",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+  },
+  "pamiec": [
+    { "sciezka": "/sw.js", "wartosc": "no-cache" },
+    { "sciezka": "/assets/*", "wartosc": "public, max-age=31536000, immutable" }
+  ]
+}

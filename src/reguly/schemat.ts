@@ -13,7 +13,9 @@ import {
  * obowiązywania. Długości w mm, kąty w setnych stopnia — liczby całkowite (ADR-001, ADR-002).
  */
 
-z.config(z.locales.pl());
+// `jitless`: bez próby `new Function` (E23-07) — CSP bez `'unsafe-eval'` zgłaszałaby ją jako naruszenie.
+// Pomiar: walidacja wzorców tak samo szybka jak z JIT (patrz DZIENNIK E23-07).
+z.config({ ...z.locales.pl(), jitless: true });
 
 /** Najkrótszy dopuszczalny cytat — odrzuca puste i zastępcze („…”, „TODO”). */
 export const MIN_DLUGOSC_CYTATU = 20;

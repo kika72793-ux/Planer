@@ -5,6 +5,63 @@
 
 export const ADRES_DOMYSLNY = 'https://planer-dzialki.example';
 
+/** Obraz podglądu linków (og:image): 1200×630, wycinek `public/zrzuty/szeroki.png`. */
+export const OBRAZ_OG = { sciezka: '/og-obraz.png', szerokosc: 1200, wysokosc: 630 } as const;
+
+export interface DecyzjaAdresu {
+  adres: string;
+  /** Błąd przerywający budowanie (hosting bez adresu produkcyjnego). */
+  blad?: string;
+  ostrzezenie?: string;
+}
+
+/**
+ * Adres strony do `canonical`/`sitemap` (E23-07). Na hostingu (`VERCEL=1`, `NETLIFY=true`)
+ * budowanie produkcyjne bez `VITE_ADRES_STRONY` (albo z domeną `.example`) kończy się błędem — strona
+ * z fałszywym adresem kanonicznym trafiłaby do wyszukiwarek. Wyjątek: podglądy (Netlify
+ * `CONTEXT` ≠ `production`, Vercel `VERCEL_ENV` ≠ `production`) biorą adres wdrożenia z platformy
+ * (`DEPLOY_PRIME_URL`, `VERCEL_URL`), z ostrzeżeniem. Lokalnie i w CI — tylko ostrzeżenie.
+ */
+export function decyzjaAdresu(
+  adresZEnv: string | undefined,
+  env: Record<string, string | undefined>,
+): DecyzjaAdresu {
+  const poprawny = adresZEnv !== undefined && adresZEnv !== '' && !/\.example\b/.test(adresZEnv);
+  if (poprawny) return { adres: adresZEnv.replace(/\/$/, '') };
+  const powod =
+    adresZEnv === undefined || adresZEnv === ''
+      ? 'brak VITE_ADRES_STRONY'
+      : `VITE_ADRES_STRONY wskazuje domenę .example (${adresZEnv})`;
+  const naHostingu = env['VERCEL'] === '1' || env['NETLIFY'] === 'true';
+  if (!naHostingu) {
+    return {
+      adres: (adresZEnv || ADRES_DOMYSLNY).replace(/\/$/, ''),
+      ostrzezenie: `${powod} — canonical i sitemap dostaną adres zastępczy (ustaw przed publikacją)`,
+    };
+  }
+  // Bez VITE_ADRES_STRONY: adres nadany przez platformę (podgląd — adres wdrożenia; produkcja — główny adres
+  // strony, np. *.netlify.app). Błąd tylko, gdy platforma też go nie podaje (E23-07, test właściciela na Netlify).
+  const vercel = (h: string | undefined) => (h ? `https://${h}` : undefined);
+  const podglad =
+    env['NETLIFY'] === 'true'
+      ? env['CONTEXT'] !== undefined && env['CONTEXT'] !== 'production'
+        ? env['DEPLOY_PRIME_URL']
+        : env['URL']
+      : env['VERCEL_ENV'] !== undefined && env['VERCEL_ENV'] !== 'production'
+        ? vercel(env['VERCEL_URL'])
+        : vercel(env['VERCEL_PROJECT_PRODUCTION_URL']);
+  if (podglad) {
+    return {
+      adres: podglad.replace(/\/$/, ''),
+      ostrzezenie: `${powod} — używam adresu z platformy ${podglad} (ustaw własną domenę przed publikacją)`,
+    };
+  }
+  return {
+    adres: ADRES_DOMYSLNY,
+    blad: `Budowanie na hostingu wymaga VITE_ADRES_STRONY (adres produkcyjny, bez „.example”): ${powod}.`,
+  };
+}
+
 export interface Strona {
   sciezka: string;
   tytul: string;
@@ -100,10 +157,38 @@ export function metaTagi(
     <meta property="og:site_name" content="Planer Działki" />
     <meta property="og:title" content="${esc(s.tytul)}" />
     <meta property="og:description" content="${esc(s.opis)}" />
-    <meta property="og:url" content="${url}" />`;
+    <meta property="og:url" content="${url}" />
+    <meta property="og:image" content="${adres}${OBRAZ_OG.sciezka}" />
+    <meta property="og:image:width" content="${OBRAZ_OG.szerokosc}" />
+    <meta property="og:image:height" content="${OBRAZ_OG.wysokosc}" />
+    <meta property="og:image:alt" content="Planer Działki — rzut działki z budynkiem w widoku 2D" />
+    <meta name="twitter:card" content="summary_large_image" />`;
+}
+
+/** Dane strukturalne schema.org (blok danych — nie jest skryptem wykonywanym, CSP go nie dotyczy). */
+export function jsonLd(adres: string): string {
+  const dane = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Planer Działki',
+    url: `${adres}/`,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Dowolny (przeglądarka)',
+    inLanguage: 'pl',
+    image: `${adres}${OBRAZ_OG.sciezka}`,
+    description:
+      'Planowanie zabudowy działki w przeglądarce: rzut 2D z wymiarami w milimetrach, widok 3D, import granicy działki, eksport PDF w skali.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'PLN' },
+  };
+  // „<” zapisane jako \u003c — treść bloku nie może zamknąć znacznika <script>.
+  return JSON.stringify(dane).replace(/</g, '\\u003c');
 }
 
 export function stronaHtml(adres: string, s: Strona): string {
+  const dane =
+    s.sciezka === '/o-planerze/'
+      ? `\n    <script type="application/ld+json">${jsonLd(adres)}</script>`
+      : '';
   return `<!doctype html>
 <html lang="pl">
   <head>
@@ -113,7 +198,7 @@ export function stronaHtml(adres: string, s: Strona): string {
     ${metaTagi(adres, s)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#15803d" />
-    <style>${STYL}</style>
+    <style>${STYL}</style>${dane}
   </head>
   <body>
     <header><nav aria-label="Główna"><a href="/">Aplikacja</a><a href="/o-planerze/">O Planerze</a></nav></header>
@@ -130,8 +215,11 @@ export function robots(adres: string): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${adres}/sitemap.xml\n`;
 }
 
-export function sitemap(adres: string): string {
+/** `dataIso` = RRRR-MM-DD (data budowania) — `lastmod` każdego adresu. */
+export function sitemap(adres: string, dataIso: string): string {
   const adresy = ['/', ...STRONY.map((s) => s.sciezka)];
-  const wpisy = adresy.map((a) => `  <url><loc>${adres}${a}</loc></url>`).join('\n');
+  const wpisy = adresy
+    .map((a) => `  <url><loc>${adres}${a}</loc><lastmod>${dataIso}</lastmod></url>`)
+    .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${wpisy}\n</urlset>\n`;
 }

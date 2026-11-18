@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "naglowki:vercel": "node scripts/zapisz-vercel.ts && prettier --write vercel.json",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",

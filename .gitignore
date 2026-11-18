@@ -17,3 +17,4 @@ raport-regul.md
 # Python (skrypty wzorców)
 __pycache__/
 *.pyc
+dist-mapy/

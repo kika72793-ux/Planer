@@ -1,3 +1,4 @@
+import { NAGLOWKI_BAZOWE } from '../_wspolne/odpowiedz.ts';
 import { type DzialkaUldk, type PobierzFn, pobierzDzialke } from './klient.ts';
 import { utworzLimiter, utworzPamiec } from './pamiec.ts';
 import { type BladUldk, waliduj } from './walidacja.ts';
@@ -23,7 +24,10 @@ export function utworzObsluge(zal: Zaleznosci): (zadanie: Request) => Promise<Re
   const pamiec = zal.pamiec ?? utworzPamiec<DzialkaUldk>(24 * 3600_000, 500);
 
   return async (zadanie) => {
-    const naglowki: Record<string, string> = { 'Content-Type': 'application/json; charset=utf-8' };
+    const naglowki: Record<string, string> = {
+      ...NAGLOWKI_BAZOWE,
+      'Content-Type': 'application/json; charset=utf-8',
+    };
     if (zal.origin) {
       naglowki['Access-Control-Allow-Origin'] = zal.origin;
       naglowki['Access-Control-Allow-Methods'] = 'GET, OPTIONS';

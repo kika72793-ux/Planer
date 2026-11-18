@@ -1,4 +1,5 @@
 import { porazka, sukces, type Wynik } from '../../src/wspolne/wynik.ts';
+import { czytajOgraniczone } from '../_wspolne/odpowiedz.ts';
 import { MAKS_ODPOWIEDZ_INFO_B, type PlanMpzp, parsujInfo } from './mpzp.ts';
 import type { BladGis, ZapytanieGis } from './walidacja.ts';
 
@@ -135,33 +136,6 @@ export function parsujPartie(
     h.push(mm);
   }
   return sukces(h);
-}
-
-/** Czyta treść z limitem bajtów; ponad limit → `undefined` (strumień jest przerywany). */
-async function czytajOgraniczone(odp: Response, maks: number): Promise<Uint8Array | undefined> {
-  const deklarowana = Number(odp.headers.get('content-length'));
-  if (Number.isFinite(deklarowana) && deklarowana > maks) return undefined;
-  if (odp.body === null) return new Uint8Array(0);
-  const czytnik = odp.body.getReader();
-  const kawalki: Uint8Array[] = [];
-  let suma = 0;
-  for (;;) {
-    const { done, value } = await czytnik.read();
-    if (done) break;
-    suma += value.byteLength;
-    if (suma > maks) {
-      await czytnik.cancel().catch(() => undefined);
-      return undefined;
-    }
-    kawalki.push(value);
-  }
-  const wynik = new Uint8Array(suma);
-  let przesuniecie = 0;
-  for (const k of kawalki) {
-    wynik.set(k, przesuniecie);
-    przesuniecie += k.byteLength;
-  }
-  return wynik;
 }
 
 /** Jedno zapytanie do usługi: tylko host z białej listy, https, bez przekierowań, limit czasu i rozmiaru. */

@@ -48,7 +48,7 @@ describe('strony produktu', () => {
   });
 
   it('sitemap: strona główna i wszystkie strony produktu, każda raz', () => {
-    const xml = sitemap(ADRES);
+    const xml = sitemap(ADRES, '2026-11-18');
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     const adresy = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(adresy).toEqual([`${ADRES}/`, ...STRONY.map((s) => `${ADRES}${s.sciezka}`)]);

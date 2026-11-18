@@ -1,9 +1,11 @@
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
-import { ADRES_DOMYSLNY, STRONY, metaTagi, robots, sitemap, stronaHtml } from './strony.js';
+import { hasheSkryptow, konfiguracjaVercel, plikHeaders, wczytajNaglowki } from './naglowki.js';
+import { STRONY, decyzjaAdresu, metaTagi, robots, sitemap, stronaHtml } from './strony.js';
 import { listaDocache, listaPrecache, wersjaPrecache } from './sw/logika.js';
 
 /** Service worker (E5-03, ADR-035): dist/sw.js = sw/logika.js + sw/sw.js z listą precache z paczki. */
@@ -79,7 +81,7 @@ function zodBezJsonSchema(): Plugin {
 }
 
 /** Strona produktu i SEO (E5-04, ADR-036): strony statyczne, robots.txt, sitemap.xml, meta w index.html. */
-function stronyProduktu(adres: string): Plugin {
+function stronyProduktu(adres: string, dataIso: string): Plugin {
   return {
     name: 'planer-strony',
     transformIndexHtml(html) {
@@ -93,7 +95,7 @@ function stronyProduktu(adres: string): Plugin {
     generateBundle() {
       const pliki: Record<string, string> = {
         'robots.txt': robots(adres),
-        'sitemap.xml': sitemap(adres),
+        'sitemap.xml': sitemap(adres, dataIso),
       };
       for (const s of STRONY) pliki[`${s.sciezka.slice(1)}index.html`] = stronaHtml(adres, s);
       for (const [fileName, source] of Object.entries(pliki)) {
@@ -103,29 +105,79 @@ function stronyProduktu(adres: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: [
-    react(),
-    tailwindcss(),
-    serviceWorker(),
-    zodBezJsonSchema(),
-    stronyProduktu(
-      (loadEnv(mode, process.cwd(), 'VITE_').VITE_ADRES_STRONY ?? ADRES_DOMYSLNY).replace(
-        /\/$/,
-        '',
-      ),
-    ),
-  ],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-      // Dane reguł prawnych (ADR-029) — kod w src/ nie importuje przez „../”.
-      '@reguly-dane': fileURLToPath(new URL('./reguly', import.meta.url)),
-      // Dane wnętrz, budowy, cen, poradników (PLAN-V2) — pliki danych ze schematem Zod.
-      '@dane': fileURLToPath(new URL('./dane', import.meta.url)),
+/**
+ * Nagłówki i mapy źródeł (E23-07, ADR-050 p. 7): po zapisaniu paczki liczy hashe skryptów
+ * wbudowanych z `dist/index.html`, zapisuje `dist/_headers` (Netlify) z `naglowki.json`, sprawdza,
+ * czy `vercel.json` ma te same nagłówki (inaczej przerywa budowanie), i wyprowadza mapy `*.map`
+ * z `dist/` do `dist-mapy/` (artefakt CI, nie publikowany).
+ */
+function naglowkiBezpieczenstwa(katalogMap = 'dist-mapy'): Plugin {
+  let wyjscie = 'dist';
+  return {
+    name: 'planer-naglowki',
+    apply: 'build',
+    configResolved(c) {
+      wyjscie = c.build.outDir;
     },
-  },
-  build: {
-    sourcemap: true,
-  },
-}));
+    buildStart() {
+      rmSync(katalogMap, { recursive: true, force: true });
+    },
+    closeBundle() {
+      const html = readFileSync(join(wyjscie, 'index.html'), 'utf8');
+      const hashe = hasheSkryptow(html);
+      const n = wczytajNaglowki();
+      writeFileSync(join(wyjscie, '_headers'), plikHeaders(n, hashe));
+      const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as unknown;
+      const oczekiwany = JSON.parse(JSON.stringify(konfiguracjaVercel(n, hashe))) as unknown;
+      if (JSON.stringify(vercel) !== JSON.stringify(oczekiwany)) {
+        throw new Error(
+          'vercel.json różni się od naglowki.json / hashy skryptów z index.html — uruchom `npm run naglowki:vercel`',
+        );
+      }
+      const przenies = (katalog: string) => {
+        for (const wpis of readdirSync(katalog, { withFileTypes: true })) {
+          const sciezka = join(katalog, wpis.name);
+          if (wpis.isDirectory()) przenies(sciezka);
+          else if (wpis.name.endsWith('.map')) {
+            const cel = join(katalogMap, sciezka.slice(wyjscie.length + 1));
+            mkdirSync(join(cel, '..'), { recursive: true });
+            renameSync(sciezka, cel);
+          }
+        }
+      };
+      przenies(wyjscie);
+    },
+  };
+}
+
+export default defineConfig(({ mode, command }) => {
+  const decyzja = decyzjaAdresu(
+    loadEnv(mode, process.cwd(), 'VITE_').VITE_ADRES_STRONY,
+    process.env,
+  );
+  if (decyzja.blad && command === 'build') throw new Error(decyzja.blad);
+  if (decyzja.ostrzezenie && command === 'build') console.warn(`[planer] ${decyzja.ostrzezenie}`);
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      serviceWorker(),
+      zodBezJsonSchema(),
+      stronyProduktu(decyzja.adres, new Date().toISOString().slice(0, 10)),
+      naglowkiBezpieczenstwa(),
+    ],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        // Dane reguł prawnych (ADR-029) — kod w src/ nie importuje przez „../”.
+        '@reguly-dane': fileURLToPath(new URL('./reguly', import.meta.url)),
+        // Dane wnętrz, budowy, cen, poradników (PLAN-V2) — pliki danych ze schematem Zod.
+        '@dane': fileURLToPath(new URL('./dane', import.meta.url)),
+      },
+    },
+    build: {
+      // Mapy bez odnośnika w plikach JS; wtyczka `planer-naglowki` wyprowadza je z dist/ do dist-mapy/.
+      sourcemap: 'hidden',
+    },
+  };
+});

@@ -3393,3 +3393,89 @@ na decyzję właściciela.
 - `mobilne-wydajnosc` (łańcuch wydajności, nocny) — uruchomiony lokalnie, przerwany po 30 min limicie bez wyniku
   (🟡 do powtórzenia w nocy / przed bramką 23); zmiana nie dotyka ścieżek 3D ani sceny, a walidacja projektu jest
   szybsza niż przed zmianą.
+
+## 2026-11-18 — E23-06b Migawki pod osobnymi kluczami w IndexedDB
+
+- `src/zapis/autozapis.ts`: migawka = klucz `migawka:<id>` (wartość `Migawka`), indeks `migawki:indeks` (id, czas,
+  powód, rozmiar = długość tekstu; ≤ 20, od najstarszej). Dopisanie = jedna transakcja: nowy klucz + indeks +
+  usunięcie najstarszych (limit 20 i limit 5 „konflikt-kart” jak dotąd); zapisuje 2 wartości (migawka, indeks), nie
+  cały pierścień. Wyjątek w trakcie transakcji ją przerywa (`abort`) — wszystko albo nic.
+- **Stary klucz `migawki` (tablica) tylko do odczytu:** `listaMigawek` i `wczytajMigawke` bez indeksu czytają go
+  bez zapisu (lista identyczna przed i po przepisaniu); przy pierwszym dopisaniu migawki ze starego klucza
+  (te, które mieszczą się w limicie) są przepisane do nowego formatu w tej samej transakcji, a stary klucz zostaje
+  **bez zmian** (wycofanie wdrożenia czyta stare migawki). Gdy indeks istnieje, stary klucz jest ignorowany.
+  Wycofanie po wdrożeniu nowego kodu: migawki dopisane już po aktualizacji nie są widoczne dla starego kodu.
+- Autozapis i migawki z `Projekt` bez wcięć JSON (`serializuj(projekt, true)`); „Zapisz plik”/`OknoRodo` bez zmian
+  (wcięcia). Odczyt przez `JSON.parse` — zapisy wcięte (sprzed zmiany) czytają się jak dawniej.
+- **Znaleziony skutek uboczny (poprawiony w `src/app/zdjeciaBudowy.ts`):** „Sprzątanie zdjęć” czytało tylko klucz
+  `migawki` i po zmianie formatu usunęłoby zdjęcia użyte wyłącznie w nowych migawkach (utrata danych). Teraz czyta
+  `biezacy`, `migawki` i wszystkie `migawka:*`.
+- Testy: nowy `tests/jednostkowe/zapis/autozapisMigawki.test.ts` (≤ 3 wartości i bajty ≤ rozmiar + 2 kB, klucze,
+  limit 20 + kolejność, stary format 20 migawek: lista przed/po, odczyt bez zapisu, stary klucz nietknięty,
+  przerwana transakcja = stan sprzed, brak IDB, nieznane id, autozapis bez wcięć). Świadome zmiany istniejących testów
+  (mocki „brak miejsca” blokowały zapis do klucza `migawki`, teraz do kluczy `migawk*`): `tests/jednostkowe/zapis/
+autozapis.test.ts`, `tests/jednostkowe/app/autozapis.test.ts`, `tests/e2e/{awarie-pamieci,gotowe-uklady,
+znajdz-dzialke}.spec.ts`; pomocniki e2e czytające powody migawek (`.get('migawki')` → `.get('migawki:indeks')`):
+  `asystentPomocnicze.ts`, `gotowe-uklady`, `kreator-domu`, `akceptacja-etap14`. Test „identyczna treść u innej karty”
+  porównuje teraz z tekstem zwartym (zapis wcięty z poprzedniej wersji, pisany przez drugą kartę po aktualizacji,
+  daje jednorazowo zbędną migawkę „konflikt-kart” — zaakceptowane, by nie dokładać kodu do startu).
+- Otwarta sprawa: usunięcie starego klucza `migawki` — osobne zadanie po bramce 21 (albo „Usuń wszystkie dane”).
+
+## 2026-11-18 — E23-07 Bezpieczeństwo wdrożenia i strona produktu
+
+- **Nagłówki z jednego źródła:** `naglowki.json` (CSP jako dyrektywy → listy źródeł, nagłówki, pamięć podręczna) +
+  `naglowki.ts` (hashe `sha256` skryptów wbudowanych `index.html`: motyw i `__wysokoscWidoku`; bloki danych JSON-LD
+  pominięte). Wtyczka `planer-naglowki` w `vite.config.ts` po zapisaniu paczki: zapisuje `dist/_headers` (Netlify),
+  **przerywa budowanie**, gdy `vercel.json` różni się od źródła (`npm run naglowki:vercel` przepisuje go z
+  `naglowki.json`), i wyprowadza `*.map` z `dist/` do `dist-mapy/` (`sourcemap: 'hidden'`; w `.gitignore`; CI wysyła
+  `dist-mapy/` jako artefakt `mapy-zrodel` w `ci.yml`). `netlify.toml` bez własnych `[[headers]]`.
+  CSP: `default-src 'self'; script-src 'self' <2 hashe>; worker-src 'self' blob:; img-src 'self' data: blob:;
+connect-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self';
+object-src 'none'; manifest-src 'self'` — **bez rozszerzeń**: pełny scenariusz e2e dał 0 naruszeń na wersji
+  wyjściowej z planu. Do tego HSTS `max-age=63072000` (bez `preload`/`includeSubDomains`), `nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), microphone=(), geolocation=(),
+payment=(), usb=()`. `public/panel/index.html`: skrypt wbudowany przeniesiony do `public/panel/panel.js` (inaczej
+  CSP by go zablokowało).
+- **Decyzja `unsafe-eval` (zod): bez `'unsafe-eval'`, zod w trybie `jitless`.** Zod przy starcie sprawdza `new
+Function("")`; pod CSP bez `unsafe-eval` ta próba jest zgłaszana jako naruszenie (dowód: e2e bez `jitless` →
+  2 × `script-src eval` z `api-*.js`; z `jitless` → 0). Dlatego `z.config({ ...z.locales.pl(), jitless: true })` w
+  `src/projekt/schemat.ts` i `src/reguly/schemat.ts` (zod pomija wtedy próbę). Pomiar walidacji (`ProjektSchemat.safeParse`,
+  mediana z 40 × 200 wywołań, osobne procesy, 3 powtórzenia): `budowa-dom-pietrowy` JIT 0,217–0,231 ms vs jitless
+  0,177–0,207 ms; `ceny-dom-pietrowy` (78 kB) JIT 0,587–0,659 ms vs jitless 0,583–0,681 ms — **bez różnicy w granicach
+  szumu** (zapowiadane +40 % nie wystąpiło przy parserze `$ZodObjectJIT` w trybie bez kompilacji). Testy `tests/jednostkowe/projekt`
+  bez zmian i zielone.
+- **`api/`:** nowy `api/_wspolne/odpowiedz.ts` (`NAGLOWKI_BAZOWE` = `nosniff`, `czytajOgraniczone` przeniesiony z GIS);
+  `nosniff` we wszystkich odpowiedziach ULDK, analityki (zdarzenie, zgłoszenie, statystyki) i GIS (także 204/405/błędy);
+  limit odpowiedzi ULDK 256 kB (262 144 B; nagłówek `content-length` i strumieniowo, przy przekroczeniu strumień
+  przerwany → `usluga-niedostepna`); `czytajJson` czyta strumieniowo i przerywa po 8 kB (wcześniej `request.text()` bez
+  przerwania).
+- **Strona produktu:** `og:image` (`public/og-obraz.png`, 1200 × 630, kadr z `zrzuty/szeroki.png` 1280 × 720),
+  `og:image:width/height/alt`, `twitter:card`, JSON-LD `SoftwareApplication` na `/o-planerze/`, `lastmod` (data
+  budowania) w `sitemap.xml`, `public/404.html` po polsku. **Budowanie na hostingu** (`VERCEL=1`/`NETLIFY=true`) bez
+  `VITE_ADRES_STRONY` lub z `.example` → błąd (`decyzjaAdresu` w `strony.ts`); lokalnie i w CI ostrzeżenie. **Odstępstwo
+  od planu:** podglądy (Netlify `CONTEXT` ≠ `production`, Vercel `VERCEL_ENV` ≠ `production`) biorą adres wdrożenia
+  z platformy (`DEPLOY_PRIME_URL`, `VERCEL_URL`) z ostrzeżeniem — inaczej podgląd na Netlify nie zbudowałby się bez
+  domeny; produkcja bez adresu nadal kończy się błędem.
+- **Netlify:** `publish = "dist"`, `npm run build`; bez reguły SPA (aplikacja to jedna strona pod „/”, reguła ukryłaby 404 i
+  błędy `/api`); **funkcje:** `netlify/functions/{gis,statystyki,uldk,zdarzenie,zgloszenie}.ts` opakowują te same
+  obsługi co `api/*.ts` (`config.path = '/api/<nazwa>'`, `[functions] directory`). 🟡 Opakowania niesprawdzone na
+  Netlify (brak dostępu do platformy) — do obejrzenia przy pierwszym podglądzie; zmienne (`PLANER_ORIGIN`,
+  `UPSTASH_*`, `GITHUB_*`) w panelu Netlify. `vercel.json`: nagłówki, cache jak w `netlify.toml`, przepisanie `*.map` na
+  `/404.html` (🟡 zachowanie statusu na Vercelu niesprawdzone; mapy i tak nie trafiają do `dist/`).
+- **Testy:** `tests/jednostkowe/wdrozenie/naglowki.test.ts` (hashe, CSP, zgodność `vercel.json` ↔ `naglowki.json` ↔
+  `_headers`, decyzja o adresie, og:image 1200 × 630, JSON-LD, sitemap, 404, opakowania Netlify);
+  `tests/jednostkowe/api/naglowki-odpowiedzi.test.ts` (ULDK > 256 kB, chunked, `nosniff`, ciało chunked > 8 kB);
+  e2e `tests/e2e/naglowki-csp.spec.ts` + `serwerNaglowkow.ts` (serwer statyczny z nagłówkami z `naglowki.json`: start,
+  rysowanie i edycja, 3D, zdjęcie 3D, PDF, zapis pliku, zdjęcie z aparatu, offline — 0 `securitypolicyviolation` i 0
+  błędów CSP w konsoli; kontrola detektora; artefakty `dist/`). Zmieniony istniejący test: `strony.test.ts` (`sitemap`
+  przyjmuje datę). Spec uruchamia też na buildzie produkcyjnym: `PLANER_CSP_DIST=<katalog>`.
+- 🟡 Nie objęte dowodem: ścieżka fotorealistyczna (worker `three-gpu-pathtracer`; próba na SwiftShader przekroczyła
+  czas), ortofoto/NMT i ULDK przez `/api` (w e2e `/api` zwraca 404), eksport glTF; Safari/Firefox (inne zgłaszanie CSP).
+  Jeśli któraś ścieżka da naruszenie na wdrożeniu — rozszerzyć CSP z dowodem (ADR-050 p. 7).
+- Obserwacja: w buildzie produkcyjnym `waitForLoadState('networkidle')` nie kończy się (po starcie biegną leniwe
+  pobrania i SW) — spec CSP go nie używa.
+- **Prowadzący po E23-07:** budowanie na hostingu bez `VITE_ADRES_STRONY` bierze w produkcji główny adres
+  platformy (`URL` na Netlify, `VERCEL_PROJECT_PRODUCTION_URL` na Vercelu) z ostrzeżeniem; błąd tylko, gdy
+  platforma adresu nie podaje — inaczej pierwsze wdrożenie właściciela na Netlify (gałąź jako produkcja) by się
+  nie zbudowało. **Świadoma zmiana testu** `naglowki.test.ts` (produkcja z adresem platformy = sukces).
+  E23-06b: start +380 B (plan ≤ +300 B) — przyjęte, zapas etapu > 4 kB (szczegóły we wpisie E23-06b).

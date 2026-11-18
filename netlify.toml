@@ -1,26 +1,28 @@
-# Netlify (tryb osobisty właściciela, E8-03). Statyczny build Vite; funkcje api/ (ULDK,
-# analityka, zgłoszenia) są w formacie Vercela i na Netlify nie działają — aplikacja
-# pokazuje wtedy komunikaty „narysuj granicę ręcznie” i działa w pełni offline/lokalnie.
+# Netlify (tryb osobisty właściciela, E8-03; E23-07). Statyczny build Vite.
+#
+# - Nagłówki bezpieczeństwa i pamięci podręcznej: dist/_headers, generowany z naglowki.json
+#   (jedno źródło; nie dopisuj tu [[headers]]).
+# - Strona 404: dist/404.html (Netlify używa jej automatycznie). Aplikacja to jedna strona pod „/”,
+#   więc reguły SPA (`/* → /index.html`) są zbędne — i szkodliwe: ukryłyby 404 i błędy /api.
+# - Funkcje: netlify/functions/*.ts opakowują te same obsługi co api/*.ts (format Vercela).
+#   Zmienne środowiskowe (PLANER_ORIGIN, UPSTASH_*, GITHUB_*) ustaw w panelu Netlify.
+# - VITE_ADRES_STRONY: wymagane w produkcji (bez niego budowanie kończy się błędem); w podglądach
+#   (deploy-preview, branch-deploy) adresem jest DEPLOY_PRIME_URL.
 [build]
   command = "npm run build"
   publish = "dist"
 
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 [build.environment]
   NODE_VERSION = "22"
 
-# Mapy źródeł nie powinny być publiczne (repo prywatne, ADR-034/recenzja E4-09).
+# Mapy źródeł nie są publikowane (budowanie wyprowadza je do dist-mapy/); reguła chroni
+# przed pomyłką (repo prywatne, ADR-034/recenzja E4-09).
 [[redirects]]
   from = "/assets/*.map"
   to = "/404.html"
   status = 404
   force = true
-
-[[headers]]
-  for = "/sw.js"
-  [headers.values]
-    Cache-Control = "no-cache"
-
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
