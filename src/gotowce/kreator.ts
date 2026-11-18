@@ -173,7 +173,8 @@ function kryteriaZ(k: Kryteria): Kryterium[] {
   const wynik: Kryterium[] = [];
   if (k.sypialnieMin !== undefined) {
     const min = k.sypialnieMin;
-    wynik.push({ opis: `co najmniej ${min} sypialni`, spelnione: (u) => u.sypialnie >= min });
+    const slowo = min === 1 ? 'sypialnia' : min < 5 ? 'sypialnie' : 'sypialni';
+    wynik.push({ opis: `co najmniej ${min} ${slowo}`, spelnione: (u) => u.sypialnie >= min });
   }
   if (k.rodzaje !== undefined) {
     const rodzaje: readonly RodzajUkladu[] = k.rodzaje;

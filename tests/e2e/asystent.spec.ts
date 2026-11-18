@@ -42,7 +42,9 @@ test('od zera na projekcie przykładowym: ≤ 10 pytań, 4 operacje, 4 × Cofnij
   let ekranow = 0;
   const zapamietaj = async () => {
     ekranow += 1;
-    await expect(postep(page)).toContainText(`Pytanie ${String(ekranow)} —`);
+    await expect(postep(page)).toContainText(
+      ekranow === 10 ? 'Ostatnie pytanie' : `Pytanie ${String(ekranow)} —`,
+    );
   };
 
   // 1. działka z ewidencji (przykładowy projekt jest zastępowany)
@@ -295,7 +297,7 @@ test('klawiatura i dostępność: fokus na nagłówku, radio spacją, Enter na �
   await expect(postep(page)).toHaveAttribute('aria-live', 'polite');
   await expect(panel(page).getByRole('progressbar')).toHaveAttribute(
     'aria-valuetext',
-    /^Pytanie \d+ — zostało najwyżej \d+$/,
+    /^(Pytanie \d+ — zostało najwyżej \d+|Ostatnie pytanie)$/,
   );
   const radio = panel(page).getByRole('radio', { name: 'Jest plan miejscowy', exact: true });
   await radio.focus();

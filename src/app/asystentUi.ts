@@ -76,7 +76,9 @@ export function postep(
 }
 
 export const tekstPostepu = (p: PostepAsystenta): string =>
-  `Pytanie ${String(p.numer)} — zostało najwyżej ${String(p.zostalo)}`;
+  p.zostalo === 0
+    ? 'Ostatnie pytanie'
+    : `Pytanie ${String(p.numer)} — zostało najwyżej ${String(p.zostalo)}`;
 
 const liczba = (n: number, jedna: string, kilka: string, wiele: string): string => {
   const m10 = n % 10;

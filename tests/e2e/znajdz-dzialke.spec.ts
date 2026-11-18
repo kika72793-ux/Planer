@@ -73,7 +73,7 @@ test('błędny format — komunikat z podpowiedzią, bez zapytania', async ({ pa
   await page.route('**/api/uldk**', (r) => ((wywolano = true), r.abort()));
   await page.getByLabel('Identyfikator działki').fill('abc');
   await page.getByRole('button', { name: 'Szukaj' }).click();
-  await expect(page.getByRole('alert')).toContainText('WWPPGG_R.OOOO.NR');
+  await expect(page.getByRole('alert')).toContainText('Numer działki z wypisu');
   expect(wywolano).toBe(false);
 });
 

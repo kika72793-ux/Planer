@@ -9,7 +9,7 @@ describe('walidacja formularza „Znajdź działkę”', () => {
   });
   it('odrzuca błędne dane z podpowiedzią formatu', () => {
     const b = walidujFormularz({ tryb: 'id', id: '12' });
-    expect(b.id).toContain('WWPPGG_R.OOOO.NR');
+    expect(b.id).toContain('Numer działki z wypisu, np. 146501_8.0101.12');
     const c = walidujFormularz({ tryb: 'nr', obreb: 'x', nr: '' });
     expect(Object.keys(c).sort()).toEqual(['nr', 'obreb']);
   });

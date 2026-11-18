@@ -8,7 +8,7 @@
       "id": "dzialka",
       "rodzaj": "dzialka",
       "tresc": "Zacznijmy od działki. Podaj jej numer albo wymiary.",
-      "pomoc": "Numer działki znajdziesz w wypisie z ewidencji albo w akcie zakupu. Nie masz go? Wpisz długość boków. Jeśli widzisz przykładowy projekt, jego obiekty zostaną usunięte. Cofnij je przywróci.",
+      "pomoc": "Numer działki znajdziesz w wypisie z ewidencji albo w akcie zakupu. Nie masz go? Wpisz długość boków.",
       "pojecia": ["dzialka-ewidencyjna"],
       "poradnik": "wybor-dzialki",
       "pomin": ["ma-wlasna-granice"],
@@ -79,7 +79,7 @@
     {
       "id": "koniec",
       "rodzaj": "koniec",
-      "tresc": "Gotowe. Dom stoi na działce. Uruchom teraz wstępne sprawdzenie zgodności i dopracuj wnętrza.",
+      "tresc": "Dom stoi na działce. Uruchom teraz wstępne sprawdzenie zgodności i dopracuj wnętrza.",
       "pomoc": "Do każdego kroku wrócisz w panelach. Asystent nie zmienia nic bez Twojej zgody."
     }
   ]

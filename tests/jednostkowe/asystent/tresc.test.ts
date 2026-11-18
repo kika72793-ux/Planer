@@ -25,6 +25,17 @@ describe('test treści asystenta', () => {
     expect(teksty.length).toBeGreaterThan(15);
     for (const [gdzie, t] of teksty) expect(bledyTresci(gdzie, t), gdzie).toEqual([]);
   });
+  it('język: bez „najwyżej 0”, bez powtórzonych zdań w pomocy i ramce, bez żargonu', () => {
+    for (const [gdzie, t] of teksty) {
+      expect(t, gdzie).not.toMatch(/najwyżej 0|siatce 100 mm|WWPPGG/);
+      const zdania = t.split(/(?<=[.!?])\s+/).map((z) => z.trim().toLowerCase());
+      expect(new Set(zdania).size, `${gdzie}: powtórzone zdanie`).toBe(zdania.length);
+    }
+    const koniec = s.kroki.find((k) => k.rodzaj === 'koniec');
+    expect(koniec?.tresc).not.toMatch(/^Gotowe/); // „Gotowe.” pokazuje interfejs, raz
+    const dzialka = s.kroki.find((k) => k.id === 'dzialka');
+    expect(dzialka?.pomoc).not.toMatch(/przykładowy projekt/); // to zdanie stoi w ramce kroku
+  });
   it('pojęcia należą do słownika, poradniki są widoczne', () => {
     for (const k of s.kroki) {
       for (const p of k.pojecia ?? []) expect(hasla.has(p), `${k.id}: ${p}`).toBe(true);

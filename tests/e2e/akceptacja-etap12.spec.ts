@@ -119,7 +119,9 @@ test('od zera: start → asystent ≤ 10 pytań → dom na działce → 4 × Cof
   let ekranow = 0;
   const zapamietaj = async () => {
     ekranow += 1;
-    await expect(postep(page)).toContainText(`Pytanie ${String(ekranow)} —`);
+    await expect(postep(page)).toContainText(
+      ekranow === 10 ? 'Ostatnie pytanie' : `Pytanie ${String(ekranow)} —`,
+    );
   };
   await expect(naglowek(page)).toHaveText(tresc('dzialka'));
   await zapamietaj();

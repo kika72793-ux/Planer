@@ -108,7 +108,7 @@
     {
       "id": "budzet",
       "tresc": "Ile chcesz wydać na budowę domu?",
-      "pomoc": "Podaj swoją kwotę oraz swój koszt budowy metra kwadratowego (z oferty wykonawcy albo własnego kosztorysu). Bez tego budżet nie wpłynie na wybór. Możesz pominąć to pytanie.",
+      "pomoc": "Podaj swoją kwotę i koszt budowy jednego metra kwadratowego. Nie znasz go? Zapytaj wykonawcę o ofertę albo zajrzyj do własnego kosztorysu. Bez tego budżet nie wpłynie na wybór. Możesz pominąć to pytanie.",
       "rodzaj": "kwota"
     }
   ]

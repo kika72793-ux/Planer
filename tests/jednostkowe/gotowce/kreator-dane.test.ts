@@ -53,6 +53,18 @@ describe('kreator-domu.json', () => {
     expect(p?.pomoc).toMatch(/podpowiedź, nie norma/);
   });
 
+  it('kryteria sypialni z poprawną odmianą („1 sypialnia”, „2 sypialnie”, „5 sypialni”)', () => {
+    const opisy = new Set<string>();
+    for (const k of kombinacje()) {
+      const w = dobierzUklady(katalog, kreator, { wybory: k }, null);
+      for (const pr of w.propozycje)
+        for (const o of [...pr.spelnia, ...pr.niespelnia]) opisy.add(o);
+    }
+    const sypialnie = [...opisy].filter((o) => /sypialni/.test(o));
+    expect(sypialnie.length).toBeGreaterThan(0);
+    for (const o of sypialnie) expect(o).not.toMatch(/\b[2-4] sypialni\b|\b1 sypialni\b/);
+  });
+
   it('każda opcja z kryteriami jest spełnialna przez co najmniej jeden układ', () => {
     for (const p of kreator.pytania)
       for (const o of p.opcje ?? []) {

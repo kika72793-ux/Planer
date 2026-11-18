@@ -6,8 +6,8 @@ const ID_DZIALKI = /^\d{6}_[1-9]\.\d{4}(\.AR_\d{1,3})?\.\d{1,5}[A-Za-z]?(\/\d{1,
 const OBREB = /^\d{6}_[1-9]\.\d{4}$/;
 const NR_DZIALKI = /^\d{1,5}[A-Za-z]?(\/\d{1,5})?$/;
 
-export const PODPOWIEDZ_ID = 'Format WWPPGG_R.OOOO.NR, np. 146501_8.0101.12';
-export const PODPOWIEDZ_OBREBU = 'Format WWPPGG_R.OOOO, np. 146501_8.0101';
+export const PODPOWIEDZ_ID = 'Numer działki z wypisu, np. 146501_8.0101.12 (gmina, obręb, numer)';
+export const PODPOWIEDZ_OBREBU = 'Numer obrębu z wypisu, np. 146501_8.0101 (gmina i obręb)';
 export const PODPOWIEDZ_NUMERU = 'Np. 12, 12/3 albo 12A';
 
 export type PolaFormularza = { tryb: 'id'; id: string } | { tryb: 'nr'; obreb: string; nr: string };

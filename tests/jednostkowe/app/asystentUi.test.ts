@@ -40,6 +40,10 @@ describe('stan rozmowy asystenta (E12-01d)', () => {
     expect(tekstPostepu(p as NonNullable<typeof p>)).toBe('Pytanie 1 — zostało najwyżej 9');
   });
 
+  it('ostatnie pytanie: „Ostatnie pytanie” zamiast „zostało najwyżej 0”', () => {
+    expect(tekstPostepu({ numer: 10, zostalo: 0 })).toBe('Ostatnie pytanie');
+  });
+
   it('krok „koniec” nie ma numeru pytania', () => {
     expect(postep(S, wDalej(stanPoczatkowy('dzialka'), 'koniec'), OPCJE, false)).toBeNull();
   });

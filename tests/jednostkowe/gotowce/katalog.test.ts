@@ -331,6 +331,10 @@ describe('katalog gotowców', () => {
     expect(suma).toBeLessThanOrEqual(400 * 1024);
   });
 
+  it('opis dla laika bez żargonu „na siatce 100 mm”', () => {
+    for (const u of katalog.uklady) expect(u.opis, u.id).not.toMatch(/siatc/i);
+  });
+
   it('nazwy opisowe, bez zakazanych wzorców, z dopiskiem „układ przykładowy”', () => {
     for (const u of katalog.uklady) {
       expect(`${u.nazwa} ${u.opis}`).not.toMatch(ZAKAZANE);

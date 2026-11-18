@@ -3479,3 +3479,29 @@ Function("")`; pod CSP bez `unsafe-eval` ta próba jest zgłaszana jako naruszen
   platforma adresu nie podaje — inaczej pierwsze wdrożenie właściciela na Netlify (gałąź jako produkcja) by się
   nie zbudowało. **Świadoma zmiana testu** `naglowki.test.ts` (produkcja z adresem platformy = sukces).
   E23-06b: start +380 B (plan ≤ +300 B) — przyjęte, zapas etapu > 4 kB (szczegóły we wpisie E23-06b).
+
+## 2026-11-18 — E23-02a Treść scenariuszy i układów (bez commitu)
+
+- **Dane:** `asystent.json` — pomoc kroku działki bez zdania o przykładowym projekcie (stoi w ramce kroku w
+  `AsystentKroki.tsx`); `koniec.tresc` bez „Gotowe.” (jedno „Gotowe.” pokazuje interfejs). `kreator-domu.json` —
+  pomoc budżetu: „Nie znasz go? Zapytaj wykonawcę o ofertę albo zajrzyj do własnego kosztorysu” (bez liczb).
+  `dane/gotowce/katalog.json` — 24 opisy bez „na siatce 100 mm” i bez „Własny,” (22 prostokąty, 2 bliźniaki).
+- **Odstępstwo od katalogów** (konieczne do celu zadania, minimalne, teksty): `src/app/asystentUi.ts`
+  (`tekstPostepu`: „Ostatnie pytanie” przy `zostalo = 0`), `src/gotowce/kreator.ts` (odmiana „co najmniej 1 sypialnia /
+  2 sypialnie / 5 sypialni”), `src/uslugi/uldkWalidacja.ts` (podpowiedzi: „Numer działki z wypisu, np.
+  146501_8.0101.12 (gmina, obręb, numer)”; obręb analogicznie).
+- **Nie zrobione (poza zakresem lub do 02b):** domyślna zakładka „Obręb i numer” (zmiana domyślnego trybu w
+  `ZnajdzDzialke.tsx` wymaga przepisania ≈ 15 e2e z `getByLabel('Identyfikator działki')` — osobna decyzja);
+  jedna kolejność przycisków (E23-02b, układ w `Asystent.tsx`/`AsystentKroki.tsx`); „siatka 100 mm w szczegółach” —
+  brak pola szczegółów w schemacie katalogu (informacja zostaje w plikach układów).
+- **Zmiany testów (świadome, teksty):** `tests/jednostkowe/uslugi/uldkWalidacja.test.ts` (oczekiwany „Numer działki z
+  wypisu…” zamiast „WWPPGG_R.OOOO.NR”); `tests/e2e/znajdz-dzialke.spec.ts` (jw.); `tests/e2e/asystent.spec.ts` i
+  `tests/e2e/akceptacja-etap12.spec.ts` (na 10. ekranie „Ostatnie pytanie” zamiast „Pytanie 10 —”; regex
+  `aria-valuetext` dopuszcza „Ostatnie pytanie”). Nowe: `tresc.test.ts` (test językowy: „najwyżej 0”, „siatce 100 mm”,
+  „WWPPGG”, powtórzone zdania, „Gotowe.”), `katalog.test.ts` (bez „siatc” w opisie), `kreator-dane.test.ts` (odmiana
+  sypialni), `asystentUi.test.ts` („Ostatnie pytanie”).
+- **Sprawdzone:** vitest asystent+gotowce+app+uslugi 1129/1129 (57 plików); tsc, eslint, prettier czyste; playwright
+  (asystent*, kreator-domu, akceptacja-etap12, znajdz-dzialke; desktop+telefon) 73 zielone, 3 pominięte (istniejące
+  `test.skip` na projekt), 0 błędów. Wskazówki „co dalej” (`co-dalej.json`) bez zmian.
+- **Prowadzący po E23-02a:** domyślna zakładka wyszukiwania działki zostaje „Identyfikator działki” (podpowiedź
+  z przykładem z wypisu wystarcza; zmiana = ~15 e2e). Jedna kolejność przycisków asystenta → E23-02b.
