@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { expect, test, type Download, type Locator, type Page } from '@playwright/test';
+import { tekstDlugiejHistorii } from '../wzorcowe/generujDlugaHistorie';
 import { klikNaglowka, przyciskNaglowka } from './naglowek';
 
 /*
@@ -207,6 +208,36 @@ test.describe('Udostępnij = plik z „Pobierz” (nazwa, typ, rozmiar)', () => 
     await expect(okno.getByRole('status')).toContainText('Udostępniono');
     await okno.getByRole('button', { name: 'Zamknij' }).click();
     await expect(okno).toHaveCount(0);
+  });
+
+  test('plik projektu z długą historią: udostępniany domyślnie bez historii, z wyborem z historią', async ({
+    page,
+  }) => {
+    await otworzDemo(page);
+    await page
+      .getByTestId('wybor-pliku')
+
+      .setInputFiles({
+        name: 'dluga-historia.planer.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(tekstDlugiejHistorii()),
+      });
+    await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+    const pobrany = await pobierzI(page, await przyciskNaglowka(page, 'Zapisz plik'));
+    const rozmiarPelny = statSync((await pobrany.path()) ?? '').size;
+    const okno = page.getByTestId('po-zapisie');
+    await expect(okno).toBeVisible();
+    const historia = okno.getByLabel(/Dołącz historię zmian/);
+    await expect(historia).not.toBeChecked();
+    await okno.getByRole('button', { name: 'Udostępnij plik projektu' }).click();
+    const bez = await ostatnie(page);
+    expect(bez.nazwa).toBe(pobrany.suggestedFilename());
+    expect(bez.rozmiar).toBeLessThan(20_000);
+    expect(bez.rozmiar).toBeLessThan(rozmiarPelny);
+    await historia.check();
+    await okno.getByRole('button', { name: 'Udostępnij plik projektu' }).click();
+    await expect.poll(async () => (await udostepnione(page)).length).toBe(2);
+    expect((await ostatnie(page)).rozmiar).toBe(rozmiarPelny);
   });
 
   test('PDF rzutu: share w obsłudze kliknięcia', async ({ page }) => {

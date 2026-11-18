@@ -1,6 +1,8 @@
 import type { Magazyn } from '@/projekt/magazyn';
 import type { Projekt } from '@/projekt/schemat';
 import { utworzMigawke, wczytajMigawke, type PowodMigawki } from '@/zapis/autozapis';
+import { bezHistorii } from '@/zapis/bezHistorii';
+
 import { MAKS_ROZMIAR_PLIKU, wczytajTekst } from '@/zapis/plik';
 
 /*
@@ -103,4 +105,20 @@ export async function przywrocWersje(
   if (podmiana === 'anulowano') return;
   z.zamknijHistorie();
   z.ustawKomunikat({ rodzaj: 'info', tresc: `Przywrócono wersję.${DOPISEK_KOPII[podmiana]}` });
+}
+
+/**
+ * „Wyczyść historię zmian” (E23-06a, ADR-050 p. 4): migawka, potem ten sam projekt z `history: []`
+ * (podmiana jak „Otwórz plik”; stos cofania i ponawiania kończy się). Zwraca, czy wyczyszczono.
+ */
+export async function wyczyscHistorie(z: Zaleznosci): Promise<boolean> {
+  const obecny = z.magazyn.getState().historia.projekt;
+  const wpisy = obecny.history.length;
+  const podmiana = await podmien(z, bezHistorii(obecny), 'przed-wyczyszczeniem-historii');
+  if (podmiana === 'anulowano') return false;
+  z.ustawKomunikat({
+    rodzaj: 'info',
+    tresc: `Wyczyszczono historię zmian. Wpisów przed wyczyszczeniem: ${wpisy}. Cofnij i Ponów w tej sesji już nie działają; wcześniejszy stan przywrócisz z Historii wersji.`,
+  });
+  return true;
 }

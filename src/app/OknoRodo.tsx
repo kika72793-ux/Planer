@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrzyciskUdostepnij, czyMoznaUdostepnic, pobierzPlik } from '@/ui/Udostepnij';
 import { flagi } from './kontekst';
 import type { Projekt } from '@/projekt/schemat';
+import { bezHistorii, plikBezHistorii } from '@/zapis/bezHistorii';
 import { nazwaPliku, serializuj } from '@/zapis/plikLekki';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
@@ -15,7 +16,22 @@ const plikProjektu = (projekt: Projekt) =>
  * Po zapisie pliku, gdy przeglądarka umie go udostępnić (E20-04c): krótkie okno z „Udostępnij”.
  * Plik jest już zapisany — „Zamknij” kończy bez dalszych działań.
  */
-function PoZapisie({ plik, naKoniec }: { plik: File; naKoniec: () => void }) {
+function PoZapisie({
+  plik,
+  projekt,
+  naKoniec,
+}: {
+  plik: File;
+  projekt: Projekt;
+  naKoniec: () => void;
+}) {
+  // Udostępniany plik domyślnie bez historii zmian (ochrona danych osobowych z usuniętych wpisów,
+  // ADR-050 p. 4 — decyzja tymczasowa); z historią tylko na wyraźny wybór.
+  const [zHistoria, ustawZHistoria] = useState(false);
+  const doUdostepnienia = useMemo(
+    () => (zHistoria ? plikProjektu(projekt) : plikProjektu(bezHistorii(projekt))),
+    [zHistoria, projekt],
+  );
   const okno = useRef<HTMLDivElement>(null);
   const zamknij = useRef<HTMLButtonElement>(null);
   const { naKlawisz, naKlikTla } = useOknoModalne({
@@ -39,10 +55,22 @@ function PoZapisie({ plik, naKoniec }: { plik: File; naKoniec: () => void }) {
         onKeyDown={naKlawisz}
       >
         <p>Zapisano plik {plik.name}.</p>
+        {projekt.history.length > 0 && (
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={zHistoria}
+              onChange={(e) => ustawZHistoria(e.target.checked)}
+            />
+            Dołącz historię zmian do udostępnianego pliku (większy plik, może zawierać usunięte
+            dane)
+          </label>
+        )}
         <div className="flex flex-wrap items-center justify-end gap-2">
           <PrzyciskUdostepnij
             className="min-h-11 min-w-11"
-            generuj={async () => plik}
+            generuj={async () => doUdostepnienia}
             probka={{ nazwa: plik.name, typ: plik.type }}
             tytul="Plik projektu"
             etykieta="Udostępnij plik projektu"
@@ -62,20 +90,22 @@ function PoZapisie({ plik, naKoniec }: { plik: File; naKoniec: () => void }) {
  * Cały moduł jest leniwy — poza JS startowym. `naKoniec` zamyka (anuluje albo kończy) zapis.
  */
 export function ZapisPliku({ projekt, naKoniec }: { projekt: Projekt; naKoniec: () => void }) {
-  const [rodo] = useState(() => ostrzezenieEksportu(projekt));
+  // Preferencja „bez historii zmian” (Historia wersji): plik jest mniejszy, wczytuje się ten sam projekt.
+  const [doZapisu] = useState(() => (plikBezHistorii() ? bezHistorii(projekt) : projekt));
+  const [rodo] = useState(() => ostrzezenieEksportu(doZapisu));
   const [zapisany, ustawZapisany] = useState<File | null>(null);
   // Zapis projektu z chwili kliknięcia; potem koniec albo okno „Udostępnij”, gdy przeglądarka umie.
-  const zapisz = (doZapisu: Projekt) => {
-    const plik = plikProjektu(doZapisu);
+  const zapisz = (p: Projekt) => {
+    const plik = plikProjektu(p);
     pobierzPlik(plik);
     if (flagi.mobilne && czyMoznaUdostepnic(plik)) ustawZapisany(plik);
     else naKoniec();
   };
-  const otwarcie = useRef({ projekt, zapisz });
+  const otwarcie = useRef({ projekt: doZapisu, zapisz });
   useEffect(() => {
     if (rodo === null) otwarcie.current.zapisz(otwarcie.current.projekt);
   }, [rodo]);
-  if (zapisany) return <PoZapisie plik={zapisany} naKoniec={naKoniec} />;
+  if (zapisany) return <PoZapisie plik={zapisany} projekt={projekt} naKoniec={naKoniec} />;
   if (rodo === null) return null;
   return (
     <Potwierdzenie
@@ -84,7 +114,7 @@ export function ZapisPliku({ projekt, naKoniec }: { projekt: Projekt; naKoniec: 
       pozycje={[]}
       zatwierdz="Zapisz plik"
       naAnuluj={naKoniec}
-      naZgode={() => zapisz(projekt)}
+      naZgode={() => zapisz(doZapisu)}
     />
   );
 }

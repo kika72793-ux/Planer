@@ -63,6 +63,15 @@ export function ostrzezenieEksportu(
       `Plik zawiera bazę cen (sklepy: ${sklepy}, notowania: ${notowania} — nazwy sklepów, ceny, notatki o źródłach), także w historii zmian. Przed udostępnieniem pliku pamiętaj o RODO.`,
     );
   }
+  // Dane z historii: wskazujemy wyjście (E23-06a) — plik bez historii albo jej wyczyszczenie.
+  if (
+    czesci.length > 0 &&
+    (kontaktWHistorii || wpisyWHistorii || wydatkiWHistorii || bazaCenWHistorii)
+  ) {
+    czesci.push(
+      'Historię zmian możesz wyczyścić w Historii wersji albo zapisać plik bez niej (opcja w Historii wersji).',
+    );
+  }
   return czesci.length > 0 ? czesci.join(' ') : null;
 }
 

@@ -646,9 +646,11 @@ export function App({
    * Otwieranie pliku i przywracanie wersji (z kopią obecnego projektu) doczytują się przy
    * pierwszym użyciu — poza budżetem JS startowego (E9-11b); logika w `plikProjektu.ts`.
    */
-  const zPlikiemProjektu = (dzialanie: (m: typeof PlikProjektu) => Promise<void>) => {
+  const zPlikiemProjektu = <T,>(
+    dzialanie: (m: typeof PlikProjektu, z: PlikProjektu.Zaleznosci) => Promise<T>,
+  ) =>
     wczytajKawalek('plikProjektu', () => import('./plikProjektu'), probaPliku.current).then(
-      dzialanie,
+      (m) => dzialanie(m, { magazyn, ustawKomunikat }),
       () => {
         probaPliku.current++;
         ustawKomunikat({
@@ -657,17 +659,7 @@ export function App({
         });
       },
     );
-  };
-  const otworzPlik = (plik: File) =>
-    zPlikiemProjektu((m) => m.otworzPlik(plik, { magazyn, ustawKomunikat }));
-  const przywroc = (id: string) =>
-    zPlikiemProjektu((m) =>
-      m.przywrocWersje(id, {
-        magazyn,
-        ustawKomunikat,
-        zamknijHistorie: () => ustawOkno((a) => (a === 'historia' ? null : a)),
-      }),
-    );
+  const otworzPlik = (plik: File) => zPlikiemProjektu((m, z) => m.otworzPlik(plik, z));
 
   return (
     <div className="flex h-full flex-col bg-tlo pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-tekst">
@@ -1154,7 +1146,12 @@ export function App({
               <Leniwie opis="historia wersji">
                 {(proba) => {
                   const Historia = historiaWersji(proba);
-                  return <Historia naPrzywroc={przywroc} naZamknij={() => ustawOkno(null)} />;
+                  return (
+                    <Historia
+                      naPlik={zPlikiemProjektu}
+                      naZamknij={() => ustawOkno((a) => (a === 'historia' ? null : a))}
+                    />
+                  );
                 }}
               </Leniwie>
             )}

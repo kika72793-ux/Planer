@@ -3923,3 +3923,32 @@ data-testid="streszczenie-rzutu">` i `aria-describedby` na `rzut`: pole i liczba
 - **Prowadzący po E23-05/E23-10a:** start +897 B (plan ≤ +800 B) przyjęte — razem 477,3 kB, limit etapu 484 088 B.
   „Usuń wszystkie dane” wyrejestrowuje SW (odstępstwo od ADR-050 p. 10 z polecenia prowadzącego; SW rejestruje
   się ponownie przy wczytaniu — bez skutku dla pracy offline po przeładowaniu z siecią).
+
+## 2026-11-18 — E23-06a Wyczyść historię zmian, plik bez historii (inzynier-geometrii; bez commitu)
+
+- **`src/zapis/bezHistorii.ts`** (leniwy): `bezHistorii(p)` = `{ ...p, history: [] }` (ADR-050 p. 4 — podmiana
+  projektu, NIE operacja `compactHistory`; bez zmiany schematu), progi propozycji (> 2 000 wpisów albo > 2 000 000
+  znaków zwartego tekstu), preferencja urządzenia `planer-dzialki:plik-bez-historii` (własny dostęp do
+  `localStorage` — import `preferencje` z modułu leniwego wyodrębniłby je do kawałka startowego).
+- **`PowodMigawki`** + `przed-wyczyszczeniem-historii` („Przed wyczyszczeniem historii zmian”).
+- **`plikProjektu.wyczyscHistorie`**: migawka → podmiana (`wczytaj`, stos cofania/ponawiania pusty) → komunikat.
+  Odmowa po nieudanej migawce → nic się nie zmienia.
+- **Historia wersji**: licznik wpisów i rozmiar, propozycja przy progu, „Wyczyść historię zmian” (okno
+  `Potwierdzenie`), pole „Zapisuj plik bez historii zmian”, zdanie o odświeżeniu strony. Komponent czyta projekt
+  z kontekstu (`useProjekt`) i dostaje z `App` jedną funkcję `naPlik` (= `zPlikiemProjektu`, z ponowieniem
+  doczytania); `przywroc` z `App` przeniesione do `HistoriaWersji`.
+- **„Zapisz plik”**: domyślnie jak dotąd (z historią, bajt w bajt); preferencja wyżej → plik bez historii; RODO
+  liczone dla zapisywanego projektu, a przy danych tylko w historii dopisuje wskazanie wyjścia.
+- **„Udostępnij” po zapisie** (`PoZapisie`): domyślnie bez historii; pole „Dołącz historię zmian…” tylko gdy
+  historia niepusta. **Decyzja tymczasowa** z ADR-050 (domyślnie bez historii) bez zmian.
+- **Wzorzec `dluga-historia`** jako deterministyczny generator `tests/wzorcowe/generujDlugaHistorie.ts` (bez 5 MB
+  pliku i skryptu w repozytorium): `dom-3-kondygnacje` + 3 000 wpisów (`batch` po 14 `move`), 2 135 519 znaków
+  zwartego tekstu; używany w testach jednostkowych i e2e (`setInputFiles` z `buffer`).
+- **JS startowy:** 477 333 B → 477 331 B (−2 B; 52 pliki jak przed zadaniem; CSS bez zmian 62 307 B). Pomiar:
+  suma plików `.js` z `index.html` (`vite build`, HEAD vs katalog roboczy). Jedna funkcja `naPlik` zamiast
+  `przywroc`+`wyczysc` w `App`; brak `zLiczba`/`preferencje` w `plikProjektu` (inaczej +6…+185 B przez mapę
+  zależności kawałków w `index`).
+- **Testy:** jednostkowe `zapis/bezHistorii.test.ts` (6; `toEqual`, schemat, wczytanie i zapis stabilne, wzorzec,
+  progi, zapis awaryjny przy limicie 5 MB znaków: projekt > 5 MB nie mieści się, po wyczyszczeniu tak),
+  `plikProjektu.test.ts` (+3: migawka, stan, stos, przywrócenie 3 wpisów, odmowa), `notatnikUi.test.ts` (RODO).
+  e2e: `historia-czyszczenie.spec.ts` (desktop + telefon), `mobilne-udostepnianie` (+1: udostępnienie bez/z historią).

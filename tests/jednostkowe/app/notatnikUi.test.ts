@@ -88,6 +88,9 @@ describe('notatnik budowy — logika (E16-04b/E16-05)', () => {
       ],
     };
     expect(ostrzezenieEksportu(zHistoria)).toContain('historii zmian');
+    // E23-06a: dane tylko w historii → wskazanie wyjścia (plik bez historii / wyczyszczenie).
+    expect(ostrzezenieEksportu(zHistoria)).toContain('wyczyścić w Historii wersji');
+    expect(ostrzezenieEksportu({ ...zHistoria, history: [] })).toBeNull();
     // Wydatki (E17-03b): w planie i w historii zmian.
     const wydatek = {
       id: 'wydatek-1',

@@ -2,12 +2,13 @@ import 'fake-indexeddb/auto';
 import { clear } from 'idb-keyval';
 import type * as Autozapis from '@/zapis/autozapis';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { otworzPlik, przywrocWersje, type Komunikat } from '@/app/plikProjektu';
+import { otworzPlik, przywrocWersje, wyczyscHistorie, type Komunikat } from '@/app/plikProjektu';
 import { zapytajOBrakKopii } from '@/app/zgodaBezKopii';
 import { projektDemo } from '@/projekt/demo';
 import { utworzMagazyn } from '@/projekt/magazyn';
 import { listaMigawek, magazynAutozapisu, utworzMigawke } from '@/zapis/autozapis';
 import { MAKS_ROZMIAR_PLIKU, serializuj } from '@/zapis/plik';
+import type { Projekt } from '@/projekt/schemat';
 import { porazka } from '@/wspolne/wynik';
 
 // Prawdziwy zapis (fake-indexeddb), ale z możliwością wymuszenia porażki kopii w pojedynczym teście.
@@ -145,5 +146,58 @@ describe('otworzPlik bez kopii', () => {
     await otworzPlik(new File([serializuj(nowy)], 'a.json'), z);
     expect(magazyn.getState().historia.projekt.objects).toHaveLength(nowy.objects.length);
     expect(komunikaty).toEqual([{ rodzaj: 'info', tresc: 'Otwarto plik a.json.' }]);
+  });
+});
+
+describe('wyczyscHistorie (E23-06a)', () => {
+  /** Magazyn z kilkoma operacjami (historia i stos cofania niepuste). */
+  function zHistoria() {
+    const { magazyn, komunikaty, z } = przygotuj();
+    const id = magazyn.getState().historia.projekt.objects[0]?.id as string;
+    for (const x of [1000, 2000, 3000]) {
+      expect(magazyn.getState().sprobuj({ type: 'move', id, to: [x, 5000] }).ok).toBe(true);
+    }
+    return { magazyn, komunikaty, z };
+  }
+
+  it('migawka, bieżący stan identyczny poza historią, stos cofania pusty, komunikat', async () => {
+    const { magazyn, komunikaty, z } = zHistoria();
+    const przed: Projekt = magazyn.getState().historia.projekt;
+    expect(przed.history).toHaveLength(3);
+    expect(await wyczyscHistorie(z)).toBe(true);
+    const po = magazyn.getState().historia;
+    expect(po.projekt).toEqual({ ...przed, history: [] });
+    expect(po.cofnij).toEqual([]);
+    expect(po.ponow).toEqual([]);
+    expect(komunikaty.at(-1)).toEqual({
+      rodzaj: 'info',
+      tresc:
+        'Wyczyszczono historię zmian. Wpisów przed wyczyszczeniem: 3. Cofnij i Ponów w tej sesji już nie działają; wcześniejszy stan przywrócisz z Historii wersji.',
+    });
+    const lista = await listaMigawek();
+    expect(lista.ok && lista.wartosc.map((m) => m.powod)).toEqual([
+      'przed-wyczyszczeniem-historii',
+    ]);
+  });
+
+  it('przywrócenie migawki oddaje projekt razem z historią', async () => {
+    const { magazyn, z } = zHistoria();
+    const przed = magazyn.getState().historia.projekt;
+    await wyczyscHistorie(z);
+    const lista = await listaMigawek();
+    const id = lista.ok ? (lista.wartosc[0]?.id as string) : '';
+    await przywrocWersje(id, { ...z, zamknijHistorie: vi.fn() });
+    expect(magazyn.getState().historia.projekt).toEqual(przed);
+    expect(magazyn.getState().historia.projekt.history).toHaveLength(3);
+  });
+
+  it('kopii nie da się zrobić i użytkownik odmawia: nic się nie zmienia', async () => {
+    const { magazyn, komunikaty, z } = zHistoria();
+    const przed = magazyn.getState().historia;
+    vi.mocked(utworzMigawke).mockResolvedValueOnce(porazka('brak miejsca'));
+    vi.mocked(zapytajOBrakKopii).mockResolvedValueOnce(false);
+    expect(await wyczyscHistorie(z)).toBe(false);
+    expect(magazyn.getState().historia).toBe(przed);
+    expect(komunikaty).toEqual([]);
   });
 });

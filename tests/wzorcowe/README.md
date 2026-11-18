@@ -215,3 +215,9 @@ projekty (13 plików v0–v10, których `.oczekiwane.json` jest projektem) mają
   liczby usuwane przy „Zastąp dom”). Wyniki reguł fikcyjnych w `.reguly-fikcyjne.json`
   (odległości sprawdzone ręcznie względem skryptu). Czytają je `gotowce/akceptacja-etap14.test.ts`
   i `e2e/akceptacja-etap14.spec.ts`.
+
+## Długa historia — E23-06a
+
+- `dluga-historia` — NIE plik, lecz generator `generujDlugaHistorie.ts` (deterministyczny): `dom-3-kondygnacje`
+  z 3 000 wpisami historii (`batch` po 14 operacji `move`), tekst zwarty > 2 MB (powyżej progu propozycji
+  wyczyszczenia). Używany w testach jednostkowych (`bezHistorii.test.ts`) i e2e (Historia wersji, udostępnianie).
