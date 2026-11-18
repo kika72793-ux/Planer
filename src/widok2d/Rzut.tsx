@@ -4,6 +4,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -44,6 +45,7 @@ import {
   przytnijWielokat,
 } from './przycinanie';
 import { linieSiatki, podzialka } from './siatka';
+import type * as Streszczenie from './streszczenie';
 import {
   czyOkragly,
   jestBudynkiem,
@@ -1503,6 +1505,19 @@ export function Rzut({
   };
 
   const opisy = useMemo(() => opisyBokow(granica, north, bokDrogi), [granica, north, bokDrogi]);
+  const idStreszczenia = `${useId()}-streszczenie`;
+  // Streszczenie dla czytnika ekranu doczytuje się leniwie (poza JS startowym).
+  const [modulStreszczenia, ustawModulStreszczenia] = useState<typeof Streszczenie | null>(null);
+  useEffect(() => {
+    void import('./streszczenie').then(ustawModulStreszczenia);
+  }, []);
+  const streszczenie = useMemo(
+    () =>
+      modulStreszczenia?.streszczenieRzutu(granica, obiekty, zaznaczony, zgodnosc?.ocena ?? null) ??
+      '',
+    [modulStreszczenia, granica, obiekty, zaznaczony, zgodnosc?.ocena],
+  );
+
   const droga = bokDrogi === undefined ? undefined : opisy[bokDrogi];
   const liniaDrogi =
     droga && kamera && rozmiar
@@ -1518,6 +1533,7 @@ export function Rzut({
       ref={kontener}
       role="application"
       aria-label="Rzut działki. Strzałki przesuwają, plus i minus przybliżają, zero dopasowuje widok."
+      aria-describedby={idStreszczenia}
       tabIndex={0}
       data-testid="rzut"
       data-skala={kamera?.skala}
@@ -1560,6 +1576,9 @@ export function Rzut({
         );
       }}
     >
+      <p id={idStreszczenia} className="sr-only" data-testid="streszczenie-rzutu">
+        {streszczenie}
+      </p>
       {rozmiar && kamera && (
         <svg
           ref={svgRzutu}

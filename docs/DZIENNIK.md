@@ -3826,3 +3826,31 @@ otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 
   (prop `kadr` w `Kamera`, `kadrOdDrogi` w `Scena3D`) — konieczne do podpięcia kadru, zielone e2e 3D.
   Testy wydajności po E23-01b: telefon i tablet w progach (2634/799/5661 ms; 2760/880/6551 ms), szczypanie 0 ms;
   `wydajnosc.spec` — panel obiektu po `data-obiekt-id`, „Zapisz plik” na telefonie w „Menu” (liczy się, gdy w DOM).
+
+## 2026-11-18 — E23-04a Kontrast obramowań, axe w e2e, streszczenie rzutu, przyciski rozdzielacza (bez commitu)
+
+- **Kontrast (WCAG 1.4.11):** nowy token `--color-obramowanie-pola` w `src/app/style.css` (`#857f7a` jasny, `#847d78`
+  ciemny — oba bloki ciemne); `--color-obramowanie-mocne` (używany przez pola i przyciski drugorzędne, 72 miejsca) wskazuje
+  na niego przez `var()`, więc nie ruszano komponentów. Dekoracyjne `--color-obramowanie` bez zmian. Pomiar: jasny 3,95
+  (biel) / 3,78 (tło) / 3,62 (powierzchnia-2) — dawniej 1,49; ciemny 4,32 / 4,88 / 3,75 — dawniej 2,29.
+- **axe:** `@axe-core/playwright` ^4.14.0 w `devDependencies` (`npm install -D`). `tests/e2e/dostepnosc-axe.spec.ts`:
+  tagi wcag2a/2aa/21a/21aa/22aa, motyw jasny i ciemny (`emulateMedia`), ekrany: start, panel działki, zaznaczony obiekt,
+  plan budowy, kosztorys, asystent, 3D, okna Eksport PDF / Historia wersji / Poradniki / Skróty; desktop + telefon
+  (24 testy). Wynik od pierwszego uruchomienia: zero naruszeń `serious`/`critical` — wyjątków i wyłączonych reguł brak
+  (płótno 3D nie podlega regułom axe, sterowanie to zwykłe przyciski).
+- **Rozdzielacz (2.5.7):** `src/ui/Rozdzielacz.tsx` — przyciski „Węższy widok po lewej” / „Szerszy widok po lewej” (24 px,
+  krok 5 %, wyłączone na krańcach 20/80) jako rodzeństwo separatora (nie dzieci — separator ma dzieci prezentacyjne).
+- **Streszczenie rzutu (1.1.1):** `src/widok2d/streszczenie.ts` (czysta funkcja) + `<p class="sr-only"
+  data-testid="streszczenie-rzutu">` i `aria-describedby` na `rzut`: pole i liczba boków działki, liczba obiektów,
+  zaznaczony obiekt z wymiarami i najmniejszą odległością od granicy, liczba niezgodności (gdy jest ocena). Moduł
+  doczytywany leniwie (`import()` w efekcie).
+- **scroll-margin (2.4.11):** `scroll-margin-block: 4.5rem` dla nagłówków, pól, przycisków, `summary`, `[tabindex]`
+  (cele spisu sekcji to nagłówki sekcji).
+- **Testy:** jednostkowe `kontrastTokenow.test.ts` (obliczenie z `style.css`: obramowanie ≥ 3:1, tekst ≥ 4,5:1, 3 warianty
+  motywu x 3 tła), `streszczenie.test.ts`, 2 nowe w `Rozdzielacz.test.tsx`; e2e `dostepnosc-uklad.spec.ts` (rozdzielacz
+  przyciskami, zmiana streszczenia po zaznaczeniu, Tab x 25 przez panel na telefonie w `visualViewport`).
+- **Zrzuty wzorcowe:** `akceptacja-etap11` i `scena3d-zrzuty` przechodzą bez regeneracji (zrzuty nie obejmują pól
+  formularzy) — żaden plik zrzutu nie zmieniony.
+- **JS startowy:** 476 015 B → 476 436 B (+421 B; limit etapu 484 088 B).
+- **Nie zrobione:** brak (aksjomat „Tab na telefonie z klawiaturą ekranową” sprawdza `visualViewport` bez emulacji
+  klawiatury — jak w istniejących testach).

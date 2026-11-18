@@ -56,7 +56,9 @@
   --color-tekst: #1c1917;
   --color-tekst-slaby: #57534e;
   --color-obramowanie: #e7e5e4;
-  --color-obramowanie-mocne: #d6d3d1;
+  /* Obramowanie pól i przycisków drugorzędnych: ≥ 3:1 do tła (WCAG 1.4.11, E23-04a). */
+  --color-obramowanie-pola: #857f7a;
+  --color-obramowanie-mocne: var(--color-obramowanie-pola);
   /* Akcent „działkowy” (zieleń): przyciski główne, włączone przełączniki, linki. */
   --color-akcent: #047857;
   --color-akcent-hover: #065f46;
@@ -182,7 +184,8 @@
     --color-tekst: #fafaf9;
     --color-tekst-slaby: #a8a29e;
     --color-obramowanie: #292524;
-    --color-obramowanie-mocne: #57534e;
+    --color-obramowanie-pola: #847d78;
+    --color-obramowanie-mocne: var(--color-obramowanie-pola);
     --color-akcent: #34d399;
     --color-akcent-hover: #6ee7b7;
     --color-akcent-tekst: #022c22;
@@ -288,7 +291,8 @@
   --color-tekst: #fafaf9;
   --color-tekst-slaby: #a8a29e;
   --color-obramowanie: #292524;
-  --color-obramowanie-mocne: #57534e;
+  --color-obramowanie-pola: #847d78;
+  --color-obramowanie-mocne: var(--color-obramowanie-pola);
   --color-akcent: #34d399;
   --color-akcent-hover: #6ee7b7;
   --color-akcent-tekst: #022c22;
@@ -395,6 +399,11 @@ body,
     background-color: var(--color-tlo);
     color: var(--color-tekst);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Cele przewijania (spis sekcji, fokus pól) nie chowają się pod krawędzią arkusza (WCAG 2.4.11). */
+  :where(h1, h2, h3, h4, input, select, textarea, button, summary, [tabindex]) {
+    scroll-margin-block: 4.5rem;
   }
 
   /* Jednolity, widoczny fokus klawiatury (przyciski mają własny pierścień — patrz Przycisk). */

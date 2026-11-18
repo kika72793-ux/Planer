@@ -87,4 +87,22 @@ describe('Rozdzielacz', () => {
     expect(naZmiane).toHaveBeenCalledWith(50);
     expect(naZapis).toHaveBeenCalledWith(50);
   });
+
+  it('przyciski „Węższy/Szerszy” zmieniają podział o krok i zapisują (WCAG 2.5.7)', () => {
+    const { naZmiane, naZapis } = przygotuj(50);
+    fireEvent.click(screen.getByRole('button', { name: 'Szerszy widok po lewej' }));
+    expect(naZmiane).toHaveBeenLastCalledWith(55);
+    expect(naZapis).toHaveBeenLastCalledWith(55);
+    fireEvent.click(screen.getByRole('button', { name: 'Węższy widok po lewej' }));
+    expect(naZapis).toHaveBeenLastCalledWith(45);
+  });
+
+  it('przyciski są wyłączone na krańcach, a separator ich nie zawiera', () => {
+    przygotuj(80);
+    expect(screen.getByRole('button', { name: 'Szerszy widok po lewej' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    expect(screen.getByRole('separator').querySelector('button')).toBeNull();
+  });
 });

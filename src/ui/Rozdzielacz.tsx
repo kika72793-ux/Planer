@@ -81,44 +81,74 @@ export function Rozdzielacz({
     naZapis(p);
   };
 
+  const przyciskiem = (klawisz: 'ArrowLeft' | 'ArrowRight') => {
+    const p = procentZKlawisza(klawisz, wartosc);
+    if (p === null) return;
+    if (p !== wartosc) naZmiane(p);
+    naZapis(p);
+  };
+
   return (
-    <div
-      role="separator"
-      aria-orientation="vertical"
-      aria-label={etykieta}
-      aria-valuenow={wartosc}
-      aria-valuemin={PODZIAL_MIN}
-      aria-valuemax={PODZIAL_MAX}
-      aria-valuetext={opisWartosci(wartosc)}
-      tabIndex={0}
-      data-testid="rozdzielacz"
-      className="group relative z-10 shrink-0 cursor-col-resize touch-none select-none outline-none"
-      style={{ width: SZEROKOSC_CHWYTU, touchAction: 'none' }}
-      onPointerDown={(e) => {
-        if (palec.current !== null || e.button > 0) return;
-        palec.current = e.pointerId;
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        e.preventDefault();
-        oczekujaca.current = null;
-      }}
-      onPointerMove={(e) => {
-        if (palec.current !== e.pointerId) return;
-        const p = policz(e);
-        if (p !== null) planuj(p);
-      }}
-      onPointerUp={zakoncz}
-      onPointerCancel={zakoncz}
-      onLostPointerCapture={zakoncz}
-      onDoubleClick={() => {
-        if (wartosc !== PODZIAL_DOMYSLNY) naZmiane(PODZIAL_DOMYSLNY);
-        naZapis(PODZIAL_DOMYSLNY);
-      }}
-      onKeyDown={zmienZKlawiatury}
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-obramowanie-mocne group-hover:w-0.5 group-hover:bg-tekst-slaby group-focus-visible:w-1 group-focus-visible:bg-fokus"
-      />
+    <div className="relative shrink-0" style={{ width: SZEROKOSC_CHWYTU }}>
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={etykieta}
+        aria-valuenow={wartosc}
+        aria-valuemin={PODZIAL_MIN}
+        aria-valuemax={PODZIAL_MAX}
+        aria-valuetext={opisWartosci(wartosc)}
+        tabIndex={0}
+        data-testid="rozdzielacz"
+        className="group relative z-10 h-full w-full cursor-col-resize touch-none select-none outline-none"
+        style={{ width: SZEROKOSC_CHWYTU, touchAction: 'none' }}
+        onPointerDown={(e) => {
+          if (palec.current !== null || e.button > 0) return;
+          palec.current = e.pointerId;
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          e.preventDefault();
+          oczekujaca.current = null;
+        }}
+        onPointerMove={(e) => {
+          if (palec.current !== e.pointerId) return;
+          const p = policz(e);
+          if (p !== null) planuj(p);
+        }}
+        onPointerUp={zakoncz}
+        onPointerCancel={zakoncz}
+        onLostPointerCapture={zakoncz}
+        onDoubleClick={() => {
+          if (wartosc !== PODZIAL_DOMYSLNY) naZmiane(PODZIAL_DOMYSLNY);
+          naZapis(PODZIAL_DOMYSLNY);
+        }}
+        onKeyDown={zmienZKlawiatury}
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-obramowanie-mocne group-hover:w-0.5 group-hover:bg-tekst-slaby group-focus-visible:w-1 group-focus-visible:bg-fokus"
+        />
+      </div>
+      {/* Alternatywa dla przeciągania (WCAG 2.5.7): przyciski obok chwytu, nie wewnątrz separatora. */}
+      <div className="absolute top-2 left-1/2 z-20 flex -translate-x-1/2 flex-col gap-1">
+        <button
+          type="button"
+          aria-label="Węższy widok po lewej"
+          disabled={wartosc <= PODZIAL_MIN}
+          onClick={() => przyciskiem('ArrowLeft')}
+          className="przycisk przycisk-drugorzedny size-6 p-0 text-xs"
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+        <button
+          type="button"
+          aria-label="Szerszy widok po lewej"
+          disabled={wartosc >= PODZIAL_MAX}
+          onClick={() => przyciskiem('ArrowRight')}
+          className="przycisk przycisk-drugorzedny size-6 p-0 text-xs"
+        >
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
     </div>
   );
 }
