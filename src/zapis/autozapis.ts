@@ -19,7 +19,7 @@ import { serializuj, wczytajTekstLeniwie, type WczytanyProjekt } from './plikLek
 
 export const LIMIT_MIGAWEK = 20;
 
-const KLUCZ_BIEZACY = 'biezacy';
+export const KLUCZ_BIEZACY = 'biezacy';
 /** Stary format (tablica wszystkich migawek) — tylko odczyt, dla wycofania wdrożenia. */
 const KLUCZ_STARY = 'migawki';
 const KLUCZ_INDEKSU = 'migawki:indeks';

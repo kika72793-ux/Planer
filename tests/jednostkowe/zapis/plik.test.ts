@@ -81,3 +81,18 @@ describe('nazwaPliku', () => {
     expect(nazwaPliku(p)).toMatch(/^dzialka-a_b_c-\d{4}-\d{2}-\d{2}\.planer\.json$/);
   });
 });
+
+describe('nazwaPliku: data lokalna', () => {
+  it('o 00:30 w Warszawie data jest dzisiejsza (nie wczorajsza z UTC)', () => {
+    const dawna = process.env.TZ;
+    process.env.TZ = 'Europe/Warsaw';
+    try {
+      const data = new Date(2026, 10, 18, 0, 30);
+      expect(data.toISOString().slice(0, 10)).toBe('2026-11-17'); // UTC — dzień wcześniej
+      expect(nazwaPliku(projektDemo(), data)).toContain('-2026-11-18.planer.json');
+    } finally {
+      if (dawna === undefined) delete process.env.TZ;
+      else process.env.TZ = dawna;
+    }
+  });
+});

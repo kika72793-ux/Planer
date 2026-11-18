@@ -43,10 +43,12 @@ async function podmien(
   const kopia = await utworzMigawke(obecny, powod);
   if (
     !kopia.ok &&
-    !window.confirm(
-      `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
-        'Jeśli chcesz go zachować, anuluj i użyj „Zapisz plik”. Kontynuować i zastąpić projekt?',
-    )
+    !(await (
+      await import('./zgodaBezKopii')
+    ).zapytajOBrakKopii(
+      kopia.blad,
+      'Kontynuować i zastąpić projekt? Poprzedniego stanu nie będzie w historii wersji.',
+    ))
   ) {
     return 'anulowano';
   }

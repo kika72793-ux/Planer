@@ -46,18 +46,22 @@ test.describe('kopia przed podmianą projektu się nie udaje (brak miejsca na mi
   });
 
   test('anulowanie pytania: projekt bez zmian', async ({ page }) => {
-    page.once('dialog', (d) => {
-      expect(d.message()).toContain('Nie udało się zachować kopii');
-      void d.dismiss();
-    });
     await page.getByTestId('wybor-pliku').setInputFiles(PLIK_DEMO);
+    const okno = page.getByRole('alertdialog', { name: 'Nie udało się zachować kopii projektu' });
+    await expect(okno).toContainText('Nie udało się zachować kopii');
+    await okno.getByRole('button', { name: 'Anuluj' }).click();
+    await expect(okno).toHaveCount(0);
     await page.waitForTimeout(300);
-    await expect(poleX(page)).toHaveValue('3,00 m');
+    // Po zamknięciu okna fokus wraca do pola (edycja bez jednostki).
+    await expect(poleX(page)).toHaveValue(/^3,00/);
   });
 
   test('zgoda: projekt zastąpiony, bez obietnicy kopii', async ({ page }) => {
-    page.once('dialog', (d) => void d.accept());
     await page.getByTestId('wybor-pliku').setInputFiles(PLIK_DEMO);
+    await page
+      .getByRole('alertdialog', { name: 'Nie udało się zachować kopii projektu' })
+      .getByRole('button', { name: 'Kontynuuj bez kopii' })
+      .click();
     await poWczytaniuX(page, '5,40 m');
     const komunikat = page.locator('main').getByRole('status');
     await expect(komunikat).toContainText('Otwarto plik');

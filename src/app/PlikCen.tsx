@@ -96,10 +96,12 @@ export function SekcjaPlikuCen({ dzis }: { dzis: string }) {
       const kopia = await utworzMigawke(magazyn.getState().historia.projekt, 'przed-importem-cen');
       if (
         !kopia.ok &&
-        !window.confirm(
-          `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
-            'Import można cofnąć (Cofnij), ale kopii w historii wersji nie będzie. Kontynuować?',
-        )
+        !(await (
+          await import('./zgodaBezKopii')
+        ).zapytajOBrakKopii(
+          kopia.blad,
+          'Import można cofnąć (Cofnij), ale kopii w historii wersji nie będzie.',
+        ))
       ) {
         return;
       }

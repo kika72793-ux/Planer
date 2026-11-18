@@ -3,6 +3,7 @@ import { clear } from 'idb-keyval';
 import type * as Autozapis from '@/zapis/autozapis';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { otworzPlik, przywrocWersje, type Komunikat } from '@/app/plikProjektu';
+import { zapytajOBrakKopii } from '@/app/zgodaBezKopii';
 import { projektDemo } from '@/projekt/demo';
 import { utworzMagazyn } from '@/projekt/magazyn';
 import { listaMigawek, magazynAutozapisu, utworzMigawke } from '@/zapis/autozapis';
@@ -10,6 +11,7 @@ import { MAKS_ROZMIAR_PLIKU, serializuj } from '@/zapis/plik';
 import { porazka } from '@/wspolne/wynik';
 
 // Prawdziwy zapis (fake-indexeddb), ale z możliwością wymuszenia porażki kopii w pojedynczym teście.
+vi.mock('@/app/zgodaBezKopii', () => ({ zapytajOBrakKopii: vi.fn() }));
 vi.mock('@/zapis/autozapis', async (oryginal) => {
   const m = await oryginal<typeof Autozapis>();
   return { ...m, utworzMigawke: vi.fn(m.utworzMigawke) };
@@ -123,8 +125,7 @@ describe('przywrocWersje', () => {
     const id = lista.ok ? (lista.wartosc[0]?.id as string) : '';
     const przed = magazyn.getState().historia.projekt;
     vi.mocked(utworzMigawke).mockResolvedValueOnce(porazka('brak miejsca'));
-    const potwierdz = vi.fn((_tekst: string) => false);
-    vi.stubGlobal('window', { confirm: potwierdz });
+    const potwierdz = vi.mocked(zapytajOBrakKopii).mockResolvedValueOnce(false);
     const zamknij = vi.fn();
     await przywrocWersje(id, { ...z, zamknijHistorie: zamknij });
     expect(potwierdz).toHaveBeenCalledTimes(1);
@@ -140,7 +141,7 @@ describe('otworzPlik bez kopii', () => {
     const { magazyn, komunikaty, z } = przygotuj();
     const nowy = projektInny();
     vi.mocked(utworzMigawke).mockResolvedValueOnce(porazka('brak miejsca'));
-    vi.stubGlobal('window', { confirm: () => true });
+    vi.mocked(zapytajOBrakKopii).mockResolvedValueOnce(true);
     await otworzPlik(new File([serializuj(nowy)], 'a.json'), z);
     expect(magazyn.getState().historia.projekt.objects).toHaveLength(nowy.objects.length);
     expect(komunikaty).toEqual([{ rodzaj: 'info', tresc: 'Otwarto plik a.json.' }]);

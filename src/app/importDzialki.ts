@@ -16,10 +16,12 @@ export async function importujDzialke(operacja: Operacja, magazyn: Magazyn): Pro
   const kopia = await utworzMigawke(magazyn.getState().historia.projekt, 'przed-importem');
   if (
     !kopia.ok &&
-    !window.confirm(
-      `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
-        'Nową granicę można cofnąć (Cofnij), ale kopii w historii wersji nie będzie. Kontynuować?',
-    )
+    !(await (
+      await import('./zgodaBezKopii')
+    ).zapytajOBrakKopii(
+      kopia.blad,
+      'Nową granicę można cofnąć (Cofnij), ale kopii w historii wersji nie będzie.',
+    ))
   ) {
     return { rodzaj: 'anulowano' };
   }

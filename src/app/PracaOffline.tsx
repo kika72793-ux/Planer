@@ -11,6 +11,16 @@ function zapamietajWybor(): void {
   }
 }
 
+/** Wynik prośby o trwałość zapamiętany w `trwalosc.ts` (klucz powielony — bez wspólnego modułu, jak wyżej). */
+function odczytajWynikTrwalosci(): boolean | null {
+  try {
+    const w = localStorage.getItem('planer-dzialki:trwalosc');
+    return w === 'tak' ? true : w === 'nie' ? false : null;
+  } catch {
+    return null;
+  }
+}
+
 interface Rozmiar {
   suma: number;
   /** Bajty jeszcze niepobrane (starszy service worker nie przysyła — wtedy `suma`). */
@@ -59,7 +69,8 @@ export default function PracaOffline() {
     const s = navigator.storage;
     void s?.persisted?.().then(
       (v) => ustawChroniony(v),
-      () => undefined,
+      // Bez `persisted()`: wynik zapamiętany przy pierwszej zmianie projektu (E23-05).
+      () => ustawChroniony(odczytajWynikTrwalosci()),
     );
     void s?.estimate?.().then(
       (e) =>

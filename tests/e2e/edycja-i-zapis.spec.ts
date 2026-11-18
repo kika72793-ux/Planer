@@ -117,6 +117,17 @@ test('zapis pliku: w JSON jest dokładnie 4000 mm', async ({ page }) => {
   expect(projekt.schemaVersion).toBe(17);
 });
 
+test.describe('data w nazwie pliku jest lokalna', () => {
+  test.use({ timezoneId: 'Europe/Warsaw' });
+  test('00:30 czasu polskiego to dzień dzisiejszy, nie wczorajszy z UTC', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-17T23:30:00Z')); // 00:30 18 listopada w Warszawie
+    await wpiszX(page, '4,00');
+    const pobieranie = page.waitForEvent('download');
+    await klikNaglowka(page, 'Zapisz plik');
+    expect((await pobieranie).suggestedFilename()).toBe('dzialka-projekt-2026-11-18.planer.json');
+  });
+});
+
 test('otwarcie pliku w starym formacie i przywrócenie poprzedniej wersji', async ({ page }) => {
   await wpiszX(page, '3,00');
   await page

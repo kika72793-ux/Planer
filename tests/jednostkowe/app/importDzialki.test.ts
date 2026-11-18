@@ -3,6 +3,7 @@ import { clear } from 'idb-keyval';
 import type * as Autozapis from '@/zapis/autozapis';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { importujDzialke } from '@/app/importDzialki';
+import { zapytajOBrakKopii } from '@/app/zgodaBezKopii';
 import { projektDemo } from '@/projekt/demo';
 import { utworzMagazyn } from '@/projekt/magazyn';
 import type { Operacja } from '@/projekt/schemat';
@@ -10,6 +11,7 @@ import { porazka } from '@/wspolne/wynik';
 import { listaMigawek, magazynAutozapisu, utworzMigawke } from '@/zapis/autozapis';
 
 // Prawdziwy zapis (fake-indexeddb), z możliwością wymuszenia porażki kopii w pojedynczym teście.
+vi.mock('@/app/zgodaBezKopii', () => ({ zapytajOBrakKopii: vi.fn() }));
 vi.mock('@/zapis/autozapis', async (oryginal) => {
   const m = await oryginal<typeof Autozapis>();
   return { ...m, utworzMigawke: vi.fn(m.utworzMigawke) };
@@ -48,8 +50,7 @@ describe('importujDzialke', () => {
     const magazyn = utworzMagazyn(projektDemo());
     const przed = magazyn.getState().historia.projekt;
     vi.mocked(utworzMigawke).mockResolvedValueOnce(porazka('brak miejsca'));
-    const potwierdz = vi.fn((_tekst: string) => false);
-    vi.stubGlobal('window', { confirm: potwierdz });
+    const potwierdz = vi.mocked(zapytajOBrakKopii).mockResolvedValueOnce(false);
     expect(await importujDzialke(NOWA_GRANICA, magazyn)).toEqual({ rodzaj: 'anulowano' });
     expect(potwierdz.mock.calls[0]?.[0]).toContain('brak miejsca');
     expect(magazyn.getState().historia.projekt).toBe(przed);
@@ -58,7 +59,7 @@ describe('importujDzialke', () => {
   it('kopii nie da się zrobić, użytkownik się zgadza: granica zastąpiona', async () => {
     const magazyn = utworzMagazyn(projektDemo());
     vi.mocked(utworzMigawke).mockResolvedValueOnce(porazka('brak miejsca'));
-    vi.stubGlobal('window', { confirm: () => true });
+    vi.mocked(zapytajOBrakKopii).mockResolvedValueOnce(true);
     expect(await importujDzialke(NOWA_GRANICA, magazyn)).toEqual({ rodzaj: 'zaimportowano' });
     expect(magazyn.getState().historia.projekt.site.boundary).toHaveLength(4);
   });

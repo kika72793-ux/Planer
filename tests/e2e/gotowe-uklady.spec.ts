@@ -484,24 +484,24 @@ test('brak kopii (błąd zapisu migawek) i „Anuluj”: projekt bez zmian; zgod
   });
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  page.once('dialog', (d) => void d.accept()); // otwarcie pliku też pyta o brak kopii
-  await wczytajPlik(page, DEMO);
+  const zgoda = page.getByRole('alertdialog', { name: 'Nie udało się zachować kopii projektu' });
+  await page.getByTestId('wybor-pliku').setInputFiles(DEMO); // otwarcie pliku też pyta o brak kopii
+  await zgoda.getByRole('button', { name: 'Kontynuuj bez kopii' }).click();
+  await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
   const przed = await zapisz(page);
   await wejscie(page).click();
   await wybierz(page, NAZWA_UKLADU);
 
-  page.once('dialog', (d) => {
-    expect(d.message()).toContain('Nie udało się zachować kopii');
-    void d.dismiss();
-  });
   await ustawienie(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
+  await expect(zgoda).toContainText('Nie udało się zachować kopii');
+  await zgoda.getByRole('button', { name: 'Anuluj' }).click();
   await expect(ustawienie(page).getByRole('button', { name: 'Wstaw', exact: true })).toBeEnabled();
   await expect(ustawienie(page)).toBeVisible();
   expect((await zapisz(page)).objects).toEqual(przed.objects);
   await expect(cofnij(page)).toBeDisabled();
 
-  page.once('dialog', (d) => void d.accept());
   await ustawienie(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
+  await zgoda.getByRole('button', { name: 'Kontynuuj bez kopii' }).click();
   await expect(dialog(page)).toBeHidden();
   expect(domy(await zapisz(page))).toHaveLength(2);
 });

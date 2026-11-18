@@ -160,14 +160,20 @@ test.describe('kopia przed importem się nie udaje', () => {
 
   test('Anuluj — projekt bez zmian', async ({ page }) => {
     const przed = await page.getByTestId('pole-dzialki').innerText();
-    page.once('dialog', (d) => d.dismiss());
     await page.getByRole('button', { name: 'Importuj granicę' }).click();
+    await page
+      .getByRole('alertdialog', { name: 'Nie udało się zachować kopii projektu' })
+      .getByRole('button', { name: 'Anuluj' })
+      .click();
     await expect(page.getByTestId('pole-dzialki')).toHaveText(przed);
   });
 
   test('OK — import mimo braku kopii', async ({ page }) => {
-    page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: 'Importuj granicę' }).click();
+    await page
+      .getByRole('alertdialog', { name: 'Nie udało się zachować kopii projektu' })
+      .getByRole('button', { name: 'Kontynuuj bez kopii' })
+      .click();
     await expect(page.getByTestId('pole-dzialki')).toContainText('600,00 m²');
   });
 });

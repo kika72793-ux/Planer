@@ -26,10 +26,12 @@ export async function wstawGotowiec(
   const kopia = await utworzMigawke(przed, 'przed-gotowcem');
   if (
     !kopia.ok &&
-    !window.confirm(
-      `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
-        'Wstawienie układu można cofnąć (Cofnij), ale kopii w historii wersji nie będzie. Kontynuować?',
-    )
+    !(await (
+      await import('./zgodaBezKopii')
+    ).zapytajOBrakKopii(
+      kopia.blad,
+      'Wstawienie układu można cofnąć (Cofnij), ale kopii w historii wersji nie będzie.',
+    ))
   ) {
     return { rodzaj: 'anulowano' };
   }

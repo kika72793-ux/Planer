@@ -3,6 +3,7 @@ import { clear } from 'idb-keyval';
 import type * as Autozapis from '@/zapis/autozapis';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { wstawGotowiec } from '@/app/wstawGotowiec';
+import { zapytajOBrakKopii } from '@/app/zgodaBezKopii';
 import { projektDemo } from '@/projekt/demo';
 import { utworzMagazyn } from '@/projekt/magazyn';
 import { operacjaWstawUklad } from '@/projekt/przeksztalcenia';
@@ -10,6 +11,7 @@ import { BEZ_PRZEKSZTALCENIA } from '@/projekt/przeksztalcenia';
 import { porazka } from '@/wspolne/wynik';
 import { listaMigawek, magazynAutozapisu, utworzMigawke } from '@/zapis/autozapis';
 
+vi.mock('@/app/zgodaBezKopii', () => ({ zapytajOBrakKopii: vi.fn() }));
 vi.mock('@/zapis/autozapis', async (oryginal) => {
   const m = await oryginal<typeof Autozapis>();
   return { ...m, utworzMigawke: vi.fn(m.utworzMigawke) };
@@ -45,8 +47,7 @@ describe('wstawGotowiec', () => {
   it('kopii nie da się zrobić, użytkownik odmawia: projekt bez zmian', async () => {
     const { magazyn, op, przed } = przygotuj();
     vi.mocked(utworzMigawke).mockResolvedValueOnce(porazka('brak miejsca'));
-    const potwierdz = vi.fn((_tekst: string) => false);
-    vi.stubGlobal('window', { confirm: potwierdz });
+    const potwierdz = vi.mocked(zapytajOBrakKopii).mockResolvedValueOnce(false);
     expect(await wstawGotowiec(op, magazyn)).toEqual({ rodzaj: 'anulowano' });
     expect(potwierdz.mock.calls[0]?.[0]).toContain('brak miejsca');
     expect(magazyn.getState().historia.projekt).toBe(przed);
@@ -55,7 +56,7 @@ describe('wstawGotowiec', () => {
   it('kopii nie da się zrobić, użytkownik się zgadza: układ wstawiony', async () => {
     const { magazyn, op, przed } = przygotuj();
     vi.mocked(utworzMigawke).mockResolvedValueOnce(porazka('brak miejsca'));
-    vi.stubGlobal('window', { confirm: () => true });
+    vi.mocked(zapytajOBrakKopii).mockResolvedValueOnce(true);
     expect(await wstawGotowiec(op, magazyn)).toEqual({ rodzaj: 'wstawiono' });
     expect(magazyn.getState().historia.projekt.objects).toHaveLength(przed.objects.length + 1);
   });

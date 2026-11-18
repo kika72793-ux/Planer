@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { utworzMagazyn } from '@/projekt/magazyn';
 import { App } from './App';
 import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
+import { BladTestowy, GranicaBledu } from './GranicaBledu';
 import { DostawcaMagazynu } from './kontekst';
 import { wczytajMotyw, zastosujMotyw } from './motyw';
 import { projektStartowy } from './start';
@@ -18,19 +19,33 @@ for (const z of ['pointerdown', 'focusin'])
 const korzen = document.getElementById('root');
 if (!korzen) throw new Error('Brak elementu #root w index.html');
 
-const start = await projektStartowy();
-const magazyn = utworzMagazyn(start.projekt);
-const autozapis = start.autozapisDozwolony
-  ? uruchomAutozapis(magazyn, { znacznik: start.znacznik })
-  : autozapisWylaczony('wyłączony, by nie nadpisać poprzedniego stanu');
+try {
+  if (
+    import.meta.env.MODE === 'e2e' &&
+    (window as { __PLANER_BLAD_STARTU__?: unknown }).__PLANER_BLAD_STARTU__
+  )
+    throw new Error('Błąd startu (test)');
+  const start = await projektStartowy();
+  const magazyn = utworzMagazyn(start.projekt);
+  const autozapis = start.autozapisDozwolony
+    ? uruchomAutozapis(magazyn, { znacznik: start.znacznik })
+    : autozapisWylaczony('wyłączony, by nie nadpisać poprzedniego stanu');
 
-// Service worker rejestruje się po starcie (leniwy kawałek, poza JS startowym).
-void import('./sw').then((m) => m.zarejestrujSw());
+  // Service worker i trwałość danych (E23-05) doczytują się po starcie (leniwe kawałki, poza JS startowym).
+  void import('./sw').then((m) => m.zarejestrujSw());
+  void import('./trwalosc').then((m) => m.start(magazyn));
 
-createRoot(korzen).render(
-  <StrictMode>
-    <DostawcaMagazynu magazyn={magazyn}>
-      <App komunikatStartowy={start.komunikat} statusAutozapisu={autozapis.status} />
-    </DostawcaMagazynu>
-  </StrictMode>,
-);
+  createRoot(korzen).render(
+    <StrictMode>
+      <GranicaBledu projekt={() => magazyn.getState().historia.projekt}>
+        {import.meta.env.MODE === 'e2e' && <BladTestowy />}
+        <DostawcaMagazynu magazyn={magazyn}>
+          <App komunikatStartowy={start.komunikat} statusAutozapisu={autozapis.status} />
+        </DostawcaMagazynu>
+      </GranicaBledu>
+    </StrictMode>,
+  );
+} catch (e) {
+  console.error('Błąd startu', e);
+  createRoot(korzen).render(<GranicaBledu blad />);
+}

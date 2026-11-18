@@ -1,5 +1,10 @@
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 
+/** Zdarzenie na `window` po pobraniu albo udostępnieniu pliku (`detail` — nazwa); słucha go `app/trwalosc.ts`. */
+export const ZDARZENIE_PLIKU = 'planer:plik-zapisany';
+const ogloszPlik = (plik: File) =>
+  window.dispatchEvent(new CustomEvent(ZDARZENIE_PLIKU, { detail: plik.name }));
+
 /** Pobranie pliku przez `<a download>` (Firefox wymaga elementu w dokumencie). Nazwa i typ z pliku. */
 export function pobierzPlik(plik: File): void {
   const adres = URL.createObjectURL(plik);
@@ -10,6 +15,7 @@ export function pobierzPlik(plik: File): void {
   document.body.append(a);
   a.click();
   a.remove();
+  ogloszPlik(plik);
   // Pobieranie startuje synchronicznie z kliknięcia; adres zwalniamy z zapasem.
   setTimeout(() => URL.revokeObjectURL(adres), 30_000);
 }
@@ -41,6 +47,7 @@ export async function udostepnijPlik(
   }
   try {
     await navigator.share({ files: [plik], title: tytul });
+    ogloszPlik(plik);
     return sukces('udostepniono');
   } catch (blad) {
     const nazwa = blad instanceof Error || blad instanceof DOMException ? blad.name : '';

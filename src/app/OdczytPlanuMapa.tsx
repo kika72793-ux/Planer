@@ -111,10 +111,12 @@ function Odczyt() {
     const kopia = await utworzMigawke(stan, 'przed-planem-z-mapy');
     if (
       !kopia.ok &&
-      !window.confirm(
-        `Nie udało się zachować kopii obecnego projektu (${kopia.blad}).\n\n` +
-          'Wstawienie planu można cofnąć (Cofnij), ale kopii w historii wersji nie będzie. Kontynuować?',
-      )
+      !(await (
+        await import('./zgodaBezKopii')
+      ).zapytajOBrakKopii(
+        kopia.blad,
+        'Wstawienie planu można cofnąć (Cofnij), ale kopii w historii wersji nie będzie.',
+      ))
     ) {
       return;
     }

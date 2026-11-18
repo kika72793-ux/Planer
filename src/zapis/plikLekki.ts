@@ -35,9 +35,15 @@ export function serializuj(projekt: Projekt, zwarty = false): string {
   return `${JSON.stringify(projekt, null, zwarty ? undefined : 2)}\n`;
 }
 
+/** Dzień w czasie lokalnym użytkownika (RRRR-MM-DD) — nie UTC: o 00:30 w Polsce data jest dzisiejsza. */
+export function dzienLokalny(data: Date): string {
+  // Szwedzki zapis daty to RRRR-MM-DD, liczony w strefie czasowej przeglądarki.
+  return data.toLocaleDateString('sv-SE');
+}
+
 /** Nazwa pliku do pobrania, np. „dzialka-141201_1.0001.4769-2026-10-27.planer.json”. */
 export function nazwaPliku(projekt: Projekt, data: Date = new Date()): string {
-  const dzien = data.toISOString().slice(0, 10);
+  const dzien = dzienLokalny(data);
   const dzialka = (projekt.site.parcelId ?? 'projekt').replace(/[^\w.-]+/g, '_');
   return `dzialka-${dzialka}-${dzien}${ROZSZERZENIE}`;
 }

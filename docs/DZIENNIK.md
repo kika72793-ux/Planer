@@ -3854,3 +3854,72 @@ data-testid="streszczenie-rzutu">` i `aria-describedby` na `rzut`: pole i liczba
 - **JS startowy:** 476 015 B → 476 436 B (+421 B; limit etapu 484 088 B).
 - **Nie zrobione:** brak (aksjomat „Tab na telefonie z klawiaturą ekranową” sprawdza `visualViewport` bez emulacji
   klawiatury — jak w istniejących testach).
+
+## 2026-11-18 — E23-10a „Usuń wszystkie dane” i szkic polityki prywatności (bez commitu)
+
+- **Usuwanie danych** (`src/app/usunDane.ts`, logika; `src/app/UsunDane.tsx`, okno — oba leniwe): `BAZY_APLIKACJI`
+  (`planer-dzialki`, `-podklady`, `-zdjecia`, `planer-gis`) + każda baza `planer-*` z `indexedDB.databases()`; klucze
+  `localStorage` z `planer-`; `caches` `planer-*`; wyrejestrowanie service workera (decyzja prowadzącego, ADR-050 p. 10
+  mówił „SW zostaje” — po przeładowaniu `zarejestrujSw` rejestruje go na nowo). Przycisk „Usuń wszystkie dane z tej
+  przeglądarki” w sekcji „Dane w tej przeglądarce” pomocy „Skróty” (`PomocSkrotow.tsx`; „RODO” `OknoRodo` to tylko
+  ostrzeżenie przy zapisie pliku); okno: lista skutków, „Najpierw pobierz kopię projektu”, wpisanie „USUŃ” (bez
+  rozróżniania wielkości liter i ogonków), „Anuluj” aktywne na starcie. Własny komponent okna, nie `Potwierdzenie`
+  (to ma inny agent w E23-05 i nie ma pola tekstowego). Po usunięciu okno zostaje do „Wczytaj ponownie” (ręczne
+  przeładowanie — aplikacja w pamięci nie zdąży zapisać projektu z powrotem).
+- **Ustalenie:** `deleteDatabase` jest wstrzymywane przez połączenia otwarte w tej karcie (idb-keyval w autozapisie nie
+  zamyka ich na `versionchange`), a każde kolejne `open` tej bazy czeka na koniec usuwania. Dlatego najpierw wszystkie
+  magazyny są opróżniane (dane znikają od razu), potem `deleteDatabase` z limitem 1,5 s oczekiwania; baza znika
+  przy przeładowaniu. Skutek dla e2e: przed przeładowaniem sprawdzane są `localStorage` i `caches`, rekordy w bazach —
+  dopiero po przeładowaniu (aplikacja przy starcie tworzy `planer-dzialki` od nowa, więc „brak baz” w `databases()`
+  nie da się stwierdzić po starcie).
+- **Wersja:** `src/wspolne/wersja.ts` (`WERSJA_APLIKACJI`, `DATA_BUDOWANIA`) z `define` `__WERSJA__` i
+  `__DATA_BUDOWANIA__` w `vite.config.ts` i `vitest.config.ts` (w testach data stała); `eksportPdf.ts` re-eksportuje
+  `WERSJA_APLIKACJI` (stała `'0.1.0'` usunięta). Widoczna w pomocy „Skróty” (`wersja-aplikacji`) i na `/o-planerze/`
+  (`data-testid="wersja"`; `stronaHtml(adres, strona, { wersja, data })`, znaczniki `{{WERSJA}}`/`{{DATA}}`).
+  Wersji w „zgłoszeniu błędu” nie dodano (zgłoszenie przepisu — `api/_analityka`, poza zakresem).
+- **`/prywatnosc/`:** szkic z plakietką „Szkic — do weryfikacji przez prawnika” (`PLAKIETKA_SZKICU`): brak kont,
+  dane lokalne (IndexedDB, zdjęcia bez EXIF, kopia awaryjna, pamięć offline, dane geoportalu), dane przez serwer (ULDK
+  i geoportal — identyfikator i współrzędne działki, CDN do 30 dni; analityka bez śledzenia; zgłoszenia GitHub;
+  logi hostingu; Upstash), jak usunąć dane, prawa RODO, pola „[do uzupełnienia]”.
+- **Testy:** jednostkowe `usunDane.test.ts` (15: zgodność listy baz ze źródłem, słowo, usuwanie, baza otwarta, błędy
+  części), `strony.test.ts` (+3: lista pozycji polityki, wersja, plakietka); e2e `usun-dane.spec.ts` (3 testy × desktop
+  i telefon), `strona-produktu.spec.ts` (+2). **Zmiana świadoma:** test „szablony prawne mają ostrzeżenie” zawężony do
+  regulaminu (polityka ma teraz własną plakietkę szkicu, sprawdzaną osobnym testem).
+- **JS startowy:** zero netto z tego zadania (nowe moduły w osobnych kawałkach: `UsunDane`, `wersja`, `PomocSkrotow`).
+
+## 2026-11-18 — E23-05 Trwałość danych (bez commitu)
+
+- **Trwały magazyn i przypomnienie** (`src/app/trwalosc.ts`, leniwy; `PrzypomnienieZapisu.tsx`, leniwy): `main.tsx`
+  po starcie doczytuje kawałek i woła `start(magazyn)`. Pierwsza zmiana projektu bez nowego `numerWczytania`
+  (operacja albo Cofnij; nie wczytanie przykładu/pliku/migawki) → `navigator.storage.persist()` raz (wynik `tak`/`nie`
+  w `planer-dzialki:trwalosc`; „Praca bez sieci” używa go, gdy brak `storage.persisted`) i znacznik zmian w
+  `planer-dzialki:zapis-pliku` (`{zapis, zmiany, odlozone?}`; brak klucza = punkt odniesienia to pierwsza zmiana).
+  Zapis pliku projektu (`pobierzPlik`/`udostepnijPlik` w `src/ui/udostepnianie.ts` ogłaszają zdarzenie
+  `planer:plik-zapisany` z nazwą; liczy się tylko `*.planer.json`) zeruje; „Przypomnij później” = +7 dni. Pasek
+  (`role="status"`, dół ekranu, przyciski 44 px) montowany poza drzewem App, „Zapisz plik” przechodzi przez
+  `ZapisPliku` (ostrzeżenie RODO bez zmian). Safari bez instalacji i bez trwałości → zdanie o usuwaniu danych po
+  7 dniach. Decyzja tymczasowa z ADR-050 (7 dni) bez zmian. **Nie ruszono `App.tsx` ani `OknoRodo.tsx`** (równoległe E23-10a).
+- **Granica błędu** (`GranicaBledu.tsx` eager, `EkranBledu.tsx` + `kopiaProjektu.ts` leniwe, `src/zapis/surowyAutozapis.ts`):
+  wyjątek w renderze albo `try/catch` wokół startu → „Coś poszło nie tak. Twój projekt jest zapisany w tej
+  przeglądarce.”, „Pobierz kopię projektu” (bieżący projekt z magazynu jako plik jak „Zapisz plik”; gdy się nie da —
+  surowy tekst `biezacy` z IndexedDB bez parsowania), „Odśwież”. Gdy nie doczyta się nawet ekranu (np. nieaktualny
+  kawałek po wdrożeniu) — prosty tekst z „Odśwież”. Hak testowy tylko w `--mode e2e` (`planer:blad-renderu`,
+  `__PLANER_BLAD_STARTU__`), brak w `dist/`. **Nie zrobione:** „Zgłoś błąd” na ekranie — w aplikacji nie ma kanału
+  zgłoszeń ogólnych (istniejący formularz dotyczy przepisów); do decyzji właściciela (otwarta sprawa).
+- **`<noscript>`** w `index.html`; **data lokalna** w `nazwaPliku` (`dzienLokalny`, `toLocaleDateString('sv-SE')`).
+- **`window.confirm` → okno** (7 miejsc): `zgodaBezKopii.tsx` (`zapytajOBrakKopii`, `Potwierdzenie` montowane
+  imperatywnie, leniwie przy porażce migawki); migawka nadal tworzona przed każdą podmianą. Skutek uboczny: po
+  zamknięciu okna fokus wraca do elementu otwierającego (pole liczbowe zostaje w edycji — test `awarie-pamieci`
+  sprawdza wartość bez jednostki).
+- **Testy:** jednostkowe `trwalosc.test.ts` (10), `zapis/odpornosc.test.ts` (fast-check: tekst, JSON, mutacje wzorców
+  po 1 000 przypadków; meta-test wersji 0…16 — wzorce v4 i v5 są w plikach innych wersji), data 00:30
+  Europe/Warsaw w `plik.test.ts`; testy `plikProjektu`/`importDzialki`/`wstawGotowiec` na mocku okna. e2e:
+  nowy `trwalosc-i-granica-bledu.spec.ts` (persist raz / nie przy pliku, przypomnienie po 8 dniach, zapis i
+  „Przypomnij później”, granica błędu: kopia = plik z „Zapisz plik”, powrót po „Odśwież”, błąd startu przy
+  uszkodzonym autozapisie, `<noscript>`), `edycja-i-zapis` (data 00:30), `awarie-pamieci`, `gotowe-uklady`,
+  `znajdz-dzialke` (okno zamiast dialogu przeglądarki).
+- **JS startowy:** 476 436 B → 477 333 B (+897 B; plan: ≤ +800 B — przekroczone o 97 B; limit etapu 484 088 B,
+  zapas 6 755 B). Reszta (trwałość, ekran błędu, kopia, okno zgody, przypomnienie) w osobnych kawałkach.
+- **Prowadzący po E23-05/E23-10a:** start +897 B (plan ≤ +800 B) przyjęte — razem 477,3 kB, limit etapu 484 088 B.
+  „Usuń wszystkie dane” wyrejestrowuje SW (odstępstwo od ADR-050 p. 10 z polecenia prowadzącego; SW rejestruje
+  się ponownie przy wczytaniu — bez skutku dla pracy offline po przeładowaniu z siecią).
