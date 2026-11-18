@@ -14,7 +14,8 @@ const KLUCZ = 'globalne';
 const MAKS_BOK_PX = 2048;
 
 let magazyn: UseStore | undefined;
-const domyslny = (): UseStore => (magazyn ??= utworzMagazynZamykany('planer-dzialki-podklady', 'podklady'));
+const domyslny = (): UseStore =>
+  (magazyn ??= utworzMagazynZamykany('planer-dzialki-podklady', 'podklady'));
 
 const liczba = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const punkt = (x: unknown): x is Punkt => Array.isArray(x) && x.length === 2 && x.every(liczba);

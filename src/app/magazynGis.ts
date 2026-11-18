@@ -36,7 +36,8 @@ const koniecTransakcji = (t: IDBTransaction): Promise<void> =>
 const czyKwota = (e: unknown): boolean =>
   typeof e === 'object' && e !== null && (e as { name?: unknown }).name === 'QuotaExceededError';
 
-function otworzBaze(fabryka: IDBFactory): Promise<IDBDatabase> {
+/** `poZamknieciu` — połączenie zamknięte na `versionchange` (np. „Usuń wszystkie dane”); następna operacja otworzy nowe. */
+function otworzBaze(fabryka: IDBFactory, poZamknieciu: () => void): Promise<IDBDatabase> {
   return new Promise((ok, blad) => {
     const zadanie = fabryka.open(NAZWA_BAZY, 1);
     zadanie.onupgradeneeded = () => {
@@ -44,7 +45,15 @@ function otworzBaze(fabryka: IDBFactory): Promise<IDBDatabase> {
       if (!baza.objectStoreNames.contains(WPISY)) baza.createObjectStore(WPISY);
       if (!baza.objectStoreNames.contains(META)) baza.createObjectStore(META);
     };
-    zadanie.onsuccess = () => ok(zadanie.result);
+    zadanie.onsuccess = () => {
+      const b = zadanie.result;
+      b.onversionchange = () => {
+        b.close();
+        poZamknieciu();
+      };
+      b.onclose = poZamknieciu;
+      ok(b);
+    };
     zadanie.onerror = () => blad(zadanie.error ?? new Error('Nie można otworzyć bazy'));
     zadanie.onblocked = () => blad(new Error('Baza zablokowana'));
   });
@@ -65,7 +74,10 @@ export function utworzMagazynIndexedDb(
   let baza: Promise<IDBDatabase> | undefined;
   const polaczenie = (): Promise<IDBDatabase> => {
     if (!fabryka) return Promise.reject(new Error('Brak IndexedDB'));
-    baza ??= otworzBaze(fabryka).catch((e: unknown) => {
+    const zamkniecie = () => {
+      baza = undefined;
+    };
+    baza ??= otworzBaze(fabryka, zamkniecie).catch((e: unknown) => {
       baza = undefined; // następna próba otworzy bazę od nowa
       throw e;
     });

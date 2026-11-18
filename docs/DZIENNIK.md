@@ -4071,3 +4071,7 @@ wariant: …"`, a widoczny tekst to „Wybrany”, którego nie ma w nazwie dost
   nie ma `UsunDane*`/`usunDane*`, `PrzypomnienieZapisu*`, `trwalosc.ts`, `zapis/bezHistorii.ts`, `EkranBledu*`, `kopiaProjektu*`,
   `zgodaBezKopii*` (zielony; `plikProjektu.ts` i `OknoRodo.tsx` nie są w starcie). `scena3d.test.ts` — build produkcyjny nie zawiera
   `__PLANER_*` ani `planer:blad-renderu` (we wszystkich js/html/css), oprócz `__scena`.
+  Dodatkowo: `magazynGis.ts` (planer-gis) też zamyka połączenie na `versionchange`; `kartyPlanera.ts` — wiadomość niesie
+  id karty (BroadcastChannel dostarczał ją także nadawcy, który przeładowywał się sam) oraz `ogloszUsunieteDane` (drugie
+  przeładowanie innych kart po wyczyszczeniu baz, by nie pokazywały i nie zapisywały starego projektu). Testy: `magazynIdb`,
+  `bezHistoriiPreferencja`, `kartyPlanera`. E2e (usun-dane, edycja-i-zapis, awarie-pamieci, notatnik-budowy): 64 zielone.

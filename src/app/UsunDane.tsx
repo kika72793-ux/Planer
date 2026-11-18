@@ -4,7 +4,11 @@ import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import { nazwaPliku, serializuj } from '@/zapis/plikLekki';
 import { useMagazyn } from './kontekst';
-import { poprosInneKartyOUsuniecie, zatrzymajAutozapisTejKarty } from './kartyPlanera';
+import {
+  ogloszUsunieteDane,
+  poprosInneKartyOUsuniecie,
+  zatrzymajAutozapisTejKarty,
+} from './kartyPlanera';
 import { usunWszystkieDane, type WynikUsuniecia } from './usunDane';
 
 /** Słowo potwierdzające (porównanie bez rozróżniania wielkości liter i polskich znaków). */
@@ -60,6 +64,7 @@ export default function UsunDane({ naZamknij }: { naZamknij: () => void }) {
     if (poprosInneKartyOUsuniecie())
       await new Promise((ok) => setTimeout(ok, CZEKANIE_NA_KARTY_MS));
     ustawWynik(await usunWszystkieDane());
+    ogloszUsunieteDane();
     ustawEtap('gotowe');
   };
 

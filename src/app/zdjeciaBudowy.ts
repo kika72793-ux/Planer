@@ -53,7 +53,8 @@ export interface Przetwarzacz {
 }
 
 let magazyn: UseStore | undefined;
-const domyslny = (): UseStore => (magazyn ??= utworzMagazynZamykany('planer-dzialki-zdjecia', 'zdjecia'));
+const domyslny = (): UseStore =>
+  (magazyn ??= utworzMagazynZamykany('planer-dzialki-zdjecia', 'zdjecia'));
 
 const liczbaDodatnia = (x: unknown): x is number =>
   typeof x === 'number' && Number.isFinite(x) && x > 0;

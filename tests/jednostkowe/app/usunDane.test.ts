@@ -47,7 +47,8 @@ describe('lista baz IndexedDB aplikacji', () => {
     const znalezione = new Set<string>();
     for (const p of pliki('src')) {
       const kod = readFileSync(p, 'utf8');
-      for (const m of kod.matchAll(/createStore\(\s*'(planer[^']*)'/g)) znalezione.add(m[1] ?? '');
+      for (const m of kod.matchAll(/(?:createStore|utworzMagazynZamykany)\(\s*'(planer[^']*)'/g))
+        znalezione.add(m[1] ?? '');
       for (const m of kod.matchAll(/NAZWA_BAZY\s*=\s*'([^']+)'/g)) znalezione.add(m[1] ?? '');
       for (const m of kod.matchAll(/indexedDB\.open\(\s*'([^']+)'/g)) znalezione.add(m[1] ?? '');
     }

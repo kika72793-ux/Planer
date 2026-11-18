@@ -97,10 +97,9 @@ test('kopia przed usunięciem przechodzi schemat, potem nic nie zostaje, po prze
 
   await okno.getByTestId('usun-dane-slowo').fill('usuń');
   await okno.getByRole('button', { name: 'Usuń wszystkie dane', exact: true }).click();
-  // Połączenie tej karty z bazą projektu może wstrzymać usunięcie bazy do przeładowania (dane są opróżnione).
-  await expect(okno.getByTestId('usun-dane-wynik')).toContainText(
-    /zostały usunięte|dokończy się po zamknięciu kart z Planerem/,
-  );
+  // Jedna karta: połączenia tej karty zamykają się na `versionchange`, więc bazy znikają od razu.
+  await expect(okno.getByTestId('usun-dane-wynik')).toContainText('zostały usunięte');
+  await expect(okno.getByTestId('usun-dane-wynik')).not.toContainText('dokończy się po zamknięciu');
   expect(await stanPamieci(page, false)).toEqual({
     rekordy: 0,
     klucze: [],

@@ -4,6 +4,7 @@ import {
   NAZWA_KANALU,
   ZDARZENIE_ZATRZYMAJ_AUTOZAPIS,
   nasluchujInnychKart,
+  ogloszUsunieteDane,
   poprosInneKartyOUsuniecie,
   zatrzymajAutozapisTejKarty,
 } from '@/app/kartyPlanera';
@@ -37,13 +38,28 @@ describe('łączność kart', () => {
     const przeladuj = vi.fn();
     const zatrzymaj = vi.fn();
     const nadawca = nasluchujInnychKart(vi.fn(), vi.fn()); // ta sama „karta”, co wysyłająca
-    const odbiorca = nasluchujInnychKart(przeladuj, zatrzymaj);
+    const odbiorca = nasluchujInnychKart(przeladuj, zatrzymaj, 'inna-karta');
     expect(poprosInneKartyOUsuniecie()).toBe(true);
     expect(zatrzymaj).toHaveBeenCalledTimes(1);
     expect(przeladuj).toHaveBeenCalledTimes(1);
     odbiorca();
     nadawca();
     expect(kanaly.size).toBe(0);
+  });
+
+  it('po usunięciu danych inne karty przeładowują się jeszcze raz (bez zatrzymywania autozapisu), nadawca nie', () => {
+    vi.stubGlobal('BroadcastChannel', FakeKanal);
+    const przeladujNadawca = vi.fn();
+    const przeladuj = vi.fn();
+    const zatrzymaj = vi.fn();
+    const nadawca = nasluchujInnychKart(przeladujNadawca, vi.fn());
+    const odbiorca = nasluchujInnychKart(przeladuj, zatrzymaj, 'inna-karta');
+    expect(ogloszUsunieteDane()).toBe(true);
+    expect(przeladuj).toHaveBeenCalledTimes(1);
+    expect(zatrzymaj).not.toHaveBeenCalled();
+    expect(przeladujNadawca).not.toHaveBeenCalled();
+    odbiorca();
+    nadawca();
   });
 
   it('obce wiadomości na kanale są ignorowane, kanał nazywa się „planer”', () => {

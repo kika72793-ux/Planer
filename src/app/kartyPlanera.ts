@@ -9,17 +9,35 @@ export const NAZWA_KANALU = 'planer';
 /** Zdarzenie na `window`: zatrzymaj autozapis tej karty (obsługa w `main.tsx`). */
 export const ZDARZENIE_ZATRZYMAJ_AUTOZAPIS = 'planer:zatrzymaj-autozapis';
 const TYP_USUNIECIA = 'usun-dane';
+const TYP_USUNIETO = 'usunieto-dane';
+/**
+ * Identyfikator tej karty. `BroadcastChannel` dostarcza wiadomość także innym obiektom kanału w tej samej
+ * stronie, więc karta usuwająca dane przeładowałaby sama siebie — nadawcę rozpoznajemy po `od`.
+ */
+const ID_TEJ_KARTY = Math.random().toString(36).slice(2);
 
 /** Zatrzymuje autozapis tej karty. */
 export const zatrzymajAutozapisTejKarty = (): void =>
   void window.dispatchEvent(new Event(ZDARZENIE_ZATRZYMAJ_AUTOZAPIS));
 
 /** Prosi inne karty o zatrzymanie autozapisu i przeładowanie; `false` — brak `BroadcastChannel`. */
-export function poprosInneKartyOUsuniecie(): boolean {
+export function poprosInneKartyOUsuniecie(idKarty: string = ID_TEJ_KARTY): boolean {
+  return wyslij(TYP_USUNIECIA, idKarty);
+}
+
+/**
+ * Po usunięciu danych: inne karty przeładowują się jeszcze raz (pierwsze przeładowanie mogło wczytać stary
+ * projekt, zanim bazy zostały opróżnione — bez tego pokazywałyby i ponownie zapisywały usunięte dane).
+ */
+export function ogloszUsunieteDane(idKarty: string = ID_TEJ_KARTY): boolean {
+  return wyslij(TYP_USUNIETO, idKarty);
+}
+
+function wyslij(typ: string, idKarty: string): boolean {
   if (typeof BroadcastChannel === 'undefined') return false;
   try {
     const kanal = new BroadcastChannel(NAZWA_KANALU);
-    kanal.postMessage({ typ: TYP_USUNIECIA });
+    kanal.postMessage({ typ, od: idKarty });
     kanal.close();
     return true;
   } catch {
@@ -34,12 +52,16 @@ export function poprosInneKartyOUsuniecie(): boolean {
 export function nasluchujInnychKart(
   przeladuj: () => void = () => location.reload(),
   zatrzymaj: () => void = zatrzymajAutozapisTejKarty,
+  idKarty: string = ID_TEJ_KARTY,
 ): () => void {
   if (typeof BroadcastChannel === 'undefined') return () => {};
   try {
     const kanal = new BroadcastChannel(NAZWA_KANALU);
     kanal.onmessage = (e: MessageEvent) => {
-      if ((e.data as { typ?: unknown } | null)?.typ !== TYP_USUNIECIA) return;
+      const dane = e.data as { typ?: unknown; od?: unknown } | null;
+      if (dane?.od === idKarty) return;
+      if (dane?.typ === TYP_USUNIETO) return przeladuj();
+      if (dane?.typ !== TYP_USUNIECIA) return;
       zatrzymaj();
       przeladuj();
     };

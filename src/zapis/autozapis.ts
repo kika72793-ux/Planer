@@ -1,4 +1,5 @@
-import { createStore, get, promisifyRequest, type UseStore } from 'idb-keyval';
+import { get, promisifyRequest, type UseStore } from 'idb-keyval';
+import { utworzMagazynZamykany } from './magazynIdb';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import type { Projekt } from '@/projekt/schemat';
 import { serializuj, wczytajTekstLeniwie, type WczytanyProjekt } from './plikLekki';
@@ -66,7 +67,7 @@ let domyslnyMagazyn: UseStore | undefined;
 
 /** Magazyn IndexedDB; w testach można podać własny. */
 export function magazynAutozapisu(): UseStore {
-  domyslnyMagazyn ??= createStore('planer-dzialki', 'autozapis');
+  domyslnyMagazyn ??= utworzMagazynZamykany('planer-dzialki', 'autozapis');
   return domyslnyMagazyn;
 }
 
