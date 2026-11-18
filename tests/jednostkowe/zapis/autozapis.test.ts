@@ -27,14 +27,14 @@ const czas = (s: number) => new Date(Date.UTC(2026, 9, 27, 12, 0, s));
 
 const niedostepny: UseStore = () => Promise.reject(new Error('IndexedDB wyłączone'));
 
-/** Magazyn, w którym zapis do klucza „migawki” się nie udaje (np. brak miejsca). */
+/** Magazyn, w którym zapis do kluczy migawek (`migawka:…`, `migawki:indeks`) się nie udaje (np. brak miejsca). */
 function bezMiejscaNaMigawki(m: UseStore): UseStore {
   return (tryb, cb) =>
     m(tryb, (sklep) => {
       if (tryb === 'readwrite') {
         const put = sklep.put.bind(sklep);
         sklep.put = (wartosc, klucz) => {
-          if (klucz === 'migawki') throw new Error('QuotaExceededError');
+          if (String(klucz).startsWith('migawk')) throw new Error('QuotaExceededError');
           return put(wartosc, klucz);
         };
       }
@@ -275,7 +275,7 @@ describe('zapiszBiezacy — ochrona przed nadpisaniem', () => {
 
   it('identyczna treść u innej karty — bez kopii i bez konfliktu', async () => {
     const m = nowyMagazyn();
-    await set('biezacy', { zapisano: 'stary', tekst: serializuj(projektDemo()) }, m);
+    await set('biezacy', { zapisano: 'stary', tekst: serializuj(projektDemo(), true) }, m);
     const w = await zapiszBiezacy(projektDemo(), null, czas(0), m);
     expect(w.ok && w.wartosc.konflikt).toBe(false);
     expect(await powody(m)).toEqual([]);

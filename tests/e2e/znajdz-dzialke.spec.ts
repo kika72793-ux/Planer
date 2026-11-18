@@ -145,7 +145,8 @@ test.describe('kopia przed importem się nie udaje', () => {
     await page.addInitScript(() => {
       const put = IDBObjectStore.prototype.put;
       IDBObjectStore.prototype.put = function (wartosc: unknown, klucz?: IDBValidKey) {
-        if (klucz === 'migawki') throw new DOMException('Brak miejsca', 'QuotaExceededError');
+        if (String(klucz).startsWith('migawk'))
+          throw new DOMException('Brak miejsca', 'QuotaExceededError');
         return put.call(this, wartosc, klucz);
       };
     });

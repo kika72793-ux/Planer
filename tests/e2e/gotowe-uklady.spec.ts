@@ -83,7 +83,7 @@ const powodyMigawek = (page: Page): Promise<string[]> =>
           const odczyt = otwarcie.result
             .transaction('autozapis', 'readonly')
             .objectStore('autozapis')
-            .get('migawki');
+            .get('migawki:indeks');
           odczyt.onerror = () => reject(odczyt.error);
           odczyt.onsuccess = () =>
             resolve(((odczyt.result ?? []) as { powod: string }[]).map((m) => m.powod));
@@ -476,7 +476,8 @@ test('brak kopii (błąd zapisu migawek) i „Anuluj”: projekt bez zmian; zgod
   await page.addInitScript(() => {
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (wartosc: unknown, klucz?: IDBValidKey) {
-      if (klucz === 'migawki') throw new DOMException('Brak miejsca', 'QuotaExceededError');
+      if (String(klucz).startsWith('migawk'))
+        throw new DOMException('Brak miejsca', 'QuotaExceededError');
       return put.call(this, wartosc, klucz);
     };
   });

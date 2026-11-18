@@ -30,9 +30,9 @@ export interface WczytanyProjekt {
   migracje: number[];
 }
 
-/** Zapis projektu jako tekst JSON (czytelny, stabilny układ pól). */
-export function serializuj(projekt: Projekt): string {
-  return `${JSON.stringify(projekt, null, 2)}\n`;
+/** Zapis projektu jako tekst JSON (czytelny, stabilny układ pól); `zwarty` — bez wcięć (autozapis, migawki). */
+export function serializuj(projekt: Projekt, zwarty = false): string {
+  return `${JSON.stringify(projekt, null, zwarty ? undefined : 2)}\n`;
 }
 
 /** Nazwa pliku do pobrania, np. „dzialka-141201_1.0001.4769-2026-10-27.planer.json”. */

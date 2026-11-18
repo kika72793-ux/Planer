@@ -440,8 +440,11 @@ export async function sprzatnijZdjecia(opcje: OpcjeSprzatania): Promise<Wynik<Wy
   }
   try {
     const autozapis = opcje.sklepAutozapisu ?? magazynAutozapisu();
-    const [migawki, biezacy] = await getMany(['migawki', 'biezacy'], autozapis);
-    idZTekstu(JSON.stringify([migawki ?? null, biezacy ?? null]), uzywane);
+    // Bieżący zapis, migawki w nowym formacie (`migawka:<id>`) i stary klucz `migawki` (E23-06b).
+    const klucze = (await keys(autozapis)).filter(
+      (k) => k === 'biezacy' || k === 'migawki' || String(k).startsWith('migawka:'),
+    );
+    idZTekstu(JSON.stringify(await getMany(klucze, autozapis)), uzywane);
   } catch (e) {
     return porazka(`Pamięć migawek jest niedostępna, nic nie usunięto: ${komunikat(e)}`);
   }

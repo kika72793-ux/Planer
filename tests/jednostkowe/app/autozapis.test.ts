@@ -221,7 +221,7 @@ describe('uruchomAutozapis', () => {
     const a = uruchomAutozapis(magazyn, { znacznik: null, opoznienie: 5, okresMigawki: 60_000 });
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (wartosc: unknown, klucz?: IDBValidKey) {
-      if (klucz === 'migawki') throw new Error('QuotaExceededError');
+      if (String(klucz).startsWith('migawk')) throw new Error('QuotaExceededError');
       return put.call(this, wartosc, klucz);
     };
     try {

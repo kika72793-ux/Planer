@@ -125,7 +125,7 @@ export const powodyMigawek = (page: Page): Promise<string[]> =>
           const odczyt = otwarcie.result
             .transaction('autozapis', 'readonly')
             .objectStore('autozapis')
-            .get('migawki');
+            .get('migawki:indeks');
           odczyt.onerror = () => reject(odczyt.error);
           odczyt.onsuccess = () =>
             resolve(((odczyt.result ?? []) as { powod: string }[]).map((m) => m.powod));
