@@ -163,7 +163,7 @@ test('„Utwórz kosztorys” bez cen: pusty stan zamiast „0,00 zł”, „Wpi
   // Część cen: sumy wracają, z jawną informacją, ile pozycji ma cenę; licznik i przejście dalej.
   await expect(panel(page).getByTestId('kosztorys-bez-cen')).toHaveCount(0);
   await expect(panel(page).getByTestId('sumy-kosztorysu')).toContainText(
-    /Razem brutto \(\d+ z \d+ pozycji z ceną\)/,
+    /Razem brutto \(z ceną: \d+ z \d+\)/,
   );
   const licznik = panel(page).getByTestId('bez-ceny');
   await expect(licznik).toContainText('pozycji bez ceny');

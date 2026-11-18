@@ -341,7 +341,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           >
             <dt className="font-semibold">
               {k.bezCeny.length > 0
-                ? `Razem brutto (${zCena} z ${k.pozycje.length} pozycji z ceną)`
+                ? `Razem brutto (z ceną: ${zCena} z ${k.pozycje.length})`
                 : 'Razem brutto'}
             </dt>
             <dd
