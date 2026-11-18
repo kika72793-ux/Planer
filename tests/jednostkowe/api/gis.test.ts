@@ -469,14 +469,16 @@ describe('obsługa: protokół, CORS, limity', () => {
     expect(r.headers.get('cache-control')).toBe('no-store');
     expect((await h(z('2.2.2.2'))).status).toBe(200);
   });
-  it('limit NMT niezależny od orto; IP z x-forwarded-for', async () => {
+  it('limit NMT niezależny od orto; IP z ostatniego wpisu x-forwarded-for', async () => {
     const h = utworzObsluge({
       pobierz: stale(tekstFix('nmt-plaszczyzna.txt'), 'text/plain'),
       limiterNmt: utworzLimiter(1, 60_000),
     });
     const z = zadanie(NMT, { 'x-forwarded-for': '3.3.3.3, 4.4.4.4' });
     expect((await h(z)).status).toBe(200);
-    expect((await h(zadanie(NMT, { 'x-forwarded-for': '3.3.3.3' }))).status).toBe(429);
+    // Podrobiony pierwszy wpis nie omija limitu; klucz to 4.4.4.4.
+    expect((await h(zadanie(NMT, { 'x-forwarded-for': '5.5.5.5, 4.4.4.4' }))).status).toBe(429);
+    expect((await h(zadanie(NMT, { 'x-forwarded-for': '3.3.3.3' }))).status).toBe(200);
   });
   it('limiter: czyszczenie starych wpisów', () => {
     let t = 0;

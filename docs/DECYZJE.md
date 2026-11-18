@@ -1525,6 +1525,11 @@ nowa zależność HTTP; Redis/KV teraz (koszt, konto).
 **Otwarte:** weryfikacja formatu na żywo i nagranie prawdziwych fikstur (właściciel/hosting);
 konwersja WKT → obrys projektu w mm (E4-02/E4-03).
 
+**Uzupełnienie (E23, recenzja etapu 23, 2026-11-18):** adres do limitów bierze `adresKlienta()` z
+`api/_wspolne/odpowiedz.ts` — najpierw `x-nf-client-connection-ip` (Netlify), potem `x-vercel-forwarded-for`,
+`x-real-ip`, na końcu **ostatni** wpis `x-forwarded-for` (dopisany przez zaufany proxy), z walidacją formatu IP.
+Pierwszy wpis `x-forwarded-for` podaje klient, więc nie służy już do limitów. Reguła także w `api/README.md`.
+
 ## ADR-028 Import granicy z ULDK do projektu (E4-02)
 
 **Data:** 2026-10-30 · **Status:** przyjęta

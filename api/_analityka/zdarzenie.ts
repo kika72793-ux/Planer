@@ -1,12 +1,7 @@
 import { z } from 'zod';
 import { type MagazynLicznikow, RODZAJE_ZDARZEN, dzienUtc } from './magazyn.ts';
-import {
-  adresDoLimitu,
-  czytajJson,
-  type Limiter,
-  utworzLimiter,
-  utworzOdpowiedzi,
-} from './wspolne.ts';
+import { adresKlienta } from '../_wspolne/odpowiedz.ts';
+import { czytajJson, type Limiter, utworzLimiter, utworzOdpowiedzi } from './wspolne.ts';
 
 const schemat = z.strictObject({ rodzaj: z.enum(RODZAJE_ZDARZEN) });
 
@@ -27,7 +22,7 @@ export function utworzObslugeZdarzenia(zal: ZaleznosciZdarzenia) {
     if (z.method === 'OPTIONS') return o.opcje();
     if (z.method !== 'POST')
       return o.blad(405, 'Dozwolona tylko metoda POST.', { Allow: 'POST, OPTIONS' });
-    const lim = limiter(adresDoLimitu(z));
+    const lim = limiter(adresKlienta(z));
     if (!lim.dozwolone) {
       return o.blad(429, 'Zbyt wiele zapytań.', { 'Retry-After': String(lim.retryAfterS) });
     }

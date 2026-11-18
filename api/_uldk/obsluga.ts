@@ -1,4 +1,4 @@
-import { NAGLOWKI_BAZOWE } from '../_wspolne/odpowiedz.ts';
+import { NAGLOWKI_BAZOWE, adresKlienta } from '../_wspolne/odpowiedz.ts';
 import { type DzialkaUldk, type PobierzFn, pobierzDzialke } from './klient.ts';
 import { utworzLimiter, utworzPamiec } from './pamiec.ts';
 import { type BladUldk, waliduj } from './walidacja.ts';
@@ -53,13 +53,8 @@ export function utworzObsluge(zal: Zaleznosci): (zadanie: Request) => Promise<Re
     const w = waliduj(new URL(zadanie.url).searchParams);
     if (!w.ok) return blad(w.blad);
 
-    // Na Vercelu platforma ustawia x-real-ip i nadpisuje x-forwarded-for (ADR-027); za innym
-    // pośrednikiem pierwszy wpis x-forwarded-for podaje klient — limit jest wtedy miękki.
-    const ip =
-      zadanie.headers.get('x-real-ip')?.trim() ||
-      zadanie.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      'nieznany';
-    const lim = limiter(ip);
+    // Reguła adresu klienta: patrz adresKlienta (api/_wspolne/odpowiedz.ts, ADR-027).
+    const lim = limiter(adresKlienta(zadanie));
     if (!lim.dozwolone) {
       return blad(
         { kod: 'limit', komunikat: 'Zbyt wiele zapytań — spróbuj za chwilę.' },

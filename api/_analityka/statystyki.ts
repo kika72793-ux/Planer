@@ -5,7 +5,8 @@ import {
   type RodzajZdarzenia,
   ostatnieDni,
 } from './magazyn.ts';
-import { adresDoLimitu, type Limiter, utworzLimiter, utworzOdpowiedzi } from './wspolne.ts';
+import { adresKlienta } from '../_wspolne/odpowiedz.ts';
+import { type Limiter, utworzLimiter, utworzOdpowiedzi } from './wspolne.ts';
 
 export const DNI_STATYSTYK = 30;
 
@@ -30,7 +31,7 @@ export function utworzObslugeStatystyk(zal: ZaleznosciStatystyk) {
     if (z.method === 'OPTIONS') return o.opcje();
     if (z.method !== 'GET')
       return o.blad(405, 'Dozwolona tylko metoda GET.', { Allow: 'GET, OPTIONS' });
-    const lim = limiter(adresDoLimitu(z));
+    const lim = limiter(adresKlienta(z));
     if (!lim.dozwolone) {
       return o.blad(429, 'Zbyt wiele zapytań.', { 'Retry-After': String(lim.retryAfterS) });
     }

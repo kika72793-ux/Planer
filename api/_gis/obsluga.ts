@@ -5,7 +5,7 @@ import {
   pobierzMapeMpzp,
   pobierzSiatke,
 } from './klient.ts';
-import { NAGLOWKI_BAZOWE } from '../_wspolne/odpowiedz.ts';
+import { NAGLOWKI_BAZOWE, adresKlienta } from '../_wspolne/odpowiedz.ts';
 import { utworzLimiter } from './pamiec.ts';
 import { type BladGis, waliduj } from './walidacja.ts';
 
@@ -63,11 +63,7 @@ export function utworzObsluge(zal: Zaleznosci): (zadanie: Request) => Promise<Re
     const w = waliduj(new URL(zadanie.url).searchParams);
     if (!w.ok) return blad(w.blad);
 
-    // Jak w ADR-027: na Vercelu x-real-ip ustawia platforma; poza nim limit jest miękki.
-    const ip =
-      zadanie.headers.get('x-real-ip')?.trim() ||
-      zadanie.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      'nieznany';
+    // Reguła adresu klienta: patrz adresKlienta (api/_wspolne/odpowiedz.ts, ADR-027).
     const z = w.wartosc;
     const limiter = {
       orto: limiterOrto,
@@ -75,7 +71,7 @@ export function utworzObsluge(zal: Zaleznosci): (zadanie: Request) => Promise<Re
       'mpzp-mapa': limiterMpzpMapa,
       'mpzp-info': limiterMpzpInfo,
     }[z.usluga];
-    const lim = limiter(ip);
+    const lim = limiter(adresKlienta(zadanie));
     if (!lim.dozwolone) {
       return blad(
         { kod: 'limit', komunikat: 'Zbyt wiele zapytań — spróbuj za chwilę.' },

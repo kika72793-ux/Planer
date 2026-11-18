@@ -142,10 +142,11 @@ describe('obsługa HTTP', () => {
     expect(r.status).toBe(503);
     expect(r.headers.get('Cache-Control')).toBe('no-store');
   });
-  it('429 z Retry-After, limit per IP', async () => {
+  it('429 z Retry-After, limit per IP (ostatni wpis x-forwarded-for, nie pierwszy)', async () => {
     const o = utworzObsluge({ pobierz: tekst(OK), limiter: utworzLimiter(1, 60_000) });
-    expect((await o(zadanie(dobre, { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }))).status).toBe(200);
-    const r = await o(zadanie(dobre, { 'x-forwarded-for': '1.1.1.1' }));
+    expect((await o(zadanie(dobre, { 'x-forwarded-for': '9.9.9.9, 2.2.2.2' }))).status).toBe(200);
+    // Podrobiony pierwszy wpis nie zmienia klucza limitu.
+    const r = await o(zadanie(dobre, { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }));
     expect(r.status).toBe(429);
     expect(Number(r.headers.get('Retry-After'))).toBeGreaterThan(0);
     expect((await o(zadanie(dobre, { 'x-forwarded-for': '3.3.3.3' }))).status).toBe(200);

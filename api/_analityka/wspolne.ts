@@ -12,15 +12,6 @@ export interface UstawieniaOdpowiedzi {
   metody: string;
 }
 
-/** Adres klienta wyłącznie do limitu zapytań — nigdzie nie zapisywany (RODO). */
-export function adresDoLimitu(z: Request): string {
-  return (
-    z.headers.get('x-real-ip')?.trim() ||
-    z.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    'nieznany'
-  );
-}
-
 export function utworzOdpowiedzi(u: UstawieniaOdpowiedzi) {
   const naglowki: Record<string, string> = {
     ...NAGLOWKI_BAZOWE,
