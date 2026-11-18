@@ -134,6 +134,15 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
     ).toEqual([]);
   });
 
+  it('Zod w starcie tylko w wersji „zod/mini” — klasyczny „zod” zostaje w kawałkach leniwych (E23-00, ADR-050)', () => {
+    const importy = (plik: string) =>
+      statyczne(join(KORZEN, plik)).filter((z) => z === 'zod' || z.startsWith('zod/'));
+    const klasyczne = start.filter((p) => importy(p).some((z) => z !== 'zod/mini'));
+    expect(klasyczne).toEqual([]);
+    // Kontrola skanera: schemat projektu jest w starcie i importuje „zod/mini”.
+    expect(importy('src/projekt/schemat.ts')).toEqual(['zod/mini']);
+  });
+
   it('skaner wykrywa zakazany import (próbka)', () => {
     // Plik leniwy ma statyczny import danych — gdyby trafił do startu, test wyżej by to wykrył.
     const panel = join(SRC, 'app/PanelPlanuBudowy.tsx');

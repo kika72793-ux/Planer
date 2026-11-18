@@ -3355,3 +3355,41 @@ na decyzję właściciela.
   instalacji nie próbowano — **dymne w WebKit/Firefox niesprawdzone lokalnie (🟡)**; `actionlint` niedostępny
   (YAML sprawdzony parserem). 🟡 właściciela bez zmian: pierwszy zielony przebieg CI po odblokowaniu rozliczeń
   GitHub; do tego czasu jedyną kontrolą jest `pre-push`.
+
+## 2026-11-18 — E23-00 Odzyskanie budżetu startu: `zod/mini` w schemacie projektu
+
+- `src/projekt/schemat.ts` (jedyny plik z klasycznym `zod` w grafie startowym — graf z `main.tsx`) przeniesiony na
+  `zod/mini` (API funkcyjne: `z.optional`, `.check(z.minimum…)`, `z.superRefine`, `z.extend/pick/omit/partial`).
+  Te same reguły, te same teksty własnych błędów, `z.config(z.locales.pl())` bez zmian; **bez zmiany
+  `schemaVersion` (17) i formatu pliku** — refaktor bez zmiany zachowania. Moduły leniwe (`reguly`, `koszty`,
+  `wnetrza`, `asystent`, `gis`…) zostają przy klasycznym `zod`; schematy mini składają się w klasycznych
+  (`z.array(NotowanieSchemat)` w `koszty/plikCen.ts`) bez zmian w tych modułach.
+- Różnice API mini zamknięte w `schemat.ts` (kod spoza startu i testy bez zmian): `.unwrap()` na polu `use`
+  pomieszczenia (`opcjonalneZUnwrap`; dodatkowo wyeksportowana `FUNKCJE_POMIESZCZEN` — docelowo `wnetrza`
+  może jej użyć zamiast `shape.use.unwrap().options`), `.options` na `DachSchemat` i `ObiektSchemat` (`zOpcjami`),
+  `.value` literału (`literal`). `opiszBledy` przyjmuje `z.core.$ZodError` (klasyczny `ZodError` je rozszerza).
+- **Wydajność walidacji:** `z.strictObject` z mini używa parsera bez kompilacji — w pierwszej wersji walidacja
+  `budowa-dom-pietrowy` była o ok. 40–50 % wolniejsza (limit planu: +10 %). Obiekty ścisłe budowane są więc
+  na `core.$ZodObjectJIT` (ten sam parser co klasyczny `zod`; wewnętrzna funkcja `strictObject` w `schemat.ts`,
+  przy zakazie `eval` zod sam przechodzi na zwykły parser). Pomiar (osobne procesy, mediana z 40 × 200 wywołań
+  `safeParse`): klasyczny 0,22–0,34 ms, mini+JIT 0,19–0,24 ms — **nie gorzej, ok. 20–30 % szybciej** (bez
+  memoizera cykli, który klasyczny włącza domyślnie).
+- Test zgodności `tests/jednostkowe/projekt/schemat-zgodnosc.test.ts` + zamrożona kopia schematu sprzed zmiany
+  `tests/jednostkowe/projekt/pomocnicze/schematKlasyczny.ts` (klasyczny zod): 82 wzorce `tests/wzorcowe/*.planer.json`
+  (40 w bieżącym schemacie, reszta stare formaty — porównywane też z wynikiem „odrzucone”), operacje z ich
+  historii, 500 mutacji projektu i 300 mutacji operacji (fast-check, stałe ziarno: usunięty klucz, ułamek, zły typ,
+  null, `{}`/`[]`, wartości ujemne/ogromne/zero, pusty tekst, dodatkowy klucz, `__proto__`, duplikat w tablicy):
+  powodzenie, dane wyjściowe, pełna lista problemów (kod, ścieżka, komunikat) i `opiszBledy` — **identyczne**,
+  bez różnic w komunikatach (nie trzeba było własnych komunikatów). Test `architektura/start.test.ts`: z `main.tsx`
+  żaden statyczny import `'zod'` — tylko `'zod/mini'`. Żaden istniejący test nie został zmieniony.
+- Pomiary budżetu: **`dist/index.html` (produkcja, suma .js z `src`/`href`): 487 075 B → 472 779 B (−14 296 B;
+  cel ≤ 477 088 B, zapas 4 309 B; `B0` etapu 23 = 472 779)**; **pomiar sieci `start-2d` (build e2e, desktop):
+  489 987 B → 475 691 B (−14 296 B; wymagane ≥ 10 000; próg testu 490 000 B bez zmian)**. Czas rzutu
+  (mediana z 5 wczytań, loopback): przed 254 ms, po 253–271 ms; FCP 220 → 224–248 ms (w granicach szumu).
+- Sprawdzone: `npm run weryfikuj` (lint 0 błędów, format, typy, 276 plików / 5635 testów, pokrycie, build);
+  e2e `start-2d`, `edycja-i-zapis`, `uklad` × desktop i telefon — 34 OK, 2 pominięte (`uklad` „komputer” na telefonie,
+  jak dotąd; osobnego `migracje*` w `tests/e2e` nie ma — migracje pokrywają `edycja-i-zapis` „starym formacie” i testy
+  jednostkowe).
+- `mobilne-wydajnosc` (łańcuch wydajności, nocny) — uruchomiony lokalnie, przerwany po 30 min limicie bez wyniku
+  (🟡 do powtórzenia w nocy / przed bramką 23); zmiana nie dotyka ścieżek 3D ani sceny, a walidacja projektu jest
+  szybsza niż przed zmianą.
