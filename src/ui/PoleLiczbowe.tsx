@@ -10,7 +10,11 @@ export interface WlasciwosciPolaLiczbowego {
   formatuj: (v: number) => string;
   /** Tekst w polu po wejściu w nie, np. „4,00” (bez utraty dokładności). */
   doEdycji: (v: number) => string;
-  parsuj: (tekst: string) => Wynik<number>;
+  /**
+   * Zamienia wpisany tekst w liczbę. Wyrażenia (E23-09b) liczy parser doczytywany leniwie —
+   * wtedy wynik to obietnica: pole zatwierdza po jej spełnieniu (bez przejścia do następnego pola).
+   */
+  parsuj: (tekst: string) => Wynik<number> | Promise<Wynik<number>>;
   /** Wywoływane z poprawną, zmienioną wartością; zwraca komunikat błędu albo null. */
   naZatwierdz: (v: number) => string | null;
   /**
@@ -48,6 +52,8 @@ export function PoleLiczbowe({
   const tekstPoczatkowy = useRef('');
   // Enter z przejściem dalej już zatwierdził — `onBlur` (ze starym tekstem w domknięciu) nie powtarza.
   const pominBlur = useRef(false);
+  // Trwa liczenie wyrażenia: Enter i zaraz po nim blur nie zatwierdzają dwa razy.
+  const liczy = useRef(false);
 
   const zakoncz = () => {
     ustawTekst(null);
@@ -56,6 +62,7 @@ export function PoleLiczbowe({
 
   /** Zwraca `false`, gdy wartość odrzucono (pole zostaje z komunikatem). */
   const zatwierdz = (): boolean => {
+    if (liczy.current) return false;
     if (anulowano.current) {
       anulowano.current = false;
       zakoncz();
@@ -66,7 +73,19 @@ export function PoleLiczbowe({
       zakoncz();
       return true;
     }
-    const wynik = parsuj(tekst);
+    const obiecany = parsuj(tekst);
+    if (obiecany instanceof Promise) {
+      liczy.current = true;
+      void obiecany
+        .then(przyjmij, () => ustawBlad('Nie udało się policzyć wyrażenia — wpisz liczbę'))
+        .then(() => (liczy.current = false));
+      return false;
+    }
+    return przyjmij(obiecany);
+  };
+
+  /** Zatwierdza wynik parsowania; `false`, gdy wartość odrzucono (pole zostaje z komunikatem). */
+  const przyjmij = (wynik: Wynik<number>): boolean => {
     if (!wynik.ok) {
       ustawBlad(wynik.blad);
       return false;

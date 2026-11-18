@@ -17,11 +17,21 @@ export default function MenuKontekstowe({
   akcje: readonly AkcjaMenu[];
   naZamknij: () => void;
 }) {
+  const zamknij = useRef(naZamknij);
   useEffect(() => {
-    const klawisz = (e: KeyboardEvent) => e.key === 'Escape' && naZamknij();
-    window.addEventListener('keydown', klawisz);
-    return () => window.removeEventListener('keydown', klawisz);
-  }, [naZamknij]);
+    zamknij.current = naZamknij;
+  });
+  useEffect(() => {
+    // Faza przechwytywania na `window`, raz: Esc zamyka tylko menu (bez odznaczania obiektu przez
+    // widok i bez utraty słuchacza przy ponownym renderze w trakcie obsługi klawisza).
+    const klawisz = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      zamknij.current();
+    };
+    window.addEventListener('keydown', klawisz, true);
+    return () => window.removeEventListener('keydown', klawisz, true);
+  }, []);
   const ref = useRef<HTMLDivElement>(null);
   // Menu mieści się w rzucie (rodzic z overflow-hidden); fokus na pierwszej pozycji,
   // a po zamknięciu wraca na rzut.

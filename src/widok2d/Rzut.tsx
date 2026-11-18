@@ -1006,12 +1006,14 @@ export function Rzut({
   const gestObiektu = useRef<GestObiektu | null>(null);
   const [podglad, ustawPodglad] = useState<Podglad | null>(null);
   const zaznaczonyObiekt = obiekty.find((o) => o.id === zaznaczony) ?? null;
+  /** Obiekt przesunięty strzałkami, jeszcze niezatwierdzony (E23-09b, `StrzalkiRzutu`). */
+  const [podgladStrzalek, ustawPodgladStrzalek] = useState<Obiekt | null>(null);
   /** Obiekty do narysowania: z obiektem z podglądu w miejscu przeciąganego. */
-  const obiektyWidoku = useMemo(
-    () =>
-      podglad ? obiekty.map((o) => (o.id === podglad.obiekt.id ? podglad.obiekt : o)) : obiekty,
-    [podglad, obiekty],
-  );
+  const obiektyWidoku = useMemo(() => {
+    const p = podglad?.obiekt ?? podgladStrzalek;
+    return p ? obiekty.map((o) => (o.id === p.id ? p : o)) : obiekty;
+  }, [podglad, podgladStrzalek, obiekty]);
+  const aktywny = podglad?.obiekt ?? podgladStrzalek ?? zaznaczonyObiekt;
   const ocenaZgodnosci = zgodnosc?.ocena;
   const oceniaj = zgodnosc?.oceniaj;
   const naPodglad = zgodnosc?.naPodglad;
@@ -1035,7 +1037,7 @@ export function Rzut({
   /** Automat gestów dotykowych (E20-01c, doczytywany po starcie) i menu kontekstowe. */
   const dotyk = useRef<Gesty.Dotyk | null>(null);
   const modulGestow = useRef<typeof Gesty | null>(null);
-  const naPrzytrzymanie = useRef<(p: Punkt) => void>(() => {});
+  const naPrzytrzymanie = useRef<(p: Punkt) => boolean>(() => false);
   const [menu, ustawMenu] = useState<{ p: Punkt; id: string } | null>(null);
   // Automat gestów doczytywany przy pierwszym dotyku (poza startem). Zdarzenia z czasu doczytywania
   // czekają w kolejce i trafiają do automatu po kolei — także pierwszy gest jest rozpoznany.
@@ -1094,19 +1096,19 @@ export function Rzut({
 
   useEffect(() => {
     naPrzytrzymanie.current = (p) => {
-      if (!akcjeObiektu || !kamera || !rozmiar) return;
-      if (trybKlikania) return;
+      if (!akcjeObiektu || !kamera || !rozmiar || trybKlikania) return false;
       const id = obiektPodPunktem(
         obiekty,
         ekranNaSwiat(kamera, rozmiar, p),
         TOLERANCJA_KLIKNIECIA / kamera.skala,
       );
-      if (!id) return;
+      if (!id) return false;
       anulujGest();
       // Puszczenie palca po menu niczego nie zaznacza ani nie przesuwa.
       gestZakonczony.current = true;
       if (id !== zaznaczony && !zaznaczoneDodatkowo.includes(id)) naZaznacz?.(id);
       ustawMenu({ p, id });
+      return true;
     };
   });
 
@@ -1503,7 +1505,16 @@ export function Rzut({
         anulujGest();
       }}
       onPointerLeave={naWyjscie}
-      onContextMenu={gestyRozszerzone() ? (e) => e.preventDefault() : undefined}
+      onContextMenu={(e) => {
+        // Prawy przycisk na obiekcie: menu jak po przytrzymaniu palcem (E23-09b).
+        const r = e.currentTarget.getBoundingClientRect();
+        if (
+          naPrzytrzymanie.current([e.clientX - r.left, e.clientY - r.top]) ||
+          gestyRozszerzone()
+        ) {
+          e.preventDefault();
+        }
+      }}
       onKeyDown={naKlawisz}
       // Upuszczenie elementu palety (E2-09) — obiekt w miejscu upuszczenia.
       onDragOver={(e) => {
@@ -1637,10 +1648,10 @@ export function Rzut({
               />
             </Suspense>
           )}
-          {!rysowanie && (podglad?.obiekt ?? zaznaczonyObiekt) && (
+          {!rysowanie && aktywny && (
             <Suspense>
               <WymiaryZaznaczonego
-                obiekt={(podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt}
+                obiekt={aktywny as Obiekt}
                 obiekty={obiektyWidoku}
                 granica={granica}
                 bok={wymiarOdBoku}
@@ -1662,21 +1673,16 @@ export function Rzut({
               {bladWpisu ? `${wpis} — ${bladWpisu}` : `${wpis} ↵`}
             </text>
           )}
-          {!rysowanie &&
-            naOperacje &&
-            ((podglad?.obiekt ?? zaznaczonyObiekt) || podglad?.przyciagniecie) && (
-              <Dodatek
-                c="uchwyt"
-                obiekt={podglad?.obiekt ?? zaznaczonyObiekt}
-                uchwyt={
-                  (podglad?.obiekt ?? zaznaczonyObiekt) &&
-                  uchwytObrotu((podglad?.obiekt ?? zaznaczonyObiekt) as Obiekt, kamera, rozmiar)
-                }
-                podglad={podglad}
-                kamera={kamera}
-                rozmiar={rozmiar}
-              />
-            )}
+          {!rysowanie && naOperacje && (aktywny || podglad?.przyciagniecie) && (
+            <Dodatek
+              c="uchwyt"
+              obiekt={aktywny}
+              uchwyt={aktywny && uchwytObrotu(aktywny as Obiekt, kamera, rozmiar)}
+              podglad={podglad}
+              kamera={kamera}
+              rozmiar={rozmiar}
+            />
+          )}
           {rysowanie ? (
             <Suspense>
               <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />
@@ -1722,6 +1728,21 @@ export function Rzut({
           </button>
         ))}
       </div>
+      {zaznaczonyObiekt && naOperacje && (
+        <Dodatek
+          c="strzalki"
+          key={zaznaczonyObiekt.id}
+          obiekt={zaznaczonyObiekt}
+          obiekty={obiekty}
+          granica={granica}
+          aktywna={!trybKlikania && !podglad && !menu}
+          naOperacje={naOperacje}
+          naPodglad={ustawPodgladStrzalek}
+          naMenu={(w) =>
+            kamera && rozmiar && naPrzytrzymanie.current(swiatNaEkran(kamera, rozmiar, w))
+          }
+        />
+      )}
       {menu && akcjeObiektu && (
         <Dodatek
           c="menu"

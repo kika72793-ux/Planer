@@ -186,6 +186,12 @@ export function parsujDlugosc(tekst: string, domyslna: JednostkaDlugosci = 'm'):
   return wynik;
 }
 
+/**
+ * Czy tekst wygląda na wyrażenie (E23-09b): operator albo nawias poza wiodącym znakiem liczby.
+ * Tu, w starcie; sam parser (`wyrazenia.ts`) doczytuje się dopiero przy wpisaniu wyrażenia.
+ */
+export const czyWyrazenie = (t: string): boolean => /[*/:()×−]|.[+-]/.test(t.trim());
+
 /** Parsuje kąt w stopniach: „35”, „35,5”, „35,25°”. Dokładność 0,01°. */
 export function parsujKat(tekst: string): Wynik<SetneStopnia> {
   const czysty = tekst.trim().replace(/\s*°$/, '');

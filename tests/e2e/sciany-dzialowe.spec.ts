@@ -26,7 +26,7 @@ test('ściana działowa z palety: widoczna na rzucie, drzwi z panelu, obiekt w 3
   await expect(sciana.getByTestId('pas-sciany')).toBeVisible();
   await expect(sciana.getByTestId('dlugosc-odcinka')).toHaveText('4,00 m');
 
-  await expect(panel(page)).toContainText('ściana działowa');
+  await expect(panel(page)).toContainText('Ściana działowa'); // nagłówek z wielkiej litery (E23-03b)
   await expect(panel(page).getByLabel('Grubość')).toBeVisible();
   await panel(page).getByRole('button', { name: 'Dodaj drzwi' }).click();
   await expect(sciana.getByTestId('pas-sciany')).toHaveCount(2);

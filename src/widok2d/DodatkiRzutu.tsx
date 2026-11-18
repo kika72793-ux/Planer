@@ -2,16 +2,18 @@ import type { ComponentProps } from 'react';
 import KalibracjaRzutu from './KalibracjaRzutu';
 import MenuKontekstowe from './MenuKontekstowe';
 import PodkladRzutu from './PodkladRzutu';
+import StrzalkiRzutu from './StrzalkiRzutu';
 import UchwytIPrzyciagniecie from './UchwytRzutu';
 
 type Wlasciwosci =
   | ({ c: 'podklad' } & ComponentProps<typeof PodkladRzutu>)
   | ({ c: 'kalibracja' } & ComponentProps<typeof KalibracjaRzutu>)
   | ({ c: 'uchwyt' } & ComponentProps<typeof UchwytIPrzyciagniecie>)
-  | ({ c: 'menu' } & ComponentProps<typeof MenuKontekstowe>);
+  | ({ c: 'menu' } & ComponentProps<typeof MenuKontekstowe>)
+  | ({ c: 'strzalki' } & ComponentProps<typeof StrzalkiRzutu>);
 
 /**
- * Rzadkie dodatki rzutu (podkład, kalibracja, uchwyt obrotu, menu kontekstowe) w jednym leniwym
+ * Rzadkie dodatki rzutu (podkład, kalibracja, uchwyt obrotu, menu kontekstowe, strzałki) w jednym leniwym
  * kawałku poza JS startowym — `Rzut.tsx` wstawia je przez jeden `lazy` (E20-01c).
  */
 export default function DodatkiRzutu(p: Wlasciwosci) {
@@ -22,6 +24,8 @@ export default function DodatkiRzutu(p: Wlasciwosci) {
       return <KalibracjaRzutu {...p} />;
     case 'uchwyt':
       return <UchwytIPrzyciagniecie {...p} />;
+    case 'strzalki':
+      return <StrzalkiRzutu {...p} />;
     default:
       return <MenuKontekstowe {...p} />;
   }
