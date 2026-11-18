@@ -5,6 +5,7 @@ import type { Warstwica } from '@/gis/warstwice';
 import type { Projekt } from '@/projekt/schemat';
 import type { InformacjaOZestawie } from '@/reguly/zestaw';
 import { formatujM, formatujPole } from '@/wspolne/jednostki';
+import { WERSJA_APLIKACJI } from '@/wspolne/wersja';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import { rysunekObiektu } from './obiekty2d';
 
@@ -46,12 +47,8 @@ export const WYSOKOSC_TABELKI = 34;
  */
 export const TABLICZKA_WYS = 10;
 
-/**
- * Wersja aplikacji w tabliczce. Import `package.json` zabrania reguła warstw (ADR-003), więc stała
- * jest tu, a test (`tabliczkaPdf.test.ts`) pilnuje zgodności z `package.json`. Docelowo wstrzykuje
- * ją `define` w konfiguracji Vite (poza `src/widok2d`) — wtedy `DaneEksportu.wersjaAplikacji`.
- */
-export const WERSJA_APLIKACJI = '0.1.0';
+/** Wersja aplikacji w tabliczce — jedno źródło z `package.json` przez `define` (`@/wspolne/wersja`). */
+export { WERSJA_APLIKACJI };
 
 /**
  * Tekst o działce do tabliczki: numer ewidencyjny albo opis, skąd jest obrys (zamiast „—”).

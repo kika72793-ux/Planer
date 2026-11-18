@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { DATA_BUDOWANIA, WERSJA_APLIKACJI } from '@/wspolne/wersja';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 
@@ -39,8 +40,12 @@ export const SKROTY: readonly [string, string][] = [
   ['Esc (spacer 3D)', 'zakończ spacer'],
 ];
 
+// E23-10a: okno usuwania danych doczytuje się dopiero po kliknięciu przycisku.
+const UsunDane = lazy(() => import('./UsunDane'));
+
 export function PomocSkrotow({ id, naZamknij }: { id: string; naZamknij: () => void }) {
   const naglowek = useRef<HTMLHeadingElement>(null);
+  const [usuwanie, ustawUsuwanie] = useState(false);
   // Po zamknięciu fokus wraca do przycisku, który otworzył okno (E23-01b); Tab nie jest pułapką.
   useOknoModalne({ okno: useRef(null), naZamknij, zwrocFokus: true });
   // Po otwarciu fokus trafia na nagłówek pomocy (czytnik ekranu zaczyna czytać od niej).
@@ -74,6 +79,27 @@ export function PomocSkrotow({ id, naZamknij }: { id: string; naZamknij: () => v
           </div>
         ))}
       </dl>
+      <div className="mt-3 border-t border-info-obw pt-3 text-sm" data-testid="dane-urzadzenia">
+        <h3 className="font-semibold">Dane w tej przeglądarce</h3>
+        <p className="mt-1">
+          Projekt, zdjęcia i ustawienia są zapisane tylko w tej przeglądarce (
+          <a className="text-akcent underline" href="/prywatnosc/">
+            polityka prywatności
+          </a>
+          ).
+        </p>
+        <Przycisk className="mt-2" wariant="niebezpieczny" onClick={() => ustawUsuwanie(true)}>
+          Usuń wszystkie dane z tej przeglądarki
+        </Przycisk>
+        <p className="mt-2 text-xs text-tekst-slaby" data-testid="wersja-aplikacji">
+          Planer Działki, wersja {WERSJA_APLIKACJI} (zbudowano {DATA_BUDOWANIA})
+        </p>
+      </div>
+      {usuwanie && (
+        <Suspense fallback={null}>
+          <UsunDane naZamknij={() => ustawUsuwanie(false)} />
+        </Suspense>
+      )}
     </section>
   );
 }

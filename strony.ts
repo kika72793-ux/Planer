@@ -69,6 +69,9 @@ export interface Strona {
   tresc: string;
 }
 
+/** Plakietka szkicu polityki prywatności (E23-10a): wyraźny znacznik do weryfikacji przez prawnika. */
+export const PLAKIETKA_SZKICU = 'Szkic — do weryfikacji przez prawnika';
+
 const SZABLON_PRAWNY =
   '<p class="szablon" role="note"><strong>Szablon — wymaga weryfikacji przez prawnika przed publikacją.</strong> Pola w nawiasach kwadratowych należy uzupełnić.</p>';
 
@@ -91,6 +94,7 @@ export const STRONY: Strona[] = [
 <li><strong>Praca offline</strong> — projekt zapisuje się lokalnie w przeglądarce; podstawowy rzut 2D działa bez sieci.</li>
 </ul>
 <h2 id="zastrzezenia">Zastrzeżenia</h2>
+<p class="wersja">Wersja <span data-testid="wersja">{{WERSJA}}</span> (zbudowano {{DATA}}).</p>
 <p>Planer Działki jest pomocą w planowaniu. Nie jest projektem budowlanym ani opinią prawną czy urbanistyczną i niczego nie gwarantuje. Wiążące są projekt zatwierdzony przez uprawnionego projektanta, miejscowy plan zagospodarowania przestrzennego (MPZP) lub decyzja o warunkach zabudowy (WZ) oraz decyzje urzędu. Dane z ULDK i wyniki reguł zawsze sprawdź w oficjalnych źródłach.</p>`,
   },
   {
@@ -98,19 +102,32 @@ export const STRONY: Strona[] = [
     tytul: 'Polityka prywatności — Planer Działki',
     opis: 'Polityka prywatności Planera Działki: jakie dane są przetwarzane, gdzie są zapisywane i jakie prawa przysługują użytkownikowi.',
     tresc: `<h1>Polityka prywatności</h1>
-${SZABLON_PRAWNY}
-<h2>Administrator</h2>
+<p class="szablon" role="note"><strong>${PLAKIETKA_SZKICU}.</strong> To roboczy opis działania aplikacji, nie tekst prawny. Pola w nawiasach kwadratowych należy uzupełnić.</p>
+<h2 id="administrator">Administrator</h2>
 <p>[do uzupełnienia: nazwa, adres i dane rejestrowe administratora]</p>
-<h2>Jakie dane przetwarzamy</h2>
+<h2 id="konta">Konta</h2>
+<p>Planer Działki nie ma kont ani logowania. Nie prosimy o imię, adres e-mail ani hasło.</p>
+<h2 id="lokalnie">Dane zapisywane na Twoim urządzeniu</h2>
+<p>Poniższe dane zostają w przeglądarce i nie są wysyłane na nasz serwer.</p>
 <ul>
-<li><strong>Projekt</strong> jest zapisywany lokalnie w przeglądarce (IndexedDB) i nie jest wysyłany na nasz serwer.</li>
-<li><strong>Wyszukiwanie działki</strong>: zapytania o granicę (np. identyfikator działki) trafiają do ULDK przez nasz serwer. [do uzupełnienia: czy i jak długo przechowujemy logi]</li>
-<li><strong>Analityka bez śledzenia</strong>: zliczamy wyłącznie, ile razy wystąpiło zdarzenie — utworzenie nowego projektu, import granicy z ULDK, eksport PDF. Zapisujemy sam dzienny licznik danego rodzaju zdarzenia. Nie stosujemy ciasteczek, identyfikatorów użytkownika ani odcisku przeglądarki, nie zapisujemy adresu IP ani treści projektu; z liczników nie da się ustalić, kim jest użytkownik. Liczniki wygasają po 40 dniach. [do uzupełnienia: nazwa dostawcy magazynu liczników i lokalizacja danych]</li>
-<li><strong>Zgłoszenie błędu w przepisie</strong>: dane wysyłamy tylko po kliknięciu „Wyślij zgłoszenie”. Trafia do nas wpisany przez Ciebie opis, numer reguły i wersja zestawu przepisów, jako zgłoszenie (issue) w naszym repozytorium. Projekt nie jest wysyłany. Prosimy nie wpisywać w opisie danych osobowych.</li>
+<li><strong>Projekt i historia wersji</strong> w IndexedDB przeglądarki (autozapis i migawki).</li>
+<li><strong>Zdjęcia</strong> notatnika budowy i podkłady w IndexedDB. Zdjęcia są zmniejszane i przepisywane przez przeglądarkę, więc nie zawierają metadanych EXIF (np. lokalizacji z aparatu).</li>
+<li><strong>Kopia awaryjna</strong> projektu w localStorage (zapis przy zamknięciu karty) oraz preferencje: motyw, widok, jakość 3D, zamknięte karty.</li>
+<li><strong>Pamięć offline</strong> (service worker i Cache Storage): pliki aplikacji, a po wybraniu „Przygotuj do pracy bez sieci” także dodatkowe dane.</li>
+<li><strong>Dane geoportalu</strong> (kafle map, wyniki zapytań) w IndexedDB.</li>
 </ul>
-<h2>Prawa użytkownika (RODO)</h2>
+<h2 id="serwer">Dane przesyłane przez nasz serwer</h2>
+<ul>
+<li><strong>Wyszukiwanie działki i mapy</strong>: identyfikator działki albo współrzędne (obszar działki) wysyłamy do ULDK i usług geoportalu (GUGiK) przez nasz serwer pośredniczący; przeglądarka nie łączy się z tymi usługami bezpośrednio. Odpowiedzi mogą być przechowywane w pamięci podręcznej sieci dostarczania treści (CDN) do 30 dni. [do uzupełnienia: czy i jak długo przechowujemy logi]</li>
+<li><strong>Analityka bez śledzenia</strong>: zliczamy wyłącznie dzienne liczniki zdarzeń — utworzenie nowego projektu, import granicy z ULDK, eksport PDF. Nie stosujemy ciasteczek, identyfikatorów użytkownika ani odcisku przeglądarki, nie zapisujemy adresu IP ani treści projektu. Adres IP służy tylko do chwilowego limitu liczby zapytań i nie jest zapisywany. Liczniki wygasają po 40 dniach. [do uzupełnienia: nazwa dostawcy magazynu liczników (Upstash) i lokalizacja danych]</li>
+<li><strong>Zgłoszenie błędu w przepisie</strong>: dane wysyłamy tylko po kliknięciu „Wyślij zgłoszenie”. Trafia do nas wpisany przez Ciebie opis, numer reguły i wersja zestawu przepisów, jako zgłoszenie (issue) w repozytorium w serwisie GitHub. Projekt nie jest wysyłany. Prosimy nie wpisywać w opisie danych osobowych.</li>
+<li><strong>Logi hostingu</strong>: dostawca hostingu może zapisywać standardowe logi żądań (np. adres IP, czas, adres zasobu). [do uzupełnienia: dostawca, okres przechowywania logów]</li>
+</ul>
+<h2 id="usuwanie">Jak usunąć dane</h2>
+<p>W aplikacji otwórz „Skróty” i wybierz „Usuń wszystkie dane z tej przeglądarki”. Usuwa to projekt, migawki, zdjęcia, pamięć map, preferencje, kopie awaryjne i pamięć offline z tej przeglądarki. Dane projektu na dysku (zapisane pliki) usuń samodzielnie. W Historii wersji można osobno wyczyścić historię zmian. Dane na naszym serwerze (liczniki bez identyfikatorów, logi hostingu, zgłoszenia) nie są powiązane z Tobą — [do uzupełnienia: sposób usunięcia zgłoszenia na prośbę].</p>
+<h2 id="prawa">Prawa użytkownika (RODO)</h2>
 <p>Przysługuje Ci prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia, sprzeciwu oraz skargi do organu nadzorczego. [do uzupełnienia: podstawy prawne przetwarzania, okresy przechowywania, odbiorcy danych]</p>
-<h2>Kontakt</h2>
+<h2 id="kontakt">Kontakt</h2>
 <p>[do uzupełnienia: adres e-mail do spraw prywatności]</p>`,
   },
   {
@@ -184,7 +201,18 @@ export function jsonLd(adres: string): string {
   return JSON.stringify(dane).replace(/</g, '\\u003c');
 }
 
-export function stronaHtml(adres: string, s: Strona): string {
+/** Wersja i data budowania do strony „O Planerze” (E23-10a); bez nich — „nieznana”. */
+export interface OpisBudowy {
+  wersja: string;
+  data: string;
+}
+
+export function stronaHtml(
+  adres: string,
+  s: Strona,
+  budowa: OpisBudowy = { wersja: 'nieznana', data: 'nieznana' },
+): string {
+  const tresc = s.tresc.replace('{{WERSJA}}', budowa.wersja).replace('{{DATA}}', budowa.data);
   const dane =
     s.sciezka === '/o-planerze/'
       ? `\n    <script type="application/ld+json">${jsonLd(adres)}</script>`
@@ -203,7 +231,7 @@ export function stronaHtml(adres: string, s: Strona): string {
   <body>
     <header><nav aria-label="Główna"><a href="/">Aplikacja</a><a href="/o-planerze/">O Planerze</a></nav></header>
     <main>
-${s.tresc}
+${tresc}
     </main>
     <footer><nav aria-label="Informacje prawne"><a href="/prywatnosc/">Polityka prywatności</a> <a href="/regulamin/">Regulamin</a></nav></footer>
   </body>

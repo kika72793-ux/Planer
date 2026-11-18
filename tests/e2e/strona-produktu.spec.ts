@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const STRONY = [
@@ -18,11 +19,24 @@ for (const [sciezka, tytul] of STRONY) {
   });
 }
 
-test('szablony prawne mają ostrzeżenie dla prawnika', async ({ page }) => {
-  for (const s of ['/prywatnosc/', '/regulamin/']) {
-    await page.goto(s);
-    await expect(page.getByRole('note')).toContainText('wymaga weryfikacji przez prawnika');
+test('szablon regulaminu ma ostrzeżenie dla prawnika', async ({ page }) => {
+  await page.goto('/regulamin/');
+  await expect(page.getByRole('note')).toContainText('wymaga weryfikacji przez prawnika');
+});
+
+test('polityka prywatności: plakietka szkicu i opis przetwarzania (E23-10a)', async ({ page }) => {
+  await page.goto('/prywatnosc/');
+  await expect(page.getByRole('note')).toContainText('Szkic — do weryfikacji przez prawnika');
+  for (const naglowek of ['Konta', 'Dane zapisywane na Twoim urządzeniu', 'Jak usunąć dane']) {
+    await expect(page.getByRole('heading', { name: naglowek, exact: true })).toBeVisible();
   }
+  await expect(page.locator('main')).toContainText('Analityka bez śledzenia');
+});
+
+test('„O Planerze” pokazuje wersję z package.json (E23-10a)', async ({ page }) => {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+  await page.goto('/o-planerze/');
+  await expect(page.getByTestId('wersja')).toHaveText(pkg.version);
 });
 
 test('stopka aplikacji ma linki do stron produktu', async ({ page, isMobile }) => {

@@ -81,7 +81,7 @@ function zodBezJsonSchema(): Plugin {
 }
 
 /** Strona produktu i SEO (E5-04, ADR-036): strony statyczne, robots.txt, sitemap.xml, meta w index.html. */
-function stronyProduktu(adres: string, dataIso: string): Plugin {
+function stronyProduktu(adres: string, dataIso: string, wersja: string): Plugin {
   return {
     name: 'planer-strony',
     transformIndexHtml(html) {
@@ -97,7 +97,9 @@ function stronyProduktu(adres: string, dataIso: string): Plugin {
         'robots.txt': robots(adres),
         'sitemap.xml': sitemap(adres, dataIso),
       };
-      for (const s of STRONY) pliki[`${s.sciezka.slice(1)}index.html`] = stronaHtml(adres, s);
+      for (const s of STRONY) {
+        pliki[`${s.sciezka.slice(1)}index.html`] = stronaHtml(adres, s, { wersja, data: dataIso });
+      }
       for (const [fileName, source] of Object.entries(pliki)) {
         this.emitFile({ type: 'asset', fileName, source });
       }
@@ -157,13 +159,20 @@ export default defineConfig(({ mode, command }) => {
   );
   if (decyzja.blad && command === 'build') throw new Error(decyzja.blad);
   if (decyzja.ostrzezenie && command === 'build') console.warn(`[planer] ${decyzja.ostrzezenie}`);
+  const wersja = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
+  const dataBudowania = new Date().toISOString().slice(0, 10);
   return {
+    // E23-10a: numer wersji (z package.json) i data budowania — `src/wspolne/wersja.ts`.
+    define: {
+      __WERSJA__: JSON.stringify(wersja),
+      __DATA_BUDOWANIA__: JSON.stringify(dataBudowania),
+    },
     plugins: [
       react(),
       tailwindcss(),
       serviceWorker(),
       zodBezJsonSchema(),
-      stronyProduktu(decyzja.adres, new Date().toISOString().slice(0, 10)),
+      stronyProduktu(decyzja.adres, dataBudowania, wersja),
       naglowkiBezpieczenstwa(),
     ],
     resolve: {
