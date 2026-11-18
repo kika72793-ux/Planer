@@ -4079,3 +4079,29 @@ wariant: …"`, a widoczny tekst to „Wybrany”, którego nie ma w nazwie dost
   `akceptacja-etap23` („2 wpisów” → „2 wpisy” po poprawce odmiany), `uklad:62` („Zamknij” → „Zamknij kartę
   startową”) — świadome zmiany testów; `historia-czyszczenie:35` zielone osobno (pod obciążeniem). Po zmianach
   `uklad`, `akceptacja-etap23`, `historia-czyszczenie` (desktop + telefon): 24/24.
+
+## 2026-11-18 — E23-11 Powtórzenie przejść A i B z przeglądu UX (projektant-ux; bez commitu)
+
+- Zrzuty (deviceScaleFactor 1, `vite` na porcie 5199): Pixel 7 pionowo i poziomo, iPad 810×1080, komputer 1440×900, motyw
+  jasny i ciemny; A: „Zacznij tutaj” → 10 pytań → Wstaw → 3D → Menu → plan budowy → kosztorys → przepisy; B: spis, wyrażenia,
+  strzałki, prawy przycisk, Skróty, Historia, okna/Esc, PDF z tabliczką, 3D z klawiatury. Raport i zrzuty w scratchpadzie (`ux2/`).
+- **Oba TOP 15 (30 punktów): 23 zamknięte, 4 przypisane** (UX 3 → E23-16; UX 15 → E22-09/11/12; jakość 1 i 10 → E23-08 🟡),
+  **3 nowe** (UX 9 i jakość 15 — teksty prawne i cennik po decyzji właściciela: proponowane E23-28, E23-29; UX 13 — kadr 3D: E23-21).
+- **Nowe problemy (proponowane ID do dopisania przez architekta):** E23-20 **W** — dokument przewija się w białą pustkę na
+  telefonie (`sr-only` z `position:absolute` poza przewijanym panelem, `scrollHeight` 2847 px przy 839 px); E23-21 **W** —
+  „Obejrzyj w 3D” daje zbliżenie ściany bez nieba; E23-22 S — „Cofnij wstawienie” pod ekranem na telefonie; E23-23 S — pasek
+  przycisków asystenta na telefonie w 2 rzędach zasłania opcje; E23-24 S — telefon poziomo: 11 ikon bez podpisów; E23-25 N —
+  drobne asystenta (pomarańcz informacyjny, kryteria dwa razy, „Co dalej” dwa razy); E23-26 S — „dom-1”/„Działka: —” na liście
+  i w PDF, ucięta lista granic; E23-27 N — etykiety małych pomieszczeń na ekranie (PDF ma numer z legendą).
+- **Werdykt:** warunek E23-11 dla projektanta UX spełniony warunkowo — po dopisaniu E23-20…E23-29 do „Pozostałości etapu 23”.
+  E23-20 i E23-21 zalecane przed bramką 21.
+
+### Bramka etapu 23 — spełniona (z pozycjami 🟡)
+
+E23-00 … E23-11 zrobione; recenzja etapu (Opus) — uwagi 1–6 poprawione i przypisane (E23-12 … E23-19); powtórny
+przegląd UX (Opus): z obu TOP 15 — 23 zamknięte, 4 przypisane, 3 nowe → zadania E23-20 … E23-29 w planie (E23-20 i
+E23-21 przed bramką 21). Pełne `weryfikuj` zielone (5970 testów); pełne e2e 1607 OK, 3 czerwone poprawione świadomie
+(24/24 po zmianie), łańcuch wydajności 48/48 (telefon 2658/717/5540 ms, tablet 2678/728/5833 ms, szczypanie 0 ms).
+JS startowy 477,3 kB ≤ 484 088 B; pomiar sieci ≤ 487 000 B. **🟡 właściciel:** zielone CI po odblokowaniu rozliczeń
+GitHub (testy dymne WebKit/Firefox tylko tam), przegląd polityki prywatności przez prawnika, próba z 2–3 osobami bez
+doświadczenia, test na prawdziwym telefonie (Netlify).

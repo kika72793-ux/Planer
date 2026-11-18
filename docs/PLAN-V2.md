@@ -3116,6 +3116,28 @@ właściciela.
 - **E23-19 Spis sekcji panelu w starcie** (`inzynier-interfejsu`) — 4 przyciski spisu bez doczytywania (kolejność
   Tab stała od pierwszej klatki), leniwa tylko treść „Co dalej”. _Gotowe, gdy:_ `uklad.spec` bez czekania na spis;
   JS startowy ≤ +250 B.
+- **E23-20 Strona nie przewija się w pustkę** (`inzynier-interfejsu`; **przed bramką 21**) — ukryte napisy `sr-only`
+  w palecie i `legend` wystają poza przewijany panel (dokument 2847 px przy oknie 839 px). _Gotowe, gdy:_ e2e na
+  telefonie, tablecie i komputerze: `document.scrollingElement.scrollHeight === innerHeight` na starcie i po otwarciu
+  paneli; przeciągnięcie palcem po stopce nie przewija strony.
+- **E23-21 Kadr „Obejrzyj w 3D” pokazuje cały dom z niebem** (`inzynier-3d`; **przed bramką 21**) — dziś kamera 2 m
+  za bokiem drogi widzi z bliska ścianę. _Gotowe, gdy:_ e2e: w kadrze cała obwiednia domu i pas nieba (piksele u
+  góry kadru jaśniejsze od ściany), kamera na wysokości oczu.
+- **E23-22 Komunikat „Cofnij wstawienie” widoczny na telefonie** (`inzynier-interfejsu`) — nad dolnym paskiem, czas
+  ≥ 12 s albo do zamknięcia. _Gotowe, gdy:_ e2e telefon: komunikat w `visualViewport`.
+- **E23-23 Pasek asystenta w jednym rzędzie na telefonie** (`inzynier-interfejsu`) — nie zasłania odpowiedzi.
+- **E23-24 Telefon poziomo: pasek z „Menu” i podpisami** (`inzynier-interfejsu`; razem z E23-17).
+- **E23-25 Drobiazgi asystenta** (`projektant-ux`) — stała uwaga bez ramki ostrzeżenia, kryteria raz, „Co dalej” raz,
+  karta startowa chowana przy otwartym asystencie.
+- **E23-26 Nazwy obiektów dla ludzi wszędzie** (`inzynier-interfejsu`, `inzynier-widoku-2d`) — lista obiektów i PDF
+  bez „dom-1” (lokatory e2e przez `data-obiekt-id`), „Działka: —” w raporcie zgodności, pełna lista granic w panelu.
+- **E23-27 Etykiety małych pomieszczeń na rzucie ekranowym** (`inzynier-widoku-2d`) — numer z legendą jak w PDF.
+- **E23-28 Teksty prawne i plan ogólny gminy** (`inzynier-regul`, `redaktor-poradnikow`) — **zablokowane decyzją
+  właściciela** (źródła tekstów jednolitych).
+- **E23-29 Ceny bazowe kosztorysu** (`kosztorysant`) — **zablokowane decyzją właściciela** (źródło i zgoda).
+  Drobne do istniejących zadań: spis sekcji przewija nagłówek na górę panelu (E23-19); „Wyrównaj do granicy” w menu
+  kontekstowym (kandydat do etapu 22); format daty w panelu „Słońce” i pasek nad sceną w ciemnym motywie — do
+  sprawdzenia na urządzeniu (pozycja 🟡).
 
 ## Agenci
 
