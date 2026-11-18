@@ -4062,3 +4062,12 @@ wariant: …"`, a widoczny tekst to „Wybrany”, którego nie ma w nazwie dost
   (lokatory w `pierwsze-wrazenie` zaktualizowane).
 - Testy jednostkowe: 300 plików, 5961 testów zielonych; `tsc`, `eslint` (0 błędów), `prettier --check` czyste. E2e i build
   nie uruchomione (trwa przebieg tła) — do wykonania po jego zakończeniu.
+- **E23-10a, domknięcie ograniczenia „Usuń dane”:** `src/zapis/magazynIdb.ts` — `utworzMagazynZamykany` (zamiast `createStore`
+  z idb-keyval) zamyka połączenie na `versionchange` i zeruje zapamiętane połączenie; następna operacja otwiera nowe (po
+  usunięciu — pustą bazę). Użyty w autozapisie (`planer-dzialki`), zdjęciach budowy i podkładach. Test jednostkowy
+  `tests/jednostkowe/zapis/magazynIdb.test.ts`; e2e `usun-dane` znów wymaga „zostały usunięte” w karcie usuwającej.
+
+- **Tester, warunki wstępne E23 (testy architektury):** `start.test.ts` — nowy test: z grafu statycznych importów `src/app/main.tsx`
+  nie ma `UsunDane*`/`usunDane*`, `PrzypomnienieZapisu*`, `trwalosc.ts`, `zapis/bezHistorii.ts`, `EkranBledu*`, `kopiaProjektu*`,
+  `zgodaBezKopii*` (zielony; `plikProjektu.ts` i `OknoRodo.tsx` nie są w starcie). `scena3d.test.ts` — build produkcyjny nie zawiera
+  `__PLANER_*` ani `planer:blad-renderu` (we wszystkich js/html/css), oprócz `__scena`.

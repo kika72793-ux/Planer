@@ -116,7 +116,7 @@ describe('scena 3D — granice (E3-01)', () => {
 describe('build produkcyjny', () => {
   // Jeden rzeczywisty `vite build` (kilkanaście sekund) do katalogu tymczasowego — nie rusza
   // `dist/`, którego używa Playwright (`--mode e2e`). Hak `__scena` ma być tylko w trybie e2e.
-  it('zwykły vite build nie zawiera haka __scena, a scena jest osobnym kawałkiem', async () => {
+  it('zwykły vite build nie zawiera haków e2e (__scena, __PLANER_*, planer:blad-renderu), a scena jest osobnym kawałkiem', async () => {
     const wyjscie = mkdtempSync(join(tmpdir(), 'planer-build-'));
     try {
       await build({
@@ -136,6 +136,15 @@ describe('build produkcyjny', () => {
         readFileSync(join(wyjscie, 'assets', n), 'utf8').includes('__scena'),
       );
       expect(zawiera).toEqual([]);
+      // Pozostałe haki e2e (lista z `grep __PLANER_ src`) też są usuwane z builda produkcyjnego.
+      const hakiE2e = ['__PLANER_', 'planer:blad-renderu'];
+      const wszystkieHaki = readdirSync(wyjscie, { recursive: true, withFileTypes: true })
+        .filter((w) => w.isFile() && /\.(js|html|css)$/.test(w.name))
+        .flatMap((w) => {
+          const tekst = readFileSync(join(w.parentPath, w.name), 'utf8');
+          return hakiE2e.filter((h) => tekst.includes(h)).map((h) => `${w.name}: ${h}`);
+        });
+      expect(wszystkieHaki).toEqual([]);
       expect(js.some((n) => n.startsWith('Scena3D-'))).toBe(true);
     } finally {
       rmSync(wyjscie, { recursive: true, force: true });

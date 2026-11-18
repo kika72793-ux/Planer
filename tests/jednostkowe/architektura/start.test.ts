@@ -143,6 +143,21 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
     expect(importy('src/projekt/schemat.ts')).toEqual(['zod/mini']);
   });
 
+  it('nie sięga do usuwania danych, przypomnienia o zapisie, trwałości, zapisu bez historii, ekranu błędu i kopii projektu (E23)', () => {
+    expect(
+      start.filter(
+        (p) =>
+          /^src\/app\/(UsunDane|usunDane)[^/]*\.tsx?$/.test(p) ||
+          /^src\/app\/PrzypomnienieZapisu[^/]*\.tsx?$/.test(p) ||
+          /^src\/app\/trwalosc\.ts$/.test(p) ||
+          /^src\/zapis\/bezHistorii\.ts$/.test(p) ||
+          /^src\/app\/EkranBledu[^/]*\.tsx?$/.test(p) ||
+          /^src\/app\/kopiaProjektu[^/]*\.tsx?$/.test(p) ||
+          /^src\/app\/zgodaBezKopii[^/]*\.tsx?$/.test(p),
+      ),
+    ).toEqual([]);
+  });
+
   it('skaner wykrywa zakazany import (próbka)', () => {
     // Plik leniwy ma statyczny import danych — gdyby trafił do startu, test wyżej by to wykrył.
     const panel = join(SRC, 'app/PanelPlanuBudowy.tsx');
