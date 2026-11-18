@@ -7,6 +7,7 @@ import type { ObwiedniaM } from './uklad';
 import type { Punkt } from '@/geometria/odcinki';
 import { mmNaScene } from './uklad';
 import { ponadTerenM, type TerenNmt } from './terenNmt';
+import { zastosujAkcje, type AkcjaOrbity } from './sterowanieOrbity';
 
 /** Zapamiętana poza orbity na czas spaceru (ADR-024): kamera, cel i granice odległości. */
 export interface PozaOrbity {
@@ -19,6 +20,8 @@ export interface PozaOrbity {
 /** Uchwyt dla `Scena3D`: zapamiętanie pozy orbity tuż przed wejściem w spacer. */
 export interface UchwytKamery {
   zapamietaj: () => void;
+  /** Akcja z klawiatury albo przycisku (E23-04b); `false` w spacerze (brak orbity). `dopasuj` obsługuje `Scena3D`. */
+  ruch: (akcja: AkcjaOrbity) => boolean;
 }
 
 /**
@@ -90,6 +93,24 @@ export function Kamera({
 
   useLayoutEffect(() => {
     rejestruj({
+      ruch: (akcja) => {
+        const s = sterowanie.current;
+        if (!s) return false;
+        const k = pobierz().camera;
+        const nowa = zastosujAkcje(
+          {
+            pozycja: [k.position.x, k.position.y, k.position.z],
+            cel: [s.target.x, s.target.y, s.target.z],
+          },
+          akcja,
+          { min: s.minDistance, max: s.maxDistance },
+        );
+        k.position.set(...nowa.pozycja);
+        s.target.set(...nowa.cel);
+        s.update();
+        invalidate();
+        return true;
+      },
       zapamietaj: () => {
         const s = sterowanie.current;
         if (!s) return;
@@ -103,7 +124,7 @@ export function Kamera({
       },
     });
     return () => rejestruj(null);
-  }, [rejestruj, pobierz]);
+  }, [rejestruj, pobierz, invalidate]);
 
   // Powrót ze spaceru: poza sprzed wejścia (OrbitControls właśnie się zamontował).
   useLayoutEffect(() => {

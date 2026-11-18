@@ -155,9 +155,14 @@ const SuwakBudowy = lazy(() => import('./SuwakBudowy').then((m) => ({ default: m
 /** Napis do czasu wczytania kawałka (bez `Suspense`: jego reveal czekałby co najmniej 300 ms). */
 function Wczytywanie() {
   return (
-    <p aria-live="polite" data-testid="wczytywanie-3d" className="p-6 text-center text-tekst-slaby">
-      Wczytywanie widoku 3D…
-    </p>
+    <div
+      aria-live="polite"
+      data-testid="wczytywanie-3d"
+      className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-tekst-slaby"
+    >
+      <p>Przygotowuję widok 3D — to może potrwać kilka sekund</p>
+      <p className="text-sm">1. Moduły — trwa</p>
+    </div>
   );
 }
 

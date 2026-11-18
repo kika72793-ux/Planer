@@ -138,7 +138,7 @@ test.describe('zaznaczanie 3D ↔ 2D', () => {
     await otworz(page, jestDesktop(info.project.name) ? '2D + 3D' : '3D');
     await expect(panelObiektu(page)).toHaveCount(0);
     await kliknij3D(page, DOM);
-    await expect(panelObiektu(page)).toContainText(`„${DOM}”`);
+    await expect(panelObiektu(page)).toHaveAttribute('data-obiekt-id', DOM);
     await oczekujZaznaczenia3D(page, [DOM]);
     if (!jestDesktop(info.project.name)) await przycisk(page, '2D').click();
     await expect(rzutObiekt(page, DOM)).toHaveAttribute('data-zaznaczony', 'true');
@@ -166,7 +166,7 @@ test.describe('zaznaczanie 3D ↔ 2D', () => {
       return null;
     }, GARAZ);
     expect(wynik, 'brak klatki po zaznaczeniu').toEqual([GARAZ]);
-    await expect(panelObiektu(page)).toContainText(`„${GARAZ}”`);
+    await expect(panelObiektu(page)).toHaveAttribute('data-obiekt-id', GARAZ);
   });
 
   test('drzewo (instancja): klik w 3D zaznacza właśnie to drzewo, nie sąsiednie', async ({
@@ -174,7 +174,7 @@ test.describe('zaznaczanie 3D ↔ 2D', () => {
   }, info) => {
     await otworz(page, jestDesktop(info.project.name) ? '2D + 3D' : '3D');
     await kliknij3D(page, DRZEWO);
-    await expect(panelObiektu(page)).toContainText(`„${DRZEWO}”`);
+    await expect(panelObiektu(page)).toHaveAttribute('data-obiekt-id', DRZEWO);
     await oczekujZaznaczenia3D(page, [DRZEWO]);
     if (!jestDesktop(info.project.name)) await przycisk(page, '2D').click();
     await expect(rzutObiekt(page, DRZEWO)).toHaveAttribute('data-zaznaczony', 'true');

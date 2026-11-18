@@ -1,4 +1,6 @@
-import type { ObwiedniaM } from './uklad';
+import type { Punkt } from '@/geometria/odcinki';
+import type { Projekt } from '@/projekt/schemat';
+import { obwiedniaSceny, punktNaScene, srodekSceny, type ObwiedniaM } from './uklad';
 
 /** Nachylenie kamery początkowej nad terenem. */
 export const NACHYLENIE_START = 35;
@@ -42,5 +44,68 @@ export function kameraPoczatkowa(
     cel,
     minOdleglosc: MIN_ODLEGLOSC,
     maxOdleglosc: Math.max(3 * przek, 1.5 * odleglosc),
+  };
+}
+
+/** Wysokość oczu w kadrze od strony drogi, m. */
+export const WYSOKOSC_OCZU_KADRU = 1.6;
+/** O ile metrów za granicą (od strony drogi) stoi kamera kadru od drogi. */
+const ODSUNIECIE_OD_GRANICY = 2;
+/** Największy kąt od pionu w kadrze od drogi, stopnie (poniżej granicy orbity 85°). */
+const MAKS_NACHYLENIE_KADRU = 84;
+
+/**
+ * Kadr z poziomu oczu (1,6 m) od strony boku drogi, patrzący na środek działki (E23-04b, dla E23-02b).
+ * Kamera stoi 2 m za środkiem boku drogi; cel leży na ziemi w kierunku środka działki, nie dalej niż
+ * pozwala granica nachylenia orbity (84° od pionu) — wtedy `OrbitControls` nie koryguje pozy.
+ * Brak boku drogi w projekcie → `null` (kadr domyślny, `kameraPoczatkowa`).
+ */
+export function ustawKadrOdDrogi(
+  projekt: Pick<Projekt, 'site'>,
+  fovStopnie = 45,
+  proporcja = 1,
+): UstawienieKamery | null {
+  const { boundary, road } = projekt.site;
+  if (!road) return null;
+  const srodek = srodekSceny(boundary);
+  const p0 = boundary[road.edge];
+  if (!p0) return null;
+  // Indeks z modulo mieści się w tablicy (mamy co najmniej jeden bok).
+  const p1 = boundary[(road.edge + 1) % boundary.length] as Punkt;
+  const a = punktNaScene(p0, srodek);
+  const b = punktNaScene(p1, srodek);
+  const obw = obwiedniaSceny(boundary, srodek);
+  const sx = (a[0] + b[0]) / 2;
+  const sz = (a[2] + b[2]) / 2;
+  // Środek działki w scenie: środek obwiedni (jak cel kamery początkowej).
+  const cx = (obw.min[0] + obw.max[0]) / 2;
+  const cz = -((obw.min[1] + obw.max[1]) / 2);
+  let nx = -(b[2] - a[2]);
+  let nz = b[0] - a[0];
+  const dlugosc = Math.hypot(nx, nz);
+  if (dlugosc === 0) return null;
+  nx /= dlugosc;
+  nz /= dlugosc;
+  // Normalna ma wskazywać od działki (na zewnątrz, ku drodze).
+  if (nx * (sx - cx) + nz * (sz - cz) < 0) {
+    nx = -nx;
+    nz = -nz;
+  }
+  const px = sx + nx * ODSUNIECIE_OD_GRANICY;
+  const pz = sz + nz * ODSUNIECIE_OD_GRANICY;
+  let kx = cx - px;
+  let kz = cz - pz;
+  // Kamera stoi ≥ 2 m na zewnątrz od środka boku, który nie leży dalej od krawędzi niż środek: odległość > 0.
+  const poziomo = Math.hypot(kx, kz);
+  kx /= poziomo;
+  kz /= poziomo;
+  const dolna = WYSOKOSC_OCZU_KADRU * Math.tan((MAKS_NACHYLENIE_KADRU * Math.PI) / 180);
+  const odlegloscCelu = Math.min(Math.max(poziomo, MIN_ODLEGLOSC), dolna);
+  const domyslna = kameraPoczatkowa(obw, fovStopnie, proporcja);
+  return {
+    pozycja: [px, WYSOKOSC_OCZU_KADRU, pz],
+    cel: [px + kx * odlegloscCelu, 0, pz + kz * odlegloscCelu],
+    minOdleglosc: MIN_ODLEGLOSC,
+    maxOdleglosc: domyslna.maxOdleglosc,
   };
 }

@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useId,
   useState,
   type ReactNode,
 } from 'react';
@@ -61,6 +62,9 @@ import { kluczBudowy, type BudowaSceny, type ParametryFundamentu } from './budow
 import { opcjePrzelacznika, wybranaKondygnacja } from './kondygnacje3d';
 import { PrzelacznikJakosci } from './PrzelacznikJakosci';
 import { PrzelacznikKondygnacji } from './PrzelacznikKondygnacji';
+import { PanelWidoku } from './PanelWidoku';
+import { PodgladLadowania } from './PodgladLadowania';
+import { akcjaZKlawisza, opisAkcji, type AkcjaOrbity } from './sterowanieOrbity';
 import { EKSPORT_GLTF_WLACZONY, nazwaPlikuEksportu, PODPOWIEDZ_EKSPORTU } from './eksportGltf';
 import { PanelFotorealizmu } from './PanelFotorealizmu';
 import { BRAK_FOTOREALIZMU, FOTOREALIZM_WLACZONA, type InfoFotorealizmu } from './fotorealizm';
@@ -94,6 +98,10 @@ import { RozpoznawanieKlikniecia } from './zaznaczanie';
 import { znacznik } from './znaczniki';
 
 const FOV = 45;
+
+/** Podpowiedź klawiszy orbity (czytnik ekranu czyta ją po nazwie widoku). */
+const PODPOWIEDZ_ORBITY =
+  'Strzałki obracają widok, plus i minus przybliżają i oddalają, Shift ze strzałkami przesuwa, Home dopasowuje widok do działki.';
 
 /** Dane terenu wstrzyknięte przez test e2e (blok jak w odpowiedzi `api/gis`); poza buildem e2e nieużywane. */
 function siatkaTestowa(): SiatkaWysokosci | null {
@@ -430,7 +438,7 @@ export default function Scena3D({
   const utrataPrzyUltra = useRef(false);
   // Napis „Przygotowuję scenę…” (E9-12) chowa `PrzygotowanieSceny` po pierwszej klatce — bez stanu
   // Reacta: ponowne renderowanie sceny w trakcie startu kosztowałoby kolejne klatki.
-  const nakladka = useRef<HTMLParagraphElement>(null);
+  const nakladka = useRef<HTMLDivElement>(null);
   const naNarysowana = useCallback(() => {
     if (nakladka.current) nakladka.current.style.display = 'none';
     // E20-08: koniec wstrzymania doczytań paneli (flaga z `app/Widok3D`).
@@ -753,6 +761,34 @@ export default function Scena3D({
     komunikat: ustawKomunikat,
   });
 
+  // Orbita z klawiatury i przycisków (E23-04b): ta sama akcja z obu źródeł; komunikat dla czytnika w `aria-live`.
+  const idPodpowiedzi = useId();
+  const [opisOrbity, ustawOpisOrbity] = useState({ tekst: '', n: 0 });
+  const naAkcjeOrbity = useCallback(
+    (akcja: AkcjaOrbity) => {
+      if (akcja.typ === 'dopasuj') {
+        zatrzymajPrzelot();
+        ustawDopasowania((n) => n + 1);
+      } else {
+        // Ruch ręczny kończy przelot ruchomy (jak przeciągnięcie sceny).
+        zatrzymajPrzelot();
+        if (!uchwytKamery.current?.ruch(akcja)) return;
+      }
+      // Kolejny ten sam komunikat musi zmienić treść, inaczej czytnik go nie powtórzy.
+      ustawOpisOrbity((p) => ({ tekst: opisAkcji(akcja), n: p.n + 1 }));
+    },
+    [zatrzymajPrzelot],
+  );
+  const naKlawiszOrbity = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Tylko klawisze naciśnięte na samym kontenerze: suwak słońca i przyciski mają własne strzałki.
+    if (tryb !== 'orbita' || e.target !== e.currentTarget || e.defaultPrevented) return;
+    const akcja = akcjaZKlawisza(e);
+    if (!akcja) return;
+    e.preventDefault();
+    e.stopPropagation();
+    naAkcjeOrbity(akcja);
+  };
+
   return (
     <GranicaSceny naPonowienie={zakoncz}>
       <div
@@ -763,9 +799,11 @@ export default function Scena3D({
             ? 'Widok 3D — spacer: W A S D lub strzałki — ruch, Shift — szybciej, Esc — koniec'
             : 'Widok 3D'
         }
-        tabIndex={tryb === 'spacer' ? 0 : undefined}
+        aria-describedby={tryb === 'orbita' ? `${idPodpowiedzi}-orbita` : undefined}
+        tabIndex={0}
         data-testid="scena-3d"
-        className="relative h-full w-full touch-none outline-none"
+        className="relative h-full w-full touch-none focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-fokus"
+        onKeyDown={naKlawiszOrbity}
         {...zdarzenia}
         {...zdarzeniaKlikniecia}
         onPointerDownCapture={naDolCapture}
@@ -907,15 +945,12 @@ export default function Scena3D({
         </Canvas>
         {/* Stan do pierwszej klatki (kompilacja shaderów trwa sekundę lub więcej). `aria-live`, ale bez
             `role="status"`: istniejące testy szukają jednego `role="status"` w `main`. */}
-        <p
+        <PodgladLadowania
           key={`przygotowanie-${proba}`}
           ref={nakladka}
-          aria-live="polite"
-          data-testid="scena-3d-przygotowanie"
-          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-tlo/80 text-tekst"
-        >
-          Przygotowuję scenę…
-        </p>
+          dzialka={model.teren.dzialka}
+          tekstury={orto ? (teksturaOrto ? 'gotowe' : 'trwa') : 'brak'}
+        />
         {/* Zdjęcie (E9-05): nakładka zasłania scenę (renderer na chwilę dostaje rozmiar zdjęcia) i blokuje
             gesty. Zawsze w DOM, żeby czytniki odczytały zmianę treści; `aria-live`, bez `role="status"`. */}
         <p
@@ -931,6 +966,7 @@ export default function Scena3D({
         </p>
         <div
           ref={rzadPrzyciskow}
+          data-testid="scena-3d-przyciski"
           className="absolute top-2 right-2 z-40 flex max-w-[calc(100%-0.5rem)] flex-wrap justify-end gap-1.5 sm:gap-2 niski:flex-nowrap niski:gap-1"
         >
           {tryb === 'orbita' && (
@@ -1041,6 +1077,23 @@ export default function Scena3D({
               wysokosc={polozenieSlonca.wysokosc}
             />
           )
+        )}
+        {tryb === 'orbita' && (
+          <>
+            <p id={`${idPodpowiedzi}-orbita`} className="sr-only">
+              {PODPOWIEDZ_ORBITY}
+            </p>
+            <p
+              aria-live="polite"
+              aria-atomic="true"
+              data-testid="orbita-status"
+              className="sr-only"
+            >
+              {opisOrbity.tekst}
+              {opisOrbity.n % 2 === 0 ? '' : '\u00a0'}
+            </p>
+            <PanelWidoku naAkcje={naAkcjeOrbity} />
+          </>
         )}
         {tryb === 'spacer' && dotyk && <NakladkaDotyku sterowanie={sterowanie} />}
         {diagnostyka && (

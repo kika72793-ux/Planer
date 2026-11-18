@@ -105,7 +105,7 @@ async function wczytajWzorzec(page: Page) {
 async function zaznacz(page: Page, id: string) {
   await page.getByRole('button', { name: new RegExp(`„${id}”`) }).click();
   await expect(panelObiektu(page)).toBeVisible();
-  await expect(panelObiektu(page)).toContainText(`„${id}”`);
+  await expect(panelObiektu(page)).toHaveAttribute('data-obiekt-id', id);
 }
 
 /**

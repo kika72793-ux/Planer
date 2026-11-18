@@ -54,10 +54,10 @@ export function PanelSlonca({
 }) {
   const id = useId();
   const nad = wysokosc >= 0;
-  // E20-06: na niskiej scenie (telefon poziomo, wariant `niski`) panel jest zwinięty za przyciskiem
-  // „Słońce”; w innych układach przycisk jest ukryty, a treść widoczna jak dotąd.
+  // E20-06, E23-04b: na niskiej scenie (telefon poziomo, wariant `niski`) i na wąskiej (telefon pionowo)
+  // panel jest zwinięty za przyciskiem „Słońce”; w innych układach przycisk jest ukryty, a treść widoczna jak dotąd.
   const [rozwiniety, ustawRozwiniety] = useState(false);
-  const ukryj = rozwiniety ? '' : ' niski:hidden';
+  const ukryj = rozwiniety ? '' : ' max-sm:hidden niski:hidden';
   return (
     <div
       role="group"
@@ -72,7 +72,7 @@ export function PanelSlonca({
         aria-expanded={rozwiniety}
         aria-controls={`${id}-tresc`}
         onClick={() => ustawRozwiniety((r) => !r)}
-        className="hidden rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-xs whitespace-nowrap text-tekst hover:bg-powierzchnia-2 niski:block"
+        className="hidden rounded border border-obramowanie-mocne bg-powierzchnia/90 px-2 py-1.5 text-xs whitespace-nowrap text-tekst hover:bg-powierzchnia-2 pointer-coarse:min-h-11 max-sm:block niski:block"
       >
         Słońce
       </button>
@@ -91,9 +91,9 @@ export function PanelSlonca({
       </label>
       <label
         htmlFor={`${id}-godzina`}
-        className={`flex min-w-0 flex-1 pointer-coarse:min-w-56 pointer-coarse:max-w-full items-center gap-1.5${ukryj}`}
+        className={`flex min-w-0 flex-1 flex-wrap pointer-coarse:min-w-56 pointer-coarse:max-w-full items-center gap-x-1.5 gap-y-0.5${ukryj}`}
       >
-        <span className="whitespace-nowrap">
+        <span className="shrink-0 whitespace-nowrap">
           Godzina{' '}
           {/* Bez `<output>`: ma niejawną rolę `status`, a strona ma jeden komunikat `status` w `main`. */}
           <span
