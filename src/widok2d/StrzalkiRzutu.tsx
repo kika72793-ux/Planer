@@ -14,6 +14,17 @@ const KIERUNKI: Record<string, Dwa> = {
   ArrowUp: [0, 1],
   ArrowDown: [0, -1],
 };
+/** Same modyfikatory: ich naciśnięcie nie kończy serii strzałek (Shift+strzałka, Alt+strzałka). */
+const MODYFIKATORY = new Set(['Shift', 'Alt', 'Control', 'Meta', 'AltGraph', 'CapsLock', 'OS']);
+
+/**
+ * Czy naciśnięcie klawisza kończy zbieranie strzałek, czyli zaległe przesunięcie trzeba
+ * zatwierdzić **przed** jego obsługą (Ctrl/Cmd+Z, Ctrl/Cmd+Y, Delete, Ctrl+D itd.). Strzałki
+ * i same modyfikatory serii nie kończą.
+ */
+export function czyKlawiszKonczySerie(klawisz: string): boolean {
+  return !Object.hasOwn(KIERUNKI, klawisz) && !MODYFIKATORY.has(klawisz);
+}
 
 /** Komunikat dla czytnika ekranu: o ile i w którą stronę oraz odległość od najbliższej granicy. */
 function komunikat(o: Obiekt, obiekty: readonly Obiekt[], granica: Wielokat, [dx, dy]: Dwa) {
@@ -34,8 +45,9 @@ function komunikat(o: Obiekt, obiekty: readonly Obiekt[], granica: Wielokat, [dx
 /**
  * Klawiatura na zaznaczonym obiekcie rzutu (E23-09b), doczytywana po zaznaczeniu (poza startem):
  * strzałki przesuwają obiekt o 10 mm (Shift 100 mm, Alt 1 mm); kilka naciśnięć pod rząd (także
- * przytrzymanie) to **jedna** operacja `move` po pauzie, po zmianie zaznaczenia albo wyjściu
- * z rzutu; podgląd na żywo, komunikat `aria-live` z odległością od granicy. Klawisz menu
+ * przytrzymanie) to **jedna** operacja `move` po pauzie, po zmianie zaznaczenia, wyjściu
+ * z rzutu albo naciśnięciu innego klawisza (np. Ctrl+Z — najpierw zatwierdzenie, potem cofnięcie);
+ * podgląd na żywo, komunikat `aria-live` z odległością od granicy. Klawisz menu
  * i Shift+F10 otwierają menu obiektu. Gdy ktoś rysuje, przeciąga albo ma otwarte menu —
  * strzałki zostają widokowi (przesuwanie mapy).
  */
@@ -98,11 +110,21 @@ export default function StrzalkiRzutu(p: {
       e.preventDefault();
       e.stopPropagation();
     };
+    /**
+     * Faza przechwytywania na oknie: przed każdym skrótem (cofnij/ponów, usuń, kopiuj…) zaległe
+     * przesunięcie staje się operacją w historii, więc Ctrl+Z cofa właśnie je — a nie poprzednią
+     * operację, a odłożone `move` nie wykonuje się już po cofnięciu.
+     */
+    const przedKlawiszem = (e: KeyboardEvent) => {
+      if (czyKlawiszKonczySerie(e.key)) zatwierdz();
+    };
     el.addEventListener('keydown', naKlawisz);
     el.addEventListener('focusout', zatwierdz);
+    window.addEventListener('keydown', przedKlawiszem, true);
     return () => {
       el.removeEventListener('keydown', naKlawisz);
       el.removeEventListener('focusout', zatwierdz);
+      window.removeEventListener('keydown', przedKlawiszem, true);
       zatwierdz();
     };
   }, []);

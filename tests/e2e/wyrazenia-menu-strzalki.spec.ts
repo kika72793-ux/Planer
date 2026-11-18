@@ -135,6 +135,30 @@ test.describe('menu pod prawym przyciskiem i strzałki (komputer)', () => {
     await expect(pole(page, 'Położenie x')).toHaveValue('5,40 m');
   });
 
+  test('Ctrl+Z zaraz po strzałkach: zaległe przesunięcie zatwierdzone, cofnięty cały ruch', async ({
+    page,
+  }) => {
+    await zaznaczDomWRzucie(page);
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Control+z');
+    await expect(pole(page, 'Położenie x')).toHaveValue('5,40 m');
+    await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 0$/);
+    // Odłożone przesunięcie nie wykonuje się po pauzie (historia bez zaległego wpisu).
+    await page.waitForTimeout(1000);
+    await expect(pole(page, 'Położenie x')).toHaveValue('5,40 m');
+    await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 0$/);
+  });
+
+  test('Ctrl+Y po Ctrl+Z ponawia ruch: jeden wpis, +30 mm', async ({ page }) => {
+    await zaznaczDomWRzucie(page);
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Control+z');
+    await expect(pole(page, 'Położenie x')).toHaveValue('5,40 m');
+    await page.keyboard.press('Control+y');
+    await expect(pole(page, 'Położenie x')).toHaveValue('5,43 m');
+    await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 1$/);
+  });
+
   test('Shift = 100 mm, Alt = 1 mm, w górę i w dół', async ({ page }) => {
     await zaznaczDomWRzucie(page);
     await page.keyboard.press('Shift+ArrowLeft');
