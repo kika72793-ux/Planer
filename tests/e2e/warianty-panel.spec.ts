@@ -147,8 +147,9 @@ test('klawiatura: „Wybierz” jako przycisk z etykietą, Enter wybiera', async
   await expect(przycisk).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(karta(page, 'w-material-i-robocizna')).toHaveAttribute('data-wybrany', 'true');
+  // Po wyborze przycisk mówi „Wybrany wariant: …” (zgodnie z widocznym tekstem, E23-11).
   await expect(
-    karta(page, 'w-material-i-robocizna').getByRole('button', { name: /^Wybierz wariant:/ }),
+    karta(page, 'w-material-i-robocizna').getByRole('button', { name: /^Wybrany wariant:/ }),
   ).toBeDisabled();
   await expect(warianty(page).getByRole('region', { name: /^Warianty:/ })).toBeVisible();
 });

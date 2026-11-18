@@ -3971,3 +3971,40 @@ data-testid="streszczenie-rzutu">` i `aria-describedby` na `rzut`: pole i liczba
   progi, zapis awaryjny przy limicie 5 MB znaków: projekt > 5 MB nie mieści się, po wyczyszczeniu tak),
   `plikProjektu.test.ts` (+3: migawka, stan, stos, przywrócenie 3 wpisów, odmowa), `notatnikUi.test.ts` (RODO).
   e2e: `historia-czyszczenie.spec.ts` (desktop + telefon), `mobilne-udostepnianie` (+1: udostępnienie bez/z historią).
+
+## 2026-11-18 — E23-11 Test akceptacyjny etapu 23: spec `akceptacja-etap23` (tester; bez commitu)
+
+- **Nowy spec** `tests/e2e/akceptacja-etap23.spec.ts` (desktop + telefon; tablet nie dotyczy — jak w planie), 4 testy:
+  (A) nowicjusz na telefonie (Pixel 7 pionowo): karta „Zacznij tutaj” w pierwszym ekranie → „Poprowadź mnie (10 pytań)” →
+  10 ekranów, ostatni „Ostatnie pytanie” → ocena ustawienia „w przygotowaniu” (bez `alert`) → „Wstaw” (rzut ≥ 40 %, komunikat
+  bez „OK”) → „Cofnij wstawienie” (autozapis = stan sprzed wstawienia) i Ponów (= stan po) → „Co dalej” (1–3 wskazówki) → „Obejrzyj
+  w 3D” (podgląd „Przygotowuję widok 3D” zaobserwowany `MutationObserver`em, kamera 1,4–1,8 m od strony drogi) → 2D → pasek
+  [2D, 3D, Cofnij, Menu] i 8 pozycji arkusza „Menu” z podpisami → przypomnienie „od 8 dni” (zegar: `zapis-pliku` sprzed 8 dni
+  w `addInitScript`, cele ≥ 44 px, „Zapisz plik” je chowa) → błąd renderu (`planer:blad-renderu`): „Pobierz kopię projektu” =
+  plik z „Zapisz plik”, „Odśwież” przywraca projekt → ciemny motyw → kosztorys bez cen (pusty stan, brak „0,00 zł”) → zgodność
+  („w przygotowaniu”, brak `alert` i `.text-blad`); brak żądań poza własną domeną. axe (WCAG 2.x A/AA/2.2 AA, serious/critical = 0):
+  start, koniec asystenta, 3D, Menu, ekran błędu, ciemny motyw.
+  (B) profesjonalista na komputerze: spis sekcji (Przepisy, Dom — fokus na nagłówku) → „9,00+0,25” → 9,25 m, „22+3” → 25,00 m
+  (jedno Cofnij), „1/0” błąd → 3 × strzałka = jedna operacja (+30 mm) → prawy przycisk (Powiel, Usuń, Obróć; Esc) → „Zapisz plik” z
+  historią i z opcją „bez historii” → „Wyczyść historię zmian” (migawka `przed-wyczyszczeniem-historii`, Cofnij nieaktywne, stan bez
+  zmian), przywrócenie oddaje historię → 3D z klawiatury (strzałka 15°, „+” ×0,8) → okna nagłówka (jedno naraz, Esc, fokus) → PDF
+  `dom-pietrowy-pokoje-schody`: „Arkusz n z 3” i numer działki na każdej stronie, wymiary 10,00/8,00/4,50 m, wszystkie pozycje
+  z `.stolarka-oczekiwane.json` (oznaczenie + „szer. × wys. m”) → axe: pierwszy ekran, Historia, 3D, ciemny motyw (ekran główny,
+  Eksport PDF).
+  Budżet: suma `.js` z `dist/index.html` (build produkcyjny) **477 331 B** ≤ 484 088 B (zapas 6 757 B; 51 plików); pomiar sieci
+  (build e2e) **485 122 B** ≤ 487 000 B. Limity bez zmian.
+- **ZNALEZIONY BŁĄD (nie naprawiony — `src/`):** axe `label-content-name-mismatch` (serious, WCAG 2.5.3) w porównaniu wariantów
+  materiałowych po „Utwórz kosztorys”: przycisk „Wybrany” w `src/app/SekcjaWariantow.tsx` (ok. l. 147–154) ma `aria-label="Wybierz
+wariant: …"`, a widoczny tekst to „Wybrany”, którego nie ma w nazwie dostępnej (dotyczy 4 wariantów: bloczek-komorkowy,
+  dachowka-ceramiczna, plytki-gresowe, okna-pcv). `dostepnosc-axe.spec.ts` tego nie łapie (kosztorys tam nie jest tworzony). Test
+  `axe: kosztorys bez cen z wariantami` w nowym specu **pada celowo do poprawki** (desktop i telefon); w przejściu (A) kosztorys
+  jest na końcu, żeby naruszenie nie zasłaniało reszty. Propozycja poprawki: nazwa dostępna zaczynająca się od widocznego tekstu
+  („Wybrany: …” gdy wybrany; „Wybierz — …” gdy nie).
+- **Świadome decyzje:** „Cofnij wstawienie” sprawdzane w przejściu (A) przed „Obejrzyj w 3D” (komunikat znika po 8 s, 3D ładuje się
+  dłużej), potem Ponów i dopiero 3D; stan projektu czytany z autozapisu w IndexedDB, bo „Zapisz plik” zerowałby przypomnienie;
+  ciemny motyw przez `emulateMedia` + przeładowanie (bez przeładowania axe łapie przejściowe kolory transition — artefakt testu).
+  „Usuń wszystkie dane” poza specem (pokrywa `usun-dane.spec.ts`).
+- **Prowadzący po E23-11:** spec akceptacyjny wykrył błąd WCAG 2.5.3 (`label-content-name-mismatch`) w
+  `SekcjaWariantow` — wybrany wariant: widoczny „Wybrany”, nazwa „Wybierz wariant: …”. Poprawka: nazwa zaczyna się od
+  widocznego tekstu („Wybrany wariant: …”). Świadoma zmiana `warianty-panel` (wybrany przycisk po nowej nazwie).
+  `akceptacja-etap23`, `warianty-panel`, `akceptacja-etap17`, `dostepnosc-axe` (desktop + telefon): 49/49.

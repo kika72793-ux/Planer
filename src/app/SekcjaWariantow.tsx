@@ -148,7 +148,8 @@ function KartaWariantu({
         rozmiar="xs"
         className={`mt-2 ${DOTYK}`}
         disabled={koszt.wybrany}
-        aria-label={`Wybierz wariant: ${wariant.nazwa} (${grupa.nazwa})`}
+        // Nazwa dostępna zaczyna się od widocznego tekstu (WCAG 2.5.3, E23-11).
+        aria-label={`${koszt.wybrany ? 'Wybrany' : 'Wybierz'} wariant: ${wariant.nazwa} (${grupa.nazwa})`}
         onClick={wybierz}
       >
         {koszt.wybrany ? 'Wybrany' : 'Wybierz'}
