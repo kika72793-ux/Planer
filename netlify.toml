@@ -6,8 +6,8 @@
 #   więc reguły SPA (`/* → /index.html`) są zbędne — i szkodliwe: ukryłyby 404 i błędy /api.
 # - Funkcje: netlify/functions/*.ts opakowują te same obsługi co api/*.ts (format Vercela).
 #   Zmienne środowiskowe (PLANER_ORIGIN, UPSTASH_*, GITHUB_*) ustaw w panelu Netlify.
-# - VITE_ADRES_STRONY: wymagane w produkcji (bez niego budowanie kończy się błędem); w podglądach
-#   (deploy-preview, branch-deploy) adresem jest DEPLOY_PRIME_URL.
+# - VITE_ADRES_STRONY: własna domena (canonical, sitemap). Bez niej produkcja bierze główny adres strony z
+#   Netlify (URL, np. *.netlify.app), podglądy — DEPLOY_PRIME_URL; obie z ostrzeżeniem (strony.ts).
 [build]
   command = "npm run build"
   publish = "dist"
