@@ -3986,3 +3986,254 @@ podglądów bez hostingu — właściciel nie przetestuje PWA na iOS bez HTTPS.
 - Etap rusza po bramce etapu 18 (kolejność 18 → 20); zadania w katalogach rozłącznych z etapem 18
   (E20-04b `src/ui`, E20-03b `sw/`, E20-00b `tests/`) wolno zacząć wcześniej tylko na polecenie
   właściciela (wpis w dzienniku).
+
+## ADR-049 Funkcje włączane przez użytkownika i listy kontrolne na każdym etapie budowy: preferencja na urządzeniu, stan list w projekcie (schemat 18), treść jako dane (etap 21)
+
+**Data:** 2026-11-18 · **Status:** przyjęta (plan; implementacja E21-00…E21-07). Uzupełnia ADR-005
+(operacje), ADR-006 (migracje), ADR-021 (budżet startu), ADR-033 (lista kontrolna E4-09), ADR-041
+(proces budowy jako dane), ADR-042 (kosztorys i wydatki), ADR-044 (treść ze źródłami, „wersja robocza”),
+ADR-047 (ceny), ADR-048 (zdjęcia, udostępnianie).
+Funkcje wymagające nowej logiki i schematu z przeglądu źródeł (p. 17) — etap 22, ADR-050.
+
+### Kontekst
+
+Właściciel (2026-11-18): aplikacja ma być „dla każdego — od nowej osoby, która nie wie nic o budowaniu
+domu, do profesjonalisty”; każdy etap budowy „od samego początku” ma mieć listy do odhaczenia
+z cenami i załącznikami, a duże moduły mają się dać **w każdej chwili włączyć i wyłączyć**, żeby nie
+irytowały i nie kolidowały z resztą. Dziś: proces budowy (`dane/budowa/proces.json`, 15 etapów,
+90 kroków) ma status kroku, daty, wykonawcę, notatki i dokumenty (schemat 15); punkty do odhaczenia
+istnieją tylko jako 7 kroków `reguly/lista-kontrolna.json` (E4-09), wskazane z 4 etapów formalnych.
+Brakuje etapu finansów (przed działką) i etapu po zakończeniu budowy. Wyłączniki (`*Flaga.ts`) są
+tylko wdrożeniowe — użytkownik nie może niczego wyłączyć. JS startowy: 487 075 B przy limicie
+487 088 B (`dist/index.html`), pomiar sieci ~489 9xx B przy limicie 490 000 B — zapas ~13 B.
+
+### Decyzja
+
+1. **Dwa poziomy wyłączników.** Wyłącznik wdrożeniowy (`*_WLACZONY` w `src/app/*Flaga.ts`) mówi, czy
+   funkcja **istnieje** w tej wersji; preferencja użytkownika mówi, czy jest **widoczna**. Funkcja
+   działa = wdrożenie ∧ preferencja. Istniejące funkcje `xWlaczony()` zwracają koniunkcję — wszystkie
+   miejsca wywołania dostają nowe zachowanie bez zmian. Funkcja wyłączona wdrożeniowo (dziś
+   `geoportal`) jest w oknie „Funkcje” nieaktywna z opisem „niedostępne w tej wersji”.
+2. **Wyłączenie tylko chowa interfejs.** Żadnej operacji, żadnej zmiany pliku projektu, historii ani
+   migawek; dane modułu zostają w projekcie, są zapisywane, migrowane i wracają po ponownym włączeniu.
+   Obliczenia innych modułów nie zależą od preferencji (np. kosztorys liczy wydatki z list nawet przy
+   wyłączonych listach; plan budowy działa bez list dokładnie jak dziś). Meble i pokoje w rzucie i 3D
+   są rysowane zawsze (to model, nie interfejs) — wyłączenie „Meble i wnętrza” chowa paletę mebli,
+   sekcję mebli i karty stylów.
+3. **Preferencja per urządzenie (`localStorage`), nie per projekt.** To ustawienie interfejsu jak
+   motyw i widok (ADR-021): ta sama osoba ma te same funkcje we wszystkich projektach, a plik
+   przekazany innej osobie (nowicjusz ↔ kierownik budowy) nie narzuca jej układu. Zero zmian
+   schematu dla preferencji. Klucz `planer-dzialki:funkcje`, wartość JSON
+   `{ "v": 1, "z": "prosty" | "pelny" | "ekspert" | "wlasny", "wyl": FunkcjaId[], "p": "prosty" |
+"pelny" | "ekspert" }` (`wyl` — wyłączone, `p` — poziom szczegółów). Brak klucza, zły JSON, nieznana
+   wersja, brak `localStorage` → zestaw „Pełny”; nieznane id na liście `wyl` pomijane. Synchronizacja
+   preferencji między urządzeniami — z kontami (etap 10, osobny ADR). Zmiana w innej karcie działa po
+   przeładowaniu (bez nasłuchu `storage` w starcie).
+4. **Tani odczyt w starcie.** W JS startowym tylko `src/app/funkcje.ts` (≤ 300 B po minifikacji):
+   jednorazowy odczyt `wyl` przy wczytaniu modułu (try/catch), `funkcjaWlaczona(id)` = brak na
+   liście, `ustawWylaczone(lista)` (pamięć + zapis) dla okna ustawień. Tabela zestawów, opisy,
+   zależności, poziom szczegółów i okno „Ustawienia → Funkcje” — **leniwie**. Przełączenie w oknie
+   odświeża aplikację przez stan w `App` (licznik wersji funkcji jako `key` kontenera paneli — panele
+   montują się od nowa i czytają projekt; nic nie jest tracone). Przycisk „Ustawienia” w nagłówku
+   ≤ 150 B. Testy e2e ustawiają preferencję przez `localStorage` w `addInitScript` — bez nowych haków
+   na `window` (nadpisania wdrożeniowe `__PLANER_*__` zostają).
+5. **Funkcje (id — kontrakt):** `plan-budowy` (harmonogram, oś czasu, suwak 3D, notatnik),
+   `listy` (listy kontrolne), `kosztorys` (kosztorys, budżet, wydatki), `ceny` (ceny, sklepy, lista
+   zakupów — **wymaga** `kosztorys`), `poradniki` (poradniki, słownik pojęć), `asystent` (asystent
+   prowadzący), `podpowiedzi` (przyciski pomocy w panelach, „Co dalej?”, karta „Co teraz”), `gotowce`
+   (kreator domu i gotowe układy), `meble` (paleta mebli, style wnętrz), `geoportal` (wg wdrożenia).
+   **Rdzeń bez wyłącznika:** rzut 2D, obiekty, kondygnacje i pomieszczenia, 3D, zgodność z przepisami,
+   zapis, historia wersji. Jakość grafiki 3D („premium”) nie dostaje drugiego przełącznika — okno
+   „Funkcje” odsyła do istniejącego wyboru poziomu jakości (jedno źródło prawdy, ADR-038). Ceny
+   i wydatki w listach są widoczne tylko przy włączonym `kosztorys` (zależność pokazana w oknie).
+   Wyłączenie `kosztorys` przy włączonym `ceny` wyłącza też `ceny` (z informacją).
+6. **Zestawy i domyślność.**
+
+   | Funkcja                       | Prosty (nowicjusz) | Pełny (domyślny) | Ekspert |
+   | ----------------------------- | ------------------ | ---------------- | ------- |
+   | plan-budowy, listy, kosztorys | tak                | tak              | tak     |
+   | ceny                          | nie                | tak              | tak     |
+   | poradniki, gotowce, meble     | tak                | tak              | tak     |
+   | asystent, podpowiedzi         | tak                | tak              | nie     |
+   | poziom szczegółów `p`         | prosty             | pełny            | ekspert |
+   | zdjęcie przed zakryciem `zz`  | nie                | nie              | tak     |
+
+   Bez zapisanej preferencji obowiązuje **„Pełny” = dzisiejsza aplikacja + listy kontrolne**
+   dostępne jako druga zakładka panelu „Plan budowy” (domyślnie otwarta zakładka „Harmonogram” — dziś
+   widziana treść bez zmian) i jako osobny wpis, gdy `plan-budowy` jest wyłączony. Karta „Co teraz”
+   na pierwszym ekranie pojawia się w „Prostym” zawsze, w „Pełnym” dopiero, gdy projekt ma stan list
+   (`checks`) — dlatego istniejące e2e (wzorce bez `checks`, brak preferencji) **nie zmieniają się**.
+   Ręczna zmiana przełącznika po wyborze zestawu → zestaw „Własny”. Żadnego okna wyboru przy pierwszym
+   uruchomieniu (irytuje i psuje każdy start) — zaproszenie „Dopasuj aplikację do siebie” w „Co dalej?”
+   z niskim priorytetem.
+   Poziom szczegółów: **prosty** — „Po co?” rozwinięte, szczegół techniczny pod „Więcej”, punkty
+   `zaawansowany` zwinięte pod „Więcej punktów (N)” (nie ukryte — postęp liczy wszystkie), słowa
+   ze słownika jako pojęcia; **pełny** — „Po co?” i szczegół zwinięte; **ekspert** — szczegół, normy
+   i odwołania w wierszu, zwarty układ, kwoty netto i brutto, skróty klawiszowe w panelu list
+   (`j`/`k` — następny/poprzedni punkt, `x` — odhacz, `n` — notatka; tylko przy fokusie w panelu,
+   bez kolizji z `PomocSkrotow`). Tryb ekspercki innych paneli — poza etapem.
+
+7. **Etapy list: 15 etapów procesu + „Finanse i przygotowanie” (pierwszy) + „Po budowie”
+   (ostatni), bez zmiany `proces.json`.** Kolejność i nazwy w `dane/budowa/listy/indeks.json`
+   (`{ wersja, etapy: [{ id, nazwa, opis, rodzaj: 'proces' | 'lista' }] }`; dla `proces` id = id etapu
+   procesu, ta sama kolejność). Dodanie etapów do `proces.json` odrzucone: proces czyta harmonogram,
+   oś czasu, kosztorys (tabela i CSV/PDF wzorcowe bajt w bajt), wykres wydatków i notatnik — każde
+   musiałoby je filtrować. Etapy `rodzaj: 'lista'` nie mają kroków ani dat w harmonogramie; wydatki
+   z ich punktów mają `stageId` = id etapu listy, a `budzet` (`src/koszty`) dostaje listę etapów list
+   i pokazuje ich wiersz tylko, gdy są wydatki (bez ostrzeżenia „nieznany etap”).
+8. **Punkty list jako dane** — plik na etap `dane/budowa/listy/<idEtapu>.json` (osobny leniwy
+   kawałek, w precache SW), wersja semver, data, `status: 'do-recenzji' | 'gotowy'`, `recenzja?` (jak
+   ADR-044). Punkt: `{ id (globalnie unikalny, kontrakt — test migawki listy id; nigdy `moj-…`),
+krok? (id kroku procesu z tego etapu), grupa? (nagłówek, np. „Kredyt”), tytul ≤ 120, poCo ≤ 300
+(dla nowicjusza: dlaczego i co grozi, gdy pominiesz), szczegol? ≤ 600 (dla eksperta: jak sprawdzić,
+tolerancje, normy), poziom: 'podstawowy' | 'zaawansowany', krytyczny?: true (np. odbiór zanikowy),
+odpowiada: 'inwestor' | 'kierownik-budowy' | 'projektant' | 'wykonawca' | 'geodeta' | 'urzad' |
+'bank', kiedy?: 'przed' | 'w-trakcie' | 'po' (względem kroku), procedura?: ('exempt' |
+'notification' | 'permit')[], listaKontrolna? (krok E4-09), zrodla?: ({ poradnik, zrodlo } |
+{ opis, url https, dostep })[], odwolania?: { zestaw, klucz }[] (reguly/), pojecia?: id słownika[],
+pozycjeCennika?: id[] (`dane/ceny/cennik.json`), rodzaj?: 'zadanie' | 'odbior' | 'decyzja' |
+'dokument' (domyślnie zadanie), przedZakryciem?: true (odbiór częściowy — zdjęcie „przed zakryciem”
+i pole „wpis w dzienniku budowy”), najpozniejPrzed?: id kroku (decyzja do podjęcia najpóźniej przed
+tym krokiem, np. gniazda i punkty wody przed tynkami), wazneDo?: Dzień (programy i dotacje — po tej
+dacie plakietka „sprawdź, czy program trwa”), doPotwierdzenia?: tekst ≤ 200 (źródła sprzeczne —
+plakietka „do potwierdzenia” z opisem rozbieżności), wycofany?: true }`. **Liczby w `szczegol` tylko
+   ze źródłem** (lista wzorców jak E17-04a); progi prawne (terminy, rękojmia, przeglądy, ulgi, VAT)
+   **tylko jako odwołania** do `reguly/` (puste wpisy `doUzupelnienia`, „sprawdź w urzędzie/u doradcy”);
+   bez nazw firm, banków i marek; programy publiczne (dotacje, ulgi) tylko ze źródłem urzędowym,
+   datą dostępu i dopiskiem „sprawdź aktualne warunki”. Brak kalkulatora zdolności kredytowej i stóp
+   procentowych (poza etapem). Treść pisze `kierownik-budowy`, źródła i język dla nowicjusza
+   `redaktor-poradnikow`; do recenzji osoby z uprawnieniami budowlanymi plakietka **„wersja robocza —
+   nie sprawdzone przez osobę z uprawnieniami budowlanymi”** (jak E19); finanse i „po budowie” —
+   dodatkowo `straznik-przepisow`.
+9. **Stan list w projekcie — schemat 18, jednym podbiciem**, w polu najwyższego poziomu (niezależnie
+   od `construction`, żeby odhaczenie nie tworzyło planu budowy i nie włączało suwaka 3D, a usunięcie
+   planu nie kasowało list):
+   ```
+   checks?: {
+     state: Record<IdPunktu, StanPunktu>,   // ≤ 1000; brak wpisu = do zrobienia, nietknięty
+     custom: PunktWlasny[],                 // ≤ 500
+   }
+   StanPunktu = { status?: 'done' | 'na', on?: Dzień (gdy status), due?: Dzień, who?: tekst ≤ 80,
+                  mine?: boolean, logbook?: boolean (wpis w dzienniku budowy dokonany),
+                  notes?: tekst ≤ 1000, photos?: IdZdjecia[] ≤ 12 (bez powtórzeń),
+                  coveredPhotos?: IdZdjecia[] ≤ 4 (zdjęcia „przed zakryciem”, odbiory częściowe) }
+                  // co najmniej jedno pole; `on` tylko przy `status`
+   PunktWlasny = { id: /^moj-[a-z0-9]{6,32}$/, stageId: Id, stepId?: Id, title: tekst 1…200,
+                   why?: tekst ≤ 500, kind?: 'task' | 'defect' | 'decision' }
+                   // id unikalne w `custom`; `defect` = usterka (lista usterek „po budowie”
+                   // z terminem `due`, zdjęciem i „kto” — wykonawcą)
+   ```
+   Plus `checkItemId?` (id punktu z danych albo `moj-…`) w `WydatekSchemat` i `PozycjaWlasnaSchemat`.
+   Istnienia punktów z danych schemat nie sprawdza (dane się zmieniają — punkt nieznany albo
+   wycofany ze stanem pokazujemy w „Punkty wycofane”); `checkItemId` z prefiksem `moj-` musi istnieć
+   w `checks.custom` (spójność wewnątrz pliku). Pusty kontener jest usuwany (odhacz + odznacz = plik
+   jak przed). Migracja 17 → 18 tylko numer; wzorzec `stary-format-v17-ceny`. `who` i `notes` to
+   potencjalne dane osobowe — ostrzeżenie przy zapisie/udostępnieniu pliku (`eksportRodo.ts`).
+10. **Operacje (ADR-005):** `setCheckState { itemId, state: StanPunktu | null }` (tworzy kontener,
+    `null` usuwa wpis), `setCustomCheck { check }` (dodaje albo zastępuje po id), `removeCustomCheck
+{ id }` (kaskada: wpis stanu, `checkItemId` w wydatkach i pozycjach własnych — cofnij przywraca),
+    `setChecks { checks: null }` („Wyczyść listy” — z potwierdzeniem i migawką
+    `przed-wyczyszczeniem-list`). Punkt z `listaKontrolna` ma status **z `projekt.checklist`** (jedno
+    źródło prawdy, ADR-041): odhaczenie wysyła `setChecklistStep` (i `setConstructionStep`, gdy plan
+    istnieje — `operacjeStatusuKroku`), pozostałe pola (notatka, zdjęcia) idą do `checks.state`.
+    Odhaczenie nie zmienia statusu kroku planu automatycznie; gdy wszystkie punkty kroku są zrobione,
+    panel proponuje „Oznacz krok jako zakończony” (jedno kliknięcie = istniejąca operacja). Krok
+    „zakończony” z nieodhaczonymi punktami — informacja „3 punkty nieodhaczone”, bez blokady.
+11. **Ceny bez dublowania.** Cena **rzeczywista** punktu = suma wydatków z `checkItemId` (istniejące
+    `setExpense`; „Dodaj wydatek” w punkcie wypełnia `stageId`, `stepId`, `checkItemId`; bez
+    kosztorysu — `batch` [`setCostPlan`, `setExpense`], jedno „Cofnij”). Cena **planowana** = suma
+    wierszy kosztorysu z modelu dla `pozycjeCennika` punktu (tylko odczyt) + pozycje własne
+    z `checkItemId`; „Dodaj cenę planowaną” tworzy pozycję własną (`setCostItem`, `kpl` × 1) — wchodzi
+    do sum etapu kosztorysu jak każda pozycja własna. Gdy punkt ma już wiersze z modelu, przy dodaniu
+    własnej — ostrzeżenie o podwójnym liczeniu. Liczy `src/koszty/listy.ts` (`cenyPunktow`), bo
+    `budowa` nie może importować `koszty` (ADR-003).
+12. **Postęp:** punkt obowiązuje, gdy nie jest wycofany, pasuje do procedury domu (jak kroki, ADR-041)
+    i nie ma `status: 'na'`; postęp etapu = ⌊100 · zrobione / obowiązujące⌋ (całkowity %, 100 tylko
+    przy komplecie, etap bez obowiązujących → „—”), całości = suma liczników, nie średnia procentów.
+    Poziom szczegółów nie wpływa na postęp. **„Co teraz”** (`coTeraz`): zaległe `due` → punkty
+    krytyczne → kolejność danych w pierwszym etapie poniżej 100 % (przy planie budowy: etap kroku
+    w toku), filtr `moje` (= `mine` albo `odpowiada: 'inwestor'` bez nadpisania), najwyżej 3.
+13. **Odbiory przed zakryciem:** punkt `przedZakryciem` pokazuje „Zrób zdjęcie, zanim zostanie
+    zasypane lub zakryte” i pole „wpis w dzienniku budowy”. Blokada „nie odhaczysz bez zdjęcia przed
+    zakryciem” to **preferencja na urządzeniu** (`"zz": true` w `planer-dzialki:funkcje`, domyślnie
+    włączona tylko w zestawie Ekspert, wyłączalna) — działa wyłącznie w interfejsie, schemat i operacje
+    jej nie znają (plik z innego urządzenia zawsze się wczytuje).
+14. **Załączniki:** zdjęcia i skany przez istniejący magazyn zdjęć (`src/app/zdjeciaBudowy.ts`,
+    zmniejszanie, bez metadanych — ADR-048); „Sprzątanie zdjęć” uwzględnia `checks.state[*].photos`.
+    Pliki PDF i inne dokumenty — poza etapem (nowy typ magazynu, limit rozmiaru, przegląd
+    bezpieczeństwa; razem z synchronizacją w etapie 10).
+15. **Eksport:** PDF listy (`src/widok2d/listyPdf.ts`, leniwie, `pdf-lib` i fonty ADR-034): etap albo
+    całość, filtr, kratki do odhaczenia na papierze, status, data, kto, wersja „z wyjaśnieniami”
+    (poziom prosty) albo „ze szczegółami” (ekspert), plakietka wersji roboczej, zastrzeżenie „nie
+    zastępuje odbiorów, dziennika budowy ani nadzoru kierownika budowy”; „Pobierz” i „Udostępnij”
+    (ADR-048).
+16. **Budżet startu:** po etapie JS startowy ≤ **487 088 B** (`dist/index.html`) i pomiar sieci
+    ≤ 490 000 B (`start-2d`) — zero bajtów netto. W starcie wolno dołożyć tylko: `funkcje.ts`
+    (≤ 300 B), przycisk „Ustawienia” (≤ 150 B), schemat 18 i obsługę 4 operacji (≤ 1 200 B). Najpierw
+    E21-00 oddaje ≥ 1 800 B. Test budżetu: zakaz statycznego importu `@dane/budowa/listy/*`,
+    `src/app/PanelList*.tsx`, `src/app/OknoFunkcji*.tsx`, `src/app/funkcjeZestawy.ts`,
+    `src/widok2d/listyPdf.ts` z `index`.
+
+17. **Zakres z przeglądu źródeł (2026-11-18) — podział 21/22.** Do etapu 21 (treść list i pola
+    punktu, bez nowej logiki): odbiory częściowe przed zakryciem (podłoże, szalunki, zbrojenie,
+    instalacje przed betonowaniem, izolacje); finanse (kosztorys bankowy, harmonogram
+    rzeczowo-finansowy, transze i dowody do transzy, operat, rezerwa) jako punkty; „sprawdź
+    wykonawcę” i „co musi być w umowie” jako punkty z odwołaniami do Kodeksu cywilnego; dokumenty
+    zakończenia budowy wg procedury (filtr `procedura`); próby i pomiary instalacji jako punkty
+    `odbior`; lista usterek (punkty własne `defect`); decyzje „najpóźniej do” (`rodzaj: 'decyzja'`);
+    programy i ulgi z `wazneDo` i źródłem; terminy i progi prawne (rękojmia, gwarancja, zakończenie
+    budowy, przeglądy, EDB) jako klucze `doUzupelnienia` w `reguly/` (E21-03d). Do **etapu 22**
+    (nowa logika, schemat 19, osobny ADR-050 po bramce 21): przerwy technologiczne w harmonogramie,
+    transze i rejestr zmian (aneksy) jako dane projektu, protokoły prób z polami i przypomnienia
+    okresowe, eksport notatnika w formie zbliżonej do wpisów EDB, sprawdzenie U przegród vs WT,
+    wskaźniki kosztów zł/m² do porównania, raport postępu PDF i zdjęcia „przed/po”. **Liczby
+    z przeglądu prowadzącego (terminy, kwoty, współczynniki U, wskaźniki) nie trafiają do danych bez
+    źródła** — redaktor sprawdza je w źródle (URL + data dostępu), progi prawne tylko z tekstu
+    jednolitego w Dzienniku Ustaw przez `reguly/`, rozbieżności → `doPotwierdzenia`. Nazwy firm,
+    portali i programów komercyjnych — nie w treści punktów (źródło może być stroną firmy tylko jako
+    `url` z opisem neutralnym, ADR-044).
+
+Odrzucone: preferencje w pliku projektu (narzucałyby układ odbiorcy pliku, wymagałyby schematu,
+operacji i historii dla stanu interfejsu); osobna preferencja per projekt jako uzupełnienie (dwa źródła
+prawdy, mylące „dlaczego tu nie widzę kosztorysu”); okno wyboru zestawu przy pierwszym uruchomieniu;
+ukrywanie danych w rzucie/3D przy wyłączeniu modułu; nowe etapy w `proces.json`; stan list
+w `construction` (odhaczenie tworzyłoby plan budowy i suwak 3D, usunięcie planu kasowałoby listy);
+cena punktu jako osobne pole (drugi budżet obok kosztorysu i wydatków); automatyczne zamykanie kroku
+po odhaczeniu punktów; wszystkie listy jednym plikiem (jeden duży kawałek przy otwarciu pierwszego
+etapu); kalkulator zdolności kredytowej.
+
+### Testy
+
+Jednostkowe: odczyt preferencji (brak, zły JSON, `v: 2`, nieznane id, `SecurityError`), zestawy
+i zależności (`ceny` bez `kosztorys`); schemat 18 i migracja (wzorzec v17, test właściwości, granice
+1000/1001 stanów, 500/501 własnych, 12/13 zdjęć, `on` bez `status`, pusty stan, `moj-` w wydatku bez
+punktu własnego, id własny o złym formacie); operacje (wykonanie, odrzucenie, cofnięcie `toEqual`,
+kaskada `removeCustomCheck`, pusty kontener usuwany); dane list (unikalność i migawka id, kroki z tego
+etapu, każdy niewycofany krok procesu ma ≥ 1 punkt, każdy etap ≥ 5 punktów i ≥ 3 podstawowe, 7 kroków
+E4-09 — każdy dokładnie w jednym punkcie, odwołania rozwiązywalne, `pozycjeCennika` w cenniku,
+`pojecia` w słowniku, źródła https z datą, liczby tylko ze źródłem, brak nazw firm, `poCo` ≤ 300);
+postęp, „co teraz” i filtry na wzorcu `listy-dom` z ręcznym `.oczekiwane.json`; ceny punktów
+(niezależny skrypt). e2e (desktop + telefon): wyłączanie każdej funkcji (UI znika, plik bez zmian
+bajt w bajt, dane wracają), zestawy, panel list, szczegóły punktu ze zdjęciem i wydatkiem, PDF, oraz
+**pełne istniejące e2e bez zmian testów** przy braku preferencji.
+
+### Ryzyka
+
+Budżet startu (zapas ~13 B — bez E21-00 nic nie wejdzie); ~250 punktów treści bez recenzji osoby
+z uprawnieniami (plakietka, `do-recenzji`); finanse i ulgi szybko się dezaktualizują (data dostępu,
+„sprawdź aktualne warunki”, odwołania do `reguly/`); mylenie listy z formalnym odbiorem (zastrzeżenie);
+nowicjusz przytłoczony liczbą punktów (poziom prosty, zwijanie, „Co teraz” ≤ 3); preferencja ginie
+przy czyszczeniu danych przeglądarki (wraca „Pełny” — bezpieczny domyślny); użytkownik nie wie, że
+wyłączył moduł, w którym ma dane (okno „Funkcje” pokazuje „w tym projekcie są dane”); historia rośnie
+z edycjami notatek; dane osobowe w `who`/`notes` przy udostępnianiu pliku.
+
+### ADR-049 — decyzje tymczasowe prowadzącego (2026-11-18, do potwierdzenia przez właściciela)
+
+- Preferencje funkcji per urządzenie; synchronizacja z kontami (etap 10).
+- Domyślnie „Pełny” (dzisiejsza aplikacja + listy); bez okna wyboru przy pierwszym uruchomieniu.
+- „Finanse i przygotowanie” oraz „Po budowie” jako etapy list poza harmonogramem.
+- Załączniki tylko jako zdjęcia/skany; PDF i inne pliki po etapie 10.
+- Bez kalkulatora zdolności kredytowej, stóp procentowych i nazw banków.
+- Etap 21 po bramce etapu 20, przed etapem 10 (kolejność właściciela: etap 10 na końcu).
+- Funkcje „dla profesjonalisty” wymagające nowej logiki lub schematu — etap 22 (p. 17), nie 21.
+- Blokada odhaczenia odbioru bez zdjęcia przed zakryciem — preferencja, domyślnie tylko w Ekspercie.

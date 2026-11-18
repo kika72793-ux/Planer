@@ -33,6 +33,8 @@ PDF z raportem, PWA offline, strona produktu. ~500 testów e2e, ~1700 jednostkow
 | 18   | Ceny i porównywarka         | ceny materiałów z wielu źródeł, historia cen                    | 17 (E18-03: 10, umowy)         |
 | 19   | Wiedza i społeczność        | poradniki per etap, plusy/minusy, sprawdzone źródła             | 16                             |
 | 20   | Telefon i tablet            | PWA, dotyk, aparat, udostępnianie; potem Capacitor, tryb budowy | 18 (E20-02: 10, konta sklepów) |
+| 21   | Listy kontrolne i funkcje   | listy do odhaczenia na każdym etapie, funkcje do włączania      | 16, 17, 19, 20                 |
+| 22   | Budowa dla profesjonalisty  | przerwy technologiczne, transze, protokoły, U przegród, raporty | 21                             |
 
 Kolejność realizacji (najwięcej wartości najszybciej, najmniej zależności z zewnątrz):
 **9 → 13 → 15 → 16 → 17 → 14 → 19 → 11 → 10 → 12 → 18 → 20.**
@@ -41,6 +43,9 @@ Etapy 10, 11, 12, 18 wymagają rzeczy spoza kodu (hosting, klucze, dostęp do us
 realizujemy 12 (bez E12-02, które zależy od etapu 10). Aktualizacja 2026-11-17 (decyzja właściciela):
 **etap 10 (konta i logowanie) przesunięty na sam koniec** — po wszystkich pozostałych pracach; razem z nim
 zadania od niego zależne (E10-06, E10-07, E12-02, E18-03, E19-03, E20-02).
+Aktualizacja 2026-11-18 (decyzja właściciela): **etap 21 (listy kontrolne budowy i funkcje do włączania,
+ADR-049) po bramce etapu 20, przed etapem 10**; funkcje „dla profesjonalisty” wymagające nowej logiki —
+**etap 22** (szkic, rozpisanie po bramce 21) — kolejność: **… → 18 → 20 → 21 → 22 → 10.**
 
 ---
 
@@ -2260,6 +2265,408 @@ zależy na czasie — E20-04b, E20-03b, E20-00b); pomiar na urządzeniach (rekom
   konta deweloperskie, podpisywanie, runner macOS, push po etapie 10 (rekomendacja: na końcu, po
   bramce 20 i decyzji o hostingu i kontach).
 
+## Etap 21 — Listy kontrolne budowy i funkcje do włączania (agenci: `inzynier-interfejsu`, `inzynier-geometrii`, `kierownik-budowy`, `redaktor-poradnikow`, `kosztorysant`, `projektant-ux`, `inzynier-widoku-2d`, `tester`)
+
+Cel właściciela (2026-11-18): aplikacja „dla każdego — od nowej osoby, która nie wie nic o budowaniu
+domu, do profesjonalisty”; każdy etap budowy od samego początku ma listę punktów do odhaczenia z cenami
+i załącznikami; duże moduły można w każdej chwili włączyć i wyłączyć, żeby nie irytowały i nie
+kolidowały z resztą.
+
+Decyzje: **ADR-049** (dwa poziomy wyłączników: wdrożeniowy `*Flaga.ts` ∧ preferencja użytkownika;
+wyłączenie **tylko chowa interfejs**, nigdy nie zmienia projektu; preferencja **per urządzenie**
+w `localStorage` (`planer-dzialki:funkcje`), nie w pliku; w starcie tylko tani odczyt listy wyłączonych
+(≤ 300 B), okno „Ustawienia → Funkcje” i zestawy leniwie; zestawy **Prosty / Pełny / Ekspert** +
+**Własny**; domyślnie „Pełny” = dzisiejsza aplikacja + listy kontrolne jako zakładka panelu „Plan
+budowy” (istniejące e2e bez zmian); etapy list = 15 etapów procesu + „Finanse i przygotowanie” + „Po
+budowie” w `dane/budowa/listy/indeks.json` **bez zmiany `proces.json`**; punkty jako dane per etap ze
+„Po co?” dla nowicjusza i szczegółem dla eksperta, liczby tylko ze źródłem, progi prawne tylko jako
+odwołania; stan list w polu `checks` najwyższego poziomu (niezależnie od `construction`) — **schemat 18**
+jednym podbiciem, `checkItemId` w wydatkach i pozycjach własnych; cena planowana z kosztorysu, rzeczywista
+z wydatków — bez osobnego pola ceny; zdjęcia przez magazyn zdjęć; PDF listy; **JS startowy po etapie
+≤ 487 088 B**, pomiar sieci ≤ 490 000 B). Uzupełnia ADR-005, ADR-006, ADR-033, ADR-041, ADR-042, ADR-044,
+ADR-048.
+
+**Zakres z przeglądu źródeł (2026-11-18, ADR-049 p. 17).** Właściciel: „sprawdź fora, strony ekspertów
+i firm, dodaj wszystkie przydatne funkcje… każdy element budowy widoczny, informacje wiarygodne
+i potwierdzone”. W etapie 21 — jako **treść list i pola punktu** (bez nowej logiki): odbiory częściowe
+przed zakryciem (podłoże gruntowe, szalunki, zbrojenie vs dokument dostawy, instalacje przed
+betonowaniem, izolacje) ze zdjęciem „przed zakryciem” i polem „wpis w dzienniku budowy”; finanse
+i kredyt (kosztorys bankowy, harmonogram rzeczowo-finansowy, transze i dowody do transzy, operat,
+rezerwa); „sprawdź wykonawcę” i „co musi być w umowie” (odwołania do Kodeksu cywilnego); próby
+i pomiary instalacji, protokół kominiarski i dokumenty zakończenia budowy wg procedury projektu; lista
+usterek po budowie; decyzje „najpóźniej do” (gniazda, punkty wody przed tynkami); programy i ulgi
+z datą ważności. **Etap 22** — wszystko, co wymaga nowej logiki lub schematu (niżej). Liczby
+z przeglądu (terminy, kwoty, U, wskaźniki zł/m²) są dla redaktora tylko wskazówką, gdzie szukać —
+do danych trafiają wyłącznie ze źródłem (URL + data dostępu), progi prawne tylko przez `reguly/`
+z aktem i paragrafem tekstu jednolitego; rozbieżne źródła → `doPotwierdzenia` (plakietka
+„do potwierdzenia”).
+
+Bramka etapu 20 spełniona (dziennik 2026-11-17); etapy 9, 11–19 zamknięte. Etap rusza teraz — przed
+etapem 10, który właściciel przesunął na koniec. Poza etapem: załączniki PDF i inne pliki (z etapem 10),
+synchronizacja preferencji między urządzeniami (etap 10), kalkulator zdolności kredytowej i stopy
+procentowe, tryb ekspercki w innych panelach niż listy, wybór zestawu w scenariuszu asystenta (E12),
+listy wspólne dla wielu osób (etap 10).
+
+Kolejność: **E21-00 ‖ E21-02a ‖ E21-03a → E21-01a ‖ E21-02b ‖ E21-03d → E21-01b ‖ E21-03b ‖ E21-04a →
+E21-03c ‖ E21-04b ‖ E21-06a → E21-05a → E21-05c ‖ E21-04c → E21-05b → E21-04d ‖ E21-05d → E21-06b →
+E21-07.** Równolegle (‖) tylko rozłączne katalogi, najwyżej jedno zadanie z e2e w parze: 00 (`src/app`,
+e2e przeniesionych sekcji) ‖ 02a (`src/projekt`, `src/zapis`, podbicie `*.planer.json`) ‖ 03a
+(`src/budowa/listy.ts`, `dane/budowa/listy/` — bez dotykania `*.planer.json`); 01a (`src/app`, e2e) ‖
+02b (`src/projekt`) ‖ 03d (`src/reguly`, `reguly/`); 01b (`src/app`, e2e) ‖ 03b (`src/budowa`) ‖ 04a
+(`dane/budowa/listy/`); 03c
+(`src/koszty`) ‖ 04b (`dane/budowa/listy/`) ‖ 06a (`src/widok2d`) — bez e2e; 05c (`src/asystent`,
+`dane/scenariusze`) ‖ 04c (`dane/budowa/listy/`); 04d (`dane/budowa/listy/`, `dane/poradniki`) ‖ 05d
+(`src/app`, e2e). Zadania `src/app` (00, 01a, 01b, 05a, 05b, 05d, 06b) idą po kolei; zadania
+`dane/budowa/listy/` (03a, 04a, 04b, 04c, 04d) po kolei. Każdy wykonawca uruchamia tylko swoje spec;
+pełne `weryfikuj` + `e2e` raz po 01b (wyłączniki ruszają wszystkie panele), raz po 05d i w E21-07 —
+przy spokojnej maszynie.
+
+Warunki wstępne (prowadzący, przed E21-01a i E21-03a): wpis w dzienniku o rozpoczęciu etapu 21;
+`.claude/agents/redaktor-poradnikow.md` — katalog `dane/budowa/listy/` (wspólny z `kierownik-budowy`,
+zadania po kolei, nigdy równolegle); test budżetu (`tests/jednostkowe/architektura/start.test.ts`):
+zakaz statycznego importu `@dane/budowa/listy/*`, `src/app/PanelList*.tsx`, `src/app/OknoFunkcji*.tsx`,
+`src/app/funkcjeZestawy.ts`, `src/app/listyUi.ts`, `src/widok2d/listyPdf.ts` z `index`; `PowodMigawki`
++= `'przed-wyczyszczeniem-list'` z etykietą „Przed wyczyszczeniem list” w Historii wersji
+(`src/zapis/autozapis.ts`, `HistoriaWersji.tsx`, test etykiety — jak `przed-importem-cen`);
+`src/budowa/README.md` uzupełniony o pliki list; katalog `tests/jednostkowe/budowa/listy/`. Warstwy
+i progi pokrycia `src/budowa/**`, `src/koszty/**` już są.
+
+- **E21-00 Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: —) — przeniesienie do leniwych
+  kawałków kolejnych rzadkich sekcji startu (kandydaci wskazani pomiarem kawałków po `npm run build`
+  i pomiarem sieci `start-2d`, nie z góry; także kod pobierany zaraz po starcie, który pomiar sieci
+  liczy). _Gotowe, gdy:_ `dist/index.html` ≤ 485 288 B (≥ 1 800 B mniej niż limit 487 088 B; wartość
+  w dzienniku); pomiar sieci w `start-2d` niższy o ≥ 1 800 B niż przed zadaniem (wartość w dzienniku);
+  próg testu 520 kB i 490 000 B bez zmian; e2e przeniesionych sekcji zielone bez zmian testów; czas
+  startu 2D nie gorszy (`start-2d.spec.ts`, mediana), `mobilne-wydajnosc` w progach.
+- **E21-01 Funkcje włączane przez użytkownika** — Ustawienia → „Funkcje”, zestawy, wyłączenie chowa
+  interfejs.
+  - **E21-01a Odczyt funkcji i wyłączniki** (`inzynier-interfejsu`; zależy od: 00) —
+    `src/app/funkcje.ts` (ADR-049 p. 3–4: `FunkcjaId`, jednorazowy odczyt `wyl` z
+    `planer-dzialki:funkcje`, `funkcjaWlaczona(id)`, `ustawWylaczone(lista)`); `xWlaczony()` w
+    `asystentFlaga.ts`, `budowaFlaga.ts`, `cenyFlaga.ts` (∧ `kosztorys`), `geoportalFlaga.ts`,
+    `gotowceFlaga.ts`, `kosztorysFlaga.ts`, `poradnikiFlaga.ts`, `pomocWlaczona()` = wdrożenie
+    ∧ preferencja; nowe miejsca dla `meble` (paleta mebli, `SekcjaMebli`, `KartaStylow`) i
+    `podpowiedzi` („Co dalej?”); licznik wersji funkcji w `App` jako `key` kontenera paneli. _Gotowe,
+    gdy:_ testy jednostkowe odczytu (brak klucza, zły JSON, `v: 2`, nieznane id, `SecurityError` →
+    wszystko włączone; wdrożenie `false` wygrywa z preferencją; `ceny` bez `kosztorys` → wyłączone);
+    e2e `funkcje.spec.ts` (desktop + telefon) z preferencją w `addInitScript`: dla każdej funkcji
+    jej przyciski i panele znikają (lista lokatorów w spec), na wzorcu z danymi modułu (`ceny-dom`,
+    `budowa-dom-pietrowy`, meble) „Zapisz plik” daje plik **bajt w bajt** równy plikowi bez
+    preferencji, po usunięciu preferencji i przeładowaniu dane są widoczne; `ustawWylaczone` w trakcie
+    pracy (wywołanie z testu przez UI w 01b — tu przez przeładowanie) nie zmienia historii ani
+    projektu; meble w rzucie i 3D rysowane przy wyłączonych `meble` (hak `__scena`); **pełne
+    istniejące e2e zielone bez zmian testów**; JS startowy +≤ 300 B (wartość w dzienniku).
+  - **E21-01b Okno „Ustawienia → Funkcje”** (`inzynier-interfejsu`; zależy od: 01a) — przycisk
+    „Ustawienia” w nagłówku (ikona, `aria-label`, ≥ 44 px; na telefonie bez poziomego przewijania przy
+    360 px), leniwe okno (`OknoFunkcji.tsx`, `funkcjeZestawy.ts`): wybór zestawu Prosty / Pełny /
+    Ekspert z jednym zdaniem „dla kogo”, przełączniki funkcji z opisem „co zniknie” i zależnościami
+    („Ceny wymagają Kosztorysu”), plakietka „w tym projekcie są dane” (np. „12 wydatków”) przy
+    wyłączonej funkcji z danymi, „niedostępne w tej wersji” dla wyłączonych wdrożeniowo, poziom
+    szczegółów, „Odbiory: wymagaj zdjęcia przed zakryciem” (`zz`), odnośnik do wyboru jakości grafiki 3D, „Przywróć domyślne (Pełny)”, zdanie
+    „Wyłączenie chowa funkcję — Twoje dane zostają w projekcie”; ręczna zmiana → „Własny”;
+    `poziomSzczegolow()` w leniwym `funkcjeZestawy.ts` dla paneli; wskazówka „Dopasuj aplikację do
+    siebie” w „Co dalej?” (niski priorytet; treść — 05c, tu cel `panel: 'ustawienia'` jeśli gotowy, inaczej
+    w 05d). _Gotowe, gdy:_ e2e (desktop + telefon): wybór „Prosty” chowa ceny i od razu (bez
+    przeładowania) zmienia panele; włączenie z powrotem pokazuje panel z tymi samymi danymi; po
+    przeładowaniu wybór trwa; „Ekspert” chowa asystenta i przyciski pomocy; zmiana jednego
+    przełącznika → „Własny”; wyłączenie `kosztorys` wyłącza `ceny` z komunikatem; historia „Cofnij”
+    bez nowych wpisów po przełączeniach; okno osiągalne klawiaturą (role `switch`/`radiogroup`,
+    etykiety), fokus wraca do przycisku, kontrast AA w obu motywach, cele ≥ 44 px; audyt
+    `mobilne-uklad` zielony; JS startowy +≤ 150 B (razem z 01a ≤ 450 B).
+- **E21-02 Stan list w projekcie** — schemat 18, migracja, operacje.
+  - **E21-02a Schemat 18 i migracja** (`inzynier-geometrii`; zależy od: —) — `checks?` wg ADR-049 p. 9
+    (`state` ≤ 1000, `custom` ≤ 500, `StanPunktu` z `logbook` i `coveredPhotos` ≤ 4, `PunktWlasny`
+    z `kind` `task`/`defect`/`decision`), `checkItemId?` w `WydatekSchemat`
+    i `PozycjaWlasnaSchemat` (`moj-…` musi istnieć w `checks.custom` — błąd schematu), migracja
+    17 → 18 tylko numer, wzorzec `stary-format-v17-ceny` (baza cen, wydatki ze skanem, plan budowy,
+    `checklist` E4-09, historia z `mergePriceBook` i `batch`). _Gotowe, gdy:_ wzorzec v17 migruje do
+    ręcznego `.oczekiwane.json`; wszystkie wzorce przechodzą schemat 18 (podbite świadomie, wpis
+    w dzienniku); test właściwości: dowolny poprawny v17 → poprawny v18; testy graniczne (1000/1001
+    stanów, 500/501 własnych, 12/13 zdjęć, 4/5 zdjęć przed zakryciem, powtórzone zdjęcie, `kind` spoza listy, `on` bez `status`, stan `{}`
+    odrzucony, `who` 80/81 zn., `notes` 1000/1001, `title` 0 i 201 zn., id `moj-abc` (za krótkie),
+    powtórzone id własne, `checkItemId: 'moj-xxxxxx'` bez punktu własnego, data `2027-02-29`);
+    pokrycie `schemat.ts`, `migracje.ts` bez spadku; `index` +≤ 0,8 kB.
+  - **E21-02b Operacje list** (`inzynier-geometrii`; zależy od: 02a) — `setCheckState`,
+    `setCustomCheck`, `removeCustomCheck` (kaskada), `setChecks` (tylko `null`) wg ADR-049 p. 10;
+    pusty kontener usuwany. _Gotowe, gdy:_ każda operacja ma test wykonania, odrzucenia (nieznany
+    punkt własny, limit z przyczyną „Najwyżej 500 własnych punktów”, `setChecks` z wartością inną niż
+    `null`) i cofnięcia (`toEqual`, także powrót do braku `checks`); odhacz + odznacz → projekt
+    `toEqual` wyjściowy (bez pustego `checks`); `removeCustomCheck` punktu z 3 wydatkami i pozycją
+    własną + cofnij przywraca `checkItemId`; `setConstructionPlan(null)` i `setCostPlan(null)` nie
+    zmieniają `checks` (a `setCostPlan(null)` + cofnij przywraca `checkItemId` wydatków); `batch`
+    z 500 `setCheckState` < 100 ms (spokojna maszyna); `index` +≤ 0,4 kB (razem z 02a ≤ 1,2 kB).
+- **E21-03 Listy jako dane i logika**
+  - **E21-03a Format list, indeks i pierwszy etap** (`kierownik-budowy`; zależy od: warunki wstępne) —
+    `src/budowa/listy.ts` (schemat Zod pliku etapu i indeksu wg ADR-049 p. 7–8, `wczytajIndeksList`,
+    `wczytajListeEtapu(id)`, `wczytajWszystkieListy` — dynamiczne `import()` per plik),
+    `dane/budowa/listy/indeks.json` (17 etapów: `finanse`, 15 etapów procesu w kolejności `proces.json`,
+    `po-budowie`), pliki wszystkich 17 etapów — **pełna treść tylko `stan-zero`** (wzór jakości do
+    akceptacji przez właściciela i recenzję), pozostałe z ≥ 1 punktem; test danych
+    `tests/jednostkowe/budowa/listy/dane.test.ts`. _Gotowe, gdy:_ test danych: id unikalne globalnie,
+    nie zaczynają się od `moj-`, migawka listy id (kontrakt); etapy indeksu typu `proces` = niewycofane
+    etapy `proces.json` w tej samej kolejności, id etapów list nie kolidują z procesem; `krok` istnieje
+    i należy do etapu pliku; `listaKontrolna` — każdy z 7 kroków E4-09 w najwyżej jednym punkcie;
+    `odwolania` w zestawie albo `doUzupelnienia`; `pozycjeCennika` w `dane/ceny/cennik.json`; `pojecia`
+    w słowniku; `zrodla` — `poradnik`/`zrodlo` istnieje w poradniku albo `url` https z datą dostępu;
+    liczby w `szczegol` tylko przy punkcie ze źródłem (lista wzorców jak E17-04a); brak liczb dni
+    i lat przy terminach ustawowych, nazw firm, banków i marek (lista wzorców); `poCo` 1…300 zn.;
+    `stan-zero`: każdy krok ≥ 1 punkt, ≥ 8 punktów, ≥ 3 podstawowe, ≥ 1 krytyczny (odbiór
+    zanikowy); `proces.json` bez zmian (suma kontrolna w teście); `index` bez zmian.
+  - **E21-03b Logika list** (`kierownik-budowy`; zależy od: 03a, 02b) — `src/budowa/postepList.ts`:
+    `punktyEtapu(listy, projekt, procedura)` (dane + własne, wycofane ze stanem osobno, status z
+    `checklist` dla `listaKontrolna`), `postepEtapu`, `postepCalosci` (ADR-049 p. 12), `filtruj(punkty,
+'wszystkie' | 'do-zrobienia' | 'moje')`, `coTeraz(listy, projekt, proces, harmonogram?, dzien)`,
+    `terminyPunktow(dzien)` (zaległe / na dziś), `operacjeOdhacz(punkt, projekt, dzien)` (z
+    `operacjeStatusuKroku` dla E4-09), `propozycjaZamknieciaKroku`, ostrzeżenia (punkt nieznany ze
+    stanem, `stepId` własnego spoza etapu). _Gotowe, gdy:_ wzorzec `listy-dom` (`budowa-dom-pietrowy`
+    - `checks`: 25 odhaczonych w 4 etapach, 3 „nie dotyczy”, 4 własne, 2 zaległe `due`, punkt E4-09
+      odhaczony przez `checklist`, stan punktu nieznanego) — postęp etapów i całości, „co teraz” na
+      3 dni wzorcowe, filtry i ostrzeżenia = ręczny `listy-dom.listy-oczekiwane.json` (z treścią
+      `stan-zero` i fikcyjną listą testową `listy-fikcyjne.json` dla pozostałych etapów — niezależnie od
+      zmian treści); procedura `notification` vs `permit` zmienia tylko punkty z `procedura`; odhaczenie
+      punktu E4-09 = `batch` z `setChecklistStep` (+ `setConstructionStep` przy planie); test
+      właściwości: 0 ≤ postęp ≤ 100, 100 tylko przy komplecie, suma etapów = całość; 1000 punktów
+      < 10 ms; pokrycie `src/budowa/**` w progach.
+  - **E21-03c Ceny punktów** (`kosztorysant`; zależy od: 03b, 02b) — `src/koszty/listy.ts`:
+    `cenyPunktow(kosztorys, projekt) → Map<id, { planGr | null, zModeluGr, wlasneGr, wydatkiGr,
+podwojne: boolean }>` (ADR-049 p. 11; brutto jak w kosztorysie, wydatki minus zwroty), `budzet`
+    przyjmuje etapy list (`finanse`, `po-budowie`) — wiersz tylko przy wydatkach, bez ostrzeżenia
+    „nieznany etap”; `operacjeWydatkuPunktu` (`batch` [`setCostPlan`, `setExpense`] bez kosztorysu)
+    i `operacjeCenyPlanowanej` (`setCostItem` `kpl` × 1 z `checkItemId`). _Gotowe, gdy:_ wzorzec
+    `listy-dom` + `costs` z `kosztorys-dom` (cennik fikcyjny) i 6 wydatków z `checkItemId` (w tym
+    zwrot i wydatek etapu `finanse`) oraz 2 pozycje własne z `checkItemId` — ceny punktów = ręczny
+    `listy-dom.ceny-oczekiwane.json` (niezależny skrypt, bez kodu aplikacji); suma `wlasneGr` po
+    punktach ≤ suma pozycji własnych kosztorysu (test właściwości); tabela budżetu `kosztorys-dom`
+    bez `checkItemId` = dotychczasowy `.oczekiwane.json` bez zmian; CSV i PDF kosztorysu wzorców
+    bajt w bajt bez zmian; 2000 wydatków < 10 ms.
+  - **E21-03d Terminy i progi list jako odwołania** (`inzynier-regul`; zależy od: 03a) — wpisy
+    `doUzupelnienia` (bez wartości i cytatów) dla kluczy używanych przez listy: zakończenie budowy
+    i dokumenty (`PB-procedury.json`), przeglądy okresowe obiektu, dziennik budowy i EDB (data
+    obowiązkowości — rozbieżne źródła, opis rozbieżności w `doUzupelnienia`), nowy zestaw `reguly/KC.json`
+    (akt: Kodeks cywilny — umowa o roboty budowlane, rękojmia, gwarancja) i `reguly/PIT-ulgi.json`
+    (ulga mieszkaniowa, termomodernizacyjna — ze wskazaniem sporności dla nowego domu); jednostka
+    progu `lata`/`miesiace` w `src/reguly/schemat.ts`, jeśli potrzebna (całkowite ≥ 0). _Gotowe, gdy:_
+    testy schematu reguł (ułamek odrzucony); test danych: zestawy przechodzą schemat, klucze unikalne,
+    brak liczb w opisach (lista wzorców); każde `odwolania` list rozwiązywalne (rozszerzenie testu
+    z 03a); `straznik-przepisow` potwierdza brak liczb z pamięci; zestawy WT-2024, PB-procedury
+    (poza nowymi kluczami) i VAT bez zmian.
+- **E21-04 Treść list na każdym etapie** — punkty z „Po co?” i szczegółem, źródła, odwołania
+  (pełne wymagania danych z 03a obowiązują od zadania, w którym etap dostaje treść; po 04c — dla
+  wszystkich etapów: każdy niewycofany krok ≥ 1 punkt, każdy etap ≥ 5 punktów i ≥ 3 podstawowe).
+  - **E21-04a Finanse i formalności** (`kierownik-budowy`; zależy od: 03a, 03d) — etapy `finanse`
+    (grupy: budżet i rezerwa — częsty błąd: brak rezerwy i brak kosztorysu; kredyt i zdolność
+    kredytowa; wkład własny; kosztorys bankowy i harmonogram rzeczowo-finansowy; transze powiązane
+    z etapami i dowody do transzy — faktury, wpisy w dzienniku, zdjęcia, protokół, inspekcja banku;
+    rata od pierwszej transzy; operat szacunkowy; ubezpieczenia; ulgi i dotacje z `wazneDo`
+    i źródłem urzędowym — bez nazw banków, bez stóp, kwoty programów tylko ze źródłem, inaczej
+    `doUzupelnienia`), `dzialka-formalnosci`, `projekt` (grupy „Sprawdź wykonawcę” — rejestry
+    CEIDG/KRS, OC, referencje i obejrzenie wcześniejszych budów, nie tylko cena; „Co musi być
+    w umowie” — zakres z materiałami, terminy, harmonogram w załączniku, płatności za postęp, odbiory,
+    zgłaszanie wad i czas usunięcia, kary umowne, podwykonawcy, aneksy na piśmie — odwołania do
+    `reguly/KC.json`), `pozwolenie-zgloszenie`, `przylacza`. _Gotowe, gdy:_ test danych zielony z pełnymi wymaganiami
+    dla 5 etapów; `straznik-przepisow` w recenzji potwierdza brak progów, terminów i stawek z pamięci
+    (ulgi, VAT, terminy urzędowe tylko jako odwołania); `zweryfikowane`/status `do-recenzji`.
+  - **E21-04b Od stanu zero do instalacji** (`kierownik-budowy`; zależy od: 04a) — etapy
+    `stan-surowy-otwarty`, `dach`, `stan-surowy-zamkniety`, `instalacje` (uzupełnienie `stan-zero`
+    po uwagach właściciela do wzoru z 03a); **odbiory częściowe przed zakryciem** (`rodzaj: 'odbior'`,
+    `przedZakryciem`, krytyczne): podłoże gruntowe, szalunki, zbrojenie (układ, średnice, klasa stali
+    vs dokument dostawy, otulina, startery, czystość prętów), instalacje przed betonowaniem (uziom
+    połączony ze zbrojeniem, peszle, kanalizacja pod płytą — spadki, zabezpieczone wloty, doprowadzenie
+    powietrza do kominka), izolacje przeciwwilgociowe; próby szczelności i pomiary elektryczne jako
+    `odbior` z odpowiedzialnym `kierownik-budowy`/`wykonawca`; **decyzje „najpóźniej do”**
+    (`rodzaj: 'decyzja'`, `najpozniejPrzed`): gniazda, punkty wody, przewody, wpusty przed tynkami
+    i wylewkami. _Gotowe, gdy:_ test danych
+    zielony dla 5 etapów; każda liczba w szczegółach ze źródłem (inaczej „wg projektu / karty
+    technicznej producenta”).
+  - **E21-04c Od tynków do życia w domu** (`kierownik-budowy`; zależy od: 04b) — `tynki-wylewki`,
+    `elewacja`, `wykonczenie`, `zagospodarowanie`, `odbior` (`rodzaj: 'dokument'` z filtrem
+    `procedura` = lista dokumentów zakończenia budowy dla procedury projektu: zawiadomienie albo
+    wniosek, oryginał dziennika, oświadczenie kierownika, inwentaryzacja geodezyjna powykonawcza,
+    protokoły prób i kominiarski, świadectwo charakterystyki energetycznej — `doPotwierdzenia`,
+    e-Budownictwo; terminy tylko odwołaniami z 03d), `przeprowadzka-meble`, `po-budowie` (rękojmia
+    a gwarancja — odwołania do `reguly/KC.json`; lista usterek jako zachęta do punktów własnych
+    `defect` z terminem, zdjęciem i wykonawcą; przeglądy okresowe — odwołania; dokumentacja
+    powykonawcza w jednym miejscu; serwis urządzeń). _Gotowe, gdy:_ test danych
+    z pełnymi wymaganiami dla **wszystkich 17 etapów** (każdy niewycofany krok procesu ≥ 1 punkt,
+    każdy etap ≥ 5 punktów i ≥ 3 podstawowe, 7 kroków E4-09 — każdy dokładnie w jednym punkcie);
+    łącznie ≥ 150 punktów; `straznik-przepisow` — brak terminów rękojmi i przeglądów z pamięci.
+  - **E21-04d Źródła i język dla nowicjusza** (`redaktor-poradnikow`; zależy od: 04c) — WebFetch
+    źródeł dla punktów w `doUzupelnienia` i bez źródła (domeny z ADR-044 + urzędowe finansów —
+    decyzja właściciela), „Po co?” prostym językiem (bez żargonu bez pojęcia ze słownika), brakujące
+    hasła w `dane/poradniki/slownik.json`, status plików `do-recenzji`, streszczenia własnymi słowami.
+    _Gotowe, gdy:_ test danych zielony; ≥ 80 % punktów ma źródło albo odwołanie (raport w dzienniku,
+    reszta w `doUzupelnienia` z przyczyną); każde `pojecia` istnieje w słowniku; test czytelności
+    „Po co?” (zdania ≤ 25 słów, lista wzorców żargonu bez pojęcia); recenzja `kierownik-budowy`
+    (poprawność techniczna po zmianach języka).
+- **E21-05 Listy w interfejsie**
+  - **E21-05a Panel „Listy kontrolne”** (`inzynier-interfejsu`; zależy od: 01b, 03b) — leniwy
+    (`PanelList.tsx`, `listyUi.ts`, dane dynamicznym `import()`): zakładka „Listy kontrolne” w panelu
+    „Plan budowy” (domyślnie „Harmonogram” — dzisiejsza treść bez zmian) i osobny wpis, gdy
+    `plan-budowy` wyłączony; postęp całości; etapy jako rozwijane sekcje z postępem (liczba i pasek
+    z `aria-valuenow`), punkty z kratką (jedna operacja — `operacjeOdhacz`), „nie dotyczy”, „Po co?”
+    i szczegół wg poziomu szczegółów (ADR-049 p. 6), grupy, punkty zaawansowane zwinięte w poziomie
+    prostym, filtr „wszystkie / do zrobienia / moje”, sekcja „Co teraz” (≤ 3), punkty własne (dodaj,
+    edytuj, usuń z potwierdzeniem), „Punkty wycofane”, plakietka „wersja robocza…” pełnym tekstem,
+    propozycja „Oznacz krok jako zakończony” (tylko przy planie budowy), skróty eksperta, „Wyczyść
+    listy” (potwierdzenie + migawka `przed-wyczyszczeniem-list`). _Gotowe, gdy:_ e2e
+    `listy-panel.spec.ts` (desktop + telefon) na wzorcu `listy-dom`: postęp etapów = `.listy-oczekiwane.json`;
+    odhaczenie punktu zmienia postęp, jedno „Cofnij” przywraca; odhaczenie punktu E4-09 pokazuje go
+    jako zrobiony w kreatorze procedury i odwrotnie; filtr „moje” = oczekiwana liczba; punkt własny
+    dodany → przeładowanie → jest; „Wyczyść listy” → migawka w Historii wersji, „Cofnij” przywraca;
+    bez preferencji panel „Plan budowy” otwiera „Harmonogram” i **istniejące e2e planu budowy, osi
+    czasu, suwaka 3D i notatnika zielone bez zmian**; poziom prosty: „Po co?” widoczne, szczegół pod
+    „Więcej”; ekspert: `x` odhacza punkt z fokusem; wyłączone `listy` → brak zakładki, plik v18
+    wczytuje się bez błędu; klawiatura i role (`checkbox`, nagłówki etapów), kontrast AA, cele ≥ 44 px,
+    `mobilne-uklad` zielony; `index` bez zmian.
+  - **E21-05b Szczegóły punktu: notatka, data, kto, zdjęcia, ceny** (`inzynier-interfejsu`; zależy od:
+    05a, 03c) — rozwinięcie punktu: data zrobienia (domyślnie dziś), termin `due`, „kto” (podpowiedzi:
+    „Ja” i wykonawcy z planu), „to moje”, notatka, zdjęcia z aparatu/pliku przez `zdjeciaBudowy.ts`
+    (≤ 12, miniatury, zastępnik „zdjęcie na innym urządzeniu”), przy włączonym `kosztorys`: cena
+    planowana (z modelu — tylko odczyt, „Dodaj cenę planowaną”, ostrzeżenie o podwójnym liczeniu),
+    wydatki punktu z „Dodaj wydatek” (formularz wydatku z wypełnionym etapem, krokiem i punktem; skan
+    paragonu); przy odbiorach `przedZakryciem`: „Zdjęcie przed zakryciem” (`coveredPhotos`) i „wpis
+    w dzienniku budowy” (`logbook`), przy włączonej preferencji `zz` kratka nieaktywna bez zdjęcia
+    (z wyjaśnieniem); usterki (`kind: 'defect'`) z terminem i wykonawcą, filtr „usterki otwarte”;
+    plakietki „do potwierdzenia” i „sprawdź, czy program trwa” (po `wazneDo`); „Sprzątanie zdjęć”
+    uwzględnia `checks.state[*].photos` i `coveredPhotos`; `eksportRodo.ts` obejmuje
+    `who` i `notes`. _Gotowe, gdy:_ e2e (desktop + telefon): zdjęcie przy punkcie → przeładowanie →
+    miniatura jest, plik zawiera tylko id zdjęcia; „Dodaj wydatek” w punkcie bez kosztorysu tworzy
+    kosztorys i wydatek, suma etapu w panelu „Kosztorys” rośnie o kwotę, jedno „Cofnij” cofa oba; cena
+    planowana punktu = `.ceny-oczekiwane.json`; wyłączony `kosztorys` → brak sekcji cen, dane
+    zostają; usunięcie punktu własnego z wydatkiem + cofnij przywraca powiązanie; przy `zz` odbiór
+    bez zdjęcia nie daje się odhaczyć, po zdjęciu — tak; plik z odbiorem odhaczonym bez zdjęcia
+    (z innego urządzenia) wczytuje się bez błędu; test jednostkowy:
+    sprzątanie nie usuwa zdjęcia punktu ani zdjęcia z migawki; na telefonie odhaczenie z notatką ≤ 3
+    dotknięcia od otwarcia etapu; klawiatura i role; `index` bez zmian.
+  - **E21-05c Pomoc i wskazówki list** (`projektant-ux`; zależy od: 03b) — `PANELE` += `listy`
+    i `ustawienia` (`src/asystent/pomoc.ts`), pomoc panelu „Listy kontrolne” i „Funkcje” prostym
+    językiem (`dane/scenariusze`), wskazówki „Co dalej?”: „Odhaczaj, co już zrobione” (gdy projekt
+    bez `checks` i jest dom — tylko w zestawie Prosty, warunek kontekstu `zestaw`), „Dopasuj
+    aplikację do siebie” (niski priorytet). _Gotowe, gdy:_ testy danych pomocy i wskazówek zielone
+    (schemat, unikalność, panele istnieją); dotychczasowe wskazówki na wzorcach E12 bez zmian
+    (test „co dalej” na wzorcach — oczekiwane bez zmian przy braku zestawu w kontekście).
+  - **E21-05d Karta „Co teraz” i pomoc w panelu** (`inzynier-interfejsu`; zależy od: 05b, 05c) —
+    leniwa karta „Co teraz” na pierwszym ekranie nad „Co dalej?” (≤ 3 punkty z etapem, kratka,
+    przejście do punktu w panelu; w Prostym zawsze przy domu w projekcie, w Pełnym tylko gdy projekt
+    ma `checks`, w Ekspercie nigdy — ADR-049 p. 6; doczytanie przez `zaplanuj`), przyciski pomocy
+    w panelu list i w oknie „Funkcje”, przekazanie `zestaw` do kontekstu wskazówek. _Gotowe, gdy:_
+    e2e (desktop + telefon): „Prosty” na pustym projekcie z domem → karta z 3 punktami z etapu
+    `finanse`; odhaczenie w karcie = jedna operacja, karta pokazuje następny punkt; „Pełny” bez
+    `checks` → brak karty (istniejące e2e startu i „Co dalej?” bez zmian); `start-2d` — karta nie
+    pobiera danych list przed pierwszym rysunkiem rzutu (pomiar sieci w limicie); klawiatura
+    i role; `index` bez zmian.
+- **E21-06 Eksport list**
+  - **E21-06a PDF listy** (`inzynier-widoku-2d`; zależy od: 03b) — `src/widok2d/listyPdf.ts` wg
+    ADR-049 p. 15 (etap albo całość, filtr, wersja „z wyjaśnieniami” / „ze szczegółami”, kratki,
+    status, data, kto, notatka skrócona, postęp, plakietka wersji roboczej, zastrzeżenie). _Gotowe,
+    gdy:_ test jednostkowy: PDF wzorca `listy-dom` ma oczekiwaną liczbę stron, tekst wyciągnięty
+    z PDF zawiera tytuł każdego punktu wybranego etapu, postęp z `.listy-oczekiwane.json`,
+    zastrzeżenie i polskie znaki; 300 punktów z notatkami — żaden wiersz nie jest ucięty na granicy
+    strony; filtr „do zrobienia” pomija odhaczone.
+  - **E21-06b Przyciski eksportu list** (`inzynier-interfejsu`; zależy od: 06a, 05d) — „Pobierz PDF”
+    i „Udostępnij” (ADR-048) w panelu list (etap / całość, wersja), nazwa `listy-<projekt>-<RRRR-MM-DD>.pdf`,
+    ostrzeżenie o danych osobowych jak przy „Zapisz plik”. _Gotowe, gdy:_ e2e (desktop + telefon):
+    pobrany PDF zaczyna się od `%PDF-` i ma > 0 stron; „Udostępnij” tylko przy dostępnym share
+    (podstawka w `addInitScript`); `index` bez zmian.
+- **E21-07 Test akceptacyjny etapu** (`tester`; zależy od: wszystkie powyżej) — wzorzec
+  `listy-dom-pietrowy` (`ceny-dom-pietrowy` z E18-04 + `checks`: punkty odhaczone we wszystkich
+  17 etapach, 6 „nie dotyczy”, 8 własnych (w tym 3 usterki `defect`), 10 zdjęć, 3 odbiory przed
+  zakryciem ze zdjęciem i wpisem w dzienniku, 2 decyzje „najpóźniej do”, 5 terminów `due`, 8 wydatków z `checkItemId`,
+  3 ceny planowane własne) z ręcznym `.oczekiwane.json` (postęp, „co teraz”, ceny punktów, budżet).
+  _Gotowe (etap), gdy:_ e2e desktop + telefon: bez preferencji aplikacja jak przed etapem (zakładka
+  „Harmonogram” domyślna) → „Ustawienia → Funkcje” → „Prosty” → karta „Co teraz” → odhaczenie
+  z notatką i zdjęciem → wydatek przy punkcie → cena planowana → PDF listy → wyłączenie `listy`
+  i `kosztorys` (UI znika, „Zapisz plik” bajt w bajt jak przed wyłączeniem) → włączenie (dane
+  wracają) → „Ekspert” (skróty, szczegóły) → zapis/odczyt pliku schematu 18 bez zmian → cofnij → offline
+  po instalacji SW (listy w precache); wyniki = oczekiwane; **pełne istniejące e2e zielone bez zmian
+  testów (poza świadomymi zmianami opisanymi w dzienniku)**; JS startowy ≤ 487 088 B, pomiar sieci
+  ≤ 490 000 B; pełne `weryfikuj` + `e2e` zielone przy spokojnej maszynie; recenzja etapu na Opus
+  (`recenzent`: wyłączenie nigdy nie zmienia projektu, zależności funkcji, prywatność `who`/`notes`
+  i zdjęć, dostępność; `straznik-przepisow`: brak liczb prawnych w `dane/budowa/listy`, `src/budowa`;
+  `projektant-ux`: zrozumiałość dla nowicjusza — przegląd 3 etapów w poziomie prostym). **Pozycje 🟡
+  dla właściciela** (nie blokują wpisu bramki): recenzja treści list przez osobę z uprawnieniami
+  budowlanymi (do tego czasu „wersja robocza”); próba z 2–3 osobami bez doświadczenia (czas do
+  pierwszego odhaczenia, zrozumiałość „Po co?”).
+
+Ryzyka etapu: budżet startu (zapas ~13 B — wszystko po E21-00); ~150–250 punktów treści bez recenzji
+osoby z uprawnieniami (plakietka, status `do-recenzji`); finanse i dotacje dezaktualizują się szybko
+(źródło urzędowe, data dostępu, „sprawdź aktualne warunki”, odwołania do `reguly/`); lista mylona
+z formalnym odbiorem (zastrzeżenie w panelu i PDF); nowicjusz przytłoczony liczbą punktów (poziom
+prosty, zwijanie, „Co teraz” ≤ 3); użytkownik zapomina, że wyłączył moduł z danymi (plakietka w oknie
+„Funkcje”); przebudowa paneli po przełączeniu (`key`) gubi stan rozwinięcia sekcji — akceptowane;
+preferencja ginie przy czyszczeniu danych przeglądarki (wraca „Pełny”); dane osobowe w „kto”
+i notatkach przy udostępnianiu pliku; historia rośnie z edycjami notatek; dwa źródła „zrobione” dla
+kroków E4-09 rozwiązane jednym źródłem (`checklist`). Decyzje właściciela (rekomendacje jako decyzje
+tymczasowe prowadzącego w ADR-049): preferencje per urządzenie (rekomendacja: tak, synchronizacja
+z kontami); domyślny zestaw „Pełny” bez okna przy pierwszym uruchomieniu (rekomendacja: tak); etapy
+„Finanse i przygotowanie” i „Po budowie” jako etapy list poza harmonogramem (rekomendacja: tak);
+akceptacja wzoru treści `stan-zero` po E21-03a przed resztą treści (rekomendacja: tak — jedna runda
+uwag taniej niż poprawki 17 etapów); załączniki PDF dopiero z etapem 10 (rekomendacja: tak); kto
+recenzuje treść list (ta sama osoba co poradniki E19 — rekomendacja: tak); odblokowanie domen urzędowych
+finansów dla WebFetch (gov.pl, BGK, NFOŚiGW — rekomendacja: tak).
+
+## Etap 22 — Budowa dla profesjonalisty: przerwy technologiczne, transze, protokoły, energia, raporty (szkic; rozpisanie po bramce etapu 21)
+
+Zakres z przeglądu źródeł (2026-11-18, ADR-049 p. 17) — funkcje wymagające **nowej logiki lub schematu**,
+dlatego nie w etapie 21 (który ma już ~25 zadań). Zadania niżej to szkic zakresu: **szczegółowy plan
+(sygnatury, „Gotowe, gdy” z wzorcami i liczbami) i ADR-050 pisze `architekt` dopiero po wpisie bramki
+etapu 21** (zasada: nie planujemy etapu przed bramką poprzednika). Zasady jak w 21: każda funkcja ma
+id w „Ustawienia → Funkcje” (wyłączenie tylko chowa interfejs; domyślnie: Ekspert i Pełny — tak,
+Prosty — nie, poza raportem postępu), JS startowy zero netto (zapas na początku etapu zadaniem
+E22-00), jedno podbicie schematu (**19**) z migracją i wzorcem `stary-format-v18-listy`, każda treść
+merytoryczna ze źródłem (URL + data dostępu) i statusem „wersja robocza / sprawdzone przez osobę
+z uprawnieniami”, liczby prawne tylko w `reguly/` z aktem i paragrafem tekstu jednolitego, sprzeczne
+źródła → „do potwierdzenia”.
+
+- **E22-00 Zapas budżetu startowego i ADR-050** (`inzynier-interfejsu`, `architekt`).
+- **E22-01 Przerwy technologiczne w harmonogramie** (`kierownik-budowy`, `redaktor-poradnikow`,
+  `inzynier-interfejsu`) — `dane/budowa/przerwy.json`: minimalne przerwy między krokami (np. fundament
+  → ściany fundamentowe, schnięcie wylewek i tynków wg rodzaju, schnięcie murów przed wykończeniem),
+  dopłata zimowa i warunek temperatury tynkowania, rezerwa pogodowa — **każda wartość ze źródłem**
+  (nadrzędne: karta techniczna materiału — pole na odnośnik do karty w projekcie, nadpisuje dane);
+  `harmonogram` uwzględnia przerwy przy „Zaplanuj od daty”, ostrzeżenie „harmonogram łamie przerwę”
+  przy datach ręcznych; wzorzec `budowa-plan` dostaje nowy `.oczekiwane.json` świadomie (wpis
+  w dzienniku). Funkcja `przerwy`.
+- **E22-02 Schemat 19 i operacje** (`inzynier-geometrii`) — transze kredytu (`costs.tranches`: kwota
+  w gr, etap, data planu i wypłaty, dowody = id wydatków, zdjęć, punktów list i wpisów notatnika),
+  rejestr zmian (`costs.changes`: aneks / zmiana zakresu z wykonawcą, różnicą kosztu w gr, datą,
+  statusem, zdjęciem), protokoły prób i pomiarów przy punkcie listy (`checks.state[*].protocol`:
+  rodzaj, wartości całkowite w jednostkach z danych, czas, wynik, podpisujący), przypomnienia
+  okresowe (`checks.state[*].repeat`).
+- **E22-03 Finanse budowy** (`kosztorysant`, `inzynier-interfejsu`) — harmonogram
+  rzeczowo-finansowy z kosztorysu i planu budowy (etapy SSO/SSZ/wykończenie wg banku), transze
+  z kompletnością dowodów („do wniosku o transzę brakuje: 2 faktur, wpisu w dzienniku”), rata od
+  pierwszej transzy jako informacja (bez oprocentowania z danych — kwotę wpisuje użytkownik), rejestr
+  zmian z sumą wpływu na budżet, eksport CSV. Funkcje `finanse-budowy`, `zmiany`.
+- **E22-04 Protokoły i przypomnienia okresowe** (`kierownik-budowy`, `inzynier-interfejsu`) —
+  formularze protokołów prób (woda, c.o., gaz — ciśnienie, czas, wynik, podpisy; pomiary
+  elektryczne — izolacja, samoczynne wyłączenie, ciągłość połączeń wyrównawczych, RCD; kominiarski)
+  z polami z danych, PDF protokołu; przypomnienia przeglądów i ponownych prób, rękojmia/gwarancja
+  z datą końca liczoną z `reguly/` (odwołania z E21-03d po wpisaniu tekstu jednolitego).
+- **E22-05 Notatnik w formie zbliżonej do EDB** (`kierownik-budowy`, `inzynier-widoku-2d`) — eksport
+  wpisów notatnika i odbiorów w układzie zbliżonym do wpisów elektronicznego dziennika budowy, z
+  zastrzeżeniem „nie zastępuje EDB”; informacja o obowiązku z `reguly/` (art. 47 PB, rozporządzenie
+  w sprawie dziennika budowy — data obowiązkowości „do potwierdzenia”, dopóki źródła są rozbieżne).
+- **E22-06 Energia: U przegród vs WT** (`inzynier-regul`, `inzynier-geometrii`, `inzynier-interfejsu`)
+  — wartości graniczne U z tekstu jednolitego WT w zestawie reguł (akt, paragraf, załącznik), warstwy
+  przegród z wariantów materiałowych (E17-04) albo wpisane przez użytkownika (grubość w mm,
+  λ ze źródłem — karta techniczna), U liczone na liczbach całkowitych (jednostki do ustalenia w
+  ADR-050), wynik w panelu zgodności. Funkcja `energia` (domyślnie tylko Ekspert).
+- **E22-07 Wskaźniki kosztów** (`kosztorysant`, `redaktor-poradnikow`) — `dane/ceny/wskazniki.json`:
+  koszt zł/m² dla stanów (SSO, SSZ, deweloperski) z datą, regionem i źródłem; porównanie „Twój
+  kosztorys jest o X % powyżej/poniżej wskaźnika (źródło, data)” z zastrzeżeniem; bez wskaźnika
+  ze źródłem — brak porównania.
+- **E22-08 Postęp widoczny i raport** (`inzynier-interfejsu`, `inzynier-widoku-2d`, `inzynier-3d`) —
+  zdjęcia „przed/po” na osi czasu etapu, podgląd 3D „na dziś” wg odhaczonych punktów (mapowanie punkt
+  → część z `dane/budowa/model-3d.json`, rozszerzenie E16-03), raport postępu PDF (dla banku
+  i rodziny: % całości i etapów, zdjęcia, wydatki vs plan, transze) z „Udostępnij”.
+- **E22-09 Test akceptacyjny etapu** (`tester`) i recenzja etapu (+ `straznik-przepisow`, `projektant-ux`).
+
+Ryzyka (wstępnie): przerwy technologiczne zmieniają daty wzorców E16/E17 (świadoma zmiana
+oczekiwanych); wartości technologiczne zależą od produktu (karta techniczna nadrzędna); wartości U
+i terminy wymagają tekstu jednolitego; dane finansowe w pliku przy udostępnianiu (RODO, ostrzeżenie);
+rozmiar pliku z protokołami i transzami (limity w ADR-050).
+
 ---
 
 ## Agenci
@@ -2303,22 +2710,25 @@ Nowi (pliki w `.claude/agents/`):
 
 ## Decyzje właściciela (blokują etapy)
 
-| Decyzja / akcja                                                                       | Blokuje                                                              | Rekomendacja     |
-| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------- |
-| Backend kont: Supabase (darmowy plan, UE)                                             | 10, 12 (AI), 18-03, 19-03                                            | Supabase         |
-| Odblokować hosty GUGiK w środowisku „Planer” (lista w ADR-045)                        | E11-08 (poza bramką 11), E4 na żywo, geoportal w produkcji           | tak              |
-| Hosting z funkcjami `api/` (Vercel) albo przeniesienie `api/` na Netlify Functions    | ULDK i geoportal w produkcji (etapy 4, 11)                           | Vercel           |
-| Odblokować `ambientcg.com`, `polyhaven.com`, `dl.polyhaven.org` (tekstury i HDRI CC0) | E9-09, HDRI w E9-02 (bez tego: niebo proceduralne jako źródło odbić) | tak              |
-| Klucz API Claude (serwer, limit kosztów)                                              | 12-02 (poza bramką 12; wymaga też etapu 10)                          | po etapie 10     |
-| Test asystenta z 2–3 osobami bez doświadczenia (czas, liczba pytań, zrozumiałość)     | ocena etapu 12 (pozycja 🟡 bramki)                                   | tak              |
-| Model biznesowy cen (partnerzy sklepów)                                               | 18-03 (poza bramką 18)                                               | później          |
-| Szablony linków „sprawdź w sklepie” dla konkretnych sklepów w `dane/ceny/sklepy.json` | lista sklepów w danych w E18-02a (bez tego wpisuje użytkownik)       | na start pusto   |
-| Źródła norm zużycia materiałów (domeny producentów dla WebFetch, ADR-047)             | normy w `dane/ceny/materialy.json` (bez tego „wpisz zużycie”)        | tak              |
-| Hosting z podglądami PR (HTTPS) — test na telefonie, PWA na iPhonie (ADR-048)         | 🟡 pomiar na urządzeniu w bramce 20 (bez tego tylko emulacja i USB)  | Vercel, od razu  |
-| Konta deweloperskie Google Play / App Store, Capacitor czy TWA, podpisywanie, macOS   | 20-02 (poza bramką 20)                                               | na końcu         |
-| Prawnik: regulamin, prywatność, treści z forów                                        | publikację, 19                                                       | przed publikacją |
-| Recenzent treści poradników i słownika (osoba z uprawnieniami budowlanymi)            | status `gotowy` w E19 (do tego czasu plakietka „wersja robocza”)     | tak              |
-| Odblokować dla WebFetch domeny źródeł poradników (lista w ADR-044)                    | treść E19-01c…01e, E19-02b (bez tego `doUzupelnienia`)               | tak              |
+| Decyzja / akcja                                                                                 | Blokuje                                                                  | Rekomendacja     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------- |
+| Backend kont: Supabase (darmowy plan, UE)                                                       | 10, 12 (AI), 18-03, 19-03                                                | Supabase         |
+| Odblokować hosty GUGiK w środowisku „Planer” (lista w ADR-045)                                  | E11-08 (poza bramką 11), E4 na żywo, geoportal w produkcji               | tak              |
+| Hosting z funkcjami `api/` (Vercel) albo przeniesienie `api/` na Netlify Functions              | ULDK i geoportal w produkcji (etapy 4, 11)                               | Vercel           |
+| Odblokować `ambientcg.com`, `polyhaven.com`, `dl.polyhaven.org` (tekstury i HDRI CC0)           | E9-09, HDRI w E9-02 (bez tego: niebo proceduralne jako źródło odbić)     | tak              |
+| Klucz API Claude (serwer, limit kosztów)                                                        | 12-02 (poza bramką 12; wymaga też etapu 10)                              | po etapie 10     |
+| Test asystenta z 2–3 osobami bez doświadczenia (czas, liczba pytań, zrozumiałość)               | ocena etapu 12 (pozycja 🟡 bramki)                                       | tak              |
+| Model biznesowy cen (partnerzy sklepów)                                                         | 18-03 (poza bramką 18)                                                   | później          |
+| Szablony linków „sprawdź w sklepie” dla konkretnych sklepów w `dane/ceny/sklepy.json`           | lista sklepów w danych w E18-02a (bez tego wpisuje użytkownik)           | na start pusto   |
+| Źródła norm zużycia materiałów (domeny producentów dla WebFetch, ADR-047)                       | normy w `dane/ceny/materialy.json` (bez tego „wpisz zużycie”)            | tak              |
+| Hosting z podglądami PR (HTTPS) — test na telefonie, PWA na iPhonie (ADR-048)                   | 🟡 pomiar na urządzeniu w bramce 20 (bez tego tylko emulacja i USB)      | Vercel, od razu  |
+| Konta deweloperskie Google Play / App Store, Capacitor czy TWA, podpisywanie, macOS             | 20-02 (poza bramką 20)                                                   | na końcu         |
+| Prawnik: regulamin, prywatność, treści z forów                                                  | publikację, 19                                                           | przed publikacją |
+| Recenzent treści poradników i słownika (osoba z uprawnieniami budowlanymi)                      | status `gotowy` w E19 (do tego czasu plakietka „wersja robocza”)         | tak              |
+| Akceptacja wzoru treści list (`stan-zero`, E21-03a) i recenzja list przez osobę z uprawnieniami | treść E21-04b…04d; status `gotowy` list (do tego czasu „wersja robocza”) | tak              |
+| Odblokować dla WebFetch domeny urzędowe finansów i programów (gov.pl, BGK, NFOŚiGW)             | źródła etapu `finanse` w E21-04a/04d (bez tego `doUzupelnienia`)         | tak              |
+| Preferencje funkcji per urządzenie, domyślny zestaw „Pełny” (ADR-049)                           | E21-01 (decyzja tymczasowa prowadzącego)                                 | tak              |
+| Odblokować dla WebFetch domeny źródeł poradników (lista w ADR-044)                              | treść E19-01c…01e, E19-02b (bez tego `doUzupelnienia`)                   | tak              |
 
 ## Szacunek
 
