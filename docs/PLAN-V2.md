@@ -3093,6 +3093,30 @@ właściciela.
 
 ---
 
+**Pozostałości etapu 23 (z recenzji etapu, 2026-11-18)** — poza bramką 23, przed bramką 21 albo w etapie 22:
+
+- **E23-12 „Zgłoś błąd” na ekranie granicy błędu** (`inzynier-interfejsu` + `inzynier-serwera`) — ogólny kanał
+  zgłoszeń (dziś jest tylko zgłoszenie błędu przepisu, `api/zgloszenie`) z wersją aplikacji i bez danych projektu
+  (zgoda na dołączenie). _Gotowe, gdy:_ e2e: ekran błędu → „Zgłoś błąd” → zgłoszenie z wersją, bez treści projektu.
+- **E23-13 Podpis położenia z podświetleniem narożnika** (`inzynier-interfejsu`, `inzynier-widoku-2d`) — przy fokusie
+  pola „x, y” w panelu obiektu podpis „narożnik domu przy obrocie 0° (ADR-004)” i podświetlony narożnik na rzucie.
+  _Gotowe, gdy:_ e2e fokus pola → znacznik narożnika widoczny; JS startowy zero netto.
+- **E23-14 Minus typograficzny (U+2212) w tekstach interfejsu** (`inzynier-geometrii`) — liczby ujemne w UI z „−”,
+  CSV i pliki bez zmian. _Gotowe, gdy:_ test formaterów; CSV/PDF kosztorysu bajt w bajt jak dotąd.
+- **E23-15 Wersja w zgłoszeniu błędu przepisu** (`inzynier-serwera`) — `WERSJA_APLIKACJI` w treści zgłoszenia.
+  _Gotowe, gdy:_ test jednostkowy zgłoszenia.
+- **E23-16 Przelot dookoła po „Obejrzyj w 3D”** (`inzynier-3d`) — krótki przelot przy jakości ≥ średnia i bez
+  `prefers-reduced-motion`. _Gotowe, gdy:_ e2e z `reducedMotion` — brak przelotu; bez — przelot kończy się kadrem
+  od drogi.
+- **E23-17 „Zainstaluj aplikację” w „Menu”, „Skróty” ukryte na dotyku** (`inzynier-interfejsu`) — odstępstwo z
+  E23-01b. _Gotowe, gdy:_ `mobilne-instalacja` zielone z nową lokalizacją przycisku.
+- **E23-18 Usunięcie starego klucza `migawki`** (`inzynier-geometrii`) — po bramce 21 (okno wycofania), z
+  migracją ewentualnych migawek dopisanych przez stary kod po wycofaniu (`wczytajIndeks` je dziś pomija).
+  _Gotowe, gdy:_ test: migawki spoza indeksu scalone, potem klucz usunięty.
+- **E23-19 Spis sekcji panelu w starcie** (`inzynier-interfejsu`) — 4 przyciski spisu bez doczytywania (kolejność
+  Tab stała od pierwszej klatki), leniwa tylko treść „Co dalej”. _Gotowe, gdy:_ `uklad.spec` bez czekania na spis;
+  JS startowy ≤ +250 B.
+
 ## Agenci
 
 Istniejący (bez zmian): `architekt`, `inzynier-geometrii`, `inzynier-widoku-2d`,

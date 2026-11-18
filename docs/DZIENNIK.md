@@ -81,6 +81,10 @@ prawnych.
 | Odległości drzew i krzewów od granicy, budynków, sieci (ADR-023; WT, KC art. 150, MPZP)                                                                                           | inzynier-regul                      | —                                        |
 | Drzwi w narożnym klinie: w 2D są, w 3D i w spacerze — ściana pełna (ADR-022, ADR-024); ostrzeżenie w danych albo reguła                                                           | inzynier-geometrii                  | —                                        |
 | Pomiar kl./s spaceru na średnim telefonie z Androidem (procedura w ADR-025) — po implementacji E3-05                                                                              | właściciel                          | E3-05, bramkę etapu 3                    |
+| CI na GitHubie nie startuje (płatność/limit konta) — jedyną kontrolą jest `pre-push` (`weryfikuj`) i lokalne e2e (E23-08)                                                         | właściciel                          | odblokowanie rozliczeń                   |
+| Stary klucz IDB `migawki` (tylko do odczytu, okno wycofania) — usunąć po bramce 21 (E23-18)                                                                                       | inzynier-geometrii                  | po bramce 21                             |
+| Pozostałości etapu 23 z recenzji: E23-12 … E23-19 (`docs/PLAN-V2.md`)                                                                                                             | prowadzący                          | przed bramką 21 / etap 22                |
+| Budżet: pomiar sieci przy starcie 485 122 B z 487 000 B (zapas ~1,9 kB; od E23-00 +9,4 kB przy +4,5 kB statycznego startu) — ryzyko dla etapu 21                                  | inzynier-interfejsu                 | E21-00 / E21-01a                         |
 
 ## Wpisy
 
