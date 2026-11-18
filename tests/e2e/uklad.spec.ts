@@ -74,7 +74,7 @@ test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', as
   // (leniwe — czekamy na spis, żeby doczytanie nie wstawiło się w środek sekwencji), dopiero potem „Działka”.
   await expect(page.getByRole('navigation', { name: 'Spis sekcji panelu' })).toBeVisible();
   for (const nazwa of [
-    'Zamknij',
+    'Zamknij kartę startową',
     'Poprowadź mnie (10 pytań)',
     'Mam numer działki',
     'Otwórz plik projektu',

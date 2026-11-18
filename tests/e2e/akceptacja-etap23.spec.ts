@@ -444,7 +444,7 @@ test.describe('(B) profesjonalista na komputerze', () => {
     const bez = JSON.parse(await zapiszTekst(page)) as { history: unknown[] };
     expect(bez).toEqual({ ...zHistoria, history: [] });
     await historia(page).getByLabel('Zapisuj plik bez historii zmian').uncheck();
-    await expect(historia(page).getByTestId('historia-rozmiar')).toContainText('2 wpisów');
+    await expect(historia(page).getByTestId('historia-rozmiar')).toContainText('2 wpisy');
     await axe(page, 'komputer: Historia wersji');
 
     // --- „Wyczyść historię zmian”: po migawce, stan bez zmian, Cofnij nieaktywne ---

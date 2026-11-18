@@ -4075,3 +4075,7 @@ wariant: …"`, a widoczny tekst to „Wybrany”, którego nie ma w nazwie dost
   id karty (BroadcastChannel dostarczał ją także nadawcy, który przeładowywał się sam) oraz `ogloszUsunieteDane` (drugie
   przeładowanie innych kart po wyczyszczeniu baz, by nie pokazywały i nie zapisywały starego projektu). Testy: `magazynIdb`,
   `bezHistoriiPreferencja`, `kartyPlanera`. E2e (usun-dane, edycja-i-zapis, awarie-pamieci, notatnik-budowy): 64 zielone.
+- **Pełne e2e po poprawkach recenzji 23:** 1607 OK, 3 czerwone, 50 nieuruchomionych (łańcuch wydajności). Czerwone:
+  `akceptacja-etap23` („2 wpisów” → „2 wpisy” po poprawce odmiany), `uklad:62` („Zamknij” → „Zamknij kartę
+  startową”) — świadome zmiany testów; `historia-czyszczenie:35` zielone osobno (pod obciążeniem). Po zmianach
+  `uklad`, `akceptacja-etap23`, `historia-czyszczenie` (desktop + telefon): 24/24.
