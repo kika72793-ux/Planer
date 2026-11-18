@@ -8,8 +8,13 @@ import {
   decodePDFRawStream,
 } from 'pdf-lib';
 
-/** Tekst stron PDF: strumienie treści + mapy ToUnicode osadzonych czcionek. */
+/** Tekst stron PDF łącznie: strumienie treści + mapy ToUnicode osadzonych czcionek. */
 export async function tekstPdf(bajty: Buffer): Promise<string> {
+  return (await tekstStronPdf(bajty)).join('');
+}
+
+/** Tekst każdej strony PDF osobno (E23-09a: tabliczka na każdym arkuszu). */
+export async function tekstStronPdf(bajty: Buffer): Promise<string[]> {
   const dok = await PDFDocument.load(bajty);
   const utf16 = (hex: string) =>
     (hex.match(/.{4}/g) ?? []).map((c) => String.fromCharCode(parseInt(c, 16))).join('');
@@ -19,8 +24,9 @@ export async function tekstPdf(bajty: Buffer): Promise<string> {
       ? Buffer.from(decodePDFRawStream(r).decode()).toString('latin1')
       : '';
   };
-  let wszystko = '';
+  const strony: string[] = [];
   for (const strona of dok.getPages()) {
+    let wszystko = '';
     const fonty = strona.node.Resources()?.lookup(PDFName.of('Font'), PDFDict);
     const mapy = new Map<string, Map<number, string>>();
     for (const [nazwa, ref] of fonty?.entries() ?? []) {
@@ -53,6 +59,7 @@ export async function tekstPdf(bajty: Buffer): Promise<string> {
         }
       }
     }
+    strony.push(wszystko);
   }
-  return wszystko;
+  return strony;
 }

@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
+import { tekstStronPdf } from './tekstPdf';
 
 /** Eksport PDF w skali (E5-01): pobranie pliku i budżet JS startowego. */
 test('Eksport PDF pobiera plik PDF; moduł PDF ładuje się dopiero po kliknięciu', async ({
@@ -121,4 +122,40 @@ test('Eksport PDF: opcja „Meble na rzutach” tylko w projekcie z meblami, dom
     const dok = await PDFDocument.load(readFileSync(await (await pobranie).path()));
     expect(dok.getPageCount()).toBe(3);
   }
+});
+
+/** E23-09a: tabliczka na każdym arkuszu, łańcuchy wymiarów i tabela stolarki na rzutach kondygnacji. */
+test('Eksport PDF: tabliczka „Arkusz n z m” na każdej stronie, wymiary i stolarka na rzutach', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Pobieranie sprawdzamy na desktopie.');
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await page.getByTestId('wybor-pliku').setInputFiles({
+    name: 'pietrowy.planer.json',
+    mimeType: 'application/json',
+    buffer: readFileSync(
+      new URL('../wzorcowe/dom-pietrowy-pokoje-schody.planer.json', import.meta.url),
+    ),
+  });
+  await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  const panel = page.getByTestId('panel-eksportu-pdf');
+  await expect(panel).toBeVisible();
+  await panel.getByLabel('Dołącz raport zgodności').uncheck();
+  const pobranie = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Pobierz PDF' }).click();
+  const strony = await tekstStronPdf(readFileSync(await (await pobranie).path()));
+  // Rzut działki + parter + piętro.
+  expect(strony).toHaveLength(3);
+  strony.forEach((t, i) => {
+    expect(t, `strona ${i + 1}`).toContain(`Arkusz ${i + 1} z 3`);
+    expect(t, `strona ${i + 1}`).toContain('Działka: bez numeru ewidencyjnego');
+    expect(t, `strona ${i + 1}`).not.toContain('Działka: —');
+  });
+  // Parter: wymiary całkowite ścian zewnętrznych (10,00 m i 8,00 m), łańcuch (4,50 m), oznaczenia i tabela.
+  for (const x of ['10,00 m', '8,00 m', '4,50 m', 'D1', 'O4', 'Szer. × wys.', '1,00 × 2,10 m']) {
+    expect(strony[1], x).toContain(x);
+  }
+  expect(strony[2]).toContain('O9');
 });

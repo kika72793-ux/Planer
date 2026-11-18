@@ -110,7 +110,8 @@ describe('opis rysunku', () => {
     const t = teksty(projektDemo());
     expect(t).toEqual(expect.arrayContaining(['20,80 m', '48,10 m', 'dom']));
     expect(t.join('\n')).toContain('Pole działki: 1000,48 m²');
-    expect(t.join('\n')).toContain('Działka: —');
+    expect(t.join('\n')).toContain('Działka: demonstracyjna, bez numeru ewidencyjnego');
+    expect(t.join('\n')).not.toContain('Działka: —');
     expect(t.join('\n')).toContain('Data wydruku: 2026-10-30');
     expect(t.join('\n')).toContain('wersja 2024.1; stan prawny na 2024-01-01');
     expect(t).toContain('Skala 1:200 — drukować w 100%, bez dopasowania do strony');

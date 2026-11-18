@@ -1,0 +1,89 @@
+{
+  "opis": "Stolarka domu dom-1 (parter i piętro), policzona ręcznie z projektu dom-pietrowy-pokoje-schody.planer.json (E23-09a). Numeracja ciągła w domu: kondygnacje od najniższej, ściany po numerze boku, otwory po odległości od początku ściany; okna O1…, drzwi D1…. Wysokość bez zapisanej — domyślna (okno 1500, drzwi 2100). Łańcuchy: przerwy i otwory na przemian od początku ściany; suma = długość ściany (boki 0 i 2: 10000, boki 1 i 3: 8000).",
+  "pozycje": [
+    {
+      "oznaczenie": "D1",
+      "rodzaj": "door",
+      "szerokosc": 1000,
+      "wysokosc": 2100,
+      "kondygnacja": "Parter"
+    },
+    {
+      "oznaczenie": "O1",
+      "rodzaj": "window",
+      "szerokosc": 1200,
+      "wysokosc": 1500,
+      "kondygnacja": "Parter"
+    },
+    {
+      "oznaczenie": "O2",
+      "rodzaj": "window",
+      "szerokosc": 1200,
+      "wysokosc": 1500,
+      "kondygnacja": "Parter"
+    },
+    {
+      "oznaczenie": "O3",
+      "rodzaj": "window",
+      "szerokosc": 1500,
+      "wysokosc": 1500,
+      "kondygnacja": "Parter"
+    },
+    {
+      "oznaczenie": "O4",
+      "rodzaj": "window",
+      "szerokosc": 1200,
+      "wysokosc": 1500,
+      "kondygnacja": "Parter"
+    },
+    {
+      "oznaczenie": "O5",
+      "rodzaj": "window",
+      "szerokosc": 1800,
+      "wysokosc": 1400,
+      "kondygnacja": "Piętro"
+    },
+    {
+      "oznaczenie": "O6",
+      "rodzaj": "window",
+      "szerokosc": 1200,
+      "wysokosc": 1500,
+      "kondygnacja": "Piętro"
+    },
+    {
+      "oznaczenie": "O7",
+      "rodzaj": "window",
+      "szerokosc": 1200,
+      "wysokosc": 1500,
+      "kondygnacja": "Piętro"
+    },
+    {
+      "oznaczenie": "O8",
+      "rodzaj": "window",
+      "szerokosc": 1200,
+      "wysokosc": 1500,
+      "kondygnacja": "Piętro"
+    },
+    {
+      "oznaczenie": "O9",
+      "rodzaj": "window",
+      "szerokosc": 1200,
+      "wysokosc": 1500,
+      "kondygnacja": "Piętro"
+    }
+  ],
+  "lancuchy": {
+    "dom-1-parter": {
+      "0": [1000, 1000, 4500, 1200, 2300],
+      "1": [5000, 1200, 1800],
+      "2": [6000, 1500, 2500],
+      "3": [5500, 1200, 1300]
+    },
+    "dom-1-pietro": {
+      "0": [1500, 1800, 2200, 1200, 3300],
+      "1": [3000, 1200, 3800],
+      "2": [1500, 1200, 7300],
+      "3": [2000, 1200, 4800]
+    }
+  }
+}

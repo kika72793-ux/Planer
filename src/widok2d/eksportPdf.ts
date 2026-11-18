@@ -40,6 +40,29 @@ export const mmNaPunktyPdf = (mm: number, skala: Skala): number =>
 export const MARGINES = 10;
 /** Wysokość pasa z tabelką u dołu strony i odstęp od rysunku (mm papieru). */
 export const WYSOKOSC_TABELKI = 34;
+/**
+ * Wysokość tabliczki rysunkowej (mm papieru) u dołu **każdego** arkusza (E23-09a): numer
+ * arkusza, działka, skala, data, wersja aplikacji. Leży pod resztą stopki, w obrębie marginesów.
+ */
+export const TABLICZKA_WYS = 10;
+
+/**
+ * Wersja aplikacji w tabliczce. Import `package.json` zabrania reguła warstw (ADR-003), więc stała
+ * jest tu, a test (`tabliczkaPdf.test.ts`) pilnuje zgodności z `package.json`. Docelowo wstrzykuje
+ * ją `define` w konfiguracji Vite (poza `src/widok2d`) — wtedy `DaneEksportu.wersjaAplikacji`.
+ */
+export const WERSJA_APLIKACJI = '0.1.0';
+
+/**
+ * Tekst o działce do tabliczki: numer ewidencyjny albo opis, skąd jest obrys (zamiast „—”).
+ * Nazwa projektu (E21-06c, pole `info`) jest osobnym polem tabliczki.
+ */
+export function tekstDzialki(site: Pick<Projekt['site'], 'parcelId' | 'source'>): string {
+  if (site.parcelId) return site.parcelId;
+  return site.source === 'demo'
+    ? 'demonstracyjna, bez numeru ewidencyjnego'
+    : 'bez numeru ewidencyjnego';
+}
 const ODSTEP_TABELKI = 3;
 /** Zapas wokół obwiedni rysunku na linie wymiarowe i ich opisy (mm papieru). */
 export const ZAPAS_WYMIAROW = 14;
@@ -69,7 +92,7 @@ export function poleRysunku(u: Pick<Uklad, 'szerokosc' | 'wysokosc'>) {
     x: MARGINES,
     y: MARGINES,
     szerokosc: u.szerokosc - 2 * MARGINES,
-    wysokosc: u.wysokosc - 2 * MARGINES - WYSOKOSC_TABELKI - ODSTEP_TABELKI,
+    wysokosc: u.wysokosc - 2 * MARGINES - TABLICZKA_WYS - WYSOKOSC_TABELKI - ODSTEP_TABELKI,
   };
 }
 
@@ -173,8 +196,21 @@ export type Prymityw =
       przytnij: { x: number; y: number; szerokosc: number; wysokosc: number };
     };
 
+/** Dane tabliczki rysunkowej wspólne dla wszystkich arkuszy PDF (E23-09a). */
+export interface DaneTabliczki {
+  /** Nazwa projektu (`info.name`, E21-06c); null — pole pominięte. */
+  nazwaProjektu: string | null;
+  /** Numer działki albo opis zastępczy (`tekstDzialki`). */
+  dzialka: string;
+  /** Data wydruku RRRR-MM-DD. */
+  data: string;
+  wersja: string;
+}
+
 export interface OpisRysunku {
   uklad: Uklad;
+  /** Tabliczka na każdym arkuszu; brak (kosztorys, listy) — arkusze bez tabliczki. */
+  tabliczka?: DaneTabliczki;
   prymitywy: Prymityw[];
   /** Nazwa pliku PDF (bez ścieżki). */
   nazwaPliku: string;
@@ -204,6 +240,10 @@ export interface DaneEksportu {
   zestaw: InformacjaOZestawie | null;
   /** Data wydruku, RRRR-MM-DD. */
   dataWydruku: string;
+  /** Nazwa projektu do tabliczki (po E21-06c z `info.name`); brak — pole pominięte. */
+  nazwaProjektu?: string | null;
+  /** Wersja aplikacji do tabliczki; brak — `WERSJA_APLIKACJI`. */
+  wersjaAplikacji?: string;
 }
 
 const GR_GRANICA = 0.5;
@@ -222,7 +262,7 @@ const TEKST_WARSTWICY = 1.8;
 const szerokoscZnaku = (z: string): number =>
   /[MWmw@%]/.test(z) ? 0.95 : z !== z.toLowerCase() ? 0.75 : 0.6;
 
-const szerokoscTekstu = (tekst: string, rozmiar: number) => {
+export const szerokoscTekstu = (tekst: string, rozmiar: number) => {
   let w = 0;
   for (const z of tekst) w += szerokoscZnaku(z);
   return w * rozmiar;
@@ -531,7 +571,7 @@ export function opisRysunku(dane: DaneEksportu, uklad: Uklad): OpisRysunku {
   }
 
   // Pas z tabelką: podziałka i północ po lewej, opisy po prawej.
-  const yTab = uklad.wysokosc - MARGINES - WYSOKOSC_TABELKI;
+  const yTab = uklad.wysokosc - MARGINES - TABLICZKA_WYS - WYSOKOSC_TABELKI;
   const xl = MARGINES;
   const xp = uklad.szerokosc - MARGINES;
   for (const [a, b] of [
@@ -609,7 +649,7 @@ export function opisRysunku(dane: DaneEksportu, uklad: Uklad): OpisRysunku {
   }
   const rozmiarTabeli = zastrzezenia.length > 0 ? TEKST_GEO : TEKST_TABELKA;
   const wiersze = [
-    `Działka: ${projekt.site.parcelId ?? '—'} · Pole działki: ${formatujPole(pole(granica))}`,
+    `Działka: ${tekstDzialki(projekt.site)} · Pole działki: ${formatujPole(pole(granica))}`,
     `Data wydruku: ${dataWydruku}`,
     zestaw
       ? `Zestaw reguł: ${zestaw.id}, wersja ${zestaw.wersja}` +
@@ -627,5 +667,11 @@ export function opisRysunku(dane: DaneEksportu, uklad: Uklad): OpisRysunku {
     tekst(w, [xt, yTab + (zastrzezenia.length > 0 ? 4 : 5) + i * odstep], rozmiarTabeli, 0, 'lewo'),
   );
 
-  return { uklad, prymitywy, nazwaPliku: nazwaPlikuPdf(projekt, skala), uwagi };
+  const tabliczka: DaneTabliczki = {
+    nazwaProjektu: dane.nazwaProjektu ?? null,
+    dzialka: tekstDzialki(projekt.site),
+    data: dataWydruku,
+    wersja: dane.wersjaAplikacji ?? WERSJA_APLIKACJI,
+  };
+  return { uklad, tabliczka, prymitywy, nazwaPliku: nazwaPlikuPdf(projekt, skala), uwagi };
 }

@@ -5,7 +5,7 @@ import type { Procedura } from '@/reguly/rodzaje';
 import { formatujIntensywnosc, formatujProcent, type WynikPorownania } from '@/reguly/wskazniki';
 import type { Projekt } from '@/projekt/schemat';
 import { formatujM } from '@/wspolne/jednostki';
-import { ARKUSZE, MARGINES, zawin, type Prymityw } from './eksportPdf';
+import { ARKUSZE, MARGINES, TABLICZKA_WYS, zawin, type Prymityw } from './eksportPdf';
 
 /**
  * Raport zgodności (E5-02, ADR-034): kolejne strony A4 pionowe tego samego PDF co rysunek.
@@ -26,12 +26,16 @@ export interface StronaRaportu {
   szerokosc: number;
   wysokosc: number;
   prymitywy: Prymityw[];
+  /** Tytuł do tabliczki arkusza (E23-09a); brak — „Raport zgodności”. */
+  tytul?: string;
+  /** Skala rysunku do tabliczki; brak albo null — arkusz bez skali. */
+  skala?: number | null;
 }
 
 const { szerokosc: SZER, wysokosc: WYS } = ARKUSZE.A4;
 const LEWY = MARGINES + 5;
 const PRAWY = SZER - MARGINES - 5;
-const DOL = WYS - MARGINES - 8;
+const DOL = WYS - MARGINES - TABLICZKA_WYS - 3;
 const T_NAGLOWEK = 4.2;
 const T_SEKCJA = 3.2;
 const T_TEKST = 2.4;

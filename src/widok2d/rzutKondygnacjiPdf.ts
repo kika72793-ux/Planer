@@ -1,16 +1,17 @@
 import type { Punkt } from '@/geometria/odcinki';
 import { obwiednia, type Obwiednia } from '@/geometria/wielokat';
-import { kondygnacjaSciany } from '@/projekt/kondygnacje';
-import { ukladDomu } from '@/projekt/sciany';
+import { kondygnacjaSciany, parterKondygnacji } from '@/projekt/kondygnacje';
+import { scianyDomu, ukladDomu } from '@/projekt/sciany';
 import type { Dom, Projekt } from '@/projekt/schemat';
 import { geometriaSchodow } from '@/wnetrza/schody';
 import { pomieszczeniaKondygnacji } from '@/wnetrza/pomieszczenia';
-import { formatujPole } from '@/wspolne/jednostki';
-import { miejsceEtykiety } from './etykieta';
+import { formatujM, formatujPole } from '@/wspolne/jednostki';
+import { miejsceEtykiety, miejsceEtykietyPozaPrzeszkodami } from './etykieta';
 import type { MebelWidoku } from './meble2d';
 import {
   ARKUSZE,
   MARGINES,
+  TABLICZKA_WYS,
   mmSwiataNaMmPapieru,
   podzialkaPdf,
   zawin,
@@ -20,8 +21,11 @@ import {
   type Skala,
 } from './eksportPdf';
 import { kondygnacjaDomu } from './kondygnacje2d';
+import { lancuchWymiarow, znacznikiLancucha } from './lancuchWymiarow';
 import { rysunekObiektu, type LukDrzwi } from './obiekty2d';
 import type { StronaRaportu } from './raportZgodnosci';
+import { NAZWA_RODZAJU_STOLARKI, tabelaStolarki, wymiarStolarki } from './stolarka';
+import { przytnijTekst } from './tabliczka';
 
 /**
  * Rzut kondygnacji domu w PDF (E13-02d, ADR-039): osobna strona na kondygnację — pomieszczenia
@@ -51,7 +55,13 @@ const T_TYTUL = 4.2;
 const T_TEKST = 2.4;
 const T_POKOJ = 2;
 const WIERSZ = 4.2;
-const ZAPAS = 8;
+/** Zapas wokół obrysu domu na dwie linie wymiarowe z opisami (mm papieru). */
+const ZAPAS = 17;
+/** Odsunięcie łańcucha otworów i wymiaru całkowitego od ściany (mm papieru). */
+const ODSUNIECIE_LANCUCHA = 7;
+const ODSUNIECIE_CALKOWITEGO = 12;
+const T_WYMIAR = 1.9;
+const T_OZNACZENIE = 1.8;
 const TYTUL_WYS = 12;
 
 const szer = (tekst: string, rozmiar: number) => tekst.length * rozmiar * 0.6;
@@ -107,7 +117,9 @@ export function stronaKondygnacji(
   const wysSwiata = obw.max[1] - obw.min[1];
 
   // Tabela: nagłówek + wiersze pomieszczeń + suma, potem dopisek (zawinięty niżej).
-  const tabelaWys = (pom.length + 2) * WIERSZ + 2 * WIERSZ + 4;
+  const stolarka = tabelaStolarki(dom).filter((x) => x.floorId === floorId);
+  const wierszeTabel = Math.max(pom.length, stolarka.length);
+  const tabelaWys = (wierszeTabel + 2) * WIERSZ + 2 * WIERSZ + 4;
   const kolejnosc: OrientacjaStrony[] =
     szerSwiata > wysSwiata ? ['pozioma', 'pionowa'] : ['pionowa', 'pozioma'];
   let wybor: { skala: Skala; arkusz: Arkusz; w: number; h: number } | null = null;
@@ -116,7 +128,7 @@ export function stronaKondygnacji(
     const { szerokosc, wysokosc } = ARKUSZE[arkusz];
     const [w, h] = o === 'pionowa' ? [szerokosc, wysokosc] : [wysokosc, szerokosc];
     const poleW = w - 2 * MARGINES;
-    const poleH = h - 2 * MARGINES - TYTUL_WYS - tabelaWys - 3;
+    const poleH = h - 2 * MARGINES - TYTUL_WYS - TABLICZKA_WYS - tabelaWys - 3;
     const ok = szerSwiata / skala + 2 * ZAPAS <= poleW && wysSwiata / skala + 2 * ZAPAS <= poleH;
     return ok ? { skala, arkusz, w, h } : null;
   };
@@ -133,7 +145,7 @@ export function stronaKondygnacji(
   const { skala, arkusz, w: W, h: H } = wybor;
 
   const poleY0 = MARGINES + TYTUL_WYS;
-  const poleH = H - 2 * MARGINES - TYTUL_WYS - tabelaWys - 3;
+  const poleH = H - 2 * MARGINES - TYTUL_WYS - TABLICZKA_WYS - tabelaWys - 3;
   const cx = W / 2;
   const cy = poleY0 + poleH / 2;
   const sx = (obw.min[0] + obw.max[0]) / 2;
@@ -167,22 +179,46 @@ export function stronaKondygnacji(
   };
   const wielokat = (punkty: readonly Punkt[], grubosc: number, wypelnienie: number | null) =>
     prym.push({ rodzaj: 'wielokat', punkty: punkty.map(naPapier), grubosc, wypelnienie });
-  const tekst = (t: string, pozycja: Punkt, rozmiar: number, kotwica: 'srodek' | 'lewo' = 'lewo') =>
-    prym.push({ rodzaj: 'tekst', tekst: t, pozycja, rozmiar, kat: 0, kotwica });
+  const tekst = (
+    t: string,
+    pozycja: Punkt,
+    rozmiar: number,
+    kotwica: 'srodek' | 'lewo' = 'lewo',
+    kat = 0,
+  ) => prym.push({ rodzaj: 'tekst', tekst: t, pozycja, rozmiar, kat, kotwica });
+
+  // Schody tej kondygnacji (stopnie, otwór) i otwór schodów z kondygnacji niżej: etykiety
+  // pomieszczeń ich nie zakrywają (UX p. 18).
+  const nizej = dom.floors[i - 1];
+  const przeszkody = [
+    ...f.stairs.flatMap((s) => {
+      const g = geometriaSchodow(s, f.height + f.slab);
+      return [g.otwor, ...g.stopnie.map((st) => st.wielokat)].map((w) => w.map(naDzialke));
+    }),
+    ...(nizej?.stairs ?? []).map((s) =>
+      geometriaSchodow(s, nizej ? nizej.height + nizej.slab : 0).otwor.map(naDzialke),
+    ),
+  ];
 
   // Pomieszczenia: jasne wypełnienie i cienki obrys (otwory — słupy, pokoje w pokoju — obrysem).
+  // Pełna etykieta, gdy się mieści; inaczej numer z legendą w tabeli (nigdy na schodach).
   pom.forEach((p, k) => {
     const wk = p.wielokat.map(naDzialke);
     wielokat(wk, GR_CIENKA, 0.95);
     for (const o of p.otwory) lamana(o.map(naDzialke), true, GR_CIENKA);
-    const m = miejsceEtykiety(wk);
+    const podstawowe = miejsceEtykiety(wk);
+    const m = miejsceEtykietyPozaPrzeszkodami(wk, przeszkody);
+    const przesuniete = m.punkt[0] !== podstawowe.punkt[0] || m.punkt[1] !== podstawowe.punkt[1];
     const srednica = mmSwiataNaMmPapieru(2 * m.promien, skala);
     const pole = formatujPole(p.poleMm2);
     const srodek = naPapier(m.punkt);
-    if (srednica >= Math.max(szer(p.nazwa, T_POKOJ), szer(pole, T_POKOJ)) + 1) {
+    const szerNazwy = Math.max(szer(p.nazwa, T_POKOJ), szer(pole, T_POKOJ));
+    // Po przesunięciu koło ma pomieścić cały prostokąt etykiety (szerokość i wysokość).
+    const potrzeba = (w: number, h: number) => (przesuniete ? Math.hypot(w, h) : w) + 1;
+    if (srednica >= potrzeba(szerNazwy, 2 * T_POKOJ + 1)) {
       tekst(p.nazwa, [srodek[0], srodek[1] - 1.2], T_POKOJ, 'srodek');
       tekst(pole, [srodek[0], srodek[1] + 1.4], T_POKOJ, 'srodek');
-    } else if (srednica >= szer(String(k + 1), T_POKOJ) + 1) {
+    } else if (srednica >= potrzeba(szer(String(k + 1), T_POKOJ), T_POKOJ)) {
       tekst(String(k + 1), srodek, T_POKOJ, 'srodek');
     }
   });
@@ -192,6 +228,67 @@ export function stronaKondygnacji(
   for (const x of rd.okna) linia(naPapier(x.od), naPapier(x.do), 0.6);
   for (const x of rd.drzwi) linia(naPapier(x.od), naPapier(x.do), 0.6, [0.8, 0.5]);
   for (const l of rd.luki) lamana(lukJakoLamana(l), false, GR_CIENKA);
+
+  // Zewnętrzne łańcuchy wymiarów (E23-09a): linia 1 — przerwy i otwory, linia 2 — cała ściana;
+  // przy otworach oznaczenia stolarki (O1…, D1…) z tabeli poniżej.
+  const oznaczenia = new Map(stolarka.map((x) => [x.idOtworu, x.oznaczenie]));
+  const naFloor = (floor: string | undefined) => (floor ?? parterKondygnacji(dom)?.id) === floorId;
+  for (const sc of scianyDomu(dom)) {
+    const otw = sc.otwory.filter((x) => naFloor(x.otwor.floor));
+    const lancuch = lancuchWymiarow(
+      sc,
+      otw.map((x) => ({ at: x.otwor.at, width: x.otwor.width })),
+    );
+    const znaczniki = znacznikiLancucha(lancuch);
+    const calosc = znaczniki[znaczniki.length - 1] as number;
+    if (calosc <= 0) continue;
+    const pa = naPapier(sc.od);
+    const pb = naPapier(sc.do);
+    const dlPapieru = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
+    if (dlPapieru === 0) continue;
+    // Normalna zewnętrzna na papierze (oś y odwrócona).
+    const n: Punkt = [sc.normalna[0], -sc.normalna[1]];
+    const wzdluz = (t: number): Punkt => [
+      pa[0] + ((pb[0] - pa[0]) * t) / calosc,
+      pa[1] + ((pb[1] - pa[1]) * t) / calosc,
+    ];
+    const przesun = (p: Punkt, d: number): Punkt => [p[0] + n[0] * d, p[1] + n[1] * d];
+    let kat = (Math.atan2(pb[1] - pa[1], pb[0] - pa[0]) * 180) / Math.PI;
+    if (kat > 90) kat -= 180;
+    if (kat <= -90) kat += 180;
+    const wymiar = (t: number[], odsuniecie: number, opisy: string[]) => {
+      const pierwszy = t[0] as number;
+      const ostatni = t[t.length - 1] as number;
+      linia(przesun(wzdluz(pierwszy), odsuniecie), przesun(wzdluz(ostatni), odsuniecie), GR_CIENKA);
+      t.forEach((tt) => {
+        const p = wzdluz(tt);
+        linia(przesun(p, 1.5), przesun(p, odsuniecie + 1.5), GR_CIENKA);
+        const q = przesun(p, odsuniecie);
+        linia([q[0] - 0.8, q[1] - 0.8], [q[0] + 0.8, q[1] + 0.8], GR_SCIANA);
+      });
+      opisy.forEach((opis, j) => {
+        const sr = wzdluz(((t[j] as number) + (t[j + 1] as number)) / 2);
+        const dl = (dlPapieru * (((t[j + 1] as number) - (t[j] as number)) / calosc)) as number;
+        // Opis odcinka tylko wtedy, gdy się mieści; wymiar całkowity pokazujemy zawsze.
+        if (opisy.length > 1 && dl < szer(opis, T_WYMIAR) + 1) return;
+        tekst(opis, przesun(sr, odsuniecie + 1.8), T_WYMIAR, 'srodek', kat);
+      });
+    };
+    if (lancuch.length > 1) {
+      wymiar(
+        znaczniki,
+        ODSUNIECIE_LANCUCHA,
+        lancuch.map((x) => formatujM(x)),
+      );
+    }
+    wymiar([0, calosc], ODSUNIECIE_CALKOWITEGO, [formatujM(calosc)]);
+    for (const x of otw) {
+      const oznaczenie = oznaczenia.get(x.otwor.id);
+      if (!oznaczenie) continue;
+      const sr = wzdluz(x.otwor.at + x.otwor.width / 2);
+      tekst(oznaczenie, przesun(sr, 3.4), T_OZNACZENIE, 'srodek');
+    }
+  }
 
   // Ściany działowe tej kondygnacji (pasy, przerwy na drzwi, łuki skrzydeł).
   for (const o of projekt.objects) {
@@ -232,7 +329,6 @@ export function stronaKondygnacji(
       wypelnienie: 0,
     });
   }
-  const nizej = dom.floors[i - 1];
   for (const s of nizej?.stairs ?? []) {
     const g = geometriaSchodow(s, nizej ? nizej.height + nizej.slab : 0);
     lamana(g.otwor.map(naDzialke), true, GR_SCIANA, [1.5, 1]);
@@ -241,7 +337,7 @@ export function stronaKondygnacji(
   // Tytuł i tabela metraży.
   tekst(`Rzut: ${f.name}`, [MARGINES, MARGINES + 5], T_TYTUL);
   tekst(`Dom ${dom.id}; skala 1:${skala}; ${arkusz}`, [MARGINES, MARGINES + 10], T_TEKST);
-  const yTab = H - MARGINES - tabelaWys;
+  const yTab = H - MARGINES - TABLICZKA_WYS - tabelaWys;
   linia([MARGINES, yTab], [W - MARGINES, yTab], GR_CIENKA);
   tekst('Pomieszczenia', [MARGINES, yTab + 4], T_TEKST + 0.4);
   let suma = 0;
@@ -254,13 +350,30 @@ export function stronaKondygnacji(
   tekst('Razem', [MARGINES, yRazem], T_TEKST + 0.4);
   tekst(formatujPole(suma), [MARGINES + 90, yRazem], T_TEKST + 0.4);
   zawin(DOPISEK_METRAZU, W - 2 * MARGINES, T_TEKST).forEach((wiersz, k) =>
-    tekst(wiersz, [MARGINES, yRazem + WIERSZ * (k + 1)], T_TEKST),
+    tekst(wiersz, [MARGINES, yTab + 4 + (wierszeTabel + 2 + k) * WIERSZ], T_TEKST),
   );
 
-  // Podziałka po prawej stronie tabeli.
+  // Tabela stolarki tej kondygnacji (oznaczenie, rodzaj, szerokość × wysokość, kondygnacja).
+  if (stolarka.length > 0) {
+    const xs = MARGINES + 105;
+    const kolumny = [0, 13, 28, 60].map((d) => xs + d);
+    const szerKond = W - MARGINES - (kolumny[3] as number);
+    ['Ozn.', 'Rodzaj', 'Szer. × wys.', 'Kondygnacja'].forEach((naglowek, c) =>
+      tekst(naglowek, [kolumny[c] as number, yTab + 4], T_TEKST + 0.4),
+    );
+    stolarka.forEach((x, k) => {
+      const y = yTab + 4 + (k + 1) * WIERSZ;
+      tekst(x.oznaczenie, [kolumny[0] as number, y], T_TEKST);
+      tekst(NAZWA_RODZAJU_STOLARKI[x.rodzaj], [kolumny[1] as number, y], T_TEKST);
+      tekst(wymiarStolarki(x), [kolumny[2] as number, y], T_TEKST);
+      tekst(przytnijTekst(x.kondygnacja, szerKond, T_TEKST), [kolumny[3] as number, y], T_TEKST);
+    });
+  }
+
+  // Podziałka w prawym górnym rogu, w pasie tytułu.
   const pod = podzialkaPdf(skala);
   const x0 = W - MARGINES - pod.dlugoscPapieru - 6;
-  const yp = yTab + 8;
+  const yp = MARGINES + 5;
   linia([x0, yp], [x0 + pod.dlugoscPapieru, yp], GR_SCIANA);
   for (let k = 0; k <= pod.przedzialy; k++) {
     const x = x0 + (pod.dlugoscPapieru * k) / pod.przedzialy;
@@ -268,7 +381,12 @@ export function stronaKondygnacji(
     tekst(String((pod.dlugoscMm * k) / pod.przedzialy / 1000), [x, yp + 3.2], 2, 'srodek');
   }
 
-  return { strona: { szerokosc: W, wysokosc: H, prymitywy: prym }, skala, arkusz, miesciSie };
+  return {
+    strona: { szerokosc: W, wysokosc: H, prymitywy: prym, tytul: `Rzut: ${f.name}`, skala },
+    skala,
+    arkusz,
+    miesciSie,
+  };
 }
 
 /** Strony rzutów kondygnacji i uwagi (np. rzut niemieszczący się nawet w 1:200 na A3). */

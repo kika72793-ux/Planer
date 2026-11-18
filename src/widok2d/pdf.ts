@@ -14,6 +14,7 @@ import {
 } from 'pdf-lib';
 import { mmPapieruNaPunkty, type OpisRysunku, type Prymityw } from './eksportPdf';
 import type { StronaRaportu } from './raportZgodnosci';
+import { prymitywyTabliczki } from './tabliczka';
 
 /**
  * Zamiana opisu rysunku (mm papieru) na PDF — wektorowo, bez rasteryzacji (E5-01, ADR-034).
@@ -61,7 +62,14 @@ export async function zbudujPdf(
   for (const p of opis.prymitywy) {
     if (p.rodzaj === 'obraz' && !obrazy.has(p.jpeg)) obrazy.set(p.jpeg, await dok.embedJpg(p.jpeg));
   }
-  const rysujStrone = (szerokosc: number, wysokosc: number, prymitywy: readonly Prymityw[]) => {
+  const liczba = 1 + raport.length;
+  const rysujStrone = (
+    szerokosc: number,
+    wysokosc: number,
+    prymitywy: readonly Prymityw[],
+    tytul: string,
+    skala: number | null,
+  ) => {
     const strona: PDFPage = dok.addPage([
       mmPapieruNaPunkty(szerokosc),
       mmPapieruNaPunkty(wysokosc),
@@ -169,8 +177,31 @@ export async function zbudujPdf(
       }
     };
     prymitywy.forEach(rysuj);
+    // Tabliczka rysunkowa na każdym arkuszu (E23-09a): numer wynika z kolejności stron w pliku.
+    if (opis.tabliczka) {
+      prymitywyTabliczki(szerokosc, wysokosc, opis.tabliczka, {
+        tytul,
+        skala,
+        numer: dok.getPageCount(),
+        liczba,
+      }).forEach(rysuj);
+    }
   };
-  rysujStrone(opis.uklad.szerokosc, opis.uklad.wysokosc, opis.prymitywy);
-  for (const r of raport) rysujStrone(r.szerokosc, r.wysokosc, r.prymitywy);
+  rysujStrone(
+    opis.uklad.szerokosc,
+    opis.uklad.wysokosc,
+    opis.prymitywy,
+    'Rzut działki',
+    opis.uklad.skala,
+  );
+  for (const r of raport) {
+    rysujStrone(
+      r.szerokosc,
+      r.wysokosc,
+      r.prymitywy,
+      r.tytul ?? 'Raport zgodności',
+      r.skala ?? null,
+    );
+  }
   return dok.save();
 }

@@ -17,6 +17,7 @@ import { projektDemo } from '@/projekt/demo';
 import type { Projekt } from '@/projekt/schemat';
 import {
   MARGINES,
+  TABLICZKA_WYS,
   WYSOKOSC_TABELKI,
   dobierzUklad,
   mmPapieruNaPunkty,
@@ -271,7 +272,7 @@ describe('E11-06a: teksty w PDF', () => {
     for (const arkusz of ['A4', 'A3'] as const) {
       const u = uklad(p, { skala: 100, arkusz });
       const opis = opisRysunku(dane(p, geo()), u);
-      const yTab = u.wysokosc - MARGINES - WYSOKOSC_TABELKI;
+      const yTab = u.wysokosc - MARGINES - TABLICZKA_WYS - WYSOKOSC_TABELKI;
       const lewe = opis.prymitywy.flatMap((x) =>
         x.rodzaj === 'tekst' && x.kotwica === 'lewo' ? [x] : [],
       );
