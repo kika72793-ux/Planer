@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useState, type ChangeEvent } from 'react';
+import { lazy, Suspense, useId, useRef, useState, type ChangeEvent } from 'react';
 import { NAZWA_TYPU, rzutObiektu, maPolozenie } from '@/projekt/obiekty';
 import { obwiednia } from '@/geometria/wielokat';
 import {
@@ -36,6 +36,8 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
   const obiekty = useProjekt((s) => s.historia.projekt.objects);
   const idRzutu = useId();
   const idZdjecia = useId();
+  const wejscieRzutu = useRef<HTMLInputElement>(null);
+  const wejscieZdjecia = useRef<HTMLInputElement>(null);
   const idPrzezr = useId();
   const [blad, ustawBlad] = useState<string | null>(null);
   const [budynekId, ustawBudynek] = useState('');
@@ -138,15 +140,24 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
         )}
 
         <div className="flex flex-col gap-2">
-          <label htmlFor={idRzutu} className="text-sm">
+          <span id={idRzutu} className="text-sm">
             Wczytaj obraz (JPG, PNG)
-          </label>
+          </span>
+          <Przycisk
+            className="self-start max-sm:min-h-11"
+            aria-describedby={idRzutu}
+            onClick={() => wejscieRzutu.current?.click()}
+          >
+            Wybierz zdjęcie…
+          </Przycisk>
           <input
-            id={idRzutu}
+            ref={wejscieRzutu}
             type="file"
             accept="image/png,image/jpeg"
+            hidden
+            tabIndex={-1}
+            aria-label="Wczytaj obraz (JPG, PNG)"
             data-testid="wybor-podkladu"
-            className="text-sm"
             onChange={(e) => void wybierzRzut(e)}
           />
         </div>
@@ -240,15 +251,24 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
 
         <h3 className="mt-5 mb-2 font-semibold">Zdjęcie domu (widok 3D)</h3>
         <div className="flex flex-col gap-2">
-          <label htmlFor={idZdjecia} className="text-sm">
+          <span id={idZdjecia} className="text-sm">
             Wczytaj zdjęcie elewacji (JPG, PNG)
-          </label>
+          </span>
+          <Przycisk
+            className="self-start max-sm:min-h-11"
+            aria-describedby={idZdjecia}
+            onClick={() => wejscieZdjecia.current?.click()}
+          >
+            Wybierz zdjęcie…
+          </Przycisk>
           <input
-            id={idZdjecia}
+            ref={wejscieZdjecia}
             type="file"
             accept="image/png,image/jpeg"
+            hidden
+            tabIndex={-1}
+            aria-label="Wczytaj zdjęcie elewacji (JPG, PNG)"
             data-testid="wybor-zdjecia"
-            className="text-sm"
             onChange={(e) => void wybierzZdjecie(e)}
           />
         </div>

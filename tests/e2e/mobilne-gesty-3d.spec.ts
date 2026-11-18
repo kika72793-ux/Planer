@@ -143,7 +143,7 @@ test.describe('gesty w scenie 3D', () => {
     expect(await kamera(page)).not.toEqual(przed);
     await stabilnaKamera(page);
     await stuknij(cdp, await punktDomu(page));
-    await expect(page.getByTestId('panel-obiektu')).toContainText(`„${DOM}”`);
+    await expect(page.getByTestId('panel-obiektu')).toContainText('Dom');
     await expect.poll(() => zaznaczone(page)).toEqual([DOM]);
     await zmianWHistorii(page, 0);
   });

@@ -3560,3 +3560,37 @@ otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 
   zadanie prosiło ≤ +150 B — przekroczone, głównie wpisy nowego kawałka w mapach podglądu i ~75 B grupowania).
 - **Prowadzący po E23-03a:** start +202 B przyjęte (plan ≤ +400 B). Twarda spacja (U+00A0) w PDF sprawdzona:
   Roboto latin i latin-ext ją mają (pdf-lib `encodeText` bez błędu).
+
+## 2026-11-18 — E23-03b Puste stany i drobne usterki (bez commitu)
+
+- **Kosztorys (`PanelKosztorysu`):** gdy żadna pozycja nie ma ceny — zamiast sum „0,00 zł” pusty stan
+  (`kosztorys-bez-cen`): „Nie mamy jeszcze cen” + wyjaśnienie, gdzie i jak wpisać ceny; przyciski „Wpisz ceny”
+  (otwiera etap i ustawia fokus w pierwszej pozycji bez ceny) i „Wczytaj plik cen” (przewija do sekcji „Baza cen w pliku”,
+  tylko gdy sekcje cen włączone). Przy części cen: „Razem brutto (12 z 43 pozycji z ceną)”. Nagłówki etapów bez żadnej
+  ceny: „bez cen” zamiast „0,00 zł brutto”. VAT pusty: „stawka VAT: wpisz z oferty lub faktury” (bez czerwieni).
+  Warianty bez opisu: puste wiersze (czas, trwałość, plusy, minusy) ukryte, jedna uwaga na karcie (`brak-opisu`).
+- **Zgodność:** pusty zestaw → neutralny komunikat (`zgodnosc-w-przygotowaniu`, bez klas błędu/ostrzeżenia) z tekstem
+  z planu + zdanie, że aplikacja nie potwierdza zgodności i czeka na teksty jednolite. To samo w ocenie ustawienia domu
+  (`UstawienieGotowca`, `przepisy-w-przygotowaniu`; `KOMUNIKAT_BRAK_PRZEPISOW` w `gotowce/` bez zmian — testy
+  jednostkowe nietknięte, interfejs podmienia tekst przy `liczbaRegul === 0`).
+  **Odstępstwo od planu:** bez `role="status"` — setki lokatorów e2e (`main` → `getByRole('status')`, 71 specyfikacji)
+  zakładają jeden status w `main`; stały tekst nie jest komunikatem na żywo.
+- **Drobne:** „Pojęcia:” — spacje po przecinkach w 5 panelach (Kosztorys, Plan budowy, Plan miejscowy, Procedury, Gotowe
+  układy; przyczyna: JSX zjada nowe linie); Podkład — natywne pole pliku (2 miejsca) ukryte, przycisk „Wybierz zdjęcie…”
+  (`data-testid` pól bez zmian, `setInputFiles` działa); panel obiektu — nagłówek „Dom” / „Drzewo 2” (numer tylko
+  gdy obiektów danego rodzaju jest kilka) zamiast „dom „dom-1””. Przyciski na liście obiektów nadal z identyfikatorem
+  (≈ 75 lokatorów e2e) — do osobnej decyzji. Wysokość „6,702 m”: pole „Wysokość całkowita” już używa `formatujM`
+  (2 miejsca); `PoleDlugosci` celowo pokazuje milimetry („4,005 m”, testy `edycja-i-zapis`, `otwory`) — bez zmian.
+- **Świadome zmiany testów (e2e):** `kosztorys-panel` (test „bez cen” przepisany na pusty stan + „Wpisz ceny”/„Wczytaj
+  plik cen”, potem sumy częściowe; test ceny 0 zł — „Wpisz ceny” zamiast „Przejdź do pierwszej”; kontrast — pusty stan
+  i po wpisaniu jednej ceny; asercja tekstu VAT), `akceptacja-etap17` (ukryte pola wariantów), `warianty-panel`,
+  `zgodnosc` (neutralny komunikat), `gotowe-uklady`, `akceptacja-etap14` („Sprawdzanie przepisów jest w przygotowaniu”),
+  `obiekty`, `paleta`, `kondygnacje-2d`, `zielen-panel`, `mobilne-gesty-3d`, `akceptacja-etap20` (nagłówek panelu obiektu).
+- **Start JS:** zero z tej zmiany — wszystkie nowe teksty w kawałkach leniwych (PanelKosztorysu, PanelZgodnosci,
+  UstawienieGotowca, PanelPodkladu). Suma JS statycznego `dist/index.html` w chwili pomiaru 472 188 B (w drzewie są
+  też niezatwierdzone zmiany `scena3d`/`Widok3D`/`PomocSkrotow` drugiego agenta — różnica względem 471 893 B nie jest stąd).
+- **Sprawdzone:** tsc, eslint, prettier czyste; vitest app+architektura+gotowce 50 plików / 997 testów zielone; e2e desktop
+  kosztorys-panel, zgodnosc*, akceptacja-etap17, warianty-panel (25 zielonych, 3 pominięte), szerszy zestaw 18 specyfikacji
+  (132 zielone, 14 pominiętych; `geoportal-panel:219` czerwony raz, zielony po powtórzeniu — niestabilny offline), telefon+desktop
+  obiekty/paleta/kondygnacje-2d/zielen-panel/kosztorys-panel/zgodnosc/podklad/gotowe-uklady (187 zielonych).
+  Nie uruchamiano `weryfikuj`, pełnego e2e, firefox/webkit/tablet.

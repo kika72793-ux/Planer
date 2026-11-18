@@ -99,7 +99,7 @@ test('kryterium E2-09: jedno kliknięcie „Dodaj: garaż” dodaje garaż 3×6 
   await expect(obiekt(page, 'garaz-1')).toHaveAttribute('data-zaznaczony', 'true');
   await expect(zaznaczone(page)).toHaveCount(1);
   await expect(panel(page)).toBeVisible();
-  await expect(panel(page)).toContainText('garaż');
+  await expect(panel(page)).toContainText('garaż', { ignoreCase: true });
   await expect(panel(page).getByLabel('Szerokość', { exact: true })).toHaveValue('3,00 m');
   await expect(panel(page).getByLabel('Głębokość', { exact: true })).toHaveValue('6,00 m');
   const p = await zapisz(page);

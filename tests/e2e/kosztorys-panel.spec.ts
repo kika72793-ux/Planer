@@ -133,16 +133,25 @@ test('dodanie okna w 2D zwiększa ilość okien w kosztorysie o 1', async ({ pag
   await expect(ilosc).toHaveText('5 szt.');
 });
 
-test('„Utwórz kosztorys” bez cen: „brak ceny”, licznik i przejście do pierwszej pozycji, wpisanie ceny', async ({
+test('„Utwórz kosztorys” bez cen: pusty stan zamiast „0,00 zł”, „Wpisz ceny” i „Wczytaj plik cen” działają', async ({
   page,
 }) => {
   // Cennik z danych: struktura bez cen — wszystkie pozycje „brak ceny”.
   await otworz(page, { wzorzec: false, podmiana: false });
   await panel(page).getByRole('button', { name: 'Utwórz kosztorys' }).click();
-  await expect(panel(page).getByTestId('suma-brutto')).toBeVisible();
-  const licznik = panel(page).getByTestId('bez-ceny');
-  await expect(licznik).toContainText('pozycji bez ceny');
-  await licznik.getByRole('button', { name: 'Przejdź do pierwszej' }).click();
+  const pusty = panel(page).getByTestId('kosztorys-bez-cen');
+  await expect(pusty).toBeVisible();
+  await expect(pusty).toContainText('Nie mamy jeszcze cen');
+  await expect(panel(page).getByTestId('sumy-kosztorysu')).toHaveCount(0);
+  await expect(panel(page).getByTestId('suma-brutto')).toHaveCount(0);
+  await expect(panel(page)).not.toContainText('0,00 zł');
+
+  // „Wczytaj plik cen” przenosi fokus do sekcji pliku (doczytywana leniwie).
+  await expect(panel(page).getByTestId('plik-cen')).toBeVisible();
+  await pusty.getByRole('button', { name: 'Wczytaj plik cen' }).click();
+  await expect(panel(page).getByTestId('plik-cen').getByRole('button').first()).toBeFocused();
+
+  await pusty.getByRole('button', { name: 'Wpisz ceny' }).click();
   const pole = panel(page).locator('[data-brak-ceny="true"] input').first();
   await expect(pole).toBeFocused();
   await pole.fill('10');
@@ -150,6 +159,15 @@ test('„Utwórz kosztorys” bez cen: „brak ceny”, licznik i przejście do 
   await expect(
     panel(page).locator('[data-testid="wiersz-kosztorysu"]').first().getByTestId('plakietka-ceny'),
   ).toHaveText('Twoja');
+
+  // Część cen: sumy wracają, z jawną informacją, ile pozycji ma cenę; licznik i przejście dalej.
+  await expect(panel(page).getByTestId('kosztorys-bez-cen')).toHaveCount(0);
+  await expect(panel(page).getByTestId('sumy-kosztorysu')).toContainText(
+    /Razem brutto \(\d+ z \d+ pozycji z ceną\)/,
+  );
+  const licznik = panel(page).getByTestId('bez-ceny');
+  await expect(licznik).toContainText('pozycji bez ceny');
+  await expect(licznik.getByRole('button', { name: 'Przejdź do pierwszej' })).toBeVisible();
 });
 
 test('stawka VAT „wpisana przez Ciebie”: wpisanie i usunięcie to osobne operacje', async ({
@@ -222,10 +240,7 @@ test('cena 0 zł pozycji bez ceny i stawka 0 % zapisują się (puste pole, warto
 }) => {
   await otworz(page, { wzorzec: false, podmiana: false });
   await panel(page).getByRole('button', { name: 'Utwórz kosztorys' }).click();
-  await panel(page)
-    .getByTestId('bez-ceny')
-    .getByRole('button', { name: 'Przejdź do pierwszej' })
-    .click();
+  await panel(page).getByRole('button', { name: 'Wpisz ceny' }).click();
   const pole = panel(page).locator('[data-brak-ceny="true"] input').first();
   await expect(pole).toBeFocused();
   const klucz = await pole
@@ -241,6 +256,9 @@ test('cena 0 zł pozycji bez ceny i stawka 0 % zapisują się (puste pole, warto
   const stawka = panel(page).getByTestId('stawka-vat-podstawowa');
   const poleStawki = stawka.getByLabel('Stawka VAT (%): podstawowa', { exact: true });
   await expect(poleStawki).toHaveValue('');
+  await expect(stawka.getByTestId('zrodlo-stawki')).toHaveText(
+    'stawka VAT: wpisz z oferty lub faktury',
+  );
   await poleStawki.fill('0');
   await poleStawki.press('Enter');
   await expect(stawka.getByTestId('zrodlo-stawki')).toHaveText('wpisana przez Ciebie');
@@ -370,11 +388,22 @@ for (const schemat of ['light', 'dark'] as const) {
     test('kontrast AA: plakietki cen, niepełny kosztorys i zastrzeżenie', async ({ page }) => {
       await otworz(page, { wzorzec: false, podmiana: false });
       await panel(page).getByRole('button', { name: 'Utwórz kosztorys' }).click();
+      const pusty = panel(page).getByTestId('kosztorys-bez-cen');
+      await expect(pusty).toBeVisible();
+      for (const e of [pusty, pusty.getByRole('button', { name: 'Wpisz ceny' })]) {
+        const { tekst, tlo } = await kolory(e);
+        expect(kontrast(tekst, tlo)).toBeGreaterThanOrEqual(4.5);
+      }
+      // Po wpisaniu jednej ceny — kosztorys niepełny (sumy częściowe).
+      await pusty.getByRole('button', { name: 'Wpisz ceny' }).click();
+      const pole = panel(page).locator('[data-brak-ceny="true"] input').first();
+      await pole.fill('10');
+      await pole.press('Enter');
       await otworzEtap(page, 'stan-zero');
       const elementy = [
         panel(page).getByTestId('zastrzezenie-kosztorysu'),
         panel(page).getByTestId('kosztorys-niepelny'),
-        panel(page).getByTestId('plakietka-ceny').first(), // „brak ceny”
+        panel(page).getByTestId('plakietka-ceny').last(),
         panel(page).getByTestId('bez-ceny').locator('span').first(),
       ];
       for (const e of elementy) {

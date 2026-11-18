@@ -432,7 +432,7 @@ for (const uklad of UKLADY) {
     expect(pod, 'dom w scenie 3D nie jest zasłonięty nakładką z przyciskami').toBe('CANVAS');
     await stuknij(cdp, cel);
 
-    await expect(page.getByTestId('panel-obiektu')).toContainText(`„${DOM}”`);
+    await expect(page.getByTestId('panel-obiektu')).toContainText('Dom');
     await expect.poll(() => zaznaczone3D(page)).toEqual([DOM]);
     await page.getByRole('button', { name: '2D', exact: true }).click();
     await zmianWHistorii(page, 1);

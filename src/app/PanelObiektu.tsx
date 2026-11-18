@@ -167,6 +167,11 @@ export function PanelObiektu({
   const magazyn = useMagazyn();
   const idBoku = useId();
   const idCalkowitej = useId();
+  // Nazwa dla użytkownika: rodzaj, a numer tylko gdy takich obiektów jest kilka (nie identyfikator).
+  const wszystkieObiekty = useProjekt((st) => st.historia.projekt.objects);
+  const tegoRodzaju = wszystkieObiekty.filter((o) => o.type === obiekt.type);
+  const numer = tegoRodzaju.findIndex((o) => o.id === obiekt.id) + 1;
+  const nazwaObiektu = `${NAZWA_TYPU[obiekt.type]}${tegoRodzaju.length > 1 && numer > 0 ? ` ${numer}` : ''}`;
   const idRodzaju = useId();
   const [blad, ustawBlad] = useState<string | null>(null);
   // Panel pomieszczeń tylko w projekcie z podziałem (ściany działowe albo nadpisania pokoi).
@@ -201,8 +206,7 @@ export function PanelObiektu({
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="font-semibold">
-          {NAZWA_TYPU[obiekt.type]}{' '}
-          <span className="font-normal text-tekst-slaby">„{obiekt.id}”</span>
+          {nazwaObiektu.charAt(0).toUpperCase() + nazwaObiektu.slice(1)}
         </h2>
         <Przycisk rozmiar="s" onClick={naOdznacz}>
           Odznacz

@@ -48,7 +48,7 @@ test('drzewo: średnica korony, wysokość i rodzaj — każda zmiana jedną ope
 }) => {
   await dodaj(page, 'drzewo').click();
   await expect(historia(page, 1)).toBeVisible();
-  await expect(panel(page)).toContainText('drzewo');
+  await expect(panel(page)).toContainText('drzewo', { ignoreCase: true });
   await expect(panel(page).getByLabel('Średnica korony', { exact: true })).toHaveValue('4,00 m');
   await expect(panel(page).getByLabel('Wysokość', { exact: true })).toHaveValue('6,00 m');
   await expect(panel(page).getByLabel('Rodzaj', { exact: true })).toHaveValue('deciduous');
@@ -89,7 +89,7 @@ test('drzewo: średnica korony, wysokość i rodzaj — każda zmiana jedną ope
 
 test('krzew: średnica korony i wysokość, bez rodzaju; zapis w mm całkowitych', async ({ page }) => {
   await dodaj(page, 'krzew').click();
-  await expect(panel(page)).toContainText('krzew');
+  await expect(panel(page)).toContainText('krzew', { ignoreCase: true });
   await expect(panel(page).getByLabel('Rodzaj', { exact: true })).toHaveCount(0);
   await expect(panel(page).getByLabel('Obrót', { exact: true })).toHaveCount(0);
   await wpisz(page, 'Średnica korony', '2,05');
@@ -138,9 +138,9 @@ test('zmiana zaznaczenia drzewa nie zostawia alertu z poprzedniego panelu', asyn
   await dodaj(page, 'drzewo').click();
   await dodaj(page, 'drzewo').click();
   await page.getByRole('button', { name: /drzewo „drzewo-1”/ }).click();
-  await expect(panel(page)).toContainText('drzewo-1');
+  await expect(panel(page)).toContainText('Drzewo 1');
   await expect(panel(page).getByRole('alert')).toHaveCount(0);
   await page.getByRole('button', { name: /drzewo „drzewo-2”/ }).click();
-  await expect(panel(page)).toContainText('drzewo-2');
+  await expect(panel(page)).toContainText('Drzewo 2');
   await expect(panel(page).getByRole('alert')).toHaveCount(0);
 });

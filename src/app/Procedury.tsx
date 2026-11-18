@@ -137,10 +137,9 @@ export function PanelListyKontrolnej({ obiekty }: { obiekty: readonly Obiekt[] }
       </h2>
       <PrzyciskPomocy panel="procedury" tytul="Formalności i lista kontrolna" />
       <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
-        Pojęcia:
-        <Pojecie id="zgloszenie">zgłoszenie</Pojecie>,
-        <Pojecie id="pozwolenie-na-budowe">pozwolenie na budowę</Pojecie>,
-        <Pojecie id="projekt-budowlany">projekt budowlany</Pojecie>,
+        Pojęcia: <Pojecie id="zgloszenie">zgłoszenie</Pojecie>,{' '}
+        <Pojecie id="pozwolenie-na-budowe">pozwolenie na budowę</Pojecie>,{' '}
+        <Pojecie id="projekt-budowlany">projekt budowlany</Pojecie>,{' '}
         <Pojecie id="adaptacja-projektu">adaptacja projektu</Pojecie>
       </p>
       <div className="mb-2 flex items-center gap-2 text-sm">

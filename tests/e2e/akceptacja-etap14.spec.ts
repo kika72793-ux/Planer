@@ -246,7 +246,7 @@ test('kreator → propozycja → R i Odbij → ocena → „Zastąp dom” po mi
   for (const [i, d] of odl.slice(1).entries()) {
     await expect(ocena).toContainText(`Bok ${i + 2}: ${mDol(d)}`);
   }
-  await expect(ocena).toContainText('Brak zweryfikowanych przepisów');
+  await expect(ocena).toContainText('Sprawdzanie przepisów jest w przygotowaniu');
   const punkt = (tekst: RegExp) => ocena.locator('li').filter({ hasText: tekst });
   await expect(
     punkt(new RegExp(`Powierzchnia zabudowy: ${procent(OCZ.wskazniki.udzialZabudowy)}`)),

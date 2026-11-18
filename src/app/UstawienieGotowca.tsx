@@ -180,7 +180,15 @@ function PanelOceny({
 
       <div>
         <h4 className="font-medium">Przepisy</h4>
-        {ocena.reguly.komunikat && <p className="text-ostrzezenie">{ocena.reguly.komunikat}</p>}
+        {ocena.reguly.liczbaRegul === 0 ? (
+          <p className="text-tekst-slaby" data-testid="przepisy-w-przygotowaniu">
+            Sprawdzanie przepisów jest w przygotowaniu. Poniżej same zmierzone odległości i
+            wskaźniki z Twojego planu miejscowego. Wymagania potwierdzi projektant lub urząd —
+            aplikacja nie potwierdza zgodności z przepisami.
+          </p>
+        ) : (
+          ocena.reguly.komunikat && <p className="text-ostrzezenie">{ocena.reguly.komunikat}</p>
+        )}
         {ocena.reguly.wyniki.length > 0 && (
           <ul className="list-disc pl-5">
             {ocena.reguly.wyniki.map((w, i) => (

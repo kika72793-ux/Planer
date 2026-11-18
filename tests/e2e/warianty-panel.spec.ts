@@ -61,7 +61,7 @@ const karta = (page: Page, id: string) =>
   warianty(page).locator(`[data-testid="wariant"][data-wariant="${id}"]`);
 const gr = async (l: Locator) => Number(await l.getAttribute('data-gr'));
 
-test('koszt i różnica wariantów zgodne z ręcznym wynikiem; „brak opisu” i „brak danych” zamiast pustych pól', async ({
+test('koszt i różnica wariantów zgodne z ręcznym wynikiem; puste pola opisu ukryte, jedna uwaga zamiast „brak opisu”', async ({
   page,
 }) => {
   await otworz(page);
@@ -70,10 +70,11 @@ test('koszt i różnica wariantów zgodne z ręcznym wynikiem; „brak opisu” 
     await expect(k).toBeVisible();
     expect(await gr(k.getByTestId('koszt-wariantu')), o.wariantId).toBe(o.bruttoGr);
     expect(await gr(k.getByTestId('roznica-wariantu')), o.wariantId).toBe(o.roznicaDoWybranegoGr);
-    await expect(k.getByTestId('czas-wariantu')).toHaveText('brak danych');
-    await expect(k.getByTestId('trwalosc-wariantu')).toHaveText('brak danych');
-    await expect(k.getByTestId('brak-opisu')).toHaveCount(2); // plusy i minusy
-    await expect(k.getByTestId('brak-opisu').first()).toHaveText('brak opisu — do uzupełnienia');
+    // Puste pola opisu są ukryte (E23-03b); zamiast nich jedna uwaga na karcie.
+    await expect(k.getByTestId('czas-wariantu')).toHaveCount(0);
+    await expect(k.getByTestId('trwalosc-wariantu')).toHaveCount(0);
+    await expect(k.getByTestId('brak-opisu')).toHaveCount(1);
+    await expect(k.getByTestId('brak-opisu')).toContainText('pojawi się, gdy będą źródła');
   }
   await expect(karta(page, 'w-robocizna')).toHaveAttribute('data-wybrany', 'true');
   await expect(karta(page, 'w-robocizna').getByTestId('roznica-wariantu')).toHaveText('wybrany');
@@ -133,7 +134,7 @@ test('źródła tez, czasu i trwałości otwierają się w nowej karcie (noopene
     await expect(l).toHaveAttribute('href', /^https:\/\/example\.com\//);
   }
   // Drugi wariant dalej bez tez.
-  await expect(karta(page, 'w-robocizna').getByTestId('brak-opisu')).toHaveCount(2);
+  await expect(karta(page, 'w-robocizna').getByTestId('brak-opisu')).toHaveCount(1);
 });
 
 test('klawiatura: „Wybierz” jako przycisk z etykietą, Enter wybiera', async ({ page }) => {

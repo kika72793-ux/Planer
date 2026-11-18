@@ -33,14 +33,18 @@ test('zastrzeżenie, wersja zestawu i lista z podstawą są widoczne (fikcyjny z
   await expect(panel.getByTestId('podsumowanie-zgodnosci')).toBeVisible();
 });
 
-test('pusty zestaw (WT-2024): komunikat niekompletności, bez pasów i bez udawania zgodności', async ({
+test('pusty zestaw (WT-2024): neutralny komunikat „w przygotowaniu”, bez pasów i bez udawania zgodności', async ({
   page,
 }) => {
   await otworz(page, undefined);
   const panel = page.getByTestId('panel-zgodnosci');
-  await expect(panel.getByTestId('zestaw-niekompletny')).toContainText(
-    'Zestaw przepisów niekompletny — brak reguł do sprawdzenia',
-  );
+  const komunikat = panel.getByTestId('zgodnosc-w-przygotowaniu');
+  await expect(komunikat).toContainText('Sprawdzanie przepisów jest w przygotowaniu');
+  await expect(komunikat).toContainText('nie potwierdza zgodności');
+  // Neutralnie: bez alarmu i bez klas błędu/ostrzeżenia (bez `role="status"` — to stały tekst,
+  // a rola status w `main` zakłóciłaby lokatory komunikatów aplikacji).
+  await expect(panel.getByRole('alert')).toHaveCount(0);
+  await expect(panel.locator('.text-blad, .text-ostrzezenie')).toHaveCount(0);
   await expect(panel.getByTestId('lista-zgodnosci')).toHaveCount(0);
   await expect(panel).not.toContainText('Nie znaleziono naruszeń');
   await expect(page.getByTestId('strefy-zakazu').locator('polygon')).toHaveCount(0);

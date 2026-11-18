@@ -198,7 +198,7 @@ test('wybór, propozycja z pliku wzorcowego, podgląd z oceną, R i Odbij, Wstaw
   await expect(ocena).toContainText('Mieści się w granicach działki');
   await expect(ocena).toContainText('Odległość od granicy działki');
   await expect(ocena).toContainText('Bok 1');
-  await expect(ocena).toContainText('Brak zweryfikowanych przepisów');
+  await expect(ocena).toContainText('Sprawdzanie przepisów jest w przygotowaniu');
   await expect(page.getByTestId('gotowiec-odleglosc').first()).toBeVisible();
 
   // Wstawienie propozycji 1 bez zmian: pos i rot jak w pliku wzorcowym.

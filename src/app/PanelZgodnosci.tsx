@@ -44,10 +44,17 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
       <h2 className="mb-2 font-semibold">Zgodność z przepisami</h2>
       <PrzyciskPomocy panel="zgodnosc" tytul="Zgodność z przepisami" />
       {ocena.liczbaRegul === 0 ? (
-        <p className="text-sm font-medium text-ostrzezenie" data-testid="zestaw-niekompletny">
-          Zestaw przepisów niekompletny — brak reguł do sprawdzenia. Brak komunikatów nie oznacza
-          zgodności.
-        </p>
+        <div className="text-sm" data-testid="zgodnosc-w-przygotowaniu">
+          <p>
+            Sprawdzanie przepisów jest w przygotowaniu. Na razie pokazujemy wskaźniki z Twojego
+            planu miejscowego. Odległości i wymagania potwierdzi projektant lub urząd.
+          </p>
+          <p className="mt-1 text-xs text-tekst-slaby">
+            Zestawy przepisów czekają na zweryfikowane źródła (teksty jednolite aktów), więc
+            aplikacja niczego tu nie sprawdza i nie potwierdza zgodności projektu z przepisami. Brak
+            komunikatów nie oznacza, że wszystko jest w porządku.
+          </p>
+        </div>
       ) : (
         <>
           <p role="status" className="text-sm" data-testid="podsumowanie-zgodnosci">

@@ -164,7 +164,7 @@ test('kliknięcie zaznacza obiekt i otwiera panel; kliknięcie obok i Escape odz
   await expect(page.locator('[data-testid="obiekt"][data-zaznaczony]')).toHaveCount(1);
   const panel = page.getByTestId('panel-obiektu');
   await expect(panel).toBeVisible();
-  await expect(panel).toContainText('garaż');
+  await expect(panel).toContainText('garaż', { ignoreCase: true });
   await expect(panel.getByLabel('Szerokość', { exact: true })).toHaveValue('3,00 m');
   await expect(panel.getByLabel('Głębokość', { exact: true })).toHaveValue('6,00 m');
   await expect(panel).toContainText('18,00 m²');
@@ -221,5 +221,5 @@ test('telefon: zaznaczenie rozwija zwinięty panel z obiektem', async ({ page, i
   const s = await srodekObiektu(page, 'dom-1');
   await page.mouse.click(s.x, s.y);
   await expect(page.getByTestId('panel-obiektu')).toBeVisible();
-  await expect(page.getByTestId('panel-obiektu')).toContainText('dom');
+  await expect(page.getByTestId('panel-obiektu')).toContainText('dom', { ignoreCase: true });
 });

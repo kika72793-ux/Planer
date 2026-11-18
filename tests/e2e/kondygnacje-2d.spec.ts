@@ -74,7 +74,7 @@ test('nowa ściana działowa i okno na piętrze mają floor piętra', async ({ p
 
   await sciana(page, 'dom-1').click({ position: { x: 3, y: 3 }, force: true });
   const panel = page.getByTestId('panel-obiektu');
-  await expect(panel).toContainText('dom');
+  await expect(panel).toContainText('dom', { ignoreCase: true });
   await panel.getByRole('button', { name: /^Dodaj okno — ściana wschodnia/ }).click();
 
   const plik = await zapisz(page);

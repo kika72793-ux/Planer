@@ -219,8 +219,7 @@ function ListaUkladow({
             Własne, proste układy domów do ustawienia na działce. {DOPISEK_PRZYKLADOWY}
           </p>
           <p className="mb-3 text-xs text-tekst-slaby" data-testid="slowniczek">
-            Pojęcia:
-            <Pojecie id="poddasze-uzytkowe">poddasze użytkowe</Pojecie>,
+            Pojęcia: <Pojecie id="poddasze-uzytkowe">poddasze użytkowe</Pojecie>,{' '}
             <Pojecie id="garaz-w-bryle">garaż w bryle</Pojecie>
           </p>
 

@@ -131,10 +131,9 @@ export function PanelKosztorysu() {
         {ZASTRZEZENIE_KOSZTORYSU}
       </p>
       <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
-        Pojęcia:
-        <Pojecie id="przedmiar">przedmiar</Pojecie>,
-        <Pojecie id="kosztorys-inwestorski">kosztorys inwestorski</Pojecie>,
-        <Pojecie id="netto">netto</Pojecie>,<Pojecie id="brutto">brutto</Pojecie>,
+        Pojęcia: <Pojecie id="przedmiar">przedmiar</Pojecie>,{' '}
+        <Pojecie id="kosztorys-inwestorski">kosztorys inwestorski</Pojecie>,{' '}
+        <Pojecie id="netto">netto</Pojecie>, <Pojecie id="brutto">brutto</Pojecie>,{' '}
         <Pojecie id="vat">VAT</Pojecie>
       </p>
       {wynik === null && <p className="text-sm text-tekst-slaby">Ładowanie: kosztorys…</p>}
@@ -261,6 +260,16 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
     });
   };
 
+  const zCena = k.pozycje.length - k.bezCeny.length;
+  // Zero pozycji z ceną: suma „0,00 zł” byłaby mylna (laik czyta „za darmo”) — pokazujemy pusty stan.
+  const brakCen = k.pozycje.length > 0 && zCena === 0;
+  const doPlikuCen = () => {
+    const sekcja = document.querySelector<HTMLElement>('[data-testid="plik-cen"]');
+    if (!sekcja) return;
+    sekcja.scrollIntoView?.({ block: 'start' });
+    sekcja.querySelector<HTMLElement>('button:not([disabled])')?.focus();
+  };
+
   return (
     <>
       <div className="mb-3 flex flex-wrap items-end gap-2">
@@ -294,60 +303,96 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
         </p>
       </div>
 
-      <dl
-        className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm"
-        data-testid="sumy-kosztorysu"
-      >
-        <dt className="font-semibold">Razem brutto</dt>
-        <dd
-          className="font-semibold tabular-nums"
-          data-testid="suma-brutto"
-          data-gr={k.razem.bruttoGr}
+      {brakCen ? (
+        <div
+          className="mb-3 rounded-pole border border-obramowanie p-3 text-sm"
+          data-testid="kosztorys-bez-cen"
         >
-          {formatujKwote(k.razem.bruttoGr)}
-        </dd>
-        <dt className="text-tekst-slaby">Netto</dt>
-        <dd className="tabular-nums" data-testid="suma-netto" data-gr={k.razem.nettoGr}>
-          {formatujKwote(k.razem.nettoGr)}
-        </dd>
-        <dt className="text-tekst-slaby">VAT</dt>
-        <dd className="tabular-nums" data-testid="suma-vat" data-gr={k.razem.vatGr}>
-          {formatujKwote(k.razem.vatGr)}
-        </dd>
-      </dl>
-      {k.niepelny && (
-        <div className="mb-3 text-sm text-ostrzezenie" data-testid="kosztorys-niepelny">
-          <p>
-            <strong>Kosztorys niepełny</strong> — sumy nie obejmują pozycji bez ceny i liczą w netto
-            pozycje bez stawki VAT.
+          <p className="font-semibold">Nie mamy jeszcze cen</p>
+          <p className="mt-1 text-xs text-tekst-slaby">
+            Ilości (przedmiar) policzyliśmy z Twojego domu, ale cennik nie ma jeszcze żadnych cen,
+            więc nie pokazujemy sumy — zero złotych wyglądałoby jak „za darmo”. Wpisz ceny z oferty
+            wykonawcy (przy każdej pozycji, w rozwiniętym etapie poniżej) albo wczytaj plik cen
+            (sekcja „Baza cen w pliku” niżej). Suma pojawi się, gdy wpiszesz pierwszą cenę.
           </p>
-          {k.bezCeny.length > 0 && (
-            <p className="flex flex-wrap items-center gap-2" data-testid="bez-ceny">
-              <span>{zLiczba(k.bezCeny.length, POZYCJE)} bez ceny</span>
-              <Przycisk rozmiar="xs" className={DOTYK} onClick={doPierwszejBezCeny}>
-                Przejdź do pierwszej
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Przycisk
+              wariant="podstawowy"
+              className={DOTYK}
+              data-testid="wpisz-ceny"
+              onClick={doPierwszejBezCeny}
+            >
+              Wpisz ceny
+            </Przycisk>
+            {cenyWlaczone() && (
+              <Przycisk className={DOTYK} data-testid="wczytaj-plik-cen" onClick={doPlikuCen}>
+                Wczytaj plik cen
               </Przycisk>
-            </p>
-          )}
-          {k.bezStawki.length > 0 && (
-            <p>{zLiczba(k.bezStawki.length, POZYCJE)} bez stawki VAT — wpisz stawkę poniżej.</p>
-          )}
-          {pozaZakresem.length > 0 && (
-            <p data-testid="poza-zakresem">
-              {zLiczba(pozaZakresem.length, POZYCJE)}{' '}
-              {odmien(pozaZakresem.length, ['ma', 'mają', 'ma'])} kwotę poza zakresem obliczeń —
-              została ograniczona, więc sumy nie są dokładne. Sprawdź cenę i ilość:{' '}
-              {pozaZakresem.slice(0, 5).map(nazwaPozycji).join(', ')}
-              {pozaZakresem.length > 5 ? '…' : '.'}
-            </p>
-          )}
-          {k.bezCeny.length + k.bezStawki.length + pozaZakresem.length === 0 && (
-            <p data-testid="poza-zakresem">
-              Suma przekroczyła zakres obliczeń i została ograniczona — szczegóły w ostrzeżeniach
-              poniżej.
-            </p>
-          )}
+            )}
+          </div>
         </div>
+      ) : (
+        <>
+          <dl
+            className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm"
+            data-testid="sumy-kosztorysu"
+          >
+            <dt className="font-semibold">
+              {k.bezCeny.length > 0
+                ? `Razem brutto (${zCena} z ${k.pozycje.length} pozycji z ceną)`
+                : 'Razem brutto'}
+            </dt>
+            <dd
+              className="font-semibold tabular-nums"
+              data-testid="suma-brutto"
+              data-gr={k.razem.bruttoGr}
+            >
+              {formatujKwote(k.razem.bruttoGr)}
+            </dd>
+            <dt className="text-tekst-slaby">Netto</dt>
+            <dd className="tabular-nums" data-testid="suma-netto" data-gr={k.razem.nettoGr}>
+              {formatujKwote(k.razem.nettoGr)}
+            </dd>
+            <dt className="text-tekst-slaby">VAT</dt>
+            <dd className="tabular-nums" data-testid="suma-vat" data-gr={k.razem.vatGr}>
+              {formatujKwote(k.razem.vatGr)}
+            </dd>
+          </dl>
+          {k.niepelny && (
+            <div className="mb-3 text-sm text-ostrzezenie" data-testid="kosztorys-niepelny">
+              <p>
+                <strong>Kosztorys niepełny</strong> — sumy nie obejmują pozycji bez ceny i liczą w
+                netto pozycje bez stawki VAT.
+              </p>
+              {k.bezCeny.length > 0 && (
+                <p className="flex flex-wrap items-center gap-2" data-testid="bez-ceny">
+                  <span>{zLiczba(k.bezCeny.length, POZYCJE)} bez ceny</span>
+                  <Przycisk rozmiar="xs" className={DOTYK} onClick={doPierwszejBezCeny}>
+                    Przejdź do pierwszej
+                  </Przycisk>
+                </p>
+              )}
+              {k.bezStawki.length > 0 && (
+                <p>{zLiczba(k.bezStawki.length, POZYCJE)} bez stawki VAT — wpisz stawkę poniżej.</p>
+              )}
+              {pozaZakresem.length > 0 && (
+                <p data-testid="poza-zakresem">
+                  {zLiczba(pozaZakresem.length, POZYCJE)}{' '}
+                  {odmien(pozaZakresem.length, ['ma', 'mają', 'ma'])} kwotę poza zakresem obliczeń —
+                  została ograniczona, więc sumy nie są dokładne. Sprawdź cenę i ilość:{' '}
+                  {pozaZakresem.slice(0, 5).map(nazwaPozycji).join(', ')}
+                  {pozaZakresem.length > 5 ? '…' : '.'}
+                </p>
+              )}
+              {k.bezCeny.length + k.bezStawki.length + pozaZakresem.length === 0 && (
+                <p data-testid="poza-zakresem">
+                  Suma przekroczyła zakres obliczeń i została ograniczona — szczegóły w
+                  ostrzeżeniach poniżej.
+                </p>
+              )}
+            </div>
+          )}
+        </>
       )}
       {blad && (
         <p role="alert" className="mb-2 text-sm text-blad">
@@ -378,7 +423,9 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
                   className="text-xs font-normal tabular-nums text-tekst-slaby"
                   data-gr={sumy?.bruttoGr ?? 0}
                 >
-                  {formatujKwote(sumy?.bruttoGr ?? 0)} brutto
+                  {sumy && k.pozycje.some((p) => p.etap === id && p.cena)
+                    ? `${formatujKwote(sumy.bruttoGr)} brutto`
+                    : 'bez cen'}
                 </span>
               </button>
               {otwarty && (
@@ -698,7 +745,7 @@ function StawkiVat({
               ? 'wpisana przez Ciebie'
               : s?.zrodlo === 'przepisy'
                 ? 'z przepisów'
-                : 'brak — wpisz stawkę';
+                : 'stawka VAT: wpisz z oferty lub faktury';
           return (
             <li
               key={klucz}

@@ -15,7 +15,7 @@ import { Przycisk } from '@/ui/Przycisk';
 import { OdnosnikPoradnika } from './PojecieLeniwe';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
-const BRAK_OPISU = 'brak opisu — do uzupełnienia';
+const BRAK_OPISU = 'Opis wariantu (czas, trwałość, plusy, minusy) pojawi się, gdy będą źródła.';
 const BRAK_DANYCH = 'brak danych';
 
 type Zrodlo = Teza['zrodlo'];
@@ -39,23 +39,21 @@ function OdnosnikZrodla({ z }: { z: Zrodlo }) {
   );
 }
 
+/** Puste pola opisu są ukryte (zamiast powtarzanego „brak opisu”) — ogólna uwaga jest raz na karcie. */
 function ListaTez({ tezy, etykieta }: { tezy: readonly Teza[]; etykieta: string }) {
+  if (tezy.length === 0) return null;
   return (
     <>
       <dt className="text-tekst-slaby">{etykieta}</dt>
       <dd>
-        {tezy.length === 0 ? (
-          <span data-testid="brak-opisu">{BRAK_OPISU}</span>
-        ) : (
-          <ul className="list-disc pl-4">
-            {tezy.map((t) => (
-              <li key={t.tekst}>
-                {t.tekst}
-                <OdnosnikZrodla z={t.zrodlo} />
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul className="list-disc pl-4">
+          {tezy.map((t) => (
+            <li key={t.tekst}>
+              {t.tekst}
+              <OdnosnikZrodla z={t.zrodlo} />
+            </li>
+          ))}
+        </ul>
       </dd>
     </>
   );
@@ -117,31 +115,35 @@ function KartaWariantu({
         >
           {roznica}
         </dd>
-        <dt className="text-tekst-slaby">Czas</dt>
-        <dd data-testid="czas-wariantu">
-          {wariant.czasDni ? (
-            <>
+        {wariant.czasDni && (
+          <>
+            <dt className="text-tekst-slaby">Czas</dt>
+            <dd data-testid="czas-wariantu">
               {wariant.czasDni.min}–{wariant.czasDni.max} dni
               <OdnosnikZrodla z={wariant.czasDni.zrodlo} />
-            </>
-          ) : (
-            BRAK_DANYCH
-          )}
-        </dd>
-        <dt className="text-tekst-slaby">Trwałość</dt>
-        <dd data-testid="trwalosc-wariantu">
-          {wariant.trwalosc ? (
-            <>
+            </dd>
+          </>
+        )}
+        {wariant.trwalosc && (
+          <>
+            <dt className="text-tekst-slaby">Trwałość</dt>
+            <dd data-testid="trwalosc-wariantu">
               {wariant.trwalosc.opis}
               <OdnosnikZrodla z={wariant.trwalosc.zrodlo} />
-            </>
-          ) : (
-            BRAK_DANYCH
-          )}
-        </dd>
+            </dd>
+          </>
+        )}
         <ListaTez tezy={wariant.plusy} etykieta="Plusy" />
         <ListaTez tezy={wariant.minusy} etykieta="Minusy" />
       </dl>
+      {!wariant.czasDni &&
+        !wariant.trwalosc &&
+        wariant.plusy.length === 0 &&
+        wariant.minusy.length === 0 && (
+          <p className="mt-1 text-xs text-tekst-slaby" data-testid="brak-opisu">
+            {BRAK_OPISU}
+          </p>
+        )}
       <Przycisk
         rozmiar="xs"
         className={`mt-2 ${DOTYK}`}
@@ -187,7 +189,7 @@ export function SekcjaWariantow({
       <h3 className="text-sm font-semibold">Warianty materiałowe</h3>
       <p className="mb-2 text-xs text-tekst-slaby">
         Koszt liczony dla Twojego domu z cennika i Twoich cen. Plusy, minusy, czas i trwałość
-        pokazujemy tylko ze źródłem — bez źródła jest „{BRAK_OPISU}”.
+        pokazujemy tylko ze źródłem — bez źródła pola są ukryte.
       </p>
       {grupy.map((g, i) => (
         <section

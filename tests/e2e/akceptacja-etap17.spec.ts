@@ -518,7 +518,7 @@ test('pełny wzorzec: sumy, ceny, budżet z wykresem, warianty, CSV bajt w bajt,
     }
   }
 
-  // Źródła tez, czasu i trwałości: odnośniki w nowej karcie; bez danych — „brak danych”, nie puste pole.
+  // Źródła tez, czasu i trwałości: odnośniki w nowej karcie; bez danych pole jest ukryte.
   const zrodla = panel(page).getByTestId('warianty').getByTestId('zrodlo-wariantu');
   await expect(zrodla).toHaveCount(4);
   for (const l of await zrodla.all()) {
@@ -529,10 +529,9 @@ test('pełny wzorzec: sumy, ceny, budżet z wykresem, warianty, CSV bajt w bajt,
   }
   await expect(karta(page, 'w-blacha')).toContainText('Teza fikcyjna: lżejsze pokrycie (test)');
   await expect(karta(page, 'w-dachowka').getByTestId('czas-wariantu')).toContainText('5–10 dni');
-  await expect(karta(page, 'w-blacha').getByTestId('czas-wariantu')).toHaveText('brak danych');
-  await expect(karta(page, 'w-robocizna').getByTestId('trwalosc-wariantu')).toHaveText(
-    'brak danych',
-  );
+  // E23-03b: puste pola opisu są ukryte (bez wiersza „brak danych”).
+  await expect(karta(page, 'w-blacha').getByTestId('czas-wariantu')).toHaveCount(0);
+  await expect(karta(page, 'w-robocizna').getByTestId('trwalosc-wariantu')).toHaveCount(0);
 
   // Eksport: CSV kosztorysu, budżetu i wydatków = pliki wzorcowe bajt w bajt; PDF.
   // Katalog mebli doczytuje się asynchronicznie (bez niego wiersze mebli mają uwagę) — stąd ponawianie.

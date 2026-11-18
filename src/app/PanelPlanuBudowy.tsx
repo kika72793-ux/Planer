@@ -204,17 +204,16 @@ function TrescPlanu({
         {proces.zrodloCzasu.zweryfikowane ? '' : ' Nie zweryfikowano ze źródłem.'}
       </p>
       <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
-        Pojęcia:
-        <Pojecie id="stan-zero">stan zero</Pojecie>,
-        <Pojecie id="lawa-fundamentowa">ława fundamentowa</Pojecie>,
-        <Pojecie id="plyta-fundamentowa">płyta fundamentowa</Pojecie>,
-        <Pojecie id="strop">strop</Pojecie>,<Pojecie id="wieniec">wieniec</Pojecie>,
-        <Pojecie id="wiezba-dachowa">więźba dachowa</Pojecie>,<Pojecie id="sso">SSO</Pojecie>,
-        <Pojecie id="ssz">SSZ</Pojecie>,<Pojecie id="stan-deweloperski">stan deweloperski</Pojecie>,
-        <Pojecie id="przylacze">przyłącze</Pojecie>,
-        <Pojecie id="odbior-budynku">odbiór budynku</Pojecie>,
-        <Pojecie id="dziennik-budowy">dziennik budowy</Pojecie>,
-        <Pojecie id="kierownik-budowy">kierownik budowy</Pojecie>,
+        Pojęcia: <Pojecie id="stan-zero">stan zero</Pojecie>,{' '}
+        <Pojecie id="lawa-fundamentowa">ława fundamentowa</Pojecie>,{' '}
+        <Pojecie id="plyta-fundamentowa">płyta fundamentowa</Pojecie>,{' '}
+        <Pojecie id="strop">strop</Pojecie>, <Pojecie id="wieniec">wieniec</Pojecie>,{' '}
+        <Pojecie id="wiezba-dachowa">więźba dachowa</Pojecie>, <Pojecie id="sso">SSO</Pojecie>,{' '}
+        <Pojecie id="ssz">SSZ</Pojecie>, <Pojecie id="stan-deweloperski">stan deweloperski</Pojecie>
+        , <Pojecie id="przylacze">przyłącze</Pojecie>,{' '}
+        <Pojecie id="odbior-budynku">odbiór budynku</Pojecie>,{' '}
+        <Pojecie id="dziennik-budowy">dziennik budowy</Pojecie>,{' '}
+        <Pojecie id="kierownik-budowy">kierownik budowy</Pojecie>,{' '}
         <Pojecie id="inspektor-nadzoru">inspektor nadzoru</Pojecie>
       </p>
       <Planowanie
