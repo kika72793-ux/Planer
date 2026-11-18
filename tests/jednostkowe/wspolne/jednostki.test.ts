@@ -223,3 +223,18 @@ describe('parsujKat', () => {
     expect(parsujKat('35,125').ok).toBe(false);
   });
 });
+
+describe('grupowanie tysięcy (E23-03a)', () => {
+  it('formatujPole od 10 000 m² z NBSP, 9 999,99 bez', () => {
+    expect(formatujPole(12_500_000_000)).toBe('12\u00a0500,00 m²');
+    expect(formatujPole(9_999_990_000)).toBe('9999,99 m²');
+    expect(formatujPole(10_000_000_000)).toBe('10\u00a0000,00 m²');
+    expect(formatujPole(-12_500_000_000)).toBe('-12\u00a0500,00 m²');
+  });
+  it('formatujM grupuje; formatujMDokladnie nie', () => {
+    expect(formatujM(10_000_000)).toBe('10\u00a0000,00 m');
+    expect(formatujM(9_999_000)).toBe('9999,00 m');
+    expect(formatujMDokladnie(10_000_000)).toBe('10000,00 m');
+    expect(parsujDlugosc(formatujM(10_000_000))).toEqual({ ok: true, wartosc: 10_000_000 });
+  });
+});

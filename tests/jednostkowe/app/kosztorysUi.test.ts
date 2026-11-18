@@ -114,7 +114,7 @@ describe('eksport kosztorysu — nazwy plików i ostrzeżenie RODO (E17-05c)', (
       },
     });
     expect(tekst).toContain('RODO');
-    expect(tekst).toContain('1 wydatków');
+    expect(tekst).toContain('1 wydatek');
   });
 });
 

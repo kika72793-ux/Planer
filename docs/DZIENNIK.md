@@ -3505,3 +3505,58 @@ Function("")`; pod CSP bez `unsafe-eval` ta próba jest zgłaszana jako naruszen
   `test.skip` na projekt), 0 błędów. Wskazówki „co dalej” (`co-dalej.json`) bez zmian.
 - **Prowadzący po E23-02a:** domyślna zakładka wyszukiwania działki zostaje „Identyfikator działki” (podpowiedź
   z przykładem z wypisu wystarcza; zmiana = ~15 e2e). Jedna kolejność przycisków asystenta → E23-02b.
+
+## 2026-11-18 — E23-09a PDF: tabliczka na każdym arkuszu, wymiary i stolarka rzutów (bez commitu)
+
+- **Tabliczka** (`src/widok2d/tabliczka.ts`, `TABLICZKA_WYS` = 10 mm w `eksportPdf.ts`): pas u dołu **każdej** strony
+  PDF rysunku (działka, rzuty kondygnacji, raport): projekt (gdy jest nazwa), „Działka: …”, tytuł rysunku, skala, data,
+  „Arkusz n z m”, „Wersja …”. Numer i liczbę arkuszy ustala `zbudujPdf` z kolejności stron. Stopka rzutu działki,
+  tabela metraży i tekst raportu przesunięte o wysokość tabliczki (`poleRysunku`, `yTab`, `DOL`). Kosztorys i listy
+  zakupów (`pdfZeStron`) nie mają `opis.tabliczka` — bez zmian.
+- **„Działka: —”** zastąpione: numer ewidencyjny, a bez niego „bez numeru ewidencyjnego” (demo: „demonstracyjna, bez
+  numeru ewidencyjnego”). Nazwa projektu: `DaneEksportu.nazwaProjektu` (E21-06c poda `info.name`; schemat nie ma jeszcze
+  `info`) — bez niej pole „Planer Działki”.
+- **Wersja aplikacji:** stała `WERSJA_APLIKACJI` = „0.1.0” w `eksportPdf.ts` (import `package.json` zabrania reguła warstw
+  ADR-003); test pilnuje zgodności z `package.json`. Docelowo `define` w konfiguracji Vite (poza `src/widok2d`) +
+  `DaneEksportu.wersjaAplikacji`.
+- **Rzuty kondygnacji:** zewnętrzne łańcuchy wymiarów — linia 1 (7 mm od ściany): przerwy i otwory z `lancuchWymiarow(sciana,
+otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 1 mm), linia 2 (12 mm): wymiar całkowity
+  (zawsze rysowany; opisy odcinków tylko gdy się mieszczą); oznaczenia O1…/D1… (numeracja ciągła w domu) i tabela
+  stolarki (`stolarka.ts`: oznaczenie, rodzaj, szer. × wys., kondygnacja). Zapas wokół obrysu 8 → 17 mm (mniejsze
+  domy zmieszczą się w tej samej skali co dotąd, największe mogą przejść na 1:200/A3); podziałka przeniesiona do prawego
+  górnego rogu strony.
+- **Etykiety małych pomieszczeń:** numer z legendą (tabela metraży) jak dotąd; nowość: etykieta **nie leży na schodach**
+  (`miejsceEtykietyPozaPrzeszkodami` w `etykieta.ts`; PDF i rzut 2D `pokojeWidoku`). Nie zrobione: legenda numerów na
+  ekranie 2D (odnośnik numerowany tylko w PDF).
+- **Świadome zmiany testów:** `eksportPdf.test.ts` („Działka: —” → opis zastępczy), `eksportPdfGeoportal.test.ts`
+  (`yTab` uwzględnia `TABLICZKA_WYS`). Nowe: `lancuchWymiarow.test.ts` (własność: suma odcinków = długość, 300 przebiegów),
+  `stolarka.test.ts` + `tests/wzorcowe/dom-pietrowy-pokoje-schody.stolarka-oczekiwane.json` (ręczny), `tabliczkaPdf.test.ts`,
+  `etykietaPrzeszkody.test.ts`; e2e `eksport-pdf.spec.ts` (+1 test), `tests/e2e/tekstPdf.ts` (`tekstStronPdf`). Zrzutów
+  PDF/rzutu nie regenerowano (żaden spec ich nie porównuje).
+- **Sprawdzone:** vitest całość 284 pliki / 5732 testy zielone; tsc, eslint, prettier czyste; e2e desktop (eksport-pdf,
+  geoportal-pdf, akceptacja-etap11/18, lista-zakupow, plik-cen, eksport-kosztorysu, pomieszczenia-*, akceptacyjne-etap13)
+  zielone. `akceptacja-etap17` (2 testy, „1 pozycja bez ceny” — odmiana liczebnika) czerwone **nie z tej zmiany**.
+
+## 2026-11-18 — E23-03a Odmiana liczebników i separatory tysięcy (bez commitu)
+
+- **`src/wspolne/liczebniki.ts`:** `odmien(n, [jeden, kilka, wiele])` (1 → jeden; 2–4 poza 12–14 → kilka; reszta, 0,
+  ułamki → wiele; ujemne jak dodatnie; bez `Intl`), `zLiczba(n, formy)`, gotowe formy `DNI`, `ZDJECIA`, `POZYCJE`,
+  `PUNKTY`, `SKANY`, `WYDATKI` (w tym samym pliku — osobny plik dodawał wpisy do mapy podglądu w starcie).
+- **Zastosowanie:** `PanelPlanuBudowy` (start za / po terminie / opóźnienie), `OsCzasu`, `PanelNotatnika`, `eksportRodo`
+  (zdjęcia, skany, wydatki — zdania przepisane: „Wpisy notatnika mają N zdjęć — zdjęcia zostają…”), `PanelKosztorysu`
+  („N pozycji bez ceny / bez stawki VAT / ma|mają kwotę poza zakresem”), `PanelGeoportalu` (punkty), `gotoweUkladyUi`
+  (sypialnie, kondygnacje), `PoradnikiPrzepisy` (dzień/dni kalendarzowe), `koszty/budzet` (wydatki),
+  `widok2d/kosztorysPdf` („N pozycji ma cenę przykładową”, bez ceny, bez stawki). W kodzie startowym (`App.tsx`,
+  `projekt/operacje.ts`) zdania przeredagowane bez liczebnika („Działka — wierzchołki: N”, „Granica — liczba
+  wierzchołków: N”), żeby nie ładować `odmien` w starcie. Zakresy „5–10 dni” zostają (poprawne).
+- **Separatory:** `formatujPole` i `formatujM` grupują tysiące spacją nierozdzielającą od 10 000 („12 500,00 m²”,
+  9 999,99 bez); `formatujMDokladnie` (pola edycji) bez grupowania; kwoty bez zmian. Minus U+2212 NIE wprowadzony
+  (poza zakresem tej iteracji — do E23-03b/osobno). `theme-color` ciemny `#0c0a09` w `index.html`.
+- **Świadome zmiany testów:** `kosztorysUi.test.ts` („1 wydatek”), `notatnikUi.test.ts` („1 zdjęcie”, „1 skan”),
+  `kosztorysPdf.test.ts` („1 pozycja bez stawki VAT”), e2e `akceptacja-etap17.spec.ts` (4 asercje „N pozycj[aei] bez
+  ceny/stawki VAT”), `notatnik-budowy.spec.ts` („1 zdjęcie”). Nowe: `liczebniki.test.ts` (tablice, własnościowe,
+  test źródeł), blok „grupowanie tysięcy” w `jednostki.test.ts`.
+- **Start JS:** suma plików statycznych `index.html` (build e2e) 471 691 → 471 893 B = **+202 B** (limit planu +400 B;
+  zadanie prosiło ≤ +150 B — przekroczone, głównie wpisy nowego kawałka w mapach podglądu i ~75 B grupowania).
+- **Prowadzący po E23-03a:** start +202 B przyjęte (plan ≤ +400 B). Twarda spacja (U+00A0) w PDF sprawdzona:
+  Roboto latin i latin-ext ją mają (pdf-lib `encodeText` bez błędu).

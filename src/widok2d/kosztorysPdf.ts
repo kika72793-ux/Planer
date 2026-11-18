@@ -4,6 +4,7 @@ import type { JednostkaCennika } from '@/koszty/jednostki';
 import type { Kosztorys, PozycjaKosztorysu, PochodzenieCeny } from '@/koszty/kosztorys';
 import { formatujKwote } from '@/koszty/kwoty';
 import { MARGINES, zawin, type OpisRysunku, type Prymityw } from './eksportPdf';
+import { odmien, POZYCJE, zLiczba } from '@/wspolne/liczebniki';
 import { zbudujPdf, type Czcionki } from './pdf';
 import type { StronaRaportu } from './raportZgodnosci';
 
@@ -298,7 +299,7 @@ function stronaTytulowa(u: Uklad, d: DaneKosztorysuPdf): void {
   if (przykladowe > 0) {
     const x = plakietka(u, LEWY, u.y + 2, 'ceny przykładowe');
     u.tekst(
-      `${przykladowe} pozycji ma cenę przykładową — sprawdź ją lub wpisz własną.`,
+      `${zLiczba(przykladowe, POZYCJE)} ${odmien(przykladowe, ['ma', 'mają', 'ma'])} cenę przykładową — sprawdź ją lub wpisz własną.`,
       x,
       u.y + 2,
     );
@@ -307,8 +308,10 @@ function stronaTytulowa(u: Uklad, d: DaneKosztorysuPdf): void {
   if (k.niepelny) {
     const x = plakietka(u, LEWY, u.y + 2, 'niepełny');
     const brak = [
-      k.bezCeny.length > 0 ? `${k.bezCeny.length} pozycji bez ceny` : null,
-      k.bezStawki.length > 0 ? `${k.bezStawki.length} pozycji bez stawki VAT (w netto)` : null,
+      k.bezCeny.length > 0 ? `${zLiczba(k.bezCeny.length, POZYCJE)} bez ceny` : null,
+      k.bezStawki.length > 0
+        ? `${zLiczba(k.bezStawki.length, POZYCJE)} bez stawki VAT (w netto)`
+        : null,
     ].filter((t): t is string => t !== null);
     u.tekst(`Kosztorys niepełny: ${brak.join(', ')}. Sumy są zaniżone.`, x, u.y + 2);
     u.y += 6;

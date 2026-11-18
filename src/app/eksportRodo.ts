@@ -1,4 +1,5 @@
 import type { Operacja, Projekt } from '@/projekt/schemat';
+import { SKANY, WYDATKI, ZDJECIA, zLiczba } from '@/wspolne/liczebniki';
 
 /**
  * Ostrzeżenie przy eksporcie pliku (RODO): kontakty wykonawców są w pliku, zdjęcia nie (tylko ich
@@ -37,7 +38,7 @@ export function ostrzezenieEksportu(
   if (zdjecia > 0 || wpisyWHistorii) {
     czesci.push(
       zdjecia > 0
-        ? `Wpisy notatnika odwołują się do ${zdjecia} zdjęć, które zostają w tej przeglądarce i nie są w pliku; treść wpisów jest w pliku (także w historii zmian).`
+        ? `Wpisy notatnika mają ${zLiczba(zdjecia, ZDJECIA)} — zdjęcia zostają w tej przeglądarce i nie są w pliku; treść wpisów jest w pliku (także w historii zmian).`
         : 'Plik zawiera treść wpisów notatnika w historii zmian.',
     );
   }
@@ -47,7 +48,9 @@ export function ostrzezenieEksportu(
     const skany = wydatki.reduce((s, w) => s + w.photos.length, 0);
     czesci.push(
       `Plik zawiera wydatki (kwoty, sprzedawców, numery dokumentów) — dane finansowe i osobowe, także w historii zmian${
-        skany > 0 ? `; ${skany} skanów zostaje w tej przeglądarce i nie jest w pliku` : ''
+        skany > 0
+          ? `; ${zLiczba(skany, SKANY)} — skany zostają w tej przeglądarce i nie są w pliku`
+          : ''
       }.`,
     );
   }
@@ -72,6 +75,6 @@ export function ostrzezenieEksportuWydatkow(
 ): string | null {
   const ile = projekt.costs?.expenses.length ?? 0;
   return ile > 0
-    ? `Plik zawiera ${ile} wydatków (kwoty, sprzedawców, numery dokumentów) — dane finansowe i osobowe. Skanów w pliku nie ma. Przed udostępnieniem pliku pamiętaj o RODO.`
+    ? `Plik zawiera ${zLiczba(ile, WYDATKI)} (kwoty, sprzedawców, numery dokumentów) — dane finansowe i osobowe. Skanów w pliku nie ma. Przed udostępnieniem pliku pamiętaj o RODO.`
     : null;
 }

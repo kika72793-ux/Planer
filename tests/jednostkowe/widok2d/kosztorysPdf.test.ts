@@ -132,7 +132,7 @@ describe('PDF kosztorysu: układ stron', () => {
     expect(t).toContain('Data wydruku: 2027-09-01');
     expect(t).toContain('Szacunek poglądowy');
     expect(t).toContain('niepełny');
-    expect(t).toContain('Kosztorys niepełny: 1 pozycji bez stawki VAT');
+    expect(t).toContain('Kosztorys niepełny: 1 pozycja bez stawki VAT');
     expect(t).toContain(kwotaPdf(oczekiwany.razem.bruttoGr));
     expect(t).toContain(kwotaPdf(oczekiwany.razem.nettoGr));
     expect(t).toContain(kwotaPdf(oczekiwany.razem.vatGr));

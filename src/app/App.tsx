@@ -1276,7 +1276,7 @@ export function App({
             <section aria-label="Projekt" className="karta p-4">
               <h2 className="mb-2 font-semibold">Projekt</h2>
               <p className="text-sm text-tekst-slaby">
-                Działka: {projekt.site.boundary.length} wierzchołków ·{' '}
+                Działka — wierzchołki: {projekt.site.boundary.length} ·{' '}
                 <span data-testid="pole-dzialki">
                   pole {formatujPole(pole(projekt.site.boundary))}
                 </span>{' '}

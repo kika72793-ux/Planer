@@ -234,9 +234,11 @@ test('od zera: utwórz kosztorys → region → stawki → ceny → wariant → 
   await oczekujSum(page, S.poUtworzeniu.razem, 'po utworzeniu');
   const niepelny = panel(page).getByTestId('kosztorys-niepelny');
   await expect(niepelny).toContainText('Kosztorys niepełny');
-  await expect(niepelny).toContainText(`${S.poUtworzeniu.bezStawki} pozycji bez stawki VAT`);
+  await expect(niepelny).toContainText(
+    new RegExp(`${S.poUtworzeniu.bezStawki} pozycj[aei] bez stawki VAT`),
+  );
   await expect(panel(page).getByTestId('bez-ceny')).toContainText(
-    `${S.poUtworzeniu.bezCeny} pozycji bez ceny`,
+    new RegExp(`${S.poUtworzeniu.bezCeny} pozycj[aei] bez ceny`),
   );
 
   // 2. Region: ceny regionu wygrywają z cenami „cała Polska”.
@@ -422,8 +424,10 @@ test('pełny wzorzec: sumy, ceny, budżet z wykresem, warianty, CSV bajt w bajt,
     expect(await gr(naglowek), etap).toBe(s.bruttoGr);
   }
   const niepelny = panel(page).getByTestId('kosztorys-niepelny');
-  await expect(niepelny).toContainText(`${K.bezCeny.length} pozycji bez ceny`);
-  await expect(niepelny).toContainText(`${K.bezStawki.length} pozycji bez stawki VAT`);
+  await expect(niepelny).toContainText(new RegExp(`${K.bezCeny.length} pozycj[aei] bez ceny`));
+  await expect(niepelny).toContainText(
+    new RegExp(`${K.bezStawki.length} pozycj[aei] bez stawki VAT`),
+  );
 
   // Ceny z datą i źródłem albo „brak ceny”: nadpisanie użytkownika, cena regionu, cena „cała Polska”.
   const pozycja = (klucz: string) => {

@@ -73,7 +73,7 @@ describe('notatnik budowy — logika (E16-04b/E16-05)', () => {
       ostrzezenieEksportu(
         zBudowa({ journal: [{ ...wpis('w', '2026-01-01'), photos: ['zdj-aaaaaaaaaaaa'] }] }),
       ),
-    ).toContain('1 zdjęć');
+    ).toContain('1 zdjęcie');
     // Usunięty z planu kontakt zostaje w historii zmian pliku (także w `batch`).
     const zHistoria: Projekt = {
       ...zBudowa({}),
@@ -109,7 +109,7 @@ describe('notatnik budowy — logika (E16-04b/E16-05)', () => {
       items: [],
       expenses: [wydatek],
     };
-    expect(ostrzezenieEksportu({ ...projektDemo(), costs: koszty })).toContain('1 skanów');
+    expect(ostrzezenieEksportu({ ...projektDemo(), costs: koszty })).toContain('1 skan');
     expect(
       ostrzezenieEksportu({
         ...projektDemo(),

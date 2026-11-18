@@ -4,6 +4,7 @@ import type { Harmonogram, StanKroku } from '@/budowa/harmonogram';
 import type { EtapProcesu } from '@/budowa/proces';
 import { IKONA_STATUSU, NAZWA_STATUSU } from './budowaUi';
 import { Przycisk } from '@/ui/Przycisk';
+import { DNI, zLiczba } from '@/wspolne/liczebniki';
 
 /**
  * Oś czasu budowy (E16-02c, ADR-041): uproszczony Gantt w SVG. Wiersz na etap (rozwinięty — na
@@ -234,7 +235,7 @@ export function OsCzasu({
               ? `plan od ${w.plan.start} do ${w.plan.koniec}`
               : 'bez dat planu';
             const opis = `${w.rodzaj === 'etap' ? 'Etap' : 'Krok'}: ${w.etykieta}, ${opisPlanu}${opisStatusu}${
-              w.opoznienieDni > 0 ? `, opóźnienie ${w.opoznienieDni} dni` : ''
+              w.opoznienieDni > 0 ? `, opóźnienie ${zLiczba(w.opoznienieDni, DNI)}` : ''
             }`;
             const akcja = w.rodzaj === 'etap' ? () => przelacz(w.id) : () => naKrok(w.id);
             const otwarty = w.rodzaj === 'etap' ? rozwiniete.has(w.id) : undefined;

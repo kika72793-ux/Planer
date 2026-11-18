@@ -28,6 +28,7 @@ import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
+import { DNI, zLiczba } from '@/wspolne/liczebniki';
 
 /** Cele dotyku ≥ 44 px na telefonie (E16-05). */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -381,9 +382,9 @@ function Planowanie({
 const OPIS_PRZYPOMNIENIA = (p: Przypomnienie): string => {
   switch (p.rodzaj) {
     case 'po-terminie':
-      return `po terminie o ${p.dni} dni`;
+      return `po terminie o ${zLiczba(p.dni ?? 0, DNI)}`;
     case 'start-wkrotce':
-      return p.dni === 0 ? 'start dziś' : `start za ${p.dni} dni`;
+      return p.dni === 0 ? 'start dziś' : `start za ${zLiczba(p.dni ?? 0, DNI)}`;
     case 'wlasne':
       return 'twoje przypomnienie';
     case 'brak-dokumentu':
@@ -517,7 +518,7 @@ function KrokBudowyWiersz({
         <span>{krok.nazwa}</span>
         <span className="flex items-center gap-2 text-xs">
           {stan.opoznienieDni > 0 && (
-            <span className="text-blad">opóźnienie {stan.opoznienieDni} dni</span>
+            <span className="text-blad">opóźnienie {zLiczba(stan.opoznienieDni, DNI)}</span>
           )}
           {stan.zablokowany && <span className="text-ostrzezenie">zablokowany</span>}
           <span

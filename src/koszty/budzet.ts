@@ -4,6 +4,7 @@ import type { Projekt } from '@/projekt/schemat';
 import { wartoscRekordu } from '@/wspolne/rekord';
 import type { Kosztorys } from './kosztorys';
 import { PUNKTY_BAZOWE, vatOdNetto } from './kwoty';
+import { zLiczba } from '@/wspolne/liczebniki';
 
 /**
  * Budżet vs wydatki (E17-03a, ADR-042). Plan etapu = ręczny `costs.budget[etap]` albo brutto
@@ -182,7 +183,7 @@ export function budzet(
   if (bezPozycji > 0) {
     ostrzezenia.push({
       rodzaj: 'bez-pozycji',
-      komunikat: `${bezPozycji} wydatków bez powiązania z pozycją kosztorysu`,
+      komunikat: `${zLiczba(bezPozycji, ['wydatek', 'wydatki', 'wydatków'])} bez powiązania z pozycją kosztorysu`,
     });
   }
 

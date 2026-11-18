@@ -10,6 +10,7 @@ import { pomieszczeniaKondygnacji } from '@/wnetrza/pomieszczenia';
 import type { WlasciwosciWarstwyGotowca } from '@/widok2d/WarstwaGotowca';
 import { formatujM, formatujPole } from '@/wspolne/jednostki';
 import { wartoscRekordu } from '@/wspolne/rekord';
+import { zLiczba } from '@/wspolne/liczebniki';
 
 /** Podgląd ustawienia przekazywany do rzutu 2D (`gotowiec` w `Rzut`): stan widoku, nie projekt. */
 export type GotowiecRzutu = Omit<
@@ -96,12 +97,7 @@ export function filtrujUklady(uklady: readonly OpisUkladu[], f: FiltrUkladow): O
 
 /** Krótki opis w karcie: rodzaj, sypialnie, metraż „orientacyjnie”, garaż. */
 export function opisKarty(u: OpisUkladu): string {
-  const sypialnie =
-    u.sypialnie === 1
-      ? '1 sypialnia'
-      : u.sypialnie < 5
-        ? `${u.sypialnie} sypialnie`
-        : `${u.sypialnie} sypialni`;
+  const sypialnie = zLiczba(u.sypialnie, ['sypialnia', 'sypialnie', 'sypialni']);
   const czesci = [
     wartoscRekordu(ETYKIETY_RODZAJU, u.rodzaj) ?? u.rodzaj,
     sypialnie,
@@ -150,6 +146,6 @@ export function opisDomu(d: Dom): string {
   const szer = Math.max(...xs) - Math.min(...xs);
   const gl = Math.max(...ys) - Math.min(...ys);
   const k = d.floors.length;
-  const kond = k === 1 ? '1 kondygnacja' : k < 5 ? `${k} kondygnacje` : `${k} kondygnacji`;
+  const kond = zLiczba(k, ['kondygnacja', 'kondygnacje', 'kondygnacji']);
   return `${formatujM(szer).replace(' m', '')} × ${formatujM(gl)}, ${kond}`;
 }

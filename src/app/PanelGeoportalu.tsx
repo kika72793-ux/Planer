@@ -42,6 +42,7 @@ import type { StanGeoportalu } from './geoportalStan';
 import { useProjekt } from './kontekst';
 import { Potwierdzenie } from './Potwierdzenie';
 import { PomiarNaZdjeciu } from './PomiarNaZdjeciu';
+import { PUNKTY, zLiczba } from '@/wspolne/liczebniki';
 
 const OdczytPlanuMapa = lazy(() => import('./OdczytPlanuMapa'));
 
@@ -415,7 +416,7 @@ export default function PanelGeoportalu({
                 </p>
               )}
               {teren.brakujacychProbek > 0 && (
-                <p>Liczby terenu pominęły {teren.brakujacychProbek} punktów bez danych.</p>
+                <p>Liczby terenu pominęły {zLiczba(teren.brakujacychProbek, PUNKTY)} bez danych.</p>
               )}
               <p className="text-xs text-tekst-slaby">{NOTATKA_TERENU}</p>
             </div>

@@ -164,20 +164,20 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
         ? null
         : {
             kod: 'brak-wierzcholka',
-            komunikaty: [`Granica ma ${projekt.site.boundary.length} wierzchołków`],
+            komunikaty: [`Granica — liczba wierzchołków: ${projekt.site.boundary.length}`],
           };
     case 'insertVertex':
       return op.index <= projekt.site.boundary.length
         ? null
         : {
             kod: 'brak-wierzcholka',
-            komunikaty: [`Granica ma ${projekt.site.boundary.length} wierzchołków`],
+            komunikaty: [`Granica — liczba wierzchołków: ${projekt.site.boundary.length}`],
           };
     case 'removeVertex':
       if (op.index >= projekt.site.boundary.length) {
         return {
           kod: 'brak-wierzcholka',
-          komunikaty: [`Granica ma ${projekt.site.boundary.length} wierzchołków`],
+          komunikaty: [`Granica — liczba wierzchołków: ${projekt.site.boundary.length}`],
         };
       }
       return projekt.site.boundary.length > 3

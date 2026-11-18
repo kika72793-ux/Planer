@@ -64,19 +64,22 @@ export function normalizujKat(kat: SetneStopnia): SetneStopnia {
 }
 
 /** Liczba całkowita / dzielnik jako tekst dziesiętny z przecinkiem, bez arytmetyki zmiennoprzecinkowej. */
-function dziesietnie(calkowita: number, miejsca: number): string {
+function dziesietnie(calkowita: number, miejsca: number, grupuj = false): string {
   const znak = calkowita < 0 ? '-' : '';
   const cyfry = Math.abs(calkowita)
     .toString()
     .padStart(miejsca + 1, '0');
-  if (miejsca === 0) return znak + cyfry;
-  return `${znak}${cyfry.slice(0, -miejsca)},${cyfry.slice(-miejsca)}`;
+  const cale = miejsca === 0 ? cyfry : cyfry.slice(0, -miejsca);
+  // Spacja nierozdzielająca jak w pl-PL, od 10 000 (E23-03a); 9 999,99 zostaje bez grupowania.
+  const zGrupami =
+    grupuj && cale.length > 4 ? cale.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : cale;
+  return miejsca === 0 ? znak + zGrupami : `${znak}${zGrupami},${cyfry.slice(-miejsca)}`;
 }
 
-/** Formatuje długość po polsku: 4000 → „4,00 m”. Zaokrągla do 1 cm (przy 2 miejscach). */
-export function formatujM(mm: Mm, miejsca: 0 | 1 | 2 | 3 = 2): string {
+/** Formatuje długość po polsku: 4000 → „4,00 m”, od 10 000 m z NBSP („12 500,00 m”). Zaokrągla do 1 cm (przy 2 miejscach). */
+export function formatujM(mm: Mm, miejsca: 0 | 1 | 2 | 3 = 2, grupuj = true): string {
   const dzielnik = 10 ** (3 - miejsca);
-  return `${dziesietnie(zaokraglij(mm / dzielnik), miejsca)} m`;
+  return `${dziesietnie(zaokraglij(mm / dzielnik), miejsca, grupuj)} m`;
 }
 
 /**
@@ -84,7 +87,7 @@ export function formatujM(mm: Mm, miejsca: 0 | 1 | 2 | 3 = 2): string {
  * Do pól edycji i wszędzie tam, gdzie zaokrąglenie do 1 cm mogłoby zmienić dane.
  */
 export function formatujMDokladnie(mm: Mm): string {
-  return formatujM(mm, mm % 10 === 0 ? 2 : 3);
+  return formatujM(mm, mm % 10 === 0 ? 2 : 3, false);
 }
 
 /**
@@ -105,7 +108,7 @@ export function formatujMWDol(mm: number): string {
 
 /** Formatuje pole: mm² → „1000,48 m²” (zaokrąglenie do 0,01 m²). */
 export function formatujPole(mm2: number): string {
-  return `${dziesietnie(zaokraglij(mm2 / 10_000), 2)} m²`;
+  return `${dziesietnie(zaokraglij(mm2 / 10_000), 2, true)} m²`;
 }
 
 /** Formatuje pojemność w litrach jako metry sześcienne: 10000 → „10 m³”, 2500 → „2,5 m³”. */

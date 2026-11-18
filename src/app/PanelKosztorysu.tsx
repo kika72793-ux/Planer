@@ -44,6 +44,7 @@ import {
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 import { cenyWlaczone } from './cenyFlaga';
 import { liczbaNotowanCelu } from './cenyUi';
+import { odmien, POZYCJE, zLiczba } from '@/wspolne/liczebniki';
 
 /** Budżet i wydatki (E17-03b) — osobny leniwy kawałek (wykres, skany), doczytywany z panelem. */
 const sekcjaWydatkow = fabryka(
@@ -322,19 +323,20 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           </p>
           {k.bezCeny.length > 0 && (
             <p className="flex flex-wrap items-center gap-2" data-testid="bez-ceny">
-              <span>{k.bezCeny.length} pozycji bez ceny</span>
+              <span>{zLiczba(k.bezCeny.length, POZYCJE)} bez ceny</span>
               <Przycisk rozmiar="xs" className={DOTYK} onClick={doPierwszejBezCeny}>
                 Przejdź do pierwszej
               </Przycisk>
             </p>
           )}
           {k.bezStawki.length > 0 && (
-            <p>{k.bezStawki.length} pozycji bez stawki VAT — wpisz stawkę poniżej.</p>
+            <p>{zLiczba(k.bezStawki.length, POZYCJE)} bez stawki VAT — wpisz stawkę poniżej.</p>
           )}
           {pozaZakresem.length > 0 && (
             <p data-testid="poza-zakresem">
-              {pozaZakresem.length} pozycji ma kwotę poza zakresem obliczeń — została ograniczona,
-              więc sumy nie są dokładne. Sprawdź cenę i ilość:{' '}
+              {zLiczba(pozaZakresem.length, POZYCJE)}{' '}
+              {odmien(pozaZakresem.length, ['ma', 'mają', 'ma'])} kwotę poza zakresem obliczeń —
+              została ograniczona, więc sumy nie są dokładne. Sprawdź cenę i ilość:{' '}
               {pozaZakresem.slice(0, 5).map(nazwaPozycji).join(', ')}
               {pozaZakresem.length > 5 ? '…' : '.'}
             </p>

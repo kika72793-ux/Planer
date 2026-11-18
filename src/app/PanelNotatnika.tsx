@@ -18,6 +18,7 @@ import {
   type WpisNotatnika,
 } from './notatnikUi';
 import { Miniatura, Podglad, zdjecia } from './ZdjeciaUi';
+import { ZDJECIA, zLiczba } from '@/wspolne/liczebniki';
 
 const POLE =
   'min-h-11 min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1';
@@ -153,7 +154,7 @@ export function PanelNotatnika({ proces, dzis }: { proces: Proces; dzis: string 
     const pominiete = wybrane.length - pliki.length;
     const komunikatLimitu =
       pominiete > 0
-        ? `Wpis może mieć najwyżej ${MAKS_ZDJEC_WPISU} zdjęć — pominięto ${pominiete}.`
+        ? `Wpis może mieć najwyżej ${zLiczba(MAKS_ZDJEC_WPISU, ZDJECIA)} — pominięto ${pominiete}.`
         : null;
     if (pliki.length === 0) {
       ustawBlad(komunikatLimitu);
@@ -182,7 +183,7 @@ export function PanelNotatnika({ proces, dzis }: { proces: Proces; dzis: string 
     });
     ustawWynikSprzatania(
       w.ok
-        ? `Usunięto ${w.wartosc.usuniete} zdjęć, zachowano ${w.wartosc.zachowane} (używane przez projekt, migawki albo cofnij).`
+        ? `Usunięto ${zLiczba(w.wartosc.usuniete, ZDJECIA)}, zachowano ${zLiczba(w.wartosc.zachowane, ZDJECIA)} (używane przez projekt, migawki albo cofnij).`
         : w.blad,
     );
     ustawZajetosc(await odczytajZajetosc());

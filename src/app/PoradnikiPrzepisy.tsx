@@ -7,6 +7,7 @@ import { opisOdwolania } from '@/wiedza/powiazania';
 import type { Poradnik } from '@/wiedza/poradnik';
 import { dzisiaj } from './dzien';
 import { zestawAplikacji, zestawProcedur } from './zestawAplikacji';
+import { odmien } from '@/wspolne/liczebniki';
 
 /**
  * Przepisy i warianty w widoku poradnika (E19-01f, ADR-044). Poradnik tylko odwołuje się do
@@ -73,7 +74,7 @@ export function PrzepisyPoradnika({
           const t = informacjaOTerminie(zestaw, o.klucz, dzien, o.prog);
           tresc =
             t.status === 'znany'
-              ? `${t.dni} dni kalendarzowych — podstawa: ${t.podstawa.opis}.`
+              ? `${t.dni} ${odmien(t.dni, ['dzień kalendarzowy', 'dni kalendarzowe', 'dni kalendarzowych'])} — podstawa: ${t.podstawa.opis}.`
               : t.komunikat;
         }
         if (regula.weryfikacja.status === 'niezweryfikowana')

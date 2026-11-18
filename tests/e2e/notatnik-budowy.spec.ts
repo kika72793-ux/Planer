@@ -122,7 +122,7 @@ test('zdjęcie z pliku: miniatura, w pliku tylko id, przeładowanie, usuń + cof
   await expect(wpisy(page).first().getByTestId('miniatura')).toBeVisible();
 
   await page.getByRole('button', { name: 'Zapisz plik' }).click();
-  await expect(page.getByRole('alertdialog')).toContainText('zdjęć');
+  await expect(page.getByRole('alertdialog')).toContainText('1 zdjęcie');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Anuluj' }).click();
   const { tekst, dane } = await plik(page);
   const zdjecia = dane.construction?.journal[0]?.photos ?? [];
