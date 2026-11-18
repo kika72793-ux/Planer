@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E12-03c (ADR-046): pomoc w panelach i „Co dalej?”. Na wzorcu `kosztorys-dom` (dom z dwiema kondygnacjami,
@@ -63,11 +64,7 @@ async function pokazWszystkiePanele(page: Page) {
   // na telefonie „2D + 3D” jest ukryte — wystarcza sam widok 3D
   const oba = page.getByRole('button', { name: '2D + 3D', exact: true });
   if (await oba.isVisible()) await oba.click();
-  // historia wersji i eksport PDF otwierane z paska
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
-  await expect(page.getByTestId('panel-eksportu-pdf')).toBeVisible();
-  await page.getByRole('button', { name: 'Historia wersji' }).click();
-  await expect(page.getByRole('region', { name: 'Historia wersji' })).toBeVisible();
+  // E23-01b: okna „Eksport PDF” i „Historia wersji” są jedno naraz — otwierane tuż przed sprawdzeniem ich „?”.
 }
 
 test('każdy panel z PANELE ma przycisk pomocy, a kliknięcie pokazuje tytuł i krótki opis z danych', async ({
@@ -79,6 +76,8 @@ test('każdy panel z PANELE ma przycisk pomocy, a kliknięcie pokazuje tytuł i 
   await expect(cofnij(page)).toBeDisabled();
 
   for (const p of POMOC) {
+    if (p.panel === 'eksport-pdf') await klikNaglowka(page, 'Eksport PDF');
+    if (p.panel === 'historia-wersji') await klikNaglowka(page, 'Historia wersji');
     const b = przycisk(page, p.panel);
     await expect(b, `przycisk pomocy: ${p.panel}`).toHaveCount(1);
     await b.scrollIntoViewIfNeeded();

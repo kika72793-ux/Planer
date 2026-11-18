@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 const przewijaPoziomo = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -40,7 +41,7 @@ test.describe('telefon 360 px', () => {
   test('„Historia wersji” rozwija zwinięty panel', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Zwiń panel' }).click();
-    await page.getByRole('button', { name: 'Historia wersji' }).click();
+    await klikNaglowka(page, 'Historia wersji');
     await expect(page.getByRole('region', { name: 'Historia wersji' })).toBeVisible();
   });
 });

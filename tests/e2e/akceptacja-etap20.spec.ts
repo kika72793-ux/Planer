@@ -13,6 +13,7 @@ import {
   szczypnij,
   type Punkt,
 } from './dotyk';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E20-06 — test akceptacyjny etapu 20 („Planer w kieszeni”), profile `telefon` i `tablet`, każdy
@@ -120,7 +121,7 @@ async function wczytajPlik(page: Page, nazwa: string, tresc: string) {
 /** „Zapisz plik”: potwierdzenie RODO (plik ma wykonawców i notatnik), zamknięcie okna „Udostępnij”. */
 async function zapisz(page: Page): Promise<{ tekst: string; dane: Zapisany }> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const rodo = page.getByRole('alertdialog');
   await expect(rodo).toBeVisible();
   await rodo.getByRole('button', { name: 'Zapisz plik' }).click();
@@ -298,7 +299,7 @@ for (const uklad of UKLADY) {
     await zmianWHistorii(page, 0);
 
     // 1. Instalacja: podstawione zdarzenie → przycisk w pomocy → jedno wywołanie `prompt`.
-    await page.getByRole('button', { name: 'Skróty' }).click();
+    await klikNaglowka(page, 'Skróty');
     const pomoc = page.getByRole('region', { name: 'Skróty klawiaturowe' });
     await expect(pomoc).toBeVisible();
     const instaluj = page.getByRole('button', { name: 'Zainstaluj aplikację' });
@@ -316,7 +317,7 @@ for (const uklad of UKLADY) {
     await context.setOffline(true);
 
     // 3. Rzut: szczypanie i przesuw (0 operacji), przeciągnięcie domu (dokładnie 1 operacja).
-    await page.getByRole('button', { name: 'Skróty' }).click();
+    await klikNaglowka(page, 'Skróty');
     await expect(pomoc).toBeHidden();
     await page.waitForTimeout(500);
     const pudelko = await rzut(page).boundingBox();
@@ -459,7 +460,7 @@ for (const uklad of UKLADY) {
     ]);
 
     // 8. Udostępnienie PDF rzutu (podstawka Web Share), offline.
-    await page.getByRole('button', { name: 'Eksport PDF' }).click();
+    await klikNaglowka(page, 'Eksport PDF');
     const panelPdf = page.getByTestId('panel-eksportu-pdf');
     await expect(panelPdf).toBeVisible();
     await panelPdf.getByRole('button', { name: 'Udostępnij PDF' }).click();

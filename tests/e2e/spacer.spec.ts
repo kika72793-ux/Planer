@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E3-04 — spacer z kolizjami (ADR-024). Pozycja pieszego pochodzi z haka `__scena.spacer`
@@ -59,7 +60,7 @@ async function otworzPlik(page: Page, tekst: string) {
 
 async function zapiszPlik(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 

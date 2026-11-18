@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Ikona, type NazwaIkony } from '@/ui/Ikona';
-import { KLASY_GRUPY_SEGMENTOW, KLASY_SEGMENTU } from '@/ui/Przycisk';
+import { KLASY_GRUPY_SEGMENTOW, KLASY_SEGMENTU, Przycisk } from '@/ui/Przycisk';
 import { type Motyw, wczytajMotyw, zapiszMotyw, zastosujMotyw } from './motyw';
 import { pamiecPreferencji } from './preferencje';
 
@@ -22,21 +22,34 @@ export function PrzelacznikMotywu() {
     zastosujMotyw(m);
     zapiszMotyw(pamiecPreferencji(), m);
   };
+  const i = OPCJE.findIndex((o) => o.id === motyw);
+  const biezacy = OPCJE[i] ?? OPCJE[0];
   return (
-    <div role="group" aria-label="Motyw" className={KLASY_GRUPY_SEGMENTOW}>
-      {OPCJE.map(({ id, nazwa, ikona }) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={motyw === id}
-          title={`Motyw: ${nazwa.toLowerCase()}`}
-          onClick={() => wybierz(id)}
-          className={`${KLASY_SEGMENTU} flex items-center justify-center p-2`}
-        >
-          <Ikona nazwa={ikona} className="shrink-0" />
-          <span className="sr-only">{nazwa}</span>
-        </button>
-      ))}
-    </div>
+    <>
+      {/* Poniżej `lg` (tablet, telefon): jeden przycisk — cykl jasny / ciemny / systemowy z podpisem stanu. */}
+      <Przycisk
+        rozmiar="pasek"
+        className="lg:hidden"
+        onClick={() => wybierz((OPCJE[(i + 1) % 3] ?? biezacy).id)}
+      >
+        <Ikona nazwa={biezacy.ikona} />
+        <span className="podpis-paska-waski">Motyw: {biezacy.nazwa.toLowerCase()}</span>
+      </Przycisk>
+      <div role="group" aria-label="Motyw" className={`${KLASY_GRUPY_SEGMENTOW} max-lg:hidden`}>
+        {OPCJE.map(({ id, nazwa, ikona }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={motyw === id}
+            title={`Motyw: ${nazwa.toLowerCase()}`}
+            onClick={() => wybierz(id)}
+            className={`${KLASY_SEGMENTU} flex items-center justify-center p-2`}
+          >
+            <Ikona nazwa={ikona} className="shrink-0" />
+            <span className="sr-only">{nazwa}</span>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }

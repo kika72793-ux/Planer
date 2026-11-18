@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E20-01a (ADR-048) — układ dotykowy w 6 rozmiarach ekranu (profile `telefon` i `tablet`). Dla
@@ -72,7 +73,7 @@ const WIDOKI: Widok[] = [
     nazwa: 'okno Poradniki',
     korzen: '[role="dialog"]',
     otworz: async (page) => {
-      await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
+      await klikNaglowka(page, 'Poradniki');
       await expect(page.getByRole('dialog', { name: 'Poradniki i słownik' })).toBeVisible();
     },
   },
@@ -89,7 +90,7 @@ const WIDOKI: Widok[] = [
     nazwa: 'okno Eksport PDF',
     korzen: '[data-testid="panel-eksportu-pdf"]',
     otworz: async (page) => {
-      await page.getByRole('button', { name: 'Eksport PDF' }).click();
+      await klikNaglowka(page, 'Eksport PDF');
       await expect(page.getByTestId('panel-eksportu-pdf')).toBeVisible();
     },
   },

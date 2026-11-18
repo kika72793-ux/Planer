@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E14-04 — test akceptacyjny etapu 14 (gotowe układy), desktop + telefon, na wzorcu `gotowiec-na-dzialce`
@@ -58,7 +59,7 @@ const procent = (setne: number) =>
 
 async function zapiszTekst(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 const zapisz = async (page: Page) => JSON.parse(await zapiszTekst(page)) as Zapisany;

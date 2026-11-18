@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E11-02c: panel „Zdjęcie i teren z geoportalu”. Odpowiedzi /api/gis z fikstur (tests/fikstury/gis),
@@ -116,7 +117,7 @@ async function zZdjeciem(page: Page, tryb: Tryb = {}) {
 
 async function zapiszTekst(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 

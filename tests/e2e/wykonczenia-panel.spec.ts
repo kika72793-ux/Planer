@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E13-04c — panel wykończeń pokoju (wzorzec `wykonczenia-3d`): parter — lewy pokój z nadpisaniem
@@ -39,7 +40,7 @@ async function wczytaj(page: Page) {
 
 async function pokojeParteru(page: Page) {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const plik = JSON.parse(
     readFileSync((await (await pobieranie).path()) ?? '', 'utf8'),
   ) as Zapisany;

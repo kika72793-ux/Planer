@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 // PRZYKŁADOWA odpowiedź zgodna z kontraktem /api/uldk (ADR-027) — nie z żywej usługi GUGiK.
 const PRZYKLADOWA_DZIALKA = {
@@ -48,7 +49,7 @@ test('wyszukanie, podgląd, import, cofnij przywraca granicę', async ({ page })
   await expect(page.getByTestId('wierzcholek-4')).toBeVisible();
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(page.getByTestId('pole-dzialki')).toHaveText(poleprzed);
-  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(page, 'Historia wersji');
   await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'przed importem działki',
   );

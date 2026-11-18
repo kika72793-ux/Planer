@@ -12,6 +12,7 @@ import {
 } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { tekstPdf } from './tekstPdf';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E18-04 — test akceptacyjny etapu 18 (część bez backendu), desktop + telefon, na wzorcu
@@ -181,7 +182,7 @@ async function wczytajPlik(page: Page, nazwa: string, tresc: string) {
 /** „Zapisz plik” z potwierdzeniem RODO (plik ma wykonawców, wydatki, sklepy i notowania). */
 async function zapiszPlik(page: Page): Promise<{ tekst: string; dane: Plik }> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const okno = page.getByRole('alertdialog');
   await expect(okno).toBeVisible();
   await okno.getByRole('button', { name: 'Zapisz plik' }).click();
@@ -551,7 +552,7 @@ test('zapis bazy z projektu A → wczytanie w innym projekcie B → te same ceny
   // Jedno „Cofnij” usuwa cały import; migawka jest w Historii wersji.
   await cofnij(b).click();
   await expect(b.getByTestId('sklep')).toHaveCount(0);
-  await b.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(b, 'Historia wersji');
   await expect(b.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'Przed importem cen',
   );

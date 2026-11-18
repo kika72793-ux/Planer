@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E11-05b: pomiar na zdjęciu (długość, pole), przyciąganie do narożników, porównanie z bokiem granicy,
@@ -54,7 +55,7 @@ async function podlacz(page: Page) {
 
 async function zapiszTekst(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 

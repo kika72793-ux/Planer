@@ -76,7 +76,7 @@ export function PanelSlonca({
       >
         Słońce
       </button>
-      <label htmlFor={`${id}-data`} className={`flex items-center gap-1.5${ukryj}`}>
+      <label htmlFor={`${id}-data`} className={`flex items-center gap-1.5 ${ukryj}`}>
         Data
         <input
           id={`${id}-data`}
@@ -91,7 +91,7 @@ export function PanelSlonca({
       </label>
       <label
         htmlFor={`${id}-godzina`}
-        className={`flex min-w-0 flex-1 flex-wrap pointer-coarse:min-w-56 pointer-coarse:max-w-full items-center gap-x-1.5 gap-y-0.5${ukryj}`}
+        className={`flex min-w-0 flex-1 flex-wrap pointer-coarse:min-w-56 pointer-coarse:max-w-full items-center gap-x-1.5 gap-y-0.5 ${ukryj}`}
       >
         <span className="shrink-0 whitespace-nowrap">
           Godzina{' '}
@@ -118,7 +118,7 @@ export function PanelSlonca({
       </label>
       <p
         data-testid="slonce-opis"
-        className={`sr-only text-xs text-tekst-slaby sm:not-sr-only${ukryj}`}
+        className={`sr-only text-xs text-tekst-slaby sm:not-sr-only ${ukryj}`}
       >
         {nad
           ? `Słońce: wysokość ${Math.round(wysokosc)}°, azymut ${Math.round(azymut)}°`

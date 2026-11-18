@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E13-02c — panel pomieszczenia (wzorzec `pomieszczenia-prostokat-3-pokoje`: pokoje 25,56 /
@@ -33,7 +34,7 @@ async function wczytaj(page: Page) {
 
 async function zapisz(page: Page): Promise<Zapisany> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8')) as Zapisany;
 }
 

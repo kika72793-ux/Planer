@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E19-04 — test akceptacyjny etapu 19 (poradniki i słownik), desktop + telefon, na PRAWDZIWYCH
@@ -181,7 +182,7 @@ test('offline po pierwszym wczytaniu: poradnik, źródła i słownik bez sieci',
   await context.setOffline(true);
   await page.reload();
   await expect(plan(page)).toBeVisible();
-  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
+  await klikNaglowka(page, 'Poradniki');
   await okno(page).getByRole('button', { name: tytulPoradnika }).first().click();
   await expect(okno(page).getByTestId('poradnik')).toBeVisible();
   await expect(okno(page).getByTestId('zastrzezenie')).toHaveText(indeks.zastrzezenie);

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /* Wspólne pomocnicze testów e2e asystenta (E12-01d, E12-04): fikstura ULDK, podłączenie sieci, lokatory panelu. */
 
@@ -70,7 +71,7 @@ export async function otworz(page: Page, plik: string | null = DEMO) {
 
 export async function zapiszTekst(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 export const zapisz = async (page: Page) => JSON.parse(await zapiszTekst(page)) as Zapisany;

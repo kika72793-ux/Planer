@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /**
  * E14-02d (ADR-043): dialog „Gotowe układy”, podgląd ustawienia na rzucie i wstawienie układu
@@ -37,7 +38,7 @@ interface Zapisany {
 
 async function zapisz(page: Page): Promise<Zapisany> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const tekst = readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
   return JSON.parse(tekst) as Zapisany;
 }
@@ -218,7 +219,7 @@ test('wybór, propozycja z pliku wzorcowego, podgląd z oceną, R i Odbij, Wstaw
   expect(domy(po)).toHaveLength(2);
   expect((await powodyMigawek(page)).filter((p) => p === 'przed-gotowcem')).toHaveLength(1);
   // Historia wersji nazywa migawkę po polsku.
-  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(page, 'Historia wersji');
   await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'przed wstawieniem gotowego układu',
   );

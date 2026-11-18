@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 async function wpisz(page: Page, etykieta: string | RegExp, tekst: string) {
   const pole = page.getByLabel(etykieta);
@@ -24,7 +25,7 @@ test('kryterium E1-06: bok 20,80 → 21,00 m daje dokładnie 21000 mm, cofnij pr
   await expect(page.getByTestId('etykieta-wymiaru').first()).toHaveText('21,00 m');
 
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const plik = JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8'));
   expect(plik.site.boundary[1]).toEqual([21000, 0]);
 

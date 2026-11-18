@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 const WZORZEC = readFileSync(
   new URL('../wzorcowe/wszystkie-obiekty.planer.json', import.meta.url),
@@ -47,7 +48,7 @@ const naListe = (page: Page, nazwa: string) =>
 
 async function zapisz(page: Page): Promise<Zapisany> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8')) as Zapisany;
 }
 
@@ -244,7 +245,7 @@ test('pomoc: „Skróty” pokazuje sekcję „Skróty klawiaturowe” ze wszyst
 }) => {
   const sekcja = page.getByRole('region', { name: 'Skróty klawiaturowe' });
   await expect(sekcja).toHaveCount(0);
-  await page.getByRole('button', { name: 'Skróty' }).click();
+  await klikNaglowka(page, 'Skróty');
   await expect(sekcja).toBeVisible();
   await expect(sekcja.getByRole('heading', { name: 'Skróty klawiaturowe' })).toBeVisible();
   for (const klawisze of [
@@ -275,7 +276,7 @@ test('każdy skrót opisany w pomocy faktycznie działa (Ctrl+A/C/V/D, Delete, B
   await otworz(page, WZORZEC);
   const wszystkie = page.getByTestId('obiekt');
   await expect(wszystkie).toHaveCount(11);
-  await page.getByRole('button', { name: 'Skróty' }).click();
+  await klikNaglowka(page, 'Skróty');
   await expect(page.getByRole('region', { name: 'Skróty klawiaturowe' })).toBeVisible();
 
   // Ctrl+A — zaznacz wszystkie.
@@ -717,9 +718,10 @@ test('Ctrl+C przy zaznaczonym tekście na stronie kopiuje tekst, a nie obiekty',
 test('„Skróty”: aria-controls, fokus na nagłówku pomocy, po zamknięciu fokus wraca na przycisk', async ({
   page,
 }) => {
-  const przycisk = page.getByRole('button', { name: 'Skróty' });
+  // Selektor bez roli: na telefonie przycisk po kliknięciu chowa się z arkuszem „Menu”.
+  const przycisk = page.locator('header').locator('button', { hasText: 'Skróty' });
   await expect(przycisk).not.toHaveAttribute('aria-controls');
-  await przycisk.click();
+  await klikNaglowka(page, 'Skróty');
   const sekcja = page.getByRole('region', { name: 'Skróty klawiaturowe' });
   const id = await sekcja.getAttribute('id');
   expect(id).toBeTruthy();
@@ -728,5 +730,8 @@ test('„Skróty”: aria-controls, fokus na nagłówku pomocy, po zamknięciu f
   await expect(sekcja.getByRole('heading', { name: 'Skróty klawiaturowe' })).toBeFocused();
   await sekcja.getByRole('button', { name: 'Zamknij' }).click();
   await expect(sekcja).toHaveCount(0);
-  await expect(przycisk).toBeFocused();
+  // Na telefonie „Skróty” są w arkuszu „Menu” — fokus wraca do „Menu” (E23-01b).
+  await expect(
+    przycisk.or(page.getByRole('button', { name: 'Menu', exact: true })).locator('visible=true'),
+  ).toBeFocused();
 });

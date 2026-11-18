@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 const panel = (page: Page) => page.getByTestId('panel-obiektu');
 
@@ -10,7 +11,7 @@ interface Zapisany {
 
 async function zapisz(page: Page): Promise<{ tekst: string; projekt: Zapisany }> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const tekst = readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
   return { tekst, projekt: JSON.parse(tekst) as Zapisany };
 }

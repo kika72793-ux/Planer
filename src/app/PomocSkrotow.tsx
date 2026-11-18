@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Przycisk } from '@/ui/Przycisk';
+import { useOknoModalne } from '@/ui/useOknoModalne';
 
 /**
  * Skróty klawiaturowe (E2-09: „skróty klawiaturowe opisane w pomocy”). Osobny plik, doczytywany
@@ -40,12 +41,17 @@ export const SKROTY: readonly [string, string][] = [
 
 export function PomocSkrotow({ id, naZamknij }: { id: string; naZamknij: () => void }) {
   const naglowek = useRef<HTMLHeadingElement>(null);
+  // Po zamknięciu fokus wraca do przycisku, który otworzył okno (E23-01b); Tab nie jest pułapką.
+  useOknoModalne({ okno: useRef(null), naZamknij, zwrocFokus: true });
   // Po otwarciu fokus trafia na nagłówek pomocy (czytnik ekranu zaczyna czytać od niej).
   useEffect(() => naglowek.current?.focus(), []);
   return (
     <section
       id={id}
       aria-label="Skróty klawiaturowe"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) naZamknij();
+      }}
       className="rounded-karta border border-info-obw bg-info-tlo p-4"
     >
       <div className="mb-2 flex items-center justify-between">

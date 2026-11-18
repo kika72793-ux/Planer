@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E15-02c — meble w rzucie 2D na wzorcu `meble-kolizje` (parter 16 mebli, piętro 2) z dodaną
@@ -57,7 +58,7 @@ interface MebelPliku {
 }
 async function zapisz(page: Page): Promise<MebelPliku[]> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const tekst = readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
   const p = JSON.parse(tekst) as {
     objects: { id: string; floors?: { id: string; furniture: MebelPliku[] }[] }[];

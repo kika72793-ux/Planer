@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { tekstPdf } from './tekstPdf';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E11-09 — test akceptacyjny etapu 11 (geoportal), szkic e2e: desktop + telefon, na wzorcu
@@ -138,7 +139,7 @@ async function wczytaj(page: Page, tresc: Buffer | string = PLIK) {
 
 async function zapiszTekst(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 
@@ -272,7 +273,7 @@ test('plan z mapy: odczyt w punkcie środka działki, wstawienie z migawką, Cof
   );
 
   // Migawka przed wstawieniem jest w historii wersji.
-  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(page, 'Historia wersji');
   await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'przed wstawieniem planu miejscowego z mapy',
   );
@@ -289,7 +290,7 @@ test('plan z mapy: odczyt w punkcie środka działki, wstawienie z migawką, Cof
   // bez planu formularz nie ma pól ustaleń (jak przed wstawieniem)
   await expect(numer).toHaveCount(0);
   expect(await zapiszTekst(page)).toBe(przed);
-  await page.getByRole('button', { name: /^Ponów/ }).click();
+  await klikNaglowka(page, /^Ponów/);
   await expect(numer).toHaveValue(W.planZMapy.reference);
   expect(await zapiszTekst(page)).toBe(po);
 
@@ -404,7 +405,7 @@ test('PDF ze zdjęciem: atrybucja i zastrzeżenia w tekście, bez opcji — bez 
 }, info) => {
   test.skip(info.project.name !== 'desktop', 'Pobieranie sprawdzamy na desktopie.');
   await otworzIPobierz(page);
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const eksport = page.getByTestId('panel-eksportu-pdf');
   const pobierzPdf = async () => {
     const pobranie = page.waitForEvent('download');
@@ -562,7 +563,7 @@ test('wyłącznik GEOPORTAL_WLACZONY = false: brak sekcji, odczytu planu i opcji
   await expect(page.getByTestId('wybor-podkladu')).toBeAttached();
   await expect(panel(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Odczytaj z mapy planów' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   await expect(
     page.getByTestId('panel-eksportu-pdf').getByLabel('Dołącz raport zgodności'),
   ).toBeVisible();

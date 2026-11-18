@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E13-01d — panel kondygnacji zaznaczonego domu (dom-1 z projektu startowego: sam parter).
@@ -16,7 +17,7 @@ interface Zapisany {
 
 async function zapisz(page: Page): Promise<Zapisany['objects'][number]> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const tekst = readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
   const dom = (JSON.parse(tekst) as Zapisany).objects.find((o) => o.id === 'dom-1');
   if (!dom) throw new Error('Brak domu dom-1 w pliku');

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 // E23-08: mały zestaw kluczowych ścieżek w WebKit (iPhone 15) i Firefoksie — projekty
 // `webkit-telefon` i `firefox` (tylko one uruchamiają ten plik). Silniki mają inne IndexedDB,
@@ -55,7 +56,7 @@ test('„Zapisz plik” i „Otwórz plik”: zapis do pliku i odczyt z niego', 
   await expect(poleX(page)).toHaveValue('4,00 m');
 
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const sciezka = await (await pobieranie).path();
   const projekt = JSON.parse(readFileSync(sciezka ?? '', 'utf8'));
   expect(projekt.objects[0].pos[0]).toBe(4000);

@@ -469,6 +469,23 @@ body,
   .przycisk-pasek {
     @apply p-2.5 sm:px-3 sm:py-1.5;
   }
+  /* Podpisy przycisków paska (E23-01b): widoczne na telefonie (w arkuszu „Menu”) i od `lg`; poza tym `sr-only`. */
+  .podpis-paska {
+    @apply sr-only max-sm:not-sr-only lg:not-sr-only niski:sr-only;
+  }
+  .podpis-paska-waski {
+    @apply sr-only max-sm:not-sr-only 2xl:not-sr-only;
+  }
+  /* Telefon pionowo: reszta przycisków nagłówka w arkuszu pod przyciskiem „Menu”; od `sm` w jednym pasku. */
+  .menu-naglowka {
+    @apply max-sm:hidden sm:contents;
+  }
+  .menu-naglowka[data-otwarte='true'] {
+    @apply max-sm:absolute max-sm:top-full max-sm:right-2 max-sm:z-40 max-sm:flex max-sm:max-h-[80dvh] max-sm:w-60 max-sm:flex-col max-sm:items-stretch max-sm:gap-1 max-sm:overflow-y-auto max-sm:rounded-karta max-sm:border max-sm:border-obramowanie max-sm:bg-powierzchnia max-sm:p-2 max-sm:shadow-wyskakujace;
+  }
+  .menu-naglowka[data-otwarte='true'] > * {
+    @apply max-sm:justify-start;
+  }
   /* Sama ikona: odstępy kwadratowe niezależnie od rozmiaru tekstu. */
   .przycisk-ikonowy.przycisk-m {
     @apply p-2;

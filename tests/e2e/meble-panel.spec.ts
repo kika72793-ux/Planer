@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E15-02d — paleta mebli i panel mebla (wzorzec `pomieszczenia-prostokat-3-pokoje`: dom 10 × 8 m,
@@ -41,7 +42,7 @@ async function wczytaj(page: Page, projekt = WZORZEC) {
 
 async function meblePiter(page: Page): Promise<MebelPliku[]> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const plik = JSON.parse(
     readFileSync((await (await pobieranie).path()) ?? '', 'utf8'),
   ) as Zapisany;
@@ -244,7 +245,7 @@ test('zmiana koloru dywanu w panelu jest widoczna w 3D (próbka piksela); Cofnij
   await expect(panelMebla(page)).toBeVisible();
 
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const plik = JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8')) as {
     objects: { id: string; pos?: number[]; floors?: { furniture: MebelPliku[] }[] }[];
   };
@@ -296,7 +297,7 @@ test('klik w mebel w 3D zaznacza mebel i pokazuje jego panel (E15-02d)', async (
   await expect(panelMebla(page)).toBeVisible();
 
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const plik = JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8')) as {
     objects: { id: string; pos?: number[]; floors?: { furniture: MebelPliku[] }[] }[];
   };

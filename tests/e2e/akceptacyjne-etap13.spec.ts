@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E13-05 — test akceptacyjny etapu 13 (ADR-039), wzorzec `dom-pietrowy-pokoje-schody`: dom 10 × 8 m,
@@ -83,7 +84,7 @@ async function wczytaj(page: Page, tresc: string) {
 
 async function zapisz(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 
@@ -233,7 +234,7 @@ test('dom piętrowy z pokojami i schodami: 2D → panel pokoju → 3D → PDF �
 
   // ── Eksport PDF „wszystkie”: rzut działki + parter + piętro (bez raportu zgodności) = 3 strony.
   await page.getByRole('button', { name: '2D', exact: true }).click();
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const eksport = page.getByTestId('panel-eksportu-pdf');
   await expect(eksport).toBeVisible();
   await eksport.getByLabel('Dołącz raport zgodności').uncheck();

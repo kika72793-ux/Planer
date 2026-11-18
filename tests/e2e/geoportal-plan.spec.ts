@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E11-04b: odczyt planu miejscowego z mapy w panelu „Plan miejscowy / WZ” i wstawienie przez
@@ -171,7 +172,7 @@ test('wstawienie: potwierdzenie, migawka w historii, jedna operacja i jedno Cofn
   await expect(zabudowa).toHaveValue('30,5');
 
   // migawka z etykietą
-  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(page, 'Historia wersji');
   await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'przed wstawieniem planu miejscowego z mapy',
   );

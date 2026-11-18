@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ZESTAWY_KREATORA } from './zestawyKreatora';
+import { klikNaglowka } from './naglowek';
 
 /**
  * E14-03c (ADR-043): kreator „dobierz gotowy układ” — pytania krok po kroku, do 3 propozycji z
@@ -25,7 +26,7 @@ const przycisk = (page: Page, nazwa: string) =>
 
 async function zapisz(page: Page): Promise<Zapisany> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8')) as Zapisany;
 }
 

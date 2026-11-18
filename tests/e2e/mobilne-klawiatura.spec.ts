@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { klawiaturaEkranowa } from './dotyk';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E20-01b (ADR-048) — klawiatura ekranowa nie zasłania pól (profile `telefon` i `tablet`). Klawiaturę
@@ -129,7 +130,7 @@ const POLA: Pole[] = [
     nazwa: 'wyszukiwanie poradników',
     otworz: async (page) => {
       await start(page);
-      await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
+      await klikNaglowka(page, 'Poradniki');
       const okno = page.getByRole('dialog', { name: 'Poradniki i słownik' });
       await expect(okno).toBeVisible();
       return okno.getByRole('searchbox');

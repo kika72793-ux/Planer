@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { expect, test, type Download, type Locator, type Page } from '@playwright/test';
+import { klikNaglowka, przyciskNaglowka } from './naglowek';
 
 /*
  * E20-04c — „Udostępnij” obok „Pobierz” w sześciu eksportach (profile `telefon` i `tablet`):
@@ -198,7 +199,7 @@ test.describe('Udostępnij = plik z „Pobierz” (nazwa, typ, rozmiar)', () => 
 
   test('plik projektu', async ({ page }) => {
     await otworzDemo(page);
-    const pobrany = await pobierzI(page, page.getByRole('button', { name: 'Zapisz plik' }));
+    const pobrany = await pobierzI(page, await przyciskNaglowka(page, 'Zapisz plik'));
     const okno = page.getByTestId('po-zapisie');
     await expect(okno).toBeVisible();
     await okno.getByRole('button', { name: 'Udostępnij plik projektu' }).click();
@@ -210,7 +211,7 @@ test.describe('Udostępnij = plik z „Pobierz” (nazwa, typ, rozmiar)', () => 
 
   test('PDF rzutu: share w obsłudze kliknięcia', async ({ page }) => {
     await otworzDemo(page);
-    await page.getByRole('button', { name: 'Eksport PDF' }).click();
+    await klikNaglowka(page, 'Eksport PDF');
     const panel = page.getByTestId('panel-eksportu-pdf');
     await expect(panel).toBeVisible();
     const pobrany = await pobierzI(page, panel.getByRole('button', { name: 'Pobierz PDF' }));
@@ -266,7 +267,7 @@ test.describe('Udostępnij = plik z „Pobierz” (nazwa, typ, rozmiar)', () => 
 test('AbortError: brak komunikatu błędu', async ({ page }) => {
   await podstawUdostepnianie(page, 'abort');
   await otworzDemo(page);
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const panel = page.getByTestId('panel-eksportu-pdf');
   await expect(panel).toBeVisible();
   await panel.getByRole('button', { name: 'Udostępnij PDF' }).click();
@@ -279,14 +280,14 @@ test('AbortError: brak komunikatu błędu', async ({ page }) => {
 test('bez Web Share: brak „Udostępnij”, „Pobierz” działa', async ({ page }) => {
   await otworzDemo(page);
   expect(await page.evaluate(() => typeof navigator.canShare)).not.toBe('function');
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const panel = page.getByTestId('panel-eksportu-pdf');
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Udostępnij PDF' })).toHaveCount(0);
   const pdf = await pobierzI(page, panel.getByRole('button', { name: 'Pobierz PDF' }));
   expect(pdf.suggestedFilename()).toMatch(/\.pdf$/);
   // Plik projektu: zapis bez okna „Udostępnij”.
-  await pobierzI(page, page.getByRole('button', { name: 'Zapisz plik' }));
+  await pobierzI(page, await przyciskNaglowka(page, 'Zapisz plik'));
   await expect(page.getByTestId('po-zapisie')).toHaveCount(0);
 });
 
@@ -297,10 +298,10 @@ test('MOBILNE_WLACZONE = false: tylko „Pobierz”', async ({ page }) => {
       false;
   });
   await otworzDemo(page);
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const panel = page.getByTestId('panel-eksportu-pdf');
   await expect(panel.getByRole('button', { name: 'Pobierz PDF' })).toBeVisible();
   await expect(panel.getByRole('button', { name: /Udostępnij/ })).toHaveCount(0);
-  await pobierzI(page, page.getByRole('button', { name: 'Zapisz plik' }));
+  await pobierzI(page, await przyciskNaglowka(page, 'Zapisz plik'));
   await expect(page.getByTestId('po-zapisie')).toHaveCount(0);
 });

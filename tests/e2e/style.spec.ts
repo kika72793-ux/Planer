@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E15-03b — karta stylów wnętrza (wzorzec `wykonczenia-3d`: parter — lewy pokój z własną czerwoną podłogą
@@ -52,7 +53,7 @@ async function wczytaj(page: Page) {
 
 async function plik(page: Page) {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const dane = JSON.parse(
     readFileSync((await (await pobieranie).path()) ?? '', 'utf8'),
   ) as Zapisany;

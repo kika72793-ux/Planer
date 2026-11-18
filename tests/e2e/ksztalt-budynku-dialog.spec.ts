@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /**
  * E2-11, poprawki po recenzji: okno potwierdzenia zmiany kształtu jest modalne (skróty
@@ -12,7 +13,7 @@ const potwierdzenie = (page: Page) => page.getByRole('alertdialog');
 
 async function zapisz(page: Page): Promise<Record<string, unknown>> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8'));
 }
 

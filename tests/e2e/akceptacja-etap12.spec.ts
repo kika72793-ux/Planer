@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { otworzMenu } from './naglowek';
 import { expect, test, type Page } from '@playwright/test';
 import {
   DZIALKA,
@@ -195,10 +196,13 @@ test('od zera: start → asystent ≤ 10 pytań → dom na działce → 4 × Cof
   await expect(cofnij(page)).toBeDisabled();
   expect(JSON.parse(await zapiszTekst(page))).toEqual(JSON.parse(przed));
   for (let i = 0; i < 4; i++) {
+    await otworzMenu(page);
     await expect(ponow(page)).toBeEnabled();
     await ponow(page).click();
   }
+  await otworzMenu(page);
   await expect(ponow(page)).toBeDisabled();
+  await page.keyboard.press('Escape');
   expect(JSON.parse(await zapiszTekst(page))).toEqual(JSON.parse(po));
 
   // „Co dalej?”: pierwsza wskazówka prowadzi do panelu (fokus na jego nagłówku)

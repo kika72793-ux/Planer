@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { listaMigawek, type OpisMigawki, type PowodMigawki } from '@/zapis/autozapis';
 import { Przycisk } from '@/ui/Przycisk';
+import { useOknoModalne } from '@/ui/useOknoModalne';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 export const OPIS_POWODU: Record<PowodMigawki, string> = {
@@ -30,12 +31,20 @@ export function HistoriaWersji({
   naPrzywroc: (id: string) => void;
   naZamknij: () => void;
 }) {
+  // Po zamknięciu fokus wraca do przycisku, który otworzył okno (E23-01b); Tab nie jest pułapką.
+  useOknoModalne({ okno: useRef(null), naZamknij, zwrocFokus: true });
   const [migawki, ustawMigawki] = useState<OpisMigawki[] | string | null>(null);
   useEffect(() => {
     void listaMigawek().then((w) => ustawMigawki(w.ok ? w.wartosc : w.blad));
   }, []);
   return (
-    <section aria-label="Historia wersji" className="karta p-4">
+    <section
+      aria-label="Historia wersji"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) naZamknij();
+      }}
+      className="karta p-4"
+    >
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-semibold">Historia wersji</h2>
         <Przycisk onClick={naZamknij}>Zamknij</Przycisk>

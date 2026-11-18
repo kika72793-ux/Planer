@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 test('widok 3D: scena z hakiem testowym i terenem, rzut 2D zostaje zamontowany (ukryty)', async ({
   page,
 }) => {
@@ -81,7 +82,7 @@ async function otworzPlik(page: Page, tekst: string) {
 
 async function zapiszPlik(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 

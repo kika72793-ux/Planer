@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E16-05 — test akceptacyjny etapu 16 (desktop + telefon) na wzorcu `budowa-dom-pietrowy`:
@@ -74,7 +75,7 @@ async function wczytajPlik(page: Page, nazwa: string, tresc: string) {
 
 async function zapisz(page: Page, rodo = true): Promise<{ tekst: string; dane: Zapisany }> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   // Plik ma wykonawców i notatnik (także w historii zmian): najpierw potwierdzenie RODO (W2).
   // Plik bez danych osobowych (sam plan) zapisuje się od razu — `rodo = false`.
   const okno = page.getByRole('alertdialog');

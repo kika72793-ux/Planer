@@ -17,6 +17,7 @@ import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { dzisiaj } from './dzien';
 import { listaKontrolna, zestawAplikacji, zestawProcedur } from './zestawAplikacji';
 import { Przycisk } from '@/ui/Przycisk';
+import { useOknoModalne } from '@/ui/useOknoModalne';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /**
@@ -100,6 +101,8 @@ export function PanelEksportuPdf({
     };
   }, [siteGeo]);
   const panelRef = useRef<HTMLElement>(null);
+  // Po zamknięciu fokus wraca do przycisku, który otworzył okno (E23-01b); Tab nie jest pułapką.
+  useOknoModalne({ okno: useRef(null), naZamknij, zwrocFokus: true });
   useEffect(() => panelRef.current?.focus(), []);
   const opis = useMemo(
     () =>
@@ -210,6 +213,9 @@ export function PanelEksportuPdf({
       ref={panelRef}
       tabIndex={-1}
       aria-label="Eksport PDF"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) naZamknij();
+      }}
       data-testid="panel-eksportu-pdf"
       className="karta p-4 text-sm"
     >

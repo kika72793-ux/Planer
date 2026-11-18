@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E16-02b — panel „Plan budowy” (proces `dom-jednorodzinny`, dni kalendarzowe). Dzień „dziś” ustawiamy
@@ -31,7 +32,7 @@ const cofnij = (page: Page) => page.getByRole('button', { name: /^Cofnij/ }).cli
 
 async function plik(page: Page): Promise<Zapisany> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8')) as Zapisany;
 }
 

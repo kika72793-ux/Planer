@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E20-03a (ADR-048) — instalacja PWA (profile `telefon` i `tablet`): manifest (id, shortcuts,
@@ -10,7 +11,7 @@ const PRZYCISK = 'Zainstaluj aplikację';
 
 async function otworzPomoc(page: Page) {
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page.getByRole('button', { name: 'Skróty' }).click();
+  await klikNaglowka(page, 'Skróty');
   await expect(page.getByRole('region', { name: 'Skróty klawiaturowe' })).toBeVisible();
 }
 

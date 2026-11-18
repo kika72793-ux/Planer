@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 test('pomoc skrótów opisuje sterowanie spacerem (klawiatura, mysz, joystick)', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Skróty' }).click();
+  await klikNaglowka(page, 'Skróty');
   const sekcja = page.getByRole('region', { name: 'Skróty klawiaturowe' });
   await expect(sekcja).toBeVisible();
   for (const tekst of [

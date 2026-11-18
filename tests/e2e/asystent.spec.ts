@@ -20,6 +20,7 @@ import {
   powodyMigawek,
   kreatorPierwszeOpcje,
 } from './asystentPomocnicze';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E12-01d (ADR-046): asystent „krok po kroku” — „od zera” na projekcie przykładowym w ≤ 10 pytaniach,
@@ -108,7 +109,7 @@ test('od zera na projekcie przykładowym: ≤ 10 pytań, 4 operacje, 4 × Cofnij
   // ADR-046: jedna migawka na sesję rozmowy, nie na każdy krok (4 operacje → 1 migawka)
   expect((await powodyMigawek(page)).filter((p) => p === 'przed-asystentem')).toHaveLength(1);
   await expect(page.getByRole('region', { name: 'Asystent', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(page, 'Historia wersji');
   await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'przed zmianą przez asystenta',
   );

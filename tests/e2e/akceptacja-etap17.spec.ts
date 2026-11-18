@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Download, type Locator, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E17-06 — test akceptacyjny etapu 17 (desktop + telefon) na wzorcu `kosztorys-dom-pietrowy` (dom piętrowy
@@ -152,7 +153,7 @@ async function wczytajPlik(page: Page, nazwa: string, tekst: string) {
 /** „Zapisz plik” z potwierdzeniem RODO (plik ma wykonawców i notatnik, a potem także wydatki). */
 async function zapisz(page: Page): Promise<{ tekst: string; dane: Plik }> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const okno = page.getByRole('alertdialog');
   await expect(okno).toBeVisible();
   await okno.getByRole('button', { name: 'Zapisz plik' }).click();

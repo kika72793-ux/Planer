@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { hasheSkryptow } from '../../naglowki';
 import { uruchomSerwer } from './serwerNaglowkow';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E23-07 (ADR-050 p. 7): build z nagłówkami bezpieczeństwa z `naglowki.json` (serwer statyczny
@@ -88,7 +89,7 @@ async function widok3DIZdjecie(page: Page) {
 }
 
 async function eksportPdfIZapis(page: Page) {
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const panel = page.getByTestId('panel-eksportu-pdf');
   await expect(panel).toBeVisible();
   const pdf = page.waitForEvent('download', { timeout: 60_000 });
@@ -97,7 +98,7 @@ async function eksportPdfIZapis(page: Page) {
   await expect(panel.getByRole('status')).toContainText('Zapisano');
 
   const plik = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   expect((await plik).suggestedFilename()).toMatch(/\.planer\.json$/);
 }
 

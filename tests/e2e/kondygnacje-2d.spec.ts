@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E13-01c — przełącznik kondygnacji w rzucie 2D. Piętro wchodzi z wzorca `dom-3-kondygnacje`
@@ -33,7 +34,7 @@ async function wczytaj(page: Page) {
 
 async function zapisz(page: Page): Promise<Zapisany> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const tekst = readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
   return JSON.parse(tekst) as Zapisany;
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E15-04 — test akceptacyjny etapu 15 (ADR-040), wzorzec `wnetrze-kuchnia-lazienka`: dom 10 × 8 m, parter
@@ -101,7 +102,7 @@ async function wczytaj(page: Page, tresc = TEKST, nawiguj = true) {
 
 async function zapisz(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 const zapiszProjekt = async (page: Page) => JSON.parse(await zapisz(page)) as PlikProjektu;
@@ -318,7 +319,7 @@ test('wnętrze kuchni i łazienki: 2D → wstaw, przeciągnij, obróć, styl, co
 
   // ── PDF: rzut działki + parter + piętro (bez raportu) = 3 strony; z meblami większy niż bez mebli.
   await przycisk(page, '2D').click();
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const eksport = page.getByTestId('panel-eksportu-pdf');
   await expect(eksport).toBeVisible();
   await eksport.getByLabel('Dołącz raport zgodności').uncheck();

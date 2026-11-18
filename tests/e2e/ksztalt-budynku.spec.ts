@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /**
  * E2-11 (ADR-020), interfejs: kształt budynku (prostokąt / „L”), potwierdzenie usunięcia
@@ -29,7 +30,7 @@ async function wpisz(page: Page, etykieta: string, tekst: string) {
 
 async function zapisz(page: Page): Promise<Record<string, unknown>> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8'));
 }
 

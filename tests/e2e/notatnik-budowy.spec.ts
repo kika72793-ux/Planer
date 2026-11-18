@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E16-04b — panel „Notatnik budowy”: wpisy (dodanie, edycja, usunięcie, cofnij/ponów, filtr), zdjęcia
@@ -34,7 +35,7 @@ async function otworz(page: Page) {
 
 async function plik(page: Page): Promise<{ tekst: string; dane: Zapisany }> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   // Plik z danymi osobowymi (kontakty, notatnik w historii zmian): najpierw potwierdzenie RODO.
   const okno = page.getByRole('alertdialog');
   const jest = await okno.waitFor({ state: 'visible', timeout: 1500 }).then(
@@ -84,7 +85,7 @@ test('dodanie, edycja, usunięcie, cofnij i ponów — każde jedną operacją',
   await expect(wpisy(page)).toHaveCount(0);
   await page.getByRole('button', { name: /^Cofnij/ }).click();
   await expect(wpisy(page)).toHaveCount(1);
-  await page.getByRole('button', { name: /^Ponów/ }).click();
+  await klikNaglowka(page, /^Ponów/);
   await expect(wpisy(page)).toHaveCount(0);
 });
 
@@ -121,7 +122,7 @@ test('zdjęcie z pliku: miniatura, w pliku tylko id, przeładowanie, usuń + cof
   await dodaj(page, 'Ławy ze zdjęciem');
   await expect(wpisy(page).first().getByTestId('miniatura')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   await expect(page.getByRole('alertdialog')).toContainText('1 zdjęcie');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Anuluj' }).click();
   const { tekst, dane } = await plik(page);
@@ -176,7 +177,7 @@ test('RODO: zapis pliku z kontaktem pokazuje ostrzeżenie PRZED pobraniem; Anulu
 
   let pobrano = 0;
   page.on('download', () => pobrano++);
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const okno = page.getByRole('alertdialog');
   await expect(okno).toContainText('RODO');
   await page.waitForTimeout(300);
@@ -186,7 +187,7 @@ test('RODO: zapis pliku z kontaktem pokazuje ostrzeżenie PRZED pobraniem; Anulu
   expect(pobrano).toBe(0);
 
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Zapisz plik' }).click();
   await pobieranie;
 });
@@ -200,7 +201,7 @@ test('RODO: kontakt usunięty z planu zostaje w historii zmian — ostrzeżenie 
   await plan.getByLabel('Kontakt (opcjonalnie)').fill('tel. 500 000 000');
   await plan.getByRole('button', { name: 'Dodaj wykonawcę' }).click();
   await plan.getByRole('button', { name: /^Usuń wykonawcę/ }).click();
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   await expect(page.getByRole('alertdialog')).toContainText('historii zmian');
 });
 

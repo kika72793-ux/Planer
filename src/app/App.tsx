@@ -103,6 +103,8 @@ function czyPoleTekstowe(cel: EventTarget | null): boolean {
  * Przycisk paska górnego: ikona i tekst; na wąskim ekranie (poniżej `sm`) tylko ikona — nazwa
  * dostępna zostaje w tekście dla czytników ekranu (`sr-only`), więc jest taka sama w obu układach.
  */
+type OknoNaglowka = 'pomoc' | 'eksport' | 'historia';
+
 function PrzyciskPaska({
   ikona,
   children,
@@ -114,9 +116,7 @@ function PrzyciskPaska({
   return (
     <Przycisk rozmiar="pasek" {...props}>
       <Ikona nazwa={ikona} className="shrink-0" />
-      <span className={waski ? 'sr-only 2xl:not-sr-only' : 'sr-only sm:not-sr-only niski:sr-only'}>
-        {children}
-      </span>
+      <span className={waski ? 'podpis-paska-waski' : 'podpis-paska'}>{children}</span>
     </Przycisk>
   );
 }
@@ -262,7 +262,6 @@ export function App({
   const [komunikat, ustawKomunikat] = useState<Komunikat | null>(
     komunikatStartowy ? { rodzaj: 'info', tresc: komunikatStartowy } : null,
   );
-  const [historiaOtwarta, ustawHistorieOtwarta] = useState(false);
   /** „Gotowe układy” (E14-02d): dialog i podgląd ustawienia na rzucie — stan widoku, nie projekt. */
   const [gotoweOtwarte, ustawGotoweOtwarte] = useState(false);
   /** Asystent „krok po kroku” (E12-01d): panel niemodalny, otwierany tylko przyciskiem (stan widoku). */
@@ -277,14 +276,35 @@ export function App({
   const [poradniki, ustawPoradniki] = useState(false);
   /** Numer próby doczytania `plikProjektu` (nowy adres kawałka po błędzie, jak w `Leniwe`). */
   const probaPliku = useRef(0);
-  const [eksportOtwarty, ustawEksportOtwarty] = useState(false);
   /** Ostrzeżenie RODO przed zapisem pliku z danymi osobowymi (E16-05) — potwierdzenie, potem zapis. */
   const [zapis, ustawZapis] = useState(0);
   /** Pomoc: skróty klawiaturowe (E2-09). */
-  const [pomocOtwarta, ustawPomocOtwarta] = useState(false);
+  const [okno, ustawOkno] = useState<OknoNaglowka | null>(null);
+  const pomocOtwarta = okno === 'pomoc';
+  const eksportOtwarty = okno === 'eksport';
+  const historiaOtwarta = okno === 'historia';
+  /** Menu nagłówka na telefonie pionowo (E23-01b): arkusz z resztą przycisków. */
+  const [menu, ustawMenu] = useState(false);
   const idPomocy = useId();
-  const przyciskSkrotow = useRef<HTMLButtonElement>(null);
-  const przyciskEksportu = useRef<HTMLButtonElement>(null);
+  const przyciskMenu = useRef<HTMLButtonElement>(null);
+  // Dotknięcie poza nagłówkiem zamyka arkusz „Menu”.
+  useEffect(() => {
+    if (!menu) return;
+    const poza = (e: PointerEvent) => {
+      if (!(e.target as Element).closest('header')) ustawMenu(false);
+    };
+    document.addEventListener('pointerdown', poza);
+    return () => document.removeEventListener('pointerdown', poza);
+  }, [menu]);
+  const zamknijMenu = () => {
+    ustawMenu(false);
+    przyciskMenu.current?.focus();
+  };
+  /** Otwarcie jednego okna zamyka poprzednie (jedno naraz). */
+  const przelaczOkno = (o: OknoNaglowka) => {
+    ustawOkno((a) => (a === o ? null : o));
+    ustawPanelOtwarty(true);
+  };
   /** Tryb „Zaznacz wiele” (telefon bez Shifta): dotknięcie obiektu dokłada go do zaznaczenia albo zdejmuje. */
   const [trybWielu, ustawTrybWielu] = useState(false);
   const [rysowanie, ustawRysowanie] = useState<StanRysowania | null>(null);
@@ -629,7 +649,7 @@ export function App({
       m.przywrocWersje(id, {
         magazyn,
         ustawKomunikat,
-        zamknijHistorie: () => ustawHistorieOtwarta(false),
+        zamknijHistorie: () => ustawOkno((a) => (a === 'historia' ? null : a)),
       }),
     );
 
@@ -643,7 +663,14 @@ export function App({
       >
         Przejdź do panelu
       </a>
-      <header className="flex flex-wrap items-center gap-2 border-b border-obramowanie bg-powierzchnia px-3 py-2 sm:px-4 niski:flex-nowrap niski:gap-1 niski:px-2 niski:py-0">
+      <header
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return;
+          if (menu) zamknijMenu();
+          else ustawOkno(null);
+        }}
+        className="relative flex flex-wrap items-center gap-2 border-b border-obramowanie bg-powierzchnia px-3 py-2 sm:px-4 niski:flex-nowrap niski:gap-1 niski:px-2 niski:py-0"
+      >
         <h1 className="mr-auto text-base font-semibold sm:text-lg niski:sr-only max-sm:pointer-coarse:sr-only">
           Planer Działki
         </h1>
@@ -673,7 +700,6 @@ export function App({
             </button>
           ))}
         </div>
-        <PrzelacznikMotywu />
         <PrzyciskPaska
           ikona="undo-2"
           onClick={() => magazyn.getState().cofnij()}
@@ -682,63 +708,62 @@ export function App({
         >
           Cofnij
         </PrzyciskPaska>
-        <PrzyciskPaska
-          ikona="redo-2"
-          onClick={() => magazyn.getState().ponow()}
-          disabled={!moznaPonowic}
-          title="Ctrl+Shift+Z"
+        <Przycisk
+          rozmiar="pasek"
+          ref={przyciskMenu}
+          aria-expanded={menu}
+          onClick={() => ustawMenu((m) => !m)}
+          className="ml-auto sm:hidden"
         >
-          Ponów
-        </PrzyciskPaska>
-        <PrzyciskPaska ikona="folder-open" onClick={() => wyborPliku.current?.click()}>
-          Otwórz plik
-        </PrzyciskPaska>
-        <PrzyciskPaska ikona="save" onClick={() => ustawZapis((n) => n + 1)}>
-          Zapisz plik
-        </PrzyciskPaska>
-        <PrzyciskPaska
-          ikona="file-text"
-          ref={przyciskEksportu}
-          aria-expanded={eksportOtwarty}
-          onClick={() => {
-            ustawEksportOtwarty((o) => !o);
-            ustawPanelOtwarty(true);
+          Menu
+        </Przycisk>
+        <div
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('button')) zamknijMenu();
           }}
+          className="menu-naglowka"
+          data-otwarte={menu}
         >
-          Eksport PDF
-        </PrzyciskPaska>
-        <PrzyciskPaska
-          ikona="history"
-          onClick={() => {
-            ustawHistorieOtwarta((o) => !o);
-            ustawPanelOtwarty(true);
-          }}
-        >
-          Historia<span className="sr-only"> wersji</span>
-        </PrzyciskPaska>
-        <PrzyciskPaska
-          ikona="keyboard"
-          waski
-          ref={przyciskSkrotow}
-          aria-expanded={pomocOtwarta}
-          aria-controls={pomocOtwarta ? idPomocy : undefined}
-          onClick={() => {
-            ustawPomocOtwarta((o) => !o);
-            ustawPanelOtwarty(true);
-          }}
-        >
-          Skróty
-        </PrzyciskPaska>
-        {poradnikiWlaczone() && (
+          <PrzyciskPaska
+            ikona="redo-2"
+            onClick={() => magazyn.getState().ponow()}
+            disabled={!moznaPonowic}
+            title="Ctrl+Shift+Z"
+          >
+            Ponów
+          </PrzyciskPaska>
+          <PrzyciskPaska ikona="folder-open" onClick={() => wyborPliku.current?.click()}>
+            Otwórz plik
+          </PrzyciskPaska>
+          <PrzyciskPaska ikona="save" onClick={() => ustawZapis((n) => n + 1)}>
+            Zapisz plik
+          </PrzyciskPaska>
           <PrzyciskPaska
             ikona="file-text"
-            waski
-            className="max-sm:min-h-11 max-sm:min-w-11"
-            onClick={() => ustawPoradniki(true)}
+            aria-expanded={eksportOtwarty}
+            onClick={() => przelaczOkno('eksport')}
           >
-            Poradniki
+            Eksport PDF
           </PrzyciskPaska>
-        )}
+          <PrzyciskPaska ikona="history" onClick={() => przelaczOkno('historia')}>
+            Historia<span className="sr-only"> wersji</span>
+          </PrzyciskPaska>
+          <PrzyciskPaska
+            ikona="keyboard"
+            waski
+            aria-expanded={pomocOtwarta}
+            aria-controls={pomocOtwarta ? idPomocy : undefined}
+            onClick={() => przelaczOkno('pomoc')}
+          >
+            Skróty
+          </PrzyciskPaska>
+          {poradnikiWlaczone() && (
+            <PrzyciskPaska ikona="file-text" waski onClick={() => ustawPoradniki(true)}>
+              Poradniki
+            </PrzyciskPaska>
+          )}
+          <PrzelacznikMotywu />
+        </div>
         <input
           ref={wyborPliku}
           type="file"
@@ -777,7 +802,7 @@ export function App({
           aria-label="Rzut 2D"
           hidden={widokEfektywny === '3d'}
           style={podzielony ? { flex: `${podzial} 1 0%` } : undefined}
-          className="relative min-h-[40vh] flex-1 lg:min-h-0 niski:min-h-0"
+          className="relative min-h-[44vh] flex-1 lg:min-h-0 niski:min-h-0"
         >
           {przelacznik && !rysowanie && (
             <PrzelacznikKondygnacji dane={przelacznik} naWybor={ustawAktywnaKondygnacje} />
@@ -892,7 +917,7 @@ export function App({
             data-testid="widok-3d"
             hidden={widokEfektywny === '2d'}
             style={podzielony ? { flex: `${100 - podzial} 1 0%` } : undefined}
-            className="relative min-h-[40vh] flex-1 lg:min-h-0 niski:min-h-0"
+            className="relative min-h-[44vh] flex-1 lg:min-h-0 niski:min-h-0"
           >
             <div className="absolute inset-0">
               <Suspense fallback={null}>
@@ -1017,15 +1042,7 @@ export function App({
               <Leniwie opis="skróty klawiaturowe">
                 {(proba) => {
                   const Pomoc = pomocSkrotow(proba);
-                  return (
-                    <Pomoc
-                      id={idPomocy}
-                      naZamknij={() => {
-                        ustawPomocOtwarta(false);
-                        przyciskSkrotow.current?.focus();
-                      }}
-                    />
-                  );
+                  return <Pomoc id={idPomocy} naZamknij={() => ustawOkno(null)} />;
                 }}
               </Leniwie>
             )}
@@ -1081,10 +1098,7 @@ export function App({
                     <Eksport
                       projekt={projekt}
                       kondygnacja={kondygnacja}
-                      naZamknij={() => {
-                        ustawEksportOtwarty(false);
-                        przyciskEksportu.current?.focus();
-                      }}
+                      naZamknij={() => ustawOkno(null)}
                     />
                   );
                 }}
@@ -1095,9 +1109,7 @@ export function App({
               <Leniwie opis="historia wersji">
                 {(proba) => {
                   const Historia = historiaWersji(proba);
-                  return (
-                    <Historia naPrzywroc={przywroc} naZamknij={() => ustawHistorieOtwarta(false)} />
-                  );
+                  return <Historia naPrzywroc={przywroc} naZamknij={() => ustawOkno(null)} />;
                 }}
               </Leniwie>
             )}

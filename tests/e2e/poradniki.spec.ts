@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka, otworzMenu, przyciskNaglowka } from './naglowek';
 
 /*
  * E19-01f — okno „Poradniki i słownik”. Dane do asercji czytamy z `dane/poradniki` i `dane/budowa`
@@ -54,7 +55,7 @@ const okno = (page: Page) => page.getByRole('dialog', { name: 'Poradniki i słow
 async function otworz(page: Page) {
   await page.goto('/');
   await expect(plan(page)).toBeVisible();
-  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
+  await klikNaglowka(page, 'Poradniki');
   await expect(okno(page)).toBeVisible();
 }
 
@@ -76,7 +77,7 @@ test('otwarcie: lista poradników wg etapów; otwarcie i zamknięcie nie zmienia
   await expect(plan(page)).toBeVisible();
   const cofnij = page.getByRole('button', { name: /^Cofnij/ });
   await expect(cofnij).toBeDisabled();
-  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
+  await klikNaglowka(page, 'Poradniki');
   await expect(okno(page)).toBeVisible();
   const widoczne = indeks.poradniki.filter((p) => p.status !== 'planowany');
   for (const p of widoczne)
@@ -196,7 +197,7 @@ test('klawiatura: Tab nie wychodzi z okna, Esc zamyka, fokus wraca na przycisk',
 }) => {
   await page.goto('/');
   await expect(plan(page)).toBeVisible();
-  const wejscie = page.locator('header').getByRole('button', { name: 'Poradniki', exact: true });
+  const wejscie = await przyciskNaglowka(page, 'Poradniki');
   await wejscie.focus();
   await page.keyboard.press('Enter');
   await expect(okno(page)).toBeVisible();
@@ -211,7 +212,8 @@ test('klawiatura: Tab nie wychodzi z okna, Esc zamyka, fokus wraca na przycisk',
   }
   await page.keyboard.press('Escape');
   await expect(okno(page)).toHaveCount(0);
-  await expect(wejscie).toBeFocused();
+  // Na telefonie przycisk jest w arkuszu „Menu” (E23-01b) — fokus wraca do „Menu”, które go otworzyło.
+  await expect(wejscie.or(page.getByRole('button', { name: 'Menu', exact: true }))).toBeFocused();
 });
 
 test('cele dotyku ≥ 44 px (telefon)', async ({ page }, info) => {
@@ -247,7 +249,7 @@ test('offline: po instalacji SW poradnik i słownik otwierają się bez sieci', 
   await context.setOffline(true);
   await page.reload();
   await expect(plan(page)).toBeVisible();
-  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
+  await klikNaglowka(page, 'Poradniki');
   const wpis = zLukami;
   if (!wpis) throw new Error('brak poradnika');
   await otworzPoradnik(page, wpis.tytul);
@@ -263,6 +265,7 @@ test('wyłącznik: bez poradników nie ma wejścia', async ({ page }) => {
   });
   await page.goto('/');
   await expect(plan(page)).toBeVisible();
+  await otworzMenu(page);
   await expect(
     page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }),
   ).toHaveCount(0);
@@ -393,7 +396,7 @@ test('wejście z nagłówka działa przy wyłączonym planie budowy; cel dotyku 
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
   await expect(plan(page)).toHaveCount(0);
-  const wejscie = page.locator('header').getByRole('button', { name: 'Poradniki', exact: true });
+  const wejscie = await przyciskNaglowka(page, 'Poradniki');
   const b = await wejscie.boundingBox();
   if (test.info().project.name === 'telefon') {
     expect(b?.height ?? 0).toBeGreaterThanOrEqual(43.5);
@@ -404,7 +407,8 @@ test('wejście z nagłówka działa przy wyłączonym planie budowy; cel dotyku 
   await expect(okno(page).getByTestId('plakietka')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(okno(page)).toHaveCount(0);
-  await expect(wejscie).toBeFocused();
+  // Na telefonie przycisk jest w arkuszu „Menu” (E23-01b) — fokus wraca do „Menu”, które go otworzyło.
+  await expect(wejscie.or(page.getByRole('button', { name: 'Menu', exact: true }))).toBeFocused();
 });
 
 test('lista: skrócona plakietka ostrzeżenia tylko dla „do recenzji”, nie dla „gotowy”', async ({

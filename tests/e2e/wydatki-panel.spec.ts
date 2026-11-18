@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E17-03b — „Budżet i wydatki” na wzorcu `kosztorys-dom` (12 wydatków, ręczny plan dwóch etapów; cennik fikcyjny
@@ -61,7 +62,7 @@ async function plik(page: Page): Promise<{
   dane: { costs?: { expenses: { id: string; description: string; photos: string[] }[] } };
 }> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   // Plik z wydatkami i skanami: najpierw potwierdzenie RODO.
   const okno = page.getByRole('alertdialog');
   await expect(okno).toContainText('wydatki');

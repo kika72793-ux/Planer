@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 const wpis = (page: Page) => page.getByLabel('Wpis z klawiatury');
 
@@ -12,7 +13,7 @@ async function wpisz(page: Page, ...teksty: string[]) {
 
 async function granicaZPliku(page: Page): Promise<[number, number][]> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8')).site.boundary;
 }
 
@@ -45,7 +46,7 @@ test('kryterium E1-07: prostokąt 15,00 × 30,00 m z klawiatury ma dokładne war
   await page.getByLabel('Bok od drogi').selectOption({ label: 'Bok 1–2 (granica południowa)' });
   await expect(page.getByLabel('Bok 1–2 (granica od drogi)')).toBeVisible();
   // 5. recenzja (W3): przed zastąpieniem granicy powstała migawka.
-  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(page, 'Historia wersji');
   await expect(page.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'przed narysowaniem nowej granicy',
   );

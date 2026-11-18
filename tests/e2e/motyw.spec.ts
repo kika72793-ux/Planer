@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { motywWybrany, wybierzMotyw } from './naglowek';
 
 // E9-11a: motyw jasny / ciemny / systemowy — przełącznik w pasku, zapis w localStorage,
 // stosowany przed pierwszym malowaniem.
@@ -26,12 +27,12 @@ test.describe('system jasny', () => {
     await page.goto('/');
     await expect(page.getByTestId('dzialka')).toBeVisible();
     await expect(motyw(page)).toHaveAttribute('data-motyw', 'systemowy');
-    await expect(przycisk(page, 'Systemowy')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => motywWybrany(page, 'Systemowy')).toBe(true);
 
-    await przycisk(page, 'Ciemny').click();
+    await wybierzMotyw(page, 'Ciemny');
     await expect(motyw(page)).toHaveAttribute('data-motyw', 'ciemny');
-    await expect(przycisk(page, 'Ciemny')).toHaveAttribute('aria-pressed', 'true');
-    await expect(przycisk(page, 'Systemowy')).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(() => motywWybrany(page, 'Ciemny')).toBe(true);
+    await expect.poll(() => motywWybrany(page, 'Systemowy')).toBe(false);
     expect(await page.evaluate((k) => localStorage.getItem(k), KLUCZ)).toBe('ciemny');
     // W ciemnym motywie tło strony nie jest białe.
     expect(await jasnoscTla(page)).toBeLessThan(0.1);
@@ -39,10 +40,10 @@ test.describe('system jasny', () => {
     await page.reload();
     await expect(page.getByTestId('dzialka')).toBeVisible();
     await expect(motyw(page)).toHaveAttribute('data-motyw', 'ciemny');
-    await expect(przycisk(page, 'Ciemny')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => motywWybrany(page, 'Ciemny')).toBe(true);
     expect(await jasnoscTla(page)).toBeLessThan(0.1);
 
-    await przycisk(page, 'Jasny').click();
+    await wybierzMotyw(page, 'Jasny');
     await expect(motyw(page)).toHaveAttribute('data-motyw', 'jasny');
     expect(await jasnoscTla(page)).toBeGreaterThan(0.9);
     await page.reload();
@@ -85,11 +86,11 @@ test.describe('system ciemny', () => {
     await expect(motyw(page)).toHaveAttribute('data-motyw', 'systemowy');
     expect(await jasnoscTla(page)).toBeLessThan(0.1);
 
-    await przycisk(page, 'Jasny').click();
+    await wybierzMotyw(page, 'Jasny');
     await expect(motyw(page)).toHaveAttribute('data-motyw', 'jasny');
     expect(await jasnoscTla(page)).toBeGreaterThan(0.9);
 
-    await przycisk(page, 'Systemowy').click();
+    await wybierzMotyw(page, 'Systemowy');
     await expect(motyw(page)).toHaveAttribute('data-motyw', 'systemowy');
     expect(await jasnoscTla(page)).toBeLessThan(0.1);
   });

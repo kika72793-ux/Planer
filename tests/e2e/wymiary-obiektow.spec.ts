@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 const WSZYSTKIE = readFileSync(
   new URL('../wzorcowe/wszystkie-obiekty.planer.json', import.meta.url),
@@ -24,7 +25,7 @@ async function otworz(page: Page, tekst: string) {
 
 async function zapisz(page: Page) {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return JSON.parse(readFileSync((await (await pobieranie).path()) ?? '', 'utf8'));
 }
 

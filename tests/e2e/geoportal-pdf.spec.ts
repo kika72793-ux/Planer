@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
 import { tekstPdf } from './tekstPdf';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E11-06b: opcja „Dołącz zdjęcie i warstwice” w eksporcie PDF (domyślnie wyłączona; dane tylko z pamięci
@@ -91,7 +92,7 @@ async function pobierzDane(page: Page) {
 
 const eksport = (page: Page) => page.getByTestId('panel-eksportu-pdf');
 async function otworzEksport(page: Page) {
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   await expect(eksport(page)).toBeVisible();
 }
 

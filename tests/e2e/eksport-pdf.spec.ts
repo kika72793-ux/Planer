@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
 import { tekstStronPdf } from './tekstPdf';
+import { klikNaglowka } from './naglowek';
 
 /** Eksport PDF w skali (E5-01): pobranie pliku i budżet JS startowego. */
 test('Eksport PDF pobiera plik PDF; moduł PDF ładuje się dopiero po kliknięciu', async ({
@@ -24,7 +25,7 @@ test('Eksport PDF pobiera plik PDF; moduł PDF ładuje się dopiero po kliknięc
   const suma = start.reduce((s, z) => s + z.rozmiar, 0);
   expect(suma, `JS startowy: ${suma} B`).toBeLessThanOrEqual(520_000);
 
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const panel = page.getByTestId('panel-eksportu-pdf');
   await expect(panel).toBeVisible();
   // Demo (20,8 × 48,1 m) mieści się w 1:200 na A3; 1:100 na A4 — komunikat.
@@ -73,7 +74,7 @@ test('Eksport PDF: rzuty kondygnacji domu piętrowego (wszystkie, aktywna, brak)
     .getByRole('button', { name: 'Piętro', exact: true })
     .click();
 
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const panel = page.getByTestId('panel-eksportu-pdf');
   await expect(panel).toBeVisible();
   await panel.getByLabel('Dołącz raport zgodności').uncheck();
@@ -86,7 +87,7 @@ test('Eksport PDF: rzuty kondygnacji domu piętrowego (wszystkie, aktywna, brak)
 test('Eksport PDF: dom bez kondygnacji nie ma wyboru rzutów kondygnacji', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   await expect(page.getByTestId('panel-eksportu-pdf')).toBeVisible();
   await expect(page.getByLabel('Rzuty kondygnacji')).toHaveCount(0);
 });
@@ -103,7 +104,7 @@ test('Eksport PDF: opcja „Meble na rzutach” tylko w projekcie z meblami, dom
       buffer: readFileSync(new URL(`../wzorcowe/${plik}`, import.meta.url)),
     });
     await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-    await page.getByRole('button', { name: 'Eksport PDF' }).click();
+    await klikNaglowka(page, 'Eksport PDF');
     await expect(page.getByTestId('panel-eksportu-pdf')).toBeVisible();
   };
   await wczytaj('dom-3-kondygnacje.planer.json');
@@ -139,7 +140,7 @@ test('Eksport PDF: tabliczka „Arkusz n z m” na każdej stronie, wymiary i st
     ),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const panel = page.getByTestId('panel-eksportu-pdf');
   await expect(panel).toBeVisible();
   await panel.getByLabel('Dołącz raport zgodności').uncheck();

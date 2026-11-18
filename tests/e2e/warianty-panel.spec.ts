@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { klikNaglowka } from './naglowek';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /*
@@ -103,7 +104,7 @@ test('wybór wariantu zmienia sumę kosztorysu o różnicę z tabeli, jedno „C
   await page.getByRole('button', { name: /^Cofnij/ }).click();
   await expect(karta(page, 'w-robocizna')).toHaveAttribute('data-wybrany', 'true');
   expect(await gr(suma)).toBe(KOSZTORYS.razem.bruttoGr);
-  await page.getByRole('button', { name: /^Ponów/ }).click();
+  await klikNaglowka(page, /^Ponów/);
   expect(await gr(suma)).toBe(KOSZTORYS.razem.bruttoGr + ROZNICA);
 });
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /**
  * Bramka etapu 2 (docs/PLAN.md) i „Testy akceptacyjne” 1 i 2 (docs/SPECYFIKACJA-I-ROADMAPA.md):
@@ -40,7 +41,7 @@ const obiekt = (page: Page, id: string) => page.locator(`[data-testid="obiekt"][
 
 async function zapisz(page: Page): Promise<{ tekst: string; projekt: Zapisany }> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const tekst = readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
   return { tekst, projekt: JSON.parse(tekst) as Zapisany };
 }

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /** Pole „Położenie x” domu w panelu zaznaczonego obiektu (E2-06). */
 const poleX = (page: Page) => page.getByTestId('panel-obiektu').getByLabel('Położenie x');
@@ -38,7 +39,7 @@ test('wpisanie 4,00 m, cofnij i ponów (przyciski i skróty klawiszowe)', async 
   await expect(poleX(page)).toHaveValue('4,00 m');
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(poleX(page)).toHaveValue('5,40 m');
-  await page.getByRole('button', { name: 'Ponów' }).click();
+  await klikNaglowka(page, 'Ponów');
   await expect(poleX(page)).toHaveValue('4,00 m');
 
   await page.locator('body').click({ position: { x: 5, y: 5 } });
@@ -108,7 +109,7 @@ test('autozapis: stan wraca po przeładowaniu strony', async ({ page }) => {
 test('zapis pliku: w JSON jest dokładnie 4000 mm', async ({ page }) => {
   await wpiszX(page, '4,00');
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   const plik = await pobieranie;
   expect(plik.suggestedFilename()).toMatch(/^dzialka-projekt-\d{4}-\d{2}-\d{2}\.planer\.json$/);
   const projekt = JSON.parse(readFileSync((await plik.path()) ?? '', 'utf8'));
@@ -124,7 +125,7 @@ test('otwarcie pliku w starym formacie i przywrócenie poprzedniej wersji', asyn
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
   await poWczytaniuX(page, '5,40 m');
 
-  await page.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(page, 'Historia wersji');
   const historia = page.getByRole('region', { name: 'Historia wersji' });
   await expect(historia).toContainText('przed otwarciem pliku');
   await expect(historia).toContainText('sprzed aktualizacji aplikacji');

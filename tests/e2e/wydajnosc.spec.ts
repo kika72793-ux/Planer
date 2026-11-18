@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { dprPoziomu, poziomJakosci } from '../../src/scena3d/jakosc';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E3-05 (ADR-025) — wydajność sceny: instancje zieleni, statyczne cienie, poziomy jakości,
@@ -246,7 +247,7 @@ async function trasaDo(page: Page, probek: number, maksMs: number) {
 
 async function zapiszPlik(page: Page): Promise<string> {
   const pobieranie = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Zapisz plik' }).click();
+  await klikNaglowka(page, 'Zapisz plik');
   return readFileSync((await (await pobieranie).path()) ?? '', 'utf8');
 }
 const liczbaZmian = async (page: Page) =>

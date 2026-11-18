@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { tekstPdf } from './tekstPdf';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E18-02f — eksport i plik bazy cen w panelu „Kosztorys” na wzorcu `ceny-dom` (cennik i materiały
@@ -158,7 +159,7 @@ test('zapis bazy z A → wczytanie w pustym B: te same ceny; ponowne wczytanie �
   // Jedno „Cofnij” usuwa cały import; migawka jest w historii wersji.
   await b.getByRole('button', { name: /^Cofnij/ }).click();
   await expect(b.getByTestId('sklep')).toHaveCount(0);
-  await b.getByRole('button', { name: 'Historia wersji' }).click();
+  await klikNaglowka(b, 'Historia wersji');
   await expect(b.getByRole('region', { name: 'Historia wersji' })).toContainText(
     'Przed importem cen',
   );

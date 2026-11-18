@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { wybierzMotyw } from './naglowek';
 
 // E9-11b: rzut 2D i nakładki sceny 3D idą za motywem (bez „jasnych arkuszy” w ciemnym).
 // Kolory czytamy z `getComputedStyle` i normalizujemy przez kanwę — Tailwind daje `color-mix`
@@ -6,9 +7,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 type Rgba = readonly [number, number, number, number];
 type Wlasciwosc = 'color' | 'backgroundColor' | 'fill' | 'stroke';
-
-const przelacznik = (page: Page, nazwa: 'Jasny' | 'Ciemny' | 'Systemowy') =>
-  page.getByRole('group', { name: 'Motyw' }).getByRole('button', { name: nazwa, exact: true });
 
 async function kolor(element: Locator, wlasciwosc: Wlasciwosc): Promise<Rgba> {
   return element.evaluate((e, w) => {
@@ -70,14 +68,14 @@ test.describe('rzut 2D w motywie ciemnym', () => {
     expect(await jasnoscElementu(zoom, 'backgroundColor')).toBeLessThan(0.15);
     expect(await jasnoscElementu(zoom, 'color')).toBeGreaterThan(0.7);
 
-    await przelacznik(page, 'Jasny').click();
+    await wybierzMotyw(page, 'Jasny');
     expect(await jasnoscElementu(rzut, 'backgroundColor')).toBeGreaterThan(0.9);
     expect(await jasnoscElementu(etykieta, 'fill')).toBeLessThan(0.1);
     expect(await jasnoscElementu(etykieta, 'stroke')).toBeGreaterThan(0.9);
     expect(await jasnoscElementu(zoom, 'backgroundColor')).toBeGreaterThan(0.9);
     expect(await jasnoscElementu(zoom, 'color')).toBeLessThan(0.1);
 
-    await przelacznik(page, 'Ciemny').click();
+    await wybierzMotyw(page, 'Ciemny');
     expect(await jasnoscElementu(rzut, 'backgroundColor')).toBeLessThan(0.1);
     expect(await jasnoscElementu(etykieta, 'fill')).toBeGreaterThan(0.7);
   });
@@ -147,7 +145,7 @@ for (const [motyw, ciemny] of [
   }) => {
     test.setTimeout(90_000);
     await otworz(page, '/?diagnostyka=1');
-    await przelacznik(page, motyw).click();
+    await wybierzMotyw(page, motyw);
     await page.getByRole('button', { name: '3D', exact: true }).click();
     const scena = page.getByTestId('scena-3d');
     await expect(scena).toBeVisible();
@@ -156,6 +154,9 @@ for (const [motyw, ciemny] of [
     );
     // Nie ma „jasnego arkusza” także wokół sceny.
     await expect(page.locator('.arkusz-jasny')).toHaveCount(0);
+    // Na telefonie panel słońca jest zwinięty pod przyciskiem „Słońce” (E23-04b) — rozwijamy go.
+    const rozwin = page.getByTestId('slonce-przycisk');
+    if (await rozwin.isVisible()) await rozwin.click();
 
     for (const godzina of ['720', '0']) {
       await page.getByTestId('slonce-godzina').fill(godzina);

@@ -3678,3 +3678,86 @@ otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 
   teren desktop i telefon. (3) Suma kosztorysu „Razem brutto (z ceną: N z M)” — bez rzeczownika po liczbie.
   e2e: slonce, mobilne-uklad, mobilne-klawiatura-3d, scena3d-zrzuty, akceptacja-etap20/11 na
   desktop/telefon/tablet — 106 OK po odświeżeniu zrzutów.
+
+## 2026-11-18 — E23-09b Wyrażenia w polach, menu pod prawym przyciskiem, strzałki (bez commitu)
+
+- **Wyrażenia** (`src/wspolne/wyrazenia.ts`, ADR-050 p. 8): `+ − × * / :`, nawiasy, minus jednoargumentowy,
+  przecinek lub kropka dziesiętna, jednostka przy składniku (m, cm, mm; w kątach „°”). Parser zstępujący na
+  ułamkach `BigInt` (licznik/mianownik) — bez `eval` i `new Function` (test na źródle + fast-check), ≤ 64 znaki.
+  **Wymiar:** składnik z jednostką to długość, bez jednostki — liczba (jednostka domyślna pola dopiero w wyniku
+  albo przy dodawaniu do długości); długość × długość i liczba ÷ długość → błąd, długość ÷ długość = liczba
+  („6 m / 2 m” = 3 m). **Reguła zaokrąglenia:** tylko wynik końcowy, do 1 mm (kąt: 0,01°), „połowa od zera”
+  (2,5 mm → 3 mm, −2,5 mm → −3 mm; „1/3” → 333 mm) — **świadoma różnica względem `parsujDlugosc`**, który
+  odrzuca nadmiar dokładności; zwykła liczba bez operatorów idzie nadal przez `parsujDlugosc`/`parsujKat`
+  (te same komunikaty i ścisłość: „4,0005” nadal błąd). Wynik > 10 km → błąd. Błędy po polsku z przykładem.
+- **Pola:** `PoleDlugosci` i `PoleKata` (więc wszystkie pola długości/kąta w panelach) przyjmują wyrażenia po
+  Enter/opuszczeniu pola. `PoleLiczbowe.parsuj` może zwrócić obietnicę (parser doczytuje się dopiero przy
+  pierwszym wyrażeniu — `ui/wyrazeniaLeniwe.ts`, jedno `import()`); w czasie liczenia ponowny Enter/blur nie
+  zatwierdza drugi raz; wyrażenie nie przechodzi „dalej” (klawisz telefonu). Klawiatura ekranowa nadal
+  `inputmode="decimal"` (test E20-01b) — operatory na telefonie wpisze się po przełączeniu klawiatury.
+- **Menu pod prawym przyciskiem:** `onContextMenu` na rzucie wywołuje to samo co przytrzymanie palcem
+  (`naPrzytrzymanie`) — zaznacza obiekt i otwiera `MenuKontekstowe` (Powiel / Usuń / Obróć); poza obiektem nic
+  (a przy gestach rozszerzonych nadal blokada natywnego menu). Shift+F10 i klawisz menu na zaznaczonym obiekcie
+  — to samo w środku obiektu. **Poprawka błędu menu (także dotykowego):** Esc nie zamykał menu — słuchacz na
+  `window` ginął przy ponownym renderze w trakcie obsługi klawisza; teraz jeden słuchacz w fazie
+  przechwytywania, Esc zamyka tylko menu (obiekt zostaje zaznaczony).
+- **Strzałki** (`src/widok2d/StrzalkiRzutu.tsx`, leniwy kawałek `DodatkiRzutu`, montowany po zaznaczeniu
+  obiektu): 10 mm, Shift 100 mm, Alt 1 mm; podgląd na żywo (w tym wymiary do granic), `aria-live` „Przesunięto
+  o 30 mm w prawo; do granicy 2,40 m”. **Odstępstwo od planu („jedna operacja na puszczenie klawisza”):**
+  plan wymaga zarazem „trzy naciśnięcia → jeden wpis historii”, co przy `press` (down+up) jest sprzeczne, więc
+  naciśnięcia scala się do **jednej operacji `move` po 700 ms pauzy**, przy zmianie zaznaczenia, utracie
+  fokusu i zamknięciu rzutu (przytrzymanie też = jedna operacja). Bez zaznaczonego obiektu (albo w trybie
+  rysowania/przeciągania/menu) strzałki nadal przesuwają widok (istniejący test). Jeśli klawisz naciśnięto, zanim
+  doczytał się kawałek (pierwsze ms po zaznaczeniu), przesunie widok.
+- **Nie zrobione:** podpis położenia „x, y — narożnik domu przy obrocie 0° (ADR-004)” z podświetleniem narożnika
+  przy fokusie pola (to `src/app`/`PanelObiektu`, poza zakresem tego wywołania).
+- **Budżet:** JS startowy (suma .js z `index.html`, `vite build --outDir` poza `dist`), HEAD → po zmianie, ten
+  sam stan reszty drzewa: 473 803 → 474 682 B (**+879 B**, limit +900 B; gz +466 B). Drogi do tego: parser
+  w osobnym leniwym kawałku bez zależności od `jednostki` (rdzeń `licz` z parametrami, `porazka`/`sukces` jako
+  literały), strzałki w istniejącym leniwym `DodatkiRzutu` (bez drugiego `import()` i jego listy zależności),
+  jedno `import()` dla obu pól.
+- **Testy:** `tests/jednostkowe/wspolne/wyrazenia.test.ts` (tablica z planu + fast-check: a+b, a−b, a×n całkowite i
+  dokładne, dzielenie ≤ 0,5 mm od wyniku, dowolny tekst nigdy nie rzuca; brak `eval`/`Function`),
+  `tests/jednostkowe/ui/PoleWyrazenia.test.tsx` (pola długości i kąta), `tests/e2e/wyrazenia-menu-strzalki.spec.ts`
+  (komputer + telefon: „22+3” → 25,00 m i jedno „Cofnij”, jednostki/nawiasy, błędy, kąt; komputer: prawy
+  przycisk + Esc, Shift+F10, 3 × strzałka = jeden wpis +30 mm, Shift/Alt, widok bez zaznaczenia).
+
+## 2026-11-18 — E23-01b Nagłówek na telefonie i okna nagłówka (bez commitu)
+
+- **Pasek telefonu pionowo (< 640 px):** w pasku tylko 2D/3D, „Cofnij” (z podpisem) i „Menu”; reszta (Ponów, Otwórz plik,
+  Zapisz plik, Eksport PDF, Historia wersji, Skróty, Poradniki, Motyw) w arkuszu pod „Menu” z widocznymi podpisami (te same
+  przyciski co w pasku szerszym — jedno źródło JSX, `div.menu-naglowka`: od `sm` `display: contents`, poniżej arkusz
+  zależny od `data-otwarte`; style w `style.css`, nie w JS). Arkusz zamyka: kliknięcie pozycji (fokus na „Menu”), Esc
+  (fokus na „Menu”), dotknięcie poza nagłówkiem. „Menu” ma `aria-expanded`.
+- **Tablet i desktop:** podpisy przycisków paska od `lg` (poniżej `lg` same ikony z nazwą dla czytnika) — pasek w jednym
+  rzędzie przy 810 px; motyw: od `lg` trzy segmenty jak dotąd, poniżej jeden przycisk „Motyw: <stan>” (cykl systemowy →
+  jasny → ciemny → systemowy; domyślny motyw to systemowy).
+- **Okna nagłówka** (Skróty, Eksport PDF, Historia wersji): jeden stan `okno` zamiast trzech flag — otwarcie kolejnego
+  zamyka poprzednie; Esc zamyka (z przycisku w nagłówku i z wnętrza okna, poza polami `input`); fokus wraca do przycisku
+  (`useOknoModalne` z `zwrocFokus` w każdym oknie — bez pułapki Tab, okna są wbudowane w panel, nie modalne); na telefonie
+  fokus wraca do „Menu”, bo przycisk chowa się z arkuszem. „Historia wersji” nadal bez `aria-expanded` (budżet).
+- **Odstępstwo od planu — „Skróty” na urządzeniach dotykowych zostają** (w arkuszu „Menu”, na tablecie jako ikona): w oknie
+  „Skróty” mieszka „Zainstaluj aplikację” (E20-03a, e2e `mobilne-instalacja`/`mobilne-offline` na telefonie i tablecie).
+  Ukrycie przycisku odcięłoby instalację PWA. Do decyzji: przenieść instalację do „Menu”, wtedy da się ukryć „Skróty”
+  na dotyku bez klawiatury.
+- **Układ:** minimalna wysokość rzutu/sceny 40 vh → 44 vh (`App.tsx`, 2 miejsca) — nagłówek telefonu spadł z 115 do 63 px,
+  więc rzut miał 47 % obszaru roboczego (test `mobilne-uklad` żąda ≥ 50 %).
+- **Budżet JS startowego** (suma .js z `index.html`, build produkcyjny, HEAD 1014297 w osobnym katalogu vs HEAD + zmiany
+  tego zadania): **473 021 → 473 803 B (+782 B, limit +800 B)**; zapas 18 B.
+- **Świadome zmiany testów:** nowy pomocnik `tests/e2e/naglowek.ts` (`otworzMenu`, `przyciskNaglowka`, `klikNaglowka`,
+  `wybierzMotyw`, `motywWybrany`) — na telefonie otwiera „Menu”, na szerszych ekranach nic nie robi; ~100 miejsc
+  w ~55 spec (kliknięcia Eksport PDF/Zapisz plik/Otwórz plik/Historia/Skróty/Poradniki/Ponów) przez pomocnik, lokatory po
+  roli i nazwie bez zmian. `motyw.spec`, `motyw-rzut.spec` (wybór i stan motywu przez pomocnik — poniżej `lg` przycisk
+  cyklu), `poradniki.spec`/`paleta.spec` (po zamknięciu fokus wraca do „Menu” na telefonie), `akceptacja-etap12`
+  (Ponów w arkuszu), `mobilne-udostepnianie`. Nowy `mobilne-okna-naglowka.spec.ts` (telefon 360/412: pasek w jednym
+  rzędzie, 4 przyciski, podpisy i cele ≥ 44 px, każda pozycja działa; tablet 810: jeden rząd i motyw jednym przyciskiem;
+  desktop: jedno okno naraz, Esc, fokus).
+- **Zrzuty odświeżone świadomie:** `scena3d-zrzuty` telefon (demo-orbita, modele-3d-orbita, spacer-start) — różnica to
+  tylko wyższe płótno sceny (niższy nagłówek: 336 → 369 px), nakładki bez zmian (obejrzane). Uwaga: te 3 zrzuty były
+  czerwone już na HEAD 1014297 (sprawdzone na osobnym buildzie), więc regeneracja obejmuje też to rozjechanie.
+- **Czerwone nie z tej zmiany:** `motyw-rzut` „nakładki sceny 3D czytelne…” ×2 na telefonie — `slonce-godzina` niewidoczny
+  (panel „Słońce” zwinięty od E23-04b); to samo na HEAD bez moich zmian. Do poprawy w pracy nad 3D/słońcem.
+- **Prowadzący po E23-01b:** klasa `sm:not-sr-only` w `PanelSlonca` sklejona z szablonem (`…only${ukryj}`) była
+  niewidoczna dla skanera Tailwinda — poprawione spacją przed `${ukryj}` (3 miejsca); obejście `@source inline` w
+  `style.css` usunięte. `motyw-rzut` rozwija zwinięty panel „Słońce” na telefonie (świadoma zmiana testu).
+  Decyzja tymczasowa: „Skróty” zostają na dotyku (w nich „Zainstaluj aplikację”). Rzut/scena min. 44 vh.

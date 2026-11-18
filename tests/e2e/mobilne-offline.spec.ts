@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { klikNaglowka } from './naglowek';
 
 /*
  * E20-03c (ADR-048) — „Przygotuj do pracy bez sieci” (profile `telefon` i `tablet`). SW jak w
@@ -15,7 +16,7 @@ async function otworzPomoc(page: Page) {
   await expect(page.getByTestId('dzialka')).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-  await page.getByRole('button', { name: 'Skróty' }).click();
+  await klikNaglowka(page, 'Skróty');
   await expect(page.getByRole('region', { name: 'Skróty klawiaturowe' })).toBeVisible();
   return page.getByTestId('praca-offline');
 }
@@ -63,7 +64,7 @@ test('rozmiar z listy docache, postęp i stan; po „Przygotuj” offline dział
   await expect(page.getByTestId('widok-3d-blad')).toHaveCount(0);
 
   await page.getByRole('button', { name: '2D', exact: true }).click();
-  await page.getByRole('button', { name: 'Eksport PDF' }).click();
+  await klikNaglowka(page, 'Eksport PDF');
   const panel = page.getByTestId('panel-eksportu-pdf');
   await expect(panel).toBeVisible();
   const pobranie = page.waitForEvent('download');
@@ -71,7 +72,7 @@ test('rozmiar z listy docache, postęp i stan; po „Przygotuj” offline dział
   expect((await pobranie).suggestedFilename()).toMatch(/\.pdf$/);
   await panel.getByRole('button', { name: 'Zamknij' }).click();
 
-  await page.locator('header').getByRole('button', { name: 'Poradniki', exact: true }).click();
+  await klikNaglowka(page, 'Poradniki');
   await expect(page.getByRole('dialog', { name: 'Poradniki i słownik' })).toBeVisible();
   await bezHistorii(page);
 });
