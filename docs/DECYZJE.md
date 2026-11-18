@@ -3993,7 +3993,9 @@ podglądów bez hostingu — właściciel nie przetestuje PWA na iOS bez HTTPS.
 (operacje), ADR-006 (migracje), ADR-021 (budżet startu), ADR-033 (lista kontrolna E4-09), ADR-041
 (proces budowy jako dane), ADR-042 (kosztorys i wydatki), ADR-044 (treść ze źródłami, „wersja robocza”),
 ADR-047 (ceny), ADR-048 (zdjęcia, udostępnianie).
-Funkcje wymagające nowej logiki i schematu z przeglądu źródeł (p. 17) — etap 22, ADR-050.
+Funkcje wymagające nowej logiki i schematu z przeglądu źródeł (p. 17) — etap 22, ADR-051.
+Uzupełnione przez ADR-050 (2026-11-18): E21-00 zastąpione przez E23-00, pole `info` w schemacie 18,
+etap 21 po bramce etapu 23.
 
 ### Kontekst
 
@@ -4183,7 +4185,7 @@ plakietka „do potwierdzenia” z opisem rozbieżności), wycofany?: true }`. *
     `odbior`; lista usterek (punkty własne `defect`); decyzje „najpóźniej do” (`rodzaj: 'decyzja'`);
     programy i ulgi z `wazneDo` i źródłem; terminy i progi prawne (rękojmia, gwarancja, zakończenie
     budowy, przeglądy, EDB) jako klucze `doUzupelnienia` w `reguly/` (E21-03d). Do **etapu 22**
-    (nowa logika, schemat 19, osobny ADR-050 po bramce 21): przerwy technologiczne w harmonogramie,
+    (nowa logika, schemat 19, osobny ADR-051 po bramce 21): przerwy technologiczne w harmonogramie,
     transze i rejestr zmian (aneksy) jako dane projektu, protokoły prób z polami i przypomnienia
     okresowe, eksport notatnika w formie zbliżonej do wpisów EDB, sprawdzenie U przegród vs WT,
     wskaźniki kosztów zł/m² do porównania, raport postępu PDF i zdjęcia „przed/po”. **Liczby
@@ -4237,3 +4239,142 @@ z edycjami notatek; dane osobowe w `who`/`notes` przy udostępnianiu pliku.
 - Etap 21 po bramce etapu 20, przed etapem 10 (kolejność właściciela: etap 10 na końcu).
 - Funkcje „dla profesjonalisty” wymagające nowej logiki lub schematu — etap 22 (p. 17), nie 21.
 - Blokada odhaczenia odbioru bez zdjęcia przed zakryciem — preferencja, domyślnie tylko w Ekspercie.
+
+## ADR-050 Dopracowanie przed listami: kolejność 23 → 21, budżet startu z `zod/mini`, czyszczenie historii jako podmiana projektu, migawki pod osobnymi kluczami, nagłówki z jednego źródła (etap 23)
+
+**Data:** 2026-11-18 · **Status:** przyjęta (plan; implementacja E23-00…E23-11). Uzupełnia ADR-001
+(liczby całkowite — wyrażenia w polach), ADR-003 (warstwy), ADR-005 (operacje — wyjątek p. 4),
+ADR-006 (migawki — p. 5), ADR-021 (budżet startu), ADR-049 (E21-00, schemat 18 — p. 1, 2, 9).
+
+### Kontekst
+
+Właściciel (2026-11-18): „sprawdź jeszcze raz wszystko i zobacz, co możemy dodać, by dojść do
+perfekcji — dla nowicjusza i dla profesjonalisty”. Dwa przeglądy z tego dnia pokazały: nowicjusz nie
+wie, od czego zacząć (pierwsza karta panelu to schowek, asystent na trzecim ekranie), widzi
+„0,00 zł” i czerwony alarm o niekompletnych przepisach, na telefonie dostaje 12 ikon bez podpisów;
+profesjonalista nie ma tabliczki na rzutach, wymiarów na rzutach w PDF, wyrażeń w polach ani menu
+pod prawym przyciskiem. Jakość: projekt żyje tylko w IndexedDB bez prośby o trwałość (Safari usuwa
+dane po 7 dniach bez odwiedzin), brak granicy błędu aplikacji (biała strona), historia rośnie bez
+limitu i jest kopiowana do 20 migawek pod jednym kluczem, brak CSP i nagłówków, mapy źródeł
+w `dist/` (na Vercelu publiczne), obramowania pól 1,49:1 (WCAG 1.4.11), 3D bez klawiatury, brak
+axe w e2e, CI nie działa (płatność GitHub), README i WDROZENIE nieaktualne. Zapas budżetu startu:
+13 B (487 075 / 487 088 B) — każda poprawka startu wymaga odzyskania bajtów. Klasyczny Zod
+w starcie: ~74 kB kawałka `schemas`.
+
+### Decyzja
+
+1. **Etap 23 przed etapem 21, w całości** (bramka 20 spełniona). Uzasadnienie: zadania krótkie,
+   poprawiają pierwsze wrażenie i chronią dane już dziś; E23-00 odzyskuje budżet, którego etap 21
+   i tak potrzebuje. Przeplatanie odrzucone — oba etapy zmieniają panel i nagłówek (`src/app`), więc
+   przeplot wymusiłby dwukrotne poprawianie tych samych e2e. Pozycje zależne od właściciela (zielony
+   przebieg CI, przegląd polityki prywatności przez prawnika, próba z osobami) są 🟡 i nie wstrzymują
+   etapu 21.
+2. **Budżet startu.** E23-00 przenosi schematy z kawałka startowego na `zod/mini` (te same reguły,
+   te same polskie komunikaty — `z.config` z lokalizacją `pl`; własne komunikaty bez zmian) i tylko je;
+   moduły leniwe zostają przy `zod` (klasyczna warstwa nie może trafić do startu — test budżetu).
+   Cel: `dist/index.html` ≤ 477 088 B. Przyrosty zadań etapu 23 względem wyniku E23-00 (`B0`): 01a
+   ≤ 1 500, 01b ≤ 800, 02b ≤ 300, 03a ≤ 400, 03b ≤ 300, 04a ≤ 300, 05 ≤ 800, 06b ≤ 300, 09b ≤ 900 B;
+   reszta zero netto. **Bramka 23: ≤ 484 088 B** (zapas ≥ 3 000 B dla etapu 21: 01a+01b ≤ 450 B,
+   02a+02b ≤ 1 350 B z `info`, 06c ≤ 150 B); pomiar sieci `start-2d` ≤ 487 000 B. Progi testów
+   (520 kB, 490 000 B) bez zmian. **E21-00 zastąpione przez E23-00**; wraca tylko, gdy przed etapem 21
+   zapas < 1 800 B.
+3. **Pierwszy ekran.** Karta „Zacznij tutaj” jest widoczna, dopóki projekt jest przykładowy
+   i w tej sesji nie było operacji użytkownika (flaga w pamięci, bez zapisu; „Cofnij” do stanu
+   przykładu jej nie przywraca). Stała karta „Co dalej” (dotąd planowana w E21-05d) wchodzi w E23-01a
+   i podlega `pomocWlaczona()` — wyłącznik `podpowiedzi` z ADR-049 obejmie ją bez zmian. Okna
+   nagłówka: jedno naraz, Esc zamyka, fokus wraca.
+4. **Czyszczenie historii zmian to podmiana projektu po migawce, nie operacja.** `history` jest
+   dziennikiem operacji; operacja, która go kasuje, zapisałaby się do pustego dziennika, a łatki
+   cofania odwołują się do indeksów `history`. Dlatego — jak „Otwórz plik” i „Przywróć wersję” —
+   najpierw migawka `przed-wyczyszczeniem-historii`, potem podmiana projektu na `{ ...p, history: [] }`
+   i wyczyszczenie stosu cofania. Żadna inna część projektu nie może się zmienić (test `toEqual`).
+   Bez zmiany schematu (`history: []` jest poprawne od wersji 0). „Zapisz plik” ma opcję „bez historii
+   zmian” (domyślnie z historią — pliki jak dziś); „Udostępnij” domyślnie bez historii (ochrona danych
+   osobowych z usuniętych wpisów). Propozycja wyczyszczenia przy > 2 000 wpisów albo > 2 MB. Operacja
+   `compactHistory` odrzucona (powód wyżej); automatyczne przycinanie odrzucone (cicha utrata
+   informacji).
+5. **Migawki w IndexedDB pod osobnymi kluczami**: `migawka:<id>` + `migawki:indeks` (id, czas, powód,
+   rozmiar; ≤ 20); dopisanie = jedna transakcja (nowa migawka, indeks, usunięcie najstarszej). Przy
+   pierwszym dopisaniu po aktualizacji stary klucz `migawki` jest przepisywany w tej samej transakcji
+   i **zostaje nietknięty** (tylko odczyt) — wycofanie wdrożenia (poziom 5 z `docs/WDROZENIE.md`)
+   widzi stare migawki. Usunięcie starego klucza — osobne zadanie po bramce 21 (otwarta sprawa
+   w dzienniku) albo „Usuń wszystkie dane”. Tekst autozapisu w IndexedDB bez wcięć (wcięcia tylko
+   w pobieranym pliku; odczyt przez `JSON.parse` bez zmian — ADR-006 nienaruszony).
+6. **Trwałość i awarie.** `navigator.storage.persist()` raz, po pierwszej operacji użytkownika (nie
+   przy wczytaniu przykładu lub pliku), leniwie. Przypomnienie „Zapisz plik” po ≥ 7 dniach od
+   ostatniego zapisu pliku przy zmianach (klucze `planer-dzialki:zapis-pliku`,
+   `planer-dzialki:trwalosc` w `localStorage` — preferencje urządzenia, nie projekt). Granica błędu
+   na poziomie `main.tsx` z „Pobierz kopię projektu” — z magazynu, a gdy ten zawiódł, surowy tekst
+   autozapisu z IndexedDB bez parsowania (kopia nie może zależeć od kodu, który właśnie upadł).
+   `<noscript>` w `index.html`. Jedno okno `Potwierdzenie` zamiast `window.confirm`.
+7. **Nagłówki bezpieczeństwa z jednego źródła** (`naglowki.json` w korzeniu, prowadzący): wtyczka
+   Vite generuje `dist/_headers` (Netlify) i liczy hashe `sha256` skryptów wbudowanych `index.html`;
+   `vercel.json` sprawdzany testem zgodności. CSP bez `unsafe-inline` dla skryptów (style:
+   `unsafe-inline` — atrybuty `style` Reacta), `frame-ancestors 'none'`, `connect-src 'self'` (usługi
+   zewnętrzne tylko przez `api/`); każde rozszerzenie CSP wymaga dowodu (naruszenie w teście e2e na
+   buildzie produkcyjnym). HSTS bez `preload`, `includeSubDomains` po decyzji o domenie. Mapy źródeł
+   `hidden` (artefakt CI, nie publikowane). Budowanie na hostingu bez `VITE_ADRES_STRONY` (albo
+   z `.example`) — błąd; lokalnie i w CI — ostrzeżenie.
+8. **Liczby po polsku.** `odmien(n, [jeden, kilka, wiele])` w `src/wspolne/liczebniki.ts` — reguła
+   (1; 2–4 bez 12–14; reszta, 0 i ułamki), bez `Intl.PluralRules` (wynik niezależny od ICU
+   środowiska, mniej bajtów w starcie). Grupowanie tysięcy spacją nierozdzielającą w wyświetlanych
+   długościach i polach od 10 000 (pola edycji bez grupowania — parser bez zmian); kwoty bez zmian
+   (od 1 000, jak dziś — wzorce CSV/PDF bajt w bajt). Minus U+2212 tylko w tekstach interfejsu.
+   **Wyrażenia w polach** (`src/wspolne/wyrazenia.ts`): `+ − × * / :` i nawiasy, jednostka przy
+   składniku, parser bez `eval`, ≤ 64 znaki, arytmetyka na liczbach całkowitych (ułamek jako
+   licznik/mianownik, `BigInt` przy przepełnieniu), wynik zaokrąglany do 1 mm tą samą regułą co
+   `parsujDlugosc` (ADR-001) — dane projektu nadal tylko w całkowitych mm.
+9. **Pole `info` w schemacie 18 (rozszerza ADR-049 p. 9, jedno podbicie):** `info?: { name?: 1…120,
+author?: ≤ 120, investor?: ≤ 120, address?: ≤ 200, revision?: ≤ 40 }` (teksty bez znaków
+   sterujących; co najmniej jedno pole), operacja `setProjectInfo { info: Info | null }` (puste pola
+   usuwane, pusty obiekt → brak `info`; cofnięcie `toEqual`). `investor`, `address`, `author` to dane
+   osobowe — `eksportRodo.ts`. Karta „Projekt” i wypełnienie tabliczki PDF — E21-06c; etap 23 robi
+   tabliczkę z danymi, które plik już ma (numer działki, skala, data, arkusz). Osobne podbicie
+   schematu w etapie 23 odrzucone: przesunęłoby numerację schematu 18 w ADR-049 i wzorcach.
+10. **„Usuń wszystkie dane z tej przeglądarki”**: wszystkie bazy IndexedDB aplikacji (lista nazw jako
+    stała + test zgodności z miejscami otwierania baz), `localStorage` z prefiksem `planer-`,
+    `caches` aplikacji; service worker zostaje; najpierw propozycja pobrania kopii. Polityka
+    prywatności — szkic do prawnika z listą przetwarzań (geoportal i ULDK przez serwer, zdjęcia,
+    kopia awaryjna, pamięć offline, analityka bez identyfikatorów, zgłoszenia, Upstash, logi
+    hostingu, pamięć CDN) i plakietką „szkic”.
+11. **Podział z etapem 22**: DXF (R12 ASCII, mm, warstwy — szacunek 1 zadanie, bez schematu),
+    wymiarowanie wewnętrzne, warstwy widoczności i legenda, warianty projektu, powierzchnie wg
+    PN-ISO 9836 (tekst normy — decyzja właściciela) → E22-09…E22-12, ADR-051. Teksty prawne i cennik
+    bazowy nie są zadaniem etapu 23 — zależą od decyzji właściciela (źródło tekstów jednolitych,
+    źródło cen); etap 23 zastępuje ich brak uczciwym pustym stanem.
+
+Odrzucone: operacja `compactHistory` i automatyczne przycinanie historii (p. 4); usunięcie starego
+klucza migawek przy migracji (blokuje wycofanie wdrożenia); przeniesienie skryptów wbudowanych do
+plików, żeby uniknąć hashy CSP (dodatkowe żądanie blokujące przed pierwszym malowaniem);
+`Intl.PluralRules`; przeplatanie etapów 23 i 21; podbicie schematu w etapie 23; okno „wybierz
+tryb” przy pierwszym uruchomieniu (ADR-049 p. 6 — zamiast tego karta „Zacznij tutaj”).
+
+### Testy
+
+Porównawczy test walidacji przed/po `zod/mini` (wzorce + 200 mutacji fast-check, te same komunikaty);
+test budżetu (brak `'zod'` w starcie, nowe zakazy importów); `odmien` i wyrażenia — tablice i własności,
+pokrycie 100 %; `bezHistorii` (`toEqual`), migawki w IndexedDB (liczba zapisów, przepisanie starego
+formatu, przerwana transakcja); fast-check „`wczytajTekst` nigdy nie rzuca”; meta-test wzorców per
+wersja schematu; zgodność `naglowki.json` / `vercel.json` / `dist/_headers` i hashy; e2e: CSP bez
+naruszeń na buildzie, axe bez `serious/critical` (jasny/ciemny, desktop/telefon), karta „Zacznij
+tutaj”, okna i Esc, sterowanie 3D z klawiatury, granica błędu z kopią, przypomnienie o zapisie,
+„Wyczyść historię zmian” z przywróceniem, „Usuń wszystkie dane”; dwa przejścia akceptacyjne (nowicjusz
+na telefonie, profesjonalista na komputerze) w E23-11.
+
+### Ryzyka
+
+`zod/mini` zmienia komunikaty (test porównawczy); wspólny kawałek wciąga klasyczny Zod do startu (test
+budżetu); CSP blokuje rzadko używaną ścieżkę (przejście po wszystkich panelach w spec); hash zmienia się
+przy edycji `index.html` (test zgodności); wyjątek od „tylko operacje” (p. 4) nadużyty w przyszłości —
+dozwolony wyłącznie dla podmiany całego projektu po migawce (wczytanie pliku, przywrócenie wersji,
+wyczyszczenie historii); podwójne miejsce w IndexedDB do czasu usunięcia starego klucza migawek;
+przypomnienie o zapisie irytuje (raz na 7 dni, „Przypomnij później”); CI nadal martwe bez decyzji
+właściciela.
+
+### ADR-050 — decyzje tymczasowe prowadzącego (2026-11-18, do potwierdzenia przez właściciela)
+
+- Etap 23 w całości przed etapem 21.
+- „Udostępnij” domyślnie bez historii zmian; „Zapisz plik” domyślnie z historią.
+- Przypomnienie o zapisie pliku co 7 dni przy niezapisanych zmianach.
+- Nazwa projektu, inwestor, adres w pliku (schemat 18) — dane osobowe z ostrzeżeniem przy zapisie.
+- DXF w etapie 22, nie w 23.

@@ -35,6 +35,7 @@ PDF z raportem, PWA offline, strona produktu. ~500 testów e2e, ~1700 jednostkow
 | 20   | Telefon i tablet            | PWA, dotyk, aparat, udostępnianie; potem Capacitor, tryb budowy | 18 (E20-02: 10, konta sklepów) |
 | 21   | Listy kontrolne i funkcje   | listy do odhaczenia na każdym etapie, funkcje do włączania      | 16, 17, 19, 20                 |
 | 22   | Budowa dla profesjonalisty  | przerwy technologiczne, transze, protokoły, U przegród, raporty | 21                             |
+| 23   | Dopracowanie i 1. wrażenie  | jasny start, puste stany, dostępność, trwałość danych, CSP, PDF | 20 (wykonywany przed 21)       |
 
 Kolejność realizacji (najwięcej wartości najszybciej, najmniej zależności z zewnątrz):
 **9 → 13 → 15 → 16 → 17 → 14 → 19 → 11 → 10 → 12 → 18 → 20.**
@@ -46,6 +47,13 @@ zadania od niego zależne (E10-06, E10-07, E12-02, E18-03, E19-03, E20-02).
 Aktualizacja 2026-11-18 (decyzja właściciela): **etap 21 (listy kontrolne budowy i funkcje do włączania,
 ADR-049) po bramce etapu 20, przed etapem 10**; funkcje „dla profesjonalisty” wymagające nowej logiki —
 **etap 22** (szkic, rozpisanie po bramce 21) — kolejność: **… → 18 → 20 → 21 → 22 → 10.**
+Aktualizacja 2026-11-18 (przegląd jakości i UX, ADR-050): **etap 23 (dopracowanie i pierwsze wrażenie)
+wykonujemy przed etapem 21** — w całości, nie przeplatany: zadania są krótkie, poprawiają to, co
+użytkownik widzi pierwsze, a E23-00 odzyskuje budżet startu potrzebny etapowi 21 (zastępuje E21-00).
+Wewnątrz etapu 23 najpierw szybkie zwycięstwa (nagłówki i mapy źródeł, teksty asystenta, odmiana
+liczebników, puste stany, karta „Zacznij tutaj”). Wyjątki: zielony przebieg CI (E23-08) i przegląd
+polityki przez prawnika to pozycje 🟡 dla właściciela — nie wstrzymują etapu 21. Kolejność:
+**… → 18 → 20 → 23 → 21 → 22 → 10.**
 
 ---
 
@@ -2301,22 +2309,21 @@ do danych trafiają wyłącznie ze źródłem (URL + data dostępu), progi prawn
 z aktem i paragrafem tekstu jednolitego; rozbieżne źródła → `doPotwierdzenia` (plakietka
 „do potwierdzenia”).
 
-Bramka etapu 20 spełniona (dziennik 2026-11-17); etapy 9, 11–19 zamknięte. Etap rusza teraz — przed
-etapem 10, który właściciel przesunął na koniec. Poza etapem: załączniki PDF i inne pliki (z etapem 10),
+Bramka etapu 20 spełniona (dziennik 2026-11-17); etapy 9, 11–19 zamknięte. Etap rusza **po bramce
+etapu 23** (ADR-050 p. 1) — przed etapem 10, który właściciel przesunął na koniec. Poza etapem: załączniki PDF i inne pliki (z etapem 10),
 synchronizacja preferencji między urządzeniami (etap 10), kalkulator zdolności kredytowej i stopy
 procentowe, tryb ekspercki w innych panelach niż listy, wybór zestawu w scenariuszu asystenta (E12),
 listy wspólne dla wielu osób (etap 10).
 
-Kolejność: **E21-00 ‖ E21-02a ‖ E21-03a → E21-01a ‖ E21-02b ‖ E21-03d → E21-01b ‖ E21-03b ‖ E21-04a →
+Kolejność: **(bramka 23) → E21-02a ‖ E21-03a → E21-01a ‖ E21-02b ‖ E21-03d → E21-01b ‖ E21-03b ‖ E21-04a →
 E21-03c ‖ E21-04b ‖ E21-06a → E21-05a → E21-05c ‖ E21-04c → E21-05b → E21-04d ‖ E21-05d → E21-06b →
-E21-07.** Równolegle (‖) tylko rozłączne katalogi, najwyżej jedno zadanie z e2e w parze: 00 (`src/app`,
-e2e przeniesionych sekcji) ‖ 02a (`src/projekt`, `src/zapis`, podbicie `*.planer.json`) ‖ 03a
+E21-06c → E21-07.** E21-00 wykonane przez E23-00 (wraca tylko, gdy przed etapem zapas < 1 800 B). Równolegle (‖) tylko rozłączne katalogi, najwyżej jedno zadanie z e2e w parze: 02a (`src/projekt`, `src/zapis`, podbicie `*.planer.json`) ‖ 03a
 (`src/budowa/listy.ts`, `dane/budowa/listy/` — bez dotykania `*.planer.json`); 01a (`src/app`, e2e) ‖
 02b (`src/projekt`) ‖ 03d (`src/reguly`, `reguly/`); 01b (`src/app`, e2e) ‖ 03b (`src/budowa`) ‖ 04a
 (`dane/budowa/listy/`); 03c
 (`src/koszty`) ‖ 04b (`dane/budowa/listy/`) ‖ 06a (`src/widok2d`) — bez e2e; 05c (`src/asystent`,
 `dane/scenariusze`) ‖ 04c (`dane/budowa/listy/`); 04d (`dane/budowa/listy/`, `dane/poradniki`) ‖ 05d
-(`src/app`, e2e). Zadania `src/app` (00, 01a, 01b, 05a, 05b, 05d, 06b) idą po kolei; zadania
+(`src/app`, e2e). Zadania `src/app` (01a, 01b, 05a, 05b, 05d, 06b, 06c) idą po kolei; zadania
 `dane/budowa/listy/` (03a, 04a, 04b, 04c, 04d) po kolei. Każdy wykonawca uruchamia tylko swoje spec;
 pełne `weryfikuj` + `e2e` raz po 01b (wyłączniki ruszają wszystkie panele), raz po 05d i w E21-07 —
 przy spokojnej maszynie.
@@ -2331,7 +2338,9 @@ zakaz statycznego importu `@dane/budowa/listy/*`, `src/app/PanelList*.tsx`, `src
 `src/budowa/README.md` uzupełniony o pliki list; katalog `tests/jednostkowe/budowa/listy/`. Warstwy
 i progi pokrycia `src/budowa/**`, `src/koszty/**` już są.
 
-- **E21-00 Zapas budżetu startowego** (`inzynier-interfejsu`; zależy od: —) — przeniesienie do leniwych
+- **E21-00 Zapas budżetu startowego** — **zastąpione przez E23-00** (ADR-050 p. 2: bramka 23 zostawia
+  zapas ≥ 3 000 B pod limitem 487 088 B). Wraca w brzmieniu niżej tylko, gdy przed etapem 21 zapas
+  < 1 800 B (wpis w dzienniku). Brzmienie zapasowe (`inzynier-interfejsu`; zależy od: —): przeniesienie do leniwych
   kawałków kolejnych rzadkich sekcji startu (kandydaci wskazani pomiarem kawałków po `npm run build`
   i pomiarem sieci `start-2d`, nie z góry; także kod pobierany zaraz po starcie, który pomiar sieci
   liczy). _Gotowe, gdy:_ `dist/index.html` ≤ 485 288 B (≥ 1 800 B mniej niż limit 487 088 B; wartość
@@ -2340,7 +2349,7 @@ i progi pokrycia `src/budowa/**`, `src/koszty/**` już są.
   startu 2D nie gorszy (`start-2d.spec.ts`, mediana), `mobilne-wydajnosc` w progach.
 - **E21-01 Funkcje włączane przez użytkownika** — Ustawienia → „Funkcje”, zestawy, wyłączenie chowa
   interfejs.
-  - **E21-01a Odczyt funkcji i wyłączniki** (`inzynier-interfejsu`; zależy od: 00) —
+  - **E21-01a Odczyt funkcji i wyłączniki** (`inzynier-interfejsu`; zależy od: bramka 23) —
     `src/app/funkcje.ts` (ADR-049 p. 3–4: `FunkcjaId`, jednorazowy odczyt `wyl` z
     `planer-dzialki:funkcje`, `funkcjaWlaczona(id)`, `ustawWylaczone(lista)`); `xWlaczony()` w
     `asystentFlaga.ts`, `budowaFlaga.ts`, `cenyFlaga.ts` (∧ `kosztorys`), `geoportalFlaga.ts`,
@@ -2377,24 +2386,29 @@ i progi pokrycia `src/budowa/**`, `src/koszty/**` już są.
   - **E21-02a Schemat 18 i migracja** (`inzynier-geometrii`; zależy od: —) — `checks?` wg ADR-049 p. 9
     (`state` ≤ 1000, `custom` ≤ 500, `StanPunktu` z `logbook` i `coveredPhotos` ≤ 4, `PunktWlasny`
     z `kind` `task`/`defect`/`decision`), `checkItemId?` w `WydatekSchemat`
-    i `PozycjaWlasnaSchemat` (`moj-…` musi istnieć w `checks.custom` — błąd schematu), migracja
+    i `PozycjaWlasnaSchemat` (`moj-…` musi istnieć w `checks.custom` — błąd schematu), **`info?`
+    najwyższego poziomu wg ADR-050 p. 9** (`name` 1…120, `investor` ≤ 120, `address` ≤ 200, `author`
+    ≤ 120, `revision` ≤ 40 — teksty bez znaków sterujących, co najmniej jedno pole), migracja
     17 → 18 tylko numer, wzorzec `stary-format-v17-ceny` (baza cen, wydatki ze skanem, plan budowy,
     `checklist` E4-09, historia z `mergePriceBook` i `batch`). _Gotowe, gdy:_ wzorzec v17 migruje do
     ręcznego `.oczekiwane.json`; wszystkie wzorce przechodzą schemat 18 (podbite świadomie, wpis
     w dzienniku); test właściwości: dowolny poprawny v17 → poprawny v18; testy graniczne (1000/1001
     stanów, 500/501 własnych, 12/13 zdjęć, 4/5 zdjęć przed zakryciem, powtórzone zdjęcie, `kind` spoza listy, `on` bez `status`, stan `{}`
     odrzucony, `who` 80/81 zn., `notes` 1000/1001, `title` 0 i 201 zn., id `moj-abc` (za krótkie),
-    powtórzone id własne, `checkItemId: 'moj-xxxxxx'` bez punktu własnego, data `2027-02-29`);
-    pokrycie `schemat.ts`, `migracje.ts` bez spadku; `index` +≤ 0,8 kB.
+    powtórzone id własne, `checkItemId: 'moj-xxxxxx'` bez punktu własnego, data `2027-02-29`, `info`
+    `{}` odrzucone, `name` 0/1/120/121 zn., znak sterujący odrzucony); pokrycie `schemat.ts`,
+    `migracje.ts` bez spadku; `index` +≤ 0,9 kB (z `info`).
   - **E21-02b Operacje list** (`inzynier-geometrii`; zależy od: 02a) — `setCheckState`,
     `setCustomCheck`, `removeCustomCheck` (kaskada), `setChecks` (tylko `null`) wg ADR-049 p. 10;
-    pusty kontener usuwany. _Gotowe, gdy:_ każda operacja ma test wykonania, odrzucenia (nieznany
+    pusty kontener usuwany; `setProjectInfo { info: Info | null }` (ADR-050 p. 9; puste pola usuwane,
+    pusty obiekt → brak `info`). _Gotowe, gdy:_ każda operacja ma test wykonania, odrzucenia (nieznany
     punkt własny, limit z przyczyną „Najwyżej 500 własnych punktów”, `setChecks` z wartością inną niż
     `null`) i cofnięcia (`toEqual`, także powrót do braku `checks`); odhacz + odznacz → projekt
     `toEqual` wyjściowy (bez pustego `checks`); `removeCustomCheck` punktu z 3 wydatkami i pozycją
     własną + cofnij przywraca `checkItemId`; `setConstructionPlan(null)` i `setCostPlan(null)` nie
     zmieniają `checks` (a `setCostPlan(null)` + cofnij przywraca `checkItemId` wydatków); `batch`
-    z 500 `setCheckState` < 100 ms (spokojna maszyna); `index` +≤ 0,4 kB (razem z 02a ≤ 1,2 kB).
+    z 500 `setCheckState` < 100 ms (spokojna maszyna); `setProjectInfo` — wykonanie, odrzucenie (121 zn.),
+    cofnięcie `toEqual` do braku `info`; `index` +≤ 0,45 kB (razem z 02a ≤ 1,35 kB).
 - **E21-03 Listy jako dane i logika**
   - **E21-03a Format list, indeks i pierwszy etap** (`kierownik-budowy`; zależy od: warunki wstępne) —
     `src/budowa/listy.ts` (schemat Zod pliku etapu i indeksu wg ADR-049 p. 7–8, `wczytajIndeksList`,
@@ -2546,7 +2560,7 @@ podwojne: boolean }>` (ADR-049 p. 11; brutto jak w kosztorysie, wydatki minus zw
     (schemat, unikalność, panele istnieją); dotychczasowe wskazówki na wzorcach E12 bez zmian
     (test „co dalej” na wzorcach — oczekiwane bez zmian przy braku zestawu w kontekście).
   - **E21-05d Karta „Co teraz” i pomoc w panelu** (`inzynier-interfejsu`; zależy od: 05b, 05c) —
-    leniwa karta „Co teraz” na pierwszym ekranie nad „Co dalej?” (≤ 3 punkty z etapem, kratka,
+    leniwa karta „Co teraz” na pierwszym ekranie nad kartą „Co dalej” (ta jest już od E23-01a; ≤ 3 punkty z etapem, kratka,
     przejście do punktu w panelu; w Prostym zawsze przy domu w projekcie, w Pełnym tylko gdy projekt
     ma `checks`, w Ekspercie nigdy — ADR-049 p. 6; doczytanie przez `zaplanuj`), przyciski pomocy
     w panelu list i w oknie „Funkcje”, przekazanie `zestaw` do kontekstu wskazówek. _Gotowe, gdy:_
@@ -2568,6 +2582,15 @@ podwojne: boolean }>` (ADR-049 p. 11; brutto jak w kosztorysie, wydatki minus zw
     ostrzeżenie o danych osobowych jak przy „Zapisz plik”. _Gotowe, gdy:_ e2e (desktop + telefon):
     pobrany PDF zaczyna się od `%PDF-` i ma > 0 stron; „Udostępnij” tylko przy dostępnym share
     (podstawka w `addInitScript`); `index` bez zmian.
+- **E21-06c Karta „Projekt” i tabliczka z nazwą** (`inzynier-interfejsu`, `inzynier-widoku-2d` — PDF;
+  zależy od: 02b, 06b, E23-09a; z przeglądu UX 2026-11-18, p. 26) — leniwa karta „Projekt” w panelu
+  (nazwa, inwestor, adres, autor, rewizja; jedno pole = jedna operacja `setProjectInfo` po
+  zatwierdzeniu), nazwa w tytule karty przeglądarki i w nazwie pobieranego pliku (`<nazwa>-<RRRR-MM-DD>`,
+  transliteracja polskich znaków, tylko gdy `info.name`), tabliczka PDF z E23-09a wypełniona na każdym
+  arkuszu, `eksportRodo.ts` obejmuje `investor`, `address`, `author`. _Gotowe, gdy:_ e2e (desktop
+  - telefon): wpisanie nazwy i inwestora → PDF: tekst każdej strony zawiera nazwę → przeładowanie →
+    dane są → jedno „Cofnij” cofa pole; projekt bez `info` — nazwy plików i PDF jak po E23-09a; ostrzeżenie
+    o danych osobowych przy „Zapisz plik” wymienia inwestora i adres; `index` +≤ 150 B.
 - **E21-07 Test akceptacyjny etapu** (`tester`; zależy od: wszystkie powyżej) — wzorzec
   `listy-dom-pietrowy` (`ceny-dom-pietrowy` z E18-04 + `checks`: punkty odhaczone we wszystkich
   17 etapach, 6 „nie dotyczy”, 8 własnych (w tym 3 usterki `defect`), 10 zdjęć, 3 odbiory przed
@@ -2588,7 +2611,8 @@ podwojne: boolean }>` (ADR-049 p. 11; brutto jak w kosztorysie, wydatki minus zw
   budowlanymi (do tego czasu „wersja robocza”); próba z 2–3 osobami bez doświadczenia (czas do
   pierwszego odhaczenia, zrozumiałość „Po co?”).
 
-Ryzyka etapu: budżet startu (zapas ~13 B — wszystko po E21-00); ~150–250 punktów treści bez recenzji
+Ryzyka etapu: budżet startu (zapas ≥ 3 000 B po bramce 23, ADR-050 — 01a+01b ≤ 450 B, 02a+02b ≤ 1 350 B,
+06c ≤ 150 B); ~150–250 punktów treści bez recenzji
 osoby z uprawnieniami (plakietka, status `do-recenzji`); finanse i dotacje dezaktualizują się szybko
 (źródło urzędowe, data dostępu, „sprawdź aktualne warunki”, odwołania do `reguly/`); lista mylona
 z formalnym odbiorem (zastrzeżenie w panelu i PDF); nowicjusz przytłoczony liczbą punktów (poziom
@@ -2609,7 +2633,7 @@ finansów dla WebFetch (gov.pl, BGK, NFOŚiGW — rekomendacja: tak).
 
 Zakres z przeglądu źródeł (2026-11-18, ADR-049 p. 17) — funkcje wymagające **nowej logiki lub schematu**,
 dlatego nie w etapie 21 (który ma już ~25 zadań). Zadania niżej to szkic zakresu: **szczegółowy plan
-(sygnatury, „Gotowe, gdy” z wzorcami i liczbami) i ADR-050 pisze `architekt` dopiero po wpisie bramki
+(sygnatury, „Gotowe, gdy” z wzorcami i liczbami) i ADR-051 pisze `architekt` dopiero po wpisie bramki
 etapu 21** (zasada: nie planujemy etapu przed bramką poprzednika). Zasady jak w 21: każda funkcja ma
 id w „Ustawienia → Funkcje” (wyłączenie tylko chowa interfejs; domyślnie: Ekspert i Pełny — tak,
 Prosty — nie, poza raportem postępu), JS startowy zero netto (zapas na początku etapu zadaniem
@@ -2618,7 +2642,7 @@ merytoryczna ze źródłem (URL + data dostępu) i statusem „wersja robocza / 
 z uprawnieniami”, liczby prawne tylko w `reguly/` z aktem i paragrafem tekstu jednolitego, sprzeczne
 źródła → „do potwierdzenia”.
 
-- **E22-00 Zapas budżetu startowego i ADR-050** (`inzynier-interfejsu`, `architekt`).
+- **E22-00 Zapas budżetu startowego i ADR-051** (`inzynier-interfejsu`, `architekt`).
 - **E22-01 Przerwy technologiczne w harmonogramie** (`kierownik-budowy`, `redaktor-poradnikow`,
   `inzynier-interfejsu`) — `dane/budowa/przerwy.json`: minimalne przerwy między krokami (np. fundament
   → ściany fundamentowe, schnięcie wylewek i tynków wg rodzaju, schnięcie murów przed wykończeniem),
@@ -2651,7 +2675,7 @@ z uprawnieniami”, liczby prawne tylko w `reguly/` z aktem i paragrafem tekstu 
   — wartości graniczne U z tekstu jednolitego WT w zestawie reguł (akt, paragraf, załącznik), warstwy
   przegród z wariantów materiałowych (E17-04) albo wpisane przez użytkownika (grubość w mm,
   λ ze źródłem — karta techniczna), U liczone na liczbach całkowitych (jednostki do ustalenia w
-  ADR-050), wynik w panelu zgodności. Funkcja `energia` (domyślnie tylko Ekspert).
+  ADR-051), wynik w panelu zgodności. Funkcja `energia` (domyślnie tylko Ekspert).
 - **E22-07 Wskaźniki kosztów** (`kosztorysant`, `redaktor-poradnikow`) — `dane/ceny/wskazniki.json`:
   koszt zł/m² dla stanów (SSO, SSZ, deweloperski) z datą, regionem i źródłem; porównanie „Twój
   kosztorys jest o X % powyżej/poniżej wskaźnika (źródło, data)” z zastrzeżeniem; bez wskaźnika
@@ -2660,12 +2684,412 @@ z uprawnieniami”, liczby prawne tylko w `reguly/` z aktem i paragrafem tekstu 
   zdjęcia „przed/po” na osi czasu etapu, podgląd 3D „na dziś” wg odhaczonych punktów (mapowanie punkt
   → część z `dane/budowa/model-3d.json`, rozszerzenie E16-03), raport postępu PDF (dla banku
   i rodziny: % całości i etapów, zdjęcia, wydatki vs plan, transze) z „Udostępnij”.
-- **E22-09 Test akceptacyjny etapu** (`tester`) i recenzja etapu (+ `straznik-przepisow`, `projektant-ux`).
+- **E22-09 Eksport DXF** (`inzynier-widoku-2d`; z przeglądu UX 2026-11-18, p. 31) — leniwy
+  `src/widok2d/dxf.ts`: DXF ASCII (R12/AC1009 — najprostszy, czytany przez wszystkie programy CAD) w mm
+  (współrzędne całkowite z projektu, bez przeliczeń), warstwy `DZIALKA`, `BUDYNKI`, `SCIANY`, `OTWORY`,
+  `WYMIARY`, `OPISY`, `MEBLE` per kondygnacja, polskie znaki w `TEXT` (kodowanie ustalone w ADR-051);
+  jedno okno „Eksport” (PDF, DXF, glTF, plik projektu — glTF dziś schowany w „Zdjęcie”). Szacunek:
+  1 zadanie (generator ~300 linii + testy), bez zmiany schematu i startu. Funkcja `eksport-cad`
+  (domyślnie Ekspert i Pełny).
+- **E22-10 Rysunek dla profesjonalisty** (`inzynier-widoku-2d`, `inzynier-interfejsu`) — wymiarowanie
+  wewnętrzne (łańcuchy w pomieszczeniach), legenda materiałów i kreskowanie ścian, warstwy widoczności
+  w rzucie (meble, wymiary, siatka, strefy, podkład) i wybór warstw przy eksporcie PDF/DXF (UX p. 29);
+  uzupełnia zewnętrzne łańcuchy wymiarów i tabelę stolarki z E23-09a.
+- **E22-11 Warianty projektu** (`inzynier-geometrii`, `inzynier-interfejsu`; UX p. 30) — „Zapisz jako
+  wariant” z nazwą i notatką rewizji, porównanie dwóch wariantów (wskaźniki, powierzchnie, koszt) —
+  forma przechowywania (osobne pliki vs warianty w pliku, schemat 19) w ADR-051.
+- **E22-12 Powierzchnie wg PN-ISO 9836** (`inzynier-regul`, `inzynier-geometrii`; UX p. 28; **decyzja
+  właściciela** — tekst normy jest płatny i nie może być cytowany z pamięci) — powierzchnia netto,
+  pod skosami z podziałem na strefy wysokości, kubatura; progi wysokości jako dane ze źródłem (norma,
+  punkt, wydanie) jak przepisy w `reguly/`; bez tekstu normy — dzisiejsza plakietka „orientacyjnie”.
+- **E22-13 Test akceptacyjny etapu** (`tester`) i recenzja etapu (+ `straznik-przepisow`, `projektant-ux`).
 
 Ryzyka (wstępnie): przerwy technologiczne zmieniają daty wzorców E16/E17 (świadoma zmiana
 oczekiwanych); wartości technologiczne zależą od produktu (karta techniczna nadrzędna); wartości U
 i terminy wymagają tekstu jednolitego; dane finansowe w pliku przy udostępnianiu (RODO, ostrzeżenie);
-rozmiar pliku z protokołami i transzami (limity w ADR-050).
+rozmiar pliku z protokołami i transzami (limity w ADR-051); DXF — zgodność z programami CAD
+(sprawdzenie w 2 darmowych przeglądarkach DXF); tekst PN-ISO 9836 płatny (decyzja właściciela).
+
+## Etap 23 — Dopracowanie i pierwsze wrażenie (agenci: `inzynier-interfejsu`, `inzynier-geometrii`, `projektant-ux`, `inzynier-widoku-2d`, `inzynier-3d`, `inzynier-serwera`, `inzynier-regul`, `inzynier-wnetrz`, `kosztorysant`, `tester`, `architekt`; konfiguracja wdrożenia i budowania — prowadzący)
+
+Cel właściciela (2026-11-18): „sprawdź jeszcze raz wszystko i zobacz, co możemy dodać, by dojść do
+perfekcji — dla nowicjusza i dla profesjonalisty”. Zakres: dwa przeglądy z 2026-11-18 — jakość
+(odporność, bezpieczeństwo, dostępność, testy, dokumentacja, RODO) i UX (nowicjusz i profesjonalista,
+zrzuty na komputerze, telefonie i tablecie). Oba „TOP 15” połączone bez dubli z etapami 21 i 22.
+
+**Numer 23, ale wykonywany przed etapem 21** (ADR-050 p. 1): bramka etapu 20 spełniona; zadania są
+krótkie, prawie bez zależności zewnętrznych i poprawiają to, co użytkownik widzi pierwsze. E23-00
+odzyskuje budżet startu — **zastępuje E21-00** i daje etapowi 21 zapas ≥ 3 000 B. Etap 21 rusza po
+wpisie bramki 23. Etap **bez zmiany schematu pliku** (pole „Projekt” z nazwą i inwestorem trafia do
+schematu 18 w E21-02a — jedno podbicie, ADR-050 p. 9).
+
+Decyzje: **ADR-050** — kolejność 23 → 21 i rozdział odzyskanego budżetu startu (tabela niżej);
+`zod/mini` w kawałku startowym przy niezmienionych komunikatach; czyszczenie historii zmian jako
+**podmiana projektu po migawce, nie operacja** (jak „Otwórz plik” i „Przywróć wersję”); migawki
+w IndexedDB pod osobnymi kluczami z indeksem, stary klucz tylko do odczytu; `storage.persist()` po
+pierwszej zmianie użytkownika; granica błędu aplikacji z kopią projektu; nagłówki bezpieczeństwa
+z jednego źródła z hashami skryptów wbudowanych; mapy źródeł ukryte; „Usuń wszystkie dane z tej
+przeglądarki”; wyrażenia w polach liczbowych liczone na liczbach całkowitych (ADR-001); odmiana
+liczebników regułą bez `Intl`.
+
+**Budżet JS startowego (ADR-050 p. 2).** Przed etapem: 487 075 B przy limicie 487 088 B. E23-00
+schodzi do **≤ 477 088 B** (`B0` — wartość w dzienniku). Zadania dotykające startu mają limity
+przyrostu względem `B0`: 01a ≤ 1 500 B, 01b ≤ 800 B, 02b ≤ 300 B, 03a ≤ 400 B, 03b ≤ 300 B,
+04a ≤ 300 B, 05 ≤ 800 B, 06b ≤ 300 B, 09b ≤ 900 B — razem ≤ 5 600 B; pozostałe zadania **zero netto**
+(leniwe kawałki). **Bramka 23: `dist/index.html` ≤ 484 088 B** (zapas ≥ 3 000 B dla etapu 21)
+i pomiar sieci `start-2d` ≤ 487 000 B; próg testu 520 kB i 490 000 B bez zmian. Każdy wykonawca
+wpisuje w dzienniku wartość przed i po.
+
+**Co gdzie (bez dubli):** karta „Co dalej” na pierwszym ekranie — **przesunięta z E21-05d do
+E23-01a** (E21-05d dokłada nad nią kartę „Co teraz” z list); zestawy Prosty/Ekspert chowające sekcje
+eksperckie — E21-01; nazwa projektu, inwestor, adres, autor, rewizja — schemat 18 (E21-02a/02b),
+karta „Projekt” i wypełnienie tabliczki — **nowe E21-06c**; DXF, wymiarowanie wewnętrzne, warstwy,
+warianty, PN-ISO 9836 — **etap 22 (E22-09…E22-12)**; teksty prawne (WT, PB art. 29, VAT), cennik
+bazowy i plan ogólny gminy w poradnikach — po decyzjach właściciela (tabela „Decyzje właściciela”),
+zadania dopisze `architekt` po otrzymaniu źródła. Poza etapem (kandydaci po bramce 22): osobny kawałek
+efektów TSL dla słabszych urządzeń, podzbiór fontu PDF, strony docelowe SEO z poradników (po recenzji
+poradników), `file_handlers`/`share_target` w manifeście, progi pokrycia per plik dla `src/app/*.ts`,
+animacje przejść, łagodniejsze wypełnienia ciemnego motywu, miniatury 3D gotowych układów, globalny
+licznik zgłoszeń w Upstash.
+
+Kolejność (szybkie zwycięstwa najpierw, najwyżej jedno zadanie z e2e w parze): **E23-00 ‖ E23-08 →
+E23-07 ‖ E23-06b → E23-02a → E23-03a → E23-03b ‖ E23-09a → E23-01a → E23-01b → E23-04b → E23-02b →
+E23-04a → E23-05 → E23-06a → E23-09b → E23-10a ‖ E23-10b → E23-11.** Równolegle tylko rozłączne
+katalogi: 00 (`src/projekt`, `src/reguly`, `src/zapis` — schematy w starcie) ‖ 08 (`.github/workflows`,
+`playwright.config.ts` — bez e2e, sprawdzenie `--list`); 07 (konfiguracja, `api/`, spec CSP) ‖ 06b
+(`src/zapis/autozapis.ts` — tylko jednostkowe); 03b (`src/app`) ‖ 09a (`src/widok2d` — jednostkowe
+PDF); 10a (`src/app`) ‖ 10b (`README.md`, `docs/`). Zadania `src/app` (03a, 03b, 01a, 01b, 02b, 04a,
+05, 06a, 09b, 10a) idą po kolei. Pełne `weryfikuj` + `e2e` po 01b (zmiana panelu i nagłówka), po 05
+(start i `main.tsx`) i w E23-11 — przy spokojnej maszynie.
+
+Warunki wstępne (prowadzący, przed E23-00): wpis w dzienniku o rozpoczęciu etapu 23 i zmianie
+kolejności; `PowodMigawki` += `'przed-wyczyszczeniem-historii'` z etykietą „Przed wyczyszczeniem historii
+zmian” (jak `przed-importem-cen`); `@axe-core/playwright` w `devDependencies` (`package.json`,
+prowadzący); test budżetu (`start.test.ts`) — zakaz statycznego importu z `index`:
+`src/app/GranicaBledu*.tsx` poza minimalnym ekranem, `src/app/UsunDane*.tsx`,
+`src/app/Przypomnienie*.tsx`, `src/app/trwalosc.ts`, `src/zapis/bezHistorii.ts`.
+
+- **E23-00 Odzyskanie budżetu startu: `zod/mini`** (`inzynier-geometrii` — `src/projekt`, `src/zapis`;
+  `inzynier-regul` — `src/reguly`, gdy pomiar pokaże je w starcie; zależy od: —; **zastępuje E21-00**) —
+  najpierw pomiar: które moduły ze schematami Zod są w kawałku startowym (`npm run build`, mapa kawałków);
+  te i tylko te przechodzą na `zod/mini` (API funkcyjne: `z.optional(...)`, `.check(...)`), z polskimi
+  komunikatami (`z.config` z lokalizacją `pl`) i tymi samymi tekstami własnych błędów; moduły leniwe
+  zostają przy `zod` (nie mogą wciągnąć klasycznej warstwy do startu — test budżetu: z `index` nie ma
+  statycznego importu `'zod'`, tylko `'zod/mini'`). Jeśli `zod/mini` da < 10 000 B — dalsze przeniesienia
+  rzadkich sekcji do leniwych kawałków jak w E21-00 (kandydaci z pomiaru, np. `ZnajdzDzialke`,
+  `PrzyciskPomocy`). _Gotowe, gdy:_ `dist/index.html` ≤ 477 088 B i pomiar sieci `start-2d` niższy
+  o ≥ 10 000 B niż przed zadaniem (obie wartości w dzienniku); **wszystkie testy jednostkowe schematu,
+  migracji, operacji i wzorców zielone bez zmian testów**; test porównawczy: dla każdego pliku
+  `tests/wzorcowe/` i 200 losowych mutacji (fast-check: usunięte pole, ułamek, zły typ, `__proto__`)
+  wynik walidacji (sukces/porażka i lista komunikatów) identyczny jak przed zmianą (migawka komunikatów
+  zapisana przed zadaniem); czas walidacji wzorca `budowa-dom-pietrowy` nie gorszy niż +10 %; `start-2d`
+  (mediana) nie gorszy; `mobilne-wydajnosc` w progach.
+
+- **E23-01 Pierwszy ekran i nawigacja** (UX p. 4, 5, 13, 14, 17, 24, 25)
+  - **E23-01a Karta „Zacznij tutaj”, „Co dalej” i porządek panelu** (`inzynier-interfejsu`; zależy od:
+    00, 03b) — karta „Zacznij tutaj” na samej górze panelu, dopóki projekt jest przykładowy (bez zmian
+    użytkownika): jedno zdanie „To przykład — możesz go obejrzeć w 3D” i trzy duże przyciski
+    „Poprowadź mnie (10 pytań)” (asystent), „Mam numer działki” (wyszukiwanie ULDK), „Otwórz plik
+    projektu”; stała, zwijana karta **„Co dalej”** (≤ 3 wskazówki z `co-dalej.json` przez istniejący
+    `CoDalej`, doczytanie przez `zaplanuj` — przeniesione z E21-05d) pod kartą startu, chowana przez
+    `pomocWlaczona()`; sekcja „Schowek” (zaznacz wiele, kopiuj, wklej) przeniesiona niżej (pod obiekty);
+    przycisk „?” w linii nagłówka sekcji, wyrównany do prawej; **spis sekcji** na górze panelu
+    (kotwice „Działka · Dom · Przepisy · Budowa i koszty”, `nav` z `aria-label`, przewinięcie z
+    fokusem do nagłówka sekcji); w trybie 3D panel otwiera się na sekcji widoku, nie na wierzchołkach
+    działki. _Gotowe, gdy:_ e2e (desktop + telefon): pierwszy start → karta „Zacznij tutaj” w pierwszym
+    ekranie panelu bez przewijania, każdy z 3 przycisków otwiera właściwe okno/sekcję; po pierwszej
+    zmianie projektu karta znika, po „Cofnij” do stanu przykładu nie wraca (projekt już zmieniony
+    w tej sesji — reguła w ADR-050 p. 3); karta „Co dalej” pokazuje wskazówki wzorca E12 równe
+    oczekiwanym z `co-dalej` (te same co w pomocy); spis: kliknięcie „Przepisy” przewija do sekcji
+    i przenosi fokus; „?” w tym samym wierszu co nagłówek (pozycja `y` przycisku = nagłówka ± 4 px);
+    istniejące e2e paneli zielone (zmiany lokatorów tylko świadome, opisane w dzienniku); cele ≥ 44 px,
+    `mobilne-uklad` zielony; JS startowy +≤ 1 500 B.
+  - **E23-01b Nagłówek na telefonie i okna** (`inzynier-interfejsu`; zależy od: 01a) — telefon pionowo:
+    w pasku tylko 2D/3D, Cofnij i „Menu”; reszta (plik, PDF, historia, motyw, zdjęcie, pomoc) w arkuszu
+    „Menu” **z podpisami**; bez ikony skrótów klawiszowych na urządzeniach dotykowych bez klawiatury;
+    tablet: motyw jednym przyciskiem (cykl jasny/ciemny/systemowy z podpisem stanu), pasek w jednym
+    rzędzie przy 810 px; okna „Skróty”, „Eksport PDF”, „Historia wersji” jako jedno okno naraz —
+    otwarcie kolejnego zamyka poprzednie, **Esc zamyka**, fokus wraca do przycisku, który je otworzył
+    (`useOknoModalne`). _Gotowe, gdy:_ e2e: telefon 360 i 412 px — pasek w jednym rzędzie, bez poziomego
+    przewijania, każda pozycja „Menu” ma widoczny podpis i działa (lista lokatorów w spec); tablet 810 px
+    — pasek w jednym rzędzie; desktop: otwarcie Skrótów, PDF, Historii po kolei → widoczne tylko
+    ostatnie; Esc zamyka i fokus wraca; dotychczasowe e2e przycisków nagłówka zielone (lokatory po roli
+    i nazwie bez zmian); `mobilne-uklad` zielony; JS startowy +≤ 800 B.
+
+- **E23-02 Koniec asystenta i język scenariuszy** (UX p. 6–12, 22)
+  - **E23-02a Treść scenariuszy i układów** (`projektant-ux` — `dane/scenariusze`, `src/asystent`;
+    `inzynier-wnetrz` — opisy w `dane/gotowce`; zależy od: —) — bez powtórzonego zdania w pytaniu 1;
+    „Ostatnie pytanie” zamiast „zostało najwyżej 0”; jeden tekst zakończenia (bez podwójnego
+    „Gotowe.”); numer działki: „Numer działki z wypisu, np. 146501_8.0101.12 (gmina, obręb, numer)”
+    i domyślna zakładka „Obręb i numer”; opisy układów bez „na siatce 100 mm” w tekście dla laika
+    (zostaje w szczegółach), kryteria z odmianą („2 sypialnie”, „5 sypialni”); w pomocy pytania
+    o budżet — skąd wziąć koszt 1 m² (oferta wykonawcy, kosztorys; bez liczb). _Gotowe, gdy:_ testy
+    danych scenariusza i gotowców zielone; test językowy danych (lista wzorców: „najwyżej 0”,
+    „\d+ sypialni” przy 2–4, „siatce 100 mm” w opisie dla laika, powtórzone zdania w opisie i ramce
+    kroku); e2e asystenta zielone (zmiany tekstów w spec — świadome, w dzienniku); wskazówki „co dalej”
+    na wzorcach E12 bez zmian.
+  - **E23-02b Koniec asystenta: „wow”** (`inzynier-interfejsu`, `inzynier-widoku-2d` — rzut; zależy od:
+    02a, 04b) — po „Wstaw” dopasowanie widoku 2D do domu (kamera rzutu), główny przycisk „Obejrzyj
+    w 3D” jako pierwsza wskazówka (kadr z poziomu oczu od strony drogi — `ustawKadrOdDrogi` z E23-04b,
+    przelot dookoła przy jakości ≥ średniej i bez `prefers-reduced-motion`); komunikat „Wstawiono
+    układ…” z „Cofnij”, znikający po 8 s (bez „OK”, `role="status"`); jedna kolejność przycisków we
+    wszystkich krokach („Wstecz” po lewej, główny po prawej; na telefonie przypięte na dole); karty
+    układów w panelu < 600 px — jedna w wierszu (miniatura z lewej); uwagi informacyjne w stylu
+    neutralnym (pomarańcz tylko dla ostrzeżeń); w kroku boku drogi — najechanie/wybór opcji podświetla
+    bok na rzucie, numery wierzchołków widoczne w tym kroku i w panelu działki (nie na stałe — zrzuty
+    wzorcowe 2D bez zmian). _Gotowe, gdy:_ e2e (desktop + telefon): asystent od zera → po „Wstaw” dom
+    zajmuje ≥ 40 % szerokości lub wysokości widoku rzutu (hak kamery); „Obejrzyj w 3D” otwiera 3D
+    z kamerą na wysokości 1 600 mm ± 200 mm od strony boku drogi (hak `__scena`); komunikat znika
+    sam, „Cofnij” w nim cofa wstawienie jedną operacją; kolejność przycisków w każdym kroku taka sama
+    (test po rolach); wybór boku podświetla bok (atrybut na elemencie boku); zrzuty wzorcowe 2D i 3D
+    bez zmian; JS startowy +≤ 300 B.
+
+- **E23-03 Liczby po polsku i puste stany** (jakość 8.1–8.4, 1.4; UX p. 2b, 15, 16)
+  - **E23-03a Odmiana liczebników i separatory** (`inzynier-geometrii` — `src/wspolne`; zastosowanie:
+    `inzynier-interfejsu` — `src/app`, `inzynier-widoku-2d` — PDF, `kosztorysant` — `src/koszty`;
+    zależy od: 00) — `src/wspolne/liczebniki.ts`: `odmien(n: number, formy: readonly [jeden: string,
+kilka: string, wiele: string]): string` (reguła: 1 → jeden; 2–4 poza 12–14 → kilka; reszta, 0
+    i ułamki → wiele; bez `Intl`) i `zLiczba(n, formy)` („3 zdjęcia”); wszystkie miejsca z przeglądu
+    („1 dni”, „1 zdjęć”, „3 pozycji ma cenę”, „43 pozycji bez ceny”) i wyszukane wzorcem
+    `\d+ (dni|zdjęć|pozycji|punktów|wydatków|obiektów)`; grupowanie tysięcy spacją nierozdzielającą
+    w `formatujPole` i wyświetlanym `formatujM` od 10 000 (pola edycji przez `formatujMDokladnie` bez
+    grupowania — parser bez zmian); kwoty bez zmian; minus U+2212 tylko w tekstach interfejsu (CSV
+    i PDF kosztorysu bez zmian); drugi `theme-color` dla ciemnego motywu (`index.html`, prowadzący).
+    _Gotowe, gdy:_ `liczebniki.ts` pokrycie 100 %, test tablicowy 0–30, 100–130, 1 000 001, 12–14,
+    22–24, 112, ułamek; test źródeł: brak wzorca „\d+ ”/„{n} ” przed formą „dni|zdjęć|pozycji” bez
+    `odmien` (lista plików w teście); `formatujPole(12 500 000 000)` → „12 500,00 m²”, 9 999,99 bez
+    grupowania; CSV i PDF kosztorysu wzorców bajt w bajt bez zmian (PDF raportu działki — świadoma
+    zmiana tekstu, w dzienniku); JS startowy +≤ 400 B.
+  - **E23-03b Puste stany i drobne usterki** (`inzynier-interfejsu`; zależy od: 03a) — kosztorys bez
+    żadnej ceny: zamiast „Razem brutto 0,00 zł” pusty stan „Nie mamy jeszcze cen. Wpisz ceny z oferty
+    wykonawcy albo wczytaj plik cen” z dwoma przyciskami; przy części cen „Razem (12 z 43 pozycji
+    z ceną)”; VAT pusty — „stawka VAT: wpisz z oferty lub faktury” bez czerwieni; warianty bez opisu
+    — puste pola ukryte; zgodność z zestawem bez reguł: neutralny komunikat (`role="status"`, bez
+    czerwieni): „Sprawdzanie przepisów jest w przygotowaniu. Na razie pokazujemy wskaźniki z Twojego
+    planu miejscowego. Odległości i wymagania potwierdzi projektant lub urząd.” — czerwony tylko dla
+    rzeczywistej niezgodności; to samo w ocenie ustawienia domu; drobne: „Pojęcia: a, b” (spacje),
+    natywne pole pliku w Podkładzie → przycisk „Wybierz zdjęcie…”, wysokość z 2 miejscami po przecinku
+    (wyświetlanie), nazwa obiektu w panelu „Dom” (rodzaj + numer, gdy jest ich kilka) zamiast
+    identyfikatora. _Gotowe, gdy:_ e2e: nowy kosztorys na wzorcu bez cen → brak tekstu „0,00 zł”, pusty
+    stan z 2 działającymi przyciskami; `kosztorys-dom` (cennik fikcyjny) — kwoty jak dotąd; panel
+    zgodności z pustym zestawem: brak `role="alert"` i klasy błędu, komunikat neutralny; wzorzec
+    z fikcyjnym zestawem testowym — niezgodność nadal czerwona; Podkład bez tekstu „Choose File”
+    w żadnym języku przeglądarki; zmienione lokatory e2e (np. „Zestaw przepisów niekompletny”) —
+    świadoma zmiana w dzienniku; kontrast AA; JS startowy +≤ 300 B.
+
+- **E23-04 Dostępność** (jakość 3.1–3.3, 3.5–3.7; UX p. 21, 23)
+  - **E23-04a Kontrast, fokus i axe w e2e** (`inzynier-interfejsu`, `inzynier-widoku-2d` — streszczenie
+    rzutu; `tester` — spec; zależy od: 01b, 03b) — token `--color-obramowanie-pola` ≥ 3:1 do tła
+    w obu motywach dla `input`, `select`, `textarea` i przycisków drugorzędnych (dekoracyjne linie bez
+    zmian); `scroll-margin` dla pól w arkuszu panelu na telefonie (2.4.11); przyciski „węższy/szerszy”
+    przy `Rozdzielacz` (2.5.7); ukryte streszczenie rzutu przez `aria-describedby` (pole działki,
+    liczba obiektów, zaznaczony obiekt z wymiarami i najmniejszą odległością od granicy, liczba
+    niezgodności); `tests/e2e/dostepnosc-axe.spec.ts` (`@axe-core/playwright`): widok główny, każdy
+    panel, każde okno modalne, motyw jasny i ciemny, desktop + telefon. _Gotowe, gdy:_ axe — **zero
+    naruszeń `serious` i `critical`** (bez wyjątków w konfiguracji poza regułami nieobsługiwanymi dla
+    `canvas`, lista w spec z uzasadnieniem); test jednostkowy kontrastu tokenów (obliczenie z wartości
+    CSS) ≥ 3:1 obramowań pól i ≥ 4,5:1 tekstu; e2e: Tab przez panel na telefonie — element z fokusem
+    w całości widoczny nad arkuszem i klawiaturą (`boundingBox` w `visualViewport`); rozdzielacz
+    zmienia szerokość przyciskami; streszczenie rzutu zmienia się po zaznaczeniu obiektu; zrzuty
+    wzorcowe — świadoma zmiana obramowań (w dzienniku); JS startowy +≤ 300 B.
+  - **E23-04b Sterowanie 3D z klawiatury i przycisków, ładowanie** (`inzynier-3d`; zależy od: 00) —
+    w orbicie przyciski „Obróć w lewo/w prawo”, „Przybliż/Oddal”, „Z góry/Z boku” i fokusowalny
+    kontener z obsługą strzałek, `+`/`−`, `Home` (dopasuj); widoczny fokus w spacerze
+    (`focus-visible:ring` zamiast `outline-none`); `ustawKadrOdDrogi(projekt)` dla E23-02b (domyślny
+    kadr bez zmian); podgląd w czasie ładowania sceny: ostatni kadr albo rzut z napisem „Przygotowuję
+    widok 3D — to może potrwać kilka sekund” i postępem etapów (moduły, tekstury, model); na telefonie
+    pionowo i przy wysokości < 500 px sterowanie zwinięte do „⋯ Widok”, „Słońce” zwinięte, etykieta
+    „Godzina” nie nachodzi na suwak w 2D + 3D. _Gotowe, gdy:_ e2e (desktop + telefon): strzałka w prawo
+    na kontenerze zmienia azymut kamery o stały krok (hak `__scena`), `+` zmniejsza odległość, przyciski
+    robią to samo, ≥ 44 px; fokus w spacerze ma obrys (styl obliczony ≠ `none`); scena zasłonięta
+    przez sterowanie na telefonie pionowo ≤ 25 % powierzchni (pomiar prostokątów); w czasie ładowania
+    widać podgląd, nie pustą biel; axe dla widoku 3D bez `serious/critical`; zrzuty wzorcowe 3D bez
+    zmian; `mobilne-wydajnosc` w progach; `index` bez zmian.
+
+- **E23-05 Trwałość danych** (jakość 1.1, 1.3, 1.4, 1.6–1.8) (`inzynier-interfejsu` — `src/app`;
+  `inzynier-geometrii` — `src/zapis`, testy odporności; `<noscript>` w `index.html` — prowadzący;
+  zależy od: 04a) — leniwy `src/app/trwalosc.ts`: `navigator.storage.persist()` **raz** po pierwszej
+  operacji użytkownika (subskrypcja magazynu; nie przy wczytaniu przykładu ani pliku), wynik w
+  `planer-dzialki:trwalosc`; przypomnienie „Projekt nie był zapisany do pliku od N dni — Zapisz plik”
+  (data ostatniego „Zapisz plik”/„Udostępnij” w `planer-dzialki:zapis-pliku`; pojawia się, gdy są
+  zmiany od tej daty i minęło ≥ 7 dni, „Przypomnij później” = +7 dni; Safari bez instalacji PWA
+  i bez trwałości — zdanie, że przeglądarka może usunąć dane strony nieodwiedzanej przez 7 dni);
+  `GranicaBleduAplikacji` w `main.tsx` i `try/catch` wokół startu: ekran „Coś poszło nie tak. Twój
+  projekt jest zapisany w tej przeglądarce.” z „Pobierz kopię projektu” (z magazynu, a gdy nie działa —
+  surowy tekst autozapisu z IndexedDB bez parsowania), „Odśwież” i „Zgłoś błąd”; `<noscript>`
+  z wyjaśnieniem po polsku; data **lokalna** w nazwie pobieranego pliku (`plikLekki.ts`, jak
+  `app/dzien.ts`); `window.confirm` przy nieudanej migawce (7 miejsc) zastąpione wspólnym
+  `Potwierdzenie`; testy odporności: fast-check „`wczytajTekst` nigdy nie rzuca” (mutacje wzorców)
+  i meta-test „dla każdej wersji `v < WERSJA_SCHEMATU` istnieje wzorzec z `schemaVersion: v`”.
+  _Gotowe, gdy:_ e2e: pierwsza zmiana → `persist` wywołane raz (podstawka w `addInitScript`), wczytanie
+  przykładu — nie; zegar przesunięty o 8 dni ze zmianą → przypomnienie, „Zapisz plik” je chowa,
+  „Przypomnij później” chowa na 7 dni; wyjątek w renderze (hak testowy tylko w trybie testowym, jak
+  `__PLANER_*__`, brak w `dist/` — istniejący test) → ekran granicy, „Pobierz kopię projektu” daje plik
+  przechodzący schemat równy projektowi przed błędem; uszkodzony autozapis + błąd startu → kopia z
+  surowego tekstu; JS wyłączony → treść `<noscript>`; test na 00:30 Europe/Warsaw — data dzisiejsza;
+  migawka nieudana → okno `Potwierdzenie` (brak `dialog` przeglądarki); fast-check 1 000 przypadków
+  bez wyjątku; meta-test zielony; JS startowy +≤ 800 B.
+
+- **E23-06 Historia zmian i migawki** (jakość 1.2, 4.4, 9.3; UX p. 32; ADR-050 p. 4–5)
+  - **E23-06a Wyczyść historię zmian, plik bez historii** (`inzynier-geometrii` — `src/zapis/bezHistorii.ts`;
+    `inzynier-interfejsu` — Historia wersji, zapis, udostępnianie; zależy od: 05, 06b) — w Historii
+    wersji licznik wpisów historii i rozmiar projektu, „Wyczyść historię zmian” (potwierdzenie; migawka
+    `przed-wyczyszczeniem-historii`; projekt podmieniony na ten sam z `history: []`; stos cofania
+    wyczyszczony — jak po „Otwórz plik”); propozycja przy > 2 000 wpisów albo > 2 MB tekstu; „Zapisz
+    plik” z opcją „bez historii zmian” (domyślnie z historią — plik jak dziś); „Udostępnij” domyślnie
+    **bez historii** z wyborem; ostrzeżenie RODO (`eksportRodo.ts`) wskazuje dane w historii
+    i proponuje wyczyszczenie; zdanie w Historii wersji „Po odświeżeniu strony zmiany przywrócisz
+    z Historii wersji, nie przyciskiem Cofnij”. _Gotowe, gdy:_ test jednostkowy: `bezHistorii(p)`
+    `toEqual` `{ ...p, history: [] }`, wynik przechodzi schemat, wczytanie i zapis bez zmian treści;
+    e2e (desktop + telefon) na wzorcu `dluga-historia` (3 000 wpisów, > 2 MB, nowy wzorzec
+    `tests/wzorcowe/`): propozycja widoczna → wyczyść → w Historii wersji migawka „Przed wyczyszczeniem
+    historii zmian” → przywrócenie oddaje 3 000 wpisów; „Cofnij” nieaktywne po wyczyszczeniu; „Zapisz
+    plik” domyślnie bajt w bajt jak przed zadaniem (wzorce); udostępniony plik bez historii (podstawka
+    share); zapis awaryjny w `localStorage` działa po wyczyszczeniu dla projektu, który przed nim
+    przekraczał 5 MB; `index` bez zmian.
+  - **E23-06b Migawki pod osobnymi kluczami** (`inzynier-geometrii`; zależy od: 00) — w
+    `src/zapis/autozapis.ts`: migawka = klucz `migawka:<id>`, indeks `migawki:indeks` (id, czas, powód,
+    rozmiar; ≤ 20); dopisanie = jedna transakcja (nowy klucz + indeks + usunięcie najstarszego); przy
+    pierwszym dopisaniu po aktualizacji stary klucz `migawki` przepisany do nowego formatu w tej samej
+    transakcji i **zostawiony bez zmian** (tylko odczyt, dla wycofania wdrożenia — usunięcie w osobnym
+    zadaniu po bramce 21, otwarta sprawa w dzienniku); tekst autozapisu w IndexedDB bez wcięć
+    (wcięcia tylko w pobieranym pliku). _Gotowe, gdy:_ testy jednostkowe (`fake-indexeddb`): dopisanie
+    migawki zapisuje ≤ 3 wartości, a liczba zapisanych bajtów ≤ rozmiar projektu + 2 kB (nie 20 kopii);
+    stary format z 20 migawkami → lista migawek `toEqual` przed przepisaniem; przerwana transakcja →
+    stan sprzed dopisania; przywrócenie z migawki starego i nowego formatu; limit 20 zachowany;
+    istniejące testy autozapisu, konfliktu kart i zapisu awaryjnego zielone; e2e Historii wersji bez
+    zmian (uruchamia prowadzący w kroku 06a); JS startowy +≤ 300 B.
+
+- **E23-07 Bezpieczeństwo wdrożenia i strona produktu** (jakość 2.1–2.3, 2.5, 1.5, 10.1, 10.2;
+  prowadzący — `vite.config.ts`, `vercel.json`, `netlify.toml`, `index.html`, `public/404.html`,
+  `strony.ts`, `naglowki.json`; `inzynier-serwera` — `api/`; `tester` — spec; zależy od: —) —
+  `sourcemap: 'hidden'` (mapy jako artefakt CI, nie w `dist/` do publikacji); **jedno źródło nagłówków**
+  `naglowki.json` → wtyczka Vite generuje `dist/_headers` (Netlify) i sprawdza zgodność z
+  `vercel.json`: CSP `default-src 'self'; script-src 'self' 'sha256-…'` (hashe skryptów wbudowanych
+  z `index.html` liczone przy budowaniu) `; worker-src 'self' blob:; img-src 'self' data: blob:;
+connect-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none';
+form-action 'self'; object-src 'none'; manifest-src 'self'` (rozszerzenia tylko z dowodem naruszenia
+  w teście), HSTS `max-age=63072000` (bez `preload`; `includeSubDomains` po decyzji o domenie),
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+  `Permissions-Policy` wg użycia w kodzie (`camera=(self)`, reszta pusta); `vercel.json` z blokadą
+  `*.map`, regułą 404 i nagłówkami pamięci podręcznej jak `netlify.toml`; `public/404.html` po polsku
+  z odnośnikiem do aplikacji; wspólny zestaw nagłówków odpowiedzi wszystkich funkcji `api/`
+  (`nosniff` także w ULDK i analityce), limit odpowiedzi ULDK 256 kB tym samym czytnikiem co GIS,
+  `czytajJson` w analityce strumieniowo z przerwaniem po 8 kB; budowanie na hostingu (`VERCEL=1` albo
+  `NETLIFY=true`) **kończy się błędem** bez `VITE_ADRES_STRONY` lub z `.example` (lokalnie i w CI —
+  ostrzeżenie); `og:image` 1200×630 z `public/zrzuty/szeroki.png`, `twitter:card`, JSON-LD
+  `SoftwareApplication`, `lastmod` w `sitemap.xml`. _Gotowe, gdy:_ `tests/e2e/naglowki-csp.spec.ts`
+  na buildzie produkcyjnym (`vite preview` z nagłówkami z `naglowki.json`): start, edycja, 3D,
+  eksport PDF, zdjęcie, offline — **zero zdarzeń `securitypolicyviolation`** i błędów CSP w konsoli;
+  test jednostkowy: nagłówki `vercel.json` = `naglowki.json` = `dist/_headers`, hashe = skrypty
+  wbudowane w `dist/index.html`; `dist/` bez plików `*.map`; testy `api/` (ULDK > 256 kB → błąd
+  z komunikatem, `nosniff` we wszystkich odpowiedziach, ciało chunked > 8 kB przerwane); test decyzji
+  budowania (bez zmiennej na hostingu → błąd, lokalnie → ostrzeżenie); `sitemap.xml` z `lastmod`,
+  `og:image` istnieje i ma 1200×630; `index` bez zmian.
+
+- **E23-08 CI: shardy, noc, dymne WebKit i Firefox** (jakość 5.1–5.3, 5.5; `inzynier-serwera` —
+  `.github/workflows`; prowadzący — `playwright.config.ts`, `vitest.config.ts`; `tester` — spec dymne;
+  zależy od: —; **CI stoi na płatności GitHub — decyzja właściciela**) — w PR: `weryfikuj` + e2e desktop
+  i telefon w macierzy `--shard=i/4` (każdy shard ≤ 20 min); osobny workflow nocny (`schedule`):
+  wydajność, tablet, pełne e2e; projekty `webkit-telefon` (iPhone 15) i `firefox` ze spec dymnym
+  `dymne.spec.ts` (start, edycja, autozapis + przeładowanie, offline, „Zapisz plik”/„Otwórz plik”);
+  `sw/**/*.js` i `strony.ts` w `coverage.include` z progiem. _Gotowe, gdy:_ `npx playwright test --list
+--shard=1/4…4/4` dzieli wszystkie testy bez powtórzeń i pominięć (test skryptem); YAML przechodzi
+  `actionlint`; dymne zielone lokalnie w WebKit i Firefox (gdy przeglądarki dają się zainstalować —
+  inaczej pozycja 🟡); pokrycie `sw/` i `strony.ts` w progach bez obniżania innych; **🟡 dla
+  właściciela (nie blokuje bramki 23): pierwszy zielony przebieg CI po odblokowaniu rozliczeń**
+  (wpis w dzienniku); do tego czasu jedyną kontrolą jest `pre-push` (zapis w „Otwartych sprawach”).
+
+- **E23-09 Dla profesjonalisty** (UX p. 18–20, 26, 27; jakość 3.4)
+  - **E23-09a PDF: tabliczka na każdym arkuszu i wymiary rzutów** (`inzynier-widoku-2d`; zależy od:
+    03a) — tabliczka na **każdym** arkuszu (działka, rzuty kondygnacji, raport): numer działki,
+    skala, data, „Arkusz n z m”, wersja aplikacji, miejsce na nazwę projektu (wypełnia E21-06c; do tego
+    czasu bez „Działka: —” — pole pominięte); na rzutach kondygnacji zewnętrzne łańcuchy wymiarów
+    (2 linie: otwory i całość) z `lancuchWymiarow(sciana, otwory): Mm[]`, oznaczenia stolarki (O1…,
+    D1…) i tabela stolarki (oznaczenie, rodzaj, szerokość × wysokość, kondygnacja); etykiety małych
+    pomieszczeń w rzucie i PDF — numer z legendą, gdy pełna etykieta się nie mieści, nigdy na schodach.
+    _Gotowe, gdy:_ test właściwości: suma odcinków łańcucha = długość ściany (mm, całkowite) dla losowych
+    otworów; test PDF wzorca `dom-pietrowy`: tekst każdej strony zawiera „Arkusz n z m” i numer działki,
+    rzut parteru zawiera oznaczenia wszystkich otworów i wymiar całkowity każdej ściany zewnętrznej,
+    tabela stolarki = ręczne `.stolarka-oczekiwane.json`; etykieta pomieszczenia nie przecina obrysu
+    schodów (test geometrii etykiet); polskie znaki; `index` bez zmian.
+  - **E23-09b Wyrażenia w polach, menu pod prawym przyciskiem, strzałki** (`inzynier-geometrii` —
+    `src/wspolne/wyrazenia.ts`; `inzynier-interfejsu` — `src/ui`; `inzynier-widoku-2d` — rzut; zależy od:
+    06a, 09a) — `obliczDlugosc(tekst, jednostkaDomyslna): Wynik<Mm>`: `+ − × * / :` i nawiasy, przecinek
+    dziesiętny, jednostka przy składniku (m, cm, mm), parser zstępujący bez `eval`, ≤ 64 znaki, liczony
+    na liczbach całkowitych (ułamki jako licznik/mianownik), wynik zaokrąglany jak `parsujDlugosc`
+    (ADR-001), błędy po polsku z przykładem; `PoleDlugosci`/`PoleLiczbowe` liczą po Enter/opuszczeniu
+    pola; podpis położenia „x, y — narożnik domu przy obrocie 0° (ADR-004)” z podświetleniem narożnika
+    na rzucie przy fokusie pola; `contextmenu` na obiekcie w rzucie na komputerze otwiera istniejące
+    `MenuKontekstowe` (Shift+F10 i klawisz menu z klawiatury, Esc zamyka); strzałki przesuwają
+    zaznaczony obiekt o 10 mm (Shift ×10, Alt 1 mm) — **jedna operacja `moveObject` na puszczenie
+    klawisza**, `aria-live` z odległością od granicy. _Gotowe, gdy:_ test właściwości: `a+b`, `a−b`,
+    `a×n` dla losowych mm = wynik całkowity; tablica: „22+3” (m) → 25 000, „9,00+0,25” → 9 250,
+    „2 m + 30 cm” → 2 300, „(4+2)/3” → 2 000, „1/0”, „2+”, „alert(1)”, 65 znaków → błąd z komunikatem;
+    pokrycie 100 %; e2e: „22+3” w szerokości → 25,00 m i jedno „Cofnij”; prawy przycisk na domu → menu
+    z dotychczasowymi pozycjami, Esc zamyka; trzy naciśnięcia strzałki → jeden wpis historii, +30 mm;
+    istniejące e2e menu dotykowego zielone; JS startowy +≤ 900 B.
+
+- **E23-10 Prywatność i dokumentacja** (jakość 9.1, 9.2, 7.1–7.4)
+  - **E23-10a „Usuń wszystkie dane z tej przeglądarki” i szkic polityki** (`inzynier-interfejsu` —
+    leniwe okno w pomocy / „O Planerze”; prowadzący — `strony.ts`, `define __WERSJA__` w
+    `vite.config.ts`; zależy od: 09b) — okno z listą tego, co zniknie (projekt, migawki, zdjęcia,
+    pamięć map, preferencje, kopie awaryjne, pamięć offline), przycisk „Najpierw pobierz kopię
+    projektu”, potwierdzenie; usuwa wszystkie bazy IndexedDB aplikacji (lista nazw jako stała, test
+    zgodności z miejscami otwierania baz), klucze `localStorage` z prefiksem `planer-`, `caches`
+    aplikacji (service worker zostaje), potem przeładowanie z przykładem; numer wersji i data
+    budowania w „O Planerze” i w zgłoszeniu błędu; `/prywatnosc/` — **szkic do prawnika** z plakietką
+    „szkic — do weryfikacji przez prawnika”: zapytania do ULDK i geoportalu przez serwer (współrzędne
+    działki), zdjęcia w IndexedDB, kopia awaryjna w `localStorage`, pamięć offline, analityka bez
+    identyfikatorów, zgłoszenia błędów (GitHub), Upstash, logi hostingu, pamięć CDN odpowiedzi
+    ULDK/GIS, prawo do usunięcia (przycisk wyżej, czyszczenie historii z E23-06a); pola administratora,
+    podstaw, okresów i kontaktu jako „[do uzupełnienia]”. _Gotowe, gdy:_ e2e (desktop + telefon): po
+    usunięciu `indexedDB.databases()` bez baz aplikacji, `localStorage` bez `planer-`, `caches.keys()`
+    puste, po przeładowaniu przykład i pusta Historia wersji; „Anuluj” nic nie usuwa; kopia pobrana
+    przed usunięciem przechodzi schemat; test strony: `/prywatnosc/` zawiera każdą pozycję z listy
+    (lista w teście) i plakietkę szkicu; wersja widoczna w „O Planerze”; `index` bez zmian.
+  - **E23-10b README i WDROZENIE** (prowadzący — `README.md`; `architekt` — `docs/WDROZENIE.md`,
+    porządek „Stanu zadań” w `docs/DZIENNIK.md`; zależy od: 07, 08) — README: co działa dziś, czego
+    brakuje (dane prawne, ceny), mapa katalogów z warstwami (ADR-003), aliasy `@dane`/`@reguly-dane`,
+    szybki start, trzy przepisy („dodaj operację / migrację / regułę”), odnośniki do `PLAN-V2.md`
+    i `api/README.md`, bez obietnicy sprawdzania WT, dopóki zestawy są puste; WDROZENIE: pełna lista
+    zmiennych (`UPSTASH_*`, `PLANER_PANEL_TOKEN`, `GITHUB_TOKEN`, `GITHUB_REPO`, `PLANER_ORIGIN`,
+    `VITE_ADRES_STRONY`), bez nieistniejącego „doradcy”, nagłówki i mapy źródeł, stan CI i czas e2e,
+    lista kontrolna „przed publikacją” (domena, zmienne, nagłówki, test na telefonie, polityka
+    prywatności po prawniku). _Gotowe, gdy:_ test `tests/jednostkowe/architektura/dokumentacja.test.ts`:
+    każda zmienna `process.env.X` z `api/` i `import.meta.env.VITE_X` z `src/` jest wymieniona
+    w `docs/WDROZENIE.md`; każdy lokalny odnośnik w `README.md` wskazuje istniejący plik; tabela
+    „Stan zadań” obejmuje etapy 9–23.
+
+- **E23-11 Test akceptacyjny etapu** (`tester`; zależy od: wszystkie powyżej) — _Gotowe (etap), gdy:_
+  e2e **nowicjusz na telefonie**: pierwszy start → „Zacznij tutaj” → „Poprowadź mnie” → 10 pytań
+  („Ostatnie pytanie”) → „Wstaw” (widok na dom, komunikat z „Cofnij”) → „Obejrzyj w 3D” (kadr z poziomu
+  oczu, podgląd ładowania) → „Menu” z podpisami → kosztorys (pusty stan, bez „0,00 zł”) → przepisy
+  (komunikat neutralny) → „Zapisz plik” → przypomnienie po 8 dniach → „Usuń wszystkie dane” (po
+  pobraniu kopii); e2e **profesjonalista na komputerze**: spis sekcji → wyrażenie „9,00+0,25” →
+  strzałki → menu pod prawym przyciskiem → Esc zamyka okna → PDF z tabliczką na każdym arkuszu,
+  łańcuchami i tabelą stolarki → „Wyczyść historię zmian” → przywrócenie z migawki → plik bez historii;
+  axe bez `serious/critical` w obu przejściach i motywach; `naglowki-csp` zielone; **pełne istniejące
+  e2e zielone (zmiany testów tylko świadome, każda opisana w dzienniku)**; JS startowy ≤ 484 088 B,
+  pomiar sieci ≤ 487 000 B; pełne `weryfikuj` + `e2e` zielone przy spokojnej maszynie; recenzja etapu
+  na Opus (`recenzent`: CSP i nagłówki, granica błędu nie gubi danych, usuwanie danych kompletne,
+  czyszczenie historii tylko po migawce, `zod/mini` bez zmiany komunikatów; `projektant-ux`: powtórzenie
+  przejść A i B z przeglądu UX ze zrzutami — każdy punkt obu „TOP 15” zamknięty albo przypisany do
+  zadania z ID). **Pozycje 🟡 dla właściciela** (nie blokują wpisu bramki): zielony przebieg CI po
+  odblokowaniu rozliczeń GitHub; przegląd polityki prywatności przez prawnika; próba z 2–3 osobami bez
+  doświadczenia (czas do domu na działce, czy „Zacznij tutaj” jest zrozumiałe); dymne WebKit/Firefox,
+  jeśli przeglądarek nie dało się zainstalować w środowisku.
+
+Ryzyka etapu: `zod/mini` zmienia kolejność lub treść komunikatów walidacji (test porównawczy
+z migawką komunikatów przed zmianą); klasyczny `zod` wciągnięty do startu przez wspólny kawałek
+(test budżetu na import `'zod'`); CSP blokuje coś, czego testy nie dotykają (przejście po wszystkich
+panelach w spec, rozszerzenia CSP tylko z dowodem); hash skryptów wbudowanych zmienia się przy edycji
+`index.html` (test zgodności przypomina); czyszczenie historii omija zasadę „tylko operacje” —
+dozwolone wyłącznie jako podmiana projektu po migawce (ADR-050 p. 4), jak wczytanie pliku; zmiana
+formatu migawek w IndexedDB a wycofanie wdrożenia (stary klucz zostaje do odczytu); przypomnienie
+o zapisie irytuje (raz na 7 dni, „Przypomnij później”); wiele świadomych zmian lokatorów e2e (każda
+w dzienniku); budżet startu (limity per zadanie, wartości w dzienniku); CI nadal martwe bez decyzji
+właściciela.
 
 ---
 
@@ -2710,25 +3134,30 @@ Nowi (pliki w `.claude/agents/`):
 
 ## Decyzje właściciela (blokują etapy)
 
-| Decyzja / akcja                                                                                 | Blokuje                                                                  | Rekomendacja     |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------- |
-| Backend kont: Supabase (darmowy plan, UE)                                                       | 10, 12 (AI), 18-03, 19-03                                                | Supabase         |
-| Odblokować hosty GUGiK w środowisku „Planer” (lista w ADR-045)                                  | E11-08 (poza bramką 11), E4 na żywo, geoportal w produkcji               | tak              |
-| Hosting z funkcjami `api/` (Vercel) albo przeniesienie `api/` na Netlify Functions              | ULDK i geoportal w produkcji (etapy 4, 11)                               | Vercel           |
-| Odblokować `ambientcg.com`, `polyhaven.com`, `dl.polyhaven.org` (tekstury i HDRI CC0)           | E9-09, HDRI w E9-02 (bez tego: niebo proceduralne jako źródło odbić)     | tak              |
-| Klucz API Claude (serwer, limit kosztów)                                                        | 12-02 (poza bramką 12; wymaga też etapu 10)                              | po etapie 10     |
-| Test asystenta z 2–3 osobami bez doświadczenia (czas, liczba pytań, zrozumiałość)               | ocena etapu 12 (pozycja 🟡 bramki)                                       | tak              |
-| Model biznesowy cen (partnerzy sklepów)                                                         | 18-03 (poza bramką 18)                                                   | później          |
-| Szablony linków „sprawdź w sklepie” dla konkretnych sklepów w `dane/ceny/sklepy.json`           | lista sklepów w danych w E18-02a (bez tego wpisuje użytkownik)           | na start pusto   |
-| Źródła norm zużycia materiałów (domeny producentów dla WebFetch, ADR-047)                       | normy w `dane/ceny/materialy.json` (bez tego „wpisz zużycie”)            | tak              |
-| Hosting z podglądami PR (HTTPS) — test na telefonie, PWA na iPhonie (ADR-048)                   | 🟡 pomiar na urządzeniu w bramce 20 (bez tego tylko emulacja i USB)      | Vercel, od razu  |
-| Konta deweloperskie Google Play / App Store, Capacitor czy TWA, podpisywanie, macOS             | 20-02 (poza bramką 20)                                                   | na końcu         |
-| Prawnik: regulamin, prywatność, treści z forów                                                  | publikację, 19                                                           | przed publikacją |
-| Recenzent treści poradników i słownika (osoba z uprawnieniami budowlanymi)                      | status `gotowy` w E19 (do tego czasu plakietka „wersja robocza”)         | tak              |
-| Akceptacja wzoru treści list (`stan-zero`, E21-03a) i recenzja list przez osobę z uprawnieniami | treść E21-04b…04d; status `gotowy` list (do tego czasu „wersja robocza”) | tak              |
-| Odblokować dla WebFetch domeny urzędowe finansów i programów (gov.pl, BGK, NFOŚiGW)             | źródła etapu `finanse` w E21-04a/04d (bez tego `doUzupelnienia`)         | tak              |
-| Preferencje funkcji per urządzenie, domyślny zestaw „Pełny” (ADR-049)                           | E21-01 (decyzja tymczasowa prowadzącego)                                 | tak              |
-| Odblokować dla WebFetch domeny źródeł poradników (lista w ADR-044)                              | treść E19-01c…01e, E19-02b (bez tego `doUzupelnienia`)                   | tak              |
+| Decyzja / akcja                                                                                                 | Blokuje                                                                                                                                   | Rekomendacja                |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Backend kont: Supabase (darmowy plan, UE)                                                                       | 10, 12 (AI), 18-03, 19-03                                                                                                                 | Supabase                    |
+| Odblokować hosty GUGiK w środowisku „Planer” (lista w ADR-045)                                                  | E11-08 (poza bramką 11), E4 na żywo, geoportal w produkcji                                                                                | tak                         |
+| Hosting z funkcjami `api/` (Vercel) albo przeniesienie `api/` na Netlify Functions                              | ULDK i geoportal w produkcji (etapy 4, 11)                                                                                                | Vercel                      |
+| Odblokować `ambientcg.com`, `polyhaven.com`, `dl.polyhaven.org` (tekstury i HDRI CC0)                           | E9-09, HDRI w E9-02 (bez tego: niebo proceduralne jako źródło odbić)                                                                      | tak                         |
+| Klucz API Claude (serwer, limit kosztów)                                                                        | 12-02 (poza bramką 12; wymaga też etapu 10)                                                                                               | po etapie 10                |
+| Test asystenta z 2–3 osobami bez doświadczenia (czas, liczba pytań, zrozumiałość)                               | ocena etapu 12 (pozycja 🟡 bramki)                                                                                                        | tak                         |
+| Model biznesowy cen (partnerzy sklepów)                                                                         | 18-03 (poza bramką 18)                                                                                                                    | później                     |
+| Szablony linków „sprawdź w sklepie” dla konkretnych sklepów w `dane/ceny/sklepy.json`                           | lista sklepów w danych w E18-02a (bez tego wpisuje użytkownik)                                                                            | na start pusto              |
+| Źródła norm zużycia materiałów (domeny producentów dla WebFetch, ADR-047)                                       | normy w `dane/ceny/materialy.json` (bez tego „wpisz zużycie”)                                                                             | tak                         |
+| Hosting z podglądami PR (HTTPS) — test na telefonie, PWA na iPhonie (ADR-048)                                   | 🟡 pomiar na urządzeniu w bramce 20 (bez tego tylko emulacja i USB)                                                                       | Vercel, od razu             |
+| Konta deweloperskie Google Play / App Store, Capacitor czy TWA, podpisywanie, macOS                             | 20-02 (poza bramką 20)                                                                                                                    | na końcu                    |
+| **Odblokować CI**: rozliczenia / limit wydatków w GitHub Billing                                                | każda bramka „zielone CI” (przebiegi padają po 2–4 s — płatność); 🟡 E23-08; dziś tylko `pre-push`                                        | od razu (5 min)             |
+| **Źródło tekstów prawnych**: odblokować `api.sejm.gov.pl`/`isap.sejm.gov.pl` albo wgrać PDF tekstów jednolitych | zestawy `reguly/` (dziś 0 reguł — zgodność, procedura, VAT, terminy puste), bramka 4, E21-03d, E22-04/06, plan ogólny gminy w poradnikach | odblokować                  |
+| **Ceny bazowe kosztorysu** (cennik: 0 z 37 pozycji z ceną) — skąd i za zgodą; próg aktualności 90 dni           | kosztorys z liczbami, podpowiedź budżetu w asystencie, E22-07; do tego czasu pusty stan (E23-03b)                                         | źródło publiczne z licencją |
+| **Domena produkcyjna** (`VITE_ADRES_STRONY`, `PLANER_ORIGIN`)                                                   | publikację, `canonical`/`sitemap`, HSTS `includeSubDomains` (E23-07: build na hostingu bez niej — błąd)                                   | przed publikacją            |
+| Tekst normy PN-ISO 9836 (płatny: zakup albo rezygnacja)                                                         | E22-12 (bez tekstu — plakietka „orientacyjnie”)                                                                                           | przy etapie 22              |
+| Prawnik: regulamin, prywatność (szkic z E23-10a), treści z forów                                                | publikację, 19                                                                                                                            | przed publikacją            |
+| Recenzent treści poradników i słownika (osoba z uprawnieniami budowlanymi)                                      | status `gotowy` w E19 (do tego czasu plakietka „wersja robocza”)                                                                          | tak                         |
+| Akceptacja wzoru treści list (`stan-zero`, E21-03a) i recenzja list przez osobę z uprawnieniami                 | treść E21-04b…04d; status `gotowy` list (do tego czasu „wersja robocza”)                                                                  | tak                         |
+| Odblokować dla WebFetch domeny urzędowe finansów i programów (gov.pl, BGK, NFOŚiGW)                             | źródła etapu `finanse` w E21-04a/04d (bez tego `doUzupelnienia`)                                                                          | tak                         |
+| Preferencje funkcji per urządzenie, domyślny zestaw „Pełny” (ADR-049)                                           | E21-01 (decyzja tymczasowa prowadzącego)                                                                                                  | tak                         |
+| Odblokować dla WebFetch domeny źródeł poradników (lista w ADR-044)                                              | treść E19-01c…01e, E19-02b (bez tego `doUzupelnienia`)                                                                                    | tak                         |
 
 ## Szacunek
 

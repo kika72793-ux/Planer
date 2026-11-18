@@ -3321,3 +3321,16 @@ na decyzję właściciela.
   stuknięcia z E20-01b-fix). `mobilne-klawiatura`, `mobilne-panel`, `mobilne-uklad` × 2 (telefon, tablet) 184/184.
 - Łańcuch wydajności po poprawce: 48 OK, 0 czerwonych. Telefon 2770 / 615 / 5453 ms, 14,6 MB; tablet 2537 / 582 /
   5048 ms, 14,6 MB; szczypanie p95 0 ms (wszystkie 25 próbek 0) na obu. E20-07 i E20-08 zamknięte.
+
+## 2026-11-18 — Audyty „do perfekcji”, etapy 21–23 w planie, start etapu 23
+
+- Właściciel: aplikacja „dla każdego — od nowicjusza po profesjonalistę”; listy do odhaczenia na każdym etapie,
+  funkcje do włączania/wyłączania; potem „działaj do końca, przyjdę, gdy gotowe do przejrzenia na Netlify”.
+- Przegląd źródeł (WebSearch — bezpośredni dostęp do stron zablokowany w środowisku): odbiory przed zakryciem,
+  przerwy technologiczne, transze kredytu, umowy i wykonawcy, próby instalacji, dokumenty zakończenia budowy,
+  usterki i rękojmia, EDB, dotacje, WT 2021, koszty zł/m² → etap 21 (ADR-049) i szkic 22.
+- Audyt jakości (Opus) i audyt UX (dwie persony) → etap 23 „Dopracowanie i pierwsze wrażenie” (ADR-050),
+  wykonywany przed 21. **Sprostowanie:** zestawy reguł (`WT-2024`, `PB-procedury`, `VAT`) są puste, a cennik ma
+  0/37 cen — panel zgodności i kosztorys działają, ale bez danych (czekają na źródła; decyzje właściciela). CI na
+  GitHubie nie startuje (płatność/limit konta) — jakość pilnowana lokalnie (`weryfikuj`, pełne e2e).
+- Kolejność: … → 20 → **23 → 21 → 22** → 10.
