@@ -288,10 +288,12 @@ export function SekcjaListyZakupow({
   if (!costs) return null;
   return (
     <section aria-labelledby={idNaglowka} className="mt-4" data-testid="lista-zakupow">
-      <h3 id={idNaglowka} className="text-sm font-semibold">
-        Lista zakupów
-      </h3>
-      <PrzyciskPomocy panel="lista-zakupow" tytul="Lista zakupów" />
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 id={idNaglowka} className="mr-auto text-sm font-semibold">
+          Lista zakupów
+        </h3>
+        <PrzyciskPomocy panel="lista-zakupow" tytul="Lista zakupów" />
+      </div>
       <p className="mb-2 text-xs text-tekst-slaby">
         Ilości liczy się z przedmiaru modelu. Ceny to Twoje notowania z sekcji „Ceny i sklepy” —
         aplikacja niczego nie pobiera ze sklepów, więc przed zakupem sprawdź ofertę.

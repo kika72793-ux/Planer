@@ -203,16 +203,17 @@ export function PanelObiektu({
       aria-label="Zaznaczony obiekt"
       className="rounded-karta border border-zaznaczenie-obw bg-powierzchnia p-4"
       data-testid="panel-obiektu"
+      data-obiekt-id={obiekt.id}
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-semibold">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-semibold">
           {nazwaObiektu.charAt(0).toUpperCase() + nazwaObiektu.slice(1)}
         </h2>
         <Przycisk rozmiar="s" onClick={naOdznacz}>
           Odznacz
         </Przycisk>
+        <PrzyciskPomocy panel="obiekt" tytul="Zaznaczony obiekt" />
       </div>
-      <PrzyciskPomocy panel="obiekt" tytul="Zaznaczony obiekt" />
 
       <div className="mb-3 grid grid-cols-[minmax(0,1fr)_8rem] items-end gap-2 rounded-karta border border-zaznaczenie-obw bg-zaznaczenie-tlo/50 p-2">
         <div className="flex min-w-0 flex-col gap-1">

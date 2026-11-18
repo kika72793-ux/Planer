@@ -110,10 +110,12 @@ export function PanelPomieszczen({
       className="mt-3 rounded-pole border border-obramowanie p-2"
       data-testid="panel-pomieszczen"
     >
-      <h3 className="mb-2 text-sm font-semibold">
-        Pomieszczenia{kondygnacja ? ` — ${kondygnacja.name}` : ''}
-      </h3>
-      <PrzyciskPomocy panel="pomieszczenia" tytul="Pomieszczenia" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h3 className="mr-auto text-sm font-semibold">
+          Pomieszczenia{kondygnacja ? ` — ${kondygnacja.name}` : ''}
+        </h3>
+        <PrzyciskPomocy panel="pomieszczenia" tytul="Pomieszczenia" />
+      </div>
 
       {wybrany ? (
         <div className="mb-2 grid grid-cols-1 gap-2 rounded-pole border border-zaznaczenie-obw p-2 sm:grid-cols-2">

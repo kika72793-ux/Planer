@@ -128,8 +128,10 @@ export default function PanelPodkladu({ stan }: { stan: StanUsePodklady }) {
   return (
     <>
       <section aria-label="Podkład (rzut wnętrza)" className="karta p-4">
-        <h2 className="mb-2 font-semibold">Podkład (rzut wnętrza)</h2>
-        <PrzyciskPomocy panel="podklad-i-geoportal" tytul="Podkład i zdjęcie z geoportalu" />
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h2 className="mr-auto font-semibold">Podkład (rzut wnętrza)</h2>
+          <PrzyciskPomocy panel="podklad-i-geoportal" tytul="Podkład i zdjęcie z geoportalu" />
+        </div>
         <p className="mb-2 text-xs text-tekst-slaby">
           Obrazy są tylko w tej przeglądarce — nie trafiają do pliku projektu.
         </p>

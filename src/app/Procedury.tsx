@@ -132,10 +132,12 @@ export function PanelListyKontrolnej({ obiekty }: { obiekty: readonly Obiekt[] }
 
   return (
     <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="lista-kontrolna">
-      <h2 id={idNaglowka} className="mb-2 font-semibold">
-        Lista kontrolna — {lista.nazwa.toLowerCase()}
-      </h2>
-      <PrzyciskPomocy panel="procedury" tytul="Formalności i lista kontrolna" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 id={idNaglowka} className="mr-auto font-semibold">
+          Lista kontrolna — {lista.nazwa.toLowerCase()}
+        </h2>
+        <PrzyciskPomocy panel="procedury" tytul="Formalności i lista kontrolna" />
+      </div>
       <p className="mb-2 text-xs text-tekst-slaby" data-testid="slowniczek">
         Pojęcia: <Pojecie id="zgloszenie">zgłoszenie</Pojecie>,{' '}
         <Pojecie id="pozwolenie-na-budowe">pozwolenie na budowę</Pojecie>,{' '}

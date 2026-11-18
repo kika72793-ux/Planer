@@ -109,10 +109,12 @@ export function SekcjaCenISklepow({ cennik, dzis }: { cennik: Cennik; dzis: stri
   if (!costs) return null;
   return (
     <section aria-labelledby={idNaglowka} className="mt-4" data-testid="ceny-sklepy">
-      <h3 id={idNaglowka} className="text-sm font-semibold">
-        Ceny i sklepy
-      </h3>
-      <PrzyciskPomocy panel="ceny-sklepy" tytul="Ceny i sklepy" />
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 id={idNaglowka} className="mr-auto text-sm font-semibold">
+          Ceny i sklepy
+        </h3>
+        <PrzyciskPomocy panel="ceny-sklepy" tytul="Ceny i sklepy" />
+      </div>
       <p className="mb-2 text-xs text-tekst-slaby">
         Ceny wpisujesz sam, z paragonu, półki, oferty albo strony obejrzanej samodzielnie. Aplikacja
         niczego nie pobiera ze sklepów.

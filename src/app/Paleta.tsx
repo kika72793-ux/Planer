@@ -36,8 +36,10 @@ export function Paleta({
 }) {
   return (
     <section aria-label="Paleta obiektów" className="karta p-4">
-      <h2 className="mb-2 font-semibold">Dodaj obiekt</h2>
-      <PrzyciskPomocy panel="paleta" tytul="Dodaj obiekt" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-semibold">Dodaj obiekt</h2>
+        <PrzyciskPomocy panel="paleta" tytul="Dodaj obiekt" />
+      </div>
       <ul className="grid grid-cols-2 gap-1.5">
         {TYPY_OBIEKTOW.map((typ) => (
           <li key={typ}>

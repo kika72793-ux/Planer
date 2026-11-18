@@ -54,7 +54,7 @@ function otworzAsystenta(): void {
  * (te same predykaty co pominięcia kroków asystenta). Cel: panel (rozwinięcie i fokus nagłówka),
  * poradnik (okno poradników) albo asystent. Nic nie zmienia w projekcie.
  */
-export default function CoDalej() {
+export default function CoDalej({ karta = false }: { karta?: boolean }) {
   const projekt = useProjekt((s) => s.historia.projekt);
   const [wskazowki, ustaw] = useState<readonly Wskazowka[] | null>(null);
   const [poradnik, ustawPoradnik] = useState<string | null>(null);
@@ -89,16 +89,15 @@ export default function CoDalej() {
     };
   }, [projekt]);
 
-  if (wskazowki === null || wskazowki.length === 0) return null;
+  if (wskazowki === null || (wskazowki.length === 0 && !karta)) return null;
 
   const idz = (cel: CelWskazowki) => {
     if (cel.rodzaj === 'panel') przejdzDoPanelu(cel.panel);
     else if (cel.rodzaj === 'poradnik') ustawPoradnik(cel.slug);
     else otworzAsystenta();
   };
-  return (
-    <section aria-label="Co dalej?" data-testid="co-dalej" className="mt-2 flex flex-col gap-1">
-      <h4 className="font-semibold">Co dalej?</h4>
+  const lista = (
+    <>
       <ul className="flex flex-col gap-1">
         {wskazowki.map((w) => (
           <li key={w.id}>
@@ -121,6 +120,24 @@ export default function CoDalej() {
           }}
         </Leniwie>
       )}
+    </>
+  );
+  // Stała karta panelu (E23-01a): tytuł daje `<summary>` karty; bez wskazówek — krótka informacja.
+  if (karta) {
+    return (
+      <div data-testid="co-dalej-karta" className="mt-2 flex flex-col gap-1">
+        {wskazowki.length === 0 ? (
+          <p className="text-tekst-slaby">Na razie brak wskazówek.</p>
+        ) : (
+          lista
+        )}
+      </div>
+    );
+  }
+  return (
+    <section aria-label="Co dalej?" data-testid="co-dalej" className="mt-2 flex flex-col gap-1">
+      <h4 className="font-semibold">Co dalej?</h4>
+      {lista}
     </section>
   );
 }

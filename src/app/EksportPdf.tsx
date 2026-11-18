@@ -213,8 +213,10 @@ export function PanelEksportuPdf({
       data-testid="panel-eksportu-pdf"
       className="karta p-4 text-sm"
     >
-      <h2 className="mb-2 font-semibold">Eksport PDF w skali</h2>
-      <PrzyciskPomocy panel="eksport-pdf" tytul="Eksport PDF" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-semibold">Eksport PDF w skali</h2>
+        <PrzyciskPomocy panel="eksport-pdf" tytul="Eksport PDF" />
+      </div>
       <div className="flex flex-wrap items-end gap-3">
         <label htmlFor={`${id}-skala`} className="flex flex-col gap-1">
           Skala

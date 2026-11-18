@@ -36,11 +36,11 @@ export function HistoriaWersji({
   }, []);
   return (
     <section aria-label="Historia wersji" className="karta p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-semibold">Historia wersji</h2>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-semibold">Historia wersji</h2>
         <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
+        <PrzyciskPomocy panel="historia-wersji" tytul="Historia wersji" />
       </div>
-      <PrzyciskPomocy panel="historia-wersji" tytul="Historia wersji" />
       {migawki === null && <p className="text-tekst-slaby">Wczytywanie…</p>}
       {typeof migawki === 'string' && <p className="text-blad">{migawki}</p>}
       {Array.isArray(migawki) && migawki.length === 0 && (

@@ -41,8 +41,10 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
   const sprawdzone = licz(zatwierdzona, 'spelnia') > 0;
   return (
     <section aria-label="Zgodność z przepisami" data-testid="panel-zgodnosci" className="karta p-4">
-      <h2 className="mb-2 font-semibold">Zgodność z przepisami</h2>
-      <PrzyciskPomocy panel="zgodnosc" tytul="Zgodność z przepisami" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-semibold">Zgodność z przepisami</h2>
+        <PrzyciskPomocy panel="zgodnosc" tytul="Zgodność z przepisami" />
+      </div>
       {ocena.liczbaRegul === 0 ? (
         <div className="text-sm" data-testid="zgodnosc-w-przygotowaniu">
           <p>

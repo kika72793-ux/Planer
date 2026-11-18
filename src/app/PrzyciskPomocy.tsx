@@ -11,6 +11,8 @@ const pomocPanelu = fabryka(
 
 /**
  * Przycisk „Pomoc: <tytuł>” w panelu (E12-03c, ADR-046): mały i statyczny — jeden na panel z `PANELE`.
+ * E23-01a: stoi w linii nagłówka sekcji (wiersz `flex flex-wrap`, nagłówek z `mr-auto`); region pomocy
+ * (`basis-full`) zawija się pod wiersz.
  * Jak `Podpowiedz`: przycisk (nie dymek), `aria-expanded` i `aria-controls` wskazują region obok,
  * Esc i drugie kliknięcie zamykają, fokus zostaje na przycisku; cel ≥ 44 px na telefonie. Treść
  * (z `pomoc-paneli.json`) i „Co dalej?” są w leniwym `PomocPanelu`.
@@ -27,7 +29,7 @@ export function PrzyciskPomocy({ panel, tytul }: { panel: string; tytul: string 
     przycisk.current?.focus();
   };
   return (
-    <div className="mb-2 flex flex-col items-start gap-1" onKeyDown={naKlawisz}>
+    <>
       <button
         ref={przycisk}
         type="button"
@@ -36,12 +38,19 @@ export function PrzyciskPomocy({ panel, tytul }: { panel: string; tytul: string 
         aria-controls={otwarta ? id : undefined}
         data-pomoc={panel}
         onClick={() => ustaw(!otwarta)}
+        onKeyDown={naKlawisz}
         className="przycisk-pomocy"
       >
         ?
       </button>
       {otwarta && (
-        <div id={id} role="region" aria-label={`Pomoc: ${tytul}`} className="pomoc-region">
+        <div
+          id={id}
+          role="region"
+          aria-label={`Pomoc: ${tytul}`}
+          className="pomoc-region"
+          onKeyDown={naKlawisz}
+        >
           <Leniwie opis="pomoc">
             {(proba) => {
               const Pomoc = pomocPanelu(proba);
@@ -50,6 +59,6 @@ export function PrzyciskPomocy({ panel, tytul }: { panel: string; tytul: string 
           </Leniwie>
         </div>
       )}
-    </div>
+    </>
   );
 }

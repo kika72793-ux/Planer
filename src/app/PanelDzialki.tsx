@@ -44,11 +44,11 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
 
   return (
     <section aria-label="Działka" className="karta p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Działka — wierzchołki i boki</h2>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-semibold">Działka — wierzchołki i boki</h2>
+        <PrzyciskPomocy panel="dzialka" tytul="Działka" />
         <Przycisk onClick={naRysuj}>Narysuj granicę od nowa</Przycisk>
       </div>
-      <PrzyciskPomocy panel="dzialka" tytul="Działka" />
       <ZnajdzDzialke naRysuj={naRysuj} />
       <div className="mb-3 flex flex-col gap-1">
         <label htmlFor={idDrogi} className="text-sm">

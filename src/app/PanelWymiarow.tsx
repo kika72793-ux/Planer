@@ -60,13 +60,13 @@ export function PanelWymiarow({
   };
   return (
     <section aria-label="Wymiary" className="karta p-4">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="font-semibold">Wymiary</h2>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-semibold">Wymiary</h2>
         <Przycisk aria-pressed={dodawanie} rozmiar="s" onClick={() => naDodawanie(!dodawanie)}>
           Dodaj wymiar
         </Przycisk>
+        <PrzyciskPomocy panel="wymiary" tytul="Wymiary" />
       </div>
-      <PrzyciskPomocy panel="wymiary" tytul="Wymiary" />
       {dodawanie && (
         <p className="mb-2 text-sm text-wymiar" role="status">
           Kliknij dwa punkty na rzucie (przyciąganie do narożników, inaczej 1 cm). Esc kończy.

@@ -89,10 +89,12 @@ export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => vo
   const dzis = dzisiaj();
   return (
     <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="plan-budowy">
-      <h2 id={idNaglowka} className="mb-2 font-semibold">
-        Plan budowy
-      </h2>
-      <PrzyciskPomocy panel="plan-budowy" tytul="Plan budowy" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 id={idNaglowka} className="mr-auto font-semibold">
+          Plan budowy
+        </h2>
+        <PrzyciskPomocy panel="plan-budowy" tytul="Plan budowy" />
+      </div>
       {proces === null && <p className="text-sm text-tekst-slaby">Ładowanie: proces budowy…</p>}
       {proces && !proces.ok && (
         <div role="alert" className="text-sm text-blad">
@@ -114,10 +116,12 @@ export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => vo
           className="mt-4 border-t border-obramowanie pt-3"
           data-testid="notatnik-budowy"
         >
-          <h3 id={`${idNaglowka}-notatnik`} className="mb-1 text-sm font-semibold">
-            Notatnik budowy
-          </h3>
-          <PrzyciskPomocy panel="notatnik" tytul="Notatnik budowy" />
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <h3 id={`${idNaglowka}-notatnik`} className="mr-auto text-sm font-semibold">
+              Notatnik budowy
+            </h3>
+            <PrzyciskPomocy panel="notatnik" tytul="Notatnik budowy" />
+          </div>
           <Leniwie opis="notatnik budowy">
             {(proba) => {
               const Notatnik = notatnik(proba);

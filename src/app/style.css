@@ -455,7 +455,7 @@ body,
     @apply inline-flex min-h-8 min-w-8 items-center justify-center rounded-przycisk border border-obramowanie-mocne bg-powierzchnia text-sm text-tekst-slaby hover:bg-powierzchnia-2 max-sm:min-h-11 max-sm:min-w-11;
   }
   .pomoc-region {
-    @apply w-full rounded-pole border border-info-obw bg-info-tlo p-2 text-xs font-normal;
+    @apply w-full basis-full rounded-pole border border-info-obw bg-info-tlo p-2 text-xs font-normal;
   }
   .przycisk-m {
     @apply px-3 py-1.5;
@@ -486,6 +486,21 @@ body,
   /* Karta panelu: sekcje w panelu bocznym (odstępy ustawia wołający, np. `karta p-4`). */
   .karta {
     @apply rounded-karta border border-obramowanie bg-powierzchnia shadow-karta;
+  }
+
+  /* Karta „Zacznij tutaj” (E23-01a): układ w CSS, nie w JS startowym (nagłówek i „Zamknij” w jednym wierszu). */
+  .karta-start {
+    @apply flex flex-wrap items-center gap-2 rounded-karta border border-obramowanie bg-powierzchnia p-3 text-sm shadow-karta;
+  }
+  .karta-start > h2 {
+    @apply mr-auto font-semibold;
+  }
+  .karta-start > p,
+  .karta-start > .przycisk-start {
+    @apply basis-full;
+  }
+  .przycisk-start {
+    @apply min-h-11 justify-start text-left;
   }
 
   /* Grupa segmentów (widok 2D/3D, motyw): wspólna ramka, linie między segmentami. */

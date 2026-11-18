@@ -3594,3 +3594,78 @@ otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 
   (132 zielone, 14 pominiętych; `geoportal-panel:219` czerwony raz, zielony po powtórzeniu — niestabilny offline), telefon+desktop
   obiekty/paleta/kondygnacje-2d/zielen-panel/kosztorys-panel/zgodnosc/podklad/gotowe-uklady (187 zielonych).
   Nie uruchamiano `weryfikuj`, pełnego e2e, firefox/webkit/tablet.
+
+## 2026-11-18 — E23-04b Sterowanie 3D z klawiatury i przycisków, ładowanie (bez commitu)
+
+- **Klawiatura w orbicie** (`src/scena3d/sterowanieOrbity.ts`, czyste funkcje bez Reacta i Three.js): `akcjaZKlawisza`
+  (←/→ obrót azymutu o 15°, ↑/↓ nachylenie o 15° w [1°, 85°], Shift + strzałki przesuw celu o 10 % odległości po terenie,
+  `+`/`=` przybliż ×0,8, `−`/`-`/`_` oddal ×1,25, `Home` dopasuj; z Ctrl/Alt/Meta — nic) i `zastosujAkcje` (nowa poza kamery,
+  odległość przycięta do granic orbity). Kontener sceny ma `tabIndex=0` także w orbicie; klawisze obsługiwane tylko, gdy
+  fokus jest na samym kontenerze (suwak godziny i przyciski zachowują własne strzałki). Opis akcji po polsku w `aria-live`
+  (`orbita-status`), podpowiedź klawiszy w `aria-describedby`. `Kamera.tsx`: uchwyt `ruch(akcja)` (ta sama ścieżka dla
+  klawiszy i przycisków; `update()` OrbitControls, bez zmiany hooka `__scena`).
+- **Przyciski** (`PanelWidoku.tsx`): „Obróć w lewo/w prawo”, „Przybliż”, „Oddal”, „Widok z góry” (2°), „Widok z boku” (80°),
+  min. 44 × 44 px, prawy dolny róg sceny. Poniżej 640 px szerokości (telefon pionowo) i na niskiej scenie (`niski`) zwinięte do
+  „⋯ Widok” (`aria-expanded`). Panel „Słońce” zwija się teraz także na telefonie pionowo (`max-sm`); etykieta „Godzina” zawija
+  się zamiast nachodzić na suwak (`flex-wrap`, `shrink-0`).
+- **Fokus:** `outline-none` kontenera zastąpione `focus-visible:outline-3 -outline-offset-3 outline-fokus` (orbita i spacer).
+- **`ustawKadrOdDrogi(projekt)`** w `kamera.ts` (dla E23-02b; domyślny kadr bez zmian): kamera 1,6 m nad ziemią, 2 m za środkiem
+  boku drogi, cel na ziemi w stronę środka działki (≤ 1,6·tan 84°, by `OrbitControls` nie korygował pozy); brak drogi → `null`.
+  Nie podpięte do UI (to E23-02b).
+- **Ładowanie:** `PodgladLadowania.tsx` zastępuje napis „Przygotowuję scenę…”: rzut działki (SVG z `model.teren.dzialka`),
+  napis „Przygotowuję widok 3D — to może potrwać kilka sekund” i etapy (moduły, tekstury — tylko ze zdjęciem terenu, model i
+  światło). `src/app/Widok3D.tsx` (faza pobierania kawałka): ten sam napis i „1. Moduły — trwa”. Rzut z „ostatniego kadru” NIE
+  zrobiony (wymagałby `preserveDrawingBuffer`/zrzutu przy odmontowaniu) — wybrany wariant „rzut”.
+- **Skróty:** `src/app/PomocSkrotow.tsx` +5 wierszy (poza `src/scena3d`, jedyna edycja w `src/app` poza `Widok3D.tsx`).
+- **Testy:** `tests/jednostkowe/scena3d/sterowanie-orbity.test.ts` (43; w tym kadr od drogi, `konturSvg`); e2e
+  `tests/e2e/mobilne-klawiatura-3d.spec.ts` (desktop + telefon + tablet; nazwa `mobilne-*`, by profil tablet go uruchamiał).
+  Zrzuty: zregenerowane TYLKO `demo-orbita-telefon-linux.png` i `modele-3d-orbita-telefon-linux.png` (zwinięty panel słońca i
+  „⋯ Widok”); desktop (próg 2 % pikseli) i spacer bez zmian.
+- **Nie zrobione:** axe dla widoku 3D (`@axe-core/playwright` nie ma w `node_modules` — E23-04a); pomiar `mobilne-wydajnosc`
+  nie uruchamiany.
+
+## 2026-11-18 — E23-01a Karta „Zacznij tutaj”, „Co dalej” i porządek panelu (bez commitu)
+
+- **Karta „Zacznij tutaj”** (`src/app/KartaStart.tsx`, w kawałku startowym, ~1 kB; klasy układu w `style.css`:
+  `.karta-start`, `.przycisk-start`): na samej górze panelu (pod asystentem i komunikatem), dopóki projekt jest przykładowy
+  (`numerWczytania = 0`, `history` pusta) i w tej sesji nie było zmiany. Zdanie „To przykład — możesz go obejrzeć w 3D.”
+  i trzy przyciski (≥ 44 px): „Poprowadź mnie (10 pytań)” (otwiera asystenta jak „Na start”; ukryty przy wyłączonej fladze),
+  „Mam numer działki” (fokus na pierwszym polu „Znajdź działkę”), „Otwórz plik projektu” (okno wyboru pliku). „Zamknij”
+  zapamiętuje wybór na urządzeniu (`localStorage`, klucz `planer-dzialki:start-zamkniety`, w `try/catch` — przy niedostępnej
+  pamięci karta zamyka się tylko do końca sesji). Ukrycie po pierwszej zmianie jest stanem w pamięci (bez zapisu): „Cofnij” do
+  stanu przykładu karty nie przywraca (ADR-050 p. 3); po odświeżeniu strony wraca (nowa sesja), chyba że zamknięta.
+- **Karta „Co dalej” i spis sekcji** (`src/app/KartyPanelu.tsx`, **leniwie**, `Leniwe.kartyPanelu`, po `useGotowe` — pierwszy
+  gest albo ~2 s; do tego czasu pusty blok `h-24` zamiast skoku układu): zwijana karta `<details>` „Co dalej” (`data-testid=
+"karta-co-dalej"`) z istniejącym `CoDalej` (nowy wariant `karta` — bez własnego nagłówka, „Na razie brak wskazówek.”;
+  treść i `co-dalej.json` doczytują się dopiero po rozwinięciu), chowana przez `pomocWlaczona()`. Z kartą startu nad sobą
+  zaczyna **zwinięta** (nic nie wstawia się w kolejność Tab), bez niej — rozwinięta. Spis: `nav` „Spis sekcji panelu”
+  z przyciskami „Działka · Dom · Przepisy · Budowa i koszty” → `doSekcji` (istniejące `przejdzDoPanelu`: rozwija panel,
+  przewija, fokus na nagłówku; dla sekcji doczytywanych czeka do ~4 s; „Budowa i koszty” bez planu budowy → kosztorys).
+  Odstępstwo od słowa planu „kotwice”: przyciski, nie linki (cel to nagłówki doczytywane leniwie, adresy `#` nie istnieją).
+  Odstępstwo: karta „Co dalej” w pomocy „Na start” i w asystencie zostaje (osobne `data-testid="co-dalej"`).
+- **„?” w linii nagłówka** (`PrzyciskPomocy` zwraca teraz fragment: przycisk + region `basis-full`; Esc na obu): 18 paneli
+  (Działka, Paleta, Wymiary, Obiekty, Zgodność, Plan miejscowy, Podkład, Obiekt, Kondygnacje, Pomieszczenia, Plan budowy,
+  Notatnik, Procedury, Kosztorys, Ceny, Lista zakupów, Eksport PDF, Historia) — nagłówek w wierszu `flex flex-wrap`, „?”
+  zaraz za nagłówkiem (w „Działka” przed „Narysuj granicę od nowa”, żeby został w linii nagłówka); sekcje bez nagłówka
+  (Schowek, Widok 3D, Na start) bez zmian. **Schowek** przeniesiony pod listę obiektów; **w trybie 3D** karta „Widok 3D” stoi
+  przed „Działka” (panel zaczyna od sekcji widoku).
+- **Świadome zmiany testów:** `uklad.spec` „klawiatura: … kolejność pól” (po linku: Zamknij, 3 przyciski karty, „Co dalej”,
+  4 przyciski spisu, potem „Pomoc: Działka”, „Narysuj granicę od nowa”; test czeka na spis, by doczytanie nie wstawiło się
+  w sekwencję) — schowek nie jest już pierwszy; `pomoc-paneli.spec` (wybór domu z regionu „Obiekty”, bo spis ma przycisk „Dom”).
+  Nowe: `pierwsze-wrazenie.spec.ts` (desktop + telefon, 16 testów: karta w pierwszym ekranie bez przewijania i na 360 px,
+  3 przyciski, znikanie i brak powrotu po Cofnij, Zamknij i pamięć, niedostępny `localStorage`, „Co dalej” = dane i pomoc,
+  spis z myszy i klawiatury, „?” w linii nagłówka ± 4 px (środki w pionie), Esc w pomocy, schowek niżej, tryb 3D),
+  `KartaStart.test.tsx` (7 testów: karta, sesja, zamknięcie, pamięć niedostępna, `doSekcji`).
+- **Budżet:** JS startowy (`dist/index.html`, suma .js z `src`/`href`): produkcja **471 523 → 473 021 B (+1 498 B, limit
+  +1 500 B)**, build e2e 472 188 → 473 686 B; pomiar sieci `start-2d` (build e2e, mediana 5 wczytań, desktop i telefon)
+  **474 342 → 475 840 B (+1 498 B)**, limity 487 000 / 490 000 B zachowane. Zapas względem limitu +1 500 B: 2 B — każdy
+  dalszy bajt w starcie wymaga odzyskania gdzie indziej. „Przed” = `HEAD` 60280ad zbudowany w osobnym katalogu.
+- **Sprawdzone:** tsc, eslint, prettier czyste; vitest app + architektura 44 pliki / 686 testów + nowy plik 7 testów;
+  e2e desktop i telefon: pierwsze-wrazenie, uklad, mobilne-uklad, asystent, akceptacja-etap12, pomoc-paneli, procedury,
+  znajdz-dzialke, rysowanie, edycja-i-zapis, mobilne-panel, paleta, obiekty, dzialka, start, start-2d, doczytywanie,
+  gotowe-uklady, zgodnosc, kosztorys-panel; tablet: uklad, mobilne-panel, mobilne-uklad, dotyk-pomocnik, mobilne-gesty-2d;
+  desktop: kondygnacje/pomieszczenia/notatnik/ceny/zakupy/plan-budowy/plan-miejscowy/podklad/otwory/eksport-pdf/
+  akceptacja-etap20. Nie uruchamiano `weryfikuj`, pełnego e2e, firefox/webkit.
+- **Czerwone nie z tej zmiany:** `mobilne-uklad` „układ dotyku: tablet pion/poziom” (telefon i tablet): „3D orbita:
+  cele < 44 px lub przykryte” — suwak `input[range]` w `src/scena3d/PanelSlonca.tsx` przykryty przez przyciski orbity
+  (praca E23-04b, katalog `scena3d`).

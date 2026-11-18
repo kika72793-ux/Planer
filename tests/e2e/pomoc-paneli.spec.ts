@@ -50,7 +50,12 @@ const cofnij = (page: Page) => page.getByRole('button', { name: 'Cofnij', exact:
 /** Doprowadza do widoczności panele, które pojawiają się dopiero po akcji użytkownika. */
 async function pokazWszystkiePanele(page: Page) {
   // zaznaczenie domu → „Zaznaczony obiekt”, „Kondygnacje”, „Pomieszczenia”
-  await page.getByRole('button', { name: /^dom/i }).first().click();
+  // E23-01a: w spisie sekcji jest przycisk „Dom” — wybór domu tylko z listy obiektów.
+  await page
+    .getByRole('region', { name: 'Obiekty' })
+    .getByRole('button', { name: /^dom/i })
+    .first()
+    .click();
   await expect(page.getByTestId('panel-obiektu')).toBeVisible();
   // widok 3D
   await page.getByRole('button', { name: '3D', exact: true }).click();

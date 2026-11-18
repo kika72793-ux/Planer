@@ -59,6 +59,7 @@ import {
   wymusGotowe,
   asystent,
   gotoweUklady,
+  kartyPanelu,
   historiaWersji,
   listaObiektow,
   panelEksportuPdf,
@@ -89,6 +90,7 @@ import { gotowceWlaczone } from './gotowceFlaga';
 import { poradnikiWlaczone } from './poradnikiFlaga';
 import type { GotowiecRzutu } from './gotoweUkladyUi';
 import { kosztorysWlaczony } from './kosztorysFlaga';
+import { KartaStart, useStart } from './KartaStart';
 
 function czyPoleTekstowe(cel: EventTarget | null): boolean {
   return (
@@ -152,6 +154,8 @@ const PANEL_BUDOWY_Z_ADRESU =
   mobilneWlaczone() && new URLSearchParams(location.search).get('panel') === 'budowa';
 flagi.mobilne = mobilneWlaczone();
 if (PANEL_BUDOWY_Z_ADRESU) wymusGotowe();
+
+const MIEJSCE_KART = <div className="h-24" />;
 
 const SZEROKI_EKRAN = '(min-width: 1024px)';
 const naZmianeEkranu = (cb: () => void) => {
@@ -266,6 +270,7 @@ export function App({
   /** Migawka „przed-asystentem” raz na sesję (od otwarcia do zamknięcia panelu; rysowanie granicy sesji nie kończy). */
   const migawkaAsystenta = useRef(false);
   const [podgladGotowca, ustawPodgladGotowca] = useState<GotowiecRzutu | null>(null);
+  const [startWidoczny, zamknijStart] = useStart();
   const przyciskGotowcow = useRef<HTMLButtonElement>(null);
   const przyciskAsystenta = useRef<HTMLButtonElement>(null);
   // E19-01f: okno poradników z nagłówka (`false` — zamknięte).
@@ -975,6 +980,39 @@ export function App({
                 <Przycisk onClick={() => ustawKomunikat(null)}>OK</Przycisk>
               </div>
             )}
+            {!rysowanie && (
+              <>
+                {startWidoczny && (
+                  <KartaStart
+                    akcje={{
+                      naZamknij: zamknijStart,
+                      naAsystenta: () => {
+                        migawkaAsystenta.current = false;
+                        ustawAsystentOtwarty(true);
+                      },
+                      naNumer: () => {
+                        const pole = document.querySelector<HTMLElement>(
+                          '[aria-label="Znajdź działkę"] input:not([type])',
+                        );
+                        pole?.focus();
+                      },
+                      naPlik: () => wyborPliku.current?.click(),
+                    }}
+                  />
+                )}
+                {/* Miejsce zarezerwowane do czasu doczytania (układ nie skacze pod kursorem). */}
+                {doczytaj ? (
+                  <Leniwie opis="spis" zastepczy={MIEJSCE_KART}>
+                    {(proba) => {
+                      const Karty = kartyPanelu(proba);
+                      return <Karty rozwinietaDomyslnie={!startWidoczny} />;
+                    }}
+                  </Leniwie>
+                ) : (
+                  MIEJSCE_KART
+                )}
+              </>
+            )}
             {pomocOtwarta && (
               <Leniwie opis="skróty klawiaturowe">
                 {(proba) => {
@@ -1018,34 +1056,6 @@ export function App({
                   );
                 }}
               </Leniwie>
-            )}
-
-            {!rysowanie && (
-              <section
-                aria-label="Schowek i zaznaczanie"
-                className="flex flex-wrap items-center gap-1.5 karta p-3 text-sm"
-              >
-                <Przycisk
-                  aria-pressed={trybWielu}
-                  title="Dotyk dokłada obiekt do zaznaczenia albo go zdejmuje"
-                  onClick={() => ustawTrybWielu((w) => !w)}
-                >
-                  Zaznacz wiele
-                </Przycisk>
-                <Przycisk onClick={kopiuj} disabled={!cosZaznaczone} title="Ctrl+C">
-                  Kopiuj
-                </Przycisk>
-                <Przycisk onClick={() => wklej()} disabled={!schowek} title="Ctrl+V">
-                  Wklej
-                </Przycisk>
-                <Przycisk onClick={powiel} disabled={!cosZaznaczone} title="Ctrl+D">
-                  Powiel
-                </Przycisk>
-                <span data-testid="stan-schowka" className="text-tekst-slaby">
-                  {schowek ? `W schowku: ${schowek.obiekty.length}` : 'Schowek pusty'}
-                </span>
-                <PrzyciskPomocy panel="schowek" tytul="Kopiowanie i powielanie" />
-              </section>
             )}
 
             {(ostatniBlad || (zaznaczone.length > 1 && !rysowanie)) && (
@@ -1124,6 +1134,13 @@ export function App({
               </Leniwie>
             )}
 
+            {/* Widok 3D (E23-01a: w trybie 3D panel otwiera się tu, nie na wierzchołkach działki): osobna karta w kolumnie paneli — nic nie zasłania sceny ani suwaka budowy. */}
+            {byl3d && widokEfektywny !== '2d' && !rysowanie && (
+              <section aria-label="Widok 3D" className="karta p-3 text-sm">
+                <PrzyciskPomocy panel="widok-3d" tytul="Widok 3D" />
+              </section>
+            )}
+
             {rysowanie ? (
               <Leniwie opis="rysowanie granicy">
                 {(proba) => {
@@ -1140,13 +1157,6 @@ export function App({
                   ustawRysowanie({ punkty: [], kursor: null });
                 }}
               />
-            )}
-
-            {/* Pomoc widoku 3D: osobna karta w kolumnie paneli — nic nie zasłania sceny ani suwaka budowy. */}
-            {byl3d && widokEfektywny !== '2d' && !rysowanie && (
-              <section aria-label="Widok 3D" className="karta p-3 text-sm">
-                <PrzyciskPomocy panel="widok-3d" tytul="Widok 3D" />
-              </section>
             )}
 
             {!rysowanie && (gotowceWlaczone() || asystentWlaczony()) && (
@@ -1208,6 +1218,34 @@ export function App({
                   );
                 }}
               </Doczytywane>
+            )}
+
+            {!rysowanie && (
+              <section
+                aria-label="Schowek i zaznaczanie"
+                className="flex flex-wrap items-center gap-1.5 karta p-3 text-sm"
+              >
+                <Przycisk
+                  aria-pressed={trybWielu}
+                  title="Dotyk dokłada obiekt do zaznaczenia albo go zdejmuje"
+                  onClick={() => ustawTrybWielu((w) => !w)}
+                >
+                  Zaznacz wiele
+                </Przycisk>
+                <Przycisk onClick={kopiuj} disabled={!cosZaznaczone} title="Ctrl+C">
+                  Kopiuj
+                </Przycisk>
+                <Przycisk onClick={() => wklej()} disabled={!schowek} title="Ctrl+V">
+                  Wklej
+                </Przycisk>
+                <Przycisk onClick={powiel} disabled={!cosZaznaczone} title="Ctrl+D">
+                  Powiel
+                </Przycisk>
+                <span data-testid="stan-schowka" className="text-tekst-slaby">
+                  {schowek ? `W schowku: ${schowek.obiekty.length}` : 'Schowek pusty'}
+                </span>
+                <PrzyciskPomocy panel="schowek" tytul="Kopiowanie i powielanie" />
+              </section>
             )}
 
             {!rysowanie && (

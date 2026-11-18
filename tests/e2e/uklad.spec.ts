@@ -69,16 +69,29 @@ test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', as
   const link = page.getByRole('link', { name: 'Przejdź do panelu' });
   await expect(link).toBeFocused();
   await page.keyboard.press('Enter');
-  // Pierwszy w panelu jest pasek schowka (przyciski bez zaznaczenia są wyłączone — Tab je pomija).
+  // E23-01a: pierwsza w panelu jest karta „Zacznij tutaj” (3 duże przyciski), potem „Co dalej” i spis sekcji
+  // (leniwe — czekamy na spis, żeby doczytanie nie wstawiło się w środek sekwencji), dopiero potem „Działka”.
+  await expect(page.getByRole('navigation', { name: 'Spis sekcji panelu' })).toBeVisible();
+  for (const nazwa of [
+    'Zamknij',
+    'Poprowadź mnie (10 pytań)',
+    'Mam numer działki',
+    'Otwórz plik projektu',
+  ]) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: nazwa, exact: true })).toBeFocused();
+  }
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Zaznacz wiele' })).toBeFocused();
-  // Przyciski pomocy paneli (E12-03c) stoją w kolejności czytania: na końcu paska schowka i pod nagłówkiem działki.
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Pomoc: Kopiowanie i powielanie' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Narysuj granicę od nowa' })).toBeFocused();
+  await expect(page.getByText('Co dalej', { exact: true })).toBeFocused();
+  for (const nazwa of ['Działka', 'Dom', 'Przepisy', 'Budowa i koszty']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: nazwa, exact: true })).toBeFocused();
+  }
+  // Przycisk pomocy panelu (E12-03c; E23-01a: „?” w linii nagłówka, zaraz za nagłówkiem), potem przyciski nagłówka.
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Pomoc: Działka' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Narysuj granicę od nowa' })).toBeFocused();
   // Sekcja „Znajdź działkę” (E4-03): grupa radio (jeden przystanek), identyfikator, Szukaj.
   await page.keyboard.press('Tab');
   await expect(page.getByRole('radio', { name: 'Pełny identyfikator' })).toBeFocused();

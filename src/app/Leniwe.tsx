@@ -153,6 +153,8 @@ export const panelEksportuPdf = leniwy(
 );
 /** Lista obiektów (E14-00a) — doczytywana po pierwszej interakcji. */
 export const listaObiektow = leniwy(() => import('./ListaObiektow'), 'ListaObiektow');
+/** Stała karta „Co dalej” i spis sekcji panelu (E23-01a) — po pierwszym geście albo po czasie. */
+export const kartyPanelu = leniwy(() => import('./KartyPanelu'), 'KartyPanelu');
 /** Dialog „Gotowe układy” (E14-02d) — lista, podgląd i wstawienie doczytują się po kliknięciu wejścia. */
 export const gotoweUklady = leniwy(() => import('./GotoweUklady'), 'default', 'GotoweUklady');
 /** Panel asystenta „krok po kroku” (E12-01d, ADR-046) — scenariusz, kreator i układy doczytują się po kliknięciu wejścia. */

@@ -21,8 +21,10 @@ export function ListaObiektow({
   if (obiekty.length === 0) return null;
   return (
     <section aria-label="Obiekty" className="karta p-4">
-      <h2 className="mb-2 font-semibold">Obiekty na działce</h2>
-      <PrzyciskPomocy panel="lista-obiektow" tytul="Obiekty na działce" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-semibold">Obiekty na działce</h2>
+        <PrzyciskPomocy panel="lista-obiektow" tytul="Obiekty na działce" />
+      </div>
       <ul className="flex flex-wrap gap-1.5">
         {obiekty.map((o) => (
           <li key={o.id}>

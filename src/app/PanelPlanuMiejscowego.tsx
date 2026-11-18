@@ -227,10 +227,12 @@ export function PanelPlanuMiejscowego() {
       className="mt-4 border-t border-obramowanie pt-3"
       data-testid="plan-miejscowy"
     >
-      <h3 id={`${idRodzaju}-naglowek`} className="mb-2 font-semibold">
-        Plan miejscowy / WZ
-      </h3>
-      <PrzyciskPomocy panel="plan-miejscowy" tytul="Plan miejscowy i warunki zabudowy" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h3 id={`${idRodzaju}-naglowek`} className="mr-auto font-semibold">
+          Plan miejscowy / WZ
+        </h3>
+        <PrzyciskPomocy panel="plan-miejscowy" tytul="Plan miejscowy i warunki zabudowy" />
+      </div>
       <p className="mb-2 text-sm text-tekst-slaby">
         Wartości z wypisu MPZP albo decyzji WZ — obowiązują tylko w tym projekcie.
       </p>

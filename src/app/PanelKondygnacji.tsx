@@ -54,8 +54,10 @@ export function PanelKondygnacji({
       className="mt-3 rounded-pole border border-obramowanie p-2"
       data-testid="panel-kondygnacji"
     >
-      <h3 className="mb-2 text-sm font-semibold">Kondygnacje</h3>
-      <PrzyciskPomocy panel="kondygnacje" tytul="Kondygnacje" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h3 className="mr-auto text-sm font-semibold">Kondygnacje</h3>
+        <PrzyciskPomocy panel="kondygnacje" tytul="Kondygnacje" />
+      </div>
       <div className="mb-2 flex flex-wrap gap-1">
         {RODZAJE.map((r) => (
           <Przycisk

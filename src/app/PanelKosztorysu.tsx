@@ -123,10 +123,12 @@ export function PanelKosztorysu() {
   const idNaglowka = useId();
   return (
     <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="kosztorys">
-      <h2 id={idNaglowka} className="mb-2 font-semibold">
-        Kosztorys
-      </h2>
-      <PrzyciskPomocy panel="kosztorys" tytul="Kosztorys" />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <h2 id={idNaglowka} className="mr-auto font-semibold">
+          Kosztorys
+        </h2>
+        <PrzyciskPomocy panel="kosztorys" tytul="Kosztorys" />
+      </div>
       <p className="mb-2 text-xs text-tekst-slaby" data-testid="zastrzezenie-kosztorysu">
         {ZASTRZEZENIE_KOSZTORYSU}
       </p>
