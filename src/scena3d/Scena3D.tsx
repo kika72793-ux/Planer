@@ -23,7 +23,8 @@ import {
   promienCieniPoziomu,
   wymuszenieTrawy,
 } from './jakosc';
-import { Kamera, type UchwytKamery } from './Kamera';
+import { Kamera, type KadrNaZadanie, type UchwytKamery } from './Kamera';
+import { ustawKadrOdDrogi } from './kamera';
 import { modelSceny } from './model';
 import { Modele } from './Modele';
 import { Podklady3D } from './Podklad3D';
@@ -246,6 +247,7 @@ function ObslugaKontekstu({
 export default function Scena3D({
   projekt,
   kluczDopasowania = 0,
+  kadrOdDrogi = 0,
   widoczny = true,
   zaznaczone = BRAK_ZAZNACZONYCH,
   naZaznacz,
@@ -283,6 +285,8 @@ export default function Scena3D({
   podklady?: StanPodkladow;
   /** Zmiana (np. wczytanie pliku) dopasowuje kamerę do nowej działki i kończy spacer. */
   kluczDopasowania?: number;
+  /** Żądanie kadru od drogi (E23-02b): kolejny numer ustawia kamerę orbity na 1,6 m od strony boku drogi (0 — brak). */
+  kadrOdDrogi?: number;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
   widoczny?: boolean;
   /** Id zaznaczonych obiektów (ADR-026), ostatni = główny; podświetlane w scenie. */
@@ -305,6 +309,11 @@ export default function Scena3D({
   znacznik('scena-render');
   // Teren, słońce i kamera cienia zależą tylko od działki: zmiana obiektu ich nie przelicza.
   const model = useMemo(() => modelSceny(projekt.site), [projekt.site]);
+  // „Obejrzyj w 3D” (E23-02b): kadr od drogi liczony z działki; brak drogi — kadr domyślny.
+  const kadr = useMemo<KadrNaZadanie | null>(() => {
+    const u = kadrOdDrogi > 0 ? ustawKadrOdDrogi(projekt) : null;
+    return u ? { klucz: kadrOdDrogi, ustawienie: u } : null;
+  }, [kadrOdDrogi, projekt]);
   const siatkaNmt = useMemo(
     () => nmt ?? (import.meta.env.MODE === 'e2e' ? siatkaTestowa() : null),
     [nmt],
@@ -898,6 +907,7 @@ export default function Scena3D({
             srodek={model.srodek}
             dopasowania={dopasowania}
             kluczDopasowania={kluczDopasowania}
+            kadr={kadr}
             tryb={tryb}
             rejestruj={rejestrujKamere}
             teren={teren}

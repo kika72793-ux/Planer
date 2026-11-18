@@ -17,6 +17,12 @@ export interface PozaOrbity {
   maxOdleglosc: number;
 }
 
+/** Kadr zamówiony z zewnątrz (E23-02b, np. „Obejrzyj w 3D” z asystenta): ustawiany raz na `klucz`. */
+export interface KadrNaZadanie {
+  klucz: number;
+  ustawienie: PozaOrbity;
+}
+
 /** Uchwyt dla `Scena3D`: zapamiętanie pozy orbity tuż przed wejściem w spacer. */
 export interface UchwytKamery {
   zapamietaj: () => void;
@@ -42,6 +48,7 @@ export function Kamera({
   tryb,
   rejestruj,
   teren = null,
+  kadr = null,
 }: {
   obwiednia: ObwiedniaM;
   srodek: Punkt;
@@ -52,6 +59,8 @@ export function Kamera({
   rejestruj: (uchwyt: UchwytKamery | null) => void;
   /** Teren z NMT (E11-03b): kamera orbity nie schodzi pod teren (zapas `ZAPAS_KAMERY_M`); null — bez ograniczenia. */
   teren?: TerenNmt | null;
+  /** Kadr na żądanie: zmiana `klucz` ustawia kamerę (poza spacerem, po dopasowaniu); ten sam klucz — nic. */
+  kadr?: KadrNaZadanie | null;
 }) {
   const sterowanie = useRef<ComponentRef<typeof OrbitControls>>(null);
   // Kamerę bierzemy ze sklepu R3F dopiero w efektach — to obiekt Three.js, który wolno zmieniać.
@@ -144,6 +153,23 @@ export function Kamera({
   useLayoutEffect(() => {
     ustaw();
   }, [dopasowania, kluczDopasowania]);
+
+  // Kadr na żądanie (po pierwszym dopasowaniu, więc także przy świeżo zamontowanej scenie).
+  const ostatniKadr = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!kadr || ostatniKadr.current === kadr.klucz) return;
+    const s = sterowanie.current;
+    if (tryb !== 'orbita' || !s) return;
+    ostatniKadr.current = kadr.klucz;
+    const k = pobierz().camera as PerspectiveCamera;
+    const u = kadr.ustawienie;
+    k.position.set(...u.pozycja);
+    s.target.set(...u.cel);
+    s.minDistance = u.minOdleglosc;
+    s.maxDistance = u.maxOdleglosc;
+    s.update();
+    invalidate();
+  }, [kadr, tryb, pobierz, invalidate]);
 
   // Przesunięcie środka sceny: kamera i cel jadą razem z działką (przed malowaniem, bez
   // przeskoku). Pomijane, gdy to samo odświeżenie dopasowuje kamerę do nowej działki.

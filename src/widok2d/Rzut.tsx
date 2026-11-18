@@ -19,7 +19,13 @@ import type * as ModulMebli from './mebleWidoku';
 import { maSchody, type KluczSchodow, type SchodyWidoku } from './schody2d';
 import { opisyBokow } from '@/geometria/kierunki';
 import type { Punkt } from '@/geometria/odcinki';
-import { obwiednia, polozeniePunktu, prostokat, type Wielokat } from '@/geometria/wielokat';
+import {
+  obwiednia,
+  polozeniePunktu,
+  prostokat,
+  type Obwiednia,
+  type Wielokat,
+} from '@/geometria/wielokat';
 import type { SetneStopnia } from '@/wspolne/jednostki';
 import {
   dopasuj,
@@ -95,6 +101,17 @@ export interface WlasciwosciRzutu {
   bokDrogi?: number;
   /** Zmiana tej wartości dopasowuje widok na nowo (np. po wczytaniu innego projektu). */
   kluczDopasowania?: number;
+  /**
+   * Jednorazowe dopasowanie widoku do obwiedni (mm świata), np. do domu po wstawieniu układu (E23-02b):
+   * zmiana `klucz` ustawia kamerę; ten sam klucz nie robi nic. Bez marginesu większego niż „Dopasuj”.
+   */
+  dopasujDo?: { klucz: number; obwiednia: Obwiednia } | null;
+  /**
+   * Krok asystenta o boku działki (E23-02b): podświetla bok o danym indeksie (`data-testid="bok-podswietlony"`,
+   * `data-bok`) i — gdy `numeryWierzcholkow` — pokazuje numery wierzchołków granicy (nie na stałe).
+   */
+  podswietlBok?: number | null;
+  numeryWierzcholkow?: boolean;
   /** Tryb rysowania granicy (E1-07): rzut zgłasza kliknięcia i ruch kursora w mm świata. */
   rysowanie?: TrybRysowania;
   /** Obiekty na działce (E2-04) i zaznaczony obiekt. */
@@ -246,6 +263,7 @@ const WymiaryZaznaczonego = lazy(() => import('./WymiaryZaznaczonego'));
 const PodgladRysowania = lazy(() => import('./PodgladRysowania'));
 const Nakladki = lazy(() => import('./NakladkiRzutu'));
 const ZgodnoscRzutu = lazy(() => import('./ZgodnoscRzutu'));
+const NakladkaBoku = lazy(() => import('./NakladkaBoku'));
 
 const BRAK_MEBLI: readonly MebelWidoku[] = [];
 const BRAK_SCHODOW: readonly SchodyWidoku[] = [];
@@ -822,6 +840,9 @@ export function Rzut({
   north,
   bokDrogi,
   kluczDopasowania = 0,
+  dopasujDo = null,
+  podswietlBok = null,
+  numeryWierzcholkow = false,
   rysowanie,
   obiekty: wszystkieObiekty = [],
   kondygnacja = null,
@@ -965,6 +986,14 @@ export function Rzut({
     ostatniKlucz.current = kluczDopasowania;
     ustawKamere(dopasuj(zakres, rozmiar));
   }, [rozmiar, kluczDopasowania, zakres, kamera, ustawKamere]);
+
+  // Dopasowanie na żądanie (np. do domu po wstawieniu układu): raz na klucz.
+  const ostatniKluczDo = useRef<number | null>(dopasujDo?.klucz ?? null);
+  useEffect(() => {
+    if (!rozmiar || !dopasujDo || ostatniKluczDo.current === dopasujDo.klucz) return;
+    ostatniKluczDo.current = dopasujDo.klucz;
+    ustawKamere(dopasuj(dopasujDo.obwiednia, rozmiar));
+  }, [rozmiar, dopasujDo, ustawKamere]);
 
   const przyblizO = useCallback(
     (wspolczynnik: number, wokol?: Punkt) => {
@@ -1569,6 +1598,17 @@ export function Rzut({
             >
               <title>Droga</title>
             </line>
+          )}
+          {(podswietlBok !== null || numeryWierzcholkow) && (
+            <Suspense>
+              <NakladkaBoku
+                granica={granica}
+                bok={podswietlBok}
+                numery={numeryWierzcholkow}
+                kamera={kamera}
+                rozmiar={rozmiar}
+              />
+            </Suspense>
           )}
           {zgodnosc && (
             <Suspense>

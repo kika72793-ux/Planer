@@ -45,6 +45,8 @@ import { wstawGotowiec } from './wstawGotowiec';
  */
 
 const DOTYK = 'max-sm:min-h-11';
+/** Czas widoczności komunikatu „Wstawiono układ…” (E23-02b). */
+const KOMUNIKAT_MS = 8000;
 const STATUSY = {
   spelnia: ['✓', 'spełnia', 'text-sukces'],
   'nie-spelnia': ['✗', 'nie spełnia', 'text-blad'],
@@ -187,7 +189,7 @@ function PanelOceny({
             aplikacja nie potwierdza zgodności z przepisami.
           </p>
         ) : (
-          ocena.reguly.komunikat && <p className="text-ostrzezenie">{ocena.reguly.komunikat}</p>
+          ocena.reguly.komunikat && <p className="text-tekst-slaby">{ocena.reguly.komunikat}</p>
         )}
         {ocena.reguly.wyniki.length > 0 && (
           <ul className="list-disc pl-5">
@@ -235,6 +237,7 @@ function Ustaw({
   naZamknij,
   naBlad,
   poWstawieniu,
+  wstecz,
 }: {
   opis: OpisUkladu;
   uklad: Projekt;
@@ -245,6 +248,8 @@ function Ustaw({
   naZamknij: () => void;
   naBlad: (komunikat: string | null) => void;
   poWstawieniu?: () => void;
+  /** „Wstecz” w dolnym pasku, przed głównym przyciskiem (asystent). */
+  wstecz?: () => void;
 }) {
   const magazyn = useMagazyn();
   const projekt = useProjekt((s) => s.historia.projekt);
@@ -320,11 +325,18 @@ function Ustaw({
       magazyn,
     );
     if (wynik.rodzaj === 'wstawiono') {
+      const po = magazyn.getState().historia.projekt;
       naKomunikat({
         rodzaj: 'info',
-        tresc:
-          `${zastapienie ? 'Zastąpiono dom układem' : 'Wstawiono układ'} „${opis.nazwa}”. ` +
-          'Jedno „Cofnij” przywraca projekt sprzed wstawienia.',
+        tresc: `${zastapienie ? 'Zastąpiono dom układem' : 'Wstawiono układ'} „${opis.nazwa}”.`,
+        akcja: {
+          etykieta: 'Cofnij wstawienie',
+          // Tylko gdy od wstawienia nic się nie zmieniło — inaczej „Cofnij” cofnęłoby cudzą zmianę.
+          wykonaj: () => {
+            if (magazyn.getState().historia.projekt === po) magazyn.getState().cofnij();
+          },
+        },
+        znikaPoMs: KOMUNIKAT_MS,
       });
       (poWstawieniu ?? naZamknij)();
       return;
@@ -460,15 +472,22 @@ function Ustaw({
       </div>
 
       <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center gap-2 border-t border-obramowanie bg-powierzchnia px-4 py-2">
+        {wstecz && (
+          <Przycisk className={DOTYK} onClick={wstecz}>
+            Wstecz
+          </Przycisk>
+        )}
         <Przycisk
           wariant="podstawowy"
-          className={DOTYK}
+          className={`${DOTYK}${wstecz ? ' ml-auto' : ''}`}
           disabled={zajety}
           onClick={() => (wymagaPotwierdzenia ? ustawPotwierdzenie(true) : void wykonaj())}
         >
           {nazwaPrzyciskuGlownego}
         </Przycisk>
-        <span className="text-xs text-tekst-slaby">Jedno „Cofnij” cofa całe wstawienie.</span>
+        {!wstecz && (
+          <span className="text-xs text-tekst-slaby">Jedno „Cofnij” cofa całe wstawienie.</span>
+        )}
       </div>
 
       {potwierdzenie && wymagaPotwierdzenia && (!zastapienie || usuwane) && (
@@ -512,6 +531,7 @@ export function UstawienieGotowca({
   naZamknij,
   naWstecz,
   etykietaWstecz = 'Wróć do listy',
+  wstawPrzyciskWstecz = false,
   poWstawieniu,
 }: {
   opis: OpisUkladu;
@@ -523,6 +543,8 @@ export function UstawienieGotowca({
   naWstecz: () => void;
   /** Podpis przycisku powrotu (z kreatora: „Wróć do propozycji”). */
   etykietaWstecz?: string;
+  /** Asystent (E23-02b): „Wstecz” w dolnym pasku z głównym przyciskiem (jedna kolejność we wszystkich krokach), bez „Zamknij”. */
+  wstawPrzyciskWstecz?: boolean;
   /** Po udanym wstawieniu zamiast `naZamknij` (asystent przechodzi do podsumowania). */
   poWstawieniu?: () => void;
 }) {
@@ -572,6 +594,7 @@ export function UstawienieGotowca({
         naZamknij={naZamknij}
         naBlad={ustawBlad}
         poWstawieniu={poWstawieniu}
+        {...(wstawPrzyciskWstecz ? { wstecz: naWstecz } : {})}
       />
     );
   }
@@ -598,9 +621,11 @@ export function UstawienieGotowca({
           Ustaw na działce: {opis.nazwa}
         </h2>
         <div className="flex gap-1">
-          <Przycisk className={DOTYK} onClick={naWstecz}>
-            {etykietaWstecz}
-          </Przycisk>
+          {!wstawPrzyciskWstecz && (
+            <Przycisk className={DOTYK} onClick={naWstecz}>
+              {etykietaWstecz}
+            </Przycisk>
+          )}
           <Przycisk className={DOTYK} onClick={naZamknij}>
             Zamknij
           </Przycisk>

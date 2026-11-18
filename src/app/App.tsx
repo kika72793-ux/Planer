@@ -34,7 +34,7 @@ import {
   zapiszPreferencje,
   type WidokGlowny,
 } from './preferencje';
-import { obwiednia, pole } from '@/geometria/wielokat';
+import { obwiednia, pole, type Obwiednia } from '@/geometria/wielokat';
 import { formatujPole } from '@/wspolne/jednostki';
 import type { StatusAutozapisu } from './autozapis';
 import { flagi, useMagazyn, useProjekt } from './kontekst';
@@ -262,12 +262,28 @@ export function App({
   const [komunikat, ustawKomunikat] = useState<Komunikat | null>(
     komunikatStartowy ? { rodzaj: 'info', tresc: komunikatStartowy } : null,
   );
+  // E23-02b: komunikat z `znikaPoMs` znika sam (bez „OK”); nowy komunikat zeruje odliczanie.
+  useEffect(() => {
+    const po = komunikat?.znikaPoMs;
+    if (po === undefined) return;
+    const t = window.setTimeout(() => ustawKomunikat(null), po);
+    return () => window.clearTimeout(t);
+  }, [komunikat]);
   /** „Gotowe układy” (E14-02d): dialog i podgląd ustawienia na rzucie — stan widoku, nie projekt. */
   const [gotoweOtwarte, ustawGotoweOtwarte] = useState(false);
   /** Asystent „krok po kroku” (E12-01d): panel niemodalny, otwierany tylko przyciskiem (stan widoku). */
   const [asystentOtwarty, ustawAsystentOtwarty] = useState(false);
   /** Migawka „przed-asystentem” raz na sesję (od otwarcia do zamknięcia panelu; rysowanie granicy sesji nie kończy). */
   const migawkaAsystenta = useRef(false);
+  /** Rzut i scena „na żądanie” (E23-02b): dopasowanie do domu po wstawieniu układu i kadr „Obejrzyj w 3D”. */
+  const [dopasujRzut, ustawDopasujRzut] = useState<{ klucz: number; obwiednia: Obwiednia } | null>(
+    null,
+  );
+  const [kadr3d, ustawKadr3d] = useState(0);
+  /** Bok działki podświetlany w kroku „droga” asystenta (E23-02b) i numery wierzchołków (krok + panel działki). */
+  const [bokAsystenta, ustawBokAsystenta] = useState<number | null>(null);
+  const [numeryAsystenta, ustawNumeryAsystenta] = useState(false);
+  const [numeryPanelu, ustawNumeryPanelu] = useState(false);
   const [podgladGotowca, ustawPodgladGotowca] = useState<GotowiecRzutu | null>(null);
   const [startWidoczny, zamknijStart] = useStart();
   const przyciskGotowcow = useRef<HTMLButtonElement>(null);
@@ -812,6 +828,9 @@ export function App({
             north={projekt.site.north}
             bokDrogi={projekt.site.road?.edge}
             kluczDopasowania={numerWczytania}
+            dopasujDo={dopasujRzut}
+            podswietlBok={asystentOtwarty && !rysowanie ? bokAsystenta : null}
+            numeryWierzcholkow={(asystentOtwarty && numeryAsystenta) || numeryPanelu}
             rysowanie={
               rysowanie
                 ? trybRysowania(rysowanie, ustawRysowanie, (tresc) =>
@@ -924,6 +943,7 @@ export function App({
                 <Widok3D
                   projekt={projekt}
                   kluczDopasowania={numerWczytania}
+                  kadrOdDrogi={kadr3d}
                   widoczny={widokEfektywny !== '2d'}
                   zaznaczone={rysowanie ? [] : zaznaczone.map((o) => o.id)}
                   naZaznacz={rysowanie ? undefined : zaznacz3d}
@@ -972,6 +992,17 @@ export function App({
                       naPodglad={ustawPodgladGotowca}
                       naKomunikat={ustawKomunikat}
                       naGotowe={() => ustawGotoweOtwarte(true)}
+                      naDopasujRzut={(obwiednia) =>
+                        ustawDopasujRzut((d) => ({ klucz: (d?.klucz ?? 0) + 1, obwiednia }))
+                      }
+                      naObejrzyj3d={() => {
+                        ustawKadr3d((k) => k + 1);
+                        wybierzWidok(szeroki ? '2d+3d' : '3d');
+                      }}
+                      naBok={(bok, numery) => {
+                        ustawBokAsystenta(bok);
+                        ustawNumeryAsystenta(numery);
+                      }}
                       migawkaSesji={migawkaAsystenta}
                       naZamknij={() => {
                         ustawAsystentOtwarty(false);
@@ -993,7 +1024,7 @@ export function App({
                 }`}
               >
                 <div>
-                  <p>{komunikat.tresc}</p>
+                  <p data-testid="komunikat-tresc">{komunikat.tresc}</p>
                   {komunikat.szczegoly && komunikat.szczegoly.length > 0 && (
                     <ul className="mt-1 list-disc pl-5 text-sm">
                       {komunikat.szczegoly.slice(0, 5).map((s) => (
@@ -1002,7 +1033,21 @@ export function App({
                     </ul>
                   )}
                 </div>
-                <Przycisk onClick={() => ustawKomunikat(null)}>OK</Przycisk>
+                <div className="flex shrink-0 gap-2">
+                  {komunikat.akcja && (
+                    <Przycisk
+                      onClick={() => {
+                        komunikat.akcja?.wykonaj();
+                        ustawKomunikat(null);
+                      }}
+                    >
+                      {komunikat.akcja.etykieta}
+                    </Przycisk>
+                  )}
+                  {komunikat.znikaPoMs === undefined && (
+                    <Przycisk onClick={() => ustawKomunikat(null)}>OK</Przycisk>
+                  )}
+                </div>
               </div>
             )}
             {!rysowanie && (
@@ -1162,6 +1207,7 @@ export function App({
               </Leniwie>
             ) : (
               <PanelDzialki
+                naNumery={ustawNumeryPanelu}
                 naRysuj={() => {
                   // Rysowanie granicy wyłącza tryb dodawania wymiaru (nie wraca po nim sam).
                   ustawDodawanieWymiaru(false);

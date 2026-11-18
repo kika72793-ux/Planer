@@ -51,7 +51,7 @@ function Miniatura({ uklad, nazwa }: { uklad: Projekt; nazwa: string }) {
       role="img"
       aria-label={`Rzut parteru: ${nazwa}`}
       viewBox={`${-m} ${-m} ${sz + 2 * m} ${gl + 2 * m}`}
-      className="h-28 w-full rounded-przycisk bg-powierzchnia-2"
+      className="h-28 w-full rounded-przycisk bg-powierzchnia-2 @max-[600px]:h-24 @max-[600px]:w-28 @max-[600px]:shrink-0"
       data-testid="miniatura-ukladu"
     >
       {rzut.budynki.map((b, i) => (
@@ -98,8 +98,8 @@ function Miniatura({ uklad, nazwa }: { uklad: Projekt; nazwa: string }) {
 /** Plakietka „przykładowy” z pełnym dopiskiem — też w nagłówku ustawienia. */
 export function PlakietkaPrzykladowy() {
   return (
-    <p className="text-xs text-ostrzezenie">
-      <span className="rounded-przycisk border border-ostrzezenie px-1 font-medium">
+    <p className="text-xs text-tekst-slaby">
+      <span className="rounded-przycisk border border-obramowanie-mocne px-1 font-medium">
         przykładowy
       </span>{' '}
       {DOPISEK_PRZYKLADOWY}
@@ -164,31 +164,33 @@ export function KartaUkladu({
       ref={ref}
       data-karta={opis.id}
       {...znacznik}
-      className="flex flex-col gap-2 rounded-karta border border-obramowanie bg-powierzchnia p-3 text-sm"
+      className="flex flex-col gap-2 rounded-karta border border-obramowanie bg-powierzchnia p-3 text-sm @max-[600px]:flex-row"
     >
       {uklad?.ok ? (
         <Miniatura uklad={uklad.wartosc} nazwa={opis.nazwa} />
       ) : (
-        <p className="flex h-28 items-center justify-center rounded-przycisk bg-powierzchnia-2 px-2 text-center text-xs text-tekst-slaby">
+        <p className="flex h-28 items-center justify-center rounded-przycisk bg-powierzchnia-2 px-2 text-center text-xs text-tekst-slaby @max-[600px]:h-24 @max-[600px]:w-28 @max-[600px]:shrink-0">
           {uklad && !uklad.ok ? 'Nie udało się wczytać rzutu' : 'Wczytywanie rzutu…'}
         </p>
       )}
-      <Naglowek className="text-sm font-semibold">{opis.nazwa}</Naglowek>
-      <p className="text-xs text-tekst-slaby">{opisKarty(opis)}</p>
-      <p className="text-xs" data-testid="opis-ukladu">
-        {opisBezDopisku(opis)}
-      </p>
-      <PlakietkaPrzykladowy />
-      {uklad?.ok && <Szczegoly opis={opis} uklad={uklad.wartosc} />}
-      {children}
-      <Przycisk
-        wariant="podstawowy"
-        className={`mt-auto ${DOTYK}`}
-        aria-label={`Ustaw na działce — ${opis.nazwa}`}
-        onClick={() => naWybor(opis)}
-      >
-        Ustaw na działce
-      </Przycisk>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <Naglowek className="text-sm font-semibold">{opis.nazwa}</Naglowek>
+        <p className="text-xs text-tekst-slaby">{opisKarty(opis)}</p>
+        <p className="text-xs" data-testid="opis-ukladu">
+          {opisBezDopisku(opis)}
+        </p>
+        <PlakietkaPrzykladowy />
+        {uklad?.ok && <Szczegoly opis={opis} uklad={uklad.wartosc} />}
+        {children}
+        <Przycisk
+          wariant="podstawowy"
+          className={`mt-auto ${DOTYK}`}
+          aria-label={`Ustaw na działce — ${opis.nazwa}`}
+          onClick={() => naWybor(opis)}
+        >
+          Ustaw na działce
+        </Przycisk>
+      </div>
     </li>
   );
 }

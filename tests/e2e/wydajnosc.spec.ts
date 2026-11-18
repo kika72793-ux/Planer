@@ -210,7 +210,7 @@ const nagranieNowe = (page: Page) =>
 
 async function zaznacz(page: Page, id: string) {
   await page.getByRole('button', { name: new RegExp(`„${id}”`) }).click();
-  await expect(panelObiektu(page)).toContainText(`„${id}”`);
+  await expect(panelObiektu(page)).toHaveAttribute('data-obiekt-id', id);
 }
 
 async function wpisz(page: Page, etykieta: string, tekst: string) {
@@ -711,8 +711,10 @@ test.describe('tryb diagnostyczny (E3-05)', () => {
         p.y + p.height <= b.y ||
         b.y + b.height <= p.y;
       // Przyciski sceny („Zakończ spacer”) i pasek narzędzi aplikacji („Zapisz plik”, 2D/3D).
+      // Na telefonie „Zapisz plik” jest w arkuszu „Menu” (E23-01b) — liczy się tylko obecny w DOM.
       for (const nazwa of ['Zakończ spacer', 'Zapisz plik', '2D', '3D']) {
-        const b = await przycisk(page, nazwa).boundingBox();
+        const el = przycisk(page, nazwa);
+        const b = (await el.count()) ? await el.boundingBox() : null;
         if (b) expect(rozlaczne(b), `${stan}: panel zachodzi na „${nazwa}”`).toBe(true);
       }
       // Komunikat spaceru zajmuje lewą połowę sceny, panel — prawą.

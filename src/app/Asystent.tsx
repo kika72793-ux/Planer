@@ -3,6 +3,7 @@ import { operacjaAkcji } from '@/asystent/akcje';
 import { przygotujPropozycje } from '@/asystent/propozycja';
 import { mapaKrokow, type Scenariusz } from '@/asystent/scenariusz';
 import { krokStartowy, nastepnyKrok } from '@/asystent/silnik';
+import type { Obwiednia } from '@/geometria/wielokat';
 import type { Operacja } from '@/projekt/schemat';
 import type { Zestaw } from '@/reguly/schemat';
 import { Przycisk } from '@/ui/Przycisk';
@@ -18,7 +19,9 @@ import {
   wstecz,
   type StanAsystenta,
 } from './asystentUi';
+import { obwiedniaDomow } from './asystentKoniec';
 import {
+  PasekKrokow,
   KrokDroga,
   KrokDzialka,
   KrokKreator,
@@ -62,6 +65,12 @@ export interface WlasciwosciAsystenta {
   naZamknij: () => void;
   /** „Gotowe układy” — gdy żaden układ z propozycji nie pasuje albo użytkownik chce pełną listę. */
   naGotowe: () => void;
+  /** Po „Wstaw”: rzut 2D dopasowuje się do domu (E23-02b). */
+  naDopasujRzut: (obwiednia: Obwiednia) => void;
+  /** „Obejrzyj w 3D”: otwarcie 3D z kadrem z poziomu oczu od strony drogi (kadr liczy scena; bez drogi — domyślny). */
+  naObejrzyj3d: () => void;
+  /** Krok „droga”: bok do podświetlenia na rzucie i numery wierzchołków (`null, false` — bez). */
+  naBok: (bok: number | null, numery: boolean) => void;
   /** Czy w tej sesji (otwarcie → zamknięcie panelu) powstała już migawka „przed-asystentem” (stan trzyma App). */
   migawkaSesji: MutableRefObject<boolean>;
 }
@@ -212,6 +221,9 @@ export default function Asystent(props: WlasciwosciAsystenta) {
   };
   const uklad = dane.katalog.uklady.find((u) => u.id === stan.uklad);
 
+  /** „Wstecz” w pasku kroku: od drugiego kroku wzwyż (w kreatorze — własna logika pytań). */
+  const wsteczKroku = stan.sciezka.length > 1 ? wroc : undefined;
+
   let tresc;
   switch (krok.rodzaj) {
     case 'dzialka':
@@ -221,11 +233,20 @@ export default function Asystent(props: WlasciwosciAsystenta) {
           zastosuj={zastosuj}
           importer={importer}
           naDalej={() => idzDalej()}
+          wstecz={wsteczKroku}
         />
       );
       break;
     case 'droga':
-      tresc = <KrokDroga projekt={projekt} zastosuj={zastosuj} naDalej={() => idzDalej()} />;
+      tresc = (
+        <KrokDroga
+          projekt={projekt}
+          zastosuj={zastosuj}
+          naDalej={() => idzDalej()}
+          wstecz={wsteczKroku}
+          naBok={props.naBok}
+        />
+      );
       break;
     case 'wybor':
       tresc = (
@@ -236,6 +257,7 @@ export default function Asystent(props: WlasciwosciAsystenta) {
           naWybor={(o) => ustawStan({ ...stan, wybory: { ...stan.wybory, [krok.id]: o } })}
           zastosuj={zastosuj}
           naDalej={idzDalej}
+          wstecz={wsteczKroku}
         />
       );
       break;
@@ -262,6 +284,7 @@ export default function Asystent(props: WlasciwosciAsystenta) {
             idzDalej();
           }}
           naGotowe={props.naGotowe}
+          wstecz={wsteczKroku}
         />
       );
       break;
@@ -276,7 +299,12 @@ export default function Asystent(props: WlasciwosciAsystenta) {
           naZamknij={props.naZamknij}
           naWstecz={wroc}
           etykietaWstecz="Wstecz"
-          poWstawieniu={() => idzDalej()}
+          wstawPrzyciskWstecz
+          poWstawieniu={() => {
+            const dom = obwiedniaDomow(magazyn.getState().historia.projekt);
+            if (dom) props.naDopasujRzut(dom);
+            idzDalej();
+          }}
         />
       ) : (
         <p role="alert" className="text-sm text-blad">
@@ -294,18 +322,24 @@ export default function Asystent(props: WlasciwosciAsystenta) {
               return <CoDalej />;
             }}
           </Leniwie>
-          <div>
-            <Przycisk wariant="podstawowy" className={DOTYK} onClick={props.naZamknij}>
-              Zamknij asystenta
-            </Przycisk>
-          </div>
+          <PasekKrokow
+            dodatkowe={
+              <Przycisk className={DOTYK} onClick={props.naZamknij}>
+                Zamknij asystenta
+              </Przycisk>
+            }
+            glowny={
+              <Przycisk wariant="podstawowy" className={DOTYK} onClick={props.naObejrzyj3d}>
+                Obejrzyj w 3D
+              </Przycisk>
+            }
+          />
         </div>
       );
       break;
   }
 
   const wLasnymWidoku = krok.rodzaj === 'ustawienie' && uklad !== undefined;
-  const pokazWstecz = stan.sciezka.length > 1 && !wKreatorze && !wLasnymWidoku;
   const pojecia = (krok.pojecia ?? []).flatMap((id) => {
     const etykieta = etykiety.get(id);
     return etykieta ? [{ id, etykieta }] : [];
@@ -368,13 +402,6 @@ export default function Asystent(props: WlasciwosciAsystenta) {
         </p>
       )}
       {tresc}
-      {pokazWstecz && (
-        <div>
-          <Przycisk className={DOTYK} onClick={wroc}>
-            Wstecz
-          </Przycisk>
-        </div>
-      )}
       <p className="text-xs text-tekst-slaby">
         Odpowiedzi służą tylko do prowadzenia — nie są zapisywane w projekcie. Zmiany projektu
         zawsze pokazujemy przed wykonaniem.

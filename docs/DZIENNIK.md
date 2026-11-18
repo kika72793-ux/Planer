@@ -3771,3 +3771,54 @@ otwory): Mm[]` (`lancuchWymiarow.ts`; suma = długość ściany zaokrąglona do 
   sprawdza zaznaczony obiekt po `data-obiekt-id`; (4) `cienie`, `szczegoly-3d` na telefonie — wspólny pomocnik
   `tests/e2e/slonceUi.ts` rozwija zwinięty panel „Słońce” (świadome zmiany testów). Po poprawkach te specy na
   desktop + telefon: 74/74.
+
+## 2026-11-18 — E23-02b Koniec asystenta: „wow” (bez commitu; e2e jeszcze nie uruchomione)
+
+- **Rzut po „Wstaw”:** `Rzut` (`src/widok2d/Rzut.tsx`) ma nowy opcjonalny prop `dopasujDo = { klucz, obwiednia }` —
+  zmiana `klucz` dopasowuje kamerę rzutu do obwiedni (ten sam klucz i montaż z już ustawionym kluczem nic nie robią).
+  `Asystent.tsx` po wstawieniu liczy `obwiedniaDomow(projekt)` (`src/app/asystentKoniec.ts`: obrysy + okapy domów) i woła
+  `naDopasujRzut`; `App` trzyma `dopasujRzut` (stan widoku).
+- **„Obejrzyj w 3D”:** główny przycisk na ekranie końcowym (po prawej, „Zamknij asystenta” przed nim). `App`:
+  `naObejrzyj3d` zwiększa numer żądania `kadr3d` i przełącza widok (szeroki: 2D + 3D, wąski: 3D). Numer płynie
+  `Widok3D` → `Scena3D` (`kadrOdDrogi`) → `Kamera` (`kadr`); kadr liczy `ustawKadrOdDrogi(projekt)` w `Scena3D`
+  (warstwy: `app` nie importuje z `scena3d` poza `Scena3D` — test architektury; dlatego nie w `Asystent`). `Kamera`
+  ustawia pozę raz na numer, po pierwszym dopasowaniu (działa także przy świeżo zamontowanej scenie); bez drogi
+  kadr domyślny. **Edycja poza katalogami interfejsu:** `src/scena3d/Kamera.tsx` (+ `KadrNaZadanie`, prop `kadr`),
+  `src/scena3d/Scena3D.tsx` (prop `kadrOdDrogi`, `useMemo`) — minimalne, konieczne; do zatwierdzenia przez `inzynier-3d`.
+- **Nie zrobione:** przelot dookoła przy jakości ≥ średniej i bez `prefers-reduced-motion` (stan przelotu jest
+  wewnętrzny w `Scena3D`/`Prezentacja` — wymaga osobnej zmiany w `src/scena3d`; nie ma go w „Gotowe, gdy”).
+- **Komunikat:** `Komunikat` (`plikProjektu.ts`) + `akcja { etykieta, wykonaj }` i `znikaPoMs`. „Wstawiono układ
+  „…”.” / „Zastąpiono dom układem „…”.” z przyciskiem **„Cofnij wstawienie”** (nie „Cofnij” — lokatory `exact`
+  w specach i drugi przycisk o tej nazwie w nagłówku), bez „OK”, `role="status"`, znika po 8 s (`App`, efekt z
+  `setTimeout`). Przycisk cofa tylko, gdy projekt jest nadal tym z chwili wstawienia (inaczej cofnąłby cudzą zmianę).
+  Cała zmiana asystenta była i jest jedną operacją na krok (wstawienie układu = jedna operacja, migawka
+  „przed-asystentem” raz na sesję) — bez zmian; z „Gotowych układów” komunikat jest taki sam.
+- **Kolejność przycisków:** `PasekKrokow` (`AsystentKroki.tsx`): „Wstecz” po lewej, drugorzędne, główny po prawej;
+  na telefonie pasek przypięty u dołu panelu (`sticky`). Użyty w krokach: działka (Wstecz | Zostaw obecną działkę |
+  Ustaw działkę i dalej — submit przez atrybut `form`), droga (Wstecz | Nie wiem — pomiń | Ustaw drogę i dalej), wybór
+  (Wstecz | Dalej), pytania kreatora (Wstecz | Pomiń | Dalej), układ (Wstecz), koniec (Zamknij asystenta | Obejrzyj
+  w 3D). Ustawienie układu (`UstawienieGotowca`, prop `wstawPrzyciskWstecz`): „Wstecz” przeniesiony z nagłówka do
+  dolnego paska przed „Wstaw”; poza asystentem układ bez zmian. Stary „Wstecz” pod treścią kroku usunięty.
+- **Podświetlenie boku:** `KrokDroga` zgłasza (`naBok`) bok najechany/z fokusem albo wybrany; `Rzut` rysuje
+  `<line data-testid="bok-podswietlony" data-bok>` i numery wierzchołków (`numer-wierzcholka`) — osobny leniwy kawałek
+  `src/widok2d/NakladkaBoku.tsx`, tylko na żądanie (zrzuty wzorcowe 2D bez zmian). Numery także, gdy fokus albo
+  wskaźnik jest w panelu „Działka” (`PanelDzialki`, prop `naNumery`).
+- **Karty układów:** `KartaUkladu` — przy kontenerze węższym niż 600 px (`@container` w `Kreator.tsx`) jedna w
+  wierszu, miniatura z lewej (`@max-[600px]`); siatka 3 kolumn w kreatorze przeszła z szerokości okna na szerokość
+  kontenera (panel 28 rem na desktopie nie ma już trzech kolumn). Uwagi informacyjne neutralnie: plakietka
+  „przykładowy” i komunikat o regułach (`text-tekst-slaby`); pomarańcz zostaje dla ostrzeżeń (brak propozycji,
+  uwagi, „nie mieści się”).
+- **Testy:** nowe `tests/jednostkowe/app/asystentKoniec.test.ts` (obwiednia domów); nowe e2e
+  `tests/e2e/asystent-koniec.spec.ts` (kolejność przycisków, podświetlenie boku i numery, dom ≥ 40 % widoku rzutu,
+  „Obejrzyj w 3D” → kamera 1,6 m ± 0,2 po stronie drogi, „Cofnij wstawienie”, znikanie po 8 s). Istniejące specy
+  asystenta/kreatora niezmienione (lokatory po roli i nazwie nadal pasują). Jeśli e2e wykaże rozjazd — poprawka tutaj.
+- **Budżet startu (szacunek esbuild, bez builda):** `App` +681 B, `PanelDzialki` +157 B, `Widok3D` +27 B, `Rzut` +317 B
+  surowo przed minifikacją pakietu (plan: ≤ 300 B — przekroczone; pomiar `vite build` do zrobienia po zakończeniu
+  testów wydajności).
+- **Prowadzący po E23-02b:** e2e (agent nie mógł — biegły testy wydajności): asystent*, kreator-domu,
+  akceptacja-etap12, gotowe-uklady, start-2d, pierwsze-wrazenie (desktop + telefon) 129/129; scena3d*,
+  zaznaczanie-3d, mobilne-gesty-3d, mobilne-klawiatura-3d, rzut*, znajdz-dzialke 129/129. Start JS 476 015 B
+  (+1,3 kB wobec planu +300 B dla zadania) — przyjęte, limit etapu 484 088 B dotrzymany. Zmiany w `src/scena3d`
+  (prop `kadr` w `Kamera`, `kadrOdDrogi` w `Scena3D`) — konieczne do podpięcia kadru, zielone e2e 3D.
+  Testy wydajności po E23-01b: telefon i tablet w progach (2634/799/5661 ms; 2760/880/6551 ms), szczypanie 0 ms;
+  `wydajnosc.spec` — panel obiektu po `data-obiekt-id`, „Zapisz plik” na telefonie w „Menu” (liczy się, gdy w DOM).

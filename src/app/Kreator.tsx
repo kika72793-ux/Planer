@@ -70,56 +70,58 @@ export function Wynik({
           ))}
         </ul>
       )}
-      <ul
-        aria-label="Propozycje układów"
-        className="grid grid-cols-1 gap-3 min-[640px]:grid-cols-3"
-      >
-        {wynik.propozycje.map((p) => {
-          const opis = dane.katalog.uklady.find((u) => u.id === p.id);
-          if (!opis) return null;
-          const niespelnia = p.niespelnia.filter((t) => t !== NIE_MIESCI_SIE);
-          return (
-            <KartaUkladu
-              key={p.id}
-              opis={opis}
-              naWybor={naWybor}
-              naglowek="h4"
-              znacznik={{ 'data-propozycja': p.id }}
-            >
-              <p data-testid="kreator-dlaczego">{p.dlaczego}</p>
-              {p.spelnia.length > 0 && (
-                <ul aria-label="Spełnia" className="list-none text-xs">
-                  {p.spelnia.map((t) => (
-                    <li key={t}>
-                      <span aria-hidden="true" className="text-sukces">
-                        ✓{' '}
-                      </span>
-                      Spełnia: {t}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {niespelnia.length > 0 && (
-                <ul aria-label="Nie spełnia" className="list-none text-xs">
-                  {niespelnia.map((t) => (
-                    <li key={t}>
-                      <span aria-hidden="true" className="text-blad">
-                        ✗{' '}
-                      </span>
-                      Nie spełnia: {t}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {p.miesciSieNaDzialce === false && (
-                <p className="text-xs font-medium text-ostrzezenie">
-                  Ten układ nie mieści się na Twojej działce w żadnym położeniu.
-                </p>
-              )}
-            </KartaUkladu>
-          );
-        })}
-      </ul>
+      <div className="@container">
+        <ul
+          aria-label="Propozycje układów"
+          className="grid grid-cols-1 gap-3 @min-[600px]:grid-cols-3"
+        >
+          {wynik.propozycje.map((p) => {
+            const opis = dane.katalog.uklady.find((u) => u.id === p.id);
+            if (!opis) return null;
+            const niespelnia = p.niespelnia.filter((t) => t !== NIE_MIESCI_SIE);
+            return (
+              <KartaUkladu
+                key={p.id}
+                opis={opis}
+                naWybor={naWybor}
+                naglowek="h4"
+                znacznik={{ 'data-propozycja': p.id }}
+              >
+                <p data-testid="kreator-dlaczego">{p.dlaczego}</p>
+                {p.spelnia.length > 0 && (
+                  <ul aria-label="Spełnia" className="list-none text-xs">
+                    {p.spelnia.map((t) => (
+                      <li key={t}>
+                        <span aria-hidden="true" className="text-sukces">
+                          ✓{' '}
+                        </span>
+                        Spełnia: {t}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {niespelnia.length > 0 && (
+                  <ul aria-label="Nie spełnia" className="list-none text-xs">
+                    {niespelnia.map((t) => (
+                      <li key={t}>
+                        <span aria-hidden="true" className="text-blad">
+                          ✗{' '}
+                        </span>
+                        Nie spełnia: {t}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {p.miesciSieNaDzialce === false && (
+                  <p className="text-xs font-medium text-ostrzezenie">
+                    Ten układ nie mieści się na Twojej działce w żadnym położeniu.
+                  </p>
+                )}
+              </KartaUkladu>
+            );
+          })}
+        </ul>
+      </div>
       <div>
         <Przycisk className={DOTYK} onClick={naLista}>
           Pokaż wszystkie układy

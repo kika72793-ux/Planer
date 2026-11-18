@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { operacjaAkcji, type ParametryAkcji } from '@/asystent/akcje';
 import { przygotujPropozycje } from '@/asystent/propozycja';
 import type { Akcja, Krok, Opcja } from '@/asystent/scenariusz';
@@ -33,6 +33,37 @@ import type { Operacja } from '@/projekt/schemat';
 const DOTYK = 'max-sm:min-h-11';
 const POLE =
   'min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11';
+
+/**
+ * Jedna kolejność przycisków w każdym kroku (E23-02b): „Wstecz” po lewej, na prawo przyciski drugorzędne
+ * (np. „Pomiń”), na samym końcu główny („Dalej”). Na telefonie pasek jest przypięty u dołu panelu.
+ */
+export function PasekKrokow({
+  wstecz,
+  dodatkowe,
+  glowny,
+}: {
+  wstecz?: (() => void) | undefined;
+  dodatkowe?: ReactNode;
+  glowny?: ReactNode;
+}) {
+  return (
+    <div
+      data-testid="asystent-przyciski"
+      className="flex flex-wrap items-center gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-obramowanie max-sm:bg-powierzchnia max-sm:px-4 max-sm:py-2"
+    >
+      {wstecz && (
+        <Przycisk className={DOTYK} onClick={wstecz}>
+          Wstecz
+        </Przycisk>
+      )}
+      <div className="ml-auto flex flex-wrap justify-end gap-2">
+        {dodatkowe}
+        {glowny}
+      </div>
+    </div>
+  );
+}
 
 export type WynikZastosowania = { ok: true } | { ok: false; komunikat: string };
 /** Wykonuje propozycję (migawka, `przygotujPropozycje`, jedna operacja) — po stronie wołającego. */
@@ -93,12 +124,15 @@ export function KrokDzialka({
   zastosuj,
   importer,
   naDalej,
+  wstecz,
 }: {
   projekt: Projekt;
   zastosuj: Zastosuj;
   importer: (operacja: Operacja) => Promise<WynikImportu>;
   naDalej: () => void;
+  wstecz?: (() => void) | undefined;
 }) {
+  const idForm = useId();
   const idSzer = useId();
   const idGl = useId();
   const [tryb, ustawTryb] = useState<'numer' | 'wymiary'>('numer');
@@ -158,6 +192,7 @@ export function KrokDzialka({
         />
       ) : (
         <form
+          id={idForm}
           className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
@@ -198,20 +233,31 @@ export function KrokDzialka({
             <CoSieZmieni projekt={projekt} akcja="dzialka-z-wymiarow" parametry={parametry} />
           )}
           <Blad tekst={blad} />
-          <div>
-            <Przycisk type="submit" wariant="podstawowy" className={DOTYK} disabled={zajety}>
-              Ustaw działkę i dalej
-            </Przycisk>
-          </div>
         </form>
       )}
-      {!przyklad && (
-        <div>
-          <Przycisk className={DOTYK} onClick={naDalej}>
-            Zostaw obecną działkę
-          </Przycisk>
-        </div>
-      )}
+      <PasekKrokow
+        wstecz={wstecz}
+        dodatkowe={
+          !przyklad && (
+            <Przycisk className={DOTYK} onClick={naDalej}>
+              Zostaw obecną działkę
+            </Przycisk>
+          )
+        }
+        glowny={
+          tryb === 'wymiary' && (
+            <Przycisk
+              type="submit"
+              form={idForm}
+              wariant="podstawowy"
+              className={DOTYK}
+              disabled={zajety}
+            >
+              Ustaw działkę i dalej
+            </Przycisk>
+          )
+        }
+      />
     </div>
   );
 }
@@ -221,18 +267,29 @@ export function KrokDroga({
   projekt,
   zastosuj,
   naDalej,
+  wstecz,
+  naBok,
 }: {
   projekt: Projekt;
   zastosuj: Zastosuj;
   naDalej: () => void;
+  wstecz?: (() => void) | undefined;
+  /** Bok do podświetlenia na rzucie (najechany/z fokusem albo wybrany) i czy pokazać numery wierzchołków. */
+  naBok?: ((bok: number | null, numery: boolean) => void) | undefined;
 }) {
   const [bok, ustawBok] = useState<number | null>(null);
+  const [wskazany, ustawWskazany] = useState<number | null>(null);
   const [blad, ustawBlad] = useState<string | null>(null);
   const [zajety, ustawZajety] = useState(false);
   const granica = projekt.site.boundary;
   const nazwy = opisyBokow(granica, projekt.site.north, projekt.site.road?.edge);
   const parametry: ParametryAkcji | undefined = bok === null ? undefined : { bok };
   const idGrupy = useId();
+  const podswietlony = wskazany ?? bok;
+  useEffect(() => {
+    naBok?.(podswietlony, true);
+  }, [naBok, podswietlony]);
+  useEffect(() => () => naBok?.(null, false), [naBok]);
 
   const ustaw = async () => {
     const op = operacjaAkcji('droga', projekt, parametry);
@@ -253,7 +310,12 @@ export function KrokDroga({
         {granica.map((_, i) => (
           <label
             key={i}
+            data-bok={i}
             className="flex min-h-11 cursor-pointer items-center gap-2 rounded-karta border border-obramowanie px-3 py-2 text-sm"
+            onMouseEnter={() => ustawWskazany(i)}
+            onMouseLeave={() => ustawWskazany(null)}
+            onFocus={() => ustawWskazany(i)}
+            onBlur={() => ustawWskazany(null)}
           >
             <input
               type="radio"
@@ -267,19 +329,24 @@ export function KrokDroga({
       </div>
       {parametry && <CoSieZmieni projekt={projekt} akcja="droga" parametry={parametry} />}
       <Blad tekst={blad} />
-      <div className="flex flex-wrap gap-2">
-        <Przycisk
-          wariant="podstawowy"
-          className={DOTYK}
-          disabled={bok === null || zajety}
-          onClick={() => void ustaw()}
-        >
-          Ustaw drogę i dalej
-        </Przycisk>
-        <Przycisk className={DOTYK} onClick={naDalej}>
-          Nie wiem — pomiń
-        </Przycisk>
-      </div>
+      <PasekKrokow
+        wstecz={wstecz}
+        dodatkowe={
+          <Przycisk className={DOTYK} onClick={naDalej}>
+            Nie wiem — pomiń
+          </Przycisk>
+        }
+        glowny={
+          <Przycisk
+            wariant="podstawowy"
+            className={DOTYK}
+            disabled={bok === null || zajety}
+            onClick={() => void ustaw()}
+          >
+            Ustaw drogę i dalej
+          </Przycisk>
+        }
+      />
     </div>
   );
 }
@@ -292,6 +359,7 @@ export function KrokWybor({
   naWybor,
   zastosuj,
   naDalej,
+  wstecz,
 }: {
   krok: Krok;
   projekt: Projekt;
@@ -299,6 +367,7 @@ export function KrokWybor({
   naWybor: (opcjaId: string) => void;
   zastosuj: Zastosuj;
   naDalej: (opcjaId: string) => void;
+  wstecz?: (() => void) | undefined;
 }) {
   const idGrupy = useId();
   const [blad, ustawBlad] = useState<string | null>(null);
@@ -346,16 +415,19 @@ export function KrokWybor({
       </div>
       {opcja?.akcja !== undefined && <CoSieZmieni projekt={projekt} akcja={opcja.akcja} />}
       <Blad tekst={blad} />
-      <div>
-        <Przycisk
-          wariant="podstawowy"
-          className={DOTYK}
-          disabled={!opcja || zajety}
-          onClick={() => void dalej()}
-        >
-          Dalej
-        </Przycisk>
-      </div>
+      <PasekKrokow
+        wstecz={wstecz}
+        glowny={
+          <Przycisk
+            wariant="podstawowy"
+            className={DOTYK}
+            disabled={!opcja || zajety}
+            onClick={() => void dalej()}
+          >
+            Dalej
+          </Przycisk>
+        }
+      />
     </div>
   );
 }
@@ -396,37 +468,36 @@ export function KrokKreator({
       ) : (
         <PytanieWyboru pytanie={pytanie} stan={stan} naStan={naStan} />
       )}
-      <div className="flex flex-wrap gap-2">
-        {przyciskiWstecz && (
+      <PasekKrokow
+        wstecz={
+          przyciskiWstecz
+            ? () => (stan.krok === 0 ? naWstecz() : naStan({ ...stan, krok: stan.krok - 1 }))
+            : undefined
+        }
+        dodatkowe={
           <Przycisk
             className={DOTYK}
             onClick={() =>
-              stan.krok === 0 ? naWstecz() : naStan({ ...stan, krok: stan.krok - 1 })
+              idz(
+                stan.krok + 1,
+                pytanie.rodzaj === 'kwota' ? pominBudzet(stan) : pominPytanie(stan, pytanie.id),
+              )
             }
           >
-            Wstecz
+            Pomiń
           </Przycisk>
-        )}
-        <Przycisk
-          className={DOTYK}
-          onClick={() =>
-            idz(
-              stan.krok + 1,
-              pytanie.rodzaj === 'kwota' ? pominBudzet(stan) : pominPytanie(stan, pytanie.id),
-            )
-          }
-        >
-          Pomiń
-        </Przycisk>
-        <Przycisk
-          wariant="podstawowy"
-          className={DOTYK}
-          disabled={!moznaDalej}
-          onClick={() => idz(stan.krok + 1)}
-        >
-          Dalej
-        </Przycisk>
-      </div>
+        }
+        glowny={
+          <Przycisk
+            wariant="podstawowy"
+            className={DOTYK}
+            disabled={!moznaDalej}
+            onClick={() => idz(stan.krok + 1)}
+          >
+            Dalej
+          </Przycisk>
+        }
+      />
     </div>
   );
 }
@@ -438,12 +509,14 @@ export function KrokUklad({
   projekt,
   naWybor,
   naGotowe,
+  wstecz,
 }: {
   dane: Dane;
   stan: StanKreatora;
   projekt: Projekt;
   naWybor: (o: OpisUkladu) => void;
   naGotowe: () => void;
+  wstecz?: (() => void) | undefined;
 }): ReactNode {
   const wynik = useMemo(
     () => dobierzUklady(dane.katalog, dane.kreator, odpowiedziZeStanu(stan, dane.kreator), projekt),
@@ -459,13 +532,21 @@ export function KrokUklad({
         <p className="text-sm text-tekst-slaby">
           Wróć i zmień odpowiedzi albo przejrzyj wszystkie gotowe układy.
         </p>
-        <div>
-          <Przycisk className={DOTYK} onClick={naGotowe}>
-            Gotowe układy
-          </Przycisk>
-        </div>
+        <PasekKrokow
+          wstecz={wstecz}
+          glowny={
+            <Przycisk className={DOTYK} onClick={naGotowe}>
+              Gotowe układy
+            </Przycisk>
+          }
+        />
       </div>
     );
   }
-  return <ProponowaneUklady dane={dane} stan={stan} naWybor={naWybor} naLista={naGotowe} />;
+  return (
+    <div className="flex flex-col gap-3">
+      <ProponowaneUklady dane={dane} stan={stan} naWybor={naWybor} naLista={naGotowe} />
+      <PasekKrokow wstecz={wstecz} />
+    </div>
+  );
 }

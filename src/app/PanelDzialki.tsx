@@ -22,7 +22,14 @@ import { PrzyciskPomocy } from './PrzyciskPomocy';
  * Panel działki (E1-06): wierzchołki edytowane liczbowo — współrzędne, długości boków, kąty,
  * wstawianie i usuwanie wierzchołków. Każda zmiana to jedna operacja (cofnij ją przywraca).
  */
-export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
+export function PanelDzialki({
+  naRysuj,
+  naNumery,
+}: {
+  naRysuj: () => void;
+  /** Numery wierzchołków na rzucie są widoczne, gdy fokus albo wskaźnik jest w panelu (E23-02b). */
+  naNumery?: (widoczne: boolean) => void;
+}) {
   const magazyn = useMagazyn();
   const dzialka = useProjekt((s) => s.historia.projekt.site);
   const granica = dzialka.boundary;
@@ -43,7 +50,16 @@ export function PanelDzialki({ naRysuj }: { naRysuj: () => void }) {
   };
 
   return (
-    <section aria-label="Działka" className="karta p-4">
+    <section
+      aria-label="Działka"
+      className="karta p-4"
+      onFocus={() => naNumery?.(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) naNumery?.(false);
+      }}
+      onMouseEnter={() => naNumery?.(true)}
+      onMouseLeave={() => naNumery?.(false)}
+    >
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-semibold">Działka — wierzchołki i boki</h2>
         <PrzyciskPomocy panel="dzialka" tytul="Działka" />

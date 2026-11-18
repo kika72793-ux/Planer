@@ -14,6 +14,10 @@ export interface Komunikat {
   rodzaj: 'info' | 'blad';
   tresc: string;
   szczegoly?: string[];
+  /** Przycisk w komunikacie (np. „Cofnij wstawienie”, E23-02b); po kliknięciu komunikat znika. */
+  akcja?: { etykieta: string; wykonaj: () => void };
+  /** Komunikat znika sam po tylu ms (bez przycisku „OK”); `role="status"`. */
+  znikaPoMs?: number;
 }
 
 export interface Zaleznosci {

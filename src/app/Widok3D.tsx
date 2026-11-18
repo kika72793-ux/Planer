@@ -33,6 +33,8 @@ interface ScenaProps {
   udostepnianie?: boolean;
   podklady?: StanPodkladow;
   kluczDopasowania: number;
+  /** „Obejrzyj w 3D” (E23-02b): kolejny numer żądania kadru z poziomu oczu od strony drogi (0 — brak). */
+  kadrOdDrogi?: number | undefined;
   /** Widok 3D jest na ekranie; ukrycie kończy spacer (ADR-024). */
   widoczny?: boolean;
   /** Zaznaczone obiekty, ostatni = główny (ADR-026). */
@@ -193,6 +195,7 @@ function WczytanaScena(props: ScenaProps) {
 export function Widok3D({
   projekt,
   kluczDopasowania,
+  kadrOdDrogi,
   widoczny = true,
   zaznaczone,
   naZaznacz,
@@ -202,6 +205,7 @@ export function Widok3D({
   stan?: StanUsePodklady;
   projekt: Projekt;
   kluczDopasowania: number;
+  kadrOdDrogi?: number | undefined;
   widoczny?: boolean;
   zaznaczone: readonly string[];
   naZaznacz?: (id: string | null, przelacz: boolean, mebelId?: string) => void;
@@ -227,6 +231,7 @@ export function Widok3D({
             widokBudowy={b?.widok ?? null}
             fundamentBudowy={b?.fundament}
             kluczDopasowania={kluczDopasowania}
+            kadrOdDrogi={kadrOdDrogi}
             widoczny={widoczny}
             zaznaczone={zaznaczone}
             naZaznacz={naZaznacz}
