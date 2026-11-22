@@ -4488,6 +4488,37 @@ wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z 
 - **Nie zrobiono (poza 05a):** szczegóły punktu — data, kto, notatka, zdjęcia, ceny, `zz` (05b); pomoc i karta „Co teraz”
   (05c/05d); eksport PDF w interfejsie (06b); „kto/moje” jako przełącznik w wierszu (05b).
 
+## 2026-11-22 — E21-05d Karta „Co teraz” i pomoc w panelu (inzynier-interfejsu; bez commitu)
+
+- **Pliki:** nowe `src/app/KartaCoTeraz.tsx` (leniwa karta: ≤ 3 punkty z `coTeraz`, etap, kratka = jedna operacja
+  przez `operacjeOdhacz`, „Pokaż”), `src/app/pokazPunkt.ts` (prośba „pokaż punkt” z karty do panelu list, czeka do
+  zamontowania panelu). Zmienione: `KartyPanelu.tsx` (bramka `KartaCoTerazBramka` nad „Co dalej”), `PanelList.tsx`
+  (`PrzyciskPomocy` `listy`, nasłuch prośby), `OknoFunkcji.tsx` (`PrzyciskPomocy` `ustawienia`), `CoDalej.tsx`
+  (`zestaw: wczytajPreferencje().z` w kontekście warunków). Testy: `tests/e2e/co-teraz.spec.ts` (6 × desktop + telefon),
+  `tests/jednostkowe/app/pokazPunkt.test.ts`; usunięty wyjątek `DO_05D` z `pomocPaneli.test.ts`; `pomoc-paneli.spec.ts`
+  otwiera zakładkę „Listy kontrolne” i okno „Ustawienia” przed sprawdzeniem ich „?” (test nie osłabiony).
+- **Decyzje:** (1) Bramka karty: „Prosty” — zawsze przy domu; „Pełny” — gdy jest `checks`; „Ekspert” — nigdy; zestaw „Własny”
+  liczony wg poziomu szczegółów `p`; do tego `listy` i `podpowiedzi` włączone (ADR-049 p. 6). Decyzja jest w już leniwym
+  `KartyPanelu`; dane list (`wczytajDaneList`) ładuje dopiero zamontowana karta, więc „Pełny” bez `checks` nie pobiera nic.
+  (2) Stałe wdrożenia z `funkcje.ts`, nie z `kosztorysFlaga` (kawałek „koszt…” nie trafia do startu). (3) „Pokaż”: klika
+  zakładkę „Listy kontrolne”, `przejdzDoPanelu('listy')`, potem `popros` — panel otwiera etap i daje fokus kratce.
+  (4) Przycisk „?” list osadzonych jest w osobnej linii nad treścią (nagłówka nie ma — daje go zakładka); jeden element JSX,
+  żeby test „jeden przycisk na panel” widział go raz. (5) Kratka w karcie jest zawsze niezaznaczona; po kliknięciu punkt
+  znika, a karta dobiera następny.
+- **Rozbieżność z planem (do decyzji `architekt`):** „Gotowe, gdy” mówi o 3 punktach z etapu `finanse`, ale `coTeraz`
+  (`src/budowa`, E21-03) celowo wybiera najpierw etapy procesu (`finanse` ma rodzaj `lista`), więc na pustym projekcie
+  karta pokazuje 3 punkty z „Działka i formalności wstępne”. E2E sprawdza „3 punkty z jednego etapu = pierwszy etap procesu”.
+  Zmiana kolejności wymaga zmiany `coTeraz` poza moimi katalogami.
+- **Skutek `zestaw` w kontekście:** wskazówka „Dopasuj aplikację do siebie” (priorytet 900) pojawia się teraz, gdy jest
+  miejsce wśród 3 wskazówek (zestaw jest zawsze znany); „Odhaczaj, co już zrobione” — tylko w „Prostym”.
+- **Budżet startu (suma .js z `dist/index.html`, `vite build --outDir`):** 478 332 → 478 341 B (**+9 B**, cel ≤ 300 B).
+  Nowe pliki i `funkcjeZestawy` poza startem; `scena3d.spec.ts:139` zielony.
+- **Testy:** `co-teraz.spec.ts` 12/12, `pomoc-paneli`, co-dalej/asystent, `listy-panel`, `funkcje-okno` 85/85 (1 pominięty
+  wcześniej: dotyk asystenta na desktopie), `scena3d.spec.ts:139` zielony; jednostkowe `app` 689/689, tsc i eslint czyste.
+- **Nie zrobiono:** pomiar `start-2d` nie uruchamiany osobno (pomiar sieci jest w `co-teraz.spec.ts`); axe dla karty;
+  przejście z wskazówki „Odhaczaj…” do panelu list po wybraniu zakładki (ta wskazówka dalej tylko fokusuje, gdy panel
+  list jest już widoczny).
+
 ## 2026-11-22 — E21-05c Pomoc i wskazówki list (projektant-ux; bez commitu)
 
 - **Pliki:** `src/asystent/pomoc.ts` (`PANELE` += `listy`, `ustawienia` → 23), `src/asystent/scenariusz.ts` (`WARUNKI` +=
@@ -4540,3 +4571,7 @@ wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z 
 - **Nie zrobiono:** edycja wydatku punktu (jest w panelu „Kosztorys”; w punkcie tylko dodanie i usunięcie), data zrobienia dla
   punktów z `listaKontrolna`, pomoc/„Co teraz” na pierwszym ekranie (05d), eksport PDF (06b); pełne `npm run weryfikuj`
   i `npm run e2e` całościowo nie uruchamiane (zlecenie).
+- **Prowadzący (E21-05d, rozbieżność):** „Gotowe, gdy” oczekuje w karcie „Co teraz” (zestaw Prosty, pusty projekt
+  z domem) 3 punktów z etapu `finanse`; `coTeraz` (`src/budowa`) wybiera najpierw etapy procesu, więc karta pokazuje
+  „Działka i formalności wstępne”. Zostawione do decyzji w recenzji E21-07 (zmiana kolejności w `coTeraz` albo
+  poprawka kryterium); e2e sprawdza pierwszy etap procesu.

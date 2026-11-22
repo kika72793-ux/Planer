@@ -78,6 +78,12 @@ test('każdy panel z PANELE ma przycisk pomocy, a kliknięcie pokazuje tytuł i 
   for (const p of POMOC) {
     if (p.panel === 'eksport-pdf') await klikNaglowka(page, 'Eksport PDF');
     if (p.panel === 'historia-wersji') await klikNaglowka(page, 'Historia wersji');
+    // E21-05d: listy są drugą zakładką „Planu budowy”, a „Funkcje” — oknem „Ustawienia”.
+    if (p.panel === 'listy') {
+      await page.getByRole('tab', { name: 'Listy kontrolne', exact: true }).click();
+      await expect(page.getByTestId('listy-kontrolne')).toBeVisible();
+    }
+    if (p.panel === 'ustawienia') await klikNaglowka(page, 'Ustawienia');
     const b = przycisk(page, p.panel);
     await expect(b, `przycisk pomocy: ${p.panel}`).toHaveCount(1);
     await b.scrollIntoViewIfNeeded();
@@ -95,6 +101,12 @@ test('każdy panel z PANELE ma przycisk pomocy, a kliknięcie pokazuje tytuł i 
     await expect(region).toHaveCount(0);
     await expect(b).toBeFocused();
     await expect(b).toHaveAttribute('aria-expanded', 'false');
+    if (p.panel === 'ustawienia') {
+      await page
+        .getByRole('dialog', { name: 'Ustawienia — funkcje' })
+        .getByRole('button', { name: 'Zamknij', exact: true })
+        .click();
+    }
   }
   // otwieranie pomocy nie dodało operacji do historii
   await expect(cofnij(page)).toBeDisabled();

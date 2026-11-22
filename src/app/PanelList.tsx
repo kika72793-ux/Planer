@@ -32,6 +32,8 @@ import {
 } from './listyUi';
 import { PanelListFormularz } from './PanelListFormularz';
 import { PanelListPunkt } from './PanelListPunkt';
+import { nasluchuj } from './pokazPunkt';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 import { Potwierdzenie } from './Potwierdzenie';
 import { zestawProcedur } from './zestawAplikacji';
 import type { Wynik } from '@/wspolne/wynik';
@@ -105,6 +107,7 @@ function Pasek({ p, nazwa }: { p: Postep; nazwa: string }) {
 export function PanelList({ osadzony }: { osadzony?: boolean }) {
   const { wynik, ponow } = useDaneList();
   const idNaglowka = useId();
+  const pomoc = <PrzyciskPomocy panel="listy" tytul="Listy kontrolne" />;
   const tresc = (
     <>
       {wynik === null && <p className="text-sm text-tekst-slaby">Ładowanie: listy kontrolne…</p>}
@@ -124,13 +127,21 @@ export function PanelList({ osadzony }: { osadzony?: boolean }) {
       {wynik?.ok && <TrescList dane={wynik.wartosc} />}
     </>
   );
-  if (osadzony) return <div data-testid="listy-kontrolne">{tresc}</div>;
+  // Osadzony w „Planie budowy”: sam przycisk pomocy w linii nad treścią (nagłówek daje zakładka).
+  if (osadzony)
+    return (
+      <div data-testid="listy-kontrolne">
+        <div className="mb-2 flex flex-wrap items-center justify-end gap-2">{pomoc}</div>
+        {tresc}
+      </div>
+    );
   return (
     <section aria-labelledby={idNaglowka} className="karta p-4" data-testid="listy-kontrolne">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <h2 id={idNaglowka} className="mr-auto font-semibold">
           Listy kontrolne
         </h2>
+        {pomoc}
       </div>
       {tresc}
     </section>
@@ -214,6 +225,23 @@ function TrescList({ dane }: { dane: DaneList }) {
       el?.focus();
     });
   };
+
+  // Prośba z karty „Co teraz” (E21-05d): otwarcie etapu i fokus na punkcie (tylko stabilne settery i ref).
+  useEffect(
+    () =>
+      nasluchuj(({ etapId, punktId }) => {
+        ustawOtwarte((s) => new Set(s).add(etapId));
+        ustawFiltr('wszystkie');
+        requestAnimationFrame(() => {
+          const el = korzen.current?.querySelector<HTMLInputElement>(
+            `input[data-punkt-pole="${punktId}"]`,
+          );
+          el?.scrollIntoView?.({ block: 'nearest' });
+          el?.focus();
+        });
+      }),
+    [],
+  );
 
   const zapiszWlasny = (
     zmiany: Pick<PunktWlasny, 'title' | 'stageId' | 'kind' | 'why'>,

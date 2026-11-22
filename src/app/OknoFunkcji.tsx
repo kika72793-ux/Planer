@@ -2,6 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent as KlawiszReact } from 'rea
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import { useProjekt } from './kontekst';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 import {
   danePrzyFunkcji,
   FUNKCJE,
@@ -147,10 +148,11 @@ export function OknoFunkcji({
         className="flex h-full w-full max-w-2xl flex-col bg-powierzchnia shadow-wyskakujace outline-none sm:h-auto sm:max-h-full sm:rounded-karta"
         onKeyDown={naKlawisz}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-obramowanie p-3 sm:p-4">
-          <h2 id={idTytulu} className="font-semibold">
+        <div className="flex flex-wrap items-center gap-2 border-b border-obramowanie p-3 sm:p-4">
+          <h2 id={idTytulu} className="mr-auto font-semibold">
             Ustawienia — funkcje
           </h2>
+          <PrzyciskPomocy panel="ustawienia" tytul="Funkcje" />
           <Przycisk className={CEL} onClick={naZamknij}>
             Zamknij
           </Przycisk>

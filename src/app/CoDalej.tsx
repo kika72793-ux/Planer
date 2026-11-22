@@ -16,6 +16,7 @@ import { fabryka, Leniwie } from './Leniwe';
 import { poradnikiWlaczone } from './poradnikiFlaga';
 import { zestawAplikacji } from './zestawAplikacji';
 import { dzisiaj } from './dzien';
+import { wczytajPreferencje } from './funkcjeZestawy';
 
 const okno = fabryka(
   'PoradnikiOkno',
@@ -76,7 +77,7 @@ export default function CoDalej({ karta = false }: { karta?: boolean }) {
       const wybrane = coDalej(
         projekt,
         dane.wartosc.wskazowki,
-        { ...BEZ_KONTEKSTU, ostrzezeniaRegul: ostrzezenia },
+        { ...BEZ_KONTEKSTU, ostrzezeniaRegul: ostrzezenia, zestaw: wczytajPreferencje().z },
         20,
       )
         .filter((w) => (w.cel.rodzaj === 'asystent' ? asystentWlaczony() : true))

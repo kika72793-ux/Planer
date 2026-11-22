@@ -24,11 +24,7 @@ describe('pomoc paneli: mapowanie na interfejs (E12-03c)', () => {
 
   it('każdy panel z PANELE ma dokładnie jeden przycisk pomocy w kodzie, bez obcych slugów', () => {
     const przyciski = przyciskiWKodzie();
-    // E21-05c: panele `listy` i `ustawienia` mają pomoc w danych, przyciski dodaje E21-05d — wtedy usunąć wyjątek.
-    const DO_05D = ['listy', 'ustawienia'];
-    expect(przyciski.map((p) => p.panel).sort()).toEqual(
-      PANELE.filter((p) => !DO_05D.includes(p)).sort(),
-    );
+    expect(przyciski.map((p) => p.panel).sort()).toEqual([...PANELE].sort());
   });
 
   it('tytuł przycisku = tytuł z danych pomocy (jedna prawda dla etykiety i treści)', () => {

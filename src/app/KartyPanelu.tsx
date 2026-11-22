@@ -3,6 +3,9 @@ import type { Panel } from '@/asystent/pomoc';
 import { Przycisk } from '@/ui/Przycisk';
 import { fabryka, Leniwie } from './Leniwe';
 import { pomocWlaczona } from './asystentFlaga';
+import { funkcjaWlaczona } from './funkcje';
+import { wczytajPreferencje } from './funkcjeZestawy';
+import { useProjekt } from './kontekst';
 import { CELE_PANELI, przejdzDoPanelu } from './pomocPaneli';
 
 /**
@@ -15,6 +18,35 @@ const trescCoDalej = fabryka(
   () => import('./CoDalej'),
   (m) => m.default,
 );
+
+const trescCoTeraz = fabryka(
+  'KartaCoTeraz',
+  () => import('./KartaCoTeraz'),
+  (m) => m.default,
+);
+
+/**
+ * Karta „Co teraz” (E21-05d, ADR-049 p. 6): w „Prostym” zawsze przy domu w projekcie, w „Pełnym” tylko
+ * gdy projekt ma stan list (`checks`), w „Ekspercie” nigdy. Zestaw „Własny” liczy się wg poziomu szczegółów.
+ * Podlega wyłącznikom `listy` i `podpowiedzi`. Dopiero ta decyzja montuje leniwą kartę (i dane list).
+ */
+function KartaCoTerazBramka() {
+  const maDom = useProjekt((s) => s.historia.projekt.objects.some((o) => o.type === 'house'));
+  const maStan = useProjekt((s) => s.historia.projekt.checks !== undefined);
+  if (!pomocWlaczona() || !funkcjaWlaczona('listy')) return null;
+  const pref = wczytajPreferencje();
+  const poziom = pref.z === 'wlasny' ? pref.p : pref.z;
+  const widoczna = poziom === 'prosty' ? maDom : poziom === 'pelny' ? maStan : false;
+  if (!widoczna) return null;
+  return (
+    <Leniwie opis="co teraz" cicho zastepczy={null}>
+      {(proba) => {
+        const Karta = trescCoTeraz(proba);
+        return <Karta />;
+      }}
+    </Leniwie>
+  );
+}
 
 /**
  * Stała, zwijana karta „Co dalej” (≤ 3 wskazówki z `co-dalej.json` przez `CoDalej`). Treść
@@ -68,6 +100,7 @@ export function doSekcji(panel: Panel, proba = 0): void {
 export function KartyPanelu({ rozwinietaDomyslnie }: { rozwinietaDomyslnie: boolean }) {
   return (
     <>
+      <KartaCoTerazBramka />
       <KartaCoDalej rozwinietaDomyslnie={rozwinietaDomyslnie} />
       <nav aria-label="Spis sekcji panelu">
         <ul className="flex flex-wrap gap-1.5">
