@@ -62,6 +62,7 @@ import {
   kartyPanelu,
   historiaWersji,
   listaObiektow,
+  oknoFunkcji,
   panelEksportuPdf,
   panelObiektu,
   panelRysowania,
@@ -294,6 +295,9 @@ export function App({
   const przyciskAsystenta = useRef<HTMLButtonElement>(null);
   // E19-01f: okno poradników z nagłówka (`false` — zamknięte).
   const [poradniki, ustawPoradniki] = useState(false);
+  /** Okno „Ustawienia → Funkcje” (E21-01b) i licznik wersji funkcji: `key` kontenera paneli (ADR-049 p. 4). */
+  const [ustawienia, ustawUstawienia] = useState(false);
+  const [wersjaFunkcji, ustawWersjeFunkcji] = useState(0);
   /** Numer próby doczytania `plikProjektu` (nowy adres kawałka po błędzie, jak w `Leniwe`). */
   const probaPliku = useRef(0);
   /** Ostrzeżenie RODO przed zapisem pliku z danymi osobowymi (E16-05) — potwierdzenie, potem zapis. */
@@ -774,6 +778,14 @@ export function App({
               Poradniki
             </PrzyciskPaska>
           )}
+          <PrzyciskPaska
+            ikona="settings-2"
+            waski
+            data-wejscie-ustawien
+            onClick={() => ustawUstawienia(true)}
+          >
+            Ustawienia
+          </PrzyciskPaska>
           <PrzelacznikMotywu />
         </div>
         <input
@@ -795,6 +807,21 @@ export function App({
           {(proba) => {
             const Zapis = zapisPliku(proba);
             return <Zapis key={zapis} projekt={projekt} naKoniec={() => ustawZapis(0)} />;
+          }}
+        </Leniwie>
+      )}
+
+      {ustawienia && (
+        <Leniwie opis="ustawienia funkcji">
+          {(proba) => {
+            const Okno = oknoFunkcji(proba);
+            return (
+              <Okno
+                naZamknij={() => ustawUstawienia(false)}
+                naZmiana={() => ustawWersjeFunkcji((n) => n + 1)}
+                naWidok3D={() => wybierzWidok('3d')}
+              />
+            );
           }}
         </Leniwie>
       )}
@@ -972,6 +999,7 @@ export function App({
             {panelOtwarty ? 'Zwiń panel' : 'Rozwiń panel'}
           </button>
           <div
+            key={wersjaFunkcji}
             id="panel-tresc"
             className={`min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3 sm:p-4 lg:flex niski:flex ${
               panelOtwarty ? 'flex' : 'hidden'
@@ -1238,7 +1266,6 @@ export function App({
                   <Przycisk
                     ref={przyciskGotowcow}
                     className="max-sm:min-h-11"
-                    aria-haspopup="dialog"
                     aria-expanded={gotoweOtwarte}
                     onClick={() => ustawGotoweOtwarte(true)}
                   >

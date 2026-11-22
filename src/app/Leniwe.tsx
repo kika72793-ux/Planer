@@ -177,6 +177,8 @@ export const gotoweUklady = leniwy(() => import('./GotoweUklady'), 'default', 'G
 export const asystent = leniwy(() => import('./Asystent'), 'default', 'Asystent');
 /** Okno „Poradniki i słownik” (E19-01f) — wiedza i dane poradników doczytują się po kliknięciu wejścia. */
 export const oknoPoradnikow = leniwy(() => import('./PoradnikiOkno'), 'PoradnikiOkno');
+/** Okno „Ustawienia → Funkcje” (E21-01b, ADR-049) — zestawy i opisy doczytują się po kliknięciu. */
+export const oknoFunkcji = leniwy(() => import('./OknoFunkcji'), 'OknoFunkcji');
 /** Plan miejscowy / WZ (E4-08) — doczytywany pod paletą (nie przesuwa jej; budżet JS). */
 export const panelPlanuMiejscowego = leniwy(
   () => import('./PanelPlanuMiejscowego'),

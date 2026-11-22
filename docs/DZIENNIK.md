@@ -4375,3 +4375,57 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
 - **Prowadzący (budżet E21-01a):** przyrost startu +412 B przy celu ≤ 300 B (sam `funkcje.ts` 175 B; reszta to
   import i wywołanie w każdej fladze) — przyjęte; na E21-01b zostaje ok. 38 B z limitu 450 B, okno ustawień ma być
   leniwe (zero netto w starcie).
+
+## 2026-11-22 — E21-06a PDF list kontrolnych (inzynier-widoku-2d; bez commitu)
+
+- **`src/widok2d/listyPdf.ts`** (leniwy, razem z `pdf.ts`; poza startem — test `start.test.ts` bez zmian): `stronyListyKontrolnej`
+  (czysty opis stron), `zbudujPdfListy`, `nazwaPlikuListy` (`listy-<projekt>-RRRR-MM-DD.pdf`), `skrocNotatke`.
+  Wejście `DaneListyPdf`: etapy indeksu, listy z danych, `WidokList` z `punktyEtapu`, `projekt.checks`, etap albo całość
+  (`null`), filtr (`filtruj`), wersja `z-wyjasnieniami` („Po co”) / `ze-szczegolami` (+ „Jak sprawdzić”), poziom, data.
+  Układ: strona tytułowa (zakres, filtr, wersja, postęp z `postepEtapu`/`postepCalosci`, plakietka „wersja robocza”
+  dla etapów `do-recenzji`, zastrzeżenie), sekcja na etap z postępem (niezależnym od filtra), wiersz punktu: kratka
+  (zrobione — wypełniona), tytuł, status + data + kto + termin + rodzaj/odpowiada + znaczniki, wyjaśnienie, notatka
+  skrócona do 160 znaków. Wiersz nigdy nie jest dzielony między strony; w „całości” etap pusty po filtrze pomijany.
+- **Test:** `tests/jednostkowe/widok2d/listyPdf.test.ts` (wzorzec `listy-dom`, postęp z `.listy-oczekiwane.json`,
+  filtr, wersje, 300 punktów z notatkami). Bez e2e (plan). Dane `DaneListyPdf.etapy` budują wywołujący (06b).
+
+## 2026-11-22 — E21-03c Ceny punktów (kosztorysant; bez commitu)
+
+- **`src/koszty/listy.ts`:** `cenyPunktow(kosztorys, projekt, listy?)` → `Map<id, { planGr | null, zModeluGr, wlasneGr,
+wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z ograniczeniem do ±(2⁵³−1)); wpis mają
+  punkty z wierszami modelu, pozycjami własnymi albo wydatkami. `operacjeWydatkuPunktu` i `operacjeCenyPlanowanej`
+  (`setCostItem` `kpl` × 1 z `checkItemId`): z kosztorysem pojedyncza operacja, bez — `batch` z `setCostPlan`.
+- **`src/koszty/budzet.ts`:** nowy opcjonalny 5. parametr `etapyList` (id etapów indeksu list); etap spoza procesu jest
+  „znany”, wiersz tylko przy wydatkach (plan z kosztorysu/ręczny dla etapu list pomijany), kolejność wg `etapyList`.
+  Wyniki bez parametru bez zmian; wydzielono `stawkiWydatkow` i `bruttoWydatku` (współdzielone z `cenyPunktow`).
+- **Decyzje:** trzeci parametr `listy` (plan podawał dwa) — `pozycjeCennika` są w danych list, nie w projekcie; ta sama
+  pozycja cennika wskazana przez dwa punkty liczy się w obu (odczyt). Ostrzeżenie o podwójnym liczeniu = flaga `podwojne`.
+- **Testy:** `tests/jednostkowe/koszty/listy.test.ts`; wzorzec: `tests/wzorcowe/listy-dom.ceny-koszty.json` (`costs` z
+  6 wydatkami i 2 pozycjami własnymi z `checkItemId`) i `listy-dom.ceny-oczekiwane.json`, oba z niezależnego skryptu
+  `listy-dom-ceny-licz.py` (bez kodu aplikacji). Własności: suma wydatków, suma `wlasneGr` ≤ pozycje własne; 2000 wydatków < 10 ms.
+  Istniejące testy budżetu/CSV kosztorysu bez zmian (534 testów `koszty` zielone, pokrycie `listy.ts` 100 % linii / 95 % gałęzi).
+  `tsc` zgłasza tylko błąd cudzego pliku `src/app/funkcjeZestawy.ts`.
+
+## 2026-11-22 — E21-01b Okno „Ustawienia → Funkcje” (inzynier-interfejsu; bez commitu)
+
+- **Pliki:** `src/app/OknoFunkcji.tsx`, `src/app/funkcjeZestawy.ts` (oba leniwe: `import()` z `Leniwe.tsx`,
+  eksport `oknoFunkcji`), `src/app/App.tsx` (przycisk „Ustawienia” z ikoną `settings-2`, stan okna, licznik
+  `wersjaFunkcji` jako `key` kontenera `#panel-tresc`), `src/ui/Ikona.tsx` (+ ikona `settings-2`, test ikon
+  uzupełniony o oryginał). Testy: `tests/jednostkowe/app/funkcjeZestawy.test.ts`, `tests/e2e/funkcje-okno.spec.ts`.
+- **Decyzje:** preferencja rozszerzona o pole `zz` (zdjęcie przed zakryciem) obok `z`/`wyl`/`p` (ADR-049 p. 3 go nie
+  wymieniał, plan tak); zapis przez `ustawWylaczone` (pamięć + klucz) i dopisanie `z`/`p`/`zz` w leniwym module;
+  `poziomSzczegolow()` i `wymagajZdjeciaPrzedZakryciem()` w `funkcjeZestawy.ts` (czytają `localStorage`, bez stanu).
+  Okno nie wysyła operacji ani nie tworzy migawek (to ustawienie interfejsu) — historia „Cofnij” nietknięta.
+  Jakość 3D: tekst + przycisk „Przejdź do widoku 3D” (wybór jakości jest w nakładce sceny).
+  Plakietki „są dane” liczone z projektu (kosztorys, ceny, plan budowy, listy, meble).
+- **Budżet startu (suma .js z `dist/index.html`, `vite build`):** 477 298 → 478 202 B (+904 B; część to praca innych
+  wykonawców w `src/koszty`/`src/widok2d` niewidoczna w starcie — składniki: `index` +412, `Leniwe` +207, `funkcje`
+  +153 (`ustawWylaczone` przestało być usuwane jako martwy kod), nowy chunk `kosztorysFlaga` +132 (stała wdrożenia
+  importowana przez leniwy moduł)). Przekracza cel 150 B / 450 B razem — do decyzji prowadzącego.
+- **Nie zrobiono:** wskazówka „Dopasuj aplikację do siebie” w „Co dalej?” (czeka na treść z 05c/05d); zastosowanie
+  `poziomSzczegolow()`/`zz` w panelach (panele list — E21-03/05).
+- **Prowadzący (budżet E21-01b):** przyrost startu +904 B przy przydziale +150 B (przycisk „Ustawienia” i
+  `key` paneli w `index` +412 B, `Leniwe` +207 B, `ustawWylaczone` żywe w `funkcje` +153 B, wydzielony
+  `kosztorysFlaga` +132 B) — przyjęte; suma `.js` z `dist/index.html` 478 202 B, zapas do limitu 487 088 B
+  ok. 8,9 kB. Kolejne zadania `src/app` etapu 21 (05a, 05b, 05d, 06b, 06c): wszystko leniwe, przyrost startu
+  łącznie ≤ 1 500 B, pomiar w dzienniku przy każdym.

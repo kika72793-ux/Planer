@@ -8,6 +8,7 @@ import Monitor from 'lucide-react/icons/monitor';
 import Moon from 'lucide-react/icons/moon';
 import Redo2 from 'lucide-react/icons/redo-2';
 import Save from 'lucide-react/icons/save';
+import Settings2 from 'lucide-react/icons/settings-2';
 import Sun from 'lucide-react/icons/sun';
 import Undo2 from 'lucide-react/icons/undo-2';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -27,6 +28,7 @@ const ORYGINALY: Record<NazwaIkony, typeof Sun> = {
   sun: Sun,
   moon: Moon,
   monitor: Monitor,
+  'settings-2': Settings2,
 };
 
 const svg = (el: Element) => el.querySelector('svg') as SVGSVGElement;
