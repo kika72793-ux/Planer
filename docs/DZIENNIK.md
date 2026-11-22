@@ -88,6 +88,29 @@ prawnych.
 
 ## Wpisy
 
+### 2026-11-22 · E21-01a — odczyt funkcji i wyłączniki (ADR-049 p. 1–4), do recenzji
+
+`src/app/funkcje.ts`: `FunkcjaId`, jednorazowy odczyt `wyl` z `planer-dzialki:funkcje` (try/catch, bez zod; brak
+klucza, zły JSON, `v` ≠ 1, `wyl` nie lista, `SecurityError` → wszystko włączone), `funkcjaWlaczona(id)`,
+`ustawWylaczone(lista)` (pamięć + zapis z zachowaniem reszty preferencji; bez nasłuchu `storage`). Wyłączniki
+`asystentWlaczony`, `pomocWlaczona` (`podpowiedzi`), `budowaWlaczona` (`plan-budowy`), `cenyWlaczone` (∧ `kosztorys`),
+`geoportalWlaczony` (`?geoportal=0` nadal wygrywa), `gotowceWlaczone`, `kosztorysWlaczony`, `poradnikiWlaczone` =
+wdrożenie ∧ preferencja (gałąź e2e `__PLANER_*__` też ∧ preferencja). `meble`: `PanelObiektu` (karta stylów
+i sekcja mebli); meble w rzucie i 3D rysowane zawsze. `mobilneFlaga` poza listą funkcji (ADR-049 p. 5) — bez zmian.
+
+Pomiar (suma `.js` z `index.html`, build produkcyjny): HEAD 475 157 B → 477 492 B (+2 335 B), z czego +1 923 B to
+cudze, niezatwierdzone zmiany w `src/projekt` (`api` +287, `historia` +1 357, `schemat` +279), a **E21-01a: +412 B**
+(`funkcje.js` 175 B, wrappery w `asystentFlaga` +59, `budowaFlaga` +52, `poradnikiFlaga` +50, reszta w `index` +76) —
+**ponad cel ≤ 300 B** (sam `funkcje.ts` mieści się: 175 B). Do rozważenia przy recenzji: wspólny kawałek flag.
+
+Nie zrobione (01b): licznik wersji funkcji jako `key` kontenera paneli w `App` (w 01a zmiana preferencji działa po
+przeładowaniu, bez setera nie ma czego odświeżać), `listy` (id w kontrakcie, interfejs list — 03b).
+Testy: `tests/jednostkowe/app/funkcje.test.ts` (10), `tests/e2e/funkcje.spec.ts` (15 × desktop i telefon: dla
+każdej z 9 funkcji interfejs znika, „Zapisz plik” bajt w bajt jak bez preferencji, po usunięciu preferencji wraca;
+ceny bez kosztorysu; zła preferencja → wszystko włączone; meble w 3D przy wyłączonych). Istniejące e2e (pomoc-paneli,
+asystent, poradniki, gotowe-uklady, meble-panel, ceny-sklepy, plan-budowy, kosztorys-panel, geoportal-panel,
+pierwsze-wrazenie, desktop) bez zmian i zielone; pełne `weryfikuj` i pełne e2e — nie uruchamiane (polecenie prowadzącego).
+
 ### 2026-11-22 · E21-00 (zapasowe) — budżet startu: część wykonana, brakuje ~1,4 kB w pomiarze (a)
 
 Pomiary przed → po (build produkcyjny: suma `.js` z `dist/index.html`; build e2e: suma `decodedBodySize` `.js` po `networkidle`):
@@ -4349,3 +4372,6 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
 - **Prowadzący (budżet etapu 21):** przyrosty startu E21-02a (+1 022 B) i E21-02b (+1 729 B) ponad przydział planu
   (razem +1 350 B) przyjęte — limit twardy (`dist/index.html` ≤ 487 088 B, sieć ≤ 487 000 B) z zapasem ok. 10 kB po
   E21-00. Dalsze zadania etapu 21 w starcie tylko zero netto albo po wpisie w dzienniku.
+- **Prowadzący (budżet E21-01a):** przyrost startu +412 B przy celu ≤ 300 B (sam `funkcje.ts` 175 B; reszta to
+  import i wywołanie w każdej fladze) — przyjęte; na E21-01b zostaje ok. 38 B z limitu 450 B, okno ustawień ma być
+  leniwe (zero netto w starcie).

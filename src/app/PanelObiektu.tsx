@@ -30,6 +30,7 @@ import { PanelOtworow } from './PanelOtworow';
 import { fabryka, Leniwie } from './Leniwe';
 import { jestDomem, KONDYGNACJE_WLACZONE } from './kondygnacjePanel';
 import { MEBLE_WLACZONE } from './mebleUi';
+import { funkcjaWlaczona } from './funkcje';
 import type { KluczMebla } from '@/widok2d/meble2d';
 import { useMagazyn, useProjekt } from './kontekst';
 import { parterKondygnacji } from '@/projekt/kondygnacje';
@@ -197,6 +198,7 @@ export function PanelObiektu({
   const odleglosc = odlegloscOdBoku(obiekt, granica, bok);
   const okragly = czyOkragly(obiekt);
 
+  const meble = MEBLE_WLACZONE && funkcjaWlaczona('meble');
   return (
     <section
       ref={ref}
@@ -413,7 +415,7 @@ export function PanelObiektu({
         </Leniwie>
       )}
 
-      {MEBLE_WLACZONE && jestDomem(obiekt) && (
+      {meble && jestDomem(obiekt) && (
         <Leniwie opis="styl wnętrza">
           {(proba) => {
             const Karta = kartaStylow(proba);
@@ -422,7 +424,7 @@ export function PanelObiektu({
         </Leniwie>
       )}
 
-      {MEBLE_WLACZONE && jestDomem(obiekt) && naMebel && (
+      {meble && jestDomem(obiekt) && naMebel && (
         <Leniwie opis="meble">
           {(proba) => {
             const Sekcja = sekcjaMebli(proba);

@@ -1,3 +1,5 @@
+import { funkcjaWlaczona } from './funkcje';
+
 /** Wyłącznik bez wdrożenia: `false` — brak wejścia „Gotowe układy” (dane projektu nie zależą od flagi). */
 export const GOTOWCE_WLACZONE = true;
 
@@ -9,7 +11,7 @@ export function gotowceWlaczone(): boolean {
   if (import.meta.env.MODE === 'e2e') {
     const podmiana = (window as unknown as { __PLANER_GOTOWCE_WLACZONE__?: unknown })
       .__PLANER_GOTOWCE_WLACZONE__;
-    if (typeof podmiana === 'boolean') return podmiana;
+    if (typeof podmiana === 'boolean') return podmiana && funkcjaWlaczona('gotowce');
   }
-  return GOTOWCE_WLACZONE;
+  return GOTOWCE_WLACZONE && funkcjaWlaczona('gotowce');
 }
