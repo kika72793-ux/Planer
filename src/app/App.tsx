@@ -84,7 +84,7 @@ import type * as PlikProjektu from './plikProjektu';
 import type { Komunikat } from './plikProjektu';
 import { trybRysowania, type StanRysowania } from './stanRysowania';
 import { PrzelacznikMotywu } from './PrzelacznikMotywu';
-import { budowaWlaczona } from './budowaFlaga';
+import { budowaLubListy } from './budowaFlaga';
 import { asystentWlaczony } from './asystentFlaga';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 import { gotowceWlaczone } from './gotowceFlaga';
@@ -1379,7 +1379,7 @@ export function App({
               </Doczytywane>
             )}
 
-            {!rysowanie && budowaWlaczona() && (
+            {!rysowanie && budowaLubListy() && (
               <Doczytywane opis="plan budowy">
                 {(proba) => {
                   const Plan = panelPlanuBudowy(proba);

@@ -15,3 +15,6 @@ export function budowaWlaczona(): boolean {
   }
   return BUDOWA_WLACZONA && funkcjaWlaczona('plan-budowy');
 }
+
+/** Panel „Plan budowy” (z zakładkami) albo sam panel list: widoczny, gdy włączony jest plan budowy lub listy. */
+export const budowaLubListy = (): boolean => budowaWlaczona() || funkcjaWlaczona('listy');

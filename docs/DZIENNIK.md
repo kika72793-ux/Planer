@@ -4429,3 +4429,31 @@ wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z 
   `kosztorysFlaga` +132 B) — przyjęte; suma `.js` z `dist/index.html` 478 202 B, zapas do limitu 487 088 B
   ok. 8,9 kB. Kolejne zadania `src/app` etapu 21 (05a, 05b, 05d, 06b, 06c): wszystko leniwe, przyrost startu
   łącznie ≤ 1 500 B, pomiar w dzienniku przy każdym.
+
+## 2026-11-22 — E21-05a Panel „Listy kontrolne” (inzynier-interfejsu; bez commitu)
+
+- **Pliki (wszystkie leniwe):** `src/app/PanelList.tsx` (panel), `PanelListPunkt.tsx` (wiersz punktu),
+  `PanelListFormularz.tsx` (punkt własny), `listyUi.ts` (`operacjeStatusuPunktu`, `operacjeOdhacz`, id punktu
+  własnego, teksty), `daneList.ts` (indeks + 17 plików etapów dynamicznym `import()`, pamięć udanego wczytania).
+  Zmienione: `PanelPlanuBudowy.tsx` (zakładki „Harmonogram” — domyślna, dotychczasowa treść w `tabpanel` — i „Listy
+  kontrolne”, montowana przy pierwszym wejściu; przy wyłączonym `plan-budowy` i włączonych `listy` ten sam kawałek
+  renderuje samodzielny panel z nagłówkiem „Listy kontrolne”), `budowaFlaga.ts` (+`budowaLubListy`), `App.tsx`
+  (warunek renderu panelu). Testy: `tests/e2e/listy-panel.spec.ts` (16 × desktop + telefon),
+  `tests/jednostkowe/app/listyUi.test.ts`.
+- **Decyzje:** (1) `operacjeOdhacz` nie istniało w `src/budowa`, więc jest w `listyUi.ts`; punkt z `listaKontrolna` odhacza
+  `setChecklistStep` (jedno źródło prawdy), w stanie zapisuje się tylko „nie dotyczy”; krok planu nie zmienia się
+  automatycznie (ADR-049 p. 10) — propozycja „Oznacz krok jako zakończony” (`operacjeStatusuKroku`) tylko przy planie
+  budowy. (2) Grupy punktów scalane w jedną sekcję na nazwę (duplikaty kluczy React gubiły wiersze). (3) Podstawianie
+  list w e2e: `window.__PLANER_LISTY__ = { listy }` tylko w trybie e2e (jak `__PLANER_KOSZTORYS__`) — indeks zawęża
+  się do podstawionych etapów, bo wzorzec `listy-dom` ma 5 etapów, nie 17. (4) „Co teraz” w panelu to lista z przyciskiem
+  „Pokaż” (bez drugiej kratki tego samego punktu); karta na pierwszym ekranie — 05d. (5) Brak przycisku pomocy panelu
+  (`PANELE` += `listy` robi 05c; test `pomocPaneli` wymaga wpisu) — dodaje 05d. (6) „Punkty wycofane” obejmują też wpisy
+  stanu bez punktu w danych (z „Usuń wpis”). (7) Skróty eksperta: `j`/`k`/`x` (bez `n` — notatki są w 05b).
+- **Budżet startu (suma .js z `dist/index.html`, `vite build --outDir`):** 478 183 → 478 293 B (**+110 B**, cel ≤ 400 B;
+  `PanelPlanuBudowy`/`PanelList`/`daneList` poza startem; w `index` tylko `budowaLubListy`). Test `start.test.ts` i
+  `scena3d.spec.ts:139` (brak kawałków `koszt|cennik|ceny` w starcie) zielone.
+- **Testy:** `listy-panel.spec.ts` 32/32 (desktop + telefon), `listyUi.test.ts` + `app`/`architektura` 772/772;
+  e2e bez zmian zielone: plan-budowy, os-czasu, suwak-budowy, notatnik-budowy, procedury, funkcje, funkcje-okno,
+  mobilne-uklad, start-2d, doczytywanie, pomoc-paneli, budowa-3d, akceptacja-etap16, dostepnosc-axe, pierwsze-wrazenie.
+- **Nie zrobiono (poza 05a):** szczegóły punktu — data, kto, notatka, zdjęcia, ceny, `zz` (05b); pomoc i karta „Co teraz”
+  (05c/05d); eksport PDF w interfejsie (06b); „kto/moje” jako przełącznik w wierszu (05b).

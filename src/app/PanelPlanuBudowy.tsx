@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { harmonogram, type Harmonogram, type StanKroku } from '@/budowa/harmonogram';
 import { operacjeStatusuKroku, operacjeZaplanuj } from '@/budowa/operacje';
 import { przypomnienia, type Przypomnienie } from '@/budowa/przypomnienia';
@@ -23,6 +23,8 @@ import {
   zKrokiem,
 } from './budowaUi';
 import { dzisiaj } from './dzien';
+import { funkcjaWlaczona } from './funkcje';
+import { budowaWlaczona } from './budowaFlaga';
 import { wczytajProcesBudowy } from './daneBudowy';
 import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
@@ -45,6 +47,13 @@ const notatnik = fabryka(
   'PanelNotatnika',
   () => import('./PanelNotatnika'),
   (m) => m.PanelNotatnika,
+);
+
+/** Panel „Listy kontrolne” (E21-05a, ADR-049) — osobny leniwy kawałek z danymi list. */
+const panelList = fabryka(
+  'PanelList',
+  () => import('./PanelList'),
+  (m) => m.PanelList,
 );
 
 function useProces(): { wynik: Wynik<Proces, string[]> | null; ponow: () => void } {
@@ -83,8 +92,80 @@ const DOKUMENTY_KIEDY: Readonly<Record<string, string>> = {
  * Każda zmiana to jedna operacja (złożone — jeden `batch`, jedno „Cofnij”).
  */
 export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => void }) {
+  const listy = funkcjaWlaczona('listy');
+  if (!budowaWlaczona()) return listy ? <ListyLeniwie osadzony={false} /> : null;
+  return <PanelPlanu naZaznacz={naZaznacz} listy={listy} />;
+}
+
+function ListyLeniwie({ osadzony }: { osadzony: boolean }) {
+  return (
+    <Leniwie opis="listy kontrolne">
+      {(proba) => {
+        const Listy = panelList(proba);
+        return <Listy osadzony={osadzony} />;
+      }}
+    </Leniwie>
+  );
+}
+
+const ZAKLADKI = [
+  ['plan', 'Harmonogram'],
+  ['listy', 'Listy kontrolne'],
+] as const;
+
+/** Zakładki „Harmonogram” (domyślna — dotychczasowa treść) i „Listy kontrolne” (E21-05a). */
+function Zakladki({
+  id,
+  aktywna,
+  naWybor,
+}: {
+  id: string;
+  aktywna: 'plan' | 'listy';
+  naWybor: (z: 'plan' | 'listy') => void;
+}) {
+  const naKlawisz = (e: KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End')
+      return;
+    e.preventDefault();
+    const nowa = aktywna === 'plan' ? 'listy' : 'plan';
+    naWybor(nowa);
+    document.getElementById(`${id}-zakladka-${nowa}`)?.focus();
+  };
+  return (
+    <div role="tablist" aria-label="Widok panelu Plan budowy" className="mb-2 flex gap-1">
+      {ZAKLADKI.map(([k, nazwa]) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          id={`${id}-zakladka-${k}`}
+          aria-selected={aktywna === k}
+          aria-controls={`${id}-widok-${k}`}
+          tabIndex={aktywna === k ? 0 : -1}
+          onClick={() => naWybor(k)}
+          onKeyDown={naKlawisz}
+          className={`rounded-pole border px-3 py-1.5 text-sm max-sm:min-h-11 ${
+            aktywna === k
+              ? 'border-akcent bg-akcent font-medium text-akcent-tekst'
+              : 'border-obramowanie'
+          }`}
+        >
+          {nazwa}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PanelPlanu({ naZaznacz, listy }: { naZaznacz?: (id: string) => void; listy: boolean }) {
   const { wynik: proces, ponow } = useProces();
   const idNaglowka = useId();
+  const [zakladka, ustawZakladke] = useState<'plan' | 'listy'>('plan');
+  const [listyOdwiedzone, ustawOdwiedzone] = useState(false);
+  const wybierz = (z: 'plan' | 'listy') => {
+    ustawZakladke(z);
+    if (z === 'listy') ustawOdwiedzone(true);
+  };
   // Jeden dzień dla całego panelu (plan, notatnik) — liczony raz na render.
   const dzis = dzisiaj();
   return (
@@ -95,41 +176,63 @@ export function PanelPlanuBudowy({ naZaznacz }: { naZaznacz?: (id: string) => vo
         </h2>
         <PrzyciskPomocy panel="plan-budowy" tytul="Plan budowy" />
       </div>
-      {proces === null && <p className="text-sm text-tekst-slaby">Ładowanie: proces budowy…</p>}
-      {proces && !proces.ok && (
-        <div role="alert" className="text-sm text-blad">
-          <p>Nie udało się wczytać procesu budowy.</p>
-          <ul className="list-disc pl-5">
-            {proces.blad.slice(0, 3).map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
-          <Przycisk className={`mt-2 ${DOTYK}`} onClick={ponow}>
-            Spróbuj ponownie
-          </Przycisk>
+      {listy && <Zakladki id={idNaglowka} aktywna={zakladka} naWybor={wybierz} />}
+      {listy && listyOdwiedzone && (
+        <div
+          role="tabpanel"
+          id={`${idNaglowka}-widok-listy`}
+          aria-labelledby={`${idNaglowka}-zakladka-listy`}
+          hidden={zakladka !== 'listy'}
+        >
+          <ListyLeniwie osadzony />
         </div>
       )}
-      {proces?.ok && <TrescPlanu proces={proces.wartosc} dzis={dzis} naZaznacz={naZaznacz} />}
-      {proces?.ok && (
-        <section
-          aria-labelledby={`${idNaglowka}-notatnik`}
-          className="mt-4 border-t border-obramowanie pt-3"
-          data-testid="notatnik-budowy"
-        >
-          <div className="mb-1 flex flex-wrap items-center gap-2">
-            <h3 id={`${idNaglowka}-notatnik`} className="mr-auto text-sm font-semibold">
-              Notatnik budowy
-            </h3>
-            <PrzyciskPomocy panel="notatnik" tytul="Notatnik budowy" />
+      <div
+        {...(listy
+          ? {
+              role: 'tabpanel',
+              id: `${idNaglowka}-widok-plan`,
+              'aria-labelledby': `${idNaglowka}-zakladka-plan`,
+            }
+          : {})}
+        hidden={listy && zakladka !== 'plan'}
+      >
+        {proces === null && <p className="text-sm text-tekst-slaby">Ładowanie: proces budowy…</p>}
+        {proces && !proces.ok && (
+          <div role="alert" className="text-sm text-blad">
+            <p>Nie udało się wczytać procesu budowy.</p>
+            <ul className="list-disc pl-5">
+              {proces.blad.slice(0, 3).map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+            <Przycisk className={`mt-2 ${DOTYK}`} onClick={ponow}>
+              Spróbuj ponownie
+            </Przycisk>
           </div>
-          <Leniwie opis="notatnik budowy">
-            {(proba) => {
-              const Notatnik = notatnik(proba);
-              return <Notatnik proces={proces.wartosc} dzis={dzis} />;
-            }}
-          </Leniwie>
-        </section>
-      )}
+        )}
+        {proces?.ok && <TrescPlanu proces={proces.wartosc} dzis={dzis} naZaznacz={naZaznacz} />}
+        {proces?.ok && (
+          <section
+            aria-labelledby={`${idNaglowka}-notatnik`}
+            className="mt-4 border-t border-obramowanie pt-3"
+            data-testid="notatnik-budowy"
+          >
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <h3 id={`${idNaglowka}-notatnik`} className="mr-auto text-sm font-semibold">
+                Notatnik budowy
+              </h3>
+              <PrzyciskPomocy panel="notatnik" tytul="Notatnik budowy" />
+            </div>
+            <Leniwie opis="notatnik budowy">
+              {(proba) => {
+                const Notatnik = notatnik(proba);
+                return <Notatnik proces={proces.wartosc} dzis={dzis} />;
+              }}
+            </Leniwie>
+          </section>
+        )}
+      </div>
     </section>
   );
 }
