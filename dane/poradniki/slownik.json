@@ -1,7 +1,7 @@
 {
   "id": "slownik-pl",
-  "wersja": "0.1.0",
-  "data": "2026-11-12",
+  "wersja": "0.2.0",
+  "data": "2026-11-22",
   "autor": {
     "rola": "redaktor-poradnikow"
   },
@@ -546,6 +546,61 @@
       "termin": "Numeryczny model terenu",
       "skrot": "NMT",
       "status": "do-uzupelnienia"
+    },
+    {
+      "id": "transza",
+      "termin": "Transza kredytu",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "gwarancja",
+      "termin": "Gwarancja jakości",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "rekojmia",
+      "termin": "Rękojmia",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "operat-szacunkowy",
+      "termin": "Operat szacunkowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "nadproze",
+      "termin": "Nadproże",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "otulina",
+      "termin": "Otulina zbrojenia",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "uziom",
+      "termin": "Uziom",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "szalunek",
+      "termin": "Szalunek",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "peszel",
+      "termin": "Peszel",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "rekuperacja",
+      "termin": "Rekuperacja",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "paroizolacja",
+      "termin": "Paroizolacja",
+      "status": "do-uzupelnienia"
     }
   ],
   "doUzupelnienia": [
@@ -632,6 +687,50 @@
     {
       "klucz": "haslo-nmt",
       "opis": "Definicja „Numeryczny model terenu” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-transza",
+      "opis": "Definicja „Transza kredytu” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-gwarancja",
+      "opis": "Definicja „Gwarancja jakości” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-rekojmia",
+      "opis": "Definicja „Rękojmia” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-operat-szacunkowy",
+      "opis": "Definicja „Operat szacunkowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-nadproze",
+      "opis": "Definicja „Nadproże” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-otulina",
+      "opis": "Definicja „Otulina zbrojenia” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-uziom",
+      "opis": "Definicja „Uziom” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-szalunek",
+      "opis": "Definicja „Szalunek” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-peszel",
+      "opis": "Definicja „Peszel” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-rekuperacja",
+      "opis": "Definicja „Rekuperacja” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-paroizolacja",
+      "opis": "Definicja „Paroizolacja” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
     }
   ]
 }

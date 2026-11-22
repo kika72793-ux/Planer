@@ -35,9 +35,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-elektryczne"
+        }
+      ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "tynki-wewnetrzne",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "Poradnik ITB opisuje instalacje elektryczne w budynkach mieszkalnych ogólnie; liczba i układ punktów wg projektu i potrzeb inwestora."
     },
     {
       "id": "in-decyzja-punkty-wody",
@@ -112,9 +118,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "zrodlo-ciepla",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "GUNB opisuje kontrolę przewodów dymowych i spalinowych; wybór źródła ciepła i miejsce urządzeń wg projektu — do potwierdzenia."
     },
     {
       "id": "in-decyzja-rekuperacja-trasy",
@@ -126,9 +138,16 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "pojecia": ["rekuperacja"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "wentylacja-mechaniczna",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "GUNB potwierdza, że kontrola dotyczy przewodów wentylacyjnych także mechanicznych; trasy i miejsce centrali wg projektu."
     },
     {
       "id": "in-kanalizacja-odbior",
@@ -344,8 +363,15 @@
       "poziom": "podstawowy",
       "odpowiada": "wykonawca",
       "kiedy": "po",
-      "pojecia": ["wyrob-budowlany"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "zrodla": [
+        {
+          "opis": "ITB — od deklaracji właściwości użytkowych do deklaracji właściwości użytkowych i zgodności (12.11.2026)",
+          "url": "https://www.itb.pl/aktualnosci/od-deklaracji-wlasciwosci-uzytkowych-do-deklaracji-wlasciwosci-uzytkowych-i-zgodnosci/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "pojecia": ["wyrob-budowlany", "gwarancja"],
+      "doPotwierdzenia": "Źródło dotyczy deklaracji właściwości użytkowych wyrobów ogólnie; uprawnienia instalatora i gwarancja wg producenta — do potwierdzenia."
     },
     {
       "id": "in-przewody-spalinowe-odbior",
@@ -422,6 +448,7 @@
       "krytyczny": true,
       "odpowiada": "wykonawca",
       "kiedy": "przed",
+      "pojecia": ["rekuperacja"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "odwolania": [
@@ -460,8 +487,14 @@
       "poziom": "zaawansowany",
       "odpowiada": "projektant",
       "kiedy": "przed",
-      "pojecia": ["przewod-kominowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "pojecia": ["przewod-kominowy", "rekuperacja"],
+      "doPotwierdzenia": "GUNB potwierdza kontrolę przewodów kominowych także przy wentylacji mechanicznej; uzgodnienie kominka z rekuperacją wg projektu — do potwierdzenia."
     },
     {
       "id": "in-teletechnika-odbior",
@@ -520,8 +553,14 @@
       "poziom": "zaawansowany",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-elektryczne"
+        }
+      ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "Poradnik ITB opisuje instalacje elektryczne w budynkach mieszkalnych ogólnie; zakres dokumentacji tras wg projektu — do potwierdzenia."
     }
   ]
 }

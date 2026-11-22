@@ -72,9 +72,16 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "opis": "ITB — od deklaracji właściwości użytkowych do deklaracji właściwości użytkowych i zgodności (12.11.2026)",
+          "url": "https://www.itb.pl/aktualnosci/od-deklaracji-wlasciwosci-uzytkowych-do-deklaracji-wlasciwosci-uzytkowych-i-zgodnosci/",
+          "dostep": "2026-11-22"
+        }
+      ],
       "rodzaj": "dokument",
       "pojecia": ["wyrob-budowlany", "wiezba-dachowa"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "Źródło dotyczy deklaracji właściwości użytkowych wyrobów ogólnie; zestaw dokumentów dla drewna konstrukcyjnego wg projektu — do potwierdzenia."
     },
     {
       "id": "da-decyzja-pokrycie",
@@ -113,6 +120,12 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-okno-dachowe"
+        }
+      ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "wiezba-dachowa",
       "pozycjeCennika": ["okna-dachowe-material"],
@@ -128,6 +141,7 @@
       "poziom": "zaawansowany",
       "odpowiada": "projektant",
       "kiedy": "przed",
+      "pojecia": ["paroizolacja"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "wiezba-dachowa",
       "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
@@ -283,7 +297,13 @@
       "poziom": "zaawansowany",
       "odpowiada": "wykonawca",
       "kiedy": "w-trakcie",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "zrodla": [
+        {
+          "poradnik": "dach",
+          "zrodlo": "itb-pokrycia"
+        }
+      ],
+      "doPotwierdzenia": "Opracowanie ITB obejmuje wykonanie pokryć dachowych; warunki pogodowe i przerwy wg karty technicznej producenta."
     },
     {
       "id": "da-rynny-spadek-odplyw",

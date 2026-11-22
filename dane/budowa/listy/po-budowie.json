@@ -53,6 +53,7 @@
           "klucz": "kc-gwarancja-jakosci"
         }
       ],
+      "pojecia": ["rekojmia", "gwarancja"],
       "rodzaj": "dokument",
       "doPotwierdzenia": "Okresy rękojmi i początek biegu — wg tekstu jednolitego KC i umowy; do potwierdzenia przez prawnika."
     },
@@ -74,6 +75,7 @@
           "klucz": "kc-gwarancja-jakosci"
         }
       ],
+      "pojecia": ["rekojmia", "gwarancja"],
       "doPotwierdzenia": "Okresy — wg KC i dokumentów gwarancyjnych; wpisz po potwierdzeniu."
     },
     {
@@ -161,6 +163,16 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-inwentaryzacja-geodezyjna"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        }
+      ],
       "rodzaj": "dokument",
       "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
     },
@@ -172,6 +184,13 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-gwarancja-jakosci"
+        }
+      ],
+      "pojecia": ["gwarancja", "rekuperacja"],
       "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
     },
     {
@@ -182,7 +201,13 @@
       "poziom": "zaawansowany",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "doPotwierdzenia": "GUNB potwierdza coroczną kontrolę przewodów kominowych i instalacji gazowych; pozostałe elementy sezonowej kontroli (dach, rynny, elewacja, wilgoć) — do potwierdzenia."
     },
     {
       "id": "pb-pierwsze-pekniecia-osiadanie",
@@ -225,6 +250,7 @@
           "klucz": "kc-rekojmia-okres"
         }
       ],
+      "pojecia": ["rekojmia"],
       "doPotwierdzenia": "Okres rękojmi — wg KC i umowy."
     },
     {

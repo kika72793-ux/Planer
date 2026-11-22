@@ -61,7 +61,13 @@
       "poziom": "zaawansowany",
       "odpowiada": "wykonawca",
       "kiedy": "w-trakcie",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-murowe"
+        }
+      ],
+      "doPotwierdzenia": "Opracowanie ITB obejmuje wykonanie konstrukcji murowych; warunki pogodowe i przerwy wg karty technicznej."
     },
     {
       "id": "sso-nadproza-odbior",
@@ -74,6 +80,7 @@
       "krytyczny": true,
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pojecia": ["dziennik-budowy", "nadproze", "wieniec"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "zrodla": [
@@ -92,8 +99,7 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "termin-dziennik-budowy"
         }
-      ],
-      "pojecia": ["dziennik-budowy"]
+      ]
     },
     {
       "id": "sso-mury-pietra-wiazanie",
@@ -123,6 +129,7 @@
       "poziom": "zaawansowany",
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pojecia": ["strop", "szalunek"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "zrodla": [
@@ -131,7 +138,6 @@
           "zrodlo": "itb-zbrojenie"
         }
       ],
-      "pojecia": ["strop"],
       "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
     },
     {
@@ -145,6 +151,7 @@
       "krytyczny": true,
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pojecia": ["strop", "dziennik-budowy", "otulina"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "zrodla": [
@@ -164,7 +171,6 @@
           "klucz": "termin-dziennik-budowy"
         }
       ],
-      "pojecia": ["strop", "dziennik-budowy"],
       "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
     },
     {
@@ -204,6 +210,7 @@
       "poziom": "podstawowy",
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pojecia": ["strop", "peszel"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "odwolania": [
@@ -212,7 +219,6 @@
           "klucz": "termin-dziennik-budowy"
         }
       ],
-      "pojecia": ["strop"],
       "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
     },
     {
@@ -300,10 +306,16 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "kominy",
       "pojecia": ["przewod-kominowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "GUNB potwierdza obowiązek okresowej kontroli przewodów kominowych (także wentylacyjnych); wybór wentylacji wg projektu — do potwierdzenia z projektantem."
     },
     {
       "id": "sso-decyzja-kominek",
@@ -315,10 +327,16 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "kominy",
       "pojecia": ["przewod-kominowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "GUNB potwierdza obowiązek okresowej kontroli przewodów dymowych i spalinowych; dobór kominka i dopływ powietrza wg projektu — do potwierdzenia z projektantem."
     },
     {
       "id": "sso-kominy-odbior",

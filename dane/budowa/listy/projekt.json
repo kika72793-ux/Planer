@@ -93,6 +93,12 @@
       "krytyczny": true,
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-wynagrodzenie"
+        }
+      ],
       "rodzaj": "zadanie",
       "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji.",
       "pojecia": ["kosztorys-inwestorski"]
@@ -107,8 +113,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "opis": "Ministerstwo Klimatu i Środowiska — o wsparciu osób poszkodowanych przez nierzetelnych wykonawców w programie dopłat (06.11.2026)",
+          "url": "https://www.gov.pl/web/klimat/senat-poparl-ustawe-o-wsparciu-osob-poszkodowanych-przez-nierzetelnych-wykonawcow-w-programie-czyste-powietrze",
+          "dostep": "2026-11-22"
+        }
+      ],
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Rejestry CEIDG i KRS niedostępne w tym przebiegu — adresy do potwierdzenia przy recenzji."
+      "doPotwierdzenia": "Artykuł MKiŚ tylko potwierdza problem nierzetelnych wykonawców; adresy rejestrów CEIDG i KRS niedostępne w tym przebiegu — do potwierdzenia przy recenzji."
     },
     {
       "id": "pr-wyk-oc",
@@ -133,8 +146,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "opis": "Ministerstwo Klimatu i Środowiska — o wsparciu osób poszkodowanych przez nierzetelnych wykonawców w programie dopłat (06.11.2026)",
+          "url": "https://www.gov.pl/web/klimat/senat-poparl-ustawe-o-wsparciu-osob-poszkodowanych-przez-nierzetelnych-wykonawcow-w-programie-czyste-powietrze",
+          "dostep": "2026-11-22"
+        }
+      ],
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "Artykuł MKiŚ tylko potwierdza problem nierzetelnych wykonawców; zasady referencji i OC wykonawcy — do potwierdzenia u doradcy lub w instytucji."
     },
     {
       "id": "pr-wyk-oferty",
@@ -146,6 +166,16 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-umowa"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-wynagrodzenie"
+        }
+      ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
       "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."

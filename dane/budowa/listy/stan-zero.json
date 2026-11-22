@@ -67,6 +67,7 @@
       "poziom": "zaawansowany",
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pojecia": ["szalunek"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "zrodla": [
@@ -139,6 +140,7 @@
       "poziom": "podstawowy",
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pojecia": ["otulina"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "zrodla": [
@@ -186,6 +188,7 @@
           "dostep": "2026-11-22"
         }
       ],
+      "pojecia": ["szalunek"],
       "doPotwierdzenia": "Źródło ogólne (odbiór robót zbrojarskich); kryteria czystości wg projektu i oceny kierownika budowy."
     },
     {
@@ -199,6 +202,7 @@
       "krytyczny": true,
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pojecia": ["uziom"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "zrodla": [
@@ -225,6 +229,7 @@
       "poziom": "zaawansowany",
       "odpowiada": "wykonawca",
       "kiedy": "po",
+      "pojecia": ["uziom"],
       "rodzaj": "dokument",
       "zrodla": [
         {
@@ -374,6 +379,7 @@
       "poziom": "podstawowy",
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pojecia": ["peszel"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "zrodla": [

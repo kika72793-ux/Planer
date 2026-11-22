@@ -139,6 +139,7 @@
           "klucz": "pb-dok-oswiadczenie-kierownika-o-zakonczeniu"
         }
       ],
+      "pojecia": ["kierownik-budowy"],
       "rodzaj": "dokument",
       "doPotwierdzenia": "Zakres oświadczenia wg przepisu — do potwierdzenia z tekstu jednolitego."
     },
@@ -163,7 +164,7 @@
           "klucz": "pb-dok-inwentaryzacja-geodezyjna"
         }
       ],
-      "pojecia": ["inwentaryzacja-powykonawcza"],
+      "pojecia": ["inwentaryzacja-powykonawcza", "przylacze"],
       "rodzaj": "dokument",
       "doPotwierdzenia": "Czy wymagana dla procedury projektu — do potwierdzenia z tekstu jednolitego i wzorów urzędu."
     },
@@ -176,6 +177,13 @@
       "poziom": "zaawansowany",
       "odpowiada": "kierownik-budowy",
       "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-inwentaryzacja-geodezyjna"
+        }
+      ],
+      "pojecia": ["inwentaryzacja-powykonawcza"],
       "rodzaj": "dokument",
       "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
     },
@@ -285,9 +293,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
       "pojecia": ["dziennik-budowy"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "Strona GUNB potwierdza zamknięty katalog dokumentów do zawiadomienia o zakończeniu budowy (art. 57 Prawa budowlanego); skład teczki dokumentacji powykonawczej poza tym katalogiem — do potwierdzenia."
     },
     {
       "id": "od-odbior-od-wykonawcy",
@@ -324,7 +338,13 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
     },
     {
       "id": "od-ewidencja-nieruchomosc",
@@ -368,7 +388,12 @@
       "poziom": "zaawansowany",
       "odpowiada": "wykonawca",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ]
     }
   ]
 }

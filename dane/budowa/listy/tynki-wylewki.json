@@ -129,7 +129,13 @@
       "poziom": "zaawansowany",
       "odpowiada": "wykonawca",
       "kiedy": "w-trakcie",
-      "doPotwierdzenia": "Czasy schnięcia zależą od produktu — wg karty technicznej, bez liczb w tej liście."
+      "zrodla": [
+        {
+          "poradnik": "tynki-i-wylewki",
+          "zrodlo": "itb-tynki"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje wykonanie i odbiór tynków; czasy schnięcia zależą od produktu — wg karty technicznej, bez liczb w tej liście."
     },
     {
       "id": "tw-decyzja-posadzki-grubosc",
@@ -216,6 +222,7 @@
           "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
+      "pojecia": ["paroizolacja"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
       "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."

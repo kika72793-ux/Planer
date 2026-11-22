@@ -25,6 +25,7 @@
           "klucz": "kc-gwarancja-jakosci"
         }
       ],
+      "pojecia": ["gwarancja"],
       "rodzaj": "dokument",
       "doPotwierdzenia": "Zakres i okres gwarancji — wg dokumentu gwarancyjnego i KC; bez liczb w liście."
     },
@@ -57,6 +58,7 @@
           "klucz": "kc-roboty-budowlane-umowa"
         }
       ],
+      "pojecia": ["gwarancja"],
       "rodzaj": "dokument",
       "doPotwierdzenia": "Zasady umów o dzieło i sprzedaży — wg KC; porada prawnika."
     },
@@ -88,7 +90,7 @@
           "zrodlo": "gunb-kominy"
         }
       ],
-      "pojecia": ["przewod-kominowy"],
+      "pojecia": ["przewod-kominowy", "rekuperacja"],
       "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
     },
     {

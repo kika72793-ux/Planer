@@ -44,6 +44,7 @@
       "krytyczny": true,
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "pojecia": ["kierownik-budowy", "dziennik-budowy"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
       "zrodla": [
@@ -66,8 +67,7 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-uprawnienia-kierownika"
         }
-      ],
-      "pojecia": ["kierownik-budowy"]
+      ]
     },
     {
       "id": "pz-oswiadczenie-prawo-nieruchomosc",

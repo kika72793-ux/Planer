@@ -33,9 +33,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-plytki"
+        }
+      ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "lazienki-plytki",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
     },
     {
       "id": "wy-plytki-odbior",
@@ -65,7 +71,13 @@
       "poziom": "podstawowy",
       "odpowiada": "wykonawca",
       "kiedy": "przed",
-      "doPotwierdzenia": "Warunki i czasy — wg karty technicznej."
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "doPotwierdzenia": "Opracowanie ITB opisuje ocenę jakości tynków; warunki i czasy przed gładziami wg karty technicznej."
     },
     {
       "id": "wy-gladzie-odbior",
@@ -146,9 +158,15 @@
       "poziom": "podstawowy",
       "odpowiada": "wykonawca",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
       "pozycjeCennika": ["drzwi-wewnetrzne-material"],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
     },
     {
       "id": "wy-armatura-odbior",
@@ -239,9 +257,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
       "pojecia": ["odbior-budynku"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
     }
   ]
 }

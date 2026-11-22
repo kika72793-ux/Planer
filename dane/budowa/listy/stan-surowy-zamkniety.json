@@ -13,9 +13,16 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "opis": "ITB — od deklaracji właściwości użytkowych do deklaracji właściwości użytkowych i zgodności (12.11.2026)",
+          "url": "https://www.itb.pl/aktualnosci/od-deklaracji-wlasciwosci-uzytkowych-do-deklaracji-wlasciwosci-uzytkowych-i-zgodnosci/",
+          "dostep": "2026-11-22"
+        }
+      ],
       "rodzaj": "dokument",
       "pojecia": ["wyrob-budowlany"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "Źródło dotyczy deklaracji właściwości użytkowych wyrobów ogólnie; zakres dokumentów dla okien wg zamówienia i projektu — do potwierdzenia."
     },
     {
       "id": "ssz-okna-w-warstwie-izolacji",
@@ -48,7 +55,13 @@
       "poziom": "zaawansowany",
       "odpowiada": "wykonawca",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
     },
     {
       "id": "ssz-decyzja-rolety",
@@ -60,9 +73,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-dzwiek"
+        }
+      ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "montaz-okien",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "Źródło dotyczy dźwiękoizolacyjności okien i nawiewników; wybór rolet i skrzynek wg projektu i oferty producenta."
     },
     {
       "id": "ssz-drzwi-prog-izolacja",
@@ -109,6 +128,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "pojecia": ["nadproze"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "instalacja-elektryczna",
       "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
@@ -122,8 +142,15 @@
       "poziom": "zaawansowany",
       "odpowiada": "wykonawca",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "opis": "ITB — od deklaracji właściwości użytkowych do deklaracji właściwości użytkowych i zgodności (12.11.2026)",
+          "url": "https://www.itb.pl/aktualnosci/od-deklaracji-wlasciwosci-uzytkowych-do-deklaracji-wlasciwosci-uzytkowych-i-zgodnosci/",
+          "dostep": "2026-11-22"
+        }
+      ],
       "pojecia": ["wyrob-budowlany"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "Źródło dotyczy deklaracji właściwości użytkowych wyrobów ogólnie; zakres dokumentów dla bramy wg zamówienia — do potwierdzenia."
     },
     {
       "id": "ssz-zabezpieczenie-otworow",

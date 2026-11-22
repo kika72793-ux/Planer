@@ -715,6 +715,63 @@ describe('wszystkie 17 etapów — pełne wymagania (E21-04c)', () => {
   });
 });
 
+describe('źródła i prosty język — treść (E21-04d)', () => {
+  /** Żargon w „Po co?” albo tytule wymaga pojęcia ze słownika (wzorzec → id hasła). */
+  const ZARGON: ReadonlyArray<readonly [RegExp, string]> = [
+    [/transz/i, 'transza'],
+    [/operat/i, 'operat-szacunkowy'],
+    [/rękojmi/i, 'rekojmia'],
+    [/gwarancj/i, 'gwarancja'],
+    [/nadproż/i, 'nadproze'],
+    [/otulin/i, 'otulina'],
+    [/uziom/i, 'uziom'],
+    [/szalun/i, 'szalunek'],
+    [/peszl/i, 'peszel'],
+    [/rekuperac/i, 'rekuperacja'],
+    [/paroizol/i, 'paroizolacja'],
+    [/wieńc|wieniec/i, 'wieniec'],
+    [/dziennik\w* budowy/i, 'dziennik-budowy'],
+    [/inwentaryz/i, 'inwentaryzacja-powykonawcza'],
+    [/kierownik\w* budowy/i, 'kierownik-budowy'],
+    [/przyłącz/i, 'przylacze'],
+    [/wyrob\w* budowlan|wyrób budowlany/i, 'wyrob-budowlany'],
+    [/ETICS/, 'etics'],
+    [/MPZP|miejscowy plan/, 'mpzp'],
+    [/DWU\b|deklaracj\w+ właściwości użytkowych/, 'dwu'],
+  ];
+
+  it('„Po co?”: zdania najwyżej 25 słów', () => {
+    for (const p of punkty) {
+      for (const zdanie of p.poCo.split(/(?<=[.!?])\s+/)) {
+        expect(zdanie.split(/\s+/).length, `${p.id}: ${zdanie}`).toBeLessThanOrEqual(25);
+      }
+    }
+  });
+
+  it('żargon w „Po co?” i tytule ma pojęcie ze słownika', () => {
+    for (const p of punkty) {
+      for (const [wzorzec, haslo] of ZARGON) {
+        if (wzorzec.test(`${p.tytul} ${p.poCo}`))
+          expect(p.pojecia ?? [], `${p.id}: ${haslo}`).toContain(haslo);
+      }
+    }
+  });
+
+  it('co najmniej 80 % punktów ma źródło albo odwołanie (reszta: plakietka z przyczyną)', () => {
+    const zeZrodlem = punkty.filter(
+      (p) => (p.zrodla?.length ?? 0) > 0 || (p.odwolania?.length ?? 0) > 0,
+    );
+    expect(zeZrodlem.length / punkty.length).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('punkt bez źródła i bez odwołania ma plakietkę „do potwierdzenia”', () => {
+    for (const p of punkty) {
+      if ((p.zrodla?.length ?? 0) === 0 && (p.odwolania?.length ?? 0) === 0)
+        expect(p.doPotwierdzenia, p.id).toBeTruthy();
+    }
+  });
+});
+
 describe('schemat punktu i ładowanie', () => {
   const baza = {
     id: 'x-punkt',

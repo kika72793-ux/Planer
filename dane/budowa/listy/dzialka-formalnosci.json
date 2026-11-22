@@ -173,8 +173,18 @@
       "poziom": "zaawansowany",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-droga"
+        },
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-odleglosci"
+        }
+      ],
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Źródła GUNB nie opisują sporów sąsiedzkich — treść ogólna, do potwierdzenia u prawnika."
+      "doPotwierdzenia": "Źródła GUNB opisują odległości i dostęp do drogi, nie spory sąsiedzkie — stan prawny granic i dojazdu do potwierdzenia u prawnika lub geodety."
     }
   ]
 }

@@ -50,8 +50,14 @@
       "poziom": "podstawowy",
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "zagospodarowanie-dzialki",
+          "zrodlo": "gunb-teren"
+        }
+      ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "Źródło GUNB dotyczy kształtowania terenu a miejscowy plan; poziomy i spadki wg projektu zagospodarowania działki."
     },
     {
       "id": "za-podjazd-podbudowa",
@@ -62,6 +68,12 @@
       "poziom": "podstawowy",
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-nawierzchnie"
+        }
+      ],
       "pozycjeCennika": ["nawierzchnia-komplet"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
@@ -156,6 +168,12 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-ogrodzenie"
+        }
+      ],
       "pozycjeCennika": ["brama-furtka-komplet", "ogrodzenie-material"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "podjazd-i-dojscia",
@@ -170,8 +188,14 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "projekt-domu",
+          "zrodlo": "gunb-bioz"
+        }
+      ],
       "pojecia": ["powierzchnia-biologicznie-czynna"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "Źródło GUNB dotyczy informacji BIOZ w projekcie; sposób zabezpieczenia humusu i dobór nasadzeń wg projektu zagospodarowania."
     },
     {
       "id": "za-zielen-podlewanie",

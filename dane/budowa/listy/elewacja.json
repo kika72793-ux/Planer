@@ -72,10 +72,16 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-tynki"
+        }
+      ],
       "pojecia": ["mpzp", "wz"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "tynk-elewacyjny",
-      "doPotwierdzenia": "Ograniczenia koloru z planu miejscowego i systemu — wg dokumentów, bez liczb w liście."
+      "doPotwierdzenia": "Źródło opisuje wykonanie i odbiór tynków; ograniczenia koloru z planu miejscowego i systemu — wg dokumentów, bez liczb w liście."
     },
     {
       "id": "el-tynk-warunki",
@@ -123,8 +129,14 @@
       "poziom": "podstawowy",
       "odpowiada": "wykonawca",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-etics"
+        }
+      ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
     },
     {
       "id": "el-parapety-montaz",
@@ -135,7 +147,13 @@
       "poziom": "podstawowy",
       "odpowiada": "wykonawca",
       "kiedy": "w-trakcie",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
     },
     {
       "id": "el-cokol-wykonczenie",
@@ -146,8 +164,14 @@
       "poziom": "podstawowy",
       "odpowiada": "kierownik-budowy",
       "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-etics"
+        }
+      ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
     },
     {
       "id": "el-rusztowanie-zdjecia",
