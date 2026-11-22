@@ -1439,13 +1439,14 @@ const TekstJednowierszowy = (maks: number) =>
  * Dane projektu (od schematu 18, ADR-050 p. 9): co najmniej jedno pole. `investor`, `address`
  * i `author` to dane osobowe (ostrzeżenie przy zapisie i udostępnieniu pliku).
  */
-export const InfoProjektuSchemat = strictObject({
+const InfoPolaSchemat = strictObject({
   name: z.optional(TekstJednowierszowy(120)),
   investor: z.optional(TekstJednowierszowy(120)),
   address: z.optional(TekstJednowierszowy(200)),
   author: z.optional(TekstJednowierszowy(120)),
   revision: z.optional(TekstJednowierszowy(40)),
-}).check(z.refine(maPole));
+});
+export const InfoProjektuSchemat = InfoPolaSchemat.check(z.refine(maPole));
 
 /** Operacja: `type` i pola (od E17-01b; krócej w kodzie startowym). */
 const operacja = <T extends string, S extends z.core.$ZodLooseShape>(type: T, pola: S) =>
@@ -1581,6 +1582,22 @@ const OPERACJE_POJEDYNCZE = [
       .array(NotowanieSchemat)
       .check(z.maxLength(MAKS_NOTOWAN, `Najwyżej ${MAKS_NOTOWAN} notowań`)),
   }),
+  /**
+   * Stan punktu listy kontrolnej (ADR-049 p. 10, od schematu 18): punkt z danych albo własny
+   * (`moj-…` musi istnieć); null usuwa wpis. Tworzy `checks`, pusty kontener znika.
+   */
+  operacja('setCheckState', { itemId: IdSchemat, state: z.nullable(StanPunktuSchemat) }),
+  /** Punkt własny: dodaje albo zastępuje po `id` (w miejscu listy). */
+  operacja('setCustomCheck', { check: PunktWlasnySchemat }),
+  /** Usuwa punkt własny: jego stan i `checkItemId` w wydatkach oraz pozycjach własnych. */
+  operacja('removeCustomCheck', { id: PunktWlasnySchemat.shape.id }),
+  /** „Wyczyść listy” — tylko null (w UI po migawce `przed-wyczyszczeniem-list`). */
+  operacja('setChecks', { checks: z.null() }),
+  /**
+   * Dane projektu (ADR-050 p. 9, od schematu 18): pola nieobecne są usuwane, pusty obiekt albo
+   * null — brak `info`.
+   */
+  operacja('setProjectInfo', { info: z.nullable(InfoPolaSchemat) }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   strictObject({ type: literal('setRoad'), edge: z.nullable(z.int().check(z.nonnegative())) }),
   /**

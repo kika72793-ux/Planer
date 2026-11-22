@@ -67,8 +67,8 @@ z.config(z.locales.pl());
  *   w groszach) — E17-01a, ADR-042; operacje kosztorysu — E17-01b (ta sama wersja);
  * - 17 — baza cen w kosztorysie (`costs.shops`, `costs.quotes`, `costs.purchases`, wszystkie
  *   opcjonalne; `CenaUzytkownika.quoteId`; kwoty w groszach) — E18-01a, ADR-047.
- * - 18 — (E21-02a) tylko pola opcjonalne `checks`, `info`, `checkItemId`: kopia ich NIE zawiera (test zgodności
- *   używa wzorców bez tych pól), zmieniony jest wyłącznie numer wersji.
+ * - 18 — (E21-02a/02b) `checks`, `info`, `checkItemId` i operacje list: kopia odpowiada schematowi 18
+ *   (te same reguły i komunikaty co `src/projekt/schemat.ts`).
  */
 export const WERSJA_SCHEMATU = 18;
 
@@ -1247,6 +1247,7 @@ export const PozycjaWlasnaSchemat = z.strictObject({
   unitPrice: kwotaGr,
   includesVat: zVat,
   vatKey: idOpc,
+  checkItemId: idOpc,
 });
 
 /**
@@ -1266,6 +1267,7 @@ export const WydatekSchemat = z
     description: TekstSchemat(200),
     payee: tekstOpc(120),
     itemId: idOpc,
+    checkItemId: idOpc,
     document: z
       .strictObject({ kind: z.enum(['invoice', 'receipt', 'other']), number: tekstOpc(60) })
       .optional(),
@@ -1312,6 +1314,61 @@ export const KosztorysSchemat = z.strictObject({
 /** Operacja: `type` i pola (od E17-01b; krócej w kodzie startowym). */
 const operacja = <T extends string, S extends z.ZodRawShape>(type: T, pola: S) =>
   z.strictObject({ type: z.literal(type), ...pola });
+
+/** Kopie schematów list i `info` (E21-02b) — tylko do operacji; pola projektu nadal bez kopii. */
+const ZdjeciaPunktu = (maks: number) =>
+  z
+    .array(IdZdjeciaSchemat)
+    .max(maks)
+    .refine((l) => new Set(l).size === l.length)
+    .optional();
+const StanPunktuSchemat = z
+  .strictObject({
+    status: z.enum(['done', 'na']).optional(),
+    on: DzienSchemat.optional(),
+    due: DzienSchemat.optional(),
+    who: TekstSchemat(80).optional(),
+    mine: z.boolean().optional(),
+    logbook: z.boolean().optional(),
+    notes: TekstSchemat(1000).optional(),
+    photos: ZdjeciaPunktu(12),
+    coveredPhotos: ZdjeciaPunktu(4),
+  })
+  .refine(
+    (s) =>
+      Object.values(s).some((v) => v !== undefined) &&
+      (s.on === undefined || s.status !== undefined),
+  );
+const IdPunktuWlasnego = z.string().regex(/^moj-[a-z0-9]{6,32}$/);
+const PunktWlasnySchemat = z.strictObject({
+  id: IdPunktuWlasnego,
+  stageId: IdSchemat,
+  stepId: IdSchemat.optional(),
+  title: TekstSchemat(200),
+  why: TekstSchemat(500).optional(),
+  kind: z.enum(['task', 'defect', 'decision']).optional(),
+});
+const TekstJednowierszowy = (maks: number) =>
+  z
+    .string()
+    .max(maks)
+    .regex(/^(?=.*\S)[^\p{Cc}]*$/u)
+    .optional();
+const InfoPolaSchemat = z.strictObject({
+  name: TekstJednowierszowy(120),
+  investor: TekstJednowierszowy(120),
+  address: TekstJednowierszowy(200),
+  author: TekstJednowierszowy(120),
+  revision: TekstJednowierszowy(40),
+});
+
+const ListyKontrolneSchemat = z.strictObject({
+  state: rekord(StanPunktuSchemat, 1000),
+  custom: z.array(PunktWlasnySchemat).max(500, 'Najwyżej 500 własnych punktów'),
+});
+const InfoProjektuSchemat = InfoPolaSchemat.refine((o) =>
+  Object.values(o).some((v) => v !== undefined),
+);
 
 /** Operacje zmieniające projekt — jedyna droga zmiany danych (ADR-005). */
 /** Operacje pojedyncze (wszystko poza `batch`). */
@@ -1439,6 +1496,11 @@ const OPERACJE_POJEDYNCZE = [
     shops: z.array(SklepSchemat).max(MAKS_SKLEPOW, `Najwyżej ${MAKS_SKLEPOW} sklepów`),
     quotes: z.array(NotowanieSchemat).max(MAKS_NOTOWAN, `Najwyżej ${MAKS_NOTOWAN} notowań`),
   }),
+  operacja('setCheckState', { itemId: IdSchemat, state: StanPunktuSchemat.nullable() }),
+  operacja('setCustomCheck', { check: PunktWlasnySchemat }),
+  operacja('removeCustomCheck', { id: IdPunktuWlasnego }),
+  operacja('setChecks', { checks: z.null() }),
+  operacja('setProjectInfo', { info: InfoPolaSchemat.nullable() }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */
   z.strictObject({ type: z.literal('setRoad'), edge: z.int().nonnegative().nullable() }),
   /**
@@ -1577,6 +1639,10 @@ export const ProjektSchemat = z
     construction: BudowaSchemat.optional(),
     /** Kosztorys i wydatki (ADR-042, od schematu 16); brak — bez kosztorysu. */
     costs: KosztorysSchemat.optional(),
+    /** Stan list kontrolnych budowy (ADR-049, od schematu 18). */
+    checks: ListyKontrolneSchemat.optional(),
+    /** Dane projektu (ADR-050, od schematu 18). */
+    info: InfoProjektuSchemat.optional(),
   })
   .superRefine((projekt, ctx) => {
     const id = new Set<string>();
@@ -1650,6 +1716,19 @@ export const ProjektSchemat = z
             code: 'custom',
             message: `Nie ma sklepu „${n.shopId}”`,
             path: ['costs', 'quotes', i, 'shopId'],
+          });
+        }
+      });
+    }
+    // Powiązanie z punktem własnym (ADR-049 p. 9): `moj-…` musi istnieć w `checks.custom`.
+    const wlasne = walidujUnikalne(projekt.checks?.custom ?? [], ['checks', 'custom'], ctx);
+    for (const lista of ['items', 'expenses'] as const) {
+      projekt.costs?.[lista].forEach(({ checkItemId: punkt }, i) => {
+        if (punkt?.startsWith('moj-') && !wlasne.has(punkt)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `Nie ma punktu własnego „${punkt}”`,
+            path: ['costs', lista, i, 'checkItemId'],
           });
         }
       });

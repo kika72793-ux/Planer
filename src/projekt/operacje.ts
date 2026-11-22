@@ -45,6 +45,7 @@ export type KodBleduOperacji =
   | 'brak-planu-budowy'
   | 'brak-wykonawcy'
   | 'brak-wpisu'
+  | 'brak-punktu'
   | 'brak-kosztorysu'
   | 'brak-w-kosztorysie'
   | 'brak-wierzcholka'
@@ -198,6 +199,13 @@ function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOpera
     case 'setJournalEntry':
     case 'removeJournalEntry':
       return sprawdzBudowe(projekt, op);
+    case 'setProjectInfo':
+    case 'setChecks':
+      return null;
+    case 'setCheckState':
+    case 'setCustomCheck':
+    case 'removeCustomCheck':
+      return sprawdzListy(projekt, op);
     case 'setProcedure':
       return obiekt(op.objectId)
         ? null
@@ -401,6 +409,45 @@ function sprawdzBudowe(projekt: Projekt, op: OperacjaBudowy): BladOperacji | nul
         ? null
         : { kod: 'brak-wpisu', komunikaty: [`Nie ma wpisu notatnika „${op.entryId}”`] };
   }
+}
+
+type OperacjaListy = Extract<
+  OperacjaPojedyncza,
+  { type: 'setCheckState' | 'setCustomCheck' | 'removeCustomCheck' }
+>;
+
+/**
+ * Odniesienia operacji list kontrolnych (ADR-049 p. 10): stan punktu własnego i jego usunięcie
+ * wymagają istnienia punktu. Limity (1000 stanów, 500 własnych) sprawdza pełna walidacja wyniku.
+ */
+function sprawdzListy(projekt: Projekt, op: OperacjaListy): BladOperacji | null {
+  const id = op.type === 'setCheckState' ? op.itemId : op.type === 'removeCustomCheck' ? op.id : '';
+  return (op.type === 'removeCustomCheck' || id.startsWith('moj-')) &&
+    !projekt.checks?.custom.some((p) => p.id === id)
+    ? { kod: 'brak-punktu', komunikaty: [`Nie ma punktu własnego „${id}”`] }
+    : null;
+}
+
+/** Zmiana list kontrolnych na szkicu; pusty kontener `checks` znika (odhacz + odznacz = jak przed). */
+function wykonajListy(draft: Draft<Projekt>, op: OperacjaListy): void {
+  const k = (draft.checks ??= { state: {}, custom: [] });
+  switch (op.type) {
+    case 'setCheckState':
+      if (op.state === null) Reflect.deleteProperty(k.state, op.itemId);
+      else k.state[op.itemId] = op.state;
+      break;
+    case 'setCustomCheck':
+      ustawPoId(k.custom, op.check);
+      break;
+    case 'removeCustomCheck':
+      k.custom = k.custom.filter((p) => p.id !== op.id);
+      Reflect.deleteProperty(k.state, op.id);
+      for (const lista of [draft.costs?.items, draft.costs?.expenses]) {
+        for (const e of lista ?? []) if (e.checkItemId === op.id) delete e.checkItemId;
+      }
+      break;
+  }
+  if (k.custom.length === 0 && Object.keys(k.state).length === 0) delete draft.checks;
 }
 
 /**
@@ -898,6 +945,20 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       if (op.edge === null) delete draft.site.road;
       else draft.site.road = { edge: op.edge };
       return;
+    case 'setCheckState':
+    case 'setCustomCheck':
+    case 'removeCustomCheck':
+      wykonajListy(draft, op);
+      return;
+    case 'setChecks':
+      delete draft.checks;
+      return;
+    case 'setProjectInfo': {
+      const pola = Object.entries(op.info ?? {}).filter(([, v]) => v !== undefined);
+      if (pola.length > 0) draft.info = Object.fromEntries(pola);
+      else delete draft.info;
+      return;
+    }
     case 'setProcedure':
       if (op.procedure === null) {
         usunProcedure(draft, op.objectId);

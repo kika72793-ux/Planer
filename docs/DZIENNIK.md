@@ -4261,6 +4261,30 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   wymaganych odbiorów, decyzje przed tynkami/wylewkami, próby z protokołem, przerwy bez liczb). Pozostałe testy bez osłabień.
 - **Do zrobienia:** recenzja osoby z uprawnieniami; wpisanie źródeł normowych i liczb (próby, przerwy) w etapie 22; `straznik-przepisow`.
 
+## 2026-11-22 — E21-02b Operacje list (inzynier-geometrii; bez commitu)
+
+- **Operacje** (`schemat.ts` — `OperacjaSchemat`, `operacje.ts` — `zastosuj`): `setCheckState { itemId, state | null }`
+  (tworzy `checks`; `moj-…` musi istnieć, inaczej kod `brak-punktu`), `setCustomCheck { check }` (dodaje/zastępuje po id
+  w miejscu listy), `removeCustomCheck { id }` (kaskada: stan punktu, `checkItemId` w `costs.items` i `costs.expenses`;
+  nieznany → `brak-punktu`), `setChecks { checks: null }` (`z.null()` — inna wartość odrzucona), `setProjectInfo
+{ info | null }` (pola `undefined` usuwane, `{}` i null → brak `info`; pola bez wymogu „co najmniej jedno”, stąd
+  wydzielone `InfoPolaSchemat`). Pusty kontener `checks` (brak stanów i punktów) jest usuwany — odhacz + odznacz = projekt
+  jak przed. Limity 1000 stanów / 500 własnych: pełna walidacja wyniku (`niepoprawny-wynik`, komunikat „Najwyżej 500
+  własnych punktów”), bez osobnej kontroli w kodzie startowym (oszczędność bajtów). `setConstructionPlan(null)` /
+  `setCostPlan(null)` nie ruszają `checks`; cofnięcie `setCostPlan(null)` przywraca `checkItemId` (łatki).
+- **Decyzja:** puste pole `info` w UI = nieobecne w operacji (`''` odrzuca schemat tekstu bez spacji-tylko). Migawkę
+  `przed-wyczyszczeniem-list` tworzy UI przed `setChecks(null)`.
+- **Testy:** nowy `tests/jednostkowe/projekt/listy-operacje.test.ts` (20 testów: wykonanie, odrzucenia, cofnij `toEqual`
+  - ponów + łatki odwrotne, granice 1000/1001 stanów i 500/501 własnych, kaskada 3 wydatków i pozycji, `batch` 200 ×
+    `setCheckState` ≈ 28 ms przy progu 100 ms). Zamrożona kopia klasyczna (`schematKlasyczny.ts`) dostała kopie samych
+    5 operacji (kolejność jak w unii — komunikat `invalid_union` listuje typy); pola projektu nadal bez kopii.
+- **Naprawa czerwonych (po wzorcu `listy-dom`):** zamrożona kopia klasyczna (`schematKlasyczny.ts`) odpowiada teraz
+  schematowi 18 — dopisane `checks`, `info`, `checkItemId` (wydatki, pozycje własne), spójność `moj-…` z `checks.custom`;
+  test zgodności nadal porównuje mini z klasycznym (bez osłabień). Dla `listy-dom` dodany brakujący
+  `listy-dom.reguly-fikcyjne.json` (te same działka i obiekty co `kosztorys-dom`, więc te same wyniki reguł).
+- **Budżet startu:** suma .js z `index.html` 475 157 → 476 886 B (+1 729 B; plan 02b ≤ 450 B — **przekroczony**,
+  razem z 02a +2 751 B wobec 1 350 B). Rozkład: `historia` +1 163, `api` +287, `schemat` +279.
+
 ## 2026-11-22 — E21-02a Schemat 18 i migracja (inzynier-geometrii; bez commitu)
 
 - **Schemat 18** (`src/projekt/schemat.ts`, `zod/mini` z obiektami JIT, styl bez zmian): `checks?` (`state` ≤ 1000
@@ -4322,3 +4346,6 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
 - **Poza zakresem tego przebiegu:** `operacjeOdhacz` (czeka na operacje z E21-02b — inny katalog).
 - **Wzorzec:** `tests/wzorcowe/listy-dom.planer.json` (budowa-dom-pietrowy + `checks`), `listy-fikcyjne.json`
   (4 etapy testowe), ręczny `listy-dom.listy-oczekiwane.json`; test `tests/jednostkowe/budowa/postepList.test.ts`.
+- **Prowadzący (budżet etapu 21):** przyrosty startu E21-02a (+1 022 B) i E21-02b (+1 729 B) ponad przydział planu
+  (razem +1 350 B) przyjęte — limit twardy (`dist/index.html` ≤ 487 088 B, sieć ≤ 487 000 B) z zapasem ok. 10 kB po
+  E21-00. Dalsze zadania etapu 21 w starcie tylko zero netto albo po wpisie w dzienniku.
