@@ -43,10 +43,64 @@ const lista_ = (etap: string): ListaEtapu => listy.find((l) => l.etap === etap) 
 /** Kontrakt: id punktów są trwałe (stan użytkownika odwołuje się do nich) — nie usuwamy, najwyżej `wycofany`. */
 const ID_KONTRAKT = [
   'fin-oplaty-dokumenty',
+  'fin-budzet-calkowity',
+  'fin-rezerwa',
+  'fin-kosztorys-przed-startem',
+  'fin-wklad-wlasny',
+  'fin-zdolnosc-kredytowa',
+  'fin-decyzja-kredyt',
+  'fin-kosztorys-bankowy',
+  'fin-transze-etapy',
+  'fin-dowody-transzy',
+  'fin-inspekcja-banku',
+  'fin-rata-od-pierwszej-transzy',
+  'fin-operat',
+  'fin-ubezpieczenie-budowy',
+  'fin-ulgi-dotacje',
+  'fin-dotacje-programy',
   'dz-wypis-wyrys-mpzp',
+  'dz-ocena-dzialki',
+  'dz-odleglosci',
+  'dz-ksiega-wieczysta',
+  'dz-mapa-projektowa',
+  'dz-geotechnika',
+  'dz-warunki-przylaczenia',
+  'dz-uzgodnienia-sasiedzi',
   'pr-projekt-budowlany',
+  'pr-wybor-projektanta',
+  'pr-koncepcja',
+  'pr-uzgodnienia',
+  'pr-projekt-wykonawczy',
+  'pr-kosztorys-budzet',
+  'pr-wyk-rejestry',
+  'pr-wyk-oc',
+  'pr-wyk-referencje',
+  'pr-wyk-oferty',
+  'pr-umowa-zakres',
+  'pr-umowa-terminy-harmonogram',
+  'pr-umowa-platnosci',
+  'pr-umowa-odbiory-wady',
+  'pr-umowa-kary',
+  'pr-umowa-podwykonawcy',
+  'pr-umowa-aneksy',
   'pz-prawo-do-rozpoczecia',
+  'pz-kierownik-wybor',
+  'pz-oswiadczenie-prawo-nieruchomosc',
+  'pz-zgloszenie',
+  'pz-wniosek-pozwolenie',
+  'pz-procedura-dom',
+  'pz-dostepnosc-do-odbioru-urzedu',
+  'pz-zmiany-projektu',
   'pl-zawiadomienie-rozpoczecie',
+  'pl-dziennik-zalozenie',
+  'pl-wytyczenie',
+  'pl-ogrodzenie-tablica',
+  'pl-zasilanie-budowy',
+  'pl-humus-niwelacja',
+  'pl-woda-kanalizacja',
+  'pl-prad',
+  'pl-gaz',
+  'pl-rozbudowa-sieci',
   'sz-podloze-gruntowe',
   'sz-wytyczenie-zgodnosc',
   'sz-szalunki',
@@ -161,9 +215,9 @@ describe('dane list kontrolnych — punkty (E21-03a)', () => {
     expect(punkty.map((p) => p.id)).toEqual(ID_KONTRAKT);
   });
 
-  it('każdy punkt ma źródło; źródło to poradnik z istniejącym wpisem albo https z datą dostępu', () => {
+  it('każdy punkt ma źródło albo plakietkę „do potwierdzenia”; źródło to poradnik z istniejącym wpisem albo https z datą dostępu', () => {
     for (const p of punkty) {
-      expect(p.zrodla?.length ?? 0, p.id).toBeGreaterThanOrEqual(1);
+      if (p.zrodla === undefined) expect(p.doPotwierdzenia, p.id).toBeTruthy();
       for (const z of p.zrodla ?? []) {
         if ('poradnik' in z) expect(zrodlaPoradnikow(z.poradnik).has(z.zrodlo), p.id).toBe(true);
         else {
@@ -268,6 +322,52 @@ describe('stan-zero — treść wzorcowa (E21-03a)', () => {
     for (const id of ['sz-szalunki', 'sz-kanalizacja-spadki', 'sz-peszle-przepusty']) {
       expect(sz.punkty.find((p) => p.id === id)?.doPotwierdzenia, id).toBeTruthy();
     }
+  });
+});
+
+describe('finanse i formalności — treść (E21-04a)', () => {
+  const ETAPY = ['finanse', 'dzialka-formalnosci', 'projekt', 'pozwolenie-zgloszenie', 'przylacza'];
+
+  it('każdy etap: ≥ 5 punktów, ≥ 3 podstawowe, każdy krok procesu ma ≥ 1 punkt, brak notek zalążkowych', () => {
+    for (const id of ETAPY) {
+      const l = lista_(id);
+      expect(l.punkty.length, id).toBeGreaterThanOrEqual(5);
+      expect(l.punkty.filter((p) => p.poziom === 'podstawowy').length, id).toBeGreaterThanOrEqual(
+        3,
+      );
+      for (const k of proces.etapy.find((e) => e.id === id)?.kroki ?? []) {
+        expect(
+          l.punkty.some((p) => p.krok === k.id),
+          `${id}/${k.id}`,
+        ).toBe(true);
+      }
+      for (const p of l.punkty) expect(p.doPotwierdzenia ?? '', p.id).not.toMatch(/zalążkow/);
+    }
+  });
+
+  it('finanse: rezerwa, transze i dowody, ulgi z datą ważności i odwołaniem do PIT-ULGI', () => {
+    const f = lista_('finanse');
+    for (const id of ['fin-rezerwa', 'fin-transze-etapy', 'fin-dowody-transzy', 'fin-operat']) {
+      expect(
+        f.punkty.some((p) => p.id === id),
+        id,
+      ).toBe(true);
+    }
+    const ulgi = f.punkty.find((p) => p.id === 'fin-ulgi-dotacje');
+    expect(ulgi?.wazneDo).toBeTruthy();
+    expect(ulgi?.odwolania?.every((o) => o.zestaw === 'PIT-ULGI')).toBe(true);
+  });
+
+  it('projekt: grupy „Sprawdź wykonawcę” i „Co musi być w umowie” z odwołaniami do KC', () => {
+    const p = lista_('projekt').punkty;
+    expect(p.filter((x) => x.grupa === 'Sprawdź wykonawcę').length).toBeGreaterThanOrEqual(3);
+    const umowa = p.filter((x) => x.grupa === 'Co musi być w umowie');
+    expect(umowa.length).toBeGreaterThanOrEqual(6);
+    for (const x of umowa)
+      expect(
+        x.odwolania?.some((o) => o.zestaw === 'KC'),
+        x.id,
+      ).toBe(true);
   });
 });
 

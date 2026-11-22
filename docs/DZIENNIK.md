@@ -4224,3 +4224,20 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   `kartyPlanera` od razu, nie po ~2 s z trwałością) — `usun-dane:124` (dwie karty) padał. e2e: szeroki zestaw
   (uklad, pierwsze-wrazenie, start-2d, doczytywanie, offline, scena3d, eksport-pdf, kosztorys, asystent, CSP,
   akceptacja-etap23, trwałość, usun-dane) desktop + telefon 178 OK + usun-dane/trwałość/etap23 × 2 64/64.
+
+## 2026-11-22 — E21-04a Finanse i formalności (kierownik-budowy; bez commitu)
+
+- **Treść** (`dane/budowa/listy/`, wszystkie `do-recenzji`, wersja 0.1.0): `finanse` 16 punktów (11 podstawowych,
+  3 krytyczne), `dzialka-formalnosci` 8 (6; 3), `projekt` 17 (14; 4; grupy „Sprawdź wykonawcę” 4 i „Co musi być
+  w umowie” 7 z odwołaniami do `KC`), `pozwolenie-zgloszenie` 8 (6; 2; punkty zgłoszenia i wniosku z `procedura`),
+  `przylacza` 10 (7; 3) — razem 59 punktów. Id wcześniejszych punktów zalążkowych zachowane. Notki „zalążkowy” usunięte.
+  Każdy punkt: „Po co?” + szczegół, `odwolania` do `PB-PROCEDURY` / `KC` / `PIT-ULGI` (bez liczb prawnych), bez cyfr w tekstach.
+- **Źródła:** realnie odczytane 2026-11-22: gov.pl GUNB (procedury, wzory, interpretacja o kierowniku budowy) i strona
+  główna MF (słaba — nie opisuje ulgi, stąd plakietka). BGK, NFOŚiGW, CEIDG i KRS niedostępne przez serwer pośredniczący
+  — punkty finansowe i o wykonawcy mają `doPotwierdzenia` zamiast adresów. Poza tym odwołania do źródeł poradników.
+  `wazneDo` (2027-05-22) przy ulgach i dotacjach to data ponownego sprawdzenia, nie termin programu.
+- **Test danych — świadome zmiany:** `ID_KONTRAKT` rozszerzony z 35 do 89 id (kolejność plików); wymóg „każdy punkt ma
+  źródło” zmieniony na „źródło albo plakietka do potwierdzenia” (bez wymyślania adresów); dodane testy treści 5 etapów
+  (≥ 5 punktów, ≥ 3 podstawowe, każdy krok ≥ 1 punkt, rezerwa/transze/ulgi, grupy projektu).
+- **Do zrobienia:** recenzja osoby z uprawnieniami i prawnika (umowa, KC); `straznik-przepisow`; wpisanie źródeł
+  finansowych po odblokowaniu domen (BGK, NFOŚiGW, CEIDG, KRS).

@@ -9,7 +9,9 @@
       "krok": "zawiadomienie-o-rozpoczeciu-robot",
       "tytul": "Zawiadom organy o rozpoczęciu robót",
       "poCo": "Rozpoczęcie robót wymaga zawiadomienia w określonym terminie; pominięcie bywa przyczyną kłopotów w odbiorze.",
+      "szczegol": "Zawiadomienie składa inwestor, z dołączonymi oświadczeniem kierownika o przyjęciu obowiązków i dokumentami uprawniającymi. Termin sprawdź w regule procedury; wzór dostępny na stronie GUNB.",
       "poziom": "podstawowy",
+      "krytyczny": true,
       "odpowiada": "inwestor",
       "kiedy": "przed",
       "rodzaj": "dokument",
@@ -18,6 +20,11 @@
         {
           "poradnik": "przylacza-i-plac-budowy",
           "zrodlo": "gunb-procedury"
+        },
+        {
+          "opis": "GUNB — Wzory wniosków, zgłoszeń i zawiadomień",
+          "url": "https://www.gov.pl/web/gunb/wzory-wnioskow-zgloszen-i-zawiadomien",
+          "dostep": "2026-11-22"
         }
       ],
       "odwolania": [
@@ -29,8 +36,214 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-zawiadomienie-rozpoczecie"
         }
+      ]
+    },
+    {
+      "id": "pl-dziennik-zalozenie",
+      "krok": "dziennik-budowy",
+      "tytul": "Załóż dziennik budowy i wpisz kierownika",
+      "poCo": "Dziennik to oficjalna historia budowy. W nim kierownik potwierdza odbiory, a organy sprawdzają przebieg robót. Bez dziennika nie ma dowodu przy sporach i kredycie.",
+      "szczegol": "Dziennik wydaje właściwy organ przed rozpoczęciem robót; inwestor wpisuje kierownika, a ten potwierdza przyjęcie funkcji. Forma papierowa lub elektroniczna zależy od obowiązujących przepisów (data obowiązkowości EDB rozbieżna w źródłach — sprawdź w regule).",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "opis": "GUNB — Ciekawe interpretacje: termin objęcia obowiązków przez kierownika budowy i kierownika robót",
+          "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--termin-objecia-obowiazkow-przez-kierownika-budowy-i-kierownika-robot",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "przylacza-i-plac-budowy",
+          "zrodlo": "gunb-kierownik"
+        }
       ],
-      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-dziennik-budowy"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-edb-obowiazek-data"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"]
+    },
+    {
+      "id": "pl-wytyczenie",
+      "krok": "wytyczenie-geodezyjne",
+      "tytul": "Zleć geodecie wytyczenie budynku i odbierz protokół",
+      "poCo": "Dom postawiony w złym miejscu nie da się przesunąć. Wytyczenie przez geodetę z protokołem zabezpiecza przed sporem o granicę i błędem położenia.",
+      "szczegol": "Wytycza się osie budynku w terenie według projektu zagospodarowania działki. Odbierz protokół i punkty stałe, zabezpiecz je przed zniszczeniem; protokół dołącz do dziennika.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "geodeta",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane (pozwolenie, zgłoszenie, dokumenty do wniosku)",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-wytyczenia"
+        }
+      ]
+    },
+    {
+      "id": "pl-ogrodzenie-tablica",
+      "krok": "zagospodarowanie-placu",
+      "tytul": "Ogrodź plac, postaw tablicę informacyjną i zabezpiecz wejście",
+      "poCo": "Niezabezpieczony plac to ryzyko wypadku i kradzieży, a brak tablicy bywa uwagą kontrolera. Bezpieczny plac chroni także Ciebie.",
+      "szczegol": "Ogrodzenie tymczasowe, tablica z danymi budowy, miejsce na materiały, dojazd dla dostaw i sprzętu. Wymagania co do treści tablicy i BHP sprawdź w przepisach i u kierownika budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane (pozwolenie, zgłoszenie, dokumenty do wniosku)",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "doPotwierdzenia": "Wymagania BHP i tablicy nie zostały odczytane w tym przebiegu — do potwierdzenia przy recenzji."
+    },
+    {
+      "id": "pl-zasilanie-budowy",
+      "krok": "zasilanie-budowy",
+      "tytul": "Zapewnij prąd i wodę na czas budowy",
+      "poCo": "Bez prądu i wody ekipa nie ruszy, a prowizorka przy prądzie bywa niebezpieczna. Zasilanie budowy zwykle wymaga osobnej umowy z dostawcą.",
+      "szczegol": "Ustal z dostawcą energii rozdzielnicę budowlaną (skrzynkę), z elektrykiem uprawnionym, i sposób poboru wody. Koszty zużycia wpisz do budżetu.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "poradnik": "przylacza-i-plac-budowy",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły techniczne zasilania budowy — do potwierdzenia z dostawcą i elektrykiem."
+    },
+    {
+      "id": "pl-humus-niwelacja",
+      "krok": "zdjecie-humusu",
+      "tytul": "Zdejmij humus i złóż go na hałdzie",
+      "poCo": "Humus nie nadaje się pod fundament, ale jest cenny do ogrodu. Wywiezienie go kosztuje, a odtworzenie ogrodu bez niego jest drogie.",
+      "szczegol": "Zdejmij warstwę ziemi urodzajnej w obrysie budynku i dojazdu, zdeponuj w miejscu poza zasięgiem wykopów. Zaplanuj odwodnienie placu i nadmiar ziemi z wykopu.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "poradnik": "przylacza-i-plac-budowy",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "doPotwierdzenia": "Źródło GUNB nie opisuje robót ziemnych — treść ogólna, do potwierdzenia przez kierownika budowy."
+    },
+    {
+      "id": "pl-woda-kanalizacja",
+      "krok": "przylacze-wody-i-kanalizacji",
+      "tytul": "Zorganizuj przyłącze wody i kanalizacji albo szambo/oczyszczalnię",
+      "poCo": "Przyłącze zależy od warunków dostawcy, a własne szambo lub oczyszczalnia ma własne wymagania. Źle zaplanowane przyłącze oznacza kopanie dwa razy.",
+      "szczegol": "Warunki od dostawcy, umowa, projekt i wykonanie wg zakresu prac, odbiór przed zasypaniem. Dla szamba i oczyszczalni sprawdź procedurę zgłoszenia i zasady odległości w regułach.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "w-trakcie",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "poradnik": "przylacza-i-plac-budowy",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-szambo-oczyszczalnia"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-warunki-przylaczenia-mediow"
+        }
+      ],
+      "pojecia": ["przylacze"]
+    },
+    {
+      "id": "pl-prad",
+      "krok": "przylacze-pradu",
+      "tytul": "Podpisz umowę o przyłączenie do sieci elektrycznej",
+      "poCo": "Umowa przyłączeniowa określa punkt, termin i opłatę. Opóźnienie przyłącza opóźnia pierwsze uruchomienie instalacji i wykończenie.",
+      "szczegol": "Złóż wniosek zgodnie z warunkami, zawrzyj umowę, uzgodnij miejsce szafki i liczników. Przyłącze energetyczne a rozbudowa sieci to różne sprawy — opisuje je interpretacja GUNB.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "w-trakcie",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "przylacza-i-plac-budowy",
+          "zrodlo": "gunb-przylacze-energ"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-umowa-przylaczeniowa-prad"
+        }
+      ],
+      "pojecia": ["przylacze"]
+    },
+    {
+      "id": "pl-gaz",
+      "krok": "przylacze-gazu",
+      "tytul": "Zdecyduj o przyłączu gazu i uzgodnij warunki",
+      "poCo": "Gaz jest opcją, nie obowiązkiem. Decyzja wpływa na źródło ciepła i koszt, a przyłącze trzeba zamówić z wyprzedzeniem.",
+      "szczegol": "Porównaj gaz z pompą ciepła i innymi źródłami przed wnioskiem. Jeśli wybierzesz gaz — warunki od dostawcy, umowa, projekt przyłącza i odbiór wg zasad dostawcy.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "projekt-wykonawczy",
+      "zrodla": [
+        {
+          "poradnik": "przylacza-i-plac-budowy",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "pojecia": ["przylacze"],
+      "doPotwierdzenia": "Warunki techniczne przyłącza gazu — do potwierdzenia u dostawcy."
+    },
+    {
+      "id": "pl-rozbudowa-sieci",
+      "krok": "przylacze-pradu",
+      "tytul": "Sprawdź, czy rozbudowa sieci obciąża Ciebie, czy dostawcę",
+      "poCo": "Gdy do działki nie dochodzi sieć, koszt jej rozbudowy bywa większy niż samego przyłącza. Warto wiedzieć to przed zakupem lub decyzją o budowie.",
+      "szczegol": "Zapytaj dostawcę o warunki i opłaty, a rozróżnienie rozbudowy sieci i przyłącza sprawdź w interpretacji GUNB. Wynik wpisz do budżetu.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "poradnik": "przylacza-i-plac-budowy",
+          "zrodlo": "gunb-przylacze-energ"
+        }
+      ]
     }
   ]
 }
