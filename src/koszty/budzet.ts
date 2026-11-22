@@ -99,11 +99,40 @@ function liczba(x: bigint, gdzie: string, poza: (gdzie: string) => void): number
   return Number(x);
 }
 
+/** Stawki VAT do wydatków netto: z kosztorysu, nadpisane przez `costs.vatRates`. */
+export function stawkiWydatkow(
+  kosztorys: Kosztorys,
+  costs: Projekt['costs'],
+): ReadonlyMap<string, number> {
+  const stawki = new Map<string, number>();
+  for (const p of kosztorys.pozycje)
+    if (p.stawka.bp !== null) stawki.set(p.stawka.klucz, p.stawka.bp);
+  for (const [k, bp] of Object.entries(costs?.vatRates ?? {})) stawki.set(k, bp);
+  return stawki;
+}
+
+type Wydatek = NonNullable<Projekt['costs']>['expenses'][number];
+
+/** Brutto wydatku (zawsze dodatnie, bez znaku zwrotu); netto bez stawki liczone jak brutto. */
+export function bruttoWydatku(
+  w: Wydatek,
+  stawki: ReadonlyMap<string, number>,
+): { brutto: bigint; bezStawki: boolean } {
+  const brutto = BigInt(w.amount);
+  if (w.includesVat) return { brutto, bezStawki: false };
+  const bp = w.vatKey === undefined ? undefined : stawki.get(w.vatKey);
+  return bp === undefined
+    ? { brutto, bezStawki: true }
+    : { brutto: brutto + vatOdNetto(brutto, bp), bezStawki: false };
+}
+
 export function budzet(
   kosztorys: Kosztorys,
   projekt: Pick<Projekt, 'costs'>,
   proces: Pick<Proces, 'etapy'>,
   harmonogram: Harmonogram | null = null,
+  /** Id etapów list spoza procesu (`finanse`, `po-budowie`) w kolejności indeksu list. */
+  etapyList: readonly string[] = [],
 ): Budzet {
   const costs = projekt.costs;
   const ostrzezenia: OstrzezenieBudzetu[] = [];
@@ -116,10 +145,9 @@ export function budzet(
   const znaneEtapy = new Map(proces.etapy.map((e) => [e.id, new Set(e.kroki.map((k) => k.id))]));
   const etapKroku = new Map(proces.etapy.flatMap((e) => e.kroki.map((k) => [k.id, e.id] as const)));
 
-  const stawki = new Map<string, number>();
-  for (const p of kosztorys.pozycje)
-    if (p.stawka.bp !== null) stawki.set(p.stawka.klucz, p.stawka.bp);
-  for (const [k, bp] of Object.entries(costs?.vatRates ?? {})) stawki.set(k, bp);
+  const stawki = stawkiWydatkow(kosztorys, costs);
+  const etapyListSpozaProcesu = new Set(etapyList.filter((e) => !znaneEtapy.has(e)));
+  for (const e of etapyListSpozaProcesu) znaneEtapy.set(e, new Set());
 
   const znanePozycje = new Set([
     ...kosztorys.pozycje.flatMap((p) => (p.pozycjaCennikaId ? [p.pozycjaCennikaId] : [])),
@@ -133,20 +161,15 @@ export function budzet(
   let bezPozycji = 0;
   for (const w of costs?.expenses ?? []) {
     const wiersz = wiersze.get(w.stageId) ?? { wydatki: 0n, ile: 0, zwrotow: 0, niepelny: false };
-    let brutto = BigInt(w.amount);
-    if (!w.includesVat) {
-      const bp = w.vatKey === undefined ? undefined : stawki.get(w.vatKey);
-      if (bp === undefined) {
-        wiersz.niepelny = true;
-        ostrzezenia.push({
-          rodzaj: 'netto-bez-stawki',
-          etap: w.stageId,
-          wydatekId: w.id,
-          komunikat: `Wydatek „${w.id}” netto bez znanej stawki VAT — liczony jak brutto`,
-        });
-      } else {
-        brutto += vatOdNetto(brutto, bp);
-      }
+    const { brutto, bezStawki } = bruttoWydatku(w, stawki);
+    if (bezStawki) {
+      wiersz.niepelny = true;
+      ostrzezenia.push({
+        rodzaj: 'netto-bez-stawki',
+        etap: w.stageId,
+        wydatekId: w.id,
+        komunikat: `Wydatek „${w.id}” netto bez znanej stawki VAT — liczony jak brutto`,
+      });
     }
     wiersz.wydatki += w.kind === 'refund' ? -brutto : brutto;
     wiersz.ile++;
@@ -188,8 +211,11 @@ export function budzet(
   }
 
   const planKosztorysu = new Map(kosztorys.etapy.map((e) => [e.etap, e.bruttoGr]));
+  const idProcesu = proces.etapy.map((e) => e.id);
   const kolejnosc = [
-    ...proces.etapy.map((e) => e.id),
+    ...(etapyList.length === 0
+      ? idProcesu
+      : [...etapyList, ...idProcesu.filter((e) => !etapyList.includes(e))]),
     ...[...wiersze.keys()].filter((e) => !znaneEtapy.has(e)),
     ...[...Object.keys(costs?.budget ?? {}), ...planKosztorysu.keys()].filter(
       (e) => !znaneEtapy.has(e) && !wiersze.has(e),
@@ -208,6 +234,7 @@ export function budzet(
           : null;
     const w = wiersze.get(etap);
     if (plan === null && w === undefined) continue; // bez planu i bez wydatków
+    if (w === undefined && etapyListSpozaProcesu.has(etap)) continue; // etap list: tylko z wydatkami
     let pozaEtapu = false;
     const pozaE = (gdzie: string) => {
       pozaEtapu = true;

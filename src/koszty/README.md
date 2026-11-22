@@ -22,5 +22,9 @@ Etap 18 (ADR-047) — baza cen, materiały, koszyki; pliki dochodzą z kolejnymi
 - `zakupy.ts` — `listaZakupow` (ilość z normy na `BigInt`, bez normy → „wpisz zużycie”), `porownanie` (cena brutto per sklep,
   najtańszy), `koszyki` (`jeden-sklep`, `najtaniej` — pełny przegląd podzbiorów sklepów z dostawą, `reczny`) (E18-02b).
 - eksport listy zakupów CSV (E18-02d).
+- `listy.ts` — ceny punktów list kontrolnych (E21-03c, ADR-049 p. 11): `cenyPunktow` (plan = wiersze modelu dla
+  `pozycjeCennika` + pozycje własne z `checkItemId`; wydatki brutto minus zwroty; `podwojne`), `operacjeWydatkuPunktu`
+  i `operacjeCenyPlanowanej` (`batch` z `setCostPlan` bez kosztorysu). `budzet` przyjmuje etapy list (`finanse`,
+  `po-budowie`): wiersz tylko przy wydatkach, bez ostrzeżenia „nieznany etap”.
 
 Żadnego pobierania stron sklepów (ani w kodzie, ani w testach i skryptach). Dane: `dane/ceny/`.
