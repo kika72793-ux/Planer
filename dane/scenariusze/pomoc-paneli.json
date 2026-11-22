@@ -237,6 +237,27 @@
         "Wejdź do środka, żeby zobaczyć pokoje."
       ],
       "poradnik": "projekt-domu"
+    },
+    {
+      "panel": "listy",
+      "tytul": "Listy kontrolne",
+      "krotko": "Tu odhaczasz, co już zrobione na każdym etapie budowy. Możesz też dopisać własne punkty.",
+      "jak": [
+        "Otwórz etap i odhaczaj punkty.",
+        "Dopisz własny punkt, jeśli czegoś brakuje.",
+        "Punkt, którego nie dotyczy, oznacz jako „nie dotyczy”."
+      ],
+      "poradnik": "odbior-domu"
+    },
+    {
+      "panel": "ustawienia",
+      "tytul": "Funkcje",
+      "krotko": "Tu dopasowujesz aplikację do siebie. Wybierasz gotowy zestaw albo włączasz i wyłączasz pojedyncze funkcje.",
+      "jak": [
+        "Wybierz zestaw: prosty, pełny lub ekspercki.",
+        "Wyłącz funkcje, których nie potrzebujesz.",
+        "Twoje dane zostają, także gdy funkcję wyłączysz."
+      ]
     }
   ]
 }

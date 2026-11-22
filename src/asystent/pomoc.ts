@@ -29,6 +29,8 @@ export const PANELE = [
   'eksport-pdf',
   'historia-wersji',
   'widok-3d',
+  'listy',
+  'ustawienia',
 ] as const;
 export const PanelSchemat = z.enum(PANELE);
 export type Panel = z.infer<typeof PanelSchemat>;

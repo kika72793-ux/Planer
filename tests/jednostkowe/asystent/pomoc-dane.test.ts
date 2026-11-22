@@ -70,3 +70,25 @@ describe('wskazówki „co dalej?” (dane)', () => {
     expect(razem).toBeLessThanOrEqual(24 * 1024);
   });
 });
+
+describe('wskazówki list i ustawień (E21-05c)', () => {
+  const dom = projekt('dom-bez-planu');
+  const wId = (k: Parameters<typeof coDalej>[2]) =>
+    coDalej(dom, wskazowki, k, 100).map((x) => x.id);
+  it('„Odhaczaj, co już zrobione”: tylko w zestawie Prosty, przy domu i bez checks', () => {
+    expect(wId({ ostrzezeniaRegul: 0, zestaw: 'prosty' })).toContain('odhaczaj-zrobione');
+    expect(wId({ ostrzezeniaRegul: 0, zestaw: 'pelny' })).not.toContain('odhaczaj-zrobione');
+    expect(wId({ ostrzezeniaRegul: 0 })).not.toContain('odhaczaj-zrobione');
+    const zChecks = { ...dom, checks: { state: {}, custom: [] } };
+    const k = { ostrzezeniaRegul: 0, zestaw: 'prosty' } as const;
+    expect(coDalej(zChecks, wskazowki, k, 100).map((x) => x.id)).not.toContain('odhaczaj-zrobione');
+  });
+  it('„Dopasuj aplikację do siebie”: dopiero przy znanym zestawie, na końcu', () => {
+    expect(wId({ ostrzezeniaRegul: 0 })).not.toContain('dopasuj-aplikacje');
+    const z = wId({ ostrzezeniaRegul: 0, zestaw: 'pelny' });
+    expect(z[z.length - 1]).toBe('dopasuj-aplikacje');
+  });
+  it('pomoc panelów „listy” i „ustawienia” istnieje', () => {
+    for (const id of ['listy', 'ustawienia']) expect(pomocPanelu(pomoc, id)?.panel).toBe(id);
+  });
+});

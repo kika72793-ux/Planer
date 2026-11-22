@@ -167,6 +167,27 @@
         "panel": "widok-3d"
       },
       "priorytet": 15
+    },
+    {
+      "id": "odhaczaj-zrobione",
+      "gdy": ["ma-dom", "zestaw-prosty"],
+      "niegdy": ["ma-stan-list"],
+      "tekst": "Odhaczaj, co już zrobione. Zajrzyj do list kontrolnych budowy.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "listy"
+      },
+      "priorytet": 40
+    },
+    {
+      "id": "dopasuj-aplikacje",
+      "gdy": ["zestaw-znany"],
+      "tekst": "Dopasuj aplikację do siebie. Wybierz, z czego chcesz korzystać.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "ustawienia"
+      },
+      "priorytet": 900
     }
   ]
 }

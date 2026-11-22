@@ -38,6 +38,9 @@ export const WARUNKI = [
   'ma-plan-budowy',
   'ma-kosztorys',
   'ma-ostrzezenia-regul',
+  'ma-stan-list',
+  'zestaw-prosty',
+  'zestaw-znany',
 ] as const;
 
 export const RodzajKroku = z.enum(RODZAJE_KROKOW);

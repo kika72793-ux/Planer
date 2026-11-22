@@ -4,10 +4,12 @@ import { spelniony } from '@/asystent/warunki';
 import { projektDemo } from '@/projekt/demo';
 import { PROJEKTY, projekt, wzorzec } from './wspolne';
 
+const WARUNKI_WZORCA = WARUNKI.slice(0, 10);
+
 describe('predykaty warunków na 8 projektach = wzorzec ze skryptu Python', () => {
-  it('8 projektów, 10 warunków', () => {
+  it('8 projektów, 13 warunków (10 ze wzorca Python + 3 od E21-05c, testowane niżej)', () => {
     expect(Object.keys(PROJEKTY)).toHaveLength(8);
-    expect(WARUNKI).toHaveLength(10);
+    expect(WARUNKI).toHaveLength(13);
   });
   it.each(Object.keys(PROJEKTY))('%s', (nazwa) => {
     const p = projekt(nazwa);
@@ -17,7 +19,7 @@ describe('predykaty warunków na 8 projektach = wzorzec ze skryptu Python', () =
       ['ostrzezenia-0', 0],
       ['ostrzezenia-3', 3],
     ] as const) {
-      for (const w of WARUNKI) {
+      for (const w of WARUNKI_WZORCA) {
         expect(spelniony(w, p, { ostrzezeniaRegul: ostrzezenia }), `${w} / ${kontekst}`).toBe(
           oczekiwane[kontekst]?.[w],
         );
@@ -62,5 +64,23 @@ describe('ma-wlasna-granice — działka przykładu z innym obrysem (wznowienie 
       },
     };
     expect(spelniony('ma-wlasna-granice', zWymiarow, { ostrzezeniaRegul: 0 })).toBe(true);
+  });
+});
+
+describe('warunki list i zestawu (E21-05c)', () => {
+  it('ma-stan-list: tylko gdy projekt ma `checks`', () => {
+    const p = projekt('pusty');
+    expect(spelniony('ma-stan-list', p)).toBe(false);
+    expect(spelniony('ma-stan-list', { ...p, checks: { state: {}, custom: [] } })).toBe(true);
+  });
+  it('zestawy: bez zestawu w kontekście oba fałszywe; prosty spełnia zestaw-prosty', () => {
+    const p = projekt('pusty');
+    for (const w of ['zestaw-prosty', 'zestaw-znany'] as const) {
+      expect(spelniony(w, p), w).toBe(false);
+      expect(spelniony(w, p, { ostrzezeniaRegul: 0 }), w).toBe(false);
+    }
+    expect(spelniony('zestaw-prosty', p, { ostrzezeniaRegul: 0, zestaw: 'prosty' })).toBe(true);
+    expect(spelniony('zestaw-prosty', p, { ostrzezeniaRegul: 0, zestaw: 'pelny' })).toBe(false);
+    expect(spelniony('zestaw-znany', p, { ostrzezeniaRegul: 0, zestaw: 'wlasny' })).toBe(true);
   });
 });

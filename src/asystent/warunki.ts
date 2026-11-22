@@ -10,6 +10,8 @@ import type { Warunek } from './scenariusz';
 export interface KontekstWarunkow {
   /** Liczba ostrzeżeń reguł z bieżącej oceny projektu (od `app`). */
   readonly ostrzezeniaRegul: number;
+  /** Zestaw funkcji z preferencji urządzenia (E21-05c); brak = nieznany, warunki zestawu fałszywe. */
+  readonly zestaw?: 'prosty' | 'pelny' | 'ekspert' | 'wlasny';
 }
 export const BEZ_KONTEKSTU: KontekstWarunkow = { ostrzezeniaRegul: 0 };
 
@@ -49,6 +51,11 @@ const PREDYKATY: Readonly<Record<Warunek, Predykat>> = {
   'ma-plan-budowy': (p) => p.construction !== undefined,
   'ma-kosztorys': (p) => p.costs !== undefined,
   'ma-ostrzezenia-regul': (_p, k) => k.ostrzezeniaRegul > 0,
+  // Stan list kontrolnych (`checks`) powstaje przy pierwszym odhaczeniu lub punkcie własnym.
+  'ma-stan-list': (p) => p.checks !== undefined,
+  'zestaw-prosty': (_p, k) => k.zestaw === 'prosty',
+  // Zestaw w kontekście podaje `app` (E21-05d); bez niego wskazówka o ustawieniach się nie pojawia.
+  'zestaw-znany': (_p, k) => k.zestaw !== undefined,
 };
 
 /** Czy warunek jest spełniony; nieznany warunek (dane spoza typu) → `false`, nie wyjątek. */
