@@ -2,10 +2,9 @@ import type { Projekt } from '@/projekt/schemat';
 import { ASYSTENT_WLACZONY, POMOC_WLACZONA } from './asystentFlaga';
 import { BUDOWA_WLACZONA } from './budowaFlaga';
 import { CENY_WLACZONE } from './cenyFlaga';
-import { type FunkcjaId, ustawWylaczone } from './funkcje';
+import { type FunkcjaId, KOSZTORYS_WLACZONY, ustawWylaczone } from './funkcje';
 import { GEOPORTAL_WLACZONY } from './geoportalFlaga';
 import { GOTOWCE_WLACZONE } from './gotowceFlaga';
-import { KOSZTORYS_WLACZONY } from './kosztorysFlaga';
 import { PORADNIKI_WLACZONE } from './poradnikiFlaga';
 
 /**

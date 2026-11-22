@@ -1,7 +1,8 @@
-import { funkcjaWlaczona } from './funkcje';
+import { funkcjaWlaczona, KOSZTORYS_WLACZONY } from './funkcje';
 
-/** Wyłącznik bez wdrożenia: `false` — brak panelu „Kosztorys” (stan kosztorysu w pliku projektu nadal się wczytuje). */
-export const KOSZTORYS_WLACZONY = true;
+// Stała wdrożenia mieszka w `funkcje.ts` (E21-01b): leniwe okno funkcji importuje ją stamtąd, więc ten plik
+// nie wydziela się w osobny kawałek startu (nazwa „koszt…” w starcie łamie budżet `scena3d.spec.ts`).
+export { KOSZTORYS_WLACZONY };
 
 /**
  * Czy kosztorys jest włączony. Tylko w trybie e2e (`--mode e2e`; w buildzie produkcyjnym gałąź jest

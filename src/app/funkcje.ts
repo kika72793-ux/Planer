@@ -11,6 +11,9 @@ export type FunkcjaId =
   | 'meble'
   | 'geoportal';
 
+/** Wyłącznik wdrożenia kosztorysu (`false` — brak panelu „Kosztorys”; dane w pliku projektu nadal się wczytują). */
+export const KOSZTORYS_WLACZONY = true;
+
 const K = 'planer-dzialki:funkcje';
 let wyl: unknown[] = [];
 try {
