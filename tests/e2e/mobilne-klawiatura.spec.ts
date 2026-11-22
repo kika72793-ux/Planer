@@ -178,6 +178,10 @@ function testyPol(sufiks: string) {
       await expect(stopka).toBeVisible();
 
       await klawiaturaEkranowa(page, 0.55);
+      // Chrome na Androidzie po wysunięciu klawiatury sam przewija pole w fokusie do widoku (w
+      // najbliższym przewijanym przodku); zmiana rozmiaru okna w Playwrightcie tego nie robi. Dawniej
+      // przewijał się za to cały dokument (E23-20: wystające `sr-only`), co ukrywało 3 px przycięcia.
+      await pole.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect(pole).toBeFocused();
       await expect(page.locator('html')).toHaveClass(/klawiatura/);
       await expect(stopka).toBeHidden();

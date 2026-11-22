@@ -394,6 +394,16 @@ body,
   height: 100%;
 }
 
+/*
+ * E23-20: ukryte napisy `sr-only` (position: absolute: „Dodaj: …” w palecie, `legend`) nie mogą
+ * wystawać poza przewijany panel — ich blok odniesienia to kontener panelu (a nie `body`), więc
+ * przycina je jego `overflow-y: auto`. Bez `overflow: clip` na korzeniu: przy klawiaturze ekranowej
+ * układ może być wyższy niż widok i dokument musi się przewinąć do fokusu (E20-01b).
+ */
+#panel-tresc {
+  position: relative;
+}
+
 @layer base {
   body {
     background-color: var(--color-tlo);

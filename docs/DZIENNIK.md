@@ -4123,3 +4123,25 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
 - Testy: 7 nowych jednostkowych (`sterowanie-orbity.test.ts`; rzut przez prawdziwą `PerspectiveCamera`); e2e w `asystent-koniec.spec.ts`:
   8 narożników bryły w płótnie (`__scena.ekranZMm`), górny pas jaśniejszy niż środek (desktop i telefon). e2e asystent-koniec,
   scena3d*, zaznaczanie-3d, mobilne-gesty-3d, akceptacja-etap23 (desktop + telefon): 88 OK, 12 pominiętych przez same specyfikacje (nie sprawdzano przyczyny).
+
+## 2026-11-22 — E23-20 Strona nie przewija się w pustkę (inzynier-interfejsu; bez commitu)
+
+- **Przyczyna potwierdzona pomiarem** (przed zmianą, `document.scrollingElement.scrollHeight` przy `innerHeight`): komputer
+  2087/900, telefon 2631/839 (412×839) i 2345/900, tablet 2601/1138, 2129/712, telefon poziomo 2245/360. Ukryte `sr-only`
+  (`position: absolute`) w palecie i `legend` w przewijanym `#panel-tresc` miały za blok odniesienia `body`, więc wystawały
+  poza panel i wydłużały dokument.
+- **Poprawka (`src/app/style.css`):** `#panel-tresc { position: relative }` — blok odniesienia to panel, jego `overflow-y: auto`
+  przycina napisy. Odrzucone: `overflow: clip` na `#root` (działało, ale ucinało przewijanie dokumentu do pola w fokusie przy
+  klawiaturze ekranowej; wcześniej pole „tekst notatki” było widoczne tylko dzięki przewinięciu całej strony o 47 px, z
+  przycięciem 3 px w panelu). Lepkie nagłówki, `scroll-margin`, uchwyt panelu, klasa `klawiatura` — bez zmian.
+- **`src/app/klawiatura.ts`:** gdy `scrollIntoView({block:'nearest'})` nie przewija (niski panel < pole + 2 × `scroll-margin`
+  4,5 rem), pole jest przewijane do środka (`block:'center'`), jeśli wystaje poza `visualViewport`. Test
+  `mobilne-klawiatura.spec.ts`: po wysunięciu klawiatury `scrollIntoView({block:'center'})` na polu (zastępuje natywne
+  przewinięcie Chrome na Androidzie, którego zmiana rozmiaru okna w Playwrightcie nie wykonuje; moduł jest leniwy, więc
+  test go nie ładuje) — asercje bez zmian.
+- **Nowy test `tests/e2e/mobilne-bez-pustki.spec.ts`** (komputer 1280×900, telefon 412×839 i 863×360, tablet 712×1138 i 1138×712):
+  `scrollHeight ≤ innerHeight + 1` na starcie, po rozwinięciu panelu, po palecie i po zaznaczeniu obiektu; przeciągnięcie
+  palcem po stopce nie zmienia `scrollY` (0). Przed poprawką 15 czerwonych; po: 25/25 (desktop 5, telefon 10, tablet 10).
+- e2e (desktop + telefon + tablet): mobilne-uklad, mobilne-panel, uklad, pierwsze-wrazenie, dostepnosc-axe, dostepnosc-uklad,
+  mobilne-okna-naglowka, mobilne-bez-pustki, mobilne-klawiatura (bez -3d): 252 OK, 107 pominiętych przez specyfikacje, 0 czerwonych.
+  Zrzuty: bez zmian (zmiana nie wpływa na wygląd), nic nie regenerowano. Budżet startu: tylko kilka bajtów CSS; `klawiatura.ts` jest leniwy.

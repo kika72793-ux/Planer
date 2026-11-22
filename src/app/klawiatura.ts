@@ -7,7 +7,12 @@ const sprawdz = () => {
   const e = document.activeElement as Element;
   const k = v.scale === 1 && e.matches('input,textarea,select,[contenteditable]');
   document.documentElement.classList.toggle('klawiatura', k && v.height < r.m * 0.75);
-  if (k) e.scrollIntoView({ block: 'nearest' });
+  if (k) {
+    e.scrollIntoView({ block: 'nearest' });
+    // `scroll-margin` (4,5 rem) większy niż niski panel: „nearest” nic nie przewija, a pole zostaje przycięte.
+    const b = e.getBoundingClientRect();
+    if (b.top < 0 || b.bottom > v.height) e.scrollIntoView({ block: 'center' });
+  }
 };
 v.addEventListener('resize', sprawdz);
 sprawdz(); // klawiatura mogła się wysunąć, zanim moduł się doczytał
