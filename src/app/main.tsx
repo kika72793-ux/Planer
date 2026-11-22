@@ -5,7 +5,8 @@ import { App } from './App';
 import { autozapisWylaczony, uruchomAutozapis } from './autozapis';
 import { BladTestowy, GranicaBledu } from './GranicaBledu';
 import { DostawcaMagazynu } from './kontekst';
-import { ZDARZENIE_ZATRZYMAJ_AUTOZAPIS } from './kartyPlanera';
+import { poStarcie } from './Leniwe';
+import { ZDARZENIE_ZATRZYMAJ_AUTOZAPIS } from './zdarzeniaKart';
 import { wczytajMotyw, zastosujMotyw } from './motyw';
 import { projektStartowy } from './start';
 import './instalacjaStart';
@@ -35,9 +36,23 @@ try {
   // „Usuń wszystkie dane” (ta karta albo inna): autozapis staje, żeby nie zapisał projektu z powrotem.
   addEventListener(ZDARZENIE_ZATRZYMAJ_AUTOZAPIS, autozapis.zatrzymaj, { once: true });
 
-  // Service worker i trwałość danych (E23-05) doczytują się po starcie (leniwe kawałki, poza JS startowym).
+  // Service worker (E23-05) doczytuje się po starcie (leniwy kawałek, poza JS startowym).
   void import('./sw').then((m) => m.zarejestrujSw());
-  void import('./trwalosc').then((m) => m.start(magazyn));
+  // Prośby „usuń wszystkie dane” z innych kart — nasłuch od razu (nie po ~2 s z trwałością), żeby świeżo
+  // otwarta karta nie zapisała projektu z powrotem (recenzja etapu 23, E21-00).
+  void import('./kartyPlanera').then((m) => m.nasluchujInnychKart());
+  // Trwałość (E21-00) po pierwszej interakcji albo ~2 s od startu; zmianę sprzed doczytania przekazujemy dalej.
+  let zmiana = false;
+  const wczesna = magazyn.subscribe((s, p) => {
+    zmiana ||= s.historia.projekt !== p.historia.projekt && s.numerWczytania === p.numerWczytania;
+  });
+  poStarcie(
+    () =>
+      void import('./trwalosc').then((m) => {
+        wczesna();
+        m.start(magazyn, Date.now, zmiana);
+      }),
+  );
 
   createRoot(korzen).render(
     <StrictMode>

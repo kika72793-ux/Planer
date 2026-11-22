@@ -1,5 +1,4 @@
 import type { Magazyn } from '@/projekt/magazyn';
-import { nasluchujInnychKart } from './kartyPlanera';
 import { ZDARZENIE_PLIKU } from '@/ui/udostepnianie';
 import { ROZSZERZENIE } from '@/zapis/plikLekki';
 
@@ -117,7 +116,11 @@ function safariBezInstalacji(): boolean {
  * Podpina trwałość pod magazyn: pierwsza zmiana → prośba o trwałość i znacznik zmian, zapis pliku
  * → zerowanie przypomnienia. Zwraca funkcję odpinającą.
  */
-export function start(magazyn: Magazyn, zegar: () => number = Date.now): () => void {
+export function start(
+  magazyn: Magazyn,
+  zegar: () => number = Date.now,
+  juzZmieniono = false,
+): () => void {
   let zamknij: (() => void) | null = null;
   const sprawdz = async () => {
     const dni = dniDoPrzypomnienia(odczytajStan(), zegar());
@@ -142,10 +145,8 @@ export function start(magazyn: Magazyn, zegar: () => number = Date.now): () => v
   let zmieniono = false;
   /** Czy zmiany po ostatnim zapisie pliku są już zapisane w `localStorage`. */
   let znacznikZmian = false;
-  const odpiecieMagazynu = magazyn.subscribe((s, p) => {
-    // Zmiana projektu bez nowego numeru wczytania = operacja użytkownika (także Cofnij).
-    if (s.historia.projekt === p.historia.projekt || s.numerWczytania !== p.numerWczytania) return;
-    // Prośba o trwałość raz na sesję; znacznik zmian po każdym zapisie pliku od nowa.
+  // Prośba o trwałość raz na sesję; znacznik zmian po każdym zapisie pliku od nowa.
+  const naZmiane = () => {
     if (!zmieniono) {
       zmieniono = true;
       void zapytajOTrwalosc();
@@ -154,6 +155,11 @@ export function start(magazyn: Magazyn, zegar: () => number = Date.now): () => v
     znacznikZmian = true;
     oznaczZmiane(zegar());
     void sprawdz();
+  };
+  const odpiecieMagazynu = magazyn.subscribe((s, p) => {
+    // Zmiana projektu bez nowego numeru wczytania = operacja użytkownika (także Cofnij).
+    if (s.historia.projekt === p.historia.projekt || s.numerWczytania !== p.numerWczytania) return;
+    naZmiane();
   });
   const naPlik = (e: Event) => {
     if (!String((e as CustomEvent).detail).endsWith(ROZSZERZENIE)) return;
@@ -161,10 +167,10 @@ export function start(magazyn: Magazyn, zegar: () => number = Date.now): () => v
     znacznikZmian = false;
   };
   window.addEventListener(ZDARZENIE_PLIKU, naPlik);
-  const odpiecieKart = nasluchujInnychKart();
-  void sprawdz();
+  // Zmiana, która zdarzyła się, zanim kawałek się doczytał (`main.tsx`, E21-00).
+  if (juzZmieniono) naZmiane();
+  else void sprawdz();
   return () => {
-    odpiecieKart();
     odpiecieMagazynu();
     window.removeEventListener(ZDARZENIE_PLIKU, naPlik);
     ukryj();

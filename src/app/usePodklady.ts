@@ -3,6 +3,8 @@ import type { StanGeoportalu } from './geoportalStan';
 import type { Punkt } from '@/geometria/odcinki';
 import type { StanPodkladow } from '@/ui/podklad';
 
+const wczytajModul = () => import('./podklady'); // jedno wywołanie `import()` (E21-00)
+
 /**
  * Stan podkładów (lokalny, poza projektem): odczyt przy starcie, zapis z opóźnieniem po
  * zmianie. Kalibracja skali: `kalibracja` to kliknięte dotąd punkty (mm świata) albo null.
@@ -17,7 +19,7 @@ export function usePodklady(gotowe: boolean) {
     if (!gotowe) return;
     let aktywny = true;
     // Moduł magazynu doczytujemy dopiero po starcie (budżet pakietu startowego).
-    void import('./podklady').then(async (m) => {
+    void wczytajModul().then(async (m) => {
       const s = await m.wczytajPodklady();
       if (aktywny && !zmieniono.current) ustawStan(s);
     });
@@ -28,10 +30,7 @@ export function usePodklady(gotowe: boolean) {
 
   useEffect(() => {
     if (!zmieniono.current) return;
-    const t = setTimeout(
-      () => void import('./podklady').then((m) => m.zapiszPodklady(podklady)),
-      300,
-    );
+    const t = setTimeout(() => void wczytajModul().then((m) => m.zapiszPodklady(podklady)), 300);
     return () => clearTimeout(t);
   }, [podklady]);
 

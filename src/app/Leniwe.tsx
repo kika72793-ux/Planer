@@ -50,6 +50,22 @@ export function wymusGotowe() {
   wszystkoGotowe = true;
 }
 
+/**
+ * Uruchamia `fn` raz: po pierwszej interakcji albo po krótkim czasie od startu (poza gestem dotyku).
+ * Dla kodu, którego pierwszy ekran nie potrzebuje (E21-00: trwałość danych poza pomiarem startu).
+ */
+export function poStarcie(fn: () => void) {
+  const k = new AbortController();
+  const rusz = () => {
+    k.abort();
+    clearTimeout(t);
+    zaplanuj(fn);
+  };
+  const t = setTimeout(rusz, OPOZNIENIE_MS);
+  for (const z of ['keydown', 'focusin', 'pointerdown'])
+    addEventListener(z, rusz, { signal: k.signal });
+}
+
 /** Prawda po pierwszej interakcji albo po krótkim czasie od startu — wtedy sekcje się doczytują. */
 export function useGotowe(): boolean {
   const [gotowe, ustaw] = useState(wszystkoGotowe);

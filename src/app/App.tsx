@@ -123,8 +123,9 @@ function PrzyciskPaska({
 
 // E17-00: cały widok 3D (ładowanie sceny, granica błędu, suwak budowy) doczytuje się dopiero przy
 // pierwszym wyborze 3D albo najechaniu na przycisk widoku (budżet JS startowego).
-const Widok3D = lazy(() => import('./Widok3D').then((m) => ({ default: m.Widok3D })));
-const przedladujScene3D = () => void import('./Widok3D').then((m) => m.przedladujScene3D());
+const wczytajWidok3D = () => import('./Widok3D'); // jedno wywołanie `import()` — krótszy JS startowy (E21-00)
+const Widok3D = lazy(() => wczytajWidok3D().then((m) => ({ default: m.Widok3D })));
+const przedladujScene3D = () => void wczytajWidok3D().then((m) => m.przedladujScene3D());
 
 // E8-02: panel podkładów jest leniwy (poza pakietem startowym).
 const PanelPodkladu = lazy(() => import('./PanelPodkladu'));

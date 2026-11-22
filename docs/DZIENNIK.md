@@ -88,6 +88,25 @@ prawnych.
 
 ## Wpisy
 
+### 2026-11-22 · E21-00 (zapasowe) — budżet startu: część wykonana, brakuje ~1,4 kB w pomiarze (a)
+
+Pomiary przed → po (build produkcyjny: suma `.js` z `dist/index.html`; build e2e: suma `decodedBodySize` `.js` po `networkidle`):
+
+- (a) `dist/index.html`: 478 714 B → 478 361 B (−353 B). **Cel −1 800 B niespełniony w `src/app` i `src/ui`.**
+- (b) pomiar sieci przy starcie: 486 594 B → 482 448 B (−4 146 B; cel −1 800 B spełniony; limity 487 000 / 490 000 B bez zmian).
+
+Zmiany: trwałość danych (`trwalosc` + `udostepnianie` + `kartyPlanera`, ok. 4,4 kB) doczytuje się po pierwszej
+interakcji albo ~2 s od startu (`poStarcie` w `Leniwe.tsx`); zmiana projektu sprzed doczytania jest
+przekazywana (`start(magazyn, zegar, juzZmieniono)`); nazwa zdarzenia zatrzymania autozapisu w osobnym
+`zdarzeniaKart.ts` (`main.tsx` nie wciąga `kartyPlanera`); wspólne wywołania `import()` dla `Widok3D`
+i `podklady` (każde wywołanie niesie listę `__vite__mapDeps`). Skutek uboczny: nasłuch próśb „usuń dane”
+z innych kart startuje z trwałością, nie od razu (okno ≤ ~2 s). Kawałki `sw`, `TrescStanuSieci`, `streszczenie`
+zostają w pomiarze sieci (SW pyta o dane „na zapas” zaraz po starcie; streszczenie to `src/widok2d`).
+Pozostaje: ok. 5,7 kB listy `__vite__mapDeps` w kawałku `Leniwe` i 3,5 + 1,8 kB w `index` — filtr
+`build.modulePreload.resolveDependencies` (pomijanie zależności już w grafie statycznym, `hostType: 'js'`;
+zmiana `vite.config.ts`, nie `src/app`) dałby jeszcze −4 389 B (a) i −4 390 B (b); sprawdzone tymczasową
+konfiguracją, e2e (uklad, pierwsze-wrazenie, start-2d, doczytywanie, akceptacja-etap23, mobilne-offline) zielone.
+
 ### 2026-11-18 · E23-04c — ogon tłumienia orbity blokował stuknięcie po obrocie (flaky `mobilne-gesty-3d:134`, tablet)
 
 Objaw: po obrocie jednym palcem o 100 px stuknięcie w dom nie otwierało panelu „Dom” w ~50–75 %
@@ -4198,3 +4217,10 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   odwołaniach), `procedury.test.ts` (wersja 0.4.0). Wyniki silnika reguł bez zmian.
 - **Do zrobienia:** wpisanie progów, cytatów i Dz.U. z tekstu jednolitego (blokada źródeł — plan, tabela „Źródło tekstów
   prawnych”); `straznik-przepisow` ma potwierdzić brak liczb z pamięci.
+- **Prowadzący po E21-00:** filtr preładowania w `vite.config.ts` (`planer-preload-bez-statycznych`:
+  `modulePreload.resolveDependencies` pomija w `__vite__mapDeps` moduły z grafu statycznego wejścia — i tak
+  załadowane). `dist/index.html` 478 714 → **474 002 B** (−4 712 B), sieć 486 594 → **479 003 B** (−7 591 B) — cel
+  ≥ 1 800 B w obu spełniony. Nasłuch próśb „usuń dane” z innych kart wrócił do startu (leniwy kawałek
+  `kartyPlanera` od razu, nie po ~2 s z trwałością) — `usun-dane:124` (dwie karty) padał. e2e: szeroki zestaw
+  (uklad, pierwsze-wrazenie, start-2d, doczytywanie, offline, scena3d, eksport-pdf, kosztorys, asystent, CSP,
+  akceptacja-etap23, trwałość, usun-dane) desktop + telefon 178 OK + usun-dane/trwałość/etap23 × 2 64/64.

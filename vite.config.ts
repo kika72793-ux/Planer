@@ -152,6 +152,46 @@ function naglowkiBezpieczenstwa(katalogMap = 'dist-mapy'): Plugin {
   };
 }
 
+/**
+ * E21-00: listy preładowania przy `import()` (`__vite__mapDeps`) bez modułów, które są już w statycznym grafie
+ * wejścia — i tak są załadowane przy starcie, a ich nazwy kosztowały ~4 kB JS startowego. Zachowanie bez zmian.
+ */
+function preloadBezStatycznych() {
+  let pakiet: Record<string, { type: string; isEntry?: boolean; imports?: string[] }> | null = null;
+  let statyczne: Set<string> | null = null;
+  const wyznacz = () => {
+    if (statyczne || !pakiet) return statyczne;
+    const wynik = new Set<string>();
+    const stos = Object.values(pakiet)
+      .filter((c) => c.type === 'chunk' && c.isEntry)
+      .flatMap((c) => c.imports ?? []);
+    while (stos.length) {
+      const plik = stos.pop() as string;
+      if (wynik.has(plik)) continue;
+      wynik.add(plik);
+      stos.push(...(pakiet[plik]?.imports ?? []));
+    }
+    return (statyczne = wynik);
+  };
+  return {
+    plugin: {
+      name: 'planer-preload-bez-statycznych',
+      apply: 'build' as const,
+      generateBundle: {
+        order: 'pre' as const,
+        handler(_o: unknown, b: typeof pakiet) {
+          pakiet = b;
+          statyczne = null;
+        },
+      },
+    },
+    resolveDependencies: (_f: string, deps: string[], ctx: { hostType: 'html' | 'js' }) => {
+      const s = ctx.hostType === 'js' ? wyznacz() : null;
+      return s ? deps.filter((d) => !s.has(d)) : deps;
+    },
+  };
+}
+
 export default defineConfig(({ mode, command }) => {
   const decyzja = decyzjaAdresu(
     loadEnv(mode, process.cwd(), 'VITE_').VITE_ADRES_STRONY,
@@ -161,6 +201,7 @@ export default defineConfig(({ mode, command }) => {
   if (decyzja.ostrzezenie && command === 'build') console.warn(`[planer] ${decyzja.ostrzezenie}`);
   const wersja = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
   const dataBudowania = new Date().toISOString().slice(0, 10);
+  const preload = preloadBezStatycznych();
   return {
     // E23-10a: numer wersji (z package.json) i data budowania — `src/wspolne/wersja.ts`.
     define: {
@@ -174,6 +215,7 @@ export default defineConfig(({ mode, command }) => {
       zodBezJsonSchema(),
       stronyProduktu(decyzja.adres, dataBudowania, wersja),
       naglowkiBezpieczenstwa(),
+      preload.plugin,
     ],
     resolve: {
       alias: {
@@ -187,6 +229,7 @@ export default defineConfig(({ mode, command }) => {
     build: {
       // Mapy bez odnośnika w plikach JS; wtyczka `planer-naglowki` wyprowadza je z dist/ do dist-mapy/.
       sourcemap: 'hidden',
+      modulePreload: { resolveDependencies: preload.resolveDependencies },
     },
   };
 });

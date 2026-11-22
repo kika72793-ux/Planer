@@ -5,9 +5,11 @@
  * przy `pagehide`) przywróciłby projekt. Moduł mały, bez zależności; nasłuch w kawałku `trwalosc`.
  */
 
+import { ZDARZENIE_ZATRZYMAJ_AUTOZAPIS } from './zdarzeniaKart';
+
 export const NAZWA_KANALU = 'planer';
 /** Zdarzenie na `window`: zatrzymaj autozapis tej karty (obsługa w `main.tsx`). */
-export const ZDARZENIE_ZATRZYMAJ_AUTOZAPIS = 'planer:zatrzymaj-autozapis';
+export { ZDARZENIE_ZATRZYMAJ_AUTOZAPIS };
 const TYP_USUNIECIA = 'usun-dane';
 const TYP_USUNIETO = 'usunieto-dane';
 /**
