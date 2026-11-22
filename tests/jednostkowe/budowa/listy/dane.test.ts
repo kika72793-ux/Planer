@@ -1,0 +1,369 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import lista from '@reguly-dane/lista-kontrolna.json';
+import pb from '@reguly-dane/PB-procedury.json';
+import wt from '@reguly-dane/WT-2024.json';
+import surowyProces from '@dane/budowa/proces.json';
+import {
+  bledyIndeksu,
+  bledyListy,
+  bledyZbioruList,
+  schematIndeksuList,
+  schematListyEtapu,
+  schematPunktu,
+  wczytajIndeksList,
+  wczytajListeEtapu,
+  wczytajWszystkieListy,
+  type IndeksList,
+  type ZrodlaList,
+  type ListaEtapu,
+  type PunktListy,
+} from '@/budowa/listy';
+import { schematProcesu } from '@/budowa/proces';
+
+const KAT = 'dane/budowa/listy/';
+const json = (sciezka: string): unknown =>
+  JSON.parse(readFileSync(new URL(`../../../../${sciezka}`, import.meta.url), 'utf8'));
+
+const proces = schematProcesu.parse(surowyProces);
+const indeks: IndeksList = schematIndeksuList.parse(json(`${KAT}indeks.json`));
+const listy: ListaEtapu[] = indeks.etapy.map((e) =>
+  schematListyEtapu.parse(json(`${KAT}${e.id}.json`)),
+);
+const punkty: PunktListy[] = listy.flatMap((l) => l.punkty);
+/** Źródła jak w aplikacji: osobny import na plik etapu (wstrzykiwane do warstwy czystej). */
+const zrodla: ZrodlaList = Object.fromEntries(
+  indeks.etapy.map((e) => [e.id, () => import(`../../../../dane/budowa/listy/${e.id}.json`)]),
+);
+const lista_ = (etap: string): ListaEtapu => listy.find((l) => l.etap === etap) as ListaEtapu;
+
+/** Kontrakt: id punktów są trwałe (stan użytkownika odwołuje się do nich) — nie usuwamy, najwyżej `wycofany`. */
+const ID_KONTRAKT = [
+  'fin-oplaty-dokumenty',
+  'dz-wypis-wyrys-mpzp',
+  'pr-projekt-budowlany',
+  'pz-prawo-do-rozpoczecia',
+  'pl-zawiadomienie-rozpoczecie',
+  'sz-podloze-gruntowe',
+  'sz-wytyczenie-zgodnosc',
+  'sz-szalunki',
+  'sz-zbrojenie-uklad',
+  'sz-zbrojenie-stal-dostawa',
+  'sz-zbrojenie-otulina',
+  'sz-zbrojenie-startery',
+  'sz-zbrojenie-czystosc',
+  'sz-uziom-polaczenie',
+  'sz-uziom-protokol',
+  'sz-sciany-fundamentowe-wymiary',
+  'sz-izolacja-przeciwwilgociowa',
+  'sz-kanalizacja-spadki',
+  'sz-wloty-zabezpieczone',
+  'sz-decyzja-przepusty',
+  'sz-peszle-przepusty',
+  'sz-beton-dokumenty-dostawy',
+  'sz-zasypka-po-odbiorze',
+  'sz-odbior-wpis-dziennik',
+  'sso-dostep-do-kominow',
+  'da-odbior-pokrycia',
+  'ssz-wpis-odbior',
+  'in-protokoly-prob',
+  'tw-wilgotnosc-wylewki',
+  'el-odbior-ocieplenia',
+  'wy-odbior-lazienki',
+  'za-odwodnienie',
+  'od-zakonczenie-budowy',
+  'pm-gwarancje-instrukcje',
+  'pb-lista-usterek',
+];
+
+const zestawy = new Map(
+  [pb, wt].map((z) => [
+    z.id,
+    new Set([
+      ...(z.reguly as { klucz: string }[]).map((r) => r.klucz),
+      ...z.doUzupelnienia.map((d) => d.klucz),
+    ]),
+  ]),
+);
+const slownik = new Set(
+  (json('dane/poradniki/slownik.json') as { hasla: { id: string }[] }).hasla.map((h) => h.id),
+);
+const cennik = new Set(
+  (json('dane/ceny/cennik.json') as { pozycje: { id: string }[] }).pozycje.map((p) => p.id),
+);
+const zrodlaPoradnikow = (slug: string): Set<string> =>
+  new Set(
+    (json(`dane/poradniki/${slug}.json`) as { zrodla: { id: string }[] }).zrodla.map((z) => z.id),
+  );
+
+describe('dane list kontrolnych — indeks (E21-03a)', () => {
+  it('17 etapów: finanse, 15 etapów procesu, po-budowie', () => {
+    expect(indeks.etapy).toHaveLength(17);
+    expect(indeks.etapy[0]?.id).toBe('finanse');
+    expect(indeks.etapy.at(-1)?.id).toBe('po-budowie');
+    expect(indeks.etapy.filter((e) => e.rodzaj === 'lista').map((e) => e.id)).toEqual([
+      'finanse',
+      'po-budowie',
+    ]);
+  });
+
+  it('etapy typu proces = niewycofane etapy proces.json w tej samej kolejności', () => {
+    expect(bledyIndeksu(indeks, proces)).toEqual([]);
+    expect(indeks.etapy.filter((e) => e.rodzaj === 'proces').map((e) => e.id)).toEqual(
+      proces.etapy.filter((e) => e.wycofany !== true).map((e) => e.id),
+    );
+  });
+
+  it('jeden plik na etap, bez plików obcych', () => {
+    const pliki = readdirSync(KAT)
+      .filter((f) => f !== 'indeks.json')
+      .map((f) => f.replace(/\.json$/, ''))
+      .sort();
+    expect(pliki).toEqual(indeks.etapy.map((e) => e.id).sort());
+  });
+
+  it('wykrywa błędy: kolejność, kolizja id etapu listy z procesem, powtórzenie', () => {
+    const odwrocony = { ...indeks, etapy: [...indeks.etapy].reverse() };
+    expect(bledyIndeksu(odwrocony, proces)).not.toEqual([]);
+    const kolizja = {
+      ...indeks,
+      etapy: [...indeks.etapy, { id: 'dach', nazwa: 'x', opis: 'x', rodzaj: 'lista' as const }],
+    };
+    expect(bledyIndeksu(kolizja, proces).join()).toContain('koliduje');
+    expect(schematIndeksuList.safeParse(kolizja).success).toBe(false);
+  });
+
+  it('proces.json bez zmian (suma kontrolna)', () => {
+    const suma = createHash('sha256')
+      .update(readFileSync(new URL('../../../../dane/budowa/proces.json', import.meta.url)))
+      .digest('hex');
+    expect(suma).toBe('fdf8521b954ef4b247f8f4fa570fa66506c18e92bb32fdd4946e778ef140c254');
+  });
+});
+
+describe('dane list kontrolnych — punkty (E21-03a)', () => {
+  it('każdy plik: schemat, etap zgodny z nazwą pliku, status „wersja robocza” do recenzji', () => {
+    for (const [i, l] of listy.entries()) {
+      expect(l.etap).toBe(indeks.etapy[i]?.id);
+      expect(bledyListy(l, indeks, proces)).toEqual([]);
+      expect(l.status).toBe('do-recenzji');
+      expect(l.punkty.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('id unikalne globalnie, bez prefiksu „moj-”; migawka listy id (kontrakt)', () => {
+    expect(bledyZbioruList(listy)).toEqual([]);
+    expect(new Set(punkty.map((p) => p.id)).size).toBe(punkty.length);
+    for (const p of punkty) expect(p.id.startsWith('moj-')).toBe(false);
+    expect(punkty.map((p) => p.id)).toEqual(ID_KONTRAKT);
+  });
+
+  it('każdy punkt ma źródło; źródło to poradnik z istniejącym wpisem albo https z datą dostępu', () => {
+    for (const p of punkty) {
+      expect(p.zrodla?.length ?? 0, p.id).toBeGreaterThanOrEqual(1);
+      for (const z of p.zrodla ?? []) {
+        if ('poradnik' in z) expect(zrodlaPoradnikow(z.poradnik).has(z.zrodlo), p.id).toBe(true);
+        else {
+          expect(z.url.startsWith('https://'), p.id).toBe(true);
+          expect(z.dostep, p.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        }
+      }
+    }
+  });
+
+  it('krok istnieje i należy do etapu pliku; listaKontrolna — każdy krok E4-09 w najwyżej jednym punkcie', () => {
+    for (const l of listy) {
+      const etap = proces.etapy.find((e) => e.id === l.etap);
+      for (const p of l.punkty.filter((x) => x.krok !== undefined)) {
+        expect(
+          etap?.kroki.map((k) => k.id),
+          p.id,
+        ).toContain(p.krok);
+      }
+    }
+    const kroki = new Set(lista.kroki.map((k) => k.id));
+    const uzyte = punkty.flatMap((p) => (p.listaKontrolna === undefined ? [] : [p.listaKontrolna]));
+    for (const k of uzyte) expect(kroki.has(k), k).toBe(true);
+    expect(new Set(uzyte).size).toBe(uzyte.length);
+  });
+
+  it('odwołania wskazują klucze reguły albo „doUzupelnienia”; pojęcia w słowniku; ceny w cenniku', () => {
+    for (const p of punkty) {
+      for (const o of p.odwolania ?? []) {
+        expect(zestawy.get(o.zestaw)?.has(o.klucz), `${p.id}: ${o.zestaw}/${o.klucz}`).toBe(true);
+      }
+      for (const s of p.pojecia ?? []) expect(slownik.has(s), `${p.id}: ${s}`).toBe(true);
+      for (const c of p.pozycjeCennika ?? []) expect(cennik.has(c), `${p.id}: ${c}`).toBe(true);
+    }
+  });
+
+  it('teksty: „Po co?” 1…300 zn., liczby tylko przy źródle, brak terminów prawnych i marek', () => {
+    const marki =
+      /\b(ytong|velux|fakro|roto|leroy|castorama|bricoman|allegro|knauf|baumit|rockwool|wienerberger|solbet|ikea|bosch|schuco|drutex|weber|braas|creaton|ruukki|budmat|tondach|santander|pko|mbank)\b/i;
+    for (const p of punkty) {
+      expect(p.poCo.length, p.id).toBeGreaterThanOrEqual(1);
+      expect(p.poCo.length, p.id).toBeLessThanOrEqual(300);
+      const teksty = [p.tytul, p.poCo, p.szczegol ?? '', p.doPotwierdzenia ?? ''];
+      for (const t of teksty) {
+        expect(t, p.id).not.toMatch(/\d+\s*(dni|lat|miesi|%|zł|mm|cm|m\b)/i);
+        expect(t, p.id).not.toMatch(marki);
+      }
+      if (/\d/.test(p.szczegol ?? '')) expect(p.zrodla?.length ?? 0, p.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('pola szczególne: „przedZakryciem” tylko przy odbiorze; „najpozniejPrzed” to krok procesu', () => {
+    for (const p of punkty) {
+      if (p.przedZakryciem === true) expect(p.rodzaj, p.id).toBe('odbior');
+      if (p.najpozniejPrzed !== undefined) {
+        const wszystkie = proces.etapy.flatMap((e) => e.kroki.map((k) => k.id));
+        expect(wszystkie, p.id).toContain(p.najpozniejPrzed);
+      }
+    }
+  });
+});
+
+describe('stan-zero — treść wzorcowa (E21-03a)', () => {
+  const sz = lista_('stan-zero');
+  const etap = proces.etapy.find((e) => e.id === 'stan-zero');
+
+  it('każdy krok procesu ma ≥ 1 punkt, ≥ 8 punktów, ≥ 3 podstawowe, ≥ 1 krytyczny odbiór zanikowy', () => {
+    for (const k of etap?.kroki ?? []) {
+      expect(
+        sz.punkty.some((p) => p.krok === k.id),
+        k.id,
+      ).toBe(true);
+    }
+    expect(sz.punkty.length).toBeGreaterThanOrEqual(8);
+    expect(sz.punkty.filter((p) => p.poziom === 'podstawowy').length).toBeGreaterThanOrEqual(3);
+    expect(
+      sz.punkty.filter((p) => p.krytyczny === true && p.przedZakryciem === true).length,
+    ).toBeGreaterThanOrEqual(1);
+  });
+
+  it('pokrywa odbiory przed zakryciem: podłoże, szalunki, zbrojenie, uziom, kanalizacja, izolacja', () => {
+    const id = new Set(sz.punkty.filter((p) => p.przedZakryciem === true).map((p) => p.id));
+    for (const w of [
+      'sz-podloze-gruntowe',
+      'sz-szalunki',
+      'sz-zbrojenie-uklad',
+      'sz-zbrojenie-otulina',
+      'sz-zbrojenie-startery',
+      'sz-uziom-polaczenie',
+      'sz-peszle-przepusty',
+      'sz-kanalizacja-spadki',
+      'sz-izolacja-przeciwwilgociowa',
+    ]) {
+      expect(id.has(w), w).toBe(true);
+    }
+    expect(sz.punkty.some((p) => p.rodzaj === 'decyzja' && p.najpozniejPrzed !== undefined)).toBe(
+      true,
+    );
+  });
+
+  it('punkty ze źródłem tylko pośrednim mają plakietkę „do potwierdzenia”', () => {
+    for (const id of ['sz-szalunki', 'sz-kanalizacja-spadki', 'sz-peszle-przepusty']) {
+      expect(sz.punkty.find((p) => p.id === id)?.doPotwierdzenia, id).toBeTruthy();
+    }
+  });
+});
+
+describe('schemat punktu i ładowanie', () => {
+  const baza = {
+    id: 'x-punkt',
+    tytul: 'Tytuł',
+    poCo: 'Po co',
+    poziom: 'podstawowy',
+    odpowiada: 'inwestor',
+  };
+
+  it('odrzuca: prefiks moj-, za długie pola, nieznane pole, przedZakryciem bez odbioru, zły adres', () => {
+    expect(schematPunktu.safeParse(baza).success).toBe(true);
+    expect(schematPunktu.safeParse({ ...baza, id: 'moj-abc123' }).success).toBe(false);
+    expect(schematPunktu.safeParse({ ...baza, poCo: 'a'.repeat(301) }).success).toBe(false);
+    expect(schematPunktu.safeParse({ ...baza, poCo: 'a'.repeat(300) }).success).toBe(true);
+    expect(schematPunktu.safeParse({ ...baza, szczegol: 'a'.repeat(601) }).success).toBe(false);
+    expect(schematPunktu.safeParse({ ...baza, tytul: 'a'.repeat(121) }).success).toBe(false);
+    expect(schematPunktu.safeParse({ ...baza, inne: 1 }).success).toBe(false);
+    expect(schematPunktu.safeParse({ ...baza, przedZakryciem: true }).success).toBe(false);
+    expect(
+      schematPunktu.safeParse({ ...baza, przedZakryciem: true, rodzaj: 'odbior' }).success,
+    ).toBe(true);
+    expect(schematPunktu.safeParse({ ...baza, wazneDo: '2027-02-29' }).success).toBe(false);
+    expect(
+      schematPunktu.safeParse({
+        ...baza,
+        zrodla: [{ opis: 'x', url: 'http://x.pl', dostep: '2026-11-22' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('status „gotowy” wymaga recenzji; lista bez punktów odrzucona', () => {
+    const l = { etap: 'dach', wersja: '0.1.0', data: '2026-11-22', punkty: [baza] };
+    expect(schematListyEtapu.safeParse({ ...l, status: 'gotowy' }).success).toBe(false);
+    expect(
+      schematListyEtapu.safeParse({
+        ...l,
+        status: 'gotowy',
+        recenzja: { kto: 'osoba z uprawnieniami', data: '2026-12-01' },
+      }).success,
+    ).toBe(true);
+    expect(schematListyEtapu.safeParse({ ...l, status: 'do-recenzji', punkty: [] }).success).toBe(
+      false,
+    );
+  });
+
+  it('bledyListy: krok spoza etapu, nieznane najpozniejPrzed, powtórzony punkt', () => {
+    const l: ListaEtapu = {
+      etap: 'stan-zero',
+      wersja: '0.1.0',
+      data: '2026-11-22',
+      status: 'do-recenzji',
+      punkty: [
+        { ...baza, krok: 'dachowka' } as PunktListy,
+        { ...baza, najpozniejPrzed: 'nie-ma' } as PunktListy,
+      ],
+    };
+    const bledy = bledyListy(l, indeks, proces).join('\n');
+    expect(bledy).toContain('nie należy do etapu');
+    expect(bledy).toContain('nieznany krok');
+    expect(bledy).toContain('Powtórzony punkt');
+  });
+
+  it('wczytuje indeks i listy z plików (dynamiczne import) oraz zwraca błędy bez wyjątków', async () => {
+    const i = await wczytajIndeksList(() => import('@dane/budowa/listy/indeks.json'));
+    expect(i.ok && i.wartosc.etapy.length).toBe(17);
+    const sz = await wczytajListeEtapu('stan-zero', zrodla);
+    expect(sz.ok && sz.wartosc.punkty.length).toBe(lista_('stan-zero').punkty.length);
+    const wszystkie = await wczytajWszystkieListy(indeks, zrodla);
+    expect(wszystkie.ok && wszystkie.wartosc.length).toBe(17);
+
+    expect((await wczytajListeEtapu('nie-ma', zrodla)).ok).toBe(false);
+    const z = (f: () => Promise<unknown>): ZrodlaList => ({ dach: f });
+    expect(
+      (
+        await wczytajListeEtapu(
+          'dach',
+          z(() => Promise.reject(new Error('x'))),
+        )
+      ).ok,
+    ).toBe(false);
+    const cudza = () => Promise.resolve({ default: lista_('elewacja') });
+    expect((await wczytajListeEtapu('dach', z(cudza))).ok).toBe(false);
+    expect(
+      (
+        await wczytajListeEtapu(
+          'dach',
+          z(() => Promise.resolve({ etap: 'dach' })),
+        )
+      ).ok,
+    ).toBe(false);
+    expect((await wczytajIndeksList(() => Promise.reject(new Error('x')))).ok).toBe(false);
+    expect((await wczytajIndeksList(() => Promise.resolve({}))).ok).toBe(false);
+    const dublet = await wczytajWszystkieListy(indeks, {
+      ...Object.fromEntries(listy.map((l) => [l.etap, () => Promise.resolve(lista_('stan-zero'))])),
+    });
+    expect(dublet.ok).toBe(false);
+  });
+});

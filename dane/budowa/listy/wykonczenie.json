@@ -1,0 +1,25 @@
+{
+  "etap": "wykonczenie",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "wy-odbior-lazienki",
+      "krok": "lazienki-plytki",
+      "tytul": "Odbierz podłoże i hydroizolację łazienki przed płytkami",
+      "poCo": "Woda pod płytkami niszczy podłoże i sąsiednie pomieszczenia; hydroizolację widać tylko przed ułożeniem płytek.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-plytki"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "etap": "elewacja",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "el-odbior-ocieplenia",
+      "krok": "ocieplenie-scian",
+      "tytul": "Odbierz ocieplenie ścian przed tynkiem elewacyjnym",
+      "poCo": "Warstwy ocieplenia zakryte tynkiem są niewidoczne; błędy układu płyt i mocowań wychodzą dopiero jako pęknięcia lub mostki.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-etics"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "etap": "projekt",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "pr-projekt-budowlany",
+      "krok": "projekt-budowlany",
+      "tytul": "Odbierz kompletny projekt budowlany",
+      "poCo": "Projekt jest podstawą zgłoszenia lub pozwolenia i wszystkich dalszych robót; braki wychodzą na budowie, gdy poprawki są drogie.",
+      "poziom": "podstawowy",
+      "odpowiada": "projektant",
+      "rodzaj": "dokument",
+      "listaKontrolna": "projekt",
+      "zrodla": [
+        {
+          "poradnik": "projekt-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "pojecia": ["projekt-budowlany"],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

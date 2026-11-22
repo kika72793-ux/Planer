@@ -1,0 +1,35 @@
+{
+  "etap": "instalacje",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "in-protokoly-prob",
+      "krok": "proby-instalacji",
+      "tytul": "Zbierz protokoły prób i pomiarów instalacji",
+      "poCo": "Protokoły potwierdzają, że instalacje działają, i będą potrzebne przy odbiorze końcowym.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-badania-elektr"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-elektryczny"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

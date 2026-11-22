@@ -1,0 +1,23 @@
+{
+  "etap": "po-budowie",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "pb-lista-usterek",
+      "tytul": "Spisz usterki i zgłoś je wykonawcy na piśmie",
+      "poCo": "Usterki zgłoszone pisemnie i w terminie łatwiej wyegzekwować; pisemne zgłoszenie zostawia dowód.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

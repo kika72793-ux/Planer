@@ -1,0 +1,107 @@
+{
+  "wersja": "0.1.0",
+  "etapy": [
+    {
+      "id": "finanse",
+      "nazwa": "Finanse i przygotowanie",
+      "opis": "Budżet, rezerwa, finansowanie i wybór wykonawców przed pierwszym krokiem budowy.",
+      "rodzaj": "lista"
+    },
+    {
+      "id": "dzialka-formalnosci",
+      "nazwa": "Działka i formalności wstępne",
+      "opis": "Wybór działki i dokumenty urzędowe potrzebne do projektu.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "projekt",
+      "nazwa": "Projekt",
+      "opis": "Projekt domu, uzgodnienia i kosztorys.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "pozwolenie-zgloszenie",
+      "nazwa": "Pozwolenie albo zgłoszenie",
+      "opis": "Kierownik budowy, zgłoszenie albo pozwolenie na budowę.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "przylacza",
+      "nazwa": "Przyłącza i przygotowanie placu",
+      "opis": "Rozpoczęcie robót, dziennik budowy, plac budowy i przyłącza.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "stan-zero",
+      "nazwa": "Stan zero",
+      "opis": "Fundamenty, płyta i instalacje ukryte pod posadzką — odbiory przed zakryciem.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "stan-surowy-otwarty",
+      "nazwa": "Stan surowy otwarty",
+      "opis": "Mury, stropy, schody konstrukcyjne i kominy.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "dach",
+      "nazwa": "Dach",
+      "opis": "Więźba, pokrycie, rynny i okna dachowe.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "stan-surowy-zamkniety",
+      "nazwa": "Stan surowy zamknięty",
+      "opis": "Okna, drzwi zewnętrzne i zabezpieczenie otworów.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "instalacje",
+      "nazwa": "Instalacje wewnętrzne",
+      "opis": "Instalacje wewnętrzne, źródło ciepła, próby i pomiary.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "tynki-wylewki",
+      "nazwa": "Tynki i wylewki",
+      "opis": "Ściany działowe, tynki, wylewki i schnięcie.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "elewacja",
+      "nazwa": "Elewacja",
+      "opis": "Ocieplenie, tynk elewacyjny i obróbki.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "wykonczenie",
+      "nazwa": "Wykończenie wnętrz",
+      "opis": "Malowanie, posadzki, łazienki, armatura i osprzęt.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "zagospodarowanie",
+      "nazwa": "Zagospodarowanie działki",
+      "opis": "Odwodnienie, podjazd, taras, ogrodzenie i zieleń.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "odbior",
+      "nazwa": "Odbiór i zakończenie budowy",
+      "opis": "Pomiary końcowe, dokumentacja powykonawcza i zakończenie budowy.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "przeprowadzka-meble",
+      "nazwa": "Przeprowadzka i meble",
+      "opis": "Meble, umowy na media, przeprowadzka i gwarancje.",
+      "rodzaj": "proces"
+    },
+    {
+      "id": "po-budowie",
+      "nazwa": "Po budowie",
+      "opis": "Usterki, gwarancje, przeglądy i dokumenty do archiwum.",
+      "rodzaj": "lista"
+    }
+  ]
+}

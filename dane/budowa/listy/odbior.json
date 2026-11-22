@@ -1,0 +1,40 @@
+{
+  "etap": "odbior",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "od-zakonczenie-budowy",
+      "krok": "zakonczenie-budowy-i-odbior",
+      "tytul": "Zbierz dokumenty zakończenia budowy zgodnie z procedurą projektu",
+      "poCo": "Zestaw dokumentów zależy od procedury (zgłoszenie albo pozwolenie); braki opóźniają zakończenie budowy i wprowadzenie się.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "listaKontrolna": "odbior",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-oswiadczenie-kierownika-o-zakonczeniu"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-zawiadomienie-zakonczenie"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-pozwolenie-uzytkowanie"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "etap": "tynki-wylewki",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "tw-wilgotnosc-wylewki",
+      "krok": "schniecie-wylewek",
+      "tytul": "Sprawdź wilgotność wylewki przed układaniem posadzki",
+      "poCo": "Zbyt wilgotna wylewka psuje posadzkę; pomiar przed układaniem chroni przed kosztowną wymianą.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "zrodla": [
+        {
+          "poradnik": "tynki-i-wylewki",
+          "zrodlo": "itb-posadzki-min"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

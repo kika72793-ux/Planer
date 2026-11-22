@@ -1,0 +1,33 @@
+{
+  "etap": "pozwolenie-zgloszenie",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "pz-prawo-do-rozpoczecia",
+      "krok": "prawo-do-rozpoczecia-robot",
+      "tytul": "Upewnij się, że masz prawo do rozpoczęcia robót",
+      "poCo": "Roboty bez zgłoszenia lub pozwolenia grożą wstrzymaniem budowy. Procedura zależy od rodzaju budynku.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "listaKontrolna": "zgloszenie-lub-pozwolenie",
+      "zrodla": [
+        {
+          "poradnik": "zgloszenie-i-pozwolenie",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-decyzja-pozwolenia"
+        }
+      ],
+      "pojecia": ["zgloszenie", "pozwolenie-na-budowe"],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

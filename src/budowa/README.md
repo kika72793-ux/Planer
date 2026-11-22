@@ -13,3 +13,23 @@ Terminy ustawowe i podstawy prawne tylko jako odwołania `{ zestaw, klucz }` do 
 uznajemy za spełnioną. Id etapów i kroków są kontraktem — nie usuwamy, najwyżej `wycofany`.
 Powiązania: `listaKontrolna` (krok `reguly/lista-kontrolna.json`, dokładnie jeden krok procesu na
 krok listy), `procedura` (kroki tylko przy danej procedurze domu), `poradnik` (slug).
+
+## Listy kontrolne (E21-03a, ADR-049 p. 7–8)
+
+- `listy.ts` — schematy Zod (`schematIndeksuList`, `schematListyEtapu`, `schematPunktu`), kontrole
+  spójności (`bledyIndeksu`, `bledyListy`, `bledyZbioruList`) i ładowanie leniwe: `wczytajIndeksList`,
+  `wczytajListeEtapu(id, zrodla)`, `wczytajWszystkieListy(indeks, zrodla)` — źródła (osobny leniwy
+  `import()` na plik etapu, typ `ZrodlaList`) wstrzykuje wywołujący w `src/app` (warstwa czysta nie ma
+  importów dynamicznych); moduł tylko w leniwych kawałkach, nigdy w grafie startowym.
+- `dane/budowa/listy/indeks.json` — 17 etapów: `finanse` (`rodzaj: lista`), 15 etapów procesu
+  w kolejności `proces.json` (`rodzaj: proces`), `po-budowie` (`rodzaj: lista`). Plik na etap:
+  `dane/budowa/listy/<idEtapu>.json`. Dopisanie etapu = wpis w indeksie + plik + wpis w mapie źródeł w `src/app`.
+- Punkt: `poCo` (nowicjusz, ≤ 300 zn.), `szczegol` (ekspert, ≤ 600), `poziom`, `odpowiada`, `rodzaj`
+  (`odbior` + `przedZakryciem` = zdjęcie przed zakryciem i wpis w dzienniku budowy; `decyzja` +
+  `najpozniejPrzed` = krok procesu), `zrodla` (`{ poradnik, zrodlo }` albo `{ opis, url https, dostep }`),
+  `odwolania` do `reguly/` (progi prawne tylko tak), `doPotwierdzenia` (plakietka). Id punktu jest
+  kontraktem (nigdy `moj-…`, nie usuwamy — `wycofany`). Status pliku `do-recenzji` = „wersja robocza”
+  do czasu recenzji osoby z uprawnieniami; `gotowy` wymaga `recenzja`.
+- Pełna treść wzorcowa tylko `stan-zero`; pozostałe etapy mają po jednym punkcie zalążkowym
+  (E21-04). Test danych: `tests/jednostkowe/budowa/listy/dane.test.ts`. Liczby w `szczegol` tylko
+  ze źródłem; bez terminów ustawowych, nazw firm i banków.

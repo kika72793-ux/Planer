@@ -4155,3 +4155,30 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   `client-*.js` ~20 kB — do zbadania w E21-00.
 - Warunki wstępne: `redaktor-poradnikow` ma katalog `dane/budowa/listy/` (wspólny z `kierownik-budowy`, zadania po
   kolei); zakazy importów, `PowodMigawki` `przed-wyczyszczeniem-list` — w E21-02a.
+
+## 2026-11-22 — E21-03a Format list, indeks i pierwszy etap (kierownik-budowy; bez commitu)
+
+- **`src/budowa/listy.ts`** (czysta, leniwa): schematy Zod indeksu, pliku etapu i punktu wg ADR-049 p. 7–8,
+  `bledyIndeksu` / `bledyListy` / `bledyZbioruList`, `wczytajIndeksList`, `wczytajListeEtapu(id)`,
+  `wczytajWszystkieListy`. **Odstępstwo od planu:** ESLint zabrania importów dynamicznych w warstwie `budowa`, więc
+  źródła plików (osobny `import()` na plik etapu, typ `ZrodlaList`) wstrzykuje wywołujący w `src/app` — jak `wczytajProces`;
+  mapę 17 importów doda zadanie z UI (E21-03b/05a).
+- **Dane `dane/budowa/listy/`:** `indeks.json` (17 etapów: `finanse`, 15 procesu, `po-budowie`) i 17 plików etapów,
+  wszystkie `status: do-recenzji` („wersja robocza”). Pełna treść tylko `stan-zero` (19 punktów: odbiory przed
+  zakryciem — podłoże, szalunki, zbrojenie [układ, klasa stali vs dokument dostawy, otulina, startery, czystość],
+  uziom, peszle, kanalizacja ze spadkami, wloty, izolacja; decyzja „najpóźniej przed” płytą; dokumenty; wpis
+  w dzienniku). Pozostałe 16 etapów — po 1 punkcie zalążkowym z `doPotwierdzenia` (treść w E21-04).
+- **Źródła:** punkty odwołują się do źródeł istniejących poradników (`{ poradnik, zrodlo }`) albo mają URL https z datą
+  dostępu 2026-11-22 (ITB: zbrojenie, izolacje, instalacje elektryczne; GUNB: procedury) — treść stron
+  sprawdzona w tym przebiegu (streszczenia). **Nie użyto** muratordom.pl, kb.pl, inzynierbudownictwa.pl: serwer
+  pośredniczący zwracał 403, więc nie było jak zweryfikować adresów ani treści. Punkty, których szczegół wykracza
+  poza streszczenie źródła (szalunki, spadki kanalizacji, peszle, czystość prętów, zasypka, beton), mają
+  `doPotwierdzenia`. Do uzupełnienia przez redaktora ze źródłami wskazanymi w przeglądzie.
+- **Prawo:** tylko odwołania do istniejących kluczy `PB-PROCEDURY` (termin-dziennik-budowy, pb-dok-wpis-odbior-stanu-zero,
+  pb-dok-protokol-wytyczenia, pb-dok-protokol-elektryczny, …); brak liczb prawnych w danych. Nowe klucze (rękojmia,
+  Kodeks cywilny) — E21-03d.
+- **Test `tests/jednostkowe/budowa/listy/dane.test.ts`:** schemat, id unikalne i migawka 35 id, źródła, kroki, odwołania,
+  pojęcia, ceny, teksty (bez terminów i marek), `stan-zero` (≥ 8 punktów, odbiory zanikowe), błędy ładowania,
+  suma kontrolna `proces.json` (bez zmian). Do akceptacji przez właściciela: wzór treści `stan-zero`.
+- Uwaga: `architektura/shardyE2e.test.ts` zgłasza 1926 vs 1928 testów e2e — niezwiązane z listami (zmiany w `src/app`
+  innego agenta), nie badano.

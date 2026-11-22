@@ -1,0 +1,24 @@
+{
+  "etap": "zagospodarowanie",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "za-odwodnienie",
+      "krok": "odwodnienie-dzialki",
+      "tytul": "Zaplanuj odprowadzenie wody z dachu i utwardzeń zgodnie z projektem zagospodarowania",
+      "poCo": "Woda z dachu i podjazdu zalewająca fundament lub sąsiada to częsta przyczyna sporów i zawilgoceń.",
+      "poziom": "podstawowy",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "zagospodarowanie-dzialki",
+          "zrodlo": "gunb-teren"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

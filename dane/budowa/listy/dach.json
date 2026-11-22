@@ -1,0 +1,25 @@
+{
+  "etap": "dach",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "da-odbior-pokrycia",
+      "krok": "pokrycie-dachu",
+      "tytul": "Odbierz pokrycie dachu przed obróbkami i rynnami",
+      "poCo": "Nieszczelny dach psuje stan surowy zamknięty i ocieplenie poddasza; usterki łatwiej poprawić przed obróbkami.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "rodzaj": "odbior",
+      "zrodla": [
+        {
+          "poradnik": "dach",
+          "zrodlo": "itb-pokrycia"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "etap": "finanse",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "fin-oplaty-dokumenty",
+      "tytul": "Zaplanuj opłaty urzędowe i dokumenty wymagane procedurą budowy",
+      "poCo": "Oprócz materiałów i robocizny płacisz za mapy, projekt, geodetę i dokumenty. Spis z góry chroni przed brakiem pieniędzy w środku budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

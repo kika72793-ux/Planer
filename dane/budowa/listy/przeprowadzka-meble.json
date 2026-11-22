@@ -1,0 +1,25 @@
+{
+  "etap": "przeprowadzka-meble",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "pm-gwarancje-instrukcje",
+      "krok": "gwarancje-i-przeglady",
+      "tytul": "Zbierz gwarancje i instrukcje urządzeń w jednym miejscu",
+      "poCo": "Gwarancje i instrukcje są potrzebne, gdy coś się zepsuje; po przeprowadzce ich szukanie bywa trudne.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "przeprowadzka-i-meble",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

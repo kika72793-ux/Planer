@@ -1,0 +1,36 @@
+{
+  "etap": "przylacza",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "pl-zawiadomienie-rozpoczecie",
+      "krok": "zawiadomienie-o-rozpoczeciu-robot",
+      "tytul": "Zawiadom organy o rozpoczęciu robót",
+      "poCo": "Rozpoczęcie robót wymaga zawiadomienia w określonym terminie; pominięcie bywa przyczyną kłopotów w odbiorze.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "listaKontrolna": "rozpoczecie-budowy",
+      "zrodla": [
+        {
+          "poradnik": "przylacza-i-plac-budowy",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-zawiadomienie-rozpoczecie"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-zawiadomienie-rozpoczecie"
+        }
+      ],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}

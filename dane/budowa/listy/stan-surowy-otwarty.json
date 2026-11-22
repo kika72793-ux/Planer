@@ -1,0 +1,31 @@
+{
+  "etap": "stan-surowy-otwarty",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "sso-dostep-do-kominow",
+      "krok": "kominy",
+      "tytul": "Zaplanuj dostęp do przewodów kominowych na kontrole okresowe",
+      "poCo": "Przewody kominowe są kontrolowane okresowo; dostęp zaplanowany podczas budowy oszczędza późniejszych przeróbek.",
+      "poziom": "podstawowy",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-kominiarski"
+        }
+      ],
+      "pojecia": ["przewod-kominowy"],
+      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+    }
+  ]
+}
