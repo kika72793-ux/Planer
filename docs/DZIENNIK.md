@@ -4241,3 +4241,22 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   (≥ 5 punktów, ≥ 3 podstawowe, każdy krok ≥ 1 punkt, rezerwa/transze/ulgi, grupy projektu).
 - **Do zrobienia:** recenzja osoby z uprawnieniami i prawnika (umowa, KC); `straznik-przepisow`; wpisanie źródeł
   finansowych po odblokowaniu domen (BGK, NFOŚiGW, CEIDG, KRS).
+
+## 2026-11-22 — E21-04b Od stanu surowego do instalacji (kierownik-budowy; bez commitu)
+
+- **Treść** (`dane/budowa/listy/`, `do-recenzji`, wersja 0.1.0): `stan-surowy-otwarty` 19 punktów (16 podstawowych,
+  6 krytycznych), `dach` 17 (13; 4), `stan-surowy-zamkniety` 12 (9; 2), `instalacje` 25 (19; 8) — razem 73 punkty.
+  Odbiory `przedZakryciem`: 8 + 6 + 2 + 10 = 26 (nadproża, zbrojenie stropów, wieńców i schodów, kominy, więźba, membrana,
+  obróbki, okna dachowe, montaż okien w warstwie izolacji, kanalizacja, próby wody i c.o., trasy elektryczne, kanały
+  wentylacji). Decyzje „najpóźniej do” (`najpozniejPrzed`): 4 + 5 + 3 + 8 = 20 (gniazda, światło, punkty wody, odpływy,
+  LAN/TV/alarm, podłogówka — przed `tynki-wewnetrzne` / `wylewki`; więźba, kominy, schody, stolarka). Przerwy
+  technologiczne tylko jako notka „sprawdź kartę techniczną” (grupa „Przerwy technologiczne”), bez liczb. Wcześniejsze id
+  zalążkowe zachowane; notki „zalążkowy” usunięte. Teksty bez cyfr, odwołania tylko do `PB-PROCEDURY` (protokoły, dziennik, kominiarski).
+- **Źródła:** realnie odczytane 2026-11-22 (opisy wydawnicze ITB i strona GUNB): pokrycia dachowe, dachówki, konstrukcje
+  murowe, instalacje elektryczne, badania odbiorcze elektryczne, procedury GUNB — 6 adresów; poza tym odwołania do źródeł poradników.
+  Strony opisują tematy ogólnie (nie treść norm), stąd 56 z 73 punktów ma `doPotwierdzenia`; 30 punktów ma źródło,
+  43 tylko plakietkę (wiedza praktyczna, bez wymyślania adresów). Strona GUNB o kominach zwróciła 200, ale bez treści do odczytu.
+- **Test danych — świadome zmiany:** `ID_KONTRAKT` z 89 do 158 id (kolejność plików); nowy `describe` „E21-04b”
+  (≥ 5 punktów, ≥ 3 podstawowe, każdy krok ≥ 1 punkt, krytyczny odbiór zanikowy i decyzja w każdym etapie, lista
+  wymaganych odbiorów, decyzje przed tynkami/wylewkami, próby z protokołem, przerwy bez liczb). Pozostałe testy bez osłabień.
+- **Do zrobienia:** recenzja osoby z uprawnieniami; wpisanie źródeł normowych i liczb (próby, przerwy) w etapie 22; `straznik-przepisow`.

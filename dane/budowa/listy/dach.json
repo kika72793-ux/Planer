@@ -5,10 +5,218 @@
   "status": "do-recenzji",
   "punkty": [
     {
+      "id": "da-decyzja-stolarka",
+      "krok": "zamowienie-stolarki",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: typ, wymiary i układ okien i drzwi — zamów z wyprzedzeniem",
+      "poCo": "Okna i drzwi robi się na zamówienie i czeka się na nie. Zamówione zbyt późno wstrzymają budowę, a zmiana po montażu jest bardzo droga.",
+      "szczegol": "Zatwierdź wymiary według pomiaru otworów w stanie surowym, a nie z rysunku; ustal rodzaj szyb, kolory, sposób otwierania, nawiewniki, rolety i okucia. Czas realizacji sprawdź u producenta i zamów tak, by stolarka była przed montażem.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "montaz-okien",
+      "pozycjeCennika": ["okna-material", "drzwi-zewnetrzne-material"],
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
+      "id": "da-stolarka-pomiar-otworow",
+      "krok": "zamowienie-stolarki",
+      "tytul": "Pomiar otworów w murach przed zamówieniem stolarki",
+      "poCo": "Mury wychodzą z małymi odchyłkami. Okno wg rysunku może nie wejść albo zostawić zbyt dużą szczelinę.",
+      "szczegol": "Zmierz każdy otwór po wykonaniu murów i nadproży, uwzględnij warstwę izolacji i miejsce na taśmy montażowe oraz wysokość parapetów po wykończeniu. Wymiary zapisz i potwierdź z dostawcą stolarki.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
+      "id": "da-wiezba-odbior",
+      "krok": "wiezba-dachowa",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór więźby dachowej przed ułożeniem membrany",
+      "poCo": "Więźba niesie cały dach. Błędy w przekrojach, połączeniach i stężeniach zostaną zakryte i wyjdą dopiero przy obciążeniu śniegiem lub wiatrem.",
+      "szczegol": "Porównaj z projektem przekroje, rozstaw i rodzaj połączeń, stężenia, zakotwienie murłaty i podparcia; sprawdź wilgotność, impregnację i brak wad drewna. Wątpliwości rozstrzyga konstruktor, nie wykonawca. Zdjęcie i wpis w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Pokrycia dachowe (warunki wykonania i odbioru, kryteria odbioru robót)",
+          "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "dach",
+          "zrodlo": "itb-pokrycia"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-dziennik-budowy"
+        }
+      ],
+      "pojecia": ["wiezba-dachowa", "dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+    },
+    {
+      "id": "da-wiezba-dokumenty-drewna",
+      "krok": "wiezba-dachowa",
+      "tytul": "Zachowaj dokumenty drewna konstrukcyjnego i środków ochrony",
+      "poCo": "Dokumenty pokazują, że drewno ma właściwą klasę i zostało zabezpieczone. Są potrzebne przy odbiorze i ewentualnej reklamacji.",
+      "szczegol": "Zbierz dokumenty dostawy: klasa wytrzymałościowa i oznakowanie drewna, deklaracje środków ochrony drewna, rodzaj zabezpieczenia przed ogniem i grzybami zgodny z projektem. Zatrzymaj je w teczce budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "pojecia": ["wyrob-budowlany", "wiezba-dachowa"],
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
+      "id": "da-decyzja-pokrycie",
+      "krok": "pokrycie-dachu",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: rodzaj pokrycia dachu przed ułożeniem więźby",
+      "poCo": "Dachówka, blacha i papa ważą różnie i wymagają innego łatowania. Zmiana rodzaju pokrycia po montażu więźby może wymagać przeróbek konstrukcji.",
+      "szczegol": "Wybierz pokrycie z projektantem: masa, minimalny spadek połaci, kolor, system rynien i obróbek. Pokrycie ma być zgodne z planem miejscowym lub warunkami zabudowy. Decyzję zapisz najpóźniej przed ułożeniem więźby.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "wiezba-dachowa",
+      "zrodla": [
+        {
+          "opis": "ITB — Pokrycia dachowe (warunki wykonania i odbioru, kryteria odbioru robót)",
+          "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "opis": "ITB — Pokrycia z dachówek ceramicznych i cementowych (wykonanie i kryteria odbioru)",
+          "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe-z-dachowek-ceramicznych-i-cementowych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "pozycjeCennika": ["dach-dachowka-material", "dach-blacha-material"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+    },
+    {
+      "id": "da-decyzja-okna-dachowe",
+      "krok": "okna-dachowe",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: liczba, wymiary i położenie okien dachowych",
+      "poCo": "Okna dachowe wymagają wymian w więźbie. Dołożenie ich po ułożeniu pokrycia to rozbieranie dachu.",
+      "szczegol": "Ustal położenie i wymiary okien z projektantem, uwzględnij wysokość parapetu, oświetlenie pomieszczeń, rolety i kołnierze. Zdecyduj najpóźniej przed ułożeniem więźby, żeby wykonawca wykonał wymiany.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "wiezba-dachowa",
+      "pozycjeCennika": ["okna-dachowe-material"],
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
+      "id": "da-decyzja-ocieplenie-poddasza",
+      "krok": "wiezba-dachowa",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: układ ocieplenia i paroizolacji poddasza",
+      "poCo": "Układ warstw dachu decyduje o ciepłocie i ryzyku zawilgocenia. Zmiana po montażu więźby oznacza przeróbki krokwi lub wysokości.",
+      "szczegol": "Ustal z projektantem rodzaj i grubość izolacji, wysokość krokwi, ciągłość paroizolacji i wentylację połaci. Informacje bierz z projektu i karty technicznej wyrobów. Decyzja przed więźbą.",
+      "poziom": "zaawansowany",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "wiezba-dachowa",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
+      "id": "da-membrana-odbior",
+      "krok": "membrana-i-latowanie",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór membrany i uszczelnienia przejść przed pokryciem",
+      "poCo": "Membrana to druga warstwa ochrony przed wodą. Po ułożeniu pokrycia jej błędy są niewidoczne, a woda dostanie się do ocieplenia i konstrukcji.",
+      "szczegol": "Sprawdź zakłady, połączenia taśmami, szczelność przy kominach i oknach, mocowanie kontrłatami i brak uszkodzeń; zachowaj zgodność z projektem i kartą producenta membrany. Zrób zdjęcia i wpis w dzienniku budowy przed ułożeniem pokrycia.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Pokrycia dachowe (warunki wykonania i odbioru, kryteria odbioru robót)",
+          "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "dach",
+          "zrodlo": "itb-pokrycia"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-dziennik-budowy"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+    },
+    {
+      "id": "da-latowanie-odbior",
+      "krok": "membrana-i-latowanie",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór kontrłat i łat zgodnych z rodzajem pokrycia",
+      "poCo": "Rozstaw łat zależy od pokrycia. Zły rozstaw to źle leżące dachówki lub blacha, a kontrłaty zapewniają wentylację połaci.",
+      "szczegol": "Sprawdź rozstaw i przekrój łat i kontrłat według instrukcji producenta pokrycia, ciągłość szczeliny wentylacyjnej, mocowanie i poziom. Wykonaj zdjęcie przed ułożeniem pokrycia.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Pokrycia z dachówek ceramicznych i cementowych (wykonanie i kryteria odbioru)",
+          "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe-z-dachowek-ceramicznych-i-cementowych/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "dach",
+          "zrodlo": "itb-dachowki"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+    },
+    {
+      "id": "da-wymiany-okna-kominy",
+      "krok": "wiezba-dachowa",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór wymian pod okna dachowe i kominy przed ociepleniem",
+      "poCo": "Wymiany nadają wytrzymałość dachu wokół otworów. Zapomniane lub źle wykonane trudno poprawić po ocieplaniu.",
+      "szczegol": "Porównaj położenie i wymiary wymian z projektem, połączenia ciesielskie i odległości od przewodów kominowych. Zrób zdjęcia przed ociepleniem i uszczelnieniem połaci.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-dziennik-budowy"
+        }
+      ],
+      "pojecia": ["wiezba-dachowa"],
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
       "id": "da-odbior-pokrycia",
       "krok": "pokrycie-dachu",
       "tytul": "Odbierz pokrycie dachu przed obróbkami i rynnami",
       "poCo": "Nieszczelny dach psuje stan surowy zamknięty i ocieplenie poddasza; usterki łatwiej poprawić przed obróbkami.",
+      "szczegol": "Sprawdź równość i szczelność połaci, położenie elementów, mocowanie i zakłady, wykonanie kalenicy i wiatrownic oraz brak uszkodzeń; kryteria odbioru podaje instrukcja producenta i warunki wykonania pokryć. Zrób zdjęcia i wpis w dzienniku.",
       "poziom": "podstawowy",
       "odpowiada": "kierownik-budowy",
       "kiedy": "po",
@@ -17,9 +225,136 @@
         {
           "poradnik": "dach",
           "zrodlo": "itb-pokrycia"
+        },
+        {
+          "opis": "ITB — Pokrycia dachowe (warunki wykonania i odbioru, kryteria odbioru robót)",
+          "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "opis": "ITB — Pokrycia z dachówek ceramicznych i cementowych (wykonanie i kryteria odbioru)",
+          "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe-z-dachowek-ceramicznych-i-cementowych/",
+          "dostep": "2026-11-22"
         }
       ],
-      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-dziennik-budowy"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"]
+    },
+    {
+      "id": "da-obrobki-przed-pokryciem",
+      "krok": "pokrycie-dachu",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Obróbki i uszczelnienia przy kominach i oknach przed ułożeniem pokrycia",
+      "poCo": "Najwięcej przecieków powstaje przy kominach, oknach i kalenicy. Obróbki wykonane źle lub po fakcie zwykle trzeba rozbierać razem z pokryciem.",
+      "szczegol": "Sprawdź kołnierze, pasy, kosze i wywietrzniki oraz ich połączenia z membraną i pokryciem według instrukcji systemu dachowego i projektu. Zrób zdjęcie przed ułożeniem pokrycia i dopisz do dziennika.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Pokrycia dachowe (warunki wykonania i odbioru, kryteria odbioru robót)",
+          "url": "https://www.itb.pl/aktualnosci/pokrycia-dachowe/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-dziennik-budowy"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+    },
+    {
+      "id": "da-pokrycie-pogoda-przerwy",
+      "krok": "pokrycie-dachu",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Warunki pogodowe i przerwy technologiczne przy pokryciu — sprawdź kartę techniczną",
+      "poCo": "Wiatr, mróz i opady wpływają na jakość układania pokrycia i klejenia. Pracę poza dopuszczalnymi warunkami trzeba powtórzyć.",
+      "szczegol": "Dopuszczalną temperaturę, wiatr i przerwy technologiczne podaje karta techniczna pokrycia i instrukcja producenta — sprawdź ją przed robotą. Liczby trafią do późniejszego etapu procesów szczegółowych wraz ze źródłem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "w-trakcie",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
+      "id": "da-rynny-spadek-odplyw",
+      "krok": "rynny-i-obrobki",
+      "tytul": "Rynny i rury spustowe: spadek, mocowanie i odprowadzenie wody od fundamentów",
+      "poCo": "Woda z dachu nie może spływać po ścianie ani pod fundament. Źle położone rynny to zacieki i zawilgocenie ścian.",
+      "szczegol": "Sprawdź spadek rynien do rur spustowych, mocowanie haków, szczelność połączeń, wlewy i miejsca wylotu wody wg projektu. Woda ma odpływać od fundamentów do odwodnienia działki.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
+      "id": "da-decyzja-deszczowka",
+      "krok": "rynny-i-obrobki",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: dokąd odpływa woda deszczowa z rynien",
+      "poCo": "Dokąd pójdzie woda z dachu, trzeba wiedzieć przed ułożeniem rur w gruncie. Zbiornik lub studnia chłonna wymagają miejsca i rur.",
+      "szczegol": "Zdecyduj z projektantem: odprowadzenie do gruntu, zbiornik na deszczówkę, kanalizacja deszczowa, zgodnie z warunkami działki i planem miejscowym. Najpóźniej przed rynnami; uzgodnij rury w gruncie z etapem zagospodarowania działki.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "rynny-i-obrobki",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+    },
+    {
+      "id": "da-okna-dachowe-montaz",
+      "krok": "okna-dachowe",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór montażu okien dachowych: kołnierz, folie i ocieplenie wokół ramy",
+      "poCo": "Przeciek przy oknie dachowym to najczęstszy kłopot dachu. Uszczelnienie ramy i foli trzeba sprawdzić, zanim zakryje je okładzina.",
+      "szczegol": "Sprawdź zgodność położenia z wymianami, szczelne połączenie kołnierza z pokryciem, folie paroszczelną i wodochronną na ościeżnicy, ocieplenie wnęki bez przerw. Zrób zdjęcia i wpis w dzienniku przed obudową wnęk.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-dziennik-budowy"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+    },
+    {
+      "id": "da-wpisy-dziennik",
+      "krok": "okna-dachowe",
+      "tytul": "Wpisy i zdjęcia odbiorów częściowych dachu",
+      "poCo": "Zdjęcia i wpisy z odbiorów więźby, membrany i obróbek są dowodem w razie przecieku lub sporu z wykonawcą.",
+      "szczegol": "Zbierz zdjęcia z datą i miejscem, wpisy kierownika budowy oraz protokoły odbiorów częściowych więźby, membrany, obróbek i okien dachowych; trzymaj je z dokumentami budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "dach",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-dziennik-budowy"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"]
     }
   ]
 }

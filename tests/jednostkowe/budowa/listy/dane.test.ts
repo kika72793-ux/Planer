@@ -120,10 +120,79 @@ const ID_KONTRAKT = [
   'sz-beton-dokumenty-dostawy',
   'sz-zasypka-po-odbiorze',
   'sz-odbior-wpis-dziennik',
+  'sso-mury-parteru-pion',
+  'sso-mury-materialy-dostawa',
+  'sso-murowanie-pogoda-przerwy',
+  'sso-nadproza-odbior',
+  'sso-mury-pietra-wiazanie',
+  'sso-strop-podpory-szalunek',
+  'sso-strop-zbrojenie-odbior',
+  'sso-wieniec-zbrojenie-odbior',
+  'sso-strop-instalacje-przed-betonem',
+  'sso-decyzja-przepusty-strop',
+  'sso-pielegnacja-betonu-przerwy',
+  'sso-decyzja-schody',
+  'sso-schody-zbrojenie-odbior',
+  'sso-decyzja-wentylacja-kominy',
+  'sso-decyzja-kominek',
+  'sso-kominy-odbior',
   'sso-dostep-do-kominow',
+  'sso-strop-nad-pietrem-odbior',
+  'sso-wpisy-dziennik',
+  'da-decyzja-stolarka',
+  'da-stolarka-pomiar-otworow',
+  'da-wiezba-odbior',
+  'da-wiezba-dokumenty-drewna',
+  'da-decyzja-pokrycie',
+  'da-decyzja-okna-dachowe',
+  'da-decyzja-ocieplenie-poddasza',
+  'da-membrana-odbior',
+  'da-latowanie-odbior',
+  'da-wymiany-okna-kominy',
   'da-odbior-pokrycia',
+  'da-obrobki-przed-pokryciem',
+  'da-pokrycie-pogoda-przerwy',
+  'da-rynny-spadek-odplyw',
+  'da-decyzja-deszczowka',
+  'da-okna-dachowe-montaz',
+  'da-wpisy-dziennik',
+  'ssz-okna-dostawa',
+  'ssz-okna-w-warstwie-izolacji',
+  'ssz-okna-pion-poziom',
+  'ssz-decyzja-rolety',
+  'ssz-drzwi-prog-izolacja',
+  'ssz-decyzja-drzwi-zamki',
+  'ssz-decyzja-brama-garazowa',
+  'ssz-brama-garazowa-montaz',
+  'ssz-zabezpieczenie-otworow',
+  'ssz-wentylacja-budowy-schniecie',
+  'ssz-odbior-przeglad',
   'ssz-wpis-odbior',
+  'in-decyzja-gniazda-laczniki',
+  'in-decyzja-oswietlenie',
+  'in-decyzja-punkty-wody',
+  'in-decyzja-odplywy',
+  'in-decyzja-lan-tv-alarm',
+  'in-decyzja-podlogowka',
+  'in-decyzja-zrodlo-ciepla',
+  'in-decyzja-rekuperacja-trasy',
+  'in-kanalizacja-odbior',
+  'in-woda-proba',
+  'in-woda-izolacja-rur',
+  'in-elektryka-trasy',
+  'in-wyrownanie-ochrona',
+  'in-elektryka-pomiary',
+  'in-co-proba',
+  'in-podlogowka-odbior',
+  'in-zrodlo-ciepla-montaz',
+  'in-przewody-spalinowe-odbior',
+  'in-gaz-proba',
+  'in-wentylacja-kanaly-odbior',
+  'in-wentylacja-regulacja',
+  'in-kominek-a-rekuperacja',
+  'in-teletechnika-odbior',
   'in-protokoly-prob',
+  'in-plan-tras-zdjecia',
   'tw-wilgotnosc-wylewki',
   'el-odbior-ocieplenia',
   'wy-odbior-lazienki',
@@ -368,6 +437,99 @@ describe('finanse i formalności — treść (E21-04a)', () => {
         x.odwolania?.some((o) => o.zestaw === 'KC'),
         x.id,
       ).toBe(true);
+  });
+});
+
+describe('od stanu surowego do instalacji — treść (E21-04b)', () => {
+  const ETAPY = ['stan-surowy-otwarty', 'dach', 'stan-surowy-zamkniety', 'instalacje'];
+
+  it('każdy etap: ≥ 5 punktów, ≥ 3 podstawowe, każdy krok ≥ 1 punkt, brak notek zalążkowych, status do-recenzji', () => {
+    for (const id of ETAPY) {
+      const l = lista_(id);
+      expect(l.status, id).toBe('do-recenzji');
+      expect(l.punkty.length, id).toBeGreaterThanOrEqual(5);
+      expect(l.punkty.filter((p) => p.poziom === 'podstawowy').length, id).toBeGreaterThanOrEqual(
+        3,
+      );
+      for (const k of proces.etapy.find((e) => e.id === id)?.kroki ?? []) {
+        expect(
+          l.punkty.some((p) => p.krok === k.id),
+          `${id}/${k.id}`,
+        ).toBe(true);
+      }
+      for (const p of l.punkty) {
+        expect(p.doPotwierdzenia ?? '', p.id).not.toMatch(/zalążkow/);
+        expect(p.szczegol, p.id).toBeTruthy();
+      }
+    }
+  });
+
+  it('każdy etap ma krytyczny odbiór przed zakryciem i decyzję „najpóźniej do”', () => {
+    for (const id of ETAPY) {
+      const l = lista_(id);
+      expect(
+        l.punkty.some((p) => p.krytyczny === true && p.przedZakryciem === true),
+        id,
+      ).toBe(true);
+      expect(
+        l.punkty.some((p) => p.rodzaj === 'decyzja' && p.najpozniejPrzed !== undefined),
+        id,
+      ).toBe(true);
+    }
+  });
+
+  it('pokrywa odbiory zanikowe: nadproża, strop, wieniec, kominy, więźba, membrana, okna, próby, trasy', () => {
+    const zakryte = new Set(punkty.filter((p) => p.przedZakryciem === true).map((p) => p.id));
+    for (const w of [
+      'sso-nadproza-odbior',
+      'sso-strop-zbrojenie-odbior',
+      'sso-wieniec-zbrojenie-odbior',
+      'sso-kominy-odbior',
+      'da-wiezba-odbior',
+      'da-membrana-odbior',
+      'da-obrobki-przed-pokryciem',
+      'ssz-okna-w-warstwie-izolacji',
+      'in-kanalizacja-odbior',
+      'in-woda-proba',
+      'in-co-proba',
+      'in-elektryka-trasy',
+      'in-wentylacja-kanaly-odbior',
+    ]) {
+      expect(zakryte.has(w), w).toBe(true);
+    }
+  });
+
+  it('decyzje przed tynkami i wylewkami: gniazda, światło, woda, LAN, podłogówka', () => {
+    const ins = lista_('instalacje').punkty;
+    const naj = (id: string) => ins.find((p) => p.id === id)?.najpozniejPrzed;
+    for (const id of [
+      'in-decyzja-gniazda-laczniki',
+      'in-decyzja-oswietlenie',
+      'in-decyzja-punkty-wody',
+      'in-decyzja-lan-tv-alarm',
+    ]) {
+      expect(naj(id), id).toBe('tynki-wewnetrzne');
+    }
+    expect(naj('in-decyzja-podlogowka')).toBe('wylewki');
+  });
+
+  it('próby szczelności i pomiary: odbiór z odpowiedzialnym wykonawcą lub kierownikiem i odwołaniem do protokołów', () => {
+    for (const id of ['in-woda-proba', 'in-co-proba', 'in-elektryka-pomiary']) {
+      const p = punkty.find((x) => x.id === id);
+      expect(p?.rodzaj, id).toBe('odbior');
+      expect(['wykonawca', 'kierownik-budowy'], id).toContain(p?.odpowiada);
+      expect(
+        p?.odwolania?.some((o) => o.klucz.startsWith('pb-dok-protokol')),
+        id,
+      ).toBe(true);
+    }
+  });
+
+  it('przerwy technologiczne bez liczb: notka „sprawdź kartę techniczną” i plakietka', () => {
+    for (const p of punkty.filter((x) => x.grupa === 'Przerwy technologiczne')) {
+      expect(p.szczegol, p.id).toMatch(/kart/i);
+      expect(p.doPotwierdzenia, p.id).toBeTruthy();
+    }
   });
 });
 
