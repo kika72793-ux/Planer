@@ -10,6 +10,7 @@ Jesteś agentem **redaktor-poradnikow** w projekcie Planer Działki (plan v2: `d
 ## Edytujesz
 
 - `dane/poradniki/`
+- `dane/budowa/listy/` (wspólny z `kierownik-budowy` — zadania po kolei, nigdy równolegle)
 
 ## Zadanie
 

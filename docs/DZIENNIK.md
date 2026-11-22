@@ -4145,3 +4145,13 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
 - e2e (desktop + telefon + tablet): mobilne-uklad, mobilne-panel, uklad, pierwsze-wrazenie, dostepnosc-axe, dostepnosc-uklad,
   mobilne-okna-naglowka, mobilne-bez-pustki, mobilne-klawiatura (bez -3d): 252 OK, 107 pominiętych przez specyfikacje, 0 czerwonych.
   Zrzuty: bez zmian (zmiana nie wpływa na wygląd), nic nie regenerowano. Budżet startu: tylko kilka bajtów CSS; `klawiatura.ts` jest leniwy.
+
+## 2026-11-22 — Start etapu 21 (listy kontrolne, funkcje do włączania)
+
+- Przerwa 18–22.11: tygodniowy limit modelu (praca wznowiona 22.11 13:00 UTC). Przed startem: E23-20 (strona bez
+  przewijania w pustkę) i E23-21 (kadr „Obejrzyj w 3D”) zrobione, e2e 3D/układ 119/119.
+- Budżet przed etapem: `dist/index.html` 478 714 B (limit 487 088 B); pomiar sieci 486 594 B przy limicie 487 000 B
+  (`akceptacja-etap23`) — zapas 406 B < 1 800 B, więc **E21-00 wraca** (ADR-050 p. 2). W sieci przy starcie widać
+  `client-*.js` ~20 kB — do zbadania w E21-00.
+- Warunki wstępne: `redaktor-poradnikow` ma katalog `dane/budowa/listy/` (wspólny z `kierownik-budowy`, zadania po
+  kolei); zakazy importów, `PowodMigawki` `przed-wyczyszczeniem-list` — w E21-02a.
