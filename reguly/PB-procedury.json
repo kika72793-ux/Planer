@@ -1,7 +1,7 @@
 {
   "id": "PB-PROCEDURY",
   "nazwa": "Procedury budowlane obiektów i terminy ustawowe (Prawo budowlane) — czeka na tekst jednolity",
-  "wersja": "0.3.0",
+  "wersja": "0.4.0",
   "stanPrawnyNa": null,
   "tekstyJednolite": [],
   "doUzupelnienia": [
@@ -179,6 +179,172 @@
       "klucz": "pb-dok-oswiadczenie-kierownika-o-zakonczeniu",
       "opis": "Dokument „Oświadczenie kierownika budowy” (kiedy: zawsze): czy jest wymogiem prawnym — akt, artykuł, ustęp i punkt do potwierdzenia z tekstu jednolitego; jeśli nie jest wymogiem, zmienić w procesie na „zalecany”",
       "zadanie": "E16-05"
+    },
+    {
+      "klucz": "pb-przeglad-roczny-budynku",
+      "opis": "Przegląd roczny stanu technicznego obiektu: zakres, kto go wykonuje i okres między przeglądami — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Prawo budowlane"
+      },
+      "miejsce": {
+        "jednostka": {
+          "artykul": "62"
+        },
+        "doPotwierdzenia": "Artykuł o obowiązkach właściciela i zarządcy dotyczących kontroli okresowych; ustęp i punkt do ustalenia. Numer artykułu wskazano w zleceniu, nie w tekście jednolitym — potwierdzić"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-miesiace",
+          "jednostka": "miesiace"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "pb-przeglad-piecioletni-budynku",
+      "opis": "Przegląd co kilka lat: stan techniczny i przydatność do użytkowania, instalacje i sprawność połączeń; okres między przeglądami — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Prawo budowlane"
+      },
+      "miejsce": {
+        "jednostka": {
+          "artykul": "62"
+        },
+        "doPotwierdzenia": "Artykuł o kontroli okresowej co kilka lat; ustęp i punkt do ustalenia. Numer artykułu wskazano w zleceniu — potwierdzić"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-lata",
+          "jednostka": "lata"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "pb-przeglad-kominiarski",
+      "opis": "Przegląd przewodów kominowych (dymowych, spalinowych, wentylacyjnych): częstotliwość zależna od rodzaju paliwa i przeznaczenia budynku — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Prawo budowlane"
+      },
+      "miejsce": {
+        "jednostka": {
+          "artykul": "62"
+        },
+        "doPotwierdzenia": "Artykuł o kontroli okresowej oraz przepisy wykonawcze o przeglądach przewodów kominowych; ustęp, punkt i okres do ustalenia. Numer artykułu wskazano w zleceniu — potwierdzić"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-miesiace",
+          "jednostka": "miesiace"
+        }
+      ],
+      "rozbieznosc": "Źródła popularne podają częstotliwość przeglądu kominiarskiego różnie, zależnie od rodzaju paliwa i od tego, czy opisują ustawę, czy rozporządzenie; redaktor ma wpisać okres z tekstu jednolitego",
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "pb-przeglad-gazowy",
+      "opis": "Przegląd instalacji gazowej: częstotliwość i zakres kontroli szczelności i sprawności — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Prawo budowlane"
+      },
+      "miejsce": {
+        "jednostka": {
+          "artykul": "62"
+        },
+        "doPotwierdzenia": "Artykuł o kontroli okresowej instalacji gazowych; ustęp i punkt do ustalenia. Numer artykułu wskazano w zleceniu — potwierdzić"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-miesiace",
+          "jednostka": "miesiace"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "pb-przeglad-elektryczny",
+      "opis": "Przegląd instalacji elektrycznej i instalacji piorunochronnej: okres między przeglądami — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Prawo budowlane"
+      },
+      "miejsce": {
+        "jednostka": {
+          "artykul": "62"
+        },
+        "doPotwierdzenia": "Artykuł o kontroli okresowej instalacji elektrycznej i piorunochronnej; ustęp i punkt do ustalenia. Numer artykułu wskazano w zleceniu — potwierdzić"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-lata",
+          "jednostka": "lata"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "pb-edb-obowiazek-data",
+      "opis": "Elektroniczny dziennik budowy: od kiedy jest obowiązkowy dla inwestora, kto go prowadzi i jak wygląda przejście z dziennika papierowego; data obowiązkowości do wpisania z tekstu jednolitego i przepisów przejściowych",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Prawo budowlane"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Artykuł o dzienniku budowy, przepisy przejściowe o elektronicznym dzienniku budowy oraz rozporządzenie w sprawie dziennika budowy — numery do ustalenia z tekstu jednolitego"
+      },
+      "rozbieznosc": "Źródła podają różne lata, od których elektroniczny dziennik budowy jest obowiązkowy (przesunięcia terminu wprowadzone nowelizacjami); aplikacja nie wpisuje żadnej daty, dopóki redaktor nie sprawdzi jej w tekście jednolitym i przepisach przejściowych",
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "pb-zakonczenie-budowy-sciezka",
+      "opis": "Zakończenie budowy: kiedy wystarczy zawiadomienie o zakończeniu budowy, a kiedy potrzebne jest pozwolenie na użytkowanie — warunki i lista załączników do wpisania z tekstu jednolitego (terminy: klucze „termin-zawiadomienie-zakonczenie” i „termin-pozwolenie-uzytkowanie”)",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Prawo budowlane"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Artykuły o zakończeniu budowy, zawiadomieniu i pozwoleniu na użytkowanie oraz załącznikach — numery do ustalenia z tekstu jednolitego"
+      },
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
     }
   ],
   "reguly": []

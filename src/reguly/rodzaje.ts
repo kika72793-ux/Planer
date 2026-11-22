@@ -18,12 +18,14 @@ export const RODZAJE_REGUL = [
   'procedura-obiektu',
   'termin-ustawowy',
   'stawka-vat',
+  'okres-prawny',
 ] as const;
 export type RodzajReguly = (typeof RODZAJE_REGUL)[number];
 
 /**
  * Jednostki progów — zawsze liczby całkowite (`dni` — terminy ustawowe, E16-01d;
- * `punkty-bazowe` — stawki, 1 pkt = 0,01 punktu procentowego, E17-01d, ADR-042).
+ * `punkty-bazowe` — stawki, 1 pkt = 0,01 punktu procentowego, E17-01d, ADR-042;
+ * `lata`, `miesiace` — okresy prawne: rękojmia, przeglądy, ulgi, E21-03d; całkowite ≥ 0).
  */
 export const JEDNOSTKI_PROGU = [
   'mm',
@@ -32,6 +34,8 @@ export const JEDNOSTKI_PROGU = [
   'szt',
   'dni',
   'punkty-bazowe',
+  'lata',
+  'miesiace',
 ] as const;
 export type JednostkaProgu = (typeof JEDNOSTKI_PROGU)[number];
 
@@ -77,6 +81,10 @@ export const KIERUNEK_PROGU: Readonly<Record<string, 'min' | 'max'>> = {
   /** Stawka podatku i próg powierzchni dla stawki obniżonej — nadpisań też nie ma. */
   stawka: 'max',
   'powierzchnia-uzytkowa-maks': 'max',
+  /** Okresy prawne (E21-03d) — nadpisań nie ma; kierunek dla kompletności. */
+  'okres-lata': 'max',
+  'okres-miesiace': 'max',
+  'okres-dni': 'max',
 };
 
 /** Warunek wspólny reguł „od granicy”: pomiń bok przy drodze (`site.road`). */
@@ -167,6 +175,20 @@ export const OPIS_RODZAJU: Readonly<Record<RodzajReguly, OpisRodzaju>> = {
     progiOpcjonalne: { 'powierzchnia-uzytkowa-maks': 'mm2' },
     warunki: { warunek: 'tekst' },
   },
+  /**
+   * Okres prawny (E21-03d): rękojmia, gwarancja, przeglądy okresowe, okres odliczania ulgi.
+   * Dokładnie jeden z progów `okres-lata`, `okres-miesiace`, `okres-dni` (całkowite ≥ 0).
+   * Nie ocenia projektu — dane do odwołań z list kontrolnych i przypomnień (etap 22).
+   */
+  'okres-prawny': {
+    progi: {},
+    progiOpcjonalne: {
+      'okres-lata': 'lata',
+      'okres-miesiace': 'miesiace',
+      'okres-dni': 'dni',
+    },
+    warunki: { warunek: 'tekst' },
+  },
 };
 
 const TYPY = new Set<string>(Object.keys(KATEGORIA));
@@ -196,6 +218,12 @@ export function bledyRodzaju(r: {
   });
   for (const w of opis.warunkiWymagane ?? []) {
     if (!(w in r.warunki)) bledy.push({ sciezka: ['warunki'], komunikat: `Brak warunku „${w}”.` });
+  }
+  if (r.rodzaj === 'okres-prawny' && r.progi.length !== 1) {
+    bledy.push({
+      sciezka: ['progi'],
+      komunikat: 'Okres prawny ma dokładnie jeden próg: lata, miesiące albo dni.',
+    });
   }
   const zLicznikiem = r.progi.filter((p) =>
     ['liczba-na-powierzchnie', 'powierzchnia-dzialki-na'].includes(p.nazwa),

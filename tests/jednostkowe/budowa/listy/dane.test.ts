@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import lista from '@reguly-dane/lista-kontrolna.json';
+import kc from '@reguly-dane/KC.json';
 import pb from '@reguly-dane/PB-procedury.json';
+import pit from '@reguly-dane/PIT-ulgi.json';
 import wt from '@reguly-dane/WT-2024.json';
 import surowyProces from '@dane/budowa/proces.json';
 import {
@@ -78,7 +80,7 @@ const ID_KONTRAKT = [
 ];
 
 const zestawy = new Map(
-  [pb, wt].map((z) => [
+  [pb, wt, kc, pit].map((z) => [
     z.id,
     new Set([
       ...(z.reguly as { klucz: string }[]).map((r) => r.klucz),

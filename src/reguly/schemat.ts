@@ -60,7 +60,7 @@ export const schematProgu = z
     wartosc: z.int().min(0),
     /**
      * `dni` — terminy ustawowe (E16-01d, ADR-041); `punkty-bazowe` — stawki, 0…10 000
-     * (E17-01d, ADR-042).
+     * (E17-01d, ADR-042); `lata`, `miesiace` — okresy prawne (E21-03d), całkowite ≥ 0.
      */
     jednostka: z.enum(JEDNOSTKI_PROGU),
   })
@@ -168,6 +168,11 @@ export const schematDoUzupelnienia = z
       })
       .optional(),
     progiDoWpisania: z.array(schematProguDoWpisania).optional(),
+    /**
+     * Rozbieżność źródeł (E21-03d): opis słowny, co się różni — bez liczb; rozstrzyga redaktor
+     * z tekstu jednolitego.
+     */
+    rozbieznosc: tekst.optional(),
     /** `null` — data do uzupełnienia z tekstu jednolitego. */
     obowiazujeOd: data.nullable().optional(),
     obowiazujeDo: data.nullable().optional(),

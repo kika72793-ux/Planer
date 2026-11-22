@@ -4182,3 +4182,19 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   suma kontrolna `proces.json` (bez zmian). Do akceptacji przez właściciela: wzór treści `stan-zero`.
 - Uwaga: `architektura/shardyE2e.test.ts` zgłasza 1926 vs 1928 testów e2e — niezwiązane z listami (zmiany w `src/app`
   innego agenta), nie badano.
+
+## 2026-11-22 — E21-03d Terminy i progi list jako odwołania (inzynier-regul; bez commitu)
+
+- **Schemat reguł (`src/reguly`):** jednostki progu `lata` i `miesiace` (całkowite ≥ 0, jak `dni`); rodzaj `okres-prawny`
+  (dokładnie jeden próg: `okres-lata` | `okres-miesiace` | `okres-dni`; bez oceniacza — nic nie sprawdza w projekcie);
+  pole `rozbieznosc` w `doUzupelnienia` (opis słowny rozbieżności źródeł, bez liczb). Kierunki progów w `KIERUNEK_PROGU`.
+- **Dane:** `PB-procedury.json` 0.3.0 → 0.4.0 (+7 kluczy `doUzupelnienia`), nowe `KC.json` (id `KC`, 8 kluczy) i
+  `PIT-ulgi.json` (id `PIT-ULGI`, 3 klucze). Wszystkie bez wartości i cytatów, `reguly: []`, akt bez roku i pozycji Dz.U.
+  Numery artykułów (PB 62, KC 568 i 656) są w `miejsce.jednostka` wyłącznie ze zlecenia — każdy wpis ma „potwierdzić”;
+  to **nie** jest weryfikacja z tekstem jednolitym. Zawiadomienie o zakończeniu budowy: istniejący klucz
+  `termin-zawiadomienie-zakonczenie` (bez zmian). Rozbieżności źródeł opisane słownie: EDB (rok obowiązkowości),
+  rękojmia (sprzedaż vs roboty budowlane), przegląd kominiarski, ulgi dla nowego domu.
+- **Testy:** `tests/jednostkowe/reguly/okresy-prawne.test.ts` (nowy), `dane.test.ts` list (zestawy KC i PIT-ULGI w
+  odwołaniach), `procedury.test.ts` (wersja 0.4.0). Wyniki silnika reguł bez zmian.
+- **Do zrobienia:** wpisanie progów, cytatów i Dz.U. z tekstu jednolitego (blokada źródeł — plan, tabela „Źródło tekstów
+  prawnych”); `straznik-przepisow` ma potwierdzić brak liczb z pamięci.
