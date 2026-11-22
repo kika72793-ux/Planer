@@ -333,6 +333,28 @@ describe('schemat punktu i ładowanie', () => {
     expect(bledy).toContain('Powtórzony punkt');
   });
 
+  it('bledyListy: etap spoza indeksu; krok przy etapie typu „lista”; bledyZbioruList: id w dwóch plikach', () => {
+    const pusta = (etap: string): ListaEtapu => ({
+      etap,
+      wersja: '0.1.0',
+      data: '2026-11-22',
+      status: 'do-recenzji',
+      punkty: [{ ...baza } as PunktListy],
+    });
+    expect(bledyListy(pusta('nie-ma-takiego'), indeks, proces).join('\n')).toContain(
+      'nie występuje w indeksie',
+    );
+    const zKrokiem: ListaEtapu = {
+      ...pusta('finanse'),
+      punkty: [{ ...baza, krok: 'dachowka' } as PunktListy],
+    };
+    expect(bledyListy(zKrokiem, indeks, proces).join('\n')).toContain('etap list nie ma kroków');
+    expect(bledyZbioruList([pusta('stan-zero'), pusta('dach')]).join('\n')).toContain(
+      'powtórzony w',
+    );
+    expect(bledyZbioruList([pusta('stan-zero')])).toEqual([]);
+  });
+
   it('wczytuje indeks i listy z plików (dynamiczne import) oraz zwraca błędy bez wyjątków', async () => {
     const i = await wczytajIndeksList(() => import('@dane/budowa/listy/indeks.json'));
     expect(i.ok && i.wartosc.etapy.length).toBe(17);
