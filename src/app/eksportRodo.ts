@@ -14,7 +14,7 @@ function operacje(op: Operacja): Operacja[] {
 }
 
 export function ostrzezenieEksportu(
-  projekt: Pick<Projekt, 'construction'> & Partial<Pick<Projekt, 'history' | 'costs'>>,
+  projekt: Pick<Projekt, 'construction'> & Partial<Pick<Projekt, 'history' | 'costs' | 'checks'>>,
 ): string | null {
   const b = projekt.construction;
   const zHistorii = (projekt.history ?? []).flatMap((h) => operacje(h.op));
@@ -27,6 +27,19 @@ export function ostrzezenieEksportu(
     ['setShop', 'removeShop', 'setPriceQuote', 'removePriceQuote', 'mergePriceBook'].includes(
       o.type,
     ),
+  );
+  // Listy kontrolne (E21-05b): „kto” i notatki punktów to dane osobowe; w historii także po usunięciu.
+  const stanyList = Object.values(projekt.checks?.state ?? {});
+  const wpisyList = stanyList.filter((s) => s.who !== undefined || s.notes !== undefined).length;
+  const zdjeciaList = stanyList.reduce(
+    (s, x) => s + (x.photos?.length ?? 0) + (x.coveredPhotos?.length ?? 0),
+    0,
+  );
+  const listyWHistorii = zHistorii.some(
+    (o) =>
+      o.type === 'setCheckState' &&
+      o.state !== null &&
+      (o.state.who !== undefined || o.state.notes !== undefined),
   );
   const czesci: string[] = [];
   if (b?.contractors.some((w) => w.contact) || kontaktWHistorii) {
@@ -63,10 +76,21 @@ export function ostrzezenieEksportu(
       `Plik zawiera bazę cen (sklepy: ${sklepy}, notowania: ${notowania} — nazwy sklepów, ceny, notatki o źródłach), także w historii zmian. Przed udostępnieniem pliku pamiętaj o RODO.`,
     );
   }
+  if (wpisyList > 0 || listyWHistorii) {
+    czesci.push(
+      `Plik zawiera notatki i wykonawców przy punktach list kontrolnych${
+        wpisyList > 0 ? ` (${wpisyList})` : ''
+      } — dane osobowe, także w historii zmian${
+        zdjeciaList > 0
+          ? `; zdjęcia z list (${zLiczba(zdjeciaList, ZDJECIA)}) zostają w tej przeglądarce i nie są w pliku`
+          : ''
+      }. Przed udostępnieniem pliku pamiętaj o RODO.`,
+    );
+  }
   // Dane z historii: wskazujemy wyjście (E23-06a) — plik bez historii albo jej wyczyszczenie.
   if (
     czesci.length > 0 &&
-    (kontaktWHistorii || wpisyWHistorii || wydatkiWHistorii || bazaCenWHistorii)
+    (kontaktWHistorii || wpisyWHistorii || wydatkiWHistorii || bazaCenWHistorii || listyWHistorii)
   ) {
     czesci.push(
       'Historię zmian możesz wyczyścić w Historii wersji albo zapisać plik bez niej (opcja w Historii wersji).',

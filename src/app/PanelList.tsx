@@ -21,9 +21,10 @@ import { opisBledu } from './bledy';
 import { nazwyKrokow } from './budowaUi';
 import { wczytajDaneList, type DaneList } from './daneList';
 import { dzisiaj } from './dzien';
-import { poziomSzczegolow } from './funkcjeZestawy';
+import { poziomSzczegolow, wymagajZdjeciaPrzedZakryciem } from './funkcjeZestawy';
 import { useMagazyn, useProjekt } from './kontekst';
 import {
+  blokadaZdjeciaPrzedZakryciem,
   noweIdPunktuWlasnego,
   operacjeStatusuPunktu,
   PLAKIETKA_ROBOCZA,
@@ -37,10 +38,13 @@ import type { Wynik } from '@/wspolne/wynik';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 
-const FILTRY: readonly (readonly [FiltrList, string])[] = [
+/** Filtry panelu: trzy z logiki list i „Usterki otwarte” (punkty rodzaju usterka, jeszcze nie zrobione). */
+type FiltrPanelu = FiltrList | 'usterki';
+const FILTRY: readonly (readonly [FiltrPanelu, string])[] = [
   ['wszystkie', 'Wszystkie'],
   ['do-zrobienia', 'Do zrobienia'],
   ['moje', 'Moje'],
+  ['usterki', 'Usterki otwarte'],
 ];
 
 const POWODY = {
@@ -139,7 +143,8 @@ function TrescList({ dane }: { dane: DaneList }) {
   const idPanelu = useId();
   const dzis = dzisiaj();
   const [poziom] = useState(poziomSzczegolow);
-  const [filtr, ustawFiltr] = useState<FiltrList>('wszystkie');
+  const [zz] = useState(wymagajZdjeciaPrzedZakryciem);
+  const [filtr, ustawFiltr] = useState<FiltrPanelu>('wszystkie');
   const [otwarte, ustawOtwarte] = useState<ReadonlySet<string>>(new Set());
   const [rozszerzone, ustawRozszerzone] = useState<ReadonlySet<string>>(new Set());
   const [blad, ustawBlad] = useState<string | null>(null);
@@ -251,21 +256,22 @@ function TrescList({ dane }: { dane: DaneList }) {
     wykonaj({ type: 'setChecks', checks: null });
   };
 
-  // Skróty eksperta (ADR-049 p. 6): j/k — następny/poprzedni punkt, x — odhacz; tylko przy fokusie w panelu.
+  // Skróty eksperta (ADR-049 p. 6): j/k — następny/poprzedni punkt, x — odhacz, n — notatka; tylko przy fokusie w panelu.
   const naKlawisz = (e: KeyboardEvent<HTMLDivElement>) => {
     if (poziom !== 'ekspert' || e.ctrlKey || e.metaKey || e.altKey) return;
     const cel = e.target as HTMLElement;
     if (cel.closest('input:not([type="checkbox"]),textarea,select,[role="alertdialog"]')) return;
-    if (e.key !== 'j' && e.key !== 'k' && e.key !== 'x') return;
+    if (e.key !== 'j' && e.key !== 'k' && e.key !== 'x' && e.key !== 'n') return;
     const pola = Array.from(
       korzen.current?.querySelectorAll<HTMLInputElement>('input[data-punkt-pole]') ?? [],
     );
     const wiersz = cel.closest('[data-testid="punkt-listy"]');
     const i = pola.findIndex((x) => x.closest('[data-testid="punkt-listy"]') === wiersz);
-    if (e.key === 'x') {
+    if (e.key === 'x' || e.key === 'n') {
       if (i < 0) return;
       e.preventDefault();
-      pola[i]?.click();
+      if (e.key === 'x') pola[i]?.click();
+      else wiersz?.querySelector<HTMLButtonElement>('[data-akcja="notatka"]')?.click();
       return;
     }
     e.preventDefault();
@@ -371,8 +377,15 @@ function TrescList({ dane }: { dane: DaneList }) {
           const otwarty = otwarte.has(e.id);
           const idTresci = `${idPanelu}-etap-${e.id}`;
           const doPokazania = widok.punkty.filter((p) => p.etapId === e.id);
-          const podstawowe = filtruj(doPokazania, filtr, poziom);
-          const wszystkie = filtruj(doPokazania, filtr, 'pelny');
+          const usterki = filtr === 'usterki';
+          const otwarteUsterki = (l: PunktWidoku[]) =>
+            l.filter((x) => x.rodzaj === 'usterka' && x.status === 'todo');
+          const podstawowe = usterki
+            ? otwarteUsterki(doPokazania)
+            : filtruj(doPokazania, filtr as FiltrList, poziom);
+          const wszystkie = usterki
+            ? podstawowe
+            : filtruj(doPokazania, filtr as FiltrList, 'pelny');
           const ukryte = wszystkie.length - podstawowe.length;
           const pelne = rozszerzone.has(e.id);
           const widoczne = pelne ? wszystkie : podstawowe;
@@ -464,6 +477,14 @@ function TrescList({ dane }: { dane: DaneList }) {
                               dane={dane_punktow.get(p.id)}
                               poziom={poziom}
                               zwarty={poziom === 'ekspert'}
+                              stan={projekt.checks?.state[p.id]}
+                              blokadaZz={blokadaZdjeciaPrzedZakryciem(
+                                p,
+                                projekt.checks?.state[p.id],
+                                zz,
+                              )}
+                              dzis={dzis}
+                              listy={listy}
                               naStatus={naStatus}
                               {...(w
                                 ? {

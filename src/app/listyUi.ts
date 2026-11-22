@@ -90,3 +90,50 @@ export const operacjeOdhacz = (
   dzis: string,
   zrobione: boolean,
 ): Operacja | null => operacjeStatusuPunktu(punkt, projekt, dzis, zrobione ? 'done' : 'todo');
+
+/** Zmiana pól stanu punktu: `null`, pusty tekst, `false` i pusta lista usuwają pole. */
+export type ZmianaStanu = { [K in keyof StanPunktu]?: StanPunktu[K] | null };
+
+/**
+ * Operacja zapisu pól stanu punktu (notatka, kto, termin, zdjęcia…) — jedna zmiana = jedno „Cofnij”.
+ * Pozostałe pola (status, data) zostają; pusty stan usuwa wpis. `null`, gdy nic się nie zmienia.
+ */
+export function operacjaPolaPunktu(
+  punktId: string,
+  projekt: Pick<Projekt, 'checks'>,
+  zmiana: ZmianaStanu,
+): Operacja | null {
+  const stary: StanPunktu | undefined = projekt.checks?.state[punktId];
+  const puste = (v: unknown) =>
+    v === null || v === undefined || v === '' || v === false || (Array.isArray(v) && !v.length);
+  const polaStare = Object.entries(stary ?? {}).filter(([k]) => !(k in zmiana));
+  const polaNowe = Object.entries(zmiana).filter(([, v]) => !puste(v));
+  const nowy: Record<string, unknown> = Object.fromEntries([...polaStare, ...polaNowe]);
+  // `on` tylko przy `status` (schemat).
+  if (nowy.status === undefined) delete nowy.on;
+  const koniec = Object.keys(nowy).length > 0 ? (nowy as StanPunktu) : null;
+  const norm = (o: object | null | undefined) =>
+    JSON.stringify(o ?? null, Object.keys(o ?? {}).sort());
+  if (norm(koniec) === norm(stary)) return null;
+  return { type: 'setCheckState', itemId: punktId, state: koniec };
+}
+
+/**
+ * Blokada „nie odhaczysz bez zdjęcia przed zakryciem” (ADR-049 p. 13): tylko interfejs i tylko
+ * przy preferencji `zz`. Zrobiony punkt (np. z pliku z innego urządzenia) da się odznaczyć.
+ */
+export const blokadaZdjeciaPrzedZakryciem = (
+  punkt: Pick<PunktWidoku, 'przedZakryciem' | 'status'>,
+  stan: Pick<StanPunktu, 'coveredPhotos'> | undefined,
+  zz: boolean,
+): boolean =>
+  zz && punkt.przedZakryciem && punkt.status !== 'done' && (stan?.coveredPhotos?.length ?? 0) === 0;
+
+export const OPIS_BLOKADY_ZZ =
+  'Najpierw dodaj zdjęcie przed zakryciem (w szczegółach punktu) — wtedy kratka się odblokuje. Wymaganie wyłączysz w Ustawienia → Funkcje.';
+
+export const MAKS_NOTATKI = 1000;
+
+/** Ostrzeżenie o podwójnym liczeniu: punkt ma wiersze z modelu, a użytkownik dodaje własną cenę (ADR-049 p. 11). */
+export const PODWOJNE_LICZENIE =
+  'Ten punkt ma już cenę z modelu domu (kosztorys). Własna cena planowana zostanie dodana do niej — upewnij się, że nie liczysz tego samego dwa razy.';

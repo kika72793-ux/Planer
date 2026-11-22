@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { noweIdPunktuWlasnego, operacjeOdhacz, operacjeStatusuPunktu } from '@/app/listyUi';
+import {
+  blokadaZdjeciaPrzedZakryciem,
+  noweIdPunktuWlasnego,
+  operacjaPolaPunktu,
+  operacjeOdhacz,
+  operacjeStatusuPunktu,
+} from '@/app/listyUi';
 import { PunktWlasnySchemat, type Projekt } from '@/projekt/schemat';
 import { wczytajTekst } from '@/zapis/plik';
 
@@ -88,5 +94,84 @@ describe('noweIdPunktuWlasnego', () => {
       expect(PunktWlasnySchemat.shape.id.safeParse(id).success).toBe(true);
       zajete.add(id);
     }
+  });
+});
+
+describe('operacjaPolaPunktu (E21-05b)', () => {
+  const bez: Projekt = { ...projekt };
+  delete (bez as { checks?: unknown }).checks;
+
+  it('notatka nietkniętego punktu tworzy stan tylko z notatką', () => {
+    expect(operacjaPolaPunktu('sz-nowy', bez, { notes: 'Beton z betoniarni' })).toEqual({
+      type: 'setCheckState',
+      itemId: 'sz-nowy',
+      state: { notes: 'Beton z betoniarni' },
+    });
+  });
+  it('zachowuje pozostałe pola, a null/pusty tekst/false/pusta lista usuwają pole', () => {
+    const p = {
+      ...bez,
+      checks: {
+        state: { x: { status: 'done' as const, on: '2027-07-01', who: 'Jan', mine: true } },
+        custom: [],
+      },
+    };
+    expect(operacjaPolaPunktu('x', p, { who: '', mine: false, due: '2027-08-01' })).toEqual({
+      type: 'setCheckState',
+      itemId: 'x',
+      state: { status: 'done', on: '2027-07-01', due: '2027-08-01' },
+    });
+    expect(operacjaPolaPunktu('x', p, { photos: [] })).toBeNull();
+  });
+  it('usunięcie ostatniego pola daje state null; brak zmiany — null', () => {
+    const p = { ...bez, checks: { state: { x: { notes: 'a' } }, custom: [] } };
+    expect(operacjaPolaPunktu('x', p, { notes: null })).toEqual({
+      type: 'setCheckState',
+      itemId: 'x',
+      state: null,
+    });
+    expect(operacjaPolaPunktu('x', p, { notes: 'a' })).toBeNull();
+  });
+  it('usunięcie statusu usuwa też datę (schemat: `on` tylko przy `status`)', () => {
+    const p = {
+      ...bez,
+      checks: {
+        state: { x: { status: 'done' as const, on: '2027-07-01', who: 'Jan' } },
+        custom: [],
+      },
+    };
+    expect(operacjaPolaPunktu('x', p, { status: null })).toEqual({
+      type: 'setCheckState',
+      itemId: 'x',
+      state: { who: 'Jan' },
+    });
+  });
+  it('wynik przechodzi schemat projektu', () => {
+    const op = operacjaPolaPunktu('sz-nowy', bez, {
+      photos: ['zdj-aaaaaaaaaaaa'],
+      coveredPhotos: ['zdj-bbbbbbbbbbbb'],
+      logbook: true,
+    });
+    expect(op?.type).toBe('setCheckState');
+  });
+});
+
+describe('blokadaZdjeciaPrzedZakryciem (zz)', () => {
+  const odbior = { przedZakryciem: true, status: 'todo' as const };
+  it('blokuje tylko przy zz, odbiorze przed zakryciem, bez zdjęcia i niezrobionym', () => {
+    expect(blokadaZdjeciaPrzedZakryciem(odbior, undefined, true)).toBe(true);
+    expect(blokadaZdjeciaPrzedZakryciem(odbior, { coveredPhotos: [] }, true)).toBe(true);
+    expect(
+      blokadaZdjeciaPrzedZakryciem(odbior, { coveredPhotos: ['zdj-aaaaaaaaaaaa'] }, true),
+    ).toBe(false);
+    expect(blokadaZdjeciaPrzedZakryciem(odbior, undefined, false)).toBe(false);
+    expect(
+      blokadaZdjeciaPrzedZakryciem({ przedZakryciem: false, status: 'todo' }, undefined, true),
+    ).toBe(false);
+  });
+  it('zrobiony punkt (plik z innego urządzenia) da się odznaczyć', () => {
+    expect(blokadaZdjeciaPrzedZakryciem({ ...odbior, status: 'done' }, undefined, true)).toBe(
+      false,
+    );
   });
 });

@@ -1,10 +1,19 @@
 import { useId, useState } from 'react';
-import type { PunktListy } from '@/budowa/listy';
+import type { ListaEtapu, PunktListy } from '@/budowa/listy';
 import type { PoziomSzczegolow, PunktWidoku, StatusPunktu } from '@/budowa/postepList';
+import type { StanPunktu } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
-import { ETYKIETA_RODZAJU } from './listyUi';
+import { fabryka, Leniwie } from './Leniwe';
+import { ETYKIETA_RODZAJU, OPIS_BLOKADY_ZZ } from './listyUi';
 import { Pojecie } from './PojecieLeniwe';
 import { useEtykietyPojec } from './useEtykietyPojec';
+
+/** Szczegóły punktu (E21-05b) — osobny leniwy kawałek, doczytywany przy pierwszym otwarciu. */
+const szczegolyPunktu = fabryka(
+  'SzczegolyPunktu',
+  () => import('./SzczegolyPunktu'),
+  (m) => m.SzczegolyPunktu,
+);
 
 /** Cele dotyku ≥ 44 px na telefonie (E16-05). */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -48,6 +57,10 @@ export function PanelListPunkt({
   naEdytuj,
   naUsun,
   zwarty,
+  stan,
+  blokadaZz,
+  dzis,
+  listy,
 }: {
   p: PunktWidoku;
   dane: PunktListy | undefined;
@@ -56,10 +69,17 @@ export function PanelListPunkt({
   naEdytuj?: () => void;
   naUsun?: () => void;
   zwarty?: boolean;
+  stan: StanPunktu | undefined;
+  /** Preferencja „zdjęcie przed zakryciem” blokuje kratkę, dopóki nie ma zdjęcia (E21-05b). */
+  blokadaZz: boolean;
+  dzis: string;
+  listy: readonly ListaEtapu[];
 }) {
   const id = useId();
   const [poCo, ustawPoCo] = useState(false);
   const [wiecej, ustawWiecej] = useState(false);
+  // `null` — zwinięte; `notatka` — otwarte przyciskiem „Notatka” (fokus w polu notatki).
+  const [szczegoly, ustawSzczegoly] = useState<null | 'szczegoly' | 'notatka'>(null);
   const prosty = poziom === 'prosty';
   const ekspert = poziom === 'ekspert';
   const poCoWidoczne = prosty || poCo;
@@ -81,7 +101,12 @@ export function PanelListPunkt({
             type="checkbox"
             data-punkt-pole={p.id}
             checked={p.status === 'done'}
-            onChange={(e) => naStatus(p, e.target.checked ? 'done' : 'todo')}
+            aria-disabled={blokadaZz || undefined}
+            aria-describedby={blokadaZz ? `${id}-zz` : undefined}
+            onChange={(e) => {
+              // Blokada `zz` nie wyłącza pola (fokus zostaje, czytnik czyta opis) — tylko nie pozwala odhaczyć.
+              if (!blokadaZz) naStatus(p, e.target.checked ? 'done' : 'todo');
+            }}
             className="mt-0.5 h-5 w-5 shrink-0"
           />
           <span className={nieDotyczy ? 'text-tekst-slaby line-through' : undefined}>
@@ -93,6 +118,16 @@ export function PanelListPunkt({
           {rodzaj !== undefined && <span>{rodzaj}</span>}
           {p.przedZakryciem && <span>przed zakryciem</span>}
           {nieDotyczy && <span>nie dotyczy</span>}
+          {dane?.doPotwierdzenia !== undefined && (
+            <span className="font-medium text-ostrzezenie" title={dane.doPotwierdzenia}>
+              do potwierdzenia: {dane.doPotwierdzenia}
+            </span>
+          )}
+          {dane?.wazneDo !== undefined && dane.wazneDo < dzis && (
+            <span className="font-medium text-ostrzezenie">
+              sprawdź, czy program trwa (ważne do {dane.wazneDo})
+            </span>
+          )}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-1 pb-1">
@@ -127,6 +162,25 @@ export function PanelListPunkt({
         >
           Nie dotyczy
         </Przycisk>
+        <Przycisk
+          rozmiar="xs"
+          className={DOTYK}
+          aria-expanded={szczegoly !== null}
+          aria-controls={szczegoly !== null ? `${id}-szczegoly` : undefined}
+          aria-label={`Szczegóły: ${p.tytul}`}
+          onClick={() => ustawSzczegoly((o) => (o === null ? 'szczegoly' : null))}
+        >
+          Szczegóły
+        </Przycisk>
+        <Przycisk
+          rozmiar="xs"
+          className={DOTYK}
+          data-akcja="notatka"
+          aria-label={`Notatka: ${p.tytul}`}
+          onClick={() => ustawSzczegoly('notatka')}
+        >
+          Notatka
+        </Przycisk>
         {naEdytuj && (
           <Przycisk
             rozmiar="xs"
@@ -148,6 +202,18 @@ export function PanelListPunkt({
           </Przycisk>
         )}
       </div>
+      {blokadaZz && (
+        <p id={`${id}-zz`} className="pb-1 text-xs text-ostrzezenie" data-testid="blokada-zz">
+          {OPIS_BLOKADY_ZZ}
+        </p>
+      )}
+      {(stan?.due !== undefined || stan?.who !== undefined || stan?.notes !== undefined) && (
+        <p className="pb-1 text-xs text-tekst-slaby" data-testid="skrot-stanu">
+          {stan.due !== undefined && <span>Termin: {stan.due}. </span>}
+          {stan.who !== undefined && <span>Kto: {stan.who}. </span>}
+          {stan.notes !== undefined && <span>Notatka: {stan.notes.slice(0, 80)}</span>}
+        </p>
+      )}
       {poCoWidoczne && p.poCo !== null && (
         <p id={`${id}-poco`} className="pb-1 text-sm" data-testid="po-co">
           <strong>Po co?</strong> {p.poCo}
@@ -167,6 +233,24 @@ export function PanelListPunkt({
         <p className="pb-1 text-xs text-tekst-slaby">
           Odpowiada: {ODPOWIEDZIALNY[dane.odpowiada] ?? dane.odpowiada}
         </p>
+      )}
+      {szczegoly !== null && (
+        <div id={`${id}-szczegoly`}>
+          <Leniwie opis="szczegóły punktu">
+            {(proba) => {
+              const Szczegoly = szczegolyPunktu(proba);
+              return (
+                <Szczegoly
+                  key={szczegoly}
+                  punkt={p}
+                  listy={listy}
+                  dzis={dzis}
+                  naNotatke={szczegoly === 'notatka'}
+                />
+              );
+            }}
+          </Leniwie>
+        </div>
       )}
       {prosty && poCoWidoczne && (dane?.pojecia?.length ?? 0) > 0 && (
         <Pojecia ids={dane?.pojecia ?? []} />

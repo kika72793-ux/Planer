@@ -4457,3 +4457,56 @@ wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z 
   mobilne-uklad, start-2d, doczytywanie, pomoc-paneli, budowa-3d, akceptacja-etap16, dostepnosc-axe, pierwsze-wrazenie.
 - **Nie zrobiono (poza 05a):** szczegóły punktu — data, kto, notatka, zdjęcia, ceny, `zz` (05b); pomoc i karta „Co teraz”
   (05c/05d); eksport PDF w interfejsie (06b); „kto/moje” jako przełącznik w wierszu (05b).
+
+## 2026-11-22 — E21-05c Pomoc i wskazówki list (projektant-ux; bez commitu)
+
+- **Pliki:** `src/asystent/pomoc.ts` (`PANELE` += `listy`, `ustawienia` → 23), `src/asystent/scenariusz.ts` (`WARUNKI` +=
+  `ma-stan-list`, `zestaw-prosty`, `zestaw-znany`), `src/asystent/warunki.ts` (opcjonalne `zestaw` w `KontekstWarunkow`),
+  `src/app/pomocPaneli.ts` (cele paneli `listy` → `listy-kontrolne`, `ustawienia` → `ustawienia-funkcji`),
+  `dane/scenariusze/pomoc-paneli.json` (2 wpisy), `dane/scenariusze/co-dalej.json` (2 wskazówki). Testy: `warunki.test.ts`,
+  `pomoc-dane.test.ts`, `pomoc.test.ts`, `app/pomocPaneli.test.ts`.
+- **Decyzje:** „Odhaczaj, co już zrobione” = `ma-dom` + `zestaw-prosty`, niegdy `ma-stan-list` (priorytet 40). „Dopasuj
+  aplikację do siebie” (priorytet 900) wymaga `zestaw-znany`, więc bez zestawu w kontekście wskazówki na wzorcach E12 są
+  bez zmian (wzorzec Python dalej sprawdza tylko pierwsze 10 warunków — `WARUNKI.slice(0, 10)`; nowe warunki mają własne
+  testy). Treść bez cyfr i przepisów; poradnik panelu list: `odbior-domu`.
+- **Świadoma zmiana testu:** `pomocPaneli.test.ts` („jeden przycisk pomocy na panel”) pomija `listy` i `ustawienia` do
+  E21-05d (stała `DO_05D` — usunąć przy dodawaniu przycisków). Podobnie będzie wymagać aktualizacji e2e `pomoc-paneli.spec.ts`
+  (pętla po `POMOC`) — przy 05d; tu nie uruchamiane.
+- **Budżet startu:** 478 293 → 478 293 B (**±0**).
+- **Testy:** `tests/jednostkowe/asystent`, `app`, `architektura` zielone; tsc, eslint, prettier czyste.
+- **Nie zrobiono (05d):** przekazanie `zestaw` do kontekstu w `CoDalej.tsx`, przyciski pomocy w panelu list i oknie „Funkcje”.
+
+## 2026-11-22 — E21-05b Szczegóły punktu listy (inzynier-interfejsu; bez commitu)
+
+- **Pliki (wszystkie leniwe, doczytywane dopiero przy otwarciu „Szczegółów”):** `src/app/SzczegolyPunktu.tsx` (data zrobienia,
+  termin, „kto” z podpowiedziami „Ja” i wykonawców planu, „to moje”, notatka, zdjęcia ≤ 12, dla `przedZakryciem` „Zdjęcie przed
+  zakryciem” ≤ 4 i „wpis w dzienniku budowy”), `SzczegolyZdjecia.tsx` (aparat/plik przez `zdjeciaBudowy.ts`, miniatury,
+  zastępnik „zdjęcie na innym urządzeniu”, wspólne dla zdjęć punktu, przed zakryciem i skanu paragonu), `SzczegolyCen.tsx`
+  (cena planowana — odczyt z `cenyPunktow`, wydatki punktu, „Dodaj cenę planowaną”, „Dodaj wydatek” z etapem, krokiem i
+  punktem, skan paragonu; ostrzeżenie `PODWOJNE_LICZENIE`). Zmienione: `PanelListPunkt.tsx` (przyciski „Szczegóły” i
+  „Notatka”, skrót stanu: termin/kto/notatka, plakietki „do potwierdzenia” i „sprawdź, czy program trwa” po `wazneDo`,
+  opis blokady `zz`), `PanelList.tsx` (filtr „Usterki otwarte”, `blokadaZz`, skrót `n`), `listyUi.ts`
+  (`operacjaPolaPunktu`, `blokadaZdjeciaPrzedZakryciem`, teksty), `eksportRodo.ts` (`who`/`notes` z `checks` i z historii).
+- **Decyzje:** (1) Każde pole = jedna `setCheckState` (tekst zapisuje się po opuszczeniu pola albo „Zapisz notatkę” — nie na
+  znak), stan czytany z magazynu w chwili zapisu. (2) Blokada `zz` to `aria-disabled` + ignorowanie zmiany, **nie** `disabled`:
+  fokus zostaje na kratce po odznaczeniu odbioru (wymaga tego istniejące e2e eksperta z `x`) i czytnik czyta opis; zrobiony
+  punkt (plik z innego urządzenia) da się odznaczyć, po odznaczeniu jest zablokowany do czasu zdjęcia. (3) Data zrobienia jest
+  edytowalna tylko dla punktów z `status` w stanie; punkt z `listaKontrolna` (status z `projekt.checklist`) nie ma jej w
+  stanie, więc pola nie pokazujemy. (4) Sekcja cen warunkowana `KOSZTORYS_WLACZONY && funkcjaWlaczona('kosztorys')` z
+  `funkcje.ts` — import `kosztorysFlaga` z leniwego kawałka wydzielał go do startu (+87 B, nazwa „koszt…” łamie
+  `scena3d.spec.ts:139`); skutek: w e2e wyłączenie kosztorysu tylko przez preferencję `wyl: ['kosztorys']`, nie przez hak
+  `__PLANER_KOSZTORYS_WLACZONY__`. (5) „Sprzątanie zdjęć” nie wymagało zmiany (wykrywa id w całym JSON projektu, więc
+  `checks.state[*].photos` i `coveredPhotos` są chronione) — dopisany test jednostkowy. (6) Notatka: dotknięcia na telefonie =
+  kratka → „Notatka” (fokus w polu) → „Zapisz notatkę” = 3. (7) Usterki: punkt własny rodzaju „Usterka” (etykiety „Termin
+  naprawy”, „Wykonawca”) + filtr „Usterki otwarte” (rodzaj usterka, status do zrobienia).
+- **Budżet startu (suma .js z `dist/index.html`, `vite build --outDir`):** 478 293 → 478 332 B (**+39 B**, cel ≤ 200 B); jedyna
+  zmiana w kawałku `Leniwe` (8 641 → 8 680 B, nowe użycia `fabryka`/`Leniwie` z leniwych modułów); `index` bez zmian, żaden
+  kawałek `koszt|cennik|ceny` w starcie (`scena3d.spec.ts:139` zielony).
+- **Testy:** jednostkowe `tests/jednostkowe/app/listyUi.test.ts` (+`operacjaPolaPunktu`, blokada `zz`) i `listySzczegoly.test.ts`
+  (sprzątanie nie usuwa zdjęcia punktu, przed zakryciem ani z migawki; RODO; plik z odbiorem bez zdjęcia), cały `npm test`
+  poza tym zielony (wcześniej 1 błąd liczebników w `eksportRodo.ts` — poprawiony). e2e `tests/e2e/listy-szczegoly.spec.ts`
+  (17 × desktop + telefon, w tym axe z otwartymi cenami) razem z `listy-panel`, `scena3d`, `mobilne-uklad`, `wydatki-panel`,
+  `notatnik-budowy`, `plan-budowy`, `funkcje-okno`: 188/188. Cena planowana punktów = `listy-dom.ceny-oczekiwane.json`.
+- **Nie zrobiono:** edycja wydatku punktu (jest w panelu „Kosztorys”; w punkcie tylko dodanie i usunięcie), data zrobienia dla
+  punktów z `listaKontrolna`, pomoc/„Co teraz” na pierwszym ekranie (05d), eksport PDF (06b); pełne `npm run weryfikuj`
+  i `npm run e2e` całościowo nie uruchamiane (zlecenie).
