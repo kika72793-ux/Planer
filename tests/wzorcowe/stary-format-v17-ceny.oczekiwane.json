@@ -1,0 +1,1031 @@
+{
+  "schemaVersion": 18,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 5650,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter",
+              "hinge": "start",
+              "swing": "in"
+            },
+            {
+              "id": "okno-p-1",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-1",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        }
+      ],
+      "type": "house",
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2600,
+          "slab": 300,
+          "rooms": [
+            {
+              "id": "pokoj-salon",
+              "at": [3000, 6000],
+              "name": "Salon",
+              "use": "living",
+              "floorFinish": {
+                "material": "deska-dab",
+                "color": "#a0522d"
+              },
+              "wallFinish": {
+                "material": "farba-ciepla-beige"
+              }
+            },
+            {
+              "id": "pokoj-kuchnia",
+              "at": [7500, 2000],
+              "use": "kitchen",
+              "floorFinish": {
+                "material": "plytki-gres-grafit",
+                "color": "#4a4e53"
+              }
+            }
+          ],
+          "stairs": [
+            {
+              "id": "schody-1",
+              "pos": [600, 4000],
+              "rot": 0,
+              "kind": "l",
+              "width": 900,
+              "risers": 16,
+              "going": 250,
+              "turn": "left",
+              "split": 8
+            }
+          ],
+          "furniture": [
+            {
+              "id": "mebel-1",
+              "catalogId": "szafka-dolna-600",
+              "pos": [6000, 400],
+              "rot": 0,
+              "size": [600, 560, 850],
+              "color": "#f2efe8"
+            },
+            {
+              "id": "mebel-2",
+              "catalogId": "sofa-3-osobowa",
+              "pos": [1000, 5000],
+              "rot": 27000,
+              "size": [2200, 950, 850],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2500,
+          "slab": 250,
+          "rooms": [
+            {
+              "id": "pokoj-sypialnia",
+              "at": [7000, 2000],
+              "name": "Sypialnia",
+              "use": "bedroom",
+              "floorFinish": {
+                "material": "panele-laminowane"
+              }
+            },
+            {
+              "id": "pokoj-lazienka",
+              "at": [2000, 6500],
+              "use": "bathroom",
+              "wallFinish": {
+                "material": "plytki-scienne-biale"
+              },
+              "ceilingFinish": {
+                "material": "farba-biala"
+              }
+            }
+          ],
+          "stairs": [],
+          "furniture": [
+            {
+              "id": "lozko-1",
+              "catalogId": "lozko-160",
+              "pos": [6500, 3000],
+              "rot": 9000,
+              "size": [1600, 2000, 900]
+            }
+          ]
+        }
+      ],
+      "interiorStyle": "skandynawski"
+    },
+    {
+      "id": "garaz-1",
+      "pos": [16000, 2000],
+      "rot": 0,
+      "size": [3000, 6000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [],
+      "type": "garage"
+    }
+  ],
+  "dimensions": [],
+  "history": [
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "dom-1",
+          "pos": [5000, 10000],
+          "rot": 0,
+          "size": [10000, 8000],
+          "height": 5650,
+          "roof": {
+            "type": "flat",
+            "pitch": 200,
+            "overhang": 0,
+            "windows": []
+          },
+          "walls": [
+            {
+              "side": 0,
+              "openings": [
+                {
+                  "id": "drzwi-1",
+                  "kind": "door",
+                  "at": 1000,
+                  "width": 1000,
+                  "height": 2100,
+                  "sill": 0,
+                  "floor": "dom-1-parter",
+                  "hinge": "start",
+                  "swing": "in"
+                },
+                {
+                  "id": "okno-p-1",
+                  "kind": "window",
+                  "at": 6000,
+                  "width": 1200,
+                  "height": 1500,
+                  "sill": 900,
+                  "floor": "dom-1-parter"
+                }
+              ]
+            }
+          ],
+          "type": "house",
+          "wallThickness": 400,
+          "floors": [
+            {
+              "id": "dom-1-parter",
+              "name": "Parter",
+              "kind": "ground",
+              "height": 2600,
+              "slab": 300,
+              "rooms": [],
+              "stairs": [],
+              "furniture": []
+            }
+          ]
+        }
+      },
+      "time": "2026-11-08T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setFloor",
+        "objectId": "dom-1",
+        "floor": {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2500,
+          "slab": 250
+        }
+      },
+      "time": "2026-11-08T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setRoom",
+        "objectId": "dom-1",
+        "floorId": "dom-1-parter",
+        "room": {
+          "id": "pokoj-salon",
+          "at": [3000, 6000],
+          "name": "Salon",
+          "use": "living",
+          "floorFinish": {
+            "material": "deska-dab",
+            "color": "#a0522d"
+          },
+          "wallFinish": {
+            "material": "farba-ciepla-beige"
+          }
+        }
+      },
+      "time": "2026-11-08T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setRoom",
+            "objectId": "dom-1",
+            "floorId": "dom-1-parter",
+            "room": {
+              "id": "pokoj-kuchnia",
+              "at": [7500, 2000],
+              "use": "kitchen",
+              "floorFinish": {
+                "material": "plytki-gres-grafit",
+                "color": "#4a4e53"
+              }
+            }
+          },
+          {
+            "type": "setStairs",
+            "objectId": "dom-1",
+            "floorId": "dom-1-parter",
+            "stairs": {
+              "id": "schody-1",
+              "pos": [600, 4000],
+              "rot": 0,
+              "kind": "l",
+              "width": 900,
+              "risers": 16,
+              "going": 250,
+              "turn": "left",
+              "split": 8
+            }
+          },
+          {
+            "type": "setRoom",
+            "objectId": "dom-1",
+            "floorId": "dom-1-pietro",
+            "room": {
+              "id": "pokoj-sypialnia",
+              "at": [7000, 2000],
+              "name": "Sypialnia",
+              "use": "bedroom",
+              "floorFinish": {
+                "material": "panele-laminowane"
+              }
+            }
+          },
+          {
+            "type": "setRoom",
+            "objectId": "dom-1",
+            "floorId": "dom-1-pietro",
+            "room": {
+              "id": "pokoj-lazienka",
+              "at": [2000, 6500],
+              "use": "bathroom",
+              "wallFinish": {
+                "material": "plytki-scienne-biale"
+              },
+              "ceilingFinish": {
+                "material": "farba-biala"
+              }
+            }
+          },
+          {
+            "type": "setOpening",
+            "objectId": "dom-1",
+            "side": 0,
+            "opening": {
+              "id": "okno-g-1",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          }
+        ]
+      },
+      "time": "2026-11-08T10:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "garaz-1",
+          "pos": [16000, 2000],
+          "rot": 0,
+          "size": [3000, 6000],
+          "height": 2500,
+          "roof": {
+            "type": "flat",
+            "pitch": 0,
+            "overhang": 0,
+            "windows": []
+          },
+          "walls": [],
+          "type": "garage"
+        }
+      },
+      "time": "2026-11-08T10:04:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setFurniture",
+        "objectId": "dom-1",
+        "floorId": "dom-1-parter",
+        "furniture": {
+          "id": "mebel-1",
+          "catalogId": "szafka-dolna-600",
+          "pos": [6000, 400],
+          "rot": 0,
+          "size": [600, 560, 850],
+          "color": "#f2efe8"
+        }
+      },
+      "time": "2026-11-08T10:05:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setFurniture",
+            "objectId": "dom-1",
+            "floorId": "dom-1-pietro",
+            "furniture": {
+              "id": "lozko-1",
+              "catalogId": "lozko-160",
+              "pos": [6500, 3000],
+              "rot": 9000,
+              "size": [1600, 2000, 900]
+            }
+          },
+          {
+            "type": "setFurniture",
+            "objectId": "dom-1",
+            "floorId": "dom-1-parter",
+            "furniture": {
+              "id": "mebel-2",
+              "catalogId": "sofa-3-osobowa",
+              "pos": [1000, 5000],
+              "rot": 27000,
+              "size": [2200, 950, 850],
+              "mirror": true
+            }
+          },
+          {
+            "type": "setInteriorStyle",
+            "objectId": "dom-1",
+            "style": "skandynawski"
+          }
+        ]
+      },
+      "time": "2026-11-08T10:06:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setProcedure",
+        "objectId": "dom-1",
+        "procedure": "permit"
+      },
+      "time": "2026-11-08T10:07:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setChecklistStep",
+        "step": "projekt",
+        "done": true
+      },
+      "time": "2026-11-08T10:08:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setConstructionPlan",
+        "plan": {
+          "processId": "dom-jednorodzinny",
+          "start": "2027-03-01"
+        }
+      },
+      "time": "2026-11-09T09:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setContractor",
+        "contractor": {
+          "id": "wyk-1",
+          "name": "Firma Budowlana Przykładowa",
+          "trade": "stan-surowy",
+          "contact": "tel. 500 000 000 (fikcyjny)"
+        }
+      },
+      "time": "2026-11-09T09:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setContractor",
+        "contractor": {
+          "id": "wyk-2",
+          "name": "Instalacje Testowe"
+        }
+      },
+      "time": "2026-11-09T09:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setConstructionStep",
+        "stepId": "ocena-dzialki",
+        "step": {
+          "status": "done",
+          "start": "2027-03-01",
+          "end": "2027-03-05"
+        }
+      },
+      "time": "2026-11-09T09:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setConstructionStep",
+            "stepId": "ksiega-wieczysta",
+            "step": {
+              "status": "doing",
+              "planStart": "2027-03-06",
+              "planEnd": "2027-03-20",
+              "start": "2027-03-06",
+              "contractorId": "wyk-1",
+              "notes": "Odpis z księgi wieczystej",
+              "remindOn": "2027-03-15"
+            }
+          },
+          {
+            "type": "setJournalEntry",
+            "entry": {
+              "id": "wpis-1",
+              "date": "2027-03-06",
+              "stageId": "dzialka-formalnosci",
+              "stepId": "ksiega-wieczysta",
+              "kind": "decision",
+              "text": "Zamówiony odpis z księgi wieczystej",
+              "photos": ["zdj-abcdef123456"]
+            }
+          }
+        ]
+      },
+      "time": "2026-11-09T09:04:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setJournalEntry",
+        "entry": {
+          "id": "wpis-2",
+          "date": "2027-03-07",
+          "stageId": "dzialka-formalnosci",
+          "kind": "problem",
+          "text": "Brak mapy do celów projektowych",
+          "photos": []
+        }
+      },
+      "time": "2026-11-09T09:05:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setConstructionStep",
+        "stepId": "wybor-projektanta",
+        "step": {
+          "status": "skipped",
+          "contractorId": "wyk-2"
+        }
+      },
+      "time": "2026-11-09T09:06:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setCostPlan",
+        "plan": {
+          "priceSetId": "ceny-pl",
+          "region": "PL"
+        }
+      },
+      "time": "2026-11-10T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setPriceOverride",
+        "itemId": "beton-c16-20",
+        "price": {
+          "amount": 4250,
+          "includesVat": true,
+          "date": "2027-03-01",
+          "source": "cennik hurtowni",
+          "note": "cena z oferty"
+        }
+      },
+      "time": "2026-11-10T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setVatRate",
+        "key": "vat-8",
+        "rate": 800
+      },
+      "time": "2026-11-10T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setCostVariant",
+        "groupId": "grupa-dach",
+        "variantId": "wariant-blachodachowka"
+      },
+      "time": "2026-11-10T10:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setStageBudget",
+        "stageId": "stan-zero",
+        "amount": 5000000
+      },
+      "time": "2026-11-10T10:04:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setCostItem",
+        "item": {
+          "id": "poz-1",
+          "name": "Ogrodzenie tymczasowe",
+          "stageId": "stan-zero",
+          "unit": "m",
+          "quantity": 12000,
+          "unitPrice": 3500,
+          "includesVat": false,
+          "vatKey": "vat-23"
+        }
+      },
+      "time": "2026-11-10T10:05:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setExpense",
+        "expense": {
+          "id": "wyd-1",
+          "date": "2027-03-02",
+          "stageId": "dzialka-formalnosci",
+          "kind": "expense",
+          "amount": 123000,
+          "includesVat": true,
+          "vatKey": "vat-8",
+          "description": "Mapa do celów projektowych",
+          "payee": "Geodeta",
+          "document": {
+            "kind": "invoice",
+            "number": "FV/12/2027"
+          },
+          "photos": ["zdj-skan000000001", "zdj-skan000000002"]
+        }
+      },
+      "time": "2026-11-10T10:06:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setExpense",
+            "expense": {
+              "id": "wyd-2",
+              "date": "2027-03-08",
+              "stageId": "dzialka-formalnosci",
+              "kind": "refund",
+              "amount": 23000,
+              "includesVat": true,
+              "description": "Zwrot nadpłaty",
+              "photos": []
+            }
+          },
+          {
+            "type": "setPriceOverride",
+            "itemId": "cegla-ceramiczna",
+            "price": {
+              "amount": 1890,
+              "includesVat": false,
+              "date": "2027-03-05"
+            }
+          },
+          {
+            "type": "setVatRate",
+            "key": "vat-23",
+            "rate": 2300
+          }
+        ]
+      },
+      "time": "2026-11-10T10:07:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setShop",
+        "shop": {
+          "id": "sklep-0",
+          "name": "Skład budowlany (fikcyjny)",
+          "region": "PL",
+          "kind": "wholesale",
+          "searchUrl": "https://sklep.example/szukaj?q={q}"
+        }
+      },
+      "time": "2026-11-11T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setPriceQuote",
+        "quote": {
+          "id": "notowanie-0",
+          "target": {
+            "kind": "material",
+            "id": "cement"
+          },
+          "shopId": "sklep-0",
+          "amount": 2500,
+          "includesVat": true,
+          "unit": "opak",
+          "date": "2027-03-01",
+          "source": {
+            "kind": "receipt"
+          }
+        }
+      },
+      "time": "2026-11-11T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "mergePriceBook",
+        "shops": [
+          {
+            "id": "sklep-1",
+            "name": "Hurtownia testowa",
+            "region": "PL",
+            "kind": "store",
+            "delivery": {
+              "amount": 9900,
+              "includesVat": true
+            }
+          },
+          {
+            "id": "sklep-2",
+            "name": "Sklep internetowy testowy",
+            "region": "PL",
+            "kind": "online"
+          }
+        ],
+        "quotes": [
+          {
+            "id": "notowanie-1",
+            "target": {
+              "kind": "material",
+              "id": "cement"
+            },
+            "shopId": "sklep-1",
+            "amount": 2390,
+            "includesVat": true,
+            "unit": "opak",
+            "date": "2027-03-04",
+            "source": {
+              "kind": "shelf"
+            },
+            "product": "Cement 25 kg",
+            "code": "CEM-25"
+          }
+        ]
+      },
+      "time": "2026-11-11T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setPriceQuote",
+            "quote": {
+              "id": "notowanie-2",
+              "target": {
+                "kind": "material",
+                "id": "cement"
+              },
+              "shopId": "sklep-2",
+              "amount": 2650,
+              "includesVat": true,
+              "unit": "opak",
+              "date": "2027-03-09",
+              "source": {
+                "kind": "website"
+              }
+            }
+          },
+          {
+            "type": "setPurchase",
+            "materialId": "cement",
+            "purchase": {
+              "shopId": "sklep-1",
+              "quantity": 40,
+              "usage": {
+                "qty": 1,
+                "per": 1000
+              },
+              "bought": true
+            }
+          }
+        ]
+      },
+      "time": "2026-11-11T10:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setPriceOverride",
+        "itemId": "beton-c16-20",
+        "price": {
+          "amount": 4250,
+          "includesVat": true,
+          "date": "2027-03-01",
+          "source": "cennik hurtowni",
+          "note": "cena z oferty",
+          "quoteId": "notowanie-1"
+        }
+      },
+      "time": "2026-11-11T10:04:00.000Z"
+    }
+  ],
+  "procedures": {
+    "dom-1": "permit"
+  },
+  "checklist": ["projekt"],
+  "construction": {
+    "processId": "dom-jednorodzinny",
+    "start": "2027-03-01",
+    "steps": {
+      "ocena-dzialki": {
+        "status": "done",
+        "start": "2027-03-01",
+        "end": "2027-03-05"
+      },
+      "ksiega-wieczysta": {
+        "status": "doing",
+        "planStart": "2027-03-06",
+        "planEnd": "2027-03-20",
+        "start": "2027-03-06",
+        "contractorId": "wyk-1",
+        "notes": "Odpis z księgi wieczystej",
+        "remindOn": "2027-03-15"
+      },
+      "wybor-projektanta": {
+        "status": "skipped",
+        "contractorId": "wyk-2"
+      }
+    },
+    "contractors": [
+      {
+        "id": "wyk-1",
+        "name": "Firma Budowlana Przykładowa",
+        "trade": "stan-surowy",
+        "contact": "tel. 500 000 000 (fikcyjny)"
+      },
+      {
+        "id": "wyk-2",
+        "name": "Instalacje Testowe"
+      }
+    ],
+    "journal": [
+      {
+        "id": "wpis-1",
+        "date": "2027-03-06",
+        "stageId": "dzialka-formalnosci",
+        "stepId": "ksiega-wieczysta",
+        "kind": "decision",
+        "text": "Zamówiony odpis z księgi wieczystej",
+        "photos": ["zdj-abcdef123456"]
+      },
+      {
+        "id": "wpis-2",
+        "date": "2027-03-07",
+        "stageId": "dzialka-formalnosci",
+        "kind": "problem",
+        "text": "Brak mapy do celów projektowych",
+        "photos": []
+      }
+    ]
+  },
+  "costs": {
+    "priceSetId": "ceny-pl",
+    "region": "PL",
+    "prices": {
+      "beton-c16-20": {
+        "amount": 4250,
+        "includesVat": true,
+        "date": "2027-03-01",
+        "source": "cennik hurtowni",
+        "note": "cena z oferty",
+        "quoteId": "notowanie-1"
+      },
+      "cegla-ceramiczna": {
+        "amount": 1890,
+        "includesVat": false,
+        "date": "2027-03-05"
+      }
+    },
+    "vatRates": {
+      "vat-8": 800,
+      "vat-23": 2300
+    },
+    "variants": {
+      "grupa-dach": "wariant-blachodachowka"
+    },
+    "budget": {
+      "stan-zero": 5000000
+    },
+    "items": [
+      {
+        "id": "poz-1",
+        "name": "Ogrodzenie tymczasowe",
+        "stageId": "stan-zero",
+        "unit": "m",
+        "quantity": 12000,
+        "unitPrice": 3500,
+        "includesVat": false,
+        "vatKey": "vat-23"
+      }
+    ],
+    "expenses": [
+      {
+        "id": "wyd-1",
+        "date": "2027-03-02",
+        "stageId": "dzialka-formalnosci",
+        "kind": "expense",
+        "amount": 123000,
+        "includesVat": true,
+        "vatKey": "vat-8",
+        "description": "Mapa do celów projektowych",
+        "payee": "Geodeta",
+        "document": {
+          "kind": "invoice",
+          "number": "FV/12/2027"
+        },
+        "photos": ["zdj-skan000000001", "zdj-skan000000002"]
+      },
+      {
+        "id": "wyd-2",
+        "date": "2027-03-08",
+        "stageId": "dzialka-formalnosci",
+        "kind": "refund",
+        "amount": 23000,
+        "includesVat": true,
+        "description": "Zwrot nadpłaty",
+        "photos": []
+      }
+    ],
+    "shops": [
+      {
+        "id": "sklep-0",
+        "name": "Skład budowlany (fikcyjny)",
+        "region": "PL",
+        "kind": "wholesale",
+        "searchUrl": "https://sklep.example/szukaj?q={q}"
+      },
+      {
+        "id": "sklep-1",
+        "name": "Hurtownia testowa",
+        "region": "PL",
+        "kind": "store",
+        "delivery": {
+          "amount": 9900,
+          "includesVat": true
+        }
+      },
+      {
+        "id": "sklep-2",
+        "name": "Sklep internetowy testowy",
+        "region": "PL",
+        "kind": "online"
+      }
+    ],
+    "quotes": [
+      {
+        "id": "notowanie-0",
+        "target": {
+          "kind": "material",
+          "id": "cement"
+        },
+        "shopId": "sklep-0",
+        "amount": 2500,
+        "includesVat": true,
+        "unit": "opak",
+        "date": "2027-03-01",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notowanie-1",
+        "target": {
+          "kind": "material",
+          "id": "cement"
+        },
+        "shopId": "sklep-1",
+        "amount": 2390,
+        "includesVat": true,
+        "unit": "opak",
+        "date": "2027-03-04",
+        "source": {
+          "kind": "shelf"
+        },
+        "product": "Cement 25 kg",
+        "code": "CEM-25"
+      },
+      {
+        "id": "notowanie-2",
+        "target": {
+          "kind": "material",
+          "id": "cement"
+        },
+        "shopId": "sklep-2",
+        "amount": 2650,
+        "includesVat": true,
+        "unit": "opak",
+        "date": "2027-03-09",
+        "source": {
+          "kind": "website"
+        }
+      }
+    ],
+    "purchases": {
+      "cement": {
+        "shopId": "sklep-1",
+        "quantity": 40,
+        "usage": {
+          "qty": 1,
+          "per": 1000
+        },
+        "bought": true
+      }
+    }
+  }
+}

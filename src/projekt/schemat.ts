@@ -68,9 +68,12 @@ z.config({ ...z.locales.pl(), jitless: true });
  *   warianty, budżety etapów, założenia fundamentu, pozycje własne, wydatki z id skanów; kwoty
  *   w groszach) — E17-01a, ADR-042; operacje kosztorysu — E17-01b (ta sama wersja);
  * - 17 — baza cen w kosztorysie (`costs.shops`, `costs.quotes`, `costs.purchases`, wszystkie
- *   opcjonalne; `CenaUzytkownika.quoteId`; kwoty w groszach) — E18-01a, ADR-047.
+ *   opcjonalne; `CenaUzytkownika.quoteId`; kwoty w groszach) — E18-01a, ADR-047;
+ * - 18 — stan list kontrolnych budowy (`checks`: odhaczenia punktów z danych i punkty własne),
+ *   dane projektu (`info`: nazwa, inwestor, adres, autor, rewizja) i `checkItemId` w wydatkach
+ *   i pozycjach własnych — wszystko opcjonalne — E21-02a, ADR-049 p. 9, ADR-050 p. 9.
  */
-export const WERSJA_SCHEMATU = 17;
+export const WERSJA_SCHEMATU = 18;
 
 /**
  * Zgodność wsteczna z klasycznym Zod (E23-00): `zod/mini` nie ma `.unwrap()` na opcjonalnym polu
@@ -1206,6 +1209,8 @@ const stawkaBp = z.int().check(z.minimum(0), z.maximum(MAKS_STAWKI_BP));
 const zVat = z.boolean();
 const idOpc = z.optional(IdSchemat);
 const tekstOpc = (maks: number) => z.optional(z.string().check(z.maxLength(maks)));
+/** Id punktu listy kontrolnej (z danych albo własnego `moj-…`) powiązany z wydatkiem lub pozycją. */
+const checkItemId = idOpc;
 const mmFundamentu = z.int().check(z.minimum(1), z.maximum(10_000));
 
 /** Rekord o najwyżej `maks` kluczach (Zod nie ma limitu długości rekordu). */
@@ -1300,6 +1305,8 @@ export const PozycjaWlasnaSchemat = strictObject({
   unitPrice: kwotaGr,
   includesVat: zVat,
   vatKey: idOpc,
+  /** Punkt listy kontrolnej (od schematu 18); `moj-…` musi istnieć w `checks.custom`. */
+  checkItemId,
 });
 
 /**
@@ -1318,6 +1325,8 @@ export const WydatekSchemat = strictObject({
   description: TekstSchemat(200),
   payee: tekstOpc(120),
   itemId: idOpc,
+  /** Punkt listy kontrolnej (od schematu 18); `moj-…` musi istnieć w `checks.custom`. */
+  checkItemId,
   document: z.optional(
     strictObject({ kind: z.enum(['invoice', 'receipt', 'other']), number: tekstOpc(60) }),
   ),
@@ -1362,6 +1371,81 @@ export const KosztorysSchemat = strictObject({
   ),
   purchases: z.optional(rekord(ZakupSchemat, MAKS_ZAKUPOW)),
 });
+
+/** Limity stanu list kontrolnych (ADR-049 p. 9). */
+export const MAKS_STANOW_PUNKTOW = 1000;
+export const MAKS_PUNKTOW_WLASNYCH = 500;
+export const MAKS_ZDJEC_PUNKTU = 12;
+export const MAKS_ZDJEC_PRZED_ZAKRYCIEM = 4;
+export const RODZAJE_PUNKTU_WLASNEGO = ['task', 'defect', 'decision'] as const;
+
+const ZdjeciaPunktuSchemat = (maks: number) =>
+  z.optional(
+    z.array(IdZdjeciaSchemat).check(
+      z.maxLength(maks),
+      z.refine((l) => new Set(l).size === l.length),
+    ),
+  );
+
+/** Obiekt ma co najmniej jedno pole o wartości innej niż `undefined`. */
+const maPole = (o: object) => Object.values(o).some((v) => v !== undefined);
+
+/**
+ * Stan jednego punktu listy (od schematu 18): co najmniej jedno pole, `on` tylko przy `status`.
+ * Brak wpisu = punkt do zrobienia, nietknięty. `who` i `notes` to potencjalne dane osobowe.
+ */
+export const StanPunktuSchemat = strictObject({
+  status: z.optional(z.enum(['done', 'na'])),
+  on: z.optional(DzienSchemat),
+  due: z.optional(DzienSchemat),
+  who: z.optional(TekstSchemat(80)),
+  mine: z.optional(z.boolean()),
+  logbook: z.optional(z.boolean()),
+  notes: z.optional(TekstSchemat(1000)),
+  photos: ZdjeciaPunktuSchemat(MAKS_ZDJEC_PUNKTU),
+  coveredPhotos: ZdjeciaPunktuSchemat(MAKS_ZDJEC_PRZED_ZAKRYCIEM),
+}).check(z.refine((s) => maPole(s) && (s.on === undefined || s.status !== undefined)));
+
+/** Punkt własny użytkownika: `moj-` + 6…32 znaków; `defect` = usterka (lista „po budowie”). */
+export const PunktWlasnySchemat = strictObject({
+  id: z.string().check(z.regex(/^moj-[a-z0-9]{6,32}$/)),
+  stageId: IdSchemat,
+  stepId: idOpc,
+  title: TekstSchemat(200),
+  why: z.optional(TekstSchemat(500)),
+  kind: z.optional(z.enum(RODZAJE_PUNKTU_WLASNEGO)),
+});
+
+/**
+ * Stan list kontrolnych (od schematu 18), pole najwyższego poziomu niezależne od `construction`.
+ * Istnienia punktów z danych schemat nie sprawdza (dane się zmieniają). Pusty kontener usuwa
+ * operacja (odhacz + odznacz = plik jak przed).
+ */
+export const ListyKontrolneSchemat = strictObject({
+  state: rekord(StanPunktuSchemat, MAKS_STANOW_PUNKTOW),
+  // Unikalność id sprawdza `ProjektSchemat` (`walidujUnikalne`).
+  custom: z
+    .array(PunktWlasnySchemat)
+    .check(
+      z.maxLength(MAKS_PUNKTOW_WLASNYCH, `Najwyżej ${MAKS_PUNKTOW_WLASNYCH} własnych punktów`),
+    ),
+});
+
+/** Tekst jednowierszowy bez znaków sterujących (dane projektu). */
+const TekstJednowierszowy = (maks: number) =>
+  z.string().check(z.maxLength(maks), z.regex(/^(?=.*\S)[^\p{Cc}]*$/u));
+
+/**
+ * Dane projektu (od schematu 18, ADR-050 p. 9): co najmniej jedno pole. `investor`, `address`
+ * i `author` to dane osobowe (ostrzeżenie przy zapisie i udostępnieniu pliku).
+ */
+export const InfoProjektuSchemat = strictObject({
+  name: z.optional(TekstJednowierszowy(120)),
+  investor: z.optional(TekstJednowierszowy(120)),
+  address: z.optional(TekstJednowierszowy(200)),
+  author: z.optional(TekstJednowierszowy(120)),
+  revision: z.optional(TekstJednowierszowy(40)),
+}).check(z.refine(maPole));
 
 /** Operacja: `type` i pola (od E17-01b; krócej w kodzie startowym). */
 const operacja = <T extends string, S extends z.core.$ZodLooseShape>(type: T, pola: S) =>
@@ -1640,6 +1724,10 @@ export const ProjektSchemat = strictObject({
   construction: z.optional(BudowaSchemat),
   /** Kosztorys i wydatki (ADR-042, od schematu 16); brak — bez kosztorysu. */
   costs: z.optional(KosztorysSchemat),
+  /** Stan list kontrolnych budowy (ADR-049, od schematu 18); brak — wszystkie punkty nietknięte. */
+  checks: z.optional(ListyKontrolneSchemat),
+  /** Dane projektu: nazwa, inwestor, adres, autor, rewizja (ADR-050, od schematu 18). */
+  info: z.optional(InfoProjektuSchemat),
 }).check(
   z.superRefine((projekt, ctx) => {
     const id = new Set<string>();
@@ -1717,6 +1805,19 @@ export const ProjektSchemat = strictObject({
         }
       });
     }
+    // Powiązanie z punktem własnym (ADR-049 p. 9): `moj-…` musi istnieć w `checks.custom`.
+    const wlasne = walidujUnikalne(projekt.checks?.custom ?? [], ['checks', 'custom'], ctx);
+    for (const lista of ['items', 'expenses'] as const) {
+      projekt.costs?.[lista].forEach(({ checkItemId: punkt }, i) => {
+        if (punkt?.startsWith('moj-') && !wlasne.has(punkt)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `Nie ma punktu własnego „${punkt}”`,
+            path: ['costs', lista, i, 'checkItemId'],
+          });
+        }
+      });
+    }
     const kroki = projekt.checklist ?? [];
     if (new Set(kroki).size !== kroki.length) {
       ctx.addIssue({
@@ -1760,6 +1861,10 @@ export type JednostkaZakupu = (typeof JEDNOSTKI_ZAKUPU)[number];
 export type CenaUzytkownika = z.infer<typeof CenaUzytkownikaSchemat>;
 export type PozycjaWlasna = z.infer<typeof PozycjaWlasnaSchemat>;
 export type Wydatek = z.infer<typeof WydatekSchemat>;
+export type StanPunktu = z.infer<typeof StanPunktuSchemat>;
+export type PunktWlasny = z.infer<typeof PunktWlasnySchemat>;
+export type ListyKontrolne = z.infer<typeof ListyKontrolneSchemat>;
+export type InfoProjektu = z.infer<typeof InfoProjektuSchemat>;
 export type ZalozeniaFundamentu = z.infer<typeof ZalozeniaFundamentuSchemat>;
 export type RegionKosztorysu = (typeof REGIONY_KOSZTORYSU)[number];
 export type Wykonczenie = z.infer<typeof WykonczenieSchemat>;

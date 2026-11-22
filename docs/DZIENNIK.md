@@ -4260,3 +4260,26 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   (≥ 5 punktów, ≥ 3 podstawowe, każdy krok ≥ 1 punkt, krytyczny odbiór zanikowy i decyzja w każdym etapie, lista
   wymaganych odbiorów, decyzje przed tynkami/wylewkami, próby z protokołem, przerwy bez liczb). Pozostałe testy bez osłabień.
 - **Do zrobienia:** recenzja osoby z uprawnieniami; wpisanie źródeł normowych i liczb (próby, przerwy) w etapie 22; `straznik-przepisow`.
+
+## 2026-11-22 — E21-02a Schemat 18 i migracja (inzynier-geometrii; bez commitu)
+
+- **Schemat 18** (`src/projekt/schemat.ts`, `zod/mini` z obiektami JIT, styl bez zmian): `checks?` (`state` ≤ 1000
+  stanów `StanPunktu`, `custom` ≤ 500 `PunktWlasny`; stan: co najmniej jedno pole, `on` tylko przy `status`, `who` ≤ 80,
+  `notes` ≤ 1000, `photos` ≤ 12 i `coveredPhotos` ≤ 4 bez powtórzeń; punkt własny: `moj-[a-z0-9]{6,32}`, `title` 1…200,
+  `why` ≤ 500, `kind` task/defect/decision, id unikalne przez `walidujUnikalne`), `info?` (`name` 1…120, `investor` ≤ 120,
+  `address` ≤ 200, `author` ≤ 120, `revision` ≤ 40, bez znaków sterujących, co najmniej jedno pole), `checkItemId?`
+  w `WydatekSchemat` i `PozycjaWlasnaSchemat` (`moj-…` musi istnieć w `checks.custom` — błąd schematu ze ścieżką).
+  Migracja `z17na18` tylko numer; wzorzec `stary-format-v17-ceny` (baza cen: 3 sklepy, 3 notowania, zakup, `quoteId`;
+  wydatki ze skanami; plan budowy; `checklist`; historia z `mergePriceBook`, `setPriceQuote`, `batch`) + `.oczekiwane.json`
+  (ręcznie: ten sam projekt z `schemaVersion` 18) + `.reguly-fikcyjne.json`.
+- **Świadome podbicie** `schemaVersion` 17 → 18 we wzorcach wyjściowych (`tests/wzorcowe/*.planer.json` bez starych
+  formatów, `*.oczekiwane.json`) i gotowcach (`dane/gotowce/uklady`) — tylko numer; oczekiwane wersje i łańcuchy migracji
+  w testach `zapis/*`, `wzorcowe.test.ts`, 5 specach e2e i testach akceptacyjnych. Zamrożona kopia schematu
+  (`schematKlasyczny.ts`) — tylko numer wersji; nowych pól NIE dopisano (test zgodności używa wzorców bez nich).
+- **Warunki wstępne etapu 21 (moje):** `PowodMigawki` += `'przed-wyczyszczeniem-list'`, etykieta „Przed wyczyszczeniem
+  list” w `HistoriaWersji.tsx` + test etykiety; `start.test.ts` — zakaz statycznego importu z startu: `dane/budowa/listy/*`,
+  `PanelList*.tsx`, `OknoFunkcji*.tsx`, `funkcjeZestawy.ts`, `listyUi.ts`, `listyPdf.ts`.
+- **Testy:** nowy `tests/jednostkowe/zapis/migracja18.test.ts` (25 testów: migracja wzorca do `.oczekiwane.json`, historia
+  odtwarza projekt, własność v17 → v18 na 150 przebiegach, granice limitów, `checkItemId`, `info`). Vitest całość 6051 OK.
+- **Budżet startu:** komunikaty błędów nowych pól skrócone do domyślnych (Zod `pl`) — poza „Najwyżej 500 własnych punktów”
+  i „Nie ma punktu własnego” — dla oszczędności bajtów. Suma .js z `index.html`: 474 135 → 475 157 B (+1 022 B; plan 02a ≤ 900 B).

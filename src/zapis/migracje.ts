@@ -514,6 +514,15 @@ function z16na17(dane: Dane): Dane {
   return { ...dane, schemaVersion: 17 };
 }
 
+/**
+ * Wersja 17 → 18 (ADR-049 p. 9, ADR-050 p. 9): opcjonalne `checks` (stan list kontrolnych),
+ * `info` (dane projektu) i `checkItemId` w wydatkach i pozycjach własnych. Plik wersji 17 jest
+ * poprawnym plikiem wersji 18 — zmienia się tylko numer, historia bez zmian.
+ */
+function z17na18(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 18 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -532,6 +541,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   14: z14na15,
   15: z15na16,
   16: z16na17,
+  17: z17na18,
 };
 
 export interface WynikMigracji {

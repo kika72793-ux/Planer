@@ -134,6 +134,20 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
     ).toEqual([]);
   });
 
+  it('nie sięga do list kontrolnych budowy (dane list, panel, okno funkcji, zestawy, PDF) — E21, ADR-049', () => {
+    expect(
+      start.filter(
+        (p) =>
+          /^dane\/budowa\/listy\//.test(p) ||
+          /^src\/app\/PanelList[^/]*\.tsx$/.test(p) ||
+          /^src\/app\/OknoFunkcji[^/]*\.tsx$/.test(p) ||
+          /^src\/app\/funkcjeZestawy\.ts$/.test(p) ||
+          /^src\/app\/listyUi\.ts$/.test(p) ||
+          /^src\/widok2d\/listyPdf\.ts$/.test(p),
+      ),
+    ).toEqual([]);
+  });
+
   it('Zod w starcie tylko w wersji „zod/mini” — klasyczny „zod” zostaje w kawałkach leniwych (E23-00, ADR-050)', () => {
     const importy = (plik: string) =>
       statyczne(join(KORZEN, plik)).filter((z) => z === 'zod' || z.startsWith('zod/'));

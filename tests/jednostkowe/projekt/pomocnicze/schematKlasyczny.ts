@@ -67,8 +67,10 @@ z.config(z.locales.pl());
  *   w groszach) — E17-01a, ADR-042; operacje kosztorysu — E17-01b (ta sama wersja);
  * - 17 — baza cen w kosztorysie (`costs.shops`, `costs.quotes`, `costs.purchases`, wszystkie
  *   opcjonalne; `CenaUzytkownika.quoteId`; kwoty w groszach) — E18-01a, ADR-047.
+ * - 18 — (E21-02a) tylko pola opcjonalne `checks`, `info`, `checkItemId`: kopia ich NIE zawiera (test zgodności
+ *   używa wzorców bez tych pól), zmieniony jest wyłącznie numer wersji.
  */
-export const WERSJA_SCHEMATU = 17;
+export const WERSJA_SCHEMATU = 18;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */

@@ -135,6 +135,7 @@ describe('własność: migracja 6 → 7 prostokątnych domów (E2-11)', () => {
     const z14na15 = MIGRACJE[14];
     const z15na16 = MIGRACJE[15];
     const z16na17 = MIGRACJE[16];
+    const z17na18 = MIGRACJE[17];
     const lancuch = [
       z6na7,
       z7na8,
@@ -147,9 +148,10 @@ describe('własność: migracja 6 → 7 prostokątnych domów (E2-11)', () => {
       z14na15,
       z15na16,
       z16na17,
+      z17na18,
     ];
     if (lancuch.some((m) => !m)) {
-      throw new Error('brak migracji 6–15');
+      throw new Error('brak migracji 6–17');
     }
     fc.assert(
       fc.property(wejscie, (z) => {

@@ -29,6 +29,7 @@ export const OPIS_POWODU: Record<PowodMigawki, string> = {
   'przed-asystentem': 'przed zmianą przez asystenta',
   'przed-importem-cen': 'Przed importem cen',
   'przed-wyczyszczeniem-historii': 'Przed wyczyszczeniem historii zmian',
+  'przed-wyczyszczeniem-list': 'Przed wyczyszczeniem list',
   'uszkodzony-autozapis': 'uszkodzony autozapis',
   'konflikt-kart': 'z innej karty przeglądarki',
 };

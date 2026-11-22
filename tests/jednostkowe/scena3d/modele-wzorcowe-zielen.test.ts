@@ -29,7 +29,7 @@ const srodek = srodekSceny(projekt.site.boundary);
 
 describe('wzorzec zielen-i-samochody: obwiednie 3D = wartości policzone ręcznie', () => {
   it('wzorzec jest w schemacie 9, bez migracji, a środek sceny to środek działki 40 × 50 m', () => {
-    expect(projekt.schemaVersion).toBe(17);
+    expect(projekt.schemaVersion).toBe(18);
     expect(w.ok && w.wartosc.migracje).toEqual([]);
     expect(srodek).toEqual([20000, 25000]);
   });

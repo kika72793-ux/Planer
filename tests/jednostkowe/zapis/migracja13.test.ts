@@ -26,8 +26,9 @@ const naV14 = (dane: Record<string, unknown>) => {
   const m15 = MIGRACJE[14];
   const m16 = MIGRACJE[15];
   const m17 = MIGRACJE[16];
-  if (!m || !m15 || !m16 || !m17) throw new Error('brak migracji 13–15');
-  return m17(m16(m15(m(dane))));
+  const m18 = MIGRACJE[17];
+  if (!m || !m15 || !m16 || !m17 || !m18) throw new Error('brak migracji 13–17');
+  return m18(m17(m16(m15(m(dane)))));
 };
 
 const parter = (id: string, height: number) => ({
@@ -66,7 +67,7 @@ describe('migracja 12 → 13 (E13-01a, ADR-039): kondygnacje', () => {
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
     // Oczekiwany podbity do v16 (ADR-040: tylko `furniture: []` w kondygnacjach; ADR-041, ADR-042: numer).
-    expect(w.wartosc.zastosowane).toEqual([12, 13, 14, 15, 16]);
+    expect(w.wartosc.zastosowane).toEqual([12, 13, 14, 15, 16, 17]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v12-dzialowe.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
