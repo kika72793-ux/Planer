@@ -4303,3 +4303,22 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   każdy niewycofany krok ≥ 1 punkt, ≥ 150 punktów, kroki E4-09 w najwyżej jednym punkcie). Bez osłabień.
 - **Do zrobienia:** recenzja osoby z uprawnieniami i prawnika; `straznik-przepisow` (rękojmia, przeglądy, ulgi);
   źródła i język nowicjusza w E21-04d.
+
+## 2026-11-22 — E21-03b Logika list: postęp, filtry, „co teraz”, terminy (kierownik-budowy; bez commitu)
+
+- **`src/budowa/postepList.ts`** (czysta, leniwa): `punktyEtapu(listy, projekt, procedura, proces?)` → `WidokList`
+  (punkty dane + własne `checks.custom`, wycofane ze stanem osobno, ostrzeżenia: `nieznany-punkt`,
+  `nieznany-etap-wlasnego`, `krok-wlasnego-spoza-etapu`, `rozbieznosc-listy-kontrolnej`); `postepEtapu`, `postepCalosci`
+  (ADR-049 p. 12: ⌊100·zrobione/obowiązujące⌋, `na` poza mianownikiem, całość = suma liczników, brak obowiązujących → `null`);
+  `filtruj` (`wszystkie`, `do-zrobienia`, `moje`, `krytyczne`, `przed-zakryciem`; poziom `prosty` ukrywa zaawansowane
+  poza własnymi, nie wpływa na postęp); `coTeraz` (zaległe → pilne decyzje → krytyczne → kolejność w etapie bieżącym, ≤ 3);
+  `terminyPunktow` (własne `due` + start kroku `najpozniejPrzed` z harmonogramu; zalegly / dzis / nadchodzacy);
+  `propozycjaZamknieciaKroku`. Punkt z `listaKontrolna` ma status z `projekt.checklist` (jedno źródło prawdy, E4-09);
+  przy rozbieżności ze stanem wygrywa checklist (+ ostrzeżenie), „nie dotyczy” wygrywa z checklist.
+- **Decyzje:** (1) „pilna decyzja” = `najpozniejPrzed` z terminem kroku ≤ 14 dni (stała `DNI_PILNEJ_DECYZJI`) — dodana
+  grupa między zaległymi a krytycznymi; (2) termin `najpozniejPrzed` = faktyczny start kroku, jeśli ruszył, inaczej
+  plan (rozpoczęty krok z niepodjętą decyzją = zaległa); (3) etap bieżący = etap pierwszego kroku „w toku”, inaczej
+  pierwszy etap procesu < 100 %; etapy tylko list (`finanse`, `po-budowie`) dopiero po procesowych.
+- **Poza zakresem tego przebiegu:** `operacjeOdhacz` (czeka na operacje z E21-02b — inny katalog).
+- **Wzorzec:** `tests/wzorcowe/listy-dom.planer.json` (budowa-dom-pietrowy + `checks`), `listy-fikcyjne.json`
+  (4 etapy testowe), ręczny `listy-dom.listy-oczekiwane.json`; test `tests/jednostkowe/budowa/postepList.test.ts`.

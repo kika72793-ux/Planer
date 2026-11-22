@@ -1,0 +1,70 @@
+{
+  "opis": "Ręcznie policzone wyniki logiki list (E21-03b) dla listy-dom.planer.json z listami: listy-fikcyjne.json (finanse, dzialka-formalnosci, projekt, pozwolenie-zgloszenie) + dane/budowa/listy/stan-zero.json (19 punktów). Procedura domu: permit. Zrobione: 12 (dzialka 4 w tym 2 przez checklist, projekt 1, pozwolenie 1, stan-zero 6 w tym 1 własny), nie dotyczy: 3.",
+  "procedura": "permit",
+  "postepEtapow": {
+    "finanse": { "zrobione": 0, "obowiazujace": 3, "pominiete": 1, "procent": 0 },
+    "dzialka-formalnosci": { "zrobione": 4, "obowiazujace": 7, "pominiete": 1, "procent": 57 },
+    "projekt": { "zrobione": 1, "obowiazujace": 5, "pominiete": 0, "procent": 20 },
+    "pozwolenie-zgloszenie": { "zrobione": 1, "obowiazujace": 3, "pominiete": 0, "procent": 33 },
+    "stan-zero": { "zrobione": 6, "obowiazujace": 19, "pominiete": 1, "procent": 31 }
+  },
+  "postepCalosci": { "zrobione": 12, "obowiazujace": 37, "pominiete": 3, "procent": 32 },
+  "ostrzezenia": [
+    { "rodzaj": "krok-wlasnego-spoza-etapu", "punktId": "moj-zdjecia1" },
+    { "rodzaj": "nieznany-punkt", "punktId": "sz-szuflada-nie-ma" }
+  ],
+  "filtryStanZero": {
+    "do-zrobienia": 13,
+    "doZrobieniaPoziomProsty": 10,
+    "krytyczne": ["sz-uziom-polaczenie", "sz-izolacja-przeciwwilgociowa", "sz-kanalizacja-spadki"],
+    "przed-zakryciem": [
+      "sz-zbrojenie-otulina",
+      "sz-uziom-polaczenie",
+      "sz-izolacja-przeciwwilgociowa",
+      "sz-kanalizacja-spadki",
+      "sz-peszle-przepusty"
+    ],
+    "moje": ["sz-decyzja-przepusty"]
+  },
+  "coTeraz": {
+    "2027-06-19": [
+      ["t-dz-przylaczenia", "krytyczny", "2027-06-25"],
+      ["t-dz-sasiedzi", "kolejny", null],
+      ["moj-zdjecia1", "kolejny", null]
+    ],
+    "2027-06-30": [
+      ["moj-bank001", "zalegly", "2027-06-20"],
+      ["moj-zgoda01", "zalegly", "2027-06-20"],
+      ["t-dz-przylaczenia", "zalegly", "2027-06-25"]
+    ],
+    "2027-09-05": [
+      ["moj-bank001", "zalegly", "2027-06-20"],
+      ["moj-zgoda01", "zalegly", "2027-06-20"],
+      ["t-dz-przylaczenia", "zalegly", "2027-06-25"]
+    ]
+  },
+  "terminy": {
+    "2027-06-19": {
+      "zalegle": [],
+      "dzis": [],
+      "nadchodzace": [
+        ["moj-bank001", "2027-06-20", "wlasny", 1],
+        ["moj-zgoda01", "2027-06-20", "wlasny", 1],
+        ["t-dz-przylaczenia", "2027-06-25", "wlasny", 6],
+        ["t-fin-budzet", "2027-12-15", "najpozniej-przed", 179],
+        ["t-pz-kierownik", "2028-04-16", "najpozniej-przed", 302],
+        ["t-pr-decyzja-posadowienie", "2028-05-17", "najpozniej-przed", 333],
+        ["sz-decyzja-przepusty", "2028-08-01", "najpozniej-przed", 409]
+      ]
+    },
+    "2027-06-20": { "zalegle": [], "dzis": ["moj-bank001", "moj-zgoda01"] },
+    "2027-06-30": {
+      "zalegle": [
+        ["moj-bank001", -10],
+        ["moj-zgoda01", -10],
+        ["t-dz-przylaczenia", -5]
+      ],
+      "dzis": []
+    }
+  }
+}
