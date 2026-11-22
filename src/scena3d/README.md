@@ -795,3 +795,12 @@ kawałek `three` 693 kB wobec 685 kB przed zadaniem (+ UI menu i panelu). Wyłą
 - glTF: `eksportujGlb(projekt, { nmt, ortofoto })` — teren `teren/dzialka` + `teren/otoczenie` z siatki NMT (≤ 16 000
   trójkątów), budynki podniesione o posadowienie, ogrodzenia po terenie; zdjęcie (≤ 2048 px) jako materiał `ortofoto`;
   `asset.copyright` = atrybucja z danych. Trawa 3D (kępki) nadal tylko na terenie płaskim.
+
+## Kadr „Obejrzyj w 3D” od strony drogi (E23-02b, E23-21)
+
+`ustawKadrOdDrogi(projekt, fov, proporcja)` w `kamera.ts`: kamera na wysokości oczu (1,6 m) na prostej przez środek
+obwiedni domów, prostopadłej do boku drogi, po stronie drogi; odległość — najmniejsza (krok 0,25 m), przy której cała
+bryła (obrys, okap, wierzchołki połaci) mieści się w 90 % połowy pola widzenia w poziomie i pionie
+(`czyMiesciSieWKadrze`); najwyżej granica od drogi + 30 m. Cel na ziemi (limit `OrbitControls` 85° od pionu), więc
+dom leży w górnej części kadru z niebem nad nim. Bez budynku — 2 m za bokiem drogi. `Kamera` woła funkcję z prawdziwym
+FOV i proporcją płótna (`KadrNaZadanie`).

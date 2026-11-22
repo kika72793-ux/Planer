@@ -311,8 +311,11 @@ export default function Scena3D({
   const model = useMemo(() => modelSceny(projekt.site), [projekt.site]);
   // „Obejrzyj w 3D” (E23-02b): kadr od drogi liczony z działki; brak drogi — kadr domyślny.
   const kadr = useMemo<KadrNaZadanie | null>(() => {
-    const u = kadrOdDrogi > 0 ? ustawKadrOdDrogi(projekt) : null;
-    return u ? { klucz: kadrOdDrogi, ustawienie: u } : null;
+    if (kadrOdDrogi <= 0 || !projekt.site.road) return null;
+    return {
+      klucz: kadrOdDrogi,
+      ustawienie: (fov, proporcja) => ustawKadrOdDrogi(projekt, fov, proporcja),
+    };
   }, [kadrOdDrogi, projekt]);
   const siatkaNmt = useMemo(
     () => nmt ?? (import.meta.env.MODE === 'e2e' ? siatkaTestowa() : null),

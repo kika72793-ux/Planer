@@ -23,10 +23,14 @@ export interface PozaOrbity {
   maxOdleglosc: number;
 }
 
-/** Kadr zamówiony z zewnątrz (E23-02b, np. „Obejrzyj w 3D” z asystenta): ustawiany raz na `klucz`. */
+/**
+ * Kadr zamówiony z zewnątrz (E23-02b, np. „Obejrzyj w 3D” z asystenta): ustawiany raz na `klucz`.
+ * `ustawienie` dostaje pionowy kąt widzenia (stopnie) i proporcję ekranu (E23-21: dom ma się zmieścić
+ * także na wąskim telefonie) i zwraca pozę albo `null` (brak kadru — zostaje dopasowanie).
+ */
 export interface KadrNaZadanie {
   klucz: number;
-  ustawienie: PozaOrbity;
+  ustawienie: (fovStopnie: number, proporcja: number) => PozaOrbity | null;
 }
 
 /** Uchwyt dla `Scena3D`: zapamiętanie pozy orbity tuż przed wejściem w spacer. */
@@ -168,14 +172,15 @@ export function Kamera({
     if (tryb !== 'orbita' || !s) return;
     ostatniKadr.current = kadr.klucz;
     const k = pobierz().camera as PerspectiveCamera;
-    const u = kadr.ustawienie;
+    const u = kadr.ustawienie(k.fov, proporcja);
+    if (!u) return;
     k.position.set(...u.pozycja);
     s.target.set(...u.cel);
     s.minDistance = u.minOdleglosc;
     s.maxDistance = u.maxOdleglosc;
     s.update();
     invalidate();
-  }, [kadr, tryb, pobierz, invalidate]);
+  }, [kadr, tryb, proporcja, pobierz, invalidate]);
 
   // Przesunięcie środka sceny: kamera i cel jadą razem z działką (przed malowaniem, bez
   // przeskoku). Pomijane, gdy to samo odświeżenie dopasowuje kamerę do nowej działki.

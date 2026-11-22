@@ -4105,3 +4105,21 @@ E23-21 przed bramką 21). Pełne `weryfikuj` zielone (5970 testów); pełne e2e 
 JS startowy 477,3 kB ≤ 484 088 B; pomiar sieci ≤ 487 000 B. **🟡 właściciel:** zielone CI po odblokowaniu rozliczeń
 GitHub (testy dymne WebKit/Firefox tylko tam), przegląd polityki prywatności przez prawnika, próba z 2–3 osobami bez
 doświadczenia, test na prawdziwym telefonie (Netlify).
+
+## 2026-11-22 — E23-21 Kadr „Obejrzyj w 3D” pokazuje cały dom z niebem (inzynier-3d; bez commitu)
+
+- **`ustawKadrOdDrogi(projekt, fov, proporcja)`** (`src/scena3d/kamera.ts`): z domem (`house`, a bez niego inny budynek) kamera
+  stoi na wysokości oczu 1,6 m na prostej przez środek obwiedni domów, prostopadłej do boku drogi, po stronie drogi. Odległość:
+  najmniejsza (krok 0,25 m), przy której wszystkie wierzchołki bryły (obrys na ziemi i pod okapem, każdy wierzchołek połaci
+  z pokryciem — `polacieDachu`, `wysokoscPolaci`, `GRUBOSC_DACHU`) mieszczą się w 90 % połowy pola widzenia (`MARGINES_KADRU`),
+  liczone z FOV i proporcji ekranu; nie dalej niż granica działki od drogi + 30 m (`ZAPAS_ZA_GRANICA_M`). Bez budynku —
+  dotychczasowy kadr (2 m za bokiem drogi). Czysta funkcja `czyMiesciSieWKadrze`.
+- **Odstępstwo od polecenia:** cel leży na ziemi (nie powyżej środka domu) — `OrbitControls` (max 85° od pionu) podniósłby
+  kamerę ponad oczy; cel na ziemi ≤ 1,6·tan 84° ≈ 15,2 m przed kamerą (kamera patrzy ~6° w dół, dom w górnej części kadru, nad nim niebo).
+- **`Kamera.tsx` / `Scena3D.tsx`:** `KadrNaZadanie.ustawienie` to teraz funkcja `(fov, proporcja) => poza | null`; `Kamera` woła
+  ją z prawdziwym FOV kamery i proporcją płótna (telefon pionowo daje dalszy kadr).
+- Dom 10×8 m, 6 m od drogi, działka 20×30 m, FOV 45°: kamera z = 19,25 m (16:9), 24,5 m (1:1), 41,75 m (9:19,5) od środka sceny;
+  w e2e (Pixel 7 i desktop) z = 24 m i 34 m, wysokość 1,6 m.
+- Testy: 7 nowych jednostkowych (`sterowanie-orbity.test.ts`; rzut przez prawdziwą `PerspectiveCamera`); e2e w `asystent-koniec.spec.ts`:
+  8 narożników bryły w płótnie (`__scena.ekranZMm`), górny pas jaśniejszy niż środek (desktop i telefon). e2e asystent-koniec,
+  scena3d*, zaznaczanie-3d, mobilne-gesty-3d, akceptacja-etap23 (desktop + telefon): 88 OK, 12 pominiętych przez same specyfikacje (nie sprawdzano przyczyny).

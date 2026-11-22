@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ustawKadrOdDrogi, WYSOKOSC_OCZU_KADRU } from '@/scena3d/kamera';
+import { PerspectiveCamera, Vector3 } from 'three';
+import {
+  MARGINES_KADRU,
+  ustawKadrOdDrogi,
+  WYSOKOSC_OCZU_KADRU,
+  ZAPAS_ZA_GRANICA_M,
+} from '@/scena3d/kamera';
 import { konturSvg } from '@/scena3d/PodgladLadowania';
 import {
   akcjaZKlawisza,
@@ -163,7 +169,12 @@ describe('ustawKadrOdDrogi', () => {
       [20000, 30000],
       [0, 30000],
     ],
-  ) => ({ site: { boundary, ...(edge === undefined ? {} : { road: { edge } }) } }) as never;
+    objects: unknown[] = [],
+  ) =>
+    ({
+      site: { boundary, ...(edge === undefined ? {} : { road: { edge } }) },
+      objects,
+    }) as never;
 
   it('brak drogi → null', () => {
     expect(ustawKadrOdDrogi(site())).toBeNull();
@@ -232,6 +243,117 @@ describe('ustawKadrOdDrogi', () => {
     expect(k).not.toBeNull();
     if (!k) return;
     expect(wspolrzedneSferyczne(k).odleglosc).toBeGreaterThanOrEqual(k.minOdleglosc);
+  });
+});
+
+describe('ustawKadrOdDrogi z domem (E23-21)', () => {
+  const BOUNDARY = [
+    [0, 0],
+    [20000, 0],
+    [20000, 30000],
+    [0, 30000],
+  ];
+  // Dom 10 × 8 m, dach dwuspadowy 30°, ściany 2,6 m, 6 m od drogi (y = 0, południe).
+  const dom = (pos = [5000, 6000]) => ({
+    id: 'dom',
+    type: 'house',
+    pos,
+    rot: 0,
+    size: [10000, 8000],
+    height: 2600,
+    roof: { type: 'gable', ridge: 'x', pitch: 3000, overhang: 500 },
+    walls: [],
+    wallThickness: 300,
+    floors: [],
+  });
+  const projekt = (objects: unknown[]) =>
+    ({ site: { boundary: BOUNDARY, road: { edge: 0 } }, objects }) as never;
+
+  /** Niezależny rachunek: rzut narożników bryły przez prawdziwą kamerę Three.js. */
+  function wspolrzedneEkranu(
+    k: { pozycja: number[]; cel: number[] },
+    proporcja: number,
+  ): { x: number; y: number }[] {
+    const kam = new PerspectiveCamera(45, proporcja, 0.1, 2000);
+    kam.position.set(k.pozycja[0] as number, k.pozycja[1] as number, k.pozycja[2] as number);
+    kam.lookAt(k.cel[0] as number, k.cel[1] as number, k.cel[2] as number);
+    kam.updateMatrixWorld();
+    // Środek sceny = środek działki (10, 15) m; narożniki domu (5…15, 6…14) m, wysokość do kalenicy + dach.
+    // Ściany (0 … 2,6 m), okap z nawisem 0,5 m (2,6 − 0,5·tan30° + 0,2 m pokrycia) i kalenica nad środkiem.
+    const kalenica = 2.6 + Math.tan(rad(30)) * 4 + 0.2;
+    const okap = 2.6 - Math.tan(rad(30)) * 0.5 + 0.2;
+    const pts: Vector3[] = [];
+    for (const x of [-5, 5])
+      for (const y of [-9, -1]) for (const h of [0, 2.6]) pts.push(new Vector3(x, h, -y));
+    for (const x of [-5.5, 5.5]) for (const y of [-9.5, -0.5]) pts.push(new Vector3(x, okap, -y));
+    for (const x of [-5.5, 5.5]) pts.push(new Vector3(x, kalenica, 5));
+    return pts.map((p) => {
+      const q = p.project(kam);
+      return { x: q.x, y: q.y };
+    });
+  }
+
+  it.each([
+    ['16:9', 16 / 9],
+    ['9:19,5 (telefon pionowo)', 9 / 19.5],
+    ['kwadrat', 1],
+  ])('cała bryła domu mieści się w kadrze (%s)', (_nazwa, proporcja) => {
+    const k = ustawKadrOdDrogi(projekt([dom()]), 45, proporcja);
+    expect(k).not.toBeNull();
+    if (!k) return;
+    for (const p of wspolrzedneEkranu(k, proporcja)) {
+      expect(Math.abs(p.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(p.y)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('wąski ekran odsuwa kamerę dalej niż szeroki', () => {
+    const szeroki = ustawKadrOdDrogi(projekt([dom()]), 45, 16 / 9);
+    const waski = ustawKadrOdDrogi(projekt([dom()]), 45, 9 / 19.5);
+    expect(waski?.pozycja[2]).toBeGreaterThan(szeroki?.pozycja[2] as number);
+  });
+
+  it('kamera na wysokości oczu, po stronie drogi, na osi domu', () => {
+    const k = ustawKadrOdDrogi(projekt([dom()]), 45, 16 / 9);
+    if (!k) throw new Error('brak kadru');
+    expect(k.pozycja[1]).toBe(WYSOKOSC_OCZU_KADRU);
+    // dom wyśrodkowany: x domu = 0 w scenie; droga na południu → z > środek domu (z = 0)
+    expect(k.pozycja[0]).toBeCloseTo(0, 9);
+    expect(k.pozycja[2]).toBeGreaterThan(4);
+    expect(k.cel[2]).toBeLessThan(k.pozycja[2]);
+    // kamera dalej niż przód domu, ale w zapasie za granicą działki (z = +15)
+    expect(k.pozycja[2]).toBeLessThanOrEqual(15 + ZAPAS_ZA_GRANICA_M + 1e-9);
+    expect(wspolrzedneSferyczne(k).nachylenie).toBeLessThanOrEqual(rad(MAKS_KAT_STOPNIE));
+  });
+
+  it('dom ma margines: obwiednia zajmuje najwyżej 90 % połowy kadru (+ krok 0,25 m)', () => {
+    const k = ustawKadrOdDrogi(projekt([dom()]), 45, 16 / 9);
+    if (!k) throw new Error('brak kadru');
+    const p = wspolrzedneEkranu(k, 16 / 9);
+    const maks = Math.max(...p.map((q) => Math.max(Math.abs(q.x), Math.abs(q.y))));
+    expect(maks).toBeLessThanOrEqual(MARGINES_KADRU + 1e-9);
+    expect(maks).toBeGreaterThan(0.6);
+    // u góry kadru zostaje wolne miejsce na niebo
+    expect(Math.max(...p.map((q) => q.y))).toBeLessThan(MARGINES_KADRU + 1e-9);
+  });
+
+  it('droga od innej strony: kamera po tej samej stronie co droga', () => {
+    // Bok 1 (wschód): kamera na x > środek domu.
+    const k = ustawKadrOdDrogi(
+      { site: { boundary: BOUNDARY, road: { edge: 1 } }, objects: [dom()] } as never,
+      45,
+      16 / 9,
+    );
+    if (!k) throw new Error('brak kadru');
+    expect(k.pozycja[0]).toBeGreaterThan(5);
+    expect(k.cel[0]).toBeLessThan(k.pozycja[0]);
+  });
+
+  it('dom poza osią działki: kamera na osi domu', () => {
+    const k = ustawKadrOdDrogi(projekt([dom([1000, 6000])]), 45, 16 / 9);
+    if (!k) throw new Error('brak kadru');
+    // środek domu x = 6 m → w scenie −4 m
+    expect(k.pozycja[0]).toBeCloseTo(-4, 9);
   });
 });
 
