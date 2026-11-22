@@ -1,6 +1,6 @@
 {
   "etap": "tynki-wylewki",
-  "wersja": "0.1.0",
+  "wersja": "0.2.0",
   "data": "2026-11-22",
   "status": "do-recenzji",
   "punkty": [
@@ -9,17 +9,216 @@
       "krok": "schniecie-wylewek",
       "tytul": "Sprawdź wilgotność wylewki przed układaniem posadzki",
       "poCo": "Zbyt wilgotna wylewka psuje posadzkę; pomiar przed układaniem chroni przed kosztowną wymianą.",
+      "szczegol": "Pomiar przyrządem (metoda wg karty technicznej posadzki lub wylewki) w kilku miejscach, także przy ścianach i na podłogówce po jej wygrzaniu. Wynik wpisz do protokołu; próg wilgotności podaje producent okładziny.",
       "poziom": "podstawowy",
+      "krytyczny": true,
       "odpowiada": "wykonawca",
       "kiedy": "przed",
-      "rodzaj": "odbior",
       "zrodla": [
         {
           "poradnik": "tynki-i-wylewki",
           "zrodlo": "itb-posadzki-min"
         }
       ],
-      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+    },
+    {
+      "id": "tw-sciany-dzialowe-odbior",
+      "krok": "sciany-dzialowe",
+      "tytul": "Odbierz ściany działowe: pion, położenie i otwory",
+      "poCo": "Ściana postawiona o kilka centymetrów obok projektu zmienia meble i drzwi; po tynkach poprawka jest droga.",
+      "szczegol": "Porównaj osie ścian i otwory drzwiowe z rzutem, sprawdź pion i płaszczyznę łatą i poziomicą (tolerancje wg projektu i normy), nadproża nad otworami oraz przewidziane bruzdy i przepusty.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        }
+      ],
+      "pojecia": ["kierownik-budowy"],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "tw-sciany-dzialowe-akustyka",
+      "krok": "sciany-dzialowe",
+      "tytul": "Sprawdź połączenia ścian działowych ze stropem i ścianami",
+      "poCo": "Szczelina lub sztywne połączenie przenosi dźwięk i daje pęknięcia przy ścianach; dom bywa wtedy głośny.",
+      "szczegol": "Zwróć uwagę na podkładki i taśmy oddzielające, wypełnienie spoin, zazbrojenie przy łączeniu ze ścianami nośnymi i sposób osadzenia ścian przy stropie wg projektu.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "w-trakcie",
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-dzwiek"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+    },
+    {
+      "id": "tw-tynki-przygotowanie",
+      "krok": "tynki-wewnetrzne",
+      "tytul": "Sprawdź przygotowanie podłoża i zabezpieczenie okien przed tynkiem",
+      "poCo": "Tynk na brudnym lub zbyt nasiąkliwym podłożu odpada; niezabezpieczone okna i podłogi ubrudzi zaprawa.",
+      "szczegol": "Przed tynkowaniem: oczyszczone podłoże, bruzdy zamknięte, instalacje zamocowane, narożniki i listwy, osłonięte okna i drzwi, przygotowane stanowisko wody i prądu dla ekipy.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "tynki-i-wylewki",
+          "zrodlo": "itb-tynki"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+    },
+    {
+      "id": "tw-tynki-instalacje-przed",
+      "krok": "tynki-wewnetrzne",
+      "tytul": "Potwierdź zakończenie robót instalacyjnych przed tynkami",
+      "poCo": "Dołożenie przewodu po tynku to kucie. Przed tynkami muszą być gotowe i odebrane trasy instalacji.",
+      "szczegol": "Sprawdź wpisy o odbiorach tras elektrycznych, wodnych i wentylacyjnych oraz decyzje o gniazdach, punktach wody i oświetleniu z etapu instalacji. Zdjęcia tras zrób przed zatynkowaniem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "tw-tynki-odbior",
+      "krok": "tynki-wewnetrzne",
+      "tytul": "Odbierz tynki: płaszczyzna, narożniki, pęknięcia",
+      "poCo": "Odbiór tynków przed gładziami pozwala wymusić poprawki; po malowaniu poprawianie jest trudniejsze.",
+      "szczegol": "Sprawdź łatą płaszczyznę i pion ścian, proste narożniki, ościeża okien i drzwi, brak pustych miejsc (przestukanie) oraz pęknięć. Dopuszczalne odchyłki wg normy lub umowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "tynki-i-wylewki",
+          "zrodlo": "itb-tynki"
+        },
+        {
+          "poradnik": "tynki-i-wylewki",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+    },
+    {
+      "id": "tw-tynki-schniecie",
+      "krok": "tynki-wewnetrzne",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Zaplanuj schnięcie tynków i wietrzenie",
+      "poCo": "Zbyt szybkie lub zbyt wolne schnięcie psuje tynk i przedłuża wilgoć w domu.",
+      "szczegol": "Wietrz kontrolowanie, bez przeciągów i bez gwałtownego dogrzewania. Czasy i warunki podaje karta techniczna producenta i projekt; nie skracaj ich ani nie zgaduj.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "w-trakcie",
+      "doPotwierdzenia": "Czasy schnięcia zależą od produktu — wg karty technicznej, bez liczb w tej liście."
+    },
+    {
+      "id": "tw-decyzja-posadzki-grubosc",
+      "krok": "wylewki",
+      "tytul": "Ustal rodzaj posadzki i grubości warstw przed wylewkami",
+      "poCo": "Od okładziny zależy grubość wylewki i izolacji; zmiana później to kucie drzwi, progi i schody o różnej wysokości.",
+      "szczegol": "Zestaw warstwy podłogi z projektem: izolacja, ogrzewanie podłogowe, wylewka, okładzina. Ustal poziomy wykończonej podłogi przy drzwiach, progach i schodach.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "tynki-i-wylewki",
+          "zrodlo": "itb-posadzki-min"
+        }
+      ],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "wylewki",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+    },
+    {
+      "id": "tw-wylewki-izolacje-przed",
+      "krok": "wylewki",
+      "tytul": "Odbierz izolację podłogi i instalacje przed wylewką",
+      "poCo": "Po zalaniu wylewką izolacji i rur nie da się obejrzeć; błąd oznacza rozkuwanie podłogi.",
+      "szczegol": "Sprawdź ciągłość izolacji termicznej i akustycznej, taśmę dylatacyjną przy ścianach, przymocowane i zaizolowane rury, wykonane próby szczelności i pomiary przed zalaniem. Zrób zdjęcia.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        }
+      ],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "tw-wylewki-wykonanie",
+      "krok": "wylewki",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Nadzoruj wykonanie wylewek: poziom, dylatacje, pielęgnacja",
+      "poCo": "Pęknięcia wylewki i nierówna podłoga pojawiają się po zbyt szybkim wyschnięciu lub braku dylatacji.",
+      "szczegol": "Kontroluj poziom lasera, rozmieszczenie dylatacji, zbrojenie lub włókna wg projektu, ochronę przed przeciągiem i słońcem w czasie wiązania. Wiązanie i pielęgnacja wg karty technicznej.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "w-trakcie",
+      "zrodla": [
+        {
+          "poradnik": "tynki-i-wylewki",
+          "zrodlo": "itb-posadzki-min"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+    },
+    {
+      "id": "tw-wylewki-wygrzewanie",
+      "krok": "schniecie-wylewek",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Zaplanuj wygrzewanie wylewki z ogrzewaniem podłogowym",
+      "poCo": "Wylewka z podłogówką suszy się według protokołu producenta; pominięcie go grozi pęknięciami i odspojeniem okładziny.",
+      "szczegol": "Uruchom wygrzewanie według instrukcji producenta wylewki i ogrzewania, zapisz przebieg w protokole. Bez wygrzania nie układaj okładzin wrażliwych na wilgoć. Schemat i czasy wg karty technicznej producenta.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "w-trakcie",
+      "doPotwierdzenia": "Schemat wygrzewania — wg karty technicznej producenta wylewki i podłogówki."
+    },
+    {
+      "id": "tw-docieplenie-poddasza-odbior",
+      "krok": "docieplenie-poddasza",
+      "tytul": "Odbierz docieplenie poddasza i paroizolację przed zabudową",
+      "poCo": "Przerwa w izolacji i nieszczelna paroizolacja dają mostki cieplne i zawilgocenie więźby; po zabudowie niewidoczne.",
+      "szczegol": "Sprawdź ciągłość warstwy izolacji, szczelne połączenia i przejścia paroizolacji, przyklejone taśmy przy oknach dachowych i kominach, wentylację połaci wg projektu. Zdjęcia przed płytami.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
     }
   ]
 }

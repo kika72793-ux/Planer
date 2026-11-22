@@ -1,6 +1,6 @@
 {
   "etap": "przeprowadzka-meble",
-  "wersja": "0.1.0",
+  "wersja": "0.2.0",
   "data": "2026-11-22",
   "status": "do-recenzji",
   "punkty": [
@@ -9,17 +9,200 @@
       "krok": "gwarancje-i-przeglady",
       "tytul": "Zbierz gwarancje i instrukcje urządzeń w jednym miejscu",
       "poCo": "Gwarancje i instrukcje są potrzebne, gdy coś się zepsuje; po przeprowadzce ich szukanie bywa trudne.",
+      "szczegol": "Zrób jedną teczkę lub skan: karty gwarancyjne, instrukcje, dowody zakupu, numery seryjne, dane serwisu. Wpisz datę odbioru, od której biegnie gwarancja, i sprawdź, czy nie wymaga rejestracji.",
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "rodzaj": "dokument",
       "zrodla": [
         {
           "poradnik": "przeprowadzka-i-meble",
           "zrodlo": "gunb-procedury"
         }
       ],
-      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-gwarancja-jakosci"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Zakres i okres gwarancji — wg dokumentu gwarancyjnego i KC; bez liczb w liście."
+    },
+    {
+      "id": "pm-decyzja-meble-kuchnia",
+      "krok": "projekt-i-zamowienie-mebli",
+      "tytul": "Zdecyduj o układzie kuchni i mebli na podstawie pomiarów w domu",
+      "poCo": "Meble zamówione wg projektu, a nie wg stanu po wykończeniu, nie pasują do ścian i instalacji.",
+      "szczegol": "Po wykończeniu zrób pomiar kontrolny ścian, wysokości, położenia gniazd i odpływów; zamów meble dopiero po tych pomiarach. Zaplanuj miejsce na lodówkę, piekarnik, okap i wentylację.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "pozycjeCennika": ["mebel-material"],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "montaz-kuchni-i-mebli",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pm-meble-zamowienie-umowa",
+      "krok": "projekt-i-zamowienie-mebli",
+      "tytul": "Podpisz umowę na meble z terminem, zakresem i gwarancją",
+      "poCo": "Umowa z opisem zakresu i terminów chroni przy opóźnieniu lub wadzie; samo zamówienie ustne nie wystarcza.",
+      "szczegol": "Sprawdź zakres (materiały, okucia, montaż, wniesienie), termin dostawy, warunki zaliczki, odbiór i reklamację, serwis. Zachowaj projekt i wizualizacje do umowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-umowa"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Zasady umów o dzieło i sprzedaży — wg KC; porada prawnika."
+    },
+    {
+      "id": "pm-montaz-kuchni-odbior",
+      "krok": "montaz-kuchni-i-mebli",
+      "tytul": "Odbierz montaż kuchni i mebli: pion, szczeliny, praca okuć",
+      "poCo": "Wady montażu najłatwiej udowodnić przy odbiorze; po tygodniach spór o przyczynę rośnie.",
+      "szczegol": "Sprawdź poziom i pion, równe szczeliny, pracę zawiasów i szuflad, uszczelnienie blatu i zlewu, podłączenie zmywarki i okapu, uszkodzenia frontów. Zgłoś uwagi przed podpisem.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pm-okap-wentylacja-kuchni",
+      "krok": "montaz-kuchni-i-mebli",
+      "tytul": "Podłącz okap i wentylację kuchni zgodnie z rodzajem wentylacji",
+      "poCo": "Okap złożony do wentylacji kominowej lub rekuperacji niezgodnie z projektem zakłóca ciąg i może być niebezpieczny.",
+      "szczegol": "Sprawdź w projekcie, czy okap pracuje w obiegu zamkniętym, czy ma własny wyrzut; nie łącz okapu z przewodem wentylacji grawitacyjnej lub rekuperacji, jeśli projekt tego nie dopuszcza; uważaj na kominek.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "przeprowadzka-i-meble",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "pojecia": ["przewod-kominowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+    },
+    {
+      "id": "pm-umowy-media",
+      "krok": "umowy-mediow",
+      "tytul": "Zawrzyj umowy z dostawcami prądu, wody, gazu i internetu",
+      "poCo": "Bez umowy nie ma licznika ani dostaw; umowy trzeba złożyć z wyprzedzeniem.",
+      "szczegol": "Przygotuj odbiór przyłączy, protokoły montażu liczników, dane punktu poboru i dowód własności. Porównaj oferty bez deklarowania nazw w tej liście; zapisz numery liczników.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-umowa-przylaczeniowa-prad"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Czasy realizacji i opłaty — wg dostawców; bez liczb w liście."
+    },
+    {
+      "id": "pm-liczniki-odczyt",
+      "krok": "umowy-mediow",
+      "tytul": "Zrób zdjęcia liczników przy wprowadzaniu się i zapisz stan",
+      "poCo": "Stan liczników na dzień odbioru rozstrzyga rozliczenia z budową i poprzednim użytkownikiem.",
+      "szczegol": "Sfotografuj licznik prądu, wody i gazu z numerem i datą; zapisz wskazania. Rozdziel koszty budowy od kosztów domu.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pm-wprowadzenie-warunki",
+      "krok": "przeprowadzka",
+      "tytul": "Sprawdź warunki prawne wprowadzenia się do domu",
+      "poCo": "Zamieszkanie bez wymaganej ścieżki zakończenia budowy może skutkować karą; ścieżka zależy od procedury projektu.",
+      "szczegol": "Zanim wprowadzisz się, potwierdź, że zawiadomienie złożono i organ nie wniósł sprzeciwu albo że masz pozwolenie na użytkowanie, w zależności od procedury projektu.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "procedura": ["notification", "permit"],
+      "zrodla": [
+        {
+          "poradnik": "przeprowadzka-i-meble",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-zakonczenie-budowy-sciezka"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-zawiadomienie-zakonczenie"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-pozwolenie-uzytkowanie"
+        }
+      ],
+      "pojecia": ["pozwolenie-na-uzytkowanie"],
+      "doPotwierdzenia": "Ścieżka i terminy — wg odwołań; do potwierdzenia przez osobę z uprawnieniami."
+    },
+    {
+      "id": "pm-bezpieczenstwo-zamki",
+      "krok": "przeprowadzka",
+      "tytul": "Wymień lub zaktualizuj zamki i klucze po odbiorze",
+      "poCo": "Klucze mają wykonawcy i ekipy; wymiana wkładek chroni przed nieuprawnionym wejściem.",
+      "szczegol": "Wymień wkładki lub zaprogramuj nowe kody, zbierz klucze od ekip, sprawdź alarm, czujniki dymu i tlenku węgla, wskaż na planie zawór główny, rozdzielnicę i zawory odcinające.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pm-przeprowadzka-sprzatanie",
+      "krok": "przeprowadzka",
+      "tytul": "Zaplanuj sprzątanie po budowie i zabezpieczenie podłóg przed wniesieniem",
+      "poCo": "Pył budowlany niszczy meble i urządzenia; sprzątanie po przeprowadzce to więcej pracy.",
+      "szczegol": "Zrób gruntowne sprzątanie po ostatniej ekipie, osłoń podłogi i schody na czas wnoszenia, wywietrz pomieszczenia i sprawdź poziom wilgoci przed ustawieniem mebli przy ścianach zewnętrznych.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pm-pierwsze-ogrzewanie",
+      "krok": "przeprowadzka",
+      "tytul": "Zaplanuj pierwsze sezony ogrzewania i wietrzenia nowego domu",
+      "poCo": "Nowy dom oddaje wilgoć budowlaną; wietrzenie i równomierne ogrzewanie chronią przed pleśnią.",
+      "szczegol": "Wietrz krótko i intensywnie, utrzymuj równomierną temperaturę, nie zasłaniaj nawiewników, obserwuj pęknięcia i narożniki. Nowe okna i drzwi mogą wymagać regulacji.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pm-regulacje-serwis",
+      "krok": "gwarancje-i-przeglady",
+      "tytul": "Zaplanuj pierwszy przegląd i regulację urządzeń po rozruchu",
+      "poCo": "Rekuperator, pompa ciepła i okna wymagają regulacji po pierwszym sezonie; zaniedbanie skraca żywotność.",
+      "szczegol": "Zapisz terminy przeglądów wg instrukcji producentów, nazwę serwisu i warunki gwarancji; dopisz do kalendarza. Okresy między przeglądami — zobacz etap „Po budowie”.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-gwarancja-jakosci"
+        }
+      ],
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
     }
   ]
 }

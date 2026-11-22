@@ -1,6 +1,6 @@
 {
   "etap": "po-budowie",
-  "wersja": "0.1.0",
+  "wersja": "0.2.0",
   "data": "2026-11-22",
   "status": "do-recenzji",
   "punkty": [
@@ -8,6 +8,7 @@
       "id": "pb-lista-usterek",
       "tytul": "Spisz usterki i zgłoś je wykonawcy na piśmie",
       "poCo": "Usterki zgłoszone pisemnie i w terminie łatwiej wyegzekwować; pisemne zgłoszenie zostawia dowód.",
+      "szczegol": "Dla każdej usterki: opis, miejsce, zdjęcie, data wykrycia, wskazany wykonawca i termin poprawy; wysyłaj listem poleconym lub mailem z potwierdzeniem. Dodaj ją do punktów własnych (rodzaj: usterka). Terminy zgłoszeń — odwołania.",
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
@@ -17,7 +18,230 @@
           "zrodlo": "gunb-procedury"
         }
       ],
-      "doPotwierdzenia": "Punkt zalążkowy; pełna lista etapu w kolejnych zadaniach E21-04."
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-roboty-budowlane"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-odbior"
+        }
+      ],
+      "doPotwierdzenia": "Terminy zgłaszania wad — wg KC i umowy; bez liczb w liście."
+    },
+    {
+      "id": "pb-rekojmia-a-gwarancja",
+      "tytul": "Rozróżnij rękojmię od gwarancji i zapisz, od kiedy biegną",
+      "poCo": "Rękojmia wynika z przepisów, gwarancja z dokumentu; mylenie ich prowadzi do utraty praw przez przeoczony termin.",
+      "szczegol": "Rękojmia odpowiada za wady fizyczne wobec wykonawcy lub sprzedawcy, gwarancja zależy od treści dokumentu i nie ogranicza rękojmi. Zapisz daty odbioru i okresy z umów, bez liczb z pamięci.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-okres"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-roboty-budowlane"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-gwarancja-jakosci"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Okresy rękojmi i początek biegu — wg tekstu jednolitego KC i umowy; do potwierdzenia przez prawnika."
+    },
+    {
+      "id": "pb-kalendarz-rekojmi",
+      "tytul": "Ustaw przypomnienia o końcu rękojmi i gwarancji",
+      "poCo": "Prawa do reklamacji wygasają z upływem czasu; bez przypomnienia łatwo przegapić ostatni dzwonek.",
+      "szczegol": "Dla każdego wykonawcy i urządzenia zapisz datę odbioru i przypomnij się z zapasem przed końcem okresu. Zgłoszenie reklamacji przed upływem terminu na piśmie; okresy wg odwołań.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-okres"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-gwarancja-jakosci"
+        }
+      ],
+      "doPotwierdzenia": "Okresy — wg KC i dokumentów gwarancyjnych; wpisz po potwierdzeniu."
+    },
+    {
+      "id": "pb-reklamacja-pismo",
+      "tytul": "Przygotuj pismo reklamacyjne z opisem wady i żądaniem",
+      "poCo": "Pismo z opisem wady, zdjęciami i oczekiwanym sposobem usunięcia chroni prawa; samo telefoniczne zgłoszenie jest słabym dowodem.",
+      "szczegol": "Podaj dane umowy, datę odbioru, opis wady, zdjęcia, żądanie usunięcia wady w określonym terminie i dane do kontaktu. Wyślij za potwierdzeniem odbioru, zachowaj kopię.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-roboty-budowlane"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Dostępne żądania i terminy odpowiedzi — wg KC i umowy; bez liczb."
+    },
+    {
+      "id": "pb-przeglad-roczny-budynku",
+      "tytul": "Zaplanuj przeglądy okresowe budynku zgodnie z przepisami",
+      "poCo": "Przepisy wymagają okresowych kontroli stanu technicznego; zaniedbanie grozi uszkodzeniem i problemami z ubezpieczeniem.",
+      "szczegol": "Zapisz rodzaj i częstotliwość przeglądów z odwołań i dopisz je do kalendarza; wykonuje je osoba z odpowiednimi uprawnieniami, wyniki w książce obiektu.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-roczny-budynku"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-piecioletni-budynku"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Okresy i zakres przeglądów — do wpisania z tekstu jednolitego; reguły pokażą je po uzupełnieniu."
+    },
+    {
+      "id": "pb-przeglad-kominy",
+      "tytul": "Zamów regularny przegląd kominiarski",
+      "poCo": "Zablokowany lub nieszczelny komin grozi zaczadzeniem i pożarem; regularna kontrola to podstawa bezpieczeństwa.",
+      "szczegol": "Wybierz mistrza kominiarskiego, ustal termin zależny od rodzaju paliwa, zachowaj protokół. Częstotliwość — odwołanie.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-kominiarski"
+        }
+      ],
+      "pojecia": ["przewod-kominowy"],
+      "doPotwierdzenia": "Częstotliwość przeglądu — do wpisania z tekstu jednolitego."
+    },
+    {
+      "id": "pb-przeglad-gaz-elektryka",
+      "tytul": "Zaplanuj przeglądy instalacji gazowej i elektrycznej",
+      "poCo": "Instalacje starzeją się; przeglądy wychwytują nieszczelności i wady, zanim spowodują awarię.",
+      "szczegol": "Zamów przegląd instalacji elektrycznej, uziemienia i odgromowej oraz gazowej u uprawnionych specjalistów; zachowaj protokoły. Okresy według odwołań.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-gazowy"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-elektryczny"
+        }
+      ],
+      "doPotwierdzenia": "Okresy i zakres — do wpisania z tekstu jednolitego."
+    },
+    {
+      "id": "pb-dokumentacja-powykonawcza-teczka",
+      "tytul": "Trzymaj dokumentację powykonawczą w jednym miejscu",
+      "poCo": "Przy awarii, sprzedaży, remoncie lub reklamacji dokumenty muszą być pod ręką.",
+      "szczegol": "Jedna teczka i jedna kopia cyfrowa: projekt z zmianami, dziennik, protokoły, inwentaryzacja, świadectwo energetyczne, deklaracje materiałów, gwarancje i faktury. Przechowuj przez cały okres użytkowania domu.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pb-serwis-urzadzen",
+      "tytul": "Prowadź kalendarz serwisu urządzeń i filtrów",
+      "poCo": "Rekuperacja, kocioł, pompa ciepła i okna wymagają serwisu; zaniedbanie skraca żywotność i unieważnia gwarancję.",
+      "szczegol": "Dla każdego urządzenia zapisz zakres, termin i wykonawcę serwisu wg instrukcji producenta; wymieniaj filtry, kontroluj ciśnienie w instalacji c.o. Zachowaj protokoły.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pb-sezon-kontrola-domu",
+      "tytul": "Zrób sezonową kontrolę domu: dach, rynny, elewacja, wilgoć",
+      "poCo": "Drobne usterki zauważone w porę kosztują niewiele; nieleczone zamieniają się w zawilgocenia.",
+      "szczegol": "Dwa razy w roku obejrzyj dach, rynny, obróbki, tynk, cokół, okna, silikony i piwnicę; zrób zdjęcia i porównuj z poprzednimi. Pęknięcia powiększające się zgłoś kierownikowi lub wykonawcy.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+    },
+    {
+      "id": "pb-pierwsze-pekniecia-osiadanie",
+      "tytul": "Obserwuj pęknięcia i osiadanie w pierwszych sezonach",
+      "poCo": "Drobne rysy włosowate są normalne; szersze i narastające mogą świadczyć o wadzie konstrukcji.",
+      "szczegol": "Zaznacz koniec rysy datą, zmierz szerokość i fotografuj co jakiś czas; narastające rysy zgłoś wykonawcy i kierownikowi na piśmie jako wadę.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-roboty-budowlane"
+        }
+      ],
+      "doPotwierdzenia": "Graniczna szerokość rys — wg normy i opinii rzeczoznawcy, do potwierdzenia."
+    },
+    {
+      "id": "pb-ubezpieczenie-domu",
+      "tytul": "Zamień ubezpieczenie budowy na ubezpieczenie domu",
+      "poCo": "Ubezpieczenie budowy wygasa wraz z jej zakończeniem; dom bez ubezpieczenia to ryzyko pożaru i zalania.",
+      "szczegol": "Zamów ubezpieczenie domu od zdarzeń losowych, sprawdź sumę ubezpieczenia, wyłączenia i obowiązek przeglądów kominiarskich i elektrycznych w umowie.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Wyłączenia i obowiązki — wg ogólnych warunków ubezpieczyciela."
+    },
+    {
+      "id": "pb-wady-po-przeglad-gwarancyjny",
+      "tytul": "Zrób przegląd gwarancyjny przed końcem okresu rękojmi",
+      "poCo": "Wady ukryte wychodzą po sezonie grzewczym i zimowym; przegląd przed końcem rękojmi pozwala je jeszcze zgłosić.",
+      "szczegol": "Obejdź dom z listą usterek, zaproś wykonawców, sprawdź dach, elewację, tarasy, instalacje i okna; zgłoś wady pisemnie z wyprzedzeniem przed końcem okresu.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-okres"
+        }
+      ],
+      "doPotwierdzenia": "Okres rękojmi — wg KC i umowy."
+    },
+    {
+      "id": "pb-zmiany-w-domu-dokument",
+      "tytul": "Dokumentuj przebudowy i zmiany instalacji po budowie",
+      "poCo": "Zmiany bez dokumentu komplikują serwis, sprzedaż i ubezpieczenie; część zmian wymaga formalności.",
+      "szczegol": "Przed każdą zmianą sprawdź, czy wymaga zgłoszenia lub pozwolenia (kreator procedur). Po zmianie dopisz do teczki rysunki, protokoły i dane wykonawcy.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dom"
+        }
+      ],
+      "doPotwierdzenia": "Progi i procedury — wg odwołań."
     }
   ]
 }

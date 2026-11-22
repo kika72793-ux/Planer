@@ -194,12 +194,97 @@ const ID_KONTRAKT = [
   'in-protokoly-prob',
   'in-plan-tras-zdjecia',
   'tw-wilgotnosc-wylewki',
+  'tw-sciany-dzialowe-odbior',
+  'tw-sciany-dzialowe-akustyka',
+  'tw-tynki-przygotowanie',
+  'tw-tynki-instalacje-przed',
+  'tw-tynki-odbior',
+  'tw-tynki-schniecie',
+  'tw-decyzja-posadzki-grubosc',
+  'tw-wylewki-izolacje-przed',
+  'tw-wylewki-wykonanie',
+  'tw-wylewki-wygrzewanie',
+  'tw-docieplenie-poddasza-odbior',
   'el-odbior-ocieplenia',
+  'el-system-dokumenty',
+  'el-cokol-izolacja',
+  'el-decyzja-kolor-tynk',
+  'el-tynk-warunki',
+  'el-tynk-odbior',
+  'el-obrobki-okna-ocieplenie',
+  'el-parapety-montaz',
+  'el-cokol-wykonczenie',
+  'el-rusztowanie-zdjecia',
   'wy-odbior-lazienki',
+  'wy-decyzja-plytki-uklad',
+  'wy-plytki-odbior',
+  'wy-gladzie-przygotowanie',
+  'wy-gladzie-odbior',
+  'wy-malowanie-odbior',
+  'wy-posadzki-warunki',
+  'wy-posadzki-odbior',
+  'wy-drzwi-wew-montaz',
+  'wy-armatura-odbior',
+  'wy-osprzet-test',
+  'wy-rozdzielnica-opis',
+  'wy-schody-balustrady',
+  'wy-decyzja-armatura-wybor',
+  'wy-protokol-usterki-wykonczenie',
   'za-odwodnienie',
+  'za-drenaz-odbior',
+  'za-poziomy-terenu',
+  'za-podjazd-podbudowa',
+  'za-podjazd-wjazd-zjazd',
+  'za-taras-hydroizolacja',
+  'za-taras-formalnosci',
+  'za-ogrodzenie-granica',
+  'za-ogrodzenie-brama',
+  'za-zielen-humus',
+  'za-zielen-podlewanie',
+  'za-zdjecia-zagospodarowania',
   'od-zakonczenie-budowy',
+  'od-zawiadomienie-zakonczenie',
+  'od-wniosek-pozwolenie-uzytkowanie',
+  'od-dziennik-oryginal',
+  'od-oswiadczenie-kierownika',
+  'od-inwentaryzacja-geodezyjna',
+  'od-inwentaryzacja-odchylki',
+  'od-protokoly-prob',
+  'od-protokol-kominiarski',
+  'od-protokol-gazowy',
+  'od-swiadectwo-energetyczne',
+  'od-dokumentacja-komplet',
+  'od-odbior-od-wykonawcy',
+  'od-lista-usterek-odbior',
+  'od-ewidencja-nieruchomosc',
+  'od-ulgi-rozliczenie',
+  'od-dostep-do-przegladow',
   'pm-gwarancje-instrukcje',
+  'pm-decyzja-meble-kuchnia',
+  'pm-meble-zamowienie-umowa',
+  'pm-montaz-kuchni-odbior',
+  'pm-okap-wentylacja-kuchni',
+  'pm-umowy-media',
+  'pm-liczniki-odczyt',
+  'pm-wprowadzenie-warunki',
+  'pm-bezpieczenstwo-zamki',
+  'pm-przeprowadzka-sprzatanie',
+  'pm-pierwsze-ogrzewanie',
+  'pm-regulacje-serwis',
   'pb-lista-usterek',
+  'pb-rekojmia-a-gwarancja',
+  'pb-kalendarz-rekojmi',
+  'pb-reklamacja-pismo',
+  'pb-przeglad-roczny-budynku',
+  'pb-przeglad-kominy',
+  'pb-przeglad-gaz-elektryka',
+  'pb-dokumentacja-powykonawcza-teczka',
+  'pb-serwis-urzadzen',
+  'pb-sezon-kontrola-domu',
+  'pb-pierwsze-pekniecia-osiadanie',
+  'pb-ubezpieczenie-domu',
+  'pb-wady-po-przeglad-gwarancyjny',
+  'pb-zmiany-w-domu-dokument',
 ];
 
 const zestawy = new Map(
@@ -530,6 +615,103 @@ describe('od stanu surowego do instalacji — treść (E21-04b)', () => {
       expect(p.szczegol, p.id).toMatch(/kart/i);
       expect(p.doPotwierdzenia, p.id).toBeTruthy();
     }
+  });
+});
+
+describe('od tynków do życia w domu — treść (E21-04c)', () => {
+  const ETAPY = [
+    'tynki-wylewki',
+    'elewacja',
+    'wykonczenie',
+    'zagospodarowanie',
+    'odbior',
+    'przeprowadzka-meble',
+    'po-budowie',
+  ];
+
+  it('każdy etap: ≥ 5 punktów, ≥ 3 podstawowe, szczegół, krok ≥ 1 punkt, brak notek zalążkowych, do-recenzji', () => {
+    for (const id of ETAPY) {
+      const l = lista_(id);
+      expect(l.status, id).toBe('do-recenzji');
+      expect(l.punkty.length, id).toBeGreaterThanOrEqual(5);
+      expect(l.punkty.filter((p) => p.poziom === 'podstawowy').length, id).toBeGreaterThanOrEqual(
+        3,
+      );
+      for (const p of l.punkty) {
+        expect(p.doPotwierdzenia ?? '', p.id).not.toMatch(/zalążkow/);
+        expect(p.szczegol, p.id).toBeTruthy();
+      }
+    }
+  });
+
+  it('odbiór: dokumenty zakończenia wg procedury, oświadczenie, inwentaryzacja, protokoły, kominiarski, świadectwo', () => {
+    const o = lista_('odbior').punkty;
+    const dok = o.filter((p) => p.rodzaj === 'dokument');
+    expect(dok.length).toBeGreaterThanOrEqual(8);
+    const proc = (n: string) => o.some((p) => p.procedura?.includes(n as 'permit') === true);
+    expect(proc('notification') && proc('permit')).toBe(true);
+    for (const id of [
+      'od-dziennik-oryginal',
+      'od-oswiadczenie-kierownika',
+      'od-inwentaryzacja-geodezyjna',
+      'od-protokoly-prob',
+      'od-protokol-kominiarski',
+      'od-swiadectwo-energetyczne',
+      'od-odbior-od-wykonawcy',
+    ]) {
+      expect(
+        o.some((p) => p.id === id),
+        id,
+      ).toBe(true);
+    }
+    expect(o.find((p) => p.id === 'od-zakonczenie-budowy')?.doPotwierdzenia).toBeTruthy();
+    expect(o.find((p) => p.id === 'od-dziennik-oryginal')?.doPotwierdzenia).toBeTruthy();
+  });
+
+  it('po budowie: rękojmia i gwarancja wyłącznie jako odwołania do KC, przeglądy do PB', () => {
+    const p = lista_('po-budowie').punkty;
+    const kc = p.find((x) => x.id === 'pb-rekojmia-a-gwarancja');
+    expect(kc?.odwolania?.every((o) => o.zestaw === 'KC')).toBe(true);
+    expect(kc?.odwolania?.length).toBeGreaterThanOrEqual(3);
+    expect(
+      p.filter((x) => x.odwolania?.some((o) => o.klucz.startsWith('pb-przeglad-'))).length,
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  it('przerwy technologiczne bez liczb: notka „karta techniczna” i plakietka', () => {
+    for (const id of ETAPY) {
+      for (const p of lista_(id).punkty.filter((x) => x.grupa === 'Przerwy technologiczne')) {
+        expect(p.szczegol, p.id).toMatch(/kart/i);
+        expect(p.doPotwierdzenia, p.id).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe('wszystkie 17 etapów — pełne wymagania (E21-04c)', () => {
+  it('każdy etap ≥ 5 punktów i ≥ 3 podstawowe; każdy niewycofany krok procesu ≥ 1 punkt', () => {
+    expect(listy).toHaveLength(17);
+    for (const l of listy) {
+      const aktywne = l.punkty.filter((p) => p.wycofany !== true);
+      expect(aktywne.length, l.etap).toBeGreaterThanOrEqual(5);
+      expect(
+        aktywne.filter((p) => p.poziom === 'podstawowy').length,
+        l.etap,
+      ).toBeGreaterThanOrEqual(3);
+      const etap = proces.etapy.find((e) => e.id === l.etap);
+      for (const k of (etap?.kroki ?? []).filter((x) => x.wycofany !== true)) {
+        expect(
+          aktywne.some((p) => p.krok === k.id),
+          `${l.etap}/${k.id}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('łącznie ≥ 150 punktów; wszystkie 7 kroków E4-09 w najwyżej jednym punkcie', () => {
+    expect(punkty.length).toBeGreaterThanOrEqual(150);
+    const uzyte = punkty.flatMap((p) => (p.listaKontrolna === undefined ? [] : [p.listaKontrolna]));
+    expect(new Set(uzyte).size).toBe(uzyte.length);
   });
 });
 

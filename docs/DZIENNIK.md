@@ -4283,3 +4283,23 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
   odtwarza projekt, własność v17 → v18 na 150 przebiegach, granice limitów, `checkItemId`, `info`). Vitest całość 6051 OK.
 - **Budżet startu:** komunikaty błędów nowych pól skrócone do domyślnych (Zod `pl`) — poza „Najwyżej 500 własnych punktów”
   i „Nie ma punktu własnego” — dla oszczędności bajtów. Suma .js z `index.html`: 474 135 → 475 157 B (+1 022 B; plan 02a ≤ 900 B).
+
+## 2026-11-22 — E21-04c Od tynków do życia w domu (kierownik-budowy; bez commitu)
+
+- **Treść** (`dane/budowa/listy/`, `do-recenzji`, wersja 0.2.0): `tynki-wylewki` 12 punktów (9 podstawowych; 5 krytycznych),
+  `elewacja` 10 (10; 2), `wykonczenie` 15 (15; 2), `zagospodarowanie` 12 (12; 2), `odbior` 17 (15; 5),
+  `przeprowadzka-meble` 12 (11; 2), `po-budowie` 14 (11; 3) — razem 92 punkty; wszystkie 17 etapów: 243 punkty,
+  198 podstawowych, 61 krytycznych. Id zalążkowe zachowane. `odbior`: dokumenty zakończenia z filtrem `procedura`
+  (`notification` — zawiadomienie, `permit` — wniosek), oryginał dziennika, oświadczenie kierownika, inwentaryzacja
+  geodezyjna, protokoły prób, kominiarski i gazowy, świadectwo charakterystyki energetycznej, odbiór od wykonawcy
+  z listą usterek, ewidencja i ulgi; rozbieżne źródła (ścieżka zakończenia, EDB, ulgi) = `doPotwierdzenia`.
+  `po-budowie`: rękojmia a gwarancja i kalendarz wyłącznie odwołaniami do `KC`, przeglądy do `PB-PROCEDURY`
+  (`pb-przeglad-*`), usterki jako zachęta do punktów własnych `defect`, teczka dokumentacji, serwis. Przerwy
+  technologiczne bez liczb (notka „karta techniczna”). Teksty bez cyfr; żadnych progów prawnych.
+- **Źródła:** w tym przebiegu nie odczytywano nowych stron; 110 z 243 punktów ma źródło z poradników etapów (odczytane
+  wcześniej, 2026-11-12), reszta `doPotwierdzenia` (192 punkty), bez wymyślonych adresów.
+- **Test danych — świadome zmiany:** `ID_KONTRAKT` 158 → 243 id (kolejność plików); nowe `describe`: „E21-04c”
+  (7 etapów, odbiór wg procedury, KC/PB w po-budowie, przerwy) i „wszystkie 17 etapów” (każdy ≥ 5 punktów, ≥ 3 podstawowe,
+  każdy niewycofany krok ≥ 1 punkt, ≥ 150 punktów, kroki E4-09 w najwyżej jednym punkcie). Bez osłabień.
+- **Do zrobienia:** recenzja osoby z uprawnieniami i prawnika; `straznik-przepisow` (rękojmia, przeglądy, ulgi);
+  źródła i język nowicjusza w E21-04d.
