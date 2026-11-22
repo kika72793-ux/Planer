@@ -4351,6 +4351,36 @@ doświadczenia, test na prawdziwym telefonie (Netlify).
 - **Do zrobienia:** recenzja osoby z uprawnieniami i prawnika; `straznik-przepisow` (rękojmia, przeglądy, ulgi);
   źródła i język nowicjusza w E21-04d.
 
+## 2026-11-22 — E21-04d Źródła i prosty język list (redaktor-poradnikow; bez commitu)
+
+- **Zakres:** `dane/budowa/listy/*.json` (17 etapów), `dane/poradniki/slownik.json` (0.2.0), test danych. Statusy bez zmian
+  (`do-recenzji`); żadnych liczb, terminów ani paragrafów z pamięci.
+- **Źródła — przed/po (243 punkty):** ze źródłem (`zrodla`) 110 → 144; ze źródłem albo odwołaniem do `reguly/` 154 (63 %) → 198 (81,5 %);
+  z plakietką `doPotwierdzenia` 192 → 191 (plakietki przy nowych źródłach zostały, ale z konkretną przyczyną: „źródło opisuje temat
+  ogólnie, wartości wg projektu/karty technicznej”). Bez źródła i odwołania: 45 punktów (głównie finanse, decyzje o wyposażeniu,
+  prace wykończeniowe), każdy z plakietką.
+- **Realnie odczytane 2026-11-22:** gov.pl NFOŚiGW — harmonogram naborów (stan na 19.11.2026; fin-dotacje-programy); gov.pl MKiŚ — artykuł
+  o wsparciu osób poszkodowanych przez nierzetelnych wykonawców (06.11.2026; fin-dotacje, pr-wyk-rejestry/referencje — tylko jako
+  potwierdzenie problemu); gov.pl MF — infolinia KAS (fin-ulgi-dotacje); ITB — o deklaracji właściwości użytkowych (12.11.2026; dokumenty
+  wyrobów: okna, brama, drewno, źródło ciepła); GUNB — kontrola okresowa przewodów kominowych (art. 62 ust. 1 pkt 1 lit. c Pb według strony;
+  kominy, wentylacja, kominek, przeglądy) i procedury budowlane (zamknięty katalog dokumentów do zawiadomienia o zakończeniu — art. 57 Pb);
+  ITB — opisy wydawnicze: odbiór lokali, tynki, płytki, ETICS, pokrycia dachowe, konstrukcje murowe, instalacje elektryczne, dźwiękoizolacyjność.
+  Strony opisują tematy ogólnie, nie treść norm — dlatego nowe źródła mają plakietkę z zakresem. Nowe odwołania do `reguly/`
+  (KC — wynagrodzenie/umowa/gwarancja, PB — inwentaryzacja, protokoły, ogrodzenie, nawierzchnie, WT — okno dachowe): 10 punktów.
+- **Niedostępne (nie zmyślano):** CEIDG, KRS, BGK, KNF, UOKiK, Rzecznik Finansowy, UFG, ISAP, Sejm, eur-lex, czystepowietrze.gov.pl,
+  gov.pl/web/finanse/… (pod-strony ulg), strony o świadectwach charakterystyki energetycznej i e-Budownictwie (adresy odgadnięte
+  przekierowywały na stronę główną — nie użyto). Finanse (budżet, rezerwa, wkład, kredyt, transze, operat, ubezpieczenia), wykonawca (OC)
+  i świadectwo energetyczne zostają `doPotwierdzenia`. Cel 80 % osiągnięty tylko dzięki odwołaniom do reguł i ogólnym źródłom — recenzja
+  powinna ocenić, czy ogólne źródła (ITB, DWU) wystarczają jako „źródło”.
+- **Język:** zdania „Po co?” ≤ 25 słów (już spełnione, bez zmian tekstu). Dopisano `pojecia` (41 powiązań) tam, gdzie „Po co?” albo tytuł
+  używa żargonu (transza, operat, rękojmia, gwarancja, nadproże, otulina, uziom, szalunek, peszel, rekuperacja, paroizolacja, wieniec,
+  dziennik budowy, inwentaryzacja, kierownik budowy, przyłącze, wyrób budowlany). Słownik: 11 nowych haseł bez definicji (`do-uzupelnienia`
+  - wpisy `doUzupelnienia`) — definicje czekają na źródła; ich nie wymyślano.
+- **Test:** nowy `describe` „E21-04d” w `tests/jednostkowe/budowa/listy/dane.test.ts` (zdania ≤ 25 słów, żargon → pojęcie, ≥ 80 % źródło/odwołanie,
+  plakietka przy braku źródła). Bez osłabień. `vitest tests/jednostkowe/budowa wiedza app/pojecia` — 349 OK.
+- **Do zrobienia:** recenzja `kierownik-budowy` (poprawność techniczna), recenzja człowieka; definicje 11 haseł; źródła finansowe po odblokowaniu
+  BGK/KNF/CEIDG/KRS; `straznik-przepisow` dla nowych odwołań.
+
 ## 2026-11-22 — E21-03b Logika list: postęp, filtry, „co teraz”, terminy (kierownik-budowy; bez commitu)
 
 - **`src/budowa/postepList.ts`** (czysta, leniwa): `punktyEtapu(listy, projekt, procedura, proces?)` → `WidokList`
