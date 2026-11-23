@@ -262,6 +262,80 @@
         "Twoje dane zostają, także gdy funkcję wyłączysz.",
         "Poziom szczegółów to ile punktów i objaśnień widzisz."
       ]
+    },
+    {
+      "panel": "eksport",
+      "tytul": "Eksport",
+      "krotko": "Tu zapisujesz projekt do pliku albo przygotowujesz go dla innych. Możesz wyeksportować rysunek, wpisy dla kierownika budowy lub pełną kopię.",
+      "jak": [
+        "Wybierz, co chcesz wyeksportować.",
+        "Sprawdź, co trafi do pliku.",
+        "Zapisz plik na swoim urządzeniu.",
+        "Plik z danymi osobistymi trzymaj z dala od obcych."
+      ],
+      "pojecia": ["dxf"]
+    },
+    {
+      "panel": "finanse",
+      "tytul": "Finanse budowy",
+      "krotko": "Tu pilnujesz pieniędzy na budowę: ile planujesz wydać, ile już wydano i ile zostało. To Twoje własne zapisy, nie porada finansowa.",
+      "jak": [
+        "Wpisz kwoty, które znasz.",
+        "Dodawaj wydatki na bieżąco.",
+        "Porównuj plan z tym, co wydano.",
+        "Błędny wpis cofniesz."
+      ],
+      "pojecia": ["harmonogram-rzeczowo-finansowy", "transza"]
+    },
+    {
+      "panel": "energia",
+      "tytul": "Energia i ocieplenie",
+      "krotko": "Tu widzisz, jak ściany, dach i podłoga trzymają ciepło. Wynik to orientacyjna ocena na podstawie Twoich wyborów, nie świadectwo energetyczne.",
+      "jak": [
+        "Sprawdź, z czego są zrobione przegrody.",
+        "Zmień materiał i zobacz skutek.",
+        "Przeczytaj uwagi przy wyniku.",
+        "Zmianę cofniesz."
+      ],
+      "pojecia": ["przegroda", "wspolczynnik-u", "lambda"],
+      "poradnik": "instalacje"
+    },
+    {
+      "panel": "warianty",
+      "tytul": "Warianty",
+      "krotko": "Tu porównujesz dwa lub więcej pomysłów, na przykład inny dach czy inny materiał ścian. Zobaczysz różnice w kosztach i w czasie.",
+      "jak": [
+        "Dodaj wariant do porównania.",
+        "Zmień to, co chcesz sprawdzić.",
+        "Porównaj wyniki obok siebie.",
+        "Wybierz wariant, który zostaje."
+      ]
+    },
+    {
+      "panel": "protokoly",
+      "tytul": "Protokoły i przypomnienia",
+      "krotko": "Tu zapisujesz protokoły z odbiorów i ustawiasz przypomnienia o rzeczach, które wracają co jakiś czas. Przypomnienia pokazują się tylko w aplikacji.",
+      "jak": [
+        "Dodaj protokół do punktu listy.",
+        "Dołącz zdjęcie lub notatkę.",
+        "Ustaw przypomnienie, jeśli jest potrzebne.",
+        "Wpis możesz poprawić."
+      ],
+      "pojecia": ["odbior-czesciowy", "aneks"],
+      "poradnik": "odbior-domu"
+    },
+    {
+      "panel": "przerwy",
+      "tytul": "Przerwy w robotach",
+      "krotko": "Niektóre prace wymagają czekania, na przykład aż beton zwiąże. Tu widzisz takie przerwy i zapas na złą pogodę, żeby plan był realny.",
+      "jak": [
+        "Sprawdź przerwę przy kroku.",
+        "Wpisz własny czas z karty produktu.",
+        "Ustaw zapas na pogodę.",
+        "Zmianę cofniesz."
+      ],
+      "pojecia": ["przerwa-technologiczna", "rezerwa-pogodowa"],
+      "poradnik": "stan-surowy-otwarty"
     }
   ]
 }

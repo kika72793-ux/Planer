@@ -40,6 +40,13 @@ export const CELE_PANELI: Readonly<Record<Panel, CelPanelu>> = {
   'historia-wersji': { region: ['section[aria-label="Historia wersji"]'] },
   listy: { region: ['[data-testid="listy-kontrolne"]'] },
   ustawienia: { region: ['[data-testid="ustawienia-funkcji"]'] },
+  // E22-14e: cele nowych paneli i okien (przyciski „?” w samych panelach — osobne zadanie).
+  eksport: { region: ['[data-testid="okno-eksportu"]', '[data-testid="eksport-dxf"]'] },
+  finanse: { region: ['[data-testid="finanse-budowy"]'] },
+  energia: { region: ['[data-testid="panel-energii"]'] },
+  warianty: { region: ['[data-testid="sekcja-wariantow-projektu"]', '[data-testid="warianty"]'] },
+  protokoly: { region: ['[data-testid="protokoly"]', '[data-testid="przypomnienia-okresowe"]'] },
+  przerwy: { region: ['[data-testid="przerwy-kroku"]', '[data-testid="rezerwa-pogodowa"]'] },
   // Widok 3D nie ma nagłówka: cel to przycisk „3D” w grupie „Widok” (wciśnięcie przełącza widok).
   'widok-3d': {
     region: ['[data-testid="widok-3d"]', '[role="group"][aria-label="Widok"]'],

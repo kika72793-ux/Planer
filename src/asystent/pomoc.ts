@@ -31,6 +31,12 @@ export const PANELE = [
   'widok-3d',
   'listy',
   'ustawienia',
+  'eksport',
+  'finanse',
+  'energia',
+  'warianty',
+  'protokoly',
+  'przerwy',
 ] as const;
 export const PanelSchemat = z.enum(PANELE);
 export type Panel = z.infer<typeof PanelSchemat>;

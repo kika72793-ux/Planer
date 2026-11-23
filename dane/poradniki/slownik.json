@@ -651,6 +651,48 @@
       "id": "bednarka",
       "termin": "Bednarka",
       "status": "do-uzupelnienia"
+    },
+    {
+      "id": "przegroda",
+      "termin": "Przegroda",
+      "status": "do-uzupelnienia",
+      "poradniki": ["instalacje"]
+    },
+    {
+      "id": "wspolczynnik-u",
+      "termin": "Współczynnik U",
+      "status": "do-uzupelnienia",
+      "poradniki": ["instalacje"]
+    },
+    {
+      "id": "lambda",
+      "termin": "Lambda (λ)",
+      "status": "do-uzupelnienia",
+      "poradniki": ["instalacje"]
+    },
+    {
+      "id": "przerwa-technologiczna",
+      "termin": "Przerwa technologiczna",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-surowy-otwarty"]
+    },
+    {
+      "id": "rezerwa-pogodowa",
+      "termin": "Rezerwa pogodowa",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-surowy-otwarty"]
+    },
+    {
+      "id": "aneks",
+      "termin": "Aneks",
+      "status": "do-uzupelnienia",
+      "poradniki": ["przylacza-i-plac-budowy"]
+    },
+    {
+      "id": "dxf",
+      "termin": "DXF",
+      "status": "do-uzupelnienia",
+      "poradniki": ["projekt-domu"]
     }
   ],
   "doUzupelnienia": [
@@ -821,6 +863,34 @@
     {
       "klucz": "haslo-bednarka",
       "opis": "Definicja „Bednarka” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-przegroda",
+      "opis": "Definicja „Przegroda” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-wspolczynnik-u",
+      "opis": "Definicja „Współczynnik U” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-lambda",
+      "opis": "Definicja „Lambda (λ)” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-przerwa-technologiczna",
+      "opis": "Definicja „Przerwa technologiczna” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-rezerwa-pogodowa",
+      "opis": "Definicja „Rezerwa pogodowa” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-aneks",
+      "opis": "Definicja „Aneks” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-dxf",
+      "opis": "Definicja „DXF” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
     }
   ]
 }

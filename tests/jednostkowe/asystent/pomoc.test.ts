@@ -20,7 +20,7 @@ if (wpis === undefined) throw new Error('brak');
 
 describe('format pomocy paneli', () => {
   it('lista paneli: 23 unikalnych id w postaci slugów', () => {
-    expect(PANELE).toHaveLength(23);
+    expect(PANELE).toHaveLength(29);
     expect(new Set(PANELE).size).toBe(PANELE.length);
     for (const p of PANELE) expect(p).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
