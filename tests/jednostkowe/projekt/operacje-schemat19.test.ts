@@ -247,6 +247,17 @@ describe('przerwy z karty i rezerwa pogodowa (setTechGap, setWeatherReserve)', (
     expect(bezHistorii(p)).toEqual(bezHistorii(p0));
   });
 
+  it('kolejność pól operacji nie ma znaczenia (odczyt po nazwach)', () => {
+    const p0 = zBudowa();
+    const gap = { days: 28 };
+    const normalna = zastosujWszystkie(p0, { type: 'setTechGap', gapId: 'schnie', gap });
+    const odwrotna = zastosujWszystkie(p0, { gap, gapId: 'schnie', type: 'setTechGap' });
+    expect(odwrotna).toEqual(normalna);
+    expect(Object.keys(odwrotna.construction?.gaps ?? {})).toEqual(['schnie']);
+    const zmiana1 = zastosujWszystkie(normalna, { gap: null, gapId: 'schnie', type: 'setTechGap' });
+    expect(zmiana1.construction).not.toHaveProperty('gaps');
+  });
+
   it('bez planu budowy: brak-planu-budowy', () => {
     expect(odrzuc(projektDemo(), op.setTechGap('a', { days: 1 })).kod).toBe('brak-planu-budowy');
     expect(odrzuc(projektDemo(), op.setWeatherReserve(5)).kod).toBe('brak-planu-budowy');

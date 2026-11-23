@@ -546,12 +546,12 @@ function wykonajKosztorys(draft: Draft<Projekt>, op: OperacjaKosztorysu): void {
  * p. 4); limity — pełna walidacja wyniku.
  */
 const SCHEMAT_19 = {
-  setTranche: ['costs', 'tranches'],
-  setLoan: ['costs', 'loan'],
-  setScopeChange: ['costs', 'changes'],
-  setTechGap: ['construction', 'gaps'],
-  setWeatherReserve: ['construction', 'weatherReserve'],
-  setPartition: ['energy', 'partitions'],
+  setTranche: ['costs', 'tranches', 'tranche'],
+  setLoan: ['costs', 'loan', 'loan'],
+  setScopeChange: ['costs', 'changes', 'change'],
+  setTechGap: ['construction', 'gaps', 'gap'],
+  setWeatherReserve: ['construction', 'weatherReserve', 'days'],
+  setPartition: ['energy', 'partitions', 'partition'],
 } as const;
 
 const BRAK_KONTENERA: Record<string, readonly [KodBleduOperacji, string]> = {
@@ -592,11 +592,13 @@ function wykonajSchemat19(draft: Draft<Projekt>, op: OperacjaSchematu19): void {
     delete draft.energy;
     return;
   }
-  const [kont, pole] = wiersz(op);
+  const [kont, pole, nazwa] = wiersz(op);
   const d = draft as unknown as Record<string, Pola>;
   const k = (d[kont] ??= {});
-  // Pola operacji po `type`, w kolejności schematu: [wartość] albo [gapId, wartość].
-  const [w, z] = Object.values(op).slice(1) as [string & Lista[number], unknown];
+  // Pola czytane po nazwach (nie po kolejności kluczy): wartość z tabeli, klucz rekordu z `gapId`.
+  const r = op as unknown as Record<string, unknown>;
+  const z = r[nazwa];
+  const w = ('gapId' in op ? op.gapId : z) as string & Lista[number];
   if ('id' in op) k[pole] = (k[pole] as Lista).filter((e) => e.id !== op.id);
   else if ('gapId' in op) {
     const rekord = (k[pole] ??= {}) as Pola;
