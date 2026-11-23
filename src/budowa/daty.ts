@@ -69,3 +69,19 @@ export function roznicaDni(a: string, b: string): number | null {
   const nb = numerDnia(b);
   return na === null || nb === null ? null : nb - na;
 }
+
+/**
+ * Data po dodaniu `n` miesięcy (może być ujemne). Dzień przycinany do końca miesiąca docelowego
+ * (2027-01-31 + 1 → 2027-02-28); `null` dla niepoprawnej daty albo roku poza 0001–9999.
+ */
+export function dodajMiesiace(data: string, n: number): string | null {
+  if (!poprawnaData(data) || !Number.isInteger(n)) return null;
+  const rok0 = Number(data.slice(0, 4));
+  const licznik = Number(data.slice(5, 7)) - 1 + n;
+  const rok = rok0 + Math.floor(licznik / 12);
+  if (rok < 1 || rok > 9999) return null;
+  const miesiac = licznik - Math.floor(licznik / 12) * 12 + 1;
+  const dzien = Math.min(Number(data.slice(8, 10)), dniWMiesiacu(rok, miesiac));
+  const dwie = (x: number) => String(x).padStart(2, '0');
+  return `${String(rok).padStart(4, '0')}-${dwie(miesiac)}-${dwie(dzien)}`;
+}

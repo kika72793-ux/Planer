@@ -1,6 +1,6 @@
 {
   "etap": "po-budowie",
-  "wersja": "0.2.0",
+  "wersja": "0.3.0",
   "data": "2026-11-22",
   "status": "do-recenzji",
   "punkty": [
@@ -59,6 +59,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "okres": { "zestaw": "KC", "klucz": "kc-rekojmia-okres" },
       "odwolania": [
         {
           "zestaw": "KC",
@@ -97,6 +98,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-roczny-budynku" },
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
@@ -119,6 +121,7 @@
       "krytyczny": true,
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-kominiarski" },
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
@@ -137,6 +140,7 @@
       "krytyczny": true,
       "odpowiada": "inwestor",
       "kiedy": "po",
+      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-gazowy" },
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",

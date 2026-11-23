@@ -65,6 +65,11 @@ export const schematPunktu = z
     listaKontrolna: id.optional(),
     zrodla: z.array(schematZrodlaPunktu).min(1).optional(),
     odwolania: z.array(schematOdwolania).optional(),
+    /**
+     * Okres prawny (rękojmia, gwarancja, przegląd) — wartość z reguły `okres-prawny` w `reguly/`
+     * (E22-04a); pusty próg → przypomnienie „sprawdź okres w umowie / u prawnika” bez daty.
+     */
+    okres: schematOdwolania.optional(),
     pojecia: z.array(id).optional(),
     pozycjeCennika: z.array(id).optional(),
     rodzaj: z.enum(RODZAJE_PUNKTU).optional(),

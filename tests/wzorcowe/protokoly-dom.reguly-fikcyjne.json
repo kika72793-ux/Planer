@@ -1,0 +1,121 @@
+{
+  "opis": "Wyniki reguł (zestaw FIKCYJNY) — geometria jak listy-dom-pietrowy; zestawOkresow to zmyślony okres do testu przypomnień, nie prawo.",
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/okap",
+      "status": "spelnia",
+      "wartosc": 1700
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/2",
+      "status": "nie-spelnia",
+      "wartosc": 2000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/3",
+      "status": "spelnia",
+      "wartosc": 14000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 12000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/0",
+      "status": "spelnia",
+      "wartosc": 22000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/1",
+      "status": "nie-spelnia",
+      "wartosc": 2000
+    }
+  ],
+  "zestawOkresow": {
+    "id": "PB-PROCEDURY",
+    "nazwa": "Zestaw FIKCYJNY okresów (test)",
+    "wersja": "1.0.0",
+    "stanPrawnyNa": null,
+    "tekstyJednolite": [],
+    "doUzupelnienia": [],
+    "reguly": [
+      {
+        "id": "okres-roczny-v1",
+        "klucz": "pb-przeglad-roczny-budynku",
+        "nazwa": "Okres fikcyjny",
+        "rodzaj": "okres-prawny",
+        "akt": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST (fikcyjny)"
+        },
+        "jednostka": {
+          "artykul": "1",
+          "ustep": "2"
+        },
+        "cytat": "Przykładowy tekst testowy, który nie jest przepisem prawa.",
+        "progi": [
+          {
+            "nazwa": "okres-miesiace",
+            "wartosc": 18,
+            "jednostka": "miesiace"
+          }
+        ],
+        "obowiazujeOd": "2001-01-01",
+        "obowiazujeDo": null,
+        "weryfikacja": {
+          "status": "niezweryfikowana"
+        }
+      }
+    ]
+  }
+}
