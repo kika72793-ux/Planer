@@ -295,6 +295,61 @@ describe('wzorzec listy-dom: „co teraz” i terminy', () => {
     ]);
   });
 
+  it('krytyczny punkt przygotowania (etap listy przed procesem) zajmuje ostatnie miejsce', () => {
+    // Fikcyjny `finanse` stoi w indeksie przed pierwszym etapem procesu; oznaczamy dwa punkty jako krytyczne.
+    const zKrytycznymi: ListaEtapu[] = listy.map((l) =>
+      l.etap === 'finanse'
+        ? {
+            ...l,
+            punkty: l.punkty.map((p) => (p.id === 't-fin-bank' ? p : { ...p, krytyczny: true })),
+          }
+        : l,
+    );
+    const widokK = punktyEtapu(zKrytycznymi, projekt, proceduraDomu(projekt), proces);
+    const dzien = '2027-06-19';
+    const h = harmonogram(proces, projekt, dzien);
+    const wynik = coTeraz(zKrytycznymi, widokK, proces, h, dzien);
+    // Pierwsze dwa miejsca jak dotąd, trzecie = pierwszy krytyczny punkt przygotowania.
+    expect(wynik.map((x) => [x.punkt.id, x.powod])).toEqual([
+      ['t-dz-przylaczenia', 'krytyczny'],
+      ['t-dz-sasiedzi', 'kolejny'],
+      ['t-fin-budzet', 'krytyczny'],
+    ]);
+    // Limit 1: bez rezerwacji; limit 10: punkt dopisany na końcu, tylko raz (bez duplikatu).
+    expect(
+      coTeraz(zKrytycznymi, widokK, proces, h, dzien, { limit: 1 }).map((x) => x.punkt.id),
+    ).toEqual(['t-dz-przylaczenia']);
+    const duzy = coTeraz(zKrytycznymi, widokK, proces, h, dzien, { limit: 10 }).map(
+      (x) => x.punkt.id,
+    );
+    expect(duzy.filter((id) => id === 't-fin-budzet')).toHaveLength(1);
+    expect(duzy.at(-1)).toBe('t-fin-budzet');
+    // Zrobiony albo „nie dotyczy” → następny krytyczny; po wszystkich → bez rezerwacji.
+    const stan = wymagany(projekt.checks).state;
+    const bezBudzetu = punktyEtapu(
+      zKrytycznymi,
+      {
+        ...projekt,
+        checks: {
+          custom: projekt.checks?.custom ?? [],
+          state: { ...stan, 't-fin-budzet': { status: 'na' as const } },
+        },
+      },
+      proceduraDomu(projekt),
+      proces,
+    );
+    expect(coTeraz(zKrytycznymi, bezBudzetu, proces, h, dzien).map((x) => x.punkt.id)[2]).toBe(
+      't-fin-rezerwa',
+    );
+    // Etap list stojący po etapach procesu (jak `po-budowie`) nie jest przygotowaniem.
+    const finanse = zKrytycznymi.filter((l) => l.etap === 'finanse');
+    const naKoncu = [...zKrytycznymi.filter((l) => l.etap !== 'finanse'), ...finanse];
+    const widokN = punktyEtapu(naKoncu, projekt, proceduraDomu(projekt), proces);
+    expect(coTeraz(naKoncu, widokN, proces, h, dzien).map((x) => x.punkt.id)).toEqual(
+      coTeraz(listy, widok, proces, h, dzien).map((x) => x.punkt.id),
+    );
+  });
+
   it('propozycja zamknięcia kroku', () => {
     expect(propozycjaZamknieciaKroku(widok, 'ocena-dzialki')).toBe(false); // sąsiedzi do zrobienia
     expect(propozycjaZamknieciaKroku(widok, 'ksiega-wieczysta')).toBe(true);

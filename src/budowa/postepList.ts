@@ -14,7 +14,10 @@ import type { Proces } from './proces';
 /** Poziom szczegółów list (preferencja urządzenia, E21-01): prosty pokazuje tylko punkty podstawowe. */
 export type PoziomSzczegolow = 'prosty' | 'pelny' | 'ekspert';
 
-/** Decyzja „najpóźniej przed” jest pilna, gdy termin kroku przypada w ciągu tylu dni (albo minął). */
+/**
+ * Decyzja „najpóźniej przed” jest pilna, gdy termin kroku przypada w ciągu tylu dni (albo minął).
+ * To wartość interfejsu (jak wcześnie ostrzegać), a nie termin ustawowy — żaden przepis jej nie narzuca.
+ */
 export const DNI_PILNEJ_DECYZJI = 14;
 /** Ile punktów pokazuje „Co teraz” (ADR-049 p. 12). */
 export const LIMIT_CO_TERAZ = 3;
@@ -347,6 +350,8 @@ export interface OpcjeCoTeraz {
  * decyzje pilne (termin kroku ≤ `DNI_PILNEJ_DECYZJI` dni) → punkty krytyczne → kolejność danych,
  * w etapie bieżącym: etap kroku „w toku” z harmonogramu, inaczej pierwszy etap procesu poniżej
  * 100 % (etapy tylko list — dopiero gdy procesowe są zrobione). Najwyżej `limit` (3) pozycji.
+ * Wyjątek: jedno miejsce (ostatnie) zajmuje pierwszy krytyczny, niezrobiony i obowiązujący punkt etapów
+ * przygotowania — etapów `lista` stojących w indeksie przed pierwszym etapem procesu (dziś `finanse`).
  */
 export function coTeraz(
   listy: readonly ListaEtapu[],
@@ -421,6 +426,25 @@ export function coTeraz(
     'krytyczny',
   );
   dodaj(wEtapie, 'kolejny');
+
+  // Miejsce na krytyczny punkt przygotowania (E21-08b): etap `lista` stojący w indeksie przed pierwszym
+  // etapem procesu (dziś `finanse`) — reguła z kolejności danych, nie z id. Zajmuje ostatnie miejsce
+  // (po zaległych i pilnych), o ile limit ≥ 2 i taki punkt jeszcze nie trafił do wyniku.
+  const poczatekProcesu = listy.findIndex((l) => procesowe.has(l.etap));
+  const przygotowanie = new Set(
+    listy.slice(0, poczatekProcesu < 0 ? 0 : poczatekProcesu).map((l) => l.etap),
+  );
+  const przygotowawczy = kandydaci
+    .filter((p) => przygotowanie.has(p.etapId) && p.krytyczny)
+    .sort((a, b) => a.kolejnosc - b.kolejnosc)[0];
+  if (przygotowawczy !== undefined && limit >= 2 && !uzyte.has(przygotowawczy.id)) {
+    wynik.splice(limit - 1);
+    wynik.push({
+      punkt: przygotowawczy,
+      powod: terminy.get(przygotowawczy.id)?.kategoria === 'zalegly' ? 'zalegly' : 'krytyczny',
+      termin: terminy.get(przygotowawczy.id)?.termin ?? null,
+    });
+  }
   return wynik;
 }
 
