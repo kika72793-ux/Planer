@@ -5079,7 +5079,7 @@ stan, podstawa = 'plan' | 'wydatki')`, `porownajZeWskaznikiem(kosztGr, powierzch
 ## 2026-11-23 — E22-05a Zestawienie wpisów dla kierownika budowy (kierownik-budowy; bez commitu)
 
 - **`src/budowa/wpisyDziennika.ts`** (warstwa czysta, moduł leniwy): `zestawienieWpisow(projekt, proces, listy | null,
-  protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protokoły; kolejność: data, rodzaj (notatnik,
+protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protokoły; kolejność: data, rodzaj (notatnik,
   odbiór, protokół), id; `csvWpisow` (BOM, `;`, CRLF, ochrona przed formułami — kopia helpera, bo `koszty` importuje
   `budowa`); `informacjaODzienniku(proces, zestawy, dzień)` — odwołania do `reguly/` o kluczu z „dziennik” w krokach,
   terminach i dokumentach procesu; brak obowiązującej reguły (dziś wszystkie zestawy puste) → plakietka „Sprawdź
