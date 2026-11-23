@@ -1,0 +1,160 @@
+{
+  "opis": "finanse-dom: dzień HRF 2028-09-15, rata na 3 dni (finanse-dom-licz.py)",
+  "dzien": "2028-09-15",
+  "hrf": [
+    {
+      "id": "tr-1",
+      "nazwa": "Transza 1 — stan zero",
+      "etapy": ["stan-zero"],
+      "planKosztuGr": 2500000,
+      "etapyBezPlanu": [],
+      "kwotaGr": 4500000,
+      "dataPlanu": "2028-08-27",
+      "zrodloDaty": "harmonogram",
+      "wydatkiDoDniaGr": 4420001,
+      "roznicaGr": -79999,
+      "niepelny": false
+    },
+    {
+      "id": "tr-2",
+      "nazwa": "Transza 2 — stan surowy",
+      "etapy": ["stan-surowy-otwarty", "dach", "stan-surowy-zamkniety"],
+      "planKosztuGr": 8500000,
+      "etapyBezPlanu": [],
+      "kwotaGr": 8000000,
+      "dataPlanu": "2029-03-28",
+      "zrodloDaty": "harmonogram",
+      "wydatkiDoDniaGr": 800000,
+      "roznicaGr": -7200000,
+      "niepelny": false
+    },
+    {
+      "id": "tr-3",
+      "nazwa": "Transza 3 — instalacje i tynki",
+      "etapy": ["instalacje", "tynki-wylewki"],
+      "planKosztuGr": 6500000,
+      "etapyBezPlanu": [],
+      "kwotaGr": 3500000,
+      "dataPlanu": "2029-08-30",
+      "zrodloDaty": "harmonogram",
+      "wydatkiDoDniaGr": 0,
+      "roznicaGr": -3500000,
+      "niepelny": false
+    },
+    {
+      "id": "tr-4",
+      "nazwa": "Transza 4 — wykończenie",
+      "etapy": ["wykonczenie", "zagospodarowanie"],
+      "planKosztuGr": 5200000,
+      "etapyBezPlanu": [],
+      "kwotaGr": 2000000,
+      "dataPlanu": "2029-11-08",
+      "zrodloDaty": "harmonogram",
+      "wydatkiDoDniaGr": 3000333,
+      "roznicaGr": 1000333,
+      "niepelny": false
+    }
+  ],
+  "kompletnosc": {
+    "tr-1": {
+      "brakuje": {
+        "faktury": 1,
+        "zdjecia": 0,
+        "wpisy": 0,
+        "punkty": []
+      },
+      "usuniete": ["e-skasowany"],
+      "komplet": false
+    },
+    "tr-2": {
+      "brakuje": {
+        "faktury": 0,
+        "zdjecia": 1,
+        "wpisy": 0,
+        "punkty": ["moj-finanse01"]
+      },
+      "usuniete": [],
+      "komplet": false
+    },
+    "tr-3": {
+      "brakuje": {
+        "faktury": 0,
+        "zdjecia": 0,
+        "wpisy": 0,
+        "punkty": []
+      },
+      "usuniete": [],
+      "komplet": true
+    },
+    "tr-4": {
+      "brakuje": {
+        "faktury": 1,
+        "zdjecia": 0,
+        "wpisy": 0,
+        "punkty": []
+      },
+      "usuniete": [],
+      "komplet": false
+    }
+  },
+  "rata": [
+    {
+      "dzien": "2028-08-30",
+      "odDnia": "2028-08-31",
+      "liczbaRat": 0,
+      "sumaGr": 0,
+      "ograniczona": false
+    },
+    {
+      "dzien": "2028-12-30",
+      "odDnia": "2028-08-31",
+      "liczbaRat": 3,
+      "sumaGr": 1950000,
+      "ograniczona": false
+    },
+    {
+      "dzien": "2029-02-28",
+      "odDnia": "2028-08-31",
+      "liczbaRat": 6,
+      "sumaGr": 3900000,
+      "ograniczona": false
+    }
+  ],
+  "wplyw": {
+    "przyjeteGr": 1400000,
+    "proponowaneGr": 1023457,
+    "odrzuconeGr": 2000000,
+    "wgEtapu": [
+      {
+        "etap": "dach",
+        "przyjeteGr": -300000
+      },
+      {
+        "etap": "stan-zero",
+        "przyjeteGr": 1250000
+      },
+      {
+        "etap": null,
+        "przyjeteGr": 450000
+      }
+    ],
+    "ograniczona": false
+  },
+  "propozycja": [
+    {
+      "id": "sso",
+      "nazwa": "Stan surowy otwarty",
+      "etapy": ["stan-zero", "stan-surowy-otwarty", "dach"]
+    },
+    {
+      "id": "ssz",
+      "nazwa": "Stan surowy zamknięty",
+      "etapy": ["stan-surowy-zamkniety"]
+    },
+    {
+      "id": "deweloperski",
+      "nazwa": "Stan deweloperski",
+      "etapy": ["instalacje", "tynki-wylewki"]
+    }
+  ]
+}

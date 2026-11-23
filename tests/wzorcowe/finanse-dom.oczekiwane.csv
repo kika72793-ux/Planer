@@ -1,0 +1,19 @@
+﻿Transza;Etapy;Plan kosztu etapów (zł);Kwota transzy (zł);Data planu;Wydatki do dnia (zł);Różnica (zł);Braki w dowodach
+Transza 1 — stan zero;Stan zero;25000,00;45000,00;2028-08-27;44200,01;-799,99;"faktury: 1; dowód usunięty: e-skasowany"
+Transza 2 — stan surowy;Stan surowy otwarty, Dach, Stan surowy zamknięty;85000,00;80000,00;2029-03-28;8000,00;-72000,00;"zdjęcia: 1; punkty: moj-finanse01"
+Transza 3 — instalacje i tynki;Instalacje wewnętrzne, Tynki i wylewki;65000,00;35000,00;2029-08-30;0,00;-35000,00;
+Transza 4 — wykończenie;Wykończenie wnętrz, Zagospodarowanie działki;52000,00;20000,00;2029-11-08;30003,33;10003,33;faktury: 1
+
+Rata informacyjna (bez oprocentowania);Od dnia;Liczba rat;Suma rat (zł)
+;2028-08-31;6;39000,00
+
+Data;Rodzaj;Zmiana zakresu;Etap;Wykonawca;Różnica brutto (zł);Status;Uwagi
+2028-02-10;aneks;Aneks: fundamenty na słabszym gruncie;Stan zero;;12500,00;przyjęta;
+2028-05-05;zmiana zakresu;Rezygnacja z lukarny;Dach;;-3000,00;przyjęta;
+2028-06-01;zmiana zakresu;'=Dodatkowe gniazda;;;4500,00;przyjęta;"Bez etapu; średnik; ""cudzysłów"""
+2028-07-01;aneks;Aneks: zmiana stropu;Stan surowy otwarty;Pracownia projektowa (przykład);9000,00;proponowana;
+2028-07-15;zmiana zakresu;Rekuperacja;Instalacje wewnętrzne;;1234,57;proponowana;
+2028-08-01;aneks;Aneks: taras;Dach;;20000,00;odrzucona;
+
+Wpływ zmian (zł);Przyjęte;Proponowane;Odrzucone
+;14000,00;10234,57;20000,00
