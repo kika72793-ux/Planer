@@ -221,3 +221,8 @@ projekty (13 plików v0–v10, których `.oczekiwane.json` jest projektem) mają
 - `dluga-historia` — NIE plik, lecz generator `generujDlugaHistorie.ts` (deterministyczny): `dom-3-kondygnacje`
   z 3 000 wpisami historii (`batch` po 14 operacji `move`), tekst zwarty > 2 MB (powyżej progu propozycji
   wyczyszczenia). Używany w testach jednostkowych (`bezHistorii.test.ts`) i e2e (Historia wersji, udostępnianie).
+
+## DXF (E22-09a)
+
+`dxf-maly-projekt.projekt.json` → `dxf-maly-projekt.oczekiwane.dxf` (bajt w bajt; `python3 -I tests/wzorcowe/dxf-licz.py`),
+`dxf.oczekiwane.json` (punkty i warstwy 3 wzorców; `python3 -I tests/wzorcowe/dxf-wzorce-licz.py`). Skrypty nie używają kodu aplikacji.

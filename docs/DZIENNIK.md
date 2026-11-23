@@ -4810,3 +4810,92 @@ tests/wzorcowe/listy-dom-pietrowy-licz.py` + prettier; zakłada dotychczasową k
 - **Prowadzący (budżet etapu 22):** zapas sieci 3 432 B < przydział etapu 4 000 B — przydział etapu obniżony do
   **≤ 2 400 B łącznie** (zapas ≥ 1 000 B do limitu 487 000 B). Przydziały zadań proporcjonalnie: 02a ≤ 1 100 B,
   02b ≤ 600 B, 00b ≤ 100 B, pozostałe ≤ 60 B każde. Przekroczenie → odzysk wg brzmienia E21-00 przed kolejnym zadaniem.
+
+## 2026-11-23 — E22-06a: U na liczbach całkowitych (`inzynier-geometrii`)
+
+- `src/geometria/przenikanie.ts`: `oporWarstwy`, `sumaOporow`, `wspolczynnikU` (ADR-051 p. 10). R = Σ d/λ + rs/10⁴
+  w ułamkach `bigint` (NWD po każdym dodaniu), U = 1000/R i R·10⁴ zaokrąglane po jednym razie połówkowo w górę.
+  Bez `rs` → `null`; dane spoza zakresu (≤ 0, ułamkowe) → `RangeError` (błąd programisty, zakresy pilnuje schemat).
+  Importy: żadne (tylko język), U ≤ 10⁷ mW/(m²·K) bo rs ≥ 1 — zawsze bezpieczna liczba całkowita.
+- Testy `tests/jednostkowe/geometria/przenikanie.test.ts`: przykłady z rachunkiem w komentarzach, 30 przegród z
+  niezależnego skryptu `przenikanie-licz.py` (`fractions.Fraction`; wynik `przenikanie.oczekiwane.json`; skrypt i
+  JSON leżą obok testu, nie w `tests/wzorcowe`, bo zadanie ograniczało katalogi), własności fast-check (całkowite,
+  U ≥ 0 (U = 0 tylko przy R > 2000 m²·K/W — odstępstwo od „U > 0” z planu), dodanie warstwy nie zwiększa U, grubość/λ monotoniczne, kolejność bez wpływu, |U − 1000/R| ≤ 1/2).
+  Pokrycie `przenikanie.ts` 100 %. Nie uruchamiano `weryfikuj` ani e2e. Bez commitu.
+
+## 2026-11-23 — E22-02a Schemat 19 i migracja (inzynier-geometrii; bez commitu)
+
+- **Schemat 19** (`src/projekt/schemat.ts`, `zod/mini`, wszystko opcjonalne): `costs.tranches` (≤ 50; `TranszaSchemat`: `stages`
+  1…20 bez powtórzeń, `amount` gr ≥ 1, `planOn`/`paidOn` niezależne, `required` — liczby 0…50 i `checks` ≤ 50, `evidence` —
+  `expenses`/`photos`/`checks`/`journal` po 1…50 bez powtórzeń, nie puste), `costs.loan` (`KredytSchemat`: `installment` ≥ 1,
+  `notes` ≤ 200), `costs.changes` (≤ 200; `ZmianaZakresuSchemat`: `delta` całkowite ≠ 0, ±(2⁵³−1), `status`, `kind`, `photos` ≤ 4),
+  `construction.gaps` (≤ 200; `PrzerwaProjektuSchemat`: `days` 0…365, `sheet` https ≤ 500 + `note` ≤ 200) i `weatherReserve` 1…365,
+  `checks.state[*].protocols` (`ProtokolSchemat`, ≤ 10 na punkt, ≤ 500 w projekcie, `values` ≤ 30 liczb całkowitych |v| ≤ 10⁹),
+  `repeat` (`PowtarzanieSchemat`, `everyMonths` 1…120), `period` (`OkresSchemat`, `months?` 1…600), `energy.partitions`
+  (1…20; `PrzegrodaSchemat`: okno/drzwi — `uValue` 1…10 000 wymagane, warstw zabronione; pozostałe — `layers` 1…12
+  (`WarstwaPrzegrodySchemat`: `thickness` 1…2000, `lambda` 1…5000, `source`), `uValue` zabronione; `rs` 1…100 000).
+  Nazwy, tytuły, `signedBy`, nazwy warstw: jednowierszowe bez znaków sterujących (`TekstJednowierszowy`); `notes` — zwykły
+  tekst z limitem długości (bez reguły znaków, żeby oszczędzić bajty startu). Odwołania (etapy, dowody, `stageId`,
+  `contractorId`, `protocols.kind`, klucze `gaps`, `objectId`) bez sprawdzania istnienia (ADR-051 p. 4).
+  Unikalność id (transze, zmiany, przegrody) i limit 500 protokołów z unikalnymi id — kontrole na kontenerach
+  (komunikat „Powtórzony identyfikator” / „Najwyżej 500 protokołów o różnych id” przy kontenerze, bez ścieżki do elementu).
+- **Migracja** `z18na19` w `src/zapis/migracje.ts` — tylko numer. Wzorzec `stary-format-v18-listy` (`.planer.json` v18,
+  `.oczekiwane.json` v19 ręcznie, `.reguly-fikcyjne.json`): kopia `listy-dom-pietrowy` w v18 z `info` i historią
+  (`setProjectInfo`, `setCustomCheck`, `setCheckState` pojedynczo i w `batch`) — oryginał miał pustą historię.
+- **Świadome podbicie** `schemaVersion` 18 → 19 we wzorcach (`tests/wzorcowe/*.planer.json` i `*.oczekiwane.json`,
+  91 plików), gotowcach (`dane/gotowce/uklady`), oczekiwanych wersjach i łańcuchach migracji w testach `zapis/*`,
+  `wzorcowe.test.ts`, 6 specach e2e (tylko liczba w `expect`, e2e nie uruchamiano) i testach akceptacyjnych.
+  Zamrożona kopia schematu (`schematKlasyczny.ts`) — tylko numer, nowych pól nie dopisano.
+- **Testy:** nowy `tests/jednostkowe/zapis/migracja19.test.ts` (43 testy: migracja wzorca, historia odtwarza listy,
+  własność v18 → v19 na 150 przebiegach, wszystkie granice z planu). Vitest całość: 6317 OK; jedyny czerwony to
+  `dxf.test.ts` „1000 obiektów < 100 ms” (pomiar czasu przy równoległej pracy 09a, poza moim zakresem).
+- **Budżet startu:** suma .js z `index.html` 478 602 → 480 382 B (**+1 780 B**, przydział zadania 1 100 B — PRZEKROCZONY;
+  limit planu dla `index` 1 800 B zachowany). Oszczędności już wzięte: wspólne `calkowita`, `listaId`, `unikalneId`,
+  `ZrodloSchemat`, `notes` jako zwykły tekst, kontrole kontenerów zamiast pętli w `ProjektSchemat` (−430 B); dalsze cięcie
+  wymaga obcięcia pól ADR-051 (około 55 pól schematu 19 po ~25–30 B każde).
+- **Prowadzący (budżet E22-02a):** +1 780 B przy przydziale 1 100 B — przyjęte (cięcie pól z ADR-051 = utrata
+  funkcji). Zapas sieci po 02a ≈ 1 650 B, więc: E22-02b ≤ 300 B; przed kolejnymi zadaniami `src/app` etapu 22
+  zadanie odzysku **E22-00c** (`inzynier-interfejsu`, brzmienie E21-00): ≥ 2 000 B mniej w starcie (kandydaci z
+  pomiaru kawałków). Komunikaty unikalności przy kontenerze (nie przy elemencie) — przyjęte, interfejs nie wskazuje
+  elementów.
+
+## 2026-11-23 — E22-09a: generator DXF (`src/widok2d/dxf.ts`)
+
+- **Zakres:** `zbudujDxf(projekt, { kondygnacje?, warstwy?, meble? }) → Uint8Array` — DXF R12 (AC1009) ASCII,
+  `$DWGCODEPAGE ANSI_1250`, tabela `LTYPE` (CONTINUOUS) i `LAYER`, encje `LINE`, `POLYLINE` (+ `VERTEX`,
+  `SEQEND`), `ARC`, `TEXT`; plik kończy się `  0\nEOF` (bez znaku nowej linii po `EOF`). `nazwaPlikuDxf` →
+  `dzialka-<numer>.dxf` (jak PDF rzutu). Czysty moduł, importy tylko `geometria`/`projekt`/`wnetrza`/`wspolne`
+  i pliki `widok2d`; tylko leniwie (`start.test.ts` zakazuje statycznego importu — test architektury zielony).
+- **Warstwy:** `DZIALKA` (granica, ogrodzenia, bramy i furtki jako odcinki), `BUDYNKI` (obrysy wszystkich
+  obiektów z położeniem), `SCIANY_K<n>` (obrys ścian zewnętrznych i pasy ścian działowych), `OTWORY_K<n>` (okna,
+  drzwi, łuki skrzydeł), `WYMIARY` (wymiary ręczne i długości ścian zewnętrznych, linia odsunięta o 500 mm),
+  `OPISY` (nazwy obiektów, pomieszczenia `K<n> nazwa m2`, „Jednostki: mm”), `MEBLE_K<n>` (obrys i przód mebla,
+  tylko gdy wywołujący poda `meble` — katalog doczytuje wywołujący jak w PDF rzutu). `n` — numer kondygnacji od 0;
+  budynek bez kondygnacji (garaż, gospodarczy) = `K0`; warstwa powstaje tylko, gdy ma encje.
+- **Decyzje:**
+  - **Oś Y bez odbicia.** Plan mówił „oś Y odwrócona”, ale świat projektu ma oś y w górę (jak rzut 2D, `kamera.ts`),
+    tak samo jak DXF — odbicie dałoby rzut lustrzany. `doDxf(punkt)` (jedyne miejsce przejścia świat → DXF) tylko
+    zaokrągla do całych mm. Jeśli prowadzący woli odbicie, zmiana to jedna linia w `doDxf` + wzorzec.
+  - Współrzędne i promienie: całkowite mm (obroty domu dają ułamki → zaokrąglenie); kąty łuków i obrót tekstu
+    w setnych stopnia (`0.00`), bo to nie współrzędne. Zwrot łuku wynika z położenia punktów (pole `sweep` pomijane).
+  - Tekst: CP1250 własną tablicą (`CP1250_GORNA`, sprawdzona z `TextDecoder('windows-1250')` dla wszystkich 128
+    bajtów); znak spoza strony kodowej → `?` (jeden na znak, także para zastępcza); `²`/`³` → `2`/`3` (CP1250 ich
+    nie ma, a „m²” jest w polach pomieszczeń); znaki nowej linii w tekście → spacja. Kodowanie ASCII natywnym
+    `TextEncoder` (1000 obiektów ≈ 50 ms, ≈ 80 ms z pokryciem; limit planu 100 ms).
+  - „Jednostki: mm” jest zawsze (także przy wyłączonej warstwie `OPISY`) — plik R12 bez niej nie mówi, w czym są liczby.
+  - Meble podawane wywołaniem (`MebleDxf`), a nie liczone w module — tak jak w PDF rzutu, bez importu katalogu.
+- **Testy** (`tests/jednostkowe/widok2d/dxf.test.ts`, 22): parser grup kod/wartość w teście; struktura (sekcje,
+  nagłówek, tabela `LAYER` = warstwy encji, `POLYLINE`/`SEQEND`, koniec pliku); **plik wzorcowy bajt w bajt**
+  `tests/wzorcowe/dxf-maly-projekt.oczekiwane.dxf` z `dxf-maly-projekt.projekt.json` (dom 6×4 m + garaż, okno,
+  ściana działowa z drzwiami i łukiem, 2 pomieszczenia, wymiar ręczny), policzony **niezależnie** skryptem
+  `tests/wzorcowe/dxf-licz.py` (kodek `cp1250` Pythona); CP1250 `ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ` bajtowo
+  (`B9 E6 EA B3 F1 F3 9C 9F BF` / `A5 C6 CA A3 D1 D3 8C 8F AF`) i w pliku; 3 wzorce (`dom-pietrowy-pokoje-schody`,
+  `dzialka-L-dom-i-garaz`, `ogrodzenie-z-brama-i-furtka`): zestaw warstw i punkty z `dxf.oczekiwane.json`
+  (skrypt `dxf-wzorce-licz.py`, bez kodu aplikacji), wszystkie współrzędne całkowite; opcje `kondygnacje`/`warstwy`;
+  meble; wydajność 1000 obiektów < 100 ms. Plik `dxf-maly-projekt.projekt.json` celowo bez końcówki
+  `.planer.json` (żeby nie wpadał w testy globujące wzorce i podbicie schematu 02a).
+- **Nie zrobiono:** (1) **[właściciel 🟡]** otwarcie 3 plików w 2 darmowych przeglądarkach DXF (zrzuty) — poza
+  bramką, generator sprawdzony tylko własnym parserem; (2) pomieszczenia różnych kondygnacji leżą w tym samym
+  miejscu w `OPISY` (etykiety `K0`/`K1` nakładają się przy włączonych obu kondygnacjach — filtr `kondygnacje`
+  to rozwiązuje); (3) bez schodów, dachu, siatki i kreskowania (kreskowanie — E22-10a); (4) okno „Eksport”
+  i podpięcie do UI — E22-09b. Nie uruchamiano `weryfikuj` ani e2e (zlecenie); bez commitu.
