@@ -192,3 +192,16 @@ test('istniejące skróty „Eksport PDF” i „Zapisz plik” działają jak d
   await expect(panel.getByTestId('eksport-dxf')).toHaveCount(0);
   await expect(page.getByTestId('okno-eksportu')).toHaveCount(0);
 });
+
+test('okno „Eksport”: sekcja „Model 3D (.glb)” prowadzi do widoku 3D', async ({ page }) => {
+  await wczytaj(page, PIETROWY);
+  const okno = await otworzOkno(page);
+  const sekcja = okno.getByTestId('eksport-modelu-3d');
+  await expect(sekcja).toContainText('pobierzesz w widoku 3D → Zdjęcie');
+  await sekcja.getByRole('button', { name: 'Przejdź do widoku 3D' }).click();
+  await expect(page.getByTestId('okno-eksportu')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '3D', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

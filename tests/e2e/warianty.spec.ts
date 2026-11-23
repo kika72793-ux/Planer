@@ -146,6 +146,8 @@ test('zapis → zmiana projektu → porównanie → pobranie → przywrócenie p
   const pobranie = page.waitForEvent('download');
   await s.getByRole('button', { name: 'Pobierz jako plik wariant „Trzy kondygnacje”' }).click();
   const plik = await pobranie;
+  // Nazwa wariantu w nazwie pliku (ADR-051 p. 5), bez spacji.
+  expect(plik.suggestedFilename()).toMatch(/-Trzy_kondygnacje-\d{4}-\d{2}-\d{2}\.planer\.json$/);
   expect(JSON.parse(readFileSync((await plik.path()) ?? '', 'utf8'))).toEqual(wariantTekst);
   const zamknij = page.getByRole('button', { name: 'Zamknij', exact: true });
   if (await zamknij.isVisible()) await zamknij.click();

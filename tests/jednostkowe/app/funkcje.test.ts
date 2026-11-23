@@ -33,6 +33,27 @@ describe('odczyt preferencji funkcji', () => {
     expect(funkcjaWlaczona('ceny')).toBe(true);
   });
 
+  it.each([
+    ['plan-budowy', ['przerwy', 'wpisy-kierownika']],
+    ['kosztorys', ['ceny', 'finanse-budowy', 'zmiany', 'wskazniki']],
+    ['listy', ['protokoly']],
+  ])('preferencja sprzed etapu bez f: wyłączone „%s” wyłącza zależne', async (id, zalezne) => {
+    const { funkcjaWlaczona } = await wczytaj(`{"v":1,"z":"wlasny","wyl":["${id}"]}`);
+    for (const z of zalezne) expect(funkcjaWlaczona(z as never)).toBe(false);
+    expect(funkcjaWlaczona('meble')).toBe(true);
+  });
+
+  it('tabela zależności zgadza się z `wymaga` w FUNKCJE', async () => {
+    const { ZALEZNE } = await wczytaj(null);
+    const { FUNKCJE } = await import('@/app/funkcjeZestawy');
+    const z = FUNKCJE.filter((f) => f.wymaga).map((f) => [f.id, f.wymaga]);
+    const lustro = ZALEZNE.split(',').flatMap((g) => {
+      const [w, ...r] = g.split(' ');
+      return r.map((f) => [f, w]);
+    });
+    expect(lustro.sort()).toEqual(z.sort());
+  });
+
   it('wyłącza tylko wymienione, nieznane id pomija', async () => {
     const { funkcjaWlaczona } = await wczytaj('{"v":1,"z":"wlasny","wyl":["meble","nie-ma"]}');
     expect(funkcjaWlaczona('meble')).toBe(false);

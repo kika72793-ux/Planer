@@ -142,7 +142,7 @@ export default function SekcjaWariantowProjektu() {
   const [doUsuniecia, ustawDoUsuniecia] = useState<OpisWariantu | null>(null);
   const [zPorownania, ustawZPorownania] = useState<OpisWariantu | null>(null);
   const [porownanie, ustawPorownanie] = useState<Porownanie | string | null>(null);
-  const [doPobrania, ustawDoPobrania] = useState<Projekt | null>(null);
+  const [doPobrania, ustawDoPobrania] = useState<{ projekt: Projekt; nazwa: string } | null>(null);
 
   const odswiez = useCallback(async () => {
     const w = await listaWariantow();
@@ -198,7 +198,7 @@ export default function SekcjaWariantowProjektu() {
   const pobierz = async (opis: OpisWariantu) => {
     const w = await wczytajWariant(opis.id);
     if (!w.ok) ustawKomunikat({ rodzaj: 'blad', tresc: w.blad });
-    else ustawDoPobrania(w.wartosc.projekt);
+    else ustawDoPobrania({ projekt: w.wartosc.projekt, nazwa: opis.name });
   };
 
   const usun = async (opis: OpisWariantu) => {
@@ -371,7 +371,11 @@ export default function SekcjaWariantowProjektu() {
       )}
       {doPobrania && (
         <Suspense fallback={null}>
-          <ZapisPliku projekt={doPobrania} naKoniec={() => ustawDoPobrania(null)} />
+          <ZapisPliku
+            projekt={doPobrania.projekt}
+            wariant={doPobrania.nazwa}
+            naKoniec={() => ustawDoPobrania(null)}
+          />
         </Suspense>
       )}
     </section>

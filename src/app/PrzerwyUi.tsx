@@ -57,6 +57,11 @@ function FormularzKarty({
       return ustawBlad('Adres karty musi zaczynać się od https://.');
     }
     const notatka = uwaga.trim();
+    if (adres === '' && notatka !== '') {
+      return ustawBlad(
+        'Notatka zapisuje się razem z adresem karty (https://) — wpisz adres albo usuń notatkę.',
+      );
+    }
     const ok = wykonaj({
       type: 'setTechGap',
       gapId: przerwa.id,
@@ -175,6 +180,8 @@ function WierszPrzerwy({
       ) : (
         <p data-testid="przerwa-brak" className="text-ostrzezenie">
           brak danych — wpisz z karty technicznej
+          {przerwa.doUzupelnienia ? ` (${przerwa.doUzupelnienia})` : ''}. Plan liczy na razie bez
+          tej przerwy.
         </p>
       )}
       {formularz ? (

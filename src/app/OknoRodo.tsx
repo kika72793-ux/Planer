@@ -4,14 +4,21 @@ import { flagi } from './kontekst';
 import type { Projekt } from '@/projekt/schemat';
 import { bezHistorii, plikBezHistorii } from '@/zapis/bezHistorii';
 import { serializuj } from '@/zapis/plikLekki';
-import { nazwaPlikuProjektu } from './infoProjektu';
+import { nazwaDoPliku, nazwaPlikuProjektu } from './infoProjektu';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import { ostrzezenieEksportu } from './eksportRodo';
 import { Potwierdzenie } from './Potwierdzenie';
 
-const plikProjektu = (projekt: Projekt) =>
-  new File([serializuj(projekt)], nazwaPlikuProjektu(projekt), { type: 'application/json' });
+/** Nazwa pliku; z `wariant` (ADR-051 p. 5) jego nazwa po transliteracji trafia przed datę. */
+const nazwaZWariantem = (projekt: Projekt, wariant?: string): string => {
+  const baza = nazwaPlikuProjektu(projekt);
+  const slug = wariant === undefined ? null : nazwaDoPliku(wariant);
+  return slug === null ? baza : baza.replace(/(-\d{4}-\d{2}-\d{2}\.planer\.json)$/, `-${slug}$1`);
+};
+
+const plikProjektu = (projekt: Projekt, wariant?: string) =>
+  new File([serializuj(projekt)], nazwaZWariantem(projekt, wariant), { type: 'application/json' });
 
 /**
  * Po zapisie pliku, gdy przeglądarka umie go udostępnić (E20-04c): krótkie okno z „Udostępnij”.
@@ -90,14 +97,23 @@ function PoZapisie({
  * historii zmian) pobiera plik od razu; z nimi najpierw pokazuje ostrzeżenie i prosi o potwierdzenie.
  * Cały moduł jest leniwy — poza JS startowym. `naKoniec` zamyka (anuluje albo kończy) zapis.
  */
-export function ZapisPliku({ projekt, naKoniec }: { projekt: Projekt; naKoniec: () => void }) {
+export function ZapisPliku({
+  projekt,
+  naKoniec,
+  wariant,
+}: {
+  projekt: Projekt;
+  naKoniec: () => void;
+  /** Nazwa wariantu do nazwy pobieranego pliku. */
+  wariant?: string;
+}) {
   // Preferencja „bez historii zmian” (Historia wersji): plik jest mniejszy, wczytuje się ten sam projekt.
   const [doZapisu] = useState(() => (plikBezHistorii() ? bezHistorii(projekt) : projekt));
   const [rodo] = useState(() => ostrzezenieEksportu(doZapisu));
   const [zapisany, ustawZapisany] = useState<File | null>(null);
   // Zapis projektu z chwili kliknięcia; potem koniec albo okno „Udostępnij”, gdy przeglądarka umie.
   const zapisz = (p: Projekt) => {
-    const plik = plikProjektu(p);
+    const plik = plikProjektu(p, wariant);
     pobierzPlik(plik);
     if (flagi.mobilne && czyMoznaUdostepnic(plik)) ustawZapisany(plik);
     else naKoniec();

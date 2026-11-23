@@ -329,6 +329,9 @@ function TrescPlanu({
   const [otwarteEtapy, ustawEtapy] = useState<ReadonlySet<string>>(new Set());
   const [otwarteKroki, ustawKroki] = useState<ReadonlySet<string>>(new Set());
   const [osOtwarta, ustawOs] = useState(false);
+  // E22-14f1: po zmianie przerwy daty zapisane z „Zaplanuj od daty” są nieaktualne — podpowiedź
+  // z przyciskiem zamiast cichego przeliczenia (nie nadpisujemy ręcznych dat bez wiedzy użytkownika).
+  const [przeplanuj, ustawPrzeplanuj] = useState(false);
 
   const wykonaj = (op: Wynik<Operacja, string> | Operacja): boolean => {
     const w = 'ok' in op ? op : ({ ok: true, wartosc: op } as const);
@@ -338,6 +341,14 @@ function TrescPlanu({
     }
     const wynik = magazyn.getState().sprobuj(w.wartosc);
     ustawBlad(wynik.ok ? null : opisBledu(wynik.blad));
+    if (
+      wynik.ok &&
+      w.wartosc.type === 'setTechGap' &&
+      budowa?.start !== undefined &&
+      Object.values(budowa.steps).some((k) => k.planStart !== undefined)
+    ) {
+      ustawPrzeplanuj(true);
+    }
     return wynik.ok;
   };
 
@@ -389,6 +400,32 @@ function TrescPlanu({
         dzis={dzis}
         przerwy={przerwy}
       />
+      {przeplanuj && budowa?.start !== undefined && (
+        <div
+          role="status"
+          className="mb-2 flex flex-wrap items-center gap-2 text-xs text-ostrzezenie"
+          data-testid="podpowiedz-zaplanuj-ponownie"
+        >
+          <span>
+            Zmieniono przerwę — zapisane daty planu jeszcze jej nie uwzględniają. Daty ręczne kroków
+            niezrobionych zostaną zastąpione wyliczonymi.
+          </span>
+          <Przycisk
+            className={DOTYK}
+            onClick={() => {
+              const ok = wykonaj(
+                operacjeZaplanuj(proces, projekt, budowa.start ?? dzis, przerwy ? { przerwy } : {}),
+              );
+              if (ok) ustawPrzeplanuj(false);
+            }}
+          >
+            Zaplanuj ponownie
+          </Przycisk>
+          <Przycisk className={DOTYK} onClick={() => ustawPrzeplanuj(false)}>
+            Zostaw daty
+          </Przycisk>
+        </div>
+      )}
       {blad && (
         <p role="alert" className="mb-2 text-sm text-blad">
           {blad}

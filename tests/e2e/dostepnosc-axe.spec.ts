@@ -174,3 +174,102 @@ for (const motyw of MOTYWY) {
     await sprawdz(page, 'kosztorys z ceną własną');
   });
 }
+
+/*
+ * E22-14f6 — axe (serious/critical = 0) na ekranach etapu 22: okno „Eksport” w trybie pełnym (DXF, wpisy
+ * dla kierownika, raport postępu), panele Finanse, Energia, Protokoły i Warianty. Wzorzec
+ * `profesjonalista-dom` z danymi FIKCYJNYMI (cennik, progi U, okresy) wstrzykniętymi w trybie e2e.
+ */
+const NAZWA22 = 'profesjonalista-dom';
+const REGULY22 = JSON.parse(wzor(`${NAZWA22}.reguly-fikcyjne.json`)) as {
+  zestawU: unknown;
+  zestawOkresow: unknown;
+};
+
+async function start22(page: Page, motyw: (typeof MOTYWY)[number]) {
+  await page.emulateMedia({ colorScheme: motyw, reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2028-09-15T10:00:00'));
+  await page.addInitScript(
+    ([kosztorys, zestawU, zestawOkresow]) => {
+      const w = window as unknown as Record<string, unknown>;
+      w.__PLANER_KOSZTORYS__ = kosztorys;
+      w.__PLANER_ZESTAW__ = zestawU;
+      w.__PLANER_ZESTAW_PROCEDUR__ = zestawOkresow;
+      localStorage.setItem(
+        'planer-dzialki:funkcje',
+        JSON.stringify({ v: 1, f: 2, z: 'wlasny', wyl: [] }),
+      );
+    },
+    [
+      {
+        cennik: JSON.parse(wzor('kosztorys-dom.ceny-fikcyjne.json')) as unknown,
+        zalozenia: ZALOZENIA_CEN,
+        warianty: JSON.parse(wzor('kosztorys-dom.warianty-fikcyjne.json')) as unknown,
+      },
+      REGULY22.zestawU,
+      REGULY22.zestawOkresow,
+    ] as const,
+  );
+  await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
+  await page.getByTestId('wybor-pliku').setInputFiles({
+    name: `${NAZWA22}.planer.json`,
+    mimeType: 'application/json',
+    buffer: Buffer.from(wzor(`${NAZWA22}.planer.json`)),
+  });
+  await expect(
+    page.locator('main').getByRole('status').filter({ hasText: 'Otwarto plik' }),
+  ).toBeVisible();
+}
+
+for (const motyw of MOTYWY) {
+  test.describe(`axe etapu 22, motyw ${motyw}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await start22(page, motyw);
+    });
+
+    test('okno „Eksport” (pełne: DXF, wpisy, raport postępu, model 3D, plik)', async ({ page }) => {
+      await klikNaglowka(page, 'Eksport');
+      const okno = page.getByTestId('okno-eksportu');
+      await expect(okno).toBeVisible();
+      await expect(okno.getByTestId('eksport-modelu-3d')).toBeVisible();
+      await sprawdz(page, 'okno Eksport');
+    });
+
+    test('panel Finanse', async ({ page }) => {
+      await page.getByTestId('kosztorys').getByRole('tab', { name: 'Finanse' }).click();
+      await expect(page.getByTestId('finanse-budowy')).toBeVisible();
+      await sprawdz(page, 'Finanse');
+    });
+
+    test('panel Energia', async ({ page }) => {
+      await expect(page.getByTestId('panel-energii')).toBeVisible();
+      await sprawdz(page, 'Energia');
+    });
+
+    test('Protokoły prób: formularz nowego protokołu', async ({ page }) => {
+      await page.getByTestId('plan-budowy').getByRole('tab', { name: 'Listy kontrolne' }).click();
+      const etap = page.getByTestId('etap-listy-instalacje');
+      await etap.getByRole('button').first().click();
+      const punkt = etap.locator('[data-punkt="in-woda-proba"]');
+      await punkt.getByRole('button', { name: /^Termin, zdjęcie, notatka: / }).click();
+      const grupa = punkt.getByRole('group', { name: 'Protokoły prób' });
+      await grupa.getByRole('button', { name: 'Dodaj protokół' }).click();
+      await expect(grupa.getByRole('form', { name: 'Nowy protokół' })).toBeVisible();
+      await sprawdz(page, 'Protokoły');
+    });
+
+    test('Warianty projektu: zapisany wariant i porównanie', async ({ page }) => {
+      const karta = page.getByTestId('karta-projektu');
+      if ((await karta.getAttribute('open')) === null) await karta.locator('summary').click();
+      const s = karta.getByTestId('sekcja-wariantow-projektu');
+      await expect(s).toBeVisible();
+      await s.getByLabel('Nazwa wariantu').fill('Wariant próbny');
+      await s.getByRole('button', { name: 'Zapisz jako wariant' }).click();
+      await expect(s.getByTestId('wariant')).toHaveCount(1);
+      await s.getByRole('button', { name: /^Porównaj z bieżącym wariant/ }).click();
+      await expect(s.getByTestId('porownanie-wariantu')).toBeVisible();
+      await sprawdz(page, 'Warianty');
+    });
+  });
+}

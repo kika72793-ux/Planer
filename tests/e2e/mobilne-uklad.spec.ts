@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { klikNaglowka } from './naglowek';
+import { klikNaglowka, przyciskNaglowka } from './naglowek';
 
 /*
  * E20-01a (ADR-048) — układ dotykowy w 6 rozmiarach ekranu (profile `telefon` i `tablet`). Dla
@@ -88,10 +88,15 @@ const WIDOKI: Widok[] = [
   },
   {
     nazwa: 'okno Eksport PDF',
-    korzen: '[data-testid="panel-eksportu-pdf"]',
+    korzen: '[data-testid="panel-eksportu-pdf"], [data-testid="okno-eksportu"]',
     otworz: async (page) => {
-      await klikNaglowka(page, 'Eksport PDF');
-      await expect(page.getByTestId('panel-eksportu-pdf')).toBeVisible();
+      // Na tablecie (sm–lg) w nagłówku jest tylko „Eksport” (okno z PDF) — E22-14f1.
+      const pdf = await przyciskNaglowka(page, 'Eksport PDF');
+      if (await pdf.isVisible()) await pdf.click();
+      else await klikNaglowka(page, 'Eksport');
+      await expect(
+        page.locator('[data-testid="panel-eksportu-pdf"], [data-testid="okno-eksportu"]'),
+      ).toBeVisible();
     },
   },
 ];

@@ -759,16 +759,13 @@ export function App({
           </PrzyciskPaska>
           <PrzyciskPaska
             ikona="file-text"
+            className="max-lg:sm:hidden"
             aria-expanded={eksportOtwarty}
             onClick={() => przelaczOkno('eksport')}
           >
             Eksport PDF
           </PrzyciskPaska>
-          <PrzyciskPaska
-            ikona="file-text"
-            className="max-lg:sm:hidden"
-            onClick={() => przelaczOkno('okno-eksportu')}
-          >
+          <PrzyciskPaska ikona="file-text" onClick={() => przelaczOkno('okno-eksportu')}>
             Eksport
           </PrzyciskPaska>
           <PrzyciskPaska ikona="history" onClick={() => przelaczOkno('historia')}>
@@ -1190,6 +1187,10 @@ export function App({
                       projekt={projekt}
                       kondygnacja={kondygnacja}
                       pelne={okno === 'okno-eksportu'}
+                      naWidok3D={() => {
+                        if (widokEfektywny === '2d') wybierzWidok('3d');
+                        ustawOkno(null);
+                      }}
                       naZamknij={() => ustawOkno(null)}
                     />
                   );

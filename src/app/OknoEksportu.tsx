@@ -346,6 +346,24 @@ function SekcjaWpisow({ projekt }: { projekt: Projekt }) {
   );
 }
 
+function SekcjaModelu3D({ naWidok3D }: { naWidok3D: (() => void) | undefined }) {
+  return (
+    <section
+      aria-label="Model 3D (.glb)"
+      data-testid="eksport-modelu-3d"
+      className="mt-4 border-t border-obramowanie pt-3"
+    >
+      <h3 className="mb-1 font-semibold">Model 3D (.glb)</h3>
+      <p className="mb-2 text-xs text-tekst-slaby">Model 3D pobierzesz w widoku 3D → Zdjęcie.</p>
+      {naWidok3D && (
+        <Przycisk className={DOTYK} onClick={naWidok3D}>
+          Przejdź do widoku 3D
+        </Przycisk>
+      )}
+    </section>
+  );
+}
+
 function SekcjaPliku({ projekt }: { projekt: Projekt }) {
   const [numer, ustawNumer] = useState(0);
   return (
@@ -380,8 +398,11 @@ export function DodatkoweEksporty({
   projekt,
   warstwy,
   kreskowanie,
+  naWidok3D,
 }: {
   projekt: Projekt;
+  /** Przejście do widoku 3D (sekcja „Model 3D”). */
+  naWidok3D?: () => void;
   /** Warstwy rzutu wybrane w oknie; `null` — „Rysunek dla profesjonalisty” wyłączony. */
   warstwy: ReadonlySet<WarstwaRzutu> | null;
   kreskowanie: boolean;
@@ -393,6 +414,7 @@ export function DodatkoweEksporty({
       )}
       {funkcjaWlaczona('wpisy-kierownika') && <SekcjaWpisow projekt={projekt} />}
       {funkcjaWlaczona('raport-postepu') && <SekcjaRaportuPostepu projekt={projekt} />}
+      <SekcjaModelu3D naWidok3D={naWidok3D} />
       <SekcjaPliku projekt={projekt} />
     </>
   );

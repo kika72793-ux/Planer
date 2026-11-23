@@ -83,6 +83,7 @@ export function PanelEksportuPdf({
   projekt,
   kondygnacja = null,
   pelne = false,
+  naWidok3D,
   naZamknij,
 }: {
   projekt: Projekt;
@@ -90,6 +91,8 @@ export function PanelEksportuPdf({
   kondygnacja?: string | null;
   /** Okno „Eksport” (E22-09b): PDF rzutu, warstwy rzutu, DXF, wpisy dla kierownika i plik projektu. */
   pelne?: boolean;
+  /** Przejście do widoku 3D (sekcja „Model 3D” okna „Eksport”). */
+  naWidok3D?: () => void;
   naZamknij: () => void;
 }) {
   const id = useId();
@@ -420,6 +423,7 @@ export function PanelEksportuPdf({
           projekt={projekt}
           warstwy={warstwyPro ? warstwy : null}
           kreskowanie={warstwyPro && kreskowanie}
+          {...(naWidok3D ? { naWidok3D } : {})}
         />
       )}
     </section>

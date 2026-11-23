@@ -40,12 +40,21 @@ export const nowePoza = (z?: unknown, f?: unknown): FunkcjaId[] =>
           : '')
       ).split(' ')) as FunkcjaId[];
 
+/** Funkcja wymagana → zależne (lustro `wymaga` z `FUNKCJE`; zgodność pilnuje test). */
+export const ZALEZNE =
+  'kosztorys ceny finanse-budowy zmiany wskazniki,plan-budowy przerwy wpisy-kierownika,listy protokoly';
+
 /** Lista wyłączonych w pamięci — zmieniana w miejscu przez `zapiszPreferencje` (moduł leniwy). */
 export const wyl: unknown[] = nowePoza();
 try {
   const p = JSON.parse(localStorage.getItem(K) ?? '{}');
   // `wyl` nie będące listą (np. napis) daje śmieciowe elementy, które i tak nie są id funkcji
   if (p.v === 1) wyl.splice(0, 99, ...(p.wyl ?? []), ...nowePoza(p.z, p.f));
+  // zależności (`wymaga` w `FUNKCJE`, ADR-049 p. 5) także przy preferencji sprzed etapu (bez `f`)
+  for (const g of ZALEZNE.split(',')) {
+    const [w, ...r] = g.split(' ');
+    if (wyl.includes(w)) wyl.push(...r);
+  }
 } catch {
   /* brak magazynu albo zły JSON — wszystko włączone */
 }

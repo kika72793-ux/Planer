@@ -104,19 +104,42 @@ function WyborId({
   naZmiane: (ids: string[]) => void;
   pusty: string;
 }) {
+  const [filtr, ustawFiltr] = useState('');
+  const idFiltra = useId();
   const znane = new Set(opcje.map((o) => o.id));
-  const wszystkie: Opcja[] = [
-    ...opcje,
-    ...wybrane
-      .filter((id) => !znane.has(id))
-      .map((id) => ({ id, etykieta: `${id} (brak w projekcie)` })),
-  ];
+  const brakujace: Opcja[] = wybrane
+    .filter((id) => !znane.has(id))
+    .map((id) => ({ id, etykieta: `${id} (brak w projekcie)` }));
+  // Usunięte z projektu i zaznaczone na początku — przy długiej liście nie giną poza limitem.
+  const zaznaczone = [...brakujace, ...opcje.filter((o) => wybrane.includes(o.id))];
+  const reszta = opcje.filter((o) => !wybrane.includes(o.id));
+  const szukane = filtr.trim().toLocaleLowerCase('pl');
+  const pasujace =
+    szukane === ''
+      ? reszta
+      : reszta.filter((o) => o.etykieta.toLocaleLowerCase('pl').includes(szukane));
+  const wszystkie: Opcja[] = [...zaznaczone, ...pasujace];
   const przelacz = (id: string) =>
     naZmiane(wybrane.includes(id) ? wybrane.filter((x) => x !== id) : [...wybrane, id]);
   return (
     <fieldset className="min-w-0 rounded-pole border border-obramowanie p-2">
       <legend className="px-1 text-xs text-tekst-slaby">{etykieta}</legend>
-      {wszystkie.length === 0 && <p className="text-xs text-tekst-slaby">{pusty}</p>}
+      {opcje.length + brakujace.length === 0 && <p className="text-xs text-tekst-slaby">{pusty}</p>}
+      {opcje.length > 12 && (
+        <div className="mb-1 flex flex-col gap-1">
+          <label htmlFor={idFiltra} className="text-xs text-tekst-slaby">
+            Szukaj: {etykieta}
+          </label>
+          <input
+            id={idFiltra}
+            type="search"
+            autoComplete="off"
+            value={filtr}
+            onChange={(e) => ustawFiltr(e.target.value)}
+            className="min-w-0 rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 text-sm max-sm:min-h-11"
+          />
+        </div>
+      )}
       <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
         {wszystkie.slice(0, MAKS_OPCJI).map((o) => (
           <li key={o.id}>
@@ -132,8 +155,13 @@ function WyborId({
           </li>
         ))}
       </ul>
+      {szukane !== '' && pasujace.length === 0 && (
+        <p className="mt-1 text-xs text-tekst-slaby">Brak pasujących pozycji.</p>
+      )}
       {wszystkie.length > MAKS_OPCJI && (
-        <p className="mt-1 text-xs text-tekst-slaby">Pokazano {MAKS_OPCJI} pierwszych.</p>
+        <p className="mt-1 text-xs text-tekst-slaby">
+          Pokazano {MAKS_OPCJI} pierwszych — zawęź wyszukiwaniem.
+        </p>
       )}
     </fieldset>
   );
