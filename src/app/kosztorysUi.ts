@@ -165,7 +165,7 @@ export type RodzajEksportu = 'kosztorys' | 'wydatki' | 'budzet';
  * (`…-wydatki.csv`, `…-budzet.csv`). `<projekt>` to numer działki (jak w PDF kosztorysu).
  */
 export function nazwaPlikuCsv(
-  rodzaj: RodzajEksportu,
+  rodzaj: RodzajEksportu | 'finanse',
   nazwaProjektu: string | null | undefined,
   data: string,
 ): string {

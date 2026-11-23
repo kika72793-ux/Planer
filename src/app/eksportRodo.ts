@@ -29,6 +29,16 @@ export function ostrzezenieEksportu(
       o.type,
     ),
   );
+  // Finanse budowy (E22-03b): transze, rata i zmiany zakresu — kwoty kredytu i umów; w historii także po usunięciu.
+  const finWHistorii = zHistorii.some((o) =>
+    ['setTranche', 'removeTranche', 'setLoan', 'setScopeChange', 'removeScopeChange'].includes(
+      o.type,
+    ),
+  );
+  const finansow =
+    (projekt.costs?.tranches?.length ?? 0) +
+    (projekt.costs?.changes?.length ?? 0) +
+    (projekt.costs?.loan ? 1 : 0);
   // Listy kontrolne (E21-05b): „kto” i notatki punktów to dane osobowe; w historii także po usunięciu.
   const stanyList = Object.values(projekt.checks?.state ?? {});
   const wpisyList = stanyList.filter((s) => s.who !== undefined || s.notes !== undefined).length;
@@ -95,6 +105,11 @@ export function ostrzezenieEksportu(
       `Plik zawiera bazę cen (sklepy: ${sklepy}, notowania: ${notowania} — nazwy sklepów, ceny, notatki o źródłach), także w historii zmian. Przed udostępnieniem pliku pamiętaj o RODO.`,
     );
   }
+  if (finansow > 0 || finWHistorii) {
+    czesci.push(
+      'Plik zawiera dane finansowe budowy (transze kredytu, ratę, zmiany zakresu i aneksy) — także w historii zmian. Przed udostępnieniem pliku pamiętaj o RODO.',
+    );
+  }
   if (wpisyList > 0 || listyWHistorii) {
     czesci.push(
       `Plik zawiera notatki i wykonawców przy punktach list kontrolnych${
@@ -113,6 +128,7 @@ export function ostrzezenieEksportu(
       wpisyWHistorii ||
       wydatkiWHistorii ||
       bazaCenWHistorii ||
+      finWHistorii ||
       listyWHistorii ||
       infoWHistorii)
   ) {

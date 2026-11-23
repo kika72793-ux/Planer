@@ -5097,6 +5097,22 @@ protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protoko�
   `tests/jednostkowe/budowa` zielone; eslint i tsc czyste dla nowych plików. Nie uruchamiano `weryfikuj` ani e2e.
 - **Zostaje:** funkcja `wpisy-kierownika` i interfejs (E22-05b PDF; wyłącznik w `src/app` poza zakresem).
 
+## 2026-11-23 — E22-05b PDF wpisów dla kierownika budowy (inzynier-widoku-2d; bez commitu)
+
+- **`src/widok2d/wpisyPdf.ts`** (moduł leniwy, jak `protokolPdf`/`listyPdf`): `stronyWpisow`, `zbudujPdfWpisow`,
+  `nazwaPlikuWpisow` (`wpisy-<projekt>-RRRR-MM-DD.pdf`), `skrocId`. Tabela: data, etap, krok, rodzaj, treść (tytuł,
+  wynik wpisany przez podpisującego, treść), zdjęcia (liczba + id skrócone do 8 znaków), kto; nagłówek tabeli powtarzany.
+  Nazwa „Wpisy dla kierownika budowy” (bez „EDB”); stopka „Zestawienie pomocnicze — nie zastępuje dziennika budowy”
+  na każdej stronie, numeracja „Strona i z n”; plakietka/reguły z `informacjaODzienniku` przekazywane w danych.
+- **Decyzje:** `info.name` i adres w nagłówku i nazwie pliku tylko przy `zgodaNaDane` (inaczej „projekt”). Wiersz do 25
+  linii treści nie jest dzielony; dłuższy wypełnia resztę strony i płynie liniami na kolejne strony (bez utraty tekstu).
+  W `kosztorysPdf.ts` dodano `Uklad.wolne()` (wolne miejsce na stronie).
+- **Testy:** `tests/jednostkowe/widok2d/wpisyPdf.test.ts` (6) na `wpisy-dom.oczekiwane.json`: liczba stron, tytuł/treść/data
+  każdego wpisu w PDF, polskie znaki, zastrzeżenie i numeracja na każdej stronie, brak zgody, wpis 2000 znaków dzielony
+  (kolumna „Treść” składa się w pełny tekst), pusty zestaw. `tests/jednostkowe/widok2d` zielone; eslint i tsc czyste.
+  Nie uruchamiano `weryfikuj` ani e2e.
+- **Zostaje:** przycisk i okno eksportu (zgoda na dane) w interfejsie; wyłącznik `wpisy-kierownika` w `src/app`.
+
 ## 2026-11-23 — E22-00b Funkcje etapu 22 w „Ustawienia → Funkcje” (inzynier-interfejsu; bez commitu)
 
 - **Zmiany:** `FunkcjaId` += 11 id (ADR-051 p. 11); `funkcje.ts` — `nowePoza(z, f)` (jedyna tablica: bez `f: 2` „Prosty” wyłącza
@@ -5200,3 +5216,41 @@ protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protoko�
   cel dotyku ≥ 44 px na telefonie. Jednostkowe `tests/jednostkowe/app/przerwyDane.test.ts` (4) + cały `tests/jednostkowe/app` (730) zielone.
   Zielone e2e (build `--mode e2e`): `plan-budowy`, `os-czasu`, `funkcje`, `funkcje-okno`, `start-2d`, `budowa-3d`, `mobilne-uklad`,
   `scena3d.spec.ts:139` (106 zaliczone, 16 pominiętych przez projekty Playwrighta). `weryfikuj` nie uruchamiano; bez commitu.
+
+## 2026-11-23 — E22-01d część 1: „Zaplanuj od daty” z przerwami w `src/budowa` (kierownik-budowy; bez commitu)
+
+- **API:** `operacjeZaplanuj(proces, projekt, start, opcje?: OpcjeZaplanowania)` (`src/budowa/operacje.ts`),
+  `OpcjeZaplanowania = Pick<OpcjeHarmonogramu, 'przerwy' | 'rezerwaDni'>`. `przerwy` (niepuste) → daty planu przejściem
+  w przód z przerwami; `rezerwaDni` nie wpływa na zapisane daty (rezerwę dolicza harmonogram). Bez `opcje`/z pustymi — wynik jak dotąd.
+  Pomocnik `harmonogramZOpcjami(proces, projekt, dzis, opcje?)` — jedno miejsce dla widoków.
+- **Testy:** `tests/jednostkowe/budowa/zaplanujPrzerwy.test.ts` — wynik z opcjami == `operacjeZaplanujZPrzerwami` (przerwy-plan),
+  bez opcji == dotychczasowy; `src/budowa` 304 testy zielone, tsc czysty.
+- **Zostaje (część 2, `src/app`):** `operacjeZaplanujZPrzerwami` może delegować do `operacjeZaplanuj(…, { przerwy })`.
+
+## 2026-11-23 — E22-03b Panel „Finanse budowy” (inzynier-interfejsu; bez commitu)
+
+- **Zakres:** zakładka „Finanse” w panelu „Kosztorys” (`PanelKosztorysu`: `role=tablist`, strzałki/Home/End; domyślnie „Kosztorys”;
+  zakładka tylko przy włączonym `finanse-budowy` lub `zmiany`, bez `kosztorys` nie ma panelu). Treść w osobnym leniwym kawałku
+  `src/app/PanelFinansow.tsx` (doczytywany po wybraniu zakładki, przez `fabryka` zdefiniowaną w `PanelKosztorysu`, nie w `Leniwe.tsx`),
+  czyste pomocnicze `src/app/finanseUi.ts`. Transze: dodanie z propozycji (`propozycjaTransz`, bez kwot — kwotę wpisuje użytkownik) lub ręcznie,
+  edycja, usunięcie, HRF (plan kosztu, wydatki do dnia, różnica, data planu), „Do wniosku o transzę brakuje: …” z odmianą, dowody usunięte,
+  wymagania (liczby i punkty) i dowody (wydatki/faktury, zdjęcia, punkty list, wpisy notatnika) jako pola wyboru — każda zmiana to jedna
+  operacja `setTranche`. Rata: `setLoan`, tekst „Informacyjnie: N rat … (bez oprocentowania — kwotę raty podaje bank)”. Rejestr zmian
+  (`setScopeChange`/`removeScopeChange`, status, wykonawca, etap, zdjęcia ≤ 4, różnica ze znakiem) z sumą wpływu (`wplywZmian`) i podziałem na etapy.
+  „Pobierz CSV” (`csvFinansow`, potwierdzenie RODO). Linia porównania ze wskaźnikiem (E22-07a) tylko gdy są dane (dziś `wskazniki: []` → nic).
+  Bez kosztorysu pierwsza transza/rata/zmiana = `batch` [`setCostPlan`, operacja] — jedno „Cofnij”. `eksportRodo.ts`: ostrzeżenie o danych
+  finansowych (transze, rata, zmiany; także z historii, w tym w `batch`).
+- **Decyzje:** (1) wskaźnik o podstawie `uzytkowa` nie ma dziś źródła powierzchni → „brak powierzchni”, porównanie tylko dla `zabudowy`
+  (`wskaznikiProjektu().powierzchniaZabudowy`); (2) dane testowe wskaźników podstawia `window.__PLANER_WSKAZNIKI__` (tylko `--mode e2e`);
+  (3) lista dowodów-wydatków domyślnie tylko faktury (przełącznik), ≤ 100 pozycji; (4) pola „wymagane faktury/zdjęcia/wpisy” zatwierdzane po
+  wyjściu z pola; (5) nie skopiowano wzorca do `finanse-dom.planer.json` — spec czyta `finanse-dom.projekt.json` (bez ryzyka dla testów globujących).
+- **CSV w e2e:** oczekiwany plik łączy dwa dni oceny (HRF na 2028-09-15, rata na 2029-02-28), więc spec pobiera CSV przy dwóch ustalonych
+  zegarach i porównuje sekcje (HRF z pierwszego, rata/zmiany z drugiego) — razem równe `finanse-dom.oczekiwane.csv` bajt w bajt per sekcja.
+- **Budżet startu:** suma `.js` z `dist/index.html` (`vite build`): 478 605 → 478 605 B (**+0 B**, limit ≤ 60 B). Wszystko w leniwych kawałkach
+  (`PanelKosztorysu`, `PanelFinansow`, `eksportRodo`), nic nie importuje `*Flaga.ts`; nazwy /koszt|cennik|ceny/ nie weszły do startu.
+- **Testy:** `tests/jednostkowe/app/finanseUi.test.ts` (10) + `tests/jednostkowe/app` i `architektura` (839) zielone; e2e `finanse-budowy.spec.ts`
+  (11 × desktop + telefon: HRF i braki = `.oczekiwane.json`, rata, faktura i „Cofnij”, transza na pustym projekcie, zmiana przyjęta bez zmiany
+  sumy kosztorysu, CSV, wyłączone `zmiany`/`finanse-budowy`/`kosztorys`, wskaźniki, klawiatura i cele ≥ 44 px) oraz `kosztorys-panel`, `wydatki-panel`,
+  `eksport-kosztorysu`, `funkcje`, `funkcje-okno`, `start-2d`, `scena3d.spec.ts:139` (desktop + telefon) zielone. Nie uruchamiano `weryfikuj`; bez commitu.
+- **Nie zrobiono:** kontrast AA nowych elementów nie ma osobnego testu (użyto tokenów przycisków i tekstu jak reszta panelu); brak testów
+  zdjęcia w zmianie (używa tego samego magazynu co skany wydatków); podgląd zdjęcia dowodu transzy tylko jako tekst (bez miniatury).

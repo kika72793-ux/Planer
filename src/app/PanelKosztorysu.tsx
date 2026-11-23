@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { KLUCZE_STAWEK_VAT } from '@/koszty/cennik';
 import {
   JEDNOSTKI_CENNIKA,
@@ -13,7 +13,7 @@ import type { KatalogMebli } from '@/wnetrza/katalogMebli';
 import { REGIONY_KOSZTORYSU, type Operacja, type Projekt } from '@/projekt/schemat';
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import { PoleLiczbowe } from '@/ui/PoleLiczbowe';
-import { Przycisk } from '@/ui/Przycisk';
+import { klasyPrzycisku, Przycisk } from '@/ui/Przycisk';
 import { wartoscRekordu } from '@/wspolne/rekord';
 import type { Wynik } from '@/wspolne/wynik';
 import {
@@ -42,6 +42,7 @@ import {
   ZASTRZEZENIE_KOSZTORYSU,
 } from './kosztorysUi';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
+import { funkcjaWlaczona } from './funkcje';
 import { cenyWlaczone } from './cenyFlaga';
 import { liczbaNotowanCelu } from './cenyUi';
 import { odmien, POZYCJE, zLiczba } from '@/wspolne/liczebniki';
@@ -52,6 +53,57 @@ const sekcjaWydatkow = fabryka(
   () => import('./SekcjaWydatkow'),
   (m) => m.SekcjaWydatkow,
 );
+
+/** Finanse budowy (E22-03b, ADR-051) — zakładka „Finanse”, osobny leniwy kawałek doczytywany po jej wybraniu. */
+const panelFinansow = fabryka(
+  'PanelFinansow',
+  () => import('./PanelFinansow'),
+  (m) => m.PanelFinansow,
+);
+
+/** Zakładki panelu „Kosztorys” (wzorzec WAI-ARIA: strzałki i Home/End przesuwają zaznaczenie). */
+function Zakladki({
+  wybrana,
+  naWybor,
+  idPanelu,
+}: {
+  wybrana: 'kosztorys' | 'finanse';
+  naWybor: (z: 'kosztorys' | 'finanse') => void;
+  idPanelu: string;
+}) {
+  const wszystkie = [
+    ['kosztorys', 'Kosztorys'],
+    ['finanse', 'Finanse'],
+  ] as const;
+  const klawisz = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const nowa = e.key === 'ArrowLeft' || e.key === 'Home' ? 'kosztorys' : 'finanse';
+    naWybor(nowa);
+    document.getElementById(`${idPanelu}-zakl-${nowa}`)?.focus();
+  };
+  return (
+    <div role="tablist" aria-label="Widok panelu kosztorysu" className="mb-3 flex gap-1">
+      {wszystkie.map(([id, nazwa]) => (
+        <button
+          key={id}
+          id={`${idPanelu}-zakl-${id}`}
+          type="button"
+          role="tab"
+          aria-selected={wybrana === id}
+          aria-controls={`${idPanelu}-widok`}
+          tabIndex={wybrana === id ? 0 : -1}
+          data-testid={`zakladka-${id}`}
+          onClick={() => naWybor(id)}
+          onKeyDown={klawisz}
+          className={klasyPrzycisku(wybrana === id ? 'podstawowy' : 'drugorzedny', 'm', DOTYK)}
+        >
+          {nazwa}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Ceny i sklepy (E18-01e, ADR-047) — osobny leniwy kawałek (baza cen, wykres), doczytywany z panelem. */
 const sekcjaCen = fabryka(
@@ -170,6 +222,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
   // `undefined` — katalog jeszcze się wczytuje; `null` — nie udało się (kosztorys z uwagami).
   const [katalog, ustawKatalog] = useState<KatalogMebli | null | undefined>(undefined);
   const costs = projekt.costs;
+  const [zakladka, ustawZakladke] = useState<'kosztorys' | 'finanse'>('kosztorys');
   const potrzebujeKatalogu = maMeble(projekt);
   // Eksport czeka na katalog mebli, gdy jest potrzebny — inaczej plik miałby inne pozycje mebli
   // niż kosztorys po wczytaniu (recenzja etapu 17, W3).
@@ -214,8 +267,42 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
   const pozaZakresem = k.pozaZakresem;
   const nazwaPozycji = (klucz: string) => k.pozycje.find((p) => p.klucz === klucz)?.nazwa ?? klucz;
 
+  // Zakładka „Finanse” (E22-03b): tylko przy włączonych funkcjach; domyślnie dotychczasowy widok.
+  const maFinanse = funkcjaWlaczona('finanse-budowy') || funkcjaWlaczona('zmiany');
+  const opakuj = (tresc: ReactNode) =>
+    !maFinanse ? (
+      tresc
+    ) : (
+      <>
+        <Zakladki wybrana={zakladka} naWybor={ustawZakladke} idPanelu={idPanelu} />
+        <div
+          role="tabpanel"
+          id={`${idPanelu}-widok`}
+          aria-labelledby={`${idPanelu}-zakl-${zakladka}`}
+        >
+          {zakladka === 'finanse' ? (
+            <Leniwie opis="finanse budowy">
+              {(proba) => {
+                const Finanse = panelFinansow(proba);
+                return (
+                  <Finanse
+                    kosztorys={k}
+                    proces={dane.proces}
+                    dzis={dzis}
+                    cennikId={dane.cennik.id}
+                  />
+                );
+              }}
+            </Leniwie>
+          ) : (
+            tresc
+          )}
+        </div>
+      </>
+    );
+
   if (!costs) {
-    return (
+    return opakuj(
       <>
         <p className="mb-2 text-sm">
           Kosztorys liczy ilości z modelu domu (przedmiar) i mnoży je przez ceny z cennika.
@@ -234,7 +321,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
             {blad}
           </p>
         )}
-      </>
+      </>,
     );
   }
 
@@ -272,7 +359,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
     sekcja.querySelector<HTMLElement>('button:not([disabled])')?.focus();
   };
 
-  return (
+  return opakuj(
     <>
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
@@ -513,7 +600,7 @@ function Tresc({ dane }: { dane: DaneKosztorysu }) {
           ))}
         </ul>
       )}
-    </>
+    </>,
   );
 }
 
