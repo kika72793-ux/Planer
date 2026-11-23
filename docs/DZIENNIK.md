@@ -5333,3 +5333,27 @@ protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protoko�
   odhaczenie punktu muru piętra podnosi bryłę), co-teraz, listy-panel, notatnik-budowy, start-2d, `scena3d.spec.ts:139`; jednostkowe
   app/budowa/architektura 1157. Testy `przerwyDane`/`zaplanujPrzerwy` przepisane na `operacjeZaplanuj(…, { przerwy })`.
   Nie uruchamiano `weryfikuj`; bez commitu.
+- E22-01d poprawka: `widokBudowyNaDzien(..., widokList?, opcje: OpcjeHarmonogramu = {})` przekazuje przerwy/rezerwę do harmonogramu (bryła 3D w trybach plan/faktyczny zgodna z suwakiem); bez opcji wynik bez zmian; test w `model3d.test.ts`. Bez commitu.
+
+## 2026-11-23 — E22-06c Panel „Energia” (inzynier-interfejsu; bez commitu)
+
+- **Zmiany (`src/app`):** `PanelEnergii.tsx` (leniwy kawałek, doczytywany z `PanelZgodnosci` przez `fabryka`/`Leniwie`, tylko przy
+  włączonej funkcji `energia` — domyślnie Ekspert) i `energiaUi.ts` (parsowanie i zapis jednostek). Przegrody: ściana zewnętrzna, dach,
+  podłoga na gruncie, strop pod nieogrzewanym (warstwy + `rs`), okno i drzwi (U z karty). Warstwa: nazwa, grubość (mm; „150”, „15 cm”,
+  „10+5” — wyrażenia doczytywane leniwie), λ w W/(m·K) do trzech miejsc → mW/(m·K) („0,0315” → „najwyżej trzy miejsca po przecinku”, bez
+  operacji), źródło https opcjonalne. `rs` w m²·K/W do czterech miejsc → 10⁻⁴ m²·K/W. Wynik: U z `ocenPrzegrody(projekt, [zestawAplikacji()],
+dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na tekst jednolity przepisów (WT)”, podstawa z cytatem, plakietka
+  „orientacyjnie — bez mostków i poprawek”. Każda zmiana = jedna operacja (`setPartition` / `removePartition`), „Cofnij” działa; formularz
+  dodania warstwy i przegrody nie wstawia domyślnych wartości (λ wpisuje użytkownik).
+- **Decyzje:** (1) U pokazywane z **trzema** miejscami (0,246), nie dwoma jak w planie — zapis bez utraty z mW; przy dwóch U 0,151 i
+  granica 0,150 wyglądałyby tak samo; (2) sekcja jest osobnym `<section>` zaraz pod kartą „Zgodność” (nie wewnątrz jej listy reguł);
+  (3) edycja nazwy przegrody i usunięcie `rs` — nie zrobione (nie wymagane w „Gotowe, gdy”).
+- **Budżet startu:** suma `.js` z `dist/index.html` (`vite build --outDir`) 478 679 → 478 679 B (**+0 B**, cel ≤ 60 B). Wszystko w kawałku
+  `PanelZgodnosci`/`PanelEnergii`; żaden `*Flaga.ts` ani `kosztorysFlaga` nie trafił do startu.
+- **Testy:** `tests/e2e/energia.spec.ts` (6 × desktop + telefon, zielone): U, status i granica każdej przegrody = `energia-dom.oczekiwane.json`
+  (zestaw fikcyjny `TEST-U`), zestaw produkcyjny = „czeka na tekst jednolity” (i „brak oporów przejmowania” dla przegrody bez `rs`), dodanie
+  warstwy (U 246 → 243, policzone niezależnie ułamkami) i jedno „Cofnij”, λ `0,0315` → komunikat bez operacji (formularz i pole warstwy),
+  „Pełny” bez sekcji / „Ekspert” z sekcją, `energy` w zapisanym pliku bez zmian przy wyłączeniu, okno dodane z klawiatury + usunięcie +
+  „Cofnij”, cele ≥ 44 px i brak przewijania poziomego na telefonie. Jednostkowe `tests/jednostkowe/app/energiaUi.test.ts` + cały `app` i
+  `architektura` (858) zielone. E2E (build `--mode e2e`) zielone: `funkcje`, `funkcje-okno`, `start-2d`, `zgodnosc`, `scena3d.spec.ts:139`.
+  `weryfikuj` nie uruchamiano; bez commitu.
