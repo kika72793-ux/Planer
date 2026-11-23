@@ -4777,3 +4777,18 @@ tests/wzorcowe/listy-dom-pietrowy-licz.py` + prettier; zakłada dotychczasową k
   E22-07b (wskaźniki zł/m² z licencją), E22-12 (PN-ISO 9836), okresy KC/PB w kluczach E21-03d; DXF w 2 przeglądarkach.
   Etap nie zależy od etapu 10.
 - **Do potwierdzenia przez właściciela:** decyzje tymczasowe w ADR-051 (lista na końcu ADR).
+- **Prowadzący — BRAMKA ETAPU 21 SPEŁNIONA (E21-07 po E21-08).**
+  - Pełne e2e na buildzie `--mode e2e`: desktop + telefon + tablet 1 776 zielonych, 3 czerwone w pełnym przebiegu.
+    `historia-czyszczenie.spec.ts:35` (desktop) i `mobilne-udostepnianie.spec.ts:298` (tablet) osobno 3/3 zielone —
+    obciążenie maszyny. `uklad.spec.ts:62` — prawdziwa zmiana: zwijana karta „Projekt” (E21-06c) to nowy przystanek
+    Tab między „Co dalej” a spisem sekcji; test świadomie uzupełniony o ten przystanek (asercje bez osłabienia).
+    Łańcuch wydajności 48 zielonych. Akceptacja `akceptacja-etap21.spec.ts` 8/8, wzorzec `listy-dom-pietrowy`
+    z niezależnego skryptu zgodny z kodem.
+  - `npm run weryfikuj` zielone (6 224 testy). JS startowy (suma `.js` z `dist/index.html`) 478 602 B ≤ 487 088 B.
+  - Recenzje na Opus (`recenzent`, `straznik-przepisow`, `projektant-ux`): ustalenia blokujące i ważne zamknięte w
+    E21-08a–e; drobne zamknięte albo opisane we wpisach E21-08.
+  - 🟡 dla właściciela (nie blokują): recenzja treści list przez osobę z uprawnieniami budowlanymi (do tego czasu
+    „wersja robocza”, status `do-recenzji`); próba z 2–3 osobami bez doświadczenia; źródła z gov.pl/itb.pl
+    niezweryfikowane z tej sesji (hosty zablokowane); 10+11 haseł słownika bez definicji.
+  - Uwaga procesowa: osierocony `vite preview` na :4173 serwuje `dist/` z dysku — e2e zawsze po
+    `npm run build -- --mode e2e`; `weryfikuj` (build produkcyjny) nigdy równolegle z e2e.

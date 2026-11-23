@@ -84,6 +84,9 @@ test('klawiatura: link „Przejdź do panelu” i kolejność pól w panelu', as
   }
   await page.keyboard.press('Tab');
   await expect(page.getByText('Co dalej', { exact: true })).toBeFocused();
+  // E21-06c: zwijana karta „Projekt” (nazwa, inwestor…) zaraz pod „Co dalej”.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('summary', { hasText: /^Projekt$/ })).toBeFocused();
   for (const nazwa of ['Działka', 'Dom', 'Przepisy', 'Budowa i koszty']) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: nazwa, exact: true })).toBeFocused();
