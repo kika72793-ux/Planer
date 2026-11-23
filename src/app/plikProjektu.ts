@@ -108,6 +108,26 @@ export async function przywrocWersje(
 }
 
 /**
+ * „Przywróć” wariant (E22-11b, ADR-051 p. 5): odczyt wariantu (migracja i walidacja jak plik), migawka
+ * `przed-przywroceniem-wariantu`, potem podmiana projektu jak przy otwarciu pliku (historia zmian
+ * zaczyna się od pustej — wariant jest bez historii). Zwraca, czy projekt podmieniono.
+ */
+export async function przywrocWariant(id: string, nazwa: string, z: Zaleznosci): Promise<boolean> {
+  const wynik = await (await import('@/zapis/warianty')).wczytajWariant(id);
+  if (!wynik.ok) {
+    z.ustawKomunikat({ rodzaj: 'blad', tresc: wynik.blad });
+    return false;
+  }
+  const podmiana = await podmien(z, wynik.wartosc.projekt, 'przed-przywroceniem-wariantu');
+  if (podmiana === 'anulowano') return false;
+  z.ustawKomunikat({
+    rodzaj: 'info',
+    tresc: `Przywrócono wariant „${nazwa}”.${DOPISEK_KOPII[podmiana]}`,
+  });
+  return true;
+}
+
+/**
  * „Wyczyść historię zmian” (E23-06a, ADR-050 p. 4): migawka, potem ten sam projekt z `history: []`
  * (podmiana jak „Otwórz plik”; stos cofania i ponawiania kończy się). Zwraca, czy wyczyszczono.
  */

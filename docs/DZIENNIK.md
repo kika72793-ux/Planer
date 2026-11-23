@@ -5402,3 +5402,66 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
   setCheckState < 100 ms”, `wpisyDziennika` „2000 wpisów < 10 ms”, `budzet` „2000 wydatków < 10 ms”) padają
   sporadycznie pod `test:pokrycie` (instrumentacja + obciążenie) i blokują pre-push. Do E22-14: pomiar odporny
   (np. mediana kilku przebiegów, rozgrzewka) bez podnoszenia progów — świadoma zmiana testu z opisem.
+- **Tester (stabilność testów czasowych):** świadoma zmiana testów, bez zmiany limitów i mierzonej pracy.
+  Pojedynczy pomiar `performance.now()` padał sporadycznie pod `test:pokrycie` (instrumentacja, 32 procesy,
+  obciążenie). Wspólny pomocnik `tests/jednostkowe/pomocnicze/czas.ts` (`najlepszyCzasMs`: rozgrzewka + najlepszy
+  z 5 przebiegów) użyty w: `dxf`, `operacje-schemat19`, `listy-operacje`, `wpisyDziennika`, `budzet`, `finanse`,
+  `kosztorys`, `listy`, `harmonogram` (budowa i przerwy), `proces`, `pomieszczenia`, `budowa3d`, `wymiaryObiektu`,
+  `baza-cen-operacje`, `budowa-operacje`, `koszty-operacje`, `wydajnosc-batch`, `kolizjeMebli`, `zakupy` (best-of-3/7 → 10)
+  (dotąd pojedynczy pomiar lub średnia). Testy, które już brały najlepszy z N, bez zmian. Kod w `src/` nietknięty.
+
+## 2026-11-23 — E22-08d Galeria i raport w interfejsie (inzynier-interfejsu; bez commitu)
+
+- **Galeria:** `src/app/GaleriaEtapu.tsx` — w rozwiniętym etapie „Planu budowy” (funkcja `raport-postepu`) sekcja „Zdjęcia przed / po”
+  (grupy „Przed zakryciem lub odbiorem” i „Po”, liczba w nagłówku, data pod miniaturą) z `galeriaEtapu` na `punktyEtapu` z list; miniatury
+  `Miniatura` z `ZdjeciaUi` (magazyn zdjęć), brak zdjęcia na urządzeniu = „Zdjęcie jest na innym urządzeniu”, klik = `Podglad`.
+  Bez zdjęć sekcji nie ma. Statycznie w kawałku `PanelPlanuBudowy` (bez nowego pliku).
+- **Raport:** `src/app/RaportPostepuEksport.tsx` (sekcja okna „Eksport”, tylko przy `raport-postepu`; dodana w `DodatkoweEksporty`):
+  wersja „Dla rodziny (bez kwot)” / „Dla banku” (opcja tylko przy `finanse-budowy`; w „Prostym” zostaje „dla rodziny”), etapy ze zdjęciami jako
+  pola wyboru z liczbą, „Zdjęć w raporcie: N” (limit 24, adnotacja o pominiętych), „Dołącz nazwę projektu i adres” (domyślnie wyłączone),
+  stałe ostrzeżenie RODO (zdjęcia, nazwa i adres, kwoty) i okno potwierdzenia przed „Pobierz”/„Udostępnij” (tylko gdy jest co ostrzegać);
+  „Udostępnij raport postępu” tylko przy Web Share. `raportPostepuUi.ts` (czyste: wybór zdjęć jak w PDF, ostrzeżenia, wymiary) i zmniejszanie
+  zdjęć do JPEG na płótnie (obraz z magazynu → 640 px, jakość 0,8 → … → 320 px/0,4, aż ≤ 100 000 B; brak dekodera/za duże = `null` → ramka w PDF).
+  Dane „dla banku”: `finanseRaportu` (w `PanelFinansow.tsx`) + `kosztorysProjektu` (w `PanelKosztorysu.tsx`) — te same dane i założenia
+  co panele; umieszczone tam celowo, żeby moduły kosztorysu nie wypadły do osobnych kawałków (+5 plików w pierwszej wersji).
+- **Decyzje:** (1) nazwa pliku liczona w interfejsie (`nazwaDoPliku`, transliteracja): `nazwaPlikuRaportuPostepu` z `widok2d` zamienia
+  polskie litery na `_` (`\w`), np. „Dom_ty” — do poprawy w `src/widok2d` (wtedy można usunąć nadpisanie). (2) Postęp liczony z pełnych list (bez
+  filtra poziomu szczegółów „Prosty” w panelu list). (3) Galeria tylko w „Planie budowy” (nie w samym panelu list).
+- **Budżet startu** (suma `.js` z `dist/index.html`, `vite build --outDir`): 479 185 → **479 369 B (+184 B, cel ≤ 80 — PRZEKROCZONY)**. Cały
+  przyrost to wpisy w `__vite__mapDeps` trzech nowych kawałków (po ~60 B): `raportPostepuPdf` (nieuniknione), `listyPdf` (wydzielone, bo
+  `raportPostepuPdf` importuje `procentPostepu` z `listyPdf` — wspólny kawałek z `EksportList`) i `model3dWCzasie` (wspólny z `SuwakBudowy`).
+  Do ≤ 80 B potrzeba: w `src/widok2d/raportPostepuPdf.ts` własnej kopii `procentPostepu` (−~60 B) i jedno z: `galeriaEtapu` dostępne z
+  kawałka `SuwakBudowy` (re-eksport) albo przeniesione do modułu już w kawałku panelu (−~60 B). Nic z `*Flaga.ts`/`kosztorysFlaga` w nowych kawałkach.
+- **Testy:** `tests/e2e/raport-postepu.spec.ts` (9 × desktop + telefon, zielone): galeria każdego etapu `listy-dom-pietrowy` = kolejność i podział z
+  `model-wg-list.oczekiwane.json` (zastępnik bez zdjęć), miniatury z magazynu i Esc/fokus, wyłączona funkcja (brak galerii i sekcji), PDF „dla rodziny”
+  (`%PDF-`, < 3 MB, obrazy, postęp z `listy-dom-pietrowy.oczekiwane.json`, zastrzeżenie, bez „zł”, RODO), zgoda na nazwę i adres, „Udostępnij” (podstawka share),
+  „Prosty” (tylko „dla rodziny”), „dla banku” na `finanse-dom` (transze, „zł”). Jednostkowy `tests/jednostkowe/app/raportPostepuUi.test.ts` (7).
+  Nie uruchamiano `weryfikuj`.
+- **Prowadzący (E22-08d):** +184 B przy przydziale 80 B — przyjęte (zapas sieci ok. 2 700 B; 11b ≤ 60 B). Do E22-14:
+  `nazwaPlikuRaportuPostepu` (src/widok2d) — transliteracja zamiast `_` i usunięcie nadpisania w UI; własna kopia
+  `procentPostepu` (−60 B); postęp w raporcie bez filtra poziomu „Prosty”.
+
+## 2026-11-23 — E22-11b Warianty w interfejsie i porównanie (inzynier-interfejsu; bez commitu)
+
+- **Sekcja „Warianty”** (`src/app/SekcjaWariantowProjektu.tsx`, w karcie „Projekt”, funkcja `warianty`; leniwa razem z `KartaProjekt`):
+  „Zapisz jako wariant” (nazwa ≤ 80, notatka rewizji ≤ 500), lista z licznikiem „n z 10”, „Przywróć”, „Porównaj z bieżącym”,
+  „Pobierz jako plik” (przez `ZapisPliku` z `OknoRodo` — to samo ostrzeżenie RODO co „Zapisz plik”), „Usuń” (z potwierdzeniem).
+  Przy 10 wariantach komunikat „Masz już 10 wariantów…”, a próba zapisu daje błąd magazynu; nic nie jest usuwane po cichu.
+  Nazwy przycisków zawierają widoczną etykietę (WCAG 2.5.3), na telefonie cele ≥ 44 px; tabela porównania bez poziomego przewijania.
+- **Przywrócenie:** `przywrocWariant` w `plikProjektu.ts` (wczytanie wariantu → `utworzMigawke(…, 'przed-przywroceniem-wariantu')` →
+  podmiana jak przy otwarciu pliku; brak migawki = pytanie o zgodę). Projekt po przywróceniu = wariant (bez historii); w Historii
+  wersji migawka „Przed przywróceniem wariantu”, jej przywrócenie wraca do stanu sprzed.
+- **Porównanie:** `src/app/porownanieWariantow.ts` (czysty): liczba kondygnacji i pomieszczeń, powierzchnia pomieszczeń (razem i per
+  kondygnacja wg nazwy; `pomieszczeniaKondygnacji`), zabudowa i biologicznie czynna (`wskaznikiProjektu`), koszt brutto z kosztorysu
+  (`kosztorysProjektu`, tylko gdy funkcja `kosztorys` włączona i kosztorys ma jakąkolwiek cenę — inaczej brak wiersza zamiast „0,00 zł”;
+  przy niepełnym kosztorysie notka). Różnica = wariant − bieżący, minus U+2212, m² z dokładnością do 0,01 liczone na całkowitych.
+  Zgodność z przepisami nie jest porównywana (plan wymienia wskaźniki, powierzchnie, kondygnacje, koszt).
+- **Testy:** `tests/jednostkowe/app/porownanieWariantow.test.ts` (4) + ręczny `tests/wzorcowe/porownanie-wariantow.oczekiwane.json`
+  (para `dom-pietrowy-pokoje-schody` → `dom-3-kondygnacje`, liczby z rysunku i plików oczekiwanych). `tests/e2e/warianty.spec.ts`
+  (5 × desktop + telefon): zapis → zmiana → porównanie wg pliku → pobranie (= wariant) → przywrócenie (autozapis `toEqual` wariant) →
+  migawka w Historii wersji i powrót; limit 10/11 i usuwanie; „Usuń wszystkie dane” czyści warianty; wyłączona funkcja (brak sekcji,
+  warianty zostają w IndexedDB); koszt z cennikiem. Nie uruchamiano `weryfikuj`.
+- **Budżet startu** (suma `.js` z `dist/index.html`, `vite build --outDir`): 479 369 → **479 369 B (+0 B, cel ≤ 60)**; wszystko w
+  leniwych kawałkach; żaden `*Flaga.ts` ani `kosztorysFlaga` (tylko `funkcjaWlaczona` i `KOSZTORYS_WLACZONY` z `funkcje.ts`).
+- **Zostaje:** brak przycisku „Cofnij przywrócenie” w komunikacie (powrót przez Historię wersji); pobrany plik wariantu ma nazwę jak
+  zwykły zapis projektu (bez nazwy wariantu).

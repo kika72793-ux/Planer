@@ -2,7 +2,9 @@ import { useId, useState } from 'react';
 import type { InfoProjektu } from '@/projekt/schemat';
 import { opisBledu } from './bledy';
 import { infoPoZmianie } from './infoProjektu';
+import { funkcjaWlaczona } from './funkcje';
 import { useMagazyn, useProjekt } from './kontekst';
+import SekcjaWariantowProjektu from './SekcjaWariantowProjektu';
 
 /**
  * Karta „Projekt” (E21-06c, ADR-050 p. 9): nazwa, inwestor, adres, autor i rewizja. Każde pole to jedna
@@ -88,6 +90,7 @@ export default function KartaProjekt() {
       {POLA.map((p) => (
         <PoleInfo key={p.pole} {...p} />
       ))}
+      {funkcjaWlaczona('warianty') && <SekcjaWariantowProjektu />}
       <p className="w-full text-xs text-tekst-slaby">
         Nazwa trafia do tytułu karty przeglądarki, nazw pobieranych plików i tabliczki PDF.
         Inwestor, adres i autor to dane osobowe — są w pliku projektu (przy zapisie zapytamy o

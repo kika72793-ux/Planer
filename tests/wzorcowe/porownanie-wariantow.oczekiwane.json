@@ -1,0 +1,61 @@
+{
+  "opis": "Porównanie bieżącego projektu dom-pietrowy-pokoje-schody z wariantem dom-3-kondygnacje (E22-11b), policzone ręcznie z plików oczekiwanych i rysunku. Pomieszczenia: pietrowy — parter 4 pokoje 64 382 500 mm², piętro 4 pokoje 63 855 000 mm² (opis w dom-pietrowy-pokoje-schody.oczekiwane.json). 3 kondygnacje — wnętrze 10000 − 2·400 = 9200 mm: piwnica i parter 9200 × 9200 = 84 640 000 mm² (po 1 pomieszczeniu), piętro dzielone ścianką 120 mm z drzwiami: 9200 × (9200 − 120) = 83 536 000 mm² (2 pomieszczenia). Zabudowa 80 000 000 / 100 000 000 mm² (pliki oczekiwane), działka 600 000 000 mm², więc biologicznie czynna 520 000 000 / 500 000 000 mm². Różnica = wariant − bieżący, minus to U+2212. Koszt wyłączony (brak kosztorysu) — brak wiersza.",
+  "wiersze": [
+    { "klucz": "kondygnacje", "biezacy": 2, "wariant": 3, "roznica": 1, "roznicaTekst": "+1" },
+    { "klucz": "pomieszczenia", "biezacy": 8, "wariant": 4, "roznica": -4, "roznicaTekst": "−4" },
+    {
+      "klucz": "powierzchnia-pomieszczen",
+      "biezacy": 128237500,
+      "wariant": 252816000,
+      "roznica": 124578500,
+      "biezacyTekst": "128,24 m²",
+      "wariantTekst": "252,82 m²",
+      "roznicaTekst": "+124,58 m²"
+    },
+    {
+      "klucz": "kondygnacja:Parter",
+      "biezacy": 64382500,
+      "wariant": 84640000,
+      "roznica": 20257500,
+      "biezacyTekst": "64,38 m²",
+      "wariantTekst": "84,64 m²",
+      "roznicaTekst": "+20,26 m²"
+    },
+    {
+      "klucz": "kondygnacja:Piętro",
+      "biezacy": 63855000,
+      "wariant": 83536000,
+      "roznica": 19681000,
+      "biezacyTekst": "63,86 m²",
+      "wariantTekst": "83,54 m²",
+      "roznicaTekst": "+19,68 m²"
+    },
+    {
+      "klucz": "kondygnacja:Piwnica",
+      "biezacy": 0,
+      "wariant": 84640000,
+      "roznica": 84640000,
+      "biezacyTekst": "0,00 m²",
+      "wariantTekst": "84,64 m²",
+      "roznicaTekst": "+84,64 m²"
+    },
+    {
+      "klucz": "zabudowa",
+      "biezacy": 80000000,
+      "wariant": 100000000,
+      "roznica": 20000000,
+      "biezacyTekst": "80,00 m²",
+      "wariantTekst": "100,00 m²",
+      "roznicaTekst": "+20,00 m²"
+    },
+    {
+      "klucz": "biologicznie-czynna",
+      "biezacy": 520000000,
+      "wariant": 500000000,
+      "roznica": -20000000,
+      "biezacyTekst": "520,00 m²",
+      "wariantTekst": "500,00 m²",
+      "roznicaTekst": "−20,00 m²"
+    }
+  ]
+}
