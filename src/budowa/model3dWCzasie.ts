@@ -1,6 +1,6 @@
 import type { Projekt } from '@/projekt/schemat';
 import { numerDnia, poprawnaData } from './daty';
-import { harmonogram, type StanKroku } from './harmonogram';
+import { harmonogram, type OpcjeHarmonogramu, type StanKroku } from './harmonogram';
 import {
   ELEWACJE,
   WNETRZA,
@@ -129,10 +129,11 @@ export function widokBudowyNaDzien(
   dzien: string,
   tryb: TrybBudowy,
   widokList?: WidokList,
+  opcje: OpcjeHarmonogramu = {},
 ): WidokBudowy | null {
   if ((tryb !== 'wg-list' && !projekt.construction) || !poprawnaData(dzien)) return null;
   const d = numerDnia(dzien) as number;
-  const h = harmonogram(proces, projekt, dzien);
+  const h = harmonogram(proces, projekt, dzien, opcje);
   const stany = new Map(h.kroki.map((s) => [s.id, s]));
   const czasMax = new Map(
     proces.etapy.flatMap((e) => e.kroki.map((k) => [k.id, k.czasTypowyDni.max] as const)),

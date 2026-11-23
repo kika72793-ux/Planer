@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import surowyModel from '@dane/budowa/model-3d.json';
 import surowyProces from '@dane/budowa/proces.json';
 import { bledyModelu, schematModelu3d, wczytajModel3d, type Model3d } from '@/budowa/model3d';
+import { harmonogram } from '@/budowa/harmonogram';
 import { widokBudowyNaDzien } from '@/budowa/model3dWCzasie';
 import { schematProcesu, wszystkieKroki, type Proces } from '@/budowa/proces';
 import { dodajDni } from '@/budowa/daty';
@@ -183,6 +184,25 @@ describe('widok budowy: przypadki', () => {
       },
     };
     expect(widok('2027-01-02', 'faktyczny', zero)?.kondygnacjeMurow).toBe(1);
+  });
+
+  it('opcje harmonogramu: przerwa opóźnia krok, więc na dniu bryła ma mniej części; bez opcji jak dotąd', () => {
+    const strop = harmonogram(proces, projekt, '2030-01-01').kroki.find(
+      (k) => k.id === 'strop-nad-parterem',
+    );
+    const dzien = strop?.plan?.koniec as string;
+    const przerwy = new Map([
+      [
+        'p1',
+        { po: 'mury-parteru', przed: 'strop-nad-parterem', dni: 30, zrodlo: 'dane' as const },
+      ],
+    ]);
+    const bez = widokBudowyNaDzien(proces, model, projekt, dzien, 'plan');
+    expect(widokBudowyNaDzien(proces, model, projekt, dzien, 'plan', undefined, {})).toEqual(bez);
+    expect(bez?.czesci).toContain('stropy');
+    const z = widokBudowyNaDzien(proces, model, projekt, dzien, 'plan', undefined, { przerwy });
+    expect(z?.czesci).not.toContain('stropy');
+    expect(z?.czesci.length).toBeLessThan(bez?.czesci.length as number);
   });
 
   it('własność: dzień później ⊇ części dnia wcześniej (plan), liczniki nie maleją', () => {
