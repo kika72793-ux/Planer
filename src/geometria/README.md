@@ -27,6 +27,11 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
   ślizganie bez tunelowania). Bez wiedzy o projekcie; co jest przeszkodą, ustala
   `scena3d/przeszkody.ts`. Opcjonalny `LicznikSprawdzen` — liczba zapytań i sprawdzonych
   przeszkód do testów wydajności (zamiast milisekund).
+- `przenikanie.ts` — U przegród na liczbach całkowitych (E22-06a, ADR-051 p. 10): `oporWarstwy`
+  (d/λ jako nieskracalny `Ulamek` `bigint`, m²·K/W), `sumaOporow`, `wspolczynnikU(warstwy, rs?)` →
+  `{ uMW, rDziesiecioTysiecznych } | null` (mm, mW/(m·K), rs w 10⁻⁴ m²·K/W, U w mW/(m²·K); jedno
+  zaokrąglenie połówkowo w górę; bez `rs` → `null`; dane spoza zakresu → `RangeError`). Bez wartości
+  normowych — opory przejmowania podaje wywołujący.
 
 ## Układ PL-1992 (E4-02, ADR-028)
 
