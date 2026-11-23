@@ -252,8 +252,9 @@ export interface HakScena {
   /**
    * Widok budowy „na dzień” (E16-03b) bez suwaka z interfejsu (E16-03c): liczy `widokBudowyNaDzien` z danych
    * budowy i bieżącego projektu i podaje go scenie; `null` — pełny dom. Ustawienie widoku, nie projektu.
+   * Tryb `'wg-list'` (E22-08b) liczy widok z list kontrolnych (bez planu budowy); widok odświeża się po zmianie projektu.
    */
-  ustawDzienBudowy(dzien: string | null, tryb?: 'plan' | 'faktyczny'): Promise<void>;
+  ustawDzienBudowy(dzien: string | null, tryb?: 'plan' | 'faktyczny' | 'wg-list'): Promise<void>;
   /**
    * Środek górnej ściany prostopadłościanu obiektu (ostatnia klatka) we współrzędnych strony
    * (px CSS); `null`, gdy obiektu nie ma albo punkt jest poza płótnem. Tylko odczyt.
@@ -401,7 +402,10 @@ export function HakTestowy({
   /** Tryb jakości wybrany w interfejsie (E9-03b). */
   wybor: TrybJakosci;
   wymusPoziom: (poziom: number) => void;
-  ustawDzienBudowy: (dzien: string | null, tryb?: 'plan' | 'faktyczny') => Promise<void>;
+  ustawDzienBudowy: (
+    dzien: string | null,
+    tryb?: 'plan' | 'faktyczny' | 'wg-list',
+  ) => Promise<void>;
   /** Położenie słońca (E9-02): azymut i wysokość w stopniach. */
   slonce: { azymut: number; wysokosc: number };
   /** Stan prezentacji (E9-05): stan, numer ujęcia statycznego (`null` — przelot ruchomy) i ostatnie zdjęcie. */

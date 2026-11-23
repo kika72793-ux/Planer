@@ -522,33 +522,48 @@ export default function Scena3D({
   // (rodzic może liczyć widok w każdym renderze) — zmiana referencji przebudowuje siatki domów.
   // Tylko build e2e: widok budowy z haka `ustawDzienBudowy` (suwak „na dzień” to E16-03c, w interfejsie).
   const [widokE2e, ustawWidokE2e] = useState<WidokBudowy | null>(null);
-  const projektRef = useRef(projekt);
-  useEffect(() => {
-    projektRef.current = projekt;
-  });
+  // Żądanie widoku z haka (dzień i tryb) — widok liczy się od nowa po każdej zmianie projektu (E22-08b:
+  // odhaczenie punktu listy dokłada część/kondygnację bez ponownego wołania haka).
+  const [zadanieE2e, ustawZadanieE2e] = useState<{ dzien: string; tryb: string } | null>(null);
   const ustawDzienBudowy = useCallback(async (dzien: string | null, trybBudowy = 'plan') => {
     if (import.meta.env.MODE !== 'e2e') return;
-    if (dzien === null) {
-      ustawWidokE2e(null);
-      return;
-    }
-    const [proces, model, czas, schematProcesu, schematModelu] = await Promise.all([
-      import('@dane/budowa/proces.json'),
-      import('@dane/budowa/model-3d.json'),
-      import('@/budowa/model3dWCzasie'),
-      import('@/budowa/proces'),
-      import('@/budowa/model3d'),
-    ]);
-    ustawWidokE2e(
-      czas.widokBudowyNaDzien(
-        schematProcesu.schematProcesu.parse(proces.default),
-        schematModelu.schematModelu3d.parse(model.default),
-        projektRef.current,
-        dzien,
-        trybBudowy === 'faktyczny' ? 'faktyczny' : 'plan',
-      ),
-    );
+    ustawZadanieE2e(dzien === null ? null : { dzien, tryb: trybBudowy });
+    if (dzien === null) ustawWidokE2e(null);
   }, []);
+  useEffect(() => {
+    if (import.meta.env.MODE !== 'e2e' || zadanieE2e === null) return;
+    let zywy = true;
+    void (async () => {
+      const [proces, model, czas, schematProcesu, schematModelu] = await Promise.all([
+        import('@dane/budowa/proces.json'),
+        import('@dane/budowa/model-3d.json'),
+        import('@/budowa/model3dWCzasie'),
+        import('@/budowa/proces'),
+        import('@/budowa/model3d'),
+      ]);
+      const procesDanych = schematProcesu.schematProcesu.parse(proces.default);
+      const tryb =
+        zadanieE2e.tryb === 'faktyczny' || zadanieE2e.tryb === 'wg-list' ? zadanieE2e.tryb : 'plan';
+      const widokList =
+        tryb === 'wg-list' && import.meta.env.MODE === 'e2e'
+          ? await (await import('./listyE2e')).widokListE2e(projekt, procesDanych)
+          : undefined;
+      if (!zywy) return;
+      ustawWidokE2e(
+        czas.widokBudowyNaDzien(
+          procesDanych,
+          schematModelu.schematModelu3d.parse(model.default),
+          projekt,
+          zadanieE2e.dzien,
+          tryb,
+          widokList,
+        ),
+      );
+    })();
+    return () => {
+      zywy = false;
+    };
+  }, [zadanieE2e, projekt]);
   const widokDoSceny = widokBudowy ?? widokE2e;
   const kandydatBudowy: BudowaSceny | null =
     widokDoSceny && tryb !== 'spacer'

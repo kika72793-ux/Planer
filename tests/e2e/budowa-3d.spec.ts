@@ -30,17 +30,17 @@ interface Hak {
   klatki: { obiekty: Record<string, { min: number[]; max: number[] }> }[];
   budowa: Budowa;
   rysowania: number;
-  ustawDzienBudowy(dzien: string | null): Promise<void>;
+  ustawDzienBudowy(dzien: string | null, tryb?: 'plan' | 'faktyczny' | 'wg-list'): Promise<void>;
 }
 type OknoZHakiem = { __scena?: Hak };
 
-async function wejdz(page: Page) {
+async function wejdz(page: Page, plik: string = PROJEKT) {
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
   await page.getByTestId('wybor-pliku').setInputFiles({
     name: 'budowa.planer.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(PROJEKT),
+    buffer: Buffer.from(plik),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
   await page.getByRole('button', { name: '3D', exact: true }).click();
@@ -138,4 +138,94 @@ test('spacer zawsze w pełnym domu (bez filtra budowy)', async ({ page, isMobile
   await expect(page.getByRole('button', { name: 'Zakończ spacer' })).toBeVisible();
   await expect.poll(async () => (await budowa(page)).aktywna).toBe(false);
   await expect.poll(async () => (await budowa(page)).domy['dom-1']?.czesci).toContain('dach');
+});
+
+/*
+ * E22-08b — „na dziś według list” na wzorcu `listy-dom-pietrowy` (ręczny `model-wg-list.oczekiwane.json`),
+ * także bez planu budowy. Odhaczenie punktu to zmiana projektu (`checks.state`, jak operacja
+ * `setCheckState`) wczytana z pliku; scena odświeża widok sama, bez ponownego wołania haka.
+ */
+const WZOR_LIST = readFileSync(
+  new URL('../wzorcowe/listy-dom-pietrowy.planer.json', import.meta.url),
+  'utf8',
+);
+const SCENARIUSZE = JSON.parse(
+  readFileSync(new URL('../wzorcowe/model-wg-list.oczekiwane.json', import.meta.url), 'utf8'),
+) as {
+  dzien: string;
+  scenariusze: {
+    nazwa: string;
+    odhaczone: string[];
+    widok: { czesci: string[]; kondygnacjeMurow: number };
+  }[];
+};
+
+function projektList(odhaczone: string[], zPlanem: boolean): string {
+  const p = JSON.parse(WZOR_LIST) as {
+    checks: { state: Record<string, unknown> };
+    construction?: unknown;
+  };
+  for (const id of odhaczone) p.checks.state[id] = { status: 'done', on: '2027-09-01' };
+  if (!zPlanem) delete p.construction;
+  return JSON.stringify(p);
+}
+const wgList = (page: Page) =>
+  page.evaluate(
+    (d) => (window as unknown as OknoZHakiem).__scena?.ustawDzienBudowy(d, 'wg-list'),
+    SCENARIUSZE.dzien,
+  );
+const wysokoscDomu = (page: Page) =>
+  page.evaluate(() => {
+    const o = (window as unknown as OknoZHakiem).__scena?.klatki.at(-1)?.obiekty['dom-1'];
+    return o ? o.max[1] : 0;
+  });
+const CZESCI_LIST = ['fundamenty', 'sciany', 'stropy', 'schody', 'dach', 'szyby', 'skrzydla'];
+
+for (const zPlanem of [false, true]) {
+  test(`wg list ${zPlanem ? 'z planem' : 'bez planu budowy'}: siatki części = oczekiwane`, async ({
+    page,
+  }) => {
+    const [pierwszy, ...reszta] = SCENARIUSZE.scenariusze;
+    if (!pierwszy) throw new Error('brak scenariuszy');
+    await wejdz(page, projektList(pierwszy.odhaczone, zPlanem));
+    await wgList(page);
+    for (const s of [pierwszy, ...reszta]) {
+      if (s !== pierwszy) {
+        // Kolejny scenariusz = więcej odhaczonych punktów (zmiana projektu), widok sam się odświeża.
+        await page.getByTestId('wybor-pliku').setInputFiles({
+          name: 'listy.planer.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(projektList(s.odhaczone, zPlanem)),
+        });
+        await expect(page.getByText(/Otwarto plik/).first()).toBeVisible();
+      }
+      const oczekiwane = CZESCI_LIST.filter((c) => s.widok.czesci.includes(c));
+      await expect
+        .poll(async () => {
+          const b = await budowa(page);
+          const dom = b.domy['dom-1']?.czesci ?? [];
+          return b.aktywna ? CZESCI_LIST.filter((c) => dom.includes(c)) : null;
+        }, s.nazwa)
+        .toEqual(oczekiwane);
+    }
+  });
+}
+
+test('wg list: odhaczenie punktu muru piętra dokłada kondygnację (wyższa bryła)', async ({
+  page,
+}) => {
+  const [, , bez, z] = SCENARIUSZE.scenariusze;
+  if (!bez || !z) throw new Error('brak scenariuszy');
+  expect([bez.widok.kondygnacjeMurow, z.widok.kondygnacjeMurow]).toEqual([1, 2]);
+  await wejdz(page, projektList(bez.odhaczone, false));
+  await wgList(page);
+  await expect.poll(async () => (await budowa(page)).aktywna).toBe(true);
+  await expect.poll(() => wysokoscDomu(page)).toBeCloseTo(2.6, 3);
+  await page.getByTestId('wybor-pliku').setInputFiles({
+    name: 'listy.planer.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(projektList(z.odhaczone, false)),
+  });
+  await expect(page.getByText(/Otwarto plik/).first()).toBeVisible();
+  await expect.poll(() => wysokoscDomu(page)).toBeGreaterThan(5);
 });
