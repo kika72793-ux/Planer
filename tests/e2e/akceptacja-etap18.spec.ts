@@ -479,7 +479,7 @@ test('pełny wzorzec: historia, aktualne, lista, porównanie, 3 koszyki, kupione
 
   // Zapis pliku (schemat 17) bez zmian: baza cen, decyzje zakupowe i ceny z notowań; ponowny odczyt = to samo.
   const zapis = await zapiszPlik(page);
-  expect(zapis.dane.schemaVersion).toBe(18);
+  expect(zapis.dane.schemaVersion).toBe(19);
   expect(zapis.dane).toEqual(WZORZEC);
   expect(zapis.dane.costs.quotes).toHaveLength(120);
   await wczytajPlik(page, 'zapis.planer.json', zapis.tekst);

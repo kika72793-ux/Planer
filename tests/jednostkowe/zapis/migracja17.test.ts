@@ -54,7 +54,7 @@ describe('migracja 16 → 17 (E18-01a, ADR-047): baza cen', () => {
     expect(stary.schemaVersion).toBe(16);
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([16, 17]);
+    expect(w.wartosc.zastosowane).toEqual([16, 17, 18]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v16-kosztorys.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -227,7 +227,7 @@ describe('własność: dowolny poprawny projekt v16 → poprawny v17 (E18-01a)',
   const wzorce = readdirSync(KATALOG)
     .filter((p) => p.endsWith('.planer.json'))
     .map((p) => plik(p))
-    .filter((d) => d.schemaVersion === 18)
+    .filter((d) => d.schemaVersion === 19)
     .map((d) => ({ ...d, schemaVersion: 16 }) as Record<string, unknown>);
 
   const dzien = fc
@@ -272,8 +272,8 @@ describe('własność: dowolny poprawny projekt v16 → poprawny v17 (E18-01a)',
         }
         const w = migruj(dane);
         if (!w.ok) throw new Error(w.blad.komunikat);
-        expect(w.wartosc.zastosowane).toEqual([16, 17]);
-        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 18 });
+        expect(w.wartosc.zastosowane).toEqual([16, 17, 18]);
+        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 19 });
         expect(bledy(w.wartosc.dane)).toEqual([]);
       }),
       { numRuns: 150 },

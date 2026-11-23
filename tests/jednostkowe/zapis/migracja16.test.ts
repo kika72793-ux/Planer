@@ -24,7 +24,7 @@ describe('migracja 15 → 16 (E17-01a, ADR-042): kosztorys', () => {
     expect(stary.schemaVersion).toBe(15);
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([15, 16, 17]);
+    expect(w.wartosc.zastosowane).toEqual([15, 16, 17, 18]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v15-budowa.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
     expect('costs' in (w.wartosc.dane as object)).toBe(false);
@@ -107,7 +107,7 @@ describe('własność: dowolny poprawny projekt v15 → poprawny v16 (E17-01a)',
   const wzorce = readdirSync(KATALOG)
     .filter((p) => p.endsWith('.planer.json'))
     .map((p) => plik(p))
-    .filter((d) => d.schemaVersion === 18 && !('costs' in d))
+    .filter((d) => d.schemaVersion === 19 && !('costs' in d))
     .map((d) => ({ ...d, schemaVersion: 15 }) as Record<string, unknown>);
 
   const dzien = fc
@@ -169,8 +169,8 @@ describe('własność: dowolny poprawny projekt v15 → poprawny v16 (E17-01a)',
         }
         const w = migruj(dane);
         if (!w.ok) throw new Error(w.blad.komunikat);
-        expect(w.wartosc.zastosowane).toEqual([15, 16, 17]);
-        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 18 });
+        expect(w.wartosc.zastosowane).toEqual([15, 16, 17, 18]);
+        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 19 });
         const p = ProjektSchemat.safeParse(w.wartosc.dane);
         expect(p.success ? [] : opiszBledy(p.error)).toEqual([]);
       }),

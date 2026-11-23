@@ -171,7 +171,7 @@ const TRYBY: TrybKoszyka[] = ['jeden-sklep', 'najtaniej', 'reczny'];
 
 describe('wzorzec ceny-dom-pietrowy: dane wejściowe (opis E18-04)', () => {
   it('dom, garaż, ogrodzenie i plan budowy jak w kosztorys-dom-pietrowy; schemat 17', () => {
-    expect(projekt.schemaVersion).toBe(18);
+    expect(projekt.schemaVersion).toBe(19);
     expect(projekt.objects).toEqual(bazowy.objects);
     expect(projekt.construction).toEqual(bazowy.construction);
     expect(projekt.costs?.expenses).toEqual(bazowy.costs?.expenses);

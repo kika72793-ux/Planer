@@ -69,8 +69,9 @@ z.config(z.locales.pl());
  *   opcjonalne; `CenaUzytkownika.quoteId`; kwoty w groszach) — E18-01a, ADR-047.
  * - 18 — (E21-02a/02b) `checks`, `info`, `checkItemId` i operacje list: kopia odpowiada schematowi 18
  *   (te same reguły i komunikaty co `src/projekt/schemat.ts`).
+ * - 19 — (E22-02a) tylko numer: nowych pól (transze, protokoły, przegrody…) NIE dopisano do kopii.
  */
-export const WERSJA_SCHEMATU = 18;
+export const WERSJA_SCHEMATU = 19;
 
 const mm = z.int();
 /** Współrzędna w lokalnym układzie działki (ADR-009: |x| ≤ 10 km). */

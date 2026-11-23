@@ -55,7 +55,7 @@ describe('migracja 17 → 18 (E21-02a): listy kontrolne i dane projektu', () => 
     expect(stary.schemaVersion).toBe(17);
     const w = migruj(stary);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([17]);
+    expect(w.wartosc.zastosowane).toEqual([17, 18]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v17-ceny.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -90,7 +90,10 @@ describe('migracja 17 → 18 (E21-02a): listy kontrolne i dane projektu', () => 
   it('zmienia tylko numer — historię i dziwne dane zostawia bez zmian', () => {
     const m = MIGRACJE[17];
     if (!m) throw new Error('brak migracji 17');
-    expect(m({ ...projektDemo(), schemaVersion: 17 })).toEqual(projektDemo());
+    expect(m({ ...projektDemo(), schemaVersion: 17 })).toEqual({
+      ...projektDemo(),
+      schemaVersion: 18,
+    });
     expect(m({ schemaVersion: 17, objects: 'zle', history: [null] })).toEqual({
       schemaVersion: 18,
       objects: 'zle',
@@ -110,7 +113,7 @@ describe('własność: dowolny poprawny projekt v17 → poprawny v18 (E21-02a)',
   const wzorce = readdirSync(KATALOG)
     .filter((p) => p.endsWith('.planer.json'))
     .map((p) => plik(p))
-    .filter((d) => d.schemaVersion === 18)
+    .filter((d) => d.schemaVersion === 19)
     .map((d) => ({ ...d, schemaVersion: 17 }) as Record<string, unknown>);
 
   const dzien = fc
@@ -139,8 +142,8 @@ describe('własność: dowolny poprawny projekt v17 → poprawny v18 (E21-02a)',
         }
         const w = migruj(dane);
         if (!w.ok) throw new Error(w.blad.komunikat);
-        expect(w.wartosc.zastosowane).toEqual([17]);
-        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 18 });
+        expect(w.wartosc.zastosowane).toEqual([17, 18]);
+        expect(w.wartosc.dane).toEqual({ ...dane, schemaVersion: 19 });
         expect(bledy(w.wartosc.dane)).toEqual([]);
       }),
       { numRuns: 150 },

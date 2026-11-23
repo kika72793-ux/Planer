@@ -221,7 +221,7 @@ const sortuj = (p: readonly (readonly [number, number])[]): P[] =>
 
 describe('E11-09: wzorzec geoportal-dzialka (projekt)', () => {
   it('działka z ULDK, schemat 17, dom, taras, drzewa i ogrodzenie; położenie z origin2180', () => {
-    expect(projekt.schemaVersion).toBe(18);
+    expect(projekt.schemaVersion).toBe(19);
     expect(projekt.site.source).toBe('uldk');
     expect(projekt.site.origin2180).toEqual(O.origin2180);
     expect(projekt.site.boundary).toEqual(O.boundary);

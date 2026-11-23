@@ -523,6 +523,15 @@ function z17na18(dane: Dane): Dane {
   return { ...dane, schemaVersion: 18 };
 }
 
+/**
+ * Wersja 18 → 19 (ADR-051 p. 2): opcjonalne transze, kredyt i zmiany w `costs`, przerwy i rezerwa
+ * w `construction`, protokoły, powtarzanie i okresy w stanie punktów, `energy`. Plik wersji 18
+ * jest poprawnym plikiem wersji 19 — zmienia się tylko numer, historia bez zmian.
+ */
+function z18na19(dane: Dane): Dane {
+  return { ...dane, schemaVersion: 19 };
+}
+
 export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   0: z0na1,
   1: z1na2,
@@ -542,6 +551,7 @@ export const MIGRACJE: Readonly<Record<number, Migracja>> = {
   15: z15na16,
   16: z16na17,
   17: z17na18,
+  18: z18na19,
 };
 
 export interface WynikMigracji {

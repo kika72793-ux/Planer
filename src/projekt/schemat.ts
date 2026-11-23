@@ -71,9 +71,12 @@ z.config({ ...z.locales.pl(), jitless: true });
  *   opcjonalne; `CenaUzytkownika.quoteId`; kwoty w groszach) — E18-01a, ADR-047;
  * - 18 — stan list kontrolnych budowy (`checks`: odhaczenia punktów z danych i punkty własne),
  *   dane projektu (`info`: nazwa, inwestor, adres, autor, rewizja) i `checkItemId` w wydatkach
- *   i pozycjach własnych — wszystko opcjonalne — E21-02a, ADR-049 p. 9, ADR-050 p. 9.
+ *   i pozycjach własnych — wszystko opcjonalne — E21-02a, ADR-049 p. 9, ADR-050 p. 9;
+ * - 19 — budowa dla profesjonalisty (`costs.tranches/loan/changes`, `construction.gaps/weatherReserve`,
+ *   `checks.state[*].protocols/repeat/period`, `energy.partitions`) — wszystko opcjonalne —
+ *   E22-02a, ADR-051 p. 2.
  */
-export const WERSJA_SCHEMATU = 18;
+export const WERSJA_SCHEMATU = 19;
 
 /**
  * Zgodność wsteczna z klasycznym Zod (E23-00): `zod/mini` nie ma `.unwrap()` na opcjonalnym polu
@@ -1142,6 +1145,44 @@ function walidujUnikalne(
   return id;
 }
 
+/** Rekord o najwyżej `maks` kluczach (Zod nie ma limitu długości rekordu). */
+const rekord = <W extends z.ZodMiniType>(wartosc: W, maks: number) =>
+  z.record(IdSchemat, wartosc).check(
+    z.refine((r) => Object.keys(r).length <= maks, {
+      message: `Najwyżej ${maks} wpisów`,
+    }),
+  );
+
+/** Tekst jednowierszowy bez znaków sterujących (dane projektu). */
+const TekstJednowierszowy = (maks: number) =>
+  z.string().check(z.maxLength(maks), z.regex(/^(?=.*\S)[^\p{Cc}]*$/u));
+
+const tekstOpc = (maks: number) => z.optional(z.string().check(z.maxLength(maks)));
+/** Lista identyfikatorów (1…`maks`) bez powtórzeń. */
+const listaId = (el: z.ZodMiniType<string>, maks: number) =>
+  z.array(el).check(
+    z.minLength(1),
+    z.maxLength(maks),
+    z.refine((l) => new Set(l).size === l.length),
+  );
+/** Id elementów listy bez powtórzeń (od schematu 19). */
+const unikalneId = z.refine<readonly { id: string }[]>(
+  (l: readonly { id: string }[]) => new Set(l.map((x) => x.id)).size === l.length,
+  'Powtórzony identyfikator',
+);
+const calkowita = (min: number, maks: number) => z.int().check(z.minimum(min), z.maximum(maks));
+const liczbaOd1 = (maks: number) => calkowita(1, maks);
+/** Źródło z karty producenta: adres https (bez białych znaków i znaków sterujących) i uwaga. */
+const ZrodloSchemat = strictObject({
+  url: z.string().check(z.maxLength(500), z.regex(/^https:\/\/[^\s\p{Cc}]+$/u)),
+  note: z.optional(TekstJednowierszowy(200)),
+});
+/** Przerwa technologiczna wpisana w projekcie z karty technicznej (od schematu 19, ADR-051 p. 2). */
+export const PrzerwaProjektuSchemat = strictObject({
+  days: calkowita(0, 365),
+  sheet: z.optional(ZrodloSchemat),
+});
+
 /**
  * Stan budowy w projekcie (ADR-041, od schematu 15): proces (szablon w `dane/budowa`),
  * planowany początek, kroki (klucz — id kroku procesu; brak — nietknięty), wykonawcy i wpisy
@@ -1153,6 +1194,10 @@ export const BudowaSchemat = strictObject({
   steps: z.record(IdSchemat, KrokBudowySchemat),
   contractors: z.array(WykonawcaSchemat).check(z.maxLength(MAKS_WYKONAWCOW)),
   journal: z.array(WpisNotatnikaSchemat).check(z.maxLength(MAKS_WPISOW_NOTATNIKA)),
+  /** Przerwy z kart technicznych (od schematu 19): id przerwy z danych → dni; istnienia nie sprawdzamy. */
+  gaps: z.optional(rekord(PrzerwaProjektuSchemat, 200)),
+  /** Rezerwa pogodowa w dniach (od schematu 19). */
+  weatherReserve: z.optional(liczbaOd1(365)),
 }).check(
   z.superRefine((b, ctx) => {
     const wykonawcy = walidujUnikalne(b.contractors, ['contractors'], ctx);
@@ -1208,18 +1253,9 @@ const kwotaGr = z.int().check(z.minimum(0), z.maximum(MAKS_KWOTY_GR));
 const stawkaBp = z.int().check(z.minimum(0), z.maximum(MAKS_STAWKI_BP));
 const zVat = z.boolean();
 const idOpc = z.optional(IdSchemat);
-const tekstOpc = (maks: number) => z.optional(z.string().check(z.maxLength(maks)));
 /** Id punktu listy kontrolnej (z danych albo własnego `moj-…`) powiązany z wydatkiem lub pozycją. */
 const checkItemId = idOpc;
 const mmFundamentu = z.int().check(z.minimum(1), z.maximum(10_000));
-
-/** Rekord o najwyżej `maks` kluczach (Zod nie ma limitu długości rekordu). */
-const rekord = <W extends z.ZodMiniType>(wartosc: W, maks: number) =>
-  z.record(IdSchemat, wartosc).check(
-    z.refine((r) => Object.keys(r).length <= maks, {
-      message: `Najwyżej ${maks} wpisów`,
-    }),
-  );
 
 /** Cena wpisana przez użytkownika — nadpisuje cennik (ADR-042). */
 export const CenaUzytkownikaSchemat = strictObject({
@@ -1346,6 +1382,62 @@ export const ZalozeniaFundamentuSchemat = strictObject({
   wallHeight: z.int().check(z.minimum(0), z.maximum(10_000)),
 });
 
+/** Obiekt ma co najmniej jedno pole o wartości innej niż `undefined`. */
+const maPole = (o: object) => Object.values(o).some((v) => v !== undefined);
+
+/** Dowody i wymagania transzy (od schematu 19): listy niepuste, bez powtórzeń; istnienia nie sprawdzamy (ADR-051 p. 4). */
+const wymagania = calkowita(0, 50);
+const kwotaDodatnia = calkowita(1, MAKS_KWOTY_GR);
+/**
+ * Transza kredytu (od schematu 19, ADR-051 p. 2): etapy, kwota w groszach, daty, wymagane
+ * i zebrane dowody. Odwołań (etapy, dowody) nie sprawdzamy i nie czyścimy kaskadą.
+ */
+export const TranszaSchemat = strictObject({
+  id: IdSchemat,
+  name: TekstJednowierszowy(120),
+  stages: listaId(IdSchemat, 20),
+  amount: kwotaDodatnia,
+  planOn: z.optional(DzienSchemat),
+  paidOn: z.optional(DzienSchemat),
+  notes: tekstOpc(500),
+  required: z.optional(
+    strictObject({
+      invoices: z.optional(wymagania),
+      photos: z.optional(wymagania),
+      journal: z.optional(wymagania),
+      checks: z.optional(listaId(IdSchemat, 50)),
+    }),
+  ),
+  evidence: z.optional(
+    strictObject({
+      expenses: z.optional(listaId(IdSchemat, 50)),
+      photos: z.optional(listaId(IdZdjeciaSchemat, 50)),
+      checks: z.optional(listaId(IdSchemat, 50)),
+      journal: z.optional(listaId(IdSchemat, 50)),
+    }).check(z.refine(maPole)),
+  ),
+});
+
+/** Rata wpisana przez użytkownika (od schematu 19): bez oprocentowania i banku. */
+export const KredytSchemat = strictObject({
+  installment: kwotaDodatnia,
+  notes: tekstOpc(200),
+});
+
+/** Zmiana zakresu lub aneks (od schematu 19): `delta` w groszach brutto, ≠ 0, |delta| ≤ 2⁵³−1. */
+export const ZmianaZakresuSchemat = strictObject({
+  id: IdSchemat,
+  date: DzienSchemat,
+  kind: z.enum(['annex', 'scope']),
+  title: TekstJednowierszowy(200),
+  stageId: idOpc,
+  contractorId: idOpc,
+  delta: z.int().check(z.refine((d) => d !== 0)),
+  status: z.enum(['proposed', 'accepted', 'rejected']),
+  photos: z.optional(listaId(IdZdjeciaSchemat, 4)),
+  notes: tekstOpc(1000),
+});
+
 /**
  * Stan kosztorysu w projekcie (ADR-042, od schematu 16): cennik i region, nadpisania cen,
  * stawki VAT (pkt bazowe), warianty, budżety etapów (gr), założenia fundamentu, pozycje własne
@@ -1370,6 +1462,10 @@ export const KosztorysSchemat = strictObject({
     z.array(NotowanieSchemat).check(z.maxLength(MAKS_NOTOWAN, `Najwyżej ${MAKS_NOTOWAN} notowań`)),
   ),
   purchases: z.optional(rekord(ZakupSchemat, MAKS_ZAKUPOW)),
+  /** Transze kredytu, rata i zmiany zakresu (od schematu 19, ADR-051 p. 2). */
+  tranches: z.optional(z.array(TranszaSchemat).check(z.maxLength(50), unikalneId)),
+  loan: z.optional(KredytSchemat),
+  changes: z.optional(z.array(ZmianaZakresuSchemat).check(z.maxLength(200), unikalneId)),
 });
 
 /** Limity stanu list kontrolnych (ADR-049 p. 9). */
@@ -1387,8 +1483,23 @@ const ZdjeciaPunktuSchemat = (maks: number) =>
     ),
   );
 
-/** Obiekt ma co najmniej jedno pole o wartości innej niż `undefined`. */
-const maPole = (o: object) => Object.values(o).some((v) => v !== undefined);
+/** Protokół próby (od schematu 19): wartości całkowite w jednostkach z danych, wynik wpisuje podpisujący. */
+export const ProtokolSchemat = strictObject({
+  id: IdSchemat,
+  kind: IdSchemat,
+  on: DzienSchemat,
+  values: rekord(calkowita(-1e9, 1e9), 30),
+  result: z.enum(['pass', 'fail']),
+  signedBy: z.optional(TekstJednowierszowy(120)),
+  notes: tekstOpc(500),
+});
+/** Powtarzanie przypomnienia: co `everyMonths` miesięcy od dnia `from` (od schematu 19). */
+export const PowtarzanieSchemat = strictObject({ from: DzienSchemat, everyMonths: liczbaOd1(120) });
+/** Okres (rękojmia, gwarancja) od dnia `from`; bez `months` — próg z `reguly/` (od schematu 19). */
+export const OkresSchemat = strictObject({
+  from: DzienSchemat,
+  months: z.optional(liczbaOd1(600)),
+});
 
 /**
  * Stan jednego punktu listy (od schematu 18): co najmniej jedno pole, `on` tylko przy `status`.
@@ -1404,6 +1515,9 @@ export const StanPunktuSchemat = strictObject({
   notes: z.optional(TekstSchemat(1000)),
   photos: ZdjeciaPunktuSchemat(MAKS_ZDJEC_PUNKTU),
   coveredPhotos: ZdjeciaPunktuSchemat(MAKS_ZDJEC_PRZED_ZAKRYCIEM),
+  protocols: z.optional(z.array(ProtokolSchemat).check(z.minLength(1), z.maxLength(10))),
+  repeat: z.optional(PowtarzanieSchemat),
+  period: z.optional(OkresSchemat),
 }).check(z.refine((s) => maPole(s) && (s.on === undefined || s.status !== undefined)));
 
 /** Punkt własny użytkownika: `moj-` + 6…32 znaków; `defect` = usterka (lista „po budowie”). */
@@ -1429,11 +1543,13 @@ export const ListyKontrolneSchemat = strictObject({
     .check(
       z.maxLength(MAKS_PUNKTOW_WLASNYCH, `Najwyżej ${MAKS_PUNKTOW_WLASNYCH} własnych punktów`),
     ),
-});
-
-/** Tekst jednowierszowy bez znaków sterujących (dane projektu). */
-const TekstJednowierszowy = (maks: number) =>
-  z.string().check(z.maxLength(maks), z.regex(/^(?=.*\S)[^\p{Cc}]*$/u));
+}).check(
+  // Schemat 19: protokołów najwyżej 500 w projekcie, id unikalne.
+  z.refine((c) => {
+    const id = Object.values(c.state).flatMap((p) => p.protocols?.map((x) => x.id) ?? []);
+    return id.length <= 500 && new Set(id).size === id.length;
+  }, 'Najwyżej 500 protokołów o różnych id'),
+);
 
 /**
  * Dane projektu (od schematu 18, ADR-050 p. 9): co najmniej jedno pole. `investor`, `address`
@@ -1447,6 +1563,38 @@ const InfoPolaSchemat = strictObject({
   revision: z.optional(TekstJednowierszowy(40)),
 });
 export const InfoProjektuSchemat = InfoPolaSchemat.check(z.refine(maPole));
+
+/** Warstwa przegrody (od schematu 19): grubość w mm, λ w mW/(m·K) — liczby całkowite (ADR-051 p. 2). */
+export const WarstwaPrzegrodySchemat = strictObject({
+  name: TekstJednowierszowy(80),
+  thickness: liczbaOd1(2000),
+  lambda: liczbaOd1(5000),
+  source: z.optional(ZrodloSchemat),
+});
+const przegrodaOtworu = (k: string) => k === 'window' || k === 'door';
+/**
+ * Przegroda do liczenia U (od schematu 19): okno i drzwi mają `uValue` (mW/(m²·K), z karty
+ * producenta) i nie mają warstw; pozostałe mają warstwy i nie mają `uValue`.
+ */
+export const PrzegrodaSchemat = strictObject({
+  id: IdSchemat,
+  kind: z.enum(['wall', 'roof', 'floor-ground', 'ceiling-unheated', 'window', 'door']),
+  name: TekstJednowierszowy(80),
+  objectId: idOpc,
+  rs: z.optional(liczbaOd1(100_000)),
+  layers: z.optional(z.array(WarstwaPrzegrodySchemat).check(z.minLength(1), z.maxLength(12))),
+  uValue: z.optional(liczbaOd1(10_000)),
+}).check(
+  z.refine((p) =>
+    przegrodaOtworu(p.kind)
+      ? p.uValue !== undefined && p.layers === undefined
+      : p.layers !== undefined && p.uValue === undefined,
+  ),
+);
+/** Przegrody energetyczne (od schematu 19): od 1 do 20; pustą energię usuwa operacja. */
+export const EnergiaSchemat = strictObject({
+  partitions: z.array(PrzegrodaSchemat).check(z.minLength(1), z.maxLength(20), unikalneId),
+});
 
 /** Operacja: `type` i pola (od E17-01b; krócej w kodzie startowym). */
 const operacja = <T extends string, S extends z.core.$ZodLooseShape>(type: T, pola: S) =>
@@ -1745,6 +1893,8 @@ export const ProjektSchemat = strictObject({
   checks: z.optional(ListyKontrolneSchemat),
   /** Dane projektu: nazwa, inwestor, adres, autor, rewizja (ADR-050, od schematu 18). */
   info: z.optional(InfoProjektuSchemat),
+  /** Przegrody do liczenia U (od schematu 19, ADR-051). */
+  energy: z.optional(EnergiaSchemat),
 }).check(
   z.superRefine((projekt, ctx) => {
     const id = new Set<string>();
@@ -1882,6 +2032,16 @@ export type StanPunktu = z.infer<typeof StanPunktuSchemat>;
 export type PunktWlasny = z.infer<typeof PunktWlasnySchemat>;
 export type ListyKontrolne = z.infer<typeof ListyKontrolneSchemat>;
 export type InfoProjektu = z.infer<typeof InfoProjektuSchemat>;
+export type Transza = z.infer<typeof TranszaSchemat>;
+export type Kredyt = z.infer<typeof KredytSchemat>;
+export type ZmianaZakresu = z.infer<typeof ZmianaZakresuSchemat>;
+export type PrzerwaProjektu = z.infer<typeof PrzerwaProjektuSchemat>;
+export type Protokol = z.infer<typeof ProtokolSchemat>;
+export type Powtarzanie = z.infer<typeof PowtarzanieSchemat>;
+export type Okres = z.infer<typeof OkresSchemat>;
+export type Przegroda = z.infer<typeof PrzegrodaSchemat>;
+export type WarstwaPrzegrody = z.infer<typeof WarstwaPrzegrodySchemat>;
+export type Energia = z.infer<typeof EnergiaSchemat>;
 export type ZalozeniaFundamentu = z.infer<typeof ZalozeniaFundamentuSchemat>;
 export type RegionKosztorysu = (typeof REGIONY_KOSZTORYSU)[number];
 export type Wykonczenie = z.infer<typeof WykonczenieSchemat>;

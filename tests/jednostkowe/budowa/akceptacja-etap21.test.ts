@@ -93,8 +93,8 @@ const wymagany = <T>(x: T | undefined | null): T => {
 const opisPara = (p: ReturnType<typeof coTeraz>[number]): Para => [p.punkt.id, p.powod, p.termin];
 
 describe('wzorzec listy-dom-pietrowy: dane wejściowe (opis zadania E21-07)', () => {
-  it('schemat 18, przechodzi walidację, plik bez ostrzeżeń list', () => {
-    expect(projekt.schemaVersion).toBe(18);
+  it('schemat 19, przechodzi walidację, plik bez ostrzeżeń list', () => {
+    expect(projekt.schemaVersion).toBe(19);
     expect(ProjektSchemat.safeParse(projekt).success).toBe(true);
     expect(widok.ostrzezenia).toEqual(oczekiwane.ostrzezenia);
     expect(proceduraDomu(projekt)).toBe(oczekiwane.procedura);
@@ -310,8 +310,8 @@ describe('ceny punktów i budżet z etapami list = oczekiwane', () => {
   });
 });
 
-describe('zapis i odczyt pliku schematu 18 oraz własności', () => {
-  it('wczytanie i zapis dają ten sam projekt (schemat 18 bez zmian, nic nie znika)', () => {
+describe('zapis i odczyt pliku schematu 19 oraz własności', () => {
+  it('wczytanie i zapis dają ten sam projekt (schemat 19 bez zmian, nic nie znika)', () => {
     const ponownie = wczytajTekst(serializuj(projekt));
     expect(ponownie.ok).toBe(true);
     if (!ponownie.ok) return;

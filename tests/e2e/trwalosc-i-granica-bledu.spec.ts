@@ -152,7 +152,7 @@ test.describe('granica błędu aplikacji', () => {
     expect(kopia.nazwa).toMatch(/^dzialka-projekt-\d{4}-\d{2}-\d{2}\.planer\.json$/);
     expect(kopia.tekst).toBe(wzorzec);
     const projekt = JSON.parse(kopia.tekst);
-    expect(projekt.schemaVersion).toBe(18);
+    expect(projekt.schemaVersion).toBe(19);
     expect(projekt.objects[0].pos).toEqual([3000, 12000]);
 
     await page.getByRole('button', { name: 'Odśwież' }).click();

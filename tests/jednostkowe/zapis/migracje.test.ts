@@ -16,11 +16,11 @@ const staryPlik = (): unknown =>
   );
 
 describe('migruj', () => {
-  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → … → 18 daje projekt demo', () => {
+  it('wersja 0 (metry, stopnie) → 1 (mm, setne stopnia) → 2 → … → 19 daje projekt demo', () => {
     const w = migruj(staryPlik());
     if (!w.ok) throw new Error(w.blad.komunikat);
     expect(w.wartosc.zastosowane).toEqual([
-      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
     ]);
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(projektDemo());
   });
@@ -266,6 +266,7 @@ describe('migracja 6 → 7 (E2-11, ADR-020): ściany numerowane bokami', () => {
     const z15na16 = MIGRACJE[15];
     const z16na17 = MIGRACJE[16];
     const z17na18 = MIGRACJE[17];
+    const z18na19 = MIGRACJE[18];
     if (
       !z7na8 ||
       !z8na9 ||
@@ -277,12 +278,17 @@ describe('migracja 6 → 7 (E2-11, ADR-020): ściany numerowane bokami', () => {
       !z14na15 ||
       !z15na16 ||
       !z16na17 ||
-      !z17na18
+      !z17na18 ||
+      !z18na19
     ) {
       throw new Error('brak migracji 7–13');
     }
-    return z17na18(
-      z16na17(z15na16(z14na15(z13na14(z12na13(z11na12(z10na11(z9na10(z8na9(z7na8(m(dane))))))))))),
+    return z18na19(
+      z17na18(
+        z16na17(
+          z15na16(z14na15(z13na14(z12na13(z11na12(z10na11(z9na10(z8na9(z7na8(m(dane)))))))))),
+        ),
+      ),
     );
   };
 
@@ -503,7 +509,7 @@ describe('migracja 7 → 8 (E3-03, ADR-023): zieleń', () => {
     const w = migruj(v7);
     if (!w.ok) throw new Error(w.blad.komunikat);
     // 8 → 9 … 11 → 12 zmieniają tylko numer (ADR-028, ADR-030, ADR-033, E8-01), 12 → 13 dodaje parter (ADR-039), 13 → 14 meble (ADR-040), 14 → 15 i 15 → 16 numer (ADR-041, ADR-042); oczekiwany w v16.
-    expect(w.wartosc.zastosowane).toEqual([7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(w.wartosc.zastosowane).toEqual([7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v7-wszystkie-typy.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -557,7 +563,7 @@ describe('migracja 8 → 9 (E4-02, ADR-028): operacja setParcel', () => {
     const w = migruj(v8);
     if (!w.ok) throw new Error(w.blad.komunikat);
     // 9 → 10 … 11 → 12 zmieniają tylko numer (ADR-030, ADR-033, E8-01), 12 → 13 dodaje parter (ADR-039), 13 → 14 meble (ADR-040), 14 → 15 i 15 → 16 numer (ADR-041, ADR-042); oczekiwany w v16.
-    expect(w.wartosc.zastosowane).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(w.wartosc.zastosowane).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v8-uldk-historia.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -607,7 +613,7 @@ describe('migracja 9 → 10 (E4-08, ADR-030): plan miejscowy / WZ', () => {
     expect(v9.schemaVersion).toBe(9);
     const w = migruj(v9);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(w.wartosc.zastosowane).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v9-uldk.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -639,7 +645,7 @@ describe('migracja 10 → 11 (E4-09, ADR-033): procedury i lista kontrolna', () 
     expect(v10.schemaVersion).toBe(10);
     const w = migruj(v10);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(w.wartosc.zastosowane).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v10-plan.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });
@@ -672,7 +678,7 @@ describe('migracja 11 → 12 (E8-01): ściana działowa', () => {
     expect(v11.schemaVersion).toBe(11);
     const w = migruj(v11);
     if (!w.ok) throw new Error(w.blad.komunikat);
-    expect(w.wartosc.zastosowane).toEqual([11, 12, 13, 14, 15, 16, 17]);
+    expect(w.wartosc.zastosowane).toEqual([11, 12, 13, 14, 15, 16, 17, 18]);
     expect(w.wartosc.dane).toEqual(plik('stary-format-v11-procedury.oczekiwane.json'));
     expect(ProjektSchemat.parse(w.wartosc.dane)).toEqual(w.wartosc.dane);
   });

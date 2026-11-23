@@ -110,7 +110,7 @@ test('od zera: start → asystent ≤ 10 pytań → dom na działce → 4 × Cof
   // start: przykładowy projekt = przykład wzorca (granica i obiekty)
   const przed = await zapiszTekst(page);
   const poStarcie = JSON.parse(przed) as Zapisany & { schemaVersion: number };
-  expect(poStarcie.schemaVersion).toBe(18);
+  expect(poStarcie.schemaVersion).toBe(19);
   expect(poStarcie.site.boundary).toEqual(przyklad.site.boundary);
   expect(poStarcie.objects.map((o) => o.id)).toEqual(przyklad.objects.map((o) => o.id));
   await expect(cofnij(page)).toBeDisabled();
@@ -256,7 +256,7 @@ test('od zera: start → asystent ≤ 10 pytań → dom na działce → 4 × Cof
     schemaVersion: number;
     construction?: unknown;
   };
-  expect(plik.schemaVersion).toBe(18);
+  expect(plik.schemaVersion).toBe(19);
   expect(plik.construction).toBeDefined();
   expect(
     klucze(plik).filter((k) => /asystent|rozmow|assistant|conversation|krok/i.test(k)),
