@@ -21,6 +21,9 @@ import { listaKontrolna, zestawAplikacji, zestawProcedur } from './zestawAplikac
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
+import { funkcjaWlaczona } from './funkcje';
+import { DodatkoweEksporty } from './OknoEksportu';
+import { WARSTWY_RZUTU, wczytajWarstwyRzutu, type WarstwaRzutu } from '@/widok2d/warstwyRzutu';
 
 /**
  * Eksport rzutu do PDF w skali (E5-01, ADR-034). Cały moduł (z pdf-lib i czcionkami) ładuje
@@ -64,16 +67,29 @@ function nazwaPlikuRzutu(projekt: Projekt, domyslna: string, skala: Skala): stri
     : nazwaPlikuPdf({ ...projekt, site: { ...projekt.site, parcelId: slug } }, skala);
 }
 
+const NAZWY_WARSTW: Readonly<Record<WarstwaRzutu, string>> = {
+  meble: 'Meble',
+  wymiary: 'Wymiary',
+  'wymiary-wewnetrzne': 'Wymiary wewnętrzne',
+  siatka: 'Siatka',
+  strefy: 'Pomieszczenia (strefy)',
+  podklad: 'Podkład',
+  opisy: 'Opisy',
+};
+
 type RzutyKondygnacji = 'brak' | 'aktywna' | 'wszystkie';
 
 export function PanelEksportuPdf({
   projekt,
   kondygnacja = null,
+  pelne = false,
   naZamknij,
 }: {
   projekt: Projekt;
   /** Aktywna kondygnacja rzutu 2D (E13-02d) — dla „aktywna kondygnacja”. */
   kondygnacja?: string | null;
+  /** Okno „Eksport” (E22-09b): PDF rzutu, warstwy rzutu, DXF, wpisy dla kierownika i plik projektu. */
+  pelne?: boolean;
   naZamknij: () => void;
 }) {
   const id = useId();
@@ -110,6 +126,10 @@ export function PanelEksportuPdf({
       aktywny = false;
     };
   }, [siteGeo]);
+  // Warstwy rzutu dla PDF i DXF (E22-10b): start z preferencji urządzenia, zmiana tylko dla tego eksportu.
+  const warstwyPro = pelne && funkcjaWlaczona('rysunek-pro');
+  const [warstwy, ustawWarstwy] = useState<ReadonlySet<WarstwaRzutu>>(() => wczytajWarstwyRzutu());
+  const [kreskowanie, ustawKreskowanie] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   // Po zamknięciu fokus wraca do przycisku, który otworzył okno (E23-01b); Tab nie jest pułapką.
   useOknoModalne({ okno: useRef(null), naZamknij, zwrocFokus: true });
@@ -149,6 +169,7 @@ export function PanelEksportuPdf({
             rzuty,
             kondygnacja,
             meble,
+            warstwyPro ? { warstwy, kreskowanie } : undefined,
           )
         : { strony: [], uwagi: [] };
     // Zdjęcie i warstwice: tylko z pamięci (bez sieci); brak danych przerywa eksport komunikatem.
@@ -226,15 +247,15 @@ export function PanelEksportuPdf({
     <section
       ref={panelRef}
       tabIndex={-1}
-      aria-label="Eksport PDF"
+      aria-label={pelne ? 'Eksport' : 'Eksport PDF'}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) naZamknij();
       }}
-      data-testid="panel-eksportu-pdf"
+      data-testid={pelne ? 'okno-eksportu' : 'panel-eksportu-pdf'}
       className="karta p-4 text-sm"
     >
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto font-semibold">Eksport PDF w skali</h2>
+        <h2 className="mr-auto font-semibold">{pelne ? 'Eksport' : 'Eksport PDF w skali'}</h2>
         <PrzyciskPomocy panel="eksport-pdf" tytul="Eksport PDF" />
       </div>
       <div className="flex flex-wrap items-end gap-3">
@@ -297,6 +318,36 @@ export function PanelEksportuPdf({
             />
             Meble na rzutach
           </label>
+        )}
+        {warstwyPro && (
+          <fieldset className="flex flex-col gap-1" data-testid="warstwy-eksportu">
+            <legend className="mb-1">Warstwy rzutu (PDF i DXF)</legend>
+            {WARSTWY_RZUTU.filter((w) => w !== 'siatka' && w !== 'podklad').map((w) => (
+              <label key={w} className="flex items-center gap-2 max-sm:min-h-11">
+                <input
+                  type="checkbox"
+                  checked={warstwy.has(w)}
+                  disabled={zajety}
+                  onChange={(e) => {
+                    const nowe = new Set(warstwy);
+                    if (e.target.checked) nowe.add(w);
+                    else nowe.delete(w);
+                    ustawWarstwy(nowe);
+                  }}
+                />
+                {NAZWY_WARSTW[w]}
+              </label>
+            ))}
+            <label className="flex items-center gap-2 max-sm:min-h-11">
+              <input
+                type="checkbox"
+                checked={kreskowanie}
+                disabled={zajety}
+                onChange={(e) => ustawKreskowanie(e.target.checked)}
+              />
+              Kreskowanie ścian z legendą
+            </label>
+          </fieldset>
         )}
         {dostepnoscGeo !== undefined && (
           <div className="flex flex-col gap-1">
@@ -363,6 +414,13 @@ export function PanelEksportuPdf({
         <p role={stan.blad ? 'alert' : 'status'} className="mt-2">
           {stan.tekst}
         </p>
+      )}
+      {pelne && (
+        <DodatkoweEksporty
+          projekt={projekt}
+          warstwy={warstwyPro ? warstwy : null}
+          kreskowanie={warstwyPro && kreskowanie}
+        />
       )}
     </section>
   );

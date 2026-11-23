@@ -49,6 +49,7 @@ import { projektDoPliku } from './infoProjektu';
 import { useMagazyn, useProjekt } from './kontekst';
 import { kwotaDoEdycji, nazwaPlikuCsv, opisBleduKosztorysu } from './kosztorysUi';
 import { Potwierdzenie } from './Potwierdzenie';
+import { useOpcjeHarmonogramu } from './przerwyDane';
 import { Miniatura, Podglad, zdjecia } from './ZdjeciaUi';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -229,7 +230,11 @@ export function PanelFinansow({
   const [stanCsv, ustawStanCsv] = useState<string | null>(null);
   const plikZdjecia = useRef<HTMLInputElement>(null);
 
-  const h = useMemo(() => harmonogram(proces, projekt, dzis), [proces, projekt, dzis]);
+  const opcjeH = useOpcjeHarmonogramu(proces, projekt);
+  const h = useMemo(
+    () => harmonogram(proces, projekt, dzis, opcjeH),
+    [proces, projekt, dzis, opcjeH],
+  );
   const b = useMemo(() => budzet(kosztorys, projekt, proces, h), [kosztorys, projekt, proces, h]);
   const transze = useMemo(() => costs?.tranches ?? [], [costs?.tranches]);
   const zmiany = useMemo(() => costs?.changes ?? [], [costs?.changes]);

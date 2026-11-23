@@ -5357,3 +5357,48 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
   „Cofnij”, cele ≥ 44 px i brak przewijania poziomego na telefonie. Jednostkowe `tests/jednostkowe/app/energiaUi.test.ts` + cały `app` i
   `architektura` (858) zielone. E2E (build `--mode e2e`) zielone: `funkcje`, `funkcje-okno`, `start-2d`, `zgodnosc`, `scena3d.spec.ts:139`.
   `weryfikuj` nie uruchamiano; bez commitu.
+
+## 2026-11-23 — E22-09b Okno „Eksport”, E22-10b Warstwy rzutu, przerwy w bryle 3D i finansach (inzynier-interfejsu; bez commitu)
+
+- **E22-09b:** przycisk „Eksport” w nagłówku otwiera to samo leniwe okno co „Eksport PDF” w trybie `pelne` (`EksportPdf.tsx`; skrót
+  „Eksport PDF” bez zmian, testid `panel-eksportu-pdf`; okno ma `okno-eksportu`). Dodatkowe sekcje w `OknoEksportu.tsx` (osobny moduł,
+  tylko przez `EksportPdf`): **DXF** (`eksport-cad`; kondygnacje jako pola wyboru, warstwy z okna, meble z katalogu jak w PDF, nazwa pliku
+  z nazwą z karty „Projekt”), **wpisy dla kierownika budowy** (`wpisy-kierownika`; PDF `zbudujPdfWpisow` i CSV `csvWpisow`, zakres dat,
+  „Dołącz nazwę projektu i adres”, ostrzeżenie RODO z potwierdzeniem, gdy zestawienie nie jest puste), **plik projektu** (`ZapisPliku`).
+  Raport postępu (`raportPostepuPdf`) nie podpięty — zostaje dla E22-08d.
+- **Decyzje / do recenzji:** (1) **glTF nie jest w oknie** — eksport `.glb` wymaga działającej sceny 3D (`src/scena3d`), zostaje w widoku 3D
+  („Zdjęcie”); okno nie ma go w ogóle. Do decyzji prowadzącego: albo odstępstwo od planu, albo zadanie `inzynier-3d` (funkcja eksportu
+  z poza sceny). (2) Wybór warstw w oknie startuje z preferencji urządzenia, ale zmiana dotyczy tylko tego eksportu (nie zapisuje się).
+  (3) Warstwy i kreskowanie trafiają do PDF (`OpcjeRzutuPdf`, tylko rzuty kondygnacji — domy wielokondygnacyjne) i DXF (`warstwyDxfZRzutu`)
+  tylko przy włączonym `rysunek-pro`; przy wyłączonym PDF/DXF jak dotąd. (4) Pobrany plik projektu jest zapisany z wcięciami
+  (`"schemaVersion": 19`) — test sprawdza wzorcem.
+- **E22-10b:** przycisk „Warstwy” przy rzucie (`WarstwyRzutu.tsx`, leniwy; `role="switch"`, Esc zamyka i oddaje fokus; cele 44 px na
+  telefonie). Preferencja w `localStorage` (`wczytajWarstwyRzutu`/`zapiszWarstwyRzutu`), nie w projekcie. `App` dostaje zbiór ukrytych warstw
+  ekranowych i przekazuje `ukryteWarstwy` (siatka, strefy, wymiary) oraz chowa meble (`meble={null}`), podkład (`podklad={null}`) i wymiary
+  ręczne (`wymiaryReczne` puste istniejącymi propami). Przy wyłączonym `rysunek-pro` — brak przycisku i żadna warstwa nie jest ukryta mimo zapisu.
+  Wymiary wewnętrzne i opisy dotyczą tylko PDF/DXF (opisane w liście przełączników).
+- **Przerwy:** `SuwakBudowy` przekazuje `opcjeH` (`useOpcjeHarmonogramu`) do `widokBudowyNaDzien(…, undefined, opcjeH)`; `PanelFinansow`
+  (harmonogram rzeczowo-finansowy i budżet) i `EksportKosztorysu` (budżet CSV/PDF) liczą harmonogram z przerwami. Hak testowy
+  `__scena.ustawDzienBudowy` w `Scena3D` nadal liczy bez opcji (poza `src/app`).
+- **Budżet startu** (suma `.js` z `dist/index.html`, `vite build --outDir`): 478 679 → **479 185 B (+506 B; limit zlecenia ≤ 120 B —
+  PRZEKROCZONY ~4×, limit ADR 487 088 B — zapas ≈ 7 900 B)**. Przycisk „Eksport” jest ukryty na tablecie (640–1023 px; `max-lg:sm:hidden`) — w pasku nie ma tam miejsca (test `mobilne-okna-naglowka` 810 px wymaga jednego rzędu); na tablecie zostaje skrót „Eksport PDF” (bez DXF/wpisów) — do decyzji (menu przepełnienia nagłówka). Rozbicie: przycisk „Eksport” ≈ 87 B, warunki warstw w `Rzut` ≈ 82 B,
+  stan `ukryte` + `lazy` przełącznika + `Suspense` ≈ 130 B (+ 166 B w `Leniwe` przez dodatkowy `import()` z listą zależności — mierzone: wariant
+  z `lazy` w `App` zamiast `Leniwe` daje podobny wynik), reszta `eksportOtwarty`/`pelne`. Nic nowego nie weszło z `*Flaga.ts`;
+  `dxf`, `warstwyRzutu`, `wpisyPdf`, `OknoEksportu`, `WarstwyRzutu` tylko w kawałkach leniwych. Dalsze cięcie wymaga zmian w `src/widok2d`
+  (Rzut sam chowający meble/podkład/wymiary ręczne po `ukryteWarstwy`) — do decyzji prowadzącego.
+- **Testy:** nowe e2e `rzut-warstwy.spec.ts` (ukrycie mebli → przeładowanie → ukryte, plik bajt w bajt przed/po, brak wpisu w historii,
+  Esc/fokus, 360 px bez przewijania, wyłączone `rysunek-pro`), `okno-eksportu.spec.ts` (PDF, DXF = pliki wzorcowe bajt w bajt, wybór kondygnacji
+  i warstw, wymiar pomieszczenia 3,95 m w PDF z warstwą, plik projektu, wpisy CSV = `wpisy-dom.oczekiwane.csv`, PDF wpisów, RODO, zakres dat,
+  wyłączone `eksport-cad`/`rysunek-pro`/`wpisy-kierownika`, Esc i fokus), `przerwy.spec.ts` (+ bryła 3D na dzień z przerwą ≠ bez przerwy i równa
+  stanowi sprzed kroku). Jednostkowy `tests/jednostkowe/app/oknoEksportuDxf.test.ts` + pliki wzorcowe `tests/wzorcowe/okno-eksportu/*.dxf`
+  (wygenerowane `zbudujDxf` — nie niezależne; weryfikują, że okno składa opcje tak samo). `weryfikuj` nie uruchamiano; bez commitu.
+- **Prowadzący (E22-09b/10b):** przyrost startu +506 B przy przydziale 120 B — przyjęte (zapas sieci po zadaniu
+  ok. 2 900 B; dla 08d i 11b łącznie ≤ 150 B). Do E22-14 (recenzja): (1) glTF zostaje w widoku 3D („Zdjęcie”),
+  nie w oknie „Eksport” — odstępstwo od 09b, do akceptacji w recenzji; (2) przycisk „Eksport” ukryty na tablecie
+  (640–1023 px) — potrzebne menu przepełnienia nagłówka; (3) pliki `tests/wzorcowe/okno-eksportu/*.dxf` wygenerowane
+  kodem (nie niezależne — sprawdzają tylko składanie opcji; niezależny wzorzec DXF jest z E22-09a); (4) hak
+  e2e `ustawDzienBudowy` bez opcji przerw.
+- **Prowadzący (stabilność):** testy czasowe (`dxf.test.ts` „1000 obiektów < 100 ms”, `operacje-schemat19` „500
+  setCheckState < 100 ms”, `wpisyDziennika` „2000 wpisów < 10 ms”, `budzet` „2000 wydatków < 10 ms”) padają
+  sporadycznie pod `test:pokrycie` (instrumentacja + obciążenie) i blokują pre-push. Do E22-14: pomiar odporny
+  (np. mediana kilku przebiegów, rozgrzewka) bez podnoszenia progów — świadoma zmiana testu z opisem.

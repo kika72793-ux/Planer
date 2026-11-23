@@ -11,6 +11,8 @@ import { ostrzezenieEksportuWydatkow } from './eksportRodo';
 import { nazwaPlikuCsv, type RodzajEksportu } from './kosztorysUi';
 import { projektDoNaglowka, projektDoPliku } from './infoProjektu';
 import { Potwierdzenie } from './Potwierdzenie';
+import { useOpcjeHarmonogramu } from './przerwyDane';
+import type { OpcjeHarmonogramu } from '@/budowa/harmonogram';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 
@@ -21,12 +23,18 @@ const pobierzBajty = async (url: string) => {
 };
 
 /** Budżet z harmonogramem na dziś — te same dane, co w sekcji „Budżet i wydatki”. */
-async function policzBudzet(k: Kosztorys, projekt: Projekt, proces: Proces, dzis: string) {
+async function policzBudzet(
+  k: Kosztorys,
+  projekt: Projekt,
+  proces: Proces,
+  dzis: string,
+  opcje: OpcjeHarmonogramu,
+) {
   const [{ budzet }, { harmonogram }] = await Promise.all([
     import('@/koszty/budzet'),
     import('@/budowa/harmonogram'),
   ]);
-  return budzet(k, projekt, proces, harmonogram(proces, projekt, dzis));
+  return budzet(k, projekt, proces, harmonogram(proces, projekt, dzis, opcje));
 }
 
 /**
@@ -59,6 +67,7 @@ export function EksportKosztorysu({
   // Plik: nazwa z karty „Projekt” po transliteracji (albo numer działki); nagłówek PDF: z polskimi znakami.
   const nazwaProjektu = projektDoPliku(projekt);
   const udostepnianie = flagi.mobilne;
+  const opcjeH = useOpcjeHarmonogramu(proces, projekt);
 
   const wykonaj = async (opis: string, praca: () => Promise<string>) => {
     if (zajety) return;
@@ -80,7 +89,7 @@ export function EksportKosztorysu({
         ? m.kosztorysCsv(kosztorys)
         : rodzaj === 'wydatki'
           ? m.wydatkiCsv(projekt)
-          : m.budzetCsv(await policzBudzet(kosztorys, projekt, proces, dzis));
+          : m.budzetCsv(await policzBudzet(kosztorys, projekt, proces, dzis, opcjeH));
     return new File([tekst], nazwaPlikuCsv(rodzaj, nazwaProjektu, dzis), {
       type: 'text/csv;charset=utf-8',
     });
@@ -99,7 +108,7 @@ export function EksportKosztorysu({
         import('@/widok2d/kosztorysPdf'),
         pobierzBajty(lacUrl),
         pobierzBajty(ekstUrl),
-        policzBudzet(kosztorys, projekt, proces, dzis),
+        policzBudzet(kosztorys, projekt, proces, dzis, opcjeH),
       ]);
     const { bajty, nazwaPliku: nazwaDomyslna } = await zbudujPdfKosztorysu(
       {

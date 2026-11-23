@@ -192,13 +192,13 @@ function Suwak({
   const widok = useMemo(() => {
     if (wgList) {
       return widokList
-        ? widokBudowyNaDzien(proces, model, projekt, dzis, 'wg-list', widokList)
+        ? widokBudowyNaDzien(proces, model, projekt, dzis, 'wg-list', widokList, opcjeH)
         : null;
     }
     return dzien === null
       ? null
-      : widokBudowyNaDzien(proces, model, projekt, dataZNumeru(dzien), tryb);
-  }, [proces, model, projekt, dzien, tryb, wgList, widokList, dzis]);
+      : widokBudowyNaDzien(proces, model, projekt, dataZNumeru(dzien), tryb, undefined, opcjeH);
+  }, [proces, model, projekt, dzien, tryb, wgList, widokList, dzis, opcjeH]);
   const fundament = useMemo<ParametryFundamentu>(
     () => ({
       odsadzkaMm: model.fundament.odsadzkaMm,

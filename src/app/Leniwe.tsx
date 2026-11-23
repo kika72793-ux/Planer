@@ -167,6 +167,8 @@ export const panelEksportuPdf = leniwy(
   'PanelEksportuPdf',
   'EksportPdf',
 );
+/** Przełączniki warstw rzutu (E22-10b) — preferencja urządzenia, moduł poza JS startowym. */
+export const Warstwy = lazy(() => import('./WarstwyRzutu'));
 /** Sekcja „Znajdź działkę” (E4-03) — wyszukiwarka ULDK i jej walidacja doczytują się po pierwszej interakcji (E22-00c). */
 export const znajdzDzialke = leniwy(() => import('./ZnajdzDzialke'), 'ZnajdzDzialke');
 /** Lista obiektów (E14-00a) — doczytywana po pierwszej interakcji. */

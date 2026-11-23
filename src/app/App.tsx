@@ -64,6 +64,7 @@ import {
   listaObiektow,
   oknoFunkcji,
   panelEksportuPdf,
+  Warstwy,
   panelObiektu,
   panelRysowania,
   panelListyKontrolnej,
@@ -104,7 +105,7 @@ function czyPoleTekstowe(cel: EventTarget | null): boolean {
  * Przycisk paska górnego: ikona i tekst; na wąskim ekranie (poniżej `sm`) tylko ikona — nazwa
  * dostępna zostaje w tekście dla czytników ekranu (`sr-only`), więc jest taka sama w obu układach.
  */
-type OknoNaglowka = 'pomoc' | 'eksport' | 'historia';
+type OknoNaglowka = 'pomoc' | 'eksport' | 'okno-eksportu' | 'historia';
 
 function PrzyciskPaska({
   ikona,
@@ -305,7 +306,9 @@ export function App({
   /** Pomoc: skróty klawiaturowe (E2-09). */
   const [okno, ustawOkno] = useState<OknoNaglowka | null>(null);
   const pomocOtwarta = okno === 'pomoc';
-  const eksportOtwarty = okno === 'eksport';
+  const eksportOtwarty = okno === 'eksport' || okno === 'okno-eksportu';
+  /** Ukryte warstwy rzutu z preferencji urządzenia (E22-10b); wypełnia je leniwy przełącznik. */
+  const [ukryte, ustawUkryte] = useState<ReadonlySet<string>>(new Set());
   const historiaOtwarta = okno === 'historia';
   /** Menu nagłówka na telefonie pionowo (E23-01b): arkusz z resztą przycisków. */
   const [menu, ustawMenu] = useState(false);
@@ -761,6 +764,13 @@ export function App({
           >
             Eksport PDF
           </PrzyciskPaska>
+          <PrzyciskPaska
+            ikona="file-text"
+            className="max-lg:sm:hidden"
+            onClick={() => przelaczOkno('okno-eksportu')}
+          >
+            Eksport
+          </PrzyciskPaska>
           <PrzyciskPaska ikona="history" onClick={() => przelaczOkno('historia')}>
             Historia<span className="sr-only"> wersji</span>
           </PrzyciskPaska>
@@ -846,6 +856,11 @@ export function App({
           {przelacznik && !rysowanie && (
             <PrzelacznikKondygnacji dane={przelacznik} naWybor={ustawAktywnaKondygnacje} />
           )}
+          {doczytaj && (
+            <Suspense fallback={null}>
+              <Warstwy naZmiane={ustawUkryte} />
+            </Suspense>
+          )}
           <Rzut
             granica={projekt.site.boundary}
             north={projekt.site.north}
@@ -863,7 +878,12 @@ export function App({
             }
             kondygnacja={kondygnacja}
             gotowiec={rysowanie ? null : podgladGotowca}
-            meble={rysowanie ? null : { projekt, zaznaczony: mebel, naWybor: ustawMebel }}
+            ukryteWarstwy={ukryte}
+            meble={
+              rysowanie || ukryte.has('meble')
+                ? null
+                : { projekt, zaznaczony: mebel, naWybor: ustawMebel }
+            }
             schody={rysowanie ? null : { projekt, zaznaczone: schody, naWybor: ustawSchody }}
             pomieszczenia={rysowanie ? null : { projekt, zaznaczony: pokoj, naWybor: ustawPokoj }}
             obiekty={projekt.objects}
@@ -875,7 +895,7 @@ export function App({
             naOperacje={(op) => void magazyn.getState().wykonaj(op)}
             wymiarOdBoku={rysowanie ? null : bok}
             lancuch={lancuch}
-            wymiaryReczne={projekt.dimensions}
+            wymiaryReczne={ukryte.has('wymiary') ? undefined : projekt.dimensions}
             dodawanieWymiaru={
               dodawanieWymiaru && !rysowanie
                 ? {
@@ -892,7 +912,7 @@ export function App({
                 : null
             }
             zgodnosc={rysowanie ? undefined : zgodnosc}
-            podklad={podkladyLokalne.podklady.rzut}
+            podklad={ukryte.has('podklad') ? null : podkladyLokalne.podklady.rzut}
             geoportal={podkladyLokalne.geo}
             kalibracja={
               podkladyLokalne.kalibracja && !rysowanie
@@ -1169,6 +1189,7 @@ export function App({
                     <Eksport
                       projekt={projekt}
                       kondygnacja={kondygnacja}
+                      pelne={okno === 'okno-eksportu'}
                       naZamknij={() => ustawOkno(null)}
                     />
                   );

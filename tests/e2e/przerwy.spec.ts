@@ -279,3 +279,65 @@ test('suwak budowy bez przerw i rezerwy: zakres jak dotąd (E22-01d)', async ({ 
   const koniec = (OCZEKIWANE.bezPrzerw['gwarancje-i-przeglady'] as [string, string])[1];
   await expect(suwak).toHaveAttribute('data-do', koniec);
 });
+
+/*
+ * E22-01d (część 3): bryła 3D na dany dzień liczy harmonogram z przerwami tak samo jak suwak. Bez
+ * przerwy krok „mury parteru” zaczyna się w dniu D; z przerwą po płycie (14 dni) jeszcze nie,
+ * więc bryła na dzień D jest taka sama jak na dzień poprzedzający ten krok bez przerwy.
+ */
+async function brylaNaDzien(page: Page, dzien: string) {
+  const suwak = page.getByRole('slider', { name: 'Dzień budowy' });
+  await expect(suwak).toBeVisible();
+  const od = (await suwak.getAttribute('data-od')) as string;
+  const min = Number(await suwak.getAttribute('min'));
+  const numer = min + Math.round((Date.parse(dzien) - Date.parse(od)) / 86_400_000);
+  await suwak.evaluate((el, n) => {
+    const wejscie = el as HTMLInputElement;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(wejscie, n);
+    wejscie.dispatchEvent(new Event('input', { bubbles: true }));
+  }, numer);
+  await expect(suwak).toHaveAttribute('data-dzien', dzien);
+  // Siatka sceny zmienia się w efekcie po zatwierdzeniu widoku — chwila na ustabilizowanie.
+  await page.waitForTimeout(500);
+  return page.evaluate(
+    () =>
+      (window as unknown as { __scena?: { budowa: unknown } }).__scena?.budowa as {
+        aktywna: boolean;
+        domy: Record<string, { czesci: string[]; trojkaty: number }>;
+      },
+  );
+}
+
+test('bryła 3D na dzień zgodna z suwakiem przy wpisanej przerwie (E22-01d)', async ({
+  page,
+  browser,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Siatka sceny sprawdzana na desktopie.');
+  const poczatekMurow = (OCZEKIWANE.bezPrzerw['mury-parteru'] as [string, string])[0];
+  const przesun = (d: string, dni: number) =>
+    new Date(Date.parse(d) + dni * 86_400_000).toISOString().slice(0, 10);
+  // Pięć dni po początku murów (bez przerwy mury już rosną; z przerwą 14 dni jeszcze nie).
+  const dzienScian = przesun(poczatekMurow, 5);
+  const dzienPrzedScianami = przesun(poczatekMurow, -1);
+
+  await start(page, projekt({}));
+  await page.getByRole('button', { name: '3D', exact: true }).click();
+  await page.waitForFunction(
+    () => (window as unknown as { __scena?: unknown }).__scena !== undefined,
+  );
+  const bezPrzerwy = await brylaNaDzien(page, dzienScian);
+  const bezPrzerwyPrzed = await brylaNaDzien(page, dzienPrzedScianami);
+  // Sam początek kroku „mury parteru” zmienia bryłę (inaczej test niczego nie dowodzi).
+  expect(bezPrzerwy.domy).not.toEqual(bezPrzerwyPrzed.domy);
+
+  const druga = await (await browser.newContext()).newPage();
+  await start(druga, projekt({ gaps: Z_KART }));
+  await druga.getByRole('button', { name: '3D', exact: true }).click();
+  await druga.waitForFunction(
+    () => (window as unknown as { __scena?: unknown }).__scena !== undefined,
+  );
+  const zPrzerwa = await brylaNaDzien(druga, dzienScian);
+  // Przerwa opóźnia ściany: w dniu D bryła jest jeszcze taka, jak przed krokiem.
+  expect(zPrzerwa.domy).toEqual(bezPrzerwyPrzed.domy);
+  expect(zPrzerwa.domy).not.toEqual(bezPrzerwy.domy);
+});
