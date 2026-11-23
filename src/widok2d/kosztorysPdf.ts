@@ -133,6 +133,11 @@ export class Uklad {
     return false;
   }
 
+  /** Wolne miejsce pionowe (mm) na bieżącej stronie; bez strony — 0. */
+  wolne(): number {
+    return this.strony.length === 0 ? 0 : Math.max(0, DOL - this.y);
+  }
+
   tekst(t: string, x: number, y: number, rozmiar = T_TEKST): void {
     this.biezaca.push({
       rodzaj: 'tekst',
