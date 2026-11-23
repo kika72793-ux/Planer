@@ -194,7 +194,9 @@ test('transza na pustym projekcie tworzy kosztorys; jedno „Cofnij” cofa oba'
   await f.getByLabel('Nazwa transzy').fill('Pierwsza');
   await f.getByLabel('Kwota transzy (zł)').fill('12 345,67');
   await f.getByRole('button', { name: 'Dodaj transzę do projektu' }).click();
-  await expect(finanse(page).getByTestId('blad-finansow')).toContainText('Wybierz co najmniej jeden etap');
+  await expect(finanse(page).getByTestId('blad-finansow')).toContainText(
+    'Wybierz co najmniej jeden etap',
+  );
   await f.getByRole('checkbox').first().check();
   await f.getByRole('button', { name: 'Dodaj transzę do projektu' }).click();
   await expect(finanse(page).getByTestId('transza')).toHaveCount(1);
