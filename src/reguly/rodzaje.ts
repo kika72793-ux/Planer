@@ -202,6 +202,8 @@ export const OPIS_RODZAJU: Readonly<Record<RodzajReguly, OpisRodzaju>> = {
    * Największe dopuszczalne U przegrody (E22-06b, ADR-051 p. 10): próg `u-max` w mW/(m²·K),
    * warunek `przegrody` — rodzaje przegród projektu (`wall`, `roof`, `floor-ground`,
    * `ceiling-unheated`, `window`, `door`), których dotyczy. Ocenia `ocenPrzegrody` (`energia.ts`).
+   * Do potwierdzenia w E22-06d z tekstem jednolitym: tabela WT może rozróżniać strop pod nieogrzewanym
+   * poddaszem i nad nieogrzewaną piwnicą oraz zależeć od temperatury wewnętrznej i rodzaju okna (połaciowe).
    */
   'przenikanie-przegrody': {
     progi: { 'u-max': 'mW-m2K' },

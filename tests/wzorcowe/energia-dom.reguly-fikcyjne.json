@@ -47,7 +47,7 @@
         "progi": [
           {
             "nazwa": "u-max",
-            "wartosc": 300,
+            "wartosc": 333,
             "jednostka": "mW-m2K"
           }
         ],
@@ -87,7 +87,7 @@
         "progi": [
           {
             "nazwa": "u-max",
-            "wartosc": 150,
+            "wartosc": 177,
             "jednostka": "mW-m2K"
           }
         ],
@@ -127,7 +127,7 @@
         "progi": [
           {
             "nazwa": "u-max",
-            "wartosc": 1100,
+            "wartosc": 1234,
             "jednostka": "mW-m2K"
           }
         ],

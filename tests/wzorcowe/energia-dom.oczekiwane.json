@@ -5,16 +5,16 @@
     {
       "przegrodaId": "sciana-zew",
       "uMW": 246,
-      "uMaxMW": 300,
+      "uMaxMW": 333,
       "status": "spelnia",
-      "odlegloscMW": 54
+      "odlegloscMW": 87
     },
     {
       "przegrodaId": "dach",
       "uMW": 151,
-      "uMaxMW": 150,
-      "status": "nie-spelnia",
-      "odlegloscMW": -1
+      "uMaxMW": 177,
+      "status": "spelnia",
+      "odlegloscMW": 26
     },
     {
       "przegrodaId": "podloga-grunt",
@@ -35,9 +35,9 @@
     {
       "przegrodaId": "okno-1",
       "uMW": 1100,
-      "uMaxMW": 1100,
+      "uMaxMW": 1234,
       "status": "spelnia",
-      "odlegloscMW": 0
+      "odlegloscMW": 134
     }
   ]
 }

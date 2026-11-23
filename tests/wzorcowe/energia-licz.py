@@ -32,11 +32,11 @@ def w(nazwa, d, l):
 
 # id, rodzaj, nazwa, warstwy (mm, mW/(m·K)), rs, uValue, granica u-max (None — brak reguły)
 PRZEGRODY = [
-    ("sciana-zew", "wall", "Ściana zewnętrzna", [("Tynk", 15, 700), ("Mur", 120, 770), ("Ocieplenie", 150, 40)], 1300, None, 300),
-    ("dach", "roof", "Dach", [("Krokwie", 200, 130), ("Wełna", 200, 40)], 1000, None, 150),
+    ("sciana-zew", "wall", "Ściana zewnętrzna", [("Tynk", 15, 700), ("Mur", 120, 770), ("Ocieplenie", 150, 40)], 1300, None, 333),
+    ("dach", "roof", "Dach", [("Krokwie", 200, 130), ("Wełna", 200, 40)], 1000, None, 177),
     ("podloga-grunt", "floor-ground", "Podłoga na gruncie", [("Beton", 100, 1000), ("Styropian", 80, 35)], 1700, None, None),
     ("strop-nieogrzewany", "ceiling-unheated", "Strop pod nieogrzewanym", [("Płyta", 180, 1700)], None, None, None),
-    ("okno-1", "window", "Okno", None, None, 1100, 1100),
+    ("okno-1", "window", "Okno", None, None, 1100, 1234),
 ]
 
 partitions, przegrody = [], []
