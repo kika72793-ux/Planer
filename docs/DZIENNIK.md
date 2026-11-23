@@ -5058,3 +5058,7 @@ stan, podstawa = 'plan' | 'wydatki')`, `porownajZeWskaznikiem(kosztGr, powierzch
   `pierwsze-wrazenie`, `uklad`, `asystent*`; `start.test.ts` i testy `app` zielone. Zapas względem celu tylko 12 B —
   kolejne dodatki w `src/app` wymagają dalszego odzysku. Poza zakresem: `tsc` pokazuje błędy poza `src/app`
   (równoległa praca w `src/koszty`).
+
+- **E22-02a (poprawka) — kopia klasycznego zod w schemat 19:** `tests/jednostkowe/projekt/pomocnicze/schematKlasyczny.ts`
+  rozszerzona o pola schematu 19 (transze, kredyt, zmiany, przerwy, rezerwa, protokoły, powtarzanie, okresy, przegrody)
+  i 10 operacji zamiast `z.unknown()`; test zgodności bez zmian, `tests/jednostkowe/projekt` zielone (847), bez różnic zod/mini vs klasyczny.
