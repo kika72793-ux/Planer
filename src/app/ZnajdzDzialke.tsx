@@ -45,6 +45,14 @@ export function ZnajdzDzialke({
   const [fokus, ustawFokus] = useState<'id' | 'obreb' | 'nr' | null>(null);
   const zajety = szuka || importuje;
 
+  // Karta „Zacznij tutaj” → „Mam numer działki” przed doczytaniem sekcji (E22-00c).
+  useEffect(() => {
+    if (document.body.dataset.numer) {
+      delete document.body.dataset.numer;
+      document.getElementById(`${id}-id`)?.focus();
+    }
+  }, [id]);
+
   useEffect(() => {
     if (fokus) document.getElementById(`${id}-${fokus}`)?.focus();
   }, [fokus, bledyPol, id]);

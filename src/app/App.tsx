@@ -1085,10 +1085,12 @@ export function App({
                         ustawAsystentOtwarty(true);
                       },
                       naNumer: () => {
+                        // Sekcja doczytuje się po pierwszym geście (E22-00c) — wtedy sama weźmie fokus.
                         const pole = document.querySelector<HTMLElement>(
                           '[aria-label="Znajdź działkę"] input:not([type])',
                         );
-                        pole?.focus();
+                        if (pole) pole.focus();
+                        else document.body.dataset.numer = '1';
                       },
                       naPlik: () => wyborPliku.current?.click(),
                     }}

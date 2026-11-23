@@ -167,6 +167,8 @@ export const panelEksportuPdf = leniwy(
   'PanelEksportuPdf',
   'EksportPdf',
 );
+/** Sekcja „Znajdź działkę” (E4-03) — wyszukiwarka ULDK i jej walidacja doczytują się po pierwszej interakcji (E22-00c). */
+export const znajdzDzialke = leniwy(() => import('./ZnajdzDzialke'), 'ZnajdzDzialke');
 /** Lista obiektów (E14-00a) — doczytywana po pierwszej interakcji. */
 export const listaObiektow = leniwy(() => import('./ListaObiektow'), 'ListaObiektow');
 /** Stała karta „Co dalej” i spis sekcji panelu (E23-01a) — po pierwszym geście albo po czasie. */

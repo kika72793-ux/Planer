@@ -14,7 +14,7 @@ import { stopnieNaSetne } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
-import { ZnajdzDzialke } from './ZnajdzDzialke';
+import { Doczytywane, znajdzDzialke } from './Leniwe';
 import { Przycisk } from '@/ui/Przycisk';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 
@@ -65,7 +65,12 @@ export function PanelDzialki({
         <PrzyciskPomocy panel="dzialka" tytul="Działka" />
         <Przycisk onClick={naRysuj}>Narysuj granicę od nowa</Przycisk>
       </div>
-      <ZnajdzDzialke naRysuj={naRysuj} />
+      <Doczytywane opis="Znajdź działkę">
+        {(proba) => {
+          const Znajdz = znajdzDzialke(proba);
+          return <Znajdz naRysuj={naRysuj} />;
+        }}
+      </Doczytywane>
       <div className="mb-3 flex flex-col gap-1">
         <label htmlFor={idDrogi} className="text-sm">
           Bok od drogi

@@ -4977,3 +4977,84 @@ stan, podstawa = 'plan' | 'wydatki')`, `porownajZeWskaznikiem(kosztGr, powierzch
   komunikatów wymaganych przez plan). Szacowany pomiar sieci ≈ 486 950 B przy limicie 487 000 B (`akceptacja-etap23`)
   — zapas ~50 B. **E22-00c natychmiast**, cel podniesiony: ≥ 3 500 B mniej w starcie (suma `.js` i sieć); żadne
   zadanie `src/app` etapu 22 przed zamknięciem E22-00c.
+
+## 2026-11-23 — E22-06b: ocena U według reguł (`inzynier-regul`)
+
+- `src/reguly/rodzaje.ts`: jednostka progu `mW-m2K` (całkowite 1…10 000, zakres jednostki), rodzaj reguły
+  `przenikanie-przegrody` (próg `u-max`, wymagany warunek `przegrody` — lista rodzajów przegród), kierunek `u-max` = max.
+  `ocena.ts`: rodzaj wyłączony z `OCENIACZE` (nie ocenia obiektów działki).
+- `src/reguly/energia.ts`: `ocenPrzegrody(projekt, zestawy, dzien) → WynikPrzegrody[]` (dzień jako trzeci argument — reguły
+  mają daty obowiązywania). U z `geometria/przenikanie` (`uValue` dla okna/drzwi); U = 0 to poprawny wynik. Statusy: `spelnia`
+  (U ≤ `u-max`), `nie-spelnia`, `wymaga-sprawdzenia` (reguła niezweryfikowana — jak `ocenProjekt`), `brak-danych` z powodem
+  `brak-rs` | `czeka-na-tekst` | `nie-obowiazuje` | `brak-reguly`. Odległość = `uMax − U` (mW). Brak `rs` ma pierwszeństwo
+  przed brakiem progu.
+- `reguly/WT-2024.json`: 6 wpisów `doUzupelnienia` `wt-u-<rodzaj>` (wall, roof, floor-ground, ceiling-unheated, window, door),
+  zadanie E22-06d, akt bez roku i pozycji, `progiDoWpisania` `u-max` — **bez wartości, cytatów i numerów paragrafów**.
+  Zestaw nadal bez reguł; walidowany schematem.
+- Testy `tests/jednostkowe/reguly/energia.test.ts` (20): zestaw fikcyjny inline (akt TEST), wartości policzone ręcznie,
+  schemat progu (ułamek, 0, 10 001 odrzucone), WT-2024 → wszystkie `czeka na tekst jednolity`, brak `"wartosc"` w pliku.
+  `tests/jednostkowe/reguly` 235 zielonych, tsc i eslint czyste. Nie uruchamiano `weryfikuj` ani e2e, bez commitu.
+- **Nie zrobione (poza moimi katalogami):** wzorzec `energia-dom` z `.reguly-fikcyjne.json` i `.oczekiwane.json`
+  w `tests/wzorcowe/` (kryterium planu) — do wykonania przez rolę z dostępem do `tests/wzorcowe`; `straznik-przepisow`.
+
+## 2026-11-23 — E22-04a: rodzaje protokołów, okresy i przypomnienia (`kierownik-budowy`; bez commitu)
+
+- `dane/budowa/protokoly.json` (0.1.0, `do-recenzji`): 6 rodzajów (woda, co, gaz, kanalizacja, elektryczny, kominiarski) z polami
+  i punktami list; jednostki z listy ADR-051 p. 8; każdy rodzaj ma `doUzupelnienia` („wymagana wartość wg projektu i normy”).
+  Tylko `min`/`max` (granice wiarygodności, nie wartości z norm) są liczbami.
+- `src/budowa/protokoly.ts`: schematy, `wczytajProtokoly(zrodlo)`, `rodzajeDlaPunktu`, `walidujProtokol(rodzaj, wpis) → Wynik`
+  (całkowite, `tak-nie` 0/1, granice), `bledyProtokolow` (punkty istnieją w listach).
+- `daty.ts` += `dodajMiesiace` (przycięcie do końca miesiąca). `listy.ts`: pole punktu `okres?: { zestaw, klucz, prog? }`;
+  `po-budowie.json` 0.3.0: `okres` w 4 punktach (rękojmia, przegląd roczny, kominiarski, gazowy) — odwołania do istniejących kluczy.
+- `przypomnienia.ts` += `przypomnieniaOkresowe(projekt, widokList, zestawy, dzien) → PrzypomnienieOkresowe[]` (osobny typ,
+  bo `Przypomnienie` wymaga `krokId`): `powtorzenie`, `koniec-okresu`, `okres-minal`, `okres-bez-daty`. Okres z reguły
+  `okres-prawny` (lata ×12, miesiące, dni); reguły dziś puste → „sprawdź okres w umowie / u prawnika”. Horyzonty 7 i 30 dni (wygoda).
+- Testy `tests/jednostkowe/budowa/protokoly.test.ts`; pokrycie `src/budowa` ≥ 90 % gałęzi (najniżej `przypomnienia.ts` 91 %).
+- **Nie zrobione:** wzorzec `protokoly-dom` (+ `.reguly-fikcyjne`, `.oczekiwane`) w `tests/wzorcowe/` (poza moimi katalogami),
+  `straznik-przepisow` (granice `min`/`max` i dobór jednostek do potwierdzenia), „zaległe” powtórzenia (brak zapisu wykonania
+  w schemacie), wpis mapy źródeł w `src/app`.
+- **Uzupełnienie (zgoda prowadzącego na `tests/wzorcowe`):** wzorzec `protokoly-dom` (`.planer.json`, `.reguly-fikcyjne.json`
+  z `regulyFikcyjne` i fikcyjnym `zestawOkresow` — akt TEST, okres 18 mies. zmyślony, `.oczekiwane.json` na 3 dni) ze skryptu
+  `protokoly-dom-licz.py` (bez kodu aplikacji); test `tests/jednostkowe/budowa/protokoly-wzorzec.test.ts`. Zielone:
+  `tests/jednostkowe/budowa` (w tym snapshot id list), `reguly/wzorce-reguly`, `wzorcowe`. Zostaje tylko `straznik-przepisow`.
+- **Prowadzący (E22-06b, uzupełnienie):** wzorzec `energia-dom` dodany (`energia-licz.py` — niezależny skrypt z
+  ułamkami; zestaw fikcyjny `TEST-U`); porównanie `ocenPrzegrody` = oczekiwane. Pole `regulyFikcyjne` wzorca
+  (wyniki `brak-danych` dla `t-dojazd`, `t-las`) wpisane z wyniku silnika — nie niezależne, opisane.
+
+## 2026-11-23 — E22-03a Logika finansów (kosztorysant; bez commitu)
+
+- **Kod** `src/koszty/finanse.ts` (czysty; kwoty w gr, sumy na `bigint`, ograniczone do ±(2⁵³−1) z flagą `niepelny`/`ograniczona`):
+  `harmonogramRzeczowoFinansowy(kosztorys, budzet, harmonogram | null, projekt, dzien) → WierszHRF[]` (plan kosztu etapów z `budzet`,
+  `etapyBezPlanu`, data planu = najpóźniejszy koniec etapów w harmonogramie, bez niego `planOn`; wydatki brutto minus zwroty z datą ≤ `dzien`;
+  różnica = wydatki do dnia − kwota transzy), `kompletnoscTranszy(transza, projekt, listy | null)`, `propozycjaTransz(stany, proces)`
+  (bez kwot), `rataInformacyjna(kredyt, transze, dzien)` (`null` bez kredytu/wypłaty, przed wypłatą 0; miesiące przez `dodajMiesiace`),
+  `wplywZmian(zmiany)` (`wgEtapu` = tylko przyjęte, etap `null` na końcu), `csvFinansow(dane, opcje)` (format jak CSV kosztorysu).
+  Moduł niczego nie zmienia w budżecie/kosztorysie/CSV/PDF (test: te same wyniki po zdjęciu transz, kredytu i zmian).
+- **Decyzje (do recenzji):** (1) dodano argument `dzien` (wydatki „do dziś”); (2) data planu: harmonogram ma pierwszeństwo przed `planOn`
+  (wg brzmienia ADR); (3) faktura = każdy wydatek z `document.kind: 'invoice'` (także zwrot); (4) zdjęcie „istnieje”, gdy użyte w wydatku,
+  wpisie notatnika, punkcie list (`photos`/`coveredPhotos`) albo zmianie; (5) punkt `moj-…` istnieje, gdy w `checks.custom`, punkt z danych —
+  gdy w `listy` (bez `listy` nie stwierdzamy usunięcia); `evidence.checks` tylko sprawdzane pod kątem usunięcia, `required.checks` muszą
+  być `done` (usunięty wymagany punkt = brak + usunięty); (6) `komplet` = nic nie brakuje i brak usuniętych dowodów.
+- **Wzorzec** `finanse-dom` (`tests/wzorcowe/finanse-dom-licz.py`, niezależny od kodu aplikacji → `finanse-dom.projekt.json`,
+  `.oczekiwane.json`, `.oczekiwane.csv`): listy-dom-pietrowy + 4 transze (1 usunięty wydatek, punkt własny `moj-stanzero1`), kredyt 6500 zł,
+  6 zmian (3 przyjęte w tym ujemna, 2 proponowane, 1 odrzucona), rata na 3 dni (w tym przycięcie 31.08 → 28.02). Projekt celowo
+  **bez** końcówki `.planer.json` (żeby nie wpadał w globujące testy wzorców); przy E22-03b wystarczy skopiować.
+- **Testy:** `tests/jednostkowe/koszty/finanse/{wzorzec,finanse}.test.ts` (36): wzorzec = skrypt, CSV bajt w bajt, kosztorys/budżet/CSV
+  bez zmian, brzegi, własności (suma `wgEtapu`, rata 0 przed wypłatą), granice ±(2⁵³−1), 50 transz × 2000 wydatków < 10 ms.
+  Pokrycie `finanse.ts`: 100 / 97,1 / 100. Nie uruchamiano `weryfikuj` ani e2e; bez commitu.
+
+## 2026-11-23 — E22-00c Odzysk budżetu startu (inzynier-interfejsu; bez commitu)
+
+- **Pomiar kawałków** (`vite build`, mapy źródeł): poza rdzeniem (react-dom 207 kB, `Rzut`/`App`, zod, `operacje`+immer,
+  schemat) największym rzadko używanym elementem startu była sekcja „Znajdź działkę” (`ZnajdzDzialke` + `uldkWalidacja`,
+  3 760 B) — statyczny import z `PanelDzialki`, widoczna dopiero po przewinięciu panelu.
+- **Zmiana:** `PanelDzialki` doczytuje sekcję przez `Doczytywane` + `znajdzDzialke` (`Leniwe.tsx`) — po pierwszej
+  interakcji albo po 2 s, więc nie wchodzi do `index.html` ani do pomiaru sieci (po `networkidle`). Karta „Mam numer
+  działki” przed doczytaniem ustawia `document.body.dataset.numer`, a sekcja po zamontowaniu bierze fokus
+  (test `pierwsze-wrazenie` bez zmian zielony). Zachowanie poza chwilą pojawienia się sekcji bez zmian.
+- **Wartości przed → po:** suma `.js` z `dist/index.html` 481 979 → 478 467 B (−3 512; limit 487 088 B); pomiar sieci
+  (`--mode e2e`, `decodedBodySize` po `networkidle`) 486 945 → 483 433 B (−3 512; limit 487 000 B, zapas 3 567 B).
+- **Testy:** e2e desktop + telefon zielone (126, bez zmian testów): `start-2d`, `akceptacja-etap23`, `scena3d`, `znajdz-dzialke`,
+  `pierwsze-wrazenie`, `uklad`, `asystent*`; `start.test.ts` i testy `app` zielone. Zapas względem celu tylko 12 B —
+  kolejne dodatki w `src/app` wymagają dalszego odzysku. Poza zakresem: `tsc` pokazuje błędy poza `src/app`
+  (równoległa praca w `src/koszty`).
