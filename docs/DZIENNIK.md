@@ -5312,3 +5312,24 @@ protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protoko�
   przypomnienia = `protokoly-dom.oczekiwane.json` (3 dni × z regułami fikcyjnymi i bez), „Co teraz”, wyłączone `protokoly` (brak
   przycisków i przypomnień, `checks` bez zmian, dane w pliku). Jednostkowe `tests/jednostkowe/app/protokolyUi.test.ts` (13).
   Nie uruchamiano `weryfikuj`. Zostaje: `straznik-przepisow` (granice `min`/`max`), `wpisy-kierownika` (E22-05c).
+
+## 2026-11-23 — E22-01d część 2 i E22-08b część UI (inzynier-interfejsu; bez commitu)
+
+- **E22-01d:** usunięto `operacjeZaplanujZPrzerwami` (panel planu woła `operacjeZaplanuj(…, { przerwy })`). Wspólny sposób:
+  hook `useOpcjeHarmonogramu(proces, projekt)` w `src/app/przerwyDane.ts` (leniwe przerwy z karty i danych → `{ przerwy }`, bez przerw
+  `{}`; rezerwa pogodowa dochodzi z projektu). Używają go `SuwakBudowy` (zakres dni i `przejscia`), `KartaCoTeraz`, `PanelList`,
+  `PanelNotatnika`/`SekcjaWydatkow` (`biezacyEtap(…, opcje)` w `notatnikUi`; w `SekcjaWydatkow` także harmonogram do budżetu).
+  Nie ruszono `PanelFinansow` i `EksportKosztorysu` (poza zadaniem) — liczą harmonogram bez przerw.
+- **Do decyzji (cudzy katalog):** `widokBudowyNaDzien` (`src/budowa`) liczy harmonogram bez opcji — bryła w trybie plan/faktycznie nie
+  uwzględnia przerw, choć zakres i przejścia suwaka tak. Potrzebny opcjonalny argument `opcje` (kierownik-budowy).
+- **E22-08b:** w `SuwakBudowy` przycisk „Wg list” (`aria-pressed`): listy doczytują się po pierwszym wyborze (`wczytajDaneList` +
+  `punktyEtapu`), widok = `widokBudowyNaDzien(…, dzis, 'wg-list', widokList)` podawany przez `naWidok` do `Widok3D`; `przejscia` dla
+  `wg-list` = brak dni, w tym trybie bez suwaka dni i przycisków etapów. Bez planu budowy (przy `checks` i włączonych `listy`) suwak
+  pokazuje tylko „Wg list” (ponowne naciśnięcie = pełny dom). `Widok3D`: suwak także gdy `listy` i `projekt.checks`; propsy `plan`, `listy`.
+- **Budżet startu** (suma `.js` z `index.html`, `vite build --outDir`): 478 643 → 478 679 B (**+36 B**, limit ≤ 60); to import
+  `funkcjaWlaczona` w `Widok3D`. Moduły leniwe bez `*Flaga.ts`.
+- **Testy:** zielone e2e (build `--mode e2e`, desktop + telefon, 137): przerwy (+2: zakres suwaka z przerwami i rezerwą =
+  `koniecOstatniegoZRezerwa`, bez przerw jak dotąd), plan-budowy, suwak-budowy, budowa-3d (+2: „Wg list” bez planu i z planem,
+  odhaczenie punktu muru piętra podnosi bryłę), co-teraz, listy-panel, notatnik-budowy, start-2d, `scena3d.spec.ts:139`; jednostkowe
+  app/budowa/architektura 1157. Testy `przerwyDane`/`zaplanujPrzerwy` przepisane na `operacjeZaplanuj(…, { przerwy })`.
+  Nie uruchamiano `weryfikuj`; bez commitu.

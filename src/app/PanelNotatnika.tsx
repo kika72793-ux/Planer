@@ -5,6 +5,7 @@ import { Przycisk } from '@/ui/Przycisk';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { Potwierdzenie } from './Potwierdzenie';
+import { useOpcjeHarmonogramu } from './przerwyDane';
 import {
   biezacyEtap,
   filtrujWpisy,
@@ -67,7 +68,11 @@ export function PanelNotatnika({ proces, dzis }: { proces: Proces; dzis: string 
   const [wynikSprzatania, ustawWynikSprzatania] = useState<string | null>(null);
   const aparat = useRef<HTMLInputElement>(null);
   const plik = useRef<HTMLInputElement>(null);
-  const etapDomyslny = useMemo(() => biezacyEtap(proces, projekt, dzis), [proces, projekt, dzis]);
+  const opcjeH = useOpcjeHarmonogramu(proces, projekt);
+  const etapDomyslny = useMemo(
+    () => biezacyEtap(proces, projekt, dzis, opcjeH),
+    [proces, projekt, dzis, opcjeH],
+  );
   useEffect(() => {
     let zywy = true;
     void odczytajZajetosc().then((t) => {

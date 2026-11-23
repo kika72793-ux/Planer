@@ -12,6 +12,7 @@ import { wartoscRekordu } from '@/wspolne/rekord';
 import { useMagazyn, useProjekt } from './kontekst';
 import { kwotaDoEdycji, nazwaStawkiVat, opisBleduKosztorysu } from './kosztorysUi';
 import { biezacyEtap } from './notatnikUi';
+import { useOpcjeHarmonogramu } from './przerwyDane';
 import {
   filtrujWydatki,
   NAZWA_DOKUMENTU,
@@ -74,7 +75,11 @@ export function SekcjaWydatkow({
   const [podglad, ustawPodglad] = useState<string | null>(null);
   const [wysyla, ustawWysyla] = useState(false);
   const [strona, ustawStrone] = useState({ ile: STRONA, klucz: '' });
-  const etapDomyslny = useMemo(() => biezacyEtap(proces, projekt, dzis), [proces, projekt, dzis]);
+  const opcjeH = useOpcjeHarmonogramu(proces, projekt);
+  const etapDomyslny = useMemo(
+    () => biezacyEtap(proces, projekt, dzis, opcjeH),
+    [proces, projekt, dzis, opcjeH],
+  );
   const [form, ustawForm] = useState<Formularz>(() => ({
     data: dzis,
     etap: etapDomyslny,
@@ -88,7 +93,10 @@ export function SekcjaWydatkow({
     numer: '',
     skany: [],
   }));
-  const h = useMemo(() => harmonogram(proces, projekt, dzis), [proces, projekt, dzis]);
+  const h = useMemo(
+    () => harmonogram(proces, projekt, dzis, opcjeH),
+    [proces, projekt, dzis, opcjeH],
+  );
   const b = useMemo(() => budzet(kosztorys, projekt, proces, h), [kosztorys, projekt, proces, h]);
   const etapy = proces.etapy.filter((e) => e.wycofany !== true);
   const nazwaEtapu = (e: string) => etapy.find((x) => x.id === e)?.nazwa ?? e;

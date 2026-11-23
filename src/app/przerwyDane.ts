@@ -1,9 +1,8 @@
-import { harmonogram, planPrzejsciemWPrzod, proceduraDomu } from '@/budowa/harmonogram';
-import { operacjeZaplanuj } from '@/budowa/operacje';
-import { krokiObowiazujace, type Proces } from '@/budowa/proces';
+import { useEffect, useMemo, useState } from 'react';
+import type { OpcjeHarmonogramu } from '@/budowa/harmonogram';
+import type { Proces } from '@/budowa/proces';
 import type { DanePrzerw, PrzerwaObowiazujaca } from '@/budowa/przerwy';
-import type { Operacja, Projekt } from '@/projekt/schemat';
-import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
+import type { Projekt } from '@/projekt/schemat';
 
 /**
  * Dane przerw technologicznych dla panelu „Plan budowy” (E22-01c, ADR-051 p. 6): leniwy `import()`
@@ -47,46 +46,27 @@ export function wczytajPrzerwyUi(proces: Proces): Promise<PrzerwyUi | null> {
 }
 
 /**
- * „Zaplanuj od daty” z przerwami: `operacjeZaplanuj` (statusy, pozostałe pola kroków, jeden `batch`)
- * z datami planu przeliczonymi przejściem w przód uwzględniającym przerwy. Rezerwa pogodowa nie
- * jest zapisywana w datach kroków (harmonogram dolicza ją sam). Bez przerw — jak `operacjeZaplanuj`.
+ * Wspólne opcje harmonogramu dla widoków (E22-01d): przerwy z karty projektu i danych, ładowane
+ * leniwie. Rezerwa pogodowa dochodzi z samego projektu (`weatherReserve`). Do czasu wczytania (albo
+ * bez przerw) — `{}`, czyli wynik jak dotąd. Obiekt jest stabilny, dopóki nie zmienią się przerwy.
  */
-export function operacjeZaplanujZPrzerwami(
-  proces: Proces,
+export function useOpcjeHarmonogramu(
+  proces: Proces | null,
   projekt: Projekt,
-  start: string,
-  przerwy: ReadonlyMap<string, PrzerwaObowiazujaca> | undefined,
-): Wynik<Operacja, string> {
-  const baza = operacjeZaplanuj(proces, projekt, start);
-  if (!baza.ok || baza.wartosc.type !== 'batch' || przerwy === undefined || przerwy.size === 0) {
-    return baza;
-  }
-  const kroki = krokiObowiazujace(proces, proceduraDomu(projekt));
-  const stan = new Map(harmonogram(proces, projekt, start).kroki.map((k) => [k.id, k.status]));
-  const zapisy = projekt.construction?.steps ?? {};
-  const pominiete = new Set([...stan].filter(([, s]) => s === 'skipped').map(([id]) => id));
-  const zapisane = new Map<string, { start?: string; koniec?: string }>();
-  for (const [id, s] of stan) {
-    if (s !== 'done') continue;
-    const z = zapisy[id];
-    const s0 = z?.start ?? z?.planStart;
-    const k0 = z?.end ?? z?.planEnd;
-    if (s0 !== undefined || k0 !== undefined) {
-      zapisane.set(id, {
-        ...(s0 === undefined ? {} : { start: s0 }),
-        ...(k0 === undefined ? {} : { koniec: k0 }),
-      });
-    }
-  }
-  const plan = planPrzejsciemWPrzod(kroki, start, zapisane, pominiete, { przerwy });
-  if (plan.size !== kroki.length) return porazka('Nie da się wyliczyć planu (cykl zależności).');
-  return sukces({
-    ...baza.wartosc,
-    ops: baza.wartosc.ops.map((op) => {
-      const p = op.type === 'setConstructionStep' ? plan.get(op.stepId) : undefined;
-      return op.type === 'setConstructionStep' && p && op.step !== null
-        ? { ...op, step: { ...op.step, planStart: p.start, planEnd: p.koniec } }
-        : op;
-    }),
-  });
+): Pick<OpcjeHarmonogramu, 'przerwy'> {
+  const [ui, ustawUi] = useState<PrzerwyUi | null>(null);
+  useEffect(() => {
+    if (proces === null) return;
+    let zywy = true;
+    void wczytajPrzerwyUi(proces).then((w) => {
+      if (zywy) ustawUi(w);
+    });
+    return () => {
+      zywy = false;
+    };
+  }, [proces]);
+  return useMemo(() => {
+    const przerwy = ui?.obowiazujace(projekt);
+    return przerwy !== undefined && przerwy.size > 0 ? { przerwy } : {};
+  }, [ui, projekt]);
 }

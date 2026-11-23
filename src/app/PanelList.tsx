@@ -36,6 +36,7 @@ import { PanelListPunkt } from './PanelListPunkt';
 import { nasluchuj } from './pokazPunkt';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 import { Potwierdzenie } from './Potwierdzenie';
+import { useOpcjeHarmonogramu } from './przerwyDane';
 import { zestawProcedur } from './zestawAplikacji';
 import type { Wynik } from '@/wspolne/wynik';
 
@@ -188,9 +189,11 @@ function TrescList({ dane }: { dane: DaneList }) {
     const z = zestawProcedur();
     return new Map([[z.id, z]]);
   }, []);
+  const opcjeH = useOpcjeHarmonogramu(proces, projekt);
   const h = useMemo(
-    () => (projekt.construction ? harmonogram(proces, projekt, dzis, { zestawy }) : null),
-    [proces, projekt, dzis, zestawy],
+    () =>
+      projekt.construction ? harmonogram(proces, projekt, dzis, { zestawy, ...opcjeH }) : null,
+    [proces, projekt, dzis, zestawy, opcjeH],
   );
   const nazwy = useMemo(() => nazwyKrokow(proces), [proces]);
   const nazwyEtapow = useMemo(() => new Map(indeks.etapy.map((e) => [e.id, e.nazwa])), [indeks]);

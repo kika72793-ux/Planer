@@ -13,6 +13,7 @@ import { fabryka, Leniwie } from './Leniwe';
 import { blokadaZdjeciaPrzedZakryciem, operacjeOdhacz, OPIS_BLOKADY_ZZ } from './listyUi';
 import { popros } from './pokazPunkt';
 import { przejdzDoPanelu } from './pomocPaneli';
+import { useOpcjeHarmonogramu } from './przerwyDane';
 import { zestawProcedur } from './zestawAplikacji';
 
 /**
@@ -82,11 +83,12 @@ export default function KartaCoTeraz() {
     () => (dane ? punktyEtapu(dane.listy, projekt, proceduraDomu(projekt), dane.proces) : null),
     [dane, projekt],
   );
+  const opcjeH = useOpcjeHarmonogramu(dane?.proces ?? null, projekt);
   const h = useMemo(() => {
     if (!dane || !projekt.construction) return null;
     const z = zestawProcedur();
-    return harmonogram(dane.proces, projekt, dzis, { zestawy: new Map([[z.id, z]]) });
-  }, [dane, projekt, dzis]);
+    return harmonogram(dane.proces, projekt, dzis, { zestawy: new Map([[z.id, z]]), ...opcjeH });
+  }, [dane, projekt, dzis, opcjeH]);
   const teraz = useMemo(
     () =>
       dane && widok

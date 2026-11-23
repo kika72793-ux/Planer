@@ -1,14 +1,17 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { dataZNumeru, numerDnia } from '@/budowa/daty';
-import { harmonogram } from '@/budowa/harmonogram';
+import { harmonogram, proceduraDomu, type OpcjeHarmonogramu } from '@/budowa/harmonogram';
 import type { Model3d } from '@/budowa/model3d';
 import { widokBudowyNaDzien, type TrybBudowy, type WidokBudowy } from '@/budowa/model3dWCzasie';
+import { punktyEtapu } from '@/budowa/postepList';
 import type { Proces } from '@/budowa/proces';
 import type { Projekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 import { sukces, type Wynik } from '@/wspolne/wynik';
 import { wczytajModelBudowy, wczytajProcesBudowy } from './daneBudowy';
+import { wczytajDaneList, type DaneList } from './daneList';
 import { dzisiaj } from './dzien';
+import { useOpcjeHarmonogramu } from './przerwyDane';
 import type { ParametryFundamentu } from './Widok3D';
 
 /**
@@ -43,8 +46,16 @@ const FORMAT = new Intl.DateTimeFormat('pl-PL', {
 const opisDnia = (numer: number) => FORMAT.format(new Date(numer * 86_400_000));
 
 /** Dni (numery), po których zmienia się bieżący etap: koniec ostatniego kroku etapów 0…i (rosnąco). */
-function przejscia(proces: Proces, projekt: Projekt, tryb: TrybBudowy, dzis: string): number[] {
-  const h = harmonogram(proces, projekt, dzis);
+function przejscia(
+  proces: Proces,
+  projekt: Projekt,
+  tryb: TrybBudowy,
+  dzis: string,
+  opcje: OpcjeHarmonogramu,
+): number[] {
+  // „Wg list” nie zależy od dat (liczy się stan list) — brak dni przejść.
+  if (tryb === 'wg-list') return [];
+  const h = harmonogram(proces, projekt, dzis, opcje);
   const wynik = new Set<number>();
   let maks = -Infinity;
   for (const e of proces.etapy) {
@@ -66,8 +77,14 @@ function przejscia(proces: Proces, projekt: Projekt, tryb: TrybBudowy, dzis: str
 export function SuwakBudowy({
   projekt,
   naWidok,
+  plan = true,
+  listy = false,
 }: {
   projekt: Projekt;
+  /** Projekt ma plan budowy (suwak dni i tryby plan / faktycznie). */
+  plan?: boolean;
+  /** Dostępny tryb „Wg list” (działa także bez planu budowy). */
+  listy?: boolean;
   /** Widok budowy dla sceny (null — pełny dom) i parametry fundamentu z modelu. */
   naWidok: (v: { widok: WidokBudowy; fundament: ParametryFundamentu } | null) => void;
 }) {
@@ -104,7 +121,16 @@ export function SuwakBudowy({
       </div>
     );
   }
-  return <Suwak dane={dane.wartosc} dzis={dzis} projekt={projekt} naWidok={naWidok} />;
+  return (
+    <Suwak
+      dane={dane.wartosc}
+      dzis={dzis}
+      projekt={projekt}
+      naWidok={naWidok}
+      plan={plan}
+      listy={listy}
+    />
+  );
 }
 
 function Suwak({
@@ -112,36 +138,67 @@ function Suwak({
   dzis,
   projekt,
   naWidok,
+  plan,
+  listy,
 }: {
   dane: Dane;
   dzis: string;
   projekt: Projekt;
+  plan: boolean;
+  listy: boolean;
   naWidok: (v: { widok: WidokBudowy; fundament: ParametryFundamentu } | null) => void;
 }) {
   const { proces, model } = dane;
   const idSuwaka = useId();
   const [tryb, ustawTryb] = useState<TrybBudowy>('plan');
+  const opcjeH = useOpcjeHarmonogramu(proces, projekt);
+  // Listy kontrolne doczytują się dopiero po wybraniu „Wg list”.
+  const [daneList, ustawDaneList] = useState<DaneList | null>(null);
+  useEffect(() => {
+    if (tryb !== 'wg-list' || daneList !== null) return;
+    let zywy = true;
+    void wczytajDaneList().then((w) => {
+      if (zywy && w.ok) ustawDaneList(w.wartosc);
+    });
+    return () => {
+      zywy = false;
+    };
+  }, [tryb, daneList]);
+  const widokList = useMemo(
+    () =>
+      daneList
+        ? punktyEtapu(daneList.listy, projekt, proceduraDomu(projekt), daneList.proces)
+        : null,
+    [daneList, projekt],
+  );
 
   // Zakres dni: plany i fakty wszystkich kroków (jak oś czasu).
   const zakres = useMemo(() => {
     const dni: number[] = [];
-    for (const k of harmonogram(proces, projekt, dzis).kroki) {
+    if (!plan) return null;
+    for (const k of harmonogram(proces, projekt, dzis, opcjeH).kroki) {
       for (const d of [k.plan?.start, k.plan?.koniec, k.start, k.koniec]) {
         const n = d ? numerDnia(d) : null;
         if (n !== null) dni.push(n);
       }
     }
     return dni.length > 0 ? { od: Math.min(...dni), doDnia: Math.max(...dni) } : null;
-  }, [proces, projekt, dzis]);
+  }, [proces, projekt, dzis, plan, opcjeH]);
   const [wybrany, ustawWybrany] = useState<number | null>(null);
   const dzisN = numerDnia(dzis) as number;
   const dzien = zakres ? Math.min(zakres.doDnia, Math.max(zakres.od, wybrany ?? dzisN)) : null;
 
-  const widok = useMemo(
-    () =>
-      dzien === null ? null : widokBudowyNaDzien(proces, model, projekt, dataZNumeru(dzien), tryb),
-    [proces, model, projekt, dzien, tryb],
-  );
+  const wgList = tryb === 'wg-list';
+  const widok = useMemo(() => {
+    if (wgList) {
+      return widokList
+        ? widokBudowyNaDzien(proces, model, projekt, dzis, 'wg-list', widokList)
+        : null;
+    }
+    return dzien === null
+      ? null
+      : widokBudowyNaDzien(proces, model, projekt, dataZNumeru(dzien), tryb);
+  }, [proces, model, projekt, dzien, tryb, wgList, widokList, dzis]);
   const fundament = useMemo<ParametryFundamentu>(
     () => ({
       odsadzkaMm: model.fundament.odsadzkaMm,
@@ -152,21 +209,30 @@ function Suwak({
   // Domyślnie (suwak nietknięty) scena pokazuje pełny dom; widok „na dzień” zaczyna się od pierwszego
   // ruchu suwaka albo przycisku etapu — jedno źródło prawdy, hak testowy `ustawDzienBudowy` nie jest
   // nadpisywany na starcie.
-  const aktywny = wybrany !== null;
+  const aktywny = wybrany !== null || wgList;
   useEffect(() => {
     naWidok(aktywny && widok ? { widok, fundament } : null);
   }, [aktywny, widok, fundament, naWidok]);
   useEffect(() => () => naWidok(null), [naWidok]);
 
   const dniPrzejsc = useMemo(
-    () => przejscia(proces, projekt, tryb, dzis),
-    [proces, projekt, tryb, dzis],
+    () => przejscia(proces, projekt, tryb, dzis, opcjeH),
+    [proces, projekt, tryb, dzis, opcjeH],
   );
-  if (!zakres || dzien === null || !widok) return null;
-  const etap = proces.etapy.find((e) => e.id === widok.etapId)?.nazwa ?? widok.etapId;
-  const tekst = `${opisDnia(dzien)} — ${etap}`;
-  const nastepny = dniPrzejsc.find((d) => d > dzien);
-  const poprzedni = [...dniPrzejsc].reverse().find((d) => d < dzien);
+  const suwakDni = !wgList && zakres !== null && dzien !== null && widok !== null;
+  if (!suwakDni && !wgList && !listy) return null;
+  const etap = widok
+    ? (proces.etapy.find((e) => e.id === widok.etapId)?.nazwa ?? widok.etapId)
+    : '';
+  const tekst = wgList
+    ? widok
+      ? `Wg list — ${etap}`
+      : 'Wg list — wczytuję listy'
+    : suwakDni
+      ? `${opisDnia(dzien)} — ${etap}`
+      : '';
+  const nastepny = suwakDni ? dniPrzejsc.find((d) => d > dzien) : undefined;
+  const poprzedni = suwakDni ? [...dniPrzejsc].reverse().find((d) => d < dzien) : undefined;
 
   return (
     <div
@@ -176,9 +242,13 @@ function Suwak({
       className="flex shrink-0 flex-col gap-1 border-t border-obramowanie bg-powierzchnia p-2 text-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={idSuwaka} className="font-medium">
-          Dzień budowy
-        </label>
+        {suwakDni ? (
+          <label htmlFor={idSuwaka} className="font-medium">
+            Dzień budowy
+          </label>
+        ) : (
+          <span className="font-medium">Budowa wg list</span>
+        )}
         <span
           data-testid="opis-dnia-budowy"
           aria-hidden="true"
@@ -187,49 +257,67 @@ function Suwak({
           {tekst}
         </span>
       </div>
-      <input
-        id={idSuwaka}
-        type="range"
-        min={zakres.od}
-        max={zakres.doDnia}
-        step={1}
-        value={dzien}
-        data-dzien={dataZNumeru(dzien)}
-        data-od={dataZNumeru(zakres.od)}
-        data-do={dataZNumeru(zakres.doDnia)}
-        aria-valuetext={tekst}
-        onChange={(e) => ustawWybrany(Number(e.target.value))}
-        className="w-full max-sm:min-h-11"
-      />
+      {suwakDni && (
+        <input
+          id={idSuwaka}
+          type="range"
+          min={zakres.od}
+          max={zakres.doDnia}
+          step={1}
+          value={dzien}
+          data-dzien={dataZNumeru(dzien)}
+          data-od={dataZNumeru(zakres.od)}
+          data-do={dataZNumeru(zakres.doDnia)}
+          aria-valuetext={tekst}
+          onChange={(e) => ustawWybrany(Number(e.target.value))}
+          className="w-full max-sm:min-h-11"
+        />
+      )}
       <div className="flex flex-wrap items-center gap-1">
-        <Przycisk
-          className={DOTYK}
-          rozmiar="xs"
-          disabled={poprzedni === undefined && dzien === zakres.od}
-          onClick={() => ustawWybrany(poprzedni ?? zakres.od)}
-        >
-          Poprzedni etap
-        </Przycisk>
-        <Przycisk
-          className={DOTYK}
-          rozmiar="xs"
-          disabled={nastepny === undefined && dzien === zakres.doDnia}
-          onClick={() => ustawWybrany(nastepny ?? zakres.doDnia)}
-        >
-          Następny etap
-        </Przycisk>
-        <span role="group" aria-label="Źródło dat" className="ml-auto flex gap-1">
-          {(['plan', 'faktyczny'] as const).map((t) => (
+        {suwakDni && (
+          <>
             <Przycisk
               className={DOTYK}
-              key={t}
               rozmiar="xs"
-              aria-pressed={tryb === t}
-              onClick={() => ustawTryb(t)}
+              disabled={poprzedni === undefined && dzien === zakres.od}
+              onClick={() => ustawWybrany(poprzedni ?? zakres.od)}
             >
-              {t === 'plan' ? 'Plan' : 'Faktycznie'}
+              Poprzedni etap
             </Przycisk>
-          ))}
+            <Przycisk
+              className={DOTYK}
+              rozmiar="xs"
+              disabled={nastepny === undefined && dzien === zakres.doDnia}
+              onClick={() => ustawWybrany(nastepny ?? zakres.doDnia)}
+            >
+              Następny etap
+            </Przycisk>
+          </>
+        )}
+        <span role="group" aria-label="Źródło dat" className="ml-auto flex gap-1">
+          {plan &&
+            (['plan', 'faktyczny'] as const).map((t) => (
+              <Przycisk
+                className={DOTYK}
+                key={t}
+                rozmiar="xs"
+                aria-pressed={tryb === t}
+                onClick={() => ustawTryb(t)}
+              >
+                {t === 'plan' ? 'Plan' : 'Faktycznie'}
+              </Przycisk>
+            ))}
+          {listy && (
+            <Przycisk
+              className={DOTYK}
+              rozmiar="xs"
+              aria-pressed={wgList}
+              // Bez planu jedyny tryb — ponowne naciśnięcie wraca do pełnego domu.
+              onClick={() => ustawTryb(wgList && !plan ? 'plan' : 'wg-list')}
+            >
+              Wg list
+            </Przycisk>
+          )}
         </span>
       </div>
     </div>

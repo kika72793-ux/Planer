@@ -17,6 +17,7 @@ import type { SiatkaWysokosci } from '@/gis/nmt';
 import type { OrtofotoDlaSceny } from './geoportalStan';
 import type { StanUsePodklady } from './usePodklady';
 import { budowaWlaczona } from './budowaFlaga';
+import { funkcjaWlaczona } from './funkcje';
 
 /** Parametry poglądowego fundamentu (z `dane/budowa/model-3d.json`); kształt jak w scenie. */
 export interface ParametryFundamentu {
@@ -221,7 +222,10 @@ export function Widok3D({
     fundament: ParametryFundamentu;
   } | null>(null);
   const planBudowy = budowaWlaczona() && projekt.construction !== undefined;
-  const b = planBudowy ? budowa : null;
+  // E22-08b: „Wg list” działa także bez planu budowy (przy listach kontrolnych w projekcie).
+  const listy = funkcjaWlaczona('listy');
+  const suwak = planBudowy || (listy && projekt.checks !== undefined);
+  const b = suwak ? budowa : null;
   return (
     <div className="flex h-full w-full flex-col">
       <div className="relative min-h-0 flex-1">
@@ -243,9 +247,9 @@ export function Widok3D({
           />
         </GranicaBledu>
       </div>
-      {planBudowy && (
+      {suwak && (
         <Suspense fallback={null}>
-          <SuwakBudowy projekt={projekt} naWidok={ustawBudowe} />
+          <SuwakBudowy projekt={projekt} naWidok={ustawBudowe} plan={planBudowy} listy={listy} />
         </Suspense>
       )}
     </div>

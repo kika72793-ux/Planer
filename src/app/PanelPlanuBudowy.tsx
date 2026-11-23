@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { harmonogram, type Harmonogram, type StanKroku } from '@/budowa/harmonogram';
-import { operacjeStatusuKroku } from '@/budowa/operacje';
+import { operacjeStatusuKroku, operacjeZaplanuj } from '@/budowa/operacje';
 import { przypomnienia, type Przypomnienie } from '@/budowa/przypomnienia';
 import type { KrokProcesu, Proces } from '@/budowa/proces';
 import { dokumentWymagany } from '@/budowa/blokery';
@@ -27,7 +27,7 @@ import { dzisiaj } from './dzien';
 import { funkcjaWlaczona } from './funkcje';
 import { budowaWlaczona } from './budowaFlaga';
 import { wczytajProcesBudowy } from './daneBudowy';
-import { operacjeZaplanujZPrzerwami, wczytajPrzerwyUi, type PrzerwyUi } from './przerwyDane';
+import { wczytajPrzerwyUi, type PrzerwyUi } from './przerwyDane';
 import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
@@ -566,7 +566,7 @@ function Planowanie({
       </div>
       <Przycisk
         className={DOTYK}
-        onClick={() => wykonaj(operacjeZaplanujZPrzerwami(proces, projekt, data, przerwy))}
+        onClick={() => wykonaj(operacjeZaplanuj(proces, projekt, data, przerwy ? { przerwy } : {}))}
       >
         Zaplanuj od daty
       </Przycisk>

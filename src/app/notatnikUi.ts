@@ -1,4 +1,4 @@
-import { harmonogram } from '@/budowa/harmonogram';
+import { harmonogram, type OpcjeHarmonogramu } from '@/budowa/harmonogram';
 import type { Proces } from '@/budowa/proces';
 import type { Projekt } from '@/projekt/schemat';
 import { losowyId } from './budowaUi';
@@ -55,8 +55,13 @@ export function noweIdWpisu(wpisy: readonly Pick<WpisNotatnika, 'id'>[]): string
 }
 
 /** Bieżący etap: pierwszy z niezrobionymi krokami; po wszystkim — ostatni z obowiązujących. */
-export function biezacyEtap(proces: Proces, projekt: Projekt, dzis: string): string {
-  const h = harmonogram(proces, projekt, dzis);
+export function biezacyEtap(
+  proces: Proces,
+  projekt: Projekt,
+  dzis: string,
+  opcje: OpcjeHarmonogramu = {},
+): string {
+  const h = harmonogram(proces, projekt, dzis, opcje);
   const obowiazujace = h.etapy.filter((e) => e.obowiazujace > 0);
   const pierwszy = obowiazujace.find((e) => e.zrobione < e.obowiazujace) ?? obowiazujace.at(-1);
   return pierwszy?.id ?? proces.etapy[0]?.id ?? '';

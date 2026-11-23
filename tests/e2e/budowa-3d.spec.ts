@@ -229,3 +229,37 @@ test('wg list: odhaczenie punktu muru piętra dokłada kondygnację (wyższa bry
   await expect(page.getByText(/Otwarto plik/).first()).toBeVisible();
   await expect.poll(() => wysokoscDomu(page)).toBeGreaterThan(5);
 });
+
+/*
+ * E22-08b (interfejs) — przycisk „Wg list” w suwaku budowy: widok liczy aplikacja (`widokBudowyNaDzien`
+ * z danymi list), a nie hak testowy. Bez planu budowy dostępny jest sam ten tryb.
+ */
+for (const zPlanem of [false, true]) {
+  test(`przycisk „Wg list” ${zPlanem ? 'z planem' : 'bez planu budowy'}: odhaczenie punktu muru piętra podnosi bryłę`, async ({
+    page,
+  }) => {
+    const [, , bez, z] = SCENARIUSZE.scenariusze;
+    if (!bez || !z) throw new Error('brak scenariuszy');
+    await wejdz(page, projektList(bez.odhaczone, zPlanem));
+    await expect(page.getByTestId('suwak-budowy')).toBeVisible();
+    const przycisk = page
+      .getByTestId('suwak-budowy')
+      .getByRole('button', { name: 'Wg list', exact: true });
+    await przycisk.click();
+    await expect(przycisk).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await budowa(page)).aktywna).toBe(true);
+    await expect.poll(() => wysokoscDomu(page)).toBeCloseTo(2.6, 3);
+    await page.getByTestId('wybor-pliku').setInputFiles({
+      name: 'listy.planer.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(projektList(z.odhaczone, zPlanem)),
+    });
+    await expect(page.getByText(/Otwarto plik/).first()).toBeVisible();
+    await expect.poll(() => wysokoscDomu(page)).toBeGreaterThan(5);
+    if (!zPlanem) {
+      // Ponowne naciśnięcie (jedyny tryb bez planu) wraca do pełnego domu.
+      await przycisk.click();
+      await expect.poll(async () => (await budowa(page)).aktywna).toBe(false);
+    }
+  });
+}

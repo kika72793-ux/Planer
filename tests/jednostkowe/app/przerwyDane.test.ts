@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { operacjeZaplanujZPrzerwami, wczytajPrzerwyUi } from '@/app/przerwyDane';
+import { wczytajPrzerwyUi } from '@/app/przerwyDane';
 import { operacjeZaplanuj } from '@/budowa/operacje';
 import { wczytajProces } from '@/budowa/proces';
 import type { PrzerwaObowiazujaca } from '@/budowa/przerwy';
@@ -38,22 +38,22 @@ const planyZ = (op: unknown) =>
       .map((o) => [o.stepId, [o.step.planStart, o.step.planEnd]] as const),
   );
 
-describe('operacjeZaplanujZPrzerwami (E22-01c)', async () => {
+describe('operacjeZaplanuj z przerwami (E22-01c/01d)', async () => {
   const w = await wczytajProces(() => Promise.resolve(procesDane));
   if (!w.ok) throw new Error('proces');
   const proces = w.wartosc;
 
   it('bez przerw — dokładnie operacjeZaplanuj', () => {
-    expect(operacjeZaplanujZPrzerwami(proces, bazowy, '2027-03-01', undefined)).toEqual(
+    expect(operacjeZaplanuj(proces, bazowy, '2027-03-01', {})).toEqual(
       operacjeZaplanuj(proces, bazowy, '2027-03-01'),
     );
-    expect(operacjeZaplanujZPrzerwami(proces, bazowy, '2027-03-01', new Map())).toEqual(
+    expect(operacjeZaplanuj(proces, bazowy, '2027-03-01', { przerwy: new Map() })).toEqual(
       operacjeZaplanuj(proces, bazowy, '2027-03-01'),
     );
   });
 
   it('z przerwami — daty planu = oczekiwane (bez rezerwy), ta sama liczba operacji', () => {
-    const z = operacjeZaplanujZPrzerwami(proces, bazowy, '2027-03-01', PRZERWY);
+    const z = operacjeZaplanuj(proces, bazowy, '2027-03-01', { przerwy: PRZERWY });
     const bez = operacjeZaplanuj(proces, bazowy, '2027-03-01');
     expect(z.ok && bez.ok).toBe(true);
     if (!z.ok || !bez.ok) return;
@@ -66,7 +66,7 @@ describe('operacjeZaplanujZPrzerwami (E22-01c)', async () => {
   });
 
   it('błąd operacji bazowej przechodzi bez zmian', () => {
-    expect(operacjeZaplanujZPrzerwami(proces, bazowy, 'zła', PRZERWY).ok).toBe(false);
+    expect(operacjeZaplanuj(proces, bazowy, 'zła', { przerwy: PRZERWY }).ok).toBe(false);
   });
 });
 

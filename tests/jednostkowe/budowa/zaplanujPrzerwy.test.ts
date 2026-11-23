@@ -7,7 +7,6 @@ import { harmonogramZOpcjami, operacjeZaplanuj } from '@/budowa/operacje';
 import { harmonogram } from '@/budowa/harmonogram';
 import { schematProcesu, type Proces } from '@/budowa/proces';
 import { przerwyObowiazujace, schematDanychPrzerw } from '@/budowa/przerwy';
-import { operacjeZaplanujZPrzerwami } from '@/app/przerwyDane';
 import type { Projekt } from '@/projekt/schemat';
 import { wczytajTekst } from '@/zapis/plik';
 
@@ -32,11 +31,10 @@ const projekt: Projekt = {
 
 describe('operacjeZaplanuj z opcjami (E22-01d)', () => {
   const przerwy = przerwyObowiazujace(dane, projekt);
-  it('z przerwami = wynik opakowania z przerwyDane (rezerwa nie zapisana w planEnd)', () => {
+  it('z przerwami: rezerwa nie wpływa na zapisane daty, a przerwy je przesuwają', () => {
     expect(przerwy.size).toBe(3);
     const a = operacjeZaplanuj(proces, projekt, '2027-03-01', { przerwy, rezerwaDni: 14 });
-    const b = operacjeZaplanujZPrzerwami(proces, projekt, '2027-03-01', przerwy);
-    expect(a).toEqual(b);
+    expect(a).toEqual(operacjeZaplanuj(proces, projekt, '2027-03-01', { przerwy }));
     expect(a).not.toEqual(operacjeZaplanuj(proces, projekt, '2027-03-01'));
   });
   it('bez opcji, z pustymi opcjami i z pustą mapą — jak dotychczas', () => {

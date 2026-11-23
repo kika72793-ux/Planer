@@ -259,3 +259,23 @@ test('wyłączone „Przerwy”: brak sekcji, plik bez zmian, daty dalej z przer
   expect(po.gaps).toEqual(przed.gaps);
   expect(po.weatherReserve).toBe(14);
 });
+
+test('suwak budowy w 3D liczy daty z przerwami i rezerwą jak panel planu (E22-01d)', async ({
+  page,
+}) => {
+  await start(page, projekt({ gaps: Z_KART, weatherReserve: 14 }));
+  await page.getByRole('button', { name: '3D', exact: true }).click();
+  const suwak = page.getByRole('slider', { name: 'Dzień budowy' });
+  await expect(suwak).toBeVisible();
+  // Koniec zakresu suwaka = koniec planu z rezerwą (to samo, co pokazuje panel planu).
+  await expect(suwak).toHaveAttribute('data-do', OCZEKIWANE.koniecOstatniegoZRezerwa);
+});
+
+test('suwak budowy bez przerw i rezerwy: zakres jak dotąd (E22-01d)', async ({ page }) => {
+  await start(page, projekt({}));
+  await page.getByRole('button', { name: '3D', exact: true }).click();
+  const suwak = page.getByRole('slider', { name: 'Dzień budowy' });
+  await expect(suwak).toBeVisible();
+  const koniec = (OCZEKIWANE.bezPrzerw['gwarancje-i-przeglady'] as [string, string])[1];
+  await expect(suwak).toHaveAttribute('data-do', koniec);
+});
