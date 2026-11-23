@@ -2,7 +2,8 @@ import { useId, useRef, useState } from 'react';
 import { pobierzPlik } from '@/ui/Udostepnij';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
-import { nazwaPliku, serializuj } from '@/zapis/plikLekki';
+import { serializuj } from '@/zapis/plikLekki';
+import { nazwaPlikuProjektu } from './infoProjektu';
 import { useMagazyn } from './kontekst';
 import {
   ogloszUsunieteDane,
@@ -54,7 +55,9 @@ export default function UsunDane({ naZamknij }: { naZamknij: () => void }) {
 
   const pobierz = () => {
     const projekt = magazyn.getState().historia.projekt;
-    pobierzPlik(new File([serializuj(projekt)], nazwaPliku(projekt), { type: 'application/json' }));
+    pobierzPlik(
+      new File([serializuj(projekt)], nazwaPlikuProjektu(projekt), { type: 'application/json' }),
+    );
     ustawPobrano(true);
   };
   const usun = async () => {

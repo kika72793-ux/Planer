@@ -5,6 +5,7 @@ import type { Projekt } from '@/projekt/schemat';
 import { informacjaOZestawie } from '@/reguly/zestaw';
 import {
   dobierzUklad,
+  nazwaPlikuPdf,
   obwiedniaRzutu,
   opisRysunku,
   type Arkusz,
@@ -15,6 +16,7 @@ import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?u
 import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
 import { wyslijZdarzenie } from '@/uslugi/analityka';
 import { dzisiaj } from './dzien';
+import { nazwaDoPliku } from './infoProjektu';
 import { listaKontrolna, zestawAplikacji, zestawProcedur } from './zestawAplikacji';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
@@ -52,6 +54,14 @@ async function stronyRaportuProjektu(projekt: Projekt) {
     procedury: proceduryObiektow(projekt, zestawProcedur(), dzien),
     lista: postepListy(listaKontrolna(), projekt),
   });
+}
+
+/** Nazwa pliku rzutu: z nazwą z karty „Projekt” `dzialka-<nazwa>-1-<skala>.pdf`, bez niej jak dotąd. */
+function nazwaPlikuRzutu(projekt: Projekt, domyslna: string, skala: Skala): string {
+  const slug = nazwaDoPliku(projekt.info?.name);
+  return slug === null
+    ? domyslna
+    : nazwaPlikuPdf({ ...projekt, site: { ...projekt.site, parcelId: slug } }, skala);
 }
 
 type RzutyKondygnacji = 'brak' | 'aktywna' | 'wszystkie';
@@ -112,6 +122,7 @@ export function PanelEksportuPdf({
               projekt,
               zestaw: informacjaOZestawie(zestawAplikacji()),
               dataWydruku: dzisiaj(),
+              nazwaProjektu: projekt.info?.name ?? null,
             },
             uklad.wartosc,
           )
@@ -161,6 +172,7 @@ export function PanelEksportuPdf({
               projekt,
               zestaw: informacjaOZestawie(zestawAplikacji()),
               dataWydruku: dzisiaj(),
+              nazwaProjektu: projekt.info?.name ?? null,
               geoportal,
             },
             uklad.wartosc,
@@ -177,7 +189,9 @@ export function PanelEksportuPdf({
       ...raport,
     ]);
     return {
-      plik: new File([bajty as BlobPart], opisPdf.nazwaPliku, { type: 'application/pdf' }),
+      plik: new File([bajty as BlobPart], nazwaPlikuRzutu(projekt, opisPdf.nazwaPliku, skala), {
+        type: 'application/pdf',
+      }),
       uwagi: kondygnacje.uwagi.join(' '),
     };
   };

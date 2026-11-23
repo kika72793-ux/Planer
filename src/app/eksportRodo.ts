@@ -14,7 +14,8 @@ function operacje(op: Operacja): Operacja[] {
 }
 
 export function ostrzezenieEksportu(
-  projekt: Pick<Projekt, 'construction'> & Partial<Pick<Projekt, 'history' | 'costs' | 'checks'>>,
+  projekt: Pick<Projekt, 'construction'> &
+    Partial<Pick<Projekt, 'history' | 'costs' | 'checks' | 'info'>>,
 ): string | null {
   const b = projekt.construction;
   const zHistorii = (projekt.history ?? []).flatMap((h) => operacje(h.op));
@@ -41,7 +42,25 @@ export function ostrzezenieEksportu(
       o.state !== null &&
       (o.state.who !== undefined || o.state.notes !== undefined),
   );
+  // Karta „Projekt” (E21-06c): inwestor, adres i autor to dane osobowe; w historii także po usunięciu.
+  const osoboweInfo = (i: { investor?: string; address?: string; author?: string } | null) =>
+    [
+      i?.investor !== undefined && 'inwestor',
+      i?.address !== undefined && 'adres',
+      i?.author !== undefined && 'autor',
+    ].filter((c): c is string => c !== false);
+  const infoWHistorii = zHistorii.some(
+    (o) => o.type === 'setProjectInfo' && osoboweInfo(o.info).length > 0,
+  );
   const czesci: string[] = [];
+  const zInfo = osoboweInfo(projekt.info ?? null);
+  if (zInfo.length > 0 || infoWHistorii) {
+    czesci.push(
+      `Plik zawiera dane z karty „Projekt”${
+        zInfo.length > 0 ? ` (${zInfo.join(', ')})` : ''
+      } — dane osobowe, także w historii zmian. Przed udostępnieniem pliku pamiętaj o RODO.`,
+    );
+  }
   if (b?.contractors.some((w) => w.contact) || kontaktWHistorii) {
     czesci.push(
       'Plik zawiera dane kontaktowe wykonawców (dane osobowe) — także w historii zmian. Przed udostępnieniem pliku pamiętaj o RODO.',
@@ -90,7 +109,12 @@ export function ostrzezenieEksportu(
   // Dane z historii: wskazujemy wyjście (E23-06a) — plik bez historii albo jej wyczyszczenie.
   if (
     czesci.length > 0 &&
-    (kontaktWHistorii || wpisyWHistorii || wydatkiWHistorii || bazaCenWHistorii || listyWHistorii)
+    (kontaktWHistorii ||
+      wpisyWHistorii ||
+      wydatkiWHistorii ||
+      bazaCenWHistorii ||
+      listyWHistorii ||
+      infoWHistorii)
   ) {
     czesci.push(
       'Historię zmian możesz wyczyścić w Historii wersji albo zapisać plik bez niej (opcja w Historii wersji).',

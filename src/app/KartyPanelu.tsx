@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Panel } from '@/asystent/pomoc';
 import { Przycisk } from '@/ui/Przycisk';
 import { fabryka, Leniwie } from './Leniwe';
 import { pomocWlaczona } from './asystentFlaga';
 import { funkcjaWlaczona } from './funkcje';
 import { wczytajPreferencje } from './funkcjeZestawy';
+import { tytulKarty } from './infoProjektu';
 import { useProjekt } from './kontekst';
 import { CELE_PANELI, przejdzDoPanelu } from './pomocPaneli';
 
@@ -76,6 +77,44 @@ function KartaCoDalej({ rozwinietaDomyslnie }: { rozwinietaDomyslnie: boolean })
   );
 }
 
+const trescProjektu = fabryka(
+  'KartaProjekt',
+  () => import('./KartaProjekt'),
+  (m) => m.default,
+);
+
+/**
+ * Karta „Projekt” (E21-06c): nazwa, inwestor, adres, autor, rewizja. Zwinięta; formularz doczytuje się po
+ * rozwinięciu. Tytuł karty przeglądarki ustawia się tu (leniwy kawałek — poza JS startowym).
+ */
+function KartaProjektu() {
+  const [otwarta, ustawOtwarta] = useState(false);
+  const nazwa = useProjekt((s) => s.historia.projekt.info?.name);
+  useEffect(() => {
+    document.title = tytulKarty(nazwa);
+  }, [nazwa]);
+  return (
+    <details
+      open={otwarta}
+      data-testid="karta-projektu"
+      className="karta p-3 text-sm"
+      onToggle={(e) => ustawOtwarta(e.currentTarget.open)}
+    >
+      <summary className="cursor-pointer font-semibold">
+        Projekt{nazwa ? <span className="font-normal text-tekst-slaby"> — {nazwa}</span> : null}
+      </summary>
+      {otwarta && (
+        <Leniwie opis="projekt" cicho zastepczy={null}>
+          {(proba) => {
+            const Tresc = trescProjektu(proba);
+            return <Tresc />;
+          }}
+        </Leniwie>
+      )}
+    </details>
+  );
+}
+
 const SEKCJE: readonly (readonly [string, Panel])[] = [
   ['Działka', 'dzialka'],
   ['Dom', 'paleta'],
@@ -102,6 +141,7 @@ export function KartyPanelu({ rozwinietaDomyslnie }: { rozwinietaDomyslnie: bool
     <>
       <KartaCoTerazBramka />
       <KartaCoDalej rozwinietaDomyslnie={rozwinietaDomyslnie} />
+      <KartaProjektu />
       <nav aria-label="Spis sekcji panelu">
         <ul className="flex flex-wrap gap-1.5">
           {SEKCJE.map(([nazwa, panel]) => (

@@ -27,6 +27,7 @@ import {
   type RodzajPlikuZakupow,
 } from './cenyUi';
 import { flagi, useMagazyn, useProjekt } from './kontekst';
+import { nazwaDoPliku } from './infoProjektu';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?url';
 import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
@@ -114,19 +115,33 @@ function EksportPdfZakupow({
   costs: NonNullable<Projekt['costs']>;
   dzis: string;
 }) {
-  const nazwaProjektu = useProjekt((s) => s.historia.projekt.site.parcelId) ?? null;
+  const nazwaWProjekcie = useProjekt((s) => s.historia.projekt.info?.name);
+  const numerDzialki = useProjekt((s) => s.historia.projekt.site.parcelId);
+  // Plik: nazwa z karty „Projekt” po transliteracji (albo numer działki); nagłówek PDF: z polskimi znakami.
+  const nazwaProjektu = nazwaDoPliku(nazwaWProjekcie) ?? numerDzialki ?? null;
   const [zajety, ustawZajety] = useState(false);
   const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
   const zrobPlik = async (): Promise<File> => {
-    const [{ zbudujPdfListyZakupow }, lacinska, rozszerzona] = await Promise.all([
-      import('@/widok2d/listaZakupowPdf'),
-      pobierzBajty(lacUrl),
-      pobierzBajty(ekstUrl),
-    ]);
-    const { bajty, nazwaPliku } = await zbudujPdfListyZakupow(
-      { lista, wynik, projekt: { costs }, nazwaProjektu, data: dzis },
+    const [{ zbudujPdfListyZakupow, nazwaPlikuListyZakupow }, lacinska, rozszerzona] =
+      await Promise.all([
+        import('@/widok2d/listaZakupowPdf'),
+        pobierzBajty(lacUrl),
+        pobierzBajty(ekstUrl),
+      ]);
+    const { bajty, nazwaPliku: nazwaDomyslna } = await zbudujPdfListyZakupow(
+      {
+        lista,
+        wynik,
+        projekt: { costs },
+        nazwaProjektu: nazwaWProjekcie ?? numerDzialki ?? null,
+        data: dzis,
+      },
       { lacinska, rozszerzona },
     );
+    const nazwaPliku =
+      nazwaWProjekcie === undefined
+        ? nazwaDomyslna
+        : nazwaPlikuListyZakupow({ nazwaProjektu, data: dzis });
     return new File([bajty as BlobPart], nazwaPliku, { type: 'application/pdf' });
   };
   const pobierz = async () => {
@@ -187,7 +202,10 @@ function EksportCsvZakupow({
   materialy: Material[];
   dzis: string;
 }) {
-  const nazwaProjektu = useProjekt((s) => s.historia.projekt.site.parcelId) ?? null;
+  const nazwaWProjekcie = useProjekt((s) => s.historia.projekt.info?.name);
+  const numerDzialki = useProjekt((s) => s.historia.projekt.site.parcelId);
+  // Plik: nazwa z karty „Projekt” po transliteracji (albo numer działki); nagłówek PDF: z polskimi znakami.
+  const nazwaProjektu = nazwaDoPliku(nazwaWProjekcie) ?? numerDzialki ?? null;
   const [zajety, ustawZajety] = useState(false);
   const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
   const zrobPlik = async (rodzaj: Exclude<RodzajPlikuZakupow, 'ceny'>): Promise<File> => {

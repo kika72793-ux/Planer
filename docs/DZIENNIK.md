@@ -4600,3 +4600,34 @@ wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z 
   przy cudzym serwerze na porcie 4173 testy widzą stary build (u mnie pierwszy przebieg), trzeba przebudować `dist`.
 - **Nie zrobiono:** axe dla sekcji eksportu; zakres „kilka etapów”; filtr „krytyczne”/„przed zakryciem” w eksporcie (PDF je
   obsługuje, interfejs oferuje trzy); pełne `weryfikuj` i całe `e2e` (zlecenie).
+
+## 2026-11-23 — E21-06c Karta „Projekt” i nazwa w plikach i PDF (inzynier-interfejsu; bez commitu)
+
+- **Pliki:** nowe leniwe `src/app/KartaProjekt.tsx` (5 pól: nazwa, inwestor, adres, autor, rewizja; zatwierdzenie Enter albo
+  opuszczeniem pola = jedna operacja `setProjectInfo`, puste pole usuwa wpis, błąd walidacji przy polu) i `src/app/infoProjektu.ts`
+  (transliteracja `nazwaDoPliku`, `projektDoPliku`/`projektDoNaglowka`, `infoPoZmianie`, `nazwaPlikuProjektu`, `tytulKarty`);
+  `src/app/KartyPanelu.tsx` (zwijana karta „Projekt” pod „Co dalej”; formularz doczytuje się po rozwinięciu; **tytuł karty przeglądarki
+  ustawia się tu** — poza JS startowym, więc po przeładowaniu pojawia się razem z kartami panelu, ~do 2 s); `src/app/eksportRodo.ts`
+  (`investor`, `address`, `author` — także w historii po usunięciu; wskazanie wyjścia „wyczyść historię”); nazwy plików i nagłówki:
+  `EksportPdf.tsx` (tabliczka: `nazwaProjektu: info.name`), `EksportList.tsx`, `EksportKosztorysu.tsx`, `ListaZakupow.tsx`,
+  `OknoRodo.tsx`, `UsunDane.tsx`. Testy: `tests/e2e/karta-projekt.spec.ts` (2 × desktop + telefon),
+  `tests/jednostkowe/app/infoProjektu.test.ts`.
+- **Decyzje:** (1) Nazwa pliku z `info.name`: ten sam szablon co dotąd, z nazwą (po transliteracji ąćęłńóśźż, reszta spoza
+  `[A-Za-z0-9.-]` → `_`) zamiast numeru działki: `dzialka-<nazwa>-1-<skala>.pdf`, `listy-/kosztorys-/lista-zakupow-<nazwa>-<data>.pdf`,
+  CSV i `.ceny.json` analogicznie, plik projektu `<nazwa>-<RRRR-MM-DD>.planer.json`; bez nazwy (albo gdy z nazwy nic nie zostaje) —
+  nazwy bez zmian, jak po E23-09a/E21-06b. (2) W nagłówkach PDF (kosztorys, listy, zakupy) pełna nazwa z polskimi znakami, w nazwie
+  pliku transliteracja; nazwę pliku składa aplikacja z funkcji `nazwaPlikuListy`/`nazwaPlikuKosztorysu`/`nazwaPlikuListyZakupow`
+  (widok2d bez zmian). (3) Awaryjna „kopia projektu” (`kopiaProjektu.ts`, granica błędu) zostaje przy starej nazwie — nie zależy od nowego
+  kodu. (4) Dane osobowe: w karcie stały opis, ostrzeżenie przy „Zapisz plik” wymienia „inwestor, adres, autor”; sama nazwa i rewizja
+  ostrzeżenia nie wywołują, a PDF-y niosą tylko nazwę.
+- **Budżet startu (suma .js z `dist/index.html`, `vite build --outDir`):** 478 341 → 478 421 B (**+80 B**, cel ≤ 300 B; przyrost wynika
+  z przetasowania wspólnych kawałków, nowy kod jest w kawałkach leniwych). Stałe z `funkcje.ts`/`kontekst`, bez `kosztorysFlaga`.
+- **Testy:** `karta-projekt` 4/4 (desktop + telefon: nazwa i inwestor → tytuł karty, PDF z nazwą na każdej stronie i nazwą pliku, ostrzeżenie
+  RODO z inwestorem i adresem, jedno „Cofnij” cofa jedno pole, przeładowanie; usunięcie nazwy → nazwy jak bez karty); `listy-eksport`,
+  `listy-panel`, `eksport-pdf`, `eksport-kosztorysu`, `lista-zakupow`, `usun-dane` 88 zielonych, 1 czerwony pod obciążeniem
+  (`eksport-kosztorysu.spec.ts:66` desktop — timeout pobrania przy 3 workerach, osobno 15/15 zielonych); `scena3d.spec.ts:139` zielony;
+  jednostkowe `app` + `architektura` 798/798 (w tym `start.test.ts`); tsc, eslint czyste. E2e zbudowane `npm run build -- --mode e2e`.
+- **Nie zrobiono:** tabliczka PDF pokazuje tylko nazwę — inwestor, adres, autor i rewizja nie są w niej (`DaneTabliczki` w
+  `src/widok2d` nie ma tych pól; do `inzynier-widoku-2d`); nazwa nie trafia do tabliczki kosztorysu/list (te PDF-y nie mają tabliczki,
+  nagłówek „Projekt: …” ma nazwę); wpis „Projekt” w spisie sekcji panelu i skrót w pomocy; axe dla karty; pełne `weryfikuj` i całe `e2e`
+  (zlecenie).

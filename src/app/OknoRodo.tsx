@@ -3,14 +3,15 @@ import { PrzyciskUdostepnij, czyMoznaUdostepnic, pobierzPlik } from '@/ui/Udoste
 import { flagi } from './kontekst';
 import type { Projekt } from '@/projekt/schemat';
 import { bezHistorii, plikBezHistorii } from '@/zapis/bezHistorii';
-import { nazwaPliku, serializuj } from '@/zapis/plikLekki';
+import { serializuj } from '@/zapis/plikLekki';
+import { nazwaPlikuProjektu } from './infoProjektu';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 import { ostrzezenieEksportu } from './eksportRodo';
 import { Potwierdzenie } from './Potwierdzenie';
 
 const plikProjektu = (projekt: Projekt) =>
-  new File([serializuj(projekt)], nazwaPliku(projekt), { type: 'application/json' });
+  new File([serializuj(projekt)], nazwaPlikuProjektu(projekt), { type: 'application/json' });
 
 /**
  * Po zapisie pliku, gdy przeglądarka umie go udostępnić (E20-04c): krótkie okno z „Udostępnij”.

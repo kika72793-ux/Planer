@@ -9,6 +9,7 @@ import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?u
 import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
 import { ostrzezenieEksportuWydatkow } from './eksportRodo';
 import { nazwaPlikuCsv, type RodzajEksportu } from './kosztorysUi';
+import { projektDoNaglowka, projektDoPliku } from './infoProjektu';
 import { Potwierdzenie } from './Potwierdzenie';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -55,7 +56,8 @@ export function EksportKosztorysu({
   const zajety = zajetyEksport || czeka !== null;
   const [stan, ustawStan] = useState<{ blad: boolean; tekst: string } | null>(null);
   const [rodo, ustawRodo] = useState<string | null>(null);
-  const nazwaProjektu = projekt.site.parcelId ?? null;
+  // Plik: nazwa z karty „Projekt” po transliteracji (albo numer działki); nagłówek PDF: z polskimi znakami.
+  const nazwaProjektu = projektDoPliku(projekt);
   const udostepnianie = flagi.mobilne;
 
   const wykonaj = async (opis: string, praca: () => Promise<string>) => {
@@ -92,22 +94,27 @@ export function EksportKosztorysu({
     });
 
   const plikPdf = async (): Promise<File> => {
-    const [{ zbudujPdfKosztorysu }, lacinska, rozszerzona, budzet] = await Promise.all([
-      import('@/widok2d/kosztorysPdf'),
-      pobierzBajty(lacUrl),
-      pobierzBajty(ekstUrl),
-      policzBudzet(kosztorys, projekt, proces, dzis),
-    ]);
-    const { bajty, nazwaPliku } = await zbudujPdfKosztorysu(
+    const [{ zbudujPdfKosztorysu, nazwaPlikuKosztorysu }, lacinska, rozszerzona, budzet] =
+      await Promise.all([
+        import('@/widok2d/kosztorysPdf'),
+        pobierzBajty(lacUrl),
+        pobierzBajty(ekstUrl),
+        policzBudzet(kosztorys, projekt, proces, dzis),
+      ]);
+    const { bajty, nazwaPliku: nazwaDomyslna } = await zbudujPdfKosztorysu(
       {
         kosztorys,
         budzet,
         nazwyEtapow: Object.fromEntries(proces.etapy.map((e) => [e.id, e.nazwa])),
-        nazwaProjektu,
+        nazwaProjektu: projektDoNaglowka(projekt),
         data: dzis,
       },
       { lacinska, rozszerzona },
     );
+    const nazwaPliku =
+      projekt.info?.name === undefined
+        ? nazwaDomyslna
+        : nazwaPlikuKosztorysu({ nazwaProjektu, data: dzis });
     return new File([bajty as BlobPart], nazwaPliku, { type: 'application/pdf' });
   };
 

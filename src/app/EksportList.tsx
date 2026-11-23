@@ -7,6 +7,7 @@ import { PrzyciskUdostepnij, czyMoznaUdostepnic, pobierzPlik } from '@/ui/Udoste
 import ekstUrl from '@fontsource/roboto/files/roboto-latin-ext-400-normal.woff?url';
 import lacUrl from '@fontsource/roboto/files/roboto-latin-400-normal.woff?url';
 import { ostrzezenieEksportuListyPdf } from './eksportRodo';
+import { projektDoNaglowka, projektDoPliku } from './infoProjektu';
 import { flagi } from './kontekst';
 import { Potwierdzenie } from './Potwierdzenie';
 
@@ -74,16 +75,16 @@ export function EksportList({
       : new Set(widok.punkty.filter((p) => p.etapId === zakres).map((p) => p.id));
   const ostrzezenie = ostrzezenieEksportuListyPdf(projekt.checks, idPunktow);
   const zgodaWazna = ostrzezenie === null || zgoda === ostrzezenie;
-  const nazwaProjektu = projekt.site.parcelId ?? null;
+  const nazwaProjektu = projektDoPliku(projekt);
   const probka = { nazwa: 'listy.pdf', typ: 'application/pdf' };
 
   const plikPdf = async (): Promise<File> => {
-    const [{ zbudujPdfListy }, lacinska, rozszerzona] = await Promise.all([
+    const [{ zbudujPdfListy, nazwaPlikuListy }, lacinska, rozszerzona] = await Promise.all([
       import('@/widok2d/listyPdf'),
       pobierzBajty(lacUrl),
       pobierzBajty(ekstUrl),
     ]);
-    const { bajty, nazwaPliku } = await zbudujPdfListy(
+    const { bajty, nazwaPliku: nazwaDomyslna } = await zbudujPdfListy(
       {
         etapy,
         listy,
@@ -93,11 +94,15 @@ export function EksportList({
         filtr,
         wersja,
         poziom,
-        nazwaProjektu,
+        nazwaProjektu: projektDoNaglowka(projekt),
         data: dzis,
       },
       { lacinska, rozszerzona },
     );
+    const nazwaPliku =
+      projekt.info?.name === undefined
+        ? nazwaDomyslna
+        : nazwaPlikuListy({ nazwaProjektu, data: dzis });
     return new File([bajty as BlobPart], nazwaPliku, { type: 'application/pdf' });
   };
 
