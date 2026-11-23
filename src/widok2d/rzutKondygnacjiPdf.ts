@@ -21,11 +21,14 @@ import {
   type Skala,
 } from './eksportPdf';
 import { kondygnacjaDomu } from './kondygnacje2d';
+import { kreski, obszaryScian, WZORY_KRESKOWANIA, type RodzajSciany } from './kreskowanie';
 import { lancuchWymiarow, znacznikiLancucha } from './lancuchWymiarow';
+import { lancuchyWewnetrzne, otworyKondygnacji } from './lancuchyWewnetrzne';
 import { rysunekObiektu, type LukDrzwi } from './obiekty2d';
 import type { StronaRaportu } from './raportZgodnosci';
 import { NAZWA_RODZAJU_STOLARKI, tabelaStolarki, wymiarStolarki } from './stolarka';
 import { przytnijTekst } from './tabliczka';
+import type { WarstwaRzutu } from './warstwyRzutu';
 
 /**
  * Rzut kondygnacji domu w PDF (E13-02d, ADR-039): osobna strona na kondygnację — pomieszczenia
@@ -47,6 +50,24 @@ export type ZakresKondygnacji = 'aktywna' | 'wszystkie';
 export type MebleKondygnacji = (dom: Dom, floorId: string) => readonly MebelWidoku[];
 /** Grubość obrysu symbolu mebla (mm papieru) — odróżnia go od innych wielokątów strony. */
 export const GR_MEBEL = 0.25;
+
+/**
+ * Opcje rzutu (E22-10a). Bez opcji — rzut dotychczasowy. `warstwy` — widoczne warstwy rzutu
+ * (`meble`, `wymiary`, `wymiary-wewnetrzne`, `strefy`, `opisy`; `siatka` i `podklad` dotyczą tylko
+ * ekranu); `kreskowanie` — kreskowanie ścian wg rodzaju z legendą pod tabelą.
+ */
+export interface OpcjeRzutuPdf {
+  warstwy?: ReadonlySet<WarstwaRzutu>;
+  kreskowanie?: boolean;
+}
+
+/** Odstęp kresek (mm papieru) i grubość kreski kreskowania ścian. */
+const ODSTEP_KRESEK: Readonly<Record<RodzajSciany, number>> = { nosna: 1.2, dzialowa: 0.8 };
+const GR_KRESKA = 0.08;
+/** Odsunięcie wewnętrznego łańcucha wymiarów od lica ściany, w głąb pomieszczenia (mm papieru). */
+const ODSUNIECIE_WEWNETRZNE = 4;
+/** Wiersze legendy kreskowania: nagłówek i po jednym na rodzaj ściany. */
+const WIERSZE_LEGENDY = 3;
 
 const GR_OBRYS = 0.5;
 const GR_SCIANA = 0.3;
@@ -104,7 +125,11 @@ export function stronaKondygnacji(
   dom: Dom,
   floorId: string,
   meble?: MebleKondygnacji,
+  opcje: OpcjeRzutuPdf = {},
 ): { strona: StronaRaportu; skala: Skala; arkusz: Arkusz; miesciSie: boolean } | null {
+  const widoczna = (w: WarstwaRzutu) =>
+    opcje.warstwy ? opcje.warstwy.has(w) : w !== 'wymiary-wewnetrzne';
+  const kreskowanie = opcje.kreskowanie === true;
   const i = dom.floors.findIndex((f) => f.id === floorId);
   const f = dom.floors[i];
   if (!f) return null;
@@ -119,7 +144,8 @@ export function stronaKondygnacji(
   // Tabela: nagłówek + wiersze pomieszczeń + suma, potem dopisek (zawinięty niżej).
   const stolarka = tabelaStolarki(dom).filter((x) => x.floorId === floorId);
   const wierszeTabel = Math.max(pom.length, stolarka.length);
-  const tabelaWys = (wierszeTabel + 2) * WIERSZ + 2 * WIERSZ + 4;
+  const tabelaWys =
+    (wierszeTabel + 2) * WIERSZ + 2 * WIERSZ + 4 + (kreskowanie ? WIERSZE_LEGENDY * WIERSZ : 0);
   const kolejnosc: OrientacjaStrony[] =
     szerSwiata > wysSwiata ? ['pozioma', 'pionowa'] : ['pionowa', 'pozioma'];
   let wybor: { skala: Skala; arkusz: Arkusz; w: number; h: number } | null = null;
@@ -204,8 +230,11 @@ export function stronaKondygnacji(
   // Pełna etykieta, gdy się mieści; inaczej numer z legendą w tabeli (nigdy na schodach).
   pom.forEach((p, k) => {
     const wk = p.wielokat.map(naDzialke);
-    wielokat(wk, GR_CIENKA, 0.95);
-    for (const o of p.otwory) lamana(o.map(naDzialke), true, GR_CIENKA);
+    if (widoczna('strefy')) {
+      wielokat(wk, GR_CIENKA, 0.95);
+      for (const o of p.otwory) lamana(o.map(naDzialke), true, GR_CIENKA);
+    }
+    if (!widoczna('opisy')) return;
     const podstawowe = miejsceEtykiety(wk);
     const m = miejsceEtykietyPozaPrzeszkodami(wk, przeszkody);
     const przesuniete = m.punkt[0] !== podstawowe.punkt[0] || m.punkt[1] !== podstawowe.punkt[1];
@@ -233,7 +262,7 @@ export function stronaKondygnacji(
   // przy otworach oznaczenia stolarki (O1…, D1…) z tabeli poniżej.
   const oznaczenia = new Map(stolarka.map((x) => [x.idOtworu, x.oznaczenie]));
   const naFloor = (floor: string | undefined) => (floor ?? parterKondygnacji(dom)?.id) === floorId;
-  for (const sc of scianyDomu(dom)) {
+  for (const sc of widoczna('wymiary') ? scianyDomu(dom) : []) {
     const otw = sc.otwory.filter((x) => naFloor(x.otwor.floor));
     const lancuch = lancuchWymiarow(
       sc,
@@ -299,8 +328,62 @@ export function stronaKondygnacji(
     for (const l of r.luki) lamana(lukJakoLamana(l), false, GR_CIENKA);
   }
 
+  // Kreskowanie ścian wg rodzaju (E22-10a): kreski w układzie świata, odstęp w mm papieru.
+  if (kreskowanie) {
+    for (const obszar of obszaryScian(projekt, dom, floorId)) {
+      const wzor = WZORY_KRESKOWANIA[obszar.rodzaj];
+      for (const [a, b] of kreski(
+        obszar.pierscienie,
+        wzor.kat,
+        ODSTEP_KRESEK[obszar.rodzaj] * skala,
+      )) {
+        linia(naPapier(a), naPapier(b), GR_KRESKA);
+      }
+    }
+  }
+
+  // Wymiary wewnętrzne pomieszczeń (E22-10a): łańcuch przy każdym boku, od lica do lica.
+  if (widoczna('wymiary-wewnetrzne')) {
+    const lancuchy = lancuchyWewnetrzne(
+      pom.map((p) => ({ klucz: p.klucz, wielokat: p.wielokat.map(naDzialke) })),
+      otworyKondygnacji(projekt, dom, floorId),
+    );
+    for (const l of lancuchy) {
+      const pa = naPapier(l.od);
+      const pb = naPapier(l.do);
+      const dlPapieru = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
+      if (dlPapieru < 8) continue;
+      const n: Punkt = [l.normalna[0], -l.normalna[1]];
+      const t = znacznikiLancucha(l.odcinki);
+      const wzdluz = (x: number): Punkt => [
+        pa[0] + ((pb[0] - pa[0]) * x) / l.dlugosc,
+        pa[1] + ((pb[1] - pa[1]) * x) / l.dlugosc,
+      ];
+      const przesun = (p: Punkt, d: number): Punkt => [p[0] + n[0] * d, p[1] + n[1] * d];
+      let kat = (Math.atan2(pb[1] - pa[1], pb[0] - pa[0]) * 180) / Math.PI;
+      if (kat > 90) kat -= 180;
+      if (kat <= -90) kat += 180;
+      const d = ODSUNIECIE_WEWNETRZNE;
+      linia(przesun(pa, d), przesun(pb, d), GR_CIENKA);
+      for (const x of t) {
+        const p = wzdluz(x);
+        const q = przesun(p, d);
+        linia(przesun(p, 0.5), przesun(p, d + 1), GR_CIENKA);
+        linia([q[0] - 0.8, q[1] - 0.8], [q[0] + 0.8, q[1] + 0.8], GR_SCIANA);
+      }
+      l.odcinki.forEach((odcinek, j) => {
+        const opis = formatujM(odcinek);
+        const sr = wzdluz(((t[j] as number) + (t[j + 1] as number)) / 2);
+        const dl = (dlPapieru * odcinek) / l.dlugosc;
+        // Opis odcinka tylko wtedy, gdy się mieści; wymiar całego boku pokazujemy zawsze.
+        if (l.odcinki.length > 1 && dl < szer(opis, T_WYMIAR) + 1) return;
+        tekst(opis, przesun(sr, d + 1.8), T_WYMIAR, 'srodek', kat);
+      });
+    }
+  }
+
   // Meble: obrys (szarość), symbol z bryły (górne przerywane) i przód grubszą linią.
-  for (const w of meble?.(dom, floorId) ?? []) {
+  for (const w of (widoczna('meble') && meble?.(dom, floorId)) || []) {
     wielokat(w.obrys, GR_MEBEL, 0.97);
     for (const e of w.elementy) lamana(e.wielokat, true, GR_CIENKA, e.gorny ? [1, 0.7] : null);
     linia(naPapier(w.front[0]), naPapier(w.front[1]), GR_OBRYS);
@@ -353,6 +436,44 @@ export function stronaKondygnacji(
     tekst(wiersz, [MARGINES, yTab + 4 + (wierszeTabel + 2 + k) * WIERSZ], T_TEKST),
   );
 
+  // Legenda kreskowania (E22-10a): próbka wzoru i nazwa rodzaju ściany pod dopiskiem.
+  if (kreskowanie) {
+    const y0 = yTab + 4 + (wierszeTabel + 4) * WIERSZ;
+    tekst('Legenda', [MARGINES, y0], T_TEKST + 0.4);
+    (['nosna', 'dzialowa'] as const).forEach((rodzaj, k) => {
+      const wzor = WZORY_KRESKOWANIA[rodzaj];
+      const y = y0 + (k + 1) * WIERSZ;
+      const [x1, y1, szerokoscProbki, wysokoscProbki] = [MARGINES, y - 2.8, 12, 3];
+      const rog: Punkt[] = [
+        [x1, y1],
+        [x1 + szerokoscProbki, y1],
+        [x1 + szerokoscProbki, y1 + wysokoscProbki],
+        [x1, y1 + wysokoscProbki],
+      ];
+      rog.forEach((r, k) => linia(r, rog[(k + 1) % 4] as Punkt, GR_CIENKA));
+      // Próbka w układzie y w górę (jak świat), potem na papier (y w dół).
+      for (const [a, b] of kreski(
+        [
+          [
+            [0, 0],
+            [szerokoscProbki, 0],
+            [szerokoscProbki, wysokoscProbki],
+            [0, wysokoscProbki],
+          ],
+        ],
+        wzor.kat,
+        ODSTEP_KRESEK[rodzaj],
+      )) {
+        linia(
+          [x1 + a[0], y1 + wysokoscProbki - a[1]],
+          [x1 + b[0], y1 + wysokoscProbki - b[1]],
+          GR_KRESKA,
+        );
+      }
+      tekst(wzor.nazwa, [MARGINES + 16, y], T_TEKST);
+    });
+  }
+
   // Tabela stolarki tej kondygnacji (oznaczenie, rodzaj, szerokość × wysokość, kondygnacja).
   if (stolarka.length > 0) {
     const xs = MARGINES + 105;
@@ -395,11 +516,12 @@ export function stronyKondygnacji(
   zakres: ZakresKondygnacji,
   aktywna: string | null,
   meble?: MebleKondygnacji,
+  opcje?: OpcjeRzutuPdf,
 ): { strony: StronaRaportu[]; uwagi: string[] } {
   const strony: StronaRaportu[] = [];
   const uwagi: string[] = [];
   for (const { dom, floorId } of kondygnacjeDoRzutu(projekt, zakres, aktywna)) {
-    const s = stronaKondygnacji(projekt, dom, floorId, meble);
+    const s = stronaKondygnacji(projekt, dom, floorId, meble, opcje);
     if (!s) continue;
     strony.push(s.strona);
     if (!s.miesciSie) {

@@ -7,7 +7,11 @@ import { pomieszczeniaKondygnacji } from '@/wnetrza/pomieszczenia';
 import { formatujM, formatujPole } from '@/wspolne/jednostki';
 import { miejsceEtykiety } from './etykieta';
 import type { MebelWidoku } from './meble2d';
+import { kreski, obszaryScian, WZORY_KRESKOWANIA } from './kreskowanie';
+import { lancuchyWewnetrzne, otworyKondygnacji } from './lancuchyWewnetrzne';
+import { znacznikiLancucha } from './lancuchWymiarow';
 import { rysunekObiektu, type LukDrzwi, type RysunekObiektu } from './obiekty2d';
+import type { WarstwaRzutu } from './warstwyRzutu';
 
 /**
  * Eksport rzutu do DXF R12 (AC1009, ASCII) — E22-09a, ADR-051 p. 13. Czysty moduł (bez DOM i Reacta),
@@ -26,7 +30,15 @@ import { rysunekObiektu, type LukDrzwi, type RysunekObiektu } from './obiekty2d'
  */
 
 export type WarstwaDxf =
-  'DZIALKA' | 'BUDYNKI' | 'SCIANY' | 'OTWORY' | 'WYMIARY' | 'OPISY' | 'MEBLE';
+  | 'DZIALKA'
+  | 'BUDYNKI'
+  | 'SCIANY'
+  | 'OTWORY'
+  | 'WYMIARY'
+  | 'OPISY'
+  | 'MEBLE'
+  | 'WYMIARY_WEW'
+  | 'KRESKOWANIE';
 
 export const WARSTWY_DXF: readonly WarstwaDxf[] = [
   'DZIALKA',
@@ -38,13 +50,43 @@ export const WARSTWY_DXF: readonly WarstwaDxf[] = [
   'MEBLE',
 ];
 
+/**
+ * Warstwy „dla profesjonalisty” (E22-10a): poza domyślnym zestawem — powstają tylko na żądanie
+ * (`opcje.warstwy`), więc plik bez opcji jest taki sam jak przed E22-10a.
+ * `WYMIARY_WEW_K<n>` — łańcuchy wymiarów wewnętrznych pomieszczeń, `KRESKOWANIE_K<n>` — kreski
+ * ścian zewnętrznych (45°) i działowych (135°).
+ */
+export const WARSTWY_DXF_PRO: readonly WarstwaDxf[] = ['WYMIARY_WEW', 'KRESKOWANIE'];
+
+/**
+ * Warstwy DXF dla wyboru warstw rzutu: zawsze `DZIALKA`, `BUDYNKI`, `SCIANY`, `OTWORY`; `meble`,
+ * `wymiary`, `opisy` → `MEBLE`, `WYMIARY`, `OPISY`; `wymiary-wewnetrzne` → `WYMIARY_WEW`;
+ * `kreskowanie` dodaje `KRESKOWANIE`. `siatka`, `strefy`, `podklad` nie mają odpowiednika w DXF.
+ */
+export function warstwyDxfZRzutu(
+  widoczne: ReadonlySet<WarstwaRzutu>,
+  kreskowanie = false,
+): WarstwaDxf[] {
+  const wynik: WarstwaDxf[] = ['DZIALKA', 'BUDYNKI', 'SCIANY', 'OTWORY'];
+  if (widoczne.has('meble')) wynik.push('MEBLE');
+  if (widoczne.has('wymiary')) wynik.push('WYMIARY');
+  if (widoczne.has('wymiary-wewnetrzne')) wynik.push('WYMIARY_WEW');
+  if (widoczne.has('opisy')) wynik.push('OPISY');
+  if (kreskowanie) wynik.push('KRESKOWANIE');
+  return wynik;
+}
+
+/** Odstęp kresek kreskowania (mm) i odsunięcie łańcucha wymiarów wewnętrznych od lica (mm). */
+const ODSTEP_KRESEK: Readonly<Record<'nosna' | 'dzialowa', number>> = { nosna: 100, dzialowa: 60 };
+const ODSUNIECIE_WEWNETRZNE = 300;
+
 /** Meble kondygnacji — tak samo jak w PDF rzutu (katalog doczytuje wywołujący). */
 export type MebleDxf = (dom: Dom, floorId: string) => readonly MebelWidoku[];
 
 export interface OpcjeDxf {
   /** Numery kondygnacji (od 0) do wyeksportowania; brak — wszystkie. */
   kondygnacje?: readonly number[];
-  /** Warstwy do wyeksportowania; brak — wszystkie. */
+  /** Warstwy do wyeksportowania; brak — wszystkie z `WARSTWY_DXF` (bez `WARSTWY_DXF_PRO`). */
   warstwy?: readonly WarstwaDxf[];
   /** Meble (warstwa `MEBLE_K<n>`); brak — bez mebli. */
   meble?: MebleDxf;
@@ -67,6 +109,8 @@ const KOLOR: Readonly<Record<WarstwaDxf, number>> = {
   WYMIARY: 2,
   OPISY: 8,
   MEBLE: 6,
+  WYMIARY_WEW: 2,
+  KRESKOWANIE: 9,
 };
 
 // --- CP1250 -------------------------------------------------------------------------------------
@@ -346,6 +390,68 @@ export function zbudujDxf(projekt: Projekt, opcje: OpcjeDxf = {}): Uint8Array {
           obrotWzdluz(a, b),
         );
       }
+    }
+  }
+
+  // KRESKOWANIE_K<n>: kreski ścian zewnętrznych (nośnych) i działowych domów — bez otworów.
+  if (warstwy.has('KRESKOWANIE')) {
+    for (const dom of domy) {
+      dom.floors.forEach((f, n) => {
+        if (!wybrana(n)) return;
+        for (const obszar of obszaryScian(projekt, dom, f.id)) {
+          const wzor = WZORY_KRESKOWANIA[obszar.rodzaj];
+          for (const [a, b] of kreski(obszar.pierscienie, wzor.kat, ODSTEP_KRESEK[obszar.rodzaj])) {
+            z.linia(warstwaK('KRESKOWANIE', n), 'KRESKOWANIE', a, b);
+          }
+        }
+      });
+    }
+  }
+
+  // WYMIARY_WEW_K<n>: łańcuchy wymiarów wewnętrznych pomieszczeń (od lica do lica).
+  if (warstwy.has('WYMIARY_WEW')) {
+    for (const dom of domy) {
+      dom.floors.forEach((f, n) => {
+        if (!wybrana(n)) return;
+        const w = warstwaK('WYMIARY_WEW', n);
+        const { naDzialke } = ukladDomu(dom);
+        const pom = pomieszczeniaKondygnacji(projekt, dom.id, f.id).pomieszczenia;
+        const lancuchy = lancuchyWewnetrzne(
+          pom.map((p) => ({ klucz: p.klucz, wielokat: p.wielokat.map(naDzialke) })),
+          otworyKondygnacji(projekt, dom, f.id),
+        );
+        for (const l of lancuchy) {
+          const przesun = (p: Punkt, d: number): Punkt => [
+            p[0] + l.normalna[0] * d,
+            p[1] + l.normalna[1] * d,
+          ];
+          const wzdluz = (t: number): Punkt => [
+            l.od[0] + ((l.do[0] - l.od[0]) * t) / l.dlugosc,
+            l.od[1] + ((l.do[1] - l.od[1]) * t) / l.dlugosc,
+          ];
+          const t = znacznikiLancucha(l.odcinki);
+          z.linia(
+            w,
+            'WYMIARY_WEW',
+            przesun(l.od, ODSUNIECIE_WEWNETRZNE),
+            przesun(l.do, ODSUNIECIE_WEWNETRZNE),
+          );
+          for (const x of t) {
+            z.linia(w, 'WYMIARY_WEW', wzdluz(x), przesun(wzdluz(x), ODSUNIECIE_WEWNETRZNE + 50));
+          }
+          l.odcinki.forEach((odcinek, j) => {
+            const sr = wzdluz(((t[j] as number) + (t[j + 1] as number)) / 2);
+            z.tekst(
+              w,
+              'WYMIARY_WEW',
+              przesun(sr, ODSUNIECIE_WEWNETRZNE + 80),
+              WYSOKOSC_POKOJU,
+              formatujM(odcinek),
+              obrotWzdluz(l.od, l.do),
+            );
+          });
+        }
+      });
     }
   }
 

@@ -108,6 +108,8 @@ export interface WlasciwosciRzutu {
    * zmiana `klucz` ustawia kamerę; ten sam klucz nie robi nic. Bez marginesu większego niż „Dopasuj”.
    */
   dopasujDo?: { klucz: number; obwiednia: Obwiednia } | null;
+  /** Ukryte warstwy rzutu (E22-10a, nazwy `WarstwaRzutu`: `siatka`, `strefy`, `wymiary`); brak — żadna. Meble, podkład i wymiary ręczne chowa wywołujący (props `meble`, `podklad`, `wymiaryReczne`). Preferencję urządzenia czyta wywołujący (leniwie, `warstwyRzutu.ts` jest poza startem). */
+  ukryteWarstwy?: ReadonlySet<string>;
   /**
    * Krok asystenta o boku działki (E23-02b): podświetla bok o danym indeksie (`data-testid="bok-podswietlony"`,
    * `data-bok`) i — gdy `numeryWierzcholkow` — pokazuje numery wierzchołków granicy (nie na stałe).
@@ -843,6 +845,7 @@ export function Rzut({
   bokDrogi,
   kluczDopasowania = 0,
   dopasujDo = null,
+  ukryteWarstwy,
   podswietlBok = null,
   numeryWierzcholkow = false,
   rysowanie,
@@ -1588,7 +1591,7 @@ export function Rzut({
           role="img"
           aria-label="Rzut działki"
         >
-          <Siatka kamera={kamera} rozmiar={rozmiar} />
+          {!ukryteWarstwy?.has('siatka') && <Siatka kamera={kamera} rozmiar={rozmiar} />}
           {nak('zdjecie')}
           <path
             d={sciezka(granica, kamera, rozmiar)}
@@ -1650,7 +1653,7 @@ export function Rzut({
             rozmiar={rozmiar}
             kondygnacja={kondygnacja}
             podkladNizej={podkladNizej}
-            pokoje={pokoje}
+            pokoje={ukryteWarstwy?.has('strefy') ? BRAK_POKOI : pokoje}
             zaznaczonyPokoj={pomieszczenia?.zaznaczony ?? null}
           />
           {(listaSchodow.length > 0 || listaMebli.length > 0) && (
@@ -1747,7 +1750,14 @@ export function Rzut({
               <PodgladRysowania tryb={rysowanie} kamera={kamera} rozmiar={rozmiar} />
             </Suspense>
           ) : (
-            <Wymiary granica={granica} obiekty={obiektyWidoku} kamera={kamera} rozmiar={rozmiar} />
+            !ukryteWarstwy?.has('wymiary') && (
+              <Wymiary
+                granica={granica}
+                obiekty={obiektyWidoku}
+                kamera={kamera}
+                rozmiar={rozmiar}
+              />
+            )
           )}
           <StrzalkaPolnocy
             north={north}

@@ -1,0 +1,249 @@
+{
+  "opis": "Łańcuchy wymiarów wewnętrznych: boki pokojów od lica do lica (obieg przeciwny do ruchu wskazówek, wnętrze po lewej), odcinki: przerwa, otwór, przerwa… Pokoje i otwory z *.planer.json, wyliczone niezależnie skryptem licz.py. Suma odcinków = dlugosc boku.",
+  "kondygnacje": {
+    "dom-1-parter": [
+      {
+        "pokoj": "LB",
+        "punktWewnatrz": [2675, 5625],
+        "boki": [
+          {
+            "od": [400, 3650],
+            "do": [4950, 3650],
+            "dlugosc": 4550,
+            "odcinki": [1600, 800, 2150]
+          },
+          {
+            "od": [4950, 3650],
+            "do": [4950, 7600],
+            "dlugosc": 3950,
+            "odcinki": [1550, 900, 1500]
+          },
+          {
+            "od": [4950, 7600],
+            "do": [400, 7600],
+            "dlugosc": 4550,
+            "odcinki": [950, 1500, 2100]
+          },
+          {
+            "od": [400, 7600],
+            "do": [400, 3650],
+            "dlugosc": 3950,
+            "odcinki": [3950]
+          }
+        ]
+      },
+      {
+        "pokoj": "LT",
+        "punktWewnatrz": [2675, 1975],
+        "boki": [
+          {
+            "od": [400, 400],
+            "do": [4950, 400],
+            "dlugosc": 4550,
+            "odcinki": [600, 1000, 2950]
+          },
+          {
+            "od": [4950, 400],
+            "do": [4950, 3550],
+            "dlugosc": 3150,
+            "odcinki": [1100, 900, 1150]
+          },
+          {
+            "od": [4950, 3550],
+            "do": [400, 3550],
+            "dlugosc": 4550,
+            "odcinki": [2150, 800, 1600]
+          },
+          {
+            "od": [400, 3550],
+            "do": [400, 400],
+            "dlugosc": 3150,
+            "odcinki": [1050, 1200, 900]
+          }
+        ]
+      },
+      {
+        "pokoj": "RB",
+        "punktWewnatrz": [7325, 6038],
+        "boki": [
+          {
+            "od": [5050, 4475],
+            "do": [9600, 4475],
+            "dlugosc": 4550,
+            "odcinki": [1950, 800, 1800]
+          },
+          {
+            "od": [9600, 4475],
+            "do": [9600, 7600],
+            "dlugosc": 3125,
+            "odcinki": [525, 1200, 1400]
+          },
+          {
+            "od": [9600, 7600],
+            "do": [5050, 7600],
+            "dlugosc": 4550,
+            "odcinki": [4550]
+          },
+          {
+            "od": [5050, 7600],
+            "do": [5050, 4475],
+            "dlugosc": 3125,
+            "odcinki": [1500, 900, 725]
+          }
+        ]
+      },
+      {
+        "pokoj": "RT",
+        "punktWewnatrz": [7325, 2362],
+        "boki": [
+          {
+            "od": [5050, 400],
+            "do": [9600, 400],
+            "dlugosc": 4550,
+            "odcinki": [1450, 1200, 1900]
+          },
+          {
+            "od": [9600, 400],
+            "do": [9600, 4325],
+            "dlugosc": 3925,
+            "odcinki": [3925]
+          },
+          {
+            "od": [9600, 4325],
+            "do": [5050, 4325],
+            "dlugosc": 4550,
+            "odcinki": [1800, 800, 1950]
+          },
+          {
+            "od": [5050, 4325],
+            "do": [5050, 400],
+            "dlugosc": 3925,
+            "odcinki": [1925, 900, 1100]
+          }
+        ]
+      }
+    ],
+    "dom-1-pietro": [
+      {
+        "pokoj": "hol",
+        "punktWewnatrz": [2175, 4000],
+        "boki": [
+          {
+            "od": [400, 400],
+            "do": [3950, 400],
+            "dlugosc": 3550,
+            "odcinki": [1100, 1800, 650]
+          },
+          {
+            "od": [3950, 400],
+            "do": [3950, 7600],
+            "dlugosc": 7200,
+            "odcinki": [600, 800, 1700, 800, 1200, 800, 1300]
+          },
+          {
+            "od": [3950, 7600],
+            "do": [400, 7600],
+            "dlugosc": 3550,
+            "odcinki": [3550]
+          },
+          {
+            "od": [400, 7600],
+            "do": [400, 400],
+            "dlugosc": 7200,
+            "odcinki": [1600, 1200, 4400]
+          }
+        ]
+      },
+      {
+        "pokoj": "R-dol",
+        "punktWewnatrz": [6825, 1575],
+        "boki": [
+          {
+            "od": [4050, 400],
+            "do": [9600, 400],
+            "dlugosc": 5550,
+            "odcinki": [1450, 1200, 2900]
+          },
+          {
+            "od": [9600, 400],
+            "do": [9600, 2750],
+            "dlugosc": 2350,
+            "odcinki": [2350]
+          },
+          {
+            "od": [9600, 2750],
+            "do": [4050, 2750],
+            "dlugosc": 5550,
+            "odcinki": [5550]
+          },
+          {
+            "od": [4050, 2750],
+            "do": [4050, 400],
+            "dlugosc": 2350,
+            "odcinki": [950, 800, 600]
+          }
+        ]
+      },
+      {
+        "pokoj": "R-srodek",
+        "punktWewnatrz": [6825, 3975],
+        "boki": [
+          {
+            "od": [4050, 2850],
+            "do": [9600, 2850],
+            "dlugosc": 5550,
+            "odcinki": [5550]
+          },
+          {
+            "od": [9600, 2850],
+            "do": [9600, 5100],
+            "dlugosc": 2250,
+            "odcinki": [150, 1200, 900]
+          },
+          {
+            "od": [9600, 5100],
+            "do": [4050, 5100],
+            "dlugosc": 5550,
+            "odcinki": [5550]
+          },
+          {
+            "od": [4050, 5100],
+            "do": [4050, 2850],
+            "dlugosc": 2250,
+            "odcinki": [800, 800, 650]
+          }
+        ]
+      },
+      {
+        "pokoj": "R-gora",
+        "punktWewnatrz": [6825, 6450],
+        "boki": [
+          {
+            "od": [4050, 5300],
+            "do": [9600, 5300],
+            "dlugosc": 5550,
+            "odcinki": [5550]
+          },
+          {
+            "od": [9600, 5300],
+            "do": [9600, 7600],
+            "dlugosc": 2300,
+            "odcinki": [2300]
+          },
+          {
+            "od": [9600, 7600],
+            "do": [4050, 7600],
+            "dlugosc": 5550,
+            "odcinki": [1100, 1200, 3250]
+          },
+          {
+            "od": [4050, 7600],
+            "do": [4050, 5300],
+            "dlugosc": 2300,
+            "odcinki": [1300, 800, 200]
+          }
+        ]
+      }
+    ]
+  }
+}

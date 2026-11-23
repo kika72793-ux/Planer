@@ -5062,3 +5062,83 @@ stan, podstawa = 'plan' | 'wydatki')`, `porownajZeWskaznikiem(kosztGr, powierzch
 - **E22-02a (poprawka) — kopia klasycznego zod w schemat 19:** `tests/jednostkowe/projekt/pomocnicze/schematKlasyczny.ts`
   rozszerzona o pola schematu 19 (transze, kredyt, zmiany, przerwy, rezerwa, protokoły, powtarzanie, okresy, przegrody)
   i 10 operacji zamiast `z.unknown()`; test zgodności bez zmian, `tests/jednostkowe/projekt` zielone (847), bez różnic zod/mini vs klasyczny.
+
+## 2026-11-23 — E22-11a Magazyn wariantów (inzynier-geometrii; bez commitu)
+
+- **`src/zapis/warianty.ts`** (moduł leniwy, nikt go nie importuje ze startu): `zapiszWariant(projekt, {name, note})`,
+  `listaWariantow`, `wczytajWariant` (migracja przy odczycie jak plik), `usunWariant`, `zmienOpisWariantu`. Ta sama baza
+  i magazyn co migawki (`magazynAutozapisu()`), klucze `wariant:<id>` + `warianty:indeks`; zapis/usunięcie/zmiana opisu
+  w jednej transakcji (wyjątek → `abort`). Wariant = zwarty tekst `bezHistorii(projekt)`.
+- **Decyzje:** nazwa przycinana (`trim`) i 1…80 znaków, notatka ≤ 500; limit 10 — jedenasty zwraca błąd bez usuwania
+  czegokolwiek; lista od najnowszego. Przywrócenie (podmiana projektu po `utworzMigawke(…, 'przed-przywroceniem-wariantu')`)
+  zostaje dla E22-11b. „Usuń wszystkie dane” działa bez zmian kodu (ta sama baza `planer-dzialki`, test w `warianty.test.ts`).
+- **Testy:** `tests/jednostkowe/zapis/warianty.test.ts` (11, `fake-indexeddb`): `toEqual` bez historii, limit 10/11, walidacja,
+  przerwana transakcja (indeks i klucze bez zmian), wariant v18 (wzorzec) migruje, uszkodzony tekst, niedostępna pamięć,
+  migawki bez zmian, usuwanie wszystkich danych. Pokrycie `warianty.ts`: 100 / 92,1 / 100. Nie uruchamiano `weryfikuj` ani e2e.
+
+## 2026-11-23 — E22-05a Zestawienie wpisów dla kierownika budowy (kierownik-budowy; bez commitu)
+
+- **`src/budowa/wpisyDziennika.ts`** (warstwa czysta, moduł leniwy): `zestawienieWpisow(projekt, proces, listy | null,
+  protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protokoły; kolejność: data, rodzaj (notatnik,
+  odbiór, protokół), id; `csvWpisow` (BOM, `;`, CRLF, ochrona przed formułami — kopia helpera, bo `koszty` importuje
+  `budowa`); `informacjaODzienniku(proces, zestawy, dzień)` — odwołania do `reguly/` o kluczu z „dziennik” w krokach,
+  terminach i dokumentach procesu; brak obowiązującej reguły (dziś wszystkie zestawy puste) → plakietka „Sprawdź
+  u kierownika budowy, czy obowiązuje dziennik elektroniczny.” Nazwa „EDB” nie pada; zestawienie to nie formalny dziennik.
+- **Decyzje:** odbiór = punkt `done` z datą `on`, który jest rodzaju `odbior` w danych list albo ma `logbook`
+  (punkt własny i punkt nieznany — tylko `logbook`); nieznany punkt → etap pusty. Filtr `etapy: []` = żaden wpis,
+  brak pola = wszystkie; `od`/`do` włącznie. Wynik protokołu to wpis podpisującego (w CSV „pozytywny/negatywny
+  (wpisał podpisujący)”), aplikacja go nie ocenia. Wzorzec: bez nowego `.planer.json` — `protokoly-dom` ma notatnik
+  (6), 3 odbiory z `logbook` i 4 protokoły.
+- **Wzorzec:** `tests/wzorcowe/wpisy-dom-licz.py` (bez kodu aplikacji) → `wpisy-dom.oczekiwane.json` (19 wpisów pełne +
+  3 filtry: etapy 6, daty 15, etapy i daty 3) i `wpisy-dom.oczekiwane.csv`.
+- **Testy:** `tests/jednostkowe/budowa/wpisyDziennika.test.ts` (14): pełne i filtrowane = oczekiwane, CSV bajt w bajt,
+  bez list/protokołów, punkty własne, właściwości (posortowane, bez duplikatów, filtr ⊆ pełne), 2000 wpisów < 10 ms,
+  informacja o dzienniku (produkcyjne reguły puste, reguła fikcyjna, poza zakresem dat). Pokrycie pliku 100 / 98,1 / 100.
+  `tests/jednostkowe/budowa` zielone; eslint i tsc czyste dla nowych plików. Nie uruchamiano `weryfikuj` ani e2e.
+- **Zostaje:** funkcja `wpisy-kierownika` i interfejs (E22-05b PDF; wyłącznik w `src/app` poza zakresem).
+
+## 2026-11-23 — E22-00b Funkcje etapu 22 w „Ustawienia → Funkcje” (inzynier-interfejsu; bez commitu)
+
+- **Zmiany:** `FunkcjaId` += 11 id (ADR-051 p. 11); `funkcje.ts` — `nowePoza(z, f)` (jedyna tablica: bez `f: 2` „Prosty” wyłącza
+  `energia` + 9 nowych poza `raport-postepu`, „Ekspert” nic, reszta tylko `energia`; `f: 2` → tylko `wyl`; nieznane `f` = brak `f`),
+  `wyl` eksportowana i zmieniana w miejscu — `ustawWylaczone` usunięte ze startu (zapis w leniwym `zapiszPreferencje`, który
+  teraz zapisuje `f: 2`). `funkcjeZestawy.ts` — 11 opisów „co zniknie”, zależności (`finanse-budowy`/`zmiany`/`wskazniki` → `kosztorys`;
+  `przerwy`/`wpisy-kierownika` → `plan-budowy`; `protokoly` → `listy`), zestawy wg tabeli, `wczytajPreferencje` z `f`, wyłączanie
+  funkcji wyłącza wszystkie zależne (`wylaczoneRazem`), plakietki z pól schematu 19 (transze/kredyt, zmiany, przerwy/rezerwa,
+  protokoły, przegrody; `wskazniki`, `raport-postepu`, `eksport-cad`, `rysunek-pro`, `warianty` bez danych w projekcie).
+  `OknoFunkcji.tsx` — komunikat zależności ogólny („Wymaga funkcji „…” — najpierw ją włącz”, „Wyłączono też …”).
+- **Budżet startu:** suma `.js` z `dist/index.html` 478 467 → 478 516 B (**+49 B**, cel ≤ 60; limit 487 088 B). Bez `ustawWylaczone`
+  w starcie i z luźniejszym odczytem `wyl` (`p.wyl ?? []`: nie-lista daje śmieci lub wyjątek łapany → domyślne zestawu). Pomiaru sieci
+  nie powtarzano osobno (ten sam kawałek `funkcje`, `start-2d` zielony). Żaden `*Flaga.ts` ani `kosztorysFlaga` nie trafił do startu.
+- **Świadome zmiany istniejących testów:** `funkcje-okno.spec.ts:73` — `wyl: ['ceny']` → `arrayContaining(['ceny'])` + `f: 2`
+  (Prosty wyłącza teraz też nowe funkcje; nieuniknione wg „Gotowe, gdy”); testy jednostkowe zestawów (`wyl` Prosty/Pełny),
+  `ustawWylaczone` → `zapiszPreferencje`. Pozostałe e2e bez zmian.
+- **Testy:** jednostkowe `app` (funkcje, funkcjeZestawy: preferencja bez/z `f`, nieznane `f`, zależności, plakietki) zielone;
+  e2e desktop + telefon zielone: `funkcje`, `funkcje-okno` (+ nowy test: 11 przełączników z opisem, zestawy wg tabeli, `f: 2`,
+  zależność kosztorysu), `start-2d`, `scena3d.spec.ts:139`. Poza zakresem: `start.test.ts` (zakaz modułów etapu 22) pada przez
+  `src/widok2d/warstwyRzutu.ts` z równoległego zadania 10a.
+
+## 2026-11-23 — E22-10a Wymiary wewnętrzne, kreskowanie, legenda, warstwy rzutu (inzynier-widoku-2d; bez commitu)
+
+- **Zrobiono:** `src/widok2d/warstwyRzutu.ts` (typ `WarstwaRzutu`, klucz `planer-dzialki:warstwy-rzutu`,
+  `{"v":1,"w":[widoczne]}`, domyślnie wszystko poza `wymiary-wewnetrzne`, odporność na zły zapis/`SecurityError`);
+  `lancuchyWewnetrzne.ts` (łańcuch przy każdym boku pokoju od lica do lica, otwory ścian zewnętrznych i drzwi
+  działowych; suma odcinków = wymiar boku, mm całkowite) i `otworyKondygnacji`; `kreskowanie.ts` (kreski 45° dla ścian
+  zewnętrznych, 135° dla działowych, z pominięciem okien/drzwi; obszary ścian przez `roznicaWielokatow`);
+  PDF rzutu: `OpcjeRzutuPdf { warstwy?, kreskowanie? }` (5. argument `stronaKondygnacji`/`stronyKondygnacji`; bez opcji
+  rzut dotychczasowy, z `warstwy` filtrowane meble/wymiary/strefy/opisy + wymiary wewnętrzne) i legenda pod dopiskiem;
+  DXF: warstwy `WYMIARY_WEW_K<n>` i `KRESKOWANIE_K<n>` (poza `WARSTWY_DXF` — domyślny plik bajt w bajt jak dotąd),
+  `WARSTWY_DXF_PRO`, `warstwyDxfZRzutu(widoczne, kreskowanie)`; `Rzut` — prop `ukryteWarstwy` (na ekranie `siatka`).
+- **Decyzje:** (1) `warstwyRzutu.ts` jest na liście zakazanej startu (start.test.ts) — `Rzut` go nie importuje;
+  preferencję czyta wywołujący (leniwie). (2) Budżet startu: +89 B (limit podniesiony przez koordynatora do 90 B) — bramki `siatka`, `strefy`, `wymiary`
+  automatyczne w `Rzut`; bramki `meble`/`podkład`/`wymiary ręczne` — wywołujący przekazuje puste propsy
+  (`meble=null`, `podklad=null`, `wymiaryReczne=[]`). (3) Łańcuchy wewnętrzne w osobnym pliku zamiast
+  `lancuchWymiarow.ts` (żeby nie zwiększać startu — plik jest importowany ze startu). (4) Oczekiwania
+  `*.oczekiwane.json` i niezależny skrypt `licz.py` w `tests/jednostkowe/widok2d/wymiary-wewnetrzne/` (zakres zlecenia
+  bez `tests/wzorcowe`; nazwy inne niż w planie — lokalizacja zaakceptowana przez koordynatora). (5) Model nie zawiera nośności ani materiału: „nośna” = ściana
+  zewnętrzna domu, wzór wg rodzaju.
+- **Testy:** `lancuchyWewnetrzne` (3 wzorce vs skrypt Python, własności), `kreskowanie`, `warstwyRzutu`,
+  `rzutWarstwyPdf` (domyślne = dotychczasowe), `dxfWarstwyRzutu`; `tests/jednostkowe/widok2d` i `architektura` zielone,
+  tsc/eslint/prettier czyste. Nie uruchamiano `weryfikuj` ani e2e.
+- **Zostaje:** e2e `rzut-warstwy.spec.ts` przesunięte do E22-10b (decyzja koordynatora); podpięcie preferencji (odczyt `wczytajWarstwyRzutu`, props `ukryteWarstwy`,
+  `meble`, `podklad`, `wymiaryReczne`, `opcje` PDF/DXF) w `src/app` — E22-10b/09b; wymiary wewnętrzne na ekranie (tylko PDF/DXF).
