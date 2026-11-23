@@ -1,0 +1,43 @@
+{
+  "opis": "U 5 przegród policzone niezależnie od kodu (fractions, energia-licz.py); granice z zestawu fikcyjnego.",
+  "dzien": "2027-03-01",
+  "przegrody": [
+    {
+      "przegrodaId": "sciana-zew",
+      "uMW": 246,
+      "uMaxMW": 300,
+      "status": "spelnia",
+      "odlegloscMW": 54
+    },
+    {
+      "przegrodaId": "dach",
+      "uMW": 151,
+      "uMaxMW": 150,
+      "status": "nie-spelnia",
+      "odlegloscMW": -1
+    },
+    {
+      "przegrodaId": "podloga-grunt",
+      "uMW": 391,
+      "uMaxMW": null,
+      "status": "brak-danych",
+      "powod": "czeka-na-tekst",
+      "odlegloscMW": null
+    },
+    {
+      "przegrodaId": "strop-nieogrzewany",
+      "uMW": null,
+      "uMaxMW": null,
+      "status": "brak-danych",
+      "powod": "brak-rs",
+      "odlegloscMW": null
+    },
+    {
+      "przegrodaId": "okno-1",
+      "uMW": 1100,
+      "uMaxMW": 1100,
+      "status": "spelnia",
+      "odlegloscMW": 0
+    }
+  ]
+}

@@ -620,6 +620,7 @@ const OCENIACZE: Record<
     | 'termin-ustawowy'
     | 'stawka-vat'
     | 'okres-prawny'
+    | 'przenikanie-przegrody'
   >,
   (projekt: Projekt, r: RegulaOceniana) => Surowy[]
 > = {

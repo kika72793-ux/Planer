@@ -31,3 +31,7 @@ Granice warstw wymusza ESLint (`eslint.config.js`, ADR-003).
 - `stawki.ts` — stawki VAT dla kosztorysu: `informacjaOStawce(zestaw, klucz, dzien)` → stawka
   w punktach bazowych z podstawą prawną (zweryfikowana reguła rodzaju `stawka-vat`; warunek
   i próg powierzchni użytkowej, jeśli są) albo „brak danych — wpisz stawkę” (E17-01d, ADR-042).
+- `energia.ts` — ocena U przegród (E22-06b, ADR-051 p. 10): `ocenPrzegrody(projekt, zestawy, dzien)` →
+  `WynikPrzegrody[]` (status `spelnia` / `nie-spelnia` / `wymaga-sprawdzenia` / `brak-danych`, U i `u-max`
+  w mW/(m²·K), odległość, podstawa prawna). Reguła rodzaju `przenikanie-przegrody` (próg `u-max` w jednostce
+  `mW-m2K` 1…10 000, warunek `przegrody` — rodzaje przegród); bez progu w danych — „czeka na tekst jednolity”.

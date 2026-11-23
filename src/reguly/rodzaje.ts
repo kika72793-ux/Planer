@@ -19,13 +19,15 @@ export const RODZAJE_REGUL = [
   'termin-ustawowy',
   'stawka-vat',
   'okres-prawny',
+  'przenikanie-przegrody',
 ] as const;
 export type RodzajReguly = (typeof RODZAJE_REGUL)[number];
 
 /**
  * Jednostki progów — zawsze liczby całkowite (`dni` — terminy ustawowe, E16-01d;
  * `punkty-bazowe` — stawki, 1 pkt = 0,01 punktu procentowego, E17-01d, ADR-042;
- * `lata`, `miesiace` — okresy prawne: rękojmia, przeglądy, ulgi, E21-03d; całkowite ≥ 0).
+ * `lata`, `miesiace` — okresy prawne: rękojmia, przeglądy, ulgi, E21-03d; całkowite ≥ 0;
+ * `mW-m2K` — współczynnik U, całkowite 1…10 000, E22-06b).
  */
 export const JEDNOSTKI_PROGU = [
   'mm',
@@ -36,6 +38,7 @@ export const JEDNOSTKI_PROGU = [
   'punkty-bazowe',
   'lata',
   'miesiace',
+  'mW-m2K',
 ] as const;
 export type JednostkaProgu = (typeof JEDNOSTKI_PROGU)[number];
 
@@ -45,7 +48,11 @@ export type JednostkaProgu = (typeof JEDNOSTKI_PROGU)[number];
  */
 export const ZAKRES_JEDNOSTKI: Readonly<
   Partial<Record<JednostkaProgu, readonly [number, number]>>
-> = { 'punkty-bazowe': [0, 10_000] };
+> = {
+  'punkty-bazowe': [0, 10_000],
+  /** U w mW/(m²·K), całkowite 1…10 000 (E22-06b, ADR-051 p. 10) — zakres jednostki, nie próg prawny. */
+  'mW-m2K': [1, 10_000],
+};
 type RodzajWarunku = 'otwory' | 'typy' | 'rodzaje' | 'logiczny' | 'procedura' | 'tekst';
 
 /** Procedury w kolejności od najłagodniejszej (ADR-033). */
@@ -85,6 +92,8 @@ export const KIERUNEK_PROGU: Readonly<Record<string, 'min' | 'max'>> = {
   'okres-lata': 'max',
   'okres-miesiace': 'max',
   'okres-dni': 'max',
+  /** Największe dopuszczalne U przegrody (E22-06b) — nadpisań MPZP/WZ nie ma. */
+  'u-max': 'max',
 };
 
 /** Warunek wspólny reguł „od granicy”: pomiń bok przy drodze (`site.road`). */
@@ -188,6 +197,16 @@ export const OPIS_RODZAJU: Readonly<Record<RodzajReguly, OpisRodzaju>> = {
       'okres-dni': 'dni',
     },
     warunki: { warunek: 'tekst' },
+  },
+  /**
+   * Największe dopuszczalne U przegrody (E22-06b, ADR-051 p. 10): próg `u-max` w mW/(m²·K),
+   * warunek `przegrody` — rodzaje przegród projektu (`wall`, `roof`, `floor-ground`,
+   * `ceiling-unheated`, `window`, `door`), których dotyczy. Ocenia `ocenPrzegrody` (`energia.ts`).
+   */
+  'przenikanie-przegrody': {
+    progi: { 'u-max': 'mW-m2K' },
+    warunki: { przegrody: 'rodzaje' },
+    warunkiWymagane: ['przegrody'],
   },
 };
 

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [],
+  "dimensions": [],
+  "history": [],
+  "procedures": {},
+  "energy": {
+    "partitions": [
+      {
+        "id": "sciana-zew",
+        "kind": "wall",
+        "name": "Ściana zewnętrzna",
+        "rs": 1300,
+        "layers": [
+          {
+            "name": "Tynk",
+            "thickness": 15,
+            "lambda": 700
+          },
+          {
+            "name": "Mur",
+            "thickness": 120,
+            "lambda": 770
+          },
+          {
+            "name": "Ocieplenie",
+            "thickness": 150,
+            "lambda": 40
+          }
+        ]
+      },
+      {
+        "id": "dach",
+        "kind": "roof",
+        "name": "Dach",
+        "rs": 1000,
+        "layers": [
+          {
+            "name": "Krokwie",
+            "thickness": 200,
+            "lambda": 130
+          },
+          {
+            "name": "Wełna",
+            "thickness": 200,
+            "lambda": 40
+          }
+        ]
+      },
+      {
+        "id": "podloga-grunt",
+        "kind": "floor-ground",
+        "name": "Podłoga na gruncie",
+        "rs": 1700,
+        "layers": [
+          {
+            "name": "Beton",
+            "thickness": 100,
+            "lambda": 1000
+          },
+          {
+            "name": "Styropian",
+            "thickness": 80,
+            "lambda": 35
+          }
+        ]
+      },
+      {
+        "id": "strop-nieogrzewany",
+        "kind": "ceiling-unheated",
+        "name": "Strop pod nieogrzewanym",
+        "layers": [
+          {
+            "name": "Płyta",
+            "thickness": 180,
+            "lambda": 1700
+          }
+        ]
+      },
+      {
+        "id": "okno-1",
+        "kind": "window",
+        "name": "Okno",
+        "uValue": 1100
+      }
+    ]
+  }
+}

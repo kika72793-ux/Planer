@@ -35,11 +35,175 @@
       "opis": "§ 12 — garaż i budynek gospodarczy przy granicy",
       "zadanie": "E4-05"
     },
-    { "klucz": "wt-19-miejsca-postojowe", "opis": "§ 19 — miejsca postojowe", "zadanie": "E4-06" },
-    { "klucz": "wt-31-studnia", "opis": "§ 31 — studnia", "zadanie": "E4-06" },
-    { "klucz": "wt-36-szambo", "opis": "§ 36 — zbiornik bezodpływowy", "zadanie": "E4-06" },
-    { "klucz": "wt-271-273-las", "opis": "§ 271–273 — odległość od lasu", "zadanie": "E4-06" },
-    { "klucz": "wt-14-dojazd", "opis": "§ 14 — dojazd, szerokość", "zadanie": "E4-06" }
+    {
+      "klucz": "wt-19-miejsca-postojowe",
+      "opis": "§ 19 — miejsca postojowe",
+      "zadanie": "E4-06"
+    },
+    {
+      "klucz": "wt-31-studnia",
+      "opis": "§ 31 — studnia",
+      "zadanie": "E4-06"
+    },
+    {
+      "klucz": "wt-36-szambo",
+      "opis": "§ 36 — zbiornik bezodpływowy",
+      "zadanie": "E4-06"
+    },
+    {
+      "klucz": "wt-271-273-las",
+      "opis": "§ 271–273 — odległość od lasu",
+      "zadanie": "E4-06"
+    },
+    {
+      "klucz": "wt-14-dojazd",
+      "opis": "§ 14 — dojazd, szerokość",
+      "zadanie": "E4-06"
+    },
+    {
+      "klucz": "wt-u-wall",
+      "opis": "Największe dopuszczalne U ściany zewnętrznej (wartość graniczna wg rodzaju przegrody) — załącznik do WT, tekst jednolity; paragraf, załącznik, wartość i cytat do wpisania z tekstu jednolitego; do tego czasu ocena pokazuje „czeka na tekst jednolity”",
+      "zadanie": "E22-06d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Rozporządzenie — warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie"
+      },
+      "rodzaj": "przenikanie-przegrody",
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Załącznik do WT (wymagania izolacyjności cieplnej) i paragraf odsyłający do niego — numery do ustalenia z tekstu jednolitego"
+      },
+      "progiDoWpisania": [
+        {
+          "nazwa": "u-max",
+          "jednostka": "mW-m2K"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "wt-u-roof",
+      "opis": "Największe dopuszczalne U dachu / stropodachu (wartość graniczna wg rodzaju przegrody) — załącznik do WT, tekst jednolity; paragraf, załącznik, wartość i cytat do wpisania z tekstu jednolitego; do tego czasu ocena pokazuje „czeka na tekst jednolity”",
+      "zadanie": "E22-06d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Rozporządzenie — warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie"
+      },
+      "rodzaj": "przenikanie-przegrody",
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Załącznik do WT (wymagania izolacyjności cieplnej) i paragraf odsyłający do niego — numery do ustalenia z tekstu jednolitego"
+      },
+      "progiDoWpisania": [
+        {
+          "nazwa": "u-max",
+          "jednostka": "mW-m2K"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "wt-u-floor-ground",
+      "opis": "Największe dopuszczalne U podłogi na gruncie (wartość graniczna wg rodzaju przegrody) — załącznik do WT, tekst jednolity; paragraf, załącznik, wartość i cytat do wpisania z tekstu jednolitego; do tego czasu ocena pokazuje „czeka na tekst jednolity”",
+      "zadanie": "E22-06d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Rozporządzenie — warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie"
+      },
+      "rodzaj": "przenikanie-przegrody",
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Załącznik do WT (wymagania izolacyjności cieplnej) i paragraf odsyłający do niego — numery do ustalenia z tekstu jednolitego"
+      },
+      "progiDoWpisania": [
+        {
+          "nazwa": "u-max",
+          "jednostka": "mW-m2K"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "wt-u-ceiling-unheated",
+      "opis": "Największe dopuszczalne U stropu pod nieogrzewanym poddaszem lub nad nieogrzewaną piwnicą (wartość graniczna wg rodzaju przegrody) — załącznik do WT, tekst jednolity; paragraf, załącznik, wartość i cytat do wpisania z tekstu jednolitego; do tego czasu ocena pokazuje „czeka na tekst jednolity”",
+      "zadanie": "E22-06d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Rozporządzenie — warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie"
+      },
+      "rodzaj": "przenikanie-przegrody",
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Załącznik do WT (wymagania izolacyjności cieplnej) i paragraf odsyłający do niego — numery do ustalenia z tekstu jednolitego"
+      },
+      "progiDoWpisania": [
+        {
+          "nazwa": "u-max",
+          "jednostka": "mW-m2K"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "wt-u-window",
+      "opis": "Największe dopuszczalne U okna (wartość graniczna wg rodzaju przegrody) — załącznik do WT, tekst jednolity; paragraf, załącznik, wartość i cytat do wpisania z tekstu jednolitego; do tego czasu ocena pokazuje „czeka na tekst jednolity”",
+      "zadanie": "E22-06d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Rozporządzenie — warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie"
+      },
+      "rodzaj": "przenikanie-przegrody",
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Załącznik do WT (wymagania izolacyjności cieplnej) i paragraf odsyłający do niego — numery do ustalenia z tekstu jednolitego"
+      },
+      "progiDoWpisania": [
+        {
+          "nazwa": "u-max",
+          "jednostka": "mW-m2K"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "wt-u-door",
+      "opis": "Największe dopuszczalne U drzwi zewnętrznych (wartość graniczna wg rodzaju przegrody) — załącznik do WT, tekst jednolity; paragraf, załącznik, wartość i cytat do wpisania z tekstu jednolitego; do tego czasu ocena pokazuje „czeka na tekst jednolity”",
+      "zadanie": "E22-06d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Rozporządzenie — warunki techniczne, jakim powinny odpowiadać budynki i ich usytuowanie"
+      },
+      "rodzaj": "przenikanie-przegrody",
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Załącznik do WT (wymagania izolacyjności cieplnej) i paragraf odsyłający do niego — numery do ustalenia z tekstu jednolitego"
+      },
+      "progiDoWpisania": [
+        {
+          "nazwa": "u-max",
+          "jednostka": "mW-m2K"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    }
   ],
   "reguly": []
 }
