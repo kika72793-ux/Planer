@@ -116,7 +116,7 @@ export function skrocNotatke(t: string): string {
         .trimEnd()}…`;
 }
 
-function procentPostepu(p: Postep): string {
+export function procentPostepu(p: Postep): string {
   return `${p.zrobione} z ${p.obowiazujace} zrobione${p.procent === null ? '' : ` (${p.procent} %)`}${
     p.pominiete > 0 ? `, nie dotyczy: ${p.pominiete}` : ''
   }`;

@@ -149,6 +149,11 @@ export class Uklad {
     });
   }
 
+  /** Dowolny prymityw na bieżącej stronie (np. obraz). */
+  dodaj(p: Prymityw): void {
+    this.biezaca.push(p);
+  }
+
   /** Liczba wyrównana do prawej krawędzi `xPrawa`. */
   prawy(t: string, xPrawa: number, y: number, rozmiar = T_TEKST): void {
     const tt = BEZ_NBSP(t);

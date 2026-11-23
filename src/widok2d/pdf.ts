@@ -59,7 +59,7 @@ export async function zbudujPdf(
   const czarny = grayscale(0);
   // Obrazy (E11-06a): każdy JPEG osadzany raz, nawet gdy występuje w kilku prymitywach.
   const obrazy = new Map<Uint8Array, PDFImage>();
-  for (const p of opis.prymitywy) {
+  for (const p of [...opis.prymitywy, ...raport.flatMap((s) => s.prymitywy)]) {
     if (p.rodzaj === 'obraz' && !obrazy.has(p.jpeg)) obrazy.set(p.jpeg, await dok.embedJpg(p.jpeg));
   }
   const liczba = 1 + raport.length;
