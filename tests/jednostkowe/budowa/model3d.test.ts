@@ -192,10 +192,7 @@ describe('widok budowy: przypadki', () => {
     );
     const dzien = strop?.plan?.koniec as string;
     const przerwy = new Map([
-      [
-        'p1',
-        { po: 'mury-parteru', przed: 'strop-nad-parterem', dni: 30, zrodlo: 'dane' as const },
-      ],
+      ['p1', { po: 'mury-parteru', przed: 'strop-nad-parterem', dni: 30, zrodlo: 'dane' as const }],
     ]);
     const bez = widokBudowyNaDzien(proces, model, projekt, dzien, 'plan');
     expect(widokBudowyNaDzien(proces, model, projekt, dzien, 'plan', undefined, {})).toEqual(bez);
