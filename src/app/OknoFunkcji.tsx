@@ -12,6 +12,7 @@ import {
   wczytajPreferencje,
   zapiszPreferencje,
   ZESTAWY,
+  wylaczoneRazem,
   type IdZestawu,
   type Preferencja,
 } from './funkcjeZestawy';
@@ -23,6 +24,7 @@ import {
  */
 
 const CEL = 'min-h-11';
+const nazwaFunkcji = (id: string) => FUNKCJE.find((f) => f.id === id)?.nazwa ?? id;
 const NAZWY_POZIOMOW: readonly [IdZestawu, string, string][] = [
   ['prosty', 'Prosty', 'Mniej punktów, „Po co?” zawsze widać'],
   ['pelny', 'Pełny', 'Wszystkie punkty, objaśnienia po kliknięciu'],
@@ -125,9 +127,10 @@ export function OknoFunkcji({
   };
   const przelacz = (id: (typeof FUNKCJE)[number]['id'], wlacz: boolean) => {
     const wyl = przelaczFunkcje(pref.wyl, id, wlacz);
+    const razem = wlacz ? [] : wylaczoneRazem(pref.wyl, id);
     ustawInfo(
-      id === 'kosztorys' && !wlacz && !pref.wyl.includes('ceny')
-        ? 'Wyłączono też Ceny — wymagają Kosztorysu.'
+      razem.length
+        ? `Wyłączono też ${razem.map((f) => f.nazwa).join(', ')} — wymagają funkcji „${nazwaFunkcji(id)}”.`
         : '',
     );
     zapisz({ ...pref, z: 'wlasny', wyl });
@@ -204,7 +207,7 @@ export function OknoFunkcji({
                       )}
                       {wdrozona && brakWymaganej && (
                         <div className="text-xs font-medium">
-                          Ceny wymagają Kosztorysu — najpierw włącz Kosztorys.
+                          Wymaga funkcji „{nazwaFunkcji(f.wymaga ?? '')}” — najpierw ją włącz.
                         </div>
                       )}
                       {dane && !wlaczona && (

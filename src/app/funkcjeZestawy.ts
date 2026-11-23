@@ -3,14 +3,14 @@ import { type FormyLiczebnika, PUNKTY, zLiczba } from '@/wspolne/liczebniki';
 import { ASYSTENT_WLACZONY, POMOC_WLACZONA } from './asystentFlaga';
 import { BUDOWA_WLACZONA } from './budowaFlaga';
 import { CENY_WLACZONE } from './cenyFlaga';
-import { type FunkcjaId, KOSZTORYS_WLACZONY, ustawWylaczone } from './funkcje';
+import { type FunkcjaId, KOSZTORYS_WLACZONY, nowePoza, wyl as wylPamiec } from './funkcje';
 import { GEOPORTAL_WLACZONY } from './geoportalFlaga';
 import { GOTOWCE_WLACZONE } from './gotowceFlaga';
 import { PORADNIKI_WLACZONE } from './poradnikiFlaga';
 
 /**
  * Zestawy funkcji i opisy okna „Ustawienia → Funkcje” (ADR-049 p. 3–6). Moduł leniwy — poza JS
- * startowym (budżet, ADR-021). Preferencja: `{ v: 1, z, wyl, p, zz }` w `localStorage` (per urządzenie).
+ * startowym (budżet, ADR-021). Preferencja: `{ v: 1, f: 2, z, wyl, p, zz }` w `localStorage` (per urządzenie).
  */
 
 export type IdZestawu = 'prosty' | 'pelny' | 'ekspert';
@@ -81,6 +81,67 @@ export const FUNKCJE: readonly OpisFunkcji[] = [
     nazwa: 'Geoportal',
     znika: 'Zniknie zdjęcie i teren z geoportalu.',
   },
+  {
+    id: 'przerwy',
+    nazwa: 'Przerwy technologiczne',
+    znika: 'Znikną przerwy technologiczne i rezerwa pogodowa w harmonogramie.',
+    wymaga: 'plan-budowy',
+  },
+  {
+    id: 'finanse-budowy',
+    nazwa: 'Finanse budowy (transze i kredyt)',
+    znika: 'Znikną transze kredytu, harmonogram rzeczowo-finansowy i rata informacyjna.',
+    wymaga: 'kosztorys',
+  },
+  {
+    id: 'zmiany',
+    nazwa: 'Zmiany zakresu (aneksy)',
+    znika: 'Zniknie rejestr zmian zakresu i ich wpływ na koszt.',
+    wymaga: 'kosztorys',
+  },
+  {
+    id: 'protokoly',
+    nazwa: 'Protokoły prób i przypomnienia',
+    znika: 'Znikną protokoły prób i okresowe przypomnienia przy punktach list.',
+    wymaga: 'listy',
+  },
+  {
+    id: 'wpisy-kierownika',
+    nazwa: 'Wpisy dla kierownika budowy',
+    znika: 'Zniknie zestawienie wpisów dla kierownika budowy i jego eksport.',
+    wymaga: 'plan-budowy',
+  },
+  {
+    id: 'energia',
+    nazwa: 'Energia (U przegród)',
+    znika: 'Zniknie sprawdzenie współczynnika U przegród.',
+  },
+  {
+    id: 'wskazniki',
+    nazwa: 'Wskaźniki kosztów',
+    znika: 'Znikną wskaźniki kosztów zł/m² do porównania.',
+    wymaga: 'kosztorys',
+  },
+  {
+    id: 'raport-postepu',
+    nazwa: 'Raport postępu',
+    znika: 'Zniknie raport postępu (PDF) i zdjęcia „przed i po”.',
+  },
+  {
+    id: 'eksport-cad',
+    nazwa: 'Eksport do CAD (DXF)',
+    znika: 'Zniknie eksport rzutu do pliku DXF.',
+  },
+  {
+    id: 'rysunek-pro',
+    nazwa: 'Rysunek dla profesjonalisty',
+    znika: 'Znikną wymiary wewnętrzne i warstwy rzutu.',
+  },
+  {
+    id: 'warianty',
+    nazwa: 'Warianty projektu',
+    znika: 'Znikną warianty projektu zapisane w tej przeglądarce.',
+  },
 ];
 
 export interface OpisZestawu {
@@ -98,14 +159,14 @@ export const ZESTAWY: readonly OpisZestawu[] = [
     nazwa: 'Prosty',
     dlaKogo:
       'Dla osoby, która dopiero zaczyna: mniej punktów, objaśnienia i karta „Co teraz”. Bez cen sklepów.',
-    wyl: ['ceny'],
+    wyl: ['ceny', ...nowePoza('prosty')],
     zz: false,
   },
   {
     id: 'pelny',
     nazwa: 'Pełny',
     dlaKogo: 'Dla większości osób — cała aplikacja z podpowiedziami.',
-    wyl: [],
+    wyl: nowePoza('pelny'),
     zz: false,
   },
   {
@@ -162,13 +223,14 @@ function odczytaj(): Record<string, unknown> {
   return {};
 }
 
-/** Pełna preferencja z `localStorage`; braki i błędy → zestaw „Pełny”. */
+/** Pełna preferencja z `localStorage`; braki i błędy → zestaw „Pełny”. Bez `f: 2` nowe funkcje
+ * dostają domyślną wartość zestawu (ADR-051 p. 11). */
 export function wczytajPreferencje(): Preferencja {
   const p = odczytaj();
-  const wyl = (Array.isArray(p.wyl) ? p.wyl : []).filter(
-    (x): x is FunkcjaId => typeof x === 'string' && ID_FUNKCJI.has(x),
-  );
   const z = typeof p.z === 'string' && (p.z === 'wlasny' || ID_ZESTAWOW.has(p.z)) ? p.z : 'pelny';
+  const wyl = [...(Array.isArray(p.wyl) ? p.wyl : []), ...nowePoza(z, p.f)].filter(
+    (x, i, t): x is FunkcjaId => typeof x === 'string' && ID_FUNKCJI.has(x) && t.indexOf(x) === i,
+  );
   const poz = typeof p.p === 'string' && ID_ZESTAWOW.has(p.p) ? p.p : 'pelny';
   return { z: z as Zestaw, wyl, p: poz as Poziom, zz: p.zz === true };
 }
@@ -185,13 +247,21 @@ export const poziomSzczegolow = (): Poziom => wczytajPreferencje().p;
 /** „Odbiory: wymagaj zdjęcia przed zakryciem”. */
 export const wymagajZdjeciaPrzedZakryciem = (): boolean => wczytajPreferencje().zz;
 
-/** Zapis preferencji: lista wyłączonych trafia też do pamięci (`ustawWylaczone`), reszta pól do klucza. */
+/** Zapis preferencji: lista wyłączonych trafia też do pamięci (`wyl` z `funkcje.ts`), reszta pól do klucza. */
 export function zapiszPreferencje(pref: Preferencja): void {
-  ustawWylaczone(pref.wyl);
+  wylPamiec.splice(0, wylPamiec.length, ...pref.wyl);
   try {
     localStorage.setItem(
       KLUCZ_FUNKCJI,
-      JSON.stringify({ ...odczytaj(), v: 1, z: pref.z, wyl: pref.wyl, p: pref.p, zz: pref.zz }),
+      JSON.stringify({
+        ...odczytaj(),
+        v: 1,
+        f: 2,
+        z: pref.z,
+        wyl: pref.wyl,
+        p: pref.p,
+        zz: pref.zz,
+      }),
     );
   } catch {
     /* tylko pamięć */
@@ -203,16 +273,19 @@ export const preferencjaZestawu = (id: IdZestawu): Preferencja => {
   return { z: id, wyl: [...(z?.wyl ?? [])], p: id, zz: z?.zz ?? false };
 };
 
-/** Wyłączenie `kosztorys` wyłącza też `ceny` (ADR-049 p. 5). Zwraca nową listę wyłączonych. */
+/** Funkcje wyłączone razem z `id` (zależne od niego, jeszcze włączone). */
+export const wylaczoneRazem = (wyl: readonly FunkcjaId[], id: FunkcjaId): OpisFunkcji[] =>
+  FUNKCJE.filter((f) => f.wymaga === id && !wyl.includes(f.id));
+
+/** Wyłączenie funkcji wyłącza też zależne (ADR-049 p. 5). Zwraca nową listę wyłączonych. */
 export function przelaczFunkcje(wyl: readonly FunkcjaId[], id: FunkcjaId, wlacz: boolean) {
   const reszta = wyl.filter((x) => x !== id);
   if (wlacz) return reszta;
-  const lista = [...reszta, id];
-  if (id === 'kosztorys' && !lista.includes('ceny')) lista.push('ceny');
-  return lista;
+  return [...reszta, id, ...wylaczoneRazem(reszta, id).map((f) => f.id)];
 }
 
 const WPISY: FormyLiczebnika = ['wpis', 'wpisy', 'wpisów'];
+const PRZEGRODY: FormyLiczebnika = ['przegroda', 'przegrody', 'przegród'];
 const MEBLE: FormyLiczebnika = ['mebel', 'meble', 'mebli'];
 
 /** Plakietka „w tym projekcie są dane” (np. „12 wydatków”) albo `null`. */
@@ -236,6 +309,30 @@ export function danePrzyFunkcji(id: FunkcjaId, p: Projekt): string | null {
       const k = p.checks;
       const n = k ? Object.keys(k.state).length + k.custom.length : 0;
       return n > 0 ? `${zLiczba(n, PUNKTY)} z odhaczeniami` : null;
+    }
+    case 'finanse-budowy': {
+      const n = (c?.tranches?.length ?? 0) + (c?.loan ? 1 : 0);
+      return n > 0 ? `${zLiczba(n, WPISY)} (transze i kredyt)` : null;
+    }
+    case 'zmiany': {
+      const n = c?.changes?.length ?? 0;
+      return n > 0 ? `${zLiczba(n, WPISY)} (zmiany zakresu)` : null;
+    }
+    case 'przerwy': {
+      const b = p.construction;
+      const n = Object.keys(b?.gaps ?? {}).length + (b?.weatherReserve === undefined ? 0 : 1);
+      return n > 0 ? `${zLiczba(n, WPISY)} (przerwy i rezerwa pogodowa)` : null;
+    }
+    case 'protokoly': {
+      const n = Object.values(p.checks?.state ?? {}).reduce(
+        (suma, s) => suma + (s.protocols?.length ?? 0),
+        0,
+      );
+      return n > 0 ? `${zLiczba(n, WPISY)} (protokoły)` : null;
+    }
+    case 'energia': {
+      const n = p.energy?.partitions.length ?? 0;
+      return n > 0 ? zLiczba(n, PRZEGRODY) : null;
     }
     case 'meble': {
       let n = 0;

@@ -70,7 +70,13 @@ test('zestaw „Prosty” chowa ceny od razu, „Pełny” przywraca je z tymi s
     'aria-checked',
     'false',
   );
-  expect(await preferencja(page)).toMatchObject({ v: 1, z: 'prosty', wyl: ['ceny'], p: 'prosty' });
+  expect(await preferencja(page)).toMatchObject({
+    v: 1,
+    f: 2,
+    z: 'prosty',
+    wyl: expect.arrayContaining(['ceny']),
+    p: 'prosty',
+  });
 
   await okno
     .getByRole('radiogroup', { name: 'Zestaw funkcji' })
@@ -150,4 +156,75 @@ test('okno: Esc zamyka i oddaje fokus nagłówkowi, cele ≥ 44 px, brak poziome
   await expect(okno).toHaveCount(0);
   expect(await page.evaluate(() => !!document.activeElement?.closest('header'))).toBe(true);
   await otworzMenu(page);
+});
+
+/* E22-00b (ADR-051 p. 11): 11 nowych przełączników, zależności i zestawy wg tabeli, zapis z `f: 2`. */
+const NOWE: [string, string][] = [
+  ['Przerwy technologiczne', 'przerwy'],
+  ['Finanse budowy (transze i kredyt)', 'finanse-budowy'],
+  ['Zmiany zakresu (aneksy)', 'zmiany'],
+  ['Protokoły prób i przypomnienia', 'protokoly'],
+  ['Wpisy dla kierownika budowy', 'wpisy-kierownika'],
+  ['Energia (U przegród)', 'energia'],
+  ['Wskaźniki kosztów', 'wskazniki'],
+  ['Raport postępu', 'raport-postepu'],
+  ['Eksport do CAD (DXF)', 'eksport-cad'],
+  ['Rysunek dla profesjonalisty', 'rysunek-pro'],
+  ['Warianty projektu', 'warianty'],
+];
+
+test('nowe funkcje etapu 22: przełączniki z opisem, zestawy wg tabeli i zapis z f: 2', async ({
+  page,
+}) => {
+  await start(page);
+  const okno = await otworz(page);
+  const zestaw = (nazwa: RegExp) =>
+    okno.getByRole('radiogroup', { name: 'Zestaw funkcji' }).getByRole('radio', { name: nazwa });
+  const stany = async () =>
+    Object.fromEntries(
+      await Promise.all(
+        NOWE.map(async ([nazwa, id]) => [
+          id,
+          await okno.getByRole('switch', { name: nazwa, exact: true }).getAttribute('aria-checked'),
+        ]),
+      ),
+    ) as Record<string, string>;
+
+  for (const [nazwa] of NOWE) {
+    const przelacznik = okno.getByRole('switch', { name: nazwa, exact: true });
+    await expect(przelacznik).toBeVisible();
+    await expect(przelacznik).toHaveAccessibleDescription(/Zniknie|Znikną/);
+  }
+
+  await zestaw(/Prosty/).click();
+  expect(await stany()).toEqual(
+    Object.fromEntries(NOWE.map(([, id]) => [id, id === 'raport-postepu' ? 'true' : 'false'])),
+  );
+  expect(await preferencja(page)).toMatchObject({ v: 1, f: 2, z: 'prosty' });
+
+  await zestaw(/Pełny/).click();
+  expect(await stany()).toEqual(
+    Object.fromEntries(NOWE.map(([, id]) => [id, id === 'energia' ? 'false' : 'true'])),
+  );
+  await zestaw(/Ekspert/).click();
+  expect(Object.values(await stany()).every((v) => v === 'true')).toBe(true);
+  expect(await preferencja(page)).toMatchObject({ v: 1, f: 2, z: 'ekspert' });
+
+  // zależność: wyłączony kosztorys wyłącza finanse, zmiany i wskaźniki z komunikatem
+  await zestaw(/Pełny/).click();
+  await okno.getByRole('switch', { name: 'Kosztorys i wydatki' }).click();
+  await expect(okno.getByRole('status')).toContainText('Finanse budowy (transze i kredyt)');
+  for (const nazwa of [
+    'Finanse budowy (transze i kredyt)',
+    'Zmiany zakresu (aneksy)',
+    'Wskaźniki kosztów',
+  ]) {
+    const przelacznik = okno.getByRole('switch', { name: nazwa, exact: true });
+    await expect(przelacznik).toBeDisabled();
+    await expect(przelacznik).toHaveAttribute('aria-checked', 'false');
+  }
+  await expect(okno).toContainText('Wymaga funkcji „Kosztorys i wydatki”');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
 });

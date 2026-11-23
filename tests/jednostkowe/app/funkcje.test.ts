@@ -39,13 +39,67 @@ describe('odczyt preferencji funkcji', () => {
     expect(funkcjaWlaczona('gotowce')).toBe(true);
   });
 
-  it('ustawWylaczone działa od razu i zachowuje resztę preferencji', async () => {
-    const { funkcjaWlaczona, ustawWylaczone, zapisy } = await wczytaj(
-      '{"v":1,"p":"ekspert","wyl":[]}',
-    );
-    ustawWylaczone(['asystent']);
+  it('zapiszPreferencje działa od razu i zapisuje f: 2 z resztą preferencji', async () => {
+    const { funkcjaWlaczona, zapisy } = await wczytaj('{"v":1,"p":"ekspert","wyl":[]}');
+    const { zapiszPreferencje } = await import('@/app/funkcjeZestawy');
+    zapiszPreferencje({ z: 'wlasny', wyl: ['asystent'], p: 'ekspert', zz: false });
     expect(funkcjaWlaczona('asystent')).toBe(false);
-    expect(JSON.parse(zapisy[0]?.[1] ?? '')).toEqual({ v: 1, p: 'ekspert', wyl: ['asystent'] });
+    expect(JSON.parse(zapisy[0]?.[1] ?? '')).toEqual({
+      v: 1,
+      f: 2,
+      z: 'wlasny',
+      p: 'ekspert',
+      wyl: ['asystent'],
+      zz: false,
+    });
+  });
+});
+
+/** E22-00b (ADR-051 p. 11): domyślne wartości nowych funkcji, gdy preferencja nie ma `f: 2`. */
+const NOWE = [
+  'przerwy',
+  'finanse-budowy',
+  'zmiany',
+  'protokoly',
+  'wpisy-kierownika',
+  'energia',
+  'wskazniki',
+  'raport-postepu',
+  'eksport-cad',
+  'rysunek-pro',
+  'warianty',
+] as const;
+describe('nowe funkcje etapu 22 a preferencja bez f', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const wylaczone = async (zawartosc: string | null) => {
+    const { funkcjaWlaczona } = await wczytaj(zawartosc);
+    return NOWE.filter((id) => !funkcjaWlaczona(id));
+  };
+
+  it('z: prosty bez f → wszystkie poza raport-postepu wyłączone', async () => {
+    expect(await wylaczone('{"v":1,"z":"prosty","wyl":["ceny"]}')).toEqual(
+      NOWE.filter((id) => id !== 'raport-postepu'),
+    );
+  });
+  it.each([
+    ['z: pelny', '{"v":1,"z":"pelny","wyl":[]}'],
+    ['z: wlasny', '{"v":1,"z":"wlasny","wyl":["meble"]}'],
+    ['brak z', '{"v":1,"wyl":[]}'],
+    ['brak klucza', null],
+    ['wyl nie jest listą', '{"v":1,"z":"pelny","wyl":"meble"}'],
+  ])('%s bez f → wyłączona tylko energia', async (_n, zawartosc) => {
+    expect(await wylaczone(zawartosc)).toEqual(['energia']);
+  });
+  it('z: ekspert bez f → wszystkie włączone', async () => {
+    expect(await wylaczone('{"v":1,"z":"ekspert","wyl":["asystent"]}')).toEqual([]);
+  });
+  it('f: 2 → tylko wyl, niezależnie od zestawu', async () => {
+    expect(await wylaczone('{"v":1,"f":2,"z":"prosty","wyl":["ceny"]}')).toEqual([]);
+    expect(await wylaczone('{"v":1,"f":2,"z":"pelny","wyl":["zmiany"]}')).toEqual(['zmiany']);
+  });
+  it('nieznane f → jak brak f', async () => {
+    expect(await wylaczone('{"v":1,"f":3,"z":"pelny","wyl":[]}')).toEqual(['energia']);
+    expect(await wylaczone('{"v":1,"f":"2","z":"prosty","wyl":[]}')).toHaveLength(10);
   });
 });
 
