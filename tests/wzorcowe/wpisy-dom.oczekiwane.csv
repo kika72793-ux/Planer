@@ -1,0 +1,20 @@
+﻿Data;Rodzaj;Etap;Krok;Tytuł;Treść;Wynik;Podpisał;Liczba zdjęć
+2027-03-08;notatnik;Działka i formalności wstępne;Ocena działki;Notatka;Oględziny działki: teren równy, dojazd od drogi gminnej.;;;1
+2027-04-15;notatnik;Działka i formalności wstępne;Sprawdzenie księgi wieczystej;Odbiór;Odpis księgi wieczystej bez obciążeń.;;;0
+2027-04-15;odbiór;Stan zero;Wykopy pod fundamenty;Przed betonowaniem: poproś kierownika o odbiór dna wykopu i zrób zdjęcie;Odbiór przed zakryciem, wpis w dzienniku.;;;1
+2027-04-15;odbiór;Stan zero;Ławy i stopy fundamentowe;Przed betonowaniem: poproś kierownika o odbiór szalunków ław i ścian fundamentowych;Odbiór przed zakryciem, wpis w dzienniku.;;;1
+2027-05-03;odbiór;Dach;Pokrycie dachu;Odbierz pokrycie dachu przed obróbkami i rynnami;;;;0
+2027-05-21;odbiór;Instalacje wewnętrzne;Instalacja kanalizacyjna;Odbiór instalacji kanalizacyjnej przed zabudową: spadki, mocowanie i rewizje;Odbiór przed zakryciem, wpis w dzienniku.;;;1
+2027-05-21;odbiór;Instalacje wewnętrzne;Wentylacja z odzyskiem ciepła;Pomiar i regulacja przepływów wentylacji — protokół;;;;0
+2027-05-30;odbiór;Tynki i wylewki;Tynki wewnętrzne;Odbierz tynki: płaszczyzna, narożniki, pęknięcia;;;;0
+2027-06-08;odbiór;Elewacja;Tynk elewacyjny;Sprawdź szczelność ościeży i obróbek wokół okien;;;;0
+2027-06-10;protokół;Instalacje wewnętrzne;Instalacja wodna;Próba szczelności instalacji wodnej;"Ciśnienie próby: 900 kPa; Czas trwania próby: 30 min; Spadek ciśnienia w czasie próby: 0 kPa; Brak widocznych przecieków: tak";pozytywny (wpisał podpisujący);Jan Testowy;0
+2027-06-12;protokół;Instalacje wewnętrzne;Ogrzewanie wewnętrzne;Próba szczelności instalacji centralnego ogrzewania;"Ciśnienie próby na zimno: 600 kPa; Czas trwania próby: 60 min; Brak widocznych przecieków: tak";pozytywny (wpisał podpisujący);Jan Testowy;0
+2027-06-15;protokół;Instalacje wewnętrzne;Źródło ciepła;Próba szczelności instalacji gazowej;"Ciśnienie próby: 100 kPa; Czas trwania próby: 15 min; Spadek ciśnienia w czasie próby: 0 Pa; Brak stwierdzonych nieszczelności: tak";pozytywny (wpisał podpisujący);Ewa Testowa;0
+2027-06-17;odbiór;Wykończenie wnętrz;Płytki w łazienkach;Odbierz płytki: płaszczyzna, fugi, spadki i dylatacje;;;;0
+2027-06-18;notatnik;Działka i formalności wstępne;Wypis i wyrys z MPZP albo decyzja o warunkach zabudowy;Decyzja;Wypis z planu miejscowego odebrany w urzędzie.;;;2
+2027-06-20;protokół;Instalacje wewnętrzne;Próby i pomiary instalacji przed zakryciem;Pomiary instalacji elektrycznej;"Rezystancja izolacji obwodu: 500000 kOhm; Impedancja pętli zwarcia: 450 mOhm; Rezystancja ciągłości połączeń wyrównawczych: 80 mOhm; Prąd zadziałania wyłącznika różnicowoprądowego: 30 mA; Czas zadziałania wyłącznika różnicowoprądowego: 25 ms; Napięcie próby izolacji: 500 V";negatywny (wpisał podpisujący);Ewa Testowa;0
+2027-06-21;notatnik;Projekt;Wybór projektanta lub projektu gotowego;Problem;Dwie oferty projektantów różnią się o połowę ceną.;;;0
+2027-06-26;odbiór;Zagospodarowanie działki;Odwodnienie i drenaż;Sprawdź poziomy terenu wokół domu i spadek od ścian;;;;0
+2027-08-30;notatnik;Działka i formalności wstępne;Warunki przyłączenia mediów;Problem;Wnioski o warunki przyłączenia wciąż bez odpowiedzi.;;;1
+2027-09-14;notatnik;Projekt;;Notatka;Koncepcja domu piętrowego zaakceptowana, czekamy na projekt budowlany.;;;0
