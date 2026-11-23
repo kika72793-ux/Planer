@@ -15,6 +15,7 @@ import {
   naglowekSekcji,
   pdfZeStron,
 } from './kosztorysPdf';
+import { fragmentNazwyPliku } from './nazwaPlikuPdf';
 import { zawin } from './eksportPdf';
 import type { Czcionki } from './pdf';
 import type { StronaRaportu } from './raportZgodnosci';
@@ -249,7 +250,7 @@ export function stronyListyZakupow(d: DaneListyZakupowPdf): StronaRaportu[] {
 
 /** Nazwa pliku: `lista-zakupow-<projekt>-RRRR-MM-DD.pdf`. */
 export function nazwaPlikuListyZakupow(d: Pick<DaneListyZakupowPdf, 'nazwaProjektu' | 'data'>) {
-  const nazwa = (d.nazwaProjektu ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  const nazwa = fragmentNazwyPliku(d.nazwaProjektu);
   return `lista-zakupow-${nazwa}-${d.data}.pdf`;
 }
 

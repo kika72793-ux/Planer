@@ -6,6 +6,7 @@ import type { Dom, Obiekt, Projekt } from '@/projekt/schemat';
 import { pomieszczeniaKondygnacji } from '@/wnetrza/pomieszczenia';
 import { formatujM, formatujPole } from '@/wspolne/jednostki';
 import { miejsceEtykiety } from './etykieta';
+import { fragmentNazwyPliku } from './nazwaPlikuPdf';
 import type { MebelWidoku } from './meble2d';
 import { kreski, obszaryScian, WZORY_KRESKOWANIA } from './kreskowanie';
 import { lancuchyWewnetrzne, otworyKondygnacji } from './lancuchyWewnetrzne';
@@ -173,22 +174,41 @@ const KOD: string[] = [];
 const kodGrupy = (kod: number): string => (KOD[kod] ??= `${String(kod).padStart(3, ' ')}\n`);
 const grupa = (kod: number, wartosc: string | number): string => `${kodGrupy(kod)}${wartosc}\n`;
 
+/** Znak, który nie przechodzi bajt w bajt przez UTF-8 (CP1250 i sterujące — tylko w tekstach). */
+const NIE_ASCII = /[^\x20-\x7e]/;
+
 class Zapis {
   readonly warstwy = new Map<string, WarstwaDxf>();
   private czesci: string[] = [];
+  /**
+   * Gotowe fragmenty pliku przed bieżącym przebiegiem `czesci`: ASCII jako tekst albo bajty
+   * encji z tekstem spoza ASCII (CP1250). Dzięki temu regex kodowania skanuje tylko takie encje,
+   * a nie cały plik (setki kB czystego ASCII).
+   */
+  private segmenty: (string | Uint8Array)[] = [];
+  /** Początek encji (`0`/rodzaj, `8`/warstwa) policzony raz na parę rodzaj–warstwa. */
+  private poczatki = new Map<string, Map<string, string>>();
 
-  private encja(rodzaj: string, warstwa: string, baza: WarstwaDxf, reszta: string): void {
+  private poczatek(rodzaj: string, warstwa: string, baza: WarstwaDxf): string {
     this.warstwy.set(warstwa, baza);
-    this.czesci.push(grupa(0, rodzaj) + grupa(8, warstwa) + reszta);
+    let wg = this.poczatki.get(warstwa);
+    if (wg === undefined) this.poczatki.set(warstwa, (wg = new Map()));
+    let p = wg.get(rodzaj);
+    if (p === undefined) wg.set(rodzaj, (p = grupa(0, rodzaj) + grupa(8, warstwa)));
+    return p;
   }
 
+  private encja(rodzaj: string, warstwa: string, baza: WarstwaDxf, reszta: string): void {
+    this.czesci.push(this.poczatek(rodzaj, warstwa, baza) + reszta);
+  }
+
+  /** Trzy grupy współrzędnych (`k`, `k + 10`, `k + 20`; z = 0). Gorąca ścieżka — jeden szablon. */
   private punkt(p: Punkt, k = 10): string {
-    const [x, y] = doDxf(p);
-    return grupa(k, x) + grupa(k + 10, y) + grupa(k + 20, 0);
+    return `${kodGrupy(k)}${Math.round(p[0]) + 0}\n${kodGrupy(k + 10)}${Math.round(p[1]) + 0}\n${kodGrupy(k + 20)}0\n`;
   }
 
   linia(w: string, baza: WarstwaDxf, a: Punkt, b: Punkt): void {
-    this.encja('LINE', w, baza, this.punkt(a) + this.punkt(b, 11));
+    this.czesci.push(this.poczatek('LINE', w, baza) + this.punkt(a) + this.punkt(b, 11));
   }
 
   lamana(w: string, baza: WarstwaDxf, punkty: readonly Punkt[], zamknieta: boolean): void {
@@ -199,10 +219,11 @@ class Zapis {
       baza,
       grupa(66, 1) + this.punkt([0, 0]) + grupa(70, zamknieta ? 1 : 0),
     );
-    for (const p of punkty) {
-      this.czesci.push(grupa(0, 'VERTEX') + grupa(8, w) + this.punkt(p));
-    }
-    this.czesci.push(grupa(0, 'SEQEND') + grupa(8, w));
+    const vertex = this.poczatek('VERTEX', w, baza);
+    // Wierzchołki i SEQEND jako jeden kawałek (mniej elementów w tablicy i w `join`).
+    let reszta = '';
+    for (const p of punkty) reszta += vertex + this.punkt(p);
+    this.czesci.push(reszta + grupa(0, 'SEQEND') + grupa(8, w));
   }
 
   /** Łuk przeciwnie do ruchu wskazówek od `od` do `do` (stopnie). */
@@ -223,20 +244,45 @@ class Zapis {
   }
 
   tekst(w: string, baza: WarstwaDxf, p: Punkt, wysokosc: number, tekst: string, obrot = 0): void {
-    this.encja(
-      'TEXT',
-      w,
-      baza,
+    const czysty = tekst.replace(/[\r\n\t]+/g, ' ');
+    const encja =
+      this.poczatek('TEXT', w, baza) +
       this.punkt(p) +
-        grupa(40, liczba(wysokosc)) +
-        grupa(1, tekst.replace(/[\r\n\t]+/g, ' ')) +
-        (obrot === 0 ? '' : grupa(50, kat(obrot))),
-    );
+      grupa(40, liczba(wysokosc)) +
+      grupa(1, czysty) +
+      (obrot === 0 ? '' : grupa(50, kat(obrot)));
+    if (NIE_ASCII.test(czysty)) {
+      this.zamknijPrzebieg();
+      this.segmenty.push(kodujCp1250(encja));
+    } else {
+      this.czesci.push(encja);
+    }
   }
 
-  tresc(): string {
-    return this.czesci.join('');
+  private zamknijPrzebieg(): void {
+    if (this.czesci.length === 0) return;
+    this.segmenty.push(this.czesci.join(''));
+    this.czesci = [];
   }
+
+  /** Treść sekcji ENTITIES jako fragmenty (tekst ASCII albo gotowe bajty CP1250). */
+  tresc(): (string | Uint8Array)[] {
+    this.zamknijPrzebieg();
+    return this.segmenty;
+  }
+}
+
+/** Skleja fragmenty (tekst ASCII → UTF-8 = ASCII, bajty bez zmian) w jeden plik. */
+function sklej(fragmenty: readonly (string | Uint8Array)[]): Uint8Array {
+  const koder = new TextEncoder();
+  const bajty = fragmenty.map((f) => (typeof f === 'string' ? koder.encode(f) : f));
+  const wynik = new Uint8Array(bajty.reduce((suma, b) => suma + b.length, 0));
+  let n = 0;
+  for (const b of bajty) {
+    wynik.set(b, n);
+    n += b.length;
+  }
+  return wynik;
 }
 
 // --- Rysunek --------------------------------------------------------------------------------------
@@ -280,6 +326,13 @@ export function zbudujDxf(projekt: Projekt, opcje: OpcjeDxf = {}): Uint8Array {
   const kondygnacje = opcje.kondygnacje ? new Set(opcje.kondygnacje) : null;
   const wybrana = (n: number) => kondygnacje === null || kondygnacje.has(n);
   const z = new Zapis();
+  // Te same długości powtarzają się tysiące razy (ściany podobnych budynków) — formatujemy raz.
+  const opisyDlugosci = new Map<number, string>();
+  const opisDlugosci = (mm: number): string => {
+    let t = opisyDlugosci.get(mm);
+    if (t === undefined) opisyDlugosci.set(mm, (t = formatujM(mm)));
+    return t;
+  };
   const domy = projekt.objects.filter(jestDomem);
   const budynki = projekt.objects.filter(jestBudynkiem);
 
@@ -386,7 +439,7 @@ export function zbudujDxf(projekt: Projekt, opcje: OpcjeDxf = {}): Uint8Array {
           'WYMIARY',
           [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
           WYSOKOSC_TEKSTU,
-          formatujM(s.dlugosc),
+          opisDlugosci(s.dlugosc),
           obrotWzdluz(a, b),
         );
       }
@@ -527,13 +580,13 @@ export function zbudujDxf(projekt: Projekt, opcje: OpcjeDxf = {}): Uint8Array {
       .join('') +
     grupa(0, 'ENDTAB') +
     grupa(0, 'ENDSEC');
-  const encje =
-    grupa(0, 'SECTION') + grupa(2, 'ENTITIES') + z.tresc() + grupa(0, 'ENDSEC') + '  0\nEOF';
-  return kodujCp1250(naglowek + tabele + encje);
+  const poczatekEncji = grupa(0, 'SECTION') + grupa(2, 'ENTITIES');
+  const koniec = grupa(0, 'ENDSEC') + '  0\nEOF';
+  return sklej([naglowek + tabele + poczatekEncji, ...z.tresc(), koniec]);
 }
 
 /** Nazwa pliku: `dzialka-<numer>.dxf` (numer działki z projektu, jak w nazwie PDF rzutu). */
 export function nazwaPlikuDxf(projekt: Projekt): string {
-  const dzialka = (projekt.site.parcelId ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  const dzialka = fragmentNazwyPliku(projekt.site.parcelId);
   return `dzialka-${dzialka}.dxf`;
 }

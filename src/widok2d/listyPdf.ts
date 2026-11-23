@@ -11,6 +11,7 @@ import {
 } from '@/budowa/postepList';
 import type { Projekt } from '@/projekt/schemat';
 import { zawin } from './eksportPdf';
+import { fragmentNazwyPliku } from './nazwaPlikuPdf';
 import {
   LEWY,
   PRAWY,
@@ -253,7 +254,7 @@ export function stronyListyKontrolnej(d: DaneListyPdf): StronaRaportu[] {
 
 /** Nazwa pliku: `listy-<projekt>-RRRR-MM-DD.pdf`. */
 export function nazwaPlikuListy(d: Pick<DaneListyPdf, 'nazwaProjektu' | 'data'>): string {
-  const nazwa = (d.nazwaProjektu ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  const nazwa = fragmentNazwyPliku(d.nazwaProjektu);
   return `listy-${nazwa}-${d.data}.pdf`;
 }
 

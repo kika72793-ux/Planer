@@ -76,7 +76,7 @@ describe('PDF list kontrolnych: wzorzec listy-dom, etap stan-zero', () => {
     expect(strony.length).toBeGreaterThanOrEqual(2);
     const { bajty, nazwaPliku } = await zbudujPdfListy(baza, czcionki());
     expect((await PDFDocument.load(bajty)).getPageCount()).toBe(strony.length);
-    expect(nazwaPliku).toBe('listy-Dom_-2027-06-19.pdf');
+    expect(nazwaPliku).toBe('listy-Dom_zolc-2027-06-19.pdf');
     expect(nazwaPlikuListy({ data: '2027-06-19' })).toBe('listy-projekt-2027-06-19.pdf');
   });
 

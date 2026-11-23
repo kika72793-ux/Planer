@@ -1,5 +1,6 @@
 import type { InformacjaODzienniku, RodzajWpisu, WpisZestawienia } from '@/budowa/wpisyDziennika';
 import { zawin } from './eksportPdf';
+import { fragmentNazwyPliku } from './nazwaPlikuPdf';
 import {
   LEWY,
   PRAWY,
@@ -187,10 +188,7 @@ export function stronyWpisow(d: DaneWpisowPdf): StronaRaportu[] {
 export function nazwaPlikuWpisow(
   d: Pick<DaneWpisowPdf, 'nazwaProjektu' | 'data' | 'zgodaNaDane'>,
 ): string {
-  const nazwa = (d.zgodaNaDane === true && d.nazwaProjektu ? d.nazwaProjektu : 'projekt').replace(
-    /[^\w.-]+/g,
-    '_',
-  );
+  const nazwa = fragmentNazwyPliku(d.zgodaNaDane === true ? d.nazwaProjektu : null);
   return `wpisy-${nazwa}-${d.data}.pdf`;
 }
 

@@ -1,8 +1,9 @@
 import type { GaleriaEtapu, Zdjecie } from '@/budowa/model3dWCzasie';
-import { postepCalosci, postepEtapu, type WidokList } from '@/budowa/postepList';
+import { postepCalosci, postepEtapu, type Postep, type WidokList } from '@/budowa/postepList';
 import type { Budzet } from '@/koszty/budzet';
 import type { KompletnoscTranszy, WierszHRF } from '@/koszty/finanse';
 import { zawin } from './eksportPdf';
+import { fragmentNazwyPliku } from './nazwaPlikuPdf';
 import {
   LEWY,
   PRAWY,
@@ -17,7 +18,6 @@ import {
   naglowekSekcji,
   pdfZeStron,
 } from './kosztorysPdf';
-import { procentPostepu } from './listyPdf';
 import type { Czcionki } from './pdf';
 import type { StronaRaportu } from './raportZgodnosci';
 
@@ -28,8 +28,14 @@ import type { StronaRaportu } from './raportZgodnosci';
  * kwoty i transze `src/koszty`; tu tylko układ. Wersja „dla rodziny” nie zawiera żadnych kwot.
  */
 
+/** Własna kopia (nie import z `listyPdf`) — raport nie ciągnie reszty listy do startu. */
+const procentPostepu = (p: Postep): string =>
+  `${p.zrobione} z ${p.obowiazujace} zrobione${p.procent === null ? '' : ` (${p.procent} %)`}${
+    p.pominiete > 0 ? `, nie dotyczy: ${p.pominiete}` : ''
+  }`;
+
 export const ZASTRZEZENIE_RAPORTU_POSTEPU =
-  'Raport informacyjny — nie jest protokołem odbioru ani dokumentem dla banku';
+  'Raport informacyjny — nie jest protokołem odbioru i nie zastępuje dokumentów wymaganych przez bank';
 
 /** Najwięcej zdjęć w raporcie; dalsze są pomijane (z adnotacją). */
 export const MAKS_ZDJEC_RAPORTU = 24;
@@ -332,7 +338,7 @@ export function stronyRaportuPostepu(d: DaneRaportuPostepuPdf): StronaRaportu[] 
   const nazwa = d.zgodaNaDane === true && d.nazwaProjektu ? d.nazwaProjektu : null;
   const u = new Uklad(
     `Raport postępu budowy${nazwa ? ` — ${nazwa}` : ''} · ${d.data}`,
-    'Raport informacyjny — nie jest protokołem odbioru ani dokumentem dla banku',
+    'Raport informacyjny — nie jest protokołem odbioru i nie zastępuje dokumentów wymaganych przez bank',
   );
   stronaTytulowa(u, d, nazwa);
   sekcjaEtapow(u, d);
@@ -349,10 +355,7 @@ export function stronyRaportuPostepu(d: DaneRaportuPostepuPdf): StronaRaportu[] 
 export function nazwaPlikuRaportuPostepu(
   d: Pick<DaneRaportuPostepuPdf, 'wersja' | 'nazwaProjektu' | 'data' | 'zgodaNaDane'>,
 ): string {
-  const nazwa = (d.zgodaNaDane === true && d.nazwaProjektu ? d.nazwaProjektu : 'projekt').replace(
-    /[^\w.-]+/g,
-    '_',
-  );
+  const nazwa = fragmentNazwyPliku(d.zgodaNaDane === true ? d.nazwaProjektu : null);
   return `raport-postepu-${d.wersja}-${nazwa}-${d.data}.pdf`;
 }
 

@@ -198,7 +198,7 @@ describe('raport postępu PDF: wzorzec finanse-dom', () => {
     expect(z).toContain('Projekt: Dom żółć');
     expect(z).toContain('Adres: ul. Łąkowa 5, Łódź');
     expect(nazwaPlikuRaportuPostepu({ ...baza, zgodaNaDane: true })).toBe(
-      'raport-postepu-dla-banku-Dom_-2028-09-15.pdf',
+      'raport-postepu-dla-banku-Dom_zolc-2028-09-15.pdf',
     );
   });
 

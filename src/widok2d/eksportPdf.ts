@@ -8,6 +8,7 @@ import { formatujM, formatujPole } from '@/wspolne/jednostki';
 import { WERSJA_APLIKACJI } from '@/wspolne/wersja';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import { rysunekObiektu } from './obiekty2d';
+import { fragmentNazwyPliku } from './nazwaPlikuPdf';
 
 /**
  * Eksport rzutu do PDF w skali (E5-01, ADR-034). Ten moduł jest czysty: buduje listę
@@ -351,7 +352,7 @@ export function obwiedniaRzutu(projekt: Projekt): Obwiednia {
 
 /** Nazwa pliku: `dzialka-<numer>-1-100.pdf`. */
 export function nazwaPlikuPdf(projekt: Projekt, skala: Skala): string {
-  const dzialka = (projekt.site.parcelId ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  const dzialka = fragmentNazwyPliku(projekt.site.parcelId);
   return `dzialka-${dzialka}-1-${skala}.pdf`;
 }
 

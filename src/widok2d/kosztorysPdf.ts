@@ -4,6 +4,7 @@ import type { JednostkaCennika } from '@/koszty/jednostki';
 import type { Kosztorys, PozycjaKosztorysu, PochodzenieCeny } from '@/koszty/kosztorys';
 import { formatujKwote } from '@/koszty/kwoty';
 import { MARGINES, zawin, type OpisRysunku, type Prymityw } from './eksportPdf';
+import { fragmentNazwyPliku } from './nazwaPlikuPdf';
 import { odmien, POZYCJE, zLiczba } from '@/wspolne/liczebniki';
 import { zbudujPdf, type Czcionki } from './pdf';
 import type { StronaRaportu } from './raportZgodnosci';
@@ -491,7 +492,7 @@ export function stronyKosztorysu(d: DaneKosztorysuPdf): StronaRaportu[] {
 
 /** Nazwa pliku: `kosztorys-<projekt>-RRRR-MM-DD.pdf`. */
 export function nazwaPlikuKosztorysu(d: Pick<DaneKosztorysuPdf, 'nazwaProjektu' | 'data'>): string {
-  const nazwa = (d.nazwaProjektu ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  const nazwa = fragmentNazwyPliku(d.nazwaProjektu);
   return `kosztorys-${nazwa}-${d.data}.pdf`;
 }
 

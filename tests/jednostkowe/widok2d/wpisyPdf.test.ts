@@ -48,7 +48,7 @@ describe('PDF wpisów: wzorzec wpisy-dom', () => {
     const strony = stronyWpisow(baza);
     const { bajty, nazwaPliku } = await zbudujPdfWpisow(baza, czcionki());
     expect((await PDFDocument.load(bajty)).getPageCount()).toBe(strony.length);
-    expect(nazwaPliku).toBe('wpisy-Dom_-2027-06-19.pdf');
+    expect(nazwaPliku).toBe('wpisy-Dom_zolc-2027-06-19.pdf');
     expect(nazwaPlikuWpisow({ data: '2027-06-19', nazwaProjektu: 'X' })).toBe(
       'wpisy-projekt-2027-06-19.pdf',
     );

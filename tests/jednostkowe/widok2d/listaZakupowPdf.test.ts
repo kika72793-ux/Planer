@@ -78,7 +78,7 @@ describe('PDF listy zakupów: wzorzec ceny-dom', () => {
     const { bajty, nazwaPliku } = await zbudujPdfListyZakupow(d, czcionki());
     expect((await PDFDocument.load(bajty)).getPageCount()).toBe(4);
     expect(nazwaPliku).toBe(nazwaPlikuListyZakupow(d));
-    expect(nazwaPliku).toBe('lista-zakupow-Dom_-2026-06-01.pdf');
+    expect(nazwaPliku).toBe('lista-zakupow-Dom_zolc-2026-06-01.pdf');
   });
 
   it('tekst wyciągnięty z PDF: sumy koszyków, suma do kupienia, zastrzeżenie, polskie znaki', async () => {

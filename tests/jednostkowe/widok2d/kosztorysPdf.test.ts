@@ -259,7 +259,7 @@ describe('PDF kosztorysu: układ stron', () => {
 describe('PDF kosztorysu: plik', () => {
   it('nazwa pliku i liczba stron: tytułowa + tabele etapów + budżet', async () => {
     const d = await dane();
-    expect(nazwaPlikuKosztorysu(d)).toBe('kosztorys-Dom_-2027-09-01.pdf');
+    expect(nazwaPlikuKosztorysu(d)).toBe('kosztorys-Dom_zolc-2027-09-01.pdf');
     const { bajty, nazwaPliku } = await zbudujPdfKosztorysu(d, czcionki());
     expect(nazwaPliku).toMatch(/^kosztorys-.*\.pdf$/);
     expect(Buffer.from(bajty.slice(0, 5)).toString()).toBe('%PDF-');
