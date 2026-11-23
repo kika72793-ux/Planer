@@ -9,6 +9,7 @@ import {
   type Projekt,
   type PunktWlasny,
 } from '@/projekt/schemat';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 // E21-02b (ADR-049 p. 10, ADR-050 p. 9): operacje list kontrolnych i danych projektu.
 
@@ -184,9 +185,10 @@ describe('setCheckState', () => {
         state: { status: 'done', on: '2027-05-12' },
       })),
     };
-    const t0 = performance.now();
-    const w = zastosuj(p, op, CZAS);
-    const ms = performance.now() - t0;
+    let w = zastosuj(p, op, CZAS);
+    const ms = najlepszyCzasMs(() => {
+      w = zastosuj(p, op, CZAS);
+    });
     if (!w.ok) throw new Error('batch');
     expect(Object.keys(w.wartosc.projekt.checks?.state ?? {})).toHaveLength(200);
     expect(ms).toBeLessThan(100);

@@ -12,6 +12,7 @@ import {
   sumaPolMm2,
 } from '@/wnetrza/pomieszczenia';
 import { wczytajTekst } from '@/zapis/plik';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const KATALOG = fileURLToPath(new URL('../../wzorcowe/', import.meta.url));
 
@@ -336,11 +337,9 @@ describe('wydajność', () => {
       doors: [],
     }));
     const budowa = () => zmien(bazowy, (o) => [...o, ...sciany]);
-    pomieszczeniaKondygnacji(budowa(), 'dom-1', 'dom-1-parter');
     const p = budowa();
-    const start = performance.now();
-    pomieszczeniaKondygnacji(p, 'dom-1', 'dom-1-parter');
-    expect(performance.now() - start).toBeLessThan(50);
+    const czas = najlepszyCzasMs(() => pomieszczeniaKondygnacji(p, 'dom-1', 'dom-1-parter'));
+    expect(czas).toBeLessThan(50);
   });
 });
 

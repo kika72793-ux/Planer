@@ -17,6 +17,7 @@ import {
 } from '@/koszty/zakupy';
 import type { Notowanie, Projekt } from '@/projekt/schemat';
 import { KATALOG_WZORCOW, wczytajWzorzec } from './pomocnicze';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const czytaj = (n: string): unknown => JSON.parse(readFileSync(`${KATALOG_WZORCOW}${n}`, 'utf8'));
 const USTAWIENIA: Pick<UstawieniaBazyCen, 'dniAktualnosci'> = {
@@ -636,17 +637,9 @@ describe('koszyki najtaniej — optimum względem pełnego przeglądu przydział
   });
 });
 
-describe('czas (rozgrzewka 3 + najlepszy z 7)', () => {
-  const najlepszy = (f: () => void, razy = 7): number => {
-    for (let i = 0; i < 3; i++) f();
-    let min = Infinity;
-    for (let i = 0; i < razy; i++) {
-      const t0 = performance.now();
-      f();
-      min = Math.min(min, performance.now() - t0);
-    }
-    return min;
-  };
+describe('czas (rozgrzewka 3 + najlepszy z 10)', () => {
+  const najlepszy = (f: () => void): number =>
+    najlepszyCzasMs(f, { rozgrzewka: 3, powtorzenia: 10 });
   const sklepy = Array.from({ length: 12 }, (_, i) => sklep(`s${i}`, i * 100, i % 2 === 0));
   const materialy = Array.from({ length: 500 }, (_, i) => `m${i}`);
   const quotes = materialy.flatMap((id, m) =>

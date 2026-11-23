@@ -11,6 +11,7 @@ import { dopasuj, swiatNaEkran } from '@/widok2d/kamera';
 import { nakladkiRzutu, opisyRzutu } from '@/widok2d/wymiary';
 import { lancuchWymiarow, wymiaryOdObiektu } from '@/widok2d/wymiaryObiektu';
 import { odcinkiObiektu } from '@/widok2d/przeciaganie';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const demo = projektDemo();
 const GRANICA: Wielokat = demo.site.boundary;
@@ -256,10 +257,11 @@ describe('wydajność (kryterium E2-07: ≥ 30 kl./s przy 30 obiektach)', () => 
     };
     for (let i = 0; i < 10; i++) klatka(i); // rozgrzewka JIT
     const POWTORZENIA = 60;
-    const start = performance.now();
     let suma = 0;
-    for (let i = 0; i < POWTORZENIA; i++) suma += klatka(i);
-    const srednio = (performance.now() - start) / POWTORZENIA;
+    const srednio =
+      najlepszyCzasMs(() => {
+        for (let i = 0; i < POWTORZENIA; i++) suma += klatka(i);
+      }) / POWTORZENIA;
     expect(suma).toBeGreaterThan(0);
     // Budżet klatki to 33 ms (30 kl./s). Samo liczenie musi zostawić większość budżetu na
     // render: < 12 ms także z instrumentacją pokrycia (npm run weryfikuj spowalnia kod ok. 2×;

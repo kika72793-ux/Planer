@@ -12,6 +12,7 @@ import { przedmiar } from '@/koszty/przedmiar';
 import { zastosuj } from '@/projekt/operacje';
 import { ProjektSchemat, type Projekt } from '@/projekt/schemat';
 import { KATALOG_WZORCOW, wczytajWzorzec, ZALOZENIA } from './pomocnicze';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const czytaj = (n: string): unknown => JSON.parse(readFileSync(`${KATALOG_WZORCOW}${n}`, 'utf8'));
 const proces = schematProcesu.parse(surowyProces);
@@ -333,9 +334,6 @@ describe('własności i wydajność', () => {
         checkItemId: `p-${i % 300}`,
       })),
     };
-    cenyPunktow(k, { costs }); // rozgrzewka
-    const t = performance.now();
-    cenyPunktow(k, { costs });
-    expect(performance.now() - t).toBeLessThan(10);
+    expect(najlepszyCzasMs(() => cenyPunktow(k, { costs }))).toBeLessThan(10);
   });
 });

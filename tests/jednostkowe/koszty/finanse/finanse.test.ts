@@ -10,6 +10,7 @@ import {
 } from '@/koszty/finanse';
 import type { Kosztorys } from '@/koszty/kosztorys';
 import type { Projekt, Transza, Wydatek, ZmianaZakresu } from '@/projekt/schemat';
+import { najlepszyCzasMs } from '../../pomocnicze/czas';
 
 const MAKS = Number.MAX_SAFE_INTEGER;
 const pustyKosztorys = { pozycje: [], etapy: [] } as unknown as Kosztorys;
@@ -142,11 +143,13 @@ describe('harmonogramRzeczowoFinansowy', () => {
       transza(`t${i}`, { stages: Array.from({ length: 20 }, (_, j) => `e${j}`) }),
     );
     const p = costs({ tranches: tr, expenses: wydatki });
-    harmonogramRzeczowoFinansowy(pustyKosztorys, { etapy: [] }, null, p, '2028-02-01');
-    const t0 = performance.now();
-    const w = harmonogramRzeczowoFinansowy(pustyKosztorys, { etapy: [] }, null, p, '2028-02-01');
-    const k = tr.map((t) => kompletnoscTranszy(t, p as Projekt, null));
-    expect(performance.now() - t0).toBeLessThan(10);
+    let w = harmonogramRzeczowoFinansowy(pustyKosztorys, { etapy: [] }, null, p, '2028-02-01');
+    let k = tr.map((t) => kompletnoscTranszy(t, p as Projekt, null));
+    const czas = najlepszyCzasMs(() => {
+      w = harmonogramRzeczowoFinansowy(pustyKosztorys, { etapy: [] }, null, p, '2028-02-01');
+      k = tr.map((t) => kompletnoscTranszy(t, p as Projekt, null));
+    });
+    expect(czas).toBeLessThan(10);
     expect(w).toHaveLength(50);
     expect(k).toHaveLength(50);
   });

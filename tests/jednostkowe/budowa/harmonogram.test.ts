@@ -13,6 +13,7 @@ import type { KrokBudowy, Projekt } from '@/projekt/schemat';
 import { wczytajZestaw } from '@/reguly/zestaw';
 import type { Zestaw } from '@/reguly/schemat';
 import { wczytajTekst } from '@/zapis/plik';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const KATALOG = fileURLToPath(new URL('../../wzorcowe/', import.meta.url));
 const wczytaj = (nazwa: string) => {
@@ -177,9 +178,7 @@ describe('plan przejściem w przód', () => {
 
   it('100 kroków < 10 ms', () => {
     const k = Array.from({ length: 100 }, (_, i) => krok(`k${i}`, 1, 3, i ? [`k${i - 1}`] : []));
-    const t0 = performance.now();
-    planPrzejsciemWPrzod(k, '2027-03-01');
-    expect(performance.now() - t0).toBeLessThan(10);
+    expect(najlepszyCzasMs(() => planPrzejsciemWPrzod(k, '2027-03-01'))).toBeLessThan(10);
   });
 });
 

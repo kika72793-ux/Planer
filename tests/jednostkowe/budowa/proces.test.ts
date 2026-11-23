@@ -23,6 +23,7 @@ import {
   poprawnaData,
   roznicaDni,
 } from '@/budowa/daty';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const ETAPY = [
   'dzialka-formalnosci',
@@ -336,9 +337,7 @@ describe('plan od daty', () => {
     const k = Array.from({ length: 100 }, (_, i) =>
       krok(`k${i}`, 1, 3, i > 0 ? [`k${i - 1}`] : []),
     );
-    const t0 = performance.now();
-    planujOdDaty(k, '2027-03-01');
-    expect(performance.now() - t0).toBeLessThan(50);
+    expect(najlepszyCzasMs(() => planujOdDaty(k, '2027-03-01'))).toBeLessThan(50);
   });
 });
 

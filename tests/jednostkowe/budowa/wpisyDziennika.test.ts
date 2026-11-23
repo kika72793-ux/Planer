@@ -14,6 +14,7 @@ import {
 import type { Zestaw } from '@/reguly/schemat';
 import { wczytajZestaw } from '@/reguly/zestaw';
 import { wczytajTekst } from '@/zapis/plik';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 /** E22-05a — wzorzec `protokoly-dom`; oczekiwania z `tests/wzorcowe/wpisy-dom-licz.py`. */
 const tekst = (s: string): string => readFileSync(new URL(`../../${s}`, import.meta.url), 'utf8');
@@ -223,10 +224,11 @@ describe('właściwości', () => {
       photos: [],
     }));
     const p = { construction: { processId: 'p', steps: {}, contractors: [], journal } };
-    zestawienieWpisow(p, proces, listy, protokoly);
-    const start = performance.now();
-    const z = zestawienieWpisow(p, proces, listy, protokoly, { od: '2027-01-01' });
-    expect(performance.now() - start).toBeLessThan(10);
+    let z: ReturnType<typeof zestawienieWpisow> = [];
+    const czas = najlepszyCzasMs(() => {
+      z = zestawienieWpisow(p, proces, listy, protokoly, { od: '2027-01-01' });
+    });
+    expect(czas).toBeLessThan(10);
     expect(z).toHaveLength(2000);
   });
 });

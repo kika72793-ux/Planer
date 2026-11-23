@@ -4,6 +4,7 @@ import { projektDemo } from '@/projekt/demo';
 import { cofnij, nowaHistoria, ponow, wykonaj } from '@/projekt/historia';
 import { zastosuj } from '@/projekt/operacje';
 import type { Notowanie, Projekt, Sklep } from '@/projekt/schemat';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 // E18-01b (ADR-047): operacje bazy cen — sklepy, notowania, zakupy, import.
 
@@ -142,14 +143,14 @@ describe('operacje bazy cen (ADR-047)', () => {
   it('mergePriceBook z 2000 notowań < 100 ms, cofnięcie pełne', () => {
     const p = zeSklepem();
     const quotes = Array.from({ length: 2000 }, (_, i) => notowanie(`n${i}`, 's1'));
-    // Najlepszy z 5 przebiegów (rozgrzewka JIT, hałas współbieżnych testów i pokrycia).
-    let najlepszy = Infinity;
-    for (let i = 0; i < 5; i++) {
-      const t0 = performance.now();
-      const r = zastosuj(p, { type: 'mergePriceBook', shops: [], quotes }, CZAS);
-      najlepszy = Math.min(najlepszy, performance.now() - t0);
-      expect(r.ok).toBe(true);
-    }
+    let ok = false;
+    const najlepszy = najlepszyCzasMs(
+      () => {
+        ok = zastosuj(p, { type: 'mergePriceBook', shops: [], quotes }, CZAS).ok;
+      },
+      { powtorzenia: 10 },
+    );
+    expect(ok).toBe(true);
     expect(najlepszy).toBeLessThan(100);
     wykonajICofnij(p, { type: 'mergePriceBook', shops: [], quotes });
   });

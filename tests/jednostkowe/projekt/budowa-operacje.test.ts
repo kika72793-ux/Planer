@@ -13,6 +13,7 @@ import {
   type WpisNotatnika,
   type Wykonawca,
 } from '@/projekt/schemat';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 // E16-01b (ADR-041): operacje planu budowy, kroków, wykonawców i notatnika.
 
@@ -313,14 +314,14 @@ describe('wydajność: „Zaplanuj od daty” (ADR-041)', () => {
         step: krok(),
       })),
     ];
-    let najlepszy = Infinity;
-    let wynik: ReturnType<typeof zastosuj> | null = null;
-    for (let k = 0; k < 3; k++) {
-      const t = performance.now();
-      wynik = zastosuj(p, { type: 'batch', ops }, CZAS);
-      najlepszy = Math.min(najlepszy, performance.now() - t);
-    }
-    if (!wynik?.ok) throw new Error('batch');
+    let wynik = zastosuj(p, { type: 'batch', ops }, CZAS);
+    const najlepszy = najlepszyCzasMs(
+      () => {
+        wynik = zastosuj(p, { type: 'batch', ops }, CZAS);
+      },
+      { powtorzenia: 10 },
+    );
+    if (!wynik.ok) throw new Error('batch');
     expect(Object.keys(wynik.wartosc.projekt.construction?.steps ?? {})).toHaveLength(100);
     expect(applyPatches(wynik.wartosc.projekt, wynik.wartosc.latkiOdwrotne)).toEqual(p);
     expect(najlepszy).toBeLessThan(100);

@@ -9,6 +9,7 @@ import type { Projekt } from '@/projekt/schemat';
 import type { Zestaw } from '@/reguly/schemat';
 import { wczytajZestaw } from '@/reguly/zestaw';
 import { KATALOG_WZORCOW, wczytajWzorzec, ZALOZENIA } from './pomocnicze';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const DZIEN = '2027-03-01';
 const czytaj = (n: string): unknown => JSON.parse(readFileSync(`${KATALOG_WZORCOW}${n}`, 'utf8'));
@@ -164,10 +165,11 @@ describe('wzorzec kosztorys-dom: ręczny kosztorys (kosztorys-licz.py)', () => {
     const duzy = { ...projekt, costs: { ...(projekt.costs as object), items } } as Projekt;
     const p = przedmiar(duzy, null, ZALOZENIA);
     const cn = cennik();
-    kosztorys(p, cn, duzy, null, DZIEN);
-    const t0 = performance.now();
-    const w = kosztorys(p, cn, duzy, null, DZIEN);
-    expect(performance.now() - t0).toBeLessThan(10);
+    let w = kosztorys(p, cn, duzy, null, DZIEN);
+    const czas = najlepszyCzasMs(() => {
+      w = kosztorys(p, cn, duzy, null, DZIEN);
+    });
+    expect(czas).toBeLessThan(10);
     expect(w.pozycje.length).toBeGreaterThan(200);
   });
 });

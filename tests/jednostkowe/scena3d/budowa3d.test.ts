@@ -26,6 +26,7 @@ import { obwiedniaBryly, obwiedniaSiatki, type SiatkaObiektu } from '@/scena3d/s
 import { wykonczeniaDomu } from '@/scena3d/wykonczenia3d';
 import { wczytajTekst } from '@/zapis/plik';
 import { krawedzieOtwarte, obiekt, poleTrojkatow, trojkaty } from './pomocnicze-modele';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 /*
  * E16-03b: budynek „na dzień” w scenie — fundament (część `fundamenty`), filtr części i kondygnacji wg
@@ -153,9 +154,10 @@ describe('osiem dni wzorca budowa-plan', () => {
     for (const d of oczekiwane.widokiBudowy.dni) siatka(widok(d.dzien)); // rozgrzewka (JIT)
     for (const d of oczekiwane.widokiBudowy.dni) {
       const w = widok(d.dzien);
-      const t0 = performance.now();
-      siatka(w);
-      expect(performance.now() - t0, d.opis).toBeLessThan(50);
+      expect(
+        najlepszyCzasMs(() => siatka(w), { rozgrzewka: 0 }),
+        d.opis,
+      ).toBeLessThan(50);
     }
   });
 });

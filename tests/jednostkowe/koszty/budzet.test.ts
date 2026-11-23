@@ -9,6 +9,7 @@ import { kosztorys, type GrupaWariantow, type Kosztorys } from '@/koszty/kosztor
 import { przedmiar } from '@/koszty/przedmiar';
 import type { Projekt } from '@/projekt/schemat';
 import { KATALOG_WZORCOW, wczytajWzorzec, ZALOZENIA } from './pomocnicze';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const czytaj = (n: string): unknown => JSON.parse(readFileSync(`${KATALOG_WZORCOW}${n}`, 'utf8'));
 async function proces(): Promise<Proces> {
@@ -105,10 +106,11 @@ describe('wzorzec kosztorys-dom: 12 wydatków (budzet-licz.py)', async () => {
       photos: [],
     }));
     const k = koszt(duzy);
-    budzet(k, duzy, p, h);
-    const t0 = performance.now();
-    const w = budzet(k, duzy, p, h);
-    expect(performance.now() - t0).toBeLessThan(10);
+    let w = budzet(k, duzy, p, h);
+    const czas = najlepszyCzasMs(() => {
+      w = budzet(k, duzy, p, h);
+    });
+    expect(czas).toBeLessThan(10);
     expect(w.etapy.reduce((s, e) => s + e.wydatkow, 0)).toBe(2000);
   });
 });

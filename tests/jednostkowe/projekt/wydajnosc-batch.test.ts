@@ -4,6 +4,7 @@ import { projektDemo } from '@/projekt/demo';
 import { cofnij, nowaHistoria, wykonaj } from '@/projekt/historia';
 import { zastosuj } from '@/projekt/operacje';
 import { MAKS_MEBLI_KONDYGNACJI, type Dom, type Mebel, type Projekt } from '@/projekt/schemat';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 // Wydajność operacji zbiorczej (przed E15-03b): odniesienia podoperacji sprawdzane na szkicu
 // Immera zamiast na `current(draft)` — bez kopiowania całego projektu po każdej podoperacji.
@@ -56,13 +57,14 @@ describe('batch 900 × setFurniture (dom 6 × 150)', () => {
   it('trwa < 300 ms (najlepszy z 3; próg z zapasem na instrumentację pokrycia)', () => {
     const p = projekt();
     const op = batch900(p);
-    let najlepszy = Infinity;
-    for (let k = 0; k < 3; k++) {
-      const t = performance.now();
-      const w = zastosuj(p, op, CZAS);
-      najlepszy = Math.min(najlepszy, performance.now() - t);
-      expect(w.ok).toBe(true);
-    }
+    let ok = false;
+    const najlepszy = najlepszyCzasMs(
+      () => {
+        ok = zastosuj(p, op, CZAS).ok;
+      },
+      { powtorzenia: 10 },
+    );
+    expect(ok).toBe(true);
     expect(najlepszy).toBeLessThan(300);
   });
 

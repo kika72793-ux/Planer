@@ -19,6 +19,7 @@ import type { Dom, Mebel, Projekt } from '@/projekt/schemat';
 import { wczytajTekst } from '@/zapis/plik';
 import katalogDane from '@dane/meble/katalog.json';
 import ergonomiaDane from '@dane/meble/ergonomia.json';
+import { najlepszyCzasMs } from '../pomocnicze/czas';
 
 const WZORCE = fileURLToPath(new URL('../../wzorcowe/', import.meta.url));
 const PARTER = 'dom-1-parter';
@@ -427,15 +428,14 @@ describe('wydajność', () => {
       (dom(p).floors[0] as Dom['floors'][number]).stairs = [];
       return p;
     };
-    ostrz(buduj()); // rozgrzewka (JIT)
-    let najlepszy = Infinity;
+    const p = buduj();
     let liczba = 0;
-    for (let r = 0; r < 3; r++) {
-      const p = buduj();
-      const start = performance.now();
-      liczba = ostrz(p).length;
-      najlepszy = Math.min(najlepszy, performance.now() - start);
-    }
+    const najlepszy = najlepszyCzasMs(
+      () => {
+        liczba = ostrz(p).length;
+      },
+      { rozgrzewka: 2, powtorzenia: 10 },
+    );
     expect(liczba).toBeGreaterThan(0);
     expect(najlepszy).toBeLessThan(30);
   });
