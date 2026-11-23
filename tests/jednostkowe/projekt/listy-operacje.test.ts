@@ -137,6 +137,18 @@ describe('setCheckState', () => {
     expect(q.checks).toEqual({ state: {}, custom: [punkt()] });
   });
 
+  it('null usuwa osierocony wpis moj- bez punktu w custom', () => {
+    const p0: Projekt = {
+      ...projektDemo(),
+      checks: { state: { 'moj-xxxxxx': { mine: true } }, custom: [] },
+    };
+    const p1 = wykonajICofnij(p0, { type: 'setCheckState', itemId: 'moj-xxxxxx', state: null });
+    expect(p1.checks).toBeUndefined();
+    expect(
+      odrzuc(p0, { type: 'setCheckState', itemId: 'moj-xxxxxx', state: { mine: true } }).kod,
+    ).toBe('brak-punktu');
+  });
+
   it('odrzuca: nieznany punkt własny, stan {}, on bez status, 1001 stanów', () => {
     expect(
       odrzuc(projektDemo(), { type: 'setCheckState', itemId: 'moj-zzzzzz', state: { mine: true } })
@@ -290,6 +302,20 @@ describe('setChecks', () => {
     });
     const p1 = wykonajICofnij(p0, { type: 'setChecks', checks: null });
     expect(p1.checks).toBeUndefined();
+  });
+
+  it('null kaskadowo usuwa moj- z wydatków i pozycji; punkty z danych zostają; cofnij (toEqual)', () => {
+    const p0 = zastosujWszystkie(
+      zPunktem(),
+      PLAN,
+      wydatek(1, 'moj-abc123'),
+      wydatek(2, 'beton-lawy'),
+      pozycja('moj-abc123'),
+    );
+    const p1 = wykonajICofnij(p0, { type: 'setChecks', checks: null });
+    expect(p1.checks).toBeUndefined();
+    expect(p1.costs?.expenses.map((e) => e.checkItemId)).toEqual([undefined, 'beton-lawy']);
+    expect(p1.costs?.items[0]?.checkItemId).toBeUndefined();
   });
 
   it('null bez checks działa (bez błędu); wartość inna niż null odrzucona', () => {

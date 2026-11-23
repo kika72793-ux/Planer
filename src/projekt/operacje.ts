@@ -422,6 +422,8 @@ type OperacjaListy = Extract<
  */
 function sprawdzListy(projekt: Projekt, op: OperacjaListy): BladOperacji | null {
   const id = op.type === 'setCheckState' ? op.itemId : op.type === 'removeCustomCheck' ? op.id : '';
+  // Usunięcie wpisu stanu (null) nie wymaga punktu: plik może mieć stan „osierocony” (bez custom).
+  if (op.type === 'setCheckState' && op.state === null) return null;
   return (op.type === 'removeCustomCheck' || id.startsWith('moj-')) &&
     !projekt.checks?.custom.some((p) => p.id === id)
     ? { kod: 'brak-punktu', komunikaty: [`Nie ma punktu własnego „${id}”`] }
@@ -952,6 +954,10 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
       return;
     case 'setChecks':
       delete draft.checks;
+      // Jak removeCustomCheck: powiązania z usuwanymi punktami własnymi znikają (spójność).
+      for (const lista of [draft.costs?.items, draft.costs?.expenses]) {
+        for (const e of lista ?? []) if (e.checkItemId?.startsWith('moj-')) delete e.checkItemId;
+      }
       return;
     case 'setProjectInfo': {
       const pola = Object.entries(op.info ?? {}).filter(([, v]) => v !== undefined);
