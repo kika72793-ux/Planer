@@ -41,16 +41,17 @@ export function ostrzezenieEksportu(
     (projekt.costs?.loan ? 1 : 0);
   // Listy kontrolne (E21-05b): „kto” i notatki punktów to dane osobowe; w historii także po usunięciu.
   const stanyList = Object.values(projekt.checks?.state ?? {});
-  const wpisyList = stanyList.filter((s) => s.who !== undefined || s.notes !== undefined).length;
+  const osobowyStan = (s: (typeof stanyList)[number]) =>
+    s.who !== undefined ||
+    s.notes !== undefined ||
+    (s.protocols?.some((p) => p.signedBy !== undefined || p.notes !== undefined) ?? false);
+  const wpisyList = stanyList.filter(osobowyStan).length;
   const zdjeciaList = stanyList.reduce(
     (s, x) => s + (x.photos?.length ?? 0) + (x.coveredPhotos?.length ?? 0),
     0,
   );
   const listyWHistorii = zHistorii.some(
-    (o) =>
-      o.type === 'setCheckState' &&
-      o.state !== null &&
-      (o.state.who !== undefined || o.state.notes !== undefined),
+    (o) => o.type === 'setCheckState' && o.state !== null && osobowyStan(o.state),
   );
   // Karta „Projekt” (E21-06c): inwestor, adres i autor to dane osobowe; w historii także po usunięciu.
   const osoboweInfo = (i: { investor?: string; address?: string; author?: string } | null) =>
@@ -112,7 +113,7 @@ export function ostrzezenieEksportu(
   }
   if (wpisyList > 0 || listyWHistorii) {
     czesci.push(
-      `Plik zawiera notatki i wykonawców przy punktach list kontrolnych${
+      `Plik zawiera notatki, wykonawców i podpisujących protokoły przy punktach list kontrolnych${
         wpisyList > 0 ? ` (${wpisyList})` : ''
       } — dane osobowe, także w historii zmian${
         zdjeciaList > 0

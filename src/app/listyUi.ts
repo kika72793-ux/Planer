@@ -112,8 +112,18 @@ export function operacjaPolaPunktu(
   // `on` tylko przy `status` (schemat).
   if (nowy.status === undefined) delete nowy.on;
   const koniec = Object.keys(nowy).length > 0 ? (nowy as StanPunktu) : null;
-  const norm = (o: object | null | undefined) =>
-    JSON.stringify(o ?? null, Object.keys(o ?? {}).sort());
+  // Kanoniczny zapis (klucze posortowane na każdym poziomie — także w `protocols`, `repeat`, `period`).
+  const kanon = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map(kanon)
+      : v !== null && typeof v === 'object'
+        ? Object.fromEntries(
+            Object.entries(v)
+              .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+              .map(([k, x]) => [k, kanon(x)]),
+          )
+        : v;
+  const norm = (o: object | null | undefined) => JSON.stringify(kanon(o ?? null));
   if (norm(koniec) === norm(stary)) return null;
   return { type: 'setCheckState', itemId: punktId, state: koniec };
 }

@@ -1,12 +1,15 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import type { Projekt } from '@/projekt/schemat';
 import { harmonogram, proceduraDomu } from '@/budowa/harmonogram';
 import { coTeraz, punktyEtapu, type PunktWidoku } from '@/budowa/postepList';
 import { Przycisk } from '@/ui/Przycisk';
 import { opisBledu } from './bledy';
 import { wczytajDaneList, type DaneList } from './daneList';
 import { dzisiaj } from './dzien';
+import { funkcjaWlaczona } from './funkcje';
 import { poziomSzczegolow, wymagajZdjeciaPrzedZakryciem } from './funkcjeZestawy';
 import { useMagazyn, useProjekt } from './kontekst';
+import { fabryka, Leniwie } from './Leniwe';
 import { blokadaZdjeciaPrzedZakryciem, operacjeOdhacz, OPIS_BLOKADY_ZZ } from './listyUi';
 import { popros } from './pokazPunkt';
 import { przejdzDoPanelu } from './pomocPaneli';
@@ -27,6 +30,19 @@ const POWODY = {
 } as const;
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
+
+const przypomnieniaOkresowe = fabryka(
+  'PrzypomnieniaOkresowe',
+  () => import('./PrzypomnieniaOkresowe'),
+  (m) => m.default,
+);
+
+/** Przypomnienia okresowe (E22-04c): zaległe, ładują się tylko przy funkcji „protokoły” i punktach z powtarzaniem/okresem. */
+const maOkresowe = (p: Projekt): boolean =>
+  funkcjaWlaczona('protokoly') &&
+  Object.values(p.checks?.state ?? {}).some(
+    (x) => x.repeat !== undefined || x.period !== undefined,
+  );
 
 /** Pierwsze zdanie objaśnienia „Po co?” (do ~160 znaków). */
 function pierwszeZdanie(tekst: string | null): string | null {
@@ -185,6 +201,14 @@ export default function KartaCoTeraz() {
             </ul>
           </div>
         ))
+      )}
+      {maOkresowe(projekt) && (
+        <Leniwie opis="przypomnienia okresowe">
+          {(proba) => {
+            const Okresowe = przypomnieniaOkresowe(proba);
+            return <Okresowe tylkoZalegle dane={dane} />;
+          }}
+        </Leniwie>
       )}
     </section>
   );

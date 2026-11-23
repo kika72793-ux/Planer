@@ -21,6 +21,13 @@ const cenyPunktu = fabryka(
   (m) => m.SzczegolyCen,
 );
 
+/** Protokoły prób, powtarzanie i okres (E22-04c) — osobny leniwy kawałek, tylko przy funkcji „protokoły”. */
+const protokolyPunktu = fabryka(
+  'ProtokolyPunktu',
+  () => import('./ProtokolyPunktu'),
+  (m) => m.ProtokolyPunktu,
+);
+
 /**
  * Szczegóły punktu listy (E21-05b, ADR-049 p. 9, 11, 13): data zrobienia, termin, „kto”, „to moje”,
  * notatka, zdjęcia, dla odbiorów przed zakryciem „Zdjęcie przed zakryciem” i „wpis w dzienniku budowy”,
@@ -181,6 +188,14 @@ export function SzczegolyPunktu({
         </section>
       )}
 
+      {funkcjaWlaczona('protokoly') && (
+        <Leniwie opis="protokoły punktu">
+          {(proba) => {
+            const Protokoly = protokolyPunktu(proba);
+            return <Protokoly punkt={punkt} listy={listy} dzis={dzis} />;
+          }}
+        </Leniwie>
+      )}
       {/* Świadomie stała `KOSZTORYS_WLACZONY` z `funkcje.ts`, nie `kosztorysWlaczony()` z `kosztorysFlaga`:
           import tej flagi z leniwego kawałka wciągałby ją do startu (budżet, nazwa „koszt…” łamie scena3d.spec.ts:139). */}
       {KOSZTORYS_WLACZONY && funkcjaWlaczona('kosztorys') && (

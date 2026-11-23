@@ -5254,3 +5254,61 @@ protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protoko�
   `eksport-kosztorysu`, `funkcje`, `funkcje-okno`, `start-2d`, `scena3d.spec.ts:139` (desktop + telefon) zielone. Nie uruchamiano `weryfikuj`; bez commitu.
 - **Nie zrobiono:** kontrast AA nowych elementów nie ma osobnego testu (użyto tokenów przycisków i tekstu jak reszta panelu); brak testów
   zdjęcia w zmianie (używa tego samego magazynu co skany wydatków); podgląd zdjęcia dowodu transzy tylko jako tekst (bez miniatury).
+
+## 2026-11-23 — E22-08c Raport postępu PDF (inzynier-widoku-2d; bez commitu)
+
+- **Kod** `src/widok2d/raportPostepuPdf.ts` (leniwy, czysty; Uklad/pdfZeStron jak `listyPdf`/`wpisyPdf`): `stronyRaportuPostepu`,
+  `zbudujPdfRaportuPostepu`, `nazwaPlikuRaportuPostepu`, `wymiaryJpeg`. Strona tytułowa (postęp całości z `postepCalosci`), paski postępu
+  etapów (`postepEtapu`), zdjęcia „przed/po” (`galerie` z `galeriaEtapu` + `zdjecia: Map<id, bajty JPEG>`; siatka miniatur 40×30 mm
+  z zachowaniem proporcji, podpis = data), wersja „dla banku”: wydatki vs plan z `budzet` oraz transze i braki (`WierszHRF` +
+  `KompletnoscTranszy`, gdy są); wersja „dla rodziny” nie ma żadnej kwoty. Zastrzeżenie na stronie tytułowej i w stopce. Nazwa projektu
+  i adres tylko przy `zgodaNaDane` (też w nazwie pliku).
+- **Decyzje (do recenzji):** (1) tylko JPEG — prymityw `obraz` i `pdf.ts` osadzają `embedJpg`; PNG nie jest obsługiwany (wywołujący
+  zmniejsza i koduje do JPEG; inny format = ramka „zdjęcie za duże lub nieczytelne”). (2) Limit 24 zdjęć na cały raport (kolejność:
+  etapy z `etapyZeZdjeciami`, przed, po); reszta pominięta z adnotacją. (3) Miniatura > 100 000 B zastępowana ramką (gwarancja PDF < 3 MB);
+  brak bajtów = ramka „zdjęcie na innym urządzeniu”. (4) Poprawka w `pdf.ts`: obrazy zbierane także ze stron raportu (dotąd tylko ze
+  strony pierwszej). (5) Do `Uklad` dodano `dodaj(prymityw)`, w `listyPdf.ts` wyeksportowano `procentPostepu`.
+- **Testy** `tests/jednostkowe/widok2d/raportPostepuPdf.test.ts` (9): wzorzec `finanse-dom`/`listy-dom-pietrowy` — postęp z plików
+  oczekiwanych, kwoty i braki transz, „dla rodziny” bez „zł” w tekście PDF, zgoda na dane, 24 zdjęcia (PDF < 3 MB, 24 obrazy w kolejności),
+  limit, proporcje, `wymiaryJpeg`. Zielone wraz z listyPdf/wpisyPdf/eksportPdfGeoportal/start; tsc i eslint czyste dla zmienionych plików.
+- **Zostaje:** E22-08d (okno „Eksport”, zmniejszanie zdjęć do JPEG po stronie interfejsu); pełne `weryfikuj` i e2e nie uruchamiano.
+
+## 2026-11-23 — E22-08b Scena „na dziś wg list” (inzynier-3d; bez commitu)
+
+- **Zrobiono:** scena rysuje widok `wg-list` bez zmian w rysowaniu — dostaje `WidokBudowy` propem `widokBudowy` jak widok „na dzień”
+  (liczy go interfejs: przycisk „Wg list” i `przejscia` w `SuwakBudowy` to E22-04c/interfejs, nie ruszane). Hak e2e
+  `__scena.ustawDzienBudowy(dzien, tryb)` przyjmuje też `'wg-list'` (nowy `src/scena3d/listyE2e.ts`: listy z `dane/budowa/listy`,
+  `punktyEtapu`) i zapamiętuje żądanie — widok liczy się od nowa po każdej zmianie projektu (odhaczenie punktu dokłada część/kondygnację).
+- **Testy:** `tests/jednostkowe/scena3d/budowaWgList.test.ts` (5 scenariuszy z `model-wg-list.oczekiwane.json`: części siatki domu = widok;
+  piętro podnosi bryłę); `tests/e2e/budowa-3d.spec.ts` += wg list bez planu i z planem (części siatki `__scena` = oczekiwane, 5
+  scenariuszy), odhaczenie punktu muru piętra → wyższa bryła (desktop + telefon, 11 zielonych, 1 pominięty jak dotąd); `scena3d.spec.ts`
+  zielony; testy `scena3d` i `architektura` zielone.
+- **Decyzje:** „operacja z testu” = wczytanie pliku z dopisanym `checks.state` (brak haka operacji w e2e; stan jak po `setCheckState`).
+  Bez zmian w rysowaniu/klatkach — budżet klatek bez regresji z konstrukcji. Start JS (suma `.js` z `dist/index.html`): 478 682 B.
+- **Zostaje:** przycisk „Wg list” + `przejscia` dla `wg-list` w `SuwakBudowy` oraz podanie widoku do `Widok3D` (interfejs).
+
+## 2026-11-23 — E22-04c Protokoły i przypomnienia w interfejsie (inzynier-interfejsu; bez commitu)
+
+- **Zrobiono:** `ProtokolyPunktu.tsx` (leniwy, doczytywany ze `SzczegolyPunktu` tylko przy funkcji `protokoly`): „Protokoły prób”
+  (lista, „Dodaj protokół” — formularz pól z danych: wartości całkowite w jednostce z etykietą, `tak-nie` jako lista, wynik
+  „wpisany przez osobę podpisującą”, podpisujący, notatka; jedno zatwierdzenie = jedna `setCheckState`; „Usuń protokół”;
+  „Pobierz PDF protokołu” — leniwie `protokolPdf` + czcionki, z oknem RODO wymieniającym podpisującego i notatkę) oraz
+  „Powtarzanie i okres” (`repeat`, `period`; plakietka „okres z przepisów — do potwierdzenia”, gdy `months` puste, i podpowiedź
+  „sprawdź okres w umowie / u prawnika”, gdy reguła pusta; okres tylko przy punktach z `okres` w danych albo z istniejącym `period`).
+  `PrzypomnieniaOkresowe.tsx` — sekcja w „Na dziś” planu budowy i (tylko zaległe: okres minął, termin cykliczny dziś/minął) w karcie
+  „Co teraz”; ładuje się tylko, gdy `protokoly` włączone i projekt ma `repeat`/`period`. `protokolyUi.ts` (walidacja formularza,
+  id, operacje, opisy), `daneProtokolow.ts` (rodzaje + zestawy KC i PB-PROCEDURY; w e2e `__PLANER_ZESTAW_PROCEDUR__`).
+  `eksportRodo.ts`: `signedBy` i notatki protokołów liczą się jako dane osobowe (komunikat „Plik zawiera notatki, wykonawców
+  i podpisujących protokoły…”).
+- **Błąd znaleziony i naprawiony:** `operacjaPolaPunktu` porównywała stany `JSON.stringify` z listą kluczy najwyższego poziomu, więc
+  zmiana wewnątrz obiektu (`repeat`, `period`, `protocols`) wyglądała na „bez zmian” — teraz zapis kanoniczny rekurencyjny.
+- **Decyzje:** (1) walidacja `min`/`max` blokuje zapis (jak `walidujProtokol`), komunikat przy polu; (2) brak „zaległych”
+  powtórzeń z zapisu wykonania (jak w 04a) — w „Co teraz” tylko termin dziś/minął liczony z `from` + k·`everyMonths`; (3) „Pobierz PDF”
+  bez „Udostępnij” (poza zadaniem); (4) przypomnienia nie wymagają punktu w danych list (własny punkt bierze tytuł z `custom`).
+- **Budżet startu** (suma `.js` z `dist/index.html`, `vite build`): 478 605 → 478 643 B (**+38 B**, cel ≤ 60). Cały kod w kawałkach
+  leniwych; wzrost to wpisy nowych kawałków w mapie preload `Leniwe`. Żadnego `*Flaga.ts`/`kosztorysFlaga` w nowych modułach.
+- **Testy:** `tests/e2e/protokoly.spec.ts` (desktop + telefon): dodanie → przeładowanie → plik z liczbami całkowitymi, jedno „Cofnij”,
+  ułamek/brak wyniku → komunikat przy polu bez operacji, PDF (%PDF-, nazwa, tekst z wartościami, RODO), powtarzanie/okres,
+  przypomnienia = `protokoly-dom.oczekiwane.json` (3 dni × z regułami fikcyjnymi i bez), „Co teraz”, wyłączone `protokoly` (brak
+  przycisków i przypomnień, `checks` bez zmian, dane w pliku). Jednostkowe `tests/jednostkowe/app/protokolyUi.test.ts` (13).
+  Nie uruchamiano `weryfikuj`. Zostaje: `straznik-przepisow` (granice `min`/`max`), `wpisy-kierownika` (E22-05c).

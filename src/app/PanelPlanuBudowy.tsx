@@ -37,6 +37,19 @@ import { DNI, zLiczba } from '@/wspolne/liczebniki';
 /** Cele dotyku ≥ 44 px na telefonie (E16-05). */
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 
+const przypomnieniaOkresowe = fabryka(
+  'PrzypomnieniaOkresowe',
+  () => import('./PrzypomnieniaOkresowe'),
+  (m) => m.default,
+);
+
+/** Przypomnienia okresowe (E22-04c): ładują się tylko przy funkcji „protokoły” i punktach z powtarzaniem/okresem. */
+const maOkresowe = (p: Projekt): boolean =>
+  funkcjaWlaczona('protokoly') &&
+  Object.values(p.checks?.state ?? {}).some(
+    (x) => x.repeat !== undefined || x.period !== undefined,
+  );
+
 /** Oś czasu (E16-02c) — osobny leniwy kawałek, doczytywany po jej rozwinięciu. */
 const osCzasu = fabryka(
   'OsCzasu',
@@ -586,6 +599,7 @@ function NaDzis({
   nazwy: ReadonlyMap<string, string>;
   naPokaz: (id: string) => void;
 }) {
+  const projekt = useProjekt((s) => s.historia.projekt);
   const przyp = przypomnienia(h, dzis);
   const wTrakcie = h.kroki.filter((k) => k.status === 'doing');
   const nazwa = (id: string) => nazwy.get(id) ?? id;
@@ -633,6 +647,14 @@ function NaDzis({
             </li>
           ))}
         </ul>
+      )}
+      {maOkresowe(projekt) && (
+        <Leniwie opis="przypomnienia okresowe">
+          {(proba) => {
+            const Okresowe = przypomnieniaOkresowe(proba);
+            return <Okresowe />;
+          }}
+        </Leniwie>
       )}
     </section>
   );
