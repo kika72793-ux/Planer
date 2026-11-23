@@ -1500,6 +1500,18 @@ const OPERACJE_POJEDYNCZE = [
   operacja('setCheckState', { itemId: IdSchemat, state: StanPunktuSchemat.nullable() }),
   operacja('setCustomCheck', { check: PunktWlasnySchemat }),
   operacja('removeCustomCheck', { id: IdPunktuWlasnego }),
+  // Schemat 19 (E22-02b): zamrożona kopia nie ma pól schematu 19 — operacje są tu tylko po nazwie,
+  // żeby lista wariantów w komunikacie unii była taka sama jak w schemacie produkcyjnym.
+  operacja('setTranche', { tranche: z.unknown() }),
+  operacja('removeTranche', { id: z.unknown() }),
+  operacja('setLoan', { loan: z.unknown() }),
+  operacja('setScopeChange', { change: z.unknown() }),
+  operacja('removeScopeChange', { id: z.unknown() }),
+  operacja('setTechGap', { gapId: z.unknown(), gap: z.unknown() }),
+  operacja('setWeatherReserve', { days: z.unknown() }),
+  operacja('setPartition', { partition: z.unknown() }),
+  operacja('removePartition', { id: z.unknown() }),
+  operacja('setEnergy', { energy: z.unknown() }),
   operacja('setChecks', { checks: z.null() }),
   operacja('setProjectInfo', { info: InfoPolaSchemat.nullable() }),
   /** Bok od drogi (numer boku granicy) albo null — działka bez wskazanej drogi. */

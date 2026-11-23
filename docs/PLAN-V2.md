@@ -2737,7 +2737,7 @@ uzupełnione o nowe pliki. Warstwy bez zmian (ADR-003: `budowa` może czytać `r
 - **E22-00c Odzysk budżetu startu** (`inzynier-interfejsu`; zależy od: 02b) — po przyjęciu przekroczenia E22-02a
   (dziennik): brzmienie zapasowe E21-00 — przeniesienie rzadkich sekcji startu do leniwych kawałków (kandydaci
   z pomiaru kawałków i sieci, nie z góry). _Gotowe, gdy:_ suma `.js` z `dist/index.html` i pomiar sieci
-  `start-2d` niższe o ≥ 2 000 B niż po 02b (wartości w dzienniku); e2e przeniesionych sekcji zielone bez zmian
+  `start-2d` niższe o ≥ 3 500 B niż po 02b (wartości w dzienniku); e2e przeniesionych sekcji zielone bez zmian
   testów; czas startu 2D nie gorszy.
 - **E22-00b Funkcje etapu 22 w „Ustawienia → Funkcje”** (`inzynier-interfejsu`; zależy od: 02a) —
   `FunkcjaId` += `przerwy`, `finanse-budowy`, `zmiany`, `protokoly`, `wpisy-kierownika`, `energia`,

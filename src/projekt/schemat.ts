@@ -1463,9 +1463,13 @@ export const KosztorysSchemat = strictObject({
   ),
   purchases: z.optional(rekord(ZakupSchemat, MAKS_ZAKUPOW)),
   /** Transze kredytu, rata i zmiany zakresu (od schematu 19, ADR-051 p. 2). */
-  tranches: z.optional(z.array(TranszaSchemat).check(z.maxLength(50), unikalneId)),
+  tranches: z.optional(
+    z.array(TranszaSchemat).check(z.maxLength(50, 'Najwyżej 50 transz'), unikalneId),
+  ),
   loan: z.optional(KredytSchemat),
-  changes: z.optional(z.array(ZmianaZakresuSchemat).check(z.maxLength(200), unikalneId)),
+  changes: z.optional(
+    z.array(ZmianaZakresuSchemat).check(z.maxLength(200, 'Najwyżej 200 zmian zakresu'), unikalneId),
+  ),
 });
 
 /** Limity stanu list kontrolnych (ADR-049 p. 9). */
@@ -1593,7 +1597,9 @@ export const PrzegrodaSchemat = strictObject({
 );
 /** Przegrody energetyczne (od schematu 19): od 1 do 20; pustą energię usuwa operacja. */
 export const EnergiaSchemat = strictObject({
-  partitions: z.array(PrzegrodaSchemat).check(z.minLength(1), z.maxLength(20), unikalneId),
+  partitions: z
+    .array(PrzegrodaSchemat)
+    .check(z.minLength(1), z.maxLength(20, 'Najwyżej 20 przegród'), unikalneId),
 });
 
 /** Operacja: `type` i pola (od E17-01b; krócej w kodzie startowym). */
@@ -1739,6 +1745,22 @@ const OPERACJE_POJEDYNCZE = [
   operacja('setCustomCheck', { check: PunktWlasnySchemat }),
   /** Usuwa punkt własny: jego stan i `checkItemId` w wydatkach oraz pozycjach własnych. */
   operacja('removeCustomCheck', { id: PunktWlasnySchemat.shape.id }),
+  /**
+   * Budowa dla profesjonalisty (ADR-051 p. 3, od schematu 19): transza i zmiana zakresu —
+   * dodaje albo zastępuje po `id` (wymaga kosztorysu); kredyt, przerwa z karty (klucz z danych),
+   * rezerwa pogodowa — null usuwa; przegroda tworzy `energy`, ostatnia usunięta — usuwa je.
+   */
+  operacja('setTranche', { tranche: TranszaSchemat }),
+  operacja('removeTranche', { id: IdSchemat }),
+  operacja('setLoan', { loan: z.nullable(KredytSchemat) }),
+  operacja('setScopeChange', { change: ZmianaZakresuSchemat }),
+  operacja('removeScopeChange', { id: IdSchemat }),
+  operacja('setTechGap', { gapId: IdSchemat, gap: z.nullable(PrzerwaProjektuSchemat) }),
+  operacja('setWeatherReserve', { days: z.nullable(liczbaOd1(365)) }),
+  operacja('setPartition', { partition: PrzegrodaSchemat }),
+  operacja('removePartition', { id: IdSchemat }),
+  /** Usuwa wszystkie przegrody (`energy`) — tylko null. */
+  operacja('setEnergy', { energy: z.null() }),
   /** „Wyczyść listy” — tylko null (w UI po migawce `przed-wyczyszczeniem-list`). */
   operacja('setChecks', { checks: z.null() }),
   /**

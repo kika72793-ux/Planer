@@ -68,6 +68,7 @@ export interface Zmiana {
 function sprawdzOdniesienia(projekt: Projekt, op: OperacjaPojedyncza): BladOperacji | null {
   if (jestBazyCen(op)) return sprawdzBazeCen(projekt, op);
   if (jestKosztorysu(op)) return sprawdzKosztorys(projekt, op);
+  if (jestSchematu19(op)) return sprawdzSchemat19(projekt, op);
   const obiekt = (id: string) => projekt.objects.find((o) => o.id === id);
   switch (op.type) {
     case 'addObject':
@@ -536,6 +537,81 @@ function wykonajKosztorys(draft: Draft<Projekt>, op: OperacjaKosztorysu): void {
   } else ustawPoId(cel as Lista, o[a] as Lista[number]);
 }
 
+/**
+ * Operacje schematu 19 (ADR-051 p. 3) według tabeli: [kontener, pole]. Kontenery `costs`
+ * i `construction` muszą istnieć, `energy` powstaje z pierwszą przegrodą; puste pole i pusty
+ * kontener znikają. Rodzaj wynika z operacji: `remove…` (pole `id`) — usunięcie z listy,
+ * `gapId` — klucz rekordu, wartość z `id` — element listy (dodaje albo zastępuje), inna — wartość;
+ * null usuwa. Odwołań (etapy, dowody, wykonawcy) nie sprawdzamy ani nie kaskadujemy (ADR-051
+ * p. 4); limity — pełna walidacja wyniku.
+ */
+const SCHEMAT_19 = {
+  setTranche: ['costs', 'tranches'],
+  setLoan: ['costs', 'loan'],
+  setScopeChange: ['costs', 'changes'],
+  setTechGap: ['construction', 'gaps'],
+  setWeatherReserve: ['construction', 'weatherReserve'],
+  setPartition: ['energy', 'partitions'],
+} as const;
+
+const BRAK_KONTENERA: Record<string, readonly [KodBleduOperacji, string]> = {
+  costs: ['brak-kosztorysu', 'Najpierw utwórz kosztorys'],
+  construction: ['brak-planu-budowy', 'Najpierw utwórz plan budowy'],
+};
+
+type OperacjaSchematu19 = Extract<
+  OperacjaPojedyncza,
+  {
+    type:
+      keyof typeof SCHEMAT_19 | `remove${'Tranche' | 'ScopeChange' | 'Partition'}` | 'setEnergy';
+  }
+>;
+
+/** Wiersz tabeli operacji: usunięcia (`removeX`) dzielą wiersz z `setX`. */
+const wiersz = (op: Exclude<OperacjaSchematu19, { type: 'setEnergy' }>) =>
+  SCHEMAT_19[op.type.replace('remove', 'set') as keyof typeof SCHEMAT_19];
+
+const jestSchematu19 = (op: OperacjaPojedyncza): op is OperacjaSchematu19 =>
+  op.type.replace('remove', 'set') in SCHEMAT_19 || op.type === 'setEnergy';
+
+/** Kontener istnieje (poza `energy`), a usuwany element — na liście. */
+function sprawdzSchemat19(projekt: Projekt, op: OperacjaSchematu19): BladOperacji | null {
+  if (op.type === 'setEnergy') return null;
+  const [kont, pole] = wiersz(op);
+  const k = (projekt as unknown as Record<string, Pola | undefined>)[kont];
+  const brak = BRAK_KONTENERA[kont];
+  if (!k && brak) return { kod: brak[0], komunikaty: [brak[1]] };
+  return 'id' in op && !(k?.[pole] as Lista | undefined)?.some((e) => e.id === op.id)
+    ? { kod: 'niepoprawna-operacja', komunikaty: [`Nie ma „${op.id}”`] }
+    : null;
+}
+
+/** Zmiana na szkicu — odniesienia sprawdził już `sprawdzSchemat19`. */
+function wykonajSchemat19(draft: Draft<Projekt>, op: OperacjaSchematu19): void {
+  if (op.type === 'setEnergy') {
+    delete draft.energy;
+    return;
+  }
+  const [kont, pole] = wiersz(op);
+  const d = draft as unknown as Record<string, Pola>;
+  const k = (d[kont] ??= {});
+  // Pola operacji po `type`, w kolejności schematu: [wartość] albo [gapId, wartość].
+  const [w, z] = Object.values(op).slice(1) as [string & Lista[number], unknown];
+  if ('id' in op) k[pole] = (k[pole] as Lista).filter((e) => e.id !== op.id);
+  else if ('gapId' in op) {
+    const rekord = (k[pole] ??= {}) as Pola;
+    if (z === null) Reflect.deleteProperty(rekord, w);
+    else rekord[w] = z;
+  } else if (typeof w === 'object' && w !== null && 'id' in w) {
+    ustawPoId((k[pole] ??= []) as Lista, w);
+  } else k[pole] = w;
+  const v = k[pole];
+  if (v === null || (typeof v === 'object' && Object.keys(v).length === 0)) {
+    Reflect.deleteProperty(k, pole);
+  }
+  if (kont === 'energy' && Object.keys(k).length === 0) delete d.energy;
+}
+
 type OperacjaBazyCen = Extract<
   OperacjaPojedyncza,
   {
@@ -719,6 +795,10 @@ function wykonajNaSzkicu(draft: Draft<Projekt>, op: OperacjaPojedyncza): void {
   }
   if (jestKosztorysu(op)) {
     wykonajKosztorys(draft, op);
+    return;
+  }
+  if (jestSchematu19(op)) {
+    wykonajSchemat19(draft, op);
     return;
   }
   switch (op.type) {

@@ -4859,6 +4859,36 @@ tests/wzorcowe/listy-dom-pietrowy-licz.py` + prettier; zakłada dotychczasową k
   pomiaru kawałków). Komunikaty unikalności przy kontenerze (nie przy elemencie) — przyjęte, interfejs nie wskazuje
   elementów.
 
+## 2026-11-23 — E22-02b Operacje schematu 19 (inzynier-geometrii; bez commitu)
+
+- **Operacje** (`OperacjaSchemat` w `src/projekt/schemat.ts`, obsługa w `src/projekt/operacje.ts`): `setTranche`,
+  `removeTranche`, `setLoan`, `setScopeChange`, `removeScopeChange`, `setTechGap`, `setWeatherReserve`, `setPartition`,
+  `removePartition`, `setEnergy` (tylko `null`). Jedna wspólna implementacja według tabeli `SCHEMAT_19` ([kontener, pole];
+  `removeX` dzieli wiersz z `setX`): `sprawdzSchemat19` (kontener `costs`/`construction` istnieje — `brak-kosztorysu` /
+  `brak-planu-budowy`; usuwany element jest na liście — `niepoprawna-operacja` „Nie ma „id””) i `wykonajSchemat19`
+  (lista po `id`, rekord `gaps` po `gapId`, wartość; null usuwa; puste pole i pusty `energy` znikają). Rodzaj wynika z kształtu
+  operacji (`id` / `gapId` / wartość z `id`), wartości z `Object.values(op)` w kolejności schematu — zależność od kolejności
+  pól w `operacja(…)` opisana w komentarzu. Limity (50 transz, 200 zmian, 20 przegród, 200 przerw, 500 protokołów) — pełna
+  walidacja wyniku (`niepoprawny-wynik`); do list dopisano komunikaty „Najwyżej 50 transz” / „Najwyżej 200 zmian zakresu” /
+  „Najwyżej 20 przegród” (≈ 90 B startu; bez nich komunikat to domyślny polski „Za duża wartość…” ze ścieżką).
+  Protokoły, powtarzanie i okresy — istniejące `setCheckState` (test, w tym batch 500 z protokołem < 100 ms).
+- **Bez kaskady** (ADR-051 p. 4): test, że `removeExpense`, `removeJournalEntry`, `removeCustomCheck`, `removeContractor`,
+  `setChecks(null)` nie zmieniają transz ani zmian. `setCostPlan(null)` usuwa transze/kredyt/zmiany (cofnięcie przywraca),
+  `setConstructionPlan(null)` usuwa przerwy i rezerwę, nie rusza `energy` ani `checks`; zmiana procesu istniejącego planu
+  zachowuje `gaps` i `weatherReserve`.
+- **Testy:** nowy `tests/jednostkowe/projekt/operacje-schemat19.test.ts` (40 testów: wykonanie + cofnięcie `toEqual` i łatki
+  odwrotne, powrót do braku pola, dodaj + usuń = projekt wyjściowy bez pustych kontenerów, błędy jako `Wynik`, granice,
+  batch `[setCostPlan, setTranche]` — jedno cofnięcie, własności fast-check). Zamrożona kopia
+  `pomocnicze/schematKlasyczny.ts`: dopisane tylko nazwy 10 operacji (`z.unknown()`), żeby komunikat unii był zgodny.
+  Pokrycie `src/projekt`: 98,7 / 95,6 (`operacje.ts` 99,1 / 97,7). Vitest całość 6433 OK. `weryfikuj` i e2e nie uruchamiano.
+- **Budżet startu (suma .js z `index.html`, build w osobnym worktree z samymi moimi plikami — bez cudzych zmian):**
+  480 382 → 481 979 B, **+1 597 B przy limicie 300 B — PRZEKROCZONY**. Rozbicie: schemat ≈ +390 B (10 wpisów unii ≈ 300 B,
+  komunikaty ≈ 90 B), kod operacji ≈ +1 200 B (tabela ≈ 300 B, sprawdzenie ≈ 400 B, wykonanie ≈ 450 B; chunk `historia`).
+  Cięcie bez utraty funkcji nie zeszło poniżej: wspólna tabela zamiast 10 przypadków (−200 B), wspólne `removeX` (−45 B).
+  Razem z 02a: +3 377 B (plan: `index` ≤ 2 800 B dla obu). Do decyzji prowadzącego: przyjąć albo ciąć (−90 B komunikaty,
+  ≈ −100 B sprawdzenie istnienia przy usuwaniu, ≈ −100 B komunikaty braku kontenera); zapas sieci po 02a ≈ 1 650 B jest
+  przekroczony o ≈ 0 (1 650 − 1 597 = 53 B) — E22-00c (odzysk ≥ 2 000 B) staje się warunkiem kolejnych zadań `src/app`.
+
 ## 2026-11-23 — E22-09a: generator DXF (`src/widok2d/dxf.ts`)
 
 - **Zakres:** `zbudujDxf(projekt, { kondygnacje?, warstwy?, meble? }) → Uint8Array` — DXF R12 (AC1009) ASCII,
@@ -4899,3 +4929,51 @@ tests/wzorcowe/listy-dom-pietrowy-licz.py` + prettier; zakłada dotychczasową k
   miejscu w `OPISY` (etykiety `K0`/`K1` nakładają się przy włączonych obu kondygnacjach — filtr `kondygnacje`
   to rozwiązuje); (3) bez schodów, dachu, siatki i kreskowania (kreskowanie — E22-10a); (4) okno „Eksport”
   i podpięcie do UI — E22-09b. Nie uruchamiano `weryfikuj` ani e2e (zlecenie); bez commitu.
+
+## 2026-11-23 — E22-07a: format wskaźników zł/m² i porównanie (`kosztorysant`)
+
+- **Dane:** `dane/ceny/stany-budowy.json` (`sso` = stan-zero, stan-surowy-otwarty, dach; `ssz` = stan-surowy-zamkniety;
+  `deweloperski` = instalacje, tynki-wylewki; `status: 'do-recenzji'`, opis „podział umowny, banki i wykonawcy mogą
+  liczyć inaczej”; stany rozłączne, nie narastające — etapy poza stanami nie wchodzą nigdzie) oraz
+  `dane/ceny/wskazniki.json` (`wskazniki: []`, wpis `doUzupelnienia` `wskazniki-zl-m2`). **Żadnych liczb wskaźników
+  ani cen** (decyzja właściciela, ADR-051: wartości odłożone do E22-07b). Podział etapów do recenzji.
+- **Kod:** `src/koszty/wskazniki.ts` — schematy (`schematWskaznika`: `grNaM2` int ≥ 1, `podstawa`, `region?`, `data`,
+  `zrodlo` z https i datą dostępu jak w wariantach), `bledyWskaznikow`, `wczytajWskazniki`, `kosztStanu(budzet, stany,
+stan, podstawa = 'plan' | 'wydatki')`, `porownajZeWskaznikiem(kosztGr, powierzchniaMm2, wskaznik, dzien) →
+{ odchylenieBp, oczekiwanyGr, opis } | null`, `przyczynaBrakuPorownania` (brak wskaźnika = „brak wskaźnika ze źródłem”,
+  brak powierzchni, wskaźnik starszy niż 24 miesiące względem `dzien`). Arytmetyka na `bigint`, połowa w górę.
+- **Testy:** `tests/jednostkowe/koszty/wskazniki.test.ts` (23) na danych fikcyjnych `tests/wzorcowe/wskazniki-fikcyjne.json`:
+  schemat (bez źródła, http, bez daty), spójność, stany rozłączne i istniejące w `proces.json`, puste dane = `null`,
+  granica 24 miesięcy, zaokrąglenia; pokrycie pliku 97,9 / 93,8 / 100 %.
+- **Wzorzec:** `tests/wzorcowe/wskazniki-licz.py` (niezależny, bez kodu aplikacji) → `wskazniki.oczekiwane.json`
+  (koszt stanu = suma planów etapów `kosztorys-dom-pietrowy`, powierzchnia = posadzki domu 124 277 500 mm², 3 wskaźniki
+  FIKCYJNE: sso −3164 bp, deweloperski −2212 bp, ssz = wskaźnik starszy niż 24 miesiące → brak); test
+  `wskazniki-wzorzec.test.ts` porównuje kod z plikiem (5 testów).
+- **Do recenzji:** podział etapów na `sso`/`ssz`/`deweloperski` to **własna propozycja kosztorysanta**, czeka na recenzję
+  (plan podaje tylko istnienie stanów).
+- **Nie zrobiono:** odczyt powierzchni podstawy z `wskaznikiProjektu` (w teście: posadzki z przedmiaru) i linia w UI — E22-03b. Nie uruchamiano `weryfikuj` ani e2e; bez commitu.
+
+## 2026-11-23 — E22-01a Format przerw technologicznych i harmonogram (kierownik-budowy; bez commitu)
+
+- **Format** `dane/budowa/przerwy.json` (`wersja`, `data`, `status: do-recenzji`, `przerwy[]`: `id`, `po`, `przed`, `rodzaj`
+  schniecie/dojrzewanie/osiadanie/inne, `opis` ≤ 300, `dni?` 0…365, `zrodla?` — karta albo https + data dostępu,
+  `doUzupelnienia?`, `warunekTemperatury?`). **Pięć przerw (struktura bez wartości)**, wszystkie `doUzupelnienia`, żadne `dni`:
+  ławy→ściany fundamentowe, zasypka→płyta, płyta→mury parteru, strop→mury piętra, tynki→gładzie. `dni` bez `zrodla` albo brak
+  `dni` bez `doUzupelnienia` odrzuca schemat. **Odstępstwo od planu:** `warunekTemperatury` ma opcjonalne `miesiace` (1–12, tylko
+  ze `zrodla`) — bez nich `sezon-zimowy` nie da się policzyć bez miesięcy na sztywno.
+- **API** (`src/budowa/przerwy.ts`): `schematDanychPrzerw`, `bledyPrzerw(dane, proces)`, `wczytajPrzerwy(zrodlo, proces?)`,
+  `przerwyObowiazujace(dane, projekt) → Map<id, { po, przed, dni, zrodlo: 'dane'|'karta', miesiace? }>` (wpis w `construction.gaps`
+  wygrywa z danymi, przerwa bez `dni` pominięta, id spoza danych ignorowane). `harmonogram.ts`: `planPrzejsciemWPrzod(…, opcje:
+{ przerwy?, rezerwaDni? })` (`przed` ≥ koniec(`po`) + dni; rezerwa dodana do końca ostatniego niepominiętego kroku, nie
+  przesuwa kroków), `OpcjeHarmonogramu.przerwy/rezerwaDni` (rezerwa domyślnie `construction.weatherReserve`), ostrzeżenia
+  `lamie-przerwe` (ręczny/faktyczny start `przed` < koniec `po` + dni) i `sezon-zimowy` (tylko z `miesiace` ze źródłem).
+  Przerwy z danych **nie są jeszcze podłączone do `src/app`** — to E22-01c; bez przekazania opcji harmonogram jest jak przed etapem.
+- **Testy:** `tests/jednostkowe/budowa/przerwy/` (`dane.test.ts`, `harmonogram.test.ts`, `przerwy-plan.oczekiwane.json` — plan
+  `budowa-plan` + 3 przerwy 10/14/7 dni + rezerwa 14 dni policzone niezależnym skryptem `datetime`). Dane produkcyjne → wzorzec
+  `budowa-plan` bez zmian; własności (przerwy nie skracają, 0 dni = brak, rezerwa nie rusza startów). Pokrycie `src/budowa`
+  gałęzie 95,9 %. Wzorce `przerwy-plan` w `tests/wzorcowe/` i `przerwy-fikcyjne.json` nie utworzone (poza zakresem) — dane
+  fikcyjne w testach inline. Test danych „dni puste” trzeba zmienić świadomie w E22-01b.
+- **Prowadzący (budżet E22-02b):** +1 597 B przy przydziale 300 B — przyjęte (dalsze cięcia ≤ ~300 B kosztem
+  komunikatów wymaganych przez plan). Szacowany pomiar sieci ≈ 486 950 B przy limicie 487 000 B (`akceptacja-etap23`)
+  — zapas ~50 B. **E22-00c natychmiast**, cel podniesiony: ≥ 3 500 B mniej w starcie (suma `.js` i sieć); żadne
+  zadanie `src/app` etapu 22 przed zamknięciem E22-00c.
