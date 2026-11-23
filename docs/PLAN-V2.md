@@ -2611,6 +2611,21 @@ podwojne: boolean }>` (ADR-049 p. 11; brutto jak w kosztorysie, wydatki minus zw
   budowlanymi (do tego czasu „wersja robocza”); próba z 2–3 osobami bez doświadczenia (czas do
   pierwszego odhaczenia, zrozumiałość „Po co?”).
 
+- **E21-08 Poprawki po recenzji etapu** (prowadzący; zależy od: recenzje E21-07) — ustalenia
+  `recenzent`, `straznik-przepisow` i `projektant-ux` z E21-07 (lista w dzienniku), w rozłącznych katalogach:
+  **08a** (`inzynier-geometrii`, `src/projekt`): `setChecks(null)` kaskadowo usuwa `checkItemId` punktów
+  własnych z `costs`; `setCheckState(null)` dla osieroconego wpisu `moj-`. **08b** (`kierownik-budowy`,
+  `src/budowa`): „Co teraz” — jedno miejsce dla krytycznego punktu `finanse`, dopóki niezrobiony.
+  **08c** (`redaktor-poradnikow`, `dane/budowa/listy`, `dane/poradniki`): odwołania do reguł wg przeglądu
+  strażnika, plakietka przy pustych regułach, `doPotwierdzenia` językiem użytkownika, krótsze listy
+  w poziomie prostym, pojęcia. **08d** (`projektant-ux`, `dane/scenariusze`): wskazówki i pomoc.
+  **08e** (`inzynier-interfejsu`, `src/app`): `doPotwierdzenia` jako plakietka, „Co teraz” tylko na
+  własnej działce i z blokadą `zz`, wskazówki „Co dalej?” otwierają zakładkę/okno i respektują
+  wyłączniki, licznik w poziomie prostym, nazwy przycisków, teksty okna „Funkcje”, odmiana liczebników.
+  _Gotowe, gdy:_ każde ustalenie blokujące i ważne zamknięte albo opisane w dzienniku z powodem;
+  testy na każdą poprawkę; budżet startu ≤ +300 B łącznie; potem E21-07 od nowa (wzorzec, e2e, pełne
+  `weryfikuj` + `e2e`).
+
 Ryzyka etapu: budżet startu (zapas ≥ 3 000 B po bramce 23, ADR-050 — 01a+01b ≤ 450 B, 02a+02b ≤ 1 350 B,
 06c ≤ 150 B); ~150–250 punktów treści bez recenzji
 osoby z uprawnieniami (plakietka, status `do-recenzji`); finanse i dotacje dezaktualizują się szybko
