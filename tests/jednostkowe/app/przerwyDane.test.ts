@@ -12,7 +12,7 @@ const bazowy = JSON.parse(
   readFileSync(new URL('budowa-plan.planer.json', KATALOG), 'utf8'),
 ) as Projekt;
 const oczekiwane = JSON.parse(
-  readFileSync(new URL('../budowa/przerwy/przerwy-plan.oczekiwane.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../wzorcowe/przerwy-plan.oczekiwane.json', import.meta.url), 'utf8'),
 ) as { plan: Record<string, [string, string]>; bezPrzerw: Record<string, [string, string]> };
 
 const przerwa = (po: string, przed: string, dni: number): PrzerwaObowiazujaca => ({

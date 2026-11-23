@@ -135,22 +135,22 @@
     },
     "po-budowie": {
       "zrobione": 3,
-      "obowiazujace": 16,
+      "obowiazujace": 17,
       "pominiete": 0,
-      "procent": 18
+      "procent": 17
     }
   },
   "postepCalosci": {
     "zrobione": 58,
-    "obowiazujace": 243,
+    "obowiazujace": 244,
     "pominiete": 6,
     "procent": 23
   },
   "ostrzezenia": [],
   "ukryteWPoziomieProstym": 53,
   "filtry": {
-    "do-zrobienia": 185,
-    "doZrobieniaPoziomProsty": 146,
+    "do-zrobienia": 186,
+    "doZrobieniaPoziomProsty": 147,
     "krytyczne": [
       "fin-budzet-calkowity",
       "fin-rezerwa",
@@ -209,7 +209,8 @@
       "pm-wprowadzenie-warunki",
       "pb-rekojmia-a-gwarancja",
       "pb-przeglad-kominy",
-      "pb-przeglad-gaz-elektryka"
+      "pb-przeglad-gaz-elektryka",
+      "pb-przeglad-elektryka"
     ],
     "przed-zakryciem": [
       "sz-zbrojenie-uklad",
@@ -345,6 +346,7 @@
       "pb-przeglad-roczny-budynku",
       "pb-przeglad-kominy",
       "pb-przeglad-gaz-elektryka",
+      "pb-przeglad-elektryka",
       "pb-dokumentacja-powykonawcza-teczka",
       "pb-serwis-urzadzen",
       "pb-sezon-kontrola-domu",

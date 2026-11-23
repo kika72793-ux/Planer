@@ -1,7 +1,7 @@
 {
   "etap": "po-budowie",
-  "wersja": "0.3.0",
-  "data": "2026-11-22",
+  "wersja": "0.4.0",
+  "data": "2026-11-23",
   "status": "do-recenzji",
   "punkty": [
     {
@@ -59,8 +59,12 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "okres": { "zestaw": "KC", "klucz": "kc-rekojmia-okres" },
+      "okres": { "zestaw": "KC", "klucz": "kc-rekojmia-roboty-budowlane" },
       "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-roboty-budowlane"
+        },
         {
           "zestaw": "KC",
           "klucz": "kc-rekojmia-okres"
@@ -71,7 +75,7 @@
         }
       ],
       "pojecia": ["rekojmia", "gwarancja"],
-      "doPotwierdzenia": "Okresy rękojmi i gwarancji wynikają z Kodeksu cywilnego i dokumentów gwarancyjnych. Wpisz je po sprawdzeniu."
+      "doPotwierdzenia": "Okres liczymy wg rękojmi przy robotach budowlanych (wykonawca); przy zakupie od sprzedawcy może obowiązywać inny. Potwierdź u prawnika."
     },
     {
       "id": "pb-reklamacja-pismo",
@@ -98,7 +102,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-roczny-budynku" },
+      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-roczny-budynku", "typ": "cykl" },
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
@@ -116,12 +120,12 @@
       "id": "pb-przeglad-kominy",
       "tytul": "Zamów regularny przegląd kominiarski",
       "poCo": "Zablokowany lub nieszczelny komin grozi zaczadzeniem i pożarem; regularna kontrola to podstawa bezpieczeństwa.",
-      "szczegol": "Wybierz mistrza kominiarskiego, ustal termin zależny od rodzaju paliwa, zachowaj protokół. Częstotliwość — odwołanie.",
+      "szczegol": "Wybierz osobę z uprawnieniami wymaganymi przepisami, ustal termin zależny od rodzaju paliwa, zachowaj protokół. Częstotliwość — odwołanie.",
       "poziom": "podstawowy",
       "krytyczny": true,
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-kominiarski" },
+      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-kominiarski", "typ": "cykl" },
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
@@ -133,25 +137,39 @@
     },
     {
       "id": "pb-przeglad-gaz-elektryka",
-      "tytul": "Zaplanuj przeglądy instalacji gazowej i elektrycznej",
-      "poCo": "Instalacje starzeją się; przeglądy wychwytują nieszczelności i wady, zanim spowodują awarię.",
-      "szczegol": "Zamów przegląd instalacji elektrycznej, uziemienia i odgromowej oraz gazowej u uprawnionych specjalistów; zachowaj protokoły. Okresy według odwołań.",
+      "tytul": "Zaplanuj przegląd instalacji gazowej",
+      "poCo": "Nieszczelna instalacja gazowa grozi wybuchem i zaczadzeniem; przegląd wychwytuje nieszczelności, zanim spowodują awarię.",
+      "szczegol": "Zamów przegląd instalacji gazowej u uprawnionego specjalisty i zachowaj protokół. Okres według odwołania.",
       "poziom": "podstawowy",
       "krytyczny": true,
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-gazowy" },
+      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-gazowy", "typ": "cykl" },
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-przeglad-gazowy"
-        },
+        }
+      ],
+      "doPotwierdzenia": "Okres i zakres sprawdź w aktualnych przepisach."
+    },
+    {
+      "id": "pb-przeglad-elektryka",
+      "tytul": "Zaplanuj przegląd instalacji elektrycznej i odgromowej",
+      "poCo": "Instalacja elektryczna starzeje się; przegląd wychwytuje wady izolacji i uziemienia, zanim spowodują porażenie lub pożar.",
+      "szczegol": "Zamów przegląd instalacji elektrycznej, uziemienia i odgromowej u uprawnionych specjalistów; zachowaj protokoły. Okres według odwołania.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "okres": { "zestaw": "PB-PROCEDURY", "klucz": "pb-przeglad-elektryczny", "typ": "cykl" },
+      "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-przeglad-elektryczny"
         }
       ],
-      "doPotwierdzenia": "Okresy i zakres sprawdź w aktualnych przepisach."
+      "doPotwierdzenia": "Okres i zakres sprawdź w aktualnych przepisach."
     },
     {
       "id": "pb-dokumentacja-powykonawcza-teczka",

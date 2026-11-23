@@ -7,12 +7,13 @@ import {
   bledyProtokolow,
   rodzajeDlaPunktu,
   schematDanychProtokolow,
+  schematPolaProtokolu,
   walidujProtokol,
   wczytajProtokoly,
   type DaneProtokolow,
   type RodzajProtokolu,
 } from '@/budowa/protokoly';
-import { przypomnieniaOkresowe } from '@/budowa/przypomnienia';
+import { HORYZONT_PO_OKRESIE_DNI, przypomnieniaOkresowe } from '@/budowa/przypomnienia';
 import type { Projekt } from '@/projekt/schemat';
 import type { Zestaw } from '@/reguly/schemat';
 import { wczytajZestaw } from '@/reguly/zestaw';
@@ -187,6 +188,14 @@ describe('walidujProtokol', () => {
     expect(blad('woda', { 'czas-proby': -1 }).join()).toContain('poniżej');
     expect(blad('woda', { 'czas-proby': 99999 }).join()).toContain('powyżej');
   });
+  it('jednostka „brak” tylko dla pól „tak-nie”, a „tak-nie” tylko z „brak”', () => {
+    const pole = (rodzaj: string, jednostka: string) =>
+      schematPolaProtokolu.safeParse({ id: 'p', nazwa: 'P', rodzaj, jednostka }).success;
+    expect(pole('tak-nie', 'brak')).toBe(true);
+    expect(pole('tak-nie', 'szt')).toBe(false);
+    expect(pole('liczba', 'brak')).toBe(false);
+    expect(pole('liczba', 'szt')).toBe(true);
+  });
   it('pole bez granic przyjmuje dowolną całkowitą', () => {
     const r = {
       ...woda,
@@ -315,6 +324,67 @@ describe('przypomnieniaOkresowe', () => {
     expect(przypomnieniaOkresowe(p, [], z(true), '2026-12-20')[0]?.rodzaj).toBe('okres-bez-daty');
   });
 
+  it('okres z reguł liczony na dzień początku okresu (`from`), nie dzisiejszy', () => {
+    // reguła obowiązuje 2001-01-01 … 2030-12-31
+    const przed = proj({ a: { period: { from: '2000-06-01' } } });
+    expect(przypomnieniaOkresowe(przed, widok, z(true), '2000-06-02')[0]?.rodzaj).toBe(
+      'okres-bez-daty',
+    );
+    const po = proj({ a: { period: { from: '2030-12-31', months: undefined } } });
+    expect(przypomnieniaOkresowe(po, widok, z(true, 'miesiace', 1), '2031-01-20')[0]).toMatchObject(
+      {
+        rodzaj: 'koniec-okresu',
+        termin: '2031-01-31',
+      },
+    );
+  });
+
+  it('„okres minął” znika po horyzoncie (90 dni po końcu)', () => {
+    const p = proj({ x: { period: { from: '2025-01-15', months: 12 } } });
+    expect(przypomnieniaOkresowe(p, [], z(false), '2026-04-15')[0]).toMatchObject({
+      rodzaj: 'okres-minal',
+      dni: HORYZONT_PO_OKRESIE_DNI,
+    });
+    expect(przypomnieniaOkresowe(p, [], z(false), '2026-04-16')).toEqual([]);
+  });
+
+  describe('okres typu „cykl”: kolejne terminy zamiast końca', () => {
+    const cykl = (id: string, klucz: string): PunktListy =>
+      ({ ...punkt(id, klucz), okres: { zestaw: 'KC', klucz, typ: 'cykl' } }) as PunktListy;
+    const wc = [cykl('a', 'okres-a'), cykl('b', 'okres-b')];
+    it('z reguły (miesiące i dni): najbliższy termin w horyzoncie, bez „okres minął”', () => {
+      const p = proj({ a: { period: { from: '2025-01-15' } } });
+      // 24 mies. od 2025-01-15: 2027-01-15, 2029-01-15
+      expect(przypomnieniaOkresowe(p, wc, z(true), '2027-01-10')).toEqual([
+        { rodzaj: 'powtorzenie', punktId: 'a', termin: '2027-01-15', dni: 5, zrodlo: 'reguly' },
+      ]);
+      // po pierwszym terminie — kolejny jest daleko, nic nie wisi
+      expect(przypomnieniaOkresowe(p, wc, z(true), '2027-03-01')).toEqual([]);
+      expect(przypomnieniaOkresowe(p, wc, z(true), '2029-01-10')[0]).toMatchObject({
+        termin: '2029-01-15',
+        dni: 5,
+      });
+      const d = proj({ a: { period: { from: '2026-12-01' } } });
+      expect(przypomnieniaOkresowe(d, wc, z(true, 'dni', 40), '2027-01-08')[0]).toMatchObject({
+        termin: '2027-01-10',
+        dni: 2,
+      });
+      expect(przypomnieniaOkresowe(d, wc, z(true, 'dni', 40), '2027-01-20')[0]).toBeUndefined();
+    });
+    it('z `months` projektu; punkt bez wartości dalej „bez daty”; zły odstęp pomijany', () => {
+      const p = proj({ a: { period: { from: '2026-01-31', months: 1 } } });
+      expect(przypomnieniaOkresowe(p, wc, z(false), '2026-02-25')[0]).toMatchObject({
+        rodzaj: 'powtorzenie',
+        termin: '2026-02-28',
+        zrodlo: 'projekt',
+      });
+      const b = proj({ b: { period: { from: '2025-01-15' } } });
+      expect(przypomnieniaOkresowe(b, wc, z(true), '2026-12-20')[0]?.rodzaj).toBe('okres-bez-daty');
+      const zero = proj({ a: { period: { from: '2026-01-01', months: 0 } } });
+      expect(przypomnieniaOkresowe(zero, wc, z(false), '2026-06-01')).toEqual([]);
+    });
+  });
+
   it('pomija „nie dotyczy”, niepoprawny dzień, brak checks; sortuje', () => {
     expect(
       przypomnieniaOkresowe({} as Pick<Projekt, 'checks'>, [], new Map(), '2026-01-01'),
@@ -322,7 +392,7 @@ describe('przypomnieniaOkresowe', () => {
     expect(przypomnieniaOkresowe(proj({}), [], new Map(), 'zle')).toEqual([]);
     const p = proj({
       n: { status: 'na', period: { from: '2020-01-01', months: 1 } },
-      m: { period: { from: '2020-01-01', months: 1 } },
+      m: { period: { from: '2025-11-01', months: 1 } },
       r2: { repeat: { from: '2026-01-05', everyMonths: 1 } },
       r1: { repeat: { from: '2026-01-03', everyMonths: 1 } },
       u: { period: { from: '2020-01-01' } },

@@ -11,7 +11,8 @@ Dokłada do `checks.state`: 4 protokoły (woda, co, gaz, elektryczny), 3 `repeat
                                          (puste progi), oraz wyniki walidacji wpisów protokołów.
 Reguły: repeat — najbliższy termin from + k·everyMonths ≥ dzień (k od 0, miesiące liczone od `from`,
 dzień przycięty do końca miesiąca), pokazany, gdy ≤ 7 dni; period — koniec = from + miesiące; pokazany
-jako „minął” (dni od końca) albo „kończy się” (≤ 30 dni); okres bez wartości → „bez daty”.
+jako „minął” (dni od końca, najwyżej 90) albo „kończy się” (≤ 30 dni); okres punktu typu `cykl` (dane list)
+liczy kolejne terminy co tyle miesięcy jak repeat (≤ 7 dni, z `zrodlo`); okres bez wartości → „bez daty”.
 Uruchomienie: python3 -I tests/wzorcowe/protokoly-dom-licz.py   (potem prettier na wynikach)
 """
 import calendar
@@ -27,7 +28,13 @@ S = lambda p, o: open(p, 'w', encoding='utf8').write(json.dumps(o, ensure_ascii=
 proj = copy.deepcopy(L(os.path.join(K, 'listy-dom-pietrowy.planer.json')))
 reg_listy = L(os.path.join(K, 'listy-dom-pietrowy.reguly-fikcyjne.json'))
 rodzaje = {r['id']: r for r in L(os.path.join(K, '..', '..', 'dane', 'budowa', 'protokoly.json'))['rodzaje']}
-DNI = ['2027-09-15', '2028-01-30', '2028-02-28']
+DNI = ['2027-09-15', '2028-01-30', '2028-02-28', '2028-04-01']
+HORYZONT_PO_OKRESIE = 90  # dni „okres minął” po końcu (wygoda interfejsu, nie przepis)
+# typ okresu punktu ('koniec' domyślnie albo 'cykl') z danych list
+TYP_OKRESU = {p['id']: p['okres'].get('typ', 'koniec')
+              for f in os.listdir(os.path.join(K, '..', '..', 'dane', 'budowa', 'listy'))
+              for p in L(os.path.join(K, '..', '..', 'dane', 'budowa', 'listy', f)).get('punkty', [])
+              if 'okres' in p}
 
 OKRES_FIKCYJNY_MIESIACE = 18  # wartość zmyślona, tylko do testu
 
@@ -105,14 +112,26 @@ def przypomnienia(dzien, z_regulami):
         if 'period' in s:
             p = s['period']
             if 'months' in p:
-                koniec, zr = dodaj_miesiace(p['from'], p['months']), 'projekt'
+                mies, zr = p['months'], 'projekt'
             elif z_regulami and pid == 'pb-przeglad-roczny-budynku':
-                koniec, zr = dodaj_miesiace(p['from'], OKRES_FIKCYJNY_MIESIACE), 'reguly'
+                # reguła fikcyjna obowiązuje od 2001-01-01, więc dla `from` (2026) i dziś jest ta sama
+                mies, zr = OKRES_FIKCYJNY_MIESIACE, 'reguly'
             else:
                 wyn.append({'rodzaj': 'okres-bez-daty', 'punktId': pid, 'termin': None, 'dni': None})
                 continue
+            if TYP_OKRESU.get(pid) == 'cykl':
+                k = 0
+                while dodaj_miesiace(p['from'], k * mies) < dz:
+                    k += 1
+                t = dodaj_miesiace(p['from'], k * mies)
+                if (t - dz).days <= 7:
+                    wyn.append({'rodzaj': 'powtorzenie', 'punktId': pid, 'termin': t.isoformat(), 'dni': (t - dz).days, 'zrodlo': zr})
+                continue
+            koniec = dodaj_miesiace(p['from'], mies)
             r = (koniec - dz).days
             if r < 0:
+                if -r > HORYZONT_PO_OKRESIE:
+                    continue
                 wyn.append({'rodzaj': 'okres-minal', 'punktId': pid, 'termin': koniec.isoformat(), 'dni': -r, 'zrodlo': zr})
             elif r <= 30:
                 wyn.append({'rodzaj': 'koniec-okresu', 'punktId': pid, 'termin': koniec.isoformat(), 'dni': r, 'zrodlo': zr})

@@ -25,7 +25,7 @@ const wzorzec = wczytaj('budowa-plan.planer.json');
 const proces: Proces = schematProcesu.parse(surowyProces);
 const dane = schematDanychPrzerw.parse(surowePrzerwy);
 const oczekiwane = JSON.parse(
-  readFileSync(new URL('./przerwy-plan.oczekiwane.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../../wzorcowe/przerwy-plan.oczekiwane.json', import.meta.url), 'utf8'),
 ) as {
   plan: Record<string, [string, string]>;
   bezPrzerw: Record<string, [string, string]>;

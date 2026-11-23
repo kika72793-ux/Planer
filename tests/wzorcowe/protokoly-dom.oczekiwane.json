@@ -1,10 +1,10 @@
 {
   "opis": "Przypomnienia okresowe i walidacja protokołów policzone niezależnie (protokoly-dom-licz.py).",
-  "dni": ["2027-09-15", "2028-01-30", "2028-02-28"],
+  "dni": ["2027-09-15", "2028-01-30", "2028-02-28", "2028-04-01"],
   "zRegulami": {
     "2027-09-15": [
       {
-        "rodzaj": "koniec-okresu",
+        "rodzaj": "powtorzenie",
         "punktId": "pb-przeglad-roczny-budynku",
         "termin": "2027-09-15",
         "dni": 0,
@@ -18,13 +18,6 @@
         "termin": "2027-12-20",
         "dni": 41,
         "zrodlo": "projekt"
-      },
-      {
-        "rodzaj": "okres-minal",
-        "punktId": "pb-przeglad-roczny-budynku",
-        "termin": "2027-09-15",
-        "dni": 137,
-        "zrodlo": "reguly"
       },
       {
         "rodzaj": "powtorzenie",
@@ -42,19 +35,13 @@
         "zrodlo": "projekt"
       },
       {
-        "rodzaj": "okres-minal",
-        "punktId": "pb-przeglad-roczny-budynku",
-        "termin": "2027-09-15",
-        "dni": 166,
-        "zrodlo": "reguly"
-      },
-      {
         "rodzaj": "powtorzenie",
         "punktId": "pb-przeglad-gaz-elektryka",
         "termin": "2028-02-29",
         "dni": 1
       }
-    ]
+    ],
+    "2028-04-01": []
   },
   "bezRegul": {
     "2027-09-15": [
@@ -105,6 +92,14 @@
         "punktId": "pb-przeglad-gaz-elektryka",
         "termin": "2028-02-29",
         "dni": 1
+      }
+    ],
+    "2028-04-01": [
+      {
+        "rodzaj": "okres-bez-daty",
+        "punktId": "pb-przeglad-roczny-budynku",
+        "termin": null,
+        "dni": null
       }
     ]
   },

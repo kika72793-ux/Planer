@@ -278,6 +278,7 @@ const ID_KONTRAKT = [
   'pb-przeglad-roczny-budynku',
   'pb-przeglad-kominy',
   'pb-przeglad-gaz-elektryka',
+  'pb-przeglad-elektryka',
   'pb-dokumentacja-powykonawcza-teczka',
   'pb-serwis-urzadzen',
   'pb-sezon-kontrola-domu',

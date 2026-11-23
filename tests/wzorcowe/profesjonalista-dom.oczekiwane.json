@@ -631,28 +631,14 @@
   "przypomnienia": {
     "zRegulami": [
       {
-        "rodzaj": "okres-minal",
-        "punktId": "pb-kalendarz-rekojmi",
-        "termin": "2027-12-20",
-        "dni": 270,
-        "zrodlo": "projekt"
-      },
-      {
-        "rodzaj": "okres-minal",
+        "rodzaj": "powtorzenie",
         "punktId": "pb-przeglad-roczny-budynku",
-        "termin": "2027-09-15",
-        "dni": 366,
+        "termin": "2028-09-15",
+        "dni": 0,
         "zrodlo": "reguly"
       }
     ],
     "bezRegul": [
-      {
-        "rodzaj": "okres-minal",
-        "punktId": "pb-kalendarz-rekojmi",
-        "termin": "2027-12-20",
-        "dni": 270,
-        "zrodlo": "projekt"
-      },
       {
         "rodzaj": "okres-bez-daty",
         "punktId": "pb-przeglad-roczny-budynku",

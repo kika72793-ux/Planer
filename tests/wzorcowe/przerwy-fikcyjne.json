@@ -1,0 +1,10 @@
+{
+  "opis": "Przerwy FIKCYJNE do wzorca przerwy-plan (liczby dni zmyślone, tylko do testu mechaniki planu; nie są wartościami technologicznymi ani z przepisów). Format jak construction.gaps w projekcie: wartość z karty technicznej.",
+  "start": "2027-03-01",
+  "rezerwaDni": 14,
+  "przerwy": [
+    { "po": "lawy-fundamentowe", "przed": "sciany-fundamentowe", "dni": 10 },
+    { "po": "plyta-posadzkowa", "przed": "mury-parteru", "dni": 14 },
+    { "po": "strop-nad-parterem", "przed": "mury-pietra", "dni": 7 }
+  ]
+}

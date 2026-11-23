@@ -27,6 +27,8 @@ export const JEDNOSTKI_POMIARU = [
   'kOhm',
   'stC',
   'szt',
+  /** Bez jednostki — tylko dla pól „tak-nie”. */
+  'brak',
 ] as const;
 export type JednostkaPomiaru = (typeof JEDNOSTKI_POMIARU)[number];
 
@@ -37,7 +39,7 @@ export const schematPolaProtokolu = z
     id,
     nazwa: tekst.max(120),
     jednostka: z.enum(JEDNOSTKI_POMIARU),
-    /** `tak-nie`: wpis 0 albo 1, jednostka `szt`, bez `min`/`max`. */
+    /** `tak-nie`: wpis 0 albo 1, jednostka `brak`, bez `min`/`max`. */
     rodzaj: z.enum(['liczba', 'tak-nie']),
     min: granica.optional(),
     max: granica.optional(),
@@ -45,8 +47,11 @@ export const schematPolaProtokolu = z
   .refine((p) => p.rodzaj !== 'tak-nie' || (p.min === undefined && p.max === undefined), {
     message: 'Pole „tak-nie” nie ma granic min/max.',
   })
-  .refine((p) => p.rodzaj !== 'tak-nie' || p.jednostka === 'szt', {
-    message: 'Pole „tak-nie” ma jednostkę „szt”.',
+  .refine((p) => p.rodzaj !== 'tak-nie' || p.jednostka === 'brak', {
+    message: 'Pole „tak-nie” ma jednostkę „brak”.',
+  })
+  .refine((p) => p.rodzaj === 'tak-nie' || p.jednostka !== 'brak', {
+    message: 'Jednostka „brak” tylko dla pola „tak-nie”.',
   })
   .refine((p) => p.min === undefined || p.max === undefined || p.min <= p.max, {
     message: 'Granica min nie może przekraczać max.',

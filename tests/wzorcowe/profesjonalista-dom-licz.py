@@ -49,6 +49,8 @@ for k, v in fin['checks']['state'].items():
         assert prot['checks']['state'][k].get(pole) == w, (k, pole)
 p['checks'] = copy.deepcopy(prot['checks'])
 st = p['checks']['state']
+# E22-14a: przegląd roczny jest cykliczny (typ `cykl`), więc okres zaczynamy tak, by termin przypadł na DZIEN
+st['pb-przeglad-roczny-budynku']['period']['from'] = '2027-03-15'
 
 
 def proto(i, rodzaj, on, values, wynik, kto):
@@ -311,6 +313,11 @@ wplyw_po_z04 = sumy['accepted'] + next(z['delta'] for z in c['changes'] if z['id
 
 # ------------------------------------------------------------------ przypomnienia okresowe
 OKRES_FIKCYJNY = 18
+HORYZONT_PO_OKRESIE = 90  # dni „okres minął” po końcu (wygoda interfejsu, nie przepis)
+TYP_OKRESU = {q['id']: q['okres'].get('typ', 'koniec')
+              for f in os.listdir(os.path.join(K, '..', '..', 'dane', 'budowa', 'listy'))
+              for q in L(os.path.join(K, '..', '..', 'dane', 'budowa', 'listy', f)).get('punkty', [])
+              if 'okres' in q}
 ROD = {'okres-minal': 0, 'okres-bez-daty': 1, 'koniec-okresu': 2, 'powtorzenie': 3}
 
 
@@ -331,14 +338,25 @@ def przypomnienia(dzien, z_regulami):
         if 'period' in s:
             q = s['period']
             if 'months' in q:
-                koniec, zr = dodaj_miesiace(q['from'], q['months']), 'projekt'
+                mies, zr = q['months'], 'projekt'
             elif z_regulami and pid == 'pb-przeglad-roczny-budynku':
-                koniec, zr = dodaj_miesiace(q['from'], OKRES_FIKCYJNY), 'reguly'
+                mies, zr = OKRES_FIKCYJNY, 'reguly'
             else:
                 wyn.append({'rodzaj': 'okres-bez-daty', 'punktId': pid, 'termin': None, 'dni': None})
                 continue
+            if TYP_OKRESU.get(pid) == 'cykl':
+                k = 0
+                while dodaj_miesiace(q['from'], k * mies) < dz:
+                    k += 1
+                t = dodaj_miesiace(q['from'], k * mies)
+                if (t - dz).days <= 7:
+                    wyn.append({'rodzaj': 'powtorzenie', 'punktId': pid, 'termin': t.isoformat(), 'dni': (t - dz).days, 'zrodlo': zr})
+                continue
+            koniec = dodaj_miesiace(q['from'], mies)
             r = (koniec - dz).days
             if r < 0:
+                if -r > HORYZONT_PO_OKRESIE:
+                    continue
                 wyn.append({'rodzaj': 'okres-minal', 'punktId': pid, 'termin': koniec.isoformat(), 'dni': -r, 'zrodlo': zr})
             elif r <= 30:
                 wyn.append({'rodzaj': 'koniec-okresu', 'punktId': pid, 'termin': koniec.isoformat(), 'dni': r, 'zrodlo': zr})

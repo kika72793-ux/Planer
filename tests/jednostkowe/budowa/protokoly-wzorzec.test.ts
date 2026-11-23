@@ -58,15 +58,18 @@ describe('wzorzec protokoly-dom', () => {
     expect(okresy.filter((s) => s.period?.months !== undefined)).toHaveLength(1);
   });
 
-  it.each([0, 1, 2])('przypomnienia dnia %i: reguły fikcyjne i produkcyjne = oczekiwane', (i) => {
-    const dzien = oczekiwane.dni[i] as string;
-    expect(przypomnieniaOkresowe(projekt, punkty, zFikcyjnymi, dzien)).toEqual(
-      oczekiwane.zRegulami[dzien],
-    );
-    expect(przypomnieniaOkresowe(projekt, punkty, produkcyjne, dzien)).toEqual(
-      oczekiwane.bezRegul[dzien],
-    );
-  });
+  it.each([0, 1, 2, 3])(
+    'przypomnienia dnia %i: reguły fikcyjne i produkcyjne = oczekiwane',
+    (i) => {
+      const dzien = oczekiwane.dni[i] as string;
+      expect(przypomnieniaOkresowe(projekt, punkty, zFikcyjnymi, dzien)).toEqual(
+        oczekiwane.zRegulami[dzien],
+      );
+      expect(przypomnieniaOkresowe(projekt, punkty, produkcyjne, dzien)).toEqual(
+        oczekiwane.bezRegul[dzien],
+      );
+    },
+  );
 
   it('walidacja wpisów = oczekiwane (4 poprawne protokoły i 5 błędnych wpisów)', () => {
     const rodzaj = (id: string) =>

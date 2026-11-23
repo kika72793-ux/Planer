@@ -77,6 +77,8 @@ export function przypomnienia(h: Harmonogram, dzis: string): Przypomnienie[] {
 export const HORYZONT_POWTORZEN_DNI = 7;
 /** Ile dni przed końcem okresu (rękojmia, gwarancja) przypominamy (wygoda, nie przepis). */
 export const HORYZONT_OKRESU_DNI = 30;
+/** Ile dni po końcu okresu pokazujemy „okres minął”, potem przypomnienie znika (wygoda, nie przepis). */
+export const HORYZONT_PO_OKRESIE_DNI = 90;
 
 export type RodzajPrzypomnieniaOkresowego =
   /** Cykliczny termin (`repeat`): `dni` = dni do terminu (0 = dziś). */
@@ -106,12 +108,17 @@ const KOLEJNOSC_OKRESOWYCH: Record<RodzajPrzypomnieniaOkresowego, number> = {
   powtorzenie: 3,
 };
 
-/** Okres z `reguly/` w miesiącach albo dniach; `null` — reguły nie ma (jest w `doUzupelnienia`). */
+/**
+ * Okres z `reguly/` w miesiącach albo dniach, według reguły obowiązującej w dniu `dzien` (dla okresu
+ * punktu: dzień początku okresu, `period.from`); `null` — reguły nie ma (jest w `doUzupelnienia`).
+ */
+type Odstep = { miesiace: number } | { dni: number };
+
 function okresZRegul(
   zestawy: ReadonlyMap<string, Zestaw>,
   okres: NonNullable<PunktListy['okres']>,
   dzien: string,
-): { miesiace: number } | { dni: number } | null {
+): Odstep | null {
   const zestaw = zestawy.get(okres.zestaw);
   if (zestaw === undefined) return null;
   const regula = regulyNaDzien(zestaw, dzien).find(
@@ -126,10 +133,43 @@ function okresZRegul(
 }
 
 /**
+ * Najbliższy termin `from` + k·odstęp ≥ `dzien` (k od 0; miesiące liczone od `from`, dzień przycięty
+ * do końca miesiąca — bez dryfu) i dni do niego; `null` poza zakresem dat.
+ */
+function najblizszyTermin(
+  from: string,
+  odstep: Odstep,
+  dzien: string,
+): { termin: string; dni: number } | null {
+  const dzisN = numerDnia(dzien) as number;
+  if (('miesiace' in odstep ? odstep.miesiace : odstep.dni) < 1) return null;
+  const dodaj = (k: number) =>
+    'miesiace' in odstep
+      ? dodajMiesiace(from, k * odstep.miesiace)
+      : dodajDni(from, k * odstep.dni);
+  let termin: string | null = from;
+  if ((numerDnia(from) as number) < dzisN) {
+    // Najmniejsze k, dla którego termin ≥ dziś; zaczynamy od oszacowania z różnicy dni (z zapasem).
+    const dniOd = dzisN - (numerDnia(from) as number);
+    const krok = 'miesiace' in odstep ? odstep.miesiace * 31 : odstep.dni;
+    let k = Math.max(0, Math.floor(dniOd / Math.max(1, krok)) - 1);
+    termin = dodaj(k);
+    while (termin !== null && (numerDnia(termin) as number) < dzisN) {
+      k += 1;
+      termin = dodaj(k);
+    }
+  }
+  return termin === null ? null : { termin, dni: (numerDnia(termin) as number) - dzisN };
+}
+
+/**
  * Przypomnienia okresowe punktów list (`checks.state[*].repeat/period`). `repeat`: najbliższy termin
  * `from` + k·`everyMonths` ≥ dziś (liczony od `from`, bez dryfu przycięć), w horyzoncie
  * `HORYZONT_POWTORZEN_DNI`. `period`: koniec = `from` + `months`; bez `months` wartość z reguły
- * `okres-prawny` wskazanej przez `okres` punktu, a gdy jej brak — przypomnienie bez daty.
+ * `okres-prawny` wskazanej przez `okres` punktu (obowiązującej w dniu `from`), a gdy jej brak —
+ * przypomnienie bez daty. `okres.typ = 'cykl'`: okres to odstęp między terminami — jak `repeat`
+ * (kolejne terminy od `from`), zamiast jednorazowego końca. „Okres minął” znika po
+ * `HORYZONT_PO_OKRESIE_DNI`.
  * Punkty ze statusem „nie dotyczy” pomijane. Bez zapisu wykonania powtórzeń nie ma „zaległych”.
  */
 export function przypomnieniaOkresowe(
@@ -145,46 +185,45 @@ export function przypomnieniaOkresowe(
   for (const [punktId, stan] of Object.entries(projekt.checks?.state ?? {})) {
     if (stan.status === 'na') continue;
     if (stan.repeat !== undefined) {
-      const { from, everyMonths } = stan.repeat;
-      const fromN = numerDnia(from) as number;
-      let termin = from;
-      if (fromN < dzisN) {
-        // Najmniejsze k, dla którego termin ≥ dziś; zaczynamy od oszacowania z różnicy miesięcy.
-        const miesiecyOd = (Number(dzien.slice(0, 4)) - Number(from.slice(0, 4))) * 12;
-        let k = Math.max(0, Math.floor((miesiecyOd - 12) / everyMonths));
-        let t = dodajMiesiace(from, k * everyMonths);
-        while (t !== null && (numerDnia(t) as number) < dzisN) {
-          k += 1;
-          t = dodajMiesiace(from, k * everyMonths);
-        }
-        if (t === null) continue;
-        termin = t;
-      }
-      const dni = (numerDnia(termin) as number) - dzisN;
-      if (dni <= HORYZONT_POWTORZEN_DNI) {
-        wynik.push({ rodzaj: 'powtorzenie', punktId, termin, dni });
+      const t = najblizszyTermin(stan.repeat.from, { miesiace: stan.repeat.everyMonths }, dzien);
+      if (t !== null && t.dni <= HORYZONT_POWTORZEN_DNI) {
+        wynik.push({ rodzaj: 'powtorzenie', punktId, termin: t.termin, dni: t.dni });
       }
     }
     if (stan.period !== undefined) {
       const { from, months } = stan.period;
-      let koniec: string | null = null;
+      const okres = punkty.get(punktId)?.okres;
+      let odstep: Odstep | null;
       let zrodlo: 'projekt' | 'reguly' = 'projekt';
       if (months !== undefined) {
-        koniec = dodajMiesiace(from, months);
+        odstep = { miesiace: months };
       } else {
         zrodlo = 'reguly';
-        const okres = punkty.get(punktId)?.okres;
-        const z = okres === undefined ? null : okresZRegul(zestawy, okres, dzien);
-        if (z !== null)
-          koniec = 'miesiace' in z ? dodajMiesiace(from, z.miesiace) : dodajDni(from, z.dni);
+        // Reguła według dnia początku okresu (`from`), nie dzisiejszego.
+        odstep = okres === undefined ? null : okresZRegul(zestawy, okres, from);
       }
+      if (odstep === null) {
+        wynik.push({ rodzaj: 'okres-bez-daty', punktId, termin: null, dni: null });
+        continue;
+      }
+      if (okres?.typ === 'cykl') {
+        const t = najblizszyTermin(from, odstep, dzien);
+        if (t !== null && t.dni <= HORYZONT_POWTORZEN_DNI) {
+          wynik.push({ rodzaj: 'powtorzenie', punktId, termin: t.termin, dni: t.dni, zrodlo });
+        }
+        continue;
+      }
+      const koniec =
+        'miesiace' in odstep ? dodajMiesiace(from, odstep.miesiace) : dodajDni(from, odstep.dni);
       if (koniec === null) {
         wynik.push({ rodzaj: 'okres-bez-daty', punktId, termin: null, dni: null });
         continue;
       }
       const dni = (numerDnia(koniec) as number) - dzisN;
       if (dni < 0) {
-        wynik.push({ rodzaj: 'okres-minal', punktId, termin: koniec, dni: -dni, zrodlo });
+        if (-dni <= HORYZONT_PO_OKRESIE_DNI) {
+          wynik.push({ rodzaj: 'okres-minal', punktId, termin: koniec, dni: -dni, zrodlo });
+        }
       } else if (dni <= HORYZONT_OKRESU_DNI) {
         wynik.push({ rodzaj: 'koniec-okresu', punktId, termin: koniec, dni, zrodlo });
       }

@@ -35,7 +35,7 @@
         {
           "id": "brak-przeciekow",
           "nazwa": "Brak widocznych przecieków",
-          "jednostka": "szt",
+          "jednostka": "brak",
           "rodzaj": "tak-nie"
         }
       ],
@@ -82,7 +82,7 @@
         {
           "id": "brak-przeciekow",
           "nazwa": "Brak widocznych przecieków",
-          "jednostka": "szt",
+          "jednostka": "brak",
           "rodzaj": "tak-nie"
         }
       ],
@@ -121,7 +121,7 @@
         {
           "id": "brak-nieszczelnosci",
           "nazwa": "Brak stwierdzonych nieszczelności",
-          "jednostka": "szt",
+          "jednostka": "brak",
           "rodzaj": "tak-nie"
         }
       ],
@@ -152,7 +152,7 @@
         {
           "id": "brak-przeciekow",
           "nazwa": "Brak widocznych przecieków",
-          "jednostka": "szt",
+          "jednostka": "brak",
           "rodzaj": "tak-nie"
         }
       ],
@@ -218,19 +218,19 @@
     {
       "id": "kominiarski",
       "nazwa": "Przegląd przewodów kominowych",
-      "opis": "Zapis odbioru przewodów dymowych, spalinowych i wentylacyjnych przez mistrza kominiarskiego.",
+      "opis": "Zapis odbioru przewodów dymowych, spalinowych i wentylacyjnych przez osobę uprawnioną (wg przepisów).",
       "punkty": ["in-przewody-spalinowe-odbior", "od-protokol-kominiarski", "sso-kominy-odbior"],
       "pola": [
         {
           "id": "przewody-drozne",
           "nazwa": "Przewody drożne",
-          "jednostka": "szt",
+          "jednostka": "brak",
           "rodzaj": "tak-nie"
         },
         {
           "id": "przewody-szczelne",
           "nazwa": "Przewody szczelne",
-          "jednostka": "szt",
+          "jednostka": "brak",
           "rodzaj": "tak-nie"
         },
         {
@@ -242,7 +242,7 @@
           "max": 100
         }
       ],
-      "doUzupelnienia": "Zakres i kryteria odbioru przewodów — wg projektu i przepisów; ocenia i wpisuje osoba z uprawnieniami kominiarskimi."
+      "doUzupelnienia": "Zakres i kryteria odbioru przewodów — wg projektu i przepisów; ocenia i wpisuje osoba z uprawnieniami wymaganymi przepisami."
     }
   ]
 }

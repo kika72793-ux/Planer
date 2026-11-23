@@ -16,10 +16,10 @@ export type PoziomSzczegolow = 'prosty' | 'pelny' | 'ekspert';
 
 /**
  * Decyzja „najpóźniej przed” jest pilna, gdy termin kroku przypada w ciągu tylu dni (albo minął).
- * To wartość interfejsu (jak wcześnie ostrzegać), a nie termin ustawowy — żaden przepis jej nie narzuca.
+ * To wartość interfejsu (jak wcześnie ostrzegać) — wygoda, nie przepis; żaden przepis jej nie narzuca.
  */
 export const DNI_PILNEJ_DECYZJI = 14;
-/** Ile punktów pokazuje „Co teraz” (ADR-049 p. 12). */
+/** Ile punktów pokazuje „Co teraz” (ADR-049 p. 12) — wygoda, nie przepis. */
 export const LIMIT_CO_TERAZ = 3;
 
 export type StatusPunktu = 'todo' | 'done' | 'na';

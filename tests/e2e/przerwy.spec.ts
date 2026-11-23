@@ -14,10 +14,7 @@ const BAZA = JSON.parse(readFileSync(new URL('budowa-plan.planer.json', WZORCE),
   construction: Record<string, unknown>;
 };
 const OCZEKIWANE = JSON.parse(
-  readFileSync(
-    new URL('../jednostkowe/budowa/przerwy/przerwy-plan.oczekiwane.json', import.meta.url),
-    'utf8',
-  ),
+  readFileSync(new URL('przerwy-plan.oczekiwane.json', WZORCE), 'utf8'),
 ) as {
   plan: Record<string, [string, string]>;
   bezPrzerw: Record<string, [string, string]>;
@@ -156,7 +153,7 @@ test('wpisanie przerwy z karty przesuwa krok, jedno „Cofnij” przywraca', asy
     zakres(OCZEKIWANE.bezPrzerw['sciany-fundamentowe'] as [string, string]),
   );
   const wiersz = sciany.getByTestId('przerwa-lawy-przed-scianami');
-  await expect(wiersz.getByTestId('przerwa-brak')).toHaveText(
+  await expect(wiersz.getByTestId('przerwa-brak')).toContainText(
     'brak danych — wpisz z karty technicznej',
   );
 
@@ -210,6 +207,45 @@ test('ręczna data łamiąca przerwę → ostrzeżenie przy kroku i na osi czasu
   await expect(
     plan(page).locator('[data-testid="wiersz-kroku"][data-id="sciany-fundamentowe"]'),
   ).toHaveAttribute('aria-label', /łamie przerwę technologiczną/);
+});
+
+test('przerwa z karty po „Zaplanuj od daty”: podpowiedź i „Zaplanuj ponownie” (jedno „Cofnij”)', async ({
+  page,
+}) => {
+  await start(page, projekt({}));
+  await expect(page.getByTestId('podpowiedz-zaplanuj-ponownie')).toHaveCount(0);
+  await plan(page).getByRole('button', { name: 'Zaplanuj od daty' }).click();
+  const przed = (await zapisany(page)).construction.steps;
+  expect(przed['sciany-fundamentowe']?.planStart).toBe(
+    (OCZEKIWANE.bezPrzerw['sciany-fundamentowe'] as [string, string])[0],
+  );
+  const sciany = await otworzKrok(page, 'stan-zero', 'sciany-fundamentowe');
+  const wiersz = sciany.getByTestId('przerwa-lawy-przed-scianami');
+  // Brak danych: tekst z danych i informacja, że plan liczy bez przerwy.
+  await expect(wiersz.getByTestId('przerwa-brak')).toContainText(DOPISZ);
+  await expect(wiersz.getByTestId('przerwa-brak')).toContainText('bez tej przerwy');
+  await wiersz.getByRole('button', { name: /^Wpisz z karty/ }).click();
+  await wiersz.getByLabel(/^Dni przerwy z karty/).fill('10');
+  await wiersz.getByLabel(/^Notatka do karty/).fill('sama notatka');
+  await wiersz.getByRole('button', { name: 'Zapisz przerwę' }).click();
+  await expect(wiersz.getByRole('alert')).toContainText('adresem karty');
+  await wiersz.getByLabel(/^Notatka do karty/).fill('');
+  await wiersz.getByRole('button', { name: 'Zapisz przerwę' }).click();
+  const podpowiedz = page.getByTestId('podpowiedz-zaplanuj-ponownie');
+  await expect(podpowiedz).toBeVisible();
+  // Daty zapisane jeszcze stare.
+  expect((await zapisany(page)).construction.steps['sciany-fundamentowe']?.planStart).toBe(
+    (OCZEKIWANE.bezPrzerw['sciany-fundamentowe'] as [string, string])[0],
+  );
+  await podpowiedz.getByRole('button', { name: 'Zaplanuj ponownie' }).click();
+  await expect(podpowiedz).toHaveCount(0);
+  expect((await zapisany(page)).construction.steps['sciany-fundamentowe']?.planStart).toBe(
+    (OCZEKIWANE.plan['sciany-fundamentowe'] as [string, string])[0],
+  );
+  await cofnij(page);
+  expect((await zapisany(page)).construction.steps['sciany-fundamentowe']?.planStart).toBe(
+    (OCZEKIWANE.bezPrzerw['sciany-fundamentowe'] as [string, string])[0],
+  );
 });
 
 test('rezerwa pogodowa: wpis, podsumowanie, „Cofnij”', async ({ page }) => {
