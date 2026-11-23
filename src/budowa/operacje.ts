@@ -2,7 +2,12 @@ import type { Operacja, OperacjaPojedyncza, Projekt } from '@/projekt/schemat';
 import { MAKS_OPERACJI_ZBIORCZEJ, type KrokBudowy } from '@/projekt/schemat';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import { poprawnaData } from './daty';
-import { harmonogram, planPrzejsciemWPrzod, proceduraDomu } from './harmonogram';
+import {
+  harmonogram,
+  planPrzejsciemWPrzod,
+  proceduraDomu,
+  type OpcjeHarmonogramu,
+} from './harmonogram';
 import { krokiObowiazujace, wszystkieKroki, type Proces } from './proces';
 import type { StatusKroku } from './blokery';
 
@@ -19,11 +24,26 @@ const batch = (ops: OperacjaPojedyncza[]): Operacja => ({ type: 'batch', ops });
  * „Zaplanuj od daty”: `setConstructionPlan` + `setConstructionStep` dla każdego obowiązującego
  * kroku niezrobionego i niepominiętego (daty planu przejściem w przód, czas `max`). Pozostałe
  * pola kroków (status, wykonawca, notatki…) zostają; kroki zrobione i pominięte bez zmian.
+ * `opcje.przerwy` (E22-01d): daty planu z przerwami technologicznymi. `opcje.rezerwaDni` nie
+ * wpływa na zapisane daty (rezerwę dolicza harmonogram) — bez `opcje` wynik jak przed E22-01.
  */
+export type OpcjeZaplanowania = Pick<OpcjeHarmonogramu, 'przerwy' | 'rezerwaDni'>;
+
+/** Harmonogram z przerwami i rezerwą (jedno miejsce dla widoków; bez opcji — jak `harmonogram`). */
+export function harmonogramZOpcjami(
+  proces: Proces,
+  projekt: Projekt,
+  dzis: string,
+  opcje: OpcjeZaplanowania = {},
+) {
+  return harmonogram(proces, projekt, dzis, opcje);
+}
+
 export function operacjeZaplanuj(
   proces: Proces,
   projekt: Projekt,
   start: string,
+  opcje: OpcjeZaplanowania = {},
 ): Wynik<Operacja, string> {
   if (!poprawnaData(start)) return porazka('Niepoprawna data początku (RRRR-MM-DD).');
   const procedura = proceduraDomu(projekt);
@@ -45,7 +65,13 @@ export function operacjeZaplanuj(
       });
     }
   }
-  const plan = planPrzejsciemWPrzod(kroki, start, zapisane, pominiete);
+  const plan = planPrzejsciemWPrzod(
+    kroki,
+    start,
+    zapisane,
+    pominiete,
+    opcje.przerwy !== undefined && opcje.przerwy.size > 0 ? { przerwy: opcje.przerwy } : {},
+  );
   if (plan.size !== kroki.length) return porazka('Nie da się wyliczyć planu (cykl zależności).');
   const ops: OperacjaPojedyncza[] = [
     { type: 'setConstructionPlan', plan: { processId: proces.id, start } },
