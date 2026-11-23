@@ -2805,13 +2805,19 @@ projekt) → Map<id, { po, przed, dni, zrodlo: 'dane' | 'karta' }>` — przerwa 
     z karty wygrywa z danymi; test właściwości: przerwy nigdy nie skracają harmonogramu, 0 dni = brak
     przerwy; 90 kroków × 200 przerw < 10 ms; `proces.json` bez zmian (suma kontrolna); pokrycie
     `src/budowa/**` w progach.
-  - **E22-01b Źródła wartości przerw [właściciel]** (`redaktor-poradnikow`, recenzja `kierownik-budowy`;
-    zależy od: 01a i dostęp do kart technicznych producentów / publikacji ITB albo pliki od właściciela) —
-    wartości `dni` i warunku temperatury tylko ze źródłem (URL + data dostępu, rodzaj materiału, nie marka
-    w opisie), rozbieżne źródła → `doUzupelnienia` z opisem rozbieżności, „karta techniczna Twojego materiału
-    ma pierwszeństwo” w opisie. _Gotowe, gdy:_ test danych zielony; każda wartość ze źródłem; wzorce
-    produkcyjne z nowym `.oczekiwane.json` **świadomie** (lista zmienionych dat w dzienniku); recenzja
-    `kierownik-budowy`. Poza bramką.
+  - **E22-01d Przerwy we wszystkich widokach** (`kierownik-budowy` → `inzynier-interfejsu`; zależy od: 01c) — po
+    E22-01c (dziennik): opcjonalne `opcje` (przerwy, rezerwa) w `operacjeZaplanuj` (`src/budowa/operacje.ts`)
+    i usunięcie opakowania `operacjeZaplanujZPrzerwami` z `src/app/przerwyDane.ts`; wspólny sposób liczenia
+    harmonogramu z przerwami w `SuwakBudowy`, `KartaCoTeraz`, `PanelList`, `notatnikUi`. _Gotowe, gdy:_ te same daty
+    kroków we wszystkich widokach przy wpisanej przerwie i rezerwie (e2e); bez przerw wyniki jak dotąd (wzorce
+    E16/E17 bez zmian); budżet startu ≤ 60 B.
+- **E22-01b Źródła wartości przerw [właściciel]** (`redaktor-poradnikow`, recenzja `kierownik-budowy`;
+  zależy od: 01a i dostęp do kart technicznych producentów / publikacji ITB albo pliki od właściciela) —
+  wartości `dni` i warunku temperatury tylko ze źródłem (URL + data dostępu, rodzaj materiału, nie marka
+  w opisie), rozbieżne źródła → `doUzupelnienia` z opisem rozbieżności, „karta techniczna Twojego materiału
+  ma pierwszeństwo” w opisie. _Gotowe, gdy:_ test danych zielony; każda wartość ze źródłem; wzorce
+  produkcyjne z nowym `.oczekiwane.json` **świadomie** (lista zmienionych dat w dzienniku); recenzja
+  `kierownik-budowy`. Poza bramką.
   - **E22-01c Przerwy w interfejsie** (`inzynier-interfejsu`; zależy od: 01a, 02b, 00b) — leniwa sekcja
     „Przerwy technologiczne” w kroku planu budowy (przerwa z danych: opis, źródło albo plakietka „brak
     potwierdzonej wartości — wpisz z karty technicznej”; „Wpisz z karty” = `setTechGap` z dniami i odnośnikiem

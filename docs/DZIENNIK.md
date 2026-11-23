@@ -5142,3 +5142,61 @@ protokoly | null, { od?, do?, etapy? })` — wpisy notatnika, odbiory i protoko�
   tsc/eslint/prettier czyste. Nie uruchamiano `weryfikuj` ani e2e.
 - **Zostaje:** e2e `rzut-warstwy.spec.ts` przesunięte do E22-10b (decyzja koordynatora); podpięcie preferencji (odczyt `wczytajWarstwyRzutu`, props `ukryteWarstwy`,
   `meble`, `podklad`, `wymiaryReczne`, `opcje` PDF/DXF) w `src/app` — E22-10b/09b; wymiary wewnętrzne na ekranie (tylko PDF/DXF).
+
+## 2026-11-23 — E22-04b PDF protokołu (inzynier-widoku-2d; bez commitu)
+
+- **Zrobiono:** `src/widok2d/protokolPdf.ts` (leniwy; `Uklad` i `pdfZeStron` z E21-06a): tytuł, projekt (`info.name`), data,
+  punkt listy i etap, tabela pól (nazwa, wartość, jednostka; `tak-nie` jako tak/nie, `stC` jako °C, brak wpisu „—”,
+  wpisy spoza rodzaju nie giną), wynik „pozytywny/negatywny” wpisany przez podpisującego, podpisujący, notatka, dwie linie
+  podpisów odręcznych, zastrzeżenie `ZASTRZEZENIE_PROTOKOLU`. Wiersz nie jest dzielony; nagłówek tabeli powtarzany
+  na kolejnej stronie. Nazwa `protokol-<rodzaj>-<RRRR-MM-DD>.pdf` (data = `on` protokołu).
+- **Decyzje:** brak wymaganych wartości i oceny — PDF tylko przepisuje wpis (ADR-051). `mOhm`/`kOhm` bez „Ω” (Roboto
+  łacińskie/ext nie ma greki).
+- **Testy:** `tests/jednostkowe/widok2d/protokolPdf.test.ts` (4 protokoły z `protokoly-dom`, tekst z PDF, wartości z
+  jednostkami, wynik negatywny elektryczny, nazwa pliku, 30 pól = 2 strony bez ucięcia). Nie uruchamiano `weryfikuj` ani e2e.
+- **Zostaje:** wpis `src/widok2d/protokolPdf.ts` na liście zakazanej startu w `tests/jednostkowe/architektura/start.test.ts`
+  (poza moim zakresem — dla koordynatora/testera); podpięcie przycisku „PDF” w `src/app` (E22-04c).
+
+## 2026-11-23 — E22-08a Model 3D wg list i galeria przed/po (kierownik-budowy; bez commitu)
+
+- **Zrobiono:** `src/budowa/model3dWCzasie.ts`: `TrybBudowy` += `'wg-list'`; `widokBudowyNaDzien(..., tryb, widokList?)` —
+  krok „zbudowany”, gdy status kroku `done` (po uwzględnieniu listy kontrolnej, jak w harmonogramie) albo ≥ 1 obowiązujących
+  punktów z tym `krok` i wszystkie `done` (własne `moj-` z `stepId` też; „nie dotyczy” poza mianownikiem); działa bez
+  `construction`; `galeriaEtapu(projekt, widokList, etapId) → { przed, po }` (`Zdjecie`: `id`, `data`, `zrodlo`, `zrodloId`).
+- **Decyzje:** (1) w `wg-list` daty nie grają (liczy się stan list; brak przyrostu — krok gotowy albo nie), `dzien` tylko
+  walidowany. (2) Galeria: przed = `coveredPhotos` + wpisy `acceptance`, po = `photos` punktów + pozostałe wpisy; data punktu
+  = `on` (brak → `null`, na końcu); porządek: data, punkt przed wpisem, kolejność źródła; powtórzone id raz (wcześniejsze).
+  Punkty wycofane ze stanem są uwzględnione. (3) Wzorzec fixture `listy-dom-pietrowy` nie domyka żadnego kroku modelu
+  (widok pusty), więc oczekiwane zawierają też 5 scenariuszy z dodatkowo odhaczonymi punktami.
+- **Testy:** `tests/jednostkowe/budowa/model3dWgList.test.ts` vs `tests/wzorcowe/model-wg-list.oczekiwane.json`
+  (skrypt `model-wg-list-licz.py`, bez kodu aplikacji); własność monotoniczności (fast-check); `src/budowa` — 300 testów
+  zielonych, pokrycie gałęzi `model3dWCzasie.ts` 92 %. `SuwakBudowy.tsx` kompiluje się bez zmian (08b doda tryb).
+- **Zostaje:** E22-08b (przycisk „Wg list”, scena; `przejscia` w `SuwakBudowy` dla `wg-list` nieobsłużone); tsc zgłasza
+  błąd w cudzym `src/app/przerwyDane.ts` (nie mój zakres).
+
+## 2026-11-23 — E22-01c Przerwy w interfejsie (inzynier-interfejsu; bez commitu)
+
+- **Zmiany (`src/app`):** `przerwyDane.ts` (leniwy `import()` `dane/budowa/przerwy.json` + `src/budowa/przerwy.ts`, w trybie e2e
+  podstawienie `window.__PLANER_PRZERWY__ = { dane }`; błąd = brak przerw) i `operacjeZaplanujZPrzerwami`; `PrzerwyUi.tsx` (leniwy
+  kawałek: sekcja „Przerwy technologiczne” kroku — opis, źródło z danych albo „brak danych — wpisz z karty technicznej”, „Wpisz z karty” =
+  `setTechGap` z dniami całkowitymi 0–365, adresem https i notatką, „Usuń wpis z karty”; pole „Rezerwa pogodowa (dni)” =
+  `setWeatherReserve`, puste = `null`, podsumowanie z końcem planu). `PanelPlanuBudowy.tsx`: harmonogram dostaje `przerwy` z
+  `przerwyObowiazujace` **zawsze** (wyłączona funkcja `przerwy` chowa tylko sekcje, znacznik „łamie przerwę” i ostrzeżenia
+  `lamie-przerwe`/`sezon-zimowy`; daty dalej z przerwami); ostrzeżenie `lamie-przerwe` przy kroku (nagłówek + treść) i na osi czasu
+  (`OsCzasu`: prop `lamiePrzerwe`, „⚠” i opis w `aria-label`). „Zaplanuj od daty” liczy przerwy.
+- **Odstępstwo / do decyzji:** `operacjeZaplanuj` (`src/budowa/operacje.ts`, cudzy katalog) nie przyjmuje opcji przerw, więc
+  w `src/app` jest opakowanie: wynik `operacjeZaplanuj` z datami planu przeliczonymi `planPrzejsciemWPrzod(…, { przerwy })` (duplikuje
+  ~15 linii odtwarzania `zapisane`/`pominiete`). Docelowo: opcjonalny argument `opcje` w `operacjeZaplanuj` (rola `inzynier-planu-budowy`/08a) i
+  usunięcie opakowania. Rezerwa nie jest zapisywana w `planEnd` (harmonogram dolicza ją sam — uniknięcie podwójnego liczenia).
+  Poza zakresem (bez zmian): `SuwakBudowy`, `KartaCoTeraz`, `PanelList`, `notatnikUi` liczą harmonogram bez przerw — rozbieżność dat
+  tylko gdy użytkownik wpisał przerwę/rezerwę; do osobnego zadania (wspólny hook).
+- **Budżet startu (suma `.js` z `dist/index.html`, `vite build --outDir` przed/po):** 478 605 → 478 605 B (**+0 B**, cel ≤ 100 B;
+  ≤ 60 B wg polecenia). Wszystko w kawałkach `PanelPlanuBudowy` / `PrzerwyUi` / `przerwyDane`; żaden `*Flaga.ts` ani `kosztorysFlaga`
+  nie trafił do startu. Pomiaru sieci osobno nie powtarzano (te same kawałki leniwe, `start-2d` zielony).
+- **Testy:** nowe `tests/e2e/przerwy.spec.ts` (6 × desktop + telefon, zielone): daty kroków = `przerwy-plan.oczekiwane.json` (wzorzec
+  = `budowa-plan` + 3 przerwy z karty + rezerwa 14 dni, budowany w specu; osobny plik wzorca nie powstał), wpis z karty przesuwa
+  krok i jedno „Cofnij” przywraca (walidacja ułamka i http), ręczna data łamiąca przerwę → ostrzeżenie przy kroku i na osi czasu, rezerwa
+  w podsumowaniu, „Zaplanuj od daty” = oczekiwane, wyłączone `przerwy` (brak sekcji, gaps/rezerwa w pliku bez zmian, daty z przerwami);
+  cel dotyku ≥ 44 px na telefonie. Jednostkowe `tests/jednostkowe/app/przerwyDane.test.ts` (4) + cały `tests/jednostkowe/app` (730) zielone.
+  Zielone e2e (build `--mode e2e`): `plan-budowy`, `os-czasu`, `funkcje`, `funkcje-okno`, `start-2d`, `budowa-3d`, `mobilne-uklad`,
+  `scena3d.spec.ts:139` (106 zaliczone, 16 pominiętych przez projekty Playwrighta). `weryfikuj` nie uruchamiano; bez commitu.

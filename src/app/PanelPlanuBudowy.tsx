@@ -1,9 +1,10 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { harmonogram, type Harmonogram, type StanKroku } from '@/budowa/harmonogram';
-import { operacjeStatusuKroku, operacjeZaplanuj } from '@/budowa/operacje';
+import { operacjeStatusuKroku } from '@/budowa/operacje';
 import { przypomnienia, type Przypomnienie } from '@/budowa/przypomnienia';
 import type { KrokProcesu, Proces } from '@/budowa/proces';
 import { dokumentWymagany } from '@/budowa/blokery';
+import type { PrzerwaDanych, PrzerwaObowiazujaca } from '@/budowa/przerwy';
 import type { Operacja, Projekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 import type { Wynik } from '@/wspolne/wynik';
@@ -26,6 +27,7 @@ import { dzisiaj } from './dzien';
 import { funkcjaWlaczona } from './funkcje';
 import { budowaWlaczona } from './budowaFlaga';
 import { wczytajProcesBudowy } from './daneBudowy';
+import { operacjeZaplanujZPrzerwami, wczytajPrzerwyUi, type PrzerwyUi } from './przerwyDane';
 import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
@@ -56,6 +58,18 @@ const panelList = fabryka(
   (m) => m.PanelList,
 );
 
+/** Przerwy technologiczne i rezerwa pogodowa (E22-01c) — osobny leniwy kawałek. */
+const przerwyKroku = fabryka(
+  'PrzerwyKroku',
+  () => import('./PrzerwyUi'),
+  (m) => m.PrzerwyKroku,
+);
+const rezerwaPogodowa = fabryka(
+  'RezerwaPogodowa',
+  () => import('./PrzerwyUi'),
+  (m) => m.RezerwaPogodowa,
+);
+
 function useProces(): { wynik: Wynik<Proces, string[]> | null; ponow: () => void } {
   const [wynik, ustaw] = useState<Wynik<Proces, string[]> | null>(null);
   const [proba, ustawProbe] = useState(0);
@@ -77,6 +91,13 @@ function useProces(): { wynik: Wynik<Proces, string[]> | null; ponow: () => void
     },
   };
 }
+
+const PRZERWOWE: readonly string[] = ['lamie-przerwe', 'sezon-zimowy'];
+/** Kroki `przed` przerw, które łamie ręczna albo faktyczna data (znacznik na osi czasu). */
+const krokiLamiace = (h: Harmonogram): ReadonlySet<string> =>
+  new Set(
+    h.ostrzezenia.flatMap((o) => (o.rodzaj === 'lamie-przerwe' && o.krokId ? [o.krokId] : [])),
+  );
 
 const DOKUMENTY_KIEDY: Readonly<Record<string, string>> = {
   zawsze: 'zawsze',
@@ -270,9 +291,22 @@ function TrescPlanu({
     const z = zestawProcedur();
     return new Map([[z.id, z]]);
   }, []);
+  // Przerwy liczą się do dat zawsze; funkcja „Przerwy” chowa tylko interfejs (ADR-051 p. 11).
+  const [przerwyUi, ustawPrzerwyUi] = useState<PrzerwyUi | null>(null);
+  useEffect(() => {
+    let zywy = true;
+    void wczytajPrzerwyUi(proces).then((w) => {
+      if (zywy) ustawPrzerwyUi(w);
+    });
+    return () => {
+      zywy = false;
+    };
+  }, [proces]);
+  const przerwy = useMemo(() => przerwyUi?.obowiazujace(projekt), [przerwyUi, projekt]);
+  const przerwyWlaczone = funkcjaWlaczona('przerwy');
   const h = useMemo(
-    () => harmonogram(proces, projekt, dzis, { zestawy }),
-    [proces, projekt, dzis, zestawy],
+    () => harmonogram(proces, projekt, dzis, { zestawy, ...(przerwy ? { przerwy } : {}) }),
+    [proces, projekt, dzis, zestawy, przerwy],
   );
   const nazwy = useMemo(() => nazwyKrokow(proces), [proces]);
   const etapy = useMemo(() => etapyKrokow(proces), [proces]);
@@ -339,6 +373,7 @@ function TrescPlanu({
         maPlan={budowa !== undefined}
         wykonaj={wykonaj}
         dzis={dzis}
+        przerwy={przerwy}
       />
       {blad && (
         <p role="alert" className="mb-2 text-sm text-blad">
@@ -361,18 +396,37 @@ function TrescPlanu({
                 <Leniwie opis="oś czasu">
                   {(proba) => {
                     const Os = osCzasu(proba);
-                    return <Os etapy={proces.etapy} h={h} dzis={dzis} naKrok={pokazKrok} />;
+                    return (
+                      <Os
+                        etapy={proces.etapy}
+                        h={h}
+                        dzis={dzis}
+                        naKrok={pokazKrok}
+                        {...(przerwyWlaczone ? { lamiePrzerwe: krokiLamiace(h) } : {})}
+                      />
+                    );
                   }}
                 </Leniwie>
               </div>
             )}
           </section>
+          {przerwyWlaczone && (
+            <Leniwie opis="rezerwa pogodowa">
+              {(proba) => {
+                const Rezerwa = rezerwaPogodowa(proba);
+                return <Rezerwa projekt={projekt} h={h} wykonaj={wykonaj} />;
+              }}
+            </Leniwie>
+          )}
           <NaDzis h={h} dzis={dzis} nazwy={nazwy} naPokaz={pokazKrok} />
           {h.ostrzezenia.length > 0 && (
             <ul className="mb-2 text-xs text-ostrzezenie" data-testid="ostrzezenia-planu">
-              {h.ostrzezenia.slice(0, 5).map((o) => (
-                <li key={`${o.rodzaj}-${o.krokId ?? ''}-${o.komunikat}`}>⚠ {o.komunikat}</li>
-              ))}
+              {h.ostrzezenia
+                .filter((o) => przerwyWlaczone || !PRZERWOWE.includes(o.rodzaj))
+                .slice(0, 5)
+                .map((o) => (
+                  <li key={`${o.rodzaj}-${o.krokId ?? ''}-${o.komunikat}`}>⚠ {o.komunikat}</li>
+                ))}
             </ul>
           )}
           <ol aria-label="Etapy budowy" className="flex flex-col gap-1">
@@ -427,6 +481,13 @@ function TrescPlanu({
                                 projekt={projekt}
                                 dzis={dzis}
                                 nazwy={nazwy}
+                                przerwyKroku={
+                                  przerwyWlaczone
+                                    ? (przerwyUi?.dane.przerwy ?? []).filter(
+                                        (r) => r.po === k.id || r.przed === k.id,
+                                      )
+                                    : []
+                                }
                                 otwarty={otwarteKroki.has(k.id)}
                                 naPrzelacz={() => przelacz(otwarteKroki, ustawKroki, k.id)}
                                 naPokaz={pokazKrok}
@@ -456,12 +517,14 @@ function Planowanie({
   maPlan,
   wykonaj,
   dzis,
+  przerwy,
 }: {
   proces: Proces;
   projekt: Projekt;
   maPlan: boolean;
   wykonaj: (op: Wynik<Operacja, string> | Operacja) => boolean;
   dzis: string;
+  przerwy: ReadonlyMap<string, PrzerwaObowiazujaca> | undefined;
 }) {
   const idDaty = useId();
   const [data, ustawDate] = useState(projekt.construction?.start ?? dzis);
@@ -488,7 +551,10 @@ function Planowanie({
           className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 max-sm:min-h-11"
         />
       </div>
-      <Przycisk className={DOTYK} onClick={() => wykonaj(operacjeZaplanuj(proces, projekt, data))}>
+      <Przycisk
+        className={DOTYK}
+        onClick={() => wykonaj(operacjeZaplanujZPrzerwami(proces, projekt, data, przerwy))}
+      >
         Zaplanuj od daty
       </Przycisk>
     </div>
@@ -581,6 +647,7 @@ function KrokBudowyWiersz({
   projekt,
   dzis,
   nazwy,
+  przerwyKroku: przerwyDanych,
   otwarty,
   naPrzelacz,
   naPokaz,
@@ -595,6 +662,8 @@ function KrokBudowyWiersz({
   projekt: Projekt;
   dzis: string;
   nazwy: ReadonlyMap<string, string>;
+  /** Przerwy z danych dotyczące kroku (puste, gdy funkcja „Przerwy” wyłączona albo brak danych). */
+  przerwyKroku: readonly PrzerwaDanych[];
   otwarty: boolean;
   naPrzelacz: () => void;
   naPokaz: (id: string) => void;
@@ -616,6 +685,7 @@ function KrokBudowyWiersz({
     });
   const nazwa = (id: string) => nazwy.get(id) ?? id;
   const twarde = stan.blokery.filter((b) => b.waga === 'twarda');
+  const lamie = h.ostrzezenia.some((o) => o.rodzaj === 'lamie-przerwe' && o.krokId === krok.id);
 
   return (
     <li
@@ -637,6 +707,9 @@ function KrokBudowyWiersz({
             <span className="text-blad">opóźnienie {zLiczba(stan.opoznienieDni, DNI)}</span>
           )}
           {stan.zablokowany && <span className="text-ostrzezenie">zablokowany</span>}
+          {przerwyDanych.length > 0 && lamie && (
+            <span className="text-ostrzezenie">⚠ łamie przerwę technologiczną</span>
+          )}
           <span
             data-testid="status-kroku"
             className={stan.status === 'done' ? 'text-sukces' : 'text-tekst-slaby'}
@@ -663,6 +736,36 @@ function KrokBudowyWiersz({
             <dt className="text-tekst-slaby">Faktycznie</dt>
             <dd>{opisZakresu(stan.start, stan.koniec)}</dd>
           </dl>
+
+          {przerwyDanych.length > 0 && (
+            <>
+              {h.ostrzezenia
+                .filter((o) => PRZERWOWE.includes(o.rodzaj) && o.krokId === krok.id)
+                .map((o) => (
+                  <p
+                    key={`${o.rodzaj}-${o.komunikat}`}
+                    role="note"
+                    className="text-xs text-ostrzezenie"
+                    data-testid="ostrzezenie-przerwy"
+                  >
+                    ⚠ {o.komunikat}
+                  </p>
+                ))}
+              <Leniwie opis="przerwy technologiczne">
+                {(proba) => {
+                  const Przerwy = przerwyKroku(proba);
+                  return (
+                    <Przerwy
+                      przerwy={przerwyDanych}
+                      nazwy={nazwy}
+                      projekt={projekt}
+                      wykonaj={wykonaj}
+                    />
+                  );
+                }}
+              </Leniwie>
+            </>
+          )}
 
           {stan.blokery.length > 0 && (
             <section aria-label={`Co blokuje: ${krok.nazwa}`} data-testid="blokery">

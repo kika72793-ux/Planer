@@ -117,12 +117,15 @@ export function OsCzasu({
   h,
   dzis,
   naKrok,
+  lamiePrzerwe,
 }: {
   etapy: readonly EtapProcesu[];
   h: Harmonogram;
   dzis: string;
   /** Otwiera krok w panelu „Plan budowy”. */
   naKrok: (krokId: string) => void;
+  /** Kroki, których start łamie przerwę technologiczną (E22-01c); brak — bez znaczników. */
+  lamiePrzerwe?: ReadonlySet<string>;
 }) {
   const [skala, ustawSkale] = useState<SkalaOsi>('tydzien');
   const [rozwiniete, ustawRozwiniete] = useState<ReadonlySet<string>>(new Set());
@@ -230,13 +233,14 @@ export function OsCzasu({
           ))}
           {lista.map((w, i) => {
             const y = WYSOKOSC_NAGLOWKA + i * WYSOKOSC_WIERSZA;
+            const lamie = w.rodzaj === 'krok' && lamiePrzerwe?.has(w.id) === true;
             const opisStatusu = w.status ? `, status: ${NAZWA_STATUSU[w.status]}` : '';
             const opisPlanu = w.plan
               ? `plan od ${w.plan.start} do ${w.plan.koniec}`
               : 'bez dat planu';
             const opis = `${w.rodzaj === 'etap' ? 'Etap' : 'Krok'}: ${w.etykieta}, ${opisPlanu}${opisStatusu}${
               w.opoznienieDni > 0 ? `, opóźnienie ${zLiczba(w.opoznienieDni, DNI)}` : ''
-            }`;
+            }${lamie ? ', łamie przerwę technologiczną' : ''}`;
             const akcja = w.rodzaj === 'etap' ? () => przelacz(w.id) : () => naKrok(w.id);
             const otwarty = w.rodzaj === 'etap' ? rozwiniete.has(w.id) : undefined;
             const opoznienieOd = w.plan ? numerDnia(w.plan.koniec) : null;
@@ -268,7 +272,7 @@ export function OsCzasu({
                 >
                   {w.rodzaj === 'etap'
                     ? `${otwarty ? '▾' : '▸'} ${skroc(w.etykieta)}`
-                    : `${w.status ? IKONA_STATUSU[w.status] : ''} ${skroc(w.etykieta)}`}
+                    : `${lamie ? '⚠ ' : ''}${w.status ? IKONA_STATUSU[w.status] : ''} ${skroc(w.etykieta)}`}
                 </text>
                 {w.plan && (
                   <rect
