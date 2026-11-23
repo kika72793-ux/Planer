@@ -147,10 +147,10 @@
     "procent": 23
   },
   "ostrzezenia": [],
-  "ukryteWPoziomieProstym": 45,
+  "ukryteWPoziomieProstym": 53,
   "filtry": {
     "do-zrobienia": 185,
-    "doZrobieniaPoziomProsty": 152,
+    "doZrobieniaPoziomProsty": 146,
     "krytyczne": [
       "fin-budzet-calkowity",
       "fin-rezerwa",
@@ -257,9 +257,9 @@
     "moje": [
       "fin-budzet-calkowity",
       "fin-rezerwa",
-      "fin-wklad-wlasny",
       "fin-zdolnosc-kredytowa",
       "fin-decyzja-kredyt",
+      "fin-oplaty-dokumenty",
       "fin-kosztorys-bankowy",
       "fin-transze-etapy",
       "fin-dowody-transzy",

@@ -15,7 +15,7 @@
   ],
   "filtryStanZero": {
     "do-zrobienia": 13,
-    "doZrobieniaPoziomProsty": 10,
+    "doZrobieniaPoziomProsty": 6,
     "krytyczne": ["sz-uziom-polaczenie", "sz-izolacja-przeciwwilgociowa", "sz-kanalizacja-spadki"],
     "przed-zakryciem": [
       "sz-zbrojenie-otulina",

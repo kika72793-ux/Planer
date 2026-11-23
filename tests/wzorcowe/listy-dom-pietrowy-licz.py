@@ -347,6 +347,16 @@ def co_teraz(dz, poziom, limit=3):
     w_etapie = [p for p in kand if p['etap'] == biezacy]
     dodaj([p for p in w_etapie if p['krytyczny']], 'krytyczny')
     dodaj(w_etapie, 'kolejny')
+    # E21-08b: ostatnie miejsce = pierwszy krytyczny, niezrobiony punkt etapu przygotowania (etap `lista` przed
+    # pierwszym etapem procesu w indeksie, dziś `finanse`), o ile limit >= 2 i nie ma go jeszcze w wyniku.
+    poczatek = next(i for i, e in enumerate(ETAPY) if e in PROCESOWE)
+    przyg = set(ETAPY[:poczatek])
+    cand = sorted([p for p in kand if p['etap'] in przyg and p['krytyczny']], key=lambda p: kolejnosc[p['id']])
+    if cand and limit >= 2 and cand[0]['id'] not in u:
+        p0 = cand[0]
+        del wynik[limit - 1:]
+        wynik.append([p0['id'], 'zalegly' if p0['id'] in ter and ter[p0['id']]['kat'] == 'zalegly' else 'krytyczny',
+                      ter[p0['id']]['termin'] if p0['id'] in ter else None])
     return wynik
 
 

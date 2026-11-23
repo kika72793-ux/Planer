@@ -3388,14 +3388,14 @@
         "status": "done",
         "on": "2027-03-01"
       },
-      "fin-oplaty-dokumenty": {
+      "fin-ubezpieczenie-budowy": {
+        "status": "na"
+      },
+      "fin-wklad-wlasny": {
         "status": "done",
         "on": "2027-03-01",
         "who": "Jan (geodeta)",
         "notes": "Opinia geotechniczna dostarczona."
-      },
-      "fin-ubezpieczenie-budowy": {
-        "status": "na"
       },
       "in-decyzja-gniazda-laczniki": {
         "due": "2027-09-30",
