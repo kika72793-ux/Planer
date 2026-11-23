@@ -4578,3 +4578,25 @@ wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z 
 - **Prowadzący (pełne e2e po E21-05d):** desktop + telefon 1 679 zielonych; 1 czerwony pod pełnym obciążeniem
   (`historia-czyszczenie.spec.ts:35` desktop, 7,4 s zamiast ~2,9 s) — osobno 9/9 zielonych, na telefonie zielony
   w tym samym przebiegu; obserwować w E21-07. Tablet 134 zielone, łańcuch wydajności 48 zielonych.
+
+## 2026-11-23 — E21-06b Przyciski eksportu list (inzynier-interfejsu; bez commitu)
+
+- **Pliki:** nowy leniwy `src/app/EksportList.tsx` (sekcja „Eksport do PDF” w panelu list: zakres — wszystkie etapy / jeden etap,
+  „Które punkty” — wszystkie / do zrobienia / moje, wersja — z wyjaśnieniami / ze szczegółami; „Pobierz PDF” i „Udostępnij PDF”),
+  `src/app/PanelList.tsx` (osadzenie pod listą etapów), `src/app/eksportRodo.ts` (`ostrzezenieEksportuListyPdf`). Testy:
+  `tests/e2e/listy-eksport.spec.ts` (6 × desktop + telefon), `tests/jednostkowe/app/eksportListyPdf.test.ts`.
+- **Decyzje:** (1) `listyPdf` i czcionki doczytują się dopiero po kliknięciu (jak PDF kosztorysu); nazwa pliku z `nazwaPlikuListy`
+  (`listy-<projekt>-RRRR-MM-DD.pdf`, projekt = `site.parcelId` albo „projekt” — nazwa z karty „Projekt” dojdzie w E21-06c).
+  (2) RODO: PDF niesie „kto” i notatki, więc dla wybranego zakresu (nie dla historii i zdjęć — ich w PDF nie ma) pokazujemy
+  stałe ostrzeżenie i potwierdzenie przed pobraniem („Pobierz plik”); zakres bez takich wpisów pobiera od razu. (3) „Udostępnij”
+  wymaga świeżej aktywacji, więc przy danych osobowych jest dwustopniowe: „Udostępnij PDF” → potwierdzenie („Rozumiem”) → ten sam
+  przycisk już jako `PrzyciskUdostepnij`; zgoda dotyczy konkretnego tekstu ostrzeżenia (zmiana zakresu unieważnia ją).
+  (4) „Udostępnij” tylko gdy `flagi.mobilne` i `canShare` (jak pozostałe eksporty). (5) Eksport nie wysyła operacji ani nie
+  tworzy migawek (nic nie nadpisuje) — „Cofnij” bez zmian. Poziom szczegółów z preferencji przekazywany do PDF.
+- **Budżet startu (suma .js z `dist/index.html`, `vite build --outDir`):** 478 341 → 478 341 B (**±0**, cel ≤ 200 B); `EksportList`
+  jest w kawałku `PanelList`, `listyPdf` osobno (`import()` po kliknięciu). Stałe z `funkcje.ts`/`kontekst` bez `kosztorysFlaga`.
+- **Testy:** `listy-eksport`, `listy-panel`, `listy-szczegoly` 78/78 (desktop + telefon), `scena3d.spec.ts:139` zielony; jednostkowe
+  `app` + `architektura` (w tym `start.test.ts`) 787/787; tsc, eslint, prettier czyste. Uwaga: Playwright ma `reuseExistingServer` —
+  przy cudzym serwerze na porcie 4173 testy widzą stary build (u mnie pierwszy przebieg), trzeba przebudować `dist`.
+- **Nie zrobiono:** axe dla sekcji eksportu; zakres „kilka etapów”; filtr „krytyczne”/„przed zakryciem” w eksporcie (PDF je
+  obsługuje, interfejs oferuje trzy); pełne `weryfikuj` i całe `e2e` (zlecenie).

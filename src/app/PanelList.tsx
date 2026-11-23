@@ -18,6 +18,7 @@ import type { Operacja, PunktWlasny } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 import { utworzMigawke } from '@/zapis/autozapis';
 import { opisBledu } from './bledy';
+import { EksportList } from './EksportList';
 import { nazwyKrokow } from './budowaUi';
 import { wczytajDaneList, type DaneList } from './daneList';
 import { dzisiaj } from './dzien';
@@ -572,6 +573,14 @@ function TrescList({ dane }: { dane: DaneList }) {
           )}
         </section>
       )}
+      <EksportList
+        etapy={indeks.etapy}
+        listy={listy}
+        widok={widok}
+        projekt={projekt}
+        poziom={poziom}
+        dzis={dzis}
+      />
       {doUsuniecia && (
         <Potwierdzenie
           tytul="Usunąć punkt własny?"

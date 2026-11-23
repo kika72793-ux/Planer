@@ -111,3 +111,21 @@ export function ostrzezenieEksportuWydatkow(
     ? `Plik zawiera ${zLiczba(ile, WYDATKI)} (kwoty, sprzedawców, numery dokumentów) — dane finansowe i osobowe. Skanów w pliku nie ma. Przed udostępnieniem pliku pamiętaj o RODO.`
     : null;
 }
+
+/**
+ * Ostrzeżenie przy eksporcie PDF list kontrolnych (E21-06b): wydruk niesie „kto” i skróconą notatkę
+ * punktów z wybranego zakresu (`idPunktow`; `null` = wszystkie) — dane osobowe. Bez historii zmian
+ * i bez zdjęć. Brak takich wpisów → `null`.
+ */
+export function ostrzezenieEksportuListyPdf(
+  checks: Projekt['checks'],
+  idPunktow: ReadonlySet<string> | null,
+): string | null {
+  const ile = Object.entries(checks?.state ?? {}).filter(
+    ([id, s]) =>
+      (idPunktow === null || idPunktow.has(id)) && (s.who !== undefined || s.notes !== undefined),
+  ).length;
+  return ile > 0
+    ? `PDF zawiera notatki i wykonawców przy punktach list kontrolnych (${ile}) — dane osobowe. Zdjęć i historii zmian w nim nie ma. Przed udostępnieniem pliku pamiętaj o RODO.`
+    : null;
+}
