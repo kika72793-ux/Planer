@@ -1,0 +1,28 @@
+{
+  "opis": "Porównanie kosztów stanów (suma planów etapów) wzorca kosztorys-dom-pietrowy z wskaźnikami FIKCYJNYMI. Liczone skryptem wskazniki-licz.py — bez kodu aplikacji.",
+  "dzien": "2027-09-15",
+  "powierzchniaMm2": 124277500,
+  "stany": [
+    {
+      "stan": "sso",
+      "kosztGr": 42477150,
+      "oczekiwanyGr": 62138750,
+      "odchylenieBp": -3164,
+      "przyczyna": null
+    },
+    {
+      "stan": "ssz",
+      "kosztGr": 1704800,
+      "oczekiwanyGr": null,
+      "odchylenieBp": null,
+      "przyczyna": "wskaznik-stary"
+    },
+    {
+      "stan": "deweloperski",
+      "kosztGr": 77429237,
+      "oczekiwanyGr": 99422000,
+      "odchylenieBp": -2212,
+      "przyczyna": null
+    }
+  ]
+}

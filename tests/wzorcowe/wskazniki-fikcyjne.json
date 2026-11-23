@@ -1,0 +1,44 @@
+{
+  "wersja": "0.0.1",
+  "wskazniki": [
+    {
+      "id": "fikcyjny-sso",
+      "stan": "sso",
+      "grNaM2": 500000,
+      "podstawa": "uzytkowa",
+      "region": "PL",
+      "data": "2026-06-01",
+      "zrodlo": {
+        "opis": "Dane wymyślone na potrzeby testów",
+        "url": "https://example.org/test",
+        "dostep": "2026-11-01"
+      }
+    },
+    {
+      "id": "fikcyjny-ssz",
+      "stan": "ssz",
+      "grNaM2": 3,
+      "podstawa": "zabudowy",
+      "data": "2020-01-01",
+      "zrodlo": {
+        "opis": "Dane wymyślone na potrzeby testów",
+        "url": "https://example.org/test",
+        "dostep": "2026-11-01"
+      }
+    },
+    {
+      "id": "fikcyjny-deweloperski",
+      "stan": "deweloperski",
+      "grNaM2": 800000,
+      "podstawa": "uzytkowa",
+      "region": "PL",
+      "data": "2025-12-31",
+      "zrodlo": {
+        "opis": "Dane wymyślone na potrzeby testów",
+        "url": "https://example.org/test",
+        "dostep": "2026-11-01"
+      }
+    }
+  ],
+  "doUzupelnienia": []
+}
