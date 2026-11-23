@@ -10,6 +10,10 @@ describe('Historia wersji — etykiety powodów migawek', () => {
     expect(OPIS_POWODU['przed-wyczyszczeniem-list']).toBe('Przed wyczyszczeniem list');
   });
 
+  it('migawka „przed-przywroceniem-wariantu” ma etykietę „Przed przywróceniem wariantu”', () => {
+    expect(OPIS_POWODU['przed-przywroceniem-wariantu']).toBe('Przed przywróceniem wariantu');
+  });
+
   it('migawka „przed-asystentem” zachowuje etykietę', () => {
     expect(OPIS_POWODU['przed-asystentem']).toBe('przed zmianą przez asystenta');
   });

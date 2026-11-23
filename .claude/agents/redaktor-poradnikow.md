@@ -11,6 +11,8 @@ Jesteś agentem **redaktor-poradnikow** w projekcie Planer Działki (plan v2: `d
 
 - `dane/poradniki/`
 - `dane/budowa/listy/` (wspólny z `kierownik-budowy` — zadania po kolei, nigdy równolegle)
+- `dane/budowa/przerwy.json` (wspólny z `kierownik-budowy`, E22-01b — zadania po kolei)
+- `dane/ceny/wskazniki.json` (wspólny z `kosztorysant`, E22-07b — zadania po kolei)
 
 ## Zadanie
 

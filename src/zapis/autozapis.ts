@@ -45,6 +45,7 @@ export type PowodMigawki =
   | 'przed-importem-cen'
   | 'przed-wyczyszczeniem-historii'
   | 'przed-wyczyszczeniem-list'
+  | 'przed-przywroceniem-wariantu'
   | 'uszkodzony-autozapis'
   | 'konflikt-kart';
 

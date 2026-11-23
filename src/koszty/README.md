@@ -28,3 +28,10 @@ Etap 18 (ADR-047) — baza cen, materiały, koszyki; pliki dochodzą z kolejnymi
   `po-budowie`): wiersz tylko przy wydatkach, bez ostrzeżenia „nieznany etap”.
 
 Żadnego pobierania stron sklepów (ani w kodzie, ani w testach i skryptach). Dane: `dane/ceny/`.
+
+Etap 22 (ADR-051) — planowane pliki, tylko w leniwych kawałkach (zakaz statycznego importu z `index`):
+
+- `finanse.ts` — transze, kredyt i zmiany zakresu obok budżetu kosztorysu (E22-03a); testy:
+  `tests/jednostkowe/koszty/finanse/`.
+- `wskazniki.ts` — wskaźniki zł/m² (E22-07a); dane `dane/ceny/wskazniki.json` (bez wartości → wyniki jak przed
+  etapem; wartości ze źródłem, E22-07b), `dane/ceny/stany-budowy.json`.

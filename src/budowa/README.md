@@ -33,3 +33,13 @@ krok listy), `procedura` (kroki tylko przy danej procedurze domu), `poradnik` (s
 - Pełna treść wzorcowa tylko `stan-zero`; pozostałe etapy mają po jednym punkcie zalążkowym
   (E21-04). Test danych: `tests/jednostkowe/budowa/listy/dane.test.ts`. Liczby w `szczegol` tylko
   ze źródłem; bez terminów ustawowych, nazw firm i banków.
+
+## Etap 22 — planowane pliki (ADR-051; powstają w kolejnych zadaniach, tylko w leniwych kawałkach)
+
+- `przerwy.ts` — przerwy technologiczne i rezerwa na pogodę w harmonogramie (E22-01a); dane
+  `dane/budowa/przerwy.json` (wartości ze źródłem, pusty stan do czasu E22-01b).
+- `protokoly.ts` — protokoły prób i odbiorów przy punktach list; bez wymaganych wartości z norm,
+  wynik wpisuje podpisujący (E22-04a); dane `dane/budowa/protokoly.json`.
+- `wpisyDziennika.ts` — wpisy kierownika do dziennika budowy (E22-05a).
+- Nigdy statycznie z `index` (test `tests/jednostkowe/architektura/start.test.ts`). Testy:
+  `tests/jednostkowe/budowa/przerwy/`.

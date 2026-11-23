@@ -4792,3 +4792,21 @@ tests/wzorcowe/listy-dom-pietrowy-licz.py` + prettier; zakłada dotychczasową k
     niezweryfikowane z tej sesji (hosty zablokowane); 10+11 haseł słownika bez definicji.
   - Uwaga procesowa: osierocony `vite preview` na :4173 serwuje `dist/` z dysku — e2e zawsze po
     `npm run build -- --mode e2e`; `weryfikuj` (build produkcyjny) nigdy równolegle z e2e.
+
+## 2026-11-23 — Start etapu 22: E22-00a (bramka 21, budżet, warunki wstępne)
+
+- **Start etapu 22** po wpisie bramki etapu 21 (wyżej). Wariant **bez odzysku** (oba zapasy spełnione).
+- **Pomiar `dist/index.html`** (build produkcyjny, suma `.js`): 478 602 B, limit 487 088 B, zapas 8 486 B (≥ 5 000 B).
+- **Pomiar sieci** (`npm run build -- --mode e2e`, `decodedBodySize` JS po `networkidle`, projekt desktop, mediana
+  5 wczytań; tymczasowy spec usunięty): 483 568 B (wszystkie 5 próbek równe), limit 487 000 B, zapas 3 432 B
+  (≥ 3 000 B). Zapas sieci jest cieńszy niż zapas `dist` — przydziały z planu (etap ≤ 4 000 B) wymagają uwagi:
+  przy przekroczeniu zapasu sieci decyzja prowadzącego.
+- **Warunki wstępne:** `start.test.ts` — zakazy statycznych importów etapu 22 + test negatywny (wzorce łapią każdy
+  zakazany plik, skaner na tymczasowym grafie); `redaktor-poradnikow` — `dane/budowa/przerwy.json`,
+  `dane/ceny/wskazniki.json`; `PowodMigawki` += `'przed-przywroceniem-wariantu'` (etykieta „Przed przywróceniem
+  wariantu”, test etykiety); katalogi `tests/jednostkowe/budowa/przerwy/`, `tests/jednostkowe/koszty/finanse/`
+  (`.gitkeep`); README `src/budowa`, `src/koszty`, `src/widok2d` uzupełnione.
+- Nie uruchamiano `weryfikuj` ani pełnego e2e (zlecenie). Bez commitu.
+- **Prowadzący (budżet etapu 22):** zapas sieci 3 432 B < przydział etapu 4 000 B — przydział etapu obniżony do
+  **≤ 2 400 B łącznie** (zapas ≥ 1 000 B do limitu 487 000 B). Przydziały zadań proporcjonalnie: 02a ≤ 1 100 B,
+  02b ≤ 600 B, 00b ≤ 100 B, pozostałe ≤ 60 B każde. Przekroczenie → odzysk wg brzmienia E21-00 przed kolejnym zadaniem.

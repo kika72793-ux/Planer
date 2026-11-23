@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -56,6 +57,19 @@ function osiagalne(wejscie: string): Set<string> {
   }
   return widziane;
 }
+
+/** Zakazane w grafie startowym (E22-00a, ADR-051 p. 12) — ścieżki względem korzenia repozytorium. */
+const ZAKAZANE_ETAP22: RegExp[] = [
+  /^src\/budowa\/(przerwy|protokoly|wpisyDziennika)\.ts$/,
+  /^src\/koszty\/(finanse|wskazniki)\.ts$/,
+  /^src\/geometria\/przenikanie\.ts$/,
+  /^src\/reguly\/energia\.ts$/,
+  /^src\/zapis\/warianty\.ts$/,
+  /^src\/widok2d\/(dxf|protokolPdf|wpisyPdf|raportPostepuPdf|warstwyRzutu)\.ts$/,
+  /^src\/app\/(PanelFinansow|PanelEnergii|OknoEksportu|Protokol|Przerwy|RaportPostepu|Warianty|WarstwyRzutu)[^/]*\.tsx$/,
+  /^dane\/budowa\/(przerwy|protokoly)\.json$/,
+  /^dane\/ceny\/(wskazniki|stany-budowy)\.json$/,
+];
 
 const start = [...osiagalne(join(SRC, 'app/main.tsx'))].map((p) => relative(KORZEN, p));
 
@@ -170,6 +184,62 @@ describe('kawałek startowy — zakazane statyczne importy (E17-00)', () => {
           /^src\/app\/zgodaBezKopii[^/]*\.tsx?$/.test(p),
       ),
     ).toEqual([]);
+  });
+
+  it('nie sięga do modułów etapu 22 (przerwy, finanse, protokoły, energia, warianty, DXF, PDF-y, panele) — E22-00a, ADR-051', () => {
+    expect(start.filter((p) => ZAKAZANE_ETAP22.some((w) => w.test(p)))).toEqual([]);
+  });
+
+  it('zakaz etapu 22 działa: wzorce łapią każdy zakazany plik (test negatywny)', () => {
+    const zakazane = [
+      'src/budowa/przerwy.ts',
+      'src/budowa/protokoly.ts',
+      'src/budowa/wpisyDziennika.ts',
+      'src/koszty/finanse.ts',
+      'src/koszty/wskazniki.ts',
+      'src/geometria/przenikanie.ts',
+      'src/reguly/energia.ts',
+      'src/zapis/warianty.ts',
+      'src/widok2d/dxf.ts',
+      'src/widok2d/protokolPdf.ts',
+      'src/widok2d/wpisyPdf.ts',
+      'src/widok2d/raportPostepuPdf.ts',
+      'src/widok2d/warstwyRzutu.ts',
+      'src/app/PanelFinansow.tsx',
+      'src/app/PanelEnergii.tsx',
+      'src/app/OknoEksportu.tsx',
+      'src/app/Protokol.tsx',
+      'src/app/PrzerwyPanel.tsx',
+      'src/app/RaportPostepu.tsx',
+      'src/app/WariantyOkno.tsx',
+      'src/app/WarstwyRzutu.tsx',
+      'dane/budowa/przerwy.json',
+      'dane/budowa/protokoly.json',
+      'dane/ceny/wskazniki.json',
+      'dane/ceny/stany-budowy.json',
+    ];
+    for (const plik of zakazane) {
+      expect(
+        ZAKAZANE_ETAP22.some((w) => w.test(plik)),
+        plik,
+      ).toBe(true);
+    }
+    // Pliki dozwolone w starcie nie są łapane.
+    for (const plik of ['src/widok2d/Rzut.tsx', 'src/app/App.tsx', 'src/budowa/proces.ts']) {
+      expect(ZAKAZANE_ETAP22.some((w) => w.test(plik))).toBe(false);
+    }
+  });
+
+  it('skaner wykrywa zakazany import etapu 22 (próbka statycznego importu)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'planer-start22-'));
+    try {
+      writeFileSync(join(dir, 'b.ts'), 'export const x = 1;\n');
+      writeFileSync(join(dir, 'a.ts'), "import { x } from './b';\nexport const y = x;\n");
+      const trafione = [...osiagalne(join(dir, 'a.ts'))].map((p) => relative(dir, p));
+      expect(trafione).toEqual(expect.arrayContaining(['a.ts', 'b.ts']));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('skaner wykrywa zakazany import (próbka)', () => {
