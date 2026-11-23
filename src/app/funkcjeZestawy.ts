@@ -1,4 +1,5 @@
 import type { Projekt } from '@/projekt/schemat';
+import { type FormyLiczebnika, PUNKTY, zLiczba } from '@/wspolne/liczebniki';
 import { ASYSTENT_WLACZONY, POMOC_WLACZONA } from './asystentFlaga';
 import { BUDOWA_WLACZONA } from './budowaFlaga';
 import { CENY_WLACZONE } from './cenyFlaga';
@@ -36,7 +37,7 @@ export const FUNKCJE: readonly OpisFunkcji[] = [
   {
     id: 'listy',
     nazwa: 'Listy kontrolne',
-    znika: 'Zniknią listy kontrolne etapów budowy.',
+    znika: 'Zniknią listy kontrolne etapów budowy i karta „Co teraz”.',
   },
   {
     id: 'kosztorys',
@@ -52,7 +53,8 @@ export const FUNKCJE: readonly OpisFunkcji[] = [
   {
     id: 'poradniki',
     nazwa: 'Poradniki i słownik',
-    znika: 'Zniknie przycisk Poradniki i objaśnienia pojęć w oknie.',
+    znika:
+      'Zniknie przycisk Poradniki i objaśnienia trudnych słów (kliknięcie podkreślonego słowa).',
   },
   {
     id: 'asystent',
@@ -62,7 +64,7 @@ export const FUNKCJE: readonly OpisFunkcji[] = [
   {
     id: 'podpowiedzi',
     nazwa: 'Podpowiedzi',
-    znika: 'Znikną przyciski pomocy w panelach i karta „Co dalej?”.',
+    znika: 'Znikną przyciski pomocy w panelach oraz karty „Co teraz” i „Co dalej?”.',
   },
   {
     id: 'gotowce',
@@ -94,7 +96,8 @@ export const ZESTAWY: readonly OpisZestawu[] = [
   {
     id: 'prosty',
     nazwa: 'Prosty',
-    dlaKogo: 'Dla osoby, która dopiero zaczyna i nie chce widzieć cen.',
+    dlaKogo:
+      'Dla osoby, która dopiero zaczyna: mniej punktów, objaśnienia i karta „Co teraz”. Bez cen sklepów.',
     wyl: ['ceny'],
     zz: false,
   },
@@ -170,6 +173,12 @@ export function wczytajPreferencje(): Preferencja {
   return { z: z as Zestaw, wyl, p: poz as Poziom, zz: p.zz === true };
 }
 
+/** Czy zestaw jest zapisany w preferencji urządzenia (a nie domyślny, bo nic nie zapisano). */
+export function zestawZapisany(): boolean {
+  const z = odczytaj().z;
+  return typeof z === 'string' && (z === 'wlasny' || ID_ZESTAWOW.has(z));
+}
+
 /** Poziom szczegółów dla paneli (ADR-049 p. 6): prosty / pełny / ekspert. */
 export const poziomSzczegolow = (): Poziom => wczytajPreferencje().p;
 
@@ -203,33 +212,36 @@ export function przelaczFunkcje(wyl: readonly FunkcjaId[], id: FunkcjaId, wlacz:
   return lista;
 }
 
+const WPISY: FormyLiczebnika = ['wpis', 'wpisy', 'wpisów'];
+const MEBLE: FormyLiczebnika = ['mebel', 'meble', 'mebli'];
+
 /** Plakietka „w tym projekcie są dane” (np. „12 wydatków”) albo `null`. */
 export function danePrzyFunkcji(id: FunkcjaId, p: Projekt): string | null {
   const c = p.costs;
   switch (id) {
     case 'kosztorys': {
       const n = c ? c.expenses.length + c.items.length : 0;
-      return n > 0 ? `${n} ${n === 1 ? 'wpis' : 'wpisów'} (wydatki i pozycje własne)` : null;
+      return n > 0 ? `${zLiczba(n, WPISY)} (wydatki i pozycje własne)` : null;
     }
     case 'ceny': {
       const n = (c?.shops?.length ?? 0) + (c?.quotes?.length ?? 0);
-      return n > 0 ? `${n} ${n === 1 ? 'wpis' : 'wpisów'} (sklepy i notowania)` : null;
+      return n > 0 ? `${zLiczba(n, WPISY)} (sklepy i notowania)` : null;
     }
     case 'plan-budowy': {
       const b = p.construction;
       const n = b ? Object.keys(b.steps).length + b.journal.length : 0;
-      return n > 0 ? `${n} ${n === 1 ? 'wpis' : 'wpisów'} (kroki i notatnik)` : null;
+      return n > 0 ? `${zLiczba(n, WPISY)} (kroki i notatnik)` : null;
     }
     case 'listy': {
       const k = p.checks;
       const n = k ? Object.keys(k.state).length + k.custom.length : 0;
-      return n > 0 ? `${n} ${n === 1 ? 'punkt' : 'punktów'} z odhaczeniami` : null;
+      return n > 0 ? `${zLiczba(n, PUNKTY)} z odhaczeniami` : null;
     }
     case 'meble': {
       let n = 0;
       for (const o of p.objects)
         if (o.type === 'house') for (const f of o.floors) n += f.furniture.length;
-      return n > 0 ? `${n} ${n === 1 ? 'mebel' : 'mebli'}` : null;
+      return n > 0 ? zLiczba(n, MEBLE) : null;
     }
     default:
       return null;

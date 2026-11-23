@@ -59,6 +59,16 @@ export function przejdzDoPanelu(panel: Panel, dokument: Document = document): bo
     'button[aria-controls="panel-tresc"]',
   );
   if (wlasciciel?.getAttribute('aria-expanded') === 'false') wlasciciel.click();
+  // „Listy kontrolne” osadzone w „Planie budowy” to zakładka; „Ustawienia” to okno otwierane przyciskiem paska.
+  if (panel === 'listy') {
+    const zakladka = dokument.querySelector<HTMLElement>('[role="tab"][id$="-zakladka-listy"]');
+    if (zakladka?.getAttribute('aria-selected') === 'false') zakladka.click();
+  } else if (
+    panel === 'ustawienia' &&
+    dokument.querySelector('[data-testid="ustawienia-funkcji"]') === null
+  ) {
+    dokument.querySelector<HTMLElement>('[data-wejscie-ustawien]')?.click();
+  }
   const cel = CELE_PANELI[panel];
   if (cel.fokus !== undefined) {
     const el = dokument.querySelector<HTMLElement>(cel.fokus);

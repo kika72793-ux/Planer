@@ -181,6 +181,8 @@ export function SzczegolyPunktu({
         </section>
       )}
 
+      {/* Świadomie stała `KOSZTORYS_WLACZONY` z `funkcje.ts`, nie `kosztorysWlaczony()` z `kosztorysFlaga`:
+          import tej flagi z leniwego kawałka wciągałby ją do startu (budżet, nazwa „koszt…” łamie scena3d.spec.ts:139). */}
       {KOSZTORYS_WLACZONY && funkcjaWlaczona('kosztorys') && (
         <Leniwie opis="ceny punktu">
           {(proba) => {

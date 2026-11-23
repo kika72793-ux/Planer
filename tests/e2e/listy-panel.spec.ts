@@ -298,7 +298,7 @@ test('„Wyczyść listy”: potwierdzenie, migawka w Historii wersji, „Cofnij
   await expect(listy(page).getByRole('button', { name: 'Wyczyść listy' })).toBeVisible();
 });
 
-test('poziom prosty: „Po co?” widoczne, szczegół pod „Więcej”, punkty zaawansowane pod „Więcej punktów”', async ({
+test('poziom prosty: „Po co?” widoczne, szczegół pod „Jak to zrobić?”, punkty zaawansowane pod „Więcej punktów”', async ({
   page,
 }) => {
   await start(page, { v: 1, z: 'prosty', wyl: ['ceny'], p: 'prosty', zz: false });
@@ -310,13 +310,18 @@ test('poziom prosty: „Po co?” widoczne, szczegół pod „Więcej”, punkty
   const wszystkie = await e.getByTestId('punkt-listy').count();
   const wiecejPunktow = e.getByRole('button', { name: `Więcej punktów (${zaawansowane})` });
   await expect(wiecejPunktow).toBeVisible();
-  await e.getByRole('button', { name: 'Więcej', exact: true }).first().click();
+  await e.getByRole('button', { name: 'Jak to zrobić?', exact: true }).first().click();
   await expect(e.getByTestId('szczegol')).toHaveCount(1);
   await wiecejPunktow.click();
   await expect(e.getByTestId('punkt-listy')).toHaveCount(wszystkie + zaawansowane);
-  // Postęp nie zależy od poziomu — te same liczby co we wzorcu.
+  // E21-08e: w „Prostym” postęp liczy tylko punkty widoczne na tym poziomie (bez zaawansowanych),
+  // więc liczby są mniejsze niż we wzorcu (pełny poziom, `postepEtapow`).
   const p = OCZEKIWANE.postepEtapow['stan-zero'];
-  if (p) await expect(e.getByTestId('postep-etapu-listy')).toHaveText(opis(p));
+  if (p) {
+    const licznik = e.getByTestId('postep-etapu-listy');
+    await expect(licznik).toHaveText(/^\d+ z \d+ \(\d+%\)$/);
+    await expect(licznik).not.toHaveText(opis(p));
+  }
 });
 
 test('poziom pełny: „Po co?” zwinięte i rozwijane przyciskiem', async ({ page }) => {

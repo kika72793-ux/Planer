@@ -46,4 +46,34 @@ describe('pomoc paneli: mapowanie na interfejs (E12-03c)', () => {
     expect(przejdzDoPanelu('wymiary', dok)).toBe(false);
     expect(fokus).toBe(1);
   });
+
+  /** Atrapa dokumentu: selektor → element (albo `null`). */
+  const dokument = (elementy: Record<string, unknown>): Document =>
+    ({
+      querySelector: (sel: string) => elementy[sel] ?? null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+    }) as unknown as Document;
+
+  it('przejdzDoPanelu(listy): wybiera zakładkę „Listy kontrolne”, gdy nie jest wybrana (E21-08e)', () => {
+    let klikniec = 0;
+    const zakladka = {
+      getAttribute: (n: string) => (n === 'aria-selected' ? 'false' : null),
+      click: () => void (klikniec += 1),
+    };
+    przejdzDoPanelu('listy', dokument({ '[role="tab"][id$="-zakladka-listy"]': zakladka }));
+    expect(klikniec).toBe(1);
+  });
+
+  it('przejdzDoPanelu(ustawienia): otwiera okno przyciskiem paska, o ile nie jest otwarte', () => {
+    let klikniec = 0;
+    const wejscie = { click: () => void (klikniec += 1) };
+    przejdzDoPanelu('ustawienia', dokument({ '[data-wejscie-ustawien]': wejscie }));
+    expect(klikniec).toBe(1);
+    przejdzDoPanelu(
+      'ustawienia',
+      dokument({ '[data-wejscie-ustawien]': wejscie, '[data-testid="ustawienia-funkcji"]': {} }),
+    );
+    expect(klikniec).toBe(1);
+  });
 });

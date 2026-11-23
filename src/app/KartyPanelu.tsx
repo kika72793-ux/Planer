@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Panel } from '@/asystent/pomoc';
+import { spelniony } from '@/asystent/warunki';
 import { Przycisk } from '@/ui/Przycisk';
 import { fabryka, Leniwie } from './Leniwe';
 import { pomocWlaczona } from './asystentFlaga';
@@ -33,12 +34,20 @@ const trescCoTeraz = fabryka(
  */
 function KartaCoTerazBramka() {
   const maDom = useProjekt((s) => s.historia.projekt.objects.some((o) => o.type === 'house'));
+  const wlasna = useProjekt((s) => spelniony('ma-wlasna-granice', s.historia.projekt));
   const maStan = useProjekt((s) => s.historia.projekt.checks !== undefined);
   if (!pomocWlaczona() || !funkcjaWlaczona('listy')) return null;
   const pref = wczytajPreferencje();
   const poziom = pref.z === 'wlasny' ? pref.p : pref.z;
   const widoczna = poziom === 'prosty' ? maDom : poziom === 'pelny' ? maStan : false;
   if (!widoczna) return null;
+  // Na projekcie przykładowym lista „co teraz” nic nie mówi — zachęta do wskazania własnej działki.
+  if (!wlasna)
+    return (
+      <p className="karta p-3 text-sm text-tekst-slaby" data-testid="co-teraz-przyklad">
+        To przykład. Wskaż swoją działkę, a pokażę, od czego zacząć.
+      </p>
+    );
   return (
     <Leniwie opis="co teraz" cicho zastepczy={null}>
       {(proba) => {

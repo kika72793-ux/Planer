@@ -118,9 +118,12 @@ function Zakladki({
   id,
   aktywna,
   naWybor,
+  listyOdwiedzone,
 }: {
   id: string;
   aktywna: 'plan' | 'listy';
+  /** Panel zakładki „Listy kontrolne” istnieje dopiero po pierwszym wejściu (`aria-controls` nie wskazuje pustki). */
+  listyOdwiedzone: boolean;
   naWybor: (z: 'plan' | 'listy') => void;
 }) {
   const naKlawisz = (e: KeyboardEvent) => {
@@ -140,7 +143,7 @@ function Zakladki({
           role="tab"
           id={`${id}-zakladka-${k}`}
           aria-selected={aktywna === k}
-          aria-controls={`${id}-widok-${k}`}
+          aria-controls={k === 'listy' && !listyOdwiedzone ? undefined : `${id}-widok-${k}`}
           tabIndex={aktywna === k ? 0 : -1}
           onClick={() => naWybor(k)}
           onKeyDown={naKlawisz}
@@ -176,7 +179,14 @@ function PanelPlanu({ naZaznacz, listy }: { naZaznacz?: (id: string) => void; li
         </h2>
         <PrzyciskPomocy panel="plan-budowy" tytul="Plan budowy" />
       </div>
-      {listy && <Zakladki id={idNaglowka} aktywna={zakladka} naWybor={wybierz} />}
+      {listy && (
+        <Zakladki
+          id={idNaglowka}
+          aktywna={zakladka}
+          naWybor={wybierz}
+          listyOdwiedzone={listyOdwiedzone}
+        />
+      )}
       {listy && listyOdwiedzone && (
         <div
           role="tabpanel"

@@ -4631,3 +4631,124 @@ wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z 
   `src/widok2d` nie ma tych pól; do `inzynier-widoku-2d`); nazwa nie trafia do tabliczki kosztorysu/list (te PDF-y nie mają tabliczki,
   nagłówek „Projekt: …” ma nazwę); wpis „Projekt” w spisie sekcji panelu i skrót w pomocy; axe dla karty; pełne `weryfikuj` i całe `e2e`
   (zlecenie).
+
+### E21-08d — poprawki asystenta po recenzji etapu 21 (projektant-ux)
+
+- `co-dalej.json`: „odhaczaj-zrobione” gdy `ma-dom` + `zestaw-pelny`, priorytet 12 (w Prostym nie dubluje karty „Co teraz”);
+  „dopasuj-aplikacje” gdy `ma-dom` + `zestaw-niewybrany` (tylko bez zapisanej preferencji). Nowe warunki `zestaw-pelny`, `zestaw-niewybrany`;
+  `zestaw-znany` zostaje bez zmian. Nowe opcjonalne pole `KontekstWarunkow.zestawZapisany?: boolean` — do podania przez `app`
+  (`true` = zapisana preferencja, `false` = domyślny zestaw); bez niego wskazówka ustawień się nie pokazuje.
+- `pomoc-paneli.json`: panele „listy” (2 wskazówki, limit `jak` w schemacie 4→5, pojęcia kierownik-budowy/dziennik-budowy, poradnik dzialka-i-formalnosci) i „ustawienia”.
+
+### E21-08a — poprawki operacji list po recenzji etapu 21 (inzynier-geometrii)
+
+- `setChecks(null)` kaskadowo usuwa `checkItemId` z prefiksem `moj-` z `costs.items` i `costs.expenses` (jak `removeCustomCheck`),
+  więc „Wyczyść listy” nie jest odrzucane przez walidację; punkty z danych zostają. Bez zmiany `schemaVersion`.
+- `setCheckState(id, null)` nie wymaga istnienia punktu własnego — „Usuń wpis” działa dla osieroconego `checks.state['moj-…']`.
+  Ustawienie stanu (nie-null) dla nieznanego `moj-` nadal daje `brak-punktu`.
+- Testy: `tests/jednostkowe/projekt/listy-operacje.test.ts` (+2: kaskada z cofnięciem `toEqual`; osierocony wpis). Projekt: 801/802 zielonych;
+  czerwony `baza-cen-operacje` „mergePriceBook 2000 notowań < 100 ms” to pomiar czasu niestabilny pod obciążeniem/pokryciem
+  (103–140 ms; osobno przechodzi) — niezwiązany ze zmianą. Progi pokrycia nie zostały potwierdzone (raport pokrycia nie przeszedł przy czerwonym teście).
+
+## 2026-11-23 — E21-07 Test akceptacyjny etapu 21, część testowa (tester; bez commitu)
+
+- **Pliki:** `tests/wzorcowe/listy-dom-pietrowy.planer.json` (`ceny-dom-pietrowy` + `checks` we wszystkich 17 etapach treści list),
+  `listy-dom-pietrowy.oczekiwane.json` (postęp 17 etapów i całości, filtry, „co teraz” dla 5 dat w wariantach pełny/prosty/limit 10,
+  terminy, ceny punktów, budżet z etapem `finanse`), `listy-dom-pietrowy-licz.py` (niezależny skrypt; generuje oba pliki, kontrola
+  krzyżowa budżetu z E18-04), `listy-dom-pietrowy.reguly-fikcyjne.json` (kopia reguł `ceny-dom-pietrowy`);
+  `tests/jednostkowe/budowa/akceptacja-etap21.test.ts` (27 testów, w tym 3 własności fast-check); `tests/e2e/akceptacja-etap21.spec.ts`
+  (4 testy × desktop + telefon: scenariusz od zera, wzorzec, offline po SW, budżet JS).
+- **Decyzje interpretacyjne wzorca:** 10 zdjęć = 10 różnych id (7 w `photos` + 3 w `coveredPhotos` odbiorów); „2 decyzje najpóźniej do” =
+  2 decyzje z `najpozniejPrzed` i własnym `due` wcześniejszym niż start kroku (liczy się wcześniejszy termin); 5 `due` obejmuje je;
+  8 wydatków = 7 istniejących + nowy `w-16` w etapie list `finanse`; 3 ceny planowane = pozycje własne `wlasna-1..3`.
+- **Wyniki:** jednostkowy 27/27; e2e 8/8 (desktop + telefon); `wzorce-reguly` 90/90. Zapis pliku bajt w bajt po wyłączeniu i włączeniu
+  `listy` + `kosztorys` zgodny; offline po SW z danymi list działa (listy w precache); budżet startu w limitach.
+- **Rozbieżność „Co teraz”:** faktyczne zachowanie karty w „Prostym” na pustym projekcie opisano w teście — dozwolone etapy: pierwszy procesowy
+  albo `finanse` (po zmianie E21-08). **Liczby „co teraz”/postępu w `.oczekiwane.json` do przeliczenia po E21-08** (skrypt: `python3 -I
+tests/wzorcowe/listy-dom-pietrowy-licz.py` + prettier; zakłada dotychczasową kolejność `coTeraz` i listy).
+- Uwaga: punkt z `listaKontrolna` (np. wypis z MPZP) odhacza `checklist`, nie `checks.state` — notatka i zdjęcie idą do `checks`.
+
+### E21-08b — „Co teraz” a krytyczne punkty przygotowania (kierownik-budowy; bez commitu)
+
+- **Reguła (z danych, nie z id):** „przygotowanie” = etapy `lista` stojące w indeksie list przed pierwszym etapem `proces`
+  (dziś `finanse`). W `coTeraz` (`src/budowa/postepList.ts`) pierwszy (wg kolejności danych) krytyczny, niezrobiony i obowiązujący
+  punkt takiego etapu zajmuje ostatnie z `LIMIT_CO_TERAZ` miejsc; pozostałe jak dotąd (zaległe → pilne decyzje → krytyczne →
+  kolejne w etapie bieżącym). Powód: `zalegly`, gdy termin minął, inaczej `krytyczny`. Brak rezerwacji przy `limit < 2`, gdy
+  punkt już jest w wyniku (bez duplikatu), gdy brak takich punktów (po „zrobione”/„nie dotyczy”) albo gdy etap listy stoi po procesie
+  (`po-budowie`). Zmiana pola indeksu niepotrzebna (bez zmiany schematu).
+- `DNI_PILNEJ_DECYZJI = 14`: komentarz, że to wartość interfejsu, nie termin ustawowy.
+- **Zmienione oczekiwane (ręcznie):** `tests/wzorcowe/listy-dom-pietrowy.oczekiwane.json` (pole `coTeraz`; punkt `fin-budzet-calkowity`,
+  termin 2027-12-15 = start kroku `kosztorys-i-budzet`, jest pierwszym krytycznym `finanse`): 2027-09-15, 2027-09-05, 2027-08-20 i 2027-12-05
+  — `pelny` i `prosty` trzecie miejsce zamienione na `["fin-budzet-calkowity","krytyczny","2027-12-15"]`, `pelny-limit-10` ma ten punkt dopisany
+  na końcu (limit niewyczerpany); 2028-12-31 — trzecie miejsce `["fin-budzet-calkowity","zalegly","2027-12-15"]` (w `limit-10` już był).
+  `listy-dom.listy-oczekiwane.json` bez zmian (fikcyjne `finanse` nie ma punktów krytycznych).
+- **Do zrobienia przez innych:** `tests/wzorcowe/listy-dom-pietrowy-licz.py` (generator) odtwarza starą kolejność — do dostosowania
+  przez właściciela wzorca; `tests/e2e/akceptacja-etap21.spec.ts` (pkt c: karta na pustym projekcie oczekuje wierszy tylko z pierwszego
+  etapu procesu i bez nazwy `finanse`) po zmianie pokaże `finanse` w ostatnim wierszu — do zmiany przez `tester`.
+- Testy: `postepList.test.ts` (+1: rezerwacja, limit 1/10, „na”, etap listy po procesie); budowa 194/194, gałęzie `src/budowa` 95,5 %.
+
+## 2026-11-23 — E21-08c Poprawki list po recenzji: odwołania, plakietki, poziom prosty, pojęcia (redaktor-poradnikow; bez commitu)
+
+- **Zakres:** `dane/budowa/listy/*.json` (w tym `indeks.json`), `dane/poradniki/slownik.json` (0.2.1), `tests/jednostkowe/budowa/listy/dane.test.ts`
+  (tylko migawka `ID_KONTRAKT` — nowa kolejność, te same 243 id, nic nie usunięto ani nie przemianowano). Bez commitu, bez `weryfikuj`.
+- **A (odwołania):** `termin-dziennik-budowy` zostaje tylko w `pl-dziennik-zalozenie`; w 35 punktach zamienione na `pb-dok-dziennik-budowy-urzedowy`
+  (tam, gdzie już jest `pb-dok-wpis-odbior-*`, samo usunięcie). `da-decyzja-okna-dachowe` — zdanie o granicy działki w `szczegol`.
+  Nowe odwołania WT-2024: `dz-odleglosci` (6), `dz-ocena-dzialki` (`wt-14-dojazd`), `pl-woda-kanalizacja` (`wt-36-szambo`, `wt-31-studnia`).
+  `wy-schody-balustrady`, `za-podjazd-wjazd-zjazd` — usunięte mylące odwołania, zostaje plakietka. `pm-meble-zamowienie-umowa` → `kc-rekojmia-okres`,
+  `kc-gwarancja-jakosci`. `pb-sezon-kontrola-domu` → `pb-przeglad-kominiarski`, `pb-przeglad-gazowy`, „coroczna” usunięte, reszta opisana jako rada praktyczna.
+  Drobne (interpretacja, bo recenzja nie wskazała powodu): `tw-sciany-dzialowe-odbior` i `pm-umowy-media` — usunięte odwołania niepasujące tematycznie
+  (protokoły prób; umowa przyłączeniowa); `za-podjazd-podbudowa` — odwołanie zostaje, plakietka mówi, że dotyczy tylko zgłoszenia nawierzchni;
+  `od-ulgi-rozliczenie` bez „VAT” w tytule. Źródła: usunięte `gunb-procedury` z `pm-gwarancje-instrukcje` i `pb-lista-usterek` (zostają odwołania KC);
+  `pl-humus-niwelacja`, `pr-wyk-rejestry`, `pr-wyk-referencje` — źródło zostaje (potrzebne do progu 80 % ze źródłem lub odwołaniem), plakietka
+  mówi wprost, że źródło dotyczy tematu tylko częściowo; to samo `za-zielen-humus`, `od-inwentaryzacja-geodezyjna`, `ssz-decyzja-rolety`.
+  `sz-podloze-gruntowe` dostał plakietkę.
+- **B:** 39 punktów z odwołaniami bez plakietki dostało `doPotwierdzenia` (ogólna: „sprawdź w przepisie lub zapytaj kierownika budowy”; KC → prawnik; PIT → doradca).
+- **C:** wszystkie `doPotwierdzenia` (ok. 190) przepisane na język użytkownika, bez „w tym przebiegu”, „do uzupełnienia”, nazw zadań. Schemat punktu nie ma pola
+  na notatkę redakcyjną (`strictObject`) — historia „skąd plakietka” jest tylko tutaj; potrzebne pole = zmiana schematu (`kierownik-budowy`/architekt).
+- **D:** poziom → zaawansowany: 6 punktów stan-zero (`sz-zbrojenie-stal-dostawa`, `sz-zbrojenie-otulina`, `sz-sciany-fundamentowe-wymiary`,
+  `sz-wytyczenie-zgodnosc`, `sz-wloty-zabezpieczone`, `sz-zasypka-po-odbiorze`) i 2 finansowe (`fin-kosztorys-bankowy`, `fin-dowody-transzy`).
+  Wszystkie 19 tytułów stan-zero jako polecenia. Finanse: nowa kolejność budżet → rezerwa → zdolność kredytowa → wkład własny → forma finansowania →
+  kosztorys → opłaty → reszta; 7 tytułów „Jeśli bierzesz kredyt: …”; tytuły `fin-rata-od-pierwszej-transzy`, `fin-oplaty-dokumenty`. Działka: kolejność
+  `dz-ocena-dzialki`, `dz-ksiega-wieczysta` („Przed zakupem: …”), `dz-wypis-wyrys-mpzp`, reszta bez zmian; `dz-mapa-projektowa` odpowiada: inwestor.
+  `indeks.json`: z opisu „Finanse i przygotowanie” usunięto „wybór wykonawców”.
+- **E:** 10 nowych haseł `do-uzupelnienia` bez definicji (wypis-i-wyrys, ksiega-wieczysta, sluzebnosc, opinia-geotechniczna, rzedna, zdolnosc-kredytowa,
+  wklad-wlasny, harmonogram-rzeczowo-finansowy, odbior-czesciowy, bednarka) + wpisy `doUzupelnienia`; podpięte pojęcia tam, gdzie tytuł/„Po co?” ich używa.
+- **Testy:** `vitest tests/jednostkowe/budowa wiedza app/pojecia` — 374/377; 3 czerwone = pliki oczekiwane `listy-dom*` (świadomie nietknięte): `postepList.test.ts`
+  „poziom prosty…”, `akceptacja-etap21.test.ts` „punkty danych w poziomie prosty…” i „filtry…”. Próg 80 % spełniony (195/243).
+
+- **E21-07 po E21-08b/c (tester, bez commitu):** `listy-dom-pietrowy-licz.py` dostał regułę rezerwacji ostatniego miejsca „co teraz” dla
+  krytycznego punktu etapu przygotowania; wzorzec i `.oczekiwane.json` wygenerowane od nowa (niezależnie — zgodne z kodem, w tym
+  `fin-budzet-calkowity` jako trzeci punkt dla dziś). `listy-dom.listy-oczekiwane.json`: `doZrobieniaPoziomProsty` 10 → 6 (ręcznie:
+  13 punktów do zrobienia w `stan-zero`, z czego 6 podstawowych po przesunięciu 8 punktów na `zaawansowany`). Do zrobienia po E21-08e: zaostrzenie
+  punktu (c) w e2e i nazw przycisków.
+
+## 2026-11-23 — E21-08e Poprawki interfejsu po recenzji etapu 21 (inzynier-interfejsu; bez commitu)
+
+- **Zrobione (1–10):** (1) `doPotwierdzenia`: w Prostym i Pełnym plakietka „Sprawdź u doradcy” (przycisk z `aria-expanded`), pełny tekst
+  po rozwinięciu; Ekspert — całość w wierszu. (2) Karta „Co teraz” tylko na własnej działce (`spelniony('ma-wlasna-granice')` w
+  `KartaCoTerazBramka`); na przykładzie zdanie „To przykład. Wskaż swoją działkę, a pokażę, od czego zacząć.” (przy zestawie, w którym
+  karta by się pokazała). (3) Blokada `zz` w karcie: kratka nie odhacza, tylko przenosi do punktu w panelu; pod punktem opis blokady.
+  (4) `przejdzDoPanelu('listy')` przełącza zakładkę, `('ustawienia')` otwiera okno przyciskiem paska (jedno miejsce, korzysta też
+  „Pokaż” i przyciski pomocy); `CoDalej` ponawia przejście do ~2 s (leniwe kawałki), filtruje wskazówki `panel: listy` przez
+  `funkcjaWlaczona('listy')` i podaje `zestawZapisany` (`funkcjeZestawy.zestawZapisany()`). (5) Potwierdzenie „Wyczyść listy” wspomina
+  powiązania wydatków i pozycji z punktami własnymi. (6) Karta: etap jako podtytuł grupy, zdanie wstępu, `role="status"` „Odhaczono: …”,
+  fokus na następnej kratce (inaczej nagłówek karty), pierwsze zdanie „Po co?”; „Krytyczny” → „Ważne” w karcie, `PanelListPunkt`,
+  `POWODY` panelu. (7) Postęp całości i etapów w panelu liczy punkty widoczne na poziomie szczegółów; w Prostym bieżący etap z „Co teraz”
+  jest rozwinięty na starcie. (8) „Więcej” → „Jak to zrobić?”, „Szczegóły” → „Termin, zdjęcie, notatka” (też `aria-label`). (9) Teksty okna
+  Funkcje wg ustaleń (poziomy z opisami, zestaw Prosty, przełącznik „Wymagaj zdjęcia, zanim coś zostanie zakryte” + opis, `znika` dla
+  Podpowiedzi/Listy/Poradniki), odmiana w `danePrzyFunkcji` przez `zLiczba` z `wspolne/liczebniki`. (10) „Usterki otwarte” w Prostym
+  tylko przy punktach własnych rodzaju usterka (wybrany, a ukryty filtr wraca do „Wszystkie”); `aria-controls` zakładki „Listy kontrolne”
+  tylko po pierwszym wejściu; komentarz przy `KOSZTORYS_WLACZONY` w `SzczegolyPunktu.tsx`.
+- **Świadome zmiany testów:** `listy-panel.spec.ts` (nazwa „Jak to zrobić?”; postęp w Prostym nie równa się wzorcowi pełnego poziomu —
+  zamiast równości: format + „różne od wzorca”, bo wymaganie „Postęp nie zależy od poziomu” zostało zmienione w p. 7),
+  `listy-szczegoly.spec.ts` (nazwa przycisku „Termin, zdjęcie, notatka: …”; plakietka „Sprawdź u doradcy” + rozwinięcie),
+  `co-teraz.spec.ts` (Prosty testy wczytują plik z własną działką — na przykładzie karty nie ma; nazwa etapu raz zamiast w każdym wierszu),
+  `funkcje-okno.spec.ts` (nazwa przełącznika „Wymagaj zdjęcia…”). Nowe: `co-teraz.spec.ts` (zdanie na przykładzie; komunikat i fokus po
+  odhaczeniu), `pomocPaneli.test.ts` (zakładka list, okno ustawień), `funkcjeZestawy.test.ts` (odmiana, `zestawZapisany`).
+- **Budżet startu (suma .js z `dist/index.html`, `vite build --outDir`):** 478 590 → 478 602 B (**+12 B**, cel ≤ 200 B).
+- **Testy:** jednostkowe `app` + `architektura` 802/802; e2e (desktop + telefon) `co-teraz`, `listy-panel`, `listy-szczegoly`, `listy-eksport`
+  94/94; `funkcje`, `funkcje-okno`, `pomoc-paneli`, `asystent`, `plan-budowy`, `scena3d.spec.ts:139` zielone; tsc, eslint, prettier czyste.
+- **Nie zrobiono / uwagi:** brak e2e blokady `zz` w karcie „Co teraz” (w pierwszych 3 punktach wzorca nie ma odbioru przed zakryciem —
+  logika to ta sama funkcja `blokadaZdjeciaPrzedZakryciem`, bez testu jednostkowego samej karty) i e2e „Co dalej?” → zakładka/okno (na
+  projektach wzorcowych te wskazówki są wypierane przez 3 ważniejsze; pokryte testem jednostkowym `przejdzDoPanelu`).
+  Nie uruchamiano `weryfikuj` ani pełnego `e2e` (zlecenie).

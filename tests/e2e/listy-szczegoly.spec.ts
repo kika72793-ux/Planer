@@ -125,7 +125,7 @@ async function otworzEtap(page: Page, id: string): Promise<Locator> {
 const punkt = (e: Locator, id: string) => e.locator(`[data-punkt="${id}"]`);
 async function szczegoly(e: Locator, id: string): Promise<Locator> {
   const p = punkt(e, id);
-  await p.getByRole('button', { name: /^Szczegóły: / }).click();
+  await p.getByRole('button', { name: /^Termin, zdjęcie, notatka: / }).click();
   const s = p.getByTestId('szczegoly-punktu');
   await expect(s).toBeVisible();
   return s;
@@ -243,7 +243,12 @@ test('plakietki: „do potwierdzenia” i „sprawdź, czy program trwa” po wa
   await start(page, { listy: listy2 });
   const e = await otworzEtap(page, 'finanse');
   const p = punkt(e, 't-fin-rezerwa');
-  await expect(p).toContainText('do potwierdzenia: Źródła podają różne kwoty.');
+  // Pełny poziom: krótka plakietka, pełny tekst po rozwinięciu (E21-08e).
+  await expect(p).not.toContainText('Źródła podają różne kwoty.');
+  await p.getByRole('button', { name: /^Sprawdź u doradcy/ }).click();
+  await expect(p.getByTestId('do-potwierdzenia')).toHaveText(
+    'Do potwierdzenia: Źródła podają różne kwoty.',
+  );
   await expect(p).toContainText('sprawdź, czy program trwa (ważne do 2027-01-31)');
   await expect(punkt(e, 't-fin-budzet')).not.toContainText('sprawdź, czy program trwa');
 });
@@ -431,7 +436,7 @@ test('usterki: punkt własny „Usterka” z terminem i wykonawcą, filtr „Ust
   await filtr.getByRole('button', { name: 'Usterki otwarte' }).click();
   await expect(e.getByTestId('punkt-listy')).toHaveCount(1);
   const wiersz = e.getByTestId('punkt-listy').first();
-  await wiersz.getByRole('button', { name: /^Szczegóły: / }).click();
+  await wiersz.getByRole('button', { name: /^Termin, zdjęcie, notatka: / }).click();
   const s = wiersz.getByTestId('szczegoly-punktu');
   await s.getByLabel('Termin naprawy').fill('2027-08-01');
   await s.getByLabel('Wykonawca').fill('Ekipa tynkarska');
@@ -478,7 +483,7 @@ test('klawiatura i role: „Szczegóły” z klawiatury, pola z etykietami, eksp
   });
   const e = await otworzEtap(page, 'stan-zero');
   const p = punkt(e, 'sz-wloty-zabezpieczone');
-  const przycisk = p.getByRole('button', { name: /^Szczegóły: / });
+  const przycisk = p.getByRole('button', { name: /^Termin, zdjęcie, notatka: / });
   await przycisk.focus();
   await page.keyboard.press('Enter');
   await expect(przycisk).toHaveAttribute('aria-expanded', 'true');

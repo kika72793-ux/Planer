@@ -23,10 +23,10 @@ import {
  */
 
 const CEL = 'min-h-11';
-const NAZWY_POZIOMOW: readonly [IdZestawu, string][] = [
-  ['prosty', 'Prosty'],
-  ['pelny', 'Pełny'],
-  ['ekspert', 'Ekspert'],
+const NAZWY_POZIOMOW: readonly [IdZestawu, string, string][] = [
+  ['prosty', 'Prosty', 'Mniej punktów, „Po co?” zawsze widać'],
+  ['pelny', 'Pełny', 'Wszystkie punkty, objaśnienia po kliknięciu'],
+  ['ekspert', 'Ekspert', 'Zwięźle, szczegóły od razu, skróty klawiszy'],
 ];
 
 /** Grupa przycisków `radio` z fokusem strzałkami (wzorzec radiogroup). */
@@ -240,7 +240,7 @@ export function OknoFunkcji({
             </h3>
             <Radia
               etykieta="Poziom szczegółów"
-              opcje={NAZWY_POZIOMOW.map(([id, nazwa]) => ({ id, nazwa }))}
+              opcje={NAZWY_POZIOMOW.map(([id, nazwa, opis]) => ({ id, nazwa, opis }))}
               wartosc={pref.p}
               naWybor={(p) => zapisz({ ...pref, z: 'wlasny', p })}
             />
@@ -248,16 +248,16 @@ export function OknoFunkcji({
 
           <section className="flex items-start justify-between gap-3 rounded-karta border border-obramowanie p-2">
             <div id={`${idTytulu}-zz`} className="text-sm">
-              <div className="font-medium">Odbiory: wymagaj zdjęcia przed zakryciem</div>
+              <div className="font-medium">Wymagaj zdjęcia, zanim coś zostanie zakryte</div>
               <div className="text-xs text-tekst-slaby">
-                Odbioru częściowego nie da się odhaczyć bez zdjęcia.
+                Punktu „przed zakryciem” (odbioru częściowego) nie da się odhaczyć bez zdjęcia.
               </div>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={pref.zz}
-              aria-label="Odbiory: wymagaj zdjęcia przed zakryciem"
+              aria-label="Wymagaj zdjęcia, zanim coś zostanie zakryte"
               aria-describedby={`${idTytulu}-zz`}
               onClick={() => zapisz({ ...pref, z: 'wlasny', zz: !pref.zz })}
               className={`przycisk ${pref.zz ? 'przycisk-podstawowy' : 'przycisk-drugorzedny'} ${CEL} min-w-16 shrink-0`}

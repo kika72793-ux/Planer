@@ -103,7 +103,7 @@ test('„Ekspert” chowa asystenta i przyciski pomocy', async ({ page }) => {
     .click();
   await expect(page.getByRole('button', { name: 'Asystent — krok po kroku' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Pomoc:/ })).toHaveCount(0);
-  await expect(okno.getByRole('switch', { name: /zdjęcia przed zakryciem/ })).toHaveAttribute(
+  await expect(okno.getByRole('switch', { name: /Wymagaj zdjęcia/ })).toHaveAttribute(
     'aria-checked',
     'true',
   );

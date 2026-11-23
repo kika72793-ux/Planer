@@ -46,7 +46,7 @@ function Pojecia({ ids }: { ids: readonly string[] }) {
 
 /**
  * Wiersz punktu listy (E21-05a): kratka (rola `checkbox`, nazwa = tytuł), „nie dotyczy”, „Po co?”
- * i szczegół zależnie od poziomu szczegółów (prosty: „Po co?” widoczne, szczegół pod „Więcej”;
+ * i szczegół zależnie od poziomu szczegółów (prosty: „Po co?” widoczne, szczegół pod „Jak to zrobić?”;
  * pełny: oba zwinięte; ekspert: szczegół i odwołania w wierszu). Punkty własne mają „Edytuj” i „Usuń”.
  */
 export function PanelListPunkt({
@@ -78,6 +78,7 @@ export function PanelListPunkt({
   const id = useId();
   const [poCo, ustawPoCo] = useState(false);
   const [wiecej, ustawWiecej] = useState(false);
+  const [potwierdzenie, ustawPotwierdzenie] = useState(false);
   // `null` — zwinięte; `notatka` — otwarte przyciskiem „Notatka” (fokus w polu notatki).
   const [szczegoly, ustawSzczegoly] = useState<null | 'szczegoly' | 'notatka'>(null);
   const prosty = poziom === 'prosty';
@@ -114,15 +115,27 @@ export function PanelListPunkt({
           </span>
         </label>
         <span className="flex flex-wrap items-center gap-1 text-xs text-tekst-slaby">
-          {p.krytyczny && <strong className="text-blad">Krytyczny</strong>}
+          {p.krytyczny && <strong className="text-blad">Ważne</strong>}
           {rodzaj !== undefined && <span>{rodzaj}</span>}
           {p.przedZakryciem && <span>przed zakryciem</span>}
           {nieDotyczy && <span>nie dotyczy</span>}
-          {dane?.doPotwierdzenia !== undefined && (
-            <span className="font-medium text-ostrzezenie" title={dane.doPotwierdzenia}>
-              do potwierdzenia: {dane.doPotwierdzenia}
-            </span>
-          )}
+          {dane?.doPotwierdzenia !== undefined &&
+            (ekspert ? (
+              <span className="font-medium text-ostrzezenie">
+                do potwierdzenia: {dane.doPotwierdzenia}
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="rounded-pole border border-ostrzezenie px-1.5 py-0.5 font-medium text-ostrzezenie max-sm:min-h-11"
+                aria-expanded={potwierdzenie}
+                aria-controls={potwierdzenie ? `${id}-potw` : undefined}
+                aria-label={`Sprawdź u doradcy: ${p.tytul}`}
+                onClick={() => ustawPotwierdzenie((o) => !o)}
+              >
+                Sprawdź u doradcy
+              </button>
+            ))}
           {dane?.wazneDo !== undefined && dane.wazneDo < dzis && (
             <span className="font-medium text-ostrzezenie">
               sprawdź, czy program trwa (ważne do {dane.wazneDo})
@@ -150,7 +163,7 @@ export function PanelListPunkt({
             aria-controls={wiecej ? `${id}-wiecej` : undefined}
             onClick={() => ustawWiecej((o) => !o)}
           >
-            Więcej
+            Jak to zrobić?
           </Przycisk>
         )}
         <Przycisk
@@ -167,10 +180,10 @@ export function PanelListPunkt({
           className={DOTYK}
           aria-expanded={szczegoly !== null}
           aria-controls={szczegoly !== null ? `${id}-szczegoly` : undefined}
-          aria-label={`Szczegóły: ${p.tytul}`}
+          aria-label={`Termin, zdjęcie, notatka: ${p.tytul}`}
           onClick={() => ustawSzczegoly((o) => (o === null ? 'szczegoly' : null))}
         >
-          Szczegóły
+          Termin, zdjęcie, notatka
         </Przycisk>
         <Przycisk
           rozmiar="xs"
@@ -212,6 +225,15 @@ export function PanelListPunkt({
           {stan.due !== undefined && <span>Termin: {stan.due}. </span>}
           {stan.who !== undefined && <span>Kto: {stan.who}. </span>}
           {stan.notes !== undefined && <span>Notatka: {stan.notes.slice(0, 80)}</span>}
+        </p>
+      )}
+      {potwierdzenie && !ekspert && dane?.doPotwierdzenia !== undefined && (
+        <p
+          id={`${id}-potw`}
+          className="pb-1 text-sm text-ostrzezenie"
+          data-testid="do-potwierdzenia"
+        >
+          Do potwierdzenia: {dane.doPotwierdzenia}
         </p>
       )}
       {poCoWidoczne && p.poCo !== null && (

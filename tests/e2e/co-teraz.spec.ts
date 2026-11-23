@@ -37,6 +37,12 @@ async function start(page: Page, pref?: unknown) {
   await expect(page.getByTestId('dzialka')).toBeVisible();
 }
 
+/** Własna działka (plik wzorcowy) — na projekcie przykładowym karty „Co teraz” nie ma (E21-08e). */
+async function wczytajPlik(page: Page) {
+  await page.getByTestId('wybor-pliku').setInputFiles(PLIK);
+  await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
+}
+
 const karta = (page: Page) => page.getByTestId('karta-co-teraz');
 const cofnij = (page: Page) => page.getByRole('button', { name: 'Cofnij', exact: true });
 const jakiesWydarzenie = async (page: Page) => {
@@ -48,11 +54,14 @@ test('„Prosty” na projekcie z domem: karta z 3 punktami z jednego etapu; odh
   page,
 }) => {
   await start(page, PROSTY);
+  await wczytajPlik(page);
   await jakiesWydarzenie(page);
   await expect(karta(page)).toBeVisible();
   const wiersze = karta(page).getByRole('listitem');
   await expect(wiersze).toHaveCount(3);
-  for (let i = 0; i < 3; i++) await expect(wiersze.nth(i)).toContainText(NAZWA_ETAPU ?? '');
+  // Nazwa etapu raz, jako podtytuł grupy (E21-08e), nie przy każdym punkcie.
+  await expect(karta(page).getByRole('heading', { name: NAZWA_ETAPU ?? '' })).toHaveCount(1);
+  await expect(karta(page).getByText(NAZWA_ETAPU ?? '')).toHaveCount(1);
   const tytuly = await wiersze.evaluateAll((l) =>
     l.map((e) => e.querySelector('input')?.getAttribute('aria-label') ?? ''),
   );
@@ -74,6 +83,7 @@ test('„Pokaż” prowadzi do punktu w panelu list (zakładka, etap, fokus na k
   page,
 }) => {
   await start(page, PROSTY);
+  await wczytajPlik(page);
   await jakiesWydarzenie(page);
   const przycisk = karta(page)
     .getByRole('button', { name: /^Pokaż na liście/ })
@@ -95,6 +105,7 @@ test('„Pokaż” prowadzi do punktu w panelu list (zakładka, etap, fokus na k
 
 test('klawiatura i role: kratka karty działa spacją, karta ma nazwę regionu', async ({ page }) => {
   await start(page, PROSTY);
+  await wczytajPlik(page);
   await jakiesWydarzenie(page);
   await expect(page.getByRole('region', { name: 'Co teraz — na dziś' })).toBeVisible();
   const kratka = karta(page).getByRole('checkbox').first();
@@ -133,6 +144,7 @@ test('start: dane list nie są pobierane przed pierwszym rysunkiem rzutu ani bez
     if (DANE_LIST.test(r.url())) zadania.push({ url: r.url(), poRzucie: rzut });
   });
   await start(page, PROSTY);
+  await wczytajPlik(page);
   rzut = true;
   await jakiesWydarzenie(page);
   await expect(karta(page)).toBeVisible();
@@ -154,4 +166,36 @@ test('start: dane list nie są pobierane przed pierwszym rysunkiem rzutu ani bez
   await inna.waitForLoadState('networkidle');
   expect(bezKarty).toEqual([]);
   await kontekst.close();
+});
+
+test('projekt przykładowy: zamiast karty jedno zdanie o wskazaniu własnej działki (E21-08e)', async ({
+  page,
+}) => {
+  await start(page, PROSTY);
+  await jakiesWydarzenie(page);
+  await expect(page.getByTestId('co-teraz-przyklad')).toHaveText(
+    'To przykład. Wskaż swoją działkę, a pokażę, od czego zacząć.',
+  );
+  await expect(karta(page)).toHaveCount(0);
+});
+
+test('odhaczenie: komunikat „Odhaczono: …”, fokus na następnej kratce, „Po co?” pod tytułem (E21-08e)', async ({
+  page,
+}) => {
+  await start(page, PROSTY);
+  await wczytajPlik(page);
+  await jakiesWydarzenie(page);
+  await expect(karta(page)).toBeVisible();
+  const kratki = karta(page).getByRole('checkbox');
+  const tytul = ((await kratki.first().getAttribute('aria-label')) ?? '').replace('Zrobione: ', '');
+  const nastepna = ((await kratki.nth(1).getAttribute('aria-label')) ?? '').replace(
+    'Zrobione: ',
+    '',
+  );
+  await expect(karta(page).getByRole('status')).toHaveText('');
+  await kratki.first().click();
+  await expect(karta(page).getByRole('status')).toHaveText(`Odhaczono: ${tytul}`);
+  await expect(karta(page).getByRole('checkbox', { name: `Zrobione: ${nastepna}` })).toBeFocused();
+  await expect(karta(page)).toContainText('Najważniejsze na teraz. Odhacz, gdy zrobione.');
+  await expect(karta(page)).toContainText('Po co?');
 });

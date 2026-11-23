@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { Panel } from '@/asystent/pomoc';
 import {
   coDalej,
   odczytajWskazowki,
@@ -16,7 +17,8 @@ import { fabryka, Leniwie } from './Leniwe';
 import { poradnikiWlaczone } from './poradnikiFlaga';
 import { zestawAplikacji } from './zestawAplikacji';
 import { dzisiaj } from './dzien';
-import { wczytajPreferencje } from './funkcjeZestawy';
+import { funkcjaWlaczona } from './funkcje';
+import { wczytajPreferencje, zestawZapisany } from './funkcjeZestawy';
 
 const okno = fabryka(
   'PoradnikiOkno',
@@ -51,6 +53,17 @@ function otworzAsystenta(): void {
 }
 
 /**
+ * Panel „Listy kontrolne” (zakładka) i okno „Ustawienia” pojawiają się z opóźnieniem (leniwe kawałki):
+ * ponawiamy przejście do ~2 s, aż element istnieje.
+ */
+function doPanelu(panel: Panel, proba = 0): void {
+  const opoznione = panel === 'listy' || panel === 'ustawienia';
+  if (!przejdzDoPanelu(panel) && opoznione && proba < 20) {
+    setTimeout(() => doPanelu(panel, proba + 1), 100);
+  }
+}
+
+/**
  * „Co dalej?” (E12-03c, ADR-046): do 3 wskazówek z `co-dalej.json`, wybranych deterministycznie z projektu
  * (te same predykaty co pominięcia kroków asystenta). Cel: panel (rozwinięcie i fokus nagłówka),
  * poradnik (okno poradników) albo asystent. Nic nie zmienia w projekcie.
@@ -77,11 +90,19 @@ export default function CoDalej({ karta = false }: { karta?: boolean }) {
       const wybrane = coDalej(
         projekt,
         dane.wartosc.wskazowki,
-        { ...BEZ_KONTEKSTU, ostrzezeniaRegul: ostrzezenia, zestaw: wczytajPreferencje().z },
+        {
+          ...BEZ_KONTEKSTU,
+          ostrzezeniaRegul: ostrzezenia,
+          zestaw: wczytajPreferencje().z,
+          zestawZapisany: zestawZapisany(),
+        },
         20,
       )
         .filter((w) => (w.cel.rodzaj === 'asystent' ? asystentWlaczony() : true))
         .filter((w) => (w.cel.rodzaj === 'poradnik' ? poradnikiWlaczone() : true))
+        .filter((w) =>
+          w.cel.rodzaj === 'panel' && w.cel.panel === 'listy' ? funkcjaWlaczona('listy') : true,
+        )
         .slice(0, 3);
       if (zywy) ustaw(wybrane);
     })();
@@ -93,7 +114,7 @@ export default function CoDalej({ karta = false }: { karta?: boolean }) {
   if (wskazowki === null || (wskazowki.length === 0 && !karta)) return null;
 
   const idz = (cel: CelWskazowki) => {
-    if (cel.rodzaj === 'panel') przejdzDoPanelu(cel.panel);
+    if (cel.rodzaj === 'panel') doPanelu(cel.panel);
     else if (cel.rodzaj === 'poradnik') ustawPoradnik(cel.slug);
     else otworzAsystenta();
   };

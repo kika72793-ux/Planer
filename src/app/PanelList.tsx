@@ -53,7 +53,7 @@ const FILTRY: readonly (readonly [FiltrPanelu, string])[] = [
 const POWODY = {
   zalegly: 'po terminie',
   'pilna-decyzja': 'pilna decyzja',
-  krytyczny: 'krytyczny',
+  krytyczny: 'ważne',
   kolejny: 'następny w etapie',
 } as const;
 
@@ -156,8 +156,7 @@ function TrescList({ dane }: { dane: DaneList }) {
   const dzis = dzisiaj();
   const [poziom] = useState(poziomSzczegolow);
   const [zz] = useState(wymagajZdjeciaPrzedZakryciem);
-  const [filtr, ustawFiltr] = useState<FiltrPanelu>('wszystkie');
-  const [otwarte, ustawOtwarte] = useState<ReadonlySet<string>>(new Set());
+  const [wybranyFiltr, ustawFiltr] = useState<FiltrPanelu>('wszystkie');
   const [rozszerzone, ustawRozszerzone] = useState<ReadonlySet<string>>(new Set());
   const [blad, ustawBlad] = useState<string | null>(null);
   const [formularz, ustawFormularz] = useState<{ edytowany?: PunktWlasny } | null>(null);
@@ -167,6 +166,10 @@ function TrescList({ dane }: { dane: DaneList }) {
   const korzen = useRef<HTMLDivElement>(null);
 
   const { indeks, listy, proces } = dane;
+  // „Usterki otwarte” w „Prostym” tylko wtedy, gdy w projekcie są jakieś usterki.
+  const saUsterki = projekt.checks?.custom.some((p) => p.kind === 'defect') ?? false;
+  const filtry = FILTRY.filter(([k]) => k !== 'usterki' || poziom !== 'prosty' || saUsterki);
+  const filtr: FiltrPanelu = filtry.some(([k]) => k === wybranyFiltr) ? wybranyFiltr : 'wszystkie';
   const procedura = proceduraDomu(projekt);
   const widok = useMemo(
     () => punktyEtapu(listy, projekt, procedura, proces),
@@ -191,11 +194,21 @@ function TrescList({ dane }: { dane: DaneList }) {
   );
   const nazwy = useMemo(() => nazwyKrokow(proces), [proces]);
   const nazwyEtapow = useMemo(() => new Map(indeks.etapy.map((e) => [e.id, e.nazwa])), [indeks]);
-  const calosc = postepCalosci(widok);
+  // Postęp liczy punkty widoczne na tym poziomie szczegółów (w „Prostym” bez zaawansowanych).
+  const widokPoziomu = useMemo(
+    () => ({ ...widok, punkty: filtruj(widok.punkty, 'wszystkie', poziom) }),
+    [widok, poziom],
+  );
+  const calosc = postepCalosci(widokPoziomu);
   const teraz = useMemo(
     () => coTeraz(listy, widok, proces, h, dzis, { poziom }),
     [listy, widok, proces, h, dzis, poziom],
   );
+  // W „Prostym” bieżący etap z „Co teraz” jest od razu rozwinięty.
+  const [otwarte, ustawOtwarte] = useState<ReadonlySet<string>>(() => {
+    const e = teraz[0]?.punkt.etapId;
+    return poziom === 'prosty' && e !== undefined ? new Set([e]) : new Set();
+  });
 
   const wykonaj = (op: Operacja | null): boolean => {
     if (op === null) return true;
@@ -363,7 +376,7 @@ function TrescList({ dane }: { dane: DaneList }) {
         className="segmenty mb-2 w-fit max-w-full"
         data-testid="filtr-list"
       >
-        {FILTRY.map(([k, n]) => (
+        {filtry.map(([k, n]) => (
           <button
             key={k}
             type="button"
@@ -402,7 +415,7 @@ function TrescList({ dane }: { dane: DaneList }) {
       <ol aria-label="Etapy list kontrolnych" className="flex flex-col gap-1">
         {indeks.etapy.map((e) => {
           const lista = listy.find((l) => l.etap === e.id);
-          const postep = postepEtapu(widok, e.id);
+          const postep = postepEtapu(widokPoziomu, e.id);
           const otwarty = otwarte.has(e.id);
           const idTresci = `${idPanelu}-etap-${e.id}`;
           const doPokazania = widok.punkty.filter((p) => p.etapId === e.id);
@@ -600,7 +613,7 @@ function TrescList({ dane }: { dane: DaneList }) {
           opis="Wszystkie odhaczenia, terminy, notatki i punkty własne znikną z projektu. Przed wyczyszczeniem powstanie kopia w historii wersji, a „Cofnij” przywraca listy."
           pozycje={[
             'Odhaczenia kroków listy kontrolnej procedury (kreator) zostają bez zmian.',
-            'Plan budowy i kosztorys zostają bez zmian.',
+            'Plan budowy i kosztorys zostają bez zmian — poza powiązaniami wydatków i pozycji kosztorysu z punktami własnymi, które znikną razem z punktami.',
           ]}
           zatwierdz="Wyczyść listy"
           naZgode={() => void wyczysc()}
