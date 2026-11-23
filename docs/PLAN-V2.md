@@ -3173,6 +3173,19 @@ prowadzący); test budżetu (`start.test.ts`) — zakaz statycznego importu z `i
 `src/app/GranicaBledu*.tsx` poza minimalnym ekranem, `src/app/UsunDane*.tsx`,
 `src/app/Przypomnienie*.tsx`, `src/app/trwalosc.ts`, `src/zapis/bezHistorii.ts`.
 
+Rozbicie po recenzjach E22-13 (dziennik): **14a** `src/budowa`, `dane/budowa`, `tests/wzorcowe/przerwy-*` —
+okres cykliczny vs koniec (`okres.typ`), okres z reguł na dzień `from`, „okres minął” z horyzontem, rozdzielenie
+punktu gaz/elektryka, kalendarz rękojmi (roboty budowlane), `protokoly.json` (osoba uprawniona, `szt`), wzorzec
+`przerwy-plan` + skrypt + `przerwy-fikcyjne.json`; **14b** `src/projekt` — `wykonajSchemat19` po nazwach pól;
+**14c** `src/widok2d` — transliteracja nazw plików, kopia `procentPostepu`, zastrzeżenie raportu „nie zastępuje
+dokumentów wymaganych przez bank”, szybszy `zbudujDxf`; **14d** `src/reguly`, `reguly`, `tests/wzorcowe/energia-*` —
+fikcyjne progi wyraźnie nierealne, opis rozbieżności stropów (rozdział rodzaju → E22-06d); **14e**
+`dane/scenariusze`, `dane/poradniki` — pomoc nowych paneli, hasła słownika; **14f1** `src/app` (funkcje) —
+„Eksport” na tablecie, zależności funkcji przy starej preferencji, przerwa z karty po zaplanowaniu, lista dowodów
+
+> 100, nazwa wariantu w pliku, axe nowych paneli, sekcja glTF w „Eksport”, podpowiedź `doUzupelnienia` w przerwach,
+> zakazy startu dla nowych plików; **14f2** `src/app` (teksty i układ) — ustalenia `projektant-ux`. Potem E22-13 od nowa.
+
 - **E23-00 Odzyskanie budżetu startu: `zod/mini`** (`inzynier-geometrii` — `src/projekt`, `src/zapis`;
   `inzynier-regul` — `src/reguly`, gdy pomiar pokaże je w starcie; zależy od: —; **zastępuje E21-00**) —
   najpierw pomiar: które moduły ze schematami Zod są w kawałku startowym (`npm run build`, mapa kawałków);
