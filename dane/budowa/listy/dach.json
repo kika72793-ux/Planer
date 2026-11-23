@@ -17,7 +17,7 @@
       "rodzaj": "decyzja",
       "najpozniejPrzed": "montaz-okien",
       "pozycjeCennika": ["okna-material", "drzwi-zewnetrzne-material"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "da-stolarka-pomiar-otworow",
@@ -28,7 +28,7 @@
       "poziom": "podstawowy",
       "odpowiada": "wykonawca",
       "kiedy": "przed",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "da-wiezba-odbior",
@@ -54,14 +54,14 @@
           "zrodlo": "itb-pokrycia"
         }
       ],
+      "pojecia": ["wiezba-dachowa", "dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["wiezba-dachowa", "dziennik-budowy"],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      ]
     },
     {
       "id": "da-wiezba-dokumenty-drewna",
@@ -81,7 +81,7 @@
       ],
       "rodzaj": "dokument",
       "pojecia": ["wyrob-budowlany", "wiezba-dachowa"],
-      "doPotwierdzenia": "Źródło dotyczy deklaracji właściwości użytkowych wyrobów ogólnie; zestaw dokumentów dla drewna konstrukcyjnego wg projektu — do potwierdzenia."
+      "doPotwierdzenia": "Źródło dotyczy dokumentów wyrobów budowlanych ogólnie. Zestaw dokumentów dla drewna konstrukcyjnego podaje projekt."
     },
     {
       "id": "da-decyzja-pokrycie",
@@ -108,7 +108,7 @@
         }
       ],
       "pozycjeCennika": ["dach-dachowka-material", "dach-blacha-material"],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "da-decyzja-okna-dachowe",
@@ -116,7 +116,7 @@
       "grupa": "Decyzje najpóźniej do",
       "tytul": "Decyzja: liczba, wymiary i położenie okien dachowych",
       "poCo": "Okna dachowe wymagają wymian w więźbie. Dołożenie ich po ułożeniu pokrycia to rozbieranie dachu.",
-      "szczegol": "Ustal położenie i wymiary okien z projektantem, uwzględnij wysokość parapetu, oświetlenie pomieszczeń, rolety i kołnierze. Zdecyduj najpóźniej przed ułożeniem więźby, żeby wykonawca wykonał wymiany.",
+      "szczegol": "Ustal położenie i wymiary okien z projektantem, uwzględnij wysokość parapetu, oświetlenie pomieszczeń, rolety i kołnierze. Zdecyduj najpóźniej przed ułożeniem więźby, żeby wykonawca wykonał wymiany. Położenie okien od strony granicy działki ogranicza przepis — patrz odwołanie.",
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
@@ -129,7 +129,7 @@
       "rodzaj": "decyzja",
       "najpozniejPrzed": "wiezba-dachowa",
       "pozycjeCennika": ["okna-dachowe-material"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "da-decyzja-ocieplenie-poddasza",
@@ -144,7 +144,7 @@
       "pojecia": ["paroizolacja"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "wiezba-dachowa",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "da-membrana-odbior",
@@ -170,14 +170,14 @@
           "zrodlo": "itb-pokrycia"
         }
       ],
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      ]
     },
     {
       "id": "da-latowanie-odbior",
@@ -202,7 +202,7 @@
           "zrodlo": "itb-dachowki"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "da-wymiany-okna-kominy",
@@ -216,14 +216,14 @@
       "kiedy": "przed",
       "rodzaj": "odbior",
       "przedZakryciem": true,
+      "pojecia": ["wiezba-dachowa"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["wiezba-dachowa"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      ]
     },
     {
       "id": "da-odbior-pokrycia",
@@ -251,13 +251,14 @@
           "dostep": "2026-11-22"
         }
       ],
+      "pojecia": ["dziennik-budowy"],
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["dziennik-budowy"]
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "da-obrobki-przed-pokryciem",
@@ -279,13 +280,13 @@
           "dostep": "2026-11-22"
         }
       ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      ]
     },
     {
       "id": "da-pokrycie-pogoda-przerwy",
@@ -303,7 +304,7 @@
           "zrodlo": "itb-pokrycia"
         }
       ],
-      "doPotwierdzenia": "Opracowanie ITB obejmuje wykonanie pokryć dachowych; warunki pogodowe i przerwy wg karty technicznej producenta."
+      "doPotwierdzenia": "Źródło opisuje wykonanie pokryć dachowych. Warunki pogodowe i przerwy w pracy sprawdź w karcie technicznej producenta pokrycia."
     },
     {
       "id": "da-rynny-spadek-odplyw",
@@ -314,7 +315,7 @@
       "poziom": "podstawowy",
       "odpowiada": "wykonawca",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "da-decyzja-deszczowka",
@@ -328,7 +329,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "rynny-i-obrobki",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "da-okna-dachowe-montaz",
@@ -343,14 +344,14 @@
       "kiedy": "przed",
       "rodzaj": "odbior",
       "przedZakryciem": true,
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      ]
     },
     {
       "id": "da-wpisy-dziennik",
@@ -368,13 +369,14 @@
           "zrodlo": "gunb-procedury"
         }
       ],
+      "pojecia": ["dziennik-budowy", "odbior-czesciowy"],
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["dziennik-budowy"]
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     }
   ]
 }

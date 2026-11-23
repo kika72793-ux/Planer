@@ -22,7 +22,7 @@
       ],
       "rodzaj": "dokument",
       "pojecia": ["wyrob-budowlany"],
-      "doPotwierdzenia": "Źródło dotyczy deklaracji właściwości użytkowych wyrobów ogólnie; zakres dokumentów dla okien wg zamówienia i projektu — do potwierdzenia."
+      "doPotwierdzenia": "Źródło dotyczy dokumentów wyrobów budowlanych ogólnie. Zakres dokumentów dla okien ustal w zamówieniu i projekcie."
     },
     {
       "id": "ssz-okna-w-warstwie-izolacji",
@@ -37,14 +37,14 @@
       "kiedy": "przed",
       "rodzaj": "odbior",
       "przedZakryciem": true,
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      ]
     },
     {
       "id": "ssz-okna-pion-poziom",
@@ -61,7 +61,7 @@
           "zrodlo": "itb-odbior-lokali"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "ssz-decyzja-rolety",
@@ -81,7 +81,7 @@
       ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "montaz-okien",
-      "doPotwierdzenia": "Źródło dotyczy dźwiękoizolacyjności okien i nawiewników; wybór rolet i skrzynek wg projektu i oferty producenta."
+      "doPotwierdzenia": "Źródło dotyczy izolacyjności akustycznej okien i nawiewników. Wybór rolet i skrzynek ustal według projektu i oferty producenta."
     },
     {
       "id": "ssz-drzwi-prog-izolacja",
@@ -95,14 +95,14 @@
       "kiedy": "przed",
       "rodzaj": "odbior",
       "przedZakryciem": true,
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      ]
     },
     {
       "id": "ssz-decyzja-drzwi-zamki",
@@ -116,7 +116,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "drzwi-zewnetrzne",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "ssz-decyzja-brama-garazowa",
@@ -131,7 +131,7 @@
       "pojecia": ["nadproze"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "instalacja-elektryczna",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "ssz-brama-garazowa-montaz",
@@ -150,7 +150,7 @@
         }
       ],
       "pojecia": ["wyrob-budowlany"],
-      "doPotwierdzenia": "Źródło dotyczy deklaracji właściwości użytkowych wyrobów ogólnie; zakres dokumentów dla bramy wg zamówienia — do potwierdzenia."
+      "doPotwierdzenia": "Źródło dotyczy dokumentów wyrobów budowlanych ogólnie. Zakres dokumentów dla bramy ustal w zamówieniu."
     },
     {
       "id": "ssz-zabezpieczenie-otworow",
@@ -161,7 +161,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "ssz-wentylacja-budowy-schniecie",
@@ -173,7 +173,7 @@
       "poziom": "zaawansowany",
       "odpowiada": "kierownik-budowy",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "ssz-odbior-przeglad",
@@ -196,13 +196,10 @@
         {
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-wpis-odbior-ssz"
-        },
-        {
-          "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
         }
       ],
-      "pojecia": ["ssz", "kierownik-budowy"]
+      "pojecia": ["ssz", "kierownik-budowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "ssz-wpis-odbior",
@@ -225,13 +222,10 @@
         {
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-wpis-odbior-ssz"
-        },
-        {
-          "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
         }
       ],
-      "pojecia": ["dziennik-budowy", "ssz"]
+      "pojecia": ["dziennik-budowy", "ssz"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     }
   ]
 }

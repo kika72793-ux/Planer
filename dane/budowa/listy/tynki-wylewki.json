@@ -21,7 +21,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "tw-sciany-dzialowe-odbior",
@@ -33,15 +33,9 @@
       "krytyczny": true,
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
-      "odwolania": [
-        {
-          "zestaw": "PB-PROCEDURY",
-          "klucz": "pb-dok-protokoly-prob"
-        }
-      ],
       "pojecia": ["kierownik-budowy"],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "tw-sciany-dzialowe-akustyka",
@@ -58,7 +52,7 @@
           "zrodlo": "itb-dzwiek"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "tw-tynki-przygotowanie",
@@ -75,7 +69,7 @@
           "zrodlo": "itb-tynki"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "tw-tynki-instalacje-przed",
@@ -95,7 +89,7 @@
       ],
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "tw-tynki-odbior",
@@ -117,7 +111,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "tw-tynki-schniecie",
@@ -135,7 +129,7 @@
           "zrodlo": "itb-tynki"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje wykonanie i odbiór tynków; czasy schnięcia zależą od produktu — wg karty technicznej, bez liczb w tej liście."
+      "doPotwierdzenia": "Źródło opisuje tynki ogólnie. Czas schnięcia zależy od produktu — sprawdź kartę techniczną."
     },
     {
       "id": "tw-decyzja-posadzki-grubosc",
@@ -154,7 +148,7 @@
       ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "wylewki",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "tw-wylewki-izolacje-przed",
@@ -174,7 +168,7 @@
       ],
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "tw-wylewki-wykonanie",
@@ -192,7 +186,7 @@
           "zrodlo": "itb-posadzki-min"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "tw-wylewki-wygrzewanie",
@@ -204,7 +198,7 @@
       "poziom": "zaawansowany",
       "odpowiada": "wykonawca",
       "kiedy": "w-trakcie",
-      "doPotwierdzenia": "Schemat wygrzewania — wg karty technicznej producenta wylewki i podłogówki."
+      "doPotwierdzenia": "Schemat wygrzewania podaje producent wylewki i ogrzewania podłogowego. Sprawdź jego kartę techniczną."
     },
     {
       "id": "tw-docieplenie-poddasza-odbior",
@@ -225,7 +219,7 @@
       "pojecia": ["paroizolacja"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     }
   ]
 }

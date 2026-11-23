@@ -43,13 +43,14 @@
           "dostep": "2026-11-22"
         }
       ],
+      "pojecia": ["wyrob-budowlany", "dziennik-budowy"],
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["wyrob-budowlany", "dziennik-budowy"]
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "sso-murowanie-pogoda-przerwy",
@@ -67,7 +68,7 @@
           "zrodlo": "itb-murowe"
         }
       ],
-      "doPotwierdzenia": "Opracowanie ITB obejmuje wykonanie konstrukcji murowych; warunki pogodowe i przerwy wg karty technicznej."
+      "doPotwierdzenia": "Źródło opisuje wykonanie murów. Warunki pogodowe i przerwy w pracy sprawdź w karcie technicznej."
     },
     {
       "id": "sso-nadproza-odbior",
@@ -97,9 +98,10 @@
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "sso-mury-pietra-wiazanie",
@@ -138,7 +140,7 @@
           "zrodlo": "itb-zbrojenie"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "sso-strop-zbrojenie-odbior",
@@ -165,13 +167,13 @@
           "zrodlo": "itb-zbrojenie"
         }
       ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      ]
     },
     {
       "id": "sso-wieniec-zbrojenie-odbior",
@@ -192,13 +194,14 @@
           "zrodlo": "itb-zbrojenie"
         }
       ],
+      "pojecia": ["wieniec", "dziennik-budowy"],
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["wieniec", "dziennik-budowy"]
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "sso-strop-instalacje-przed-betonem",
@@ -213,13 +216,13 @@
       "pojecia": ["strop", "peszel"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      ]
     },
     {
       "id": "sso-decyzja-przepusty-strop",
@@ -233,7 +236,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "strop-nad-parterem",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "sso-pielegnacja-betonu-przerwy",
@@ -245,14 +248,14 @@
       "poziom": "zaawansowany",
       "odpowiada": "kierownik-budowy",
       "kiedy": "po",
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      ]
     },
     {
       "id": "sso-decyzja-schody",
@@ -266,7 +269,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "schody-konstrukcyjne",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "sso-schody-zbrojenie-odbior",
@@ -287,14 +290,14 @@
           "zrodlo": "itb-zbrojenie"
         }
       ],
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      ]
     },
     {
       "id": "sso-decyzja-wentylacja-kominy",
@@ -315,7 +318,7 @@
       "rodzaj": "decyzja",
       "najpozniejPrzed": "kominy",
       "pojecia": ["przewod-kominowy"],
-      "doPotwierdzenia": "GUNB potwierdza obowiązek okresowej kontroli przewodów kominowych (także wentylacyjnych); wybór wentylacji wg projektu — do potwierdzenia z projektantem."
+      "doPotwierdzenia": "GUNB potwierdza obowiązek okresowej kontroli przewodów kominowych (także wentylacyjnych). Wybór wentylacji ustal z projektantem."
     },
     {
       "id": "sso-decyzja-kominek",
@@ -336,7 +339,7 @@
       "rodzaj": "decyzja",
       "najpozniejPrzed": "kominy",
       "pojecia": ["przewod-kominowy"],
-      "doPotwierdzenia": "GUNB potwierdza obowiązek okresowej kontroli przewodów dymowych i spalinowych; dobór kominka i dopływ powietrza wg projektu — do potwierdzenia z projektantem."
+      "doPotwierdzenia": "GUNB potwierdza obowiązek okresowej kontroli przewodów dymowych i spalinowych. Dobór kominka i dopływ powietrza ustal z projektantem."
     },
     {
       "id": "sso-kominy-odbior",
@@ -364,10 +367,11 @@
         },
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["przewod-kominowy", "dziennik-budowy"]
+      "pojecia": ["przewod-kominowy", "dziennik-budowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "sso-dostep-do-kominow",
@@ -394,7 +398,8 @@
           "klucz": "pb-przeglad-kominiarski"
         }
       ],
-      "pojecia": ["przewod-kominowy"]
+      "pojecia": ["przewod-kominowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "sso-strop-nad-pietrem-odbior",
@@ -415,14 +420,14 @@
           "zrodlo": "itb-zbrojenie"
         }
       ],
+      "pojecia": ["strop", "wieniec", "dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["strop", "wieniec", "dziennik-budowy"],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      ]
     },
     {
       "id": "sso-wpisy-dziennik",
@@ -440,13 +445,14 @@
           "zrodlo": "gunb-procedury"
         }
       ],
+      "pojecia": ["dziennik-budowy", "odbior-czesciowy"],
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["dziennik-budowy"]
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     }
   ]
 }

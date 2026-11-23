@@ -23,7 +23,7 @@
       "pojecia": ["etics"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "el-system-dokumenty",
@@ -42,7 +42,7 @@
       ],
       "pojecia": ["wyrob-budowlany", "etics"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "el-cokol-izolacja",
@@ -61,7 +61,7 @@
       ],
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "el-decyzja-kolor-tynk",
@@ -81,7 +81,7 @@
       "pojecia": ["mpzp", "wz"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "tynk-elewacyjny",
-      "doPotwierdzenia": "Źródło opisuje wykonanie i odbiór tynków; ograniczenia koloru z planu miejscowego i systemu — wg dokumentów, bez liczb w liście."
+      "doPotwierdzenia": "Źródło opisuje tynki ogólnie. Dozwolony kolor sprawdź w planie miejscowym i w dokumentach systemu elewacyjnego."
     },
     {
       "id": "el-tynk-warunki",
@@ -99,7 +99,7 @@
           "zrodlo": "itb-tynki"
         }
       ],
-      "doPotwierdzenia": "Granice temperatury i czasy wiązania — wg karty technicznej tynku."
+      "doPotwierdzenia": "Dopuszczalną temperaturę i czasy wiązania sprawdź w karcie technicznej tynku."
     },
     {
       "id": "el-tynk-odbior",
@@ -118,7 +118,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "el-obrobki-okna-ocieplenie",
@@ -136,7 +136,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "el-parapety-montaz",
@@ -153,7 +153,7 @@
           "zrodlo": "itb-odbior-lokali"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "el-cokol-wykonczenie",
@@ -171,7 +171,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "el-rusztowanie-zdjecia",
@@ -182,7 +182,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     }
   ]
 }

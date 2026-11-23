@@ -32,7 +32,8 @@
           "klucz": "pb-dok-potwierdzenie-prawa-do-robot"
         }
       ],
-      "pojecia": ["zgloszenie", "pozwolenie-na-budowe"]
+      "pojecia": ["zgloszenie", "pozwolenie-na-budowe"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pz-kierownik-wybor",
@@ -67,7 +68,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-uprawnienia-kierownika"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pz-oswiadczenie-prawo-nieruchomosc",
@@ -91,7 +93,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-oswiadczenie-prawo-do-nieruchomosci"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pz-zgloszenie",
@@ -125,7 +128,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dom"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pz-wniosek-pozwolenie",
@@ -159,7 +163,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dom"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pz-procedura-dom",
@@ -184,7 +189,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dom"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pz-dostepnosc-do-odbioru-urzedu",
@@ -221,7 +227,7 @@
           "dostep": "2026-11-22"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje procedury ogólnie; zakres istotnych odstępstw — do potwierdzenia u osoby z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje procedury ogólnie. Które zmiany są istotnymi odstępstwami, ustal z kierownikiem budowy lub projektantem."
     }
   ]
 }

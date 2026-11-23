@@ -23,7 +23,8 @@
           "dostep": "2026-11-22"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
+      "pojecia": ["inwestor"]
     },
     {
       "id": "in-decyzja-oswietlenie",
@@ -43,7 +44,7 @@
       ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "tynki-wewnetrzne",
-      "doPotwierdzenia": "Poradnik ITB opisuje instalacje elektryczne w budynkach mieszkalnych ogólnie; liczba i układ punktów wg projektu i potrzeb inwestora."
+      "doPotwierdzenia": "Źródło opisuje instalacje elektryczne ogólnie. Liczbę i układ punktów ustal z projektantem i według własnych potrzeb."
     },
     {
       "id": "in-decyzja-punkty-wody",
@@ -57,7 +58,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "tynki-wewnetrzne",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "in-decyzja-odplywy",
@@ -71,7 +72,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "instalacja-kanalizacyjna",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "in-decyzja-lan-tv-alarm",
@@ -92,7 +93,7 @@
           "dostep": "2026-11-22"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "in-decyzja-podlogowka",
@@ -106,7 +107,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "wylewki",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "in-decyzja-zrodlo-ciepla",
@@ -126,7 +127,7 @@
       ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "zrodlo-ciepla",
-      "doPotwierdzenia": "GUNB opisuje kontrolę przewodów dymowych i spalinowych; wybór źródła ciepła i miejsce urządzeń wg projektu — do potwierdzenia."
+      "doPotwierdzenia": "GUNB opisuje kontrolę przewodów dymowych i spalinowych. Wybór źródła ciepła i miejsce urządzeń ustal z projektantem."
     },
     {
       "id": "in-decyzja-rekuperacja-trasy",
@@ -147,7 +148,7 @@
       "pojecia": ["rekuperacja"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "wentylacja-mechaniczna",
-      "doPotwierdzenia": "GUNB potwierdza, że kontrola dotyczy przewodów wentylacyjnych także mechanicznych; trasy i miejsce centrali wg projektu."
+      "doPotwierdzenia": "GUNB potwierdza kontrolę przewodów wentylacyjnych także przy wentylacji mechanicznej. Trasy i miejsce centrali ustal z projektantem."
     },
     {
       "id": "in-kanalizacja-odbior",
@@ -169,10 +170,10 @@
         },
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "in-woda-proba",
@@ -194,11 +195,11 @@
         },
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
       "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "in-woda-izolacja-rur",
@@ -212,7 +213,7 @@
       "kiedy": "przed",
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "in-elektryka-trasy",
@@ -238,13 +239,14 @@
           "zrodlo": "itb-elektryczne"
         }
       ],
+      "pojecia": ["dziennik-budowy"],
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["dziennik-budowy"]
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "in-wyrownanie-ochrona",
@@ -274,7 +276,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-protokol-elektryczny"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "in-elektryka-pomiary",
@@ -305,7 +308,7 @@
           "klucz": "pb-dok-protokol-elektryczny"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "in-co-proba",
@@ -327,11 +330,11 @@
         },
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
       "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "in-podlogowka-odbior",
@@ -345,14 +348,14 @@
       "kiedy": "przed",
       "rodzaj": "odbior",
       "przedZakryciem": true,
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "pojecia": ["dziennik-budowy"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      ]
     },
     {
       "id": "in-zrodlo-ciepla-montaz",
@@ -371,7 +374,7 @@
         }
       ],
       "pojecia": ["wyrob-budowlany", "gwarancja"],
-      "doPotwierdzenia": "Źródło dotyczy deklaracji właściwości użytkowych wyrobów ogólnie; uprawnienia instalatora i gwarancja wg producenta — do potwierdzenia."
+      "doPotwierdzenia": "Źródło dotyczy dokumentów wyrobów budowlanych ogólnie. Uprawnienia instalatora i warunki gwarancji sprawdź u producenta."
     },
     {
       "id": "in-przewody-spalinowe-odbior",
@@ -403,10 +406,11 @@
         },
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["przewod-kominowy", "dziennik-budowy"]
+      "pojecia": ["przewod-kominowy", "dziennik-budowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "in-gaz-proba",
@@ -435,7 +439,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-przeglad-gazowy"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "in-wentylacja-kanaly-odbior",
@@ -451,13 +456,13 @@
       "pojecia": ["rekuperacja"],
       "rodzaj": "odbior",
       "przedZakryciem": true,
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
-          "klucz": "termin-dziennik-budowy"
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
-      ],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      ]
     },
     {
       "id": "in-wentylacja-regulacja",
@@ -476,7 +481,7 @@
           "klucz": "pb-dok-protokoly-prob"
         }
       ],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła przeczytanego w tym przebiegu — do uzupełnienia przy opracowaniu źródeł."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "in-kominek-a-rekuperacja",
@@ -494,7 +499,7 @@
         }
       ],
       "pojecia": ["przewod-kominowy", "rekuperacja"],
-      "doPotwierdzenia": "GUNB potwierdza kontrolę przewodów kominowych także przy wentylacji mechanicznej; uzgodnienie kominka z rekuperacją wg projektu — do potwierdzenia."
+      "doPotwierdzenia": "GUNB potwierdza kontrolę przewodów kominowych także przy wentylacji mechanicznej. Połączenie kominka z rekuperacją ustal z projektantem."
     },
     {
       "id": "in-teletechnika-odbior",
@@ -515,7 +520,7 @@
           "dostep": "2026-11-22"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu i karty technicznej producenta — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "in-protokoly-prob",
@@ -542,7 +547,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-protokol-elektryczny"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "in-plan-tras-zdjecia",
@@ -560,7 +566,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Poradnik ITB opisuje instalacje elektryczne w budynkach mieszkalnych ogólnie; zakres dokumentacji tras wg projektu — do potwierdzenia."
+      "doPotwierdzenia": "Źródło opisuje instalacje elektryczne ogólnie. Zakres dokumentacji tras ustal z projektantem i kierownikiem budowy."
     }
   ]
 }

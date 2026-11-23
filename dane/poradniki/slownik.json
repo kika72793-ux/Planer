@@ -1,7 +1,7 @@
 {
   "id": "slownik-pl",
-  "wersja": "0.2.0",
-  "data": "2026-11-22",
+  "wersja": "0.2.1",
+  "data": "2026-11-23",
   "autor": {
     "rola": "redaktor-poradnikow"
   },
@@ -601,6 +601,56 @@
       "id": "paroizolacja",
       "termin": "Paroizolacja",
       "status": "do-uzupelnienia"
+    },
+    {
+      "id": "wypis-i-wyrys",
+      "termin": "Wypis i wyrys",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "ksiega-wieczysta",
+      "termin": "Księga wieczysta",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "sluzebnosc",
+      "termin": "Służebność",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "opinia-geotechniczna",
+      "termin": "Opinia geotechniczna",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "rzedna",
+      "termin": "Rzędna",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "zdolnosc-kredytowa",
+      "termin": "Zdolność kredytowa",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "wklad-wlasny",
+      "termin": "Wkład własny",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "harmonogram-rzeczowo-finansowy",
+      "termin": "Harmonogram rzeczowo-finansowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "odbior-czesciowy",
+      "termin": "Odbiór częściowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "bednarka",
+      "termin": "Bednarka",
+      "status": "do-uzupelnienia"
     }
   ],
   "doUzupelnienia": [
@@ -731,6 +781,46 @@
     {
       "klucz": "haslo-paroizolacja",
       "opis": "Definicja „Paroizolacja” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-wypis-i-wyrys",
+      "opis": "Definicja „Wypis i wyrys” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-ksiega-wieczysta",
+      "opis": "Definicja „Księga wieczysta” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-sluzebnosc",
+      "opis": "Definicja „Służebność” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-opinia-geotechniczna",
+      "opis": "Definicja „Opinia geotechniczna” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-rzedna",
+      "opis": "Definicja „Rzędna” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-zdolnosc-kredytowa",
+      "opis": "Definicja „Zdolność kredytowa” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-wklad-wlasny",
+      "opis": "Definicja „Wkład własny” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-harmonogram-rzeczowo-finansowy",
+      "opis": "Definicja „Harmonogram rzeczowo-finansowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-odbior-czesciowy",
+      "opis": "Definicja „Odbiór częściowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-bednarka",
+      "opis": "Definicja „Bednarka” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
     }
   ]
 }

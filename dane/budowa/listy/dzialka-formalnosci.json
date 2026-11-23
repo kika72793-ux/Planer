@@ -5,6 +5,57 @@
   "status": "do-recenzji",
   "punkty": [
     {
+      "id": "dz-ocena-dzialki",
+      "krok": "ocena-dzialki",
+      "tytul": "Oceń działkę: dojazd, media, grunt, sąsiedztwo, ograniczenia",
+      "poCo": "Tanie działki bywają drogie w budowie: brak dojazdu, mediów, grunt nośny tylko głęboko, zalewanie. To wychodzi przed zakupem, nie po.",
+      "szczegol": "Sprawdź dostęp do drogi publicznej, odległość od sieci, spadek terenu, zalewanie, drzewa, sąsiednią zabudowę i ograniczenia (strefy, linie energetyczne, zabytki). Odległości budynku od granic i drogi wynikają z przepisów — sprawdź w źródłach GUNB.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-odleglosci"
+        }
+      ],
+      "pojecia": ["dzialka-ewidencyjna"],
+      "odwolania": [
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-14-dojazd"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "dz-ksiega-wieczysta",
+      "krok": "ksiega-wieczysta",
+      "tytul": "Przed zakupem: sprawdź w księdze wieczystej właściciela, obciążenia i służebności",
+      "poCo": "Księga pokazuje, kto jest właścicielem i czy działka ma hipoteki lub służebności. Obciążenia mogą blokować kredyt albo ograniczać zabudowę.",
+      "szczegol": "Zamów odpis przed zakupem i przeczytaj wszystkie działy: właściciel, ograniczenia, hipoteki, służebności (dojazd, przesył). Ustal, kto ma dostęp do drogi i czy ma on tytuł prawny.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-odpis-ksiegi"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy.",
+      "pojecia": ["sluzebnosc", "ksiega-wieczysta"]
+    },
+    {
       "id": "dz-wypis-wyrys-mpzp",
       "krok": "wypis-mpzp-wz",
       "tytul": "Uzyskaj wypis i wyrys z planu miejscowego albo decyzję o warunkach zabudowy",
@@ -28,25 +79,8 @@
           "klucz": "pb-dok-wypis-wyrys-mpzp"
         }
       ],
-      "pojecia": ["mpzp", "wz"]
-    },
-    {
-      "id": "dz-ocena-dzialki",
-      "krok": "ocena-dzialki",
-      "tytul": "Oceń działkę: dojazd, media, grunt, sąsiedztwo, ograniczenia",
-      "poCo": "Tanie działki bywają drogie w budowie: brak dojazdu, mediów, grunt nośny tylko głęboko, zalewanie. To wychodzi przed zakupem, nie po.",
-      "szczegol": "Sprawdź dostęp do drogi publicznej, odległość od sieci, spadek terenu, zalewanie, drzewa, sąsiednią zabudowę i ograniczenia (strefy, linie energetyczne, zabytki). Odległości budynku od granic i drogi wynikają z przepisów — sprawdź w źródłach GUNB.",
-      "poziom": "podstawowy",
-      "odpowiada": "inwestor",
-      "kiedy": "przed",
-      "rodzaj": "zadanie",
-      "zrodla": [
-        {
-          "poradnik": "dzialka-i-formalnosci",
-          "zrodlo": "gunb-odleglosci"
-        }
-      ],
-      "pojecia": ["dzialka-ewidencyjna"]
+      "pojecia": ["mpzp", "wz", "wypis-i-wyrys"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "dz-odleglosci",
@@ -67,31 +101,34 @@
           "poradnik": "dzialka-i-formalnosci",
           "zrodlo": "gunb-droga"
         }
-      ]
-    },
-    {
-      "id": "dz-ksiega-wieczysta",
-      "krok": "ksiega-wieczysta",
-      "tytul": "Sprawdź księgę wieczystą: właściciel, obciążenia, służebności",
-      "poCo": "Księga pokazuje, kto jest właścicielem i czy działka ma hipoteki lub służebności. Obciążenia mogą blokować kredyt albo ograniczać zabudowę.",
-      "szczegol": "Zamów odpis przed zakupem i przeczytaj wszystkie działy: właściciel, ograniczenia, hipoteki, służebności (dojazd, przesył). Ustal, kto ma dostęp do drogi i czy ma on tytuł prawny.",
-      "poziom": "podstawowy",
-      "krytyczny": true,
-      "odpowiada": "inwestor",
-      "kiedy": "przed",
-      "rodzaj": "dokument",
-      "zrodla": [
-        {
-          "poradnik": "dzialka-i-formalnosci",
-          "zrodlo": "gunb-procedury"
-        }
       ],
       "odwolania": [
         {
-          "zestaw": "PB-PROCEDURY",
-          "klucz": "pb-dok-odpis-ksiegi"
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-sciana-z-otworami"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-sciana-bez-otworow"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-sciana-nierownolegla"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-okno-dachowe"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-okap-gzyms"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-garaz-przy-granicy"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "dz-mapa-projektowa",
@@ -100,7 +137,7 @@
       "poCo": "Projektant rysuje dom na mapie z uzbrojeniem, rzędnymi i granicami. Błędna lub nieaktualna mapa to błędny projekt i kłopoty z pozwoleniem.",
       "szczegol": "Zleca się ją geodecie z uprawnieniami; zakres obejmuje granice, ukształtowanie terenu, uzbrojenie i istniejącą zabudowę. Sprawdź ważność mapy względem daty złożenia wniosku.",
       "poziom": "podstawowy",
-      "odpowiada": "geodeta",
+      "odpowiada": "inwestor",
       "kiedy": "przed",
       "rodzaj": "dokument",
       "najpozniejPrzed": "projekt-koncepcyjny",
@@ -116,7 +153,9 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-mapa-projektowa"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy.",
+      "pojecia": ["rzedna"]
     },
     {
       "id": "dz-geotechnika",
@@ -136,7 +175,7 @@
           "zrodlo": "gunb-procedury"
         }
       ],
-      "pojecia": ["fundament"]
+      "pojecia": ["fundament", "opinia-geotechniczna"]
     },
     {
       "id": "dz-warunki-przylaczenia",
@@ -162,7 +201,8 @@
           "klucz": "pb-dok-warunki-przylaczenia-mediow"
         }
       ],
-      "pojecia": ["przylacze"]
+      "pojecia": ["przylacze"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "dz-uzgodnienia-sasiedzi",
@@ -184,7 +224,7 @@
         }
       ],
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Źródła GUNB opisują odległości i dostęp do drogi, nie spory sąsiedzkie — stan prawny granic i dojazdu do potwierdzenia u prawnika lub geodety."
+      "doPotwierdzenia": "Źródła opisują odległości i dostęp do drogi, ale nie spory z sąsiadami. Stan prawny granic i dojazdu sprawdź u prawnika lub geodety."
     }
   ]
 }

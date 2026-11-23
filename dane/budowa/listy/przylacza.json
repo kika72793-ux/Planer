@@ -36,7 +36,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-zawiadomienie-rozpoczecie"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pl-dziennik-zalozenie",
@@ -74,7 +75,8 @@
           "klucz": "pb-dok-dziennik-budowy-urzedowy"
         }
       ],
-      "pojecia": ["dziennik-budowy"]
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pl-wytyczenie",
@@ -99,7 +101,8 @@
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-protokol-wytyczenia"
         }
-      ]
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pl-ogrodzenie-tablica",
@@ -118,7 +121,7 @@
           "dostep": "2026-11-22"
         }
       ],
-      "doPotwierdzenia": "Wymagania BHP i tablicy nie zostały odczytane w tym przebiegu — do potwierdzenia przy recenzji."
+      "doPotwierdzenia": "Wymagania dla tablicy informacyjnej i bezpieczeństwa na budowie sprawdź w przepisach albo zapytaj kierownika budowy."
     },
     {
       "id": "pl-zasilanie-budowy",
@@ -136,7 +139,7 @@
           "zrodlo": "gunb-procedury"
         }
       ],
-      "doPotwierdzenia": "Szczegóły techniczne zasilania budowy — do potwierdzenia z dostawcą i elektrykiem."
+      "doPotwierdzenia": "Szczegóły zasilania budowy ustal z dostawcą energii i elektrykiem."
     },
     {
       "id": "pl-humus-niwelacja",
@@ -148,13 +151,13 @@
       "odpowiada": "wykonawca",
       "kiedy": "przed",
       "rodzaj": "zadanie",
+      "doPotwierdzenia": "Źródło nie opisuje robót ziemnych, więc to ogólna wskazówka. Szczegóły ustal z kierownikiem budowy.",
       "zrodla": [
         {
           "poradnik": "przylacza-i-plac-budowy",
           "zrodlo": "gunb-procedury"
         }
-      ],
-      "doPotwierdzenia": "Źródło GUNB nie opisuje robót ziemnych — treść ogólna, do potwierdzenia przez kierownika budowy."
+      ]
     },
     {
       "id": "pl-woda-kanalizacja",
@@ -180,9 +183,18 @@
         {
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-dok-warunki-przylaczenia-mediow"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-36-szambo"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-31-studnia"
         }
       ],
-      "pojecia": ["przylacze"]
+      "pojecia": ["przylacze"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pl-prad",
@@ -206,7 +218,8 @@
           "klucz": "pb-dok-umowa-przylaczeniowa-prad"
         }
       ],
-      "pojecia": ["przylacze"]
+      "pojecia": ["przylacze"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "pl-gaz",
@@ -226,7 +239,7 @@
         }
       ],
       "pojecia": ["przylacze"],
-      "doPotwierdzenia": "Warunki techniczne przyłącza gazu — do potwierdzenia u dostawcy."
+      "doPotwierdzenia": "Warunki techniczne przyłącza gazu podaje dostawca gazu. Zapytaj go o nie."
     },
     {
       "id": "pl-rozbudowa-sieci",

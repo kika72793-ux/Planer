@@ -22,7 +22,7 @@
       ],
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "wy-decyzja-plytki-uklad",
@@ -41,7 +41,7 @@
       ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "lazienki-plytki",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "wy-plytki-odbior",
@@ -59,7 +59,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "wy-gladzie-przygotowanie",
@@ -77,7 +77,7 @@
           "zrodlo": "itb-odbior-lokali"
         }
       ],
-      "doPotwierdzenia": "Opracowanie ITB opisuje ocenę jakości tynków; warunki i czasy przed gładziami wg karty technicznej."
+      "doPotwierdzenia": "Źródło opisuje ocenę jakości tynków. Warunki i czas przed gładziami sprawdź w karcie technicznej."
     },
     {
       "id": "wy-gladzie-odbior",
@@ -95,7 +95,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "wy-malowanie-odbior",
@@ -107,7 +107,7 @@
       "odpowiada": "inwestor",
       "kiedy": "po",
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "wy-posadzki-warunki",
@@ -129,7 +129,7 @@
           "zrodlo": "itb-pvc"
         }
       ],
-      "doPotwierdzenia": "Wartości graniczne — wg karty technicznej okładziny."
+      "doPotwierdzenia": "Dopuszczalne wartości sprawdź w karcie technicznej okładziny."
     },
     {
       "id": "wy-posadzki-odbior",
@@ -147,7 +147,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "wy-drzwi-wew-montaz",
@@ -166,7 +166,7 @@
       ],
       "pozycjeCennika": ["drzwi-wewnetrzne-material"],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "wy-armatura-odbior",
@@ -178,7 +178,7 @@
       "odpowiada": "wykonawca",
       "kiedy": "po",
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "wy-osprzet-test",
@@ -196,7 +196,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "wy-rozdzielnica-opis",
@@ -214,7 +214,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "wy-schody-balustrady",
@@ -226,14 +226,8 @@
       "krytyczny": true,
       "odpowiada": "kierownik-budowy",
       "kiedy": "po",
-      "odwolania": [
-        {
-          "zestaw": "PB-PROCEDURY",
-          "klucz": "pb-dok-dziennik-budowy-urzedowy"
-        }
-      ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wymiary i obciążenia balustrad — wg projektu i przepisów techniczno-budowlanych, do potwierdzenia."
+      "doPotwierdzenia": "Wymiary balustrady i jej wytrzymałość podają projekt i przepisy techniczne. Zapytaj kierownika budowy."
     },
     {
       "id": "wy-decyzja-armatura-wybor",
@@ -246,7 +240,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "lazienki-plytki",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "wy-protokol-usterki-wykonczenie",
@@ -265,7 +259,7 @@
       ],
       "pojecia": ["odbior-budynku"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     }
   ]
 }

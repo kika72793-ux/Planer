@@ -39,7 +39,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Rozbieżne źródła co do ścieżki zakończenia — do potwierdzenia przez osobę z uprawnieniami; terminy tylko z reguł."
+      "doPotwierdzenia": "Źródła różnie opisują ścieżkę zakończenia budowy. Terminy i wymogi sprawdź w przepisach albo zapytaj kierownika budowy."
     },
     {
       "id": "od-zawiadomienie-zakonczenie",
@@ -68,7 +68,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Ścieżka i terminy: do potwierdzenia z tekstu jednolitego; e-Budownictwo — sprawdź aktualność wzorów."
+      "doPotwierdzenia": "Ścieżkę i terminy sprawdź w aktualnych przepisach. Wzory w e-Budownictwie mogą się zmieniać."
     },
     {
       "id": "od-wniosek-pozwolenie-uzytkowanie",
@@ -98,7 +98,7 @@
       ],
       "pojecia": ["pozwolenie-na-uzytkowanie"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Zakres wniosku i załączników: do potwierdzenia z aktualnych wzorów urzędowych."
+      "doPotwierdzenia": "Zakres wniosku i załączników sprawdź w aktualnych wzorach urzędowych."
     },
     {
       "id": "od-dziennik-oryginal",
@@ -121,7 +121,7 @@
       ],
       "pojecia": ["dziennik-budowy"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Obowiązek dziennika elektronicznego i data — źródła rozbieżne; do potwierdzenia (e-Budownictwo)."
+      "doPotwierdzenia": "Źródła różnie podają, od kiedy obowiązuje dziennik elektroniczny. Sprawdź to w urzędzie albo w e-Budownictwie."
     },
     {
       "id": "od-oswiadczenie-kierownika",
@@ -141,7 +141,7 @@
       ],
       "pojecia": ["kierownik-budowy"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Zakres oświadczenia wg przepisu — do potwierdzenia z tekstu jednolitego."
+      "doPotwierdzenia": "Zakres oświadczenia sprawdź w aktualnych przepisach albo zapytaj kierownika budowy."
     },
     {
       "id": "od-inwentaryzacja-geodezyjna",
@@ -166,7 +166,7 @@
       ],
       "pojecia": ["inwentaryzacja-powykonawcza", "przylacze"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Czy wymagana dla procedury projektu — do potwierdzenia z tekstu jednolitego i wzorów urzędu."
+      "doPotwierdzenia": "Czy inwentaryzacja jest wymagana przy Twojej procedurze, sprawdź w przepisach albo zapytaj kierownika budowy. Źródło dotyczy tematu tylko częściowo."
     },
     {
       "id": "od-inwentaryzacja-odchylki",
@@ -185,7 +185,7 @@
       ],
       "pojecia": ["inwentaryzacja-powykonawcza"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "od-protokoly-prob",
@@ -214,7 +214,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "od-protokol-kominiarski",
@@ -244,7 +244,7 @@
       ],
       "pojecia": ["przewod-kominowy"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "od-protokol-gazowy",
@@ -269,7 +269,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "od-swiadectwo-energetyczne",
@@ -282,7 +282,7 @@
       "kiedy": "po",
       "pojecia": ["ceeb"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wymóg dla etapu odbioru i okres ważności — do potwierdzenia z przepisów o charakterystyce energetycznej."
+      "doPotwierdzenia": "Kiedy świadectwo jest wymagane i jak długo ważne, sprawdź w przepisach o charakterystyce energetycznej."
     },
     {
       "id": "od-dokumentacja-komplet",
@@ -301,7 +301,7 @@
       ],
       "pojecia": ["dziennik-budowy"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Strona GUNB potwierdza zamknięty katalog dokumentów do zawiadomienia o zakończeniu budowy (art. 57 Prawa budowlanego); skład teczki dokumentacji powykonawczej poza tym katalogiem — do potwierdzenia."
+      "doPotwierdzenia": "GUNB podaje, jakie dokumenty dołącza się do zawiadomienia o zakończeniu budowy. Skład teczki dokumentacji powykonawczej ustal z kierownikiem budowy."
     },
     {
       "id": "od-odbior-od-wykonawcy",
@@ -327,7 +327,7 @@
       ],
       "pojecia": ["odbior-budynku"],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "od-lista-usterek-odbior",
@@ -344,7 +344,7 @@
           "zrodlo": "itb-odbior-lokali"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; konkretne wartości i warunki wg projektu i karty technicznej producenta — do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "od-ewidencja-nieruchomosc",
@@ -355,12 +355,12 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "doPotwierdzenia": "Terminy i druki — wg gminy i przepisów o podatkach lokalnych; do potwierdzenia."
+      "doPotwierdzenia": "Terminy i druki zależą od gminy. Sprawdź je w urzędzie gminy."
     },
     {
       "id": "od-ulgi-rozliczenie",
       "krok": "ewidencja-i-podatki",
-      "tytul": "Zbierz dokumenty do rozliczenia ulg podatkowych i VAT",
+      "tytul": "Zbierz dokumenty do rozliczenia ulg podatkowych",
       "poCo": "Faktury i dokumenty zebrane na bieżąco pozwalają skorzystać z ulg, o ile przysługują w danym przypadku.",
       "szczegol": "Zachowaj faktury z danymi nabywcy, umowy i protokoły; sprawdź w poradniku podatkowym, czy ulga dotyczy nowego domu — tu źródła są rozbieżne, zapytaj doradcę podatkowego.",
       "poziom": "podstawowy",
@@ -377,7 +377,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Ulgi dla nowego domu — wątpliwa interpretacja; do potwierdzenia z doradcą lub interpretacją organu."
+      "doPotwierdzenia": "Zasady ulgi dla nowego domu bywają sporne. Sprawdź je u doradcy podatkowego albo w interpretacji urzędu."
     },
     {
       "id": "od-dostep-do-przegladow",

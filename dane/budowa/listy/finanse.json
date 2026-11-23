@@ -5,29 +5,6 @@
   "status": "do-recenzji",
   "punkty": [
     {
-      "id": "fin-oplaty-dokumenty",
-      "grupa": "Budżet i rezerwa",
-      "tytul": "Zaplanuj opłaty urzędowe i dokumenty wymagane procedurą budowy",
-      "poCo": "Oprócz materiałów i robocizny płacisz za mapy, projekt, geodetę i dokumenty. Spis z góry chroni przed brakiem pieniędzy w środku budowy.",
-      "szczegol": "Zestaw dokumenty z procedury (wypis i wyrys, mapa, badania gruntu, projekt, zgłoszenie lub pozwolenie, wytyczenie, inwentaryzacja powykonawcza) i przy każdym wpisz koszt oraz termin. Kwoty opłat urzędowych sprawdź w urzędzie.",
-      "poziom": "podstawowy",
-      "odpowiada": "inwestor",
-      "kiedy": "przed",
-      "rodzaj": "zadanie",
-      "zrodla": [
-        {
-          "poradnik": "dzialka-i-formalnosci",
-          "zrodlo": "gunb-procedury"
-        }
-      ],
-      "odwolania": [
-        {
-          "zestaw": "PB-PROCEDURY",
-          "klucz": "pb-dok-wypis-wyrys-mpzp"
-        }
-      ]
-    },
-    {
       "id": "fin-budzet-calkowity",
       "grupa": "Budżet i rezerwa",
       "tytul": "Ustal budżet całkowity: dom, działka, przyłącza, wykończenie, otoczenie",
@@ -40,7 +17,7 @@
       "rodzaj": "zadanie",
       "krytyczny": true,
       "najpozniejPrzed": "kosztorys-i-budzet",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-rezerwa",
@@ -54,7 +31,48 @@
       "rodzaj": "decyzja",
       "krytyczny": true,
       "najpozniejPrzed": "kosztorys-i-budzet",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-zdolnosc-kredytowa",
+      "grupa": "Kredyt i zdolność",
+      "tytul": "Jeśli bierzesz kredyt: sprawdź zdolność kredytową i dopasuj kwotę do budżetu",
+      "poCo": "Zdolność kredytowa mówi, ile bank pożyczy. Kwota „na styk” bez rezerwy kończy się zatrzymaniem budowy, gdy koszty wzrosną.",
+      "szczegol": "Porównaj kilka ofert banków pod względem kosztów całkowitych, nie samej raty. Policz ratę w wariancie zmiennych stóp i dłuższych terminów budowy. Zostaw margines na wzrost rat i kosztów.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "krytyczny": true,
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
+      "pojecia": ["zdolnosc-kredytowa"]
+    },
+    {
+      "id": "fin-wklad-wlasny",
+      "grupa": "Kredyt i zdolność",
+      "tytul": "Jeśli bierzesz kredyt: sprawdź, jaki wkład własny jest potrzebny i z czego go zbudujesz",
+      "poCo": "Bank zwykle wymaga części kosztów z własnych środków. Wkładem bywa także działka, więc sprawdź przed zakupem, czy będzie uznana.",
+      "szczegol": "Zapytaj bank, czy uznaje wartość działki jako wkład i według jakiej wyceny. Odłóż osobno środki na koszty niezwiązane z kredytem (opłaty, rezerwa).",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
+      "pojecia": ["wklad-wlasny"]
+    },
+    {
+      "id": "fin-decyzja-kredyt",
+      "grupa": "Kredyt i zdolność",
+      "tytul": "Zdecyduj o formie finansowania przed pierwszą umową z wykonawcą",
+      "poCo": "Bank potrzebuje dokumentów, których nie masz w dniu decyzji: projektu, pozwolenia, kosztorysu. Od złożenia wniosku do pierwszej transzy mija kilka tygodni, więc decyduj wcześnie.",
+      "szczegol": "Ustal, czy budujesz z kredytu, ze środków własnych czy łącznie z obu, i jakie dokumenty bank zażąda przed pierwszą wypłatą. Umowy z wykonawcą podpisuj dopiero po ustaleniu harmonogramu transz.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "pojecia": ["transza"],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-kosztorys-przed-startem",
@@ -73,55 +91,40 @@
       ],
       "rodzaj": "dokument",
       "najpozniejPrzed": "kosztorys-i-budzet",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji.",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
       "pojecia": ["przedmiar", "kosztorys-inwestorski"]
     },
     {
-      "id": "fin-wklad-wlasny",
-      "grupa": "Kredyt i zdolność",
-      "tytul": "Sprawdź, jaki wkład własny jest potrzebny i z czego go zbudujesz",
-      "poCo": "Bank zwykle wymaga części kosztów z własnych środków. Wkładem bywa także działka, więc sprawdź przed zakupem, czy będzie uznana.",
-      "szczegol": "Zapytaj bank, czy uznaje wartość działki jako wkład i według jakiej wyceny. Odłóż osobno środki na koszty niezwiązane z kredytem (opłaty, rezerwa).",
+      "id": "fin-oplaty-dokumenty",
+      "grupa": "Budżet i rezerwa",
+      "tytul": "Zaplanuj opłaty urzędowe i dokumenty potrzebne do budowy",
+      "poCo": "Oprócz materiałów i robocizny płacisz za mapy, projekt, geodetę i dokumenty. Spis z góry chroni przed brakiem pieniędzy w środku budowy.",
+      "szczegol": "Zestaw dokumenty z procedury (wypis i wyrys, mapa, badania gruntu, projekt, zgłoszenie lub pozwolenie, wytyczenie, inwentaryzacja powykonawcza) i przy każdym wpisz koszt oraz termin. Kwoty opłat urzędowych sprawdź w urzędzie.",
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
-    },
-    {
-      "id": "fin-zdolnosc-kredytowa",
-      "grupa": "Kredyt i zdolność",
-      "tytul": "Sprawdź zdolność kredytową i dopasuj kwotę do budżetu",
-      "poCo": "Zdolność kredytowa mówi, ile bank pożyczy. Kwota „na styk” bez rezerwy kończy się zatrzymaniem budowy, gdy koszty wzrosną.",
-      "szczegol": "Porównaj kilka ofert banków pod względem kosztów całkowitych, nie samej raty. Policz ratę w wariancie zmiennych stóp i dłuższych terminów budowy. Zostaw margines na wzrost rat i kosztów.",
-      "poziom": "podstawowy",
-      "odpowiada": "inwestor",
-      "kiedy": "przed",
-      "rodzaj": "zadanie",
-      "krytyczny": true,
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
-    },
-    {
-      "id": "fin-decyzja-kredyt",
-      "grupa": "Kredyt i zdolność",
-      "tytul": "Zdecyduj o formie finansowania przed pierwszą umową z wykonawcą",
-      "poCo": "Bank potrzebuje dokumentów, których nie masz w dniu decyzji: projektu, pozwolenia, kosztorysu. Od złożenia wniosku do pierwszej transzy mija kilka tygodni, więc decyduj wcześnie.",
-      "szczegol": "Ustal, czy budujesz z kredytu, ze środków własnych czy łącznie z obu, i jakie dokumenty bank zażąda przed pierwszą wypłatą. Umowy z wykonawcą podpisuj dopiero po ustaleniu harmonogramu transz.",
-      "poziom": "podstawowy",
-      "odpowiada": "inwestor",
-      "kiedy": "przed",
-      "pojecia": ["transza"],
-      "rodzaj": "decyzja",
-      "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-wypis-wyrys-mpzp"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
     },
     {
       "id": "fin-kosztorys-bankowy",
       "grupa": "Kosztorys bankowy i harmonogram",
-      "tytul": "Przygotuj kosztorys i harmonogram rzeczowo-finansowy dla banku",
+      "tytul": "Jeśli bierzesz kredyt: przygotuj kosztorys i harmonogram rzeczowo-finansowy dla banku",
       "poCo": "Bank wypłaca kredyt na budowę w transzach, według harmonogramu. Harmonogram bez realistycznych etapów daje wypłaty późniejsze niż płatności dla wykonawcy.",
       "szczegol": "Rozbij roboty na etapy zgodne z procesem budowy i przypisz każdemu koszt oraz czas. Płatności dla wykonawców dopasuj do wypłat banku. Zapytaj bank, w jakiej formie przyjmuje kosztorys i kto go może sporządzić.",
-      "poziom": "podstawowy",
+      "poziom": "zaawansowany",
       "odpowiada": "inwestor",
       "kiedy": "przed",
       "odwolania": [
@@ -130,14 +133,14 @@
           "klucz": "kc-roboty-budowlane-wynagrodzenie"
         }
       ],
-      "pojecia": ["kosztorys-inwestorski", "transza"],
+      "pojecia": ["kosztorys-inwestorski", "transza", "harmonogram-rzeczowo-finansowy"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-transze-etapy",
       "grupa": "Transze i dowody",
-      "tytul": "Powiąż transze kredytu z etapami budowy",
+      "tytul": "Jeśli bierzesz kredyt: powiąż transze kredytu z etapami budowy",
       "poCo": "Bank wypłaca transzę po ukończeniu etapu, a wykonawca często oczekuje zaliczki przed rozpoczęciem. Luka między nimi bywa pokrywana z własnych pieniędzy.",
       "szczegol": "Dla każdej transzy wpisz etap, warunek wypłaty (np. odbiór lub wpis w dzienniku), termin składania dokumentów i czas wypłaty. Zaplanuj bufor na okres oczekiwania na wypłatę.",
       "poziom": "zaawansowany",
@@ -145,25 +148,25 @@
       "kiedy": "przed",
       "pojecia": ["transza"],
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-dowody-transzy",
       "grupa": "Transze i dowody",
-      "tytul": "Zbieraj dowody do wypłaty transzy: faktury, wpisy, zdjęcia, protokoły",
+      "tytul": "Jeśli bierzesz kredyt: zbieraj dowody do wypłaty transzy: faktury, wpisy, zdjęcia, protokoły",
       "poCo": "Bank wypłaca transzę po przedstawieniu dowodów wykonania etapu. Brak faktury lub wpisu w dzienniku opóźnia pieniądze, a opóźnienie zatrzymuje ekipę.",
       "szczegol": "Zbieraj na bieżąco: faktury i rachunki, wpis kierownika w dzienniku o ukończeniu etapu, zdjęcia (także przed zakryciem), protokoły odbioru. Zapytaj bank, czy robi inspekcję i jak ją umówić.",
-      "poziom": "podstawowy",
+      "poziom": "zaawansowany",
       "odpowiada": "inwestor",
       "kiedy": "w-trakcie",
       "pojecia": ["transza"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-inspekcja-banku",
       "grupa": "Transze i dowody",
-      "tytul": "Umów inspekcję banku przed wypłatą transzy",
+      "tytul": "Jeśli bierzesz kredyt: umów inspekcję banku przed wypłatą transzy",
       "poCo": "Wielu bankom wystarcza protokół, inne wysyłają rzeczoznawcę. Nieumówiona inspekcja opóźnia wypłatę i płatności dla ekipy.",
       "szczegol": "Zapytaj bank o tryb inspekcji (na miejscu lub na podstawie zdjęć) i koszt. Przygotuj dziennik budowy, wpisy kierownika i dostęp do placu.",
       "poziom": "zaawansowany",
@@ -171,12 +174,12 @@
       "kiedy": "w-trakcie",
       "pojecia": ["transza"],
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-rata-od-pierwszej-transzy",
       "grupa": "Transze i dowody",
-      "tytul": "Policz ratę od pierwszej transzy i koszt wynajmu w czasie budowy",
+      "tytul": "Policz, ile zapłacisz bankowi i za wynajem w czasie budowy",
       "poCo": "Odsetki płacisz od wypłaconych pieniędzy już w czasie budowy, a często jeszcze wynajmujesz mieszkanie. To realny koszt, który trzeba wpisać do budżetu.",
       "szczegol": "Zapytaj bank, czy w okresie budowy płacisz same odsetki i od kiedy zaczyna się spłata kapitału. Dolicz koszt wynajmu lub raty obecnego mieszkania za cały czas budowy.",
       "poziom": "podstawowy",
@@ -184,12 +187,12 @@
       "kiedy": "przed",
       "pojecia": ["transza"],
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-operat",
       "grupa": "Kosztorys bankowy i harmonogram",
-      "tytul": "Zamów operat szacunkowy, jeśli bank go wymaga",
+      "tytul": "Jeśli bierzesz kredyt: zamów operat szacunkowy, jeśli bank go wymaga",
       "poCo": "Bank ocenia wartość zabezpieczenia na podstawie operatu rzeczoznawcy. Zły termin lub niepełny operat opóźnia decyzję kredytową.",
       "szczegol": "Ustal z bankiem, czy operat jest potrzebny, kogo akceptuje i ile jest ważny. Operat zamawia się po uzyskaniu dokumentów działki i projektu.",
       "poziom": "zaawansowany",
@@ -197,7 +200,7 @@
       "kiedy": "przed",
       "pojecia": ["operat-szacunkowy"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-ubezpieczenie-budowy",
@@ -209,7 +212,7 @@
       "odpowiada": "inwestor",
       "kiedy": "przed",
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "fin-ulgi-dotacje",
@@ -249,7 +252,7 @@
           "klucz": "pit-ulga-termomodernizacyjna-okres"
         }
       ],
-      "doPotwierdzenia": "Zakres ulg dla nowego domu sporny — do potwierdzenia u doradcy podatkowego (strona główna MF i infolinia KAS nie opisują ulgi)."
+      "doPotwierdzenia": "Zakres ulg dla nowego domu bywa sporny. Zapytaj doradcę podatkowego."
     },
     {
       "id": "fin-dotacje-programy",
@@ -274,7 +277,7 @@
       ],
       "rodzaj": "zadanie",
       "wazneDo": "2027-05-22",
-      "doPotwierdzenia": "Harmonogram NFOŚiGW pokazuje programy i nabory na dzień odczytu; warunki i kwoty konkretnego programu tylko z jego regulaminu. BGK niedostępny w tym przebiegu."
+      "doPotwierdzenia": "Harmonogram NFOŚiGW pokazuje programy i nabory na dzień odczytu. Warunki i kwoty konkretnego programu sprawdź w jego regulaminie."
     }
   ]
 }

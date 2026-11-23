@@ -51,7 +51,7 @@
       "odpowiada": "inwestor",
       "kiedy": "przed",
       "rodzaj": "decyzja",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "pr-uzgodnienia",
@@ -80,7 +80,7 @@
       "odpowiada": "projektant",
       "kiedy": "przed",
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji.",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
       "pojecia": ["przylacze"]
     },
     {
@@ -100,7 +100,7 @@
         }
       ],
       "rodzaj": "zadanie",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji.",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
       "pojecia": ["kosztorys-inwestorski"]
     },
     {
@@ -113,15 +113,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "Źródło potwierdza tylko, że nierzetelni wykonawcy to realny problem. Rejestry CEIDG i KRS sprawdź na ich oficjalnych stronach.",
       "zrodla": [
         {
           "opis": "Ministerstwo Klimatu i Środowiska — o wsparciu osób poszkodowanych przez nierzetelnych wykonawców w programie dopłat (06.11.2026)",
           "url": "https://www.gov.pl/web/klimat/senat-poparl-ustawe-o-wsparciu-osob-poszkodowanych-przez-nierzetelnych-wykonawcow-w-programie-czyste-powietrze",
           "dostep": "2026-11-22"
         }
-      ],
-      "rodzaj": "zadanie",
-      "doPotwierdzenia": "Artykuł MKiŚ tylko potwierdza problem nierzetelnych wykonawców; adresy rejestrów CEIDG i KRS niedostępne w tym przebiegu — do potwierdzenia przy recenzji."
+      ]
     },
     {
       "id": "pr-wyk-oc",
@@ -134,7 +134,7 @@
       "odpowiada": "inwestor",
       "kiedy": "przed",
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "pr-wyk-referencje",
@@ -146,15 +146,15 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "Źródło potwierdza tylko, że nierzetelni wykonawcy to realny problem. Zasady referencji i OC ustal z doradcą lub w instytucji.",
       "zrodla": [
         {
           "opis": "Ministerstwo Klimatu i Środowiska — o wsparciu osób poszkodowanych przez nierzetelnych wykonawców w programie dopłat (06.11.2026)",
           "url": "https://www.gov.pl/web/klimat/senat-poparl-ustawe-o-wsparciu-osob-poszkodowanych-przez-nierzetelnych-wykonawcow-w-programie-czyste-powietrze",
           "dostep": "2026-11-22"
         }
-      ],
-      "rodzaj": "zadanie",
-      "doPotwierdzenia": "Artykuł MKiŚ tylko potwierdza problem nierzetelnych wykonawców; zasady referencji i OC wykonawcy — do potwierdzenia u doradcy lub w instytucji."
+      ]
     },
     {
       "id": "pr-wyk-oferty",
@@ -178,7 +178,7 @@
       ],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "pr-umowa-zakres",
@@ -198,7 +198,7 @@
           "klucz": "kc-roboty-budowlane-umowa"
         }
       ],
-      "doPotwierdzenia": "Odwołanie do KC bez tekstu przepisu (do uzupełnienia w E21-03d); wzór umowy skonsultuj z prawnikiem."
+      "doPotwierdzenia": "Wzór umowy skonsultuj z prawnikiem. Przepisy Kodeksu cywilnego sprawdź w aktualnym tekście."
     },
     {
       "id": "pr-umowa-terminy-harmonogram",
@@ -217,7 +217,7 @@
           "klucz": "kc-roboty-budowlane-umowa"
         }
       ],
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     },
     {
       "id": "pr-umowa-platnosci",
@@ -237,7 +237,7 @@
           "klucz": "kc-roboty-budowlane-wynagrodzenie"
         }
       ],
-      "doPotwierdzenia": "Odwołanie do KC bez tekstu przepisu — do uzupełnienia; zasady płatności skonsultuj z prawnikiem."
+      "doPotwierdzenia": "Zasady płatności skonsultuj z prawnikiem."
     },
     {
       "id": "pr-umowa-odbiory-wady",
@@ -264,7 +264,7 @@
           "klucz": "kc-gwarancja-jakosci"
         }
       ],
-      "doPotwierdzenia": "Okresy rękojmi i gwarancji tylko jako odwołania do KC — do potwierdzenia przy recenzji prawnej."
+      "doPotwierdzenia": "Okresy rękojmi i gwarancji wynikają z Kodeksu cywilnego. Potwierdź je u prawnika."
     },
     {
       "id": "pr-umowa-kary",
@@ -283,7 +283,7 @@
           "klucz": "kc-kary-umowne"
         }
       ],
-      "doPotwierdzenia": "Odwołanie do KC bez tekstu przepisu — do uzupełnienia; zapisy o karach skonsultuj z prawnikiem."
+      "doPotwierdzenia": "Zapisy o karach umownych skonsultuj z prawnikiem."
     },
     {
       "id": "pr-umowa-podwykonawcy",
@@ -302,7 +302,7 @@
           "klucz": "kc-roboty-budowlane-podwykonawcy"
         }
       ],
-      "doPotwierdzenia": "Odwołanie do KC bez tekstu przepisu — do uzupełnienia; zasady odpowiedzialności skonsultuj z prawnikiem."
+      "doPotwierdzenia": "Zasady odpowiedzialności skonsultuj z prawnikiem."
     },
     {
       "id": "pr-umowa-aneksy",
@@ -321,7 +321,7 @@
           "klucz": "kc-roboty-budowlane-umowa"
         }
       ],
-      "doPotwierdzenia": "Brak źródła urzędowego odczytanego w tym przebiegu — do potwierdzenia u doradcy lub w instytucji."
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
     }
   ]
 }

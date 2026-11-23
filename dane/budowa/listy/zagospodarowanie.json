@@ -19,7 +19,7 @@
           "zrodlo": "gunb-teren"
         }
       ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "za-drenaz-odbior",
@@ -39,7 +39,7 @@
       ],
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "za-poziomy-terenu",
@@ -57,7 +57,7 @@
         }
       ],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Źródło GUNB dotyczy kształtowania terenu a miejscowy plan; poziomy i spadki wg projektu zagospodarowania działki."
+      "doPotwierdzenia": "Źródło dotyczy kształtowania terenu i planu miejscowego. Poziomy i spadki podaje projekt zagospodarowania działki."
     },
     {
       "id": "za-podjazd-podbudowa",
@@ -68,16 +68,16 @@
       "poziom": "podstawowy",
       "odpowiada": "kierownik-budowy",
       "kiedy": "przed",
+      "pozycjeCennika": ["nawierzchnia-komplet"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki. Odwołanie dotyczy tylko tego, czy nawierzchnia wymaga zgłoszenia; szczegóły podbudowy podaje projekt.",
       "odwolania": [
         {
           "zestaw": "PB-PROCEDURY",
           "klucz": "pb-nawierzchnie"
         }
-      ],
-      "pozycjeCennika": ["nawierzchnia-komplet"],
-      "rodzaj": "odbior",
-      "przedZakryciem": true,
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      ]
     },
     {
       "id": "za-podjazd-wjazd-zjazd",
@@ -94,13 +94,7 @@
           "zrodlo": "gunb-procedury"
         }
       ],
-      "odwolania": [
-        {
-          "zestaw": "PB-PROCEDURY",
-          "klucz": "pb-nawierzchnie"
-        }
-      ],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Zgodę na zjazd wydaje zarządca drogi. Wymagania i warunki ustal u niego oraz z kierownikiem budowy."
     },
     {
       "id": "za-taras-hydroizolacja",
@@ -120,7 +114,7 @@
       ],
       "rodzaj": "odbior",
       "przedZakryciem": true,
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "za-taras-formalnosci",
@@ -138,7 +132,7 @@
         }
       ],
       "pojecia": ["zgloszenie"],
-      "doPotwierdzenia": "Progi i wyjątki dla tarasów, podjazdów — wg odwołania do PB-PROCEDURY."
+      "doPotwierdzenia": "Kiedy taras lub podjazd wymaga zgłoszenia, sprawdź w przepisach (patrz odwołanie) albo zapytaj kierownika budowy."
     },
     {
       "id": "za-ogrodzenie-granica",
@@ -157,7 +151,7 @@
       ],
       "pojecia": ["mpzp"],
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wysokości i zasady ogrodzeń — wg planu miejscowego i PB-PROCEDURY."
+      "doPotwierdzenia": "Dozwoloną wysokość i zasady dla ogrodzeń sprawdź w planie miejscowym i w przepisach (patrz odwołanie)."
     },
     {
       "id": "za-ogrodzenie-brama",
@@ -177,7 +171,7 @@
       "pozycjeCennika": ["brama-furtka-komplet", "ogrodzenie-material"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "podjazd-i-dojscia",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "za-zielen-humus",
@@ -195,7 +189,7 @@
         }
       ],
       "pojecia": ["powierzchnia-biologicznie-czynna"],
-      "doPotwierdzenia": "Źródło GUNB dotyczy informacji BIOZ w projekcie; sposób zabezpieczenia humusu i dobór nasadzeń wg projektu zagospodarowania."
+      "doPotwierdzenia": "Źródło dotyczy informacji o zagospodarowaniu terenu w projekcie. Zabezpieczenie humusu i dobór roślin ustal według projektu zagospodarowania."
     },
     {
       "id": "za-zielen-podlewanie",
@@ -208,7 +202,7 @@
       "kiedy": "przed",
       "rodzaj": "decyzja",
       "najpozniejPrzed": "podjazd-i-dojscia",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "za-zdjecia-zagospodarowania",
@@ -220,7 +214,7 @@
       "odpowiada": "inwestor",
       "kiedy": "po",
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     }
   ]
 }

@@ -12,12 +12,6 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "zrodla": [
-        {
-          "poradnik": "odbior-domu",
-          "zrodlo": "gunb-procedury"
-        }
-      ],
       "odwolania": [
         {
           "zestaw": "KC",
@@ -28,7 +22,7 @@
           "klucz": "kc-roboty-budowlane-odbior"
         }
       ],
-      "doPotwierdzenia": "Terminy zgłaszania wad — wg KC i umowy; bez liczb w liście."
+      "doPotwierdzenia": "Terminy zgłaszania wad wynikają z Kodeksu cywilnego i umowy. W razie wątpliwości zapytaj prawnika."
     },
     {
       "id": "pb-rekojmia-a-gwarancja",
@@ -55,7 +49,7 @@
       ],
       "pojecia": ["rekojmia", "gwarancja"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Okresy rękojmi i początek biegu — wg tekstu jednolitego KC i umowy; do potwierdzenia przez prawnika."
+      "doPotwierdzenia": "Okres rękojmi i to, od kiedy biegnie, wynikają z Kodeksu cywilnego i umowy. Potwierdź to u prawnika."
     },
     {
       "id": "pb-kalendarz-rekojmi",
@@ -76,7 +70,7 @@
         }
       ],
       "pojecia": ["rekojmia", "gwarancja"],
-      "doPotwierdzenia": "Okresy — wg KC i dokumentów gwarancyjnych; wpisz po potwierdzeniu."
+      "doPotwierdzenia": "Okresy rękojmi i gwarancji wynikają z Kodeksu cywilnego i dokumentów gwarancyjnych. Wpisz je po sprawdzeniu."
     },
     {
       "id": "pb-reklamacja-pismo",
@@ -93,7 +87,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Dostępne żądania i terminy odpowiedzi — wg KC i umowy; bez liczb."
+      "doPotwierdzenia": "Jakie żądania Ci przysługują i w jakim terminie wykonawca odpowie, wynika z Kodeksu cywilnego i umowy. Zapytaj prawnika."
     },
     {
       "id": "pb-przeglad-roczny-budynku",
@@ -114,7 +108,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Okresy i zakres przeglądów — do wpisania z tekstu jednolitego; reguły pokażą je po uzupełnieniu."
+      "doPotwierdzenia": "Okresy i zakres przeglądów sprawdź w aktualnych przepisach albo zapytaj kierownika budowy."
     },
     {
       "id": "pb-przeglad-kominy",
@@ -132,7 +126,7 @@
         }
       ],
       "pojecia": ["przewod-kominowy"],
-      "doPotwierdzenia": "Częstotliwość przeglądu — do wpisania z tekstu jednolitego."
+      "doPotwierdzenia": "Jak często robić przegląd, sprawdź w aktualnych przepisach."
     },
     {
       "id": "pb-przeglad-gaz-elektryka",
@@ -153,7 +147,7 @@
           "klucz": "pb-przeglad-elektryczny"
         }
       ],
-      "doPotwierdzenia": "Okresy i zakres — do wpisania z tekstu jednolitego."
+      "doPotwierdzenia": "Okresy i zakres sprawdź w aktualnych przepisach."
     },
     {
       "id": "pb-dokumentacja-powykonawcza-teczka",
@@ -174,7 +168,7 @@
         }
       ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "pb-serwis-urzadzen",
@@ -191,13 +185,13 @@
         }
       ],
       "pojecia": ["gwarancja", "rekuperacja"],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "pb-sezon-kontrola-domu",
       "tytul": "Zrób sezonową kontrolę domu: dach, rynny, elewacja, wilgoć",
       "poCo": "Drobne usterki zauważone w porę kosztują niewiele; nieleczone zamieniają się w zawilgocenia.",
-      "szczegol": "Dwa razy w roku obejrzyj dach, rynny, obróbki, tynk, cokół, okna, silikony i piwnicę; zrób zdjęcia i porównuj z poprzednimi. Pęknięcia powiększające się zgłoś kierownikowi lub wykonawcy.",
+      "szczegol": "Przeglądy kominiarski i gazowy wynikają z przepisów — patrz odwołania. Reszta to rada praktyczna: dwa razy w roku obejrzyj dach, rynny, obróbki, tynk, cokół, okna, silikony i piwnicę; zrób zdjęcia i porównuj z poprzednimi. Pęknięcia powiększające się zgłoś kierownikowi lub wykonawcy.",
       "poziom": "zaawansowany",
       "odpowiada": "inwestor",
       "kiedy": "po",
@@ -207,7 +201,17 @@
           "zrodlo": "gunb-kominy"
         }
       ],
-      "doPotwierdzenia": "GUNB potwierdza coroczną kontrolę przewodów kominowych i instalacji gazowych; pozostałe elementy sezonowej kontroli (dach, rynny, elewacja, wilgoć) — do potwierdzenia."
+      "doPotwierdzenia": "GUNB potwierdza kontrolę przewodów kominowych i instalacji gazowej (patrz odwołania). Resztę kontroli domu traktuj jako praktyczną radę, nie obowiązek.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-kominiarski"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-gazowy"
+        }
+      ]
     },
     {
       "id": "pb-pierwsze-pekniecia-osiadanie",
@@ -223,7 +227,7 @@
           "klucz": "kc-rekojmia-roboty-budowlane"
         }
       ],
-      "doPotwierdzenia": "Graniczna szerokość rys — wg normy i opinii rzeczoznawcy, do potwierdzenia."
+      "doPotwierdzenia": "Kiedy pęknięcie jest groźne, oceniają norma i rzeczoznawca. W razie wątpliwości wezwij rzeczoznawcę."
     },
     {
       "id": "pb-ubezpieczenie-domu",
@@ -234,7 +238,7 @@
       "odpowiada": "inwestor",
       "kiedy": "po",
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Wyłączenia i obowiązki — wg ogólnych warunków ubezpieczyciela."
+      "doPotwierdzenia": "Wyłączenia i obowiązki wynikają z warunków ubezpieczyciela. Przeczytaj je przed podpisaniem umowy."
     },
     {
       "id": "pb-wady-po-przeglad-gwarancyjny",
@@ -251,7 +255,7 @@
         }
       ],
       "pojecia": ["rekojmia"],
-      "doPotwierdzenia": "Okres rękojmi — wg KC i umowy."
+      "doPotwierdzenia": "Okres rękojmi wynika z Kodeksu cywilnego i umowy. W razie wątpliwości zapytaj prawnika."
     },
     {
       "id": "pb-zmiany-w-domu-dokument",
@@ -267,7 +271,7 @@
           "klucz": "pb-dom"
         }
       ],
-      "doPotwierdzenia": "Progi i procedury — wg odwołań."
+      "doPotwierdzenia": "Progi i procedury sprawdź w przepisach albo zapytaj kierownika budowy."
     }
   ]
 }

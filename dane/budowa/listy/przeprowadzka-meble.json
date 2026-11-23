@@ -13,12 +13,6 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "zrodla": [
-        {
-          "poradnik": "przeprowadzka-i-meble",
-          "zrodlo": "gunb-procedury"
-        }
-      ],
       "odwolania": [
         {
           "zestaw": "KC",
@@ -27,7 +21,7 @@
       ],
       "pojecia": ["gwarancja"],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Zakres i okres gwarancji — wg dokumentu gwarancyjnego i KC; bez liczb w liście."
+      "doPotwierdzenia": "Zakres i okres gwarancji wynikają z dokumentu gwarancyjnego i Kodeksu cywilnego. W razie wątpliwości zapytaj prawnika."
     },
     {
       "id": "pm-decyzja-meble-kuchnia",
@@ -41,7 +35,7 @@
       "pozycjeCennika": ["mebel-material"],
       "rodzaj": "decyzja",
       "najpozniejPrzed": "montaz-kuchni-i-mebli",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "pm-meble-zamowienie-umowa",
@@ -52,15 +46,19 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
+      "pojecia": ["gwarancja"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Zasady umów o dzieło i sprzedaży wynikają z Kodeksu cywilnego. Zapytaj prawnika.",
       "odwolania": [
         {
           "zestaw": "KC",
-          "klucz": "kc-roboty-budowlane-umowa"
+          "klucz": "kc-rekojmia-okres"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-gwarancja-jakosci"
         }
-      ],
-      "pojecia": ["gwarancja"],
-      "rodzaj": "dokument",
-      "doPotwierdzenia": "Zasady umów o dzieło i sprzedaży — wg KC; porada prawnika."
+      ]
     },
     {
       "id": "pm-montaz-kuchni-odbior",
@@ -72,7 +70,7 @@
       "odpowiada": "inwestor",
       "kiedy": "po",
       "rodzaj": "odbior",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "pm-okap-wentylacja-kuchni",
@@ -91,7 +89,7 @@
         }
       ],
       "pojecia": ["przewod-kominowy", "rekuperacja"],
-      "doPotwierdzenia": "Źródło opisuje temat ogólnie; szczegóły wg projektu, karty technicznej producenta i normy — do uzupełnienia."
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
     },
     {
       "id": "pm-umowy-media",
@@ -102,14 +100,8 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
-      "odwolania": [
-        {
-          "zestaw": "PB-PROCEDURY",
-          "klucz": "pb-dok-umowa-przylaczeniowa-prad"
-        }
-      ],
       "rodzaj": "dokument",
-      "doPotwierdzenia": "Czasy realizacji i opłaty — wg dostawców; bez liczb w liście."
+      "doPotwierdzenia": "Czas realizacji i opłaty podaje dostawca. Zapytaj go o aktualne warunki."
     },
     {
       "id": "pm-liczniki-odczyt",
@@ -120,7 +112,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "pm-wprowadzenie-warunki",
@@ -154,7 +146,7 @@
         }
       ],
       "pojecia": ["pozwolenie-na-uzytkowanie"],
-      "doPotwierdzenia": "Ścieżka i terminy — wg odwołań; do potwierdzenia przez osobę z uprawnieniami."
+      "doPotwierdzenia": "Ścieżkę i terminy sprawdź w przepisach albo zapytaj kierownika budowy."
     },
     {
       "id": "pm-bezpieczenstwo-zamki",
@@ -165,7 +157,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "przed",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "pm-przeprowadzka-sprzatanie",
@@ -176,7 +168,7 @@
       "poziom": "zaawansowany",
       "odpowiada": "inwestor",
       "kiedy": "przed",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "pm-pierwsze-ogrzewanie",
@@ -187,7 +179,7 @@
       "poziom": "podstawowy",
       "odpowiada": "inwestor",
       "kiedy": "po",
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     },
     {
       "id": "pm-regulacje-serwis",
@@ -204,7 +196,7 @@
           "klucz": "kc-gwarancja-jakosci"
         }
       ],
-      "doPotwierdzenia": "Wiedza z praktyki budowlanej; brak źródła odczytanego w tym przebiegu — do uzupełnienia w E21-04d."
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
     }
   ]
 }
