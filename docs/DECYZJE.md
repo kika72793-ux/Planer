@@ -4383,3 +4383,218 @@ właściciela.
 - Przypomnienie o zapisie pliku co 7 dni przy niezapisanych zmianach.
 - Nazwa projektu, inwestor, adres w pliku (schemat 18) — dane osobowe z ostrzeżeniem przy zapisie.
 - DXF w etapie 22, nie w 23.
+
+## ADR-051 Budowa dla profesjonalisty: schemat 19 (transze, zmiany, przerwy, protokoły, przegrody), odwołania bez kaskady, liczby całkowite w U, warianty poza plikiem, DXF R12, funkcje etapu 22 (etap 22)
+
+**Data:** 2026-11-23 · **Status:** przyjęta (plan; implementacja E22-00a…E22-14). Uzupełnia ADR-001 (mm —
+grubości warstw), ADR-005 (operacje), ADR-006 (migracje), ADR-021 (budżet startu), ADR-041 (proces,
+harmonogram, model 3D w czasie), ADR-042 (kosztorys, wydatki, CSV), ADR-044 (treść ze źródłem), ADR-049
+(funkcje, listy — p. 2, 3, 17), ADR-050 (podmiana projektu po migawce — p. 4; podział z etapem 22 — p. 11).
+Plan zapisany przed wpisem bramki etapu 21 na polecenie prowadzącego; realizacja dopiero po wpisie.
+
+### Kontekst
+
+Przegląd źródeł (2026-11-18, ADR-049 p. 17) i przegląd UX (ADR-050 p. 11) zostawiły na etap 22 funkcje dla
+profesjonalisty, które wymagają nowej logiki lub schematu: przerwy technologiczne, transze kredytu z dowodami,
+rejestr zmian (aneksy), protokoły prób i przypomnienia okresowe, zestawienie wpisów dla kierownika budowy,
+U przegród wobec WT, wskaźniki kosztów zł/m², postęp widoczny (3D wg list, zdjęcia „przed/po”, raport PDF),
+DXF, wymiary wewnętrzne i warstwy rzutu, warianty projektu, powierzchnie wg PN-ISO 9836. Stan na 2026-11-23:
+schemat 18; JS startowy ≈ 478 600 B przy limicie 487 088 B (zapas ≈ 8,5 kB), pomiar sieci z limitem
+487 000 B w `akceptacja-etap23`; w etapie 21 każde zadanie `src/app` dokładało bajty startu (01a +412 B przy
+celu 300, 01b +904 B przy 150, schemat i operacje +2 751 B przy 1 350) — także przez import `kosztorysFlaga`
+z leniwego modułu, który wydzielał kawałek do startu. Zestawy reguł (`WT-2024`, `PB-procedury`, `KC`,
+`PIT-ulgi`, `VAT`) mają 0 reguł i 0 tekstów jednolitych; sieć środowiska blokuje gov.pl, itb.pl, isap
+i api.sejm — progi U, okresy rękojmi i przeglądów, przerwy technologiczne i wskaźniki kosztów nie mają dziś
+dostępnego źródła. Konta (etap 10) są przesunięte na koniec.
+
+### Decyzja
+
+1. **Jedno podbicie: schemat 19** (migracja 18 → 19 tylko numer, wzorzec `stary-format-v18-listy`). Wszystkie
+   nowe dane etapu w jednym podbiciu — kolejne zadania etapu nie zmieniają schematu. Etap 22 **nie zależy od
+   etapu 10**: brak synchronizacji, kont i plików w chmurze; warianty i preferencje na urządzeniu.
+2. **Pola i limity schematu 19** (wszystkie opcjonalne, puste kontenery usuwane przez operacje; kwoty w gr
+   całkowitych, daty `Dzień`, teksty bez znaków sterujących):
+   ```
+   costs.tranches?: Transza[] ≤ 50            // id unikalne
+   Transza = { id, name: 1…120, stages: IdEtapu[] 1…20 (bez powtórzeń), amount: gr ≥ 1,
+               planOn?: Dzień, paidOn?: Dzień, notes?: ≤ 500,
+               required?: { invoices?: 0…50, photos?: 0…50, journal?: 0…50, checks?: IdPunktu[] ≤ 50 },
+               evidence?: { expenses?: Id[] ≤ 50, photos?: IdZdjecia[] ≤ 50,
+                            checks?: IdPunktu[] ≤ 50, journal?: Id[] ≤ 50 } }   // bez powtórzeń, nie puste
+   costs.loan?: { installment: gr ≥ 1, notes?: ≤ 200 }        // rata wpisana przez użytkownika
+   costs.changes?: ZmianaZakresu[] ≤ 200
+   ZmianaZakresu = { id, date, kind: 'annex' | 'scope', title: 1…200, stageId?, contractorId?,
+                     delta: gr całkowite ≠ 0, |delta| ≤ 2⁵³−1 (brutto), status: 'proposed' | 'accepted'
+                     | 'rejected', photos?: ≤ 4, notes?: ≤ 1000 }
+   construction.gaps?: Record<IdPrzerwyZDanych, { days: 0…365, sheet?: { url: https ≤ 500, note?: ≤ 200 } }> ≤ 200
+   construction.weatherReserve?: 1…365          // dni rezerwy pogodowej
+   checks.state[*].protocols?: Protokol[] ≤ 10   // w projekcie łącznie ≤ 500
+   Protokol = { id, kind: IdRodzaju, on: Dzień, values: Record<IdPola, int |v| ≤ 10⁹> ≤ 30,
+                result: 'pass' | 'fail', signedBy?: ≤ 120, notes?: ≤ 500 }
+   checks.state[*].repeat?: { from: Dzień, everyMonths: 1…120 }
+   checks.state[*].period?: { from: Dzień, months?: 1…600 }   // bez months — okres z reguly/
+   energy?: { partitions: Przegroda[] 1…20 }
+   Przegroda = { id, kind: 'wall' | 'roof' | 'floor-ground' | 'ceiling-unheated' | 'window' | 'door',
+                 name: 1…80, objectId?, rs?: 1…100 000 (10⁻⁴ m²·K/W — opory przejmowania z projektu),
+                 layers?: Warstwa[] 1…12 (wymagane poza oknem i drzwiami, zabronione dla nich),
+                 uValue?: 1…10 000 mW/(m²·K) (tylko okno i drzwi — z karty producenta) }
+   Warstwa = { name: 1…80, thickness: 1…2000 mm, lambda: 1…5000 mW/(m·K), source?: { url https, note? } }
+   ```
+   Przy wszystkich maksimach plik rośnie o ≤ ~1,5 MB (dziś limity list, zdjęć i historii dominują). `signedBy`,
+   kwoty transz i rat to dane osobowe/finansowe — `eksportRodo.ts`, ostrzeżenie przy zapisie i udostępnieniu.
+3. **Operacje (ADR-005):** `setTranche { tranche }` (dodaje albo zastępuje po id; bez `costs` → odrzucenie
+   `brak-kosztorysu` — UI wysyła `batch` [`setCostPlan`, `setTranche`]), `removeTranche { id }`,
+   `setLoan { loan | null }`, `setScopeChange { change }`, `removeScopeChange { id }`, `setTechGap { gapId,
+gap | null }` (bez `construction` → `brak-planu-budowy`), `setWeatherReserve { days | null }`,
+   `setPartition { partition }` (tworzy `energy`), `removePartition { id }` (ostatnia → brak `energy`),
+   `setEnergy { energy: null }`. Protokoły, powtarzanie i okresy idą przez istniejące `setCheckState`
+   (rozszerzony `StanPunktu`) — bez nowych operacji. `setCostPlan(null)` usuwa transze, kredyt i zmiany razem
+   z `costs`; `setConstructionPlan(null)` usuwa przerwy i rezerwę; `energy` i `checks` od nich niezależne.
+4. **Odwołania bez kaskady i bez sprawdzania istnienia.** Dowody transz (`evidence`, `required.checks`),
+   `stages`, `changes.stageId`/`contractorId`, `protocols.kind` i klucze `gaps` **nie** są sprawdzane przez
+   schemat i **nie** są czyszczone przez `removeExpense`, `removeJournalEntry`, `removeCustomCheck`,
+   `removeContractor`, `setChecks(null)`. Logika liczy dowód nieistniejący jako brak i podaje go osobno
+   (`usuniete`), interfejs pokazuje „dowód usunięty”. Powód: dowód do wniosku o transzę i ślad aneksu nie mogą
+   znikać po cichu; mniej reguł i kaskad w kawałku startowym; zgodne z ADR-049 p. 9 (punkty z danych nie są
+   sprawdzane). Świadomy wyjątek od ADR-049 dla `moj-…`: w `checkItemId` wymagamy istnienia, w dowodach nie —
+   dowód jest zapisem historii, `checkItemId` przypisaniem kosztu.
+5. **Warianty projektu w przeglądarce, nie w pliku.** `src/zapis/warianty.ts`: wariant = projekt **bez
+   historii** (`bezHistorii`) pod kluczem `wariant:<id>` + `warianty:indeks` (nazwa 1…80, notatka rewizji
+   ≤ 500, czas, rozmiar) w tej samej bazie IndexedDB co migawki, jedna transakcja, **≤ 10** (jedenasty
+   odrzucony z komunikatem — bez cichego usuwania), migracja przy odczycie jak plik. „Pobierz jako plik” daje
+   zwykły `*.planer.json` (nazwa wariantu w nazwie pliku). „Przywróć wariant” = migawka
+   `przed-przywroceniem-wariantu`, potem podmiana projektu — **dopisuje się do zamkniętej listy podmian
+   z ADR-050 p. 4** (wczytanie pliku, przywrócenie wersji, wyczyszczenie historii, przywrócenie wariantu).
+   Porównanie (wskaźniki, powierzchnie, kondygnacje, koszt planowany) liczy czysta funkcja w leniwym
+   `src/app/porownanieWariantow.ts` z wyników warstw `reguly`/`koszty`. „Usuń wszystkie dane” obejmuje
+   warianty. Synchronizacja — z etapem 10 (osobny ADR).
+6. **Przerwy technologiczne jako dane z wartością tylko ze źródłem.** `dane/budowa/przerwy.json` opisuje pary
+   kroków (`po` → `przed`) z rodzajem i opisem; `dni` i warunek temperatury tylko ze źródłem (URL + data
+   dostępu), inaczej `doUzupelnienia`. Przerwa wpisana w projekcie z karty technicznej (`construction.gaps`)
+   ma pierwszeństwo przed danymi. Harmonogram (`planPrzejsciemWPrzod`, opcja `przerwy`) przesuwa krok `przed`
+   na najwcześniej `koniec(po) + dni`; daty zapisane mają pierwszeństwo jak dziś, a łamanie przerwy daje
+   ostrzeżenie `lamie-przerwe`; rezerwa pogodowa wydłuża koniec budowy, nie przesuwa kroków. **Przerwa bez
+   wartości jest pomijana**, więc przy dzisiejszych danych (bez źródeł) harmonogram, oś czasu, model 3D
+   w czasie i wzorce E16/E17 są identyczne jak przed etapem. Bez miesięcy „zimowych” na sztywno — informacja
+   sezonowa tylko z warunku temperatury ze źródłem. Wyłączenie funkcji `przerwy` chowa interfejs, obliczenia
+   dalej uwzględniają przerwy (ADR-049 p. 2).
+7. **Finanse i wskaźniki obok budżetu, nie w nim.** `src/koszty/finanse.ts`: harmonogram
+   rzeczowo-finansowy na transzę (plan etapów z `budzet`, data z harmonogramu albo `planOn`, wydatki do dziś),
+   kompletność dowodów (faktura = wydatek z `document.kind: 'invoice'`; wymagane punkty muszą być `done`),
+   propozycja transz z `dane/ceny/stany-budowy.json` (podział SSO/SSZ/deweloperski → etapy procesu, umowny,
+   do edycji), rata informacyjna = rata wpisana × pełne miesiące od wypłaty pierwszej transzy, **bez
+   oprocentowania, stóp i nazw banków**, wpływ zmian (przyjęte / proponowane / odrzucone, wg etapu). Zmiany
+   i transze **nie zmieniają** budżetu, tabeli ani CSV/PDF kosztorysu (wzorce bajt w bajt) — rzeczywisty
+   koszt aneksu wchodzi do budżetu jako wydatek. Wskaźniki zł/m² (`dane/ceny/wskazniki.json`) tylko ze
+   źródłem z licencją, datą, regionem i podstawą (`uzytkowa` | `zabudowy`); porównanie tylko przy wskaźniku
+   ≤ 24 miesięcy i powierzchni podstawy, z plakietką „orientacyjnie”; bez danych — brak porównania.
+8. **Protokoły: pola z danych, wynik od człowieka.** `dane/budowa/protokoly.json` — rodzaje (woda, c.o.,
+   gaz, kanalizacja, elektryczny, kominiarski), punkty list, do których należą, pola z jednostką z zamkniętej
+   listy **`kPa`, `Pa`, `min`, `s`, `ms`, `mA`, `V`, `mOhm`, `kOhm`, `stC` (°C całkowite), `szt`, rodzaj
+   `tak-nie` (0/1)** — każda dobrana tak, by wpis był liczbą całkowitą (rozszerzenie listy = zmiana schematu
+   danych, nie projektu). Dane **nie zawierają wymaganych wartości z norm** (teksty płatne, rozbieżne);
+   `min`/`max` to tylko granice wiarygodności wpisu. Wynik „pozytywny/negatywny” wpisuje podpisujący —
+   aplikacja nie ocenia. Przypomnienia okresowe: `repeat` (co N miesięcy od daty) i `period` (koniec okresu
+   od daty — rękojmia, gwarancja); miesiące przez `dodajMiesiace` z przycięciem do końca miesiąca; okres bez
+   `months` czyta próg z `reguly/` przez nowe pole punktu list `okres?: { zestaw, klucz }` (format list —
+   wersja minor), pusty próg → przypomnienie bez daty „sprawdź okres w umowie / u prawnika”.
+9. **Zestawienia, postęp i raport bez nowych danych.** Zestawienie wpisów (`src/budowa/wpisyDziennika.ts`,
+   PDF `src/widok2d/wpisyPdf.ts`, CSV) łączy notatnik, odbiory list i protokoły w stabilnej kolejności;
+   nazwa w interfejsie „Wpisy dla kierownika budowy”, stopka „nie zastępuje dziennika budowy” — **bez nazwy
+   i układu EDB**, dopóki nie ma źródła formatu. Model 3D „wg list”: krok modelu jest zbudowany, gdy krok planu
+   jest `done` albo wszystkie obowiązujące punkty list z tym `krok` są zrobione — mapowanie punkt → krok (dane
+   list) → część (`model-3d.json`) już istnieje, bez nowego pola; działa bez planu budowy. Galeria etapu:
+   „przed” = `coveredPhotos` i zdjęcia odbiorów, „po” = zdjęcia punktów i wpisów. Raport postępu PDF
+   (`src/widok2d/raportPostepuPdf.ts`) w wersjach „dla rodziny” (bez kwot) i „dla banku”, zastrzeżenie
+   „nie jest protokołem odbioru ani dokumentem dla banku”.
+10. **U przegród na liczbach całkowitych.** Grubość w mm, λ w mW/(m·K), `rs` (Rsi + Rse) w 10⁻⁴ m²·K/W, U
+    w mW/(m²·K). Ponieważ mm / (mW/(m·K)) = m²·K/W, opór warstwy d/λ jest ułamkiem liczb całkowitych; suma
+    w arytmetyce wymiernej `bigint` (`src/geometria/przenikanie.ts`, bez typów projektu), U = 1000 / R
+    zaokrąglone raz, połówkowo w górę. Interfejs: λ w W/(m·K) z ≤ 3 miejscami, U w W/(m²·K) z 2 miejscami.
+    **Opory przejmowania wpisuje użytkownik z projektu** (wartości normowe PN-EN ISO 6946 nie trafiają do
+    danych bez tekstu normy); bez `rs` — tylko suma R warstw. Wartości graniczne U tylko w `reguly/WT-2024.json`
+    (nowa jednostka progu `mW-m2K`, całkowite 1…10 000) z aktem, paragrafem i załącznikiem tekstu
+    jednolitego — do tego czasu `doUzupelnienia` i wynik `brak-danych`. Bez poprawek ΔU, mostków i EP —
+    plakietka „orientacyjnie”.
+11. **Funkcje etapu 22 (rozszerza ADR-049 p. 5–6).** Id (kontrakt): `przerwy`, `finanse-budowy`, `zmiany`,
+    `protokoly`, `wpisy-kierownika`, `energia`, `wskazniki`, `raport-postepu`, `eksport-cad`, `rysunek-pro`,
+    `warianty`. Zależności: `finanse-budowy`, `zmiany`, `wskazniki` → `kosztorys`; `przerwy`,
+    `wpisy-kierownika` → `plan-budowy`; `protokoly` → `listy`. Zestawy: **Prosty** — tylko `raport-postepu`;
+    **Pełny** (domyślny) — wszystkie poza `energia`; **Ekspert** — wszystkie. Preferencja dostaje pole
+    **`f: 2`** (wersja listy funkcji; `v: 1` bez zmian): przy zapisanej preferencji bez `f` id etapu 22 przyjmują
+    domyślną wartość zapisanego zestawu `z` (`wlasny` → jak Pełny) — nowicjusz z zapisanym „Prostym” nie
+    zobaczy nagle funkcji eksperckich; okno zapisuje `f: 2` i pełne `wyl`. W `funkcje.ts` tylko mała tablica
+    nowych id domyślnie wyłączonych per zestaw. Nowe wejścia w zestawie Pełnym tylko w nowych zakładkach
+    i sekcjach — istniejące e2e bez preferencji nie zmieniają się.
+12. **Budżet startu.** Po etapie `dist/index.html` ≤ 487 088 B, a przyrost etapu ≤ 4 000 B; pomiar sieci
+    ≤ 487 000 B (`akceptacja-etap23`). Przydziały: 00b ≤ 150 B, 02a ≤ 1 800 B, 02b ≤ 1 000 B, każde inne zadanie
+    ≤ 100 B (cel 0), pomiar w dzienniku przy każdym zadaniu; przekroczenie o > 100 B → decyzja prowadzącego
+    przed następnym zadaniem `src/app`. Wszystko nowe leniwie; **leniwe moduły nie importują `*Flaga.ts`**
+    (stałe wdrożenia z `funkcje.ts`); zakazy statycznych importów nowych modułów i danych z `index` w
+    `start.test.ts` (lista w planie, warunek wstępny E22-00a). E22-00a odzyskuje bajty tylko, gdy zapas
+    `dist` < 5 000 B albo sieci < 3 000 B.
+13. **DXF R12 ASCII** (`src/widok2d/dxf.ts`, leniwie): AC1009 czytany przez wszystkie programy CAD;
+    współrzędne całkowite mm wprost z projektu (jedna funkcja odwrócenia osi Y); `$DWGCODEPAGE ANSI_1250`
+    i tekst w CP1250 (znaki spoza → `?`) — R12 nie ma Unicode; warstwy `DZIALKA`, `BUDYNKI`, `SCIANY_K<n>`,
+    `OTWORY_K<n>`, `WYMIARY`, `OPISY`, `MEBLE_K<n>` (n — numer kondygnacji od 0, nie id: nazwy warstw R12
+    ≤ 31 znaków z ograniczonego alfabetu); jednostka opisana tekstem w `OPISY` (R12 nie ma `$INSUNITS`).
+    Jedno okno „Eksport” (PDF, DXF, glTF, plik, wpisy, raport); dotychczasowe przyciski zostają jako skróty.
+14. **Rysunek dla profesjonalisty bez zmian w pliku.** Wymiary wewnętrzne (łańcuchy w pomieszczeniach) są
+    liczone z modelu, nie zapisywane w `dimensions`; warstwy widoczności rzutu (`meble`, `wymiary`,
+    `wymiary-wewnetrzne`, `siatka`, `strefy`, `podklad`, `opisy`) to preferencja urządzenia
+    `planer-dzialki:warstwy-rzutu` jak motyw (ADR-021); domyślnie rzut jak dziś. Kreskowanie wg rodzaju ściany
+    (nośna, działowa) z legendą — bez materiałów i norm rysunkowych z pamięci.
+15. **Zadania zależne od właściciela** (wartości merytoryczne bez dostępnego źródła): progi U z tekstu
+    jednolitego WT (E22-06d), przerwy z kart technicznych/ITB (E22-01b), wskaźniki zł/m² z licencją (E22-07b),
+    PN-ISO 9836 (E22-12), okresy KC/PB (wartości w istniejących kluczach E21-03d). Mechanizm powstaje na danych
+    fikcyjnych w testach i pustych danych produkcyjnych (uczciwy pusty stan); te zadania są 🟡, poza bramką.
+    Żadnej liczby merytorycznej z pamięci — rozbieżne źródła → `doUzupelnienia`/`doPotwierdzenia`.
+
+Odrzucone: warianty w pliku projektu (plik × N, historia i operacje dla wariantu nieaktywnego, schemat,
+dane osobowe w każdej kopii); warianty tylko jako osobne pliki (porównanie wymagałoby wczytywania plików
+przy każdym otwarciu); kaskadowe czyszczenie dowodów transz (cicha utrata dowodu do banku) i walidacja ich
+istnienia (bajty w starcie, odrzucanie plików po usunięciu wydatku); zmiany i transze w budżecie kosztorysu
+(zmiana wzorców CSV/PDF, podwójne liczenie z wydatkami); oprocentowanie i harmonogram spłat; automatyczna
+ocena wyników prób; wartości normowe Rsi/Rse i wymagania prób w danych; kąty, ułamki i zmiennoprzecinkowe
+U w danych; DXF R2000+ z Unicode (`\U+`) jako jedyny format (starsze przeglądarki); nazwa „EDB” bez źródła
+formatu; osobne podbicia schematu w zadaniach etapu; miesiące zimowe na sztywno; warstwy rzutu w pliku
+projektu (narzucałyby widok odbiorcy pliku — jak ADR-049 p. 3).
+
+### Testy
+
+Schemat 19: wzorzec v18 → `.oczekiwane.json`, test właściwości v18 → v19, granice wszystkich limitów p. 2
+(w tym ułamek w `values`, `lambda`, `thickness`; okno z warstwami; pusta `energy`). Operacje: wykonanie,
+odrzucenie z przyczyną, cofnięcie `toEqual`, brak kaskady (p. 4), usuwanie z `setCostPlan(null)`
+i `setConstructionPlan(null)`. Logika na wzorcach z ręcznymi `.oczekiwane.json` z niezależnych skryptów:
+`przerwy-plan` (dane fikcyjne), `finanse-dom` (HRF, braki, rata, wpływ zmian, CSV bajt w bajt),
+`protokoly-dom` (przypomnienia z regułami fikcyjnymi i bez), `wpisy-dom`, `energia-dom` (U — skrypt
+z `fractions.Fraction`), `wskazniki` (dane fikcyjne), `model-wg-list`, DXF (współrzędne, warstwy, CP1250),
+łańcuchy wewnętrzne, porównanie wariantów; wzorce E16/E17, budżet, CSV i PDF kosztorysu **bez zmian**
+przy danych produkcyjnych. Własności: przerwy nie skracają harmonogramu, dodanie warstwy nie zwiększa U,
+odhaczenie nie odbiera części 3D, `dodajMiesiace` monotoniczne. e2e (desktop + telefon) per funkcja:
+interfejs znika przy wyłączeniu, plik bajt w bajt, dane wracają; okno „Eksport”; preferencja bez `f`;
+**pełne istniejące e2e bez zmian** przy braku preferencji; budżet startu i sieci.
+
+### Ryzyka
+
+Funkcje bez treści do czasu źródeł (pusty stan — akceptowane, 🟡 właściciela); budżet startu (schemat 19 —
+jedyny planowany przyrost; przydziały i zakaz `*Flaga.ts`); błędny wynik próby wpisany przez użytkownika
+(aplikacja nie ocenia — zastrzeżenie); dowody „usunięte” widoczne zamiast znikać (świadomie); dane finansowe
+i podpisujący w pliku (RODO); rozmiar pliku przy maksimach (≤ ~1,5 MB); warianty tylko na urządzeniu
+(„Pobierz jako plik”, etap 10); zgodność DXF (R12 + CP1250, sprawdzenie w 2 przeglądarkach — 🟡); zestaw
+„Pełny” z nowymi funkcjami nie może zmienić istniejących e2e; długa ścieżka 9 zadań `src/app` po kolei;
+pole `okres?` zmienia format danych list (migawka id bez zmian); przerwy z wartościami (E22-01b) zmienią daty
+wzorców — wtedy świadoma zmiana oczekiwanych z wpisem w dzienniku.
+
+### ADR-051 — decyzje tymczasowe prowadzącego (2026-11-23, do potwierdzenia przez właściciela)
+
+- Plan etapu 22 zapisany przed wpisem bramki 21; realizacja dopiero po wpisie (aktualizacja planu, jeśli
+  bramka zmieni schemat 18, listy albo budżet).
+- Warianty projektu w przeglądarce (≤ 10, bez historii) + „Pobierz jako plik”; nie w pliku projektu.
+- Zestaw „Pełny” z nowymi funkcjami poza „Energia”; „Prosty” — tylko raport postępu; `f: 2` chroni zapisane
+  zestawy.
+- Transze i zmiany obok budżetu kosztorysu, nie w nim; rata bez oprocentowania.
+- Protokoły bez wymaganych wartości z norm; wynik wpisuje podpisujący.
+- Opory przejmowania (Rsi + Rse) wpisuje użytkownik z projektu; progi U tylko z tekstu jednolitego WT.
+- DXF R12 w CP1250; nazwa „Wpisy dla kierownika budowy” zamiast „EDB”.
+- E22-12 (PN-ISO 9836) poza etapem do decyzji o tekście normy; wskaźniki zł/m² puste do decyzji o źródle.

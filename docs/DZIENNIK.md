@@ -29,7 +29,8 @@ Legenda: ✅ ukończone · 🟡 częściowo (patrz wpis) · ⬜ nie rozpoczęte
 | 16 Plan budowy A–Z             | ✅ bramka 2026-11-11 (E16-00 … E16-05)                                                                                                                                                                                                              |
 | 20 Telefon i tablet            | ✅ bramka 2026-11-17 (E20-00a … E20-08; E20-02 Capacitor poza bramką)                                                                                                                                                                               |
 | 23 Dopracowanie                | 🔄 w toku (E23-00 … E23-11)                                                                                                                                                                                                                         |
-| 21–22 Listy, procesy budowy    | ⬜ zaplanowane (po bramce 23)                                                                                                                                                                                                                       |
+| 21 Listy kontrolne i funkcje   | 🔄 E21-07 po E21-08 (bramka do wpisu)                                                                                                                                                                                                               |
+| 22 Budowa dla profesjonalisty  | ⬜ zaplanowany 2026-11-23 (ADR-051), start po bramce 21                                                                                                                                                                                             |
 | 10 Konta                       | ⬜ na koniec (decyzja właściciela)                                                                                                                                                                                                                  |
 | 6, 7, 12-02, 18-03             | ⬜ czekają na decyzje właściciela                                                                                                                                                                                                                   |
 
@@ -4752,3 +4753,27 @@ tests/wzorcowe/listy-dom-pietrowy-licz.py` + prettier; zakłada dotychczasową k
   logika to ta sama funkcja `blokadaZdjeciaPrzedZakryciem`, bez testu jednostkowego samej karty) i e2e „Co dalej?” → zakładka/okno (na
   projektach wzorcowych te wskazówki są wypierane przez 3 ważniejsze; pokryte testem jednostkowym `przejdzDoPanelu`).
   Nie uruchamiano `weryfikuj` ani pełnego `e2e` (zlecenie).
+
+## 2026-11-23 — Plan etapu 22 i ADR-051 (architekt; bez commitu)
+
+- **Zmienione:** `docs/PLAN-V2.md` (etap 22 rozpisany w miejsce szkicu: E22-00a … E22-14, właściciele, zależności,
+  mierzalne „Gotowe, gdy”, kolejność z ‖, budżet startu, ryzyka; tabela „Decyzje właściciela” +3 wiersze),
+  `docs/DECYZJE.md` (ADR-051), ten dziennik (tabela stanu — wiersze etapów 21 i 22). Kod bez zmian.
+- **Odstępstwo od zasady „plan po bramce poprzednika”:** wpisu bramki etapu 21 jeszcze nie ma (E21-07 do powtórzenia
+  po E21-08); plan napisany na polecenie prowadzącego, **realizacja (E22-00a) dopiero po wpisie bramki 21**. Gdy bramka
+  zmieni schemat 18, listy albo budżet — `architekt` aktualizuje plan przed E22-00a.
+- **Najważniejsze decyzje (ADR-051):** schemat 19 jednym podbiciem (`costs.tranches`/`loan`/`changes`, `construction.gaps`/
+  `weatherReserve`, `checks.state[*].protocols`/`repeat`/`period`, `energy`); odwołania dowodów i zmian bez kaskady
+  i bez sprawdzania istnienia („dowód usunięty”); transze i zmiany obok budżetu kosztorysu (wzorce CSV/PDF bajt w bajt);
+  przerwy i wskaźniki tylko ze źródłem — bez wartości wyniki jak przed etapem; protokoły bez wymaganych wartości z norm;
+  U w mW/(m²·K) z λ w mW/(m·K) i mm (arytmetyka wymierna), Rsi + Rse wpisuje użytkownik; warianty w IndexedDB (≤ 10,
+  bez historii) + plik, nie w pliku projektu; DXF R12 w CP1250; 11 nowych funkcji z `f: 2` w preferencji.
+- **Wnioski z etapu 21 w planie:** przydziały bajtów startu per zadanie (00b ≤ 150, 02a ≤ 1 800, 02b ≤ 1 000, reszta
+  ≤ 100 B; etap ≤ 4 000 B; pomiar przy każdym zadaniu), wszystko nowe leniwe, zakaz importu `*Flaga.ts` z leniwych
+  modułów, nowe zakazy w `start.test.ts`; limit sieci 487 000 B z `akceptacja-etap23` (ostrzejszy); `npm run build --
+--mode e2e` i kontrola osieroconego serwera na porcie 4173 przed każdym e2e; podbicie wzorców (02a) nigdy równolegle
+  z e2e; treść merytoryczna ze źródłem albo plakietką, status `do-recenzji`.
+- **Zależne od właściciela (🟡, poza bramką):** E22-01b (karty techniczne/ITB), E22-06d (progi U z tekstu jednolitego WT),
+  E22-07b (wskaźniki zł/m² z licencją), E22-12 (PN-ISO 9836), okresy KC/PB w kluczach E21-03d; DXF w 2 przeglądarkach.
+  Etap nie zależy od etapu 10.
+- **Do potwierdzenia przez właściciela:** decyzje tymczasowe w ADR-051 (lista na końcu ADR).
