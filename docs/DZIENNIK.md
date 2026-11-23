@@ -4575,3 +4575,6 @@ wydatkiGr, podwojne }>` (brutto jak w kosztorysie, zwroty odejmują, `bigint` z 
   z domem) 3 punktów z etapu `finanse`; `coTeraz` (`src/budowa`) wybiera najpierw etapy procesu, więc karta pokazuje
   „Działka i formalności wstępne”. Zostawione do decyzji w recenzji E21-07 (zmiana kolejności w `coTeraz` albo
   poprawka kryterium); e2e sprawdza pierwszy etap procesu.
+- **Prowadzący (pełne e2e po E21-05d):** desktop + telefon 1 679 zielonych; 1 czerwony pod pełnym obciążeniem
+  (`historia-czyszczenie.spec.ts:35` desktop, 7,4 s zamiast ~2,9 s) — osobno 9/9 zielonych, na telefonie zielony
+  w tym samym przebiegu; obserwować w E21-07. Tablet 134 zielone, łańcuch wydajności 48 zielonych.
