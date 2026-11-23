@@ -30,6 +30,7 @@ import { wczytajProcesBudowy } from './daneBudowy';
 import { wczytajPrzerwyUi, type PrzerwyUi } from './przerwyDane';
 import { zestawProcedur } from './zestawAplikacji';
 import { useMagazyn, useProjekt } from './kontekst';
+import { GaleriaEtapu } from './GaleriaEtapu';
 import { fabryka, Leniwie } from './Leniwe';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 import { DNI, zLiczba } from '@/wspolne/liczebniki';
@@ -480,6 +481,7 @@ function TrescPlanu({
                       <div id={idTresci} className="border-t border-obramowanie p-2">
                         <p className="mb-1 text-xs text-tekst-slaby">{e.opis}</p>
                         <OdnosnikPoradnika proces={proces} etapId={e.id} nazwa={e.nazwa} />
+                        {funkcjaWlaczona('raport-postepu') && <GaleriaEtapu etapId={e.id} />}
                         <ul className="flex flex-col gap-1">
                           {e.kroki.map((k) => {
                             const s = h.kroki.find((x) => x.id === k.id);

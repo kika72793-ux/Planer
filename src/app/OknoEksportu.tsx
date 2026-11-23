@@ -9,6 +9,7 @@ import { dzisiaj } from './dzien';
 import { funkcjaWlaczona } from './funkcje';
 import { nazwaDoPliku, projektDoNaglowka } from './infoProjektu';
 import { Potwierdzenie } from './Potwierdzenie';
+import { SekcjaRaportuPostepu } from './RaportPostepuEksport';
 
 /**
  * Dodatkowe eksporty okna „Eksport” (E22-09b, ADR-051 p. 13): DXF (kondygnacje, warstwy rzutu),
@@ -391,6 +392,7 @@ export function DodatkoweEksporty({
         <SekcjaDxf projekt={projekt} warstwy={warstwy} kreskowanie={kreskowanie} />
       )}
       {funkcjaWlaczona('wpisy-kierownika') && <SekcjaWpisow projekt={projekt} />}
+      {funkcjaWlaczona('raport-postepu') && <SekcjaRaportuPostepu projekt={projekt} />}
       <SekcjaPliku projekt={projekt} />
     </>
   );

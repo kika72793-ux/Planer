@@ -6,7 +6,7 @@ import {
   formatujMiare,
   type JednostkaCennika,
 } from '@/koszty/jednostki';
-import { kosztorys, type PozycjaKosztorysu } from '@/koszty/kosztorys';
+import { kosztorys, type Kosztorys, type PozycjaKosztorysu } from '@/koszty/kosztorys';
 import { formatujKwote, parsujKwote } from '@/koszty/kwoty';
 import { przedmiar } from '@/koszty/przedmiar';
 import type { KatalogMebli } from '@/wnetrza/katalogMebli';
@@ -211,6 +211,27 @@ export function PanelKosztorysu() {
 
 const maMeble = (p: Projekt) =>
   p.objects.some((o) => o.type === 'house' && o.floors.some((f) => f.furniture.length > 0));
+
+/**
+ * Kosztorys projektu bez widoku — dla raportu postępu „dla banku” (E22-08d): te same dane, założenia
+ * i katalog mebli co panel. Leży tu, żeby moduły kosztorysu nie trafiły do osobnych kawałków.
+ */
+export async function kosztorysProjektu(
+  projekt: Projekt,
+  dzis: string,
+): Promise<{ kosztorys: Kosztorys; proces: DaneKosztorysu['proces'] } | null> {
+  const dane = await wczytajDaneKosztorysu();
+  if (!dane.ok) return null;
+  const d = dane.wartosc;
+  const katalog = maMeble(projekt) ? await wczytajKatalogDoKosztorysu() : null;
+  const prz = przedmiar(projekt, katalog, zalozeniaZProjektu(d.zalozenia, projekt.costs));
+  return {
+    kosztorys: kosztorys(prz, d.cennik, projekt, d.vat, dzis, {
+      warianty: d.warianty?.grupy ?? [],
+    }),
+    proces: d.proces,
+  };
+}
 
 function Tresc({ dane }: { dane: DaneKosztorysu }) {
   const magazyn = useMagazyn();

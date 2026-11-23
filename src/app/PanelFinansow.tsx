@@ -7,7 +7,7 @@ import {
   type ChangeEvent,
   type ReactNode,
 } from 'react';
-import { harmonogram } from '@/budowa/harmonogram';
+import { harmonogram, type OpcjeHarmonogramu } from '@/budowa/harmonogram';
 import type { ListaEtapu } from '@/budowa/listy';
 import type { Proces } from '@/budowa/proces';
 import { budzet } from '@/koszty/budzet';
@@ -28,7 +28,13 @@ import {
   type DaneStanowBudowy,
   type DaneWskaznikow,
 } from '@/koszty/wskazniki';
-import type { Operacja, OperacjaPojedyncza, Transza, ZmianaZakresu } from '@/projekt/schemat';
+import type {
+  Operacja,
+  OperacjaPojedyncza,
+  Projekt,
+  Transza,
+  ZmianaZakresu,
+} from '@/projekt/schemat';
 import { wskaznikiProjektu } from '@/reguly/wskazniki';
 import { Przycisk } from '@/ui/Przycisk';
 import { pobierzPlik } from '@/ui/Udostepnij';
@@ -158,6 +164,30 @@ function useDaneDodatkowe(etapy: readonly string[]) {
     };
   }, [klucz]);
   return { listy, wskazniki };
+}
+
+/**
+ * Budżet i transze z kompletnością dowodów dla raportu postępu „dla banku” (E22-08d) — te same
+ * liczby co panel; kosztorys z `kosztorysProjektu` (leniwie, bez własnych kawałków modułów kosztorysu).
+ */
+export async function finanseRaportu(
+  projekt: Projekt,
+  listy: readonly ListaEtapu[],
+  dzis: string,
+  opcjeH: Pick<OpcjeHarmonogramu, 'przerwy'>,
+) {
+  const k = await import('./PanelKosztorysu').then((m) => m.kosztorysProjektu(projekt, dzis));
+  if (k === null) throw new Error('kosztorys');
+  const h = harmonogram(k.proces, projekt, dzis, opcjeH);
+  const b = budzet(k.kosztorys, projekt, k.proces, h);
+  const transze = projekt.costs?.tranches ?? [];
+  return {
+    budzet: b,
+    transze: harmonogramRzeczowoFinansowy(k.kosztorys, b, h, projekt, dzis).map((wiersz) => {
+      const t = transze.find((x) => x.id === wiersz.id);
+      return { wiersz, kompletnosc: t ? kompletnoscTranszy(t, projekt, listy) : null };
+    }),
+  };
 }
 
 interface FormTranszy {
