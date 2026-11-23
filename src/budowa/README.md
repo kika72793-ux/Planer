@@ -43,3 +43,10 @@ krok listy), `procedura` (kroki tylko przy danej procedurze domu), `poradnik` (s
 - `wpisyDziennika.ts` — wpisy kierownika do dziennika budowy (E22-05a).
 - Nigdy statycznie z `index` (test `tests/jednostkowe/architektura/start.test.ts`). Testy:
   `tests/jednostkowe/budowa/przerwy/`.
+
+## Przerwy technologiczne (E22-01a, ADR-051 p. 6)
+
+- `przerwy.ts` + `dane/budowa/przerwy.json` — pary kroków `po` → `przed`; `dni` i warunek temperatury tylko ze źródłem
+  (karta techniczna albo https + data dostępu), inaczej `doUzupelnienia`. `przerwyObowiazujace(dane, projekt)` łączy dane
+  z `construction.gaps` (projekt wygrywa); przerwa bez `dni` jest pomijana, więc bez wartości harmonogram jest jak dawniej.
+- `harmonogram.ts`: opcje `przerwy` i `rezerwaDni`, ostrzeżenia `lamie-przerwe` i `sezon-zimowy`.

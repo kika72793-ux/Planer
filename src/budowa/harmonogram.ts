@@ -4,6 +4,7 @@ import { coBlokuje, type Bloker, type StatusKroku } from './blokery';
 import { dataZNumeru, numerDnia, poprawnaData } from './daty';
 import { kolejnoscTopologiczna } from './graf';
 import { krokiObowiazujace, type KrokProcesu, type Proces } from './proces';
+import type { PrzerwaObowiazujaca } from './przerwy';
 
 /**
  * Harmonogram (E16-02a, ADR-041): stan kroków procesu z projektu — status, daty planu
@@ -49,7 +50,9 @@ export type RodzajOstrzezenia =
   | 'nieznany-dokument'
   | 'zrobiony-bez-dat'
   | 'kolejnosc-sprzeczna'
-  | 'niezgodnosc-listy-kontrolnej';
+  | 'niezgodnosc-listy-kontrolnej'
+  | 'lamie-przerwe'
+  | 'sezon-zimowy';
 
 export interface Ostrzezenie {
   rodzaj: RodzajOstrzezenia;
@@ -68,6 +71,16 @@ export interface Harmonogram {
 export interface OpcjeHarmonogramu {
   /** Zestawy reguł wg id (terminy ustawowe); bez nich terminy to „brak danych”. */
   zestawy?: ReadonlyMap<string, Zestaw>;
+  /** Przerwy technologiczne (`przerwyObowiazujace`); bez nich harmonogram jak przed E22-01. */
+  przerwy?: ReadonlyMap<string, PrzerwaObowiazujaca>;
+  /** Rezerwa pogodowa (dni) dodawana do końca ostatniego kroku; domyślnie `construction.weatherReserve`. */
+  rezerwaDni?: number;
+}
+
+/** Opcje planu przejściem w przód (przerwy i rezerwa pogodowa). */
+export interface OpcjePlanu {
+  przerwy?: ReadonlyMap<string, Pick<PrzerwaObowiazujaca, 'po' | 'przed' | 'dni'>>;
+  rezerwaDni?: number;
 }
 
 /** Procedura pierwszego domu w projekcie (ADR-033); brak domu albo wyboru — `null`. */
@@ -79,7 +92,10 @@ export function proceduraDomu(projekt: Projekt): ProceduraProjektu | null {
 /**
  * Daty planu przejściem w przód od `start`: krok zaczyna najwcześniej w dniu końca ostatniej
  * obowiązującej zależności, trwa `max` czasu typowego; pominięty — 0 dni (zależne nie czekają
- * na niego, ale czekają na jego zależności). `zapisane` (np. z `planStart/planEnd`) mają
+ * na niego, ale czekają na jego zależności). `opcje.przerwy`: krok `przed` zaczyna najwcześniej
+ * w dniu końca `po` + `dni` (przerwy z `dni` ≤ 0 albo przy kroku pominiętym nie działają, tak samo
+ * gdy `po` nie jest obowiązującym krokiem); `opcje.rezerwaDni` wydłuża koniec ostatniego
+ * (niepominiętego) kroku — nie przesuwa żadnego kroku. `zapisane` (np. z `planStart/planEnd`) mają
  * pierwszeństwo, ale następne kroki liczą się od ich końca. Cykl albo zły start → pusta mapa.
  */
 export function planPrzejsciemWPrzod(
@@ -87,6 +103,7 @@ export function planPrzejsciemWPrzod(
   start: string | undefined,
   zapisane: ReadonlyMap<string, Partial<Przedzial>> = new Map(),
   pominiete: ReadonlySet<string> = new Set(),
+  opcje: OpcjePlanu = {},
 ): Map<string, Przedzial> {
   const wynik = new Map<string, Przedzial>();
   const dzien0 = start === undefined ? null : numerDnia(start);
@@ -94,6 +111,10 @@ export function planPrzejsciemWPrzod(
   if (wCyklu.length > 0) return wynik;
   const poId = new Map(kroki.map((k) => [k.id, k]));
   const numery = new Map<string, { start: number; koniec: number }>();
+  const przerwyPrzed = new Map<string, { po: string; dni: number }[]>();
+  for (const p of opcje.przerwy?.values() ?? []) {
+    if (p.dni > 0) przerwyPrzed.set(p.przed, [...(przerwyPrzed.get(p.przed) ?? []), p]);
+  }
   for (const id of kolejnosc) {
     const k = poId.get(id) as KrokProcesu;
     const z = zapisane.get(id);
@@ -103,13 +124,35 @@ export function planPrzejsciemWPrzod(
       const n = numery.get(d);
       return n ? [n.koniec] : [];
     });
-    const baza = dzien0 === null ? null : Math.max(dzien0, ...wczesniej);
+    const poPrzerwach = pominiete.has(id)
+      ? []
+      : (przerwyPrzed.get(id) ?? []).flatMap((p) => {
+          const n = pominiete.has(p.po) ? undefined : numery.get(p.po);
+          return n ? [n.koniec + p.dni] : [];
+        });
+    const baza = dzien0 === null ? null : Math.max(dzien0, ...wczesniej, ...poPrzerwach);
     const poczatek = zs ?? baza ?? (ze === null ? null : ze - k.czasTypowyDni.max);
     if (poczatek === null) continue;
     const czas = pominiete.has(id) ? 0 : k.czasTypowyDni.max;
     const koniec = Math.max(poczatek, ze ?? poczatek + czas);
     numery.set(id, { start: poczatek, koniec });
     wynik.set(id, { start: dataZNumeru(poczatek), koniec: dataZNumeru(koniec) });
+  }
+  const rezerwa = opcje.rezerwaDni ?? 0;
+  if (rezerwa > 0) {
+    // Ostatni w kolejności topologicznej spośród kroków o największym końcu — bez zależnych o tym samym końcu.
+    let ostatni: string | null = null;
+    for (const id of kolejnosc) {
+      const n = numery.get(id);
+      if (n === undefined || pominiete.has(id)) continue;
+      if (ostatni === null || n.koniec >= (numery.get(ostatni) as { koniec: number }).koniec) {
+        ostatni = id;
+      }
+    }
+    if (ostatni !== null) {
+      const n = numery.get(ostatni) as { start: number; koniec: number };
+      wynik.set(ostatni, { start: dataZNumeru(n.start), koniec: dataZNumeru(n.koniec + rezerwa) });
+    }
   }
   return wynik;
 }
@@ -173,7 +216,11 @@ export function harmonogram(
       });
     }
   }
-  const plany = planPrzejsciemWPrzod(obowiazujace, budowa?.start, zapisanePlany, pominiete);
+  const przerwy = opcje.przerwy ?? new Map<string, PrzerwaObowiazujaca>();
+  const plany = planPrzejsciemWPrzod(obowiazujace, budowa?.start, zapisanePlany, pominiete, {
+    przerwy,
+    rezerwaDni: opcje.rezerwaDni ?? budowa?.weatherReserve ?? 0,
+  });
 
   const zebrane = new Map(
     obowiazujace.map((k) => [k.id, new Set(zapisy[k.id]?.documents ?? [])] as const),
@@ -246,6 +293,39 @@ export function harmonogram(
           `Krok „${k.id}” rozpoczęty przed zakończeniem „${zId}”.`,
           k.id,
         );
+      }
+    }
+  }
+
+  // Przerwy technologiczne: start `przed` wpisany ręcznie albo faktyczny wcześniej niż koniec `po` + dni
+  // (plan wyliczony przerwę zawsze zachowuje); informacja sezonowa tylko z warunku temperatury ze źródłem.
+  for (const [idPrzerwy, p] of przerwy) {
+    const aktywna = (k: string) => poId.has(k) && !pominiete.has(k);
+    if (p.dni <= 0 || !aktywna(p.po) || !aktywna(p.przed)) continue;
+    const koniecPo =
+      zapisy[p.po]?.end ?? zapisanePlany.get(p.po)?.koniec ?? plany.get(p.po)?.koniec ?? null;
+    const startPrzed = zapisy[p.przed]?.start ?? zapisanePlany.get(p.przed)?.start ?? null;
+    const nKoniecPo = koniecPo === null ? null : numerDnia(koniecPo);
+    const nStartPrzed = startPrzed === null ? null : numerDnia(startPrzed);
+    if (nKoniecPo !== null && nStartPrzed !== null && nStartPrzed < nKoniecPo + p.dni) {
+      ostrzez(
+        'lamie-przerwe',
+        `Krok „${p.przed}” zaczyna się przed końcem przerwy technologicznej „${idPrzerwy}” po „${p.po}”.`,
+        p.przed,
+      );
+    }
+    const planPo = plany.get(p.po);
+    const nPlanPo = planPo === undefined ? null : numerDnia(planPo.koniec);
+    if (p.miesiace !== undefined && nPlanPo !== null) {
+      for (let d = nPlanPo; d < nPlanPo + p.dni; d++) {
+        if (p.miesiace.includes(Number(dataZNumeru(d).slice(5, 7)))) {
+          ostrzez(
+            'sezon-zimowy',
+            `Przerwa „${idPrzerwy}” wypada w miesiącach z warunkiem temperatury — sprawdź kartę techniczną.`,
+            p.przed,
+          );
+          break;
+        }
       }
     }
   }
