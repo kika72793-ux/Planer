@@ -12,6 +12,11 @@ export interface KontekstWarunkow {
   readonly ostrzezeniaRegul: number;
   /** Zestaw funkcji z preferencji urządzenia (E21-05c); brak = nieznany, warunki zestawu fałszywe. */
   readonly zestaw?: 'prosty' | 'pelny' | 'ekspert' | 'wlasny';
+  /**
+   * Czy zestaw pochodzi z zapisanej preferencji (`true`) czy jest domyślny, bo nic nie zapisano (`false`).
+   * Brak pola = nieznane, warunek `zestaw-niewybrany` fałszywy. Podaje `app` (wczytajPreferencje bez zapisu zwraca „pelny”).
+   */
+  readonly zestawZapisany?: boolean;
 }
 export const BEZ_KONTEKSTU: KontekstWarunkow = { ostrzezeniaRegul: 0 };
 
@@ -54,6 +59,9 @@ const PREDYKATY: Readonly<Record<Warunek, Predykat>> = {
   // Stan list kontrolnych (`checks`) powstaje przy pierwszym odhaczeniu lub punkcie własnym.
   'ma-stan-list': (p) => p.checks !== undefined,
   'zestaw-prosty': (_p, k) => k.zestaw === 'prosty',
+  'zestaw-pelny': (_p, k) => k.zestaw === 'pelny',
+  // Użytkownik jeszcze nie wybierał zestawu: preferencji nie zapisano (pole podaje `app`).
+  'zestaw-niewybrany': (_p, k) => k.zestawZapisany === false,
   // Zestaw w kontekście podaje `app` (E21-05d); bez niego wskazówka o ustawieniach się nie pojawia.
   'zestaw-znany': (_p, k) => k.zestaw !== undefined,
 };

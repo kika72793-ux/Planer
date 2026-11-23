@@ -41,7 +41,7 @@ export const PomocPaneliSchemat = z.strictObject({
   panel: PanelSchemat,
   tytul: z.string().min(1).max(60),
   krotko: z.string().min(1).max(300),
-  jak: z.array(z.string().min(1).max(160)).max(4).optional(),
+  jak: z.array(z.string().min(1).max(160)).max(5).optional(),
   pojecia: z.array(Id).max(5).optional(),
   poradnik: Id.optional(),
   odwolania: z.array(z.string().min(1)).optional(),

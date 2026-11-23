@@ -245,9 +245,12 @@
       "jak": [
         "Otwórz etap i odhaczaj punkty.",
         "Dopisz własny punkt, jeśli czegoś brakuje.",
-        "Punkt, którego nie dotyczy, oznacz jako „nie dotyczy”."
+        "Punkt, którego nie dotyczy, oznacz jako „nie dotyczy”.",
+        "Zacznij od karty „Co teraz” — to do trzech najważniejszych rzeczy.",
+        "Przed zakryciem (np. betonowaniem) zrób zdjęcie."
       ],
-      "poradnik": "odbior-domu"
+      "pojecia": ["kierownik-budowy", "dziennik-budowy"],
+      "poradnik": "dzialka-i-formalnosci"
     },
     {
       "panel": "ustawienia",
@@ -256,7 +259,8 @@
       "jak": [
         "Wybierz zestaw: prosty, pełny lub ekspercki.",
         "Wyłącz funkcje, których nie potrzebujesz.",
-        "Twoje dane zostają, także gdy funkcję wyłączysz."
+        "Twoje dane zostają, także gdy funkcję wyłączysz.",
+        "Poziom szczegółów to ile punktów i objaśnień widzisz."
       ]
     }
   ]

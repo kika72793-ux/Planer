@@ -41,6 +41,8 @@ export const WARUNKI = [
   'ma-stan-list',
   'zestaw-prosty',
   'zestaw-znany',
+  'zestaw-pelny',
+  'zestaw-niewybrany',
 ] as const;
 
 export const RodzajKroku = z.enum(RODZAJE_KROKOW);

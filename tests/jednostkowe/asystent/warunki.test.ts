@@ -7,9 +7,9 @@ import { PROJEKTY, projekt, wzorzec } from './wspolne';
 const WARUNKI_WZORCA = WARUNKI.slice(0, 10);
 
 describe('predykaty warunków na 8 projektach = wzorzec ze skryptu Python', () => {
-  it('8 projektów, 13 warunków (10 ze wzorca Python + 3 od E21-05c, testowane niżej)', () => {
+  it('8 projektów, 15 warunków (10 ze wzorca Python + 5 od E21-05c i E21-08d, testowane niżej)', () => {
     expect(Object.keys(PROJEKTY)).toHaveLength(8);
-    expect(WARUNKI).toHaveLength(13);
+    expect(WARUNKI).toHaveLength(15);
   });
   it.each(Object.keys(PROJEKTY))('%s', (nazwa) => {
     const p = projekt(nazwa);
@@ -82,5 +82,15 @@ describe('warunki list i zestawu (E21-05c)', () => {
     expect(spelniony('zestaw-prosty', p, { ostrzezeniaRegul: 0, zestaw: 'prosty' })).toBe(true);
     expect(spelniony('zestaw-prosty', p, { ostrzezeniaRegul: 0, zestaw: 'pelny' })).toBe(false);
     expect(spelniony('zestaw-znany', p, { ostrzezeniaRegul: 0, zestaw: 'wlasny' })).toBe(true);
+    expect(spelniony('zestaw-pelny', p, { ostrzezeniaRegul: 0, zestaw: 'pelny' })).toBe(true);
+    expect(spelniony('zestaw-pelny', p, { ostrzezeniaRegul: 0, zestaw: 'prosty' })).toBe(false);
+  });
+  it('zestaw-niewybrany: tylko gdy app podał zestawZapisany=false', () => {
+    const p = projekt('pusty');
+    expect(spelniony('zestaw-niewybrany', p)).toBe(false);
+    expect(spelniony('zestaw-niewybrany', p, { ostrzezeniaRegul: 0, zestaw: 'pelny' })).toBe(false);
+    const k = { ostrzezeniaRegul: 0, zestaw: 'pelny' as const };
+    expect(spelniony('zestaw-niewybrany', p, { ...k, zestawZapisany: true })).toBe(false);
+    expect(spelniony('zestaw-niewybrany', p, { ...k, zestawZapisany: false })).toBe(true);
   });
 });

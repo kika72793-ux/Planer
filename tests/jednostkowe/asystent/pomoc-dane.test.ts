@@ -75,17 +75,19 @@ describe('wskazówki list i ustawień (E21-05c)', () => {
   const dom = projekt('dom-bez-planu');
   const wId = (k: Parameters<typeof coDalej>[2]) =>
     coDalej(dom, wskazowki, k, 100).map((x) => x.id);
-  it('„Odhaczaj, co już zrobione”: tylko w zestawie Prosty, przy domu i bez checks', () => {
-    expect(wId({ ostrzezeniaRegul: 0, zestaw: 'prosty' })).toContain('odhaczaj-zrobione');
-    expect(wId({ ostrzezeniaRegul: 0, zestaw: 'pelny' })).not.toContain('odhaczaj-zrobione');
+  it('„Odhaczaj, co już zrobione”: zestaw Pełny, przy domu i bez checks', () => {
+    expect(wId({ ostrzezeniaRegul: 0, zestaw: 'pelny' })).toContain('odhaczaj-zrobione');
+    expect(wId({ ostrzezeniaRegul: 0, zestaw: 'prosty' })).not.toContain('odhaczaj-zrobione');
     expect(wId({ ostrzezeniaRegul: 0 })).not.toContain('odhaczaj-zrobione');
     const zChecks = { ...dom, checks: { state: {}, custom: [] } };
-    const k = { ostrzezeniaRegul: 0, zestaw: 'prosty' } as const;
+    const k = { ostrzezeniaRegul: 0, zestaw: 'pelny' } as const;
     expect(coDalej(zChecks, wskazowki, k, 100).map((x) => x.id)).not.toContain('odhaczaj-zrobione');
   });
-  it('„Dopasuj aplikację do siebie”: dopiero przy znanym zestawie, na końcu', () => {
-    expect(wId({ ostrzezeniaRegul: 0 })).not.toContain('dopasuj-aplikacje');
-    const z = wId({ ostrzezeniaRegul: 0, zestaw: 'pelny' });
+  it('„Dopasuj aplikację do siebie”: tylko przy domu i bez zapisanej preferencji, na końcu', () => {
+    const k = { ostrzezeniaRegul: 0, zestaw: 'pelny' } as const;
+    expect(wId(k)).not.toContain('dopasuj-aplikacje');
+    expect(wId({ ...k, zestawZapisany: true })).not.toContain('dopasuj-aplikacje');
+    const z = wId({ ...k, zestawZapisany: false });
     expect(z[z.length - 1]).toBe('dopasuj-aplikacje');
   });
   it('pomoc panelów „listy” i „ustawienia” istnieje', () => {

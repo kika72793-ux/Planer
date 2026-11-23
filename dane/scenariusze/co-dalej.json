@@ -170,18 +170,18 @@
     },
     {
       "id": "odhaczaj-zrobione",
-      "gdy": ["ma-dom", "zestaw-prosty"],
+      "gdy": ["ma-dom", "zestaw-pelny"],
       "niegdy": ["ma-stan-list"],
       "tekst": "Odhaczaj, co już zrobione. Zajrzyj do list kontrolnych budowy.",
       "cel": {
         "rodzaj": "panel",
         "panel": "listy"
       },
-      "priorytet": 40
+      "priorytet": 12
     },
     {
       "id": "dopasuj-aplikacje",
-      "gdy": ["zestaw-znany"],
+      "gdy": ["ma-dom", "zestaw-niewybrany"],
       "tekst": "Dopasuj aplikację do siebie. Wybierz, z czego chcesz korzystać.",
       "cel": {
         "rodzaj": "panel",

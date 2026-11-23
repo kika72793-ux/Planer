@@ -48,20 +48,20 @@ describe('format pomocy paneli', () => {
     ['panel __proto__', { ...wpis, panel: '__proto__' }],
     ['tytuł 61', { ...wpis, tytul: 'x'.repeat(61) }],
     ['krótko 301', { ...wpis, krotko: 'x'.repeat(301) }],
-    ['5 kroków jak', { ...wpis, jak: ['a', 'b', 'c', 'd', 'e'] }],
+    ['6 kroków jak', { ...wpis, jak: ['a', 'b', 'c', 'd', 'e', 'f'] }],
     ['krok jak 161', { ...wpis, jak: ['x'.repeat(161)] }],
     ['6 pojęć', { ...wpis, pojecia: ['a', 'b', 'c', 'd', 'e', 'f'] }],
     ['dodatkowe pole', { ...wpis, html: '<b>' }],
   ])('%s → odrzucone', (_n, w) => {
     expect(PomocPaneliSchemat.safeParse(w).success).toBe(false);
   });
-  it('granice: tytuł 60, krótko 300, jak 4 × 160', () => {
+  it('granice: tytuł 60, krótko 300, jak 5 × 160', () => {
     expect(
       PomocPaneliSchemat.safeParse({
         ...wpis,
         tytul: 'x'.repeat(60),
         krotko: 'x'.repeat(300),
-        jak: Array.from({ length: 4 }, () => 'x'.repeat(160)),
+        jak: Array.from({ length: 5 }, () => 'x'.repeat(160)),
       }).success,
     ).toBe(true);
   });
