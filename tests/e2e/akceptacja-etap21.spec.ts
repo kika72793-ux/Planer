@@ -68,6 +68,7 @@ for (const c of WZORZEC.checks.custom) {
   PUNKTY.set(c.id, { etap: c.stageId, tytul: t?.title ?? c.id });
 }
 const KLUCZ = 'planer-dzialki:funkcje';
+const WLASNA_DZIALKA = 'tests/wzorcowe/dom-pietrowy-pokoje-schody.planer.json';
 
 test.use({ actionTimeout: 15_000 });
 const PNG = Buffer.from(
@@ -172,7 +173,8 @@ const punkt = (e: Locator, id: string) => e.locator(`[data-punkt="${id}"]`);
 async function szczegoly(e: Locator, id: string): Promise<Locator> {
   const p = punkt(e, id);
   const s = p.getByTestId('szczegoly-punktu');
-  if ((await s.count()) === 0) await p.getByRole('button', { name: /^Szczegóły: / }).click();
+  if ((await s.count()) === 0)
+    await p.getByRole('button', { name: /^Termin, zdjęcie, notatka: / }).click();
   await expect(s).toBeVisible();
   return s;
 }
@@ -220,23 +222,34 @@ test('scenariusz: jak przed etapem → „Prosty” → „Co teraz” → odhac
   await expect(okno).toHaveCount(0);
   await expect(cofnij(page)).toBeDisabled();
 
-  // (c) Karta „Co teraz”: 3 punkty. FAKTYCZNE zachowanie (rozbieżność z „Gotowe, gdy” — plan oczekuje etapu
-  //     `finanse`): `coTeraz` bierze najpierw etapy procesu, więc na pustym projekcie to pierwszy etap procesu.
+  // (c) Na przykładowej działce karty „Co teraz” nie ma (jest zaproszenie); na własnej działce (plik bez list)
+  //     karta ma 3 punkty: 2 z pierwszego etapu procesu i na końcu krytyczny punkt `finanse`.
+  await page.keyboard.press('Shift');
+  await expect(karta(page)).toHaveCount(0);
+  await expect(page.getByTestId('co-teraz-przyklad')).toContainText(
+    'To przykład. Wskaż swoją działkę',
+  );
+  await page.getByTestId('wybor-pliku').setInputFiles(WLASNA_DZIALKA);
+  await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
   await page.keyboard.press('Shift');
   await expect(karta(page)).toBeVisible();
   const wiersze = karta(page).getByRole('listitem');
   await expect(wiersze).toHaveCount(3);
-  // Dozwolone etapy: pierwszy procesowy albo `finanse` (po E21-08 jeden slot dla krytycznego punktu `finanse`).
-  const etapyKarty = await wiersze.evaluateAll((l) => l.map((e) => e.textContent ?? ''));
-  const dozwolone = [PIERWSZY_PROCESOWY?.nazwa ?? '', NAZWY['finanse'] ?? ''];
-  for (const t of etapyKarty)
+  const tytulyEtapu = (id: string) =>
+    [...PUNKTY.values()].filter((p) => p.etap === id).map((p) => p.tytul);
+  const wierszeTekst = await wiersze.evaluateAll((l) => l.map((e) => e.textContent ?? ''));
+  for (const i of [0, 1]) {
     expect(
-      dozwolone.some((n) => t.includes(n)),
-      t,
+      tytulyEtapu(PIERWSZY_PROCESOWY?.id ?? '').some((t) => wierszeTekst[i]?.includes(t)),
+      wierszeTekst[i],
     ).toBe(true);
-  test
-    .info()
-    .annotations.push({ type: 'karta-co-teraz-prosty', description: etapyKarty.join(' | ') });
+  }
+  expect(
+    tytulyEtapu('finanse').some((t) => wierszeTekst[2]?.includes(t)),
+    wierszeTekst[2],
+  ).toBe(true);
+  await expect(wiersze.nth(2)).toContainText(/ważne/i);
+  await expect(cofnij(page)).toBeDisabled();
   const tytul = ((await wiersze.first().locator('input').getAttribute('aria-label')) ?? '').replace(
     /^Zrobione: /,
     '',
@@ -338,7 +351,7 @@ test('scenariusz: jak przed etapem → „Prosty” → „Co teraz” → odhac
   await otworzEtap(page, PUNKTY.get(idPunktu)?.etap ?? '');
   await expect(kratka).toBeChecked();
   await expect(wiersz.getByTestId('skrot-stanu')).toContainText('Notatka e2e');
-  await wiersz.getByRole('button', { name: /^Szczegóły: / }).click();
+  await wiersz.getByRole('button', { name: /^Termin, zdjęcie, notatka: / }).click();
   await expect(wiersz.getByTestId('cena-wydatki')).toHaveAttribute('data-gr', '12345');
   await expect(wiersz.getByTestId('cena-planowana')).toHaveAttribute('data-gr', '25000');
   const wlaczone = await zapiszPlik(page);
