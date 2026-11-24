@@ -46,7 +46,7 @@ test('ukrycie mebli: znikają z SVG, po przeładowaniu dalej ukryte, projekt bez
   await expect(meble(page).first()).toBeVisible();
   const przed = await zapisany(page);
 
-  const przycisk = page.getByRole('button', { name: 'Warstwy', exact: true });
+  const przycisk = page.getByRole('button', { name: /^Warstwy( \(|$)/ });
   await expect(przycisk).toBeVisible();
   await przycisk.click();
   const grupa = page.getByRole('group', { name: 'Warstwy rzutu' });
@@ -63,6 +63,8 @@ test('ukrycie mebli: znikają z SVG, po przeładowaniu dalej ukryte, projekt bez
   await przelacznik.click();
   await expect(przelacznik).toHaveAttribute('aria-checked', 'false');
   await expect(meble(page)).toHaveCount(0);
+  // E22-14f2: przycisk pokazuje, ile warstw jest schowanych.
+  await expect(przycisk).toHaveAccessibleName('Warstwy (1 ukryta)');
 
   // Preferencja urządzenia: w localStorage, nie w projekcie; historia bez wpisów.
   const zapis = await page.evaluate((k) => localStorage.getItem(k), KLUCZ_WARSTW);
@@ -79,7 +81,7 @@ test('ukrycie mebli: znikają z SVG, po przeładowaniu dalej ukryte, projekt bez
     buffer: Buffer.from(PLIK),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  await page.getByRole('button', { name: 'Warstwy', exact: true }).click();
+  await page.getByRole('button', { name: /^Warstwy( \(|$)/ }).click();
   await expect(
     page.getByRole('group', { name: 'Warstwy rzutu' }).getByRole('switch', { name: 'Meble' }),
   ).toHaveAttribute('aria-checked', 'false');
@@ -97,7 +99,7 @@ test('wymiary i siatka: ukrycie chowa ich elementy; Esc zamyka listę i oddaje f
   page,
 }) => {
   await wczytaj(page);
-  await page.getByRole('button', { name: 'Warstwy', exact: true }).click();
+  await page.getByRole('button', { name: /^Warstwy( \(|$)/ }).click();
   const grupa = page.getByRole('group', { name: 'Warstwy rzutu' });
   await grupa.getByRole('switch', { name: 'Podkład' }).click();
   await grupa.getByRole('switch', { name: 'Siatka' }).click();
@@ -107,13 +109,13 @@ test('wymiary i siatka: ukrycie chowa ich elementy; Esc zamyka listę i oddaje f
   );
   await page.keyboard.press('Escape');
   await expect(grupa).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Warstwy', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: /^Warstwy( \(|$)/ })).toBeFocused();
 });
 
 test('telefon 360 px: lista warstw mieści się, bez poziomego przewijania', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await wczytaj(page);
-  await page.getByRole('button', { name: 'Warstwy', exact: true }).click();
+  await page.getByRole('button', { name: /^Warstwy( \(|$)/ }).click();
   const grupa = page.getByRole('group', { name: 'Warstwy rzutu' });
   await expect(grupa).toBeVisible();
   const ramka = await grupa.boundingBox();
@@ -133,5 +135,5 @@ test('wyłączone „Rysunek dla profesjonalisty”: brak przycisku, rzut jak do
   }, KLUCZ_WARSTW);
   await wczytaj(page, { v: 1, wyl: ['rysunek-pro'] });
   await expect(meble(page).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Warstwy', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Warstwy( \(|$)/ })).toHaveCount(0);
 });

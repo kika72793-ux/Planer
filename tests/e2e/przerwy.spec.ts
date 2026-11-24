@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { dataPl } from './dataPl';
 import { klikNaglowka } from './naglowek';
 
 /*
@@ -142,7 +143,9 @@ test('przerwy z karty i rezerwa: daty kroków = oczekiwane', async ({ page }) =>
   // Rezerwa jest widoczna w podsumowaniu i wliczona w koniec planu.
   const koniec = OCZEKIWANE.koniecOstatniegoZRezerwa;
   await expect(page.getByTestId('rezerwa-podsumowanie')).toContainText('14 dni');
-  await expect(page.getByTestId('rezerwa-podsumowanie')).toContainText(`Koniec planu: ${koniec}`);
+  await expect(page.getByTestId('rezerwa-podsumowanie')).toContainText(
+    `Koniec planu: ${dataPl(koniec)}`,
+  );
 });
 
 test('wpisanie przerwy z karty przesuwa krok, jedno „Cofnij” przywraca', async ({ page }) => {

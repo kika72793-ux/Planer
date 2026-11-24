@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { dataPl } from './dataPl';
 import { klikNaglowka } from './naglowek';
 import { tekstPdf } from './tekstPdf';
 
@@ -17,7 +18,7 @@ import { tekstPdf } from './tekstPdf';
  *  1. bez preferencji jak przed etapem → „Ekspert” (energia: U) → przerwa z karty przesuwa krok → transza z propozycji,
  *     faktura jako dowód, braki maleją → zmiana przyjęta → „Cofnij” do pliku z wzorca (bajt w bajt),
  *  2. protokół próby z PDF i przypomnienia okresowe (zestaw okresów fikcyjny i produkcyjny — puste),
- *  3. okno „Eksport”: DXF, wpisy dla kierownika budowy, raport postępu „dla banku” i „dla rodziny”; warstwy rzutu,
+ *  3. okno „Eksport”: DXF, wpisy dla kierownika budowy, raport postępu „z kwotami” i „dla rodziny”; warstwy rzutu,
  *  4. wariant zapisany, porównany, przywrócony → „Prosty” (nowe funkcje znikają poza raportem; „Zapisz plik”
  *     bajt w bajt) → wyłączenie i włączenie funkcji bez zmiany pliku → zapis/odczyt pliku schematu 19,
  *  5. offline po instalacji service workera (nowe dane w precache),
@@ -61,8 +62,8 @@ interface Oczekiwane {
   wplywPoPrzyjeciuZ04Gr: number;
   protokoly: { kind: string; on: string; punktId: string }[];
   przypomnienia: {
-    zRegulami: { rodzaj: string; punktId: string; termin: string | null }[];
-    bezRegul: { rodzaj: string; punktId: string; termin: string | null }[];
+    zRegulami: { rodzaj: string; punktId: string; termin: string | null; dni: number | null }[];
+    bezRegul: { rodzaj: string; punktId: string; termin: string | null; dni: number | null }[];
   };
   przegrody: { przegrodaId: string; uMW: number | null; status: string; powod?: string }[];
   uScianyZPlytaMW: number;
@@ -197,11 +198,14 @@ async function otworzKrok(page: Page, etap: string, krok: string) {
   return k;
 }
 
-type Przypomnienie = { rodzaj: string; punktId: string; termin: string | null };
+type Przypomnienie = { rodzaj: string; punktId: string; termin: string | null; dni: number | null };
 /** „Na dziś” planu: wszystko poza zaległymi okresami; karta „Co teraz”: zaległe okresy („okres minął”). */
 async function sprawdzPrzypomnienia(page: Page, oczekiwane: Przypomnienie[]) {
   const wPlanie = oczekiwane.filter((p) => p.rodzaj !== 'okres-minal');
-  const zalegle = oczekiwane.filter((p) => p.rodzaj === 'okres-minal');
+  // E22-14f2 (po E22-14a): zaległe = okres minął albo cykliczny termin dziś lub wcześniej (`dni` ≤ 0).
+  const zalegle = oczekiwane.filter(
+    (p) => p.rodzaj === 'okres-minal' || (p.rodzaj === 'powtorzenie' && (p.dni ?? 1) <= 0),
+  );
   const sekcja = plan(page).getByTestId('przypomnienia-okresowe');
   if (wPlanie.length === 0) await expect(sekcja).toHaveCount(0);
   else {
@@ -210,11 +214,13 @@ async function sprawdzPrzypomnienia(page: Page, oczekiwane: Przypomnienie[]) {
     for (const [i, p] of wPlanie.entries()) {
       if (p.termin === null)
         await expect(wiersze.nth(i)).toContainText('sprawdź okres w umowie / u prawnika');
-      else await expect(wiersze.nth(i)).toContainText(p.termin);
+      else await expect(wiersze.nth(i)).toContainText(dataPl(p.termin));
     }
   }
-  // Zaległe okresy w karcie „Co teraz” — nie sprawdzane: zmienia je E22-14 (okresy cykliczne), do przeliczenia.
-  expect(zalegle.length + wPlanie.length).toBe(oczekiwane.length);
+  // Karta „Co teraz” pokazuje tylko zaległe (liczba z pliku oczekiwanego).
+  await expect(
+    page.getByTestId('karta-co-teraz').getByTestId('przypomnienie-okresowe'),
+  ).toHaveCount(zalegle.length);
 }
 
 const kosztorys = (page: Page) => page.getByTestId('kosztorys');
@@ -261,7 +267,7 @@ test('scenariusz: jak przed etapem → „Ekspert” → przegrody z U → przer
   await expect(cofnij(page)).toBeDisabled();
   await expect(page.getByTestId('panel-energii')).toHaveCount(0);
   await expect(kosztorys(page).getByRole('tab', { name: 'Finanse' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Warstwy', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Warstwy( \(|$)/ })).toBeVisible();
   const przed = await zapiszPlik(page);
   expect(jakoProjekt(przed)).toEqual(JSON.parse(TEKST_WZORCA));
   expect(przed.toString('utf8')).toContain('"schemaVersion": 19');
@@ -339,7 +345,9 @@ test('scenariusz: jak przed etapem → „Ekspert” → przegrody z U → przer
       'data-gr',
       String(w.planKosztuGr ?? ''),
     );
-    await expect(t.getByTestId('data-planu')).toContainText(w.dataPlanu ?? 'brak');
+    await expect(t.getByTestId('data-planu')).toContainText(
+      w.dataPlanu ? dataPl(w.dataPlanu) : 'brak',
+    );
     const k = OCZ.kompletnosc[w.id];
     const braki = t.getByTestId('braki-transzy');
     await expect(braki).toHaveAttribute('data-faktury', String(k?.brakuje.faktury));
@@ -349,7 +357,7 @@ test('scenariusz: jak przed etapem → „Ekspert” → przegrody z U → przer
     await expect(braki).toHaveAttribute('data-komplet', String(k?.komplet));
   }
   // Odwołanie bez kaskady pokazane uczciwie: usunięty wydatek nadal wymieniony w dowodach transzy 1.
-  await expect(transza(page, 'tr-1')).toContainText('Dowód usunięty z projektu: e-skasowany');
+  await expect(transza(page, 'tr-1')).toContainText('Dowody usunięte z projektu: 1');
   // Rata informacyjna: do pierwszej pełnej raty od wypłaty (2028-08-31) mija 0 miesięcy — brak sumy rat.
   expect(OCZ.rata.liczbaRat).toBe(0);
   await expect(finanse(page).getByTestId('rata')).toBeVisible();
@@ -392,7 +400,7 @@ test('scenariusz: jak przed etapem → „Ekspert” → przegrody z U → przer
     'data-gr',
     String(nowa.hrf.roznicaGr),
   );
-  await expect(dodana.getByTestId('data-planu')).toContainText(nowa.hrf.dataPlanu);
+  await expect(dodana.getByTestId('data-planu')).toContainText(dataPl(nowa.hrf.dataPlanu));
 
   // (f) Faktura jako dowód: braki maleją o 1 (transza 4 staje się kompletna), „Cofnij” przywraca.
   const t4 = transza(page, 'tr-4');
@@ -526,7 +534,7 @@ function punktyDxf(b: Buffer, warstwa: string): Set<string> {
   return maja;
 }
 
-test('okno „Eksport”: DXF = współrzędne projektu, wpisy dla kierownika (CSV bajt w bajt), raport „dla banku” i „dla rodziny”', async ({
+test('okno „Eksport”: DXF = współrzędne projektu, wpisy dla kierownika (CSV bajt w bajt), raport „z kwotami” i „dla rodziny”', async ({
   page,
   baseURL,
 }) => {
@@ -575,10 +583,10 @@ test('okno „Eksport”: DXF = współrzędne projektu, wpisy dla kierownika (C
   expect(wpisyPdf.bajty.subarray(0, 5).toString()).toBe('%PDF-');
   expect(await tekstPdf(wpisyPdf.bajty)).toContain('nie zastępuje dziennika budowy');
 
-  // Raport postępu „dla banku”: transze i braki, kwoty; „dla rodziny”: bez kwot.
+  // Raport postępu „z kwotami”: transze i braki, kwoty; „dla rodziny”: bez kwot.
   const raport = okno.getByTestId('eksport-raportu');
   await raport.scrollIntoViewIfNeeded();
-  await raport.getByRole('radio', { name: /^Dla banku/ }).check();
+  await raport.getByRole('radio', { name: /^Z kwotami/ }).check();
   await expect(raport.getByTestId('raport-ostrzezenie')).toContainText('finansowe');
   for (const pole of await raport.getByRole('checkbox', { name: /\(\d+\)$/ }).all())
     await pole.uncheck();
@@ -624,7 +632,7 @@ test('warstwy rzutu: ukrycie „Pomieszczeń” → przeładowanie → dalej ukr
   await expect(pokoje.first()).toBeVisible();
   const przed = await zapiszPlik(page);
 
-  await page.getByRole('button', { name: 'Warstwy', exact: true }).click();
+  await page.getByRole('button', { name: /^Warstwy( \(|$)/ }).click();
   const grupa = page.getByRole('group', { name: 'Warstwy rzutu' });
   const przelacznik = grupa.getByRole('switch', { name: 'Pomieszczenia (strefy)' });
   await expect(przelacznik).toHaveAttribute('aria-checked', 'true');
@@ -644,7 +652,7 @@ test('warstwy rzutu: ukrycie „Pomieszczeń” → przeładowanie → dalej ukr
   await expect(page.getByTestId('obiekt').first()).toBeVisible();
   await expect(pokoje).toHaveCount(0);
   expect((await zapiszPlik(page)).equals(przed)).toBe(true);
-  await page.getByRole('button', { name: 'Warstwy', exact: true }).click();
+  await page.getByRole('button', { name: /^Warstwy( \(|$)/ }).click();
   await page
     .getByRole('group', { name: 'Warstwy rzutu' })
     .getByRole('switch', { name: 'Pomieszczenia (strefy)' })
@@ -693,7 +701,7 @@ test('wariant: zapisany, porównany z bieżącym, przywrócony po migawce; potem
   const sekcja = karta.getByTestId('sekcja-wariantow-projektu');
   await expect(sekcja).toBeVisible();
   await sekcja.getByLabel('Nazwa wariantu').fill('Z finansami');
-  await sekcja.getByLabel('Notatka rewizji').fill('Stan przed zmianą rezerwy');
+  await sekcja.getByLabel('Co się zmieniło (notatka)').fill('Stan przed zmianą rezerwy');
   await sekcja.getByRole('button', { name: 'Zapisz jako wariant' }).click();
   const wiersz = sekcja.getByTestId('wariant').filter({ hasText: 'Z finansami' });
   await expect(wiersz).toHaveCount(1);
@@ -747,7 +755,7 @@ test('wariant: zapisany, porównany z bieżącym, przywrócony po migawce; potem
   await expect(cofnij(page)).toBeDisabled();
   await expect(kosztorys(page).getByRole('tab', { name: 'Finanse' })).toHaveCount(0);
   await expect(page.getByTestId('panel-energii')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Warstwy', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Warstwy( \(|$)/ })).toHaveCount(0);
   await expect(page.getByTestId('rezerwa-pogodowa')).toHaveCount(0);
   await expect(page.getByTestId('przypomnienia-okresowe')).toHaveCount(0);
   await expect(karta.getByTestId('sekcja-wariantow-projektu')).toHaveCount(0);
@@ -756,8 +764,8 @@ test('wariant: zapisany, porównany z bieżącym, przywrócony po migawce; potem
   await expect(okno.getByTestId('eksport-wpisow')).toHaveCount(0);
   const raport = okno.getByTestId('eksport-raportu');
   await expect(raport).toBeVisible();
-  await expect(raport.getByRole('radio', { name: /^Dla rodziny/ })).toBeChecked();
-  await expect(raport.getByRole('radio', { name: /^Dla banku/ })).toHaveCount(0);
+  // Jedna wersja — bez wyboru wersji (radio jednopozycyjnego nie ma).
+  await expect(raport.getByRole('radio')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(okno).toHaveCount(0);
   const wProstym = await zapiszPlik(page);
@@ -773,7 +781,7 @@ test('wariant: zapisany, porównany z bieżącym, przywrócony po migawce; potem
     'Zmiany zakresu (aneksy)',
     'Przerwy technologiczne',
     'Protokoły prób i przypomnienia',
-    'Energia (U przegród)',
+    'Ciepło ścian i okien (współczynnik U)',
   ]) {
     await ustawienia.getByRole('switch', { name: nazwa }).click();
     await expect(ustawienia.getByRole('switch', { name: nazwa })).toHaveAttribute(
@@ -790,7 +798,7 @@ test('wariant: zapisany, porównany z bieżącym, przywrócony po migawce; potem
     'Zmiany zakresu (aneksy)',
     'Przerwy technologiczne',
     'Protokoły prób i przypomnienia',
-    'Energia (U przegród)',
+    'Ciepło ścian i okien (współczynnik U)',
   ]) {
     await ustawienia2.getByRole('switch', { name: nazwa }).click();
     await expect(ustawienia2.getByRole('switch', { name: nazwa })).toHaveAttribute(
@@ -842,7 +850,7 @@ test('offline po instalacji service workera: przerwy, protokoły, finanse, DXF i
   );
   await expect(page.getByTestId('rezerwa-podsumowanie')).toContainText('14 dni');
   await expect(page.getByTestId('rezerwa-podsumowanie')).toContainText(
-    `Koniec planu: ${OCZ.rezerwa.koniecPlanuZRezerwa}`,
+    `Koniec planu: ${dataPl(OCZ.rezerwa.koniecPlanuZRezerwa)}`,
   );
   await wejdzWFinanse(page);
   await expect(finanse(page).getByTestId('transza')).toHaveCount(OCZ.hrf.length);

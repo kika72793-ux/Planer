@@ -5,6 +5,8 @@ import type { Operacja, Projekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
 import { DNI, zLiczba } from '@/wspolne/liczebniki';
 import type { Wynik } from '@/wspolne/wynik';
+import { dataPl } from './dataPl';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /**
  * Interfejs przerw technologicznych (E22-01c, ADR-051 p. 6) — osobny leniwy kawałek: sekcja
@@ -273,6 +275,10 @@ export function RezerwaPogodowa({
   };
   return (
     <section aria-label="Rezerwa pogodowa" className="mb-3" data-testid="rezerwa-pogodowa">
+      <div className="mb-1 flex flex-wrap items-center gap-2">
+        <h4 className="mr-auto text-xs font-semibold">Przerwy w robotach</h4>
+        <PrzyciskPomocy panel="przerwy" tytul="Przerwy w robotach" />
+      </div>
       <div className="flex flex-col gap-1 sm:max-w-xs">
         <label htmlFor={id} className="text-sm text-tekst-slaby">
           Rezerwa pogodowa (dni)
@@ -301,7 +307,7 @@ export function RezerwaPogodowa({
         {rezerwa === undefined
           ? 'Bez rezerwy pogodowej.'
           : `Rezerwa pogodowa: ${zLiczba(rezerwa, DNI)}, wliczona w koniec ostatniego kroku.`}
-        {koniec === null ? '' : ` Koniec planu: ${koniec}.`}
+        {koniec === null ? '' : ` Koniec planu: ${dataPl(koniec)}.`}
       </p>
     </section>
   );

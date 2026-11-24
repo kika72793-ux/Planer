@@ -4,7 +4,8 @@ import { galeriaEtapu, type Zdjecie } from '@/budowa/model3dWCzasie';
 import { punktyEtapu } from '@/budowa/postepList';
 import { wczytajDaneList, type DaneList } from './daneList';
 import { useProjekt } from './kontekst';
-import { Miniatura, Podglad } from './ZdjeciaUi';
+import { odmien } from '@/wspolne/liczebniki';
+import { Miniatura, Podglad, zdjecia as modulZdjec } from './ZdjeciaUi';
 
 /**
  * „Zdjęcia przed / po” w rozwiniętym etapie planu budowy (E22-08d, ADR-051 p. 9): zdjęcia punktów
@@ -15,10 +16,13 @@ import { Miniatura, Podglad } from './ZdjeciaUi';
 function Grupa({
   tytul,
   zdjecia,
+  brak,
   naPodglad,
 }: {
   tytul: string;
   zdjecia: readonly Zdjecie[];
+  /** Zdjęcia, których nie ma w magazynie tego urządzenia (zbiorczo opisane w jednej linii sekcji). */
+  brak: ReadonlySet<string>;
   naPodglad: (id: string) => void;
 }) {
   const id = useId();
@@ -36,7 +40,7 @@ function Grupa({
             data-id={z.id}
             className="flex flex-col items-start gap-0.5"
           >
-            <Miniatura id={z.id} naPodglad={naPodglad} />
+            {!brak.has(z.id) && <Miniatura id={z.id} naPodglad={naPodglad} />}
             <span className="text-[11px] text-tekst-slaby">{z.data ?? 'bez daty'}</span>
           </li>
         ))}
@@ -69,6 +73,26 @@ export function GaleriaEtapu({ etapId }: { etapId: string }) {
         : null,
     [dane, projekt, etapId],
   );
+  const idy = useMemo(
+    () => (galeria ? [...galeria.przed, ...galeria.po].map((z) => z.id) : []),
+    [galeria],
+  );
+  const [brak, ustawBrak] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    let zywy = true;
+    void modulZdjec().then(async (m) => {
+      const wyniki = await Promise.all(
+        idy.map(async (id) => {
+          const w = await m.wczytajZdjecie(id);
+          return !w.ok || !w.wartosc ? id : null;
+        }),
+      );
+      if (zywy) ustawBrak(new Set(wyniki.filter((x): x is string => x !== null)));
+    });
+    return () => {
+      zywy = false;
+    };
+  }, [idy]);
   if (!galeria || galeria.przed.length + galeria.po.length === 0) return null;
   return (
     <section
@@ -80,9 +104,15 @@ export function GaleriaEtapu({ etapId }: { etapId: string }) {
       <Grupa
         tytul="Przed zakryciem lub odbiorem"
         zdjecia={galeria.przed}
+        brak={brak}
         naPodglad={ustawPodglad}
       />
-      <Grupa tytul="Po" zdjecia={galeria.po} naPodglad={ustawPodglad} />
+      <Grupa tytul="Po odbiorze" zdjecia={galeria.po} brak={brak} naPodglad={ustawPodglad} />
+      {brak.size > 0 && (
+        <p className="text-xs text-tekst-slaby" data-testid="galeria-brak">
+          {brak.size} {odmien(brak.size, ['zdjęcie', 'zdjęcia', 'zdjęć'])} na innym urządzeniu
+        </p>
+      )}
       {podglad !== null && <Podglad id={podglad} naZamknij={() => ustawPodglad(null)} />}
     </section>
   );

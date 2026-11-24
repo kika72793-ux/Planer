@@ -231,11 +231,11 @@ test('wg list: odhaczenie punktu muru piętra dokłada kondygnację (wyższa bry
 });
 
 /*
- * E22-08b (interfejs) — przycisk „Wg list” w suwaku budowy: widok liczy aplikacja (`widokBudowyNaDzien`
+ * E22-08b (interfejs) — przycisk „Wg odhaczonych” w suwaku budowy: widok liczy aplikacja (`widokBudowyNaDzien`
  * z danymi list), a nie hak testowy. Bez planu budowy dostępny jest sam ten tryb.
  */
 for (const zPlanem of [false, true]) {
-  test(`przycisk „Wg list” ${zPlanem ? 'z planem' : 'bez planu budowy'}: odhaczenie punktu muru piętra podnosi bryłę`, async ({
+  test(`przycisk „Wg odhaczonych” ${zPlanem ? 'z planem' : 'bez planu budowy'}: odhaczenie punktu muru piętra podnosi bryłę`, async ({
     page,
   }) => {
     const [, , bez, z] = SCENARIUSZE.scenariusze;
@@ -244,7 +244,7 @@ for (const zPlanem of [false, true]) {
     await expect(page.getByTestId('suwak-budowy')).toBeVisible();
     const przycisk = page
       .getByTestId('suwak-budowy')
-      .getByRole('button', { name: 'Wg list', exact: true });
+      .getByRole('button', { name: 'Wg odhaczonych', exact: true });
     await przycisk.click();
     await expect(przycisk).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(async () => (await budowa(page)).aktywna).toBe(true);

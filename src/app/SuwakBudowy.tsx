@@ -53,7 +53,7 @@ function przejscia(
   dzis: string,
   opcje: OpcjeHarmonogramu,
 ): number[] {
-  // „Wg list” nie zależy od dat (liczy się stan list) — brak dni przejść.
+  // „Wg odhaczonych” nie zależy od dat (liczy się stan list) — brak dni przejść.
   if (tryb === 'wg-list') return [];
   const h = harmonogram(proces, projekt, dzis, opcje);
   const wynik = new Set<number>();
@@ -83,7 +83,7 @@ export function SuwakBudowy({
   projekt: Projekt;
   /** Projekt ma plan budowy (suwak dni i tryby plan / faktycznie). */
   plan?: boolean;
-  /** Dostępny tryb „Wg list” (działa także bez planu budowy). */
+  /** Dostępny tryb „Wg odhaczonych” (działa także bez planu budowy). */
   listy?: boolean;
   /** Widok budowy dla sceny (null — pełny dom) i parametry fundamentu z modelu. */
   naWidok: (v: { widok: WidokBudowy; fundament: ParametryFundamentu } | null) => void;
@@ -152,7 +152,7 @@ function Suwak({
   const idSuwaka = useId();
   const [tryb, ustawTryb] = useState<TrybBudowy>('plan');
   const opcjeH = useOpcjeHarmonogramu(proces, projekt);
-  // Listy kontrolne doczytują się dopiero po wybraniu „Wg list”.
+  // Listy kontrolne doczytują się dopiero po wybraniu „Wg odhaczonych”.
   const [daneList, ustawDaneList] = useState<DaneList | null>(null);
   useEffect(() => {
     if (tryb !== 'wg-list' || daneList !== null) return;
@@ -226,8 +226,8 @@ function Suwak({
     : '';
   const tekst = wgList
     ? widok
-      ? `Wg list — ${etap}`
-      : 'Wg list — wczytuję listy'
+      ? `Wg odhaczonych — ${etap}`
+      : 'Wg odhaczonych — wczytuję listy'
     : suwakDni
       ? `${opisDnia(dzien)} — ${etap}`
       : '';
@@ -312,10 +312,11 @@ function Suwak({
               className={DOTYK}
               rozmiar="xs"
               aria-pressed={wgList}
+              title="Pokazuje dom według punktów odhaczonych na listach kontrolnych, bez dat z planu"
               // Bez planu jedyny tryb — ponowne naciśnięcie wraca do pełnego domu.
               onClick={() => ustawTryb(wgList && !plan ? 'plan' : 'wg-list')}
             >
-              Wg list
+              Wg odhaczonych
             </Przycisk>
           )}
         </span>

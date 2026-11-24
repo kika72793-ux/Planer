@@ -6,6 +6,7 @@ import {
   type Notowanie,
   type Projekt,
 } from '@/projekt/schemat';
+import { nazwaDoPliku } from './infoProjektu';
 import { opisBleduKosztorysu } from './kosztorysUi';
 
 /**
@@ -137,7 +138,7 @@ export function nazwaPlikuZakupow(
   nazwaProjektu: string | null | undefined,
   data: string,
 ): string {
-  const nazwa = (nazwaProjektu ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  const nazwa = nazwaDoPliku(nazwaProjektu ?? undefined) ?? 'projekt';
   const baza = `zakupy-${nazwa}-${data}`;
   return rodzaj === 'ceny'
     ? `${baza}.ceny.json`

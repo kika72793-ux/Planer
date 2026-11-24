@@ -22,7 +22,7 @@ export const KLUCZ_FUNKCJI = 'planer-dzialki:funkcje';
 export interface OpisFunkcji {
   id: FunkcjaId;
   nazwa: string;
-  /** „Co zniknie” po wyłączeniu. */
+  /** Opis: co funkcja pokazuje (przy „Warianty” — co ukryje wyłączenie). */
   znika: string;
   /** Funkcja wymagana do działania tej (ADR-049 p. 5). */
   wymaga?: FunkcjaId;
@@ -32,116 +32,131 @@ export const FUNKCJE: readonly OpisFunkcji[] = [
   {
     id: 'plan-budowy',
     nazwa: 'Plan budowy',
-    znika: 'Zniknie harmonogram, oś czasu, suwak budowy w 3D i notatnik budowy.',
+    znika: 'Pokazuje: harmonogram, oś czasu, suwak budowy w 3D i notatnik budowy.',
   },
   {
     id: 'listy',
     nazwa: 'Listy kontrolne',
-    znika: 'Zniknią listy kontrolne etapów budowy i karta „Co teraz”.',
+    znika: 'Pokazuje: listy kontrolne etapów budowy i kartę „Co teraz”.',
   },
   {
     id: 'kosztorys',
     nazwa: 'Kosztorys i wydatki',
-    znika: 'Zniknie kosztorys, budżet i wydatki (razem z nimi także ceny).',
+    znika: 'Pokazuje: kosztorys, budżet i wydatki (ceny też są od niego zależne).',
   },
   {
     id: 'ceny',
     nazwa: 'Ceny, sklepy i lista zakupów',
-    znika: 'Znikną ceny, sklepy i lista zakupów.',
+    znika: 'Pokazuje: ceny, sklepy i listę zakupów.',
     wymaga: 'kosztorys',
   },
   {
     id: 'poradniki',
     nazwa: 'Poradniki i słownik',
     znika:
-      'Zniknie przycisk Poradniki i objaśnienia trudnych słów (kliknięcie podkreślonego słowa).',
+      'Pokazuje: przycisk Poradniki i objaśnienia trudnych słów (kliknięcie podkreślonego słowa).',
   },
   {
     id: 'asystent',
     nazwa: 'Asystent „krok po kroku”',
-    znika: 'Zniknie przycisk asystenta prowadzącego.',
+    znika: 'Pokazuje: przycisk asystenta prowadzącego.',
   },
   {
     id: 'podpowiedzi',
     nazwa: 'Podpowiedzi',
-    znika: 'Znikną przyciski pomocy w panelach oraz karty „Co teraz” i „Co dalej?”.',
+    znika: 'Pokazuje: przyciski pomocy w panelach oraz karty „Co teraz” i „Co dalej?”.',
   },
   {
     id: 'gotowce',
     nazwa: 'Kreator domu i gotowe układy',
-    znika: 'Zniknie kreator domu i gotowe układy.',
+    znika: 'Pokazuje: kreator domu i gotowe układy.',
   },
   {
     id: 'meble',
     nazwa: 'Meble i wnętrza',
-    znika: 'Zniknie paleta mebli, sekcja mebli i karty stylów (meble w rzucie i 3D zostają).',
+    znika: 'Pokazuje: paletę mebli, sekcję mebli i karty stylów (meble w rzucie i 3D zostają).',
   },
   {
     id: 'geoportal',
     nazwa: 'Geoportal',
-    znika: 'Zniknie zdjęcie i teren z geoportalu.',
+    znika: 'Pokazuje: zdjęcie i teren z geoportalu.',
   },
   {
     id: 'przerwy',
     nazwa: 'Przerwy technologiczne',
-    znika: 'Znikną przerwy technologiczne i rezerwa pogodowa w harmonogramie.',
+    znika: 'Pokazuje: przerwy technologiczne i rezerwę pogodową w harmonogramie.',
     wymaga: 'plan-budowy',
   },
   {
     id: 'finanse-budowy',
     nazwa: 'Finanse budowy (transze i kredyt)',
-    znika: 'Znikną transze kredytu, harmonogram rzeczowo-finansowy i rata informacyjna.',
+    znika: 'Pokazuje: transze kredytu, harmonogram rzeczowo-finansowy i ratę informacyjną.',
     wymaga: 'kosztorys',
   },
   {
     id: 'zmiany',
     nazwa: 'Zmiany zakresu (aneksy)',
-    znika: 'Zniknie rejestr zmian zakresu i ich wpływ na koszt.',
+    znika: 'Pokazuje: rejestr zmian zakresu i ich wpływ na koszt.',
     wymaga: 'kosztorys',
   },
   {
     id: 'protokoly',
     nazwa: 'Protokoły prób i przypomnienia',
-    znika: 'Znikną protokoły prób i okresowe przypomnienia przy punktach list.',
+    znika: 'Pokazuje: protokoły prób i okresowe przypomnienia przy punktach list.',
     wymaga: 'listy',
   },
   {
     id: 'wpisy-kierownika',
     nazwa: 'Wpisy dla kierownika budowy',
-    znika: 'Zniknie zestawienie wpisów dla kierownika budowy i jego eksport.',
+    znika: 'Pokazuje: zestawienie wpisów dla kierownika budowy i jego eksport.',
     wymaga: 'plan-budowy',
   },
   {
     id: 'energia',
-    nazwa: 'Energia (U przegród)',
-    znika: 'Zniknie sprawdzenie współczynnika U przegród.',
+    nazwa: 'Ciepło ścian i okien (współczynnik U)',
+    znika: 'Pokazuje: sprawdzenie współczynnika U ścian, dachu, podłogi, okien i drzwi.',
   },
   {
     id: 'wskazniki',
     nazwa: 'Wskaźniki kosztów',
-    znika: 'Znikną wskaźniki kosztów zł/m² do porównania.',
+    znika: 'Pokazuje: wskaźniki kosztów zł/m² do porównania.',
     wymaga: 'kosztorys',
   },
   {
     id: 'raport-postepu',
     nazwa: 'Raport postępu',
-    znika: 'Zniknie raport postępu (PDF) i zdjęcia „przed i po”.',
+    znika: 'Pokazuje: raport postępu (PDF) i zdjęcia „przed i po”.',
   },
   {
     id: 'eksport-cad',
     nazwa: 'Eksport do CAD (DXF)',
-    znika: 'Zniknie eksport rzutu do pliku DXF.',
+    znika: 'Pokazuje: eksport rzutu do pliku DXF.',
   },
   {
     id: 'rysunek-pro',
     nazwa: 'Rysunek dla profesjonalisty',
-    znika: 'Znikną wymiary wewnętrzne i warstwy rzutu.',
+    znika: 'Pokazuje: wymiary wewnętrzne i warstwy rzutu.',
   },
   {
     id: 'warianty',
     nazwa: 'Warianty projektu',
-    znika: 'Znikną warianty projektu zapisane w tej przeglądarce.',
+    znika: 'Ukryje sekcję wariantów (zapisane warianty zostają).',
   },
+];
+
+/** Funkcje dodane w etapie 22 — okno „Funkcje” pokazuje je w osobnej grupie (zwiniętej w „Prostym”). */
+export const DLA_FACHOWCA: readonly FunkcjaId[] = [
+  'przerwy',
+  'finanse-budowy',
+  'zmiany',
+  'protokoly',
+  'wpisy-kierownika',
+  'energia',
+  'wskazniki',
+  'raport-postepu',
+  'eksport-cad',
+  'rysunek-pro',
+  'warianty',
 ];
 
 export interface OpisZestawu {

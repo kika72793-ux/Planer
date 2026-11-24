@@ -259,8 +259,14 @@ export function PanelEksportuPdf({
     >
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-semibold">{pelne ? 'Eksport' : 'Eksport PDF w skali'}</h2>
-        <PrzyciskPomocy panel="eksport-pdf" tytul="Eksport PDF" />
+        {pelne ? (
+          <PrzyciskPomocy panel="eksport" tytul="Eksport" />
+        ) : (
+          <PrzyciskPomocy panel="eksport-pdf" tytul="Eksport PDF" />
+        )}
+        <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
       </div>
+      {pelne && <h3 className="mb-2 font-semibold">PDF rzutu</h3>}
       <div className="flex flex-wrap items-end gap-3">
         <label htmlFor={`${id}-skala`} className="flex flex-col gap-1">
           Skala
@@ -324,7 +330,7 @@ export function PanelEksportuPdf({
         )}
         {warstwyPro && (
           <fieldset className="flex flex-col gap-1" data-testid="warstwy-eksportu">
-            <legend className="mb-1">Warstwy rzutu (PDF i DXF)</legend>
+            <legend className="mb-1">Co pokazać na rysunku (PDF i DXF)</legend>
             {WARSTWY_RZUTU.filter((w) => w !== 'siatka' && w !== 'podklad').map((w) => (
               <label key={w} className="flex items-center gap-2 max-sm:min-h-11">
                 <input
@@ -394,7 +400,6 @@ export function PanelEksportuPdf({
             etykieta="Udostępnij PDF"
           />
         )}
-        <Przycisk onClick={naZamknij}>Zamknij</Przycisk>
       </div>
       {uklad.ok ? (
         <p className="mt-2 text-tekst-slaby">

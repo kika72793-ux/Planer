@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { dataPl } from './dataPl';
 import { klikNaglowka } from './naglowek';
 import { tekstPdf } from './tekstPdf';
 
@@ -11,9 +12,15 @@ import { tekstPdf } from './tekstPdf';
 
 const wzor = (n: string) => readFileSync(new URL(`../wzorcowe/${n}`, import.meta.url), 'utf8');
 const PLIK = wzor('protokoly-dom.planer.json');
+interface Przypomnienie {
+  rodzaj: string;
+  punktId: string;
+  termin: string | null;
+  dni: number | null;
+}
 const OCZEKIWANE = JSON.parse(wzor('protokoly-dom.oczekiwane.json')) as {
-  zRegulami: Record<string, { rodzaj: string; punktId: string; termin: string | null }[]>;
-  bezRegul: Record<string, { rodzaj: string; punktId: string; termin: string | null }[]>;
+  zRegulami: Record<string, Przypomnienie[]>;
+  bezRegul: Record<string, Przypomnienie[]>;
 };
 const FIKCYJNE = JSON.parse(wzor('protokoly-dom.reguly-fikcyjne.json')) as {
   zestawOkresow: unknown;
@@ -195,12 +202,25 @@ test('PDF protokołu: ostrzeżenie RODO z podpisującym, %PDF-, tekst z wartośc
   expect(tekst).toContain('Jan Testowy'.replace(/\s+/g, ''));
 });
 
+test('punkt bez okresu w danych: formularz przypominania zwinięty pod „Przypominaj okresowo…”', async ({
+  page,
+}) => {
+  await start(page);
+  const s = await szczegoly(page, 'instalacje', 'in-woda-proba');
+  const g = s.getByRole('group', { name: 'Przypomnienia punktu' });
+  await expect(g.getByLabel('Powtarzaj co … miesięcy')).toBeHidden();
+  await g.getByText('Przypominaj okresowo…').click();
+  await expect(g.getByLabel('Powtarzaj co … miesięcy')).toBeVisible();
+});
+
 test('powtarzanie i okres z punktu: zapis, jedno „Cofnij”, plakietka bez okresu w przepisach', async ({
   page,
 }) => {
   await start(page);
   const s = await szczegoly(page, 'po-budowie', 'pb-przeglad-roczny-budynku');
-  const g = s.getByRole('group', { name: 'Powtarzanie i okres' });
+  const g = s.getByRole('group', { name: 'Przypomnienia punktu' });
+  // E22-14f2: formularz jest od razu rozwinięty tylko przy punkcie z `okres` w danych (przegląd roczny).
+  await expect(g.locator('details')).toHaveAttribute('open', '');
   await g.getByLabel('Powtarzaj co … miesięcy').fill('0');
   await g.getByRole('button', { name: 'Zapisz powtarzanie' }).click();
   await expect(g.getByRole('alert')).toContainText('od 1 do 120');
@@ -242,7 +262,7 @@ for (const [nazwa, fikcyjne, klucz] of [
       for (const [i, p] of oczekiwane.entries()) {
         if (p.termin === null)
           await expect(wiersze.nth(i)).toContainText('sprawdź okres w umowie / u prawnika');
-        else await expect(wiersze.nth(i)).toContainText(p.termin);
+        else await expect(wiersze.nth(i)).toContainText(dataPl(p.termin));
       }
     });
   }
@@ -251,7 +271,13 @@ for (const [nazwa, fikcyjne, klucz] of [
 test('„Co teraz”: zaległe okresy z przypomnień', async ({ page }) => {
   await start(page, { dzien: '2028-01-30', fikcyjne: true });
   const karta = page.getByTestId('karta-co-teraz');
-  await expect(karta.getByTestId('przypomnienie-okresowe')).toHaveCount(2);
+  // E22-14f2: po E22-14a „Co teraz” pokazuje tylko zaległe (okres minął albo termin cykliczny dziś/wcześniej);
+  // `powtorzenie` za 1 dzień (in-co-proba, 2028-01-31) jest w panelu planu, nie na karcie — liczba z pliku wzorcowego.
+  const zalegle = (OCZEKIWANE.zRegulami['2028-01-30'] ?? []).filter(
+    (p) => p.rodzaj === 'okres-minal' || (p.rodzaj === 'powtorzenie' && (p.dni ?? 1) <= 0),
+  );
+  expect(zalegle).toHaveLength(1);
+  await expect(karta.getByTestId('przypomnienie-okresowe')).toHaveCount(zalegle.length);
   await expect(karta).toContainText('okres minął');
 });
 
@@ -261,7 +287,7 @@ test('wyłączone „protokoły”: brak przycisków i przypomnień, plik bajt w
   await start(page, { dzien: '2028-01-30', pref: { v: 1, wyl: ['protokoly'] } });
   const s = await szczegoly(page, 'instalacje', 'in-woda-proba');
   await expect(s.getByRole('button', { name: 'Dodaj protokół' })).toHaveCount(0);
-  await expect(s.getByRole('group', { name: 'Powtarzanie i okres' })).toHaveCount(0);
+  await expect(s.getByRole('group', { name: 'Przypomnienia punktu' })).toHaveCount(0);
   await expect(page.getByTestId('przypomnienie-okresowe')).toHaveCount(0);
   const { tekst } = await wPliku(page);
   const stan = (JSON.parse(tekst) as { checks: unknown }).checks;

@@ -21,6 +21,7 @@ import {
   type WierszPorownania,
 } from './porownanieWariantow';
 import type { Komunikat } from './plikProjektu';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /**
  * Sekcja „Warianty” w karcie „Projekt” (E22-11b, ADR-051 p. 5; funkcja `warianty`): do 10 kopii projektu
@@ -226,7 +227,10 @@ export default function SekcjaWariantowProjektu() {
       data-testid="sekcja-wariantow-projektu"
       className="mt-3 w-full border-t border-obramowanie pt-2"
     >
-      <h3 className="font-semibold">Warianty</h3>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="mr-auto font-semibold">Warianty</h3>
+        <PrzyciskPomocy panel="warianty" tytul="Warianty" />
+      </div>
       <p className="text-xs text-tekst-slaby">
         Kopie projektu bez historii zmian, zapisane tylko w tej przeglądarce (do {LIMIT_WARIANTOW}).
         „Usuń wszystkie dane” je usuwa; kopię na zawsze daje „Pobierz jako plik”.
@@ -253,7 +257,7 @@ export default function SekcjaWariantowProjektu() {
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={idNotatki} className="text-sm text-tekst-slaby">
-            Notatka rewizji
+            Co się zmieniło (notatka)
           </label>
           <textarea
             id={idNotatki}

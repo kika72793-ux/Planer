@@ -15,6 +15,7 @@ import {
 import { wartoscRekordu } from '@/wspolne/rekord';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 import { opisBledu } from './bledy';
+import { nazwaDoPliku } from './infoProjektu';
 
 /**
  * Logika panelu „Kosztorys” (E17-02c, ADR-042) bez Reacta: nazwy regionów, założenia przedmiaru
@@ -169,6 +170,6 @@ export function nazwaPlikuCsv(
   nazwaProjektu: string | null | undefined,
   data: string,
 ): string {
-  const nazwa = (nazwaProjektu ?? 'projekt').replace(/[^\w.-]+/g, '_');
+  const nazwa = nazwaDoPliku(nazwaProjektu ?? undefined) ?? 'projekt';
   return `kosztorys-${nazwa}-${data}${rodzaj === 'kosztorys' ? '' : `-${rodzaj}`}.csv`;
 }

@@ -36,7 +36,16 @@ const INDEKS = JSON.parse(readFileSync('dane/poradniki/indeks.json', 'utf8')) as
 const DOM = 'tests/wzorcowe/kosztorys-dom.planer.json';
 const DEMO = 'tests/wzorcowe/demo-20x48.planer.json';
 
-async function otworz(page: Page, plik: string | null) {
+async function otworz(page: Page, plik: string | null, wszystkieFunkcje = false) {
+  // E22-14f2: „Energia” jest domyślnie wyłączona — zestaw z `f: 2` i pustą listą włącza wszystkie funkcje.
+  if (wszystkieFunkcje) {
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'planer-dzialki:funkcje',
+        JSON.stringify({ v: 1, f: 2, z: 'pelny', wyl: [] }),
+      ),
+    );
+  }
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
   if (plik) {
@@ -71,7 +80,7 @@ test('każdy panel z PANELE ma przycisk pomocy, a kliknięcie pokazuje tytuł i 
   page,
 }) => {
   test.setTimeout(180_000);
-  await otworz(page, DOM);
+  await otworz(page, DOM, true);
   await pokazWszystkiePanele(page);
   await expect(cofnij(page)).toBeDisabled();
 
@@ -84,6 +93,32 @@ test('każdy panel z PANELE ma przycisk pomocy, a kliknięcie pokazuje tytuł i 
       await expect(page.getByTestId('listy-kontrolne')).toBeVisible();
     }
     if (p.panel === 'ustawienia') await klikNaglowka(page, 'Ustawienia');
+    // E22-14f2: okno „Eksport” i zakładka „Finanse” (kosztorys), karta „Projekt” (warianty), punkt listy
+    // z protokołami (próba instalacji wody) i harmonogram (przerwy, rezerwa pogodowa) — otwierane przed „?”.
+    if (p.panel === 'eksport') await klikNaglowka(page, 'Eksport');
+    if (p.panel === 'finanse') {
+      await page.getByTestId('kosztorys').getByRole('tab', { name: 'Finanse' }).click();
+      await expect(page.getByTestId('finanse-budowy')).toBeVisible();
+    }
+    if (p.panel === 'warianty') {
+      const karta = page.getByTestId('karta-projektu');
+      if ((await karta.getAttribute('open')) === null) await karta.locator('summary').click();
+      await expect(page.getByTestId('sekcja-wariantow-projektu')).toBeVisible();
+    }
+    if (p.panel === 'protokoly') {
+      const etap = page.getByTestId('etap-listy-instalacje');
+      const naglowek = etap.getByRole('button').first();
+      if ((await naglowek.getAttribute('aria-expanded')) !== 'true') await naglowek.click();
+      await etap
+        .locator('[data-punkt="in-woda-proba"]')
+        .getByRole('button', { name: /^Termin, zdjęcie, notatka: / })
+        .click();
+      await expect(page.getByTestId('protokoly')).toBeVisible();
+    }
+    if (p.panel === 'przerwy') {
+      await page.getByRole('tab', { name: 'Harmonogram', exact: true }).click();
+      await expect(page.getByTestId('rezerwa-pogodowa')).toBeVisible();
+    }
     const b = przycisk(page, p.panel);
     await expect(b, `przycisk pomocy: ${p.panel}`).toHaveCount(1);
     await b.scrollIntoViewIfNeeded();

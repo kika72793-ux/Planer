@@ -21,6 +21,7 @@ import {
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
 import { zestawAplikacji } from './zestawAplikacji';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 /**
  * Sekcja „Energia” panelu „Zgodność” (E22-06c, ADR-051 p. 10): przegrody domu z warstwami (grubość,
@@ -578,6 +579,7 @@ export function PanelEnergii() {
     >
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-semibold">Energia — U przegród</h2>
+        <PrzyciskPomocy panel="energia" tytul="Energia i ocieplenie" />
         <span
           className="rounded-pole border border-obramowanie px-2 text-xs text-tekst-slaby"
           data-testid="plakietka-energii-panel"

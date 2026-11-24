@@ -165,7 +165,7 @@ const NOWE: [string, string][] = [
   ['Zmiany zakresu (aneksy)', 'zmiany'],
   ['Protokoły prób i przypomnienia', 'protokoly'],
   ['Wpisy dla kierownika budowy', 'wpisy-kierownika'],
-  ['Energia (U przegród)', 'energia'],
+  ['Ciepło ścian i okien (współczynnik U)', 'energia'],
   ['Wskaźniki kosztów', 'wskazniki'],
   ['Raport postępu', 'raport-postepu'],
   ['Eksport do CAD (DXF)', 'eksport-cad'],
@@ -180,8 +180,14 @@ test('nowe funkcje etapu 22: przełączniki z opisem, zestawy wg tabeli i zapis 
   const okno = await otworz(page);
   const zestaw = (nazwa: RegExp) =>
     okno.getByRole('radiogroup', { name: 'Zestaw funkcji' }).getByRole('radio', { name: nazwa });
-  const stany = async () =>
-    Object.fromEntries(
+  // E22-14f2: grupa „Dla kierownika budowy i fachowca” jest zwinięta w „Prostym” — otwieramy ją przed odczytem.
+  const rozwin = async () => {
+    const grupa = okno.getByTestId('grupa-dla-fachowca');
+    if ((await grupa.getAttribute('open')) === null) await grupa.locator('summary').click();
+  };
+  const stany = async () => {
+    await rozwin();
+    return Object.fromEntries(
       await Promise.all(
         NOWE.map(async ([nazwa, id]) => [
           id,
@@ -189,11 +195,12 @@ test('nowe funkcje etapu 22: przełączniki z opisem, zestawy wg tabeli i zapis 
         ]),
       ),
     ) as Record<string, string>;
+  };
 
   for (const [nazwa] of NOWE) {
     const przelacznik = okno.getByRole('switch', { name: nazwa, exact: true });
     await expect(przelacznik).toBeVisible();
-    await expect(przelacznik).toHaveAccessibleDescription(/Zniknie|Znikną/);
+    await expect(przelacznik).toHaveAccessibleDescription(/Pokazuje|Ukryje/);
   }
 
   await zestaw(/Prosty/).click();

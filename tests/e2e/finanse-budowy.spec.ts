@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { dataPl } from './dataPl';
 import { klikNaglowka } from './naglowek';
 
 /*
@@ -127,7 +128,9 @@ test('harmonogram rzeczowo-finansowy i braki = finanse-dom.oczekiwane.json', asy
       'data-gr',
       String(w.planKosztuGr ?? ''),
     );
-    await expect(t.getByTestId('data-planu')).toContainText(w.dataPlanu ?? 'brak');
+    await expect(t.getByTestId('data-planu')).toContainText(
+      w.dataPlanu ? dataPl(w.dataPlanu) : 'brak',
+    );
     const k = OCZEKIWANE.kompletnosc[w.id];
     const braki = t.getByTestId('braki-transzy');
     await expect(braki).toHaveAttribute('data-faktury', String(k?.brakuje.faktury));
@@ -137,7 +140,7 @@ test('harmonogram rzeczowo-finansowy i braki = finanse-dom.oczekiwane.json', asy
     await expect(braki).toHaveAttribute('data-komplet', String(k?.komplet));
   }
   await expect(transza(page, 'tr-1')).toContainText('Do wniosku o transzę brakuje: 1 faktura');
-  await expect(transza(page, 'tr-1')).toContainText('Dowód usunięty z projektu: e-skasowany');
+  await expect(transza(page, 'tr-1')).toContainText('Dowody usunięte z projektu: 1');
   await expect(finanse(page).getByTestId('wplyw-przyjete')).toHaveAttribute(
     'data-gr',
     String(OCZEKIWANE.wplyw.przyjeteGr),

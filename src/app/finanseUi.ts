@@ -13,7 +13,7 @@ const WPISY: FormyLiczebnika = ['wpis notatnika', 'wpisy notatnika', 'wpisów no
 const PUNKTY: FormyLiczebnika = ['punkt', 'punkty', 'punktów'];
 
 export const ZASTRZEZENIE_FINANSOW =
-  'Zestawienie informacyjne z danych wpisanych w planerze — nie jest dokumentem dla banku. Wymagania banku sprawdź w umowie kredytowej.';
+  'Zestawienie informacyjne z danych wpisanych w planerze — nie jest protokołem odbioru i nie zastępuje dokumentów wymaganych przez bank. Wymagania banku sprawdź w umowie kredytowej.';
 export const DOPISEK_RATY = 'bez oprocentowania — kwotę raty podaje bank';
 
 export const noweIdTranszy = (transze: readonly Pick<Transza, 'id'>[]): string =>

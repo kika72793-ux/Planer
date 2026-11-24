@@ -5,6 +5,7 @@ import { useProjekt } from './kontekst';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 import {
   danePrzyFunkcji,
+  DLA_FACHOWCA,
   FUNKCJE,
   funkcjaWdrozona,
   preferencjaZestawu,
@@ -26,9 +27,9 @@ import {
 const CEL = 'min-h-11';
 const nazwaFunkcji = (id: string) => FUNKCJE.find((f) => f.id === id)?.nazwa ?? id;
 const NAZWY_POZIOMOW: readonly [IdZestawu, string, string][] = [
-  ['prosty', 'Prosty', 'Mniej punktów, „Po co?” zawsze widać'],
-  ['pelny', 'Pełny', 'Wszystkie punkty, objaśnienia po kliknięciu'],
-  ['ekspert', 'Ekspert', 'Zwięźle, szczegóły od razu, skróty klawiszy'],
+  ['prosty', 'Krótko', 'Mniej punktów, „Po co?” zawsze widać'],
+  ['pelny', 'Normalnie', 'Wszystkie punkty, objaśnienia po kliknięciu'],
+  ['ekspert', 'Zwięźle', 'Szczegóły od razu i skróty klawiszy, bez objaśnień'],
 ];
 
 /** Grupa przycisków `radio` z fokusem strzałkami (wzorzec radiogroup). */
@@ -136,6 +137,48 @@ export function OknoFunkcji({
     zapisz({ ...pref, z: 'wlasny', wyl });
   };
 
+  const wiersz = (f: (typeof FUNKCJE)[number]) => {
+    const wdrozona = funkcjaWdrozona(f.id);
+    const brakWymaganej = f.wymaga !== undefined && pref.wyl.includes(f.wymaga);
+    const wlaczona = wdrozona && !pref.wyl.includes(f.id) && !brakWymaganej;
+    const dane = danePrzyFunkcji(f.id, projekt);
+    const idOpisu = `${idTytulu}-${f.id}`;
+    return (
+      <li
+        key={f.id}
+        className="flex items-start justify-between gap-3 rounded-karta border border-obramowanie p-2"
+      >
+        <div id={idOpisu} className="min-w-0 text-sm">
+          <div className="font-medium">{f.nazwa}</div>
+          <div className="text-xs text-tekst-slaby">{f.znika}</div>
+          {!wdrozona && <div className="text-xs font-medium">Niedostępne w tej wersji.</div>}
+          {wdrozona && brakWymaganej && (
+            <div className="text-xs font-medium">
+              Wymaga funkcji „{nazwaFunkcji(f.wymaga ?? '')}” — najpierw ją włącz.
+            </div>
+          )}
+          {dane && !wlaczona && (
+            <div className="mt-1 inline-block rounded-przycisk border border-obramowanie-mocne px-1.5 text-xs">
+              W tym projekcie są dane: {dane}
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={wlaczona}
+          aria-label={f.nazwa}
+          aria-describedby={idOpisu}
+          disabled={!wdrozona || brakWymaganej}
+          onClick={() => przelacz(f.id, !wlaczona)}
+          className={`przycisk ${wlaczona ? 'przycisk-podstawowy' : 'przycisk-drugorzedny'} ${CEL} min-w-16 shrink-0`}
+        >
+          {wlaczona ? 'Włączona' : 'Wyłączona'}
+        </button>
+      </li>
+    );
+  };
+
   return (
     <div
       className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
@@ -188,50 +231,21 @@ export function OknoFunkcji({
               Funkcje
             </h3>
             <ul className="space-y-2">
-              {FUNKCJE.map((f) => {
-                const wdrozona = funkcjaWdrozona(f.id);
-                const brakWymaganej = f.wymaga !== undefined && pref.wyl.includes(f.wymaga);
-                const wlaczona = wdrozona && !pref.wyl.includes(f.id) && !brakWymaganej;
-                const dane = danePrzyFunkcji(f.id, projekt);
-                const idOpisu = `${idTytulu}-${f.id}`;
-                return (
-                  <li
-                    key={f.id}
-                    className="flex items-start justify-between gap-3 rounded-karta border border-obramowanie p-2"
-                  >
-                    <div id={idOpisu} className="min-w-0 text-sm">
-                      <div className="font-medium">{f.nazwa}</div>
-                      <div className="text-xs text-tekst-slaby">{f.znika}</div>
-                      {!wdrozona && (
-                        <div className="text-xs font-medium">Niedostępne w tej wersji.</div>
-                      )}
-                      {wdrozona && brakWymaganej && (
-                        <div className="text-xs font-medium">
-                          Wymaga funkcji „{nazwaFunkcji(f.wymaga ?? '')}” — najpierw ją włącz.
-                        </div>
-                      )}
-                      {dane && !wlaczona && (
-                        <div className="mt-1 inline-block rounded-przycisk border border-obramowanie-mocne px-1.5 text-xs">
-                          W tym projekcie są dane: {dane}
-                        </div>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={wlaczona}
-                      aria-label={f.nazwa}
-                      aria-describedby={idOpisu}
-                      disabled={!wdrozona || brakWymaganej}
-                      onClick={() => przelacz(f.id, !wlaczona)}
-                      className={`przycisk ${wlaczona ? 'przycisk-podstawowy' : 'przycisk-drugorzedny'} ${CEL} min-w-16 shrink-0`}
-                    >
-                      {wlaczona ? 'Włączona' : 'Wyłączona'}
-                    </button>
-                  </li>
-                );
-              })}
+              {FUNKCJE.filter((f) => !DLA_FACHOWCA.includes(f.id)).map(wiersz)}
             </ul>
+            <details
+              key={pref.z === 'prosty' ? 'zwinieta' : 'rozwinieta'}
+              open={pref.z !== 'prosty'}
+              className="mt-3"
+              data-testid="grupa-dla-fachowca"
+            >
+              <summary className="cursor-pointer text-sm font-semibold max-sm:min-h-11">
+                Dla kierownika budowy i fachowca
+              </summary>
+              <ul className="mt-2 space-y-2">
+                {FUNKCJE.filter((f) => DLA_FACHOWCA.includes(f.id)).map(wiersz)}
+              </ul>
+            </details>
             <p role="status" className="mt-2 min-h-5 text-sm">
               {info}
             </p>

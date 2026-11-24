@@ -186,9 +186,13 @@ test.describe('galeria „Zdjęcia przed / po”', () => {
       // Podział: grupy „Przed…” i „Po” mają właściwą liczbę miniatur.
       const przed = galeria.getByRole('list', { name: /^Przed zakryciem/ });
       await expect(przed.getByTestId('galeria-zdjecie')).toHaveCount(g.przed.length);
-      const po = galeria.getByRole('list', { name: /^Po \(/ });
+      const po = galeria.getByRole('list', { name: /^Po odbiorze \(/ });
       await expect(po.getByTestId('galeria-zdjecie')).toHaveCount(g.po.length);
-      await expect(galeria.getByTestId('zdjecie-brak')).toHaveCount(oczekiwane.length);
+      // E22-14f2: jedna linia zbiorcza zamiast podpisu przy każdym zdjęciu.
+      await expect(galeria.getByTestId('zdjecie-brak')).toHaveCount(0);
+      await expect(galeria.getByTestId('galeria-brak')).toContainText(
+        `${oczekiwane.length} ${oczekiwane.length === 1 ? 'zdjęcie' : oczekiwane.length < 5 ? 'zdjęcia' : 'zdjęć'} na innym urządzeniu`,
+      );
       sprawdzone++;
     }
     expect(sprawdzone).toBeGreaterThanOrEqual(5);
@@ -257,7 +261,7 @@ test.describe('„Raport postępu” w oknie „Eksport”', () => {
     expect(tekst).toContain(
       `Postęp całości: ${POSTEP.zrobione} z ${POSTEP.obowiazujace} zrobione (${POSTEP.procent} %`,
     );
-    expect(tekst).toContain('nie jest protokołem odbioru ani dokumentem dla banku');
+    expect(tekst).toContain('nie jest protokołem odbioru i nie zastępuje dokumentów');
     expect(tekst).not.toContain('zł');
     expect(tekst).not.toContain('Transze i braki');
     await expect(raport.getByTestId('stan-raportu')).toContainText('Zapisano raport-postepu-');
@@ -342,8 +346,8 @@ test.describe('„Raport postępu” a finanse', () => {
     const okno = await otworzOkno(page);
     const raport = okno.getByTestId('eksport-raportu');
     await expect(raport).toBeVisible();
-    await expect(raport.getByRole('radio', { name: /^Dla rodziny/ })).toBeChecked();
-    await expect(raport.getByRole('radio', { name: /^Dla banku/ })).toHaveCount(0);
+    // Jedna wersja — bez wyboru wersji (radio jednopozycyjnego nie ma).
+    await expect(raport.getByRole('radio')).toHaveCount(0);
   });
 
   test('„dla banku”: kwoty, transze i braki z finansów; „dla rodziny” bez kwot', async ({
@@ -352,8 +356,8 @@ test.describe('„Raport postępu” a finanse', () => {
     await otworz(page, { plik: FINANSE });
     const okno = await otworzOkno(page);
     const raport = okno.getByTestId('eksport-raportu');
-    await expect(raport.getByRole('radio', { name: /^Dla banku/ })).toBeVisible();
-    await raport.getByRole('radio', { name: /^Dla banku/ }).check();
+    await expect(raport.getByRole('radio', { name: /^Z kwotami/ })).toBeVisible();
+    await raport.getByRole('radio', { name: /^Z kwotami/ }).check();
     await expect(raport.getByTestId('raport-ostrzezenie')).toContainText('finansowe');
     for (const pole of await raport.getByRole('checkbox', { name: /\(\d+\)$/ }).all())
       await pole.uncheck();

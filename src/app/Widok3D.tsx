@@ -222,7 +222,7 @@ export function Widok3D({
     fundament: ParametryFundamentu;
   } | null>(null);
   const planBudowy = budowaWlaczona() && projekt.construction !== undefined;
-  // E22-08b: „Wg list” działa także bez planu budowy (przy listach kontrolnych w projekcie).
+  // E22-08b: „Wg odhaczonych” działa także bez planu budowy (przy listach kontrolnych w projekcie).
   const listy = funkcjaWlaczona('listy');
   const suwak = planBudowy || (listy && projekt.checks !== undefined);
   const b = suwak ? budowa : null;

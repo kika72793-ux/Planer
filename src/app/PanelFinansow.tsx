@@ -50,6 +50,7 @@ import {
   zWymaganiem,
   ZASTRZEZENIE_FINANSOW,
 } from './finanseUi';
+import { dataPl } from './dataPl';
 import { funkcjaWlaczona } from './funkcje';
 import { projektDoPliku } from './infoProjektu';
 import { useMagazyn, useProjekt } from './kontekst';
@@ -57,6 +58,7 @@ import { kwotaDoEdycji, nazwaPlikuCsv, opisBleduKosztorysu } from './kosztorysUi
 import { Potwierdzenie } from './Potwierdzenie';
 import { useOpcjeHarmonogramu } from './przerwyDane';
 import { Miniatura, Podglad, zdjecia } from './ZdjeciaUi';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 const POLE =
@@ -65,13 +67,13 @@ const MAKS_OPCJI = 100;
 const MAKS_ZDJEC_ZMIANY = 4;
 
 const NAZWA_STATUSU: Record<ZmianaZakresu['status'], string> = {
-  proposed: 'proponowana',
-  accepted: 'przyjęta',
-  rejected: 'odrzucona',
+  proposed: 'Proponowana',
+  accepted: 'Przyjęta',
+  rejected: 'Odrzucona',
 };
 const NAZWA_RODZAJU: Record<ZmianaZakresu['kind'], string> = {
-  annex: 'aneks',
-  scope: 'zmiana zakresu',
+  annex: 'Aneks',
+  scope: 'Zmiana zakresu',
 };
 
 function Pole({ id, etykieta, children }: { id: string; etykieta: string; children: ReactNode }) {
@@ -97,19 +99,22 @@ function WyborId({
   wybrane,
   naZmiane,
   pusty,
+  usuniety = 'usunięty z projektu',
 }: {
   etykieta: string;
   opcje: readonly Opcja[];
   wybrane: readonly string[];
   naZmiane: (ids: string[]) => void;
   pusty: string;
+  /** Opis pozycji, której już nie ma w projekcie (zamiast surowego identyfikatora). */
+  usuniety?: string;
 }) {
   const [filtr, ustawFiltr] = useState('');
   const idFiltra = useId();
   const znane = new Set(opcje.map((o) => o.id));
   const brakujace: Opcja[] = wybrane
     .filter((id) => !znane.has(id))
-    .map((id) => ({ id, etykieta: `${id} (brak w projekcie)` }));
+    .map((id) => ({ id, etykieta: usuniety }));
   // Usunięte z projektu i zaznaczone na początku — przy długiej liście nie giną poza limitem.
   const zaznaczone = [...brakujace, ...opcje.filter((o) => wybrane.includes(o.id))];
   const reszta = opcje.filter((o) => !wybrane.includes(o.id));
@@ -532,9 +537,12 @@ export function PanelFinansow({
 
   return (
     <section aria-labelledby={idTytulu} data-testid="finanse-budowy">
-      <h3 id={idTytulu} className="mb-1 font-semibold">
-        Finanse budowy
-      </h3>
+      <div className="mb-1 flex flex-wrap items-center gap-2">
+        <h3 id={idTytulu} className="mr-auto font-semibold">
+          Finanse budowy
+        </h3>
+        <PrzyciskPomocy panel="finanse" tytul="Finanse budowy" />
+      </div>
       <p className="mb-3 text-xs text-tekst-slaby" data-testid="zastrzezenie-finansow">
         {ZASTRZEZENIE_FINANSOW} Suma w zakładce „Kosztorys” nie uwzględnia transz ani zmian.
       </p>
@@ -581,7 +589,7 @@ export function PanelFinansow({
                     </Przycisk>
                   </div>
                   <p className="text-xs text-tekst-slaby">{t.stages.map(nazwaEtapu).join(', ')}</p>
-                  <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-sm">
+                  <dl className="mt-1 grid grid-cols-1 gap-x-3 gap-y-0.5 text-sm sm:grid-cols-[1fr_auto]">
                     <dt>Kwota transzy</dt>
                     <dd className="tabular-nums" data-testid="kwota-transzy" data-gr={t.amount}>
                       {formatujKwote(t.amount)}
@@ -596,7 +604,7 @@ export function PanelFinansow({
                         ? 'brak planu'
                         : formatujKwote(w.planKosztuGr)}
                     </dd>
-                    <dt>Wydatki do dnia {dzis}</dt>
+                    <dt>Wydatki do dnia {dataPl(dzis)}</dt>
                     <dd
                       className="tabular-nums"
                       data-testid="wydatki-transzy"
@@ -604,21 +612,23 @@ export function PanelFinansow({
                     >
                       {formatujKwote(w?.wydatkiDoDniaGr ?? 0)}
                     </dd>
-                    <dt>Wydatki do dnia − kwota transzy</dt>
+                    <dt>
+                      {(w?.roznicaGr ?? 0) > 0 ? 'Wydano ponad transzę' : 'Zostało z transzy'}
+                    </dt>
                     <dd
                       className="tabular-nums"
                       data-testid="roznica-transzy"
                       data-gr={w?.roznicaGr ?? 0}
                     >
-                      {formatujKwote(w?.roznicaGr ?? 0)}
+                      {formatujKwote(Math.abs(w?.roznicaGr ?? 0))}
                     </dd>
                     <dt>Data planu</dt>
                     <dd data-testid="data-planu">
-                      {w?.dataPlanu ?? 'brak'}
+                      {w?.dataPlanu ? dataPl(w.dataPlanu) : 'brak'}
                       {w?.zrodloDaty === 'harmonogram' ? ' (z harmonogramu)' : ''}
                     </dd>
                     <dt>Wypłata</dt>
-                    <dd>{t.paidOn ?? 'jeszcze nie'}</dd>
+                    <dd>{t.paidOn ? dataPl(t.paidOn) : 'jeszcze nie'}</dd>
                   </dl>
                   {w?.niepelny && (
                     <p className="text-xs text-ostrzezenie">
@@ -639,8 +649,8 @@ export function PanelFinansow({
                       {braki.length === 0 && k.komplet && <p>Dowody kompletne.</p>}
                       {k.usuniete.length > 0 && (
                         <p className="text-ostrzezenie">
-                          Dowód usunięty z projektu: {k.usuniete.join(', ')}. Odepnij go albo dodaj
-                          ponownie.
+                          Dowody usunięte z projektu: {k.usuniete.length}. Odepnij je w „Dowody i
+                          wymagania” albo dodaj ponownie.
                         </p>
                       )}
                     </div>
@@ -655,6 +665,11 @@ export function PanelFinansow({
                   </Przycisk>
                   {otwarte && (
                     <div className="mt-2 flex flex-col gap-2" data-testid="dowody-transzy">
+                      <p className="text-xs text-tekst-slaby">
+                        „Wymagane” to to, czego oczekujesz do wniosku o transzę (np. bank albo
+                        inspektor). „Dowody” to to, co do tej transzy dołączasz. Brak dowodów do
+                        wymaganej liczby pokazujemy jako „brakuje”.
+                      </p>
                       <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                         {(
                           [
@@ -684,6 +699,7 @@ export function PanelFinansow({
                       </div>
                       <WyborId
                         etykieta="Wymagane punkty list (muszą być odhaczone)"
+                        usuniety="punkt usunięty z projektu"
                         opcje={opcjePunktow(t)}
                         wybrane={t.required?.checks ?? []}
                         pusty="Brak punktów dla etapów tej transzy."
@@ -702,6 +718,7 @@ export function PanelFinansow({
                       </label>
                       <WyborId
                         etykieta="Dowody: wydatki i faktury"
+                        usuniety="wydatek usunięty z projektu"
                         opcje={opcjeWydatkow(t)}
                         wybrane={t.evidence?.expenses ?? []}
                         pusty="Brak wydatków."
@@ -711,6 +728,7 @@ export function PanelFinansow({
                       />
                       <WyborId
                         etykieta="Dowody: zdjęcia"
+                        usuniety="zdjęcie usunięte z projektu"
                         opcje={opcjeZdjec()}
                         wybrane={t.evidence?.photos ?? []}
                         pusty="Brak zdjęć w projekcie."
@@ -720,6 +738,7 @@ export function PanelFinansow({
                       />
                       <WyborId
                         etykieta="Dowody: punkty list"
+                        usuniety="punkt usunięty z projektu"
                         opcje={opcjePunktow(t)}
                         wybrane={t.evidence?.checks ?? []}
                         pusty="Brak punktów dla etapów tej transzy."
@@ -729,6 +748,7 @@ export function PanelFinansow({
                       />
                       <WyborId
                         etykieta="Dowody: wpisy notatnika"
+                        usuniety="wpis usunięty z projektu"
                         opcje={opcjeWpisow()}
                         wybrane={t.evidence?.journal ?? []}
                         pusty="Brak wpisów notatnika."
@@ -924,11 +944,12 @@ export function PanelFinansow({
               {rataInf === null ? (
                 'Rata liczy się od wypłaty pierwszej transzy — wpisz jej datę wypłaty.'
               ) : rataInf.liczbaRat === 0 ? (
-                `Rata zacznie się liczyć po miesiącu od wypłaty pierwszej transzy (${rataInf.odDnia}).`
+                `Rata zacznie się liczyć po miesiącu od wypłaty pierwszej transzy — od ${dataPl(rataInf.odDnia)}`
               ) : (
                 <>
                   Informacyjnie: {rataInf.liczbaRat}{' '}
-                  {odmien(rataInf.liczbaRat, ['rata', 'raty', 'rat'])} od {rataInf.odDnia}, razem{' '}
+                  {odmien(rataInf.liczbaRat, ['rata', 'raty', 'rat'])} od {dataPl(rataInf.odDnia)},
+                  razem{' '}
                   <strong
                     className="tabular-nums"
                     data-testid="rata-suma"
@@ -995,7 +1016,7 @@ export function PanelFinansow({
                   </Przycisk>
                 </div>
                 <p className="text-xs text-tekst-slaby">
-                  {NAZWA_RODZAJU[z.kind]} · {z.date}
+                  {NAZWA_RODZAJU[z.kind]} · {dataPl(z.date)}
                   {z.stageId ? ` · ${nazwaEtapu(z.stageId)}` : ''}
                   {z.contractorId ? ` · ${nazwaWykonawcy(z.contractorId)}` : ''}
                 </p>
@@ -1016,7 +1037,7 @@ export function PanelFinansow({
             ))}
           </ul>
           <dl
-            className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-sm"
+            className="mt-2 grid grid-cols-1 gap-x-3 gap-y-0.5 text-sm sm:grid-cols-[1fr_auto]"
             data-testid="wplyw-zmian"
             data-ograniczona={wplyw.ograniczona}
           >
@@ -1040,17 +1061,24 @@ export function PanelFinansow({
             <dd className="tabular-nums" data-testid="wplyw-odrzucone" data-gr={wplyw.odrzuconeGr}>
               {formatujKwote(wplyw.odrzuconeGr)}
             </dd>
-            {wplyw.wgEtapu.map((e) => (
-              <div key={e.etap ?? 'bez-etapu'} className="contents" data-testid="wplyw-etapu">
-                <dt className="pl-3 text-xs text-tekst-slaby">
-                  {e.etap === null ? 'Bez etapu' : nazwaEtapu(e.etap)}
-                </dt>
-                <dd className="text-xs tabular-nums" data-gr={e.przyjeteGr}>
-                  {formatujKwote(e.przyjeteGr)}
-                </dd>
-              </div>
-            ))}
           </dl>
+          {wplyw.wgEtapu.length > 0 && (
+            <>
+              <h5 className="mt-2 text-xs font-semibold">Przyjęte wg etapów</h5>
+              <dl className="grid grid-cols-1 gap-x-3 gap-y-0.5 sm:grid-cols-[1fr_auto]">
+                {wplyw.wgEtapu.map((e) => (
+                  <div key={e.etap ?? 'bez-etapu'} className="contents" data-testid="wplyw-etapu">
+                    <dt className="pl-3 text-xs text-tekst-slaby">
+                      {e.etap === null ? 'Bez etapu' : nazwaEtapu(e.etap)}
+                    </dt>
+                    <dd className="text-xs tabular-nums" data-gr={e.przyjeteGr}>
+                      {formatujKwote(e.przyjeteGr)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
           {wplyw.ograniczona && (
             <p className="text-xs text-ostrzezenie">
               Suma przekroczyła zakres obliczeń i została ograniczona.

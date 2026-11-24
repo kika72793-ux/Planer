@@ -6,6 +6,7 @@ import {
   zapiszWarstwyRzutu,
   type WarstwaRzutu,
 } from '@/widok2d/warstwyRzutu';
+import { odmien } from '@/wspolne/liczebniki';
 import { funkcjaWlaczona } from './funkcje';
 
 /**
@@ -65,6 +66,8 @@ export default function WarstwyRzutu({
     ustawWidoczne(nowe);
     zapiszWarstwyRzutu(pamiecUrzadzenia(), nowe);
   };
+  // Licznik: warstwy ekranowe schowane na rzucie (domyślnie wyłączone wymiary wewnętrzne się nie liczą).
+  const liczbaUkrytych = ukryte.size;
   const zamknij = () => {
     ustawOtwarte(false);
     przycisk.current?.focus();
@@ -90,6 +93,8 @@ export default function WarstwyRzutu({
         onClick={() => ustawOtwarte((o) => !o)}
       >
         Warstwy
+        {liczbaUkrytych > 0 &&
+          ` (${liczbaUkrytych} ${odmien(liczbaUkrytych, ['ukryta', 'ukryte', 'ukrytych'])})`}
       </Przycisk>
       {otwarte && (
         <div

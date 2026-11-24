@@ -27,6 +27,8 @@ import {
   ostrzezeniePdfProtokolu,
   zbudujProtokol,
 } from './protokolyUi';
+import { dataPl } from './dataPl';
+import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
 const POLE =
@@ -150,7 +152,7 @@ function Protokoly({
     const r = magazyn.getState().sprobuj(op);
     ustawBlad(r.ok ? null : opisBledu(r.blad));
     if (!r.ok) return;
-    ustawInfo(`Zapisano protokół: ${rodzaj.nazwa}.`);
+    ustawInfo(`Zapisano protokół (${rodzaj.nazwa}).`);
     zamknij();
   };
   const usun = (p: Protokol) => {
@@ -160,15 +162,15 @@ function Protokoly({
     if (op === null) return;
     const r = magazyn.getState().sprobuj(op);
     ustawBlad(r.ok ? null : opisBledu(r.blad));
-    if (r.ok) ustawInfo(`Usunięto protokół: ${nazwaRodzaju(p.kind)}.`);
+    if (r.ok) ustawInfo(`Usunięto protokół (${nazwaRodzaju(p.kind)}).`);
   };
   const pobierzPdf = async (p: Protokol) => {
     const rodzajPdf = rodzaje.find((r) => r.id === p.kind);
     if (rodzajPdf === undefined) {
-      ustawPdf('Nie można przygotować PDF: nieznany rodzaj protokołu.');
+      ustawPdf('Nie można przygotować PDF — nieznany rodzaj protokołu.');
       return;
     }
-    ustawPdf('Przygotowanie: plik PDF…');
+    ustawPdf('Przygotowuję plik PDF…');
     try {
       const [{ zbudujPdfProtokolu }, lacinska, rozszerzona] = await Promise.all([
         import('@/widok2d/protokolPdf'),
@@ -188,7 +190,7 @@ function Protokoly({
       pobierzPlik(new File([bajty as BlobPart], nazwaPliku, { type: 'application/pdf' }));
       ustawPdf(`Zapisano ${nazwaPliku}.`);
     } catch {
-      ustawPdf('Nie udało się przygotować: plik PDF. Spróbuj ponownie.');
+      ustawPdf('Nie udało się przygotować pliku PDF. Spróbuj ponownie.');
     }
   };
   const naPdf = (p: Protokol) => {
@@ -203,7 +205,10 @@ function Protokoly({
       data-testid="protokoly"
       className="flex flex-col gap-2 rounded-pole border border-obramowanie p-2"
     >
-      <h4 className="text-sm font-semibold">Protokoły prób</h4>
+      <div className="flex flex-wrap items-center gap-2">
+        <h4 className="mr-auto text-sm font-semibold">Protokoły prób</h4>
+        <PrzyciskPomocy panel="protokoly" tytul="Protokoły i przypomnienia" />
+      </div>
       <p className="text-xs text-tekst-slaby">
         Wartości i wynik wpisuje osoba wykonująca próbę. Wymagane wartości wg projektu i normy — nie
         podajemy ich tutaj.
@@ -212,7 +217,7 @@ function Protokoly({
         <ul className="flex flex-col gap-2 text-sm" aria-label="Zapisane protokoły">
           {protokoly.map((p) => {
             const r = rodzaje.find((x) => x.id === p.kind);
-            const etykieta = `${nazwaRodzaju(p.kind)}, ${p.on}`;
+            const etykieta = `${nazwaRodzaju(p.kind)}, ${dataPl(p.on)}`;
             return (
               <li
                 key={p.id}
@@ -220,7 +225,7 @@ function Protokoly({
                 className="flex flex-col gap-1 border-b border-obramowanie pb-2 last:border-b-0"
               >
                 <span className="font-medium">
-                  {nazwaRodzaju(p.kind)} — {p.on} — wynik:{' '}
+                  {nazwaRodzaju(p.kind)} — {dataPl(p.on)} — wynik:{' '}
                   {p.result === 'pass' ? 'pozytywny' : 'negatywny'}
                 </span>
                 <span className="text-xs text-tekst-slaby">{opisWartosci(r, p)}</span>
@@ -526,125 +531,132 @@ function Okresowe({
   return (
     <div
       role="group"
-      aria-label="Powtarzanie i okres"
+      aria-label="Przypomnienia punktu"
       data-testid="okresowe"
-      className="flex flex-col gap-2 rounded-pole border border-obramowanie p-2"
+      className="rounded-pole border border-obramowanie p-2"
     >
-      <h4 className="text-sm font-semibold">Powtarzanie i okres</h4>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-m`} className={ETYKIETA}>
-            Powtarzaj co … miesięcy
-          </label>
-          <input
-            id={`${id}-m`}
-            inputMode="numeric"
-            value={miesiace}
-            className={POLE}
-            aria-invalid={bPow !== null}
-            onChange={(e) => ustawMiesiace(e.target.value)}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-od`} className={ETYKIETA}>
-            Powtarzaj od dnia
-          </label>
-          <input
-            id={`${id}-od`}
-            type="date"
-            value={od}
-            className={POLE}
-            onChange={(e) => ustawOd(e.target.value)}
-          />
-        </div>
-      </div>
-      {bPow !== null && (
-        <p role="alert" className="text-xs text-blad">
-          {bPow}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <Przycisk className={DOTYK} onClick={zapiszPow}>
-          Zapisz powtarzanie
-        </Przycisk>
-        {stan?.repeat !== undefined && (
-          <Przycisk
-            className={DOTYK}
-            onClick={() => {
-              if (zapisz({ repeat: null }, 'Wyłączono powtarzanie.')) ustawMiesiace('');
-            }}
-          >
-            Wyłącz powtarzanie
-          </Przycisk>
-        )}
-      </div>
-      {(maOkres || stan?.period !== undefined) && (
-        <>
+      {/* Zwinięte, dopóki punkt nie ma okresu w danych ani zapisanego powtarzania/okresu. */}
+      <details open={maOkres || stan?.repeat !== undefined || stan?.period !== undefined}>
+        <summary className="cursor-pointer text-sm font-semibold max-sm:min-h-11">
+          Przypominaj okresowo…
+        </summary>
+        <div className="mt-2 flex flex-col gap-2">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor={`${id}-ood`} className={ETYKIETA}>
-                Okres rękojmi / gwarancji od
+              <label htmlFor={`${id}-m`} className={ETYKIETA}>
+                Powtarzaj co … miesięcy
               </label>
               <input
-                id={`${id}-ood`}
-                type="date"
-                value={okresOd}
+                id={`${id}-m`}
+                inputMode="numeric"
+                value={miesiace}
                 className={POLE}
-                onChange={(e) => ustawOkresOd(e.target.value)}
+                aria-invalid={bPow !== null}
+                onChange={(e) => ustawMiesiace(e.target.value)}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor={`${id}-om`} className={ETYKIETA}>
-                Okres z umowy (miesięcy, puste = z przepisów)
+              <label htmlFor={`${id}-od`} className={ETYKIETA}>
+                Powtarzaj od dnia
               </label>
               <input
-                id={`${id}-om`}
-                inputMode="numeric"
-                value={okresMies}
+                id={`${id}-od`}
+                type="date"
+                value={od}
                 className={POLE}
-                aria-invalid={bOkr !== null}
-                onChange={(e) => ustawOkresMies(e.target.value)}
+                onChange={(e) => ustawOd(e.target.value)}
               />
             </div>
           </div>
-          {okresMies.trim() === '' && (
-            <p className="text-xs">
-              <span className="rounded-pole border border-obramowanie px-1">
-                {OPIS_OKRESU_Z_PRZEPISOW}
-              </span>
-              {bezDaty && ' Brak okresu w danych — sprawdź okres w umowie / u prawnika.'}
-            </p>
-          )}
-          {bOkr !== null && (
+          {bPow !== null && (
             <p role="alert" className="text-xs text-blad">
-              {bOkr}
+              {bPow}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Przycisk className={DOTYK} onClick={zapiszOkres}>
-              Zapisz okres
+            <Przycisk className={DOTYK} onClick={zapiszPow}>
+              Zapisz powtarzanie
             </Przycisk>
-            {stan?.period !== undefined && (
+            {stan?.repeat !== undefined && (
               <Przycisk
                 className={DOTYK}
                 onClick={() => {
-                  if (zapisz({ period: null }, 'Usunięto okres.')) ustawOkresMies('');
+                  if (zapisz({ repeat: null }, 'Wyłączono powtarzanie.')) ustawMiesiace('');
                 }}
               >
-                Usuń okres
+                Wyłącz powtarzanie
               </Przycisk>
             )}
           </div>
-        </>
-      )}
-      <p role="status" className="min-h-4 text-xs text-tekst-slaby">
-        {info}
-      </p>
-      {blad && (
-        <p role="alert" className="text-xs text-blad">
-          {blad}
-        </p>
-      )}
+          {(maOkres || stan?.period !== undefined) && (
+            <>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor={`${id}-ood`} className={ETYKIETA}>
+                    Okres rękojmi / gwarancji od
+                  </label>
+                  <input
+                    id={`${id}-ood`}
+                    type="date"
+                    value={okresOd}
+                    className={POLE}
+                    onChange={(e) => ustawOkresOd(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor={`${id}-om`} className={ETYKIETA}>
+                    Okres z umowy (miesięcy, puste = z przepisów)
+                  </label>
+                  <input
+                    id={`${id}-om`}
+                    inputMode="numeric"
+                    value={okresMies}
+                    className={POLE}
+                    aria-invalid={bOkr !== null}
+                    onChange={(e) => ustawOkresMies(e.target.value)}
+                  />
+                </div>
+              </div>
+              {okresMies.trim() === '' && (
+                <p className="text-xs">
+                  <span className="rounded-pole border border-obramowanie px-1">
+                    {OPIS_OKRESU_Z_PRZEPISOW}
+                  </span>
+                  {bezDaty && ' Brak okresu w danych — sprawdź okres w umowie / u prawnika.'}
+                </p>
+              )}
+              {bOkr !== null && (
+                <p role="alert" className="text-xs text-blad">
+                  {bOkr}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Przycisk className={DOTYK} onClick={zapiszOkres}>
+                  Zapisz okres
+                </Przycisk>
+                {stan?.period !== undefined && (
+                  <Przycisk
+                    className={DOTYK}
+                    onClick={() => {
+                      if (zapisz({ period: null }, 'Usunięto okres.')) ustawOkresMies('');
+                    }}
+                  >
+                    Usuń okres
+                  </Przycisk>
+                )}
+              </div>
+            </>
+          )}
+          <p role="status" className="min-h-4 text-xs text-tekst-slaby">
+            {info}
+          </p>
+          {blad && (
+            <p role="alert" className="text-xs text-blad">
+              {blad}
+            </p>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

@@ -195,7 +195,7 @@ export function SekcjaRaportuPostepu({ projekt }: { projekt: Projekt }) {
       <h3 className="mb-1 font-semibold">Raport postępu</h3>
       <p className="mb-2 text-xs text-tekst-slaby">
         PDF z postępem etapów i zdjęciami „przed i po”. Raport informacyjny — nie jest protokołem
-        odbioru ani dokumentem dla banku.
+        odbioru i nie zastępuje dokumentów wymaganych przez bank.
         {procent !== null && ' Postęp całości liczony z list kontrolnych.'}
       </p>
       {bladDanych && (
@@ -208,20 +208,20 @@ export function SekcjaRaportuPostepu({ projekt }: { projekt: Projekt }) {
       )}
       {dane !== null && (
         <div className="flex flex-col gap-3">
-          <fieldset className="flex flex-col gap-1" aria-labelledby={`${id}-w`}>
-            <legend id={`${id}-w`} className="mb-1">
-              Wersja raportu
-            </legend>
-            <label className="flex items-center gap-2 max-sm:min-h-11">
-              <input
-                type="radio"
-                name={`${id}-wersja`}
-                checked={wersjaEfektywna === 'dla-rodziny'}
-                onChange={() => ustawWersje('dla-rodziny')}
-              />
-              Dla rodziny (bez kwot)
-            </label>
-            {finanse && (
+          {finanse && (
+            <fieldset className="flex flex-col gap-1" aria-labelledby={`${id}-w`}>
+              <legend id={`${id}-w`} className="mb-1">
+                Wersja raportu
+              </legend>
+              <label className="flex items-center gap-2 max-sm:min-h-11">
+                <input
+                  type="radio"
+                  name={`${id}-wersja`}
+                  checked={wersjaEfektywna === 'dla-rodziny'}
+                  onChange={() => ustawWersje('dla-rodziny')}
+                />
+                Dla rodziny (bez kwot)
+              </label>
               <label className="flex items-center gap-2 max-sm:min-h-11">
                 <input
                   type="radio"
@@ -229,10 +229,10 @@ export function SekcjaRaportuPostepu({ projekt }: { projekt: Projekt }) {
                   checked={wersjaEfektywna === 'dla-banku'}
                   onChange={() => ustawWersje('dla-banku')}
                 />
-                Dla banku (z kwotami, transzami i brakami)
+                Z kwotami (np. do rozmowy z bankiem)
               </label>
-            )}
-          </fieldset>
+            </fieldset>
+          )}
           {etapyZeZdjeciami.length > 0 ? (
             <fieldset className="flex flex-col gap-1" aria-labelledby={`${id}-e`}>
               <legend id={`${id}-e`} className="mb-1">

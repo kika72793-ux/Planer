@@ -7,6 +7,7 @@ import {
 import { DNI, zLiczba } from '@/wspolne/liczebniki';
 import { Przycisk } from '@/ui/Przycisk';
 import { wczytajDaneList, type DaneList } from './daneList';
+import { dataPl } from './dataPl';
 import { dzisiaj } from './dzien';
 import { zestawyOkresow } from './daneProtokolow';
 import { useProjekt } from './kontekst';
@@ -20,14 +21,14 @@ const opis = (p: PrzypomnienieOkresowe): string => {
   switch (p.rodzaj) {
     case 'powtorzenie':
       return dni === 0
-        ? `powtórz dziś (${p.termin})`
-        : `powtórz za ${zLiczba(dni, DNI)} (${p.termin})`;
+        ? `powtórz dziś (${dataPl(p.termin ?? '')})`
+        : `powtórz za ${zLiczba(dni, DNI)} (${dataPl(p.termin ?? '')})`;
     case 'koniec-okresu':
       return dni === 0
-        ? `okres kończy się dziś (${p.termin})`
-        : `okres kończy się za ${zLiczba(dni, DNI)} (${p.termin})`;
+        ? `okres kończy się dziś (${dataPl(p.termin ?? '')})`
+        : `okres kończy się za ${zLiczba(dni, DNI)} (${dataPl(p.termin ?? '')})`;
     case 'okres-minal':
-      return `okres minął ${zLiczba(dni, DNI)} temu (${p.termin})`;
+      return `okres minął ${zLiczba(dni, DNI)} temu (${dataPl(p.termin ?? '')})`;
     case 'okres-bez-daty':
       return 'sprawdź okres w umowie / u prawnika';
   }

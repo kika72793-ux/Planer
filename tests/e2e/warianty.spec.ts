@@ -44,7 +44,7 @@ async function sekcja(page: Page): Promise<Locator> {
 
 async function zapiszWariant(s: Locator, nazwa: string, notatka = '') {
   await s.getByLabel('Nazwa wariantu').fill(nazwa);
-  await s.getByLabel('Notatka rewizji').fill(notatka);
+  await s.getByLabel('Co się zmieniło (notatka)').fill(notatka);
   await s.getByRole('button', { name: 'Zapisz jako wariant' }).click();
   await expect(s.getByTestId('wariant').filter({ hasText: nazwa })).toHaveCount(1);
 }
