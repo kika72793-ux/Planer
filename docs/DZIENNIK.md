@@ -5555,3 +5555,6 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
   Daty w nowych panelach (`dataPl.ts`, jak suwak: „19 czerwca 2027”): Finanse, przypomnienia, protokoły, rezerwa pogodowa; dane w projekcie bez zmian. Nazwy plików cen i kosztorysu przez `nazwaDoPliku` (transliteracja).
 - **E2E dostosowane świadomie:** nowe nazwy (Z kwotami, Wg odhaczonych, Ciepło ścian i okien…, Co się zmieniło (notatka), Przypomnienia punktu, „Po odbiorze”, `Warstwy( (N ukryta))`), daty przez `tests/e2e/dataPl.ts`, w „Prostym” grupa funkcji etapu 22 najpierw rozwijana, nowy test zwiniętego formularza okresowego.
 - **Budżet startu:** 479 687 B (przed 479 684 B; +3 B) ≤ 60 B.
+- **Prowadzący (E22-14f2, nagłówek):** po dodaniu „Eksport” (E22-09b/14f1) przełącznik motywu zawijał się do drugiego
+  rzędu przy 1280 px (nagłówek 93 px, test `pomoc-paneli` < 70 px). „Eksport” i „Historia wersji” dostały `waski`
+  (sama ikona poniżej bardzo szerokiego ekranu, nazwa dostępna bez zmian) — jak „Skróty”, „Poradniki”, „Ustawienia”.

@@ -765,10 +765,10 @@ export function App({
           >
             Eksport PDF
           </PrzyciskPaska>
-          <PrzyciskPaska ikona="file-text" onClick={() => przelaczOkno('okno-eksportu')}>
+          <PrzyciskPaska ikona="file-text" waski onClick={() => przelaczOkno('okno-eksportu')}>
             Eksport
           </PrzyciskPaska>
-          <PrzyciskPaska ikona="history" onClick={() => przelaczOkno('historia')}>
+          <PrzyciskPaska ikona="history" waski onClick={() => przelaczOkno('historia')}>
             Historia<span className="sr-only"> wersji</span>
           </PrzyciskPaska>
           <PrzyciskPaska
