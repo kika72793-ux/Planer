@@ -5564,3 +5564,8 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
 - „Warstwy” (E22-10b/14f2, przycisk 44 px) na telefonie leżało nad narożnikami działki przy górnej krawędzi rzutu i przechwytywało stuknięcia „Zmierz pole” (`elementFromPoint` = przycisk, potem panel) — na telefonie przycisk jest teraz wyśrodkowany u góry rzutu (`max-sm:left-1/2`), poza narożnikami; od `sm` bez zmian.
 - Tablet (640–1023 px): przycisk „Eksport PDF” przywrócony (usunięte `max-lg:sm:hidden`; testy otwierają go na tablecie), a żeby pasek mieścił się w jednym rzędzie (810 px), odstęp między przyciskami nagłówka w tym zakresie wynosi `gap-1` (`max-lg:sm:gap-1`).
 - Akceptacja etapu 20 (telefon, tablet) i galeria w `raport-postepu` (telefon) po świeżym buildzie przechodzą; pierwsza z nich zależała od ścieżki „Eksport PDF” / stuknięć wyżej, drugiej nie udało się odtworzyć (3 z 3 zielone). Testów nie zmieniano. Start JS: 479 692 B (+5 B).
+- **Prowadzący (bramka 22, poprawka):** pełne e2e po E22-14: 1 961 zielonych, 1 czerwony sporadycznie
+  (`mobilne-udostepnianie.spec.ts:243`, telefon, ~1 na 3) — PDF z „Udostępnij” o 1 B inny niż z „Pobierz”. Przyczyna:
+  pdf-lib wpisuje daty utworzenia/modyfikacji (co sekundę inne) do skompresowanego strumienia, więc rozmiar
+  pływał. Poprawka: `PDFDocument.create({ updateMetadata: false })` w `src/widok2d/pdf.ts` — PDF deterministyczny i bez
+  godziny eksportu. Udostępnianie 80/80 (telefon + tablet, 4 powtórzenia), e2e eksportów PDF 117/117.

@@ -50,7 +50,9 @@ export async function zbudujPdf(
   czcionki: Czcionki,
   raport: readonly StronaRaportu[] = [],
 ): Promise<Uint8Array> {
-  const dok = await PDFDocument.create();
+  // Bez dat utworzenia/modyfikacji (`updateMetadata: false`): ten sam rysunek = te same bajty — „Udostępnij”
+  // daje plik identyczny z „Pobierz”, a PDF nie zdradza godziny eksportu.
+  const dok = await PDFDocument.create({ updateMetadata: false });
   dok.registerFontkit(fontkit);
   dok.setTitle(opis.nazwaPliku);
   dok.setCreator('Planer Działki');
