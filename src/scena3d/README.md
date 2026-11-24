@@ -804,3 +804,12 @@ bryła (obrys, okap, wierzchołki połaci) mieści się w 90 % połowy pola widz
 (`czyMiesciSieWKadrze`); najwyżej granica od drogi + 30 m. Cel na ziemi (limit `OrbitControls` 85° od pionu), więc
 dom leży w górnej części kadru z niebem nad nim. Bez budynku — 2 m za bokiem drogi. `Kamera` woła funkcję z prawdziwym
 FOV i proporcją płótna (`KadrNaZadanie`).
+
+### Przelot do kadru (E23-16)
+
+`przelotKadru.ts` (czysty): `czyPrzelotKadru(poziom, ruchOgraniczony)` — przelot tylko przy jakości od „Średnia” wzwyż
+(poziom ≤ 2) i bez `prefers-reduced-motion`; `pozycjaPrzelotu` — łuk 2,5 s z boku (azymut +70°) i z góry (30° nad celem)
+do kadru od drogi, stały promień poziomy od celu, smoothstep, koniec dokładnie w pozie z `ustawKadrOdDrogi`.
+`Kamera` liczy pozycję z zegara (`performance.now()`, nie z liczby klatek) w `useFrame` (priorytet −3, przed
+`OrbitControls`) i prosi o kolejną klatkę (`invalidate`) tylko w trakcie przelotu; dotyk, mysz i „Dopasuj widok”
+przerywają przelot w miejscu. Hak testowy: `__scena.przelotKadru` = `{ rozpoczete, zakonczone }`.

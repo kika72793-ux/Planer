@@ -1,4 +1,11 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ComponentRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type ComponentRef,
+} from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { TOUCH, Vector3, type PerspectiveCamera } from 'three';
@@ -9,6 +16,12 @@ import {
   MIN_ODLEGLOSC,
   wspolczynnikTlumienia,
 } from './kamera';
+import {
+  CZAS_PRZELOTU_KADRU_S,
+  czyPrzelotKadru,
+  pozycjaPrzelotu,
+  stanPrzelotuKadru,
+} from './przelotKadru';
 import type { ObwiedniaM } from './uklad';
 import type { Punkt } from '@/geometria/odcinki';
 import { mmNaScene } from './uklad';
@@ -59,6 +72,7 @@ export function Kamera({
   rejestruj,
   teren = null,
   kadr = null,
+  poziom = 0,
 }: {
   obwiednia: ObwiedniaM;
   srodek: Punkt;
@@ -71,6 +85,8 @@ export function Kamera({
   teren?: TerenNmt | null;
   /** Kadr na żądanie: zmiana `klucz` ustawia kamerę (poza spacerem, po dopasowaniu); ten sam klucz — nic. */
   kadr?: KadrNaZadanie | null;
+  /** Poziom jakości (0 = Ultra … 3 = Niska): przelot do kadru tylko od „Średnia” wzwyż (E23-16). */
+  poziom?: number;
 }) {
   const sterowanie = useRef<ComponentRef<typeof OrbitControls>>(null);
   // Kamerę bierzemy ze sklepu R3F dopiero w efektach — to obiekt Three.js, który wolno zmieniać.
@@ -79,12 +95,24 @@ export function Kamera({
   const invalidate = useThree((s) => s.invalidate);
   const proporcja = rozmiar.width > 0 && rozmiar.height > 0 ? rozmiar.width / rozmiar.height : 1;
 
+  // Przelot do kadru (E23-16): czas startu (ms), kadr końcowy; `null` — brak przelotu.
+  const przelot = useRef<{
+    start: number;
+    pozycja: [number, number, number];
+    cel: [number, number, number];
+  } | null>(null);
+  const zakonczPrzelot = useCallback(() => {
+    if (!przelot.current) return;
+    przelot.current = null;
+    stanPrzelotuKadru.zakonczone += 1;
+  }, []);
   const poprzedni = useRef(srodek);
   const poza = useRef<PozaOrbity | null>(null);
   const ustaw = useEffectEvent(() => {
     poprzedni.current = srodek;
     const kamera = pobierz().camera as PerspectiveCamera;
     const u = kameraPoczatkowa(obwiednia, kamera.fov, proporcja);
+    zakonczPrzelot();
     if (poza.current) {
       // W spacerze kamerą steruje pieszy: nowe dopasowanie czeka na powrót do orbity.
       poza.current = {
@@ -109,6 +137,12 @@ export function Kamera({
   });
 
   const ostatniKlucz = useRef(kluczDopasowania);
+  const czyLeci = useEffectEvent(() =>
+    czyPrzelotKadru(
+      poziom,
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+    ),
+  );
 
   useLayoutEffect(() => {
     rejestruj({
@@ -174,13 +208,42 @@ export function Kamera({
     const k = pobierz().camera as PerspectiveCamera;
     const u = kadr.ustawienie(k.fov, proporcja);
     if (!u) return;
-    k.position.set(...u.pozycja);
+    zakonczPrzelot();
+    if (czyLeci()) {
+      przelot.current = { start: performance.now(), pozycja: u.pozycja, cel: u.cel };
+      stanPrzelotuKadru.rozpoczete += 1;
+      k.position.set(...pozycjaPrzelotu(u.pozycja, u.cel, 0));
+    } else k.position.set(...u.pozycja);
     s.target.set(...u.cel);
     s.minDistance = u.minOdleglosc;
     s.maxDistance = u.maxOdleglosc;
     s.update();
     invalidate();
-  }, [kadr, tryb, proporcja, pobierz, invalidate]);
+  }, [kadr, tryb, proporcja, pobierz, invalidate, zakonczPrzelot]);
+
+  // Przelot: pozycja z czasu zegara (nie z liczby klatek — na wolnym telefonie trwa tyle samo); każdy krok
+  // żąda kolejnej klatki, bo scena rysuje na żądanie. Dotyk/mysz użytkownika przerywa przelot w miejscu.
+  useFrame(() => {
+    const p = przelot.current;
+    const s = sterowanie.current;
+    if (!p) return;
+    if (!s || tryb !== 'orbita') {
+      zakonczPrzelot();
+      return;
+    }
+    const postep = (performance.now() - p.start) / (CZAS_PRZELOTU_KADRU_S * 1000);
+    pobierz().camera.position.set(...pozycjaPrzelotu(p.pozycja, p.cel, postep));
+    if (postep >= 1) zakonczPrzelot();
+    else invalidate();
+  }, -3);
+  useEffect(() => {
+    const s = sterowanie.current;
+    if (!s) return;
+    s.addEventListener('start', zakonczPrzelot);
+    return () => {
+      s.removeEventListener('start', zakonczPrzelot);
+    };
+  }, [tryb, zakonczPrzelot]);
 
   // Przesunięcie środka sceny: kamera i cel jadą razem z działką (przed malowaniem, bez
   // przeskoku). Pomijane, gdy to samo odświeżenie dopasowuje kamerę do nowej działki.

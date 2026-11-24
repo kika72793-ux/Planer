@@ -21,6 +21,7 @@ import type { ObwiedniaSiatki } from './siatka';
 import { opisWykonczen, wykonczeniaDomu, type OpisWykonczeniaPokoju } from './wykonczenia3d';
 import { punktNaScene } from './uklad';
 import { kameraPieszego, type SterowanieSpaceru } from './spacer';
+import { stanPrzelotuKadru } from './przelotKadru';
 import type { TerenNmt } from './terenNmt';
 import { stanTeksturyOrto } from './grafika/teksturaOrto';
 
@@ -194,6 +195,8 @@ export interface HakScena {
   };
   /** Pieszy (ADR-024): pozycja w mm w układzie działki, kąty w radianach; `null` poza spacerem. */
   readonly spacer: { pozycja: Punkt; odchylenie: number; pochylenie: number } | null;
+  /** Przelot do kadru „Obejrzyj w 3D” (E23-16): liczba rozpoczętych i zakończonych (lub przerwanych) przelotów. */
+  readonly przelotKadru: { readonly rozpoczete: number; readonly zakonczone: number };
   /** Wywołania rysowania ostatniej klatki (`gl.info.render.calls`, z przebiegiem cieni). */
   readonly rysowania: number;
   /** Położenie słońca w scenie (E9-02): azymut (° od północy) i wysokość (°). */
@@ -488,6 +491,9 @@ export function HakTestowy({
             ? trojka(st.target)
             : ([0, 0, 0] as [number, number, number]);
         return { pozycja: trojka(k.position), cel };
+      },
+      get przelotKadru() {
+        return { ...stanPrzelotuKadru };
       },
       get spacer() {
         const p = spacer.stan;

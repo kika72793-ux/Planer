@@ -243,9 +243,14 @@ test.describe('(A) nowicjusz na telefonie', () => {
       await page.evaluate(() => (window as unknown as { __przygotowanie: string }).__przygotowanie),
     ).toContain('Przygotowuję widok 3D');
     await czekajNaScene(page);
-    await expect.poll(async () => (await kamera(page)).pozycja[1]).toBeGreaterThanOrEqual(1.4);
+    // E23-16: kamera leci do kadru z góry — czekamy, aż stanie na wysokości oczu.
+    await expect
+      .poll(async () => {
+        const y = (await kamera(page)).pozycja[1];
+        return y >= 1.4 && y <= 1.8;
+      })
+      .toBe(true);
     const k = await kamera(page);
-    expect(k.pozycja[1]).toBeLessThanOrEqual(1.8);
     expect(k.pozycja[2]).toBeGreaterThan(k.cel[2]);
     await axe(page, 'telefon: widok 3D po „Obejrzyj w 3D”');
 

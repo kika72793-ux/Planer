@@ -926,6 +926,7 @@ export default function Scena3D({
             dopasowania={dopasowania}
             kluczDopasowania={kluczDopasowania}
             kadr={kadr}
+            poziom={poziom}
             tryb={tryb}
             rejestruj={rejestrujKamere}
             teren={teren}

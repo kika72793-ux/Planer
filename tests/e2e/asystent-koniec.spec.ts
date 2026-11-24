@@ -124,6 +124,19 @@ test('po „Wstaw”: rzut dopasowany do domu, komunikat z „Cofnij wstawienie�
   type Kam = { pozycja: number[]; cel: number[] };
   const kamera = () =>
     page.evaluate(() => (window as never as { __scena: { kamera: Kam } }).__scena.kamera);
+  // E23-16: przy jakości ≥ średnia kamera najpierw leci do kadru — czekamy na jego koniec.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const p = (
+          window as never as {
+            __scena: { przelotKadru: { rozpoczete: number; zakonczone: number } };
+          }
+        ).__scena.przelotKadru;
+        return p.rozpoczete === p.zakonczone;
+      }),
+    )
+    .toBe(true);
   await expect.poll(async () => (await kamera()).pozycja[1]).toBeGreaterThanOrEqual(1.4);
   const k = await kamera();
   expect(k.pozycja[1]).toBeLessThanOrEqual(1.8);
@@ -230,4 +243,60 @@ test('komunikat „Wstawiono układ” znika sam po 8 s', async ({ page }) => {
   await panel(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
   await expect(komunikat(page)).toContainText('Wstawiono układ');
   await expect(komunikat(page)).toBeHidden({ timeout: 15_000 });
+});
+
+/** Stan przelotu do kadru (hak testowy) i wysokość kamery. */
+const przelot = (page: Page) =>
+  page.evaluate(() => {
+    const h = (
+      window as never as {
+        __scena: {
+          przelotKadru: { rozpoczete: number; zakonczone: number };
+          kamera: { pozycja: number[] };
+        };
+      }
+    ).__scena;
+    return { ...h.przelotKadru, wysokosc: h.kamera.pozycja[1] ?? 0 };
+  });
+
+async function doTrzeciegoWymiaru(page: Page) {
+  await podlacz(page);
+  await doUstawienia(page);
+  await panel(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
+  await expect(page.getByTestId('asystent-koniec')).toBeVisible();
+  await przycisk(page, 'Obejrzyj w 3D').click();
+  await expect(page.getByTestId('scena-3d')).toBeVisible();
+  await page.waitForFunction(
+    () => (window as never as { __scena?: { klatki: unknown[] } }).__scena?.klatki.length,
+  );
+}
+
+test.describe('E23-16: przelot do kadru od drogi', () => {
+  test('bez ograniczenia ruchu: przelot z góry kończy się kadrem od drogi', async ({ page }) => {
+    test.setTimeout(120_000);
+    await doTrzeciegoWymiaru(page);
+    await expect.poll(async () => (await przelot(page)).rozpoczete).toBe(1);
+    await expect
+      .poll(async () => {
+        const p = await przelot(page);
+        return p.zakonczone;
+      })
+      .toBe(1);
+    const koniec = await przelot(page);
+    expect(koniec.wysokosc).toBeGreaterThanOrEqual(1.4);
+    expect(koniec.wysokosc).toBeLessThanOrEqual(1.8);
+  });
+
+  test.describe('prefers-reduced-motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('kadr od razu, bez przelotu', async ({ page }) => {
+      test.setTimeout(120_000);
+      await doTrzeciegoWymiaru(page);
+      await expect.poll(async () => (await przelot(page)).wysokosc).toBeGreaterThanOrEqual(1.4);
+      const p = await przelot(page);
+      expect(p.wysokosc).toBeLessThanOrEqual(1.8);
+      expect(p.rozpoczete).toBe(0);
+      expect(p.zakonczone).toBe(0);
+    });
+  });
 });
