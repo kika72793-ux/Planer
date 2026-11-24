@@ -15,7 +15,7 @@ const stanPliku = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('planer-dzialki:zapis-pliku') ?? 'null'));
 
 async function zaznaczDom(page: Page) {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
 }
 
 async function wpiszX(page: Page, tekst: string) {

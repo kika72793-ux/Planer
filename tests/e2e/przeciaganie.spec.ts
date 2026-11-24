@@ -214,6 +214,6 @@ test('kliknięcie w uchwyt obrotu bez ruchu — bez operacji; studnia nie ma uch
   await expect(page.getByText('zmian w historii: 0')).toBeVisible();
   await expect(page.locator('[data-id="dom-1"]')).toHaveAttribute('data-zaznaczony', 'true');
   await otworzWzorzec(page);
-  await page.getByRole('button', { name: 'studnia „studnia-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="studnia-1"]').click();
   await expect(page.getByTestId('uchwyt-obrotu')).toHaveCount(0);
 });

@@ -27,6 +27,7 @@ import {
   type StanPodgladu,
 } from '@/widok2d/podgladGotowca';
 import { Przycisk } from '@/ui/Przycisk';
+import { zMinusem } from '@/ui/minus';
 import { formatujKat, formatujM, formatujMWDol } from '@/wspolne/jednostki';
 import type { Wynik } from '@/wspolne/wynik';
 import { ukladGotowca } from './daneGotowcow';
@@ -154,7 +155,7 @@ function PanelOceny({
               .map(([bok, mm]) => (
                 <li key={bok}>
                   Bok {bok + 1}
-                  {bok === drogaBok ? ' (przy drodze)' : ''}: {formatujMWDol(mm)}
+                  {bok === drogaBok ? ' (przy drodze)' : ''}: {zMinusem(formatujMWDol(mm))}
                 </li>
               ))}
           </ul>

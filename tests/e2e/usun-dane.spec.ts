@@ -12,7 +12,7 @@ const poleX = (page: Page) => page.getByTestId('panel-obiektu').getByLabel('Poł
 
 async function przygotuj(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await poleX(page).fill('3,00');
   await poleX(page).press('Enter');
   await expect(page.locator('footer').getByRole('status')).toHaveText('Zapisano w przeglądarce');
@@ -108,7 +108,7 @@ test('kopia przed usunięciem przechodzi schemat, potem nic nie zostaje, po prze
 
   await okno.getByTestId('usun-dane-przeladuj').click();
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(poleX(page)).toHaveValue('5,40 m');
   await klikNaglowka(page, 'Historia wersji');
   await expect(
@@ -133,7 +133,7 @@ test('okno prosi o zamknięcie innych kart; druga karta zatrzymuje autozapis i p
     await expect(b.getByTestId('dzialka')).toBeVisible();
     await b.evaluate(() => ((window as unknown as { __karta: number }).__karta = 1));
     // Niezapisana jeszcze zmiana w drugiej karcie: bez zatrzymania autozapisu (także awaryjnego) wróciłaby.
-    await b.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await b.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     await poleX(b).fill('2,00');
     await poleX(b).press('Enter');
 
@@ -153,7 +153,7 @@ test('okno prosi o zamknięcie innych kart; druga karta zatrzymuje autozapis i p
     await okno.getByTestId('usun-dane-przeladuj').click();
     for (const strona of [a, b]) {
       await expect(strona.getByTestId('dzialka')).toBeVisible();
-      await strona.getByRole('button', { name: 'dom „dom-1”' }).click();
+      await strona.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
       await expect(poleX(strona)).toHaveValue('5,40 m');
     }
   } finally {

@@ -12,6 +12,7 @@ import {
 import type { Zestaw } from '@/reguly/schemat';
 import type { Operacja, Projekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
+import { zMinusem } from '@/ui/minus';
 import { OdnosnikPoradnika } from './PojecieLeniwe';
 
 const DOTYK = 'max-sm:min-h-11 max-sm:min-w-11';
@@ -81,7 +82,7 @@ function KartaWariantu({
       ? BRAK_DANYCH
       : koszt.wybrany
         ? 'wybrany'
-        : `${koszt.roznicaDoWybranegoGr > 0 ? '+' : ''}${formatujKwote(koszt.roznicaDoWybranegoGr)}`;
+        : `${koszt.roznicaDoWybranegoGr > 0 ? '+' : ''}${zMinusem(formatujKwote(koszt.roznicaDoWybranegoGr))}`;
   return (
     <li
       className={`rounded-pole border p-2 text-sm ${koszt.wybrany ? 'border-zaznaczenie-obw' : 'border-obramowanie'}`}

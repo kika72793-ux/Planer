@@ -36,11 +36,11 @@ test('bez sieci: aplikacja się otwiera, edycja i zapis przeżywają przeładowa
   await expect(page.getByTestId('stan-sieci').filter({ hasText: 'Offline' })).toBeVisible();
 
   await page.getByRole('button', { name: /^Dodaj: garaż/ }).click();
-  await expect(page.getByRole('button', { name: 'garaż „garaz-1”' })).toBeVisible();
+  await expect(page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-1"]')).toBeVisible();
   await expect(page.getByText('Zapisano w przeglądarce')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('button', { name: 'garaż „garaz-1”' })).toBeVisible();
+  await expect(page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-1"]')).toBeVisible();
 
   // ULDK zawsze z sieci: offline daje istniejący komunikat z propozycją rysowania ręcznego.
   await page.getByLabel('Identyfikator działki').fill('146501_8.0101.12');

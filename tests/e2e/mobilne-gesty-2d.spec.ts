@@ -34,7 +34,7 @@ async function zmianWHistorii(page: Page, n: number) {
 }
 
 async function zaznaczDomIZwinPanel(page: Page) {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await page.getByRole('button', { name: 'Zwiń panel' }).click();
 }
 

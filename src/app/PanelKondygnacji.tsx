@@ -3,6 +3,7 @@ import { poziomyKondygnacji, zgodnoscWysokosci } from '@/projekt/kondygnacje';
 import type { Kondygnacja, Obiekt, Operacja } from '@/projekt/schemat';
 import { PoleDlugosci } from '@/ui/PoleDlugosci';
 import { Przycisk } from '@/ui/Przycisk';
+import { zMinusem } from '@/ui/minus';
 import { formatujM } from '@/wspolne/jednostki';
 import { opisBledu } from './bledy';
 import { useMagazyn, useProjekt } from './kontekst';
@@ -217,7 +218,7 @@ function WierszKondygnacji({
         naZatwierdz={(slab) => naZmien({ slab })}
       />
       <p className="col-span-2 text-xs text-tekst-slaby">
-        Posadzka: {formatujM(poziom)} względem terenu
+        Posadzka: {zMinusem(formatujM(poziom))} względem terenu
       </p>
     </li>
   );

@@ -1,5 +1,6 @@
 import { memo, useState, useSyncExternalStore } from 'react';
 import { funkcjaWlaczona } from './funkcje';
+import { useProjekt } from './kontekst';
 import { fabryka, Leniwie } from './Leniwe';
 import { ZglosBlad } from './ZglosBlad';
 import type { MagazynOceny } from './ocenaNaZywo';
@@ -41,6 +42,7 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
   const zywa = useSyncExternalStore(magazyn.subskrybuj, magazyn.pobierz);
   /** Otwarty formularz zgłoszenia: reguła (albo brak = ogólnie). */
   const [zgloszenie, ustawZgloszenie] = useState<{ regulaId?: string } | null>(null);
+  const obiekty = useProjekt((st) => st.historia.projekt.objects);
   const ocena = zywa ?? zatwierdzona;
   const { zestaw } = ocena;
   const licz = (o: OcenaProjektu, st: string) => o.wyniki.filter((w) => w.status === st).length;
@@ -94,7 +96,7 @@ export const PanelZgodnosci = memo(function PanelZgodnosci({
                     <span aria-hidden="true">{IKONA[w.status]} </span>
                     {NAZWA_STATUSU[w.status]}:
                   </span>{' '}
-                  {komunikatWyniku(w)}
+                  {komunikatWyniku(w, obiekty)}
                   <details className="text-xs text-tekst-slaby">
                     <summary className="cursor-pointer">Cytat z przepisu</summary>
                     <blockquote className="mt-1 border-l-2 border-obramowanie-mocne pl-2">

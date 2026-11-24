@@ -54,7 +54,7 @@ test('projekt v6 z otworami na 4 ścianach: te same otwory na ścianach o tych s
   page,
 }) => {
   await wczytaj(page, wzorzec('stary-format-v6-sciany.planer.json'));
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page)).toBeVisible();
 
   // v6: S — okno-1, drzwi-1; E — okno-2; N — okno-3, okno-4; W — drzwi-2 (dom 12 × 9 m, north 0).
@@ -86,7 +86,7 @@ test('projekt v6 z otworami na 4 ścianach: te same otwory na ścianach o tych s
 
   // Garaż obrócony o 90°: okno z v6 (strona W) jest na ścianie południowej (3), drzwi (N) —
   // na zachodniej (2).
-  await page.getByRole('button', { name: 'garaż „garaz-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-1"]').click();
   await expect(page.getByTestId('sciana-3')).toContainText('ściana południowa');
   await expect(page.getByTestId('sciana-3').getByTestId('otwor-okno-1')).toBeVisible();
   await expect(page.getByTestId('sciana-2')).toContainText('ściana zachodnia');
@@ -108,7 +108,7 @@ test('projekt wzorcowy v7 „L”: 6 ścian z otworami, zapis i ponowne wczytani
   const tresc = wzorzec('dom-L-szesc-scian.planer.json');
   const wzorcowy = JSON.parse(tresc) as Record<string, unknown>;
   await wczytaj(page, tresc);
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page)).toBeVisible();
   await expect(page.getByTestId('sciana-6')).toHaveCount(0);
   const ids = ['okno-1', 'okno-2', 'okno-3', 'okno-4', 'drzwi-1', 'okno-5'];
@@ -120,7 +120,7 @@ test('projekt wzorcowy v7 „L”: 6 ścian z otworami, zapis i ponowne wczytani
   expect(obiekt(zapis1, 'dom-1')?.outline).toEqual(obiekt(wzorcowy, 'dom-1')?.outline);
 
   await wczytaj(page, JSON.stringify(zapis1));
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(page.getByTestId('sciana-5')).toBeVisible();
   const zapis2 = await zapisz(page);
   expect(obiekt(zapis2, 'dom-1')?.outline).toEqual(obiekt(wzorcowy, 'dom-1')?.outline);
@@ -130,7 +130,7 @@ test('projekt wzorcowy v7 „L”: 6 ścian z otworami, zapis i ponowne wczytani
 test('dom „L” z panelu: okno kliknięte na ścianie wycięcia trafia na ścianę 3, zapis i wczytanie zachowują obrys', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page)).toBeVisible();
   await panel(page).getByRole('radio', { name: '„L”', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Zmień kształt' }).click();
@@ -166,7 +166,7 @@ test('dom „L” z panelu: okno kliknięte na ścianie wycięcia trafia na ści
   expect(Math.abs((okno?.at ?? 0) + 600 - 1650)).toBeLessThanOrEqual(10 + 3 / skala);
 
   await wczytaj(page, JSON.stringify(zapis1));
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page).getByRole('radio', { name: '„L”', exact: true })).toBeChecked();
   await expect(page.getByTestId('sciana-3').getByTestId('otwor-okno-1')).toBeVisible();
   const zapis2 = await zapisz(page);

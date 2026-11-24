@@ -17,6 +17,7 @@ import { budynkiDoWyboru } from '@/ui/podklad';
 import { Przycisk } from '@/ui/Przycisk';
 import { formatujM } from '@/wspolne/jednostki';
 import { rzutObiektu } from '@/projekt/obiekty';
+import { zMinusem } from '@/ui/minus';
 import uslugiDane from '@dane/gis/uslugi.json';
 import { zajetoscMagazynu } from './magazynGis';
 import { ZRODLA_GEOPORTALU } from './geoportalDoPdf';
@@ -388,7 +389,8 @@ export default function PanelGeoportalu({
             <div className="flex flex-col gap-1 text-sm" data-testid="geoportal-teren">
               <p data-testid="geoportal-roznica">
                 Różnica wysokości w działce: {formatujM(teren.roznicaMm, 2)} (od{' '}
-                {formatujM(teren.minMm, 2)} do {formatujM(teren.maxMm, 2)} n.p.m.)
+                {zMinusem(formatujM(teren.minMm, 2))} do {zMinusem(formatujM(teren.maxMm, 2))}{' '}
+                n.p.m.)
               </p>
               {teren.sredniSetne !== null && teren.najwiekszySetne !== null && (
                 <p data-testid="geoportal-spadek">
@@ -401,7 +403,7 @@ export default function PanelGeoportalu({
               )}
               {teren.posadowienieMm !== null && (
                 <p data-testid="geoportal-posadowienie">
-                  Rzędna posadowienia domu: ≈ {formatujM(teren.posadowienieMm, 2)} n.p.m.
+                  Rzędna posadowienia domu: ≈ {zMinusem(formatujM(teren.posadowienieMm, 2))} n.p.m.
                   (PL-EVRF2007-NH), orientacyjnie
                 </p>
               )}

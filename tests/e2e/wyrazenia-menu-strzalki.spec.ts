@@ -38,7 +38,7 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('wyrażenia w polach (komputer i telefon)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     await expect(pole(page, 'Położenie x')).toHaveValue('5,40 m');
   });
 

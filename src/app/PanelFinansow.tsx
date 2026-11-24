@@ -38,6 +38,7 @@ import type {
 import { wskaznikiProjektu } from '@/reguly/wskazniki';
 import { Przycisk } from '@/ui/Przycisk';
 import { pobierzPlik } from '@/ui/Udostepnij';
+import { zMinusem } from '@/ui/minus';
 import { odmien } from '@/wspolne/liczebniki';
 import { wczytajDaneList } from './daneList';
 import {
@@ -1022,7 +1023,7 @@ export function PanelFinansow({
                 </p>
                 <p className="tabular-nums" data-gr={z.delta}>
                   Różnica brutto: {z.delta > 0 ? '+' : ''}
-                  {formatujKwote(z.delta)}
+                  {zMinusem(formatujKwote(z.delta))}
                 </p>
                 {z.photos && z.photos.length > 0 && (
                   <ul aria-label="Zdjęcia zmiany" className="mt-1 flex flex-wrap gap-2">
@@ -1272,7 +1273,7 @@ export function PanelFinansow({
               <li key={w.id} data-testid="porownanie" data-bp={p.odchylenieBp}>
                 {nazwa}: plan {formatujKwote(koszt)}, wg wskaźnika {formatujKwote(p.oczekiwanyGr)},
                 odchylenie {p.odchylenieBp > 0 ? '+' : ''}
-                {(p.odchylenieBp / 100).toFixed(2).replace('.', ',')} % — {p.opis}.
+                {zMinusem((p.odchylenieBp / 100).toFixed(2).replace('.', ','))} % — {p.opis}.
               </li>
             ))}
           </ul>

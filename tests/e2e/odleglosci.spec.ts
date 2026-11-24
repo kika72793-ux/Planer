@@ -29,7 +29,7 @@ async function wpisz(page: Page, etykieta: string | RegExp, tekst: string) {
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page)).toBeVisible();
 });
 
@@ -58,7 +58,7 @@ test('kryterium E2-06: dom na 4,00 m od granicy — 4,00 m w 2D i w panelu, w JS
     buffer: Buffer.from(tekst),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await panel(page).getByLabel('Odległość od granicy').selectOption('0');
   await expect(poleOdleglosci(page)).toHaveValue('4,00 m');
   await expect(page.getByTestId('etykieta-odleglosci')).toHaveText('4,00 m');

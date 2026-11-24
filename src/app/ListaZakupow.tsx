@@ -17,6 +17,7 @@ import type { Material } from '@/koszty/materialy';
 import type { PozycjaPrzedmiaru } from '@/koszty/przedmiar';
 import type { Operacja, Projekt, Sklep, Zakup } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
+import { zMinusem } from '@/ui/minus';
 import type { Wynik } from '@/wspolne/wynik';
 import { wczytajDaneCen, type DaneCen } from './daneCen';
 import {
@@ -619,8 +620,11 @@ function Pozycja({
           })}
           {w.roznicaDoNajdrozszegoGr !== null && (
             <li className="text-xs text-tekst-slaby">
-              Różnica do najdroższego: {formatujKwote(w.roznicaDoNajdrozszegoGr)} / {jednostka}
-              {w.roznicaWartosciGr !== null ? `, razem ${formatujKwote(w.roznicaWartosciGr)}` : ''}
+              Różnica do najdroższego: {zMinusem(formatujKwote(w.roznicaDoNajdrozszegoGr))} /{' '}
+              {jednostka}
+              {w.roznicaWartosciGr !== null
+                ? `, razem ${zMinusem(formatujKwote(w.roznicaWartosciGr))}`
+                : ''}
             </li>
           )}
         </ul>

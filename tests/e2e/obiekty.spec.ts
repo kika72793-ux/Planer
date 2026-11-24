@@ -140,7 +140,7 @@ test('tryb rysowania: kliknięcie w obiekt dodaje narożnik, a nie zaznacza', as
 });
 
 test('Escape w polu tekstowym nie odznacza; wczytanie innego pliku odznacza', async ({ page }) => {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await page.getByLabel('Wierzchołek 1: x').focus();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-id="dom-1"]')).toHaveAttribute('data-zaznaczony', 'true');
@@ -186,9 +186,9 @@ test('kliknięcie zaznacza obiekt i otwiera panel; kliknięcie obok i Escape odz
   await expect(panel).toHaveCount(0);
 
   // Z listy (klawiatura) i Escape.
-  await page.getByRole('button', { name: 'wiata „wiata-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="wiata-1"]').click();
   await expect(page.locator('[data-id="wiata-1"]')).toHaveAttribute('data-zaznaczony', 'true');
-  await expect(page.getByRole('button', { name: 'wiata „wiata-1”' })).toHaveAttribute(
+  await expect(page.locator('[aria-label="Obiekty"] [data-obiekt-id="wiata-1"]')).toHaveAttribute(
     'aria-pressed',
     'true',
   );

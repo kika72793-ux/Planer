@@ -30,7 +30,7 @@ const panelKond = (page: Page) => page.getByTestId('panel-kondygnacji');
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panelKond(page)).toBeVisible();
 });
 

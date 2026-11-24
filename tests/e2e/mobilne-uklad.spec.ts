@@ -47,7 +47,7 @@ const WIDOKI: Widok[] = [
     nazwa: 'panel obiektu',
     korzen: 'body',
     otworz: async (page) => {
-      await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+      await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
       await expect(page.getByTestId('panel-obiektu')).toBeVisible();
     },
   },
@@ -235,7 +235,7 @@ test.describe('rzut i obrót ekranu', () => {
     await page.setViewportSize({ width: 412, height: 839 });
     await page.goto('/');
     await expect(page.getByTestId('dzialka')).toBeVisible();
-    await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     const panel = page.getByTestId('panel-obiektu');
     await expect(panel).toBeVisible();
     const pole = panel.locator('input:not([type=checkbox]):not([type=radio])').first();

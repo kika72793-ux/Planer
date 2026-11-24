@@ -7,7 +7,7 @@ const poleX = (page: Page) => page.getByTestId('panel-obiektu').getByLabel('Poł
 
 /** Zaznacza dom z listy obiektów (zaznaczenie znika po odświeżeniu i wczytaniu projektu). */
 async function zaznaczDom(page: Page) {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
 }
 
 /**

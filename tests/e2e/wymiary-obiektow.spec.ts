@@ -64,7 +64,7 @@ test('zaznaczenie domu: cztery wymiary do granic z etykietami 12,00 / 5,40 / 26,
 }) => {
   // Bez zaznaczenia nie ma wymiarów obiektu.
   await expect(page.getByTestId('wymiary-obiektu')).toHaveCount(0);
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   // Wybór boku w panelu (E2-06) zamienia jeden z czterech wymiarów w wymiar odległości — razem 4.
   await panel(page).getByLabel('Odległość od granicy').selectOption('0');
   await expect(page.getByTestId('wymiar-odleglosci')).toHaveCount(1);
@@ -102,7 +102,7 @@ test('wymiar do sąsiedniego obiektu: dom – garaż 1,10 m na wschód; styczny 
   isMobile,
 }) => {
   await otworz(page, WSZYSTKIE);
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   const doGaraza = page.locator('[data-testid="wymiar-do-obiektu"][data-cel="garaz-1"]');
   await expect(doGaraza).toHaveAttribute('data-kierunek', 'E');
   expect((await dlugosciLinii(page, '[data-cel="garaz-1"]'))[0]).toBeCloseTo(1100, 0);
@@ -138,7 +138,7 @@ test('łańcuch wymiarów po zaznaczeniu pola: ogniwa 5,40 + 10,00 + 5,40 oraz 1
   page,
   isMobile,
 }) => {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(page.getByTestId('ogniwo-lancucha')).toHaveCount(0);
   const pole = panel(page).getByLabel('Łańcuch wymiarów wzdłuż osi obiektu');
   await pole.check();
@@ -168,7 +168,7 @@ test.describe('na żywo podczas przeciągania', () => {
   test('etykiety wymiarów zmieniają się w trakcie przeciągania, przed puszczeniem przycisku', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     await panel(page).getByLabel('Odległość od granicy').selectOption('0');
     const w = page.locator('[data-testid="wymiar-do-granicy"][data-kierunek="W"] text');
     const e = page.locator('[data-testid="wymiar-do-granicy"][data-kierunek="E"] text');
@@ -204,7 +204,7 @@ test.describe('na żywo podczas przeciągania', () => {
 
   test('wymiar do sąsiedniego obiektu i łańcuch też aktualizują się na żywo', async ({ page }) => {
     await otworz(page, WSZYSTKIE);
-    await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     await panel(page).getByLabel('Łańcuch wymiarów wzdłuż osi obiektu').check();
     const skala = Number(await rzut(page).getAttribute('data-skala'));
     const przed = await dlugosciLinii(page, '[data-cel="garaz-1"]');
@@ -221,7 +221,7 @@ test.describe('na żywo podczas przeciągania', () => {
   });
 
   test('Esc w trakcie przeciągania przywraca wymiary sprzed gestu', async ({ page }) => {
-    await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     const w = page.locator('[data-testid="wymiar-do-granicy"][data-kierunek="W"] text');
     await expect(w).toHaveText('5,40 m');
     const skala = Number(await rzut(page).getAttribute('data-skala'));
@@ -241,7 +241,7 @@ test.describe('na żywo podczas przeciągania', () => {
   }) => {
     await otworz(page, TRZYDZIESCI);
     await expect(page.getByTestId('obiekt')).toHaveCount(30);
-    await page.getByRole('button', { name: 'dom „house-1”' }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="house-1"]').click();
     await panel(page).getByLabel('Łańcuch wymiarów wzdłuż osi obiektu').check();
     const s = await srodekObiektu(page, 'house-1');
     await page.mouse.move(s.x, s.y);
@@ -473,7 +473,7 @@ test('wzorzec wszystkie-obiekty: etykiety wymiarów granicy nie nachodzą na lin
   await sprawdz('dopasowany widok', true, 40);
 
   // Zaznaczenie obiektu nie zmienia sytuacji (wymiary obiektu to osobne linie).
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await sprawdz('z zaznaczonym domem', true, 40);
   await page.keyboard.press('Escape');
 

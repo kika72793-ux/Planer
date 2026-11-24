@@ -138,10 +138,10 @@ test('zmiana średnicy korony zachowuje środek (pos ±1 mm), jedno cofnij przyw
 test('zmiana zaznaczenia drzewa nie zostawia alertu z poprzedniego panelu', async ({ page }) => {
   await dodaj(page, 'drzewo').click();
   await dodaj(page, 'drzewo').click();
-  await page.getByRole('button', { name: /drzewo „drzewo-1”/ }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="drzewo-1"]').click();
   await expect(panel(page)).toContainText('Drzewo 1');
   await expect(panel(page).getByRole('alert')).toHaveCount(0);
-  await page.getByRole('button', { name: /drzewo „drzewo-2”/ }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="drzewo-2"]').click();
   await expect(panel(page)).toContainText('Drzewo 2');
   await expect(panel(page).getByRole('alert')).toHaveCount(0);
 });

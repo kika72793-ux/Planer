@@ -99,7 +99,7 @@ async function rozwinPanel(page: Page) {
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page)).toBeVisible();
 });
 
@@ -342,7 +342,7 @@ test('garaż ze wzorca: brama garażowa widoczna jako drzwi w ścianie S, flagi 
     buffer: Buffer.from(WZORZEC),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  await page.getByRole('button', { name: 'garaż „garaz-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-1"]').click();
   await expect(panel(page)).toBeVisible();
   await expect(
     page.locator('[data-testid="obiekt"][data-id="garaz-1"]').getByTestId('drzwi'),
@@ -371,12 +371,12 @@ test('zmiana zaznaczenia kończy tryb dodawania kliknięciem', async ({ page }) 
     buffer: Buffer.from(WZORZEC),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   const przycisk = panel(page).getByRole('button', { name: 'Okno kliknięciem' });
   await przycisk.click();
   await expect(przycisk).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'garaż „garaz-1”' }).click();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-1"]').click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page).getByRole('button', { name: 'Okno kliknięciem' })).toHaveAttribute(
     'aria-pressed',
     'false',
@@ -411,6 +411,6 @@ test('komunikat o braku miejsca znika po zmianie budynku i po udanej zmianie', a
   await expect(alertS).toContainText('nie ma miejsca');
   // Inny obiekt i powrót do domu — bez starego komunikatu.
   await page.getByRole('button', { name: 'Odznacz' }).click();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(sciana(page, 'S').getByRole('alert')).toHaveCount(0);
 });

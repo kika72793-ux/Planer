@@ -18,6 +18,7 @@ import { opisBledu } from './bledy';
 import { useMagazyn } from './kontekst';
 import { Potwierdzenie } from './Potwierdzenie';
 import { Przycisk } from '@/ui/Przycisk';
+import { zMinusem } from '@/ui/minus';
 
 const NAZWA_DACHU: Readonly<Record<Dach['type'], string>> = {
   flat: 'płaski',
@@ -243,7 +244,7 @@ export function PanelKsztaltu({ budynek, north }: { budynek: Budynek; north: Set
           <ol className="mt-1 grid grid-cols-2 gap-x-3 text-sm" aria-label="Wierzchołki obrysu">
             {(budynek.outline ?? []).map(([x, y], i) => (
               <li key={i}>
-                {i}: ({formatujMDokladnie(x)}; {formatujMDokladnie(y)})
+                {i}: ({zMinusem(formatujMDokladnie(x))}; {zMinusem(formatujMDokladnie(y))})
               </li>
             ))}
           </ol>

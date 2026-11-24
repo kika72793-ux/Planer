@@ -94,7 +94,7 @@ const liczbaZmian = async (page: Page) =>
 
 /** Zaznacza dom z listy i ustawia „Położenie x” (mm → m w polu); w widoku, w którym jest panel. */
 async function ustawX(page: Page, metry: string) {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   const pole = panelObiektu(page).getByLabel('Położenie x', { exact: true });
   await pole.click();
   await pole.fill(metry);

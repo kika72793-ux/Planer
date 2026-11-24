@@ -70,7 +70,7 @@ async function rysowanieIEdycja(page: Page) {
   }
   await expect(page.getByTestId('pole-dzialki')).toHaveText('pole 450,00 m²');
   await page.getByRole('button', { name: /^Dodaj: garaż/ }).click();
-  await expect(page.getByRole('button', { name: 'garaż „garaz-1”' })).toBeVisible();
+  await expect(page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-1"]')).toBeVisible();
 }
 
 async function widok3DIZdjecie(page: Page) {

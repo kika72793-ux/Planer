@@ -250,7 +250,7 @@ test('503: komunikat usługi, rysowanie i edycja działają, ponowienie po napra
   await expect(page.getByTestId('geoportal-zdjecie')).toHaveCount(0);
 
   await page.getByRole('button', { name: /^Dodaj: garaż/ }).click();
-  await expect(page.getByRole('button', { name: 'garaż „garaz-1”' })).toBeVisible();
+  await expect(page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-1"]')).toBeVisible();
 
   dziala = true;
   await page.getByRole('button', { name: 'Spróbuj ponownie' }).click();

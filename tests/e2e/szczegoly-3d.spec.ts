@@ -131,7 +131,7 @@ test.describe('szczegóły architektury w 3D (E9-10)', () => {
 
   test('dodanie okna w panelu dodaje parapet (liczby idą za projektem)', async ({ page }) => {
     await otworz(page);
-    await page.getByRole('button', { name: /„dom-1”/ }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     const panel = page.getByTestId('panel-obiektu');
     await expect(panel).toBeVisible();
     await panel.getByRole('button', { name: 'Dodaj okno — ściana wschodnia', exact: true }).click();

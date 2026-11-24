@@ -52,7 +52,7 @@ for (const r of ROZMIARY) {
       await expect(page.getByRole('heading', { name: 'Dodaj obiekt' })).toBeAttached();
       await bezPustki(page, 'paleta');
 
-      await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+      await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
       await expect(page.getByTestId('panel-obiektu')).toBeVisible();
       await bezPustki(page, 'obiekt zaznaczony');
     });

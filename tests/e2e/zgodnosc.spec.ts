@@ -73,7 +73,7 @@ test('komunikat o naruszeniu pojawia się w trakcie przeciągania domu (desktop)
   // Mysz wciąż wciśnięta — ocena z podglądu, nie z zatwierdzonego projektu.
   await expect(page.getByText('zmian w historii: 0')).toBeVisible();
   await expect(naruszenia.first()).toContainText('wymagane');
-  await expect(naruszenia.first()).toContainText('Ściana dom-1/3');
+  await expect(naruszenia.first()).toContainText('Ściana 4 (dom)');
   await expect(naruszenia.first()).toContainText('(§ 1 ust. 1 (Dz.U. 2000 poz. 9999))');
   expect(await naruszenia.count()).toBeGreaterThan(przed);
   await expect(page.getByTestId('krawedz-naruszenia').first()).toBeAttached();

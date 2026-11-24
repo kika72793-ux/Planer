@@ -1,7 +1,7 @@
 import type { Punkt } from '@/geometria/odcinki';
 import { boki, orientacja, type Wielokat } from '@/geometria/wielokat';
 import { normalnaDoWnetrza } from '@/projekt/odleglosci';
-import { jestBudynkiem } from '@/projekt/obiekty';
+import { jestBudynkiem, NAZWA_TYPU } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
 import { scianyDomu } from '@/projekt/sciany';
 import type { StatusOceny, WynikOceny } from '@/reguly/ocena';
@@ -21,6 +21,28 @@ export function szerokosciStref(zestaw: Zestaw, dzien: string): number[] {
     .flatMap((r) => r.progi.filter((p) => p.nazwa === 'odleglosc').map((p) => p.wartosc))
     .filter((w) => w > 0);
   return [...new Set(szer)].sort((a, b) => b - a);
+}
+
+type Opis = Pick<Obiekt, 'id' | 'type'>;
+
+/**
+ * Nazwa obiektu dla człowieka (E23-26): rodzaj, a numer (kolejność wśród obiektów tego rodzaju)
+ * tylko gdy takich obiektów jest kilka — „dom”, „garaż 2”. Identyfikatora nie pokazujemy;
+ * nieznany id zostaje bez zmian.
+ */
+export function nazwaObiektu(obiekty: readonly Opis[], id: string): string {
+  const o = obiekty.find((x) => x.id === id);
+  if (!o) return id;
+  const rodzaj = obiekty.filter((x) => x.type === o.type);
+  const nazwa = NAZWA_TYPU[o.type];
+  return rodzaj.length > 1 ? `${nazwa} ${rodzaj.indexOf(o) + 1}` : nazwa;
+}
+
+/** Element wyniku oceny („dom-1/2”, „dom-1/okap”) → „ściana 3”, „okap”; spoza obiektu bez zmian. */
+export function nazwaElementu(obiektId: string | null, element: string): string {
+  if (obiektId === null || !element.startsWith(`${obiektId}/`)) return element;
+  const reszta = element.slice(obiektId.length + 1);
+  return /^\d+$/.test(reszta) ? `ściana ${Number(reszta) + 1}` : reszta;
 }
 
 const BOKI_KOLA = 24;
@@ -87,7 +109,7 @@ export function rysunkiWynikow(
       element,
       wymiar: w.punkty ? [w.punkty.od, w.punkty.do] : null,
       etykieta: w.wartosc === null ? '' : formatujM(w.wartosc),
-      komunikat: komunikatWyniku(w),
+      komunikat: komunikatWyniku(w, obiekty),
     });
   }
   return rysunki;
@@ -115,16 +137,26 @@ const MIARA: Record<WynikOceny['miara'], string> = {
   szerokosc: 'szerokości',
 };
 
-/** Np. „Ściana dom-1/2 — 3,52 m od granicy — wymagane 4,00 m (§ 12 ust. 1 (Dz.U. 2000 poz. 1))”. */
-export function komunikatWyniku(w: WynikOceny): string {
+/**
+ * Np. „Ściana 3 (dom) — 3,52 m od granicy — wymagane 4,00 m (§ 12 ust. 1 (Dz.U. 2000 poz. 1))”.
+ * Z `obiekty` nazwy dla ludzi (E23-26); bez nich — identyfikatory („Ściana dom-1/2”).
+ */
+export function komunikatWyniku(w: WynikOceny, obiekty?: readonly Obiekt[]): string {
   const nazwa = PODMIOT[w.rodzaj] ?? (w.obiektId === null ? w.podstawa.nazwaReguly : 'Obiekt');
-  const podmiot = `${nazwa} ${w.element ?? w.obiektId ?? ''}`.trim();
+  const nazwaObj = (id: string) => (obiekty ? nazwaObiektu(obiekty, id) : id);
+  const numer =
+    obiekty && w.element !== null && /^ściana (\d+)$/.exec(nazwaElementu(w.obiektId, w.element));
+  const podmiot = (
+    obiekty
+      ? `${nazwa}${numer ? ` ${numer[1]}` : ''}${w.obiektId === null ? '' : ` (${nazwaObj(w.obiektId)})`}`
+      : `${nazwa} ${w.element ?? w.obiektId ?? ''}`
+  ).trim();
   const wartosc = w.wartosc === null ? 'brak wartości' : formatujM(w.wartosc);
   const dokad =
     w.miara !== 'odleglosc'
       ? ` (${MIARA[w.miara]})`
       : w.obiektDrugiId
-        ? ` od obiektu ${w.obiektDrugiId}`
+        ? ` od obiektu ${nazwaObj(w.obiektDrugiId)}`
         : ' od granicy';
   const wym =
     w.wymagane === null

@@ -361,7 +361,7 @@ test.describe('spacer (E3-04)', () => {
     await expect(page.getByTestId('dzialka')).toBeVisible();
     await otworzPlik(page, wzorzec('spacer-dom-drzwi-800-i-okno'));
     // Jedna zmiana w historii (przesunięcie domu), dom zaznaczony.
-    await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     const pole = panelObiektu(page).getByLabel('Położenie x', { exact: true });
     await pole.click();
     await pole.fill('6');
@@ -378,7 +378,7 @@ test.describe('spacer (E3-04)', () => {
     await przycisk(page, 'Zakończ spacer').click();
     await przycisk(page, '2D').click();
     await expect(page.locator('main').getByText('zmian w historii: 1')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'dom „dom-1”' })).toBeVisible();
+    await expect(page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]')).toBeVisible();
     expect(await zapiszPlik(page)).toBe(plikPrzed);
 
     // Esc w spacerze kończy tylko spacer — dom zostaje zaznaczony.
@@ -403,7 +403,7 @@ test.describe('spacer (E3-04)', () => {
     await otworzW3D(page, 'spacer-dom-drzwi-800-i-okno', '2D + 3D');
     // Dom x = 6000: drzwi (10 600 … 11 400) są poza punktem startu (10 000, 1500) — ściana.
     const wstawPolozenie = async (etykieta: string, metry: string) => {
-      await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+      await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
       const pole = panelObiektu(page).getByLabel(etykieta, { exact: true });
       await pole.click();
       await pole.fill(metry);

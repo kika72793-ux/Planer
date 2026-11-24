@@ -239,7 +239,7 @@ test('pozycja bez normy jest „do uzupełnienia”; ilość wpisana; dodanie ok
   await expect(membrana.getByTestId('ilosc-zakupu')).toHaveAttribute('data-ilosc', '3');
   await expect(membrana.getByTestId('do-uzupelnienia')).toHaveCount(0);
 
-  await page.getByRole('button', { name: /dom „dom-1”/ }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   const dodaj = page.getByTestId('panel-obiektu').getByRole('button', { name: /^Dodaj okno — / });
   await expect(dodaj.first()).toBeVisible();
   const n = await dodaj.count();

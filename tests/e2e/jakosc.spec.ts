@@ -286,7 +286,7 @@ test.describe('przełącznik jakości 3D (E9-03b)', () => {
     await przycisk(page, '3D').click();
     await expect(page.getByTestId('scena-3d')).toBeVisible({ timeout: 20_000 });
     await expect(przyciskJakosci(page)).toBeVisible();
-    await page.getByRole('button', { name: /„drzewo-1”/ }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="drzewo-1"]').click();
     const panelObiektu = page.getByTestId('panel-obiektu');
     await expect(panelObiektu).toHaveAttribute('data-obiekt-id', 'drzewo-1');
 

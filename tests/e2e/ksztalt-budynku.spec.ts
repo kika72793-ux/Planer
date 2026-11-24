@@ -37,7 +37,7 @@ async function zapisz(page: Page): Promise<Record<string, unknown>> {
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page)).toBeVisible();
 });
 
@@ -212,7 +212,7 @@ test('obrys z pliku, który nie jest prostokątem ani „L”: wierzchołki do o
     buffer: Buffer.from(JSON.stringify(projekt)),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
 
   await expect(panel(page).getByTestId('obrys-inny')).toBeVisible();
   await expect(panel(page).getByRole('list', { name: 'Wierzchołki obrysu' })).toBeVisible();

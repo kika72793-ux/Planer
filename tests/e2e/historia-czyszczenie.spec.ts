@@ -59,7 +59,7 @@ test('dluga-historia: propozycja, czyszczenie, migawka i przywrócenie 3 000 wpi
 
 test('czyszczenie: bieżący stan bez zmian, Cofnij nieaktywne', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await poleX(page).click();
   await poleX(page).fill('4,00');
   await poleX(page).press('Enter');
@@ -70,7 +70,7 @@ test('czyszczenie: bieżący stan bez zmian, Cofnij nieaktywne', async ({ page }
   await wyczysc(page);
   await expect(page.locator('main').getByRole('status')).toContainText('Wyczyszczono historię');
   await expect(page.getByRole('button', { name: 'Cofnij' })).toBeDisabled();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(poleX(page)).toHaveValue('4,00 m');
 });
 

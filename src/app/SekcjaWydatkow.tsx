@@ -8,6 +8,7 @@ import { formatujKwote, parsujKwote } from '@/koszty/kwoty';
 import { MAKS_ZDJEC_WYDATKU, type Operacja } from '@/projekt/schemat';
 import { PoleLiczbowe } from '@/ui/PoleLiczbowe';
 import { Przycisk } from '@/ui/Przycisk';
+import { zMinusem } from '@/ui/minus';
 import { wartoscRekordu } from '@/wspolne/rekord';
 import { useMagazyn, useProjekt } from './kontekst';
 import { kwotaDoEdycji, nazwaStawkiVat, opisBleduKosztorysu } from './kosztorysUi';
@@ -204,7 +205,7 @@ export function SekcjaWydatkow({
   const szerokosc = Math.max(240, sl.length * SZEROKOSC_GRUPY + 16);
   const wysokoscSvg = WYSOKOSC + MARGINES_GORNY + 22;
   const dolna = MARGINES_GORNY + WYSOKOSC;
-  const zl = (gr: number) => formatujKwote(gr);
+  const zl = (gr: number) => zMinusem(formatujKwote(gr));
 
   return (
     <section aria-label="Budżet i wydatki" className="mt-4" data-testid="budzet-wydatki">

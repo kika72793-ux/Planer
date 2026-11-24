@@ -134,6 +134,16 @@ describe('raport zgodności — wszystkie projekty wzorcowe (E5-02)', () => {
     }
   }, 60_000);
 
+  it('bez identyfikatorów obiektów i bez „Działka: —” (E23-26)', () => {
+    const p = projekt('reguly-szambo-przy-studni.planer.json');
+    const t = teksty(raport(p, zestaw('zestaw-fikcyjny.json'), zestaw('procedury-fikcyjne.json')))
+      .map((x) => x.tekst)
+      .join('\n');
+    for (const o of p.objects) expect(t).not.toContain(o.id);
+    expect(t).not.toContain('Działka: —');
+    expect(t).toMatch(/Działka: .+\. Data raportu/);
+  });
+
   it('długa lista wyników łamie się na kolejne strony z numeracją', async () => {
     const p = projekt('reguly-szambo-przy-studni.planer.json');
     const z = zestaw('zestaw-fikcyjny.json');

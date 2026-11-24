@@ -1,6 +1,6 @@
-import { NAZWA_TYPU } from '@/projekt/obiekty';
 import type { Obiekt } from '@/projekt/schemat';
 import { Przycisk } from '@/ui/Przycisk';
+import { nazwaObiektu } from '@/widok2d/zgodnosc';
 import { PrzyciskPomocy } from './PrzyciskPomocy';
 
 // E14-00a: lista doczytuje się po pierwszej interakcji (`Doczytywane`); `najblizszyBok` jest w osobnym pliku.
@@ -29,11 +29,12 @@ export function ListaObiektow({
         {obiekty.map((o) => (
           <li key={o.id}>
             <Przycisk
+              data-obiekt-id={o.id}
               aria-pressed={zaznaczone.includes(o.id)}
               rozmiar="s"
               onClick={(e) => naZaznacz(o.id, e.shiftKey || e.ctrlKey || e.metaKey)}
             >
-              {NAZWA_TYPU[o.type]} „{o.id}”
+              {nazwaObiektu(obiekty, o.id)}
             </Przycisk>
           </li>
         ))}

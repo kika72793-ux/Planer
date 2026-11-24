@@ -37,7 +37,7 @@ test('zaznaczony dom: jedno przeciągnięcie palcem = jedna operacja; drugi pale
   page,
 }) => {
   const cdp = await sesjaDotyku(page);
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await page.getByRole('button', { name: 'Zwiń panel' }).click();
   // Po zwinięciu panelu rzut jest większy — położenie domu liczymy dopiero teraz.
   const s = await srodekDomu(page);

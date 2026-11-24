@@ -171,7 +171,7 @@ test('panel osiągalny klawiaturą: wstawienie Enterem, pola z etykietami', asyn
 
 test('plik z meblami wczytuje się, a po zaznaczeniu domu działa paleta', async ({ page }) => {
   await wczytaj(page, WZORZEC_MEBLE);
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(sekcja(page)).toBeVisible();
   await expect(katalog(page).getByRole('button').first()).toBeVisible();
 });

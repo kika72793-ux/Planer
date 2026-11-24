@@ -222,7 +222,7 @@ export function PanelObiektu({
         <PrzyciskPomocy panel="obiekt" tytul="Zaznaczony obiekt" />
       </div>
 
-      <div className="mb-3 grid grid-cols-[minmax(0,1fr)_8rem] items-end gap-2 rounded-karta border border-zaznaczenie-obw bg-zaznaczenie-tlo/50 p-2">
+      <div className="mb-3 grid grid-cols-1 items-end gap-2 rounded-karta border border-zaznaczenie-obw min-[480px]:grid-cols-[minmax(0,1fr)_8rem] bg-zaznaczenie-tlo/50 p-2">
         <div className="flex min-w-0 flex-col gap-1">
           <label htmlFor={idBoku} className="text-sm text-tekst-slaby">
             Odległość od granicy

@@ -49,7 +49,7 @@ async function wczytaj(page: Page, plik: string) {
 }
 
 const zaznaczDom = async (page: Page) => {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(page.getByTestId('panel-obiektu')).toBeVisible();
 };
 

@@ -26,7 +26,7 @@ const domZPliku = (plik: Record<string, unknown>) => {
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(panel(page)).toBeVisible();
 });
 
@@ -107,7 +107,7 @@ test('okno dachowe poza nowym dachem: wymienione w oknie, usunięte razem ze zmi
     buffer: Buffer.from(JSON.stringify(projekt)),
   });
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
 
   await radioL(page).click();
   const okno = potwierdzenie(page);

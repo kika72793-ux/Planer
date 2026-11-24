@@ -3,8 +3,9 @@ import type { OcenaProjektu, StatusOceny, WynikOceny } from '@/reguly/ocena';
 import type { KreatorProcedury, OstrzezenieProcedury } from '@/reguly/procedury';
 import type { Procedura } from '@/reguly/rodzaje';
 import { formatujIntensywnosc, formatujProcent, type WynikPorownania } from '@/reguly/wskazniki';
-import type { Projekt } from '@/projekt/schemat';
+import type { Obiekt, Projekt } from '@/projekt/schemat';
 import { formatujM } from '@/wspolne/jednostki';
+import { nazwaElementu, nazwaObiektu } from './zgodnosc';
 import { ARKUSZE, MARGINES, TABLICZKA_WYS, zawin, type Prymityw } from './eksportPdf';
 
 /**
@@ -90,8 +91,13 @@ const NAZWA_WSKAZNIKA: Readonly<Record<WynikPorownania['klucz'], string>> = {
 };
 
 /** Opis jednego wyniku reguły w jednym zdaniu (status słowem — kolor nie jest nośnikiem). */
-export function opisWyniku(w: WynikOceny): string {
-  const czego = [w.obiektId, w.obiektDrugiId ? `od ${w.obiektDrugiId}` : null, w.element]
+export function opisWyniku(w: WynikOceny, obiekty?: readonly Obiekt[]): string {
+  const nazwa = (id: string) => (obiekty ? nazwaObiektu(obiekty, id) : id);
+  const czego = [
+    w.obiektId === null ? null : nazwa(w.obiektId),
+    w.obiektDrugiId ? `od ${nazwa(w.obiektDrugiId)}` : null,
+    w.element !== null && obiekty ? nazwaElementu(w.obiektId, w.element) : w.element,
+  ]
     .filter(Boolean)
     .join(', ');
   const wymog =
@@ -143,7 +149,7 @@ export function stronyRaportu(d: DaneRaportu): StronaRaportu[] {
   const z = d.ocena.zestaw;
   tekst('Raport zgodności z przepisami', T_NAGLOWEK);
   tekst(
-    `Działka: ${d.projekt.site.parcelId ?? '—'}. Data raportu: ${d.dataWydruku}. Dzień oceny: ${d.ocena.dzien}.`,
+    `Działka: ${d.projekt.site.parcelId ?? 'numer nie podany'}. Data raportu: ${d.dataWydruku}. Dzień oceny: ${d.ocena.dzien}.`,
   );
   tekst(
     `Zestaw przepisów: ${z.id}, wersja ${z.wersja}; stan prawny na: ${z.stanPrawnyNa ?? 'nie ustalono'}.`,
@@ -173,7 +179,7 @@ export function stronyRaportu(d: DaneRaportu): StronaRaportu[] {
         : 'Brak wyników — żadna z obowiązujących reguł nie dotyczy obiektów projektu.',
     );
   for (const w of d.ocena.wyniki) {
-    tekst(opisWyniku(w));
+    tekst(opisWyniku(w, d.projekt.objects));
     if (w.nadpisanie)
       tekst(
         `Próg nadpisany: ${w.nadpisanie.zrodlo} (z reguły ${m(w.nadpisanie.pierwotna)}).`,
@@ -214,7 +220,7 @@ export function stronyRaportu(d: DaneRaportu): StronaRaportu[] {
       const wyb = p.wybrana ? PROCEDURA_SLOWNIE[p.wybrana] : '—';
       const ostr = p.ostrzezenia.map((o) => OSTRZEZENIE_SLOWNIE[o]).join('; ');
       tekst(
-        `${p.obiektId}: proponowana ${prop}${p.wymagaSprawdzenia ? ' (wymaga sprawdzenia)' : ''}; wybrana ${wyb}${
+        `${nazwaObiektu(d.projekt.objects, p.obiektId)}: proponowana ${prop}${p.wymagaSprawdzenia ? ' (wymaga sprawdzenia)' : ''}; wybrana ${wyb}${
           ostr ? `. Uwagi: ${ostr}` : ''
         }${p.podstawa ? `. Podstawa: ${p.podstawa.opis}` : ''}.`,
       );

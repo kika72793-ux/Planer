@@ -121,7 +121,7 @@ test('dodanie okna w 2D zwiększa ilość okien w kosztorysie o 1', async ({ pag
   const ilosc = wiersz(page, klucz).getByTestId('ilosc-pozycji');
   await expect(ilosc).toHaveText('4 szt.');
 
-  await page.getByRole('button', { name: /dom „dom-1”/ }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   const dodaj = page.getByTestId('panel-obiektu').getByRole('button', { name: /^Dodaj okno — / });
   await expect(dodaj.first()).toBeVisible();
   const n = await dodaj.count();

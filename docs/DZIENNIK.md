@@ -5667,3 +5667,26 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
   `App` przekazuje do `Rzut` `podswietlNarozne`; podpis „Położenie (x, y) to narożnik domu (obiektu) przy obrocie 0°
   (południowo-zachodni)…” z ADR-004 (`pos` = lokalny narożnik (0, 0); S: y = 0, W: x = 0). E2e `odleglosci`: fokus → `narozne-podswietlone`.
 - **Budżet startu:** 480 367 → 480 514 B (+147 B ≤ 150).
+
+## 2026-11-24 — E23-14 i E23-26 (inzynier-interfejsu; bez commitu)
+
+- **E23-14 (minus typograficzny):** nowy `src/ui/minus.ts` (`zMinusem`: „-” przed cyfrą na początku tekstu albo po spacji,
+  „(” i „;” → „−”; myślniki w słowach i zakresach zostają). Użyty tylko w tekstach wyświetlanych, które mogą być ujemne:
+  posadzka kondygnacji, wierzchołki obrysu, teren i rzędne (geoportal), różnica brutto zmiany, odchylenia i różnice kwot
+  (wydatki, warianty, lista zakupów, wskaźnik zł/m²), odległość od granicy w ustawieniu gotowca. **Bez zmian:** pola
+  edycji (`PoleDlugosci`/`PoleKata` dalej pokazują i przyjmują zwykły „-”; `parsujDlugosc('-3,5')` = −3500, test),
+  `formatuj*` w `wspolne`/`koszty` (więc CSV, PDF kosztorysu, DXF i nazwy plików bajt w bajt jak dotąd — formatery nie ruszone,
+  zamiana dopiero w widoku). Odstępstwo od opisu zadania: plan wskazuje `inzynier-geometrii` (formatery); wykonano po stronie
+  interfejsu, bo zmiana `dziesietnie()` zmieniłaby też CSV/PDF/DXF. Test: `tests/jednostkowe/ui/nazwaObiektuIMinus.test.ts`.
+- **E23-26 (nazwy dla ludzi):** `nazwaObiektu`/`nazwaElementu` w `src/widok2d/zgodnosc.ts` (rodzaj, numer tylko przy kilku
+  obiektach tego rodzaju: „dom”, „garaż 2”; ściana „dom-1/2” → „ściana 3”). Lista „Obiekty na działce” pokazuje „dom”,
+  „garaż 2” z `data-obiekt-id` (id nie jest widoczne); panel zgodności i raport zgodności (PDF) używają nazw
+  (`komunikatWyniku(w, obiekty)`, `opisWyniku(w, obiekty)`, procedury); „Działka: —” → „Działka: numer nie podany”.
+  „Pełna lista granic w panelu” zinterpretowana jako pełna nazwa boku w polu „Odległość od granicy” (select i pole
+  w jednej kolumnie poniżej 480 px) — **do potwierdzenia przez projektanta UX**, opis zadania jest lakoniczny.
+  Nie ruszono: tytułu `<title>` w rzucie (`Rzut.tsx`, id w podpowiedzi), komunikatu potwierdzenia „okno „okno-1””.
+- **E2e (świadoma zmiana):** lokatory przycisków listy obiektów (`dom „dom-1”` i podobne, 34 pliki) →
+  `[aria-label="Obiekty"] [data-obiekt-id="…"]`; `paleta.spec` `naListe(page, id)`; `zgodnosc.spec` „Ściana 4 (dom)”.
+  Test jednostkowy `zgodnosc.test.ts` — wyszukiwanie wyniku po nowej nazwie.
+- **Budżet startu:** 480 514 → 480 558 B (+44 B ≤ 120). Pierwsza wersja (osobny `src/ui/nazwaObiektu.ts`) dawała +127 B
+  przez nowy współdzielony kawałek i wpisy preload w `index`/`Leniwe`; funkcja przeniesiona do `zgodnosc.ts`.

@@ -26,14 +26,14 @@ test('start: aplikacja się uruchamia, polski tytuł, bez błędów skryptu', as
 
 test('edycja i autozapis: wartość w mm przeżywa przeładowanie', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(poleX(page)).toHaveValue('5,40 m');
   await wpiszX(page, '4,00');
   await expect(poleX(page)).toHaveValue('4,00 m');
   await expect(page.getByText('Zapisano w przeglądarce')).toBeVisible();
 
   await page.reload();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await expect(poleX(page)).toHaveValue('4,00 m');
 });
 
@@ -51,7 +51,7 @@ test('rysowanie granicy z klawiatury: prostokąt 15 × 30 m ma pole 450 m²', as
 
 test('„Zapisz plik” i „Otwórz plik”: zapis do pliku i odczyt z niego', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await wpiszX(page, '4,00');
   await expect(poleX(page)).toHaveValue('4,00 m');
 
@@ -67,7 +67,7 @@ test('„Zapisz plik” i „Otwórz plik”: zapis do pliku i odczyt z niego', 
   await expect(page.locator('main').getByRole('status')).toContainText('Otwarto plik');
   await expect(async () => {
     if (!(await poleX(page).isVisible()))
-      await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+      await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     await expect(poleX(page)).toHaveValue('4,00 m', { timeout: 500 });
   }).toPass();
 });

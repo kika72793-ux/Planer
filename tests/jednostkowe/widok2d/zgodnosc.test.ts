@@ -107,8 +107,20 @@ describe('mapowanie wyniku na rysunek i komunikat', () => {
     );
   });
 
+  it('komunikat z obiektami: nazwy dla ludzi zamiast identyfikatorów (E23-26)', () => {
+    const k = komunikatWyniku(naruszenie, projekt.objects);
+    expect(k).toBe(
+      'Ściana 4 (dom) — 3,50 m od granicy — wymagane 4,10 m (§ 1 ust. 1 (Dz.U. 2000 poz. 9999))',
+    );
+    expect(k).not.toContain('dom-1');
+    const r = rysunkiWynikow(wyniki, projekt.objects).find((x) => x.styl === 'naruszenie');
+    expect(r?.komunikat).not.toContain('dom-1');
+  });
+
   it('naruszenie ma krawędź ściany, linię wymiaru z punktów i etykietę', () => {
-    const r = rysunkiWynikow(wyniki, projekt.objects).find((x) => x.komunikat.includes('dom-1/3'));
+    const r = rysunkiWynikow(wyniki, projekt.objects).find((x) =>
+      x.komunikat.includes('Ściana 4 (dom)'),
+    );
     expect(r?.styl).toBe('naruszenie');
     expect(r?.etykieta).toBe('3,50 m');
     expect(r?.element).not.toBeNull();

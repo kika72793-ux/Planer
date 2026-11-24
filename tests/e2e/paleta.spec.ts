@@ -43,8 +43,9 @@ const panel = (page: Page) => page.getByTestId('panel-obiektu');
 const rzut = (page: Page) => page.getByTestId('rzut');
 const dodaj = (page: Page, nazwa: string) => page.getByRole('button', { name: `Dodaj: ${nazwa}` });
 const schowek = (page: Page) => page.getByRole('region', { name: 'Schowek i zaznaczanie' });
-const naListe = (page: Page, nazwa: string) =>
-  page.getByRole('button', { name: nazwa, exact: true });
+// E23-26: przycisk listy obiektów nazywa się „dom”/„garaż 2” (bez id) — lokator po `data-obiekt-id`.
+const naListe = (page: Page, id: string) =>
+  page.locator(`[aria-label="Obiekty"] [data-obiekt-id="${id}"]`);
 
 async function zapisz(page: Page): Promise<Zapisany> {
   const pobieranie = page.waitForEvent('download');
@@ -288,7 +289,7 @@ test('każdy skrót opisany w pomocy faktycznie działa (Ctrl+A/C/V/D, Delete, B
   await expect(zaznaczone(page)).toHaveCount(0);
 
   // Zaznacz z listy, Ctrl+C / Ctrl+V — kopia (pozostaje zaznaczona).
-  await page.getByRole('button', { name: 'garaż „garaz-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-1"]').click();
   await ctrl(page, 'c');
   await ctrl(page, 'v');
   await expect(wszystkie).toHaveCount(12);
@@ -305,7 +306,7 @@ test('każdy skrót opisany w pomocy faktycznie działa (Ctrl+A/C/V/D, Delete, B
   await page.keyboard.press('Backspace');
   // Zaznaczenie zostało zerowe po Delete — nic się nie dzieje.
   await expect(wszystkie).toHaveCount(12);
-  await page.getByRole('button', { name: 'garaż „garaz-2”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="garaz-2"]').click();
   await page.keyboard.press('Backspace');
   await expect(wszystkie).toHaveCount(11);
   // Ctrl+Z i Ctrl+Y / Ctrl+Shift+Z.
@@ -365,7 +366,7 @@ test('Ctrl+A zaznacza wszystkie obiekty; sekcja „Zaznaczenie wielu” pokazuje
 test('kopiuj i wklej: Ctrl+V dwa razy — kopie przesunięte o 1 m i 2 m, zaznaczone, po jednej zmianie', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await ctrl(page, 'c');
   await expect(historia(page, 0)).toBeVisible();
   await ctrl(page, 'v');
@@ -394,7 +395,7 @@ test('kopiuj i wklej: Ctrl+V dwa razy — kopie przesunięte o 1 m i 2 m, zaznac
 test('wklejenie na rzucie jest przesunięte o 1 m w prawo i 1 m w dół (na ekranie)', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await ctrl(page, 'c');
   await ctrl(page, 'v');
   await expect(obiekt(page, 'dom-2')).toHaveCount(1);
@@ -410,7 +411,7 @@ test('Ctrl+V bez skopiowania nic nie robi; Ctrl+C bez zaznaczenia nie czyści sc
 }) => {
   await ctrl(page, 'v');
   await expect(historia(page, 0)).toBeVisible();
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await ctrl(page, 'c');
   await page.keyboard.press('Escape');
   await ctrl(page, 'c'); // nic nie zaznaczone
@@ -419,7 +420,7 @@ test('Ctrl+V bez skopiowania nic nie robi; Ctrl+C bez zaznaczenia nie czyści sc
 });
 
 test('Ctrl+D powiela zaznaczony obiekt (jedna zmiana, kopia zaznaczona)', async ({ page }) => {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await ctrl(page, 'd');
   await expect(obiekt(page, 'dom-2')).toHaveAttribute('data-zaznaczony', 'true');
   await expect(historia(page, 1)).toBeVisible();
@@ -495,7 +496,7 @@ test('przyciski „Zaznaczenie wielu”: Kopiuj + Ctrl+V, Powiel, Usuń zaznaczo
 });
 
 test('skróty nie działają w polu tekstowym: Delete, Ctrl+A, Ctrl+D, Ctrl+V', async ({ page }) => {
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   const pole = panel(page).getByLabel('Położenie x');
   await pole.focus();
   await page.keyboard.press('Delete');
@@ -514,7 +515,7 @@ test('skróty nie działają w polu tekstowym: Delete, Ctrl+A, Ctrl+D, Ctrl+V', 
 
 test('Ctrl+A w polu tekstowym nie zaznacza wszystkich obiektów', async ({ page }) => {
   await otworz(page, WZORZEC);
-  await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   await panel(page).getByLabel('Położenie x').focus();
   await ctrl(page, 'a');
   await expect(zaznaczone(page)).toHaveCount(1);
@@ -573,7 +574,7 @@ test('schowek przyciskami (także telefon): Kopiuj → Wklej → Cofnij', async 
   await expect(kopiuj).toBeDisabled();
   await expect(wklej).toBeDisabled();
   await expect(powiel).toBeDisabled();
-  await naListe(page, 'dom „dom-1”').click();
+  await naListe(page, 'dom-1').click();
   await expect(kopiuj).toBeEnabled();
   await expect(powiel).toBeEnabled();
   await expect(wklej).toBeDisabled();
@@ -590,7 +591,7 @@ test('schowek przyciskami (także telefon): Kopiuj → Wklej → Cofnij', async 
 test('„Wklej” działa bez zaznaczenia, gdy schowek jest pełny; „Powiel” już przy jednym obiekcie', async ({
   page,
 }) => {
-  await naListe(page, 'dom „dom-1”').click();
+  await naListe(page, 'dom-1').click();
   await schowek(page).getByRole('button', { name: 'Kopiuj', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(zaznaczone(page)).toHaveCount(0);
@@ -641,15 +642,15 @@ test('lista obiektów pokazuje całe zaznaczenie; Shift/Ctrl+klik dokłada, tryb
   page,
 }) => {
   await otworz(page, WZORZEC);
-  const garaz = naListe(page, 'garaż „garaz-1”');
-  const studnia = naListe(page, 'studnia „studnia-1”');
+  const garaz = naListe(page, 'garaz-1');
+  const studnia = naListe(page, 'studnia-1');
   await garaz.click();
   await studnia.click({ modifiers: ['Shift'] });
   await expect(zaznaczone(page)).toHaveCount(2);
   await expect(garaz).toHaveAttribute('aria-pressed', 'true');
   await expect(studnia).toHaveAttribute('aria-pressed', 'true');
-  await expect(naListe(page, 'dom „dom-1”')).toHaveAttribute('aria-pressed', 'false');
-  await naListe(page, 'dom „dom-1”').click({ modifiers: ['Control'] });
+  await expect(naListe(page, 'dom-1')).toHaveAttribute('aria-pressed', 'false');
+  await naListe(page, 'dom-1').click({ modifiers: ['Control'] });
   await expect(zaznaczone(page)).toHaveCount(3);
   await studnia.click({ modifiers: ['Shift'] });
   await expect(zaznaczone(page)).toHaveCount(2);
@@ -684,7 +685,7 @@ test('Backspace i Delete w trakcie przeciągania nie usuwają przeciąganego obi
 }) => {
   await otworz(page, WZORZEC);
   const wszystkie = page.getByTestId('obiekt');
-  await naListe(page, 'studnia „studnia-1”').click();
+  await naListe(page, 'studnia-1').click();
   const s = await srodekObiektu(page, 'studnia-1');
   await page.mouse.move(s.x, s.y);
   await page.mouse.down();
@@ -703,7 +704,7 @@ test('Backspace i Delete w trakcie przeciągania nie usuwają przeciąganego obi
 test('Ctrl+C przy zaznaczonym tekście na stronie kopiuje tekst, a nie obiekty', async ({
   page,
 }) => {
-  await naListe(page, 'dom „dom-1”').click();
+  await naListe(page, 'dom-1').click();
   await page.evaluate(() => {
     const el = document.querySelector('footer span');
     if (!el) throw new Error('brak stopki');

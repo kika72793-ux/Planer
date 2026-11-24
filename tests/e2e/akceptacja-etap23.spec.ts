@@ -391,7 +391,7 @@ test.describe('(B) profesjonalista na komputerze', () => {
     await axe(page, 'komputer: pierwszy ekran');
 
     // --- wyrażenia w polach: „9,00+0,25” → 9,25 m, „22+3” → 25,00 m, każde jedną operacją ---
-    await page.getByRole('button', { name: 'dom „dom-1”' }).click();
+    await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
     await expect(pole(page, 'Położenie x')).toHaveValue('5,40 m');
     await expect(liczbaZmian(page)).toHaveText(/zmian w historii: 0$/);
     await wpisz(page, 'Położenie x', '9,00+0,25');
