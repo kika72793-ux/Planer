@@ -93,6 +93,15 @@ fotorealizmu). Wbudowane w Vite `MODE`, `PROD`, `DEV` nie są zmiennymi do ustaw
 - **Strona produktu:** `robots.txt`, `sitemap.xml`, `o-planerze/`, `404.html`, `og:image`. Szablony
   polityki prywatności i regulaminu są oznaczone jako wymagające weryfikacji przez prawnika.
 
+## Najszybszy podgląd (5 minut, za darmo, bez zmiennych)
+
+Aplikacja działa w przeglądarce i nie potrzebuje serwera ani kont. Do obejrzenia wystarczy darmowy plan Netlify
+**bez żadnych zmiennych środowiskowych**: funkcje `/api/*` wtedy działają tylko z tej samej domeny (bez `PLANER_ORIGIN`),
+analityka i „Zgłoś problem” same się wyłączają (brak `UPSTASH_*`, `GITHUB_*`), a adres kanoniczny bierze adres
+Netlify. Kroki: 1 → 5 z listy niżej (konto, dostęp **tylko** do `kika72793-ux/Planer`, import, gałąź
+`claude/planer-dzialki-spec-roadmap-shjiyy`, wartości z `netlify.toml`), pomiń krok 6, potem 7 (_Deploy_) i 9 (adres).
+Zmienne z kroku 6 dodasz później, gdy będą potrzebne zgłoszenia i statystyki.
+
 ## Podgląd na Netlify krok po kroku
 
 Dla właściciela. Nazwy przycisków w panelu Netlify mogą się nieco różnić; konfiguracja budowania jest w `netlify.toml`,
