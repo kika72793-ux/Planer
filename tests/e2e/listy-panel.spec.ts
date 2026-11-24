@@ -163,10 +163,7 @@ test('punkt z listy kontrolnej procedury (E4-09) jest wspólny z kreatorem proce
   page,
 }) => {
   await start(page);
-  await page
-    .getByRole('region', { name: 'Obiekty' })
-    .getByRole('button', { name: /dom-1/ })
-    .click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
   const kreator = page.getByTestId('lista-kontrolna');
   await kreator.scrollIntoViewIfNeeded();
   const wKreatorze = kreator.getByLabel('Mapa do celów projektowych');

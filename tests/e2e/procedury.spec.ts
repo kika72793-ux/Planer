@@ -20,7 +20,7 @@ async function otworz(page: Page, zestaw?: unknown) {
 }
 
 const zaznaczDom = (page: Page) =>
-  page.getByRole('region', { name: 'Obiekty' }).getByRole('button', { name: /dom-1/ }).click();
+  page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
 
 test('procedura obiektu: propozycja z podstawą, wybór, ostrzeżenie i cofnij', async ({ page }) => {
   await otworz(page, FIKCYJNY);

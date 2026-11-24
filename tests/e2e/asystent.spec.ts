@@ -256,7 +256,9 @@ test('ULDK 503: komunikat i przejście do wymiarów, edycja działa', async ({ p
   await expect(panel(page).getByLabel('Szerokość działki')).toBeVisible();
   // asystent nie zmienił projektu, a edycja poza nim działa
   await page.getByRole('button', { name: /^Dodaj: garaż/ }).click();
-  await expect(page.getByRole('button', { name: /^garaż „garaz-/ }).first()).toBeVisible();
+  await expect(
+    page.locator('[aria-label="Obiekty"] [data-obiekt-id^="garaz-"]').first(),
+  ).toBeVisible();
 });
 
 test('działka za mała na każdy układ: komunikat, „Wstecz” i „Gotowe układy”', async ({ page }) => {

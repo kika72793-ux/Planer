@@ -34,7 +34,10 @@ test('formularz zgłoszenia: walidacja, wysyłka bez projektu, komunikat', async
   await expect(formularz.getByRole('status')).toContainText('Dziękujemy');
   expect(ciala).toHaveLength(1);
   const wyslane = ciala[0] ?? {};
-  expect(Object.keys(wyslane).sort()).toEqual(['opis', 'www', 'zestaw']);
+  expect(Object.keys(wyslane).sort()).toEqual(['aplikacja', 'opis', 'www', 'zestaw']);
+  // E23-15: zgłoszenie niesie wersję aplikacji (niepusty tekst).
+  expect(typeof wyslane['aplikacja']).toBe('string');
+  expect(String(wyslane['aplikacja']).length).toBeGreaterThan(0);
   expect(wyslane['www']).toBe('');
 });
 

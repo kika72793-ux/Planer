@@ -151,8 +151,8 @@ test.describe('zaznaczanie 3D ↔ 2D', () => {
     await otworz(page, jestDesktop(info.project.name) ? '2D + 3D' : '3D');
     // Kliknięcie i znacznik klatki w jednym zadaniu przeglądarki (procedura „ta sama klatka”).
     const wynik = await page.evaluate(async (id) => {
-      const guzik = [...document.querySelectorAll('button')].find((b) =>
-        b.textContent?.includes(`„${id}”`),
+      const guzik = document.querySelector<HTMLElement>(
+        `[aria-label="Obiekty"] [data-obiekt-id="${id}"]`,
       );
       if (!guzik) throw new Error('brak pozycji listy');
       guzik.click();

@@ -89,6 +89,25 @@ prawnych.
 
 ## Wpisy
 
+### 2026-11-24 · Testy e2e po E23-14 / E23-26 — aktualizacja lokatorów (tester)
+
+Przyczyna wszystkich czerwonych e2e: **nieaktualne lokatory** po świadomej zmianie (lista „Obiekty” pokazuje
+„dom”, „garaż 2”; przyciski mają `data-obiekt-id`), plus jedno oczekiwanie po E23-15. Brak regresji aplikacji;
+asercje nie osłabione (te same warunki, inny sposób wskazania przycisku). Świadome zmiany testów:
+
+- `[aria-label="Obiekty"] [data-obiekt-id="…"]` zamiast `getByRole('button', { name: /„id”/ })` w:
+  `akceptacyjne-etap2`, `akceptacja-etap20`, `scena3d-zielen`, `scena3d-modele`, `wydajnosc` (:212),
+  `zaznaczanie-3d` (kliknięcie w `page.evaluate`), `procedury`, `listy-panel`, `doczytywanie`.
+- Przepływy „503” (`asystent`, `akceptacja-etap11`, `akceptacja-etap12`): `/^garaż „garaz-/` →
+  `[data-obiekt-id^="garaz-"]` (pierwszy). To nie było zmiana ULDK/geoportalu — padał dopiero krok po komunikacie.
+- `zgloszenie-i-panel`: treść zgłoszenia zawiera od E23-15 pole `aplikacja` — oczekiwane klucze
+  `['aplikacja','opis','www','zestaw']` i niepusty tekst w `aplikacja`.
+- Bez zmian: `gotowe-uklady` (:324, asercja negatywna „nie pokazuje surowego id” nadal prawdziwa), `obiekty`, `funkcje`,
+  `wymiary`, `jakosc`, `mobilne-klawiatura` (dopasowania `„${…}”` dotyczą komunikatów, nie listy obiektów).
+- Przebieg: desktop+telefon+tablet 1970 zielonych; 3 testy (`historia-czyszczenie` 3000 wpisów, `raport-postepu`
+  galeria, `dostepnosc-uklad` tablet) padły tylko pod obciążeniem pełnego przebiegu i przeszły po osobnym
+  uruchomieniu (watch: `historia-czyszczenie.spec.ts:35`). Wydajność: desktop- i telefon-wydajnosc 28/28 (2 pominięte).
+
 ### 2026-11-22 · E21-01a — odczyt funkcji i wyłączniki (ADR-049 p. 1–4), do recenzji
 
 `src/app/funkcje.ts`: `FunkcjaId`, jednorazowy odczyt `wyl` z `planer-dzialki:funkcje` (try/catch, bez zod; brak

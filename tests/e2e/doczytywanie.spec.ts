@@ -11,10 +11,7 @@ test('zablokowane fragmenty: komunikat błędu, aplikacja działa, ponowienie wc
   await page.route(/\/assets\/(ocenaApp|Procedury)-[^/]*\.js/, zablokuj);
   await page.goto('/');
   await expect(page.getByTestId('dzialka')).toBeVisible();
-  await page
-    .getByRole('region', { name: 'Obiekty' })
-    .getByRole('button', { name: /dom-1/ })
-    .click();
+  await page.locator('[aria-label="Obiekty"] [data-obiekt-id="dom-1"]').click();
 
   const zgodnosc = page.getByRole('alert').filter({ hasText: 'zgodność z przepisami' });
   const procedura = page.getByRole('alert').filter({ hasText: 'procedura' });

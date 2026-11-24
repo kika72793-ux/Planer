@@ -332,7 +332,9 @@ test('ULDK 503: komunikat, przejście do wymiarów, rysowanie i edycja działaj�
   await wymiary(page, '20', '30');
   await expect(naglowek(page)).toHaveText(tresc('droga'));
   await page.getByRole('button', { name: /^Dodaj: garaż/ }).click();
-  await expect(page.getByRole('button', { name: /^garaż „garaz-/ }).first()).toBeVisible();
+  await expect(
+    page.locator('[aria-label="Obiekty"] [data-obiekt-id^="garaz-"]').first(),
+  ).toBeVisible();
   expect(obce).toEqual([]);
 });
 

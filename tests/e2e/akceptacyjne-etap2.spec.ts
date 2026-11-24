@@ -77,7 +77,7 @@ const calkowite = (p: [number, number] | undefined) =>
   expect(p?.every((v) => Number.isInteger(v))).toBe(true);
 
 async function wybierzDom(page: Page, id = 'dom-1') {
-  await page.getByRole('button', { name: `dom „${id}”` }).click();
+  await page.locator(`[aria-label="Obiekty"] [data-obiekt-id="${id}"]`).click();
   await expect(panel(page)).toBeVisible();
 }
 

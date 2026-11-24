@@ -339,7 +339,7 @@ for (const uklad of UKLADY) {
     await expect.poll(async () => Math.abs((await skala(page)) / s0 - 1)).toBeLessThan(0.05);
     await zmianWHistorii(page, 0);
 
-    await page.getByRole('button', { name: `dom „${DOM}”` }).click();
+    await page.locator(`[aria-label="Obiekty"] [data-obiekt-id="${DOM}"]`).click();
     await zwinPanel(page);
     await expect(page.locator(OBRYS)).toBeVisible();
     const srodekPrzed = await srodekDomu(page);

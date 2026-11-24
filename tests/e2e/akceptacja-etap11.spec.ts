@@ -546,7 +546,9 @@ test('503 geoportalu: komunikat, edycja projektu działa', async ({ page }) => {
     'Usługa geoportalu jest niedostępna',
   );
   await page.getByRole('button', { name: /^Dodaj: garaż/ }).click();
-  await expect(page.getByRole('button', { name: /^garaż „garaz-/ }).first()).toBeVisible();
+  await expect(
+    page.locator('[aria-label="Obiekty"] [data-obiekt-id^="garaz-"]').first(),
+  ).toBeVisible();
   await expect(page.getByTestId('geoportal-zdjecie')).toHaveCount(0);
 });
 
