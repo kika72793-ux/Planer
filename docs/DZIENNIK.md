@@ -5569,3 +5569,15 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
   pdf-lib wpisuje daty utworzenia/modyfikacji (co sekundę inne) do skompresowanego strumienia, więc rozmiar
   pływał. Poprawka: `PDFDocument.create({ updateMetadata: false })` w `src/widok2d/pdf.ts` — PDF deterministyczny i bez
   godziny eksportu. Udostępnianie 80/80 (telefon + tablet, 4 powtórzenia), e2e eksportów PDF 117/117.
+- **Prowadzący — BRAMKA ETAPU 22 SPEŁNIONA (E22-13 po E22-14).**
+  - Pełne e2e (build `--mode e2e`) desktop + telefon + tablet: 1 961 zielonych + 1 sporadyczny czerwony, przyczyna
+    usunięta (PDF deterministyczny), test 80/80 w powtórzeniach; łańcuch wydajności 48 zielonych. 9 regresji z pierwszego
+    przebiegu bramki naprawionych w kodzie („Warstwy” na telefonie, „Eksport PDF” na tablecie), bez zmian testów.
+  - Akceptacja `akceptacja-etap22.spec.ts` (desktop + telefon) i wzorzec `profesjonalista-dom` z niezależnego skryptu
+    zgodne z kodem. `npm run weryfikuj` zielone (ok. 6 740 testów). JS startowy 479 692 B ≤ 487 088 B; sieć ≤ 487 000 B.
+  - Recenzje na Opus (`recenzent`, `straznik-przepisow`, `projektant-ux`): ustalenia blokujące i ważne zamknięte w
+    E22-14a–f2 albo opisane; nic nie blokuje.
+  - 🟡 dla właściciela (poza bramką): E22-01b (dni przerw z kart technicznych/norm — źródło), E22-06d (progi U z tekstu
+    jednolitego WT; także rozróżnienie stropów, temperatury, okien połaciowych), E22-07b (wskaźniki zł/m²), E22-12
+    (PN-ISO 9836); sprawdzenie DXF w 2 przeglądarkach DXF; definicje haseł słownika; recenzja prawnika (rękojmia
+    robót budowlanych, okresy przeglądów); próba z nowicjuszami.
