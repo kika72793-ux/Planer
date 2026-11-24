@@ -11,7 +11,7 @@ import { serializuj, wczytajTekstLeniwie, type WczytanyProjekt } from './plikLek
  * - migawki — kopie do przywrócenia (pierścień LIMIT_MIGAWEK), tworzone przed ryzykownymi
  *   akcjami (wczytanie pliku, migracja, import ULDK) i okresowo. Każda pod własnym kluczem
  *   `migawka:<id>` + indeks `migawki:indeks` (ADR-050 p. 5); dopisanie zapisuje jedną kopię,
- *   nie cały pierścień. Stary klucz `migawki` (tablica) jest tylko czytany — wycofanie wdrożenia.
+ *   nie cały pierścień. Stary klucz `migawki` (tablica) scala i usuwa `scalStareMigawki` (E23-18).
  *
  * Projekty trzymamy jako tekst pliku `.planer.json`, więc przy odczycie przechodzą tę samą
  * migrację i walidację co plik — po aktualizacji aplikacji stary autozapis nadal się wczyta.
@@ -21,7 +21,7 @@ import { serializuj, wczytajTekstLeniwie, type WczytanyProjekt } from './plikLek
 export const LIMIT_MIGAWEK = 20;
 
 export const KLUCZ_BIEZACY = 'biezacy';
-/** Stary format (tablica wszystkich migawek) — tylko odczyt, dla wycofania wdrożenia. */
+/** Stary format (tablica wszystkich migawek) — przy starcie scalany do nowego i usuwany (E23-18). */
 const KLUCZ_STARY = 'migawki';
 const KLUCZ_INDEKSU = 'migawki:indeks';
 const kluczMigawki = (id: string) => `migawka:${id}`;
@@ -134,12 +134,10 @@ const wpisIndeksu = ({ tekst, ...opis }: Migawka): WpisIndeksu => ({
 
 const bezRozmiaru = ({ rozmiar: _, ...opis }: WpisIndeksu): OpisMigawki => opis;
 
-/** Indeks z nowego formatu; gdy go nie ma — z starego klucza (`stare` ustawione, nic nie zapisujemy). */
-async function wczytajIndeks(sklep: Sklep): Promise<{ indeks: WpisIndeksu[]; stare?: Migawka[] }> {
+/** Indeks migawek (nowy format); brak klucza — pusty. */
+async function wczytajIndeks(sklep: Sklep): Promise<{ indeks: WpisIndeksu[] }> {
   const indeks = await promisifyRequest<WpisIndeksu[] | undefined>(sklep.get(KLUCZ_INDEKSU));
-  if (indeks) return { indeks };
-  const stare = (await promisifyRequest<Migawka[] | undefined>(sklep.get(KLUCZ_STARY))) ?? [];
-  return { indeks: stare.map(wpisIndeksu), stare };
+  return { indeks: indeks ?? [] };
 }
 
 const opisBledu = (e: unknown) =>
@@ -170,24 +168,72 @@ async function wTransakcji<T>(
   });
 }
 
-/**
- * Dopisuje migawkę: nowy klucz + indeks, usuwa najstarsze ponad limit. Przy pierwszym dopisaniu po
- * aktualizacji przepisuje migawki ze starego klucza (który zostaje bez zmian). Duplikat ostatniej — bez zapisu.
- */
+/** Dopisuje migawkę: nowy klucz + indeks, usuwa najstarsze ponad limit. Duplikat ostatniej — bez zapisu. */
 async function dodajMigawkeWTransakcji(sklep: Sklep, migawka: Migawka): Promise<void> {
-  const { indeks, stare } = await wczytajIndeks(sklep);
+  const { indeks } = await wczytajIndeks(sklep);
   const ostatni = indeks.at(-1);
   if (ostatni) {
-    const kopia =
-      stare?.at(-1) ?? (await promisifyRequest<Migawka>(sklep.get(kluczMigawki(ostatni.id))));
+    const kopia = await promisifyRequest<Migawka | undefined>(sklep.get(kluczMigawki(ostatni.id)));
     if (kopia?.tekst === migawka.tekst) return;
   }
   const nowy = dopiszDoIndeksu(indeks, wpisIndeksu(migawka));
   const zostaja = new Set(nowy.map((w) => w.id));
-  for (const m of stare ?? []) if (zostaja.has(m.id)) sklep.put(m, kluczMigawki(m.id));
   sklep.put(migawka, kluczMigawki(migawka.id));
   sklep.put(nowy, KLUCZ_INDEKSU);
-  if (!stare) for (const w of indeks) if (!zostaja.has(w.id)) sklep.delete(kluczMigawki(w.id));
+  for (const w of indeks) if (!zostaja.has(w.id)) sklep.delete(kluczMigawki(w.id));
+}
+
+/**
+ * Scala migawki ze starego klucza `migawki` (tablica; także dopisane przez stary kod po wycofaniu
+ * wdrożenia) z indeksem nowego formatu i dopiero w tej samej transakcji usuwa stary klucz (E23-18).
+ * Migawki o znanym `id` są pomijane (już przepisane); całość układa się po czasie i podlega tym samym
+ * limitom pierścienia co zwykłe dopisywanie. Błąd transakcji — stary klucz zostaje (próba przy
+ * następnym starcie). Zwraca liczbę dołączonych migawek (0 — nic do zrobienia).
+ */
+export async function scalStareMigawki(
+  magazyn: UseStore = magazynAutozapisu(),
+): Promise<Wynik<number>> {
+  return bezpiecznie(async () => {
+    // Zwykły start: stary klucz nie istnieje — tylko odczyt, bez transakcji zapisu.
+    const jest = await magazyn('readonly', (sklep) =>
+      promisifyRequest<number>(sklep.count(KLUCZ_STARY)),
+    );
+    if (jest === 0) return 0;
+    return scalWTransakcji(magazyn);
+  });
+}
+
+function scalWTransakcji(magazyn: UseStore): Promise<number> {
+  return magazyn('readwrite', async (sklep) => {
+    const stare = await promisifyRequest<Migawka[] | undefined>(sklep.get(KLUCZ_STARY));
+    if (stare === undefined) return 0;
+    try {
+      const { indeks } = await wczytajIndeks(sklep);
+      const znane = new Set(indeks.map((w) => w.id));
+      const nowe = (Array.isArray(stare) ? stare : []).filter(
+        (m) => typeof m?.id === 'string' && typeof m.tekst === 'string' && !znane.has(m.id),
+      );
+      let wynik: WpisIndeksu[] = [];
+      const poCzasie = [...indeks, ...nowe.map(wpisIndeksu)].sort((a, b) =>
+        a.zapisano.localeCompare(b.zapisano),
+      );
+      for (const w of poCzasie) wynik = dopiszDoIndeksu(wynik, w);
+      const zostaja = new Set(wynik.map((w) => w.id));
+      for (const m of nowe) if (zostaja.has(m.id)) sklep.put(m, kluczMigawki(m.id));
+      for (const w of indeks) if (!zostaja.has(w.id)) sklep.delete(kluczMigawki(w.id));
+      sklep.put(wynik, KLUCZ_INDEKSU);
+      sklep.delete(KLUCZ_STARY);
+      await promisifyRequest(sklep.transaction);
+      return nowe.length;
+    } catch (e) {
+      try {
+        sklep.transaction.abort();
+      } catch {
+        // Transakcja już zakończona.
+      }
+      throw e;
+    }
+  });
 }
 
 /**
@@ -441,6 +487,8 @@ export async function wczytajBiezacy(
   czas: Date = new Date(),
   pamiec: PamiecAwaryjna | undefined = pamiecAwaryjna(),
 ): Promise<Wynik<StanAutozapisu, BladAutozapisu>> {
+  // Stary klucz `migawki` → nowy format, zanim cokolwiek się zapisze (E23-18); błąd nie blokuje startu.
+  await scalStareMigawki(magazyn);
   const odczyt = await bezpiecznie(() => get<ZapisBiezacy>(KLUCZ_BIEZACY, magazyn));
   if (!odczyt.ok) return porazka({ komunikat: odczyt.blad });
   const uzgodniony = await uzgodnijAwaryjne(odczyt.wartosc, magazyn, czas, pamiec);
@@ -529,8 +577,7 @@ export async function wczytajMigawke(
 ): Promise<Wynik<WczytanyProjekt>> {
   const odczyt = await bezpiecznie(() =>
     magazyn('readonly', async (sklep) => {
-      const { indeks, stare } = await wczytajIndeks(sklep);
-      if (stare) return stare.find((m) => m.id === id);
+      const { indeks } = await wczytajIndeks(sklep);
       return indeks.some((w) => w.id === id)
         ? promisifyRequest<Migawka | undefined>(sklep.get(kluczMigawki(id)))
         : undefined;

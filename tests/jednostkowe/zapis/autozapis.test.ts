@@ -10,6 +10,7 @@ import {
   listaMigawek,
   magazynAutozapisu,
   pamiecAwaryjna,
+  scalStareMigawki,
   usunAwaryjny,
   utworzMigawke,
   utworzZnacznik,
@@ -267,6 +268,7 @@ describe('zapiszBiezacy — ochrona przed nadpisaniem', () => {
       tekst: serializuj(wersja(i)),
     }));
     await set('migawki', stare, m);
+    await scalStareMigawki(m);
     await set('biezacy', { zapisano: 'x', znacznik: 'cudzy', tekst: serializuj(wersja(500)) }, m);
     await zapiszBiezacy(wersja(600), 'nasz', czas(20), m);
     const p = await powody(m);

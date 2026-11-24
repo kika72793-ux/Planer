@@ -15,6 +15,11 @@ const schemat = z.strictObject({
     id: z.string().regex(/^[\w.-]{1,60}$/),
     wersja: z.string().regex(/^[\w.+-]{1,40}$/),
   }),
+  /** Wersja aplikacji (E23-15) — opcjonalna, żeby starsi klienci działali; tylko znaki wersji. */
+  aplikacja: z
+    .string()
+    .regex(/^[\w.+-]{1,40}$/)
+    .optional(),
   opis: z.string().trim().min(10).max(2000),
   /** Honeypot: ukryte pole, które wypełnia tylko bot. */
   www: z.string().max(200).optional(),
@@ -41,6 +46,7 @@ export function trescIssue(d: z.infer<typeof schemat>): string {
   const plot = '`'.repeat(Math.max(3, maks + 1));
   return [
     `Zestaw przepisów: \`${d.zestaw.id}\`, wersja \`${d.zestaw.wersja}\``,
+    `Wersja aplikacji: ${d.aplikacja ? `\`${d.aplikacja}\`` : 'nieznana'}`,
     `Reguła: ${d.regulaId ? `\`${d.regulaId}\`` : 'ogólnie (panel zgodności)'}`,
     '',
     'Opis zgłoszenia (od użytkownika):',

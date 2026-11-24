@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { analitykaAktywna, wyslijZdarzenie } from '@/uslugi/analityka';
+import { WERSJA_APLIKACJI } from '@/wspolne/wersja';
 import { wyslijZgloszenie } from '@/uslugi/zgloszenie';
 
 describe('wyslijZdarzenie', () => {
@@ -52,5 +53,11 @@ describe('wyslijZgloszenie', () => {
     expect(
       (await wyslijZgloszenie(z, (() => Promise.reject(new Error('x'))) as typeof fetch)).ok,
     ).toBe(false);
+  });
+  it('dołącza wersję aplikacji (E23-15), nie projekt', async () => {
+    const f = vi.fn(async () => new Response('{}', { status: 201 }));
+    await wyslijZgloszenie(z, f as unknown as typeof fetch);
+    const init = (f.mock.calls[0] as unknown as [string, RequestInit])[1];
+    expect(JSON.parse(init.body as string)).toEqual({ ...z, aplikacja: WERSJA_APLIKACJI });
   });
 });

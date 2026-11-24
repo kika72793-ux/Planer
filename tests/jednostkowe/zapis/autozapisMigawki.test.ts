@@ -6,7 +6,9 @@ import type { Projekt } from '@/projekt/schemat';
 import {
   LIMIT_MIGAWEK,
   listaMigawek,
+  scalStareMigawki,
   utworzMigawke,
+  wczytajBiezacy,
   wczytajMigawke,
   zapiszBiezacy,
 } from '@/zapis/autozapis';
@@ -72,7 +74,7 @@ describe('migawki pod osobnymi kluczami (E23-06b)', () => {
     expect(await keys(m)).toHaveLength(LIMIT_MIGAWEK + 1); // 20 migawek + indeks
   });
 
-  it('klucze: migawka:<id> i migawki:indeks; stary klucz nietknięty przy nowych zapisach', async () => {
+  it('klucze: migawka:<id> i migawki:indeks; stary klucz nie powstaje przy nowych zapisach', async () => {
     const m = nowyMagazyn();
     const w = await utworzMigawke(wersja(1), 'reczna', czas(1), m);
     if (!w.ok) throw new Error(w.blad);
@@ -93,38 +95,96 @@ describe('migawki pod osobnymi kluczami (E23-06b)', () => {
     expect((await wczytajMigawke(ids.at(-1) ?? '', m)).ok).toBe(true);
   });
 
-  it('stary format z 20 migawkami: lista identyczna przed przepisaniem i po nim', async () => {
+  it('stary klucz z 20 migawkami: scalony do nowego formatu, potem usunięty (E23-18)', async () => {
     const m = nowyMagazyn();
     const stare = staryFormat(LIMIT_MIGAWEK);
     await set('migawki', stare, m);
-    const przed = await listaMigawek(m);
-    expect(przed.ok && przed.wartosc.map((x) => x.id)).toEqual(stare.map((s) => s.id).reverse());
-    expect(await keys(m)).toEqual(['migawki']); // odczyt niczego nie zapisał
-    const odtworzona = await wczytajMigawke('s3', m);
-    expect(odtworzona.ok && odtworzona.wartosc.projekt).toEqual(wersja(3));
-
-    const nowa = await utworzMigawke(wersja(500), 'reczna', czas(50), m);
-    if (!nowa.ok) throw new Error(nowa.blad);
-    const po = await listaMigawek(m);
-    // 20 → po dopisaniu najstarsza (s0) wypada.
-    expect(po.ok && po.wartosc.map((x) => x.id)).toEqual([
-      nowa.wartosc.id,
-      ...stare
-        .slice(1)
-        .map((s) => s.id)
-        .reverse(),
-    ]);
-    const s5 = await wczytajMigawke('s5', m);
-    expect(s5.ok && s5.wartosc.projekt).toEqual(wersja(5));
+    const w = await scalStareMigawki(m);
+    expect(w.ok && w.wartosc).toBe(LIMIT_MIGAWEK);
+    expect(await get('migawki', m)).toBeUndefined();
+    expect(await idy(m)).toEqual(stare.map((s) => s.id).reverse());
+    const s3 = await wczytajMigawke('s3', m);
+    expect(s3.ok && s3.wartosc.projekt).toEqual(wersja(3));
+    // Powtórzenie — nic do zrobienia.
+    const drugi = await scalStareMigawki(m);
+    expect(drugi.ok && drugi.wartosc).toBe(0);
   });
 
-  it('stary klucz zostaje bez zmian (wycofanie wdrożenia: stary kod czyta stary klucz)', async () => {
+  it('migawki spoza indeksu (dopisane przez stary kod po wycofaniu) są scalone, potem klucz usunięty', async () => {
     const m = nowyMagazyn();
-    const stare = staryFormat(7);
+    const a = await utworzMigawke(wersja(1), 'reczna', czas(10), m);
+    const b = await utworzMigawke(wersja(2), 'reczna', czas(30), m);
+    if (!a.ok || !b.ok) throw new Error('migawka');
+    const stare = [
+      // Już przepisana — nie dublujemy.
+      {
+        id: a.wartosc.id,
+        zapisano: czas(10).toISOString(),
+        powod: 'reczna' as const,
+        tekst: serializuj(wersja(1), true),
+      },
+      ...staryFormat(2).map((x, i) => ({
+        ...x,
+        id: `po-wycofaniu-${i}`,
+        zapisano: czas(20 + i * 20).toISOString(),
+      })),
+    ];
     await set('migawki', stare, m);
-    await utworzMigawke(wersja(500), 'reczna', czas(50), m);
-    await zapiszBiezacy(wersja(1), 'x', czas(51), m);
+    const w = await scalStareMigawki(m);
+    expect(w.ok && w.wartosc).toBe(2);
+    expect(await get('migawki', m)).toBeUndefined();
+    // Po czasie: 10 (a), 20, 30 (b), 40; od najnowszej.
+    expect(await idy(m)).toEqual(['po-wycofaniu-1', b.wartosc.id, 'po-wycofaniu-0', a.wartosc.id]);
+    const p = await wczytajMigawke('po-wycofaniu-1', m);
+    expect(p.ok && p.wartosc.projekt).toEqual(wersja(1));
+  });
+
+  it('scalanie ponad limit: pierścień 20 (najstarsze wypadają), klucze osierocone usunięte', async () => {
+    const m = nowyMagazyn();
+    for (let i = 0; i < 15; i++) await utworzMigawke(wersja(i), 'okresowa', czas(i * 2), m);
+    await set(
+      'migawki',
+      staryFormat(10).map((x, i) => ({ ...x, zapisano: czas(100 + i).toISOString() })),
+      m,
+    );
+    await scalStareMigawki(m);
+    expect(await idy(m)).toHaveLength(LIMIT_MIGAWEK);
+    expect(await keys(m)).toHaveLength(LIMIT_MIGAWEK + 1);
+  });
+
+  it('błąd zapisu przy scalaniu: stary klucz nietknięty (nic nie ginie)', async () => {
+    const m = nowyMagazyn();
+    const stare = staryFormat(3);
+    await set('migawki', stare, m);
+    const psujacy: UseStore = (tryb, cb) =>
+      m(tryb, (sklep) => {
+        const put = sklep.put.bind(sklep);
+        sklep.put = (wartosc, klucz) => {
+          if (klucz === 'migawki:indeks') throw new DOMException('pełno', 'QuotaExceededError');
+          return put(wartosc, klucz);
+        };
+        return cb(sklep);
+      });
+    const w = await scalStareMigawki(psujacy);
+    expect(w.ok).toBe(false);
     expect(await get('migawki', m)).toEqual(stare);
+    expect(await keys(m)).toEqual(['migawki']);
+  });
+
+  it('brak starego klucza i brak IndexedDB', async () => {
+    const m = nowyMagazyn();
+    const w = await scalStareMigawki(m);
+    expect(w.ok && w.wartosc).toBe(0);
+    expect(await keys(m)).toEqual([]);
+    expect((await scalStareMigawki(() => Promise.reject(new Error('x')))).ok).toBe(false);
+  });
+
+  it('start aplikacji (wczytajBiezacy) scala stary klucz przed jakimkolwiek zapisem', async () => {
+    const m = nowyMagazyn();
+    await set('migawki', staryFormat(4), m);
+    await wczytajBiezacy(m, czas(60), undefined);
+    expect(await get('migawki', m)).toBeUndefined();
+    expect(await idy(m)).toHaveLength(4);
   });
 
   it('migawki z tekstem (string) i duplikat ostatniej — bez nowego wpisu', async () => {

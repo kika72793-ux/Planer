@@ -267,6 +267,20 @@ describe('POST /api/zgloszenie', () => {
     expect(t).toContain('ogólnie');
     expect(t).toContain('`````\nprzed ```` po @ktos');
   });
+  it('wersja aplikacji w treści zgłoszenia (E23-15); bez niej — „nieznana”', async () => {
+    const f = git();
+    const r = await nowa(f)(post({ ...ok, aplikacja: '0.23.1' }));
+    expect(r.status).toBe(201);
+    const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    const cialo = JSON.parse(init.body as string) as { body: string };
+    expect(cialo.body).toContain('Wersja aplikacji: `0.23.1`');
+    expect(trescIssue({ zestaw: ok.zestaw, opis: 'Opis błędu w przepisie' })).toContain(
+      'Wersja aplikacji: nieznana',
+    );
+    const o = nowa(git(), { limiter: () => ({ dozwolone: true, retryAfterS: 0 }) });
+    for (const zla of ['a b', '[x](http://e)', 'x'.repeat(41), ''])
+      expect((await o(post({ ...ok, aplikacja: zla }))).status).toBe(400);
+  });
   it('walidacja: opis 10–2000, zestaw wymagany, obce pola, projekt nie przechodzi', async () => {
     const f = git();
     const o = nowa(f, { limiter: () => ({ dozwolone: true, retryAfterS: 0 }) });

@@ -1,3 +1,4 @@
+import { WERSJA_APLIKACJI } from '@/wspolne/wersja';
 import { porazka, sukces, type Wynik } from '@/wspolne/wynik';
 
 /** Klient /api/zgloszenie (E5-05): błąd w przepisie → issue w repozytorium. Projektu nie wysyłamy. */
@@ -5,6 +6,8 @@ export interface Zgloszenie {
   regulaId?: string;
   zestaw: { id: string; wersja: string };
   opis: string;
+  /** Wersja aplikacji (E23-15); brak — `WERSJA_APLIKACJI`. */
+  aplikacja?: string;
   /** Honeypot — zawsze puste dla człowieka. */
   www?: string;
 }
@@ -21,7 +24,7 @@ export async function wyslijZgloszenie(
     const r = await pobierz('/api/zgloszenie', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(z),
+      body: JSON.stringify({ ...z, aplikacja: z.aplikacja ?? WERSJA_APLIKACJI }),
       credentials: 'omit',
     });
     if (r.ok) return sukces(true);
