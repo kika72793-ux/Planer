@@ -5558,3 +5558,9 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
 - **Prowadzący (E22-14f2, nagłówek):** po dodaniu „Eksport” (E22-09b/14f1) przełącznik motywu zawijał się do drugiego
   rzędu przy 1280 px (nagłówek 93 px, test `pomoc-paneli` < 70 px). „Eksport” i „Historia wersji” dostały `waski`
   (sama ikona poniżej bardzo szerokiego ekranu, nazwa dostępna bez zmian) — jak „Skróty”, „Poradniki”, „Ustawienia”.
+
+## 2026-11-24 — E22-15 Poprawki e2e po bramce etapu 22 (inżynier interfejsu; bez commitu)
+
+- „Warstwy” (E22-10b/14f2, przycisk 44 px) na telefonie leżało nad narożnikami działki przy górnej krawędzi rzutu i przechwytywało stuknięcia „Zmierz pole” (`elementFromPoint` = przycisk, potem panel) — na telefonie przycisk jest teraz wyśrodkowany u góry rzutu (`max-sm:left-1/2`), poza narożnikami; od `sm` bez zmian.
+- Tablet (640–1023 px): przycisk „Eksport PDF” przywrócony (usunięte `max-lg:sm:hidden`; testy otwierają go na tablecie), a żeby pasek mieścił się w jednym rzędzie (810 px), odstęp między przyciskami nagłówka w tym zakresie wynosi `gap-1` (`max-lg:sm:gap-1`).
+- Akceptacja etapu 20 (telefon, tablet) i galeria w `raport-postepu` (telefon) po świeżym buildzie przechodzą; pierwsza z nich zależała od ścieżki „Eksport PDF” / stuknięć wyżej, drugiej nie udało się odtworzyć (3 z 3 zielone). Testów nie zmieniano. Start JS: 479 692 B (+5 B).

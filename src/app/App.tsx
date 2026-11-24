@@ -688,7 +688,7 @@ export function App({
           if (menu) zamknijMenu();
           else ustawOkno(null);
         }}
-        className="relative flex flex-wrap items-center gap-2 border-b border-obramowanie bg-powierzchnia px-3 py-2 sm:px-4 niski:flex-nowrap niski:gap-1 niski:px-2 niski:py-0"
+        className="relative flex flex-wrap items-center gap-2 max-lg:sm:gap-1 border-b border-obramowanie bg-powierzchnia px-3 py-2 sm:px-4 niski:flex-nowrap niski:gap-1 niski:px-2 niski:py-0"
       >
         <h1 className="mr-auto text-base font-semibold sm:text-lg niski:sr-only max-sm:pointer-coarse:sr-only">
           Planer Działki
@@ -759,7 +759,6 @@ export function App({
           </PrzyciskPaska>
           <PrzyciskPaska
             ikona="file-text"
-            className="max-lg:sm:hidden"
             aria-expanded={eksportOtwarty}
             onClick={() => przelaczOkno('eksport')}
           >

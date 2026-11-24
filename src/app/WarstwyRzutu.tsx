@@ -75,7 +75,7 @@ export default function WarstwyRzutu({
 
   return (
     <div
-      className="absolute right-14 top-2 z-10 flex flex-col items-end gap-1"
+      className="absolute right-14 top-2 z-10 flex flex-col items-end gap-1 max-sm:left-1/2 max-sm:right-auto max-sm:-translate-x-1/2 max-sm:items-center"
       data-testid="warstwy-rzutu"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && otwarte) {
