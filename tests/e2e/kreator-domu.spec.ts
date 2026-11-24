@@ -251,7 +251,7 @@ test('budżet z kosztem 1 m² ogranicza powierzchnię, bez kosztu — uwaga, bł
   await expect(lista).toHaveCount(3);
   await expect(dialog(page).getByTestId('kreator-uwagi')).toHaveCount(0);
   for (const i of [0, 1, 2]) {
-    await expect(lista.nth(i).getByTestId('kreator-dlaczego')).toContainText(
+    await expect(lista.nth(i).getByRole('list', { name: 'Spełnia' })).toContainText(
       'mieści się w budżecie (powierzchnia najwyżej 100 m²)',
     );
   }

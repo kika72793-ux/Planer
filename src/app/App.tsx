@@ -1092,7 +1092,7 @@ export function App({
             )}
             {!rysowanie && (
               <>
-                {startWidoczny && (
+                {startWidoczny && !asystentOtwarty && (
                   <KartaStart
                     akcje={{
                       naZamknij: zamknijStart,
@@ -1117,7 +1117,9 @@ export function App({
                   <Leniwie opis="spis" zastepczy={MIEJSCE_KART}>
                     {(proba) => {
                       const Karty = kartyPanelu(proba);
-                      return <Karty rozwinietaDomyslnie={!startWidoczny} />;
+                      return (
+                        <Karty rozwinietaDomyslnie={!startWidoczny} bezCoDalej={asystentOtwarty} />
+                      );
                     }}
                   </Leniwie>
                 ) : (

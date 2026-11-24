@@ -145,11 +145,18 @@ export function doSekcji(panel: Panel, proba = 0): void {
   else if (proba < PROBY) setTimeout(() => doSekcji(panel, proba + 1), CO_MS);
 }
 
-export function KartyPanelu({ rozwinietaDomyslnie }: { rozwinietaDomyslnie: boolean }) {
+/** `bezCoDalej` — przy otwartym asystencie „Co dalej” pokazuje on sam na końcu (E23-25: raz na ekranie). */
+export function KartyPanelu({
+  rozwinietaDomyslnie,
+  bezCoDalej = false,
+}: {
+  rozwinietaDomyslnie: boolean;
+  bezCoDalej?: boolean;
+}) {
   return (
     <>
       <KartaCoTerazBramka />
-      <KartaCoDalej rozwinietaDomyslnie={rozwinietaDomyslnie} />
+      {!bezCoDalej && <KartaCoDalej rozwinietaDomyslnie={rozwinietaDomyslnie} />}
       <KartaProjektu />
       <nav aria-label="Spis sekcji panelu">
         <ul className="flex flex-wrap gap-1.5">

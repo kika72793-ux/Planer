@@ -26,6 +26,12 @@ import {
  */
 
 const DOTYK = 'max-sm:min-h-11';
+
+/** Pierwsze zdanie opisu propozycji; kryteria pokazuje lista pod nim (E23-25: raz, nie dwa razy). */
+function wstepDlaczego(dlaczego: string): string {
+  const i = dlaczego.indexOf('. ');
+  return i < 0 ? dlaczego : dlaczego.slice(0, i + 1);
+}
 export interface WlasciwosciKreatora {
   stan: StanKreatora;
   naStan: (s: StanKreatora) => void;
@@ -63,7 +69,7 @@ export function Wynik({
         <ul
           aria-label="Uwagi do wyniku"
           data-testid="kreator-uwagi"
-          className="list-disc rounded-karta border border-ostrzezenie p-3 pl-6 text-sm"
+          className="list-disc pl-5 text-sm text-tekst-slaby"
         >
           {wynik.uwagi.map((u) => (
             <li key={u}>{u}</li>
@@ -87,7 +93,7 @@ export function Wynik({
                 naglowek="h4"
                 znacznik={{ 'data-propozycja': p.id }}
               >
-                <p data-testid="kreator-dlaczego">{p.dlaczego}</p>
+                <p data-testid="kreator-dlaczego">{wstepDlaczego(p.dlaczego)}</p>
                 {p.spelnia.length > 0 && (
                   <ul aria-label="Spełnia" className="list-none text-xs">
                     {p.spelnia.map((t) => (
@@ -95,7 +101,7 @@ export function Wynik({
                         <span aria-hidden="true" className="text-sukces">
                           ✓{' '}
                         </span>
-                        Spełnia: {t}
+                        {t}
                       </li>
                     ))}
                   </ul>
@@ -107,7 +113,7 @@ export function Wynik({
                         <span aria-hidden="true" className="text-blad">
                           ✗{' '}
                         </span>
-                        Nie spełnia: {t}
+                        {t}
                       </li>
                     ))}
                   </ul>
