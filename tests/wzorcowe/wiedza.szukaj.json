@@ -1,0 +1,311 @@
+[
+  {
+    "zapytanie": "sso",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 135
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 75
+      }
+    ]
+  },
+  {
+    "zapytanie": "SSO",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 135
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 75
+      }
+    ]
+  },
+  {
+    "zapytanie": "stan surowy",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 70
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "ssz",
+        "tytul": "Stan surowy zamknięty",
+        "punkty": 70
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 70
+      }
+    ]
+  },
+  {
+    "zapytanie": "łąka",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "laka",
+        "tytul": "Łąka kwietna",
+        "punkty": 35
+      }
+    ]
+  },
+  {
+    "zapytanie": "laka",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "laka",
+        "tytul": "Łąka kwietna",
+        "punkty": 35
+      }
+    ]
+  },
+  {
+    "zapytanie": "",
+    "limit": 5,
+    "wyniki": []
+  },
+  {
+    "zapytanie": "   ",
+    "limit": 5,
+    "wyniki": []
+  },
+  {
+    "zapytanie": "s",
+    "limit": 10,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 30
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "ssz",
+        "tytul": "Stan surowy zamknięty",
+        "punkty": 30
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "strop",
+        "tytul": "Strop gęstożebrowy",
+        "punkty": 30
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 30
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-zero",
+        "tytul": "Stan zero: fundamenty i płyta",
+        "punkty": 30
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "lawa-fundamentowa",
+        "tytul": "Ława fundamentowa",
+        "punkty": 10
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "wiezba",
+        "tytul": "Więźba dachowa",
+        "punkty": 10
+      }
+    ]
+  },
+  {
+    "zapytanie": "xyzzy",
+    "limit": 5,
+    "wyniki": []
+  },
+  {
+    "zapytanie": "fundamentowa",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "lawa-fundamentowa",
+        "tytul": "Ława fundamentowa",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "plyta-fundamentowa",
+        "tytul": "Płyta fundamentowa",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "stropu",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "strop",
+        "tytul": "Strop gęstożebrowy",
+        "punkty": 22
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 22
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "płyta fundamentowa",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "plyta-fundamentowa",
+        "tytul": "Płyta fundamentowa",
+        "punkty": 170
+      }
+    ]
+  },
+  {
+    "zapytanie": "wentylacja",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "poradnik",
+        "id": "instalacje",
+        "tytul": "Instalacje w domu",
+        "punkty": 15
+      }
+    ]
+  },
+  {
+    "zapytanie": "KROKWI",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "wiezba",
+        "tytul": "Więźba dachowa",
+        "punkty": 20
+      }
+    ]
+  },
+  {
+    "zapytanie": "stan",
+    "limit": 2,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "ssz",
+        "tytul": "Stan surowy zamknięty",
+        "punkty": 35
+      }
+    ]
+  },
+  {
+    "zapytanie": "Płyta  denna",
+    "limit": 3,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "plyta-fundamentowa",
+        "tytul": "Płyta fundamentowa",
+        "punkty": 110
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-zero",
+        "tytul": "Stan zero: fundamenty i płyta",
+        "punkty": 110
+      }
+    ]
+  },
+  {
+    "zapytanie": "stropy",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "strop",
+        "tytul": "Strop gęstożebrowy",
+        "punkty": 75
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "mury",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 75
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 25
+      }
+    ]
+  }
+]

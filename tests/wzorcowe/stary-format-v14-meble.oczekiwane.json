@@ -1,0 +1,468 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 5650,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter",
+              "hinge": "start",
+              "swing": "in"
+            },
+            {
+              "id": "okno-p-1",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-1",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2600,
+          "slab": 300,
+          "rooms": [
+            {
+              "id": "pokoj-salon",
+              "at": [3000, 6000],
+              "name": "Salon",
+              "use": "living",
+              "floorFinish": {
+                "material": "deska-dab",
+                "color": "#a0522d"
+              },
+              "wallFinish": {
+                "material": "farba-ciepla-beige"
+              }
+            },
+            {
+              "id": "pokoj-kuchnia",
+              "at": [7500, 2000],
+              "use": "kitchen",
+              "floorFinish": {
+                "material": "plytki-gres-grafit",
+                "color": "#4a4e53"
+              }
+            }
+          ],
+          "stairs": [
+            {
+              "id": "schody-1",
+              "pos": [600, 4000],
+              "rot": 0,
+              "kind": "l",
+              "width": 900,
+              "risers": 16,
+              "going": 250,
+              "turn": "left",
+              "split": 8
+            }
+          ],
+          "furniture": [
+            {
+              "id": "mebel-1",
+              "catalogId": "szafka-dolna-600",
+              "pos": [6000, 400],
+              "rot": 0,
+              "size": [600, 560, 850],
+              "color": "#f2efe8"
+            },
+            {
+              "id": "mebel-2",
+              "catalogId": "sofa-3-osobowa",
+              "pos": [1000, 5000],
+              "rot": 27000,
+              "size": [2200, 950, 850],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2500,
+          "slab": 250,
+          "rooms": [
+            {
+              "id": "pokoj-sypialnia",
+              "at": [7000, 2000],
+              "name": "Sypialnia",
+              "use": "bedroom",
+              "floorFinish": {
+                "material": "panele-laminowane"
+              }
+            },
+            {
+              "id": "pokoj-lazienka",
+              "at": [2000, 6500],
+              "use": "bathroom",
+              "wallFinish": {
+                "material": "plytki-scienne-biale"
+              },
+              "ceilingFinish": {
+                "material": "farba-biala"
+              }
+            }
+          ],
+          "stairs": [],
+          "furniture": [
+            {
+              "id": "lozko-1",
+              "catalogId": "lozko-160",
+              "pos": [6500, 3000],
+              "rot": 9000,
+              "size": [1600, 2000, 900]
+            }
+          ]
+        }
+      ],
+      "interiorStyle": "skandynawski"
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [16000, 2000],
+      "rot": 0,
+      "size": [3000, 6000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    }
+  ],
+  "dimensions": [],
+  "history": [
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "dom-1",
+          "type": "house",
+          "pos": [5000, 10000],
+          "rot": 0,
+          "size": [10000, 8000],
+          "height": 5650,
+          "roof": {
+            "type": "flat",
+            "pitch": 200,
+            "overhang": 0,
+            "windows": []
+          },
+          "walls": [
+            {
+              "side": 0,
+              "openings": [
+                {
+                  "id": "drzwi-1",
+                  "kind": "door",
+                  "at": 1000,
+                  "width": 1000,
+                  "height": 2100,
+                  "sill": 0,
+                  "floor": "dom-1-parter",
+                  "hinge": "start",
+                  "swing": "in"
+                },
+                {
+                  "id": "okno-p-1",
+                  "kind": "window",
+                  "at": 6000,
+                  "width": 1200,
+                  "height": 1500,
+                  "sill": 900,
+                  "floor": "dom-1-parter"
+                }
+              ]
+            }
+          ],
+          "wallThickness": 400,
+          "floors": [
+            {
+              "id": "dom-1-parter",
+              "name": "Parter",
+              "kind": "ground",
+              "height": 2600,
+              "slab": 300,
+              "rooms": [],
+              "stairs": [],
+              "furniture": []
+            }
+          ]
+        }
+      },
+      "time": "2026-11-08T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setFloor",
+        "objectId": "dom-1",
+        "floor": {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2500,
+          "slab": 250
+        }
+      },
+      "time": "2026-11-08T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setRoom",
+        "objectId": "dom-1",
+        "floorId": "dom-1-parter",
+        "room": {
+          "id": "pokoj-salon",
+          "at": [3000, 6000],
+          "name": "Salon",
+          "use": "living",
+          "floorFinish": {
+            "material": "deska-dab",
+            "color": "#a0522d"
+          },
+          "wallFinish": {
+            "material": "farba-ciepla-beige"
+          }
+        }
+      },
+      "time": "2026-11-08T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setRoom",
+            "objectId": "dom-1",
+            "floorId": "dom-1-parter",
+            "room": {
+              "id": "pokoj-kuchnia",
+              "at": [7500, 2000],
+              "use": "kitchen",
+              "floorFinish": {
+                "material": "plytki-gres-grafit",
+                "color": "#4a4e53"
+              }
+            }
+          },
+          {
+            "type": "setStairs",
+            "objectId": "dom-1",
+            "floorId": "dom-1-parter",
+            "stairs": {
+              "id": "schody-1",
+              "pos": [600, 4000],
+              "rot": 0,
+              "kind": "l",
+              "width": 900,
+              "risers": 16,
+              "going": 250,
+              "turn": "left",
+              "split": 8
+            }
+          },
+          {
+            "type": "setRoom",
+            "objectId": "dom-1",
+            "floorId": "dom-1-pietro",
+            "room": {
+              "id": "pokoj-sypialnia",
+              "at": [7000, 2000],
+              "name": "Sypialnia",
+              "use": "bedroom",
+              "floorFinish": {
+                "material": "panele-laminowane"
+              }
+            }
+          },
+          {
+            "type": "setRoom",
+            "objectId": "dom-1",
+            "floorId": "dom-1-pietro",
+            "room": {
+              "id": "pokoj-lazienka",
+              "at": [2000, 6500],
+              "use": "bathroom",
+              "wallFinish": {
+                "material": "plytki-scienne-biale"
+              },
+              "ceilingFinish": {
+                "material": "farba-biala"
+              }
+            }
+          },
+          {
+            "type": "setOpening",
+            "objectId": "dom-1",
+            "side": 0,
+            "opening": {
+              "id": "okno-g-1",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          }
+        ]
+      },
+      "time": "2026-11-08T10:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "garaz-1",
+          "type": "garage",
+          "pos": [16000, 2000],
+          "rot": 0,
+          "size": [3000, 6000],
+          "height": 2500,
+          "roof": {
+            "type": "flat",
+            "pitch": 0,
+            "overhang": 0,
+            "windows": []
+          },
+          "walls": []
+        }
+      },
+      "time": "2026-11-08T10:04:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setFurniture",
+        "objectId": "dom-1",
+        "floorId": "dom-1-parter",
+        "furniture": {
+          "id": "mebel-1",
+          "catalogId": "szafka-dolna-600",
+          "pos": [6000, 400],
+          "rot": 0,
+          "size": [600, 560, 850],
+          "color": "#f2efe8"
+        }
+      },
+      "time": "2026-11-08T10:05:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setFurniture",
+            "objectId": "dom-1",
+            "floorId": "dom-1-pietro",
+            "furniture": {
+              "id": "lozko-1",
+              "catalogId": "lozko-160",
+              "pos": [6500, 3000],
+              "rot": 9000,
+              "size": [1600, 2000, 900]
+            }
+          },
+          {
+            "type": "setFurniture",
+            "objectId": "dom-1",
+            "floorId": "dom-1-parter",
+            "furniture": {
+              "id": "mebel-2",
+              "catalogId": "sofa-3-osobowa",
+              "pos": [1000, 5000],
+              "rot": 27000,
+              "size": [2200, 950, 850],
+              "mirror": true
+            }
+          },
+          {
+            "type": "setInteriorStyle",
+            "objectId": "dom-1",
+            "style": "skandynawski"
+          }
+        ]
+      },
+      "time": "2026-11-08T10:06:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setProcedure",
+        "objectId": "dom-1",
+        "procedure": "permit"
+      },
+      "time": "2026-11-08T10:07:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setChecklistStep",
+        "step": "projekt",
+        "done": true
+      },
+      "time": "2026-11-08T10:08:00.000Z"
+    }
+  ],
+  "procedures": {
+    "dom-1": "permit"
+  },
+  "checklist": ["projekt"]
+}

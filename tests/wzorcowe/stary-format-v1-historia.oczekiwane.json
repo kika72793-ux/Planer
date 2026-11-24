@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "demo",
+    "boundary": [
+      [0, 0],
+      [20800, 0],
+      [20800, 48100],
+      [0, 48100]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5400, 12000],
+      "rot": 0,
+      "size": [10000, 10000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 5000,
+              "width": 1000,
+              "height": 2100,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": []
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": [
+    {
+      "op": {
+        "type": "setVertex",
+        "index": 1,
+        "point": [20800, 0]
+      },
+      "time": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "move",
+        "id": "dom-1",
+        "to": [5400, 12000]
+      },
+      "time": "2026-10-01T10:01:00.000Z"
+    }
+  ]
+}

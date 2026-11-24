@@ -1,0 +1,3314 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 5650,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-wejsciowe",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter",
+              "hinge": "start",
+              "swing": "in"
+            },
+            {
+              "id": "okno-p-rt",
+              "kind": "window",
+              "at": 6500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-hol-poludnie",
+              "kind": "window",
+              "at": 1500,
+              "width": 1800,
+              "height": 1400,
+              "sill": 1000,
+              "floor": "dom-1-pietro"
+            },
+            {
+              "id": "okno-g-rt",
+              "kind": "window",
+              "at": 5500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-p-rb",
+              "kind": "window",
+              "at": 5000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-rm",
+              "kind": "window",
+              "at": 3000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-p-lb",
+              "kind": "window",
+              "at": 6000,
+              "width": 1500,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-rb",
+              "kind": "window",
+              "at": 1500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-p-lt",
+              "kind": "window",
+              "at": 5500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-hol-zachod",
+              "kind": "window",
+              "at": 2000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2600,
+          "slab": 300,
+          "rooms": [
+            {
+              "id": "pokoj-p-lb",
+              "at": [3500, 7000],
+              "name": "Salon",
+              "use": "living",
+              "floorFinish": {
+                "material": "deska-ciemna"
+              },
+              "wallFinish": {
+                "material": "farba-ciepla-beige"
+              }
+            },
+            {
+              "id": "pokoj-p-rt",
+              "at": [7000, 2000],
+              "use": "kitchen",
+              "floorFinish": {
+                "material": "plytki-gres-grafit",
+                "color": "#4a4e53"
+              }
+            },
+            {
+              "id": "pokoj-p-lt",
+              "at": [2000, 2000],
+              "use": "hall"
+            }
+          ],
+          "stairs": [
+            {
+              "id": "schody-1",
+              "pos": [600, 4000],
+              "rot": 0,
+              "kind": "l",
+              "width": 900,
+              "risers": 16,
+              "going": 250,
+              "turn": "left",
+              "split": 8
+            }
+          ],
+          "furniture": [
+            {
+              "id": "mebel-1",
+              "catalogId": "sofa-naroznik",
+              "pos": [1000, 5500],
+              "rot": 0,
+              "size": [2500, 1700, 800]
+            },
+            {
+              "id": "mebel-2",
+              "catalogId": "lodowka",
+              "pos": [8500, 500],
+              "rot": 0,
+              "size": [600, 680, 1850]
+            },
+            {
+              "id": "mebel-3",
+              "catalogId": "wyspa-kuchenna",
+              "pos": [4500, 2500],
+              "rot": 0,
+              "size": [3000, 900, 900]
+            }
+          ]
+        },
+        {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2500,
+          "slab": 250,
+          "rooms": [
+            {
+              "id": "pokoj-g-hol",
+              "at": [3000, 1000],
+              "name": "Hol na piętrze",
+              "use": "hall"
+            },
+            {
+              "id": "pokoj-g-rt",
+              "at": [7000, 1500],
+              "name": "Sypialnia rodziców",
+              "use": "bedroom",
+              "floorFinish": {
+                "material": "panele-laminowane"
+              }
+            },
+            {
+              "id": "pokoj-g-rb",
+              "at": [7000, 6500],
+              "use": "bathroom",
+              "wallFinish": {
+                "material": "plytki-scienne-biale"
+              }
+            }
+          ],
+          "stairs": [],
+          "furniture": [
+            {
+              "id": "mebel-4",
+              "catalogId": "lozko-160",
+              "pos": [6000, 1000],
+              "rot": 0,
+              "size": [1700, 2100, 1100]
+            },
+            {
+              "id": "mebel-5",
+              "catalogId": "szafa-200",
+              "pos": [1000, 500],
+              "rot": 0,
+              "size": [2000, 620, 2200]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sciana-p-1",
+      "type": "partition",
+      "points": [
+        [10000, 10000],
+        [10000, 18000]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-1",
+          "at": 1500,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-p-2",
+          "at": 5200,
+          "width": 900,
+          "hinge": "end",
+          "swing": "right"
+        }
+      ]
+    },
+    {
+      "id": "sciana-p-2",
+      "type": "partition",
+      "points": [
+        [5000, 13600],
+        [10000, 13600]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-3",
+          "at": 2000,
+          "width": 800,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ]
+    },
+    {
+      "id": "sciana-p-3",
+      "type": "partition",
+      "points": [
+        [10000, 14400],
+        [15000, 14400]
+      ],
+      "thickness": 150,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-4",
+          "at": 2000,
+          "width": 800,
+          "hinge": "end",
+          "swing": "right"
+        }
+      ]
+    },
+    {
+      "id": "sciana-g-1",
+      "type": "partition",
+      "points": [
+        [9000, 10000],
+        [9000, 18000]
+      ],
+      "thickness": 100,
+      "height": 2500,
+      "doors": [
+        {
+          "id": "drzwi-g-1",
+          "at": 1000,
+          "width": 800,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-g-2",
+          "at": 3500,
+          "width": 800,
+          "hinge": "end",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-g-3",
+          "at": 5500,
+          "width": 800,
+          "hinge": "start",
+          "swing": "right"
+        }
+      ],
+      "floor": "dom-1-pietro"
+    },
+    {
+      "id": "sciana-g-2",
+      "type": "partition",
+      "points": [
+        [9000, 12800],
+        [15000, 12800]
+      ],
+      "thickness": 100,
+      "height": 2500,
+      "doors": [],
+      "floor": "dom-1-pietro"
+    },
+    {
+      "id": "sciana-g-3",
+      "type": "partition",
+      "points": [
+        [9000, 15200],
+        [15000, 15200]
+      ],
+      "thickness": 200,
+      "height": 2500,
+      "doors": [],
+      "floor": "dom-1-pietro"
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [14000, 22000],
+      "rot": 0,
+      "size": [4000, 6000],
+      "height": 2600,
+      "roof": {
+        "type": "gable",
+        "ridge": "y",
+        "pitch": 3000,
+        "overhang": 300,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "brama-garazowa",
+              "kind": "door",
+              "at": 750,
+              "width": 2500,
+              "height": 2100,
+              "sill": 0
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-garazu",
+              "kind": "window",
+              "at": 2500,
+              "width": 900,
+              "height": 600,
+              "sill": 1500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ogrodzenie-1",
+      "type": "fence",
+      "points": [
+        [0, 0],
+        [20000, 0],
+        [20000, 30000],
+        [0, 30000],
+        [0, 0]
+      ],
+      "height": 1500,
+      "gates": [
+        {
+          "id": "brama-1",
+          "kind": "gate",
+          "at": 8000,
+          "width": 4000
+        },
+        {
+          "id": "furtka-1",
+          "kind": "wicket",
+          "at": 13000,
+          "width": 1000
+        },
+        {
+          "id": "furtka-2",
+          "kind": "wicket",
+          "at": 60000,
+          "width": 1000
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": [],
+  "procedures": {
+    "dom-1": "permit"
+  },
+  "construction": {
+    "processId": "dom-jednorodzinny",
+    "start": "2027-03-08",
+    "steps": {
+      "ocena-dzialki": {
+        "status": "done",
+        "planStart": "2027-03-08",
+        "planEnd": "2027-04-07",
+        "start": "2027-03-08",
+        "end": "2027-04-02"
+      },
+      "ksiega-wieczysta": {
+        "status": "done",
+        "planStart": "2027-04-07",
+        "planEnd": "2027-04-21",
+        "start": "2027-04-07",
+        "end": "2027-04-15",
+        "documents": ["odpis-ksiegi"]
+      },
+      "wypis-mpzp-wz": {
+        "status": "done",
+        "planStart": "2027-04-21",
+        "planEnd": "2027-06-20",
+        "start": "2027-04-21",
+        "end": "2027-06-18"
+      },
+      "mapa-do-celow-projektowych": {
+        "status": "done",
+        "planStart": "2027-04-21",
+        "planEnd": "2027-06-05",
+        "start": "2027-04-21",
+        "end": "2027-06-10",
+        "contractorId": "w-geodeta",
+        "documents": ["mapa-projektowa"]
+      },
+      "badania-geotechniczne": {
+        "status": "skipped"
+      },
+      "warunki-przylaczenia": {
+        "status": "doing",
+        "planStart": "2027-06-18",
+        "planEnd": "2027-08-17",
+        "start": "2027-06-21"
+      },
+      "wybor-projektanta": {
+        "status": "doing",
+        "planStart": "2027-06-18",
+        "planEnd": "2027-07-18",
+        "start": "2027-06-21",
+        "contractorId": "w-projektant"
+      },
+      "projekt-koncepcyjny": {
+        "status": "todo",
+        "planStart": "2027-07-18",
+        "planEnd": "2027-09-16",
+        "contractorId": "w-projektant"
+      },
+      "projekt-budowlany": {
+        "status": "todo",
+        "planStart": "2027-09-16",
+        "planEnd": "2027-12-15"
+      },
+      "uzgodnienia-projektu": {
+        "status": "todo",
+        "planStart": "2027-12-15",
+        "planEnd": "2028-02-13"
+      },
+      "projekt-wykonawczy": {
+        "status": "todo",
+        "planStart": "2027-12-15",
+        "planEnd": "2028-03-14"
+      },
+      "kosztorys-i-budzet": {
+        "status": "todo",
+        "planStart": "2027-12-15",
+        "planEnd": "2028-01-14",
+        "remindOn": "2027-09-20"
+      },
+      "wybor-kierownika-budowy": {
+        "status": "todo",
+        "planStart": "2027-12-15",
+        "planEnd": "2028-01-14",
+        "remindOn": "2027-09-10"
+      },
+      "oswiadczenie-o-prawie-do-nieruchomosci": {
+        "status": "done",
+        "planStart": "2027-04-21",
+        "planEnd": "2027-04-28",
+        "start": "2027-04-21",
+        "end": "2027-04-27",
+        "documents": ["oswiadczenie-prawo-do-nieruchomosci"]
+      },
+      "wniosek-o-pozwolenie": {
+        "status": "todo",
+        "planStart": "2028-01-14",
+        "planEnd": "2028-01-17"
+      },
+      "prawo-do-rozpoczecia-robot": {
+        "status": "todo",
+        "planStart": "2028-01-17",
+        "planEnd": "2028-04-16"
+      },
+      "zawiadomienie-o-rozpoczeciu-robot": {
+        "status": "todo",
+        "planStart": "2028-04-16",
+        "planEnd": "2028-04-23"
+      },
+      "dziennik-budowy": {
+        "status": "todo",
+        "planStart": "2028-04-23",
+        "planEnd": "2028-04-30"
+      },
+      "wytyczenie-geodezyjne": {
+        "status": "todo",
+        "planStart": "2028-04-23",
+        "planEnd": "2028-04-30"
+      },
+      "zagospodarowanie-placu": {
+        "status": "todo",
+        "planStart": "2028-04-23",
+        "planEnd": "2028-05-03"
+      },
+      "zasilanie-budowy": {
+        "status": "todo",
+        "planStart": "2028-05-03",
+        "planEnd": "2028-05-24"
+      },
+      "zdjecie-humusu": {
+        "status": "todo",
+        "planStart": "2028-05-03",
+        "planEnd": "2028-05-17"
+      },
+      "przylacze-wody-i-kanalizacji": {
+        "status": "todo",
+        "planStart": "2028-05-17",
+        "planEnd": "2028-06-16"
+      },
+      "przylacze-pradu": {
+        "status": "todo",
+        "planStart": "2028-05-17",
+        "planEnd": "2028-07-16"
+      },
+      "przylacze-gazu": {
+        "status": "todo",
+        "planStart": "2028-05-17",
+        "planEnd": "2028-07-16"
+      },
+      "wykopy": {
+        "status": "todo",
+        "planStart": "2028-05-17",
+        "planEnd": "2028-05-27"
+      },
+      "lawy-fundamentowe": {
+        "status": "todo",
+        "planStart": "2028-05-27",
+        "planEnd": "2028-06-17"
+      },
+      "uziom-fundamentowy": {
+        "status": "todo",
+        "planStart": "2028-06-17",
+        "planEnd": "2028-06-22"
+      },
+      "sciany-fundamentowe": {
+        "status": "todo",
+        "planStart": "2028-06-17",
+        "planEnd": "2028-07-08"
+      },
+      "izolacje-fundamentow": {
+        "status": "todo",
+        "planStart": "2028-07-08",
+        "planEnd": "2028-07-22"
+      },
+      "kanalizacja-podposadzkowa": {
+        "status": "todo",
+        "planStart": "2028-07-08",
+        "planEnd": "2028-07-18"
+      },
+      "zasypka-i-zageszczenie": {
+        "status": "todo",
+        "planStart": "2028-07-22",
+        "planEnd": "2028-08-01"
+      },
+      "plyta-posadzkowa": {
+        "status": "todo",
+        "planStart": "2028-08-01",
+        "planEnd": "2028-08-22"
+      },
+      "odbior-stanu-zero": {
+        "status": "todo",
+        "planStart": "2028-08-22",
+        "planEnd": "2028-08-27"
+      },
+      "mury-parteru": {
+        "status": "todo",
+        "planStart": "2028-08-27",
+        "planEnd": "2028-10-11"
+      },
+      "strop-nad-parterem": {
+        "status": "todo",
+        "planStart": "2028-10-11",
+        "planEnd": "2028-11-08"
+      },
+      "mury-pietra": {
+        "status": "todo",
+        "planStart": "2028-11-08",
+        "planEnd": "2028-12-23"
+      },
+      "schody-konstrukcyjne": {
+        "status": "todo",
+        "planStart": "2028-11-08",
+        "planEnd": "2028-11-22"
+      },
+      "kominy": {
+        "status": "todo",
+        "planStart": "2028-10-11",
+        "planEnd": "2028-10-25"
+      },
+      "strop-nad-pietrem": {
+        "status": "todo",
+        "planStart": "2028-12-23",
+        "planEnd": "2029-01-20"
+      },
+      "zamowienie-stolarki": {
+        "status": "todo",
+        "planStart": "2028-10-11",
+        "planEnd": "2028-12-10"
+      },
+      "wiezba-dachowa": {
+        "status": "todo",
+        "planStart": "2029-01-20",
+        "planEnd": "2029-02-10"
+      },
+      "membrana-i-latowanie": {
+        "status": "todo",
+        "planStart": "2029-02-10",
+        "planEnd": "2029-02-20"
+      },
+      "pokrycie-dachu": {
+        "status": "todo",
+        "planStart": "2029-02-20",
+        "planEnd": "2029-03-13"
+      },
+      "rynny-i-obrobki": {
+        "status": "todo",
+        "planStart": "2029-03-13",
+        "planEnd": "2029-03-23"
+      },
+      "okna-dachowe": {
+        "status": "todo",
+        "planStart": "2029-03-13",
+        "planEnd": "2029-03-20"
+      },
+      "montaz-okien": {
+        "status": "todo",
+        "planStart": "2028-12-23",
+        "planEnd": "2029-01-02"
+      },
+      "drzwi-zewnetrzne": {
+        "status": "todo",
+        "planStart": "2029-01-02",
+        "planEnd": "2029-01-07"
+      },
+      "brama-garazowa": {
+        "status": "todo",
+        "planStart": "2029-01-02",
+        "planEnd": "2029-01-07"
+      },
+      "zabezpieczenie-otworow": {
+        "status": "todo",
+        "planStart": "2029-03-13",
+        "planEnd": "2029-03-16"
+      },
+      "odbior-stanu-surowego": {
+        "status": "todo",
+        "planStart": "2029-03-23",
+        "planEnd": "2029-03-28"
+      },
+      "instalacja-kanalizacyjna": {
+        "status": "todo",
+        "planStart": "2029-03-28",
+        "planEnd": "2029-04-07"
+      },
+      "instalacja-wodna": {
+        "status": "todo",
+        "planStart": "2029-03-28",
+        "planEnd": "2029-04-11"
+      },
+      "instalacja-elektryczna": {
+        "status": "todo",
+        "planStart": "2029-03-28",
+        "planEnd": "2029-04-18"
+      },
+      "zrodlo-ciepla": {
+        "status": "todo",
+        "planStart": "2029-04-11",
+        "planEnd": "2029-04-21"
+      },
+      "ogrzewanie-wewnetrzne": {
+        "status": "todo",
+        "planStart": "2029-04-21",
+        "planEnd": "2029-05-12"
+      },
+      "wentylacja-mechaniczna": {
+        "status": "todo",
+        "planStart": "2029-03-28",
+        "planEnd": "2029-04-11"
+      },
+      "instalacje-teletechniczne": {
+        "status": "todo",
+        "planStart": "2029-04-18",
+        "planEnd": "2029-04-28"
+      },
+      "proby-instalacji": {
+        "status": "todo",
+        "planStart": "2029-05-12",
+        "planEnd": "2029-05-17"
+      },
+      "sciany-dzialowe": {
+        "status": "todo",
+        "planStart": "2029-05-17",
+        "planEnd": "2029-06-07"
+      },
+      "tynki-wewnetrzne": {
+        "status": "todo",
+        "planStart": "2029-06-07",
+        "planEnd": "2029-07-05"
+      },
+      "wylewki": {
+        "status": "todo",
+        "planStart": "2029-07-05",
+        "planEnd": "2029-07-19"
+      },
+      "schniecie-wylewek": {
+        "status": "todo",
+        "planStart": "2029-07-19",
+        "planEnd": "2029-08-30"
+      },
+      "docieplenie-poddasza": {
+        "status": "todo",
+        "planStart": "2029-05-17",
+        "planEnd": "2029-06-07"
+      },
+      "ocieplenie-scian": {
+        "status": "todo",
+        "planStart": "2029-03-28",
+        "planEnd": "2029-04-27"
+      },
+      "tynk-elewacyjny": {
+        "status": "todo",
+        "planStart": "2029-04-27",
+        "planEnd": "2029-05-18"
+      },
+      "parapety-i-cokol": {
+        "status": "todo",
+        "planStart": "2029-05-18",
+        "planEnd": "2029-05-28"
+      },
+      "gladzie-i-malowanie": {
+        "status": "todo",
+        "planStart": "2029-08-30",
+        "planEnd": "2029-09-27"
+      },
+      "posadzki-i-okladziny": {
+        "status": "todo",
+        "planStart": "2029-09-27",
+        "planEnd": "2029-10-25"
+      },
+      "lazienki-plytki": {
+        "status": "todo",
+        "planStart": "2029-08-30",
+        "planEnd": "2029-09-20"
+      },
+      "drzwi-wewnetrzne": {
+        "status": "todo",
+        "planStart": "2029-10-25",
+        "planEnd": "2029-11-01"
+      },
+      "ceramika-i-armatura": {
+        "status": "todo",
+        "planStart": "2029-09-20",
+        "planEnd": "2029-09-27"
+      },
+      "osprzet-i-oswietlenie": {
+        "status": "todo",
+        "planStart": "2029-09-27",
+        "planEnd": "2029-10-04"
+      },
+      "schody-wykonczenie": {
+        "status": "todo",
+        "planStart": "2029-10-25",
+        "planEnd": "2029-11-08"
+      },
+      "odwodnienie-dzialki": {
+        "status": "todo",
+        "planStart": "2029-03-28",
+        "planEnd": "2029-04-11"
+      },
+      "podjazd-i-dojscia": {
+        "status": "todo",
+        "planStart": "2029-04-11",
+        "planEnd": "2029-05-02"
+      },
+      "taras": {
+        "status": "todo",
+        "planStart": "2029-05-18",
+        "planEnd": "2029-06-08"
+      },
+      "ogrodzenie-i-brama": {
+        "status": "todo",
+        "planStart": "2029-05-02",
+        "planEnd": "2029-05-23"
+      },
+      "zielen": {
+        "status": "todo",
+        "planStart": "2029-05-02",
+        "planEnd": "2029-06-01"
+      },
+      "pomiary-i-przeglady-koncowe": {
+        "status": "todo",
+        "planStart": "2029-10-04",
+        "planEnd": "2029-10-18"
+      },
+      "inwentaryzacja-powykonawcza": {
+        "status": "todo",
+        "planStart": "2029-05-18",
+        "planEnd": "2029-06-17"
+      },
+      "dokumentacja-powykonawcza": {
+        "status": "todo",
+        "planStart": "2029-10-18",
+        "planEnd": "2029-11-08"
+      },
+      "zakonczenie-budowy-i-odbior": {
+        "status": "todo",
+        "planStart": "2029-11-08",
+        "planEnd": "2030-01-07"
+      },
+      "ewidencja-i-podatki": {
+        "status": "todo",
+        "planStart": "2030-01-07",
+        "planEnd": "2030-01-28"
+      },
+      "projekt-i-zamowienie-mebli": {
+        "status": "todo",
+        "planStart": "2029-07-05",
+        "planEnd": "2029-09-03"
+      },
+      "montaz-kuchni-i-mebli": {
+        "status": "todo",
+        "planStart": "2029-10-25",
+        "planEnd": "2029-11-08"
+      },
+      "umowy-mediow": {
+        "status": "todo",
+        "planStart": "2030-01-07",
+        "planEnd": "2030-01-21"
+      },
+      "przeprowadzka": {
+        "status": "todo",
+        "planStart": "2030-01-21",
+        "planEnd": "2030-01-28"
+      },
+      "gwarancje-i-przeglady": {
+        "status": "todo",
+        "planStart": "2030-01-28",
+        "planEnd": "2030-02-11"
+      }
+    },
+    "contractors": [
+      {
+        "id": "w-projektant",
+        "name": "Pracownia projektowa (przykład)",
+        "trade": "projektant",
+        "contact": "projekty@example.test"
+      },
+      {
+        "id": "w-geodeta",
+        "name": "Biuro geodezyjne (przykład)",
+        "trade": "geodeta",
+        "contact": "tel. 000 000 000"
+      }
+    ],
+    "journal": [
+      {
+        "id": "wpis-1",
+        "date": "2027-03-08",
+        "stageId": "dzialka-formalnosci",
+        "stepId": "ocena-dzialki",
+        "kind": "note",
+        "text": "Oględziny działki: teren równy, dojazd od drogi gminnej.",
+        "photos": ["zdj-0a1b2c3d4e5f"]
+      },
+      {
+        "id": "wpis-2",
+        "date": "2027-04-15",
+        "stageId": "dzialka-formalnosci",
+        "stepId": "ksiega-wieczysta",
+        "kind": "acceptance",
+        "text": "Odpis księgi wieczystej bez obciążeń.",
+        "photos": []
+      },
+      {
+        "id": "wpis-3",
+        "date": "2027-06-18",
+        "stageId": "dzialka-formalnosci",
+        "stepId": "wypis-mpzp-wz",
+        "kind": "decision",
+        "text": "Wypis z planu miejscowego odebrany w urzędzie.",
+        "photos": ["zdj-1b2c3d4e5f6a", "zdj-2c3d4e5f6a7b"]
+      },
+      {
+        "id": "wpis-4",
+        "date": "2027-06-21",
+        "stageId": "projekt",
+        "stepId": "wybor-projektanta",
+        "kind": "problem",
+        "text": "Dwie oferty projektantów różnią się o połowę ceną.",
+        "photos": []
+      },
+      {
+        "id": "wpis-5",
+        "date": "2027-08-30",
+        "stageId": "dzialka-formalnosci",
+        "stepId": "warunki-przylaczenia",
+        "kind": "problem",
+        "text": "Wnioski o warunki przyłączenia wciąż bez odpowiedzi.",
+        "photos": ["zdj-3d4e5f6a7b8c"]
+      },
+      {
+        "id": "wpis-6",
+        "date": "2027-09-14",
+        "stageId": "projekt",
+        "kind": "note",
+        "text": "Koncepcja domu piętrowego zaakceptowana, czekamy na projekt budowlany.",
+        "photos": []
+      }
+    ]
+  },
+  "checklist": ["wypis-mpzp-wz", "mapa-do-celow-projektowych"],
+  "costs": {
+    "priceSetId": "ceny-fikcyjne-e17",
+    "region": "14",
+    "prices": {
+      "okna-material": {
+        "amount": 85000,
+        "includesVat": true,
+        "date": "2027-08-01",
+        "source": "oferta (fikcyjna)"
+      },
+      "dach-material-blacha": {
+        "amount": 12050,
+        "includesVat": false,
+        "date": "2027-08-02"
+      },
+      "posadzka-material": {
+        "amount": 7000,
+        "includesVat": false,
+        "date": "2027-08-03",
+        "note": "cena fikcyjna"
+      },
+      "ogrodzenie-robocizna": {
+        "amount": 4555,
+        "includesVat": true,
+        "date": "2027-08-04",
+        "source": "wycena ustna (fikcyjna)"
+      },
+      "mebel-material": {
+        "amount": 199999,
+        "includesVat": true,
+        "date": "2027-08-05"
+      },
+      "fundament-komplet": {
+        "amount": 116404,
+        "includesVat": true,
+        "date": "2027-07-09",
+        "source": "Sklep A (fikcyjny), paragon",
+        "quoteId": "notow-081"
+      },
+      "strop-komplet": {
+        "amount": 38380,
+        "includesVat": true,
+        "date": "2027-07-16",
+        "source": "Sklep online C (fikcyjny), inne",
+        "quoteId": "notow-085"
+      },
+      "posadzka-robocizna": {
+        "amount": 5509,
+        "includesVat": false,
+        "date": "2027-08-12",
+        "source": "Hurtownia E (fikcyjna), paragon",
+        "quoteId": "notow-099"
+      },
+      "sciany-wewnetrzne-komplet": {
+        "amount": 8912,
+        "includesVat": true,
+        "date": "2027-08-19",
+        "source": "Hurtownia B (fikcyjna), inne",
+        "quoteId": "notow-102"
+      },
+      "drzwi-wewnetrzne-material": {
+        "amount": 42003,
+        "includesVat": true,
+        "date": "2027-07-02",
+        "source": "Sklep D (fikcyjny), strona sklepu",
+        "quoteId": "notow-110"
+      },
+      "schody-komplet": {
+        "amount": 1335004,
+        "includesVat": true,
+        "date": "2027-05-15",
+        "source": "Sklep A (fikcyjny), inne",
+        "quoteId": "notow-118"
+      }
+    },
+    "vatRates": {
+      "vat-podstawowa": 1100,
+      "vat-obnizona-budownictwo": 700
+    },
+    "variants": {
+      "g-sciany": "w-robocizna",
+      "g-dach": "w-blacha"
+    },
+    "budget": {
+      "dzialka-formalnosci": 600000,
+      "projekt": 1800000,
+      "stan-zero": 2500000,
+      "zagospodarowanie": 3000000
+    },
+    "items": [
+      {
+        "id": "wlasna-1",
+        "name": "Projekt przyłącza",
+        "stageId": "przylacza",
+        "unit": "kpl",
+        "quantity": 1,
+        "unitPrice": 1234567,
+        "includesVat": false,
+        "vatKey": "vat-obnizona-budownictwo"
+      },
+      {
+        "id": "wlasna-2",
+        "name": "Kontener budowlany",
+        "stageId": "stan-zero",
+        "unit": "m2",
+        "quantity": 12345678,
+        "unitPrice": 3333,
+        "includesVat": true
+      },
+      {
+        "id": "wlasna-3",
+        "name": "Przyłącze wody; rura \"32\"",
+        "stageId": "przylacza",
+        "unit": "m",
+        "quantity": 23456,
+        "unitPrice": 15099,
+        "includesVat": true,
+        "vatKey": "vat-podstawowa"
+      }
+    ],
+    "expenses": [
+      {
+        "id": "w-01",
+        "date": "2027-03-20",
+        "stageId": "dzialka-formalnosci",
+        "kind": "expense",
+        "amount": 120000,
+        "includesVat": true,
+        "description": "Wydatek testowy w-01",
+        "photos": ["zdj-e17a00000001"],
+        "stepId": "ocena-dzialki",
+        "payee": "Biuro geodezyjne (przykład)",
+        "document": {
+          "kind": "invoice",
+          "number": "FV 12/03/2027"
+        }
+      },
+      {
+        "id": "w-02",
+        "date": "2027-04-10",
+        "stageId": "dzialka-formalnosci",
+        "kind": "expense",
+        "amount": 80000,
+        "includesVat": false,
+        "description": "Wydatek testowy w-02",
+        "photos": [],
+        "vatKey": "vat-podstawowa",
+        "stepId": "ksiega-wieczysta",
+        "document": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "w-03",
+        "date": "2027-05-01",
+        "stageId": "dzialka-formalnosci",
+        "kind": "refund",
+        "amount": 10000,
+        "includesVat": true,
+        "description": "Wydatek testowy w-03",
+        "photos": []
+      },
+      {
+        "id": "w-04",
+        "date": "2027-01-15",
+        "stageId": "dzialka-formalnosci",
+        "kind": "expense",
+        "amount": 5000,
+        "includesVat": true,
+        "description": "Wydatek testowy w-04",
+        "photos": []
+      },
+      {
+        "id": "w-05",
+        "date": "2027-07-01",
+        "stageId": "projekt",
+        "kind": "expense",
+        "amount": 1500000,
+        "includesVat": true,
+        "description": "Wydatek testowy w-05",
+        "photos": ["zdj-e17a00000002", "zdj-e17a00000003"],
+        "stepId": "wybor-projektanta",
+        "payee": "Pracownia projektowa (przykład)",
+        "document": {
+          "kind": "invoice",
+          "number": "7/2027"
+        }
+      },
+      {
+        "id": "w-06",
+        "date": "2027-07-15",
+        "stageId": "projekt",
+        "kind": "expense",
+        "amount": 123457,
+        "includesVat": false,
+        "description": "Wydatek testowy w-06",
+        "photos": [],
+        "itemId": "wlasna-2"
+      },
+      {
+        "id": "w-07",
+        "date": "2027-08-02",
+        "stageId": "projekt",
+        "kind": "expense",
+        "amount": 250000,
+        "includesVat": false,
+        "description": "Wydatek testowy w-07",
+        "photos": [],
+        "vatKey": "vat-obnizona-budownictwo",
+        "itemId": "nie-ma-takiej"
+      },
+      {
+        "id": "w-08",
+        "date": "2027-08-20",
+        "stageId": "pozwolenie-zgloszenie",
+        "kind": "expense",
+        "amount": 4500,
+        "includesVat": true,
+        "description": "=SUMA(A1) opłata skarbowa",
+        "photos": [],
+        "document": {
+          "kind": "other",
+          "number": "-17"
+        }
+      },
+      {
+        "id": "w-09",
+        "date": "2027-08-21",
+        "stageId": "pozwolenie-zgloszenie",
+        "kind": "refund",
+        "amount": 1001,
+        "includesVat": false,
+        "description": "Wydatek testowy w-09",
+        "photos": [],
+        "vatKey": "vat-podstawowa"
+      },
+      {
+        "id": "w-10",
+        "date": "2027-09-01",
+        "stageId": "etap-nieznany",
+        "kind": "expense",
+        "amount": 777,
+        "includesVat": true,
+        "description": "Wydatek testowy w-10",
+        "photos": [],
+        "itemId": "wlasna-1"
+      },
+      {
+        "id": "w-11",
+        "date": "2027-09-02",
+        "stageId": "przylacza",
+        "kind": "expense",
+        "amount": 999999,
+        "includesVat": true,
+        "description": "Wydatek testowy w-11",
+        "photos": [],
+        "stepId": "wykopy"
+      },
+      {
+        "id": "w-12",
+        "date": "2027-09-03",
+        "stageId": "wykonczenie",
+        "kind": "expense",
+        "amount": 333,
+        "includesVat": true,
+        "description": "Wydatek testowy w-12",
+        "photos": [],
+        "stepId": "nie-ma-kroku"
+      },
+      {
+        "id": "w-13",
+        "date": "2027-09-04",
+        "stageId": "stan-zero",
+        "kind": "expense",
+        "amount": 2600001,
+        "includesVat": true,
+        "description": "Zaliczka; \"fundamenty\"",
+        "photos": [],
+        "itemId": "fundament-komplet"
+      },
+      {
+        "id": "w-14",
+        "date": "2027-09-05",
+        "stageId": "zagospodarowanie",
+        "kind": "expense",
+        "amount": 2999999,
+        "includesVat": true,
+        "description": "Wydatek testowy w-14",
+        "photos": [],
+        "itemId": "ogrodzenie-material",
+        "payee": "+48 000 000 000"
+      },
+      {
+        "id": "w-15",
+        "date": "2027-09-10",
+        "stageId": "zagospodarowanie",
+        "kind": "expense",
+        "amount": 1,
+        "includesVat": false,
+        "description": "Wydatek testowy w-15",
+        "photos": [],
+        "vatKey": "vat-podstawowa",
+        "itemId": "brama-komplet"
+      }
+    ],
+    "shops": [
+      {
+        "id": "sklep-a",
+        "name": "Sklep A (fikcyjny)",
+        "region": "14",
+        "kind": "store",
+        "delivery": {
+          "amount": 2000,
+          "includesVat": true
+        }
+      },
+      {
+        "id": "hurtownia-b",
+        "name": "Hurtownia B (fikcyjna)",
+        "region": "14",
+        "kind": "wholesale",
+        "delivery": {
+          "amount": 15000,
+          "includesVat": false
+        }
+      },
+      {
+        "id": "sklep-online-c",
+        "name": "Sklep online C (fikcyjny)",
+        "region": "PL",
+        "kind": "online",
+        "delivery": {
+          "amount": 2500,
+          "includesVat": true
+        },
+        "note": "dostawa kurierem"
+      },
+      {
+        "id": "sklep-d",
+        "name": "Sklep D (fikcyjny)",
+        "region": "12",
+        "kind": "other",
+        "delivery": {
+          "amount": 1000,
+          "includesVat": true
+        }
+      },
+      {
+        "id": "hurtownia-e",
+        "name": "Hurtownia E (fikcyjna)",
+        "region": "12",
+        "kind": "wholesale",
+        "delivery": {
+          "amount": 9900,
+          "includesVat": true
+        }
+      }
+    ],
+    "quotes": [
+      {
+        "id": "notow-001",
+        "target": {
+          "kind": "material",
+          "id": "beton-fundamentowy"
+        },
+        "shopId": "sklep-a",
+        "amount": 28830,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-09-11",
+        "source": {
+          "kind": "receipt",
+          "note": "uwaga 1"
+        },
+        "product": "Produkt 1",
+        "code": "K-001"
+      },
+      {
+        "id": "notow-002",
+        "target": {
+          "kind": "material",
+          "id": "beton-fundamentowy"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 29451,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-08-05",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-003",
+        "target": {
+          "kind": "material",
+          "id": "beton-fundamentowy"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 30382,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-06-29",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-004",
+        "target": {
+          "kind": "material",
+          "id": "beton-fundamentowy"
+        },
+        "shopId": "sklep-d",
+        "amount": 27283,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-05-23",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-005",
+        "target": {
+          "kind": "material",
+          "id": "beton-fundamentowy"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 27652,
+        "includesVat": false,
+        "unit": "m3",
+        "date": "2027-08-24",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-006",
+        "target": {
+          "kind": "material",
+          "id": "beton-fundamentowy"
+        },
+        "shopId": "sklep-a",
+        "amount": 27595,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-07-18",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-007",
+        "target": {
+          "kind": "material",
+          "id": "beton-fundamentowy"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 29456,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-08-05",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-008",
+        "target": {
+          "kind": "material",
+          "id": "beton-fundamentowy"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 31937,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-09-12",
+        "source": {
+          "kind": "website",
+          "note": "uwaga 8"
+        }
+      },
+      {
+        "id": "notow-009",
+        "target": {
+          "kind": "material",
+          "id": "stal-zbrojeniowa"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 468,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-08-31",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-010",
+        "target": {
+          "kind": "material",
+          "id": "stal-zbrojeniowa"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 424,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-07-25",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-011",
+        "target": {
+          "kind": "material",
+          "id": "stal-zbrojeniowa"
+        },
+        "shopId": "sklep-d",
+        "amount": 434,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-06-18",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-012",
+        "target": {
+          "kind": "material",
+          "id": "stal-zbrojeniowa"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 351,
+        "includesVat": false,
+        "unit": "kg",
+        "date": "2027-05-12",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-013",
+        "target": {
+          "kind": "material",
+          "id": "stal-zbrojeniowa"
+        },
+        "shopId": "sklep-a",
+        "amount": 445,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-08-13",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-014",
+        "target": {
+          "kind": "material",
+          "id": "stal-zbrojeniowa"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 459,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-07-07",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-015",
+        "target": {
+          "kind": "material",
+          "id": "stal-zbrojeniowa"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 411,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-05-31",
+        "source": {
+          "kind": "shelf",
+          "note": "uwaga 15"
+        }
+      },
+      {
+        "id": "notow-016",
+        "target": {
+          "kind": "material",
+          "id": "stal-zbrojeniowa"
+        },
+        "shopId": "sklep-d",
+        "amount": 461,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-09-01",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-017",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-scienne"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 663,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-20",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-018",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-scienne"
+        },
+        "shopId": "sklep-d",
+        "amount": 599,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-07-14",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-019",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-scienne"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 557,
+        "includesVat": false,
+        "unit": "szt",
+        "date": "2027-06-07",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-020",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-scienne"
+        },
+        "shopId": "sklep-a",
+        "amount": 614,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-09-08",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-021",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-scienne"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 628,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-02",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-022",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-scienne"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 648,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-06-26",
+        "source": {
+          "kind": "receipt",
+          "note": "uwaga 22"
+        },
+        "product": "Produkt 22",
+        "code": "K-022"
+      },
+      {
+        "id": "notow-023",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-scienne"
+        },
+        "shopId": "sklep-d",
+        "amount": 578,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-05-20",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-024",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-scienne"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 591,
+        "includesVat": false,
+        "unit": "szt",
+        "date": "2027-08-21",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-025",
+        "target": {
+          "kind": "material",
+          "id": "zaprawa-murarska"
+        },
+        "shopId": "sklep-d",
+        "amount": 80,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-08-09",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-026",
+        "target": {
+          "kind": "material",
+          "id": "zaprawa-murarska"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 69,
+        "includesVat": false,
+        "unit": "t",
+        "date": "2027-09-13",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-027",
+        "target": {
+          "kind": "material",
+          "id": "zaprawa-murarska"
+        },
+        "shopId": "sklep-a",
+        "amount": 77,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-05-27",
+        "source": {
+          "kind": "shelf"
+        },
+        "product": "Produkt 27",
+        "code": "K-027"
+      },
+      {
+        "id": "notow-028",
+        "target": {
+          "kind": "material",
+          "id": "zaprawa-murarska"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 76,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-08-28",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-029",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-dzialowe"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 463,
+        "includesVat": false,
+        "unit": "szt",
+        "date": "2027-07-29",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-030",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-dzialowe"
+        },
+        "shopId": "sklep-a",
+        "amount": 469,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-06-22",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-031",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-dzialowe"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 480,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-05-16",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-032",
+        "target": {
+          "kind": "material",
+          "id": "bloczki-dzialowe"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 538,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-17",
+        "source": {
+          "kind": "phone",
+          "note": "uwaga 32"
+        }
+      },
+      {
+        "id": "notow-033",
+        "target": {
+          "kind": "material",
+          "id": "plyta-gipsowo-kartonowa"
+        },
+        "shopId": "sklep-a",
+        "amount": 2744,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-07-18",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-034",
+        "target": {
+          "kind": "material",
+          "id": "plyta-gipsowo-kartonowa"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 2465,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-06-11",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-035",
+        "target": {
+          "kind": "material",
+          "id": "plyta-gipsowo-kartonowa"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 2774,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-09-12",
+        "source": {
+          "kind": "offer",
+          "note": "uwaga 35"
+        }
+      },
+      {
+        "id": "notow-036",
+        "target": {
+          "kind": "material",
+          "id": "plyta-gipsowo-kartonowa"
+        },
+        "shopId": "sklep-d",
+        "amount": 2859,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-08-06",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-037",
+        "target": {
+          "kind": "material",
+          "id": "farba-wewnetrzna"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 3104,
+        "includesVat": true,
+        "unit": "l",
+        "date": "2027-07-07",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-038",
+        "target": {
+          "kind": "material",
+          "id": "farba-wewnetrzna"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 2753,
+        "includesVat": true,
+        "unit": "l",
+        "date": "2027-05-31",
+        "source": {
+          "kind": "website",
+          "note": "uwaga 38"
+        }
+      },
+      {
+        "id": "notow-039",
+        "target": {
+          "kind": "material",
+          "id": "farba-wewnetrzna"
+        },
+        "shopId": "sklep-d",
+        "amount": 3106,
+        "includesVat": true,
+        "unit": "l",
+        "date": "2027-09-01",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-040",
+        "target": {
+          "kind": "material",
+          "id": "farba-wewnetrzna"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 2885,
+        "includesVat": false,
+        "unit": "l",
+        "date": "2027-07-26",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-041",
+        "target": {
+          "kind": "material",
+          "id": "tynk-gipsowy"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 114,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-06-26",
+        "source": {
+          "kind": "shelf",
+          "note": "uwaga 41"
+        }
+      },
+      {
+        "id": "notow-042",
+        "target": {
+          "kind": "material",
+          "id": "tynk-gipsowy"
+        },
+        "shopId": "sklep-d",
+        "amount": 117,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-05-20",
+        "source": {
+          "kind": "offer"
+        },
+        "product": "Produkt 42",
+        "code": "K-042"
+      },
+      {
+        "id": "notow-043",
+        "target": {
+          "kind": "material",
+          "id": "tynk-gipsowy"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 105,
+        "includesVat": false,
+        "unit": "kg",
+        "date": "2027-08-21",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-044",
+        "target": {
+          "kind": "material",
+          "id": "tynk-gipsowy"
+        },
+        "shopId": "sklep-a",
+        "amount": 121,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-07-15",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-045",
+        "target": {
+          "kind": "material",
+          "id": "klej-do-plytek"
+        },
+        "shopId": "sklep-d",
+        "amount": 167,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-06-15",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-046",
+        "target": {
+          "kind": "material",
+          "id": "klej-do-plytek"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 155,
+        "includesVat": false,
+        "unit": "kg",
+        "date": "2027-05-09",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-047",
+        "target": {
+          "kind": "material",
+          "id": "klej-do-plytek"
+        },
+        "shopId": "sklep-a",
+        "amount": 173,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-08-10",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-048",
+        "target": {
+          "kind": "material",
+          "id": "klej-do-plytek"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 177,
+        "includesVat": true,
+        "unit": "kg",
+        "date": "2027-07-04",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-049",
+        "target": {
+          "kind": "material",
+          "id": "plytki-podlogowe"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 7788,
+        "includesVat": false,
+        "unit": "m2",
+        "date": "2027-06-04",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-050",
+        "target": {
+          "kind": "material",
+          "id": "plytki-podlogowe"
+        },
+        "shopId": "sklep-a",
+        "amount": 9881,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-09-05",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-051",
+        "target": {
+          "kind": "material",
+          "id": "plytki-podlogowe"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 8837,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-07-30",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-052",
+        "target": {
+          "kind": "material",
+          "id": "plytki-podlogowe"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 9123,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-06-23",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-053",
+        "target": {
+          "kind": "material",
+          "id": "okno-pcv"
+        },
+        "shopId": "sklep-a",
+        "amount": 77350,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-05-24",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-054",
+        "target": {
+          "kind": "material",
+          "id": "okno-pcv"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 86701,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-25",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-055",
+        "target": {
+          "kind": "material",
+          "id": "okno-pcv"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 77352,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-07-19",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-056",
+        "target": {
+          "kind": "material",
+          "id": "okno-pcv"
+        },
+        "shopId": "sklep-d",
+        "amount": 79903,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-06-12",
+        "source": {
+          "kind": "phone"
+        },
+        "product": "Produkt 56",
+        "code": "K-056"
+      },
+      {
+        "id": "notow-057",
+        "target": {
+          "kind": "material",
+          "id": "drzwi-zewnetrzne"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 169100,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-05-13",
+        "source": {
+          "kind": "other"
+        },
+        "product": "Produkt 57",
+        "code": "K-057"
+      },
+      {
+        "id": "notow-058",
+        "target": {
+          "kind": "material",
+          "id": "drzwi-zewnetrzne"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 190001,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-14",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-059",
+        "target": {
+          "kind": "material",
+          "id": "drzwi-zewnetrzne"
+        },
+        "shopId": "sklep-d",
+        "amount": 171002,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-07-08",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-060",
+        "target": {
+          "kind": "material",
+          "id": "drzwi-zewnetrzne"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 157480,
+        "includesVat": false,
+        "unit": "szt",
+        "date": "2027-06-01",
+        "source": {
+          "kind": "other",
+          "note": "uwaga 60"
+        }
+      },
+      {
+        "id": "notow-061",
+        "target": {
+          "kind": "material",
+          "id": "drzwi-wewnetrzne"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 40320,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-09-09",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-062",
+        "target": {
+          "kind": "material",
+          "id": "drzwi-wewnetrzne"
+        },
+        "shopId": "sklep-d",
+        "amount": 41161,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-03",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-063",
+        "target": {
+          "kind": "material",
+          "id": "drzwi-wewnetrzne"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 33299,
+        "includesVat": false,
+        "unit": "szt",
+        "date": "2027-06-27",
+        "source": {
+          "kind": "phone",
+          "note": "uwaga 63"
+        }
+      },
+      {
+        "id": "notow-064",
+        "target": {
+          "kind": "material",
+          "id": "drzwi-wewnetrzne"
+        },
+        "shopId": "sklep-a",
+        "amount": 38223,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-05-21",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-065",
+        "target": {
+          "kind": "material",
+          "id": "blacha-dachowa"
+        },
+        "shopId": "sklep-d",
+        "amount": 6392,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-08-29",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-066",
+        "target": {
+          "kind": "material",
+          "id": "blacha-dachowa"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 5943,
+        "includesVat": false,
+        "unit": "m2",
+        "date": "2027-07-23",
+        "source": {
+          "kind": "offer",
+          "note": "uwaga 66"
+        }
+      },
+      {
+        "id": "notow-067",
+        "target": {
+          "kind": "material",
+          "id": "blacha-dachowa"
+        },
+        "shopId": "sklep-a",
+        "amount": 5918,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-06-16",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-068",
+        "target": {
+          "kind": "material",
+          "id": "blacha-dachowa"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 6123,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-05-10",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-069",
+        "target": {
+          "kind": "material",
+          "id": "siatka-ogrodzeniowa"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 1574,
+        "includesVat": false,
+        "unit": "m",
+        "date": "2027-08-18",
+        "source": {
+          "kind": "website",
+          "note": "uwaga 69"
+        }
+      },
+      {
+        "id": "notow-070",
+        "target": {
+          "kind": "material",
+          "id": "siatka-ogrodzeniowa"
+        },
+        "shopId": "sklep-a",
+        "amount": 1825,
+        "includesVat": true,
+        "unit": "m",
+        "date": "2027-07-12",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-071",
+        "target": {
+          "kind": "material",
+          "id": "siatka-ogrodzeniowa"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 1864,
+        "includesVat": true,
+        "unit": "m",
+        "date": "2027-06-05",
+        "source": {
+          "kind": "receipt"
+        },
+        "product": "Produkt 71",
+        "code": "K-071"
+      },
+      {
+        "id": "notow-072",
+        "target": {
+          "kind": "material",
+          "id": "siatka-ogrodzeniowa"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 1846,
+        "includesVat": true,
+        "unit": "m",
+        "date": "2027-09-06",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-073",
+        "target": {
+          "kind": "material",
+          "id": "slupki-ogrodzeniowe"
+        },
+        "shopId": "sklep-a",
+        "amount": 3220,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-07",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-074",
+        "target": {
+          "kind": "material",
+          "id": "slupki-ogrodzeniowe"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 3291,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-07-01",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-075",
+        "target": {
+          "kind": "material",
+          "id": "slupki-ogrodzeniowe"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 3397,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-05-25",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-076",
+        "target": {
+          "kind": "material",
+          "id": "slupki-ogrodzeniowe"
+        },
+        "shopId": "sklep-d",
+        "amount": 3328,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-26",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-077",
+        "target": {
+          "kind": "price-item",
+          "id": "fundament-komplet"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 108000,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-07-27",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-078",
+        "target": {
+          "kind": "price-item",
+          "id": "fundament-komplet"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 110401,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-06-20",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-079",
+        "target": {
+          "kind": "price-item",
+          "id": "fundament-komplet"
+        },
+        "shopId": "sklep-d",
+        "amount": 114002,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-05-14",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-080",
+        "target": {
+          "kind": "price-item",
+          "id": "fundament-komplet"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 100543,
+        "includesVat": false,
+        "unit": "m3",
+        "date": "2027-08-15",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-081",
+        "target": {
+          "kind": "price-item",
+          "id": "fundament-komplet"
+        },
+        "shopId": "sklep-a",
+        "amount": 116404,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-07-09",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-082",
+        "target": {
+          "kind": "price-item",
+          "id": "fundament-komplet"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 103205,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-06-02",
+        "source": {
+          "kind": "website",
+          "note": "uwaga 82"
+        }
+      },
+      {
+        "id": "notow-083",
+        "target": {
+          "kind": "price-item",
+          "id": "fundament-komplet"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 116406,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-09-03",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-084",
+        "target": {
+          "kind": "price-item",
+          "id": "fundament-komplet"
+        },
+        "shopId": "sklep-d",
+        "amount": 120007,
+        "includesVat": true,
+        "unit": "m3",
+        "date": "2027-07-28",
+        "source": {
+          "kind": "receipt"
+        },
+        "product": "Produkt 84",
+        "code": "K-084"
+      },
+      {
+        "id": "notow-085",
+        "target": {
+          "kind": "price-item",
+          "id": "strop-komplet"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 38380,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-07-16",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-086",
+        "target": {
+          "kind": "price-item",
+          "id": "strop-komplet"
+        },
+        "shopId": "sklep-d",
+        "amount": 34581,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-06-09",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-087",
+        "target": {
+          "kind": "price-item",
+          "id": "strop-komplet"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 34920,
+        "includesVat": false,
+        "unit": "m2",
+        "date": "2027-09-10",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-088",
+        "target": {
+          "kind": "price-item",
+          "id": "strop-komplet"
+        },
+        "shopId": "sklep-a",
+        "amount": 34963,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-08-04",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-089",
+        "target": {
+          "kind": "price-item",
+          "id": "strop-komplet"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 36104,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-06-28",
+        "source": {
+          "kind": "shelf",
+          "note": "uwaga 89"
+        },
+        "product": "Produkt 89",
+        "code": "K-089"
+      },
+      {
+        "id": "notow-090",
+        "target": {
+          "kind": "price-item",
+          "id": "strop-komplet"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 36865,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-05-22",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-091",
+        "target": {
+          "kind": "price-item",
+          "id": "strop-komplet"
+        },
+        "shopId": "sklep-d",
+        "amount": 36486,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-08-23",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-092",
+        "target": {
+          "kind": "price-item",
+          "id": "strop-komplet"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 33555,
+        "includesVat": false,
+        "unit": "m2",
+        "date": "2027-07-17",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-093",
+        "target": {
+          "kind": "price-item",
+          "id": "posadzka-robocizna"
+        },
+        "shopId": "sklep-d",
+        "amount": 6435,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-07-05",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-094",
+        "target": {
+          "kind": "price-item",
+          "id": "posadzka-robocizna"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 5212,
+        "includesVat": false,
+        "unit": "m2",
+        "date": "2027-05-29",
+        "source": {
+          "kind": "website"
+        },
+        "product": "Produkt 94",
+        "code": "K-094"
+      },
+      {
+        "id": "notow-095",
+        "target": {
+          "kind": "price-item",
+          "id": "posadzka-robocizna"
+        },
+        "shopId": "sklep-a",
+        "amount": 6567,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-08-30",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-096",
+        "target": {
+          "kind": "price-item",
+          "id": "posadzka-robocizna"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 5918,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-07-24",
+        "source": {
+          "kind": "receipt",
+          "note": "uwaga 96"
+        }
+      },
+      {
+        "id": "notow-097",
+        "target": {
+          "kind": "price-item",
+          "id": "posadzka-robocizna"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 6049,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-06-17",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-098",
+        "target": {
+          "kind": "price-item",
+          "id": "posadzka-robocizna"
+        },
+        "shopId": "sklep-d",
+        "amount": 6245,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-05-11",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-099",
+        "target": {
+          "kind": "price-item",
+          "id": "posadzka-robocizna"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 5509,
+        "includesVat": false,
+        "unit": "m2",
+        "date": "2027-08-12",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-100",
+        "target": {
+          "kind": "price-item",
+          "id": "sciany-wewnetrzne-komplet"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 7945,
+        "includesVat": false,
+        "unit": "m2",
+        "date": "2027-06-24",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-101",
+        "target": {
+          "kind": "price-item",
+          "id": "sciany-wewnetrzne-komplet"
+        },
+        "shopId": "sklep-a",
+        "amount": 7921,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-05-18",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-102",
+        "target": {
+          "kind": "price-item",
+          "id": "sciany-wewnetrzne-komplet"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 8912,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-08-19",
+        "source": {
+          "kind": "other",
+          "note": "uwaga 102"
+        }
+      },
+      {
+        "id": "notow-103",
+        "target": {
+          "kind": "price-item",
+          "id": "sciany-wewnetrzne-komplet"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 8013,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-07-13",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-104",
+        "target": {
+          "kind": "price-item",
+          "id": "sciany-wewnetrzne-komplet"
+        },
+        "shopId": "sklep-d",
+        "amount": 8194,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-06-06",
+        "source": {
+          "kind": "offer"
+        }
+      },
+      {
+        "id": "notow-105",
+        "target": {
+          "kind": "price-item",
+          "id": "sciany-wewnetrzne-komplet"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 8355,
+        "includesVat": false,
+        "unit": "m2",
+        "date": "2027-09-07",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-106",
+        "target": {
+          "kind": "price-item",
+          "id": "sciany-wewnetrzne-komplet"
+        },
+        "shopId": "sklep-a",
+        "amount": 8376,
+        "includesVat": true,
+        "unit": "m2",
+        "date": "2027-08-01",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-107",
+        "target": {
+          "kind": "price-item",
+          "id": "drzwi-wewnetrzne-material"
+        },
+        "shopId": "sklep-a",
+        "amount": 40740,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-06-13",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-108",
+        "target": {
+          "kind": "price-item",
+          "id": "drzwi-wewnetrzne-material"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 39901,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-09-14",
+        "source": {
+          "kind": "phone",
+          "note": "uwaga 108"
+        }
+      },
+      {
+        "id": "notow-109",
+        "target": {
+          "kind": "price-item",
+          "id": "drzwi-wewnetrzne-material"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 41162,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-08",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-110",
+        "target": {
+          "kind": "price-item",
+          "id": "drzwi-wewnetrzne-material"
+        },
+        "shopId": "sklep-d",
+        "amount": 42003,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-07-02",
+        "source": {
+          "kind": "website"
+        }
+      },
+      {
+        "id": "notow-111",
+        "target": {
+          "kind": "price-item",
+          "id": "drzwi-wewnetrzne-material"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 34057,
+        "includesVat": false,
+        "unit": "szt",
+        "date": "2027-05-26",
+        "source": {
+          "kind": "phone"
+        }
+      },
+      {
+        "id": "notow-112",
+        "target": {
+          "kind": "price-item",
+          "id": "drzwi-wewnetrzne-material"
+        },
+        "shopId": "sklep-a",
+        "amount": 42845,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-27",
+        "source": {
+          "kind": "receipt"
+        }
+      },
+      {
+        "id": "notow-113",
+        "target": {
+          "kind": "price-item",
+          "id": "drzwi-wewnetrzne-material"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 38226,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-07-21",
+        "source": {
+          "kind": "website"
+        },
+        "product": "Produkt 113",
+        "code": "K-113"
+      },
+      {
+        "id": "notow-114",
+        "target": {
+          "kind": "price-item",
+          "id": "schody-komplet"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 1425000,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-06-02",
+        "source": {
+          "kind": "offer",
+          "note": "uwaga 114"
+        }
+      },
+      {
+        "id": "notow-115",
+        "target": {
+          "kind": "price-item",
+          "id": "schody-komplet"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 1395001,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-09-03",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-116",
+        "target": {
+          "kind": "price-item",
+          "id": "schody-komplet"
+        },
+        "shopId": "sklep-d",
+        "amount": 1440002,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-07-28",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-117",
+        "target": {
+          "kind": "price-item",
+          "id": "schody-komplet"
+        },
+        "shopId": "hurtownia-e",
+        "amount": 1324327,
+        "includesVat": false,
+        "unit": "szt",
+        "date": "2027-06-21",
+        "source": {
+          "kind": "offer"
+        },
+        "product": "Produkt 117",
+        "code": "K-117"
+      },
+      {
+        "id": "notow-118",
+        "target": {
+          "kind": "price-item",
+          "id": "schody-komplet"
+        },
+        "shopId": "sklep-a",
+        "amount": 1335004,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-05-15",
+        "source": {
+          "kind": "other"
+        }
+      },
+      {
+        "id": "notow-119",
+        "target": {
+          "kind": "price-item",
+          "id": "schody-komplet"
+        },
+        "shopId": "hurtownia-b",
+        "amount": 1500005,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-08-16",
+        "source": {
+          "kind": "shelf"
+        }
+      },
+      {
+        "id": "notow-120",
+        "target": {
+          "kind": "price-item",
+          "id": "schody-komplet"
+        },
+        "shopId": "sklep-online-c",
+        "amount": 1350006,
+        "includesVat": true,
+        "unit": "szt",
+        "date": "2027-07-10",
+        "source": {
+          "kind": "offer"
+        }
+      }
+    ],
+    "purchases": {
+      "beton-fundamentowy": {
+        "usage": {
+          "qty": 1,
+          "per": 1
+        },
+        "shopId": "hurtownia-b"
+      },
+      "stal-zbrojeniowa": {
+        "usage": {
+          "qty": 90,
+          "per": 1
+        },
+        "shopId": "hurtownia-e"
+      },
+      "bloczki-scienne": {
+        "usage": {
+          "qty": 12,
+          "per": 1
+        },
+        "shopId": "sklep-a"
+      },
+      "zaprawa-murarska": {
+        "usage": {
+          "qty": 30,
+          "per": 1
+        },
+        "bought": true
+      },
+      "bloczki-dzialowe": {
+        "usage": {
+          "qty": 11,
+          "per": 1
+        },
+        "shopId": "sklep-d"
+      },
+      "plyta-gipsowo-kartonowa": {
+        "usage": {
+          "qty": 11,
+          "per": 10
+        }
+      },
+      "farba-wewnetrzna": {
+        "usage": {
+          "qty": 1,
+          "per": 8
+        },
+        "bought": true
+      },
+      "tynk-gipsowy": {
+        "usage": {
+          "qty": 9,
+          "per": 1
+        },
+        "shopId": "sklep-a",
+        "bought": true
+      },
+      "klej-do-plytek": {
+        "usage": {
+          "qty": 5,
+          "per": 3
+        },
+        "bought": true
+      },
+      "plytki-podlogowe": {
+        "usage": {
+          "qty": 105,
+          "per": 100
+        },
+        "bought": true
+      },
+      "okno-pcv": {
+        "quantity": 10,
+        "bought": true
+      },
+      "drzwi-zewnetrzne": {
+        "quantity": 4,
+        "bought": true
+      },
+      "drzwi-wewnetrzne": {
+        "quantity": 7,
+        "shopId": "sklep-online-c"
+      },
+      "blacha-dachowa": {
+        "quantity": 130,
+        "shopId": "hurtownia-b"
+      },
+      "siatka-ogrodzeniowa": {
+        "quantity": 94,
+        "shopId": "sklep-a"
+      },
+      "slupki-ogrodzeniowe": {
+        "quantity": 48,
+        "bought": true
+      }
+    }
+  }
+}

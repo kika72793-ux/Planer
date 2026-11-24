@@ -1,0 +1,102 @@
+[
+  {
+    "nazwa": "prostokat-20x48-obrocony",
+    "region": "Warszawa",
+    "origin": ["637412.35", "486215.70"],
+    "wkt": "POLYGON((637412.35 486215.70,637424.35 486231.70,637385.95 486260.50,637373.95 486244.50,637412.35 486215.70))",
+    "poleEwidencyjneM2": 960,
+    "wierzcholkiPoUproszczeniu": 4,
+    "ostrzezenia": 0,
+    "uwagi": "prostokąt 20 × 48 m obrócony (boki 3-4-5), CCW"
+  },
+  {
+    "nazwa": "trapez-cw",
+    "region": "Kraków",
+    "origin": ["566843.12", "244517.38"],
+    "wkt": "POLYGON((566843.12 244517.38,566848.12 244542.38,566868.12 244542.38,566873.12 244517.38,566843.12 244517.38))",
+    "poleEwidencyjneM2": 625,
+    "wierzcholkiPoUproszczeniu": 4,
+    "ostrzezenia": 0,
+    "uwagi": "trapez: podstawy 30 i 20 m, wysokość 25 m; (30 + 20) / 2 · 25; obieg CW"
+  },
+  {
+    "nazwa": "L-wspolliniowy-i-duplikat",
+    "region": "Gdańsk",
+    "origin": ["474291.56", "727604.83"],
+    "wkt": "POLYGON((474291.56 727604.83,474311.56 727604.83,474331.56 727604.83,474331.56 727619.83,474311.56 727619.83,474311.56 727634.83,474291.56 727634.83,474291.56 727634.83,474291.56 727604.83))",
+    "poleEwidencyjneM2": 900,
+    "wierzcholkiPoUproszczeniu": 6,
+    "ostrzezenia": 0,
+    "uwagi": "L: 40 · 30 − 20 · 15; punkt współliniowy (20, 0) i powtórzony (0, 30)"
+  },
+  {
+    "nazwa": "trojkat-30-40-50-cw",
+    "region": "Poznań",
+    "origin": ["357482.91", "505113.27"],
+    "wkt": "POLYGON((357482.91 505113.27,357458.91 505145.27,357506.91 505131.27,357482.91 505113.27))",
+    "poleEwidencyjneM2": 600,
+    "wierzcholkiPoUproszczeniu": 3,
+    "ostrzezenia": 0,
+    "uwagi": "trójkąt prostokątny 30 · 40 / 2; obieg CW"
+  },
+  {
+    "nazwa": "multipolygon-jedna-czesc",
+    "region": "Wrocław",
+    "origin": ["360122.64", "360845.19"],
+    "wkt": "SRID=2180;MULTIPOLYGON(((360122.64 360845.19,360148.14 360845.19,360148.14 360885.44,360122.64 360885.44,360122.64 360845.19)))",
+    "poleEwidencyjneM2": 1026.375,
+    "wierzcholkiPoUproszczeniu": 4,
+    "ostrzezenia": 0,
+    "uwagi": "prostokąt 25,5 × 40,25 m jako MULTIPOLYGON z jedną częścią, przedrostek SRID"
+  },
+  {
+    "nazwa": "pieciokat-z-otworem",
+    "region": "Lublin",
+    "origin": ["748317.42", "382906.55"],
+    "wkt": "POLYGON((748317.42 382906.55,748347.42 382906.55,748357.42 382926.55,748332.42 382941.55,748312.42 382926.55,748317.42 382906.55),(748327.42 382916.55,748327.42 382921.55,748337.42 382921.55,748337.42 382916.55,748327.42 382916.55))",
+    "poleEwidencyjneM2": 1087.5,
+    "wierzcholkiPoUproszczeniu": 5,
+    "ostrzezenia": 1,
+    "uwagi": "pięciokąt, wzór Gaussa: (0 + 600 + 1100 + 475 + 0) / 2; otwór 10 × 5 m pominięty — pole zewnętrzne"
+  },
+  {
+    "nazwa": "pas-12x60-start-w-polowie-boku",
+    "region": "Białystok",
+    "origin": ["770654.18", "580332.71"],
+    "wkt": "POLYGON((770666.18 580362.71,770666.18 580372.71,770666.18 580382.71,770666.18 580392.71,770654.18 580392.71,770654.18 580382.71,770654.18 580372.71,770654.18 580362.71,770654.18 580352.71,770654.18 580342.71,770654.18 580332.71,770666.18 580332.71,770666.18 580342.71,770666.18 580352.71,770666.18 580362.71))",
+    "poleEwidencyjneM2": 720,
+    "wierzcholkiPoUproszczeniu": 4,
+    "ostrzezenia": 0,
+    "uwagi": "12 × 60 m, punkty co 10 m na dłuższych bokach, WKT zaczyna się w połowie boku → pierwszy narożnik (12, 60)"
+  },
+  {
+    "nazwa": "rownoleglobok-duplikaty",
+    "region": "Szczecin",
+    "origin": ["210487.33", "610298.46"],
+    "wkt": "POLYGON((210487.33 610298.46,210522.33 610298.46,210522.33 610298.46,210532.33 610320.46,210497.33 610320.46,210487.33 610298.46))",
+    "poleEwidencyjneM2": 770,
+    "wierzcholkiPoUproszczeniu": 4,
+    "ostrzezenia": 0,
+    "uwagi": "równoległobok: podstawa 35 m, wysokość 22 m; powtórzony wierzchołek; na zachód od południka 19°"
+  },
+  {
+    "nazwa": "szesciokat-cw",
+    "region": "Rzeszów",
+    "origin": ["805214.77", "263408.05"],
+    "wkt": "POLYGON((805209.77 263428.05,805229.77 263443.05,805254.77 263438.05,805259.77 263413.05,805239.77 263403.05,805214.77 263408.05,805209.77 263428.05))",
+    "poleEwidencyjneM2": 1462.5,
+    "wierzcholkiPoUproszczeniu": 6,
+    "ostrzezenia": 0,
+    "uwagi": "sześciokąt, wzór Gaussa: (0 + 350 + 1150 + 950 + 475 + 0) / 2; obieg CW"
+  },
+  {
+    "nazwa": "prostokat-15x50-odchylenie-3mm",
+    "region": "Zakopane",
+    "origin": ["563210.47", "153876.12"],
+    "wkt": "POLYGON((563210.47 153876.12,563225.47 153876.12,563225.473 153901.12,563225.47 153926.12,563210.47 153926.12,563210.47 153876.12))",
+    "poleEwidencyjneM2": 750.075,
+    "wierzcholkiPoUproszczeniu": 4,
+    "ostrzezenia": 0,
+    "uwagi": "15 × 50 m + trójkąt 50 · 0,003 / 2 = 0,075 m² (punkt odchylony o 3 mm — usuwany)"
+  }
+]

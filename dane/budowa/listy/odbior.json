@@ -1,0 +1,399 @@
+{
+  "etap": "odbior",
+  "wersja": "0.2.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "od-zakonczenie-budowy",
+      "krok": "zakonczenie-budowy-i-odbior",
+      "tytul": "Zbierz dokumenty zakończenia budowy zgodnie z procedurą projektu",
+      "poCo": "Zestaw dokumentów zależy od procedury (zgłoszenie albo pozwolenie); braki opóźniają zakończenie budowy i wprowadzenie się.",
+      "szczegol": "Dla procedury projektu przejdź listę: zawiadomienie albo wniosek, oryginał dziennika, oświadczenie kierownika, inwentaryzacja, protokoły. Zawiadomienie może zastąpić wniosek tylko tam, gdzie pozwala na to przepis — sprawdź w kreatorze procedur.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "listaKontrolna": "odbior",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-zakonczenie-budowy-sciezka"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-oswiadczenie-kierownika-o-zakonczeniu"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-zawiadomienie-zakonczenie"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-pozwolenie-uzytkowanie"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Źródła różnie opisują ścieżkę zakończenia budowy. Terminy i wymogi sprawdź w przepisach albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "od-zawiadomienie-zakonczenie",
+      "krok": "zakonczenie-budowy-i-odbior",
+      "tytul": "Złóż zawiadomienie o zakończeniu budowy (procedura zgłoszenia)",
+      "poCo": "Przy zgłoszeniu dom można zacząć użytkować po zawiadomieniu i braku sprzeciwu urzędu; pominięcie bywa przyczyną kar.",
+      "szczegol": "Przygotuj zawiadomienie na wzorze urzędu z dołączonymi dokumentami, złóż w urzędzie lub przez e-Budownictwo; dołącz dowód złożenia do teczki. Termin sprzeciwu — odwołanie.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "procedura": ["notification"],
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-zakonczenie-budowy-sciezka"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-zawiadomienie-zakonczenie"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Ścieżkę i terminy sprawdź w aktualnych przepisach. Wzory w e-Budownictwie mogą się zmieniać."
+    },
+    {
+      "id": "od-wniosek-pozwolenie-uzytkowanie",
+      "krok": "zakonczenie-budowy-i-odbior",
+      "tytul": "Złóż wniosek o pozwolenie na użytkowanie (procedura pozwolenia)",
+      "poCo": "Dom z pozwoleniem na budowę wymaga zakończenia zgodnie z przepisami; bez wymaganego pozwolenia nie wolno go użytkować.",
+      "szczegol": "Przygotuj wniosek z załącznikami (oświadczenie kierownika, inwentaryzacja, protokoły) i złóż w nadzorze budowlanym. Czas na decyzję — odwołanie do reguł.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "procedura": ["permit"],
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "gunb-pu-dzialka"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-zakonczenie-budowy-sciezka"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-pozwolenie-uzytkowanie"
+        }
+      ],
+      "pojecia": ["pozwolenie-na-uzytkowanie"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Zakres wniosku i załączników sprawdź w aktualnych wzorach urzędowych."
+    },
+    {
+      "id": "od-dziennik-oryginal",
+      "krok": "dokumentacja-powykonawcza",
+      "tytul": "Zabezpiecz oryginał dziennika budowy i przekaż go zgodnie z procedurą",
+      "poCo": "Dziennik jest dokumentem urzędowym, potwierdza przebieg budowy; jego brak komplikuje odbiór i dochodzenie wad.",
+      "szczegol": "Sprawdź komplet wpisów kierownika i odbiorów, zamknięcie dziennika przez kierownika, wykaz osób i spis załączników. Dla dziennika elektronicznego pobierz potwierdzenie z systemu; kopię własną zachowaj.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-edb-obowiazek-data"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Źródła różnie podają, od kiedy obowiązuje dziennik elektroniczny. Sprawdź to w urzędzie albo w e-Budownictwie."
+    },
+    {
+      "id": "od-oswiadczenie-kierownika",
+      "krok": "dokumentacja-powykonawcza",
+      "tytul": "Odbierz oświadczenie kierownika budowy o zakończeniu robót",
+      "poCo": "Oświadczenie kierownika to podstawowy dokument zakończenia; bez niego urząd nie przyjmie zawiadomienia ani wniosku.",
+      "szczegol": "Treść: zgodność robót z projektem i pozwoleniem, uporządkowanie terenu, doprowadzenie terenu do należytego stanu. Oryginał na wzorze, podpisany i z datą; kopię do teczki.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-oswiadczenie-kierownika-o-zakonczeniu"
+        }
+      ],
+      "pojecia": ["kierownik-budowy"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Zakres oświadczenia sprawdź w aktualnych przepisach albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "od-inwentaryzacja-geodezyjna",
+      "krok": "inwentaryzacja-powykonawcza",
+      "tytul": "Zleć geodezyjną inwentaryzację powykonawczą budynku i przyłączy",
+      "poCo": "Mapa z faktycznym położeniem domu i przyłączy jest zwykle wymagana przy zakończeniu i potrzebna do zmian w ewidencji.",
+      "szczegol": "Zamów u geodety z uprawnieniami pomiar budynku i przyłączy, wpis do ewidencji gruntów i budynków oraz zgłoszenie zasobowi geodezyjnemu. Zachowaj mapę z potwierdzeniem przyjęcia do zasobu.",
+      "poziom": "podstawowy",
+      "odpowiada": "geodeta",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "gunb-pu-dzialka"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-inwentaryzacja-geodezyjna"
+        }
+      ],
+      "pojecia": ["inwentaryzacja-powykonawcza", "przylacze"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Czy inwentaryzacja jest wymagana przy Twojej procedurze, sprawdź w przepisach albo zapytaj kierownika budowy. Źródło dotyczy tematu tylko częściowo."
+    },
+    {
+      "id": "od-inwentaryzacja-odchylki",
+      "krok": "inwentaryzacja-powykonawcza",
+      "tytul": "Porównaj inwentaryzację z projektem i opisz odstępstwa",
+      "poCo": "Odstępstwa od projektu bez dokumentu mogą skutkować kłopotem przy odbiorze lub sprzedaży domu.",
+      "szczegol": "Zestaw wymiary, poziomy i położenie z projektem; istotne odstępstwa skonsultuj z projektantem i kierownikiem, wpisz do dziennika i dołącz do dokumentacji. Istotność — według przepisów.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-inwentaryzacja-geodezyjna"
+        }
+      ],
+      "pojecia": ["inwentaryzacja-powykonawcza"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "od-protokoly-prob",
+      "krok": "pomiary-i-przeglady-koncowe",
+      "tytul": "Zbierz protokoły prób i pomiarów w jednym miejscu",
+      "poCo": "Protokoły potwierdzają bezpieczne działanie instalacji i są potrzebne przy odbiorze oraz roszczeniach.",
+      "szczegol": "Zbierz protokoły szczelności wody i c.o., pomiarów elektrycznych (skuteczność ochrony, izolacja, uziom), próby gazu, szczelności i drożności przewodów, regulacji wentylacji. Każdy z datą, nazwiskiem i uprawnieniami wykonującego.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-badania-elektr"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-elektryczny"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "od-protokol-kominiarski",
+      "krok": "pomiary-i-przeglady-koncowe",
+      "tytul": "Zamów przegląd kominiarski i odbierz protokół",
+      "poCo": "Kominy i przewody spalinowe odebrane przez mistrza kominiarskiego chronią przed zaczadzeniem; urzędy często żądają protokołu.",
+      "szczegol": "Zamów przegląd po zamontowaniu wszystkich urządzeń grzewczych; protokół obejmuje przewody dymowe, spalinowe i wentylacyjne i musi mieć uprawnienia kominiarza. Dołącz do dokumentów zakończenia i przechowuj.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "przeprowadzka-i-meble",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-kominiarski"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-kominiarski"
+        }
+      ],
+      "pojecia": ["przewod-kominowy"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "od-protokol-gazowy",
+      "krok": "pomiary-i-przeglady-koncowe",
+      "tytul": "Odbierz protokół próby i odbioru instalacji gazowej (jeśli jest)",
+      "poCo": "Instalację gazową uruchamia się po odbiorze i próbie szczelności; wada grozi wybuchem.",
+      "szczegol": "Zbierz protokół próby szczelności, dopuszczenia do eksploatacji i uruchomienia od uprawnionego instalatora i dostawcy gazu; kominiarz sprawdza przewody spalinowe.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "przeprowadzka-i-meble",
+          "zrodlo": "gunb-gaz"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-gazowy"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "od-swiadectwo-energetyczne",
+      "krok": "dokumentacja-powykonawcza",
+      "tytul": "Zleć świadectwo charakterystyki energetycznej budynku",
+      "poCo": "Świadectwo jest wymagane przy oddawaniu budynku do użytkowania i przy sprzedaży lub wynajmie; wykonuje je uprawniona osoba.",
+      "szczegol": "Zleć osobie z uprawnieniami do świadectw, przekaż projekt i dokumenty powykonawcze (izolacje, okna, źródło ciepła). Świadectwo rejestruje się w centralnym rejestrze; zachowaj numer.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "pojecia": ["ceeb"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Kiedy świadectwo jest wymagane i jak długo ważne, sprawdź w przepisach o charakterystyce energetycznej."
+    },
+    {
+      "id": "od-dokumentacja-komplet",
+      "krok": "dokumentacja-powykonawcza",
+      "tytul": "Zbierz kompletną dokumentację powykonawczą w jednym miejscu",
+      "poCo": "Kompletna teczka ułatwia odbiór, serwis, sprzedaż domu i dochodzenie wad od wykonawców.",
+      "szczegol": "Zbierz: projekt z naniesionymi zmianami, dziennik, protokoły, deklaracje i karty materiałów, inwentaryzację, gwarancje, instrukcje, faktury. Przechowuj w dwóch kopiach: papier i skan w bezpiecznym miejscu.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "GUNB podaje, jakie dokumenty dołącza się do zawiadomienia o zakończeniu budowy. Skład teczki dokumentacji powykonawczej ustal z kierownikiem budowy."
+    },
+    {
+      "id": "od-odbior-od-wykonawcy",
+      "krok": "zakonczenie-budowy-i-odbior",
+      "tytul": "Przeprowadź odbiór od wykonawcy z listą usterek i terminem poprawy",
+      "poCo": "Odbiór bez protokołu osłabia późniejsze roszczenia; zapisane usterki i terminy poprawy tworzą dowód.",
+      "szczegol": "Zgłoszenie gotowości do odbioru, wspólny obchód z kierownikiem i wykonawcą, protokół z wadami, terminem usunięcia i uwagami o ewentualnym odmówieniu odbioru. Podpisz dopiero po przeczytaniu; nie odbieraj z wadami istotnymi bez zastrzeżeń.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-odbior"
+        }
+      ],
+      "pojecia": ["odbior-budynku"],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "od-lista-usterek-odbior",
+      "krok": "zakonczenie-budowy-i-odbior",
+      "tytul": "Wpisz usterki odbioru jako punkty własne ze zdjęciem i terminem",
+      "poCo": "Usterki ze zdjęciem i terminem poprawy łatwiej egzekwować i śledzić; lista „w głowie” gubi się.",
+      "szczegol": "Dla każdej usterki dodaj własny punkt (rodzaj: usterka) z opisem, zdjęciem, osobą odpowiedzialną i terminem. Odhaczaj po poprawieniu i potwierdzeniu przez wykonawcę.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "od-ewidencja-nieruchomosc",
+      "krok": "ewidencja-i-podatki",
+      "tytul": "Zgłoś budynek do ewidencji gruntów i podatku od nieruchomości",
+      "poCo": "Nowy dom trzeba ujawnić w ewidencji i w gminie; niezgłoszenie to zaległości i kary.",
+      "szczegol": "Po zakończeniu budowy: wpis budynku do ewidencji (na podstawie inwentaryzacji), informacja o nieruchomościach dla gminy, wpis do księgi wieczystej. Terminy i formularze podaje gmina.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "doPotwierdzenia": "Terminy i druki zależą od gminy. Sprawdź je w urzędzie gminy."
+    },
+    {
+      "id": "od-ulgi-rozliczenie",
+      "krok": "ewidencja-i-podatki",
+      "tytul": "Zbierz dokumenty do rozliczenia ulg podatkowych",
+      "poCo": "Faktury i dokumenty zebrane na bieżąco pozwalają skorzystać z ulg, o ile przysługują w danym przypadku.",
+      "szczegol": "Zachowaj faktury z danymi nabywcy, umowy i protokoły; sprawdź w poradniku podatkowym, czy ulga dotyczy nowego domu — tu źródła są rozbieżne, zapytaj doradcę podatkowego.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PIT-ULGI",
+          "klucz": "pit-ulga-mieszkaniowa"
+        },
+        {
+          "zestaw": "PIT-ULGI",
+          "klucz": "pit-ulga-termomodernizacyjna"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Zasady ulgi dla nowego domu bywają sporne. Sprawdź je u doradcy podatkowego albo w interpretacji urzędu."
+    },
+    {
+      "id": "od-dostep-do-przegladow",
+      "krok": "pomiary-i-przeglady-koncowe",
+      "tytul": "Sprawdź dostępność kominów, wyczystek i instalacji do przeglądów",
+      "poCo": "Jeśli kominiarz ani elektryk nie dojdzie do urządzeń, przegląd się nie odbędzie, a protokół nie powstanie.",
+      "szczegol": "Sprawdź drogę na dach, dostęp do wyczystek, rozdzielnic, zaworów i urządzeń; zostaw otwory rewizyjne i wejścia, zaznacz je na planie.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ]
+    }
+  ]
+}

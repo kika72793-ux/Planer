@@ -1,0 +1,458 @@
+{
+  "etap": "stan-surowy-otwarty",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "sso-mury-parteru-pion",
+      "krok": "mury-parteru",
+      "tytul": "Mury parteru: pion, poziom i spoiny zgodne z projektem",
+      "poCo": "Krzywy mur to kłopot przy oknach, tynkach i meblach. Pion i poziom najłatwiej sprawdzić teraz, gdy ściany jeszcze rosną; poprawka po wykonaniu stropu jest kosztowna.",
+      "szczegol": "Sprawdź pion, poziom i prostoliniowość ścian łatą i poziomicą, grubość i wypełnienie spoin, przewiązanie murów w narożnikach, grubość ścian i położenie otworów względem projektu. Odchyłki ocenia kierownik budowy według projektu i dokumentacji wyrobów.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "w-trakcie",
+      "zrodla": [
+        {
+          "opis": "ITB — Konstrukcje murowe (wykonywanie i odbiór, dokumentacja, jakość materiałów)",
+          "url": "https://www.itb.pl/aktualnosci/konstrukcje-murowe/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-murowe"
+        }
+      ],
+      "pojecia": ["kierownik-budowy"]
+    },
+    {
+      "id": "sso-mury-materialy-dostawa",
+      "krok": "mury-parteru",
+      "tytul": "Sprawdź dostawę materiałów murowych z projektem",
+      "poCo": "Zła klasa lub rodzaj bloczków to inna wytrzymałość i izolacyjność ścian. Zamiany materiału bez zgody projektanta zwykle wychodzą dopiero przy odbiorze.",
+      "szczegol": "Porównaj z projektem rodzaj, klasę i wymiary elementów murowych oraz rodzaj zaprawy lub kleju; zachowaj dokumenty dostawy i oznakowanie wyrobów. Każda zamiana wymaga pisemnej zgody projektanta i wpisu w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "opis": "ITB — Konstrukcje murowe (wykonywanie i odbiór, dokumentacja, jakość materiałów)",
+          "url": "https://www.itb.pl/aktualnosci/konstrukcje-murowe/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "pojecia": ["wyrob-budowlany", "dziennik-budowy"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sso-murowanie-pogoda-przerwy",
+      "krok": "mury-parteru",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Murowanie przy upale i mrozie — sprawdź kartę techniczną",
+      "poCo": "Zaprawa i klej mają swoje warunki pracy. Murowanie poza nimi daje słabszy mur, a ten błąd widać dopiero po czasie.",
+      "szczegol": "Dopuszczalne temperatury, ochronę świeżych murów przed deszczem i przerwy technologiczne podaje karta techniczna zaprawy lub kleju oraz projekt — sprawdź ją przed pracą. Liczby trafią do późniejszego etapu procesów szczegółowych wraz ze źródłem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "w-trakcie",
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-murowe"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje wykonanie murów. Warunki pogodowe i przerwy w pracy sprawdź w karcie technicznej."
+    },
+    {
+      "id": "sso-nadproza-odbior",
+      "krok": "mury-parteru",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór nadproży nad otworami przed zamurowaniem i betonowaniem wieńca",
+      "poCo": "Nadproże niesie ciężar nad oknem lub drzwiami. Źle dobrane albo źle oparte może pęknąć, a po zakryciu murem nie da się go sprawdzić.",
+      "szczegol": "Porównaj typ i długość nadproży z projektem, sprawdź oparcie na murze po obu stronach, zgodność z szerokością otworu i ułożenie nad ościeżem. Zrób zdjęcie z miarą i wpisz odbiór w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pojecia": ["dziennik-budowy", "nadproze", "wieniec"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Konstrukcje murowe (wykonywanie i odbiór, dokumentacja, jakość materiałów)",
+          "url": "https://www.itb.pl/aktualnosci/konstrukcje-murowe/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-murowe"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sso-mury-pietra-wiazanie",
+      "krok": "mury-pietra",
+      "tytul": "Mury piętra: połączenie z wieńcem, pion i otwory okienne",
+      "poCo": "Piętro stoi na stropie, więc błąd w osi albo w wysokości otworu przeniesie się na okna i schody. Łatwiej poprawić go przed ułożeniem kolejnego stropu.",
+      "szczegol": "Sprawdź osie ścian względem projektu i ścian parteru, pion i poziom, wysokości parapetów i nadproży oraz zgodność otworów z zamówioną stolarką. Wątpliwości zgłoś projektantowi przed betonowaniem.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "w-trakcie",
+      "zrodla": [
+        {
+          "opis": "ITB — Konstrukcje murowe (wykonywanie i odbiór, dokumentacja, jakość materiałów)",
+          "url": "https://www.itb.pl/aktualnosci/konstrukcje-murowe/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "pojecia": ["wieniec"]
+    },
+    {
+      "id": "sso-strop-podpory-szalunek",
+      "krok": "strop-nad-parterem",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór szalunku i podpór stropu przed zbrojeniem",
+      "poCo": "Szalunek trzyma mokry beton do czasu związania. Źle ustawione podpory mogą dać ugięty strop albo awarię w trakcie betonowania.",
+      "szczegol": "Sprawdź poziom i wygięcie wstępne szalunku zgodnie z projektem, stabilność i rozstaw podpór, szczelność rozkładu oraz uporządkowanie powierzchni. Podpory i podkłady mają być oparte na nośnym podłożu.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pojecia": ["strop", "szalunek"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-zbrojenie"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "sso-strop-zbrojenie-odbior",
+      "krok": "strop-nad-parterem",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór zbrojenia stropu: układ, średnice, klasa stali i otulina",
+      "poCo": "Zbrojenie przenosi to, czego beton nie udźwignie. Po zabetonowaniu stropu nie sprawdzisz go wcale, a błąd może oznaczać ugięcie lub pęknięcia.",
+      "szczegol": "Porównaj z rysunkiem konstrukcyjnym: średnice, rozstaw, długości zakładów i zakotwień, zbrojenie nad podporami i wokół otworów. Klasę i znak stali zgraj z dokumentem dostawy, sprawdź podkładki dystansowe dające otulinę i czystość prętów. Zdjęcie i wpis w dzienniku.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pojecia": ["strop", "dziennik-budowy", "otulina"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Konstrukcje murowe (wykonywanie i odbiór, dokumentacja, jakość materiałów)",
+          "url": "https://www.itb.pl/aktualnosci/konstrukcje-murowe/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-zbrojenie"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "sso-wieniec-zbrojenie-odbior",
+      "krok": "strop-nad-parterem",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór zbrojenia wieńców: ciągłość, narożniki i zakotwienia",
+      "poCo": "Wieniec spina ściany w jeden obwód. Przerwa w zbrojeniu lub słabe narożniki osłabiają cały budynek, a po betonowaniu nie da się ich sprawdzić.",
+      "szczegol": "Sprawdź ciągłość prętów, zakłady i wzmocnienia w narożnikach, połączenie ze zbrojeniem stropu, strzemiona, otulinę oraz miejsca na kotwy i przepusty. Odstępstwa uzgodnij z projektantem konstrukcji przed betonowaniem; zrób zdjęcie i wpis w dzienniku.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-zbrojenie"
+        }
+      ],
+      "pojecia": ["wieniec", "dziennik-budowy"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sso-strop-instalacje-przed-betonem",
+      "krok": "strop-nad-parterem",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Instalacje i przepusty w stropie przed betonowaniem",
+      "poCo": "Rury, peszle i puszki zalane w stropie trudno później zmienić; zapomniany otwór oznacza kucie konstrukcji.",
+      "szczegol": "Sprawdź położenie i średnice przepustów kanalizacji, wentylacji i przewodów, peszle pod oświetlenie, puszki, zabezpieczenie otworów przed zalaniem oraz brak kolizji ze zbrojeniem. Porównaj z projektem instalacji i zrób zdjęcia przed betonowaniem.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pojecia": ["strop", "peszel"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "sso-decyzja-przepusty-strop",
+      "krok": "strop-nad-parterem",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: gdzie przechodzą rury i kable przez strop",
+      "poCo": "Później przebijanie stropu jest drogie i ryzykowne. Decyzja zawczasu pozwala zaplanować piony i uniknąć kucia.",
+      "szczegol": "Ustal z projektantem instalacji liczbę i położenie pionów kanalizacji, wody, wentylacji i przewodów oraz rezerwę na przyszłe zmiany. Najpóźniej przed ułożeniem zbrojenia stropu.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "strop-nad-parterem",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "sso-pielegnacja-betonu-przerwy",
+      "krok": "strop-nad-parterem",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Pielęgnacja betonu i zdejmowanie podpór — czas z karty technicznej",
+      "poCo": "Zbyt wczesne zdjęcie podpór albo brak polewania świeżego betonu osłabia strop. Czasy zależą od betonu i pogody.",
+      "szczegol": "Czas pielęgnacji, moment zdjęcia szalunku i podpór oraz dopuszczenie obciążeń podaje projekt konstrukcyjny, dostawca betonu i karta techniczna. Zapisz decyzję kierownika w dzienniku budowy. Liczby trafią do późniejszego etapu procesów szczegółowych wraz ze źródłem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "sso-decyzja-schody",
+      "krok": "schody-konstrukcyjne",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: rodzaj, kierunek i wymiary schodów",
+      "poCo": "Schody wpływają na układ domu i wymiary otworu w stropie. Zmiana po betonowaniu bywa niemożliwa bez przeróbek konstrukcji.",
+      "szczegol": "Zdecyduj o rodzaju schodów, kierunku biegu, okładzinie i balustradzie, z uwzględnieniem wysokości stopni i grubości wykończenia posadzki. Wymiary ustaw z projektantem przed wykonaniem otworu w stropie i schodów konstrukcyjnych.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "schody-konstrukcyjne",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "sso-schody-zbrojenie-odbior",
+      "krok": "schody-konstrukcyjne",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór zbrojenia i zakotwienia schodów żelbetowych",
+      "poCo": "Schody to element, który stale obciążasz. Słabe zakotwienie w stropie lub brak zbrojenia grozi pęknięciem po zabetonowaniu.",
+      "szczegol": "Sprawdź zgodność z projektem: układ i średnice prętów, zakotwienia w stropie i spocznikach, otulinę, szalunek, położenie stopni po wykończeniu posadzek. Zrób zdjęcie i wpis w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-zbrojenie"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "sso-decyzja-wentylacja-kominy",
+      "krok": "kominy",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: wentylacja grawitacyjna czy mechaniczna, ile przewodów",
+      "poCo": "Od tego zależą kanały w murach i stropach. Zmiana typu wentylacji po wymurowaniu kominów oznacza przeróbki lub kucie.",
+      "szczegol": "Ustal z projektantem rodzaj wentylacji, liczbę i położenie przewodów wentylacyjnych oraz przewodów spalinowych. Decyzję zapisz przed wymurowaniem kominów. Sprawdź, czy rekuperacja nie zastępuje części przewodów.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "kominy",
+      "pojecia": ["przewod-kominowy"],
+      "doPotwierdzenia": "GUNB potwierdza obowiązek okresowej kontroli przewodów kominowych (także wentylacyjnych). Wybór wentylacji ustal z projektantem."
+    },
+    {
+      "id": "sso-decyzja-kominek",
+      "krok": "kominy",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: czy w domu będzie kominek lub piec i skąd powietrze",
+      "poCo": "Kominek wymaga osobnego przewodu i dopływu powietrza do spalania. Dołożenie go po wzniesieniu komina oznacza duże przeróbki.",
+      "szczegol": "Zdecyduj o paleniskach i ich położeniu; ustal z projektantem typ wkładu, przewód spalinowy, dopływ powietrza oraz odległości od materiałów palnych. Najpóźniej przed wykonaniem kominów; sprawdź zgodność z rekuperacją.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "kominy",
+      "pojecia": ["przewod-kominowy"],
+      "doPotwierdzenia": "GUNB potwierdza obowiązek okresowej kontroli przewodów dymowych i spalinowych. Dobór kominka i dopływ powietrza ustal z projektantem."
+    },
+    {
+      "id": "sso-kominy-odbior",
+      "krok": "kominy",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór przewodów kominowych: drożność, szczelność i pion",
+      "poCo": "Przewód kominowy zasłonięty tynkiem lub obudową trudno naprawić. Nieszczelny komin to ryzyko dla zdrowia i pożaru.",
+      "szczegol": "Sprawdź zgodność z projektem: typ i średnicę przewodów, pion, szczelność łączeń, drożność, izolację od elementów palnych, otwory rewizyjne i wyczystki. Kominiarz powinien zbadać przewody przed zakryciem; zrób zdjęcie i wpis w dzienniku.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-kominiarski"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "pojecia": ["przewod-kominowy", "dziennik-budowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sso-dostep-do-kominow",
+      "krok": "kominy",
+      "tytul": "Zaplanuj dostęp do przewodów kominowych na kontrole okresowe",
+      "poCo": "Przewody kominowe są kontrolowane okresowo; dostęp zaplanowany podczas budowy oszczędza późniejszych przeróbek.",
+      "szczegol": "Sprawdź z projektantem, jak kominiarz dojdzie do wyczystek, wylotu i włazu; dostęp ma być bezpieczny i nie wymagać rozbierania wykończenia. Terminy przeglądów to odwołania do reguł, nie liczby w tym punkcie.",
+      "poziom": "podstawowy",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-kominiarski"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-kominiarski"
+        }
+      ],
+      "pojecia": ["przewod-kominowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sso-strop-nad-pietrem-odbior",
+      "krok": "strop-nad-pietrem",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór stropu nad piętrem: zbrojenie, wieniec i kotwy pod więźbę",
+      "poCo": "Ten strop i wieniec przejmują dach. Brak kotew lub słabe zbrojenie osłabia połączenie więźby z murami, a po betonowaniu nic już nie poprawisz.",
+      "szczegol": "Sprawdź zbrojenie stropu i wieńca jak w stropie nad parterem oraz położenie kotew i zakotwień murłaty zgodnie z projektem więźby. Zrób zdjęcia i wpis w dzienniku budowy przed betonowaniem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-zbrojenie"
+        }
+      ],
+      "pojecia": ["strop", "wieniec", "dziennik-budowy"],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "sso-wpisy-dziennik",
+      "krok": "strop-nad-pietrem",
+      "tytul": "Wpisy i zdjęcia odbiorów częściowych stanu surowego otwartego",
+      "poCo": "Dziennik z wpisami i zdjęciami to dowód, że odbiory zanikowe się odbyły — przydaje się przy odbiorze końcowym i sporach.",
+      "szczegol": "Zbierz wpisy kierownika budowy, zdjęcia z datą i miejscem oraz protokoły odbiorów zanikowych: nadproża, stropy, wieńce, schody, kominy. Pliki trzymaj razem z dokumentami budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "pojecia": ["dziennik-budowy", "odbior-czesciowy"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "slug": "stan-surowy-otwarty",
+  "tytul": "Stan surowy otwarty: ściany i stropy",
+  "etap": "stan-surowy-otwarty",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-kominy",
+      "tytul": "Ciekawe interpretacje GUNB: kontrola okresowa przewodów kominowych",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--kontrola-okresowa-przewodow-kominowych",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-zbrojenie",
+      "tytul": "Zbrojenie konstrukcji żelbetowych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/zbrojenie-konstrukcji-zelbetowych/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-murowe",
+      "tytul": "Konstrukcje murowe",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/konstrukcje-murowe/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-dzwiek",
+      "tytul": "Właściwości dźwiękoizolacyjne ścian, dachów, okien i drzwi oraz nawiewników powietrza zewnętrznego",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/wlasciwosci-dzwiekoizolacyjne-scian-dachow-okien-i-drzwi-oraz-nawiewnikow-powietrza-zewnetrznego/",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Mury można wznosić z różnych elementów murowych łączonych zaprawą albo klejem. Instytut opisał wykonanie i odbiór: dokumentację budowy, czynniki środowiskowe wpływające na trwałość oraz jakość materiałów.",
+        "zrodla": ["itb-murowe"]
+      },
+      {
+        "tekst": "Konstrukcje żelbetowe, monolityczne lub prefabrykowane, mają opisane zasady wykonania i odbioru zbrojenia.",
+        "zrodla": ["itb-zbrojenie"]
+      },
+      {
+        "tekst": "Izolacyjność od dźwięków powietrznych ścian jest opisana w instrukcji Instytutu, która podaje m.in. wzory dla ścian masywnych z betonu zwykłego i komórkowego oparte na masie powierzchniowej.",
+        "zrodla": ["itb-dzwiek"]
+      },
+      {
+        "tekst": "Przewody kominowe, dymowe, spalinowe i wentylacyjne, podlegają kontroli okresowej. Przewody dymowe może kontrolować kominiarz albo osoba z uprawnieniami budowlanymi odpowiedniej specjalności, a przewody z wymuszonym ciągiem, na przykład wentylacji mechanicznej, wyłącznie osoba z uprawnieniami budowlanymi.",
+        "zrodla": ["gunb-kominy"]
+      },
+      {
+        "tekst": "Inwestor może ustanowić inspektora nadzoru inwestorskiego, który działa w jego imieniu i dba o jakość robót. Nie może nim być kierownik budowy.",
+        "zrodla": ["gunb-procedury"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Czynniki środowiskowe wpływają na trwałość konstrukcji murowej, a Instytut opisał, jak dobrać do nich elementy murowe, zaprawy i wyroby dodatkowe.",
+        "zrodla": ["itb-murowe"]
+      },
+      {
+        "tekst": "Inspektor nadzoru inwestorskiego chroni interesy inwestora i pilnuje jakości robót.",
+        "zrodla": ["gunb-procedury"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Zlecenie kontroli przewodów kominowych osobie bez odpowiednich kwalifikacji dla danego rodzaju przewodu. Przewody z wymuszonym ciągiem, także wentylacji mechanicznej, mogą kontrolować tylko osoby z uprawnieniami budowlanymi.",
+        "zrodla": ["gunb-kominy"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": [],
+      "warianty": ["sciany-zewnetrzne"]
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy na budowie będzie inspektor nadzoru inwestorskiego i kto nim będzie?",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Jak zostaną odebrane mury i zbrojenie stropów?",
+        "zrodla": ["itb-murowe", "itb-zbrojenie"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
+    },
+    {
+      "klucz": "stan-surowy-otwarty-szczegoly",
+      "opis": "Kolejność murowania i betonowania, wieńce, nadproża, schody konstrukcyjne, typowe błędy murarskie i odbiór stanu surowego otwartego: potrzebne źródła o zasadach."
+    }
+  ],
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-protokol-kominiarski"
+    }
+  ],
+  "pojecia": ["sso", "strop", "wieniec", "inspektor-nadzoru", "przewod-kominowy"]
+}

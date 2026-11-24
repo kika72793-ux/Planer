@@ -1,0 +1,341 @@
+{
+  "id": "pomoc-paneli",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "panele": [
+    {
+      "panel": "dzialka",
+      "tytul": "Działka",
+      "krotko": "Tu widzisz granicę działki, jej wierzchołki i boki. Możesz ją narysować od nowa albo wskazać, od której strony jest droga.",
+      "jak": [
+        "Sprawdź długości boków.",
+        "Wskaż bok przy drodze.",
+        "Granicę możesz narysować od nowa.",
+        "Każdą zmianę cofniesz."
+      ],
+      "pojecia": ["dzialka-ewidencyjna"],
+      "poradnik": "wybor-dzialki"
+    },
+    {
+      "panel": "paleta",
+      "tytul": "Dodaj obiekt",
+      "krotko": "Tu wybierasz, co dodać na działkę: dom, garaż, ogrodzenie, drzewa i inne rzeczy. Po wyborze stawiasz obiekt na rzucie.",
+      "jak": [
+        "Wybierz rodzaj obiektu.",
+        "Kliknij miejsce na rzucie.",
+        "Przesuń go i ustaw jego wymiary.",
+        "Zły ruch cofniesz."
+      ]
+    },
+    {
+      "panel": "schowek",
+      "tytul": "Kopiowanie i powielanie",
+      "krotko": "Zaznaczone obiekty możesz skopiować, wkleić i powielić skrótami z klawiatury. To szybki sposób na kilka takich samych drzew czy miejsc postojowych.",
+      "jak": [
+        "Zaznacz obiekt na rzucie.",
+        "Skopiuj go i wklej.",
+        "Albo od razu powiel.",
+        "Skróty znajdziesz w pomocy skrótów."
+      ]
+    },
+    {
+      "panel": "na-start",
+      "tytul": "Na start",
+      "krotko": "Tu zaczynasz pracę. Asystent poprowadzi Cię krok po kroku, a gotowe układy domów pozwolą szybko wstawić dom na działkę.",
+      "jak": [
+        "Wybierz asystenta, jeśli zaczynasz od zera.",
+        "Albo przejrzyj gotowe układy.",
+        "Możesz też dobrać układ kilkoma pytaniami.",
+        "Wstawienie domu cofniesz."
+      ],
+      "pojecia": ["poddasze-uzytkowe"],
+      "poradnik": "projekt-domu"
+    },
+    {
+      "panel": "wymiary",
+      "tytul": "Wymiary",
+      "krotko": "Tu dodajesz własne wymiary między dwoma punktami na działce. Przydają się, gdy chcesz sprawdzić odległość od granicy albo między obiektami.",
+      "jak": ["Podaj dwa punkty.", "Wymiar pojawi się na rzucie.", "Usuń go, gdy już niepotrzebny."]
+    },
+    {
+      "panel": "lista-obiektow",
+      "tytul": "Obiekty na działce",
+      "krotko": "Lista wszystkich obiektów w projekcie. Pomaga znaleźć obiekt, którego nie widać na rzucie, i go zaznaczyć.",
+      "jak": [
+        "Znajdź obiekt na liście.",
+        "Kliknij go, żeby zaznaczyć.",
+        "Dalej edytujesz go w panelu obiektu."
+      ]
+    },
+    {
+      "panel": "plan-miejscowy",
+      "tytul": "Plan miejscowy i warunki zabudowy",
+      "krotko": "Tu wpisujesz ustalenia z wypisu z planu miejscowego albo z decyzji o warunkach zabudowy. Obowiązują tylko w tym projekcie i zasilają sprawdzanie zgodności.",
+      "jak": [
+        "Wybierz, czy to plan, czy decyzja.",
+        "Wpisz ustalenia z wypisu.",
+        "Dodaj linie zabudowy od boków działki.",
+        "Puste pole znaczy tylko, że nic nie wpisano."
+      ],
+      "pojecia": ["mpzp", "wz", "linia-zabudowy"],
+      "poradnik": "dzialka-i-formalnosci"
+    },
+    {
+      "panel": "podklad-i-geoportal",
+      "tytul": "Podkład i zdjęcie z geoportalu",
+      "krotko": "Tu dodajesz podkład pod rzut, na przykład zdjęcie lub skan rzutu, i ustawiasz jego skalę. Po zaimportowaniu działki z ewidencji możesz pobrać zdjęcie lotnicze i teren.",
+      "jak": [
+        "Dodaj obraz i skalibruj skalę.",
+        "Ustaw przezroczystość.",
+        "Zdjęcie i teren pobierzesz po imporcie działki.",
+        "Obrazy zostają tylko w tej przeglądarce."
+      ],
+      "pojecia": ["nmt"]
+    },
+    {
+      "panel": "zgodnosc",
+      "tytul": "Zgodność z przepisami",
+      "krotko": "Tu aplikacja sprawdza projekt z zestawem przepisów i pokazuje uwagi. To pomoc w planowaniu, a nie ostateczna ocena. Brak uwag nie oznacza, że wszystko jest dobrze.",
+      "jak": [
+        "Przeczytaj uwagi.",
+        "Rozwiń cytat z przepisu.",
+        "Popraw projekt i sprawdź jeszcze raz.",
+        "Wątpliwości omów z projektantem lub w urzędzie."
+      ],
+      "poradnik": "zgloszenie-i-pozwolenie"
+    },
+    {
+      "panel": "procedury",
+      "tytul": "Formalności i lista kontrolna",
+      "krotko": "Tu wybierasz procedurę dla obiektu, na przykład zgłoszenie albo pozwolenie, i odhaczasz kroki listy kontrolnej. Pasek pokazuje postęp. Wynik to podpowiedź, nie decyzja urzędu.",
+      "jak": [
+        "Wybierz procedurę dla obiektu.",
+        "Odhaczaj zrobione kroki.",
+        "Śledź postęp na pasku."
+      ],
+      "pojecia": ["zgloszenie", "pozwolenie-na-budowe"],
+      "poradnik": "zgloszenie-i-pozwolenie"
+    },
+    {
+      "panel": "kondygnacje",
+      "tytul": "Kondygnacje",
+      "krotko": "Tu zarządzasz poziomami domu: parterem, piętrem, poddaszem. Wybierasz aktywny poziom, na którym pracujesz.",
+      "jak": [
+        "Wybierz kondygnację z listy.",
+        "Kliknij „Dodaj piętro”.",
+        "Rzut pokaże wybrany poziom."
+      ],
+      "pojecia": ["poddasze-uzytkowe"]
+    },
+    {
+      "panel": "pomieszczenia",
+      "tytul": "Pomieszczenia",
+      "krotko": "Tu widzisz pomieszczenia domu i ich metraże. Możesz nadać im nazwę i funkcję.",
+      "jak": [
+        "Kliknij pomieszczenie na rzucie.",
+        "Wpisz nazwę i wybierz funkcję.",
+        "Przywrócisz ustawienia domyślne."
+      ]
+    },
+    {
+      "panel": "obiekt",
+      "tytul": "Zaznaczony obiekt",
+      "krotko": "Tu edytujesz zaznaczony obiekt: jego wymiary, wysokość i położenie. Widzisz też odległość od granicy działki. Wymagane odległości sprawdzisz w panelu zgodności.",
+      "jak": [
+        "Zaznacz obiekt na rzucie.",
+        "Zmień wymiary lub położenie.",
+        "Sprawdź odległość od granicy."
+      ]
+    },
+    {
+      "panel": "plan-budowy",
+      "tytul": "Plan budowy",
+      "krotko": "Tu planujesz budowę etap po etapie. Widzisz, co robić na dziś, co blokuje dany krok i jakie dokumenty są potrzebne. Są tu też wykonawcy i oś czasu.",
+      "jak": [
+        "Utwórz plan budowy.",
+        "Sprawdź, co jest na dziś.",
+        "Oznaczaj zrobione kroki.",
+        "Dopisz wykonawców."
+      ],
+      "pojecia": ["dziennik-budowy"]
+    },
+    {
+      "panel": "notatnik",
+      "tytul": "Notatnik budowy",
+      "krotko": "Tu zapisujesz, co działo się na budowie: notatki i zdjęcia. Notatnik działa razem z planem budowy, więc najpierw utwórz plan.",
+      "jak": [
+        "Utwórz plan budowy.",
+        "Dopisz wpis.",
+        "Dodaj zdjęcie z aparatu lub z pliku.",
+        "Filtruj wpisy po rodzaju i dniu."
+      ],
+      "pojecia": ["dziennik-budowy"]
+    },
+    {
+      "panel": "kosztorys",
+      "tytul": "Kosztorys",
+      "krotko": "Tu liczysz orientacyjny koszt budowy na podstawie projektu. Możesz dodać własne pozycje i zmienić stawki. Kwoty to szacunek, nie oferta.",
+      "jak": [
+        "Utwórz kosztorys.",
+        "Sprawdź pozycje i sumy.",
+        "Dodaj własne pozycje lub ceny.",
+        "Uzupełnij pozycje bez ceny."
+      ],
+      "pojecia": ["przedmiar", "netto", "brutto", "vat"]
+    },
+    {
+      "panel": "ceny-sklepy",
+      "tytul": "Ceny i sklepy",
+      "krotko": "Tu zapisujesz ceny, które sam znalazłeś w sklepach: z paragonu, półki lub oferty. Aplikacja niczego nie pobiera ze sklepów. Cenę z notowania możesz wstawić do kosztorysu.",
+      "jak": [
+        "Dodaj sklep.",
+        "Wpisz notowanie ceny z datą i źródłem.",
+        "Porównaj ceny i sprawdź, czy nie są stare.",
+        "Użyj wybranej ceny w kosztorysie."
+      ],
+      "pojecia": ["netto", "brutto"]
+    },
+    {
+      "panel": "lista-zakupow",
+      "tytul": "Lista zakupów",
+      "krotko": "Tu widzisz materiały z przedmiaru modelu i ilości do kupienia. Ceny pochodzą tylko z Twoich notowań, a aplikacja niczego nie pobiera ze sklepów. Gdy brakuje normy zużycia, wpisz zużycie lub ilość sam.",
+      "jak": [
+        "Sprawdź ilości i uzupełnij zużycie tam, gdzie go brakuje.",
+        "Porównaj ceny w sklepach i wybierz tryb koszyka.",
+        "Zaznacz kupione materiały.",
+        "Użyj linku, żeby sprawdzić ofertę w sklepie."
+      ],
+      "pojecia": ["przedmiar", "brutto"]
+    },
+    {
+      "panel": "eksport-pdf",
+      "tytul": "Eksport PDF",
+      "krotko": "Tu zapisujesz rzut w skali do pliku PDF. Możesz dołączyć raport zgodności, rzuty kondygnacji i meble.",
+      "jak": [
+        "Wybierz, co dołączyć.",
+        "Kliknij „Pobierz PDF”.",
+        "Drukuj bez dopasowania do strony."
+      ]
+    },
+    {
+      "panel": "historia-wersji",
+      "tytul": "Historia wersji",
+      "krotko": "Tu wracasz do wcześniejszych wersji projektu. Aplikacja zapisuje je sama, na przykład przed większą zmianą.",
+      "jak": [
+        "Znajdź wersję na liście.",
+        "Przywróć ją.",
+        "Obecny stan zostanie wcześniej zapisany."
+      ]
+    },
+    {
+      "panel": "widok-3d",
+      "tytul": "Widok 3D",
+      "krotko": "Tu oglądasz dom i działkę w trzech wymiarach. Możesz obracać widok albo wejść do domu i się po nim przejść.",
+      "jak": [
+        "Przełącz widok na 3D albo 2D i 3D.",
+        "Obracaj widok myszą lub palcem.",
+        "Wejdź do środka, żeby zobaczyć pokoje."
+      ],
+      "poradnik": "projekt-domu"
+    },
+    {
+      "panel": "listy",
+      "tytul": "Listy kontrolne",
+      "krotko": "Tu odhaczasz, co już zrobione na każdym etapie budowy. Możesz też dopisać własne punkty.",
+      "jak": [
+        "Otwórz etap i odhaczaj punkty.",
+        "Dopisz własny punkt, jeśli czegoś brakuje.",
+        "Punkt, którego nie dotyczy, oznacz jako „nie dotyczy”.",
+        "Zacznij od karty „Co teraz” — to do trzech najważniejszych rzeczy.",
+        "Przed zakryciem (np. betonowaniem) zrób zdjęcie."
+      ],
+      "pojecia": ["kierownik-budowy", "dziennik-budowy"],
+      "poradnik": "dzialka-i-formalnosci"
+    },
+    {
+      "panel": "ustawienia",
+      "tytul": "Funkcje",
+      "krotko": "Tu dopasowujesz aplikację do siebie. Wybierasz gotowy zestaw albo włączasz i wyłączasz pojedyncze funkcje.",
+      "jak": [
+        "Wybierz zestaw: prosty, pełny lub ekspercki.",
+        "Wyłącz funkcje, których nie potrzebujesz.",
+        "Twoje dane zostają, także gdy funkcję wyłączysz.",
+        "Poziom szczegółów to ile punktów i objaśnień widzisz."
+      ]
+    },
+    {
+      "panel": "eksport",
+      "tytul": "Eksport",
+      "krotko": "Tu zapisujesz projekt do pliku albo przygotowujesz go dla innych. Możesz wyeksportować rysunek, wpisy dla kierownika budowy lub pełną kopię.",
+      "jak": [
+        "Wybierz, co chcesz wyeksportować.",
+        "Sprawdź, co trafi do pliku.",
+        "Zapisz plik na swoim urządzeniu.",
+        "Plik z danymi osobistymi trzymaj z dala od obcych."
+      ],
+      "pojecia": ["dxf"]
+    },
+    {
+      "panel": "finanse",
+      "tytul": "Finanse budowy",
+      "krotko": "Tu pilnujesz pieniędzy na budowę: ile planujesz wydać, ile już wydano i ile zostało. To Twoje własne zapisy, nie porada finansowa.",
+      "jak": [
+        "Wpisz kwoty, które znasz.",
+        "Dodawaj wydatki na bieżąco.",
+        "Porównuj plan z tym, co wydano.",
+        "Błędny wpis cofniesz."
+      ],
+      "pojecia": ["harmonogram-rzeczowo-finansowy", "transza"]
+    },
+    {
+      "panel": "energia",
+      "tytul": "Energia i ocieplenie",
+      "krotko": "Tu widzisz, jak ściany, dach i podłoga trzymają ciepło. Wynik to orientacyjna ocena na podstawie Twoich wyborów, nie świadectwo energetyczne.",
+      "jak": [
+        "Sprawdź, z czego są zrobione przegrody.",
+        "Zmień materiał i zobacz skutek.",
+        "Przeczytaj uwagi przy wyniku.",
+        "Zmianę cofniesz."
+      ],
+      "pojecia": ["przegroda", "wspolczynnik-u", "lambda"],
+      "poradnik": "instalacje"
+    },
+    {
+      "panel": "warianty",
+      "tytul": "Warianty",
+      "krotko": "Tu porównujesz dwa lub więcej pomysłów, na przykład inny dach czy inny materiał ścian. Zobaczysz różnice w kosztach i w czasie.",
+      "jak": [
+        "Dodaj wariant do porównania.",
+        "Zmień to, co chcesz sprawdzić.",
+        "Porównaj wyniki obok siebie.",
+        "Wybierz wariant, który zostaje."
+      ]
+    },
+    {
+      "panel": "protokoly",
+      "tytul": "Protokoły i przypomnienia",
+      "krotko": "Tu zapisujesz protokoły z odbiorów i ustawiasz przypomnienia o rzeczach, które wracają co jakiś czas. Przypomnienia pokazują się tylko w aplikacji.",
+      "jak": [
+        "Dodaj protokół do punktu listy.",
+        "Dołącz zdjęcie lub notatkę.",
+        "Ustaw przypomnienie, jeśli jest potrzebne.",
+        "Wpis możesz poprawić."
+      ],
+      "pojecia": ["odbior-czesciowy", "aneks"],
+      "poradnik": "odbior-domu"
+    },
+    {
+      "panel": "przerwy",
+      "tytul": "Przerwy w robotach",
+      "krotko": "Niektóre prace wymagają czekania, na przykład aż beton zwiąże. Tu widzisz takie przerwy i zapas na złą pogodę, żeby plan był realny.",
+      "jak": [
+        "Sprawdź przerwę przy kroku.",
+        "Wpisz własny czas z karty produktu.",
+        "Ustaw zapas na pogodę.",
+        "Zmianę cofniesz."
+      ],
+      "pojecia": ["przerwa-technologiczna", "rezerwa-pogodowa"],
+      "poradnik": "stan-surowy-otwarty"
+    }
+  ]
+}

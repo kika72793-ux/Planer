@@ -1,0 +1,231 @@
+{
+  "etap": "stan-surowy-zamkniety",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "ssz-okna-dostawa",
+      "krok": "montaz-okien",
+      "tytul": "Odbiór dostawy okien: zgodność z zamówieniem i brak uszkodzeń",
+      "poCo": "Okno z błędem wymiaru lub pękniętą szybą wykryte po zamontowaniu to spór, wymiana i opóźnienie budowy. Lepiej sprawdzić przy rozładunku.",
+      "szczegol": "Porównaj z zamówieniem wymiary, kolory, układ skrzydeł, rodzaj szyb i okucia; obejrzyj profile i szyby, zrób zdjęcia i dopisz uwagi na dokumencie dostawy. Zachowaj etykiety i deklaracje właściwości użytkowych.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "opis": "ITB — od deklaracji właściwości użytkowych do deklaracji właściwości użytkowych i zgodności (12.11.2026)",
+          "url": "https://www.itb.pl/aktualnosci/od-deklaracji-wlasciwosci-uzytkowych-do-deklaracji-wlasciwosci-uzytkowych-i-zgodnosci/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "rodzaj": "dokument",
+      "pojecia": ["wyrob-budowlany"],
+      "doPotwierdzenia": "Źródło dotyczy dokumentów wyrobów budowlanych ogólnie. Zakres dokumentów dla okien ustal w zamówieniu i projekcie."
+    },
+    {
+      "id": "ssz-okna-w-warstwie-izolacji",
+      "krok": "montaz-okien",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór montażu okien w warstwie izolacji z taśmami uszczelniającymi",
+      "poCo": "Okno poza warstwą ocieplenia to mostek zimna i wilgoć na ościeżach. Taśmy i piana wykonane źle są niewidoczne po tynku i ociepleniu.",
+      "szczegol": "Sprawdź położenie ramy względem ocieplenia zgodnie z projektem, kotwienie, wypełnienie szczeliny, taśmę wewnętrzną paroszczelną i zewnętrzną paroprzepuszczalną oraz parapety. Zrób zdjęcie i wpis w dzienniku przed tynkiem i ociepleniem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "ssz-okna-pion-poziom",
+      "krok": "montaz-okien",
+      "tytul": "Pion, poziom i działanie okien po montażu",
+      "poCo": "Okno krzywo osadzone źle się domyka i przepuszcza powietrze. Regulacja jest łatwa dopóki wykończenie nie zasłoni ościeży.",
+      "szczegol": "Sprawdź pion i poziom ramy, równomierność szczeliny skrzydła, działanie okuć i zamknięcie, szyby bez rys. Zgłoś usterki wykonawcy montażu z terminem i zdjęciem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "odbior-domu",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "ssz-decyzja-rolety",
+      "krok": "montaz-okien",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: rolety zewnętrzne, skrzynki i nawiewniki — przed zamówieniem okien",
+      "poCo": "Roleta zewnętrzna potrzebuje prowadnic, skrzynki i zasilania. Dołożenie po montażu okna to rozbiórka obudowy lub widoczne przewody.",
+      "szczegol": "Zdecyduj o roletach, moskitierach, napędach i nawiewnikach razem z zamówieniem okien i zaplanuj przewody zasilające przed tynkami. Najpóźniej przed montażem okien.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "itb-dzwiek"
+        }
+      ],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "montaz-okien",
+      "doPotwierdzenia": "Źródło dotyczy izolacyjności akustycznej okien i nawiewników. Wybór rolet i skrzynek ustal według projektu i oferty producenta."
+    },
+    {
+      "id": "ssz-drzwi-prog-izolacja",
+      "krok": "drzwi-zewnetrzne",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór montażu drzwi zewnętrznych: próg, izolacja i uszczelnienie",
+      "poCo": "Próg to punkt wejścia wody i zimna. Błąd w izolacji progu to zimna podłoga i zawilgocenie, a poprawa po posadzce jest uciążliwa.",
+      "szczegol": "Sprawdź ułożenie ościeżnicy, izolację przeciwwilgociową i cieplną pod progiem, uszczelnienie taśmami, pion i działanie zamków. Zrób zdjęcie przed ułożeniem posadzki i wpisz w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "ssz-decyzja-drzwi-zamki",
+      "krok": "drzwi-zewnetrzne",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: zamki, domofon i elektrozaczep — kable przed tynkami",
+      "poCo": "Domofon, wideodomofon i elektryczny zamek wymagają przewodów w ścianie. Dołożenie ich po tynkach to bruzdowanie.",
+      "szczegol": "Zdecyduj o rodzaju zamka, systemie kluczy, domofonie i dzwonku oraz zaplanuj przewody w ościeżu i ścianie. Najpóźniej przed montażem drzwi zewnętrznych i tynkami.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "drzwi-zewnetrzne",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "ssz-decyzja-brama-garazowa",
+      "krok": "brama-garazowa",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: typ bramy garażowej, napęd i zasilanie",
+      "poCo": "Brama wymaga zasilania do napędu, miejsca nad nadprożem i prowadnic. Zła decyzja po wymurowaniu otworu oznacza przeróbki lub brak napędu.",
+      "szczegol": "Wybierz typ (segmentowa, uchylna, rolowana), sposób otwierania, napęd i sterowanie, uwzględnij wysokość nadproża i miejsce na prowadnice. Zaplanuj przewód zasilający przed tynkami; decyzja najpóźniej przed instalacją elektryczną.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "pojecia": ["nadproze"],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "instalacja-elektryczna",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "ssz-brama-garazowa-montaz",
+      "krok": "brama-garazowa",
+      "tytul": "Odbiór montażu bramy garażowej: pion, uszczelnienia i napęd",
+      "poCo": "Źle osadzona brama przepuszcza zimno i może się zacinać; zabezpieczenia napędu chronią przed wypadkami.",
+      "szczegol": "Sprawdź pion i poziom prowadnic, uszczelki, działanie napędu i zabezpieczeń przed przygnieceniem, odblokowanie awaryjne oraz dokumentację z kartą gwarancyjną. Uwagi wpisz w protokole odbioru.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "opis": "ITB — od deklaracji właściwości użytkowych do deklaracji właściwości użytkowych i zgodności (12.11.2026)",
+          "url": "https://www.itb.pl/aktualnosci/od-deklaracji-wlasciwosci-uzytkowych-do-deklaracji-wlasciwosci-uzytkowych-i-zgodnosci/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "pojecia": ["wyrob-budowlany"],
+      "doPotwierdzenia": "Źródło dotyczy dokumentów wyrobów budowlanych ogólnie. Zakres dokumentów dla bramy ustal w zamówieniu."
+    },
+    {
+      "id": "ssz-zabezpieczenie-otworow",
+      "krok": "zabezpieczenie-otworow",
+      "tytul": "Zabezpiecz otwory okienne i drzwiowe przed wilgocią i kradzieżą",
+      "poCo": "Niezamknięty dom chłonie deszcz i zimno, a materiały ze środka łatwo zginąć. Tanie zabezpieczenie oszczędza strat.",
+      "szczegol": "Zamknij otwory tymczasowymi drzwiami, płytami lub folią, zabezpiecz zamki i okna, zgromadź klucze. Narzędzia i materiały trzymaj w zamykanych pomieszczeniach.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "ssz-wentylacja-budowy-schniecie",
+      "krok": "zabezpieczenie-otworow",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Przewietrzanie budynku po zamknięciu — sprawdź kartę techniczną",
+      "poCo": "Świeże mury, strop i zaprawy oddają wilgoć. Zamknięty dom bez wietrzenia to ryzyko pleśni i opóźnienia wykończenia.",
+      "szczegol": "Zaplanuj przewietrzanie budynku i osuszanie; kiedy zaczynać prace wykończeniowe, ustala projekt oraz karty techniczne materiałów. Liczby czasów przerw trafią do późniejszego etapu procesów szczegółowych wraz ze źródłem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "ssz-odbior-przeglad",
+      "krok": "odbior-stanu-surowego",
+      "tytul": "Przegląd stanu surowego zamkniętego z kierownikiem budowy",
+      "poCo": "Odbiór stanu surowego to ostatnia okazja, by wykonawcy poprawili konstrukcję przed zakryciem ścian instalacjami i wykończeniem.",
+      "szczegol": "Przejdź budynek z kierownikiem budowy i projektem: pęknięcia, pion i poziom, szczelność dachu i okien, wymiary pomieszczeń, otwory i przepusty. Wady spisz z terminem usunięcia i zdjęciem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "rodzaj": "odbior",
+      "zrodla": [
+        {
+          "poradnik": "stan-surowy-otwarty",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-wpis-odbior-ssz"
+        }
+      ],
+      "pojecia": ["ssz", "kierownik-budowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "ssz-wpis-odbior",
+      "krok": "odbior-stanu-surowego",
+      "tytul": "Wpis w dzienniku budowy o odbiorze stanu surowego",
+      "poCo": "Wpis potwierdza stan budynku przed pracami wewnętrznymi i będzie ważny przy odbiorze końcowym.",
+      "szczegol": "Poproś kierownika budowy o wpis z datą i zakresem odbioru; dołącz protokół i zdjęcia. Wpis jest dokumentem, który wykażesz przy zakończeniu budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-wpis-odbior-ssz"
+        }
+      ],
+      "pojecia": ["dziennik-budowy", "ssz"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    }
+  ]
+}

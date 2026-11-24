@@ -1,0 +1,103 @@
+{
+  "opis": "FIKCYJNE reguły: garaż 100 mm od granicy (ściana 6000 spełnia limit 6600, 7000 nie), budynek gospodarczy 101 mm (poza zakresem „przy granicy”).",
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-przy-granicy",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/3",
+      "status": "wymaga-sprawdzenia",
+      "wartosc": 6000
+    },
+    {
+      "regulaId": "t-przy-granicy",
+      "obiektId": "garaz-2",
+      "element": "garaz-2/3",
+      "status": "nie-spelnia",
+      "wartosc": 7000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "bud-1",
+      "element": "bud-1/0",
+      "status": "spelnia",
+      "wartosc": 28000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "bud-1",
+      "element": "bud-1/1",
+      "status": "spelnia",
+      "wartosc": 26899
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "bud-1",
+      "element": "bud-1/2",
+      "status": "spelnia",
+      "wartosc": 7000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "bud-1",
+      "element": "bud-1/3",
+      "status": "nie-spelnia",
+      "wartosc": 101
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/0",
+      "status": "spelnia",
+      "wartosc": 8000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/1",
+      "status": "spelnia",
+      "wartosc": 25900
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/2",
+      "status": "spelnia",
+      "wartosc": 26000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-2",
+      "element": "garaz-2/0",
+      "status": "spelnia",
+      "wartosc": 18000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-2",
+      "element": "garaz-2/1",
+      "status": "spelnia",
+      "wartosc": 25900
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-2",
+      "element": "garaz-2/2",
+      "status": "spelnia",
+      "wartosc": 15000
+    }
+  ]
+}

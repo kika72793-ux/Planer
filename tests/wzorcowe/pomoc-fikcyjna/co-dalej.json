@@ -1,0 +1,121 @@
+{
+  "id": "co-dalej-fikcyjne",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "wskazowki": [
+    {
+      "id": "zacznij-asystentem",
+      "gdy": ["jest-przykladem"],
+      "tekst": "Zacznij od asystenta, a przeprowadzi Cię przez działkę i dom.",
+      "cel": {
+        "rodzaj": "asystent"
+      },
+      "priorytet": 1
+    },
+    {
+      "id": "wskaz-droge",
+      "gdy": ["ma-wlasna-granice"],
+      "tekst": "Wskaż, gdzie jest droga.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "dzialka"
+      },
+      "priorytet": 2,
+      "niegdy": ["ma-droge"]
+    },
+    {
+      "id": "plan-miejscowy",
+      "gdy": ["ma-wlasna-granice"],
+      "tekst": "Wpisz plan miejscowy, jeśli go masz.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "plan-miejscowy"
+      },
+      "priorytet": 3,
+      "niegdy": ["ma-plan-miejscowy"]
+    },
+    {
+      "id": "postaw-dom",
+      "gdy": ["ma-wlasna-granice"],
+      "tekst": "Postaw dom z pomocą asystenta.",
+      "cel": {
+        "rodzaj": "asystent"
+      },
+      "priorytet": 4,
+      "niegdy": ["ma-dom"]
+    },
+    {
+      "id": "sprawdz-zgodnosc",
+      "gdy": ["ma-dom", "ma-ostrzezenia-regul"],
+      "tekst": "Są uwagi do projektu. Zajrzyj do zgodności.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "zgodnosc"
+      },
+      "priorytet": 1
+    },
+    {
+      "id": "pokoje",
+      "gdy": ["ma-dom"],
+      "tekst": "Podziel dom na pokoje.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "pomieszczenia"
+      },
+      "priorytet": 5,
+      "niegdy": ["ma-pokoje"]
+    },
+    {
+      "id": "plan-budowy",
+      "gdy": ["ma-dom", "ma-pokoje"],
+      "tekst": "Zaplanuj budowę.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "plan-budowy"
+      },
+      "priorytet": 6,
+      "niegdy": ["ma-plan-budowy"]
+    },
+    {
+      "id": "kosztorys",
+      "gdy": ["ma-plan-budowy"],
+      "tekst": "Policz koszty.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "kosztorys"
+      },
+      "priorytet": 7,
+      "niegdy": ["ma-kosztorys"]
+    },
+    {
+      "id": "poradnik-dzialki",
+      "gdy": ["ma-dzialke-z-ewidencji"],
+      "tekst": "Przeczytaj poradnik o działce.",
+      "cel": {
+        "rodzaj": "poradnik",
+        "slug": "fikcyjny-poradnik"
+      },
+      "priorytet": 8
+    },
+    {
+      "id": "remis-b",
+      "gdy": [],
+      "tekst": "Wskazówka zawsze aktualna B.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "historia-wersji"
+      },
+      "priorytet": 1
+    },
+    {
+      "id": "remis-a",
+      "gdy": [],
+      "tekst": "Wskazówka zawsze aktualna A.",
+      "cel": {
+        "rodzaj": "panel",
+        "panel": "widok-3d"
+      },
+      "priorytet": 1
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# Netlify (tryb osobisty właściciela, E8-03; E23-07). Statyczny build Vite.
+#
+# - Nagłówki bezpieczeństwa i pamięci podręcznej: dist/_headers, generowany z naglowki.json
+#   (jedno źródło; nie dopisuj tu [[headers]]).
+# - Strona 404: dist/404.html (Netlify używa jej automatycznie). Aplikacja to jedna strona pod „/”,
+#   więc reguły SPA (`/* → /index.html`) są zbędne — i szkodliwe: ukryłyby 404 i błędy /api.
+# - Funkcje: netlify/functions/*.ts opakowują te same obsługi co api/*.ts (format Vercela).
+#   Zmienne środowiskowe (PLANER_ORIGIN, UPSTASH_*, GITHUB_*) ustaw w panelu Netlify.
+# - VITE_ADRES_STRONY: własna domena (canonical, sitemap). Bez niej produkcja bierze główny adres strony z
+#   Netlify (URL, np. *.netlify.app), podglądy — DEPLOY_PRIME_URL; obie z ostrzeżeniem (strony.ts).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Mapy źródeł nie są publikowane (budowanie wyprowadza je do dist-mapy/); reguła chroni
+# przed pomyłką (repo prywatne, ADR-034/recenzja E4-09).
+[[redirects]]
+  from = "/assets/*.map"
+  to = "/404.html"
+  status = 404
+  force = true

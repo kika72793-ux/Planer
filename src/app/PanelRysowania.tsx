@@ -1,0 +1,154 @@
+import { useId, useState } from 'react';
+import { formatujM } from '@/wspolne/jednostki';
+import { utworzMigawke } from '@/zapis/autozapis';
+import { dodajWpis, parsujWpis, zakonczRysowanie } from '@/widok2d/rysowanie';
+import { opisBledu } from './bledy';
+import { useMagazyn } from './kontekst';
+import { Przycisk } from '@/ui/Przycisk';
+import type { StanRysowania } from './stanRysowania';
+
+/**
+ * Panel rysowania granicy (E1-07): wpisy z klawiatury („x;y”, „długość”, „długość<kąt”),
+ * cofnięcie punktu, zakończenie (jedna operacja setBoundary — można ją cofnąć) i anulowanie.
+ * Przed zastąpieniem granicy tworzymy migawkę projektu (CLAUDE.md: akcja nadpisująca projekt).
+ */
+export function PanelRysowania({
+  stan,
+  ustaw,
+}: {
+  stan: StanRysowania;
+  ustaw: (f: (s: StanRysowania | null) => StanRysowania | null) => void;
+}) {
+  const magazyn = useMagazyn();
+  const id = useId();
+  const [tekst, ustawTekst] = useState('');
+  const [blad, ustawBlad] = useState<string | null>(null);
+
+  const dodaj = () => {
+    const wpis = parsujWpis(tekst);
+    if (!wpis.ok) {
+      ustawBlad(wpis.blad);
+      return;
+    }
+    const wynik = dodajWpis(stan.punkty, wpis.wartosc);
+    if (!wynik.ok) {
+      ustawBlad(wynik.blad);
+      return;
+    }
+    ustaw((s) => s && { ...s, punkty: wynik.wartosc });
+    ustawTekst('');
+    ustawBlad(null);
+  };
+
+  const [zapisuje, ustawZapisuje] = useState(false);
+
+  const zakoncz = async () => {
+    const granica = zakonczRysowanie(stan.punkty);
+    if (!granica.ok) {
+      ustawBlad(granica.blad);
+      return;
+    }
+    ustawZapisuje(true);
+    const kopia = await utworzMigawke(
+      magazyn.getState().historia.projekt,
+      'przed-rysowaniem-granicy',
+    );
+    ustawZapisuje(false);
+    if (
+      !kopia.ok &&
+      !(await (
+        await import('./zgodaBezKopii')
+      ).zapytajOBrakKopii(
+        kopia.blad,
+        'Nową granicę można cofnąć (Cofnij), ale kopii w historii wersji nie będzie.',
+      ))
+    ) {
+      return;
+    }
+    const wynik = magazyn.getState().sprobuj({ type: 'setBoundary', boundary: granica.wartosc });
+    if (!wynik.ok) {
+      ustawBlad(opisBledu(wynik.blad));
+      return;
+    }
+    ustaw(() => null);
+  };
+
+  const ostatni = stan.punkty.at(-1);
+
+  return (
+    <section
+      aria-label="Rysowanie granicy"
+      className="rounded-karta border border-info-obw bg-info-tlo p-4 text-tekst"
+    >
+      <h2 className="mb-1 font-semibold">Rysowanie granicy</h2>
+      <p className="mb-3 text-sm">
+        Klikaj narożniki na rzucie (przyciąganie 5 cm, z Shiftem 1 cm) albo wpisuj: punkt{' '}
+        <code>x;y</code>, bok <code>15&lt;90</code> (kąt od osi x, przeciwnie do zegara: 0 — w
+        prawo, 90 — w górę) albo samo <code>15</code> (skręt o 90° w lewo od poprzedniego boku,
+        pierwszy w prawo). Enter dodaje wpis, Enter na pustym polu kończy granicę.
+      </p>
+      <p className="mb-2 text-sm" data-testid="liczba-punktow">
+        Narożniki: {stan.punkty.length}
+        {ostatni && ` · ostatni: ${formatujM(ostatni[0])}; ${formatujM(ostatni[1])}`}
+      </p>
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={id} className="text-sm">
+            Wpis z klawiatury
+          </label>
+          <input
+            id={id}
+            className="rounded-pole border border-obramowanie-mocne bg-powierzchnia px-2 py-1 font-mono"
+            value={tekst}
+            aria-invalid={blad !== null}
+            onChange={(e) => ustawTekst(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (tekst.trim() === '' && stan.punkty.length >= 3) void zakoncz();
+                else dodaj();
+              }
+              // Escape: najpierw czyści wpis, dopiero na pustym polu anuluje rysowanie.
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                if (tekst !== '' || blad !== null) {
+                  ustawTekst('');
+                  ustawBlad(null);
+                } else ustaw(() => null);
+              }
+              // Ctrl+Z na pustym polu cofa ostatni narożnik (w tekście działa zwykłe cofanie).
+              if (
+                (e.ctrlKey || e.metaKey) &&
+                e.key.toLowerCase() === 'z' &&
+                !e.shiftKey &&
+                tekst === ''
+              ) {
+                e.preventDefault();
+                ustaw((s) => s && { ...s, punkty: s.punkty.slice(0, -1) });
+              }
+            }}
+          />
+        </div>
+        <Przycisk
+          disabled={stan.punkty.length === 0}
+          onClick={() => ustaw((s) => s && { ...s, punkty: s.punkty.slice(0, -1) })}
+        >
+          Cofnij punkt
+        </Przycisk>
+        <Przycisk
+          wariant="podstawowy"
+          disabled={stan.punkty.length < 3 || zapisuje}
+          onClick={() => void zakoncz()}
+        >
+          Zakończ granicę
+        </Przycisk>
+        <Przycisk onClick={() => ustaw(() => null)}>Anuluj</Przycisk>
+      </div>
+      {blad && (
+        <p role="alert" className="mt-2 text-sm text-blad">
+          {blad}
+        </p>
+      )}
+    </section>
+  );
+}

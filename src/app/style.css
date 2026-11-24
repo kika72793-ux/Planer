@@ -1,0 +1,622 @@
+@import 'tailwindcss';
+
+/* E20-01a: telefon poziomo (niski ekran) — panel obok rzutu, wąski nagłówek. */
+@custom-variant niski (@media (max-height: 499px) and (orientation: landscape));
+/* E23-24: telefon pionowo (< 640 px) albo poziomo (niski) — pasek z „Menu” i podpisami w arkuszu. */
+@custom-variant telefon {
+  @media (max-width: 639px) {
+    @slot;
+  }
+  @media (max-height: 499px) and (orientation: landscape) {
+    @slot;
+  }
+}
+
+/*
+ * System wyglądu (E9-11a). Komponenty używają TOKENÓW semantycznych (bg-powierzchnia,
+ * text-tekst-slaby, border-obramowanie, bg-akcent …), nie kolorów z palety Tailwinda.
+ *
+ * Motyw: `<html data-motyw="jasny | ciemny | systemowy">` (ustawiany przed pierwszym malowaniem
+ * przez skrypt w index.html, potem przez przełącznik w pasku). Bez atrybutu albo przy
+ * „systemowy” o wyglądzie decyduje `prefers-color-scheme`. Wartości ciemne występują poniżej
+ * dwa razy (media query i ręczny wybór) — test tests/jednostkowe/app/tokeny.test.ts pilnuje,
+ * że oba bloki są identyczne i że każda para kolorów ma kontrast WCAG AA.
+ *
+ * Rzut 2D (`--color-rzut-*`, E9-11b) ma własne tokeny w obu motywach: płótno, siatka, granica,
+ * obiekty wg typu, napisy z obwódką. Nakładki sceny 3D używają zwykłych tokenów (powierzchnia
+ * z lekką przezroczystością, tekst, obramowanie). Eksport PDF (druk) tych tokenów nie czyta.
+ */
+
+/* Krój Inter, lokalnie — tylko latin i latin-ext (polskie znaki leżą w latin-ext). */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tokeny — motyw jasny (domyślny). */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Tło strony, karty i wypełnienia. */
+  --color-tlo: #fafaf9;
+  --color-powierzchnia: #ffffff;
+  --color-powierzchnia-2: #f5f5f4;
+  /* Tekst i obramowania. */
+  --color-tekst: #1c1917;
+  --color-tekst-slaby: #57534e;
+  --color-obramowanie: #e7e5e4;
+  /* Obramowanie pól i przycisków drugorzędnych: ≥ 3:1 do tła (WCAG 1.4.11, E23-04a). */
+  --color-obramowanie-pola: #857f7a;
+  --color-obramowanie-mocne: var(--color-obramowanie-pola);
+  /* Akcent „działkowy” (zieleń): przyciski główne, włączone przełączniki, linki. */
+  --color-akcent: #047857;
+  --color-akcent-hover: #065f46;
+  --color-akcent-tekst: #ffffff;
+  --color-akcent-tlo: #ecfdf5;
+  /* Widoczny fokus klawiatury. */
+  --color-fokus: #1d4ed8;
+  /* Stany: tekst/ikona, tło komunikatu, obramowanie komunikatu. */
+  --color-sukces: #15803d;
+  --color-sukces-tlo: #f0fdf4;
+  --color-sukces-obw: #bbf7d0;
+  --color-ostrzezenie: #92400e;
+  --color-ostrzezenie-tlo: #fffbeb;
+  --color-ostrzezenie-obw: #fde68a;
+  --color-blad: #b91c1c;
+  --color-blad-tlo: #fef2f2;
+  --color-blad-obw: #fecaca;
+  --color-info: #0369a1;
+  --color-info-tlo: #f0f9ff;
+  --color-info-obw: #bae6fd;
+  /* Kolory rysunku powiązane z panelem: zaznaczenie (fuksja) i wymiary ręczne (róż). */
+  --color-zaznaczenie: #c026d3;
+  --color-zaznaczenie-tlo: #fdf4ff;
+  --color-zaznaczenie-obw: #f5d0fe;
+  --color-wymiar: #be123c;
+  --color-wymiar-tlo: #fff1f2;
+
+  /* Rzut 2D (E9-11b): płótno, siatka, granica i działka. */
+  --color-rzut-tlo: #ffffff;
+  --color-rzut-siatka: #e7e5e4;
+  --color-rzut-siatka-glowna: #d6d3d1;
+  --color-rzut-granica: #166534;
+  --color-rzut-dzialka: #dcfce7;
+  /* Rzut: napisy (etykiety wymiarów i obiektów), ich obwódka i linie wymiarów. */
+  --color-rzut-etykieta: #292524;
+  --color-rzut-etykieta-slaby: #44403c;
+  --color-rzut-etykieta-obwodka: #ffffff;
+  --color-rzut-linia-wymiaru: #78716c;
+  --color-rzut-do-granicy: #0d9488;
+  --color-rzut-do-granicy-tekst: #115e59;
+  --color-rzut-do-obiektu: #6366f1;
+  --color-rzut-do-obiektu-tekst: #3730a3;
+  --color-rzut-zaznaczenie-tekst: #86198f;
+  /* Rzut: okna, drzwi, droga, pień drzewa. */
+  --color-rzut-okno: #0369a1;
+  --color-rzut-drzwi: #92400e;
+  --color-rzut-droga: #b45309;
+  --color-rzut-pien: #78350f;
+  /* Rzut: obiekty wg typu — wypełnienie i obrys (ogrodzenie ma tylko obrys). */
+  --color-rzut-dom: #fed7aa;
+  --color-rzut-dom-obrys: #7c2d12;
+  --color-rzut-garaz: #cbd5e1;
+  --color-rzut-garaz-obrys: #1e293b;
+  --color-rzut-gospodarczy: #fef08a;
+  --color-rzut-gospodarczy-obrys: #713f12;
+  --color-rzut-wiata: #e0f2fe;
+  --color-rzut-wiata-obrys: #075985;
+  --color-rzut-altana: #ecfccb;
+  --color-rzut-altana-obrys: #3f6212;
+  --color-rzut-taras: #fef3c7;
+  --color-rzut-taras-obrys: #b45309;
+  --color-rzut-dojazd: #d6d3d1;
+  --color-rzut-dojazd-obrys: #57534e;
+  --color-rzut-parking: #e4e4e7;
+  --color-rzut-parking-obrys: #3f3f46;
+  --color-rzut-szambo: #f3e8ff;
+  --color-rzut-szambo-obrys: #6b21a8;
+  --color-rzut-studnia: #cffafe;
+  --color-rzut-studnia-obrys: #155e75;
+  --color-rzut-drzewo: #86efac;
+  --color-rzut-drzewo-obrys: #14532d;
+  --color-rzut-krzew: #a7f3d0;
+  --color-rzut-krzew-obrys: #047857;
+  --color-rzut-ogrodzenie-obrys: #064e3b;
+  --color-rzut-dzialowa: #a8a29e;
+  --color-rzut-dzialowa-obrys: #292524;
+  --color-os-plan: #0369a1;
+  --color-os-faktyczny: #15803d;
+  --color-os-opoznienie: #b91c1c;
+  --color-os-dzis: #a21caf;
+  --color-budzet-plan: #0369a1;
+  --color-budzet-wydatki: #15803d;
+  --color-budzet-przekroczenie: #b91c1c;
+  --color-rzut-pokoj-salon: #fde68a;
+  --color-rzut-pokoj-sypialnia: #bfdbfe;
+  --color-rzut-pokoj-kuchnia: #fecaca;
+  --color-rzut-pokoj-lazienka: #a5f3fc;
+  --color-rzut-pokoj-wc: #c7d2fe;
+  --color-rzut-pokoj-przedpokoj: #e7e5e4;
+  --color-rzut-pokoj-korytarz: #d6d3d1;
+  --color-rzut-pokoj-gospodarcze: #d9f99d;
+  --color-rzut-pokoj-skladzik: #e9d5ff;
+  --color-rzut-pokoj-biuro: #fbcfe8;
+  --color-rzut-pokoj-garaz: #cbd5e1;
+  --color-rzut-pokoj-inne: #f5f5f4;
+  --color-rzut-pokoj-brak: #fff7ed;
+  --color-rzut-schody: #fafaf9;
+  --color-rzut-schody-obrys: #44403c;
+  --color-rzut-mebel: #fffdf7;
+  --color-rzut-mebel-obrys: #57534e;
+  --color-rzut-mebel-blad: #b91c1c;
+  --color-rzut-mebel-strefa: #0369a1;
+
+  /* Promienie i cienie. */
+  --radius-przycisk: 0.375rem;
+  --radius-pole: 0.375rem;
+  --radius-karta: 0.625rem;
+  --shadow-karta: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 1px 3px 0 rgb(0 0 0 / 0.08);
+  --shadow-wyskakujace: 0 10px 24px -4px rgb(0 0 0 / 0.22), 0 4px 8px -2px rgb(0 0 0 / 0.12);
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Motyw ciemny wg systemu (chyba że użytkownik wybrał jasny). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw='jasny']) {
+    color-scheme: dark;
+    --color-tlo: #0c0a09;
+    --color-powierzchnia: #1c1917;
+    --color-powierzchnia-2: #292524;
+    --color-tekst: #fafaf9;
+    --color-tekst-slaby: #a8a29e;
+    --color-obramowanie: #292524;
+    --color-obramowanie-pola: #847d78;
+    --color-obramowanie-mocne: var(--color-obramowanie-pola);
+    --color-akcent: #34d399;
+    --color-akcent-hover: #6ee7b7;
+    --color-akcent-tekst: #022c22;
+    --color-akcent-tlo: #064e3b;
+    --color-fokus: #93c5fd;
+    --color-sukces: #4ade80;
+    --color-sukces-tlo: #052e16;
+    --color-sukces-obw: #166534;
+    --color-ostrzezenie: #fcd34d;
+    --color-ostrzezenie-tlo: #451a03;
+    --color-ostrzezenie-obw: #92400e;
+    --color-blad: #fca5a5;
+    --color-blad-tlo: #450a0a;
+    --color-blad-obw: #7f1d1d;
+    --color-info: #7dd3fc;
+    --color-info-tlo: #082f49;
+    --color-info-obw: #075985;
+    --color-zaznaczenie: #e879f9;
+    --color-zaznaczenie-tlo: #4a044e;
+    --color-zaznaczenie-obw: #86198f;
+    --color-wymiar: #fb7185;
+    --color-wymiar-tlo: #4c0519;
+    --color-rzut-tlo: #1c1917;
+    --color-rzut-siatka: #292524;
+    --color-rzut-siatka-glowna: #44403c;
+    --color-rzut-granica: #4ade80;
+    --color-rzut-dzialka: #0a3d20;
+    --color-rzut-etykieta: #fafaf9;
+    --color-rzut-etykieta-slaby: #d6d3d1;
+    --color-rzut-etykieta-obwodka: #1c1917;
+    --color-rzut-linia-wymiaru: #a8a29e;
+    --color-rzut-do-granicy: #2dd4bf;
+    --color-rzut-do-granicy-tekst: #5eead4;
+    --color-rzut-do-obiektu: #818cf8;
+    --color-rzut-do-obiektu-tekst: #a5b4fc;
+    --color-rzut-zaznaczenie-tekst: #f0abfc;
+    --color-rzut-okno: #7dd3fc;
+    --color-rzut-drzwi: #fbbf24;
+    --color-rzut-droga: #fbbf24;
+    --color-rzut-pien: #f59e0b;
+    --color-rzut-dom: #7c2d12;
+    --color-rzut-dom-obrys: #fdba74;
+    --color-rzut-garaz: #334155;
+    --color-rzut-garaz-obrys: #cbd5e1;
+    --color-rzut-gospodarczy: #713f12;
+    --color-rzut-gospodarczy-obrys: #fde047;
+    --color-rzut-wiata: #0c4a6e;
+    --color-rzut-wiata-obrys: #7dd3fc;
+    --color-rzut-altana: #365314;
+    --color-rzut-altana-obrys: #bef264;
+    --color-rzut-taras: #78350f;
+    --color-rzut-taras-obrys: #fbbf24;
+    --color-rzut-dojazd: #44403c;
+    --color-rzut-dojazd-obrys: #a8a29e;
+    --color-rzut-parking: #3f3f46;
+    --color-rzut-parking-obrys: #d4d4d8;
+    --color-rzut-szambo: #581c87;
+    --color-rzut-szambo-obrys: #d8b4fe;
+    --color-rzut-studnia: #164e63;
+    --color-rzut-studnia-obrys: #67e8f9;
+    --color-rzut-drzewo: #166534;
+    --color-rzut-drzewo-obrys: #86efac;
+    --color-rzut-krzew: #064e3b;
+    --color-rzut-krzew-obrys: #34d399;
+    --color-rzut-ogrodzenie-obrys: #6ee7b7;
+    --color-rzut-dzialowa: #57534e;
+    --color-rzut-dzialowa-obrys: #d6d3d1;
+    --color-os-plan: #7dd3fc;
+    --color-os-faktyczny: #4ade80;
+    --color-os-opoznienie: #f87171;
+    --color-os-dzis: #e879f9;
+    --color-budzet-plan: #7dd3fc;
+    --color-budzet-wydatki: #4ade80;
+    --color-budzet-przekroczenie: #f87171;
+    --color-rzut-pokoj-salon: #713f12;
+    --color-rzut-pokoj-sypialnia: #1e3a8a;
+    --color-rzut-pokoj-kuchnia: #7f1d1d;
+    --color-rzut-pokoj-lazienka: #164e63;
+    --color-rzut-pokoj-wc: #312e81;
+    --color-rzut-pokoj-przedpokoj: #44403c;
+    --color-rzut-pokoj-korytarz: #292524;
+    --color-rzut-pokoj-gospodarcze: #365314;
+    --color-rzut-pokoj-skladzik: #581c87;
+    --color-rzut-pokoj-biuro: #831843;
+    --color-rzut-pokoj-garaz: #334155;
+    --color-rzut-pokoj-inne: #3f3f46;
+    --color-rzut-pokoj-brak: #431407;
+    --color-rzut-schody: #292524;
+    --color-rzut-schody-obrys: #e7e5e4;
+    --color-rzut-mebel: #3a332e;
+    --color-rzut-mebel-obrys: #d6d3d1;
+    --color-rzut-mebel-blad: #fca5a5;
+    --color-rzut-mebel-strefa: #7dd3fc;
+  }
+}
+
+/* Motyw ciemny wybrany ręcznie. */
+:root[data-motyw='ciemny'] {
+  color-scheme: dark;
+  --color-tlo: #0c0a09;
+  --color-powierzchnia: #1c1917;
+  --color-powierzchnia-2: #292524;
+  --color-tekst: #fafaf9;
+  --color-tekst-slaby: #a8a29e;
+  --color-obramowanie: #292524;
+  --color-obramowanie-pola: #847d78;
+  --color-obramowanie-mocne: var(--color-obramowanie-pola);
+  --color-akcent: #34d399;
+  --color-akcent-hover: #6ee7b7;
+  --color-akcent-tekst: #022c22;
+  --color-akcent-tlo: #064e3b;
+  --color-fokus: #93c5fd;
+  --color-sukces: #4ade80;
+  --color-sukces-tlo: #052e16;
+  --color-sukces-obw: #166534;
+  --color-ostrzezenie: #fcd34d;
+  --color-ostrzezenie-tlo: #451a03;
+  --color-ostrzezenie-obw: #92400e;
+  --color-blad: #fca5a5;
+  --color-blad-tlo: #450a0a;
+  --color-blad-obw: #7f1d1d;
+  --color-info: #7dd3fc;
+  --color-info-tlo: #082f49;
+  --color-info-obw: #075985;
+  --color-zaznaczenie: #e879f9;
+  --color-zaznaczenie-tlo: #4a044e;
+  --color-zaznaczenie-obw: #86198f;
+  --color-wymiar: #fb7185;
+  --color-wymiar-tlo: #4c0519;
+  --color-rzut-tlo: #1c1917;
+  --color-rzut-siatka: #292524;
+  --color-rzut-siatka-glowna: #44403c;
+  --color-rzut-granica: #4ade80;
+  --color-rzut-dzialka: #0a3d20;
+  --color-rzut-etykieta: #fafaf9;
+  --color-rzut-etykieta-slaby: #d6d3d1;
+  --color-rzut-etykieta-obwodka: #1c1917;
+  --color-rzut-linia-wymiaru: #a8a29e;
+  --color-rzut-do-granicy: #2dd4bf;
+  --color-rzut-do-granicy-tekst: #5eead4;
+  --color-rzut-do-obiektu: #818cf8;
+  --color-rzut-do-obiektu-tekst: #a5b4fc;
+  --color-rzut-zaznaczenie-tekst: #f0abfc;
+  --color-rzut-okno: #7dd3fc;
+  --color-rzut-drzwi: #fbbf24;
+  --color-rzut-droga: #fbbf24;
+  --color-rzut-pien: #f59e0b;
+  --color-rzut-dom: #7c2d12;
+  --color-rzut-dom-obrys: #fdba74;
+  --color-rzut-garaz: #334155;
+  --color-rzut-garaz-obrys: #cbd5e1;
+  --color-rzut-gospodarczy: #713f12;
+  --color-rzut-gospodarczy-obrys: #fde047;
+  --color-rzut-wiata: #0c4a6e;
+  --color-rzut-wiata-obrys: #7dd3fc;
+  --color-rzut-altana: #365314;
+  --color-rzut-altana-obrys: #bef264;
+  --color-rzut-taras: #78350f;
+  --color-rzut-taras-obrys: #fbbf24;
+  --color-rzut-dojazd: #44403c;
+  --color-rzut-dojazd-obrys: #a8a29e;
+  --color-rzut-parking: #3f3f46;
+  --color-rzut-parking-obrys: #d4d4d8;
+  --color-rzut-szambo: #581c87;
+  --color-rzut-szambo-obrys: #d8b4fe;
+  --color-rzut-studnia: #164e63;
+  --color-rzut-studnia-obrys: #67e8f9;
+  --color-rzut-drzewo: #166534;
+  --color-rzut-drzewo-obrys: #86efac;
+  --color-rzut-krzew: #064e3b;
+  --color-rzut-krzew-obrys: #34d399;
+  --color-rzut-ogrodzenie-obrys: #6ee7b7;
+  --color-rzut-dzialowa: #57534e;
+  --color-rzut-dzialowa-obrys: #d6d3d1;
+  --color-os-plan: #7dd3fc;
+  --color-os-faktyczny: #4ade80;
+  --color-os-opoznienie: #f87171;
+  --color-os-dzis: #e879f9;
+  --color-budzet-plan: #7dd3fc;
+  --color-budzet-wydatki: #4ade80;
+  --color-budzet-przekroczenie: #f87171;
+  --color-rzut-pokoj-salon: #713f12;
+  --color-rzut-pokoj-sypialnia: #1e3a8a;
+  --color-rzut-pokoj-kuchnia: #7f1d1d;
+  --color-rzut-pokoj-lazienka: #164e63;
+  --color-rzut-pokoj-wc: #312e81;
+  --color-rzut-pokoj-przedpokoj: #44403c;
+  --color-rzut-pokoj-korytarz: #292524;
+  --color-rzut-pokoj-gospodarcze: #365314;
+  --color-rzut-pokoj-skladzik: #581c87;
+  --color-rzut-pokoj-biuro: #831843;
+  --color-rzut-pokoj-garaz: #334155;
+  --color-rzut-pokoj-inne: #3f3f46;
+  --color-rzut-pokoj-brak: #431407;
+  --color-rzut-schody: #292524;
+  --color-rzut-schody-obrys: #e7e5e4;
+  --color-rzut-mebel: #3a332e;
+  --color-rzut-mebel-obrys: #d6d3d1;
+  --color-rzut-mebel-blad: #fca5a5;
+  --color-rzut-mebel-strefa: #7dd3fc;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/*
+ * E23-20: ukryte napisy `sr-only` (position: absolute: „Dodaj: …” w palecie, `legend`) nie mogą
+ * wystawać poza przewijany panel — ich blok odniesienia to kontener panelu (a nie `body`), więc
+ * przycina je jego `overflow-y: auto`. Bez `overflow: clip` na korzeniu: przy klawiaturze ekranowej
+ * układ może być wyższy niż widok i dokument musi się przewinąć do fokusu (E20-01b).
+ */
+#panel-tresc {
+  position: relative;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-tlo);
+    color: var(--color-tekst);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Cele przewijania (spis sekcji, fokus pól) nie chowają się pod krawędzią arkusza (WCAG 2.4.11). */
+  :where(h1, h2, h3, h4, input, select, textarea, button, summary, [tabindex]) {
+    scroll-margin-block: 4.5rem;
+  }
+
+  /* Jednolity, widoczny fokus klawiatury (przyciski mają własny pierścień — patrz Przycisk). */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-fokus);
+    outline-offset: 2px;
+  }
+
+  /* Pola formularzy na powierzchni motywu (Tailwind zeruje tło i kolor pól). */
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+  select,
+  textarea {
+    background-color: var(--color-powierzchnia);
+    color: var(--color-tekst);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: var(--color-akcent);
+  }
+
+  ::placeholder {
+    color: var(--color-tekst-slaby);
+    opacity: 0.8;
+  }
+
+  /* Cyfry tabelaryczne w polach liczbowych (wymiary wyrównują się w kolumnach). */
+  input[inputmode='decimal'],
+  input[type='number'] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Klasy komponentów (warstwa components: klasy narzędziowe w kodzie zawsze je przesłaniają).
+ * Zdefiniowane tu, a nie w tablicach klas w JS — krótsze JS startowy (budżet 520 kB).
+ */
+@layer components {
+  /* Przycisk: baza, warianty i rozmiary — patrz src/ui/Przycisk.tsx. */
+  .przycisk {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-przycisk border text-sm transition-colors select-none focus-visible:ring-2 focus-visible:ring-fokus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .przycisk-drugorzedny {
+    @apply border-obramowanie-mocne bg-powierzchnia text-tekst enabled:hover:bg-powierzchnia-2 enabled:active:bg-obramowanie aria-pressed:border-akcent aria-pressed:bg-akcent aria-pressed:text-akcent-tekst aria-pressed:enabled:hover:bg-akcent-hover aria-pressed:enabled:active:bg-akcent-hover;
+  }
+  .przycisk-podstawowy {
+    @apply border-akcent bg-akcent font-medium text-akcent-tekst enabled:hover:border-akcent-hover enabled:hover:bg-akcent-hover enabled:active:brightness-95;
+  }
+  .przycisk-niebezpieczny {
+    @apply border-blad bg-blad font-medium text-powierzchnia enabled:hover:opacity-90 enabled:active:opacity-80;
+  }
+  .przycisk-ikonowy {
+    @apply border-transparent bg-transparent text-tekst-slaby enabled:hover:bg-powierzchnia-2 enabled:hover:text-tekst enabled:active:bg-obramowanie aria-pressed:bg-akcent-tlo aria-pressed:text-akcent;
+  }
+  /* Przycisk „?” pomocy panelu i jej region (E12-03c): klasy tutaj, nie w JS startowym. */
+  .przycisk-pomocy {
+    @apply inline-flex min-h-8 min-w-8 items-center justify-center rounded-przycisk border border-obramowanie-mocne bg-powierzchnia text-sm text-tekst-slaby hover:bg-powierzchnia-2 max-sm:min-h-11 max-sm:min-w-11;
+  }
+  .pomoc-region {
+    @apply w-full basis-full rounded-pole border border-info-obw bg-info-tlo p-2 text-xs font-normal;
+  }
+  .przycisk-m {
+    @apply px-3 py-1.5;
+  }
+  .przycisk-s {
+    @apply px-2 py-1;
+  }
+  .przycisk-xs {
+    @apply px-2 py-0.5 text-xs;
+  }
+  .przycisk-pasek {
+    @apply p-2.5 sm:px-3 sm:py-1.5;
+  }
+  /* Podpisy przycisków paska (E23-01b): widoczne na telefonie (w arkuszu „Menu”) i od `lg`; poza tym `sr-only`. */
+  .podpis-paska {
+    @apply sr-only telefon:not-sr-only lg:not-sr-only;
+  }
+  .podpis-paska-waski {
+    @apply sr-only telefon:not-sr-only 2xl:not-sr-only;
+  }
+  /* Przycisk „Menu” (E23-01b, E23-24): tylko na telefonie. */
+  .przycisk-menu {
+    @apply ml-auto hidden telefon:inline-flex;
+  }
+  /* E23-22: przejściowy komunikat (znika sam) na telefonie przypięty u góry panelu (widoczny bez przewijania). */
+  .komunikat-panelu {
+    @apply max-sm:sticky max-sm:top-0 max-sm:z-10 max-sm:order-first max-sm:shadow-wyskakujace;
+  }
+  /* E23-17: „Skróty” (klawiatura) niepotrzebne na dotyku w telefonie — pomoc w „Menu” (Pomoc i dane). */
+  .skroty-dotyk {
+    @apply telefon:pointer-coarse:hidden;
+  }
+  /* Telefon pionowo: reszta przycisków nagłówka w arkuszu pod przyciskiem „Menu”; od `sm` w jednym pasku. */
+  .menu-naglowka {
+    @apply contents telefon:hidden;
+  }
+  .menu-naglowka[data-otwarte='true'] {
+    @apply telefon:absolute telefon:top-full telefon:right-2 telefon:z-40 telefon:flex telefon:max-h-[80dvh] telefon:w-60 telefon:flex-col telefon:items-stretch telefon:gap-1 telefon:overflow-y-auto telefon:rounded-karta telefon:border telefon:border-obramowanie telefon:bg-powierzchnia telefon:p-2 telefon:shadow-wyskakujace;
+  }
+  .menu-naglowka[data-otwarte='true'] > * {
+    @apply telefon:justify-start;
+  }
+  /* Sama ikona: odstępy kwadratowe niezależnie od rozmiaru tekstu. */
+  .przycisk-ikonowy.przycisk-m {
+    @apply p-2;
+  }
+  .przycisk-ikonowy.przycisk-s {
+    @apply p-1.5;
+  }
+  .przycisk-ikonowy.przycisk-xs {
+    @apply p-1;
+  }
+  .przycisk-ikonowy.przycisk-pasek {
+    @apply p-2.5;
+  }
+
+  /* Karta panelu: sekcje w panelu bocznym (odstępy ustawia wołający, np. `karta p-4`). */
+  .karta {
+    @apply rounded-karta border border-obramowanie bg-powierzchnia shadow-karta;
+  }
+
+  /* Karta „Zacznij tutaj” (E23-01a): układ w CSS, nie w JS startowym (nagłówek i „Zamknij” w jednym wierszu). */
+  .karta-start {
+    @apply flex flex-wrap items-center gap-2 rounded-karta border border-obramowanie bg-powierzchnia p-3 text-sm shadow-karta;
+  }
+  .karta-start > h2 {
+    @apply mr-auto font-semibold;
+  }
+  .karta-start > p,
+  .karta-start > .przycisk-start {
+    @apply basis-full;
+  }
+  .przycisk-start {
+    @apply min-h-11 justify-start text-left;
+  }
+
+  /* Grupa segmentów (widok 2D/3D, motyw): wspólna ramka, linie między segmentami. */
+  .segmenty {
+    @apply flex overflow-hidden rounded-przycisk border border-obramowanie-mocne bg-powierzchnia;
+  }
+  .segment {
+    @apply border-obramowanie-mocne text-sm text-tekst transition-colors not-first:border-l hover:bg-powierzchnia-2 aria-pressed:bg-akcent aria-pressed:text-akcent-tekst aria-pressed:hover:bg-akcent-hover focus-visible:ring-2 focus-visible:ring-fokus focus-visible:outline-none focus-visible:ring-inset;
+  }
+}
+
+/*
+ * E20-01a (ADR-048): cele dotyku ≥ 44 × 44 px na każdym ekranie dotykowym (telefon, tablet — także
+ * poziomo i szeroko), niezależnie od szerokości. Wyłącznie `pointer: coarse` — komputer z myszą
+ * zostaje bez zmian. Warstwa components, więc klasy narzędziowe w kodzie nadal mogą ją przesłonić.
+ */
+@layer components {
+  @media (pointer: coarse) {
+    button,
+    summary,
+    select,
+    textarea,
+    input:not([type='checkbox'], [type='radio'], [type='hidden']) {
+      min-height: 44px;
+    }
+    button,
+    .przycisk-pomocy {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    /* Pole wyboru i radio: cały wiersz z etykietą jest celem. */
+    label:has(> input[type='checkbox'], > input[type='radio']) {
+      min-height: 44px;
+      min-width: 44px;
+      align-items: center;
+    }
+    /* Linki nawigacji (stopka) — wysoki cel; linki w akapitach to wyjątek. */
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+}
+
+/* Obwódka tekstu na rysunku („aureola” pod literami w kolorze tła rzutu). */
+@utility paint-order-stroke {
+  paint-order: stroke;
+}
+
+/* E20-01b: przy klawiaturze ekranowej (> 25 % wysokości) elementy przyklejone do dołu znikają. */
+html.klawiatura #root > * > footer,
+html.klawiatura [data-testid='joystick'] {
+  display: none;
+}
+
+/* E20-07: uchwyt panelu — cel dotyku ≥ 44 px, przeciąganie palcem nie przewija strony. */
+button[aria-controls='panel-tresc'] {
+  min-height: 2.75rem;
+  touch-action: none;
+}

@@ -1,0 +1,3606 @@
+{
+  "opis": "Oczekiwania listy zakupów wzorca ceny-dom-pietrowy (zakupy-licz.py; materiały z dane/ceny/materialy.json, próg z dane/ceny/baza-cen.json). Kwoty-wartości jako tekst (BigInt).",
+  "scenariusze": [
+    {
+      "nazwa": "swieze",
+      "dzien": "2027-09-15",
+      "takzeNieaktualne": false,
+      "lista": [
+        {
+          "materialId": "beton-fundamentowy",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 17,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 1512,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-e"
+        },
+        {
+          "materialId": "bloczki-scienne",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 2818,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "cegla-scienna",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["cegla-scienna-sciany-zewnetrzne", "cegla-scienna-sciany-szczytowe"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "zaprawa-murarska",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 9582,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "bloczki-dzialowe",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 931,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-d"
+        },
+        {
+          "materialId": "beton-stropowy",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["beton-stropowy-strop"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plyta-stropowa",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["plyta-stropowa-strop"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "dachowka-ceramiczna",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["dachowka-ceramiczna-dach"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "blacha-dachowa",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 130,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "membrana-dachowa",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["membrana-dachowa-dach"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-pcv",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 10,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-drewniane",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["okno-drewniane-okna"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "drzwi-zewnetrzne",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 4,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "drzwi-wewnetrzne",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 7,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-online-c"
+        },
+        {
+          "materialId": "schody-gotowe",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["schody-gotowe-schody"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plytki-podlogowe",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 131,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 208,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "panele-podlogowe",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["panele-podlogowe-posadzka"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plyta-gipsowo-kartonowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 463,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 53,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 2664,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "siatka-ogrodzeniowa",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 94,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "slupki-ogrodzeniowe",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 48,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "brama-furtka",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["brama-furtka-brama-furtka"],
+          "kupione": false,
+          "sklepId": null
+        }
+      ],
+      "porownanie": [
+        {
+          "materialId": "beton-fundamentowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-001",
+              "nieaktualne": false,
+              "bruttoGr": 28830,
+              "powodBraku": null,
+              "wartoscGr": "490110"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-002",
+              "nieaktualne": false,
+              "bruttoGr": 29451,
+              "powodBraku": null,
+              "wartoscGr": "500667"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-008",
+              "nieaktualne": false,
+              "bruttoGr": 31937,
+              "powodBraku": null,
+              "wartoscGr": "542929"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-004",
+              "nieaktualne": true,
+              "bruttoGr": 27283,
+              "powodBraku": null,
+              "wartoscGr": "463811"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-005",
+              "nieaktualne": false,
+              "bruttoGr": 30694,
+              "powodBraku": null,
+              "wartoscGr": "521798"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 28830,
+          "roznicaGr": 3107,
+          "roznicaWartosciGr": "52819",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-013",
+              "nieaktualne": false,
+              "bruttoGr": 445,
+              "powodBraku": null,
+              "wartoscGr": "672840"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-009",
+              "nieaktualne": false,
+              "bruttoGr": 468,
+              "powodBraku": null,
+              "wartoscGr": "707616"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-010",
+              "nieaktualne": false,
+              "bruttoGr": 424,
+              "powodBraku": null,
+              "wartoscGr": "641088"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-016",
+              "nieaktualne": false,
+              "bruttoGr": 461,
+              "powodBraku": null,
+              "wartoscGr": "697032"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-012",
+              "nieaktualne": true,
+              "bruttoGr": 390,
+              "powodBraku": null,
+              "wartoscGr": "589680"
+            }
+          ],
+          "najtanszy": "sklep-online-c",
+          "najtanszyGr": 424,
+          "roznicaGr": 44,
+          "roznicaWartosciGr": "66528",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "bloczki-scienne",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-020",
+              "nieaktualne": false,
+              "bruttoGr": 614,
+              "powodBraku": null,
+              "wartoscGr": "1730252"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-021",
+              "nieaktualne": false,
+              "bruttoGr": 628,
+              "powodBraku": null,
+              "wartoscGr": "1769704"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-017",
+              "nieaktualne": false,
+              "bruttoGr": 663,
+              "powodBraku": null,
+              "wartoscGr": "1868334"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-018",
+              "nieaktualne": false,
+              "bruttoGr": 599,
+              "powodBraku": null,
+              "wartoscGr": "1687982"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-024",
+              "nieaktualne": false,
+              "bruttoGr": 656,
+              "powodBraku": null,
+              "wartoscGr": "1848608"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 599,
+          "roznicaGr": 64,
+          "roznicaWartosciGr": "180352",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "cegla-scienna",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "zaprawa-murarska",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-027",
+              "nieaktualne": true,
+              "bruttoGr": 77,
+              "powodBraku": null,
+              "wartoscGr": "737814"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-028",
+              "nieaktualne": false,
+              "bruttoGr": 76,
+              "powodBraku": null,
+              "wartoscGr": "728232"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-025",
+              "nieaktualne": false,
+              "bruttoGr": 80,
+              "powodBraku": null,
+              "wartoscGr": "766560"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-026",
+              "nieaktualne": false,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            }
+          ],
+          "najtanszy": "hurtownia-b",
+          "najtanszyGr": 76,
+          "roznicaGr": 4,
+          "roznicaWartosciGr": "38328",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "bloczki-dzialowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-030",
+              "nieaktualne": false,
+              "bruttoGr": 469,
+              "powodBraku": null,
+              "wartoscGr": "436639"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-031",
+              "nieaktualne": true,
+              "bruttoGr": 480,
+              "powodBraku": null,
+              "wartoscGr": "446880"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-032",
+              "nieaktualne": false,
+              "bruttoGr": 538,
+              "powodBraku": null,
+              "wartoscGr": "500878"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-029",
+              "nieaktualne": false,
+              "bruttoGr": 514,
+              "powodBraku": null,
+              "wartoscGr": "478534"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 469,
+          "roznicaGr": 69,
+          "roznicaWartosciGr": "64239",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "beton-stropowy",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plyta-stropowa",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "dachowka-ceramiczna",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "blacha-dachowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-067",
+              "nieaktualne": true,
+              "bruttoGr": 5918,
+              "powodBraku": null,
+              "wartoscGr": "769340"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-068",
+              "nieaktualne": true,
+              "bruttoGr": 6123,
+              "powodBraku": null,
+              "wartoscGr": "795990"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-065",
+              "nieaktualne": false,
+              "bruttoGr": 6392,
+              "powodBraku": null,
+              "wartoscGr": "830960"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-066",
+              "nieaktualne": false,
+              "bruttoGr": 6597,
+              "powodBraku": null,
+              "wartoscGr": "857610"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 6392,
+          "roznicaGr": 205,
+          "roznicaWartosciGr": "26650",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "membrana-dachowa",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "okno-pcv",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-053",
+              "nieaktualne": true,
+              "bruttoGr": 77350,
+              "powodBraku": null,
+              "wartoscGr": "773500"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-054",
+              "nieaktualne": false,
+              "bruttoGr": 86701,
+              "powodBraku": null,
+              "wartoscGr": "867010"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-055",
+              "nieaktualne": false,
+              "bruttoGr": 77352,
+              "powodBraku": null,
+              "wartoscGr": "773520"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-056",
+              "nieaktualne": true,
+              "bruttoGr": 79903,
+              "powodBraku": null,
+              "wartoscGr": "799030"
+            }
+          ],
+          "najtanszy": "sklep-online-c",
+          "najtanszyGr": 77352,
+          "roznicaGr": 9349,
+          "roznicaWartosciGr": "93490",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "okno-drewniane",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "drzwi-zewnetrzne",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-057",
+              "nieaktualne": true,
+              "bruttoGr": 169100,
+              "powodBraku": null,
+              "wartoscGr": "676400"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-058",
+              "nieaktualne": false,
+              "bruttoGr": 190001,
+              "powodBraku": null,
+              "wartoscGr": "760004"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-059",
+              "nieaktualne": false,
+              "bruttoGr": 171002,
+              "powodBraku": null,
+              "wartoscGr": "684008"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-060",
+              "nieaktualne": true,
+              "bruttoGr": 174803,
+              "powodBraku": null,
+              "wartoscGr": "699212"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 171002,
+          "roznicaGr": 18999,
+          "roznicaWartosciGr": "75996",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "drzwi-wewnetrzne",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-064",
+              "nieaktualne": true,
+              "bruttoGr": 38223,
+              "powodBraku": null,
+              "wartoscGr": "267561"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-061",
+              "nieaktualne": false,
+              "bruttoGr": 40320,
+              "powodBraku": null,
+              "wartoscGr": "282240"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-062",
+              "nieaktualne": false,
+              "bruttoGr": 41161,
+              "powodBraku": null,
+              "wartoscGr": "288127"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-063",
+              "nieaktualne": false,
+              "bruttoGr": 36962,
+              "powodBraku": null,
+              "wartoscGr": "258734"
+            }
+          ],
+          "najtanszy": "hurtownia-e",
+          "najtanszyGr": 36962,
+          "roznicaGr": 4199,
+          "roznicaWartosciGr": "29393",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "schody-gotowe",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plytki-podlogowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-050",
+              "nieaktualne": false,
+              "bruttoGr": 9881,
+              "powodBraku": null,
+              "wartoscGr": "1294411"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-051",
+              "nieaktualne": false,
+              "bruttoGr": 8837,
+              "powodBraku": null,
+              "wartoscGr": "1157647"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-052",
+              "nieaktualne": false,
+              "bruttoGr": 9123,
+              "powodBraku": null,
+              "wartoscGr": "1195113"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-049",
+              "nieaktualne": true,
+              "bruttoGr": 8645,
+              "powodBraku": null,
+              "wartoscGr": "1132495"
+            }
+          ],
+          "najtanszy": "hurtownia-b",
+          "najtanszyGr": 8837,
+          "roznicaGr": 1044,
+          "roznicaWartosciGr": "136764",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-047",
+              "nieaktualne": false,
+              "bruttoGr": 173,
+              "powodBraku": null,
+              "wartoscGr": "35984"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-048",
+              "nieaktualne": false,
+              "bruttoGr": 177,
+              "powodBraku": null,
+              "wartoscGr": "36816"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-045",
+              "nieaktualne": true,
+              "bruttoGr": 167,
+              "powodBraku": null,
+              "wartoscGr": "34736"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-046",
+              "nieaktualne": true,
+              "bruttoGr": 172,
+              "powodBraku": null,
+              "wartoscGr": "35776"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 173,
+          "roznicaGr": 4,
+          "roznicaWartosciGr": "832",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "panele-podlogowe",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plyta-gipsowo-kartonowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-033",
+              "nieaktualne": false,
+              "bruttoGr": 2744,
+              "powodBraku": null,
+              "wartoscGr": "1270472"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-034",
+              "nieaktualne": true,
+              "bruttoGr": 2465,
+              "powodBraku": null,
+              "wartoscGr": "1141295"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-035",
+              "nieaktualne": false,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-036",
+              "nieaktualne": false,
+              "bruttoGr": 2859,
+              "powodBraku": null,
+              "wartoscGr": "1323717"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 2744,
+          "roznicaGr": 115,
+          "roznicaWartosciGr": "53245",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-037",
+              "nieaktualne": false,
+              "bruttoGr": 3104,
+              "powodBraku": null,
+              "wartoscGr": "164512"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-038",
+              "nieaktualne": true,
+              "bruttoGr": 2753,
+              "powodBraku": null,
+              "wartoscGr": "145909"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-039",
+              "nieaktualne": false,
+              "bruttoGr": 3106,
+              "powodBraku": null,
+              "wartoscGr": "164618"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-040",
+              "nieaktualne": false,
+              "bruttoGr": 3202,
+              "powodBraku": null,
+              "wartoscGr": "169706"
+            }
+          ],
+          "najtanszy": "hurtownia-b",
+          "najtanszyGr": 3104,
+          "roznicaGr": 98,
+          "roznicaWartosciGr": "5194",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-044",
+              "nieaktualne": false,
+              "bruttoGr": 121,
+              "powodBraku": null,
+              "wartoscGr": "322344"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-041",
+              "nieaktualne": false,
+              "bruttoGr": 114,
+              "powodBraku": null,
+              "wartoscGr": "303696"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-042",
+              "nieaktualne": true,
+              "bruttoGr": 117,
+              "powodBraku": null,
+              "wartoscGr": "311688"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-043",
+              "nieaktualne": false,
+              "bruttoGr": 117,
+              "powodBraku": null,
+              "wartoscGr": "311688"
+            }
+          ],
+          "najtanszy": "sklep-online-c",
+          "najtanszyGr": 114,
+          "roznicaGr": 7,
+          "roznicaWartosciGr": "18648",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "siatka-ogrodzeniowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-070",
+              "nieaktualne": false,
+              "bruttoGr": 1825,
+              "powodBraku": null,
+              "wartoscGr": "171550"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-071",
+              "nieaktualne": true,
+              "bruttoGr": 1864,
+              "powodBraku": null,
+              "wartoscGr": "175216"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-072",
+              "nieaktualne": false,
+              "bruttoGr": 1846,
+              "powodBraku": null,
+              "wartoscGr": "173524"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-069",
+              "nieaktualne": false,
+              "bruttoGr": 1747,
+              "powodBraku": null,
+              "wartoscGr": "164218"
+            }
+          ],
+          "najtanszy": "hurtownia-e",
+          "najtanszyGr": 1747,
+          "roznicaGr": 99,
+          "roznicaWartosciGr": "9306",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "slupki-ogrodzeniowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-073",
+              "nieaktualne": false,
+              "bruttoGr": 3220,
+              "powodBraku": null,
+              "wartoscGr": "154560"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-074",
+              "nieaktualne": false,
+              "bruttoGr": 3291,
+              "powodBraku": null,
+              "wartoscGr": "157968"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-075",
+              "nieaktualne": true,
+              "bruttoGr": 3397,
+              "powodBraku": null,
+              "wartoscGr": "163056"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-076",
+              "nieaktualne": false,
+              "bruttoGr": 3328,
+              "powodBraku": null,
+              "wartoscGr": "159744"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 3220,
+          "roznicaGr": 108,
+          "roznicaWartosciGr": "5184",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "brama-furtka",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        }
+      ],
+      "koszyki": {
+        "jeden-sklep": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": [
+                "beton-fundamentowy",
+                "stal-zbrojeniowa",
+                "bloczki-scienne",
+                "bloczki-dzialowe",
+                "plyta-gipsowo-kartonowa",
+                "siatka-ogrodzeniowa"
+              ],
+              "sumaPozycjiGr": "4771863",
+              "dostawaGr": 2000,
+              "suma": "4773863",
+              "brakujace": ["blacha-dachowa", "drzwi-wewnetrzne"],
+              "komplet": false
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["beton-fundamentowy", "stal-zbrojeniowa", "bloczki-scienne"],
+              "sumaPozycjiGr": "2977987",
+              "dostawaGr": 16650,
+              "suma": "2994637",
+              "brakujace": [
+                "bloczki-dzialowe",
+                "blacha-dachowa",
+                "drzwi-wewnetrzne",
+                "plyta-gipsowo-kartonowa",
+                "siatka-ogrodzeniowa"
+              ],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": [
+                "beton-fundamentowy",
+                "stal-zbrojeniowa",
+                "bloczki-scienne",
+                "bloczki-dzialowe",
+                "drzwi-wewnetrzne",
+                "siatka-ogrodzeniowa"
+              ],
+              "sumaPozycjiGr": "4008993",
+              "dostawaGr": 2500,
+              "suma": "4011493",
+              "brakujace": ["blacha-dachowa", "plyta-gipsowo-kartonowa"],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": [
+                "stal-zbrojeniowa",
+                "bloczki-scienne",
+                "blacha-dachowa",
+                "drzwi-wewnetrzne",
+                "plyta-gipsowo-kartonowa"
+              ],
+              "sumaPozycjiGr": "4827818",
+              "dostawaGr": 1000,
+              "suma": "4828818",
+              "brakujace": ["beton-fundamentowy", "bloczki-dzialowe", "siatka-ogrodzeniowa"],
+              "komplet": false
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "pozycje": [
+                "beton-fundamentowy",
+                "bloczki-scienne",
+                "bloczki-dzialowe",
+                "blacha-dachowa",
+                "drzwi-wewnetrzne",
+                "siatka-ogrodzeniowa"
+              ],
+              "sumaPozycjiGr": "4129502",
+              "dostawaGr": 9900,
+              "suma": "4139402",
+              "brakujace": ["stal-zbrojeniowa", "plyta-gipsowo-kartonowa"],
+              "komplet": false
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": [],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": null
+        },
+        "najtaniej": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["beton-fundamentowy", "bloczki-dzialowe", "plyta-gipsowo-kartonowa"],
+              "sumaPozycjiGr": "2197221",
+              "dostawaGr": 2000,
+              "suma": "2199221",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "641088",
+              "dostawaGr": 2500,
+              "suma": "643588",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["bloczki-scienne", "blacha-dachowa"],
+              "sumaPozycjiGr": "2518942",
+              "dostawaGr": 1000,
+              "suma": "2519942",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "pozycje": ["drzwi-wewnetrzne", "siatka-ogrodzeniowa"],
+              "sumaPozycjiGr": "422952",
+              "dostawaGr": 9900,
+              "suma": "432852",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": [],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": "5795603"
+        },
+        "reczny": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["bloczki-scienne", "siatka-ogrodzeniowa"],
+              "sumaPozycjiGr": "1901802",
+              "dostawaGr": 2000,
+              "suma": "1903802",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["beton-fundamentowy", "blacha-dachowa"],
+              "sumaPozycjiGr": "1296657",
+              "dostawaGr": 16650,
+              "suma": "1313307",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": ["drzwi-wewnetrzne"],
+              "sumaPozycjiGr": "282240",
+              "dostawaGr": 2500,
+              "suma": "284740",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": [],
+              "sumaPozycjiGr": "0",
+              "dostawaGr": 0,
+              "suma": "0",
+              "brakujace": ["bloczki-dzialowe"],
+              "komplet": false
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "589680",
+              "dostawaGr": 9900,
+              "suma": "599580",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": ["plyta-gipsowo-kartonowa"],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": "4101429"
+        }
+      }
+    },
+    {
+      "nazwa": "stare-bez",
+      "dzien": "2027-12-15",
+      "takzeNieaktualne": false,
+      "lista": [
+        {
+          "materialId": "beton-fundamentowy",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 17,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 1512,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-e"
+        },
+        {
+          "materialId": "bloczki-scienne",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 2818,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "cegla-scienna",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["cegla-scienna-sciany-zewnetrzne", "cegla-scienna-sciany-szczytowe"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "zaprawa-murarska",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 9582,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "bloczki-dzialowe",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 931,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-d"
+        },
+        {
+          "materialId": "beton-stropowy",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["beton-stropowy-strop"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plyta-stropowa",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["plyta-stropowa-strop"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "dachowka-ceramiczna",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["dachowka-ceramiczna-dach"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "blacha-dachowa",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 130,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "membrana-dachowa",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["membrana-dachowa-dach"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-pcv",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 10,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-drewniane",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["okno-drewniane-okna"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "drzwi-zewnetrzne",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 4,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "drzwi-wewnetrzne",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 7,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-online-c"
+        },
+        {
+          "materialId": "schody-gotowe",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["schody-gotowe-schody"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plytki-podlogowe",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 131,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 208,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "panele-podlogowe",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["panele-podlogowe-posadzka"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plyta-gipsowo-kartonowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 463,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 53,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 2664,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "siatka-ogrodzeniowa",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 94,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "slupki-ogrodzeniowe",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 48,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "brama-furtka",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["brama-furtka-brama-furtka"],
+          "kupione": false,
+          "sklepId": null
+        }
+      ],
+      "porownanie": [
+        {
+          "materialId": "beton-fundamentowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-001",
+              "nieaktualne": true,
+              "bruttoGr": 28830,
+              "powodBraku": null,
+              "wartoscGr": "490110"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-002",
+              "nieaktualne": true,
+              "bruttoGr": 29451,
+              "powodBraku": null,
+              "wartoscGr": "500667"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-008",
+              "nieaktualne": true,
+              "bruttoGr": 31937,
+              "powodBraku": null,
+              "wartoscGr": "542929"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-004",
+              "nieaktualne": true,
+              "bruttoGr": 27283,
+              "powodBraku": null,
+              "wartoscGr": "463811"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-005",
+              "nieaktualne": true,
+              "bruttoGr": 30694,
+              "powodBraku": null,
+              "wartoscGr": "521798"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-013",
+              "nieaktualne": true,
+              "bruttoGr": 445,
+              "powodBraku": null,
+              "wartoscGr": "672840"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-009",
+              "nieaktualne": true,
+              "bruttoGr": 468,
+              "powodBraku": null,
+              "wartoscGr": "707616"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-010",
+              "nieaktualne": true,
+              "bruttoGr": 424,
+              "powodBraku": null,
+              "wartoscGr": "641088"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-016",
+              "nieaktualne": true,
+              "bruttoGr": 461,
+              "powodBraku": null,
+              "wartoscGr": "697032"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-012",
+              "nieaktualne": true,
+              "bruttoGr": 390,
+              "powodBraku": null,
+              "wartoscGr": "589680"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "bloczki-scienne",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-020",
+              "nieaktualne": true,
+              "bruttoGr": 614,
+              "powodBraku": null,
+              "wartoscGr": "1730252"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-021",
+              "nieaktualne": true,
+              "bruttoGr": 628,
+              "powodBraku": null,
+              "wartoscGr": "1769704"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-017",
+              "nieaktualne": true,
+              "bruttoGr": 663,
+              "powodBraku": null,
+              "wartoscGr": "1868334"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-018",
+              "nieaktualne": true,
+              "bruttoGr": 599,
+              "powodBraku": null,
+              "wartoscGr": "1687982"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-024",
+              "nieaktualne": true,
+              "bruttoGr": 656,
+              "powodBraku": null,
+              "wartoscGr": "1848608"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "cegla-scienna",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "zaprawa-murarska",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-027",
+              "nieaktualne": true,
+              "bruttoGr": 77,
+              "powodBraku": null,
+              "wartoscGr": "737814"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-028",
+              "nieaktualne": true,
+              "bruttoGr": 76,
+              "powodBraku": null,
+              "wartoscGr": "728232"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-025",
+              "nieaktualne": true,
+              "bruttoGr": 80,
+              "powodBraku": null,
+              "wartoscGr": "766560"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-026",
+              "nieaktualne": true,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "bloczki-dzialowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-030",
+              "nieaktualne": true,
+              "bruttoGr": 469,
+              "powodBraku": null,
+              "wartoscGr": "436639"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-031",
+              "nieaktualne": true,
+              "bruttoGr": 480,
+              "powodBraku": null,
+              "wartoscGr": "446880"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-032",
+              "nieaktualne": true,
+              "bruttoGr": 538,
+              "powodBraku": null,
+              "wartoscGr": "500878"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-029",
+              "nieaktualne": true,
+              "bruttoGr": 514,
+              "powodBraku": null,
+              "wartoscGr": "478534"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "beton-stropowy",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plyta-stropowa",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "dachowka-ceramiczna",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "blacha-dachowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-067",
+              "nieaktualne": true,
+              "bruttoGr": 5918,
+              "powodBraku": null,
+              "wartoscGr": "769340"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-068",
+              "nieaktualne": true,
+              "bruttoGr": 6123,
+              "powodBraku": null,
+              "wartoscGr": "795990"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-065",
+              "nieaktualne": true,
+              "bruttoGr": 6392,
+              "powodBraku": null,
+              "wartoscGr": "830960"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-066",
+              "nieaktualne": true,
+              "bruttoGr": 6597,
+              "powodBraku": null,
+              "wartoscGr": "857610"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "membrana-dachowa",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "okno-pcv",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-053",
+              "nieaktualne": true,
+              "bruttoGr": 77350,
+              "powodBraku": null,
+              "wartoscGr": "773500"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-054",
+              "nieaktualne": true,
+              "bruttoGr": 86701,
+              "powodBraku": null,
+              "wartoscGr": "867010"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-055",
+              "nieaktualne": true,
+              "bruttoGr": 77352,
+              "powodBraku": null,
+              "wartoscGr": "773520"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-056",
+              "nieaktualne": true,
+              "bruttoGr": 79903,
+              "powodBraku": null,
+              "wartoscGr": "799030"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "okno-drewniane",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "drzwi-zewnetrzne",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-057",
+              "nieaktualne": true,
+              "bruttoGr": 169100,
+              "powodBraku": null,
+              "wartoscGr": "676400"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-058",
+              "nieaktualne": true,
+              "bruttoGr": 190001,
+              "powodBraku": null,
+              "wartoscGr": "760004"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-059",
+              "nieaktualne": true,
+              "bruttoGr": 171002,
+              "powodBraku": null,
+              "wartoscGr": "684008"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-060",
+              "nieaktualne": true,
+              "bruttoGr": 174803,
+              "powodBraku": null,
+              "wartoscGr": "699212"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "drzwi-wewnetrzne",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-064",
+              "nieaktualne": true,
+              "bruttoGr": 38223,
+              "powodBraku": null,
+              "wartoscGr": "267561"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-061",
+              "nieaktualne": true,
+              "bruttoGr": 40320,
+              "powodBraku": null,
+              "wartoscGr": "282240"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-062",
+              "nieaktualne": true,
+              "bruttoGr": 41161,
+              "powodBraku": null,
+              "wartoscGr": "288127"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-063",
+              "nieaktualne": true,
+              "bruttoGr": 36962,
+              "powodBraku": null,
+              "wartoscGr": "258734"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "schody-gotowe",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plytki-podlogowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-050",
+              "nieaktualne": true,
+              "bruttoGr": 9881,
+              "powodBraku": null,
+              "wartoscGr": "1294411"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-051",
+              "nieaktualne": true,
+              "bruttoGr": 8837,
+              "powodBraku": null,
+              "wartoscGr": "1157647"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-052",
+              "nieaktualne": true,
+              "bruttoGr": 9123,
+              "powodBraku": null,
+              "wartoscGr": "1195113"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-049",
+              "nieaktualne": true,
+              "bruttoGr": 8645,
+              "powodBraku": null,
+              "wartoscGr": "1132495"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-047",
+              "nieaktualne": true,
+              "bruttoGr": 173,
+              "powodBraku": null,
+              "wartoscGr": "35984"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-048",
+              "nieaktualne": true,
+              "bruttoGr": 177,
+              "powodBraku": null,
+              "wartoscGr": "36816"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-045",
+              "nieaktualne": true,
+              "bruttoGr": 167,
+              "powodBraku": null,
+              "wartoscGr": "34736"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-046",
+              "nieaktualne": true,
+              "bruttoGr": 172,
+              "powodBraku": null,
+              "wartoscGr": "35776"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "panele-podlogowe",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plyta-gipsowo-kartonowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-033",
+              "nieaktualne": true,
+              "bruttoGr": 2744,
+              "powodBraku": null,
+              "wartoscGr": "1270472"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-034",
+              "nieaktualne": true,
+              "bruttoGr": 2465,
+              "powodBraku": null,
+              "wartoscGr": "1141295"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-035",
+              "nieaktualne": true,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-036",
+              "nieaktualne": true,
+              "bruttoGr": 2859,
+              "powodBraku": null,
+              "wartoscGr": "1323717"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-037",
+              "nieaktualne": true,
+              "bruttoGr": 3104,
+              "powodBraku": null,
+              "wartoscGr": "164512"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-038",
+              "nieaktualne": true,
+              "bruttoGr": 2753,
+              "powodBraku": null,
+              "wartoscGr": "145909"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-039",
+              "nieaktualne": true,
+              "bruttoGr": 3106,
+              "powodBraku": null,
+              "wartoscGr": "164618"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-040",
+              "nieaktualne": true,
+              "bruttoGr": 3202,
+              "powodBraku": null,
+              "wartoscGr": "169706"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-044",
+              "nieaktualne": true,
+              "bruttoGr": 121,
+              "powodBraku": null,
+              "wartoscGr": "322344"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-041",
+              "nieaktualne": true,
+              "bruttoGr": 114,
+              "powodBraku": null,
+              "wartoscGr": "303696"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-042",
+              "nieaktualne": true,
+              "bruttoGr": 117,
+              "powodBraku": null,
+              "wartoscGr": "311688"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-043",
+              "nieaktualne": true,
+              "bruttoGr": 117,
+              "powodBraku": null,
+              "wartoscGr": "311688"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "siatka-ogrodzeniowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-070",
+              "nieaktualne": true,
+              "bruttoGr": 1825,
+              "powodBraku": null,
+              "wartoscGr": "171550"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-071",
+              "nieaktualne": true,
+              "bruttoGr": 1864,
+              "powodBraku": null,
+              "wartoscGr": "175216"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-072",
+              "nieaktualne": true,
+              "bruttoGr": 1846,
+              "powodBraku": null,
+              "wartoscGr": "173524"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-069",
+              "nieaktualne": true,
+              "bruttoGr": 1747,
+              "powodBraku": null,
+              "wartoscGr": "164218"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "slupki-ogrodzeniowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-073",
+              "nieaktualne": true,
+              "bruttoGr": 3220,
+              "powodBraku": null,
+              "wartoscGr": "154560"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-074",
+              "nieaktualne": true,
+              "bruttoGr": 3291,
+              "powodBraku": null,
+              "wartoscGr": "157968"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-075",
+              "nieaktualne": true,
+              "bruttoGr": 3397,
+              "powodBraku": null,
+              "wartoscGr": "163056"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-076",
+              "nieaktualne": true,
+              "bruttoGr": 3328,
+              "powodBraku": null,
+              "wartoscGr": "159744"
+            }
+          ],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": false
+        },
+        {
+          "materialId": "brama-furtka",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        }
+      ],
+      "koszyki": {
+        "jeden-sklep": {
+          "koszyki": [],
+          "bezCeny": [
+            "beton-fundamentowy",
+            "stal-zbrojeniowa",
+            "bloczki-scienne",
+            "bloczki-dzialowe",
+            "blacha-dachowa",
+            "drzwi-wewnetrzne",
+            "plyta-gipsowo-kartonowa",
+            "siatka-ogrodzeniowa"
+          ],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": [],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": null
+        },
+        "najtaniej": {
+          "koszyki": [],
+          "bezCeny": [
+            "beton-fundamentowy",
+            "stal-zbrojeniowa",
+            "bloczki-scienne",
+            "bloczki-dzialowe",
+            "blacha-dachowa",
+            "drzwi-wewnetrzne",
+            "plyta-gipsowo-kartonowa",
+            "siatka-ogrodzeniowa"
+          ],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": [],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": "0"
+        },
+        "reczny": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["bloczki-scienne", "siatka-ogrodzeniowa"],
+              "sumaPozycjiGr": "1901802",
+              "dostawaGr": 2000,
+              "suma": "1903802",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["beton-fundamentowy", "blacha-dachowa"],
+              "sumaPozycjiGr": "1296657",
+              "dostawaGr": 16650,
+              "suma": "1313307",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": ["drzwi-wewnetrzne"],
+              "sumaPozycjiGr": "282240",
+              "dostawaGr": 2500,
+              "suma": "284740",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": [],
+              "sumaPozycjiGr": "0",
+              "dostawaGr": 0,
+              "suma": "0",
+              "brakujace": ["bloczki-dzialowe"],
+              "komplet": false
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "589680",
+              "dostawaGr": 9900,
+              "suma": "599580",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": ["plyta-gipsowo-kartonowa"],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": "4101429"
+        }
+      }
+    },
+    {
+      "nazwa": "stare-z",
+      "dzien": "2027-12-15",
+      "takzeNieaktualne": true,
+      "lista": [
+        {
+          "materialId": "beton-fundamentowy",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 17,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 1512,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-e"
+        },
+        {
+          "materialId": "bloczki-scienne",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 2818,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "cegla-scienna",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["cegla-scienna-sciany-zewnetrzne", "cegla-scienna-sciany-szczytowe"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "zaprawa-murarska",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 9582,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "bloczki-dzialowe",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 931,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-d"
+        },
+        {
+          "materialId": "beton-stropowy",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["beton-stropowy-strop"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plyta-stropowa",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["plyta-stropowa-strop"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "dachowka-ceramiczna",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["dachowka-ceramiczna-dach"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "blacha-dachowa",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 130,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "hurtownia-b"
+        },
+        {
+          "materialId": "membrana-dachowa",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["membrana-dachowa-dach"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-pcv",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 10,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "okno-drewniane",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["okno-drewniane-okna"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "drzwi-zewnetrzne",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 4,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "drzwi-wewnetrzne",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 7,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-online-c"
+        },
+        {
+          "materialId": "schody-gotowe",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["schody-gotowe-schody"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plytki-podlogowe",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 131,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 208,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "panele-podlogowe",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["panele-podlogowe-posadzka"],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "plyta-gipsowo-kartonowa",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 463,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": null
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 53,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "zrodloIlosci": "norma-wpisana",
+          "ilosc": 2664,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "siatka-ogrodzeniowa",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 94,
+          "bezNormy": [],
+          "kupione": false,
+          "sklepId": "sklep-a"
+        },
+        {
+          "materialId": "slupki-ogrodzeniowe",
+          "zrodloIlosci": "ilosc-wpisana",
+          "ilosc": 48,
+          "bezNormy": [],
+          "kupione": true,
+          "sklepId": null
+        },
+        {
+          "materialId": "brama-furtka",
+          "zrodloIlosci": "brak-normy",
+          "ilosc": null,
+          "bezNormy": ["brama-furtka-brama-furtka"],
+          "kupione": false,
+          "sklepId": null
+        }
+      ],
+      "porownanie": [
+        {
+          "materialId": "beton-fundamentowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-001",
+              "nieaktualne": true,
+              "bruttoGr": 28830,
+              "powodBraku": null,
+              "wartoscGr": "490110"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-002",
+              "nieaktualne": true,
+              "bruttoGr": 29451,
+              "powodBraku": null,
+              "wartoscGr": "500667"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-008",
+              "nieaktualne": true,
+              "bruttoGr": 31937,
+              "powodBraku": null,
+              "wartoscGr": "542929"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-004",
+              "nieaktualne": true,
+              "bruttoGr": 27283,
+              "powodBraku": null,
+              "wartoscGr": "463811"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-005",
+              "nieaktualne": true,
+              "bruttoGr": 30694,
+              "powodBraku": null,
+              "wartoscGr": "521798"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 27283,
+          "roznicaGr": 4654,
+          "roznicaWartosciGr": "79118",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "stal-zbrojeniowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-013",
+              "nieaktualne": true,
+              "bruttoGr": 445,
+              "powodBraku": null,
+              "wartoscGr": "672840"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-009",
+              "nieaktualne": true,
+              "bruttoGr": 468,
+              "powodBraku": null,
+              "wartoscGr": "707616"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-010",
+              "nieaktualne": true,
+              "bruttoGr": 424,
+              "powodBraku": null,
+              "wartoscGr": "641088"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-016",
+              "nieaktualne": true,
+              "bruttoGr": 461,
+              "powodBraku": null,
+              "wartoscGr": "697032"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-012",
+              "nieaktualne": true,
+              "bruttoGr": 390,
+              "powodBraku": null,
+              "wartoscGr": "589680"
+            }
+          ],
+          "najtanszy": "hurtownia-e",
+          "najtanszyGr": 390,
+          "roznicaGr": 78,
+          "roznicaWartosciGr": "117936",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "bloczki-scienne",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-020",
+              "nieaktualne": true,
+              "bruttoGr": 614,
+              "powodBraku": null,
+              "wartoscGr": "1730252"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-021",
+              "nieaktualne": true,
+              "bruttoGr": 628,
+              "powodBraku": null,
+              "wartoscGr": "1769704"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-017",
+              "nieaktualne": true,
+              "bruttoGr": 663,
+              "powodBraku": null,
+              "wartoscGr": "1868334"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-018",
+              "nieaktualne": true,
+              "bruttoGr": 599,
+              "powodBraku": null,
+              "wartoscGr": "1687982"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-024",
+              "nieaktualne": true,
+              "bruttoGr": 656,
+              "powodBraku": null,
+              "wartoscGr": "1848608"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 599,
+          "roznicaGr": 64,
+          "roznicaWartosciGr": "180352",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "cegla-scienna",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "zaprawa-murarska",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-027",
+              "nieaktualne": true,
+              "bruttoGr": 77,
+              "powodBraku": null,
+              "wartoscGr": "737814"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-028",
+              "nieaktualne": true,
+              "bruttoGr": 76,
+              "powodBraku": null,
+              "wartoscGr": "728232"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-025",
+              "nieaktualne": true,
+              "bruttoGr": 80,
+              "powodBraku": null,
+              "wartoscGr": "766560"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-026",
+              "nieaktualne": true,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            }
+          ],
+          "najtanszy": "hurtownia-b",
+          "najtanszyGr": 76,
+          "roznicaGr": 4,
+          "roznicaWartosciGr": "38328",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "bloczki-dzialowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-030",
+              "nieaktualne": true,
+              "bruttoGr": 469,
+              "powodBraku": null,
+              "wartoscGr": "436639"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-031",
+              "nieaktualne": true,
+              "bruttoGr": 480,
+              "powodBraku": null,
+              "wartoscGr": "446880"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-032",
+              "nieaktualne": true,
+              "bruttoGr": 538,
+              "powodBraku": null,
+              "wartoscGr": "500878"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-029",
+              "nieaktualne": true,
+              "bruttoGr": 514,
+              "powodBraku": null,
+              "wartoscGr": "478534"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 469,
+          "roznicaGr": 69,
+          "roznicaWartosciGr": "64239",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "beton-stropowy",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plyta-stropowa",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "dachowka-ceramiczna",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "blacha-dachowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-067",
+              "nieaktualne": true,
+              "bruttoGr": 5918,
+              "powodBraku": null,
+              "wartoscGr": "769340"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-068",
+              "nieaktualne": true,
+              "bruttoGr": 6123,
+              "powodBraku": null,
+              "wartoscGr": "795990"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-065",
+              "nieaktualne": true,
+              "bruttoGr": 6392,
+              "powodBraku": null,
+              "wartoscGr": "830960"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-066",
+              "nieaktualne": true,
+              "bruttoGr": 6597,
+              "powodBraku": null,
+              "wartoscGr": "857610"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 5918,
+          "roznicaGr": 679,
+          "roznicaWartosciGr": "88270",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "membrana-dachowa",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "okno-pcv",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-053",
+              "nieaktualne": true,
+              "bruttoGr": 77350,
+              "powodBraku": null,
+              "wartoscGr": "773500"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-054",
+              "nieaktualne": true,
+              "bruttoGr": 86701,
+              "powodBraku": null,
+              "wartoscGr": "867010"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-055",
+              "nieaktualne": true,
+              "bruttoGr": 77352,
+              "powodBraku": null,
+              "wartoscGr": "773520"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-056",
+              "nieaktualne": true,
+              "bruttoGr": 79903,
+              "powodBraku": null,
+              "wartoscGr": "799030"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 77350,
+          "roznicaGr": 9351,
+          "roznicaWartosciGr": "93510",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "okno-drewniane",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "drzwi-zewnetrzne",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-057",
+              "nieaktualne": true,
+              "bruttoGr": 169100,
+              "powodBraku": null,
+              "wartoscGr": "676400"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-058",
+              "nieaktualne": true,
+              "bruttoGr": 190001,
+              "powodBraku": null,
+              "wartoscGr": "760004"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-059",
+              "nieaktualne": true,
+              "bruttoGr": 171002,
+              "powodBraku": null,
+              "wartoscGr": "684008"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-060",
+              "nieaktualne": true,
+              "bruttoGr": 174803,
+              "powodBraku": null,
+              "wartoscGr": "699212"
+            }
+          ],
+          "najtanszy": "hurtownia-b",
+          "najtanszyGr": 169100,
+          "roznicaGr": 20901,
+          "roznicaWartosciGr": "83604",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "drzwi-wewnetrzne",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-064",
+              "nieaktualne": true,
+              "bruttoGr": 38223,
+              "powodBraku": null,
+              "wartoscGr": "267561"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-061",
+              "nieaktualne": true,
+              "bruttoGr": 40320,
+              "powodBraku": null,
+              "wartoscGr": "282240"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-062",
+              "nieaktualne": true,
+              "bruttoGr": 41161,
+              "powodBraku": null,
+              "wartoscGr": "288127"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-063",
+              "nieaktualne": true,
+              "bruttoGr": 36962,
+              "powodBraku": null,
+              "wartoscGr": "258734"
+            }
+          ],
+          "najtanszy": "hurtownia-e",
+          "najtanszyGr": 36962,
+          "roznicaGr": 4199,
+          "roznicaWartosciGr": "29393",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "schody-gotowe",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plytki-podlogowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-050",
+              "nieaktualne": true,
+              "bruttoGr": 9881,
+              "powodBraku": null,
+              "wartoscGr": "1294411"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-051",
+              "nieaktualne": true,
+              "bruttoGr": 8837,
+              "powodBraku": null,
+              "wartoscGr": "1157647"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-052",
+              "nieaktualne": true,
+              "bruttoGr": 9123,
+              "powodBraku": null,
+              "wartoscGr": "1195113"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-049",
+              "nieaktualne": true,
+              "bruttoGr": 8645,
+              "powodBraku": null,
+              "wartoscGr": "1132495"
+            }
+          ],
+          "najtanszy": "hurtownia-e",
+          "najtanszyGr": 8645,
+          "roznicaGr": 1236,
+          "roznicaWartosciGr": "161916",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "klej-do-plytek",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-047",
+              "nieaktualne": true,
+              "bruttoGr": 173,
+              "powodBraku": null,
+              "wartoscGr": "35984"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-048",
+              "nieaktualne": true,
+              "bruttoGr": 177,
+              "powodBraku": null,
+              "wartoscGr": "36816"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-045",
+              "nieaktualne": true,
+              "bruttoGr": 167,
+              "powodBraku": null,
+              "wartoscGr": "34736"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-046",
+              "nieaktualne": true,
+              "bruttoGr": 172,
+              "powodBraku": null,
+              "wartoscGr": "35776"
+            }
+          ],
+          "najtanszy": "sklep-d",
+          "najtanszyGr": 167,
+          "roznicaGr": 10,
+          "roznicaWartosciGr": "2080",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "panele-podlogowe",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        },
+        {
+          "materialId": "plyta-gipsowo-kartonowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-033",
+              "nieaktualne": true,
+              "bruttoGr": 2744,
+              "powodBraku": null,
+              "wartoscGr": "1270472"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-034",
+              "nieaktualne": true,
+              "bruttoGr": 2465,
+              "powodBraku": null,
+              "wartoscGr": "1141295"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-035",
+              "nieaktualne": true,
+              "bruttoGr": null,
+              "powodBraku": "inna-jednostka",
+              "wartoscGr": null
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-036",
+              "nieaktualne": true,
+              "bruttoGr": 2859,
+              "powodBraku": null,
+              "wartoscGr": "1323717"
+            }
+          ],
+          "najtanszy": "hurtownia-b",
+          "najtanszyGr": 2465,
+          "roznicaGr": 394,
+          "roznicaWartosciGr": "182422",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "farba-wewnetrzna",
+          "ceny": [
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-037",
+              "nieaktualne": true,
+              "bruttoGr": 3104,
+              "powodBraku": null,
+              "wartoscGr": "164512"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-038",
+              "nieaktualne": true,
+              "bruttoGr": 2753,
+              "powodBraku": null,
+              "wartoscGr": "145909"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-039",
+              "nieaktualne": true,
+              "bruttoGr": 3106,
+              "powodBraku": null,
+              "wartoscGr": "164618"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-040",
+              "nieaktualne": true,
+              "bruttoGr": 3202,
+              "powodBraku": null,
+              "wartoscGr": "169706"
+            }
+          ],
+          "najtanszy": "sklep-online-c",
+          "najtanszyGr": 2753,
+          "roznicaGr": 449,
+          "roznicaWartosciGr": "23797",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "tynk-gipsowy",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-044",
+              "nieaktualne": true,
+              "bruttoGr": 121,
+              "powodBraku": null,
+              "wartoscGr": "322344"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-041",
+              "nieaktualne": true,
+              "bruttoGr": 114,
+              "powodBraku": null,
+              "wartoscGr": "303696"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-042",
+              "nieaktualne": true,
+              "bruttoGr": 117,
+              "powodBraku": null,
+              "wartoscGr": "311688"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-043",
+              "nieaktualne": true,
+              "bruttoGr": 117,
+              "powodBraku": null,
+              "wartoscGr": "311688"
+            }
+          ],
+          "najtanszy": "sklep-online-c",
+          "najtanszyGr": 114,
+          "roznicaGr": 7,
+          "roznicaWartosciGr": "18648",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "siatka-ogrodzeniowa",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-070",
+              "nieaktualne": true,
+              "bruttoGr": 1825,
+              "powodBraku": null,
+              "wartoscGr": "171550"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-071",
+              "nieaktualne": true,
+              "bruttoGr": 1864,
+              "powodBraku": null,
+              "wartoscGr": "175216"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-072",
+              "nieaktualne": true,
+              "bruttoGr": 1846,
+              "powodBraku": null,
+              "wartoscGr": "173524"
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "notowanieId": "notow-069",
+              "nieaktualne": true,
+              "bruttoGr": 1747,
+              "powodBraku": null,
+              "wartoscGr": "164218"
+            }
+          ],
+          "najtanszy": "hurtownia-e",
+          "najtanszyGr": 1747,
+          "roznicaGr": 117,
+          "roznicaWartosciGr": "10998",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "slupki-ogrodzeniowe",
+          "ceny": [
+            {
+              "sklepId": "sklep-a",
+              "notowanieId": "notow-073",
+              "nieaktualne": true,
+              "bruttoGr": 3220,
+              "powodBraku": null,
+              "wartoscGr": "154560"
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "notowanieId": "notow-074",
+              "nieaktualne": true,
+              "bruttoGr": 3291,
+              "powodBraku": null,
+              "wartoscGr": "157968"
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "notowanieId": "notow-075",
+              "nieaktualne": true,
+              "bruttoGr": 3397,
+              "powodBraku": null,
+              "wartoscGr": "163056"
+            },
+            {
+              "sklepId": "sklep-d",
+              "notowanieId": "notow-076",
+              "nieaktualne": true,
+              "bruttoGr": 3328,
+              "powodBraku": null,
+              "wartoscGr": "159744"
+            }
+          ],
+          "najtanszy": "sklep-a",
+          "najtanszyGr": 3220,
+          "roznicaGr": 177,
+          "roznicaWartosciGr": "8496",
+          "brakNotowania": false
+        },
+        {
+          "materialId": "brama-furtka",
+          "ceny": [],
+          "najtanszy": null,
+          "najtanszyGr": null,
+          "roznicaGr": null,
+          "roznicaWartosciGr": null,
+          "brakNotowania": true
+        }
+      ],
+      "koszyki": {
+        "jeden-sklep": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": [
+                "beton-fundamentowy",
+                "stal-zbrojeniowa",
+                "bloczki-scienne",
+                "bloczki-dzialowe",
+                "blacha-dachowa",
+                "drzwi-wewnetrzne",
+                "plyta-gipsowo-kartonowa",
+                "siatka-ogrodzeniowa"
+              ],
+              "sumaPozycjiGr": "5808764",
+              "dostawaGr": 2000,
+              "suma": "5810764",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": [
+                "beton-fundamentowy",
+                "stal-zbrojeniowa",
+                "bloczki-scienne",
+                "bloczki-dzialowe",
+                "blacha-dachowa",
+                "plyta-gipsowo-kartonowa",
+                "siatka-ogrodzeniowa"
+              ],
+              "sumaPozycjiGr": "5537368",
+              "dostawaGr": 16650,
+              "suma": "5554018",
+              "brakujace": ["drzwi-wewnetrzne"],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": [
+                "beton-fundamentowy",
+                "stal-zbrojeniowa",
+                "bloczki-scienne",
+                "bloczki-dzialowe",
+                "drzwi-wewnetrzne",
+                "siatka-ogrodzeniowa"
+              ],
+              "sumaPozycjiGr": "4008993",
+              "dostawaGr": 2500,
+              "suma": "4011493",
+              "brakujace": ["blacha-dachowa", "plyta-gipsowo-kartonowa"],
+              "komplet": false
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": [
+                "beton-fundamentowy",
+                "stal-zbrojeniowa",
+                "bloczki-scienne",
+                "blacha-dachowa",
+                "drzwi-wewnetrzne",
+                "plyta-gipsowo-kartonowa"
+              ],
+              "sumaPozycjiGr": "5291629",
+              "dostawaGr": 1000,
+              "suma": "5292629",
+              "brakujace": ["bloczki-dzialowe", "siatka-ogrodzeniowa"],
+              "komplet": false
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "pozycje": [
+                "beton-fundamentowy",
+                "stal-zbrojeniowa",
+                "bloczki-scienne",
+                "bloczki-dzialowe",
+                "blacha-dachowa",
+                "drzwi-wewnetrzne",
+                "siatka-ogrodzeniowa"
+              ],
+              "sumaPozycjiGr": "4719182",
+              "dostawaGr": 9900,
+              "suma": "4729082",
+              "brakujace": ["plyta-gipsowo-kartonowa"],
+              "komplet": false
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": [],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": null
+        },
+        "najtaniej": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["bloczki-dzialowe", "blacha-dachowa"],
+              "sumaPozycjiGr": "1205979",
+              "dostawaGr": 2000,
+              "suma": "1207979",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["plyta-gipsowo-kartonowa"],
+              "sumaPozycjiGr": "1141295",
+              "dostawaGr": 16650,
+              "suma": "1157945",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": ["beton-fundamentowy", "bloczki-scienne"],
+              "sumaPozycjiGr": "2151793",
+              "dostawaGr": 1000,
+              "suma": "2152793",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "pozycje": ["stal-zbrojeniowa", "drzwi-wewnetrzne", "siatka-ogrodzeniowa"],
+              "sumaPozycjiGr": "1012632",
+              "dostawaGr": 9900,
+              "suma": "1022532",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": [],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": "5541249"
+        },
+        "reczny": {
+          "koszyki": [
+            {
+              "sklepId": "sklep-a",
+              "pozycje": ["bloczki-scienne", "siatka-ogrodzeniowa"],
+              "sumaPozycjiGr": "1901802",
+              "dostawaGr": 2000,
+              "suma": "1903802",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "hurtownia-b",
+              "pozycje": ["beton-fundamentowy", "blacha-dachowa"],
+              "sumaPozycjiGr": "1296657",
+              "dostawaGr": 16650,
+              "suma": "1313307",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-online-c",
+              "pozycje": ["drzwi-wewnetrzne"],
+              "sumaPozycjiGr": "282240",
+              "dostawaGr": 2500,
+              "suma": "284740",
+              "brakujace": [],
+              "komplet": true
+            },
+            {
+              "sklepId": "sklep-d",
+              "pozycje": [],
+              "sumaPozycjiGr": "0",
+              "dostawaGr": 0,
+              "suma": "0",
+              "brakujace": ["bloczki-dzialowe"],
+              "komplet": false
+            },
+            {
+              "sklepId": "hurtownia-e",
+              "pozycje": ["stal-zbrojeniowa"],
+              "sumaPozycjiGr": "589680",
+              "dostawaGr": 9900,
+              "suma": "599580",
+              "brakujace": [],
+              "komplet": true
+            }
+          ],
+          "bezCeny": [],
+          "bezIlosci": [
+            "cegla-scienna",
+            "beton-stropowy",
+            "plyta-stropowa",
+            "dachowka-ceramiczna",
+            "membrana-dachowa",
+            "okno-drewniane",
+            "schody-gotowe",
+            "panele-podlogowe",
+            "brama-furtka"
+          ],
+          "nieprzypisane": ["plyta-gipsowo-kartonowa"],
+          "kupione": [
+            "zaprawa-murarska",
+            "okno-pcv",
+            "drzwi-zewnetrzne",
+            "plytki-podlogowe",
+            "klej-do-plytek",
+            "farba-wewnetrzna",
+            "tynk-gipsowy",
+            "slupki-ogrodzeniowe"
+          ],
+          "sumaDoKupienia": "4101429"
+        }
+      }
+    }
+  ]
+}

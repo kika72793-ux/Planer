@@ -1,0 +1,132 @@
+{
+  "slug": "przylacza-i-plac-budowy",
+  "tytul": "Przyłącza mediów i przygotowanie placu budowy",
+  "etap": "przylacza",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-kierownik",
+      "tytul": "Ciekawe interpretacje GUNB: termin objęcia obowiązków przez kierownika budowy i kierownika robót",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--termin-objecia-obowiazkow-przez-kierownika-budowy-i-kierownika-robot",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-przylacze-energ",
+      "tytul": "Ciekawe interpretacje GUNB: rozbudowa sieci elektroenergetycznej czy przyłącze",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--rozbudowa-sieci-elektroenergetycznej-czy-budowa-przylacza-elektroenergetycznego",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-przylacza-zabytki",
+      "tytul": "Ciekawe interpretacje GUNB: przyłącza przy zabytkach bez pozwolenia i zgłoszenia",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/cykl-ciekawe-interpretacje-gunb--budowa-przylaczy-przy-zabytkach-bez-pozwolenia-na-budowe-i-zgloszenia",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Budowa zaczyna się z chwilą podjęcia prac przygotowawczych na terenie budowy: wytyczenia obiektów przez geodetę, niwelacji terenu, zagospodarowania terenu budowy z obiektami tymczasowymi i wykonania przyłączy do sieci na potrzeby budowy.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Po zawiadomieniu o rozpoczęciu robót kierownik budowy protokolarnie przejmuje teren budowy i od tego momentu odpowiada za wszystko, co się na nim dzieje.",
+        "zrodla": ["gunb-kierownik"]
+      },
+      {
+        "tekst": "Przyłącze łączy odbiorcę energii z siecią. Odcinek, który doprowadza linię do stacji transformatorowej, sąd uznał za rozbudowę sieci, a nie za przyłącze.",
+        "zrodla": ["gunb-przylacze-energ"]
+      },
+      {
+        "tekst": "Przyłącza można budować na trzy sposoby: ze zgłoszeniem, z pozwoleniem albo bez zgłoszenia i pozwolenia. Wybór należy do inwestora.",
+        "zrodla": ["gunb-przylacza-zabytki"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Wiedza, że prace przygotowawcze to już początek budowy, pomaga zachować kolejność: najpierw formalności i zawiadomienie, potem roboty.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Budowa przyłącza bez zgłoszenia i pozwolenia nie wymaga składania dokumentów w urzędzie budowlanym, bo tryb ten opiera się na odrębnych przepisach, na przykład prawie energetycznym i przepisach o wodzie i ściekach. Nadal trzeba jednak sporządzić plan sytuacyjny na kopii aktualnej mapy.",
+        "zrodla": ["gunb-przylacza-zabytki"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Traktowanie każdego odcinka sieci jako przyłącza. O tym, czy to przyłącze, czy rozbudowa sieci, decyduje jego funkcja, a od tego zależy tryb formalności.",
+        "zrodla": ["gunb-przylacze-energ"]
+      },
+      {
+        "tekst": "Przekonanie, że przyłącze przy zabytku albo na obszarze zabytkowym zawsze wymaga pozwolenia lub zgłoszenia. Nie zawsze, ale przepisy o ochronie zabytków nadal obowiązują.",
+        "zrodla": ["gunb-przylacza-zabytki"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy zakres robót to przyłącze, czy rozbudowa sieci, i w jakim trybie będzie prowadzony?",
+        "zrodla": ["gunb-przylacze-energ", "gunb-przylacza-zabytki"]
+      },
+      {
+        "tekst": "Kiedy przejmie Pan/Pani teren budowy i wpisze to do dziennika budowy?",
+        "zrodla": ["gunb-kierownik"]
+      }
+    ]
+  },
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "termin-zawiadomienie-rozpoczecie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-warunki-przylaczenia-mediow"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-umowa-przylaczeniowa-prad"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-protokol-wytyczenia"
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
+    },
+    {
+      "klucz": "przylacza-warunki-przylaczenia",
+      "opis": "Warunki przyłączenia i umowy z dostawcami mediów, kolejność wniosków, zaplecze budowy, tablica informacyjna i zasilanie placu budowy: potrzebne źródła urzędowe, na przykład z urzędu regulacji energetyki i gminy."
+    }
+  ],
+  "pojecia": ["przylacze", "kierownik-budowy"]
+}

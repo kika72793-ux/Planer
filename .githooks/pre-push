@@ -1,0 +1,5 @@
+#!/bin/sh
+# Te same kontrole co w CI (bez e2e) — nie wypychamy kodu, który CI odrzuci.
+# Pominięcie w wyjątkowej sytuacji: git push --no-verify (i wpis w docs/DZIENNIK.md).
+set -e
+npm run weryfikuj

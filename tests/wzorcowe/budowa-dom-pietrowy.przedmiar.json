@@ -1,0 +1,290 @@
+{
+  "opis": "Dom 10×8 m, ściany 400, parter (2600 + strop 300) i piętro (2500 + strop 250), dach płaski bez okapu, schody w „L”, 3 ściany działowe na parterze i 3 na piętrze; wykończenia wg domyślnych z dane/wnetrza/wykonczenia.json, pomieszczenia policzone jako prostokąty między pasami ścian.",
+  "zalozenia": {
+    "lawaSzerokoscMm": 500,
+    "lawaWysokoscMm": 300,
+    "scianaFundamentowaGruboscMm": 250,
+    "scianaFundamentowaWysokoscMm": 600,
+    "gruboscScianBudynkowMm": 250
+  },
+  "pozycje": [
+    {
+      "klucz": "dom-1/fundament",
+      "element": "fundament",
+      "miary": {
+        "objetoscMm3": 10800000000,
+        "dlugoscMm": 36000
+      },
+      "rachunek": "36000·300000"
+    },
+    {
+      "klucz": "dom-1/sciany-zewnetrzne/dom-1-parter",
+      "element": "sciany-zewnetrzne",
+      "miary": {
+        "poleMm2": 94650000,
+        "objetoscMm3": 37860000000,
+        "dlugoscMm": 36000
+      },
+      "rachunek": "36000·(2600+300) = 104400000 minus otwory 9750000; × 400"
+    },
+    {
+      "klucz": "dom-1/drzwi-zewnetrzne/dom-1-parter",
+      "element": "drzwi-zewnetrzne",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 2100000
+      },
+      "rachunek": "pola [2100000]"
+    },
+    {
+      "klucz": "dom-1/okna/dom-1-parter",
+      "element": "okna",
+      "miary": {
+        "sztuki": 4,
+        "poleMm2": 7650000
+      },
+      "rachunek": "pola [1800000, 1800000, 2250000, 1800000]"
+    },
+    {
+      "klucz": "dom-1/sciany-zewnetrzne/dom-1-pietro",
+      "element": "sciany-zewnetrzne",
+      "miary": {
+        "poleMm2": 89280000,
+        "objetoscMm3": 35712000000,
+        "dlugoscMm": 36000
+      },
+      "rachunek": "36000·(2500+250) = 99000000 minus otwory 9720000; × 400"
+    },
+    {
+      "klucz": "dom-1/okna/dom-1-pietro",
+      "element": "okna",
+      "miary": {
+        "sztuki": 5,
+        "poleMm2": 9720000
+      },
+      "rachunek": "pola [2520000, 1800000, 1800000, 1800000, 1800000]"
+    },
+    {
+      "klucz": "dom-1/strop/dom-1-parter",
+      "element": "strop",
+      "miary": {
+        "poleMm2": 62280000,
+        "objetoscMm3": 18684000000
+      },
+      "rachunek": "wnętrze 66240000 minus schody 3960000 = 62280000; × strop 300"
+    },
+    {
+      "klucz": "dom-1/schody/dom-1-parter",
+      "element": "schody",
+      "miary": {
+        "sztuki": 1
+      },
+      "rachunek": "1 bieg w „L”"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-parter/deska-ciemna",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 17972500
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu deska-ciemna"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-parter/plytki-gres-grafit",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 17858750
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-grafit"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-parter/plytki-gres-jasne",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 14332500
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-jasne"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-parter/panele-laminowane",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 14218750
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu panele-laminowane"
+    },
+    {
+      "klucz": "dom-1/sufit/dom-1-parter/plyta-gk-malowana",
+      "element": "sufit",
+      "miary": {
+        "poleMm2": 60422500
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu plyta-gk-malowana"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-ciepla-beige",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 38380000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu farba-ciepla-beige"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-jasnoszara",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 38700000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu farba-jasnoszara"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-biala",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 67110000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu farba-biala"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-jasne",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 21600000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-jasne minus otwór w stropie parteru (schody) 3960000"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-pietro/panele-laminowane",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 25530000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu panele-laminowane"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-pietro/plytki-gres-grafit",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 12765000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu plytki-gres-grafit"
+    },
+    {
+      "klucz": "dom-1/sufit/dom-1-pietro/plyta-gk-malowana",
+      "element": "sufit",
+      "miary": {
+        "poleMm2": 63855000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu plyta-gk-malowana"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/farba-biala",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 79910000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu farba-biala"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/farba-ciepla-beige",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 36020000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu farba-ciepla-beige"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-pietro/plytki-scienne-biale",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 35770000
+      },
+      "rachunek": "suma pomieszczeń o wykończeniu plytki-scienne-biale"
+    },
+    {
+      "klucz": "dom-1/mebel/lodowka",
+      "element": "mebel",
+      "miary": {
+        "sztuki": 1
+      },
+      "rachunek": "lodowka: 1 szt. (po jednym w projekcie)"
+    },
+    {
+      "klucz": "dom-1/mebel/lozko-160",
+      "element": "mebel",
+      "miary": {
+        "sztuki": 1
+      },
+      "rachunek": "lozko-160: 1 szt. (po jednym w projekcie)"
+    },
+    {
+      "klucz": "dom-1/mebel/sofa-naroznik",
+      "element": "mebel",
+      "miary": {
+        "sztuki": 1
+      },
+      "rachunek": "sofa-naroznik: 1 szt. (po jednym w projekcie)"
+    },
+    {
+      "klucz": "dom-1/mebel/szafa-200",
+      "element": "mebel",
+      "miary": {
+        "sztuki": 1
+      },
+      "rachunek": "szafa-200: 1 szt. (po jednym w projekcie)"
+    },
+    {
+      "klucz": "dom-1/mebel/wyspa-kuchenna",
+      "element": "mebel",
+      "miary": {
+        "sztuki": 1
+      },
+      "rachunek": "wyspa-kuchenna: 1 szt. (po jednym w projekcie)"
+    },
+    {
+      "klucz": "dom-1/dach",
+      "element": "dach",
+      "miary": {
+        "poleMm2": 80000000,
+        "dlugoscMm": 36000
+      },
+      "rachunek": "płaski, rzut 10000·8000, okap = obwód"
+    },
+    {
+      "klucz": "dom-1/sciany-dzialowe/dom-1-parter",
+      "element": "sciany-dzialowe",
+      "miary": {
+        "poleMm2": 39660000,
+        "dlugoscMm": 18000
+      },
+      "rachunek": "Σ długość·wysokość minus drzwi"
+    },
+    {
+      "klucz": "dom-1/drzwi-wewnetrzne/dom-1-parter",
+      "element": "drzwi-wewnetrzne",
+      "miary": {
+        "sztuki": 4,
+        "poleMm2": 7140000
+      },
+      "rachunek": "szerokość·2100"
+    },
+    {
+      "klucz": "dom-1/sciany-dzialowe/dom-1-pietro",
+      "element": "sciany-dzialowe",
+      "miary": {
+        "poleMm2": 44960000,
+        "dlugoscMm": 20000
+      },
+      "rachunek": "Σ długość·wysokość minus drzwi"
+    },
+    {
+      "klucz": "dom-1/drzwi-wewnetrzne/dom-1-pietro",
+      "element": "drzwi-wewnetrzne",
+      "miary": {
+        "sztuki": 3,
+        "poleMm2": 5040000
+      },
+      "rachunek": "szerokość·2100"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "baza-cen-ustawienia",
+  "wersja": "0.1.0",
+  "opis": "Ustawienia bazy cen (ADR-047): notowanie starsze niż dniAktualnosci dni jest oznaczane „może być nieaktualna”. Wartość tymczasowa prowadzącego (2026-11-16), do potwierdzenia przez właściciela.",
+  "dniAktualnosci": 90
+}

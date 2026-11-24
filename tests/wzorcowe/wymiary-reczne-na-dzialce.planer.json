@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 5000],
+      "rot": 0,
+      "size": [8000, 8000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 3000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "w-1",
+      "a": [0, 0],
+      "b": [20000, 0]
+    },
+    {
+      "id": "w-2",
+      "a": [0, 0],
+      "b": [12000, 16000]
+    },
+    {
+      "id": "w-3",
+      "a": [0, 0],
+      "b": [1000, 1000]
+    },
+    {
+      "id": "w-4",
+      "a": [0, 5000],
+      "b": [5000, 5000]
+    }
+  ],
+  "history": []
+}

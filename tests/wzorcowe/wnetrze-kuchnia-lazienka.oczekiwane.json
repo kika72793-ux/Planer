@@ -1,0 +1,373 @@
+{
+  "opis": "Dom 10 × 8 m w (5800; 4000), bez obrotu, ściany 300 → wnętrze lokalne 300…9700 × 300…7700; parter 0…2600 (+300 stropu), piętro od 2900. Podział parteru: ściana działowa x = 6500 (pas 6450…6550) i ściana x 6500…10000 na y = 4400 (pas 4350…4450), grubość 100. Pola pokoi (mm²): Kuchnia z jadalnią 6150 × 7400 = 45 510 000; Przedpokój 3150 × 4050 = 12 757 500; Łazienka 3150 × 3250 = 10 237 500; Sypialnia piętra 9400 × 7400 = 69 560 000. Kuchnia: ciąg wzdłuż północnego lica (y = 7700, tył do ściany, obrót 180°): lodówka 300…900, szafki dolne 60/80/60/80/60 i płyta 60 i zlew 120 w jednym szeregu do x = 6100 (900…1500 dolna-1, 1500…2100 kuchenka, 2100…2900 dolna-2, 2900…4100 zlew, 4100…4700 dolna-3, 4700…5500 dolna-4, 5500…6100 dolna-5); szafki wiszące 60 (900…1500) i 80 (2100…2900, 4700…5500) na wysokości 1400…2120, więc nie zderzają się z dolnymi (0…850) i nie zasłaniają okna (x 3000…4000, parapet 1000). Stół 1600 × 900 w (3400…5000 × 4000…4900), krzesła 450 × 500: dwa od południa (y 3480…3980), dwa od północy (y 4920…5420 oraz CELOWA KOLIZJA: krzesło 4 przesunięte na y 4600…5100 nachodzi na stół o 450 × 300 = 135 000 mm² i ich zakresy wysokości (0…900 i 0…750) się nakładają → ostrzeżenie `mebel` dla stołu i krzesła 4, w kolejności tablicy: stół, krzesło 4). Krzesła nie są przeszkodami stref, więc pozostałe stają przy stole bez ostrzeżeń. Strefy kuchni: przed szafkami 900 (y 6170…7070), zlewem 1000 (6080…7080), kuchenką 900 (6180…7080), lodówką 700 (6320…7020) — w tych pasach nic nie stoi (krzesła i szafki wiszące nie są przeszkodami stref; najbliżej jest strefa stołu 800 kończąca się w y = 5700 < 6080), więc bez ostrzeżeń; strefy stołu 800 ze wszystkich stron mieszczą się we wnętrzu (3400 − 800 = 2600 ≥ 300, 5000 + 800 = 5800 ≤ 6450, 3200 ≥ 300, 5700 ≤ 7700). Łazienka (x 6550…9700, y 4450…7700): umywalka 600 × 450 (x 6600…7200, y 7250…7700), WC 400 × 700 (x 7400…7800, y 7000…7700), wanna 1700 × 750 (x 7900…9600, y 6950…7700), wszystkie tyłem do ściany północnej (obrót 180°); pralka 600 × 600 przy ścianie działowej (x 8700…9300, y 4450…5050). CELOWO ZA MAŁA STREFA: WC wymaga 200 mm z boku (przy-wc), a wanna zaczyna się 100 mm od jego boku (7800 → 7900): strefa 7800…8000 × 7000…7700 jest zajęta od x = 7900, więc wolne 100 mm i brakuje 100 mm (`strefa`, z = m-wanna, brakujeMm 100). Pozostałe strefy łazienki: przed wanną 600 (y 6350…6950), umywalką 700 (6550…7250), WC 600 (6400…7000), pralką 900 (5050…5950) — wolne; drzwi działowe (x 7500…8300, pas ±600 = y 3800…5000) nie dotykają pralki (x ≥ 8700) ani mebli. Piętro: sypialnia — łóżko 160 (x 4150…5850, y 5600…7700, strefy 600: przed y 5000…5600, boki x 3550…4150 i 5850…6450), szafa 200 (x 1000…3000, y 300…920, strefa 700 do y 1620), komoda 120 (x 7500…8700, y 300…750) — bez ostrzeżeń (okna piętra: południe x 6000…7200, północ x 2800…4000 — dalej niż 100 mm od mebli lub parapet 900 ≥ wysokość komody 800). Ostrzeżenia parteru: stół (mebel, z m-krzeslo-4), m-krzeslo-4 (mebel, z m-stol), m-wc (strefa, z m-wanna, 100 mm); piętro: brak. Przynależność (środek rzutu): meble kuchni i jadalni → Kuchnia z jadalnią; wanna, umywalka, WC, pralka → Łazienka; łóżko, szafa, komoda → Sypialnia. Zestawienie: 23 meble, 16 pozycji katalogu (3 × szafka dolna 60, 2 × dolna 80, 1 × wisząca 60, 2 × wisząca 80, 4 krzesła itd.). Obwiednie 3D w układzie działki = pos + (5800; 4000), x/y z rzutu (obrót 180°: x od pos.x − szerokość do pos.x, y od pos.y − głębokość do pos.y), z od poziomu kondygnacji (0 / 2900) + najniższy i najwyższy element bryły (wiszące 1400…2120, reszta 0…size). Trójkąty z danych katalogu (prostopadłościan 12, walec 4 × segmenty): szafka dolna 60 = 48, dolna 80 = 48, zlew 80, wisząca 12, lodówka 24, kuchenka 36, stół 60, krzesło 72, wanna 12, umywalka 24, WC 36, pralka 76, łóżko 60, szafa 24, komoda 24 → 3·48 + 2·48 + 80 + 12 + 2·12 + 24 + 36 + 60 + 4·72 + 12 + 24 + 36 + 76 + 60 + 24 + 24 = 1020 (≤ 60 000). Spacer: start (10000; 1500) patrzy w +y (bok drogi 0, 1500 mm od granicy); drzwi wejściowe x 9500…10500 w ścianie y = 4000…4300 (plot), stół na linii x = 10000 zaczyna się w y = 8000, więc pieszy (r 250) staje przy y ≈ 7750. Przeszkody meblowe parteru: 13 (1 lodówka + 5 szafek dolnych + kuchenka + zlew + stół + 4 sprzęty łazienki: wanna, umywalka, WC, pralka); krzesła (przeszkoda: false) i szafki wiszące (dolna krawędź 1400 ≥ 200) nie blokują; piętro: 3 (łóżko, szafa, komoda). Styl skandynawski: kuchnia i łazienka — podłoga plytki-gres-jasne, łazienka ściany plytki-scienne-biale; przedpokój i sypialnia — podłoga deska-dab, ściany farba-biala; kolory ról: front szafek dolnych #f2f0ea, tapicerka krzeseł #a7b1b8, rama stołu i łóżka #8a6a4a. Reguły fikcyjne (E4-10, próg ściany z otworami 4100 mm, odległość ściany od granicy w kierunku jej normalnej zewnętrznej): dom na (5800; 4000), 10 000 × 8 000, działka 20 000 × 30 000 — ściana 0 (południe) 4000 − nie spełnia; ściana 1 (wschód) 20 000 − 15 800 = 4200 spełnia; ściana 2 (północ) 30 000 − 12 000 = 18 000 spełnia; ściana 3 (zachód) 5800 spełnia; wszystkie cztery ściany mają otwory; brak drogi dojazdowej i lasu → brak danych.",
+  "dom": {
+    "id": "dom-1",
+    "pos": [5800, 4000],
+    "wnetrzeLokalneMm": [300, 300, 9700, 7700],
+    "srodekSceny": [10000, 15000]
+  },
+  "pomieszczenia": {
+    "dom-1-parter": {
+      "Kuchnia z jadalnią": 45510000,
+      "Przedpokój": 12757500,
+      "Łazienka": 10237500
+    },
+    "dom-1-pietro": {
+      "Sypialnia": 69560000
+    }
+  },
+  "przynaleznosc": {
+    "m-lodowka": "Kuchnia z jadalnią",
+    "m-dolna-1": "Kuchnia z jadalnią",
+    "m-kuchenka": "Kuchnia z jadalnią",
+    "m-dolna-2": "Kuchnia z jadalnią",
+    "m-zlew": "Kuchnia z jadalnią",
+    "m-dolna-3": "Kuchnia z jadalnią",
+    "m-dolna-4": "Kuchnia z jadalnią",
+    "m-dolna-5": "Kuchnia z jadalnią",
+    "m-wiszaca-1": "Kuchnia z jadalnią",
+    "m-wiszaca-2": "Kuchnia z jadalnią",
+    "m-wiszaca-3": "Kuchnia z jadalnią",
+    "m-stol": "Kuchnia z jadalnią",
+    "m-krzeslo-1": "Kuchnia z jadalnią",
+    "m-krzeslo-2": "Kuchnia z jadalnią",
+    "m-krzeslo-3": "Kuchnia z jadalnią",
+    "m-krzeslo-4": "Kuchnia z jadalnią",
+    "m-wanna": "Łazienka",
+    "m-umywalka": "Łazienka",
+    "m-wc": "Łazienka",
+    "m-pralka": "Łazienka",
+    "m-lozko": "Sypialnia",
+    "m-szafa": "Sypialnia",
+    "m-komoda": "Sypialnia"
+  },
+  "ostrzezenia": {
+    "dom-1-parter": [
+      {
+        "mebelId": "m-stol",
+        "rodzaj": "mebel",
+        "z": "m-krzeslo-4"
+      },
+      {
+        "mebelId": "m-krzeslo-4",
+        "rodzaj": "mebel",
+        "z": "m-stol"
+      },
+      {
+        "mebelId": "m-wc",
+        "rodzaj": "strefa",
+        "z": "m-wanna",
+        "brakujeMm": 100
+      }
+    ],
+    "dom-1-pietro": []
+  },
+  "zestawienie": [
+    {
+      "catalogId": "komoda-120",
+      "nazwa": "Komoda 120 cm",
+      "grupa": "meble",
+      "liczba": 1,
+      "pomieszczenia": ["Sypialnia"]
+    },
+    {
+      "catalogId": "krzeslo",
+      "nazwa": "Krzesło jadalniane",
+      "grupa": "meble",
+      "liczba": 4,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "kuchenka-60",
+      "nazwa": "Kuchenka z płytą 60 cm",
+      "grupa": "agd",
+      "liczba": 1,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "lodowka",
+      "nazwa": "Lodówka wolnostojąca",
+      "grupa": "agd",
+      "liczba": 1,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "lozko-160",
+      "nazwa": "Łóżko 160 x 200 cm",
+      "grupa": "meble",
+      "liczba": 1,
+      "pomieszczenia": ["Sypialnia"]
+    },
+    {
+      "catalogId": "pralka",
+      "nazwa": "Pralka 60 cm",
+      "grupa": "agd",
+      "liczba": 1,
+      "pomieszczenia": ["Łazienka"]
+    },
+    {
+      "catalogId": "stol-jadalny-160",
+      "nazwa": "Stół jadalny 160 cm",
+      "grupa": "meble",
+      "liczba": 1,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "szafa-200",
+      "nazwa": "Szafa 200 cm",
+      "grupa": "meble",
+      "liczba": 1,
+      "pomieszczenia": ["Sypialnia"]
+    },
+    {
+      "catalogId": "szafka-dolna-60",
+      "nazwa": "Szafka kuchenna dolna 60 cm",
+      "grupa": "meble-kuchenne",
+      "liczba": 3,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "szafka-dolna-80",
+      "nazwa": "Szafka kuchenna dolna 80 cm",
+      "grupa": "meble-kuchenne",
+      "liczba": 2,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "szafka-wiszaca-60",
+      "nazwa": "Szafka kuchenna wisząca 60 cm",
+      "grupa": "meble-kuchenne",
+      "liczba": 1,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "szafka-wiszaca-80",
+      "nazwa": "Szafka kuchenna wisząca 80 cm",
+      "grupa": "meble-kuchenne",
+      "liczba": 2,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "szafka-zlewozmywak-120",
+      "nazwa": "Szafka ze zlewozmywakiem 120 cm",
+      "grupa": "meble-kuchenne",
+      "liczba": 1,
+      "pomieszczenia": ["Kuchnia z jadalnią"]
+    },
+    {
+      "catalogId": "umywalka-szafka-60",
+      "nazwa": "Umywalka z szafką 60 cm",
+      "grupa": "sanitariaty",
+      "liczba": 1,
+      "pomieszczenia": ["Łazienka"]
+    },
+    {
+      "catalogId": "wanna-170",
+      "nazwa": "Wanna prostokątna 170 cm",
+      "grupa": "sanitariaty",
+      "liczba": 1,
+      "pomieszczenia": ["Łazienka"]
+    },
+    {
+      "catalogId": "wc-kompakt",
+      "nazwa": "Miska WC kompakt",
+      "grupa": "sanitariaty",
+      "liczba": 1,
+      "pomieszczenia": ["Łazienka"]
+    }
+  ],
+  "liczbaMebli": {
+    "dom-1-parter": 20,
+    "dom-1-pietro": 3,
+    "razem": 23
+  },
+  "obwiednie": {
+    "m-lodowka": {
+      "min": [6100, 11020, 0],
+      "max": [6700, 11700, 1850]
+    },
+    "m-dolna-1": {
+      "min": [6700, 11070, 0],
+      "max": [7300, 11700, 850]
+    },
+    "m-kuchenka": {
+      "min": [7300, 11080, 0],
+      "max": [7900, 11700, 900]
+    },
+    "m-dolna-2": {
+      "min": [7900, 11070, 0],
+      "max": [8700, 11700, 850]
+    },
+    "m-zlew": {
+      "min": [8700, 11080, 0],
+      "max": [9900, 11700, 880]
+    },
+    "m-dolna-3": {
+      "min": [9900, 11070, 0],
+      "max": [10500, 11700, 850]
+    },
+    "m-dolna-4": {
+      "min": [10500, 11070, 0],
+      "max": [11300, 11700, 850]
+    },
+    "m-dolna-5": {
+      "min": [11300, 11070, 0],
+      "max": [11900, 11700, 850]
+    },
+    "m-wiszaca-1": {
+      "min": [6700, 11380, 1400],
+      "max": [7300, 11700, 2120]
+    },
+    "m-wiszaca-2": {
+      "min": [7900, 11380, 1400],
+      "max": [8700, 11700, 2120]
+    },
+    "m-wiszaca-3": {
+      "min": [10500, 11380, 1400],
+      "max": [11300, 11700, 2120]
+    },
+    "m-stol": {
+      "min": [9200, 8000, 0],
+      "max": [10800, 8900, 750]
+    },
+    "m-krzeslo-1": {
+      "min": [9400, 7480, 0],
+      "max": [9850, 7980, 900]
+    },
+    "m-krzeslo-2": {
+      "min": [10150, 7480, 0],
+      "max": [10600, 7980, 900]
+    },
+    "m-krzeslo-3": {
+      "min": [9400, 8920, 0],
+      "max": [9850, 9420, 900]
+    },
+    "m-krzeslo-4": {
+      "min": [10150, 8600, 0],
+      "max": [10600, 9100, 900]
+    },
+    "m-wanna": {
+      "min": [13700, 10950, 0],
+      "max": [15400, 11700, 580]
+    },
+    "m-umywalka": {
+      "min": [12400, 11250, 0],
+      "max": [13000, 11700, 850]
+    },
+    "m-wc": {
+      "min": [13200, 11000, 0],
+      "max": [13600, 11700, 800]
+    },
+    "m-pralka": {
+      "min": [14500, 8450, 0],
+      "max": [15100, 9050, 850]
+    },
+    "m-lozko": {
+      "min": [9950, 9600, 2900],
+      "max": [11650, 11700, 4000]
+    },
+    "m-szafa": {
+      "min": [6800, 4300, 2900],
+      "max": [8800, 4920, 5100]
+    },
+    "m-komoda": {
+      "min": [13300, 4300, 2900],
+      "max": [14500, 4750, 3700]
+    }
+  },
+  "trojkaty": {
+    "naPozycje": {
+      "lodowka": 24,
+      "szafka-dolna-60": 48,
+      "kuchenka-60": 36,
+      "szafka-dolna-80": 48,
+      "szafka-zlewozmywak-120": 80,
+      "szafka-wiszaca-60": 12,
+      "szafka-wiszaca-80": 12,
+      "stol-jadalny-160": 60,
+      "krzeslo": 72,
+      "wanna-170": 12,
+      "umywalka-szafka-60": 24,
+      "wc-kompakt": 36,
+      "pralka": 76,
+      "lozko-160": 60,
+      "szafa-200": 24,
+      "komoda-120": 24
+    },
+    "razem": 1020,
+    "limit": 60000
+  },
+  "przeszkodySpaceru": {
+    "dom-1-parter": 13,
+    "dom-1-pietro": 3
+  },
+  "spacer": {
+    "startMm": [10000, 1500],
+    "stolPlotYMm": 8000,
+    "promienMm": 250
+  },
+  "styl": {
+    "id": "skandynawski",
+    "podlogi": {
+      "Kuchnia z jadalnią": "plytki-gres-jasne",
+      "Przedpokój": "deska-dab",
+      "Łazienka": "plytki-gres-jasne",
+      "Sypialnia": "deska-dab"
+    },
+    "sciany": {
+      "Kuchnia z jadalnią": "farba-biala",
+      "Przedpokój": "farba-biala",
+      "Łazienka": "plytki-scienne-biale",
+      "Sypialnia": "farba-biala"
+    },
+    "kolory": {
+      "m-dolna-1": "#f2f0ea",
+      "m-krzeslo-1": "#a7b1b8",
+      "m-stol": "#8a6a4a"
+    }
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "nie-spelnia",
+      "wartosc": 4000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 4200
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 18000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5800
+    }
+  ]
+}

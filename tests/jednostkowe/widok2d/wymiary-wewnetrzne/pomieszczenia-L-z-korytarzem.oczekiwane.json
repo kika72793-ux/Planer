@@ -1,0 +1,79 @@
+{
+  "opis": "Łańcuchy wymiarów wewnętrznych: boki pokojów od lica do lica (obieg przeciwny do ruchu wskazówek, wnętrze po lewej), odcinki: przerwa, otwór, przerwa… Pokoje i otwory z *.planer.json, wyliczone niezależnie skryptem licz.py. Suma odcinków = dlugosc boku.",
+  "kondygnacje": {
+    "dom-1-parter": [
+      {
+        "pokoj": "korytarz",
+        "punktWewnatrz": [6000, 1175],
+        "boki": [
+          {
+            "od": [400, 400],
+            "do": [11600, 400],
+            "dlugosc": 11200,
+            "odcinki": [11200]
+          },
+          {
+            "od": [11600, 400],
+            "do": [11600, 1950],
+            "dlugosc": 1550,
+            "odcinki": [1550]
+          },
+          {
+            "od": [11600, 1950],
+            "do": [400, 1950],
+            "dlugosc": 11200,
+            "odcinki": [11200]
+          },
+          {
+            "od": [400, 1950],
+            "do": [400, 400],
+            "dlugosc": 1550,
+            "odcinki": [1550]
+          }
+        ]
+      },
+      {
+        "pokoj": "reszta",
+        "punktWewnatrz": [3000, 6000],
+        "boki": [
+          {
+            "od": [400, 2050],
+            "do": [11600, 2050],
+            "dlugosc": 11200,
+            "odcinki": [11200]
+          },
+          {
+            "od": [11600, 2050],
+            "do": [11600, 4600],
+            "dlugosc": 2550,
+            "odcinki": [2550]
+          },
+          {
+            "od": [11600, 4600],
+            "do": [5600, 4600],
+            "dlugosc": 6000,
+            "odcinki": [6000]
+          },
+          {
+            "od": [5600, 4600],
+            "do": [5600, 8600],
+            "dlugosc": 4000,
+            "odcinki": [4000]
+          },
+          {
+            "od": [5600, 8600],
+            "do": [400, 8600],
+            "dlugosc": 5200,
+            "odcinki": [5200]
+          },
+          {
+            "od": [400, 8600],
+            "do": [400, 2050],
+            "dlugosc": 6550,
+            "odcinki": [6550]
+          }
+        ]
+      }
+    ]
+  }
+}

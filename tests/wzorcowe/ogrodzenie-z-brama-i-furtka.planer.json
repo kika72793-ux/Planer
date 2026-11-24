@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [25000, 0],
+      [25000, 40000],
+      [0, 40000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "ogrodzenie-1",
+      "type": "fence",
+      "points": [
+        [0, 0],
+        [25000, 0],
+        [25000, 40000],
+        [0, 40000],
+        [0, 0]
+      ],
+      "height": 1500,
+      "gates": [
+        {
+          "id": "brama-1",
+          "kind": "gate",
+          "at": 8000,
+          "width": 4000
+        },
+        {
+          "id": "furtka-1",
+          "kind": "wicket",
+          "at": 30000,
+          "width": 1000
+        }
+      ]
+    },
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [6000, 10000],
+      "rot": 0,
+      "size": [9000, 8000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 2000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

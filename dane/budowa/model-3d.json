@@ -1,0 +1,64 @@
+{
+  "id": "model-3d-dom-jednorodzinny",
+  "wersja": "0.1.0",
+  "proces": "dom-jednorodzinny",
+  "kroki": [
+    { "krok": "lawy-fundamentowe", "czesci": ["fundamenty"] },
+    {
+      "krok": "mury-parteru",
+      "czesci": ["sciany"],
+      "kondygnacje": "parter",
+      "przyrost": "kondygnacje"
+    },
+    {
+      "krok": "strop-nad-parterem",
+      "czesci": ["stropy"],
+      "kondygnacje": "parter",
+      "przyrost": "kondygnacje"
+    },
+    {
+      "krok": "mury-pietra",
+      "czesci": ["sciany"],
+      "kondygnacje": "wyzsze",
+      "przyrost": "kondygnacje"
+    },
+    {
+      "krok": "strop-nad-pietrem",
+      "czesci": ["stropy"],
+      "kondygnacje": "wyzsze",
+      "przyrost": "kondygnacje"
+    },
+    { "krok": "schody-konstrukcyjne", "czesci": ["schody"] },
+    { "krok": "pokrycie-dachu", "czesci": ["dach"] },
+    { "krok": "okna-dachowe", "czesci": ["okna-dachowe"] },
+    { "krok": "montaz-okien", "czesci": ["szyby", "skrzydla"] },
+    {
+      "krok": "tynki-wewnetrzne",
+      "czesci": ["okladziny", "sufity"],
+      "wyglad": { "wnetrze": "tynk" }
+    },
+    { "krok": "wylewki", "czesci": ["posadzki"] },
+    { "krok": "tynk-elewacyjny", "czesci": [], "wyglad": { "elewacja": "gotowa" } },
+    { "krok": "parapety-i-cokol", "czesci": ["szczegoly"] },
+    { "krok": "gladzie-i-malowanie", "czesci": [], "wyglad": { "wnetrze": "gotowe" } },
+    { "krok": "montaz-kuchni-i-mebli", "czesci": ["meble"] }
+  ],
+  "obiekty": {
+    "septic": "przylacze-wody-i-kanalizacji",
+    "well": "przylacze-wody-i-kanalizacji",
+    "partition": "sciany-dzialowe",
+    "terrace": "taras",
+    "driveway": "podjazd-i-dojscia",
+    "parking": "podjazd-i-dojscia",
+    "fence": "ogrodzenie-i-brama",
+    "tree": "zielen",
+    "shrub": "zielen"
+  },
+  "razemZDomem": ["house", "garage", "outbuilding", "carport", "gazebo"],
+  "fundament": {
+    "odsadzkaMm": 200,
+    "wysokoscNadTerenemMm": 300,
+    "opis": "typowo — nie przepis; geometria poglądowa, nie projekt fundamentów",
+    "zweryfikowane": false
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "opis": "Schody zabiegowe, zakręt w lewo: 12 podniesień, H = 1800 + 300 = 2100, h = 175, s = 280, szerokość 900, start (1000, 1000), split = 4. Bieg 1: stopnie 1…3 (x 1000…1840). Naroże: kwadrat x 1840…2740, y 1000…1900, 3 kliny po 30° wokół narożnika wewnętrznego (1840;1900): promień 30° trafia w y = 1000 w x = 1840 + 900·tg30° = 2359,6 ≈ 2360, promień 60° w x = 2740 w y = 1900 − 900·tg30° = 1380,4 ≈ 1380 (stopnie 4, 5, 6). Bieg 2: stopnie 7…11 w +y od y = 1900 po 280 (do 3300), x 1840…2740. Otwór: 840 × 900 + 900 × 900 + 1400 × 900 = 2 826 000 mm². Linia ruchu (1000;1450) → (2290;1450) → (2290;3300).",
+  "schody": {
+    "domId": "dom-1",
+    "floorId": "dom-1-parter",
+    "schodyId": "schody-1",
+    "stopnie": [
+      {
+        "nr": 1,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1000, 1000],
+          [1280, 1000],
+          [1280, 1900],
+          [1000, 1900]
+        ]
+      },
+      {
+        "nr": 2,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1280, 1000],
+          [1560, 1000],
+          [1560, 1900],
+          [1280, 1900]
+        ]
+      },
+      {
+        "nr": 3,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1560, 1000],
+          [1840, 1000],
+          [1840, 1900],
+          [1560, 1900]
+        ]
+      },
+      {
+        "nr": 4,
+        "rodzaj": "zabiegowy",
+        "wierzcholki": [
+          [1840, 1900],
+          [1840, 1000],
+          [2360, 1000]
+        ]
+      },
+      {
+        "nr": 5,
+        "rodzaj": "zabiegowy",
+        "wierzcholki": [
+          [1840, 1900],
+          [2360, 1000],
+          [2740, 1000],
+          [2740, 1380]
+        ]
+      },
+      {
+        "nr": 6,
+        "rodzaj": "zabiegowy",
+        "wierzcholki": [
+          [1840, 1900],
+          [2740, 1380],
+          [2740, 1900]
+        ]
+      },
+      {
+        "nr": 7,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1840, 1900],
+          [2740, 1900],
+          [2740, 2180],
+          [1840, 2180]
+        ]
+      },
+      {
+        "nr": 8,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1840, 2180],
+          [2740, 2180],
+          [2740, 2460],
+          [1840, 2460]
+        ]
+      },
+      {
+        "nr": 9,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1840, 2460],
+          [2740, 2460],
+          [2740, 2740],
+          [1840, 2740]
+        ]
+      },
+      {
+        "nr": 10,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1840, 2740],
+          [2740, 2740],
+          [2740, 3020],
+          [1840, 3020]
+        ]
+      },
+      {
+        "nr": 11,
+        "rodzaj": "prosty",
+        "wierzcholki": [
+          [1840, 3020],
+          [2740, 3020],
+          [2740, 3300],
+          [1840, 3300]
+        ]
+      }
+    ],
+    "poleOtworuMm2": 2826000,
+    "tolerancjaMm": 1,
+    "linia": [
+      [1000, 1450],
+      [2290, 1450],
+      [2290, 3300]
+    ],
+    "hMm": 175,
+    "sMm": 280,
+    "ostrzezenia": []
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 12000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    }
+  ]
+}

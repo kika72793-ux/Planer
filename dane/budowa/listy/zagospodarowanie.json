@@ -1,0 +1,220 @@
+{
+  "etap": "zagospodarowanie",
+  "wersja": "0.2.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "za-odwodnienie",
+      "krok": "odwodnienie-dzialki",
+      "tytul": "Zaplanuj odprowadzenie wody z dachu i utwardzeń zgodnie z projektem zagospodarowania",
+      "poCo": "Woda z dachu i podjazdu zalewająca fundament lub sąsiada to częsta przyczyna sporów i zawilgoceń.",
+      "szczegol": "Sprawdź w projekcie zagospodarowania, dokąd trafia woda deszczowa (chłonne podłoże, zbiornik, kanalizacja), spadki terenu od domu, rynny i rury spustowe, studzienki. Nie kieruj wody na działkę sąsiada.",
+      "poziom": "podstawowy",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "zagospodarowanie-dzialki",
+          "zrodlo": "gunb-teren"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "za-drenaz-odbior",
+      "krok": "odwodnienie-dzialki",
+      "tytul": "Odbierz drenaż i odwodnienie przed zasypaniem",
+      "poCo": "Zasypany drenaż trudno naprawić; błąd spadku lub filtra powoduje wilgoć w fundamencie.",
+      "szczegol": "Sprawdź spadek rur, obsypkę filtracyjną i geowłókninę, studzienki kontrolne, odprowadzenie do odbiornika wg projektu. Zdjęcia przed zasypaniem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "za-poziomy-terenu",
+      "krok": "odwodnienie-dzialki",
+      "tytul": "Sprawdź poziomy terenu wokół domu i spadek od ścian",
+      "poCo": "Teren sąsiadujący z domem musi odprowadzać wodę od ścian; błędy powodują zawilgocenie.",
+      "szczegol": "Porównaj poziomy z projektem zagospodarowania, ustal spadek od ścian, poziom wejść, brak miejsc zastoju wody. Pomiar poprosić od geodety lub kierownika.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "zagospodarowanie-dzialki",
+          "zrodlo": "gunb-teren"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło dotyczy kształtowania terenu i planu miejscowego. Poziomy i spadki podaje projekt zagospodarowania działki."
+    },
+    {
+      "id": "za-podjazd-podbudowa",
+      "krok": "podjazd-i-dojscia",
+      "tytul": "Odbierz podbudowę podjazdu i ścieżek przed nawierzchnią",
+      "poCo": "Zła podbudowa daje zapadnięcia i wyboje; po ułożeniu kostki lub płyt jej już nie widać.",
+      "szczegol": "Sprawdź grubości i rodzaj warstw wg projektu, zagęszczenie, spadek poprzeczny, obrzeża i odwodnienie. Jazda ciężarówek po nieskończonej podbudowie ją niszczy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pozycjeCennika": ["nawierzchnia-komplet"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki. Odwołanie dotyczy tylko tego, czy nawierzchnia wymaga zgłoszenia; szczegóły podbudowy podaje projekt.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-nawierzchnie"
+        }
+      ]
+    },
+    {
+      "id": "za-podjazd-wjazd-zjazd",
+      "krok": "podjazd-i-dojscia",
+      "tytul": "Uzgodnij zjazd z drogi publicznej z zarządcą drogi",
+      "poCo": "Zjazd bez zgody zarządcy drogi grozi nakazem rozbiórki lub poprawek.",
+      "szczegol": "Sprawdź, czy zjazd jest w projekcie i czy zarządca drogi wydał zgodę; zadbaj o odwodnienie, aby woda z drogi nie wpływała na posesję.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "zagospodarowanie-dzialki",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "doPotwierdzenia": "Zgodę na zjazd wydaje zarządca drogi. Wymagania i warunki ustal u niego oraz z kierownikiem budowy."
+    },
+    {
+      "id": "za-taras-hydroizolacja",
+      "krok": "taras",
+      "tytul": "Odbierz hydroizolację i spadki tarasu przed okładziną",
+      "poCo": "Nieszczelny taras zalewa ścianę i strop pod nim; hydroizolację widać tylko przed okładziną.",
+      "szczegol": "Sprawdź ciągłość izolacji wodochronnej, wywinięcie na ścianę i obróbkę progu drzwi, spadek od domu, odpływy, drenaż pod okładziną. Próba wodą wg systemu; zdjęcia.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "zagospodarowanie-dzialki",
+          "zrodlo": "itb-tarasy"
+        }
+      ],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "za-taras-formalnosci",
+      "krok": "taras",
+      "tytul": "Sprawdź, czy taras wymaga zgłoszenia albo pozwolenia",
+      "poCo": "Taras bez wymaganej formalności może skutkować legalizacją; jedna formalność mogła być ujęta w projekcie domu.",
+      "szczegol": "Sprawdź w projekcie, czy taras jest jego częścią. Dla obiektów dobudowanych procedura wynika z przepisów — patrz odwołanie; wątpliwości zgłoś projektantowi lub urzędowi.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-nawierzchnie"
+        }
+      ],
+      "pojecia": ["zgloszenie"],
+      "doPotwierdzenia": "Kiedy taras lub podjazd wymaga zgłoszenia, sprawdź w przepisach (patrz odwołanie) albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "za-ogrodzenie-granica",
+      "krok": "ogrodzenie-i-brama",
+      "tytul": "Zlokalizuj ogrodzenie względem granicy działki geodezyjnie",
+      "poCo": "Ogrodzenie postawione na działce sąsiada to spór; granicę wytycza geodeta, nie sąsiad.",
+      "szczegol": "Zamów wytyczenie granic przez geodetę, zachowaj protokół, uzgodnij z sąsiadem sposób posadowienia słupków; sprawdź zapisy planu miejscowego o ogrodzeniach.",
+      "poziom": "podstawowy",
+      "odpowiada": "geodeta",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-ogrodzenie"
+        }
+      ],
+      "pojecia": ["mpzp"],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Dozwoloną wysokość i zasady dla ogrodzeń sprawdź w planie miejscowym i w przepisach (patrz odwołanie)."
+    },
+    {
+      "id": "za-ogrodzenie-brama",
+      "krok": "ogrodzenie-i-brama",
+      "tytul": "Zdecyduj o bramie, furtce, skrzynkach i zasilaniu automatyki",
+      "poCo": "Przewody do automatyki bramy i domofonu trzeba położyć przed nawierzchniami; dokładanie później to kucie.",
+      "szczegol": "Ustal rodzaj bramy, kierunek otwierania, zasilanie napędu, domofon, skrzynkę na listy i liczniki; ułóż peszle pod nawierzchnią zanim ruszą wykopy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-ogrodzenie"
+        }
+      ],
+      "pozycjeCennika": ["brama-furtka-komplet", "ogrodzenie-material"],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "podjazd-i-dojscia",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "za-zielen-humus",
+      "krok": "zielen",
+      "tytul": "Zabezpiecz humus i zaplanuj nasadzenia zgodnie z projektem",
+      "poCo": "Humus jest cenny i drogo go kupować po budowie; źle zagęszczona ziemia daje osiadanie.",
+      "szczegol": "Sprawdź zgodność nasadzeń z projektem zagospodarowania i wymogami powierzchni biologicznie czynnej, odległości drzew od granicy, instalacji i budynku. Rozłóż humus dopiero po robotach ciężkich.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "projekt-domu",
+          "zrodlo": "gunb-bioz"
+        }
+      ],
+      "pojecia": ["powierzchnia-biologicznie-czynna"],
+      "doPotwierdzenia": "Źródło dotyczy informacji o zagospodarowaniu terenu w projekcie. Zabezpieczenie humusu i dobór roślin ustal według projektu zagospodarowania."
+    },
+    {
+      "id": "za-zielen-podlewanie",
+      "krok": "zielen",
+      "tytul": "Zaplanuj podlewanie i punkty wody w ogrodzie",
+      "poCo": "Brak kranu i przewodów przed nawierzchniami oznacza kucie; ogród bez nawodnienia usycha.",
+      "szczegol": "Zdecyduj o ujęciach wody, automatycznym nawadnianiu, zbiorniku deszczówki i kablu do oświetlenia ogrodu przed położeniem nawierzchni.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "podjazd-i-dojscia",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "za-zdjecia-zagospodarowania",
+      "krok": "podjazd-i-dojscia",
+      "tytul": "Zrób zdjęcia i szkic przebiegu instalacji w ogrodzie",
+      "poCo": "Po zasypaniu nie wiadomo, gdzie biegną rury, kable i drenaż; łatwo je uszkodzić przy sadzeniu.",
+      "szczegol": "Zmierz i zaznacz na planie przebieg przyłączy, drenażu, studzienek i kabli od stałych punktów (róg domu, ogrodzenie). Dodaj plan do dokumentacji powykonawczej.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    }
+  ]
+}

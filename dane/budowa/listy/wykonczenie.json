@@ -1,0 +1,265 @@
+{
+  "etap": "wykonczenie",
+  "wersja": "0.2.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "wy-odbior-lazienki",
+      "krok": "lazienki-plytki",
+      "tytul": "Odbierz podłoże i hydroizolację łazienki przed płytkami",
+      "poCo": "Woda pod płytkami niszczy podłoże i sąsiednie pomieszczenia; hydroizolację widać tylko przed ułożeniem płytek.",
+      "szczegol": "Sprawdź szczelną warstwę izolacji wodochronnej na podłodze i ścianach, uszczelnione narożniki i przejścia rur, taśmy przy odpływie, ciągłość wywinięcia na ściany. Próba wodą wg karty systemu; zdjęcia.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-mokre"
+        }
+      ],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "wy-decyzja-plytki-uklad",
+      "krok": "lazienki-plytki",
+      "tytul": "Ustal układ płytek, wysokość glazury i miejsca wnęk",
+      "poCo": "Decyzja o układzie przed płytkowaniem zapobiega przycinaniu małych kawałków i przestawianiu armatury.",
+      "szczegol": "Narysuj rozkład płytek na każdej ścianie, wysokość okładziny, wnęki, kratki rewizyjne i listwy. Zamów zapas płytek z tej samej partii.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-plytki"
+        }
+      ],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "lazienki-plytki",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "wy-plytki-odbior",
+      "krok": "lazienki-plytki",
+      "tytul": "Odbierz płytki: płaszczyzna, fugi, spadki i dylatacje",
+      "poCo": "Płytki słabo położone odspajają się lub pękają; wady widać od razu, ale po fugowaniu i użytkowaniu są trudniejsze do uznania.",
+      "szczegol": "Sprawdź łatą płaszczyznę, równe fugi, spadek do odpływu bez zastoin, wypełnione dylatacje elastycznym materiałem, brak pustych miejsc (stukanie) i uszkodzeń.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-plytki"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "wy-gladzie-przygotowanie",
+      "krok": "gladzie-i-malowanie",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Sprawdź tynki i warunki przed gładziami",
+      "poCo": "Gładź na wilgotnym lub zakurzonym tynku odpada; widać też każdą nierówność.",
+      "szczegol": "Upewnij się, że tynki są suche i zagruntowane, że okna są zamontowane, a ogrzewanie pracuje. Zasady gruntowania i warunków wg kart technicznych.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje ocenę jakości tynków. Warunki i czas przed gładziami sprawdź w karcie technicznej."
+    },
+    {
+      "id": "wy-gladzie-odbior",
+      "krok": "gladzie-i-malowanie",
+      "tytul": "Odbierz gładzie w świetle bocznym przed malowaniem",
+      "poCo": "Poprawka gładzi po malowaniu oznacza malowanie od nowa; światło boczne ujawnia pofalowania.",
+      "szczegol": "Oświetl ścianę lampą przyłożoną pod kątem. Zaznacz ołówkiem nierówności, wgłębienia i rysy; sprawdź narożniki i styki sufitu ze ścianą.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "wy-malowanie-odbior",
+      "krok": "gladzie-i-malowanie",
+      "tytul": "Odbierz malowanie: kryjność, smugi, brzegi",
+      "poCo": "Smugi i prześwity najlepiej poprawić zaraz po malowaniu, zanim zostaną meble.",
+      "szczegol": "Obejrzyj ściany w świetle dziennym i wieczornym, sprawdź kryjność, równe krawędzie przy listwach i oknach, pozostawione farby do poprawek (numer koloru wpisz do karty domu).",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "wy-posadzki-warunki",
+      "krok": "posadzki-i-okladziny",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Sprawdź warunki przed posadzkami: wylewka, wilgotność, temperatura",
+      "poCo": "Posadzka drewniana lub winylowa na niewyschniętej wylewce paczy się i odspaja.",
+      "szczegol": "Przed układaniem: protokół wilgotności wylewki, równa podłoga, wymagana temperatura i wilgotność powietrza. Wartości wg producenta okładziny. Schemat i czasy wg karty technicznej producenta.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-posadzki-min"
+        },
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-pvc"
+        }
+      ],
+      "doPotwierdzenia": "Dopuszczalne wartości sprawdź w karcie technicznej okładziny."
+    },
+    {
+      "id": "wy-posadzki-odbior",
+      "krok": "posadzki-i-okladziny",
+      "tytul": "Odbierz posadzki: równość, szczeliny, listwy i połączenia",
+      "poCo": "Wady posadzki nasilają się przy użytkowaniu; odbiór przed wstawieniem mebli ułatwia poprawki.",
+      "szczegol": "Sprawdź łatą równość, szczelinę dylatacyjną przy ścianach, połączenia różnych okładzin, listwy przypodłogowe i progi, skrzypienie, odpryski. Sprawdź zgodność z zamówieniem.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-posadzki-min"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "wy-drzwi-wew-montaz",
+      "krok": "drzwi-wewnetrzne",
+      "tytul": "Odbierz montaż drzwi wewnętrznych: pion, luz, zamki",
+      "poCo": "Krzywe drzwi ocierają i nie domykają się; błędy zawiasów po kilku miesiącach powiększają się.",
+      "szczegol": "Sprawdź pion ościeżnicy, równy luz wokół skrzydła, pracę zamków i klamek, szczeliny wentylacyjne tam, gdzie wymaga ich projekt wentylacji, ochronę przed zabrudzeniem.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "pozycjeCennika": ["drzwi-wewnetrzne-material"],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "wy-armatura-odbior",
+      "krok": "ceramika-i-armatura",
+      "tytul": "Odbierz ceramikę i armaturę: szczelność, mocowanie, praca",
+      "poCo": "Nieszczelność przy baterii lub WC widać dopiero po uruchomieniu; poprawianie po meblach jest trudne.",
+      "szczegol": "Odkręć wodę we wszystkich punktach, sprawdź ciśnienie, szczelność przyłączy, mocowanie ceramiki, działanie syfonów i zbiorników, odpływ bez przelania. Zgłoś ewentualne rysy ceramiki natychmiast.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "wy-osprzet-test",
+      "krok": "osprzet-i-oswietlenie",
+      "tytul": "Sprawdź osprzęt elektryczny i oświetlenie w każdym pomieszczeniu",
+      "poCo": "Brak prądu w gnieździe lub zły obwód wychodzi dopiero po przeprowadzce.",
+      "szczegol": "Zrób obchód z testerem: każde gniazdo i łącznik, obwody oświetlenia, zabezpieczenia w rozdzielnicy opisane i zgodne ze schematem, dzwonek i domofon, gniazda zewnętrzne.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-elektryczny"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "wy-rozdzielnica-opis",
+      "krok": "osprzet-i-oswietlenie",
+      "tytul": "Zadbaj o opisaną rozdzielnicę i schemat obwodów",
+      "poCo": "Przy awarii trzeba wiedzieć, który bezpiecznik odpowiada za który obwód.",
+      "szczegol": "Rozdzielnica z opisem obwodów, aktualny schemat jednokreskowy i protokoły pomiarów z etapu instalacji. Kopię włóż do dokumentacji powykonawczej.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-elektryczny"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "wy-schody-balustrady",
+      "krok": "schody-wykonczenie",
+      "tytul": "Odbierz okładziny schodów i balustrady: stabilność i bezpieczeństwo",
+      "poCo": "Balustrada musi bezpiecznie wytrzymać obciążenia, a stopnie powinny być równe i nieśliskie.",
+      "szczegol": "Sprawdź stabilność balustrady, brak ruchu słupków, wysokość i odstępy wypełnień wg projektu i przepisów, równe wysokości stopni, antypoślizgową krawędź.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Wymiary balustrady i jej wytrzymałość podają projekt i przepisy techniczne. Zapytaj kierownika budowy."
+    },
+    {
+      "id": "wy-decyzja-armatura-wybor",
+      "krok": "ceramika-i-armatura",
+      "tytul": "Zdecyduj o armaturze i ceramice przed płytkami i wylewkami",
+      "poCo": "Wymiary baterii podtynkowych i stelaży wpływają na ściany i płytki; późniejsza zmiana to kucie.",
+      "szczegol": "Wybierz modele baterii, stelaży WC, odpływów liniowych i brodzików wcześniej niż płytki; sprawdź, czy wymiary pasują do wnęk i czy dostępne są części serwisowe.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "lazienki-plytki",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "wy-protokol-usterki-wykonczenie",
+      "krok": "posadzki-i-okladziny",
+      "tytul": "Spisz usterki wykończenia na piśmie przed wprowadzeniem się",
+      "poCo": "Usterki zgłoszone przed przeprowadzką łatwiej udowodnić i poprawić.",
+      "szczegol": "Obejdź dom z listą pomieszczeń, zrób zdjęcia i opisz każdą usterkę (miejsce, opis, termin poprawy). Przekaż wykonawcy za potwierdzeniem odbioru. Dodaj je do punktów własnych jako usterki.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "pojecia": ["odbior-budynku"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    }
+  ]
+}

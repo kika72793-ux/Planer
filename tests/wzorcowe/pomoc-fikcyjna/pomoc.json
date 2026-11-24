@@ -1,0 +1,21 @@
+{
+  "id": "pomoc-fikcyjna",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "panele": [
+    {
+      "panel": "dzialka",
+      "tytul": "Działka",
+      "krotko": "Tu ustawiasz działkę.",
+      "jak": ["Podaj numer.", "Albo wpisz wymiary."],
+      "pojecia": ["dzialka-ewidencyjna"],
+      "poradnik": "fikcyjny-poradnik",
+      "odwolania": ["WT-2024/klucz"]
+    },
+    {
+      "panel": "kosztorys",
+      "tytul": "Kosztorys",
+      "krotko": "Tu liczysz koszty."
+    }
+  ]
+}

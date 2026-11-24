@@ -1,0 +1,9 @@
+﻿Materiał;Ilość;Jednostka;Sklep;Cena brutto (zł);Wartość (zł);Kupione
+Beton fundamentowy;14;m³;Sklep A (fikcyjny);273,94;3835,16;nie
+Stal zbrojeniowa;1250;kg;Hurtownia B (fikcyjna);465,84;582300,00;nie
+Cegła ścienna;6867;szt.;Sklep D (fikcyjny);1,50;10300,50;nie
+Klej do płytek;110;kg;;;;tak
+Farba wewnętrzna;9;l;Sklep A (fikcyjny);76,88;691,92;nie
+Tynk gipsowy;120;kg;;;;nie
+Okno PCV;5;szt.;;;;tak
+Dostawa;;;Hurtownia B (fikcyjna);;165,00;

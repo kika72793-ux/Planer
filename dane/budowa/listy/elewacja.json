@@ -1,0 +1,188 @@
+{
+  "etap": "elewacja",
+  "wersja": "0.2.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "el-odbior-ocieplenia",
+      "krok": "ocieplenie-scian",
+      "tytul": "Odbierz ocieplenie ścian przed tynkiem elewacyjnym",
+      "poCo": "Warstwy ocieplenia zakryte tynkiem są niewidoczne; błędy układu płyt i mocowań wychodzą dopiero jako pęknięcia lub mostki.",
+      "szczegol": "Sprawdź zgodność materiału z projektem, układ płyt na przewiązanie, brak szczelin, kołki i klej wg systemu producenta, zbrojenie narożników i otworów. Zdjęcia przed tynkiem; elementy systemu tylko od jednego producenta.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-etics"
+        }
+      ],
+      "pojecia": ["etics"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "el-system-dokumenty",
+      "krok": "ocieplenie-scian",
+      "tytul": "Zbierz dokumenty systemu ocieplenia (deklaracje, karty)",
+      "poCo": "Komplet systemu ocieplenia od jednego dostawcy ma być udokumentowany; bez dokumentów trudno dochodzić roszczeń.",
+      "szczegol": "Poproś wykonawcę o deklaracje właściwości użytkowych i karty techniczne wszystkich składników systemu oraz zachowaj paragony i dostawy. Włóż do dokumentacji powykonawczej.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-etics"
+        }
+      ],
+      "pojecia": ["wyrob-budowlany", "etics"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "el-cokol-izolacja",
+      "krok": "parapety-i-cokol",
+      "tytul": "Sprawdź izolację cokołu i połączenie z izolacją fundamentu",
+      "poCo": "Cokół jest narażony na wodę i zamarzanie; przerwa w izolacji między fundamentem a ścianą daje zawilgocenie i mostek.",
+      "szczegol": "Sprawdź ciągłość izolacji przeciwwilgociowej, rodzaj materiału na cokół (odporny na wodę), wywinięcie hydroizolacji, miejsce zakończenia ocieplenia nad gruntem.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-etics"
+        }
+      ],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "el-decyzja-kolor-tynk",
+      "krok": "tynk-elewacyjny",
+      "tytul": "Wybierz kolor i rodzaj tynku elewacyjnego przed zamówieniem",
+      "poCo": "Kolor dobrany z małej próbki wygląda inaczej na ścianie; zmiana po wykonaniu oznacza zdzieranie lub malowanie.",
+      "szczegol": "Poproś o próbkę na ścianie lub duży wzornik i obejrzyj ją w różnym świetle. Sprawdź, czy kolor nie przekracza ograniczeń wskaźnika odbicia dla systemu i czy jest zgodny z planem miejscowym lub warunkami zabudowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-tynki"
+        }
+      ],
+      "pojecia": ["mpzp", "wz"],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "tynk-elewacyjny",
+      "doPotwierdzenia": "Źródło opisuje tynki ogólnie. Dozwolony kolor sprawdź w planie miejscowym i w dokumentach systemu elewacyjnego."
+    },
+    {
+      "id": "el-tynk-warunki",
+      "krok": "tynk-elewacyjny",
+      "grupa": "Przerwy technologiczne",
+      "tytul": "Pilnuj warunków pogodowych i przerw przy tynku elewacyjnym",
+      "poCo": "Tynk wiązany w deszczu, upale albo przy przymrozku łuszczy się i przebarwia; plamy na całej ścianie są trudne do naprawy.",
+      "szczegol": "Nie pozwól tynkować w niewłaściwej temperaturze, na pełnym słońcu i przed deszczem; ścianę tynkuj bez przerw w jednej płaszczyźnie. Czasy i warunki podaje karta techniczna producenta i projekt; nie skracaj ich ani nie zgaduj.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "w-trakcie",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-tynki"
+        }
+      ],
+      "doPotwierdzenia": "Dopuszczalną temperaturę i czasy wiązania sprawdź w karcie technicznej tynku."
+    },
+    {
+      "id": "el-tynk-odbior",
+      "krok": "tynk-elewacyjny",
+      "tytul": "Odbierz tynk elewacyjny: struktura, kolor, pęknięcia",
+      "poCo": "Odbiór w dobrym świetle ujawnia smugi i rysy, zanim wykonawca zdejmie rusztowanie.",
+      "szczegol": "Oglądaj ściany w świetle bocznym: jednolita struktura, brak łączeń i smug, proste krawędzie, szczelne obróbki przy oknach. Wady zaznacz na zdjęciach i wpisz do protokołu.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-tynki"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "el-obrobki-okna-ocieplenie",
+      "krok": "tynk-elewacyjny",
+      "tytul": "Sprawdź szczelność ościeży i obróbek wokół okien",
+      "poCo": "Nieszczelny styk okna z ociepleniem i tynkiem to zacieki, grzyb przy oknie i utrata ciepła.",
+      "szczegol": "Sprawdź taśmy rozprężne, listwy przyokienne, wywinięcie izolacji na ościeże, zakończenie tynku i silikon lub uszczelnienie wg systemu.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-etics"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "el-parapety-montaz",
+      "krok": "parapety-i-cokol",
+      "tytul": "Zamontuj parapety zewnętrzne ze spadkiem i kapinosem",
+      "poCo": "Woda stojąca na parapecie lub spływająca po ścianie plami elewację i wchodzi pod okno.",
+      "szczegol": "Parapet ze spadkiem od okna, wywinięty do ościeża, z kapinosem odsuniętym od ściany, mocowany bez przebicia hydroizolacji; dylatacja przy bocznych zakończeniach.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "w-trakcie",
+      "zrodla": [
+        {
+          "poradnik": "wykonczenie-wnetrz",
+          "zrodlo": "itb-odbior-lokali"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "el-cokol-wykonczenie",
+      "krok": "parapety-i-cokol",
+      "tytul": "Odbierz cokół: materiał, wysokość i połączenie z terenem",
+      "poCo": "Źle wykonany cokół szybciej brudzi się i chłonie wodę; po wylaniu opaski trudno go poprawić.",
+      "szczegol": "Sprawdź materiał odporny na wodę, ciągłość tynku lub okładziny, połączenie z opaską i poziomem terenu wg projektu zagospodarowania.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "elewacja",
+          "zrodlo": "itb-etics"
+        }
+      ],
+      "rodzaj": "odbior",
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "el-rusztowanie-zdjecia",
+      "krok": "tynk-elewacyjny",
+      "tytul": "Zrób zdjęcia elewacji przed zdjęciem rusztowania",
+      "poCo": "Po zdjęciu rusztowania poprawki są droższe; zdjęcia są dowodem stanu przy zgłaszaniu wad.",
+      "szczegol": "Sfotografuj każdą ścianę, narożniki i ościeża z kilku stron, w dobrym świetle; zapisz datę. Zgłoś uwagi wykonawcy na piśmie przed demontażem rusztowania.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    }
+  ]
+}

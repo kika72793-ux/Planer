@@ -1,0 +1,629 @@
+{
+  "id": "ceny-fikcyjne",
+  "nazwa": "FIKCYJNY cennik do testów",
+  "wersja": "0.1.0",
+  "waluta": "PLN",
+  "opis": "FIKCYJNE ceny wyłącznie do testów kosztorysu — nie są cenami rynkowymi.",
+  "pozycje": [
+    {
+      "id": "fundament-komplet",
+      "nazwa": "Fundament (ława i ściana fundamentowa), komplet z robocizną",
+      "element": "fundament",
+      "jednostka": "m3",
+      "rodzaj": "komplet",
+      "etap": "stan-zero",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 10000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sciany-zewnetrzne-material",
+      "nazwa": "Ściany zewnętrzne — materiał",
+      "element": "sciany-zewnetrzne",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 20000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        },
+        {
+          "kwotaGr": 25000,
+          "zawieraVat": true,
+          "region": "14",
+          "data": "2026-02-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sciany-zewnetrzne-robocizna",
+      "nazwa": "Ściany zewnętrzne — robocizna",
+      "element": "sciany-zewnetrzne",
+      "jednostka": "m2",
+      "rodzaj": "robocizna",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 30000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sciany-szczytowe-material",
+      "nazwa": "Ściany szczytowe — materiał",
+      "element": "sciany-szczytowe",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 40000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sciany-szczytowe-robocizna",
+      "nazwa": "Ściany szczytowe — robocizna",
+      "element": "sciany-szczytowe",
+      "jednostka": "m2",
+      "rodzaj": "robocizna",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 50000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sciany-dzialowe-material",
+      "nazwa": "Ściany działowe — materiał",
+      "element": "sciany-dzialowe",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 60000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sciany-dzialowe-robocizna",
+      "nazwa": "Ściany działowe — robocizna",
+      "element": "sciany-dzialowe",
+      "jednostka": "m2",
+      "rodzaj": "robocizna",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 70000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "strop-komplet",
+      "nazwa": "Strop, komplet z robocizną",
+      "element": "strop",
+      "jednostka": "m2",
+      "rodzaj": "komplet",
+      "etap": "stan-surowy-otwarty",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 80000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dach-material",
+      "nazwa": "Dach (konstrukcja i pokrycie) — materiał",
+      "element": "dach",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "dach",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 90000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dach-robocizna",
+      "nazwa": "Dach — robocizna",
+      "element": "dach",
+      "jednostka": "m2",
+      "rodzaj": "robocizna",
+      "etap": "dach",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 100000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "okna-dachowe-material",
+      "nazwa": "Okno dachowe — materiał",
+      "element": "okna-dachowe",
+      "jednostka": "szt",
+      "rodzaj": "material",
+      "etap": "dach",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 110000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "okna-dachowe-robocizna",
+      "nazwa": "Okno dachowe — montaż",
+      "element": "okna-dachowe",
+      "jednostka": "szt",
+      "rodzaj": "robocizna",
+      "etap": "dach",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 120000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "okna-material",
+      "nazwa": "Okno — materiał",
+      "element": "okna",
+      "jednostka": "szt",
+      "rodzaj": "material",
+      "etap": "stan-surowy-zamkniety",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 130000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "okna-robocizna",
+      "nazwa": "Okno — montaż",
+      "element": "okna",
+      "jednostka": "szt",
+      "rodzaj": "robocizna",
+      "etap": "stan-surowy-zamkniety",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 140000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drzwi-zewnetrzne-material",
+      "nazwa": "Drzwi zewnętrzne — materiał",
+      "element": "drzwi-zewnetrzne",
+      "jednostka": "szt",
+      "rodzaj": "material",
+      "etap": "stan-surowy-zamkniety",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 150000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drzwi-zewnetrzne-robocizna",
+      "nazwa": "Drzwi zewnętrzne — montaż",
+      "element": "drzwi-zewnetrzne",
+      "jednostka": "szt",
+      "rodzaj": "robocizna",
+      "etap": "stan-surowy-zamkniety",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 160000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drzwi-wewnetrzne-material",
+      "nazwa": "Drzwi wewnętrzne — materiał",
+      "element": "drzwi-wewnetrzne",
+      "jednostka": "szt",
+      "rodzaj": "material",
+      "etap": "wykonczenie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 170000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drzwi-wewnetrzne-robocizna",
+      "nazwa": "Drzwi wewnętrzne — montaż",
+      "element": "drzwi-wewnetrzne",
+      "jednostka": "szt",
+      "rodzaj": "robocizna",
+      "etap": "wykonczenie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 180000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "schody-komplet",
+      "nazwa": "Schody wewnętrzne, komplet",
+      "element": "schody",
+      "jednostka": "szt",
+      "rodzaj": "komplet",
+      "etap": "wykonczenie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 190000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "posadzka-material",
+      "nazwa": "Posadzka — materiał",
+      "element": "posadzka",
+      "jednostka": "m2",
+      "rodzaj": "material",
+      "etap": "wykonczenie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 200000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "posadzka-robocizna",
+      "nazwa": "Posadzka — robocizna",
+      "element": "posadzka",
+      "jednostka": "m2",
+      "rodzaj": "robocizna",
+      "etap": "wykonczenie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 210000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sufit-komplet",
+      "nazwa": "Sufit, komplet z robocizną",
+      "element": "sufit",
+      "jednostka": "m2",
+      "rodzaj": "komplet",
+      "etap": "wykonczenie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 220000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sciany-wewnetrzne-komplet",
+      "nazwa": "Ściany wewnętrzne (tynk, wykończenie), komplet",
+      "element": "sciany-wewnetrzne",
+      "jednostka": "m2",
+      "rodzaj": "komplet",
+      "etap": "tynki-wylewki",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 230000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mebel-material",
+      "nazwa": "Mebel",
+      "element": "mebel",
+      "jednostka": "szt",
+      "rodzaj": "material",
+      "etap": "przeprowadzka-meble",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 240000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ogrodzenie-material",
+      "nazwa": "Ogrodzenie — materiał",
+      "element": "ogrodzenie",
+      "jednostka": "m",
+      "rodzaj": "material",
+      "etap": "zagospodarowanie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 250000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ogrodzenie-robocizna",
+      "nazwa": "Ogrodzenie — robocizna",
+      "element": "ogrodzenie",
+      "jednostka": "m",
+      "rodzaj": "robocizna",
+      "etap": "zagospodarowanie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 260000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "brama-furtka-komplet",
+      "nazwa": "Brama lub furtka, komplet",
+      "element": "brama-furtka",
+      "jednostka": "szt",
+      "rodzaj": "komplet",
+      "etap": "zagospodarowanie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 270000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nawierzchnia-komplet",
+      "nazwa": "Nawierzchnia (podjazd, taras, miejsce postojowe), komplet",
+      "element": "nawierzchnia",
+      "jednostka": "m2",
+      "rodzaj": "komplet",
+      "etap": "zagospodarowanie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 280000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    },
+    {
+      "id": "obiekt-komplet",
+      "nazwa": "Obiekt zagospodarowania (szambo, studnia, wiata, altana, zieleń), sztuka",
+      "element": "obiekt",
+      "jednostka": "szt",
+      "rodzaj": "komplet",
+      "etap": "zagospodarowanie",
+      "stawkaVat": "vat-podstawowa",
+      "ceny": [
+        {
+          "kwotaGr": 290000,
+          "zawieraVat": false,
+          "region": "PL",
+          "data": "2026-01-01",
+          "zrodlo": {
+            "rodzaj": "poglądowa",
+            "opis": "Wartość fikcyjna do testów"
+          }
+        }
+      ]
+    }
+  ],
+  "doUzupelnienia": []
+}

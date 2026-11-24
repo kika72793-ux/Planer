@@ -1,0 +1,327 @@
+{
+  "etap": "projekt",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "pr-projekt-budowlany",
+      "krok": "projekt-budowlany",
+      "tytul": "Odbierz kompletny projekt budowlany",
+      "poCo": "Projekt jest podstawą zgłoszenia lub pozwolenia i wszystkich dalszych robót; braki wychodzą na budowie, gdy poprawki są drogie.",
+      "szczegol": "Sprawdź komplet: projekt zagospodarowania działki, projekt architektoniczno-budowlany, branże, opinie i uzgodnienia, oświadczenia projektantów. Zapytaj o informację BIOZ i zgodność z warunkami z planu.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "projektant",
+      "rodzaj": "dokument",
+      "listaKontrolna": "projekt",
+      "zrodla": [
+        {
+          "poradnik": "projekt-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "pojecia": ["projekt-budowlany", "informacja-bioz"]
+    },
+    {
+      "id": "pr-wybor-projektanta",
+      "krok": "wybor-projektanta",
+      "tytul": "Wybierz projektanta albo projekt gotowy i sprawdź uprawnienia",
+      "poCo": "Od projektanta zależy funkcjonalność, koszt i bezproblemowe pozwolenie. Projekt gotowy wymaga adaptacji do działki, a to też praca z uprawnieniami.",
+      "szczegol": "Sprawdź uprawnienia i przynależność do izby, obejrzyj realizacje, ustal zakres (adaptacja, nadzór autorski, zmiany). Projekt gotowy: zgoda autora na zmiany wg interpretacji GUNB.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "zrodla": [
+        {
+          "poradnik": "projekt-domu",
+          "zrodlo": "gunb-adaptacja"
+        }
+      ],
+      "pojecia": ["adaptacja-projektu"]
+    },
+    {
+      "id": "pr-koncepcja",
+      "krok": "projekt-koncepcyjny",
+      "tytul": "Zatwierdź projekt koncepcyjny: układ, bryła, koszty",
+      "poCo": "Koncepcja to ostatni moment, gdy zmiana układu nic nie kosztuje. Po rozpoczęciu projektu budowlanego każda zmiana to dopłata.",
+      "szczegol": "Sprawdź funkcje pomieszczeń, nasłonecznienie, wejścia, komunikację, miejsce na instalacje i garaż; porównaj bryłę z warunkami planu. Poproś o wstępny szacunek kosztów budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "pr-uzgodnienia",
+      "krok": "uzgodnienia-projektu",
+      "tytul": "Zbierz uzgodnienia i opinie wymagane do projektu",
+      "poCo": "Brak wymaganej opinii lub uzgodnienia zatrzymuje pozwolenie. Część z nich trwa tygodniami.",
+      "szczegol": "Zakres uzgodnień zależy od lokalizacji i projektu (np. rzeczoznawca ds. p.poż., zabytki, zarządca drogi); ustala go projektant. Ważność uzgodnień sprawdź względem daty wniosku.",
+      "poziom": "podstawowy",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "projekt-domu",
+          "zrodlo": "gunb-procedury"
+        }
+      ]
+    },
+    {
+      "id": "pr-projekt-wykonawczy",
+      "krok": "projekt-wykonawczy",
+      "tytul": "Zamów projekt wykonawczy i instalacyjny przed wyborem ofert",
+      "poCo": "Projekt budowlany nie wystarcza do wyceny i wykonania. Bez rysunków wykonawczych wykonawca zgaduje, a Ty dopłacasz.",
+      "szczegol": "Zażądaj rysunków konstrukcji, instalacji i detali, a wykonawców proś o wycenę na tej samej podstawie. Zaznacz miejsca na uziom, przepusty i kominy.",
+      "poziom": "zaawansowany",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
+      "pojecia": ["przylacze"]
+    },
+    {
+      "id": "pr-kosztorys-budzet",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Zrób kosztorys i zamknij budżet z rezerwą",
+      "poCo": "Kosztorys i budżet pokazują, czy dom w ogóle jest osiągalny. Zmiana projektu na tym etapie jest najtańsza.",
+      "szczegol": "Użyj kosztorysu w aplikacji, porównaj z ofertami, wpisz rezerwę i koszty poza budową. Jeśli się nie spina — upraszczaj bryłę i wykończenie.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-wynagrodzenie"
+        }
+      ],
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
+      "pojecia": ["kosztorys-inwestorski"]
+    },
+    {
+      "id": "pr-wyk-rejestry",
+      "grupa": "Sprawdź wykonawcę",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Sprawdź wykonawcę w rejestrach: CEIDG albo KRS",
+      "poCo": "Firma bez rejestracji, zawieszona lub w likwidacji to ryzyko, że po zaliczce zniknie. Rejestry są darmowe i dostępne online.",
+      "szczegol": "Sprawdź w CEIDG (działalność jednoosobowa) albo KRS (spółki): nazwa, adres, status, wspólnicy, rok rozpoczęcia. Szukaj także informacji o upadłości i wpisów w rejestrach dłużników.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "Źródło potwierdza tylko, że nierzetelni wykonawcy to realny problem. Rejestry CEIDG i KRS sprawdź na ich oficjalnych stronach.",
+      "zrodla": [
+        {
+          "opis": "Ministerstwo Klimatu i Środowiska — o wsparciu osób poszkodowanych przez nierzetelnych wykonawców w programie dopłat (06.11.2026)",
+          "url": "https://www.gov.pl/web/klimat/senat-poparl-ustawe-o-wsparciu-osob-poszkodowanych-przez-nierzetelnych-wykonawcow-w-programie-czyste-powietrze",
+          "dostep": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "id": "pr-wyk-oc",
+      "grupa": "Sprawdź wykonawcę",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Zażądaj polisy OC wykonawcy i sprawdź zakres",
+      "poCo": "Gdy ekipa uszkodzi coś u sąsiada albo w Twoim domu, pokrywa to jej OC, o ile jest. Bez niego szkodę ponosisz Ty lub wykonawca bez majątku.",
+      "szczegol": "Poproś o kopię polisy, sprawdź okres ochrony, sumę gwarancyjną i wyłączenia. Rozważ wpisanie obowiązku utrzymania polisy do umowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "pr-wyk-referencje",
+      "grupa": "Sprawdź wykonawcę",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Weź referencje i obejrzyj wcześniejsze budowy wykonawcy",
+      "poCo": "Cena to nie wszystko. Najlepszą informacją jest to, jak wyglądają domy po tej ekipie i co o niej mówią ich właściciele.",
+      "szczegol": "Poproś o kilka adresów budów z różnych lat, odwiedź je i zapytaj właścicieli o terminy, kontakt, wady i reakcję na reklamacje. Sprawdź też budowę w trakcie robót, jeśli to możliwe.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "Źródło potwierdza tylko, że nierzetelni wykonawcy to realny problem. Zasady referencji i OC ustal z doradcą lub w instytucji.",
+      "zrodla": [
+        {
+          "opis": "Ministerstwo Klimatu i Środowiska — o wsparciu osób poszkodowanych przez nierzetelnych wykonawców w programie dopłat (06.11.2026)",
+          "url": "https://www.gov.pl/web/klimat/senat-poparl-ustawe-o-wsparciu-osob-poszkodowanych-przez-nierzetelnych-wykonawcow-w-programie-czyste-powietrze",
+          "dostep": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "id": "pr-wyk-oferty",
+      "grupa": "Sprawdź wykonawcę",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Porównuj oferty na tym samym zakresie, nie tylko cenę",
+      "poCo": "Oferty z różnym zakresem wyglądają jak różnica w cenie, a naprawdę to różnica w tym, co jest w cenie. Najtańsza oferta często kończy się dopłatami.",
+      "szczegol": "Poproś o wycenę według tego samego przedmiaru i projektu wykonawczego. Wypisz, co jest w cenie, co jest poza ceną, jakie materiały, kto je kupuje i jakie są terminy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-umowa"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-wynagrodzenie"
+        }
+      ],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "pr-umowa-zakres",
+      "grupa": "Co musi być w umowie",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Umowa: dokładny zakres robót i materiałów",
+      "poCo": "Niedookreślony zakres to najczęstszy spór: wykonawca uważa, że coś jest dodatkiem, a Ty, że było w cenie.",
+      "szczegol": "Opisz zakres robót i materiałów (kto kupuje, jakie parametry), odwołaj się do projektu i kosztorysu. Wszystko, czego nie ma w zakresie, wymaga osobnego ustalenia. Sprawdź w tekście przepisu zasady dla umowy o roboty budowlane.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-umowa"
+        }
+      ],
+      "doPotwierdzenia": "Wzór umowy skonsultuj z prawnikiem. Przepisy Kodeksu cywilnego sprawdź w aktualnym tekście."
+    },
+    {
+      "id": "pr-umowa-terminy-harmonogram",
+      "grupa": "Co musi być w umowie",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Umowa: terminy i harmonogram w załączniku",
+      "poCo": "Sam termin zakończenia nie chroni przed opóźnieniami pośrednimi. Harmonogram w załączniku daje punkty kontrolne i podstawę do reakcji.",
+      "szczegol": "Wpisz termin rozpoczęcia i zakończenia oraz terminy etapów, a harmonogram dołącz jako załącznik. Określ skutki opóźnień z winy wykonawcy i z przyczyn niezależnych (pogoda).",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-umowa"
+        }
+      ],
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "pr-umowa-platnosci",
+      "grupa": "Co musi być w umowie",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Umowa: płatności za postęp robót, nie z góry",
+      "poCo": "Wysoka zaliczka na starcie zostawia Cię bez dźwigni wobec wykonawcy. Płatność za wykonane etapy ogranicza ryzyko.",
+      "szczegol": "Powiąż płatności z odebranymi etapami i dokumentami (wpis w dzienniku, protokół). Zaliczkę ogranicz i zabezpiecz, a część wynagrodzenia zatrzymaj do odbioru końcowego i usunięcia wad.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-wynagrodzenie"
+        }
+      ],
+      "doPotwierdzenia": "Zasady płatności skonsultuj z prawnikiem."
+    },
+    {
+      "id": "pr-umowa-odbiory-wady",
+      "grupa": "Co musi być w umowie",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Umowa: odbiory, zgłaszanie wad i czas ich usunięcia",
+      "poCo": "Bez zapisanego trybu odbioru i terminu usuwania wad nie masz skutecznej drogi do poprawek, a wykonawca nie ma obowiązku spieszyć się.",
+      "szczegol": "Ustal tryb zgłoszenia gotowości do odbioru, protokół z listą usterek, termin ich usunięcia i skutki jego przekroczenia. Dopisz, że wady ukryte po odkryciu zgłasza się na piśmie i objęte są gwarancją lub rękojmią.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-odbior"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-rekojmia-roboty-budowlane"
+        },
+        {
+          "zestaw": "KC",
+          "klucz": "kc-gwarancja-jakosci"
+        }
+      ],
+      "doPotwierdzenia": "Okresy rękojmi i gwarancji wynikają z Kodeksu cywilnego. Potwierdź je u prawnika."
+    },
+    {
+      "id": "pr-umowa-kary",
+      "grupa": "Co musi być w umowie",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Umowa: kary umowne za opóźnienie i wady",
+      "poCo": "Kary umowne motywują do terminowości, ale muszą być zapisane. Bez nich dochodzenie odszkodowania wymaga udowodnienia szkody.",
+      "szczegol": "Zapisz kary za opóźnienie i za zwłokę w usuwaniu wad oraz sposób ich liczenia. Sąd może miarkować kary, więc nie ustalaj ich w sposób rażący. Sprawdź w tekście przepisu zasady dotyczące kar.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-kary-umowne"
+        }
+      ],
+      "doPotwierdzenia": "Zapisy o karach umownych skonsultuj z prawnikiem."
+    },
+    {
+      "id": "pr-umowa-podwykonawcy",
+      "grupa": "Co musi być w umowie",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Umowa: podwykonawcy tylko za Twoją zgodą",
+      "poCo": "Za wynagrodzenie podwykonawcy możesz odpowiadać razem z wykonawcą, nawet jeśli mu zapłaciłeś. Zgoda na piśmie i wgląd w umowy chronią przed podwójną płatnością.",
+      "szczegol": "Ustal obowiązek zgłaszania podwykonawców, wgląd w ich umowy i dowody zapłaty (oświadczenia, faktury). Sprawdź w tekście przepisu zasady odpowiedzialności inwestora.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-podwykonawcy"
+        }
+      ],
+      "doPotwierdzenia": "Zasady odpowiedzialności skonsultuj z prawnikiem."
+    },
+    {
+      "id": "pr-umowa-aneksy",
+      "grupa": "Co musi być w umowie",
+      "krok": "kosztorys-i-budzet",
+      "tytul": "Umowa: zmiany tylko aneksem na piśmie",
+      "poCo": "Ustne ustalenia na budowie znikają, gdy pojawia się spór. Pisemny aneks z ceną i terminem zamyka temat.",
+      "szczegol": "Wpisz, że zmiany zakresu, ceny i terminów wymagają aneksu na piśmie, i trzymaj się tego w trakcie. Dodatkowe roboty wyceniaj przed wykonaniem.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-umowa"
+        }
+      ],
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    }
+  ]
+}

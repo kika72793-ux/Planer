@@ -1,0 +1,16 @@
+﻿Data;Etap;Krok;Rodzaj;Opis;Płatnik;Dokument;Numer dokumentu;Kwota (zł);Kwota zawiera VAT;Klucz stawki VAT;Pozycja;Liczba skanów
+2027-03-20;dzialka-formalnosci;ocena-dzialki;wydatek;Wydatek testowy w-01;Biuro geodezyjne (przykład);faktura;FV 12/03/2027;1200,00;tak;;;1
+2027-04-10;dzialka-formalnosci;ksiega-wieczysta;wydatek;Wydatek testowy w-02;;paragon;;800,00;nie;vat-podstawowa;;0
+2027-05-01;dzialka-formalnosci;;zwrot;Wydatek testowy w-03;;;;100,00;tak;;;0
+2027-01-15;dzialka-formalnosci;;wydatek;Wydatek testowy w-04;;;;50,00;tak;;;0
+2027-07-01;projekt;wybor-projektanta;wydatek;Wydatek testowy w-05;Pracownia projektowa (przykład);faktura;7/2027;15000,00;tak;;;2
+2027-07-15;projekt;;wydatek;Wydatek testowy w-06;;;;1234,57;nie;;wlasna-2;0
+2027-08-02;projekt;;wydatek;Wydatek testowy w-07;;;;2500,00;nie;vat-obnizona-budownictwo;nie-ma-takiej;0
+2027-08-20;pozwolenie-zgloszenie;;wydatek;'=SUMA(A1) opłata skarbowa;;inny;'-17;45,00;tak;;;0
+2027-08-21;pozwolenie-zgloszenie;;zwrot;Wydatek testowy w-09;;;;10,01;nie;vat-podstawowa;;0
+2027-09-01;etap-nieznany;;wydatek;Wydatek testowy w-10;;;;7,77;tak;;wlasna-1;0
+2027-09-02;przylacza;wykopy;wydatek;Wydatek testowy w-11;;;;9999,99;tak;;;0
+2027-09-03;wykonczenie;nie-ma-kroku;wydatek;Wydatek testowy w-12;;;;3,33;tak;;;0
+2027-09-04;stan-zero;;wydatek;"Zaliczka; ""fundamenty""";;;;26000,01;tak;;fundament-komplet;0
+2027-09-05;zagospodarowanie;;wydatek;Wydatek testowy w-14;'+48 000 000 000;;;29999,99;tak;;ogrodzenie-material;0
+2027-09-10;zagospodarowanie;;wydatek;Wydatek testowy w-15;;;;0,01;nie;vat-podstawowa;brama-komplet;0

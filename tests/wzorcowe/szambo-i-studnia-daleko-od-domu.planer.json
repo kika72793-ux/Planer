@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 50000],
+      [0, 50000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [6000, 20000],
+      "rot": 0,
+      "size": [6000, 9000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 2000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        },
+        {
+          "side": "E",
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 2000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studnia-1",
+      "type": "well",
+      "pos": [3500, 9500],
+      "rot": 0,
+      "size": [1000, 1000],
+      "kind": "dug"
+    },
+    {
+      "id": "szambo-1",
+      "type": "septic",
+      "pos": [15000, 25000],
+      "rot": 0,
+      "size": [2000, 2000],
+      "kind": "tank",
+      "capacity": 10000,
+      "shape": "circle"
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

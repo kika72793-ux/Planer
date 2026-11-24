@@ -1,0 +1,640 @@
+{
+  "opis": "Metraże pokoi gotowych układów policzone niezależnym skryptem gotowce-licz.py (bez kodu aplikacji): wnętrze domu minus pasy ścian działowych, mm². powierzchniaMm2 = suma pól pomieszczeń bez garażu; zabudowaMm2 = pole obrysu domów.",
+  "uklady": {
+    "blizniak-para-parterowy-po-2-sypialnie": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-salon": 12950000,
+            "pokoj-p-kuchnia": 10360000,
+            "pokoj-p-hol": 7030000,
+            "pokoj-p-korytarz": 8400000,
+            "pokoj-p-syp1": 10500000,
+            "pokoj-p-syp2": 10500000,
+            "pokoj-p-laz": 7700000
+          },
+          "sumaMm2": 67440000
+        },
+        "dom-2-parter": {
+          "pokoje": {
+            "pokoj-p-hol": 7030000,
+            "pokoj-p-kuchnia": 10360000,
+            "pokoj-p-salon": 12950000,
+            "pokoj-p-korytarz": 8400000,
+            "pokoj-p-laz": 7700000,
+            "pokoj-p-syp2": 10500000,
+            "pokoj-p-syp1": 10500000
+          },
+          "sumaMm2": 67440000
+        }
+      },
+      "powierzchniaMm2": 134880000,
+      "zabudowaMm2": 162000000
+    },
+    "blizniak-para-pietrowy-po-3-sypialnie": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 8400000,
+            "pokoj-p-hol": 10500000,
+            "pokoj-p-salon": 9800000,
+            "pokoj-p-nadl": 8400000,
+            "pokoj-p-nadh": 10500000,
+            "pokoj-p-nadr": 9800000
+          },
+          "sumaMm2": 57400000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypa": 8400000,
+            "pokoj-g-hol": 10500000,
+            "pokoj-g-sypb": 9800000,
+            "pokoj-g-sypc": 12950000,
+            "pokoj-g-laz": 7700000,
+            "pokoj-g-gard": 8050000
+          },
+          "sumaMm2": 57400000
+        },
+        "dom-2-parter": {
+          "pokoje": {
+            "pokoj-p-salon": 9800000,
+            "pokoj-p-hol": 10500000,
+            "pokoj-p-kuchnia": 8400000,
+            "pokoj-p-nadr": 9800000,
+            "pokoj-p-nadh": 10500000,
+            "pokoj-p-nadl": 8400000
+          },
+          "sumaMm2": 57400000
+        },
+        "dom-2-pietro": {
+          "pokoje": {
+            "pokoj-g-sypb": 9800000,
+            "pokoj-g-hol": 10500000,
+            "pokoj-g-sypa": 8400000,
+            "pokoj-g-gard": 8050000,
+            "pokoj-g-laz": 7700000,
+            "pokoj-g-sypc": 12950000
+          },
+          "sumaMm2": 57400000
+        }
+      },
+      "powierzchniaMm2": 229600000,
+      "zabudowaMm2": 138600000
+    },
+    "blizniak-segment-pietrowy-3-sypialnie": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 10360000,
+            "pokoj-p-hol": 11100000,
+            "pokoj-p-salon": 10730000,
+            "pokoj-p-nadl": 10640000,
+            "pokoj-p-nadh": 11400000,
+            "pokoj-p-nadr": 11020000
+          },
+          "sumaMm2": 65250000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypa": 10360000,
+            "pokoj-g-hol": 11100000,
+            "pokoj-g-sypb": 10730000,
+            "pokoj-g-sypc": 15580000,
+            "pokoj-g-laz": 7600000,
+            "pokoj-g-gard": 9880000
+          },
+          "sumaMm2": 65250000
+        }
+      },
+      "powierzchniaMm2": 130500000,
+      "zabudowaMm2": 77900000
+    },
+    "blizniak-segment-poddasze-3-sypialnie": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 10800000,
+            "pokoj-p-hol": 10800000,
+            "pokoj-p-salon": 11520000,
+            "pokoj-p-nadl": 11100000,
+            "pokoj-p-nadh": 11100000,
+            "pokoj-p-nadr": 11840000
+          },
+          "sumaMm2": 67160000
+        },
+        "dom-1-poddasze": {
+          "pokoje": {
+            "pokoj-g-sypa": 10800000,
+            "pokoj-g-hol": 10800000,
+            "pokoj-g-sypb": 11520000,
+            "pokoj-g-sypc": 15910000,
+            "pokoj-g-laz": 7030000,
+            "pokoj-g-gard": 11100000
+          },
+          "sumaMm2": 67160000
+        }
+      },
+      "powierzchniaMm2": 134320000,
+      "zabudowaMm2": 80000000
+    },
+    "parterowy-1-sypialnia-gabinet-kompakt": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-salon": 16340000,
+            "pokoj-p-kuchnia": 11400000,
+            "pokoj-p-hol": 7220000,
+            "pokoj-p-korytarz": 9400000,
+            "pokoj-p-syp1": 12300000,
+            "pokoj-p-gab": 8400000,
+            "pokoj-p-laz": 6900000
+          },
+          "sumaMm2": 71960000
+        }
+      },
+      "powierzchniaMm2": 71960000,
+      "zabudowaMm2": 86000000
+    },
+    "parterowy-2-sypialnie-gabinet-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-hol": 9120000,
+            "pokoj-p-salon": 19380000,
+            "pokoj-p-kuchnia": 12160000,
+            "pokoj-p-korytarz": 10900000,
+            "pokoj-p-syp1": 12160000,
+            "pokoj-p-syp2": 11520000,
+            "pokoj-p-gab": 5440000,
+            "pokoj-p-laz": 4800000
+          },
+          "sumaMm2": 85480000
+        }
+      },
+      "powierzchniaMm2": 85480000,
+      "zabudowaMm2": 101200000
+    },
+    "parterowy-2-sypialnie-garaz-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-garaz": 13300000,
+            "pokoj-p-salon": 20520000,
+            "pokoj-p-hol": 10640000,
+            "pokoj-p-korytarz": 11900000,
+            "pokoj-p-syp1": 11600000,
+            "pokoj-p-syp2": 11020000,
+            "pokoj-p-laz": 7250000,
+            "pokoj-p-kotl": 3770000
+          },
+          "sumaMm2": 90000000
+        }
+      },
+      "powierzchniaMm2": 76700000,
+      "zabudowaMm2": 106250000
+    },
+    "parterowy-2-sypialnie-jednospadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-hol": 7200000,
+            "pokoj-p-salon": 16560000,
+            "pokoj-p-kuchnia": 12960000,
+            "pokoj-p-korytarz": 11440000,
+            "pokoj-p-syp1": 10530000,
+            "pokoj-p-syp2": 10530000,
+            "pokoj-p-laz": 6480000
+          },
+          "sumaMm2": 75700000
+        }
+      },
+      "powierzchniaMm2": 75700000,
+      "zabudowaMm2": 90200000
+    },
+    "parterowy-3-sypialnie-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-salon": 25650000,
+            "pokoj-kuchnia": 13500000,
+            "pokoj-hol": 8100000,
+            "pokoj-gospodarcze": 7200000,
+            "pokoj-korytarz": 14880000,
+            "pokoj-sypialnia-1": 12250000,
+            "pokoj-sypialnia-2": 12250000,
+            "pokoj-sypialnia-3": 11550000,
+            "pokoj-lazienka": 6300000
+          },
+          "sumaMm2": 111680000
+        }
+      },
+      "powierzchniaMm2": 111680000,
+      "zabudowaMm2": 130000000
+    },
+    "parterowy-3-sypialnie-gabinet-garaz-czterospadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-garaz": 16560000,
+            "pokoj-p-salon": 22540000,
+            "pokoj-p-kuchnia": 13800000,
+            "pokoj-p-hol": 11960000,
+            "pokoj-p-korytarz": 15840000,
+            "pokoj-p-syp1": 11900000,
+            "pokoj-p-syp2": 11900000,
+            "pokoj-p-syp3": 11900000,
+            "pokoj-p-laz": 7000000,
+            "pokoj-p-gab": 6300000
+          },
+          "sumaMm2": 129700000
+        }
+      },
+      "powierzchniaMm2": 113140000,
+      "zabudowaMm2": 150000000
+    },
+    "parterowy-3-sypialnie-plaski": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-salon": 19890000,
+            "pokoj-p-kuchnia": 13260000,
+            "pokoj-p-hol": 10530000,
+            "pokoj-p-korytarz": 11400000,
+            "pokoj-p-syp1": 9900000,
+            "pokoj-p-syp2": 9900000,
+            "pokoj-p-syp3": 9900000,
+            "pokoj-p-laz": 6930000
+          },
+          "sumaMm2": 91710000
+        }
+      },
+      "powierzchniaMm2": 91710000,
+      "zabudowaMm2": 108000000
+    },
+    "parterowy-4-sypialnie-jednospadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-salon": 21420000,
+            "pokoj-p-kuchnia": 14280000,
+            "pokoj-p-gosp": 7560000,
+            "pokoj-p-hol": 11760000,
+            "pokoj-p-korytarz": 14740000,
+            "pokoj-p-syp1": 9800000,
+            "pokoj-p-syp2": 9800000,
+            "pokoj-p-syp3": 9800000,
+            "pokoj-p-syp4": 9800000,
+            "pokoj-p-laz": 6300000
+          },
+          "sumaMm2": 115260000
+        }
+      },
+      "powierzchniaMm2": 115260000,
+      "zabudowaMm2": 134400000
+    },
+    "pietrowy-3-sypialnie-gabinet-czterospadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 8640000,
+            "pokoj-p-hol": 10800000,
+            "pokoj-p-salon": 11880000,
+            "pokoj-p-nadl": 8880000,
+            "pokoj-p-nadh": 11100000,
+            "pokoj-p-nadr": 12210000
+          },
+          "sumaMm2": 63510000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypa": 8640000,
+            "pokoj-g-hol": 10800000,
+            "pokoj-g-sypb": 11880000,
+            "pokoj-g-sypc": 13690000,
+            "pokoj-g-laz": 8140000,
+            "pokoj-g-gard": 10360000
+          },
+          "sumaMm2": 63510000
+        }
+      },
+      "powierzchniaMm2": 127020000,
+      "zabudowaMm2": 76000000
+    },
+    "pietrowy-3-sypialnie-garaz-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-garaz": 13260000,
+            "pokoj-p-hol": 11700000,
+            "pokoj-p-salon": 16770000,
+            "pokoj-p-nadl": 14280000,
+            "pokoj-p-nadh": 12600000,
+            "pokoj-p-nadr": 18060000
+          },
+          "sumaMm2": 86670000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypa": 13260000,
+            "pokoj-g-hol": 11700000,
+            "pokoj-g-sypb": 16770000,
+            "pokoj-g-sypc": 19740000,
+            "pokoj-g-laz": 9660000,
+            "pokoj-g-gard": 15540000
+          },
+          "sumaMm2": 86670000
+        }
+      },
+      "powierzchniaMm2": 160080000,
+      "zabudowaMm2": 101200000
+    },
+    "pietrowy-3-sypialnie-korytarz-jednospadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 9800000,
+            "pokoj-p-hol": 10500000,
+            "pokoj-p-salon": 11900000,
+            "pokoj-p-nadl": 10640000,
+            "pokoj-p-nadh": 11400000,
+            "pokoj-p-nadr": 12920000
+          },
+          "sumaMm2": 67160000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypa": 9800000,
+            "pokoj-g-hol": 10500000,
+            "pokoj-g-sypb": 11900000,
+            "pokoj-g-korytarz": 9400000,
+            "pokoj-g-sypc": 9720000,
+            "pokoj-g-laz": 6210000,
+            "pokoj-g-gard": 8910000
+          },
+          "sumaMm2": 66440000
+        }
+      },
+      "powierzchniaMm2": 133600000,
+      "zabudowaMm2": 80000000
+    },
+    "pietrowy-3-sypialnie-nowoczesny-plaski": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 12950000,
+            "pokoj-p-hol": 11100000,
+            "pokoj-p-salon": 17390000,
+            "pokoj-p-nadl": 14700000,
+            "pokoj-p-nadh": 12600000,
+            "pokoj-p-nadr": 19740000
+          },
+          "sumaMm2": 88480000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypa": 12950000,
+            "pokoj-g-hol": 11100000,
+            "pokoj-g-sypb": 17390000,
+            "pokoj-g-sypc": 20160000,
+            "pokoj-g-laz": 13440000,
+            "pokoj-g-gard": 13440000
+          },
+          "sumaMm2": 88480000
+        }
+      },
+      "powierzchniaMm2": 176960000,
+      "zabudowaMm2": 103200000
+    },
+    "pietrowy-4-sypialnie-gabinet-garaz-czterospadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-garaz": 12950000,
+            "pokoj-p-hol": 11100000,
+            "pokoj-p-salon": 21090000,
+            "pokoj-p-nadl": 14700000,
+            "pokoj-p-nadh": 12600000,
+            "pokoj-p-nadr": 23940000
+          },
+          "sumaMm2": 96380000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypa": 12950000,
+            "pokoj-g-hol": 11100000,
+            "pokoj-g-sypb": 10360000,
+            "pokoj-g-sypc": 10360000,
+            "pokoj-g-korytarz": 12400000,
+            "pokoj-g-sypd": 10850000,
+            "pokoj-g-gab": 8680000,
+            "pokoj-g-laz": 8060000,
+            "pokoj-g-gard": 9920000
+          },
+          "sumaMm2": 94680000
+        }
+      },
+      "powierzchniaMm2": 178110000,
+      "zabudowaMm2": 111800000
+    },
+    "pietrowy-4-sypialnie-garaz": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-garaz": 20400000,
+            "pokoj-p-kotlownia": 7820000,
+            "pokoj-p-salon": 20250000,
+            "pokoj-p-kuchnia": 17100000,
+            "pokoj-p-hol": 14190000,
+            "pokoj-p-wc": 5280000,
+            "pokoj-p-spizarnia": 7590000
+          },
+          "sumaMm2": 92630000
+        },
+        "dom-1-pietro": {
+          "pokoje": {
+            "pokoj-g-sypialnia-1": 14620000,
+            "pokoj-g-sypialnia-2": 9520000,
+            "pokoj-g-sypialnia-3": 19350000,
+            "pokoj-g-sypialnia-4": 12600000,
+            "pokoj-g-hol": 14190000,
+            "pokoj-g-korytarz": 12540000,
+            "pokoj-g-lazienka": 4760000,
+            "pokoj-g-garderoba": 4200000
+          },
+          "sumaMm2": 91780000
+        }
+      },
+      "powierzchniaMm2": 164010000,
+      "zabudowaMm2": 108000000
+    },
+    "poddasze-2-sypialnie-gabinet": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-salon": 23920000,
+            "pokoj-p-kuchnia": 14040000,
+            "pokoj-p-hol": 12400000,
+            "pokoj-p-wc": 4340000,
+            "pokoj-p-gabinet": 5580000
+          },
+          "sumaMm2": 60280000
+        },
+        "dom-1-poddasze": {
+          "pokoje": {
+            "pokoj-g-sypialnia-1": 18980000,
+            "pokoj-g-sypialnia-2": 18980000,
+            "pokoj-g-hol": 14260000,
+            "pokoj-g-lazienka": 8370000
+          },
+          "sumaMm2": 60590000
+        }
+      },
+      "powierzchniaMm2": 120870000,
+      "zabudowaMm2": 72000000
+    },
+    "poddasze-3-sypialnie-gabinet-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 9720000,
+            "pokoj-p-hol": 10800000,
+            "pokoj-p-salon": 11520000,
+            "pokoj-p-nadl": 9720000,
+            "pokoj-p-nadh": 10800000,
+            "pokoj-p-nadr": 11520000
+          },
+          "sumaMm2": 64080000
+        },
+        "dom-1-poddasze": {
+          "pokoje": {
+            "pokoj-g-sypa": 9720000,
+            "pokoj-g-hol": 10800000,
+            "pokoj-g-sypb": 11520000,
+            "pokoj-g-sypc": 14400000,
+            "pokoj-g-laz": 6840000,
+            "pokoj-g-gard": 10800000
+          },
+          "sumaMm2": 64080000
+        }
+      },
+      "powierzchniaMm2": 128160000,
+      "zabudowaMm2": 76630000
+    },
+    "poddasze-3-sypialnie-gabinet-garaz-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-garaz": 12920000,
+            "pokoj-p-hol": 11400000,
+            "pokoj-p-salon": 20140000,
+            "pokoj-p-nadl": 13600000,
+            "pokoj-p-nadh": 12000000,
+            "pokoj-p-nadr": 21200000
+          },
+          "sumaMm2": 91260000
+        },
+        "dom-1-poddasze": {
+          "pokoje": {
+            "pokoj-g-sypa": 12920000,
+            "pokoj-g-hol": 11400000,
+            "pokoj-g-sypb": 20140000,
+            "pokoj-g-korytarz": 11900000,
+            "pokoj-g-sypc": 10150000,
+            "pokoj-g-gab": 8120000,
+            "pokoj-g-laz": 7540000,
+            "pokoj-g-gard": 7830000
+          },
+          "sumaMm2": 90000000
+        }
+      },
+      "powierzchniaMm2": 168340000,
+      "zabudowaMm2": 106250000
+    },
+    "poddasze-3-sypialnie-spizarnia-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 10360000,
+            "pokoj-p-hol": 11100000,
+            "pokoj-p-salon": 14430000,
+            "pokoj-p-nadl": 10640000,
+            "pokoj-p-nadh": 11400000,
+            "pokoj-p-nadr": 14820000
+          },
+          "sumaMm2": 72750000
+        },
+        "dom-1-poddasze": {
+          "pokoje": {
+            "pokoj-g-sypa": 10360000,
+            "pokoj-g-hol": 11100000,
+            "pokoj-g-sypb": 14430000,
+            "pokoj-g-sypc": 15580000,
+            "pokoj-g-laz": 7600000,
+            "pokoj-g-gard": 13680000
+          },
+          "sumaMm2": 72750000
+        }
+      },
+      "powierzchniaMm2": 145500000,
+      "zabudowaMm2": 86100000
+    },
+    "poddasze-4-sypialnie-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 11200000,
+            "pokoj-p-hol": 10500000,
+            "pokoj-p-salon": 14000000,
+            "pokoj-p-nadl": 12160000,
+            "pokoj-p-nadh": 11400000,
+            "pokoj-p-nadr": 15200000
+          },
+          "sumaMm2": 74460000
+        },
+        "dom-1-poddasze": {
+          "pokoje": {
+            "pokoj-g-sypa": 11200000,
+            "pokoj-g-hol": 10500000,
+            "pokoj-g-sypb": 14000000,
+            "pokoj-g-sypc": 17100000,
+            "pokoj-g-laz": 9500000,
+            "pokoj-g-gard": 12160000
+          },
+          "sumaMm2": 74460000
+        }
+      },
+      "powierzchniaMm2": 148920000,
+      "zabudowaMm2": 88000000
+    },
+    "poddasze-4-sypialnie-korytarz-dwuspadowy": {
+      "kondygnacje": {
+        "dom-1-parter": {
+          "pokoje": {
+            "pokoj-p-kuchnia": 12950000,
+            "pokoj-p-hol": 11100000,
+            "pokoj-p-salon": 17390000,
+            "pokoj-p-nadl": 14700000,
+            "pokoj-p-nadh": 12600000,
+            "pokoj-p-nadr": 19740000
+          },
+          "sumaMm2": 88480000
+        },
+        "dom-1-poddasze": {
+          "pokoje": {
+            "pokoj-g-sypa": 12950000,
+            "pokoj-g-hol": 11100000,
+            "pokoj-g-sypb": 17390000,
+            "pokoj-g-korytarz": 11400000,
+            "pokoj-g-sypc": 9300000,
+            "pokoj-g-sypd": 9300000,
+            "pokoj-g-laz": 7130000,
+            "pokoj-g-gard": 8680000
+          },
+          "sumaMm2": 87250000
+        }
+      },
+      "powierzchniaMm2": 175730000,
+      "zabudowaMm2": 103200000
+    }
+  }
+}

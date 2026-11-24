@@ -1,0 +1,120 @@
+{
+  "id": "warianty-fikcyjne-e17",
+  "nazwa": "FIKCYJNE warianty do testu akceptacyjnego etapu 17",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "opis": "WARIANTY FIKCYJNE do testów kosztorysu (E17-06) — tezy i źródła zmyślone (example.com), tylko w grupie dachu.",
+  "grupy": [
+    {
+      "id": "g-sciany",
+      "nazwa": "Ściany zewnętrzne (fikcyjne)",
+      "element": "sciany-zewnetrzne",
+      "warianty": [
+        {
+          "id": "w-material-i-robocizna",
+          "nazwa": "Materiał i robocizna",
+          "pozycje": ["sciany-zewnetrzne-material", "sciany-zewnetrzne-robocizna"],
+          "domyslny": true,
+          "plusy": [],
+          "minusy": []
+        },
+        {
+          "id": "w-robocizna",
+          "nazwa": "Tylko robocizna",
+          "pozycje": ["sciany-zewnetrzne-robocizna"],
+          "plusy": [],
+          "minusy": []
+        }
+      ]
+    },
+    {
+      "id": "g-dach",
+      "nazwa": "Pokrycie dachu (fikcyjne)",
+      "element": "dach",
+      "warianty": [
+        {
+          "id": "w-dachowka",
+          "nazwa": "Dachówka (fikcyjna)",
+          "pozycje": ["dach-material", "dach-robocizna"],
+          "domyslny": true,
+          "plusy": [],
+          "minusy": [],
+          "czasDni": {
+            "min": 5,
+            "max": 10,
+            "zrodlo": {
+              "opis": "Źródło fikcyjne dachowka-czas (test)",
+              "url": "https://example.com/e17/dachowka-czas",
+              "dostep": "2026-11-01"
+            }
+          },
+          "trwalosc": {
+            "opis": "Trwałość fikcyjna: długa (test)",
+            "zrodlo": {
+              "opis": "Źródło fikcyjne dachowka-trwalosc (test)",
+              "url": "https://example.com/e17/dachowka-trwalosc",
+              "dostep": "2026-11-01"
+            }
+          }
+        },
+        {
+          "id": "w-blacha",
+          "nazwa": "Blacha (fikcyjna)",
+          "pozycje": ["dach-material-blacha", "dach-robocizna"],
+          "plusy": [
+            {
+              "tekst": "Teza fikcyjna: lżejsze pokrycie (test)",
+              "zrodlo": {
+                "opis": "Źródło fikcyjne blacha-plus (test)",
+                "url": "https://example.com/e17/blacha-plus",
+                "dostep": "2026-11-01"
+              }
+            }
+          ],
+          "minusy": [
+            {
+              "tekst": "Teza fikcyjna: głośniejsze w deszczu (test)",
+              "zrodlo": {
+                "opis": "Źródło fikcyjne blacha-minus (test)",
+                "url": "https://example.com/e17/blacha-minus",
+                "dostep": "2026-11-01"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g-okna",
+      "nazwa": "Stolarka okienna (fikcyjna)",
+      "element": "okna",
+      "warianty": [
+        {
+          "id": "w-okna-dwuszybowe",
+          "nazwa": "Okna dwuszybowe (fikcyjne)",
+          "pozycje": ["okna-material", "okna-robocizna"],
+          "domyslny": true,
+          "plusy": [],
+          "minusy": []
+        },
+        {
+          "id": "w-okna-trzyszybowe",
+          "nazwa": "Okna trzyszybowe (fikcyjne)",
+          "pozycje": ["okna-material-trzyszybowe", "okna-robocizna"],
+          "plusy": [],
+          "minusy": []
+        }
+      ]
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "plusy-minusy-g-sciany",
+      "opis": "Fikcyjna grupa bez tez."
+    },
+    {
+      "klucz": "plusy-minusy-g-okna",
+      "opis": "Fikcyjna grupa bez tez."
+    }
+  ]
+}

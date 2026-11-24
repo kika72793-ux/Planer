@@ -1,0 +1,78 @@
+{
+  "opis": "Wzorzec ręczny: oczekiwany wynik parsera mpzp-info dla każdej fikstury (PRZYKŁADOWE dane, nie z usługi).",
+  "mpzp-info-tabela.html": {
+    "typ": "text/html",
+    "plany": [
+      {
+        "symbol": "1MN",
+        "przeznaczenie": "Tereny zabudowy mieszkaniowej jednorodzinnej & usług",
+        "uchwala": {
+          "numer": "Nr XII/34/2019",
+          "data": "2019-03-28",
+          "url": "https://bip.gmina-przyklad.example/uchwala?id=12&x=1"
+        },
+        "gmina": "Przykładowo"
+      }
+    ]
+  },
+  "mpzp-info-tekst.txt": {
+    "typ": "text/plain",
+    "plany": [
+      {
+        "symbol": "2U",
+        "przeznaczenie": "Tereny usług",
+        "uchwala": {
+          "numer": "Uchwała nr 5/2020",
+          "data": "2020-06-15",
+          "url": "https://bip.gmina-przyklad.example/uchwala/5-2020.pdf"
+        },
+        "gmina": "Przykładowo"
+      }
+    ]
+  },
+  "mpzp-info.xml": {
+    "typ": "text/xml",
+    "plany": [
+      {
+        "symbol": "3MW",
+        "przeznaczenie": "Tereny zabudowy wielorodzinnej test",
+        "uchwala": {
+          "numer": "Nr 7/2018",
+          "data": "2018-11-02",
+          "url": "https://bip.gmina-przyklad.example/u/7"
+        },
+        "gmina": "Przykładowo"
+      }
+    ]
+  },
+  "mpzp-info-brak-planu.html": { "typ": "text/html", "plany": [] },
+  "mpzp-info-gmina-bez-uslugi.txt": { "typ": "text/plain", "plany": [] },
+  "mpzp-info-zlosliwe.html": {
+    "typ": "text/html",
+    "plany": [
+      {
+        "symbol": "4MN",
+        "przeznaczenie": "Tereny alert(2) mieszkaniowe",
+        "uchwala": { "numer": "Nr 1/2021" },
+        "gmina": "Przykładowo"
+      }
+    ]
+  },
+  "mpzp-info-dwa-plany.html": {
+    "typ": "text/html",
+    "plany": [
+      {
+        "symbol": "5MN",
+        "przeznaczenie": "Zabudowa mieszkaniowa",
+        "uchwala": { "numer": "Nr 1/2015", "url": "https://bip.gmina-przyklad.example/a" },
+        "uwaga": "kilka planów — sprawdź w gminie"
+      },
+      {
+        "symbol": "6ZP",
+        "przeznaczenie": "Zieleń urządzona",
+        "uchwala": { "numer": "Nr 2/2016" },
+        "uwaga": "kilka planów — sprawdź w gminie"
+      }
+    ]
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 5650,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-wejsciowe",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter",
+              "hinge": "start",
+              "swing": "in"
+            },
+            {
+              "id": "okno-p-rt",
+              "kind": "window",
+              "at": 6500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-hol-poludnie",
+              "kind": "window",
+              "at": 1500,
+              "width": 1800,
+              "height": 1400,
+              "sill": 1000,
+              "floor": "dom-1-pietro"
+            },
+            {
+              "id": "okno-g-rt",
+              "kind": "window",
+              "at": 5500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-p-rb",
+              "kind": "window",
+              "at": 5000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-rm",
+              "kind": "window",
+              "at": 3000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-p-lb",
+              "kind": "window",
+              "at": 6000,
+              "width": 1500,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-rb",
+              "kind": "window",
+              "at": 1500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-p-lt",
+              "kind": "window",
+              "at": 5500,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-g-hol-zachod",
+              "kind": "window",
+              "at": 2000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2600,
+          "slab": 300,
+          "rooms": [
+            {
+              "id": "pokoj-p-lb",
+              "at": [3500, 7000],
+              "name": "Salon",
+              "use": "living",
+              "floorFinish": {
+                "material": "deska-ciemna"
+              },
+              "wallFinish": {
+                "material": "farba-ciepla-beige"
+              }
+            },
+            {
+              "id": "pokoj-p-rt",
+              "at": [7000, 2000],
+              "use": "kitchen",
+              "floorFinish": {
+                "material": "plytki-gres-grafit",
+                "color": "#4a4e53"
+              }
+            },
+            {
+              "id": "pokoj-p-lt",
+              "at": [2000, 2000],
+              "use": "hall"
+            }
+          ],
+          "stairs": [
+            {
+              "id": "schody-1",
+              "pos": [600, 4000],
+              "rot": 0,
+              "kind": "l",
+              "width": 900,
+              "risers": 16,
+              "going": 250,
+              "turn": "left",
+              "split": 8
+            }
+          ],
+          "furniture": [
+            {
+              "id": "mebel-1",
+              "catalogId": "sofa-naroznik",
+              "pos": [1000, 5500],
+              "rot": 0,
+              "size": [2500, 1700, 800]
+            },
+            {
+              "id": "mebel-2",
+              "catalogId": "lodowka",
+              "pos": [8500, 500],
+              "rot": 0,
+              "size": [600, 680, 1850]
+            },
+            {
+              "id": "mebel-3",
+              "catalogId": "wyspa-kuchenna",
+              "pos": [4500, 2500],
+              "rot": 0,
+              "size": [3000, 900, 900]
+            }
+          ]
+        },
+        {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2500,
+          "slab": 250,
+          "rooms": [
+            {
+              "id": "pokoj-g-hol",
+              "at": [3000, 1000],
+              "name": "Hol na piętrze",
+              "use": "hall"
+            },
+            {
+              "id": "pokoj-g-rt",
+              "at": [7000, 1500],
+              "name": "Sypialnia rodziców",
+              "use": "bedroom",
+              "floorFinish": {
+                "material": "panele-laminowane"
+              }
+            },
+            {
+              "id": "pokoj-g-rb",
+              "at": [7000, 6500],
+              "use": "bathroom",
+              "wallFinish": {
+                "material": "plytki-scienne-biale"
+              }
+            }
+          ],
+          "stairs": [],
+          "furniture": [
+            {
+              "id": "mebel-4",
+              "catalogId": "lozko-160",
+              "pos": [6000, 1000],
+              "rot": 0,
+              "size": [1700, 2100, 1100]
+            },
+            {
+              "id": "mebel-5",
+              "catalogId": "szafa-200",
+              "pos": [1000, 500],
+              "rot": 0,
+              "size": [2000, 620, 2200]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sciana-p-1",
+      "type": "partition",
+      "points": [
+        [10000, 10000],
+        [10000, 18000]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-1",
+          "at": 1500,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-p-2",
+          "at": 5200,
+          "width": 900,
+          "hinge": "end",
+          "swing": "right"
+        }
+      ]
+    },
+    {
+      "id": "sciana-p-2",
+      "type": "partition",
+      "points": [
+        [5000, 13600],
+        [10000, 13600]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-3",
+          "at": 2000,
+          "width": 800,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ]
+    },
+    {
+      "id": "sciana-p-3",
+      "type": "partition",
+      "points": [
+        [10000, 14400],
+        [15000, 14400]
+      ],
+      "thickness": 150,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-p-4",
+          "at": 2000,
+          "width": 800,
+          "hinge": "end",
+          "swing": "right"
+        }
+      ]
+    },
+    {
+      "id": "sciana-g-1",
+      "type": "partition",
+      "points": [
+        [9000, 10000],
+        [9000, 18000]
+      ],
+      "thickness": 100,
+      "height": 2500,
+      "doors": [
+        {
+          "id": "drzwi-g-1",
+          "at": 1000,
+          "width": 800,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-g-2",
+          "at": 3500,
+          "width": 800,
+          "hinge": "end",
+          "swing": "left"
+        },
+        {
+          "id": "drzwi-g-3",
+          "at": 5500,
+          "width": 800,
+          "hinge": "start",
+          "swing": "right"
+        }
+      ],
+      "floor": "dom-1-pietro"
+    },
+    {
+      "id": "sciana-g-2",
+      "type": "partition",
+      "points": [
+        [9000, 12800],
+        [15000, 12800]
+      ],
+      "thickness": 100,
+      "height": 2500,
+      "doors": [],
+      "floor": "dom-1-pietro"
+    },
+    {
+      "id": "sciana-g-3",
+      "type": "partition",
+      "points": [
+        [9000, 15200],
+        [15000, 15200]
+      ],
+      "thickness": 200,
+      "height": 2500,
+      "doors": [],
+      "floor": "dom-1-pietro"
+    }
+  ],
+  "dimensions": [],
+  "history": [],
+  "procedures": {
+    "dom-1": "permit"
+  },
+  "checklist": ["wypis-mpzp-wz", "mapa-do-celow-projektowych", "warunki-przylaczenia"]
+}

@@ -1,0 +1,230 @@
+{
+  "etap": "dzialka-formalnosci",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "dz-ocena-dzialki",
+      "krok": "ocena-dzialki",
+      "tytul": "Oceń działkę: dojazd, media, grunt, sąsiedztwo, ograniczenia",
+      "poCo": "Tanie działki bywają drogie w budowie: brak dojazdu, mediów, grunt nośny tylko głęboko, zalewanie. To wychodzi przed zakupem, nie po.",
+      "szczegol": "Sprawdź dostęp do drogi publicznej, odległość od sieci, spadek terenu, zalewanie, drzewa, sąsiednią zabudowę i ograniczenia (strefy, linie energetyczne, zabytki). Odległości budynku od granic i drogi wynikają z przepisów — sprawdź w źródłach GUNB.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-odleglosci"
+        }
+      ],
+      "pojecia": ["dzialka-ewidencyjna"],
+      "odwolania": [
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-14-dojazd"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "dz-ksiega-wieczysta",
+      "krok": "ksiega-wieczysta",
+      "tytul": "Przed zakupem: sprawdź w księdze wieczystej właściciela, obciążenia i służebności",
+      "poCo": "Księga pokazuje, kto jest właścicielem i czy działka ma hipoteki lub służebności. Obciążenia mogą blokować kredyt albo ograniczać zabudowę.",
+      "szczegol": "Zamów odpis przed zakupem i przeczytaj wszystkie działy: właściciel, ograniczenia, hipoteki, służebności (dojazd, przesył). Ustal, kto ma dostęp do drogi i czy ma on tytuł prawny.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-odpis-ksiegi"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy.",
+      "pojecia": ["sluzebnosc", "ksiega-wieczysta"]
+    },
+    {
+      "id": "dz-wypis-wyrys-mpzp",
+      "krok": "wypis-mpzp-wz",
+      "tytul": "Uzyskaj wypis i wyrys z planu miejscowego albo decyzję o warunkach zabudowy",
+      "poCo": "Plan albo decyzja mówią, co wolno zbudować. Projekt niezgodny z nimi grozi odmową lub unieważnieniem pozwolenia.",
+      "szczegol": "Wniosek składa się w urzędzie gminy; sprawdź przeznaczenie terenu, linie zabudowy, wskaźniki intensywności i powierzchni biologicznie czynnej, wysokość i kształt dachu. Gdy planu nie ma, potrzebna jest decyzja o warunkach zabudowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "listaKontrolna": "wypis-mpzp-wz",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-wypis-wyrys-mpzp"
+        }
+      ],
+      "pojecia": ["mpzp", "wz", "wypis-i-wyrys"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "dz-odleglosci",
+      "krok": "ocena-dzialki",
+      "tytul": "Sprawdź odległości budynku od granic, drogi i sąsiednich budynków",
+      "poCo": "Za bliskie położenie domu przy granicy lub drodze może zablokować pozwolenie albo zmusić do przesunięcia domu po wytyczeniu.",
+      "szczegol": "Odległości zależą od rodzaju ściany (okna, drzwi), planu miejscowego i przepisów techniczno-budowlanych; wartości sprawdź w aktualnych warunkach technicznych (zestaw reguł) i w planie, nie z pamięci.",
+      "poziom": "zaawansowany",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-odleglosci"
+        },
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-droga"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-sciana-z-otworami"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-sciana-bez-otworow"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-sciana-nierownolegla"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-okno-dachowe"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-okap-gzyms"
+        },
+        {
+          "zestaw": "WT-2024",
+          "klucz": "wt-12-garaz-przy-granicy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "dz-mapa-projektowa",
+      "krok": "mapa-do-celow-projektowych",
+      "tytul": "Zamów mapę do celów projektowych od uprawnionego geodety",
+      "poCo": "Projektant rysuje dom na mapie z uzbrojeniem, rzędnymi i granicami. Błędna lub nieaktualna mapa to błędny projekt i kłopoty z pozwoleniem.",
+      "szczegol": "Zleca się ją geodecie z uprawnieniami; zakres obejmuje granice, ukształtowanie terenu, uzbrojenie i istniejącą zabudowę. Sprawdź ważność mapy względem daty złożenia wniosku.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "najpozniejPrzed": "projekt-koncepcyjny",
+      "listaKontrolna": "mapa-do-celow-projektowych",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-mapa-projektowa"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy.",
+      "pojecia": ["rzedna"]
+    },
+    {
+      "id": "dz-geotechnika",
+      "krok": "badania-geotechniczne",
+      "tytul": "Zleć badania geotechniczne gruntu przed projektem fundamentów",
+      "poCo": "Grunt decyduje o rodzaju fundamentu i jego cenie. Badanie kosztuje niewiele w porównaniu z kosztami napraw osiadania.",
+      "szczegol": "Zleć opinię lub dokumentację geotechniczną wykonawcy z uprawnieniami; liczba i głębokość odwiertów wynikają z kategorii geotechnicznej obiektu. Wynik przekaż projektantowi konstrukcji, a poziom wody gruntowej uwzględnij w izolacji.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "najpozniejPrzed": "projekt-budowlany",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "pojecia": ["fundament", "opinia-geotechniczna"]
+    },
+    {
+      "id": "dz-warunki-przylaczenia",
+      "krok": "warunki-przylaczenia",
+      "tytul": "Złóż wnioski o warunki przyłączenia mediów",
+      "poCo": "Warunki od dostawców określają punkt i sposób przyłączenia oraz koszt. Bez nich projekt instalacji i budżet są zgadywaniem.",
+      "szczegol": "Wnioski składaj do dostawców wody, kanalizacji, energii i gazu (jeśli planujesz). Sprawdź ważność warunków i koszty opłaty przyłączeniowej; terminy realizacji bywają długie, więc zacznij wcześnie.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "najpozniejPrzed": "projekt-budowlany",
+      "listaKontrolna": "warunki-przylaczenia",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-warunki-przylaczenia-mediow"
+        }
+      ],
+      "pojecia": ["przylacze"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "dz-uzgodnienia-sasiedzi",
+      "krok": "ocena-dzialki",
+      "tytul": "Poznaj sąsiadów i ustal stan prawny granic oraz dojazdu",
+      "poCo": "Spór o granicę, drogę lub odprowadzenie wody potrafi zatrzymać budowę. Rozmowa na początku jest tańsza niż spór.",
+      "szczegol": "Sprawdź w ewidencji przebieg granic, a przy wątpliwościach zleć geodecie ich wznowienie. Ustal sposób dojazdu i ewentualne służebności na piśmie.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-droga"
+        },
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-odleglosci"
+        }
+      ],
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "Źródła opisują odległości i dostęp do drogi, ale nie spory z sąsiadami. Stan prawny granic i dojazdu sprawdź u prawnika lub geodety."
+    }
+  ]
+}

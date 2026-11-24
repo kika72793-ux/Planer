@@ -1,0 +1,24 @@
+name: Błąd w przepisie
+description: Reguła daje zły wynik albo przepis się zmienił
+title: 'Przepis: '
+labels: ['przepisy']
+body:
+  - type: input
+    id: regula
+    attributes:
+      label: Reguła lub paragraf
+      description: Np. WT § 12 ust. 1 pkt 1
+    validations:
+      required: true
+  - type: textarea
+    id: opis
+    attributes:
+      label: Co jest nie tak
+      description: Jaki wynik pokazuje aplikacja, a jaki powinien być
+    validations:
+      required: true
+  - type: input
+    id: zrodlo
+    attributes:
+      label: Źródło
+      description: Link do Dziennika Ustaw / ELI

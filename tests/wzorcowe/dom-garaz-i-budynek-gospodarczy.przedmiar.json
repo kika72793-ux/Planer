@@ -1,0 +1,183 @@
+{
+  "opis": "Dom 10×9 m (dach dwuspadowy 35°), garaż 5×6 m (dwuspadowy 25°) i budynek gospodarczy 6×4 m (jednospadowy 15°, spadek ku N). Rachunek w polu „rachunek” każdej pozycji.",
+  "zalozenia": {
+    "lawaSzerokoscMm": 500,
+    "lawaWysokoscMm": 300,
+    "scianaFundamentowaGruboscMm": 250,
+    "scianaFundamentowaWysokoscMm": 600,
+    "gruboscScianBudynkowMm": 250
+  },
+  "pozycje": [
+    {
+      "klucz": "dom-1/fundament",
+      "element": "fundament",
+      "miary": {
+        "objetoscMm3": 11400000000,
+        "dlugoscMm": 38000
+      },
+      "rachunek": "obwód 2·(10000+9000) = 38000 mm × przekrój 300000 mm² = 11400000000"
+    },
+    {
+      "klucz": "dom-1/sciany-zewnetrzne/dom-1-parter",
+      "element": "sciany-zewnetrzne",
+      "miary": {
+        "poleMm2": 110460000,
+        "objetoscMm3": 44184000000,
+        "dlugoscMm": 38000
+      },
+      "rachunek": "38000·3000 = 114000000 minus otwory 3540000 = 110460000; × grubość 400"
+    },
+    {
+      "klucz": "dom-1/sciany-szczytowe",
+      "element": "sciany-szczytowe",
+      "miary": {
+        "poleMm2": 28358405,
+        "objetoscMm3": 11343362000
+      },
+      "rachunek": "2 trójkąty: 2·9000·(9000/2·tan35.0°)/2 = 28358405.2975 → 28358405; × grubość 400"
+    },
+    {
+      "klucz": "dom-1/drzwi-zewnetrzne/dom-1-parter",
+      "element": "drzwi-zewnetrzne",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 2100000
+      },
+      "rachunek": "1 szt., pola [2100000]"
+    },
+    {
+      "klucz": "dom-1/okna/dom-1-parter",
+      "element": "okna",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 1440000
+      },
+      "rachunek": "1 szt., pola [1440000]"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-parter/panele-laminowane",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 75440000
+      },
+      "rachunek": "9200·8200"
+    },
+    {
+      "klucz": "dom-1/sufit/dom-1-parter/plyta-gk-malowana",
+      "element": "sufit",
+      "miary": {
+        "poleMm2": 75440000
+      },
+      "rachunek": "9200·8200"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-biala",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 100860000
+      },
+      "rachunek": "obwód 34800·3000 minus otwory 3540000"
+    },
+    {
+      "klucz": "dom-1/dach",
+      "element": "dach",
+      "miary": {
+        "poleMm2": 134285204,
+        "dlugoscMm": 22000
+      },
+      "rachunek": "połacie (rzut/cos 35.0°, każda w dół) [67142602, 67142602] minus okna []; okap 22000"
+    },
+    {
+      "klucz": "garaz-1/fundament",
+      "element": "fundament",
+      "miary": {
+        "objetoscMm3": 6600000000,
+        "dlugoscMm": 22000
+      },
+      "rachunek": "obwód 2·(5000+6000) = 22000 mm × przekrój 300000 mm² = 6600000000"
+    },
+    {
+      "klucz": "garaz-1/sciany-zewnetrzne",
+      "element": "sciany-zewnetrzne",
+      "miary": {
+        "poleMm2": 59500000,
+        "objetoscMm3": 14875000000,
+        "dlugoscMm": 22000
+      },
+      "rachunek": "22000·2800 = 61600000 minus otwory 2100000 = 59500000; × grubość 250"
+    },
+    {
+      "klucz": "garaz-1/sciany-szczytowe",
+      "element": "sciany-szczytowe",
+      "miary": {
+        "poleMm2": 5828845,
+        "objetoscMm3": 1457211250
+      },
+      "rachunek": "2 trójkąty: 2·5000·(5000/2·tan25.0°)/2 = 5828845.7269 → 5828845; × grubość 250"
+    },
+    {
+      "klucz": "garaz-1/drzwi-zewnetrzne",
+      "element": "drzwi-zewnetrzne",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 2100000
+      },
+      "rachunek": "1 szt., pola [2100000]"
+    },
+    {
+      "klucz": "garaz-1/dach",
+      "element": "dach",
+      "miary": {
+        "poleMm2": 40780846,
+        "dlugoscMm": 13200
+      },
+      "rachunek": "połacie (rzut/cos 25.0°, każda w dół) [20390423, 20390423] minus okna []; okap 13200"
+    },
+    {
+      "klucz": "gospodarczy-1/fundament",
+      "element": "fundament",
+      "miary": {
+        "objetoscMm3": 6000000000,
+        "dlugoscMm": 20000
+      },
+      "rachunek": "obwód 2·(6000+4000) = 20000 mm × przekrój 300000 mm² = 6000000000"
+    },
+    {
+      "klucz": "gospodarczy-1/sciany-zewnetrzne",
+      "element": "sciany-zewnetrzne",
+      "miary": {
+        "poleMm2": 47900000,
+        "objetoscMm3": 11975000000,
+        "dlugoscMm": 20000
+      },
+      "rachunek": "20000·2500 = 50000000 minus otwory 2100000 = 47900000; × grubość 250"
+    },
+    {
+      "klucz": "gospodarczy-1/sciany-szczytowe",
+      "element": "sciany-szczytowe",
+      "miary": {
+        "poleMm2": 10717967,
+        "objetoscMm3": 2679491750
+      },
+      "rachunek": "prostokąt 6000·4000·tan + 2 trójkąty 4000·4000·tan/2 = 10717967.6972 → 10717967; × grubość 250"
+    },
+    {
+      "klucz": "gospodarczy-1/drzwi-zewnetrzne",
+      "element": "drzwi-zewnetrzne",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 2100000
+      },
+      "rachunek": "1 szt., pola [2100000]"
+    },
+    {
+      "klucz": "gospodarczy-1/dach",
+      "element": "dach",
+      "miary": {
+        "poleMm2": 31430984,
+        "dlugoscMm": 6600
+      },
+      "rachunek": "połacie (rzut/cos 15.0°, każda w dół) [31430984] minus okna []; okap 6600"
+    }
+  ]
+}

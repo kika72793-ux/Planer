@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [12000, 0],
+      [12000, 60000],
+      [0, 60000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [0, 12000],
+      "rot": 0,
+      "size": [8000, 10000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "W",
+          "openings": []
+        },
+        {
+          "side": "E",
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            },
+            {
+              "id": "okno-2",
+              "kind": "window",
+              "at": 4000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            },
+            {
+              "id": "drzwi-t",
+              "kind": "door",
+              "at": 7000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        },
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 3000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

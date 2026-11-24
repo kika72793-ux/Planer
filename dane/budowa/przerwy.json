@@ -1,0 +1,50 @@
+{
+  "wersja": "0.1.0",
+  "data": "2026-11-23",
+  "status": "do-recenzji",
+  "przerwy": [
+    {
+      "id": "lawy-przed-scianami-fundamentowymi",
+      "po": "lawy-fundamentowe",
+      "przed": "sciany-fundamentowe",
+      "rodzaj": "dojrzewanie",
+      "opis": "Dojrzewanie betonu ław przed obciążeniem ścianami fundamentowymi.",
+      "doUzupelnienia": "Wpisz z karty technicznej materiału użytego na Twojej budowie; karta Twojego materiału ma pierwszeństwo.",
+      "warunekTemperatury": {
+        "doUzupelnienia": "Warunek temperatury (np. betonowanie w niskich temperaturach) wpisz z karty technicznej betonu."
+      }
+    },
+    {
+      "id": "zasypka-przed-plyta",
+      "po": "zasypka-i-zageszczenie",
+      "przed": "plyta-posadzkowa",
+      "rodzaj": "osiadanie",
+      "opis": "Osiadanie zagęszczonego podłoża przed wykonaniem płyty posadzkowej.",
+      "doUzupelnienia": "Wpisz z karty technicznej materiału użytego na Twojej budowie; karta Twojego materiału ma pierwszeństwo."
+    },
+    {
+      "id": "plyta-przed-murami",
+      "po": "plyta-posadzkowa",
+      "przed": "mury-parteru",
+      "rodzaj": "dojrzewanie",
+      "opis": "Dojrzewanie płyty posadzkowej przed obciążeniem murami parteru.",
+      "doUzupelnienia": "Wpisz z karty technicznej materiału użytego na Twojej budowie; karta Twojego materiału ma pierwszeństwo."
+    },
+    {
+      "id": "strop-przed-murami-pietra",
+      "po": "strop-nad-parterem",
+      "przed": "mury-pietra",
+      "rodzaj": "dojrzewanie",
+      "opis": "Dojrzewanie betonu stropu przed obciążeniem murami piętra.",
+      "doUzupelnienia": "Wpisz z karty technicznej materiału użytego na Twojej budowie; karta Twojego materiału ma pierwszeństwo."
+    },
+    {
+      "id": "tynki-przed-gladziami",
+      "po": "tynki-wewnetrzne",
+      "przed": "gladzie-i-malowanie",
+      "rodzaj": "schniecie",
+      "opis": "Schnięcie tynków wewnętrznych przed nałożeniem gładzi i malowaniem.",
+      "doUzupelnienia": "Wpisz z karty technicznej materiału użytego na Twojej budowie; karta Twojego materiału ma pierwszeństwo."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "szablon": "https://sklep.example/szukaj?q={q}",
+    "fraza": "bloczek 24 & cement/?#",
+    "link": "https://sklep.example/szukaj?q=bloczek%2024%20%26%20cement%2F%3F%23"
+  },
+  {
+    "szablon": "https://sklep.example/szukaj?q={q}",
+    "fraza": "płyta gipsowo-kartonowa",
+    "link": "https://sklep.example/szukaj?q=p%C5%82yta%20gipsowo-kartonowa"
+  },
+  {
+    "szablon": "https://sklep.example/szukaj?q={q}",
+    "fraza": "a+b=c%d",
+    "link": "https://sklep.example/szukaj?q=a%2Bb%3Dc%25d"
+  },
+  {
+    "szablon": "https://sklep.example/szukaj?q={q}",
+    "fraza": "tynk (gipsowy) *!'~",
+    "link": "https://sklep.example/szukaj?q=tynk%20(gipsowy)%20*!'~"
+  },
+  {
+    "szablon": "https://sklep.example/szukaj?q={q}",
+    "fraza": "  cegła  ",
+    "link": "https://sklep.example/szukaj?q=ceg%C5%82a"
+  },
+  {
+    "szablon": "https://sklep.example/s/{q}/wyniki",
+    "fraza": "bloczek 24 & cement/?#",
+    "link": "https://sklep.example/s/bloczek%2024%20%26%20cement%2F%3F%23/wyniki"
+  },
+  {
+    "szablon": "https://sklep.example/s/{q}/wyniki",
+    "fraza": "płyta gipsowo-kartonowa",
+    "link": "https://sklep.example/s/p%C5%82yta%20gipsowo-kartonowa/wyniki"
+  },
+  {
+    "szablon": "https://sklep.example/s/{q}/wyniki",
+    "fraza": "a+b=c%d",
+    "link": "https://sklep.example/s/a%2Bb%3Dc%25d/wyniki"
+  },
+  {
+    "szablon": "https://sklep.example/s/{q}/wyniki",
+    "fraza": "tynk (gipsowy) *!'~",
+    "link": "https://sklep.example/s/tynk%20(gipsowy)%20*!'~/wyniki"
+  },
+  {
+    "szablon": "https://sklep.example/s/{q}/wyniki",
+    "fraza": "  cegła  ",
+    "link": "https://sklep.example/s/ceg%C5%82a/wyniki"
+  }
+]

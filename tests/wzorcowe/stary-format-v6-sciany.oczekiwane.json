@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [30000, 0],
+      [30000, 40000],
+      [0, 40000]
+    ],
+    "north": 0,
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [6000, 10000],
+      "rot": 0,
+      "size": [12000, 9000],
+      "height": 3000,
+      "roof": {
+        "type": "shed",
+        "fall": 2,
+        "pitch": 1500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-3",
+              "kind": "window",
+              "at": 9800,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-4",
+              "kind": "window",
+              "at": 2500,
+              "width": 1500,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "drzwi-2",
+              "kind": "door",
+              "at": 2100,
+              "width": 900,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 5000,
+              "width": 900,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-2",
+              "kind": "window",
+              "at": 2000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [22000, 5000],
+      "rot": 9000,
+      "size": [3000, 6000],
+      "height": 2500,
+      "roof": {
+        "type": "shed",
+        "fall": 3,
+        "pitch": 800,
+        "overhang": 200,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 4200,
+              "width": 800,
+              "height": 600,
+              "sill": 1500
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 300,
+              "width": 2500,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wiata-1",
+      "type": "carport",
+      "pos": [2000, 30000],
+      "rot": 0,
+      "size": [3000, 5000],
+      "height": 2500,
+      "roof": {
+        "type": "shed",
+        "fall": 1,
+        "pitch": 500,
+        "overhang": 100,
+        "windows": []
+      },
+      "parking": true
+    }
+  ],
+  "dimensions": [],
+  "history": [
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "dom-stary",
+          "type": "house",
+          "pos": [1000, 1000],
+          "rot": 0,
+          "size": [8000, 8000],
+          "height": 3000,
+          "roof": {
+            "type": "flat",
+            "pitch": 0,
+            "overhang": 0,
+            "windows": []
+          },
+          "walls": [
+            {
+              "side": 2,
+              "openings": [
+                {
+                  "id": "okno-1",
+                  "kind": "window",
+                  "at": 6000,
+                  "width": 1000,
+                  "floor": "dom-stary-parter"
+                }
+              ]
+            }
+          ],
+          "wallThickness": 400,
+          "floors": [
+            {
+              "id": "dom-stary-parter",
+              "name": "Parter",
+              "kind": "ground",
+              "height": 3000,
+              "slab": 0,
+              "rooms": [],
+              "stairs": [],
+              "furniture": []
+            }
+          ]
+        }
+      },
+      "time": "2026-10-29T09:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setOpening",
+        "objectId": "dom-stary",
+        "side": 2,
+        "opening": {
+          "id": "okno-1",
+          "kind": "window",
+          "at": 1000,
+          "width": 1000,
+          "floor": "dom-stary-parter"
+        }
+      },
+      "time": "2026-10-29T09:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "removeObject",
+        "id": "dom-stary"
+      },
+      "time": "2026-10-29T09:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setOpening",
+        "objectId": "dom-1",
+        "side": 3,
+        "opening": {
+          "id": "drzwi-2",
+          "kind": "door",
+          "at": 2100,
+          "width": 900,
+          "height": 2100,
+          "sill": 0,
+          "floor": "dom-1-parter"
+        }
+      },
+      "time": "2026-10-29T09:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setRoof",
+        "id": "wiata-1",
+        "roof": {
+          "type": "shed",
+          "fall": 1,
+          "pitch": 500,
+          "overhang": 100,
+          "windows": []
+        }
+      },
+      "time": "2026-10-29T09:04:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setOpening",
+            "objectId": "dom-1",
+            "side": 2,
+            "opening": {
+              "id": "okno-4",
+              "kind": "window",
+              "at": 2500,
+              "width": 1500,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          },
+          {
+            "type": "setRoof",
+            "id": "garaz-1",
+            "roof": {
+              "type": "shed",
+              "fall": 3,
+              "pitch": 800,
+              "overhang": 200,
+              "windows": []
+            }
+          }
+        ]
+      },
+      "time": "2026-10-29T09:05:00.000Z"
+    }
+  ]
+}

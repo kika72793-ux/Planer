@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [30000, 0],
+      [30000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [2000, 10000],
+      "rot": 0,
+      "size": [6000, 5000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": [
+          {
+            "id": "o1",
+            "pos": [1000, 1000],
+            "size": [800, 1000]
+          }
+        ]
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "dom-2",
+      "type": "house",
+      "pos": [2200, 18000],
+      "rot": 0,
+      "size": [6000, 5000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": [
+          {
+            "id": "o1",
+            "pos": [2000, 1000],
+            "size": [800, 1000]
+          }
+        ]
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-2-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

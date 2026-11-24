@@ -1,0 +1,84 @@
+{
+  "opis": "Propozycje ustawienia układu pietrowy-4-sypialnie-garaz na działce gotowiec-na-dzialce-przed (zastąpienie domu dom-1: jego obrys nie przeszkadza), krok 500 mm, liczone siłowo skryptem gotowiec-na-dzialce-licz.py bez kodu aplikacji. Klucz: najmniej naruszonych linii zabudowy, największa najmniejsza odległość od granicy (w dół do mm), bliżej drogi, kierunek. „rect” = obwiednia domu po ustawieniu, „pos” = pos domu, „przesuniecie” = przesunięcie układu.",
+  "dzialka": "gotowiec-na-dzialce-przed",
+  "uklad": "pietrowy-4-sypialnie-garaz",
+  "zastap": "dom-1",
+  "propozycje": {
+    "bez-odbicia": [
+      {
+        "kat": 0,
+        "pos": [14000, 10500],
+        "rect": [14000, 10500, 26000, 19500],
+        "najmniejszaOdlegloscMm": 10166,
+        "odlegloscOdBokow": [10500, 10166, 12500, 10166],
+        "naruszeniaLinii": 0,
+        "przesuniecie": [9000, 2500]
+      },
+      {
+        "kat": 18000,
+        "pos": [26000, 19500],
+        "rect": [14000, 10500, 26000, 19500],
+        "najmniejszaOdlegloscMm": 10166,
+        "odlegloscOdBokow": [10500, 10166, 12500, 10166],
+        "naruszeniaLinii": 0,
+        "przesuniecie": [9000, 2500]
+      },
+      {
+        "kat": 9000,
+        "pos": [23500, 10000],
+        "rect": [14500, 10000, 23500, 22000],
+        "najmniejszaOdlegloscMm": 10000,
+        "odlegloscOdBokow": [10000, 12163, 10000, 10197],
+        "naruszeniaLinii": 0,
+        "przesuniecie": [8000, 3500]
+      },
+      {
+        "kat": 27000,
+        "pos": [14500, 22000],
+        "rect": [14500, 10000, 23500, 22000],
+        "najmniejszaOdlegloscMm": 10000,
+        "odlegloscOdBokow": [10000, 12163, 10000, 10197],
+        "naruszeniaLinii": 0,
+        "przesuniecie": [8000, 3500]
+      }
+    ],
+    "odbicie": [
+      {
+        "kat": 0,
+        "pos": [14000, 10500],
+        "rect": [14000, 10500, 26000, 19500],
+        "najmniejszaOdlegloscMm": 10166,
+        "odlegloscOdBokow": [10500, 10166, 12500, 10166],
+        "naruszeniaLinii": 0,
+        "przesuniecie": [9000, 2500]
+      },
+      {
+        "kat": 18000,
+        "pos": [26000, 19500],
+        "rect": [14000, 10500, 26000, 19500],
+        "najmniejszaOdlegloscMm": 10166,
+        "odlegloscOdBokow": [10500, 10166, 12500, 10166],
+        "naruszeniaLinii": 0,
+        "przesuniecie": [9000, 2500]
+      },
+      {
+        "kat": 9000,
+        "pos": [23500, 10000],
+        "rect": [14500, 10000, 23500, 22000],
+        "najmniejszaOdlegloscMm": 10000,
+        "odlegloscOdBokow": [10000, 12163, 10000, 10197],
+        "naruszeniaLinii": 0,
+        "przesuniecie": [8000, 3500]
+      },
+      {
+        "kat": 27000,
+        "pos": [14500, 22000],
+        "rect": [14500, 10000, 23500, 22000],
+        "najmniejszaOdlegloscMm": 10000,
+        "odlegloscOdBokow": [10000, 12163, 10000, 10197],
+        "naruszeniaLinii": 0,
+        "przesuniecie": [8000, 3500]
+      }
+    ]
+  }
+}

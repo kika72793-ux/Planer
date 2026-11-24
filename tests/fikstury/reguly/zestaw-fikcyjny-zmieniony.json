@@ -1,0 +1,549 @@
+{
+  "id": "TEST-FIKCYJNY",
+  "nazwa": "Zestaw FIKCYJNY do testów silnika — progi i cytaty zmyślone, nie są prawem",
+  "wersja": "9.9.10",
+  "stanPrawnyNa": "2026-01-01",
+  "tekstyJednolite": [
+    {
+      "publikator": "Dz.U.",
+      "rok": 2000,
+      "pozycja": 9999,
+      "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+    }
+  ],
+  "doUzupelnienia": [],
+  "reguly": [
+    {
+      "id": "t-sciana-z-otworami-stara",
+      "klucz": "t-sciana-z-otworami",
+      "nazwa": "FIKCYJNA reguła t-sciana-z-otworami-stara",
+      "rodzaj": "sciana-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 9100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "otwory": "z-otworami"
+      },
+      "obowiazujeOd": "2001-01-01",
+      "obowiazujeDo": "2009-12-31",
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-sciana-z-otworami",
+      "klucz": "t-sciana-z-otworami",
+      "nazwa": "FIKCYJNA reguła t-sciana-z-otworami",
+      "rodzaj": "sciana-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 4200,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "otwory": "z-otworami"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-sciana-bez-otworow",
+      "klucz": "t-sciana-bez-otworow",
+      "nazwa": "FIKCYJNA reguła t-sciana-bez-otworow",
+      "rodzaj": "sciana-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 3100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "otwory": "bez-otworow"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-sciana-nierownolegla",
+      "klucz": "t-sciana-nierownolegla",
+      "nazwa": "FIKCYJNA reguła t-sciana-nierownolegla",
+      "rodzaj": "sciana-nierownolegla-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 2100,
+          "jednostka": "mm"
+        },
+        {
+          "nazwa": "kat-min",
+          "wartosc": 1000,
+          "jednostka": "setne-stopnia"
+        }
+      ],
+      "warunki": {
+        "otwory": "z-otworami"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-przy-granicy",
+      "klucz": "t-przy-granicy",
+      "nazwa": "FIKCYJNA reguła t-przy-granicy",
+      "rodzaj": "budynek-przy-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc-maks",
+          "wartosc": 100,
+          "jednostka": "mm"
+        },
+        {
+          "nazwa": "dlugosc-maks",
+          "wartosc": 6600,
+          "jednostka": "mm"
+        },
+        {
+          "nazwa": "wysokosc-maks",
+          "wartosc": 3100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy": ["garage", "outbuilding"],
+        "otwory": "bez-otworow"
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-okno-dachowe",
+      "klucz": "t-okno-dachowe",
+      "nazwa": "FIKCYJNA reguła t-okno-dachowe",
+      "rodzaj": "okno-dachowe-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 4100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {},
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-okap",
+      "klucz": "t-okap",
+      "nazwa": "FIKCYJNA reguła t-okap",
+      "rodzaj": "okap-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 1600,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {},
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-postoj",
+      "klucz": "t-postoj",
+      "nazwa": "FIKCYJNA reguła t-postoj",
+      "rodzaj": "obiekt-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 3100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy": ["carport", "parking"],
+        "z-samochodem": true,
+        "pomin-bok-drogi": true
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      },
+      "waga": "ostrzezenie"
+    },
+    {
+      "id": "t-szambo-granica",
+      "klucz": "t-szambo-granica",
+      "nazwa": "FIKCYJNA reguła t-szambo-granica",
+      "rodzaj": "obiekt-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 2100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy": ["septic"]
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-szambo-studnia",
+      "klucz": "t-szambo-studnia",
+      "nazwa": "FIKCYJNA reguła t-szambo-studnia",
+      "rodzaj": "obiekt-od-obiektu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 15100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy-a": ["septic"],
+        "typy-b": ["well"]
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-studnia-granica",
+      "klucz": "t-studnia-granica",
+      "nazwa": "FIKCYJNA reguła t-studnia-granica",
+      "rodzaj": "obiekt-od-granicy",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 5100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {
+        "typy": ["well"]
+      },
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-dojazd",
+      "klucz": "t-dojazd",
+      "nazwa": "FIKCYJNA reguła t-dojazd",
+      "rodzaj": "szerokosc-dojazdu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "szerokosc",
+          "wartosc": 3100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {},
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    },
+    {
+      "id": "t-las",
+      "klucz": "t-las",
+      "nazwa": "FIKCYJNA reguła t-las",
+      "rodzaj": "odleglosc-od-lasu",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+      },
+      "jednostka": {
+        "paragraf": "1",
+        "ustep": "1"
+      },
+      "cytat": "Przykładowy tekst testowy, FIKCYJNY — nie jest przepisem prawa.",
+      "progi": [
+        {
+          "nazwa": "odleglosc",
+          "wartosc": 12100,
+          "jednostka": "mm"
+        }
+      ],
+      "warunki": {},
+      "obowiazujeOd": "2010-01-01",
+      "obowiazujeDo": null,
+      "weryfikacja": {
+        "status": "zweryfikowana",
+        "data": "2026-01-01",
+        "kto": "Tester (fikcja)",
+        "tekstJednolity": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST — FIKCYJNY, wyłącznie do testów"
+        }
+      }
+    }
+  ]
+}

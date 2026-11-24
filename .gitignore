@@ -1,0 +1,20 @@
+node_modules/
+dist/
+build/
+.vercel/
+.netlify/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.tsbuildinfo
+raport-regul.md
+
+# Python (skrypty wzorców)
+__pycache__/
+*.pyc
+dist-mapy/

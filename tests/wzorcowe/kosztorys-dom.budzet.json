@@ -1,0 +1,149 @@
+{
+  "opis": "Budżet wzorca kosztorys-dom: 12 wydatków (zwroty e-03, e-09; netto bez stawki e-06; nieznany etap e-10; nieznany krok e-12; krok z innego etapu e-11; nieznana pozycja e-07; wydatek przed planem e-04). Plan ręczny: dzialka-formalnosci i stan-zero; pozostałe z kosztorysu. Etap dzialka-formalnosci zakończony (krok warunki-przylaczenia: done w construction i na checklist w tym wzorcu). Liczone skryptem budzet-licz.py.",
+  "etapy": [
+    {
+      "etap": "dzialka-formalnosci",
+      "planGr": 500000,
+      "planZrodlo": "reczny",
+      "wydatkiGr": 203000,
+      "wydatkow": 4,
+      "zwrotow": 1,
+      "odchylenieGr": -297000,
+      "odchylenieBp": -5940,
+      "zakonczony": true,
+      "niepelny": false
+    },
+    {
+      "etap": "przylacza",
+      "planGr": 1296295,
+      "planZrodlo": "kosztorys",
+      "wydatkiGr": 999999,
+      "wydatkow": 1,
+      "zwrotow": 0,
+      "odchylenieGr": -296296,
+      "odchylenieBp": -2286,
+      "zakonczony": false,
+      "niepelny": false
+    },
+    {
+      "etap": "stan-zero",
+      "planGr": 3300000,
+      "planZrodlo": "reczny",
+      "wydatkiGr": 3385957,
+      "wydatkow": 3,
+      "zwrotow": 0,
+      "odchylenieGr": 85957,
+      "odchylenieBp": 260,
+      "zakonczony": false,
+      "niepelny": true
+    },
+    {
+      "etap": "stan-surowy-otwarty",
+      "planGr": 23650990,
+      "planZrodlo": "kosztorys",
+      "wydatkiGr": 0,
+      "wydatkow": 0,
+      "zwrotow": 0,
+      "odchylenieGr": -23650990,
+      "odchylenieBp": -10000,
+      "zakonczony": false,
+      "niepelny": false
+    },
+    {
+      "etap": "dach",
+      "planGr": 9856000,
+      "planZrodlo": "kosztorys",
+      "wydatkiGr": 4389999,
+      "wydatkow": 2,
+      "zwrotow": 1,
+      "odchylenieGr": -5466001,
+      "odchylenieBp": -5546,
+      "zakonczony": false,
+      "niepelny": false
+    },
+    {
+      "etap": "stan-surowy-zamkniety",
+      "planGr": 2492000,
+      "planZrodlo": "kosztorys",
+      "wydatkiGr": 0,
+      "wydatkow": 0,
+      "zwrotow": 0,
+      "odchylenieGr": -2492000,
+      "odchylenieBp": -10000,
+      "zakonczony": false,
+      "niepelny": false
+    },
+    {
+      "etap": "tynki-wylewki",
+      "planGr": 74860170,
+      "planZrodlo": "kosztorys",
+      "wydatkiGr": 0,
+      "wydatkow": 0,
+      "zwrotow": 0,
+      "odchylenieGr": -74860170,
+      "odchylenieBp": -10000,
+      "zakonczony": false,
+      "niepelny": false
+    },
+    {
+      "etap": "wykonczenie",
+      "planGr": 62644198,
+      "planZrodlo": "kosztorys",
+      "wydatkiGr": 333,
+      "wydatkow": 1,
+      "zwrotow": 0,
+      "odchylenieGr": -62643865,
+      "odchylenieBp": -10000,
+      "zakonczony": false,
+      "niepelny": false
+    },
+    {
+      "etap": "przeprowadzka-meble",
+      "planGr": 1320000,
+      "planZrodlo": "kosztorys",
+      "wydatkiGr": 0,
+      "wydatkow": 0,
+      "zwrotow": 0,
+      "odchylenieGr": -1320000,
+      "odchylenieBp": -10000,
+      "zakonczony": false,
+      "niepelny": false
+    },
+    {
+      "etap": "etap-nieznany",
+      "planGr": null,
+      "planZrodlo": null,
+      "wydatkiGr": 777,
+      "wydatkow": 1,
+      "zwrotow": 0,
+      "odchylenieGr": null,
+      "odchylenieBp": null,
+      "zakonczony": null,
+      "niepelny": false
+    }
+  ],
+  "razem": {
+    "planGr": 179919653,
+    "wydatkiGr": 8980065,
+    "odchylenieGr": -170939588,
+    "odchylenieBp": -9501,
+    "niepelny": true
+  },
+  "oszczednosci": [
+    {
+      "etap": "dzialka-formalnosci",
+      "planGr": 500000,
+      "wydatkiGr": 203000,
+      "oszczednoscGr": 297000
+    }
+  ],
+  "ostrzezenia": {
+    "netto-bez-stawki": ["e-06"],
+    "nieznany-etap": ["e-10"],
+    "nieznany-krok": ["e-12"],
+    "krok-z-innego-etapu": ["e-11"],
+    "nieznana-pozycja": ["e-07"],
+    "przed-planem": ["e-04"],
+    "bez-pozycji": "zbiorcze: 6 wydatków"
+  }
+}

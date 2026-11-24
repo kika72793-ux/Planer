@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [40000, 0],
+      [34000, 32000],
+      [6000, 32000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {},
+      "local": {
+        "kind": "MPZP",
+        "reference": "Uchwała nr TEST/14/2026 (fikcyjna)",
+        "date": "2026-01-15",
+        "maxCoverage": 1330,
+        "minBiological": 8700,
+        "maxIntensity": 6000,
+        "maxHeight": 8000,
+        "minRoofPitch": 2000,
+        "maxRoofPitch": 4500,
+        "buildingLines": [
+          {
+            "edge": 0,
+            "distance": 8000
+          },
+          {
+            "edge": 3,
+            "distance": 4000
+          }
+        ]
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [10000, 8000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 2700,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "wallThickness": 300,
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 4000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2400,
+          "slab": 300,
+          "rooms": [
+            {
+              "id": "pokoj-1",
+              "at": [2000, 2000],
+              "name": "Salon",
+              "use": "living"
+            },
+            {
+              "id": "pokoj-2",
+              "at": [7000, 2000],
+              "name": "Sypialnia",
+              "use": "bedroom"
+            }
+          ],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [30000, 9000],
+      "rot": 0,
+      "size": [6000, 6000],
+      "height": 2800,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "sciana-1",
+      "type": "partition",
+      "points": [
+        [15000, 8300],
+        [15000, 15700]
+      ],
+      "thickness": 100,
+      "height": 2400,
+      "doors": [
+        {
+          "id": "drzwi-d-1",
+          "at": 3000,
+          "width": 800
+        }
+      ],
+      "floor": "dom-1-parter"
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

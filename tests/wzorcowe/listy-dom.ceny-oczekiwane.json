@@ -1,0 +1,53 @@
+{
+  "pozycjeCennika": {
+    "sz-szalunki": ["fundament-komplet"],
+    "sz-zbrojenie-uklad": ["okna-material", "okna-robocizna"],
+    "t-pr-projektant": ["strop-komplet"],
+    "t-dz-przylaczenia": ["nie-ma-w-cenniku"]
+  },
+  "sumaPozycjiWlasnychGr": 1337443,
+  "ceny": {
+    "moj-wykop001": {
+      "planGr": 41148,
+      "zModeluGr": 0,
+      "wlasneGr": 41148,
+      "wydatkiGr": 123457,
+      "podwojne": false
+    },
+    "sz-szalunki": {
+      "planGr": 118800,
+      "zModeluGr": 118800,
+      "wlasneGr": 0,
+      "wydatkiGr": 3000000,
+      "podwojne": false
+    },
+    "sz-zbrojenie-uklad": {
+      "planGr": 2151000,
+      "zModeluGr": 2151000,
+      "wlasneGr": 0,
+      "wydatkiGr": 0,
+      "podwojne": false
+    },
+    "t-dz-ocena": {
+      "planGr": null,
+      "zModeluGr": 0,
+      "wlasneGr": 0,
+      "wydatkiGr": 198000,
+      "podwojne": false
+    },
+    "t-fin-budzet": {
+      "planGr": null,
+      "zModeluGr": 0,
+      "wlasneGr": 0,
+      "wydatkiGr": 5000,
+      "podwojne": false
+    },
+    "t-pr-projektant": {
+      "planGr": 6776935,
+      "zModeluGr": 5480640,
+      "wlasneGr": 1296295,
+      "wydatkiGr": 0,
+      "podwojne": true
+    }
+  }
+}

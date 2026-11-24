@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "demo",
+    "boundary": [
+      [0, 0],
+      [20800, 0],
+      [20800, 48100],
+      [0, 48100]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-waski",
+      "type": "house",
+      "pos": [2000, 2000],
+      "rot": 0,
+      "size": [8000, 12000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "y",
+        "pitch": 4000,
+        "overhang": 600,
+        "windows": []
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-waski-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "garaz",
+      "type": "house",
+      "pos": [12000, 2000],
+      "rot": 0,
+      "size": [6000, 3000],
+      "height": 3000,
+      "roof": {
+        "type": "shed",
+        "fall": 0,
+        "pitch": 800,
+        "overhang": 300,
+        "windows": []
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "garaz-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "altana",
+      "type": "house",
+      "pos": [12000, 20000],
+      "rot": 0,
+      "size": [4000, 4000],
+      "height": 3000,
+      "roof": {
+        "type": "hip",
+        "pitch": 3000,
+        "overhang": 400,
+        "windows": []
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "altana-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "wiata",
+      "type": "house",
+      "pos": [2000, 30000],
+      "rot": 0,
+      "size": [5000, 3000],
+      "height": 3000,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "wiata-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": [
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "szopa",
+          "type": "house",
+          "pos": [20000, 40000],
+          "rot": 0,
+          "size": [3000, 4000],
+          "height": 2500,
+          "roof": {
+            "type": "gable",
+            "ridge": "y",
+            "pitch": 2500,
+            "overhang": 200,
+            "windows": []
+          },
+          "walls": [],
+          "wallThickness": 400,
+          "floors": [
+            {
+              "id": "szopa-parter",
+              "name": "Parter",
+              "kind": "ground",
+              "height": 2500,
+              "slab": 0,
+              "rooms": [],
+              "stairs": [],
+              "furniture": []
+            }
+          ]
+        }
+      },
+      "time": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setRoof",
+        "id": "garaz",
+        "roof": {
+          "type": "shed",
+          "fall": 0,
+          "pitch": 800,
+          "overhang": 300,
+          "windows": []
+        }
+      },
+      "time": "2026-10-01T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setRoof",
+        "id": "dom-waski",
+        "roof": {
+          "type": "gable",
+          "ridge": "y",
+          "pitch": 4000,
+          "overhang": 600,
+          "windows": []
+        }
+      },
+      "time": "2026-10-01T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "removeObject",
+        "id": "szopa"
+      },
+      "time": "2026-10-01T10:03:00.000Z"
+    }
+  ]
+}

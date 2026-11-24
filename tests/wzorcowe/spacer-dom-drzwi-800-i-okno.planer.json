@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 40000],
+      [0, 40000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 10000],
+      "rot": 0,
+      "size": [10000, 10000],
+      "height": 3000,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 1000,
+              "width": 1000,
+              "height": 1500,
+              "sill": 0,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 4600,
+              "width": 800,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-2",
+              "kind": "window",
+              "at": 3000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        }
+      ],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "gospodarczy-1",
+      "type": "outbuilding",
+      "pos": [16000, 25000],
+      "rot": 0,
+      "size": [3000, 3000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "okno-3",
+              "kind": "window",
+              "at": 1000,
+              "width": 1000,
+              "height": 1500,
+              "sill": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

@@ -1,0 +1,119 @@
+{
+  "slug": "przeprowadzka-i-meble",
+  "tytul": "Przeprowadzka i meble: jak się do niej przygotować",
+  "etap": "przeprowadzka-meble",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-kominy",
+      "tytul": "Ciekawe interpretacje GUNB: kontrola okresowa przewodów kominowych",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--kontrola-okresowa-przewodow-kominowych",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-blizniak",
+      "tytul": "Ciekawe interpretacje GUNB: oddanie do użytkowania budynków w zabudowie bliźniaczej",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--oddanie-do-uzytkowania-budynkow-jednorodzinnych-w-zabudowie-blizniaczej-a-jedno-pozwolenie-na-budowe",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-gaz",
+      "tytul": "Bezpieczeństwo instalacji gazowej w budynkach mieszkalnych (Akademia GUNB)",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/bezpieczenstwo-instalacji-gazowej-w-budynkach-mieszkalnych--35-kurs-w-akademii-gunb",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Do użytkowania nowego domu można przystąpić po zawiadomieniu o zakończeniu budowy, jeśli organ nie zgłosi sprzeciwu, albo po uzyskaniu pozwolenia na użytkowanie. Pozwolenie jest potrzebne na przykład wtedy, gdy użytkowanie ma się zacząć przed wykonaniem wszystkich robót.",
+        "zrodla": ["gunb-procedury", "gunb-blizniak"]
+      },
+      {
+        "tekst": "Protokół z okresowej kontroli przewodów kominowych sporządza się w formie dokumentu elektronicznego w systemie Centralnej Ewidencji Emisyjności Budynków, niezależnie od tego, czy kontroluje kominiarz, czy osoba z uprawnieniami budowlanymi.",
+        "zrodla": ["gunb-kominy"]
+      },
+      {
+        "tekst": "Instalacje gazowe i przewody kominowe w użytkowanym budynku podlegają okresowej kontroli przez właściciela lub zarządcę.",
+        "zrodla": ["gunb-kominy", "gunb-gaz"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Skoro protokół z kontroli przewodów powstaje w systemie ewidencji, możesz poprosić kontrolującego o jego elektroniczną wersję.",
+        "zrodla": ["gunb-kominy"]
+      },
+      {
+        "tekst": "Kurs urzędu o instalacji gazowej pokazuje, jakie obowiązki ma właściciel budynku i jakie są skutki niewykonania zaleceń z protokołu kontroli.",
+        "zrodla": ["gunb-gaz"]
+      }
+    ],
+    "czesteBledy": [],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy po przeglądzie przewodów kominowych otrzymam protokół elektroniczny?",
+        "zrodla": ["gunb-kominy"]
+      },
+      {
+        "tekst": "Czy osoba kontrolująca przewody ma kwalifikacje właściwe dla ich rodzaju?",
+        "zrodla": ["gunb-kominy"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-czeste-bledy",
+      "opis": "Typowe błędy w tym etapie: brak źródła przygotowanego dla laików."
+    },
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
+    },
+    {
+      "klucz": "przeprowadzka-meble-szczegoly",
+      "opis": "Planowanie przeprowadzki, kolejność wnoszenia mebli, pomiary i ustawienie, wilgotność po wykończeniu oraz liczniki i zmiany adresowe: potrzebne źródła przygotowane dla laików."
+    },
+    {
+      "klucz": "przeprowadzka-zrodlo-ciepla",
+      "opis": "Zgłoszenie źródła ciepła do ewidencji emisyjności budynków: kto i w jakim terminie ma je zgłosić; potrzebne aktualne źródło urzędowe oraz reguła w zestawie przepisów."
+    }
+  ],
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "termin-pozwolenie-uzytkowanie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-protokol-kominiarski"
+    }
+  ],
+  "pojecia": ["ceeb", "przewod-kominowy"]
+}

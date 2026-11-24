@@ -1,0 +1,67 @@
+{
+  "opis": "Dom 10x10 m, wnętrze 400…9600 (9200² = 84 640 000). Ściana skośna gr. 100 po prostej 4x − 3y = 400 (kierunek 3:4, od (100,0) do (7600,10000), przez całe wnętrze): pas 150 ≤ 4x − 3y ≤ 650. Część lewa: trójkąt (400; 483,33)(400; 9600)(7237,5; 9600) = 31 167 604,17 mm². Część prawa bez pierścienia: czworokąt (462,5; 400)(9600; 400)(9600; 9600)(7362,5; 9600) = 52 325 000 minus obrys pierścienia 2100² = 4 410 000 → 47 915 000. Pokój w pokoju: pierścień ze ściany zamkniętej gr. 100 wokół kwadratu 6500…8500 × 1500…3500, w środku 1900² = 3 610 000 (dokładnie). Pas skośny ≈ 1 147 395,83, pierścień 800 000; suma 84 640 000. Skos ma narożniki zaokrąglone do mm, stąd tolerancja 10 000 mm².",
+  "pomieszczenia": {
+    "domId": "dom-1",
+    "floorId": "dom-1-parter",
+    "poleWnetrzaMm2": 84640000,
+    "pokoje": [
+      {
+        "punkt": [1000, 5000],
+        "poleMm2": 31167604
+      },
+      {
+        "punkt": [8000, 8000],
+        "poleMm2": 47915000
+      },
+      {
+        "punkt": [7500, 2500],
+        "poleMm2": 3610000
+      }
+    ],
+    "tolerancjaMm2": 10000
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    }
+  ]
+}

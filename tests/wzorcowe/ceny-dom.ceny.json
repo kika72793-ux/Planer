@@ -1,0 +1,938 @@
+{
+  "format": "planer-ceny",
+  "version": 1,
+  "exported": "2026-06-01",
+  "shops": [
+    {
+      "id": "sklep-a",
+      "name": "Sklep A (fikcyjny)",
+      "region": "14",
+      "kind": "store"
+    },
+    {
+      "id": "hurtownia-b",
+      "name": "Hurtownia B (fikcyjna)",
+      "region": "14",
+      "kind": "wholesale",
+      "delivery": {
+        "amount": 15000,
+        "includesVat": false
+      }
+    },
+    {
+      "id": "sklep-online-c",
+      "name": "Sklep online C (fikcyjny)",
+      "region": "PL",
+      "kind": "online",
+      "note": "dostawa kurierem"
+    },
+    {
+      "id": "sklep-d",
+      "name": "Sklep D (fikcyjny)",
+      "region": "12",
+      "kind": "other"
+    }
+  ],
+  "quotes": [
+    {
+      "id": "notow-001",
+      "target": {
+        "kind": "price-item",
+        "id": "okna-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 84000,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-01-15",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-002",
+      "target": {
+        "kind": "price-item",
+        "id": "okna-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 86000,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-02-15",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-003",
+      "target": {
+        "kind": "price-item",
+        "id": "okna-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 85000,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-03-15",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-004",
+      "target": {
+        "kind": "price-item",
+        "id": "okna-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 89900,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-04-15",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-005",
+      "target": {
+        "kind": "price-item",
+        "id": "okna-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 91000,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-05-15",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-006",
+      "target": {
+        "kind": "price-item",
+        "id": "okna-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 90500,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-05-15",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-007",
+      "target": {
+        "kind": "price-item",
+        "id": "okna-material"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 72000,
+      "includesVat": false,
+      "unit": "szt",
+      "date": "2026-05-20",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-008",
+      "target": {
+        "kind": "price-item",
+        "id": "okna-material"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 88000,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-02-10",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-009",
+      "target": {
+        "kind": "price-item",
+        "id": "dach-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 1500,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2025-12-05",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-010",
+      "target": {
+        "kind": "price-item",
+        "id": "posadzka-material"
+      },
+      "shopId": "sklep-d",
+      "amount": 9419,
+      "includesVat": false,
+      "unit": "m2",
+      "date": "2026-05-12",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-011",
+      "target": {
+        "kind": "material",
+        "id": "beton-fundamentowy"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 17338,
+      "includesVat": true,
+      "unit": "m3",
+      "date": "2026-03-30",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-012",
+      "target": {
+        "kind": "material",
+        "id": "cegla-scienna"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 25257,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-02-25",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-013",
+      "target": {
+        "kind": "material",
+        "id": "stal-zbrojeniowa"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 33176,
+      "includesVat": false,
+      "unit": "kg",
+      "date": "2025-12-05",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-014",
+      "target": {
+        "kind": "material",
+        "id": "klej-do-plytek"
+      },
+      "shopId": "sklep-a",
+      "amount": 41095,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2026-05-12",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-015",
+      "target": {
+        "kind": "price-item",
+        "id": "ogrodzenie-material"
+      },
+      "shopId": "sklep-d",
+      "amount": 49014,
+      "includesVat": true,
+      "unit": "m",
+      "date": "2026-04-18",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-016",
+      "target": {
+        "kind": "material",
+        "id": "farba-wewnetrzna"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 56933,
+      "includesVat": false,
+      "unit": "l",
+      "date": "2026-02-25",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-017",
+      "target": {
+        "kind": "price-item",
+        "id": "dach-material"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 4852,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2025-12-05",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-018",
+      "target": {
+        "kind": "price-item",
+        "id": "posadzka-material"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 12771,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2026-05-28",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-019",
+      "target": {
+        "kind": "material",
+        "id": "beton-fundamentowy"
+      },
+      "shopId": "sklep-a",
+      "amount": 20690,
+      "includesVat": false,
+      "unit": "m3",
+      "date": "2026-04-18",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-020",
+      "target": {
+        "kind": "material",
+        "id": "cegla-scienna"
+      },
+      "shopId": "sklep-d",
+      "amount": 28609,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-02-25",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-021",
+      "target": {
+        "kind": "material",
+        "id": "stal-zbrojeniowa"
+      },
+      "shopId": "sklep-d",
+      "amount": 36528,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2026-01-20",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-022",
+      "target": {
+        "kind": "material",
+        "id": "klej-do-plytek"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 44447,
+      "includesVat": false,
+      "unit": "kg",
+      "date": "2026-05-28",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-023",
+      "target": {
+        "kind": "price-item",
+        "id": "ogrodzenie-material"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 52366,
+      "includesVat": true,
+      "unit": "m",
+      "date": "2026-04-18",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-024",
+      "target": {
+        "kind": "material",
+        "id": "farba-wewnetrzna"
+      },
+      "shopId": "sklep-a",
+      "amount": 60285,
+      "includesVat": true,
+      "unit": "l",
+      "date": "2026-03-30",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-025",
+      "target": {
+        "kind": "price-item",
+        "id": "dach-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 8204,
+      "includesVat": false,
+      "unit": "m2",
+      "date": "2026-01-20",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-026",
+      "target": {
+        "kind": "price-item",
+        "id": "posadzka-material"
+      },
+      "shopId": "sklep-d",
+      "amount": 16123,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2026-05-28",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-027",
+      "target": {
+        "kind": "material",
+        "id": "beton-fundamentowy"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 24042,
+      "includesVat": true,
+      "unit": "m3",
+      "date": "2026-05-12",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-028",
+      "target": {
+        "kind": "material",
+        "id": "cegla-scienna"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 31961,
+      "includesVat": false,
+      "unit": "szt",
+      "date": "2026-03-30",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-029",
+      "target": {
+        "kind": "material",
+        "id": "stal-zbrojeniowa"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 39880,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2026-01-20",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-030",
+      "target": {
+        "kind": "material",
+        "id": "klej-do-plytek"
+      },
+      "shopId": "sklep-a",
+      "amount": 47799,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2025-12-05",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-031",
+      "target": {
+        "kind": "price-item",
+        "id": "ogrodzenie-material"
+      },
+      "shopId": "sklep-d",
+      "amount": 55718,
+      "includesVat": false,
+      "unit": "m",
+      "date": "2026-05-12",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-032",
+      "target": {
+        "kind": "material",
+        "id": "farba-wewnetrzna"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 3637,
+      "includesVat": true,
+      "unit": "l",
+      "date": "2026-03-30",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-033",
+      "target": {
+        "kind": "price-item",
+        "id": "dach-material"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 11556,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2026-02-25",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-034",
+      "target": {
+        "kind": "price-item",
+        "id": "posadzka-material"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 19475,
+      "includesVat": false,
+      "unit": "m2",
+      "date": "2025-12-05",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-035",
+      "target": {
+        "kind": "material",
+        "id": "beton-fundamentowy"
+      },
+      "shopId": "sklep-a",
+      "amount": 27394,
+      "includesVat": true,
+      "unit": "m3",
+      "date": "2026-05-12",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-036",
+      "target": {
+        "kind": "material",
+        "id": "cegla-scienna"
+      },
+      "shopId": "sklep-d",
+      "amount": 35313,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-04-18",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-037",
+      "target": {
+        "kind": "material",
+        "id": "stal-zbrojeniowa"
+      },
+      "shopId": "sklep-d",
+      "amount": 43232,
+      "includesVat": false,
+      "unit": "kg",
+      "date": "2026-02-25",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-038",
+      "target": {
+        "kind": "material",
+        "id": "klej-do-plytek"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 51151,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2025-12-05",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-039",
+      "target": {
+        "kind": "price-item",
+        "id": "ogrodzenie-material"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 59070,
+      "includesVat": true,
+      "unit": "m",
+      "date": "2026-05-28",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-040",
+      "target": {
+        "kind": "material",
+        "id": "farba-wewnetrzna"
+      },
+      "shopId": "sklep-a",
+      "amount": 6989,
+      "includesVat": false,
+      "unit": "l",
+      "date": "2026-04-18",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-041",
+      "target": {
+        "kind": "price-item",
+        "id": "dach-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 14908,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2026-02-25",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-042",
+      "target": {
+        "kind": "price-item",
+        "id": "posadzka-material"
+      },
+      "shopId": "sklep-d",
+      "amount": 22827,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2026-01-20",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-043",
+      "target": {
+        "kind": "material",
+        "id": "beton-fundamentowy"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 30746,
+      "includesVat": false,
+      "unit": "m3",
+      "date": "2026-05-28",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-044",
+      "target": {
+        "kind": "material",
+        "id": "cegla-scienna"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 38665,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-04-18",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-045",
+      "target": {
+        "kind": "material",
+        "id": "stal-zbrojeniowa"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 46584,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2026-03-30",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-046",
+      "target": {
+        "kind": "material",
+        "id": "klej-do-plytek"
+      },
+      "shopId": "sklep-a",
+      "amount": 54503,
+      "includesVat": false,
+      "unit": "kg",
+      "date": "2026-01-20",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-047",
+      "target": {
+        "kind": "price-item",
+        "id": "ogrodzenie-material"
+      },
+      "shopId": "sklep-d",
+      "amount": 2422,
+      "includesVat": true,
+      "unit": "m",
+      "date": "2026-05-28",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-048",
+      "target": {
+        "kind": "material",
+        "id": "farba-wewnetrzna"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 10341,
+      "includesVat": true,
+      "unit": "l",
+      "date": "2026-05-12",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-049",
+      "target": {
+        "kind": "price-item",
+        "id": "dach-material"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 18260,
+      "includesVat": false,
+      "unit": "m2",
+      "date": "2026-03-30",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-050",
+      "target": {
+        "kind": "price-item",
+        "id": "posadzka-material"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 26179,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2026-01-20",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-051",
+      "target": {
+        "kind": "material",
+        "id": "beton-fundamentowy"
+      },
+      "shopId": "sklep-a",
+      "amount": 34098,
+      "includesVat": true,
+      "unit": "m3",
+      "date": "2025-12-05",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-052",
+      "target": {
+        "kind": "material",
+        "id": "cegla-scienna"
+      },
+      "shopId": "sklep-d",
+      "amount": 42017,
+      "includesVat": false,
+      "unit": "szt",
+      "date": "2026-05-12",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-053",
+      "target": {
+        "kind": "material",
+        "id": "stal-zbrojeniowa"
+      },
+      "shopId": "sklep-d",
+      "amount": 49936,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2026-03-30",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-054",
+      "target": {
+        "kind": "material",
+        "id": "klej-do-plytek"
+      },
+      "shopId": "sklep-online-c",
+      "amount": 57855,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2026-02-25",
+      "source": {
+        "kind": "receipt"
+      }
+    },
+    {
+      "id": "notow-055",
+      "target": {
+        "kind": "price-item",
+        "id": "sufit-komplet"
+      },
+      "shopId": "sklep-d",
+      "amount": 4200,
+      "includesVat": false,
+      "unit": "m2",
+      "date": "2026-05-01",
+      "source": {
+        "kind": "shelf"
+      }
+    },
+    {
+      "id": "notow-056",
+      "target": {
+        "kind": "material",
+        "id": "beton-fundamentowy"
+      },
+      "shopId": "hurtownia-b",
+      "amount": 31000,
+      "includesVat": true,
+      "unit": "kg",
+      "date": "2026-05-02",
+      "source": {
+        "kind": "website"
+      }
+    },
+    {
+      "id": "notow-057",
+      "target": {
+        "kind": "material",
+        "id": "nieznany-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 999,
+      "includesVat": false,
+      "unit": "szt",
+      "date": "2026-05-03",
+      "source": {
+        "kind": "offer"
+      }
+    },
+    {
+      "id": "notow-058",
+      "target": {
+        "kind": "price-item",
+        "id": "dach-material"
+      },
+      "shopId": "sklep-a",
+      "amount": 2500,
+      "includesVat": true,
+      "unit": "m2",
+      "date": "2026-07-01",
+      "source": {
+        "kind": "phone"
+      }
+    },
+    {
+      "id": "notow-059",
+      "target": {
+        "kind": "material",
+        "id": "cegla-scienna"
+      },
+      "shopId": "sklep-d",
+      "amount": 150,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-06-01",
+      "source": {
+        "kind": "other"
+      }
+    },
+    {
+      "id": "notow-060",
+      "target": {
+        "kind": "price-item",
+        "id": "constructor"
+      },
+      "shopId": "sklep-d",
+      "amount": 100,
+      "includesVat": true,
+      "unit": "szt",
+      "date": "2026-05-05",
+      "source": {
+        "kind": "receipt"
+      }
+    }
+  ]
+}

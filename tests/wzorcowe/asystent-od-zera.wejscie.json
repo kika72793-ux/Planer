@@ -1,0 +1,19 @@
+{
+  "opis": "Wzorzec E12-04: przykład po starcie, działka z fikstury ULDK (SYNTETYCZNEJ, nie z ewidencji) i odpowiedzi asystenta. Oczekiwane liczy asystent-od-zera-licz.py bez kodu aplikacji.",
+  "przyklad": "tests/wzorcowe/asystent-od-zera.planer.json",
+  "fikstura": {
+    "plik": "tests/fikstury/uldk/dzialki-syntetyczne.json",
+    "nazwa": "prostokat-20x48-obrocony"
+  },
+  "identyfikator": "146501_8.0101.12",
+  "odpowiedzi": {
+    "droga": 0,
+    "plan": "warunki-zabudowy",
+    "kreator": {
+      "osoby": "trzy-cztery",
+      "kondygnacje": "poddasze",
+      "garaz": "nie",
+      "gabinet": "tak"
+    }
+  }
+}

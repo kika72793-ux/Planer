@@ -1,0 +1,10 @@
+{
+  "wersja": "0.1.0",
+  "wskazniki": [],
+  "doUzupelnienia": [
+    {
+      "klucz": "wskazniki-zl-m2",
+      "opis": "Wskaźniki zł/m² wymagają źródła (opis, adres https, data dostępu) i daty wskaźnika — czekają na decyzję właściciela (E22-07b)."
+    }
+  ]
+}

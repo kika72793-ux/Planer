@@ -1,0 +1,802 @@
+{
+  "dlugosci": {
+    "blad-brak-konca": null,
+    "blad-cykl": null,
+    "blad-duplikat-id": 1,
+    "blad-id-wielka-litera": 1,
+    "blad-koniec-z-opcjami": 1,
+    "blad-martwy-koniec": 1,
+    "blad-nastepny-nieistniejacy": null,
+    "blad-nieosiagalny": 1,
+    "blad-nieznana-akcja": 1,
+    "blad-nieznany-rodzaj": 1,
+    "blad-nieznany-warunek": 1,
+    "blad-start-nieistniejacy": null,
+    "blad-tresc-201": 1,
+    "blad-wybor-1-opcja": 1,
+    "kreator-4-plus-6": 10,
+    "kreator-5-plus-6": 11,
+    "lancuch-10": 10,
+    "lancuch-11-za-dlugi": 11,
+    "pomijanie": 10,
+    "poprawny": 10
+  },
+  "prawdziwy": {
+    "dlugosc": 10,
+    "przejscia": {
+      "asystent|budowa-dom-pietrowy|ostatnia": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|budowa-dom-pietrowy|pierwsza": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|constructor|ostatnia": {
+        "numery": [1, 2, null],
+        "sciezka": ["dzialka", "plan", "koniec"],
+        "zostalo": [9, 7, 0]
+      },
+      "asystent|constructor|pierwsza": {
+        "numery": [1, 2, null],
+        "sciezka": ["dzialka", "plan", "koniec"],
+        "zostalo": [9, 7, 0]
+      },
+      "asystent|demo|ostatnia": {
+        "numery": [1, 2, 3, 4, 9, 10, null],
+        "sciezka": ["dzialka", "droga", "plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [9, 8, 7, 6, 1, 0, 0]
+      },
+      "asystent|demo|pierwsza": {
+        "numery": [1, 2, 3, 4, 9, 10, null],
+        "sciezka": ["dzialka", "droga", "plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [9, 8, 7, 6, 1, 0, 0]
+      },
+      "asystent|dom-bez-planu|ostatnia": {
+        "numery": [1, 2, null],
+        "sciezka": ["droga", "plan", "koniec"],
+        "zostalo": [8, 7, 0]
+      },
+      "asystent|dom-bez-planu|pierwsza": {
+        "numery": [1, 2, null],
+        "sciezka": ["droga", "plan", "koniec"],
+        "zostalo": [8, 7, 0]
+      },
+      "asystent|geoportal-dzialka|ostatnia": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|geoportal-dzialka|pierwsza": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|kosztorys-dom|ostatnia": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|kosztorys-dom|pierwsza": {
+        "numery": [1, null],
+        "sciezka": ["plan", "koniec"],
+        "zostalo": [7, 0]
+      },
+      "asystent|pusty|ostatnia": {
+        "numery": [1, 2, 7, 8, null],
+        "sciezka": ["plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [7, 6, 1, 0, 0]
+      },
+      "asystent|pusty|pierwsza": {
+        "numery": [1, 2, 7, 8, null],
+        "sciezka": ["plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [7, 6, 1, 0, 0]
+      },
+      "asystent|uldk-bez-domu|ostatnia": {
+        "numery": [1, 2, 7, 8, null],
+        "sciezka": ["plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [7, 6, 1, 0, 0]
+      },
+      "asystent|uldk-bez-domu|pierwsza": {
+        "numery": [1, 2, 7, 8, null],
+        "sciezka": ["plan", "dom", "uklad", "ustawienie", "koniec"],
+        "zostalo": [7, 6, 1, 0, 0]
+      }
+    },
+    "pytaniaKreatora": 5
+  },
+  "przejscia": {
+    "kreator-4-plus-6|budowa-dom-pietrowy|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|budowa-dom-pietrowy|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|constructor|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|constructor|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|demo|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|demo|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|dom-bez-planu|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|dom-bez-planu|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|geoportal-dzialka|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|geoportal-dzialka|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|kosztorys-dom|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|kosztorys-dom|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|pusty|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|pusty|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|uldk-bez-domu|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-4-plus-6|uldk-bez-domu|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "koniec"],
+      "zostalo": [9, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|budowa-dom-pietrowy|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|budowa-dom-pietrowy|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|constructor|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|constructor|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|demo|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|demo|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|dom-bez-planu|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|dom-bez-planu|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|geoportal-dzialka|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|geoportal-dzialka|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|kosztorys-dom|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|kosztorys-dom|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|pusty|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|pusty|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|uldk-bez-domu|ostatnia": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "kreator-5-plus-6|uldk-bez-domu|pierwsza": {
+      "numery": [1, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "koniec"],
+      "zostalo": [10, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|budowa-dom-pietrowy|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|budowa-dom-pietrowy|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|constructor|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|constructor|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|demo|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|demo|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|dom-bez-planu|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|dom-bez-planu|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|geoportal-dzialka|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|geoportal-dzialka|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|kosztorys-dom|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|kosztorys-dom|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|pusty|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|pusty|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|uldk-bez-domu|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-10|uldk-bez-domu|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "koniec"],
+      "zostalo": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|budowa-dom-pietrowy|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|budowa-dom-pietrowy|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|constructor|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|constructor|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|demo|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|demo|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|dom-bez-planu|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|dom-bez-planu|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|geoportal-dzialka|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|geoportal-dzialka|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|kosztorys-dom|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|kosztorys-dom|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|pusty|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|pusty|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|uldk-bez-domu|ostatnia": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "lancuch-11-za-dlugi|uldk-bez-domu|pierwsza": {
+      "numery": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null],
+      "sciezka": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "koniec"],
+      "zostalo": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+    },
+    "pomijanie|budowa-dom-pietrowy|ostatnia": {
+      "numery": [1, 2, null],
+      "sciezka": ["plan", "uklad", "koniec"],
+      "zostalo": [7, 0, 0]
+    },
+    "pomijanie|budowa-dom-pietrowy|pierwsza": {
+      "numery": [1, 2, null],
+      "sciezka": ["plan", "uklad", "koniec"],
+      "zostalo": [7, 0, 0]
+    },
+    "pomijanie|constructor|ostatnia": {
+      "numery": [1, 2, 3, null],
+      "sciezka": ["dzialka", "plan", "uklad", "koniec"],
+      "zostalo": [9, 7, 0, 0]
+    },
+    "pomijanie|constructor|pierwsza": {
+      "numery": [1, 2, 3, null],
+      "sciezka": ["dzialka", "plan", "uklad", "koniec"],
+      "zostalo": [9, 7, 0, 0]
+    },
+    "pomijanie|demo|ostatnia": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["dzialka", "droga", "plan", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "pomijanie|demo|pierwsza": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["dzialka", "droga", "plan", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "pomijanie|dom-bez-planu|ostatnia": {
+      "numery": [1, 2, 3, null],
+      "sciezka": ["droga", "plan", "uklad", "koniec"],
+      "zostalo": [8, 7, 0, 0]
+    },
+    "pomijanie|dom-bez-planu|pierwsza": {
+      "numery": [1, 2, 3, null],
+      "sciezka": ["droga", "plan", "uklad", "koniec"],
+      "zostalo": [8, 7, 0, 0]
+    },
+    "pomijanie|geoportal-dzialka|ostatnia": {
+      "numery": [1, 2, null],
+      "sciezka": ["plan", "uklad", "koniec"],
+      "zostalo": [7, 0, 0]
+    },
+    "pomijanie|geoportal-dzialka|pierwsza": {
+      "numery": [1, 2, null],
+      "sciezka": ["plan", "uklad", "koniec"],
+      "zostalo": [7, 0, 0]
+    },
+    "pomijanie|kosztorys-dom|ostatnia": {
+      "numery": [1, 2, null],
+      "sciezka": ["plan", "uklad", "koniec"],
+      "zostalo": [7, 0, 0]
+    },
+    "pomijanie|kosztorys-dom|pierwsza": {
+      "numery": [1, 2, null],
+      "sciezka": ["plan", "uklad", "koniec"],
+      "zostalo": [7, 0, 0]
+    },
+    "pomijanie|pusty|ostatnia": {
+      "numery": [1, 2, 8, null],
+      "sciezka": ["plan", "dom", "uklad", "koniec"],
+      "zostalo": [7, 6, 0, 0]
+    },
+    "pomijanie|pusty|pierwsza": {
+      "numery": [1, 2, 8, null],
+      "sciezka": ["plan", "dom", "uklad", "koniec"],
+      "zostalo": [7, 6, 0, 0]
+    },
+    "pomijanie|uldk-bez-domu|ostatnia": {
+      "numery": [1, 2, 8, null],
+      "sciezka": ["plan", "dom", "uklad", "koniec"],
+      "zostalo": [7, 6, 0, 0]
+    },
+    "pomijanie|uldk-bez-domu|pierwsza": {
+      "numery": [1, 2, 8, null],
+      "sciezka": ["plan", "dom", "uklad", "koniec"],
+      "zostalo": [7, 6, 0, 0]
+    },
+    "poprawny|budowa-dom-pietrowy|ostatnia": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "wymiary", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|budowa-dom-pietrowy|pierwsza": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|constructor|ostatnia": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "wymiary", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|constructor|pierwsza": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|demo|ostatnia": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "wymiary", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|demo|pierwsza": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|dom-bez-planu|ostatnia": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "wymiary", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|dom-bez-planu|pierwsza": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|geoportal-dzialka|ostatnia": {
+      "numery": [1, 2, 3, 9, null],
+      "sciezka": ["dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [8, 7, 6, 0, 0]
+    },
+    "poprawny|geoportal-dzialka|pierwsza": {
+      "numery": [1, 2, 3, 9, null],
+      "sciezka": ["dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [8, 7, 6, 0, 0]
+    },
+    "poprawny|kosztorys-dom|ostatnia": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "wymiary", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|kosztorys-dom|pierwsza": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|pusty|ostatnia": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "wymiary", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|pusty|pierwsza": {
+      "numery": [1, 2, 3, 4, 10, null],
+      "sciezka": ["start", "dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [9, 8, 7, 6, 0, 0]
+    },
+    "poprawny|uldk-bez-domu|ostatnia": {
+      "numery": [1, 2, 3, 9, null],
+      "sciezka": ["dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [8, 7, 6, 0, 0]
+    },
+    "poprawny|uldk-bez-domu|pierwsza": {
+      "numery": [1, 2, 3, 9, null],
+      "sciezka": ["dzialka", "droga", "dom", "uklad", "koniec"],
+      "zostalo": [8, 7, 6, 0, 0]
+    }
+  },
+  "warunki": {
+    "budowa-dom-pietrowy": {
+      "ostrzezenia-0": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": false,
+        "ma-plan-budowy": true,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": true,
+        "ma-wlasna-granice": true
+      },
+      "ostrzezenia-3": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": true,
+        "ma-plan-budowy": true,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": true,
+        "ma-wlasna-granice": true
+      }
+    },
+    "constructor": {
+      "ostrzezenia-0": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": false,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": false
+      },
+      "ostrzezenia-3": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": true,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": false
+      }
+    },
+    "demo": {
+      "ostrzezenia-0": {
+        "jest-przykladem": true,
+        "ma-dom": false,
+        "ma-droge": false,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": false,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": false
+      },
+      "ostrzezenia-3": {
+        "jest-przykladem": true,
+        "ma-dom": false,
+        "ma-droge": false,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": true,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": false
+      }
+    },
+    "dom-bez-planu": {
+      "ostrzezenia-0": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": false,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": false,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": true,
+        "ma-wlasna-granice": true
+      },
+      "ostrzezenia-3": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": false,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": true,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": true,
+        "ma-wlasna-granice": true
+      }
+    },
+    "geoportal-dzialka": {
+      "ostrzezenia-0": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": true,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": false,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": true
+      },
+      "ostrzezenia-3": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": true,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": true,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": true
+      }
+    },
+    "kosztorys-dom": {
+      "ostrzezenia-0": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": true,
+        "ma-ostrzezenia-regul": false,
+        "ma-plan-budowy": true,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": true,
+        "ma-wlasna-granice": true
+      },
+      "ostrzezenia-3": {
+        "jest-przykladem": false,
+        "ma-dom": true,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": true,
+        "ma-ostrzezenia-regul": true,
+        "ma-plan-budowy": true,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": true,
+        "ma-wlasna-granice": true
+      }
+    },
+    "pusty": {
+      "ostrzezenia-0": {
+        "jest-przykladem": false,
+        "ma-dom": false,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": false,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": true
+      },
+      "ostrzezenia-3": {
+        "jest-przykladem": false,
+        "ma-dom": false,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": false,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": true,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": true
+      }
+    },
+    "uldk-bez-domu": {
+      "ostrzezenia-0": {
+        "jest-przykladem": false,
+        "ma-dom": false,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": true,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": false,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": true
+      },
+      "ostrzezenia-3": {
+        "jest-przykladem": false,
+        "ma-dom": false,
+        "ma-droge": true,
+        "ma-dzialke-z-ewidencji": true,
+        "ma-kosztorys": false,
+        "ma-ostrzezenia-regul": true,
+        "ma-plan-budowy": false,
+        "ma-plan-miejscowy": false,
+        "ma-pokoje": false,
+        "ma-wlasna-granice": true
+      }
+    }
+  }
+}

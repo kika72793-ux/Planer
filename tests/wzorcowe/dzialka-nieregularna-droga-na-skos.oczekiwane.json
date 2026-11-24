@@ -1,0 +1,61 @@
+{
+  "opis": "Pięciokąt 1396 m² z drogą na skośnym boku 25 m (7-24-25); dom 5,76 m od drogi.",
+  "wymiary": {
+    "bokiDzialkiMm": [40000, 30000, 25000, 16000, 37000],
+    "poleDzialkiMm2": 1396000000,
+    "powierzchniaZabudowyMm2": 90000000,
+    "odlegloscOdGranicyMm": { "dom-1": 5760 },
+    "poleDzialkiM2": 1396
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "dom-1",
+      "element": "dom-1/okap",
+      "status": "spelnia",
+      "wartosc": 5140
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 5760
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 6000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 22000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 6000
+    }
+  ]
+}

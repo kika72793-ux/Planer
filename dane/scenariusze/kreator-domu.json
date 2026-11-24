@@ -1,0 +1,115 @@
+{
+  "id": "kreator-domu",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "pytania": [
+    {
+      "id": "osoby",
+      "tresc": "Ile osób będzie mieszkać w domu?",
+      "pomoc": "To podpowiedź, nie norma: na tej podstawie proponujemy najmniejszą liczbę sypialni. Zawsze możesz wybrać inaczej.",
+      "rodzaj": "wybor",
+      "opcje": [
+        {
+          "id": "jedna-dwie",
+          "etykieta": "Jedna albo dwie osoby",
+          "kryteria": { "sypialnieMin": 1 }
+        },
+        {
+          "id": "trzy-cztery",
+          "etykieta": "Trzy albo cztery osoby",
+          "kryteria": { "sypialnieMin": 2 }
+        },
+        {
+          "id": "piec-szesc",
+          "etykieta": "Pięć albo sześć osób",
+          "kryteria": { "sypialnieMin": 3 }
+        },
+        {
+          "id": "wiecej",
+          "etykieta": "Więcej osób, duża rodzina",
+          "kryteria": { "sypialnieMin": 4 }
+        }
+      ]
+    },
+    {
+      "id": "kondygnacje",
+      "tresc": "Jaki dom Cię interesuje?",
+      "pomoc": "Poddasze użytkowe to pokoje pod dachem, w których da się mieszkać. Bliźniak to dwa domy połączone wspólną ścianą — na działce stawiasz jeden z nich albo oba.",
+      "rodzaj": "wybor",
+      "opcje": [
+        {
+          "id": "parterowy",
+          "etykieta": "Parterowy, wszystko na jednym poziomie",
+          "kryteria": { "rodzaje": ["parterowy"] }
+        },
+        {
+          "id": "poddasze",
+          "etykieta": "Z poddaszem użytkowym",
+          "kryteria": { "rodzaje": ["poddasze"] }
+        },
+        {
+          "id": "pietrowy",
+          "etykieta": "Piętrowy, z pełnym piętrem",
+          "kryteria": { "rodzaje": ["pietrowy"] }
+        },
+        {
+          "id": "blizniak",
+          "etykieta": "Bliźniak",
+          "kryteria": { "rodzaje": ["blizniak"] }
+        },
+        {
+          "id": "obojetnie",
+          "etykieta": "Obojętnie, pokaż różne",
+          "kryteria": {}
+        }
+      ]
+    },
+    {
+      "id": "garaz",
+      "tresc": "Czy chcesz garaż?",
+      "pomoc": "Garaż w bryle to garaż pod wspólnym dachem z domem, z wejściem do środka. Garaż osobno możesz dodać później.",
+      "rodzaj": "wybor",
+      "opcje": [
+        {
+          "id": "tak",
+          "etykieta": "Tak, w bryle domu",
+          "kryteria": { "garaz": "w-bryle" }
+        },
+        {
+          "id": "nie",
+          "etykieta": "Nie, bez garażu",
+          "kryteria": { "garaz": "brak" }
+        },
+        {
+          "id": "obojetnie",
+          "etykieta": "Obojętnie",
+          "kryteria": {}
+        }
+      ]
+    },
+    {
+      "id": "gabinet",
+      "tresc": "Czy potrzebujesz pokoju do pracy?",
+      "pomoc": "Gabinet to osobny pokój, np. do pracy z domu albo na hobby.",
+      "rodzaj": "wybor",
+      "opcje": [
+        {
+          "id": "tak",
+          "etykieta": "Tak, osobny gabinet",
+          "kryteria": { "gabinet": true }
+        },
+        {
+          "id": "obojetnie",
+          "etykieta": "Nie jest potrzebny",
+          "kryteria": {}
+        }
+      ]
+    },
+    {
+      "id": "budzet",
+      "tresc": "Ile chcesz wydać na budowę domu?",
+      "pomoc": "Podaj swoją kwotę i koszt budowy jednego metra kwadratowego. Nie znasz go? Zapytaj wykonawcę o ofertę albo zajrzyj do własnego kosztorysu. Bez tego budżet nie wpłynie na wybór. Możesz pominąć to pytanie.",
+      "rodzaj": "kwota"
+    }
+  ]
+}

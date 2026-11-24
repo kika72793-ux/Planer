@@ -1,0 +1,188 @@
+[
+  {
+    "etap": "finanse",
+    "wersja": "0.0.1",
+    "data": "2027-01-01",
+    "status": "do-recenzji",
+    "punkty": [
+      {
+        "id": "t-fin-budzet",
+        "tytul": "Ustal budżet całkowity",
+        "poCo": "Fikcyjny punkt testowy: Ustal budżet całkowity.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "rodzaj": "decyzja",
+        "najpozniejPrzed": "kosztorys-i-budzet"
+      },
+      {
+        "id": "t-fin-rezerwa",
+        "tytul": "Odłóż rezerwę",
+        "poCo": "Fikcyjny punkt testowy: Odłóż rezerwę.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor"
+      },
+      {
+        "id": "t-fin-bank",
+        "tytul": "Uzgodnij z bankiem transze",
+        "poCo": "Fikcyjny punkt testowy: Uzgodnij z bankiem transze.",
+        "poziom": "zaawansowany",
+        "odpowiada": "bank"
+      }
+    ]
+  },
+  {
+    "etap": "dzialka-formalnosci",
+    "wersja": "0.0.1",
+    "data": "2027-01-01",
+    "status": "do-recenzji",
+    "punkty": [
+      {
+        "id": "t-dz-mpzp",
+        "tytul": "Wypis z MPZP",
+        "poCo": "Fikcyjny punkt testowy: Wypis z MPZP.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "wypis-mpzp-wz",
+        "listaKontrolna": "wypis-mpzp-wz"
+      },
+      {
+        "id": "t-dz-mapa",
+        "tytul": "Mapa do celów projektowych",
+        "poCo": "Fikcyjny punkt testowy: Mapa do celów projektowych.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "mapa-do-celow-projektowych",
+        "listaKontrolna": "mapa-do-celow-projektowych"
+      },
+      {
+        "id": "t-dz-ocena",
+        "tytul": "Ocena działki",
+        "poCo": "Fikcyjny punkt testowy: Ocena działki.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "ocena-dzialki"
+      },
+      {
+        "id": "t-dz-ksiega",
+        "tytul": "Księga wieczysta",
+        "poCo": "Fikcyjny punkt testowy: Księga wieczysta.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "ksiega-wieczysta"
+      },
+      {
+        "id": "t-dz-geotechnika",
+        "tytul": "Badania gruntu",
+        "poCo": "Fikcyjny punkt testowy: Badania gruntu.",
+        "poziom": "zaawansowany",
+        "odpowiada": "projektant",
+        "krok": "badania-geotechniczne"
+      },
+      {
+        "id": "t-dz-przylaczenia",
+        "tytul": "Warunki przyłączenia mediów",
+        "poCo": "Fikcyjny punkt testowy: Warunki przyłączenia mediów.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "warunki-przylaczenia",
+        "krytyczny": true
+      },
+      {
+        "id": "t-dz-sasiedzi",
+        "tytul": "Rozmowa z sąsiadami",
+        "poCo": "Fikcyjny punkt testowy: Rozmowa z sąsiadami.",
+        "poziom": "zaawansowany",
+        "odpowiada": "inwestor",
+        "krok": "ocena-dzialki"
+      }
+    ]
+  },
+  {
+    "etap": "projekt",
+    "wersja": "0.0.1",
+    "data": "2027-01-01",
+    "status": "do-recenzji",
+    "punkty": [
+      {
+        "id": "t-pr-projektant",
+        "tytul": "Wybór projektanta",
+        "poCo": "Fikcyjny punkt testowy: Wybór projektanta.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "wybor-projektanta"
+      },
+      {
+        "id": "t-pr-koncepcja",
+        "tytul": "Koncepcja domu",
+        "poCo": "Fikcyjny punkt testowy: Koncepcja domu.",
+        "poziom": "podstawowy",
+        "odpowiada": "projektant",
+        "krok": "projekt-koncepcyjny"
+      },
+      {
+        "id": "t-pr-uzgodnienia",
+        "tytul": "Uzgodnienia projektu",
+        "poCo": "Fikcyjny punkt testowy: Uzgodnienia projektu.",
+        "poziom": "zaawansowany",
+        "odpowiada": "projektant",
+        "krok": "uzgodnienia-projektu",
+        "procedura": ["permit"]
+      },
+      {
+        "id": "t-pr-decyzja-posadowienie",
+        "tytul": "Decyzja o sposobie posadowienia",
+        "poCo": "Fikcyjny punkt testowy: Decyzja o sposobie posadowienia.",
+        "poziom": "podstawowy",
+        "odpowiada": "projektant",
+        "krok": "projekt-wykonawczy",
+        "rodzaj": "decyzja",
+        "najpozniejPrzed": "wykopy"
+      }
+    ]
+  },
+  {
+    "etap": "pozwolenie-zgloszenie",
+    "wersja": "0.0.1",
+    "data": "2027-01-01",
+    "status": "do-recenzji",
+    "punkty": [
+      {
+        "id": "t-pz-oswiadczenie",
+        "tytul": "Oświadczenie o prawie do nieruchomości",
+        "poCo": "Fikcyjny punkt testowy: Oświadczenie o prawie do nieruchomości.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "oswiadczenie-o-prawie-do-nieruchomosci"
+      },
+      {
+        "id": "t-pz-zgloszenie",
+        "tytul": "Zgłoszenie budowy",
+        "poCo": "Fikcyjny punkt testowy: Zgłoszenie budowy.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "zgloszenie-budowy",
+        "procedura": ["notification"]
+      },
+      {
+        "id": "t-pz-wniosek",
+        "tytul": "Wniosek o pozwolenie",
+        "poCo": "Fikcyjny punkt testowy: Wniosek o pozwolenie.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "wniosek-o-pozwolenie",
+        "krytyczny": true,
+        "procedura": ["permit"]
+      },
+      {
+        "id": "t-pz-kierownik",
+        "tytul": "Wybór kierownika budowy",
+        "poCo": "Fikcyjny punkt testowy: Wybór kierownika budowy.",
+        "poziom": "podstawowy",
+        "odpowiada": "inwestor",
+        "krok": "wybor-kierownika-budowy",
+        "rodzaj": "decyzja",
+        "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot"
+      }
+    ]
+  }
+]

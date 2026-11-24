@@ -1,0 +1,140 @@
+{
+  "slug": "stan-zero",
+  "tytul": "Stan zero: fundamenty i płyta, na co uważać",
+  "etap": "stan-zero",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-fundamenty",
+      "tytul": "Ciekawe interpretacje GUNB: rzut fundamentów w projekcie architektoniczno-budowlanym",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--rzut-fundamentow-w-projekcie-architektoniczno-budowlanym",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-izolacje",
+      "tytul": "Izolacje przeciwwilgociowe i wodochronne części podziemnych budynków",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/izolacje-przeciwwilgociowe-i-wodochronne-czesci-podziemnych-budynkow/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-zbrojenie",
+      "tytul": "Zbrojenie konstrukcji żelbetowych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/zbrojenie-konstrukcji-zelbetowych/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-beton-wodoszczelny",
+      "tytul": "Części podziemne budynków z betonu wodoszczelnego. Uszczelnianie miejsc newralgicznych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/czesci-podziemne-budynkow-wykonanych-z-betonu-wodoszczelnego-uszczelnianie-miejsc-newralgicznych/",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Fundament przenosi obciążenia z konstrukcji budynku na grunt.",
+        "zrodla": ["gunb-fundamenty"]
+      },
+      {
+        "tekst": "Opinia geotechniczna i informacja o sposobie posadowienia są częścią projektu architektoniczno-budowlanego, a szczegółowe rozwiązania konstrukcyjne trafiają do projektu technicznego.",
+        "zrodla": ["gunb-fundamenty"]
+      },
+      {
+        "tekst": "Do prac przygotowawczych na budowie należą między innymi wytyczenie obiektu przez geodetę i niwelacja terenu.",
+        "zrodla": ["gunb-procedury"]
+      },
+      {
+        "tekst": "Instytut Techniki Budowlanej opisał warunki wykonania i odbioru zabezpieczeń wodochronnych części podziemnych, z podziałem na grupy wyrobów i z uwzględnieniem przygotowania podłoża.",
+        "zrodla": ["itb-izolacje"]
+      },
+      {
+        "tekst": "Dla zbrojenia konstrukcji żelbetowych opisano dokumentację, materiały, odbiór materiałów i robót zbrojarskich oraz odchyłki wykonania.",
+        "zrodla": ["itb-zbrojenie"]
+      },
+      {
+        "tekst": "Osobne zalecenia dotyczą uszczelniania miejsc newralgicznych tam, gdzie płyta denna i ściany piwnic są z betonu wodoszczelnego.",
+        "zrodla": ["itb-beton-wodoszczelny"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Zalecenia o hydroizolacji mają pomóc projektantom, wykonawcom i inspektorom nadzoru ocenić, czy roboty są poprawne technicznie, a prace hydroizolacyjne powinny wykonywać przeszkolone brygady.",
+        "zrodla": ["itb-izolacje"]
+      },
+      {
+        "tekst": "Opisane odchyłki i zasady odbioru zbrojenia dają kryteria, według których można sprawdzić jego wykonanie.",
+        "zrodla": ["itb-zbrojenie"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Przekonanie, że w projekcie architektoniczno-budowlanym musi być rzut fundamentów. Nie musi, bo powiązanie budynku z podłożem pokazują przekroje.",
+        "zrodla": ["gunb-fundamenty"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy w dokumentacji jest opinia geotechniczna i opis sposobu posadowienia?",
+        "zrodla": ["gunb-fundamenty"]
+      },
+      {
+        "tekst": "Kto wykona hydroizolację i czy to przeszkolona brygada?",
+        "zrodla": ["itb-izolacje"]
+      },
+      {
+        "tekst": "Jak będzie odebrane zbrojenie i jakie odchyłki są uznawane?",
+        "zrodla": ["itb-zbrojenie"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
+    },
+    {
+      "klucz": "stan-zero-szczegoly",
+      "opis": "Kolejność robót stanu zero, ocieplenie fundamentów, drenaż, zagęszczenie zasypki, typowe błędy i odbiór stanu zero: potrzebne źródła o zasadach, a nie tylko streszczenia publikacji."
+    }
+  ],
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-protokol-wytyczenia"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-dok-wpis-odbior-stanu-zero"
+    }
+  ],
+  "pojecia": ["stan-zero", "fundament", "lawa-fundamentowa", "plyta-fundamentowa"]
+}

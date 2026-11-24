@@ -1,0 +1,77 @@
+{
+  "id": "PIT-ULGI",
+  "nazwa": "Ulgi w podatku dochodowym od osób fizycznych dla budujących dom (odwołania list kontrolnych) — czeka na tekst jednolity",
+  "wersja": "0.1.0",
+  "stanPrawnyNa": null,
+  "tekstyJednolite": [],
+  "doUzupelnienia": [
+    {
+      "klucz": "pit-ulga-mieszkaniowa",
+      "opis": "Ulga mieszkaniowa: czy i kiedy wydatki na budowę własnego domu pozwalają na zwolnienie albo odliczenie; sporne dla nowego domu — zależy od tego, z jakiego przychodu i jakich wydatków wynika ulga — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa o podatku dochodowym od osób fizycznych"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Przepisy o wydatkach na własne cele mieszkaniowe i o terminach ich poniesienia — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-lata",
+          "jednostka": "lata"
+        }
+      ],
+      "rozbieznosc": "Źródła różnie opisują, czy ulga mieszkaniowa dotyczy osoby budującej nowy dom: część omówień dotyczy sprzedaży nieruchomości i kosztów własnych celów mieszkaniowych, a nie samej budowy; wniosek wymaga sprawdzenia w przepisie i u doradcy podatkowego",
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "pit-ulga-termomodernizacyjna",
+      "opis": "Ulga termomodernizacyjna: zakres przedsięwzięć, wymagania wobec budynku jednorodzinnego i limit odliczenia; sporne dla nowego domu — przepis dotyczy budynków istniejących — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa o podatku dochodowym od osób fizycznych"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Przepisy o odliczeniu wydatków na przedsięwzięcia termomodernizacyjne i definicja budynku jednorodzinnego — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "rozbieznosc": "Źródła różnią się co do tego, czy nowo wybudowany dom może korzystać z ulgi; redaktor opisuje to według tekstu jednolitego, a w aplikacji punkt pozostaje „do potwierdzenia”",
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "pit-ulga-termomodernizacyjna-okres",
+      "opis": "Ulga termomodernizacyjna: okres, w którym można odliczać wydatki, i okres zachowania prawa do odliczenia — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa o podatku dochodowym od osób fizycznych"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Przepisy o okresie odliczania wydatków termomodernizacyjnych — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-lata",
+          "jednostka": "lata"
+        }
+      ],
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    }
+  ],
+  "reguly": []
+}

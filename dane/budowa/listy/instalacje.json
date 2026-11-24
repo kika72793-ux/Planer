@@ -1,0 +1,572 @@
+{
+  "etap": "instalacje",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "in-decyzja-gniazda-laczniki",
+      "krok": "instalacja-elektryczna",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: gdzie gniazda i łączniki w każdym pomieszczeniu",
+      "poCo": "Najczęstszy żal inwestorów: za mało gniazd lub w złym miejscu. Dołożenie po tynkach to kucie ścian i widoczne ślady.",
+      "szczegol": "Narysuj rozstawienie mebli i sprzętu, zaznacz gniazda, łączniki, wysokości i obwody (kuchnia, łazienka, pralnia, garaż, ogród). Przewidź zapas gniazd, gniazda przy biurku i przy łóżku oraz zasilanie rolet i bramy. Najpóźniej przed tynkami wewnętrznymi.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "tynki-wewnetrzne",
+      "zrodla": [
+        {
+          "opis": "ITB — Instalacje elektryczne, piorunochronne i telekomunikacyjne w budynkach mieszkalnych (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/instalacje-elektryczne-piorunochronne-i-telekomunikacyjne-w-budynkach-mieszkalnych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy.",
+      "pojecia": ["inwestor"]
+    },
+    {
+      "id": "in-decyzja-oswietlenie",
+      "krok": "instalacja-elektryczna",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: punkty oświetlenia, kinkiety, taśmy LED i przyciski",
+      "poCo": "Zmiana położenia lamp po tynku lub suficie podwieszanym to kucie i naprawy. Lepiej ustalić oświetlenie przed tynkami.",
+      "szczegol": "Ustal punkty sufitowe, kinkiety, oświetlenie schodów i zewnętrzne, miejsca na taśmy LED i zasilacze, sterowanie i przyciski wielu punktów. Najpóźniej przed tynkami wewnętrznymi.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-elektryczne"
+        }
+      ],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "tynki-wewnetrzne",
+      "doPotwierdzenia": "Źródło opisuje instalacje elektryczne ogólnie. Liczbę i układ punktów ustal z projektantem i według własnych potrzeb."
+    },
+    {
+      "id": "in-decyzja-punkty-wody",
+      "krok": "instalacja-wodna",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: punkty wody i miejsca baterii",
+      "poCo": "Punkt wody przesunięty po tynku lub wylewce oznacza kucie i nową próbę szczelności. Tani szczegół teraz, drogi później.",
+      "szczegol": "Ustal punkty poboru wody: zlew, zmywarka, pralka, umywalki, prysznic, wanna, WC, bateria ogrodowa i zawory odcinające; wysokości i odległości w łazience oraz rodzaj baterii podtynkowych. Najpóźniej przed tynkami wewnętrznymi.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "tynki-wewnetrzne",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "in-decyzja-odplywy",
+      "krok": "instalacja-kanalizacyjna",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: odpływy — WC, prysznic liniowy, pralka i kuchnia",
+      "poCo": "Odpływ w złym miejscu lub na złej wysokości to przeróbki posadzki i płytek. Spadek odpływu zależy od typu prysznica i wylewki.",
+      "szczegol": "Zdecyduj o typie prysznica (liniowy, brodzik, bezbrodzikowy), położeniu WC i umywalek, odpływach pralki i zmywarki. Ustal wysokości odpływów razem z projektantem łazienki; najpóźniej przed instalacją kanalizacji w ścianach i wylewkami.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "instalacja-kanalizacyjna",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "in-decyzja-lan-tv-alarm",
+      "krok": "instalacje-teletechniczne",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: kable LAN, TV, alarm i monitoring przed tynkami",
+      "poCo": "Przewody w ścianie są tanie, a bezprzewodowe rozwiązania nie zawsze wystarczą. Dociąganie kabli po tynkach to bruzdy i listwy.",
+      "szczegol": "Zaplanuj gniazda sieciowe i antenowe, rozdzielnię teletechniczną, kamery, czujki, domofon, przewody do głośników i rezerwę na przyszłość; zaznacz trasy rur kablowych. Najpóźniej przed tynkami wewnętrznymi.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "tynki-wewnetrzne",
+      "zrodla": [
+        {
+          "opis": "ITB — Instalacje elektryczne, piorunochronne i telekomunikacyjne w budynkach mieszkalnych (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/instalacje-elektryczne-piorunochronne-i-telekomunikacyjne-w-budynkach-mieszkalnych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "in-decyzja-podlogowka",
+      "krok": "ogrzewanie-wewnetrzne",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: gdzie ogrzewanie podłogowe, a gdzie grzejniki",
+      "poCo": "Podłogówka lub grzejniki wybiera się raz — po wylewce nie da się dołożyć rur. Wpływa to na wygodę i koszt ogrzewania.",
+      "szczegol": "Wybierz pomieszczenia z podłogówką, miejsca na rozdzielacze, sterowanie strefowe i termostaty oraz grzejniki w pozostałych; sprawdź zgodność ze źródłem ciepła i okładzinami podłóg. Najpóźniej przed wylewkami.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "wylewki",
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "in-decyzja-zrodlo-ciepla",
+      "krok": "zrodlo-ciepla",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: źródło ciepła, miejsce urządzeń i dostęp serwisu",
+      "poCo": "Rodzaj źródła ciepła przesądza o instalacji, kominie, miejscu w domu i kosztach eksploatacji. Zmiana na końcu budowy bywa bardzo droga.",
+      "szczegol": "Zdecyduj z projektantem i instalatorem o rodzaju źródła, miejscu zbiorników i urządzeń, przewodach spalinowych i zasilaniu. Uwzględnij warunki przyłączenia i serwisowania. Najpóźniej przed montażem źródła ciepła.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "zrodlo-ciepla",
+      "doPotwierdzenia": "GUNB opisuje kontrolę przewodów dymowych i spalinowych. Wybór źródła ciepła i miejsce urządzeń ustal z projektantem."
+    },
+    {
+      "id": "in-decyzja-rekuperacja-trasy",
+      "krok": "wentylacja-mechaniczna",
+      "grupa": "Decyzje najpóźniej do",
+      "tytul": "Decyzja: rekuperacja, miejsce centrali i trasy kanałów",
+      "poCo": "Kanały rekuperacji są grube i potrzebują miejsca w stropach, sufitach i ścianach. Po tynkach ich nie dołożysz bez dużych przeróbek.",
+      "szczegol": "Ustal z projektantem układ nawiewu i wywiewu, miejsce centrali, kanały, tłumiki, czerpnię i wyrzutnię oraz dostęp do filtrów. Sprawdź zgodność z kominkiem i okapem. Najpóźniej przed montażem wentylacji mechanicznej.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "pojecia": ["rekuperacja"],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "wentylacja-mechaniczna",
+      "doPotwierdzenia": "GUNB potwierdza kontrolę przewodów wentylacyjnych także przy wentylacji mechanicznej. Trasy i miejsce centrali ustal z projektantem."
+    },
+    {
+      "id": "in-kanalizacja-odbior",
+      "krok": "instalacja-kanalizacyjna",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór instalacji kanalizacyjnej przed zabudową: spadki, mocowanie i rewizje",
+      "poCo": "Rury w ścianach i stropach zakryje zabudowa. Złe spadki lub nieszczelne łączenia dają zapachy, zatory i zalania.",
+      "szczegol": "Sprawdź spadki, mocowania i dylatacje, zgodność średnic z projektem, wentylację pionu, rewizje oraz izolację akustyczną. Wykonaj próbę szczelności wodą według projektu, a protokół i zdjęcia zachowaj.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "in-woda-proba",
+      "krok": "instalacja-wodna",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Próba szczelności instalacji wodnej przed tynkami, z protokołem",
+      "poCo": "Przeciek w rurach ukrytych w ścianie to zalanie i kucie. Próbę robi się przed tynkiem, kiedy usterka jest jeszcze widoczna.",
+      "szczegol": "Wykonawca wykonuje próbę ciśnieniową zgodnie z projektem i instrukcją producenta rur, a kierownik budowy ją potwierdza. Zachowaj protokół z datą, ciśnieniem, czasem i podpisami oraz zdjęcie manometru. Wartości prób i pomiarów podaje projekt, norma i producent urządzenia; liczby trafią do późniejszego etapu procesów szczegółowych wraz ze źródłem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "in-woda-izolacja-rur",
+      "krok": "instalacja-wodna",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór izolacji i prowadzenia rur wody ciepłej, zimnej i cyrkulacji",
+      "poCo": "Rury bez izolacji tracą ciepło, a woda zimna się nagrzewa. Źle zamocowane rury hałasują i pękają.",
+      "szczegol": "Sprawdź izolację cieplną i przeciwroszeniową, odstępy między przewodami, kompensację wydłużeń, uchwyty, przejścia przez ściany w tulejach oraz podpis zaworów i rozdzielaczy. Zrób zdjęcia przed zabudową.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "in-elektryka-trasy",
+      "krok": "instalacja-elektryczna",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór instalacji elektrycznej przed tynkami: trasy, przekroje i puszki",
+      "poCo": "Po tynku nie zobaczysz, którędy biegną przewody. Odbiór teraz pozwala wykryć błędy i zrobić zdjęcia tras na przyszłość.",
+      "szczegol": "Sprawdź zgodność z projektem: trasy i prowadzenie przewodów, przekroje, rury osłonowe, puszki i ich głębokość, obwody oraz oznaczenia. Zrób zdjęcia tras z miarą, nie uszkodź przewodów w bruzdach. Zrób wpis w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Instalacje elektryczne, piorunochronne i telekomunikacyjne w budynkach mieszkalnych (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/instalacje-elektryczne-piorunochronne-i-telekomunikacyjne-w-budynkach-mieszkalnych/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-elektryczne"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "in-wyrownanie-ochrona",
+      "krok": "instalacja-elektryczna",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór połączeń wyrównawczych, uziemienia i ochrony odgromowej",
+      "poCo": "Połączenia wyrównawcze i uziemienie chronią przed porażeniem. Po zakryciu trudno ocenić, czy zostały wykonane poprawnie.",
+      "szczegol": "Sprawdź połączenie uziomu z rozdzielnicą i szyną wyrównawczą, połączenia rur metalowych, ograniczniki przepięć i instalację odgromową według projektu. Dokumenty pomiarów trafiają do protokołów.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Instalacje elektryczne, piorunochronne i telekomunikacyjne w budynkach mieszkalnych (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/instalacje-elektryczne-piorunochronne-i-telekomunikacyjne-w-budynkach-mieszkalnych/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-elektryczne"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-elektryczny"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "in-elektryka-pomiary",
+      "krok": "proby-instalacji",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Pomiary elektryczne odbiorcze z protokołem",
+      "poCo": "Pomiary pokazują, czy instalacja jest bezpieczna: ochrona przed porażeniem, ciągłość przewodów, izolacja. Protokół jest potrzebny przy odbiorze budowy.",
+      "szczegol": "Pomiary wykonuje osoba z uprawnieniami miernikiem z aktualnym świadectwem wzorcowania; protokół zawiera zakres, wyniki i podpis. Kierownik budowy sprawdza kompletność i dołącza do dokumentów. Wartości graniczne podaje norma i projekt.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "rodzaj": "odbior",
+      "zrodla": [
+        {
+          "opis": "ITB — Badania odbiorcze i eksploatacyjne instalacji elektrycznych w budynkach (pomiary, warunki odbioru)",
+          "url": "https://www.itb.pl/aktualnosci/badania-odbiorcze-i-eksploatacyjne-urzadzen-i-instalacji-elektrycznych-do-1-kv-w-budynkach/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-badania-elektr"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-elektryczny"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "in-co-proba",
+      "krok": "ogrzewanie-wewnetrzne",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Próba szczelności instalacji ogrzewania przed wylewką, z protokołem",
+      "poCo": "Wylewka zalewa rury podłogówki na stałe. Nieszczelność wykryta po zalaniu oznacza kucie podłogi.",
+      "szczegol": "Wykonaj próbę ciśnieniową przed wylewką zgodnie z projektem i instrukcją producenta rur; ciśnienie utrzymuj podczas wylewania. Zachowaj protokół z datą, ciśnieniem i podpisami oraz zdjęcie manometru. Wartości prób i pomiarów podaje projekt, norma i producent urządzenia; liczby trafią do późniejszego etapu procesów szczegółowych wraz ze źródłem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "in-podlogowka-odbior",
+      "krok": "ogrzewanie-wewnetrzne",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór układu pętli podłogówki: rozstaw, izolacja i taśma dylatacyjna",
+      "poCo": "Po wylewce nie zobaczysz, jak ułożono rury. Zdjęcia układu pozwolą uniknąć wiercenia w rurę przy późniejszych pracach.",
+      "szczegol": "Sprawdź izolację pod rurami, rozstaw i długości pętli, taśmę brzegową, rozdzielacz i oznaczenia pętli. Zrób zdjęcia układu z miarą i opisz pętle; wpisz odbiór w dzienniku.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "pojecia": ["dziennik-budowy"],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "in-zrodlo-ciepla-montaz",
+      "krok": "zrodlo-ciepla",
+      "tytul": "Montaż i uruchomienie źródła ciepła przez uprawnionego instalatora",
+      "poCo": "Źle uruchomiony kocioł lub pompa ciepła zużywa więcej energii, a gwarancja bywa uzależniona od uruchomienia przez autoryzowany serwis.",
+      "szczegol": "Sprawdź zgodność urządzenia z projektem, instalację hydrauliczną i elektryczną, odprowadzenie spalin lub kondensatu oraz szkolenie z obsługi. Zachowaj kartę gwarancyjną, protokół uruchomienia i instrukcje.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "opis": "ITB — od deklaracji właściwości użytkowych do deklaracji właściwości użytkowych i zgodności (12.11.2026)",
+          "url": "https://www.itb.pl/aktualnosci/od-deklaracji-wlasciwosci-uzytkowych-do-deklaracji-wlasciwosci-uzytkowych-i-zgodnosci/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "pojecia": ["wyrob-budowlany", "gwarancja"],
+      "doPotwierdzenia": "Źródło dotyczy dokumentów wyrobów budowlanych ogólnie. Uprawnienia instalatora i warunki gwarancji sprawdź u producenta."
+    },
+    {
+      "id": "in-przewody-spalinowe-odbior",
+      "krok": "zrodlo-ciepla",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór przewodów spalinowych i kominowych przed zakryciem i uruchomieniem",
+      "poCo": "Nieszczelny przewód to ryzyko tlenku węgla i pożaru. Kominiarz bada go przed obudową, żeby poprawki były łatwe.",
+      "szczegol": "Sprawdź połączenie urządzenia z przewodem, szczelność, odległość od materiałów palnych, drożność i zakończenie przewodu. Zrób zdjęcia i dołącz protokół kominiarski. Terminy przeglądów to odwołania do reguł, nie liczby w tym punkcie.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-kominiarski"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-kominiarski"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "pojecia": ["przewod-kominowy", "dziennik-budowy"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "in-gaz-proba",
+      "krok": "zrodlo-ciepla",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Instalacja gazowa: próba szczelności i odbiór przez uprawnioną osobę",
+      "poCo": "Nieszczelność gazu grozi wybuchem. Montaż i próbę wykonuje uprawniony instalator, a protokół trzeba zachować.",
+      "szczegol": "Jeśli w domu jest instalacja gazowa, zachowaj protokół próby szczelności, dokumenty urządzeń i potwierdzenie uprawnień wykonawcy. Terminy przeglądów to odwołania do reguł. Dotyczy tylko domów z gazem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-gaz"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-przeglad-gazowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "in-wentylacja-kanaly-odbior",
+      "krok": "wentylacja-mechaniczna",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór kanałów wentylacji i rekuperacji przed zabudową",
+      "poCo": "Kanały schowane w stropie lub ścianie trudno wyczyścić i naprawić. Nieszczelne kanały gubią powietrze i hałasują.",
+      "szczegol": "Sprawdź zgodność tras z projektem, szczelność połączeń, izolację kanałów, tłumiki, kratki, rewizje, czerpnię i wyrzutnię. Zakryj końce kanałów przed zapyleniem i zrób zdjęcia przed zabudową.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "pojecia": ["rekuperacja"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "in-wentylacja-regulacja",
+      "krok": "wentylacja-mechaniczna",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Pomiar i regulacja przepływów wentylacji — protokół",
+      "poCo": "Bez regulacji rekuperator wietrzy niedokładnie, hałasuje albo marnuje energię. Protokół pokazuje, że układ działa jak w projekcie.",
+      "szczegol": "Wykonawca ustawia i mierzy przepływy powietrza zgodnie z projektem i kartą urządzenia, sprawdza filtry i hałas. Zachowaj protokół regulacji i instrukcję użytkownika. Wartości prób i pomiarów podaje projekt, norma i producent urządzenia; liczby trafią do późniejszego etapu procesów szczegółowych wraz ze źródłem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "rodzaj": "odbior",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        }
+      ],
+      "doPotwierdzenia": "To ogólna wskazówka z praktyki budowlanej. Szczegóły ustal z kierownikiem budowy, projektantem lub wykonawcą."
+    },
+    {
+      "id": "in-kominek-a-rekuperacja",
+      "krok": "wentylacja-mechaniczna",
+      "tytul": "Kominek lub piec przy wentylacji mechanicznej — uzgodnij z projektantem",
+      "poCo": "Kominek zasysa powietrze z domu, a rekuperacja nawiewa i wywiewa. Bez uzgodnienia grozi cofnięcie spalin lub brak ciągu.",
+      "szczegol": "Ustal z projektantem sposób doprowadzenia powietrza do spalania, szczelność wkładu i układ wentylacji, tak by palenisko i rekuperator nie konkurowały o powietrze. Sprawdź z kominiarzem i producentem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "gunb-kominy"
+        }
+      ],
+      "pojecia": ["przewod-kominowy", "rekuperacja"],
+      "doPotwierdzenia": "GUNB potwierdza kontrolę przewodów kominowych także przy wentylacji mechanicznej. Połączenie kominka z rekuperacją ustal z projektantem."
+    },
+    {
+      "id": "in-teletechnika-odbior",
+      "krok": "instalacje-teletechniczne",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Odbiór przewodów teletechnicznych: opisy, zapas i rury osłonowe",
+      "poCo": "Przewody LAN, antenowe i alarmowe trzeba mieć opisane i sprawdzone, zanim zakryje je tynk — później szukanie końcówki to kucie.",
+      "szczegol": "Sprawdź trasy, opis każdego przewodu, zapas na końcówkach, osłony i oddzielenie od przewodów zasilających, zrób zdjęcia i test ciągłości. Plan tras trzymaj w dokumentacji.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Instalacje elektryczne, piorunochronne i telekomunikacyjne w budynkach mieszkalnych (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/instalacje-elektryczne-piorunochronne-i-telekomunikacyjne-w-budynkach-mieszkalnych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje temat ogólnie. Szczegóły sprawdź w projekcie i w karcie technicznej producenta albo zapytaj kierownika budowy."
+    },
+    {
+      "id": "in-protokoly-prob",
+      "krok": "proby-instalacji",
+      "tytul": "Zbierz protokoły prób i pomiarów instalacji",
+      "poCo": "Protokoły potwierdzają, że instalacje działają, i będą potrzebne przy odbiorze końcowym.",
+      "szczegol": "Zbierz protokoły prób szczelności wody i ogrzewania, pomiarów elektrycznych, kominiarskie i regulacji wentylacji; sprawdź daty, podpisy i zakresy. Poproś wykonawców o brakujące dokumenty przed ostatecznym rozliczeniem.",
+      "poziom": "podstawowy",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-badania-elektr"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokoly-prob"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-elektryczny"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "in-plan-tras-zdjecia",
+      "krok": "proby-instalacji",
+      "tytul": "Zdjęcia i plan tras instalacji do archiwum domu",
+      "poCo": "Za kilka lat będziesz chciał powiesić szafkę lub dołożyć gniazdo. Zdjęcia tras pokażą, gdzie nie wiercić.",
+      "szczegol": "Zbierz zdjęcia z miarą przed tynkami, szkice tras rur i przewodów, schematy rozdzielnic i oznaczenia pętli podłogówki i trzymaj je razem z dokumentacją powykonawczą.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-elektryczne"
+        }
+      ],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "Źródło opisuje instalacje elektryczne ogólnie. Zakres dokumentacji tras ustal z projektantem i kierownikiem budowy."
+    }
+  ]
+}

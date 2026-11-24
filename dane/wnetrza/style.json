@@ -1,0 +1,225 @@
+{
+  "opis": "Style wnętrz (E15-03a, ADR-040): wykończenia (domyślne i wg funkcji pokoju, id z katalogu wykończeń) oraz kolory ról mebli (korpus, front, blat, tapicerka, rama). Kolejność rozstrzygania: nadpisanie → styl → domyślne.",
+  "style": [
+    {
+      "id": "skandynawski",
+      "nazwa": "Skandynawski",
+      "opis": "Jasne drewno, biel i szarości.",
+      "wykonczenia": {
+        "domyslne": {
+          "floor": "deska-dab",
+          "wall": "farba-biala",
+          "ceiling": "plyta-gk-malowana"
+        },
+        "wgFunkcji": {
+          "kitchen": {
+            "floor": "plytki-gres-jasne"
+          },
+          "bathroom": {
+            "floor": "plytki-gres-jasne",
+            "wall": "plytki-scienne-biale"
+          },
+          "wc": {
+            "floor": "plytki-gres-jasne",
+            "wall": "plytki-scienne-biale"
+          },
+          "utility": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "storage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "garage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          }
+        }
+      },
+      "kolory": {
+        "korpus": "#e9e6df",
+        "front": "#f2f0ea",
+        "blat": "#c9a679",
+        "tapicerka": "#a7b1b8",
+        "rama": "#8a6a4a"
+      }
+    },
+    {
+      "id": "nowoczesny",
+      "nazwa": "Nowoczesny",
+      "opis": "Mikrocement, grafit i gładkie fronty.",
+      "wykonczenia": {
+        "domyslne": {
+          "floor": "mikrocement",
+          "wall": "farba-jasnoszara",
+          "ceiling": "plyta-gk-malowana"
+        },
+        "wgFunkcji": {
+          "kitchen": {
+            "floor": "plytki-gres-grafit"
+          },
+          "bathroom": {
+            "floor": "plytki-gres-grafit",
+            "wall": "plytki-scienne-biale"
+          },
+          "wc": {
+            "floor": "plytki-gres-grafit",
+            "wall": "plytki-scienne-biale"
+          },
+          "utility": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "storage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "garage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          }
+        }
+      },
+      "kolory": {
+        "korpus": "#3b3f44",
+        "front": "#2f3338",
+        "blat": "#d9d6cf",
+        "tapicerka": "#4a5058",
+        "rama": "#1f2124"
+      }
+    },
+    {
+      "id": "klasyczny",
+      "nazwa": "Klasyczny",
+      "opis": "Ciemna deska, ciepłe ściany, stonowane meble.",
+      "wykonczenia": {
+        "domyslne": {
+          "floor": "deska-ciemna",
+          "wall": "farba-ciepla-beige",
+          "ceiling": "tynk-sufitowy"
+        },
+        "wgFunkcji": {
+          "kitchen": {
+            "floor": "plytki-gres-jasne"
+          },
+          "bathroom": {
+            "floor": "plytki-gres-jasne",
+            "wall": "plytki-scienne-biale"
+          },
+          "wc": {
+            "floor": "plytki-gres-jasne",
+            "wall": "plytki-scienne-biale"
+          },
+          "utility": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "storage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "garage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          }
+        }
+      },
+      "kolory": {
+        "korpus": "#6b4f33",
+        "front": "#7a5a3c",
+        "blat": "#d8d2c6",
+        "tapicerka": "#7b2f3a",
+        "rama": "#4a3322"
+      }
+    },
+    {
+      "id": "loft",
+      "nazwa": "Loft",
+      "opis": "Surowy beton, tynk i metal.",
+      "wykonczenia": {
+        "domyslne": {
+          "floor": "wylewka-cementowa",
+          "wall": "tynk-gipsowy",
+          "ceiling": "tynk-sufitowy"
+        },
+        "wgFunkcji": {
+          "kitchen": {
+            "floor": "plytki-gres-grafit"
+          },
+          "bathroom": {
+            "floor": "plytki-gres-grafit",
+            "wall": "plytki-scienne-biale"
+          },
+          "wc": {
+            "floor": "plytki-gres-grafit",
+            "wall": "plytki-scienne-biale"
+          },
+          "utility": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "storage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "garage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          }
+        }
+      },
+      "kolory": {
+        "korpus": "#55595e",
+        "front": "#3f4348",
+        "blat": "#8d8f8f",
+        "tapicerka": "#6b4f33",
+        "rama": "#2b2b2b"
+      }
+    },
+    {
+      "id": "rustykalny",
+      "nazwa": "Rustykalny",
+      "opis": "Drewno, ciepłe odcienie, naturalne tkaniny.",
+      "wykonczenia": {
+        "domyslne": {
+          "floor": "deska-dab",
+          "wall": "farba-ciepla-beige",
+          "ceiling": "sufit-drewniany"
+        },
+        "wgFunkcji": {
+          "kitchen": {
+            "floor": "plytki-gres-jasne"
+          },
+          "bathroom": {
+            "floor": "plytki-gres-jasne",
+            "wall": "plytki-scienne-biale"
+          },
+          "wc": {
+            "floor": "plytki-gres-jasne",
+            "wall": "plytki-scienne-biale"
+          },
+          "utility": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "storage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          },
+          "garage": {
+            "floor": "wylewka-cementowa",
+            "wall": "farba-biala"
+          }
+        }
+      },
+      "kolory": {
+        "korpus": "#b98c55",
+        "front": "#a67c52",
+        "blat": "#c8a678",
+        "tapicerka": "#9a8a6a",
+        "rama": "#5a3e2b"
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [25000, 0],
+      [25000, 35000],
+      [0, 35000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5000, 8000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 3000,
+      "roof": {
+        "type": "hip",
+        "pitch": 3500,
+        "overhang": 600,
+        "windows": [
+          {
+            "id": "okno-d1",
+            "pos": [3000, 1000],
+            "size": [800, 1200]
+          }
+        ]
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 3000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [17000, 8000],
+      "rot": 0,
+      "size": [5000, 6000],
+      "height": 2800,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 200,
+        "windows": [
+          {
+            "id": "swietlik-1",
+            "pos": [1000, 1000],
+            "size": [900, 900]
+          }
+        ]
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "brama-g",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

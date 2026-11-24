@@ -1,0 +1,62 @@
+{
+  "budowa-dom-pietrowy|ostrzezenia-0": ["remis-a", "remis-b", "plan-miejscowy", "kosztorys"],
+  "budowa-dom-pietrowy|ostrzezenia-3": [
+    "remis-a",
+    "remis-b",
+    "sprawdz-zgodnosc",
+    "plan-miejscowy",
+    "kosztorys"
+  ],
+  "constructor|ostrzezenia-0": ["remis-a", "remis-b", "pokoje"],
+  "constructor|ostrzezenia-3": ["remis-a", "remis-b", "sprawdz-zgodnosc", "pokoje"],
+  "demo|ostrzezenia-0": ["remis-a", "remis-b", "zacznij-asystentem"],
+  "demo|ostrzezenia-3": ["remis-a", "remis-b", "zacznij-asystentem"],
+  "dom-bez-planu|ostrzezenia-0": [
+    "remis-a",
+    "remis-b",
+    "wskaz-droge",
+    "plan-miejscowy",
+    "plan-budowy"
+  ],
+  "dom-bez-planu|ostrzezenia-3": [
+    "remis-a",
+    "remis-b",
+    "sprawdz-zgodnosc",
+    "wskaz-droge",
+    "plan-miejscowy",
+    "plan-budowy"
+  ],
+  "geoportal-dzialka|ostrzezenia-0": [
+    "remis-a",
+    "remis-b",
+    "plan-miejscowy",
+    "pokoje",
+    "poradnik-dzialki"
+  ],
+  "geoportal-dzialka|ostrzezenia-3": [
+    "remis-a",
+    "remis-b",
+    "sprawdz-zgodnosc",
+    "plan-miejscowy",
+    "pokoje",
+    "poradnik-dzialki"
+  ],
+  "kosztorys-dom|ostrzezenia-0": ["remis-a", "remis-b", "plan-miejscowy"],
+  "kosztorys-dom|ostrzezenia-3": ["remis-a", "remis-b", "sprawdz-zgodnosc", "plan-miejscowy"],
+  "pusty|ostrzezenia-0": ["remis-a", "remis-b", "plan-miejscowy", "postaw-dom"],
+  "pusty|ostrzezenia-3": ["remis-a", "remis-b", "plan-miejscowy", "postaw-dom"],
+  "uldk-bez-domu|ostrzezenia-0": [
+    "remis-a",
+    "remis-b",
+    "plan-miejscowy",
+    "postaw-dom",
+    "poradnik-dzialki"
+  ],
+  "uldk-bez-domu|ostrzezenia-3": [
+    "remis-a",
+    "remis-b",
+    "plan-miejscowy",
+    "postaw-dom",
+    "poradnik-dzialki"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "sklepy-pl",
+  "wersja": "0.1.0",
+  "opis": "Szablony linków „sprawdź w sklepie”: https, dokładnie jeden znacznik {q} w ścieżce lub zapytaniu. Lista pusta do decyzji właściciela (ADR-047) — sklep i szablon wpisuje użytkownik. Bez parametrów partnerskich i bez pobierania stron.",
+  "sklepy": []
+}

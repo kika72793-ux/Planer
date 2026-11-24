@@ -1,0 +1,233 @@
+{
+  "etap": "pozwolenie-zgloszenie",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "pz-prawo-do-rozpoczecia",
+      "krok": "prawo-do-rozpoczecia-robot",
+      "tytul": "Upewnij się, że masz prawo do rozpoczęcia robót",
+      "poCo": "Roboty bez zgłoszenia lub pozwolenia grożą wstrzymaniem budowy. Procedura zależy od rodzaju budynku.",
+      "szczegol": "Przy zgłoszeniu potrzebne jest zaświadczenie o braku sprzeciwu albo upływ terminu; przy pozwoleniu — decyzja ostateczna. Zachowaj dokument w teczce budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "listaKontrolna": "zgloszenie-lub-pozwolenie",
+      "zrodla": [
+        {
+          "poradnik": "zgloszenie-i-pozwolenie",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-decyzja-pozwolenia"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-potwierdzenie-prawa-do-robot"
+        }
+      ],
+      "pojecia": ["zgloszenie", "pozwolenie-na-budowe"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "pz-kierownik-wybor",
+      "krok": "wybor-kierownika-budowy",
+      "tytul": "Wybierz kierownika budowy z uprawnieniami i podpisz umowę",
+      "poCo": "Kierownik odpowiada za zgodność robót z projektem i przepisami oraz za dziennik budowy. To dlatego jego dobór jest ważniejszy niż cena.",
+      "szczegol": "Sprawdź uprawnienia budowlane i przynależność do izby, zakres umowy (liczba wizyt, odbiory przed zakryciem) i odpowiedzialność. Obowiązki obejmuje przed rozpoczęciem robót, potwierdzone wpisem w dzienniku.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "pojecia": ["kierownik-budowy", "dziennik-budowy"],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
+      "zrodla": [
+        {
+          "opis": "GUNB — Ciekawe interpretacje: termin objęcia obowiązków przez kierownika budowy i kierownika robót",
+          "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--termin-objecia-obowiazkow-przez-kierownika-budowy-i-kierownika-robot",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "zgloszenie-i-pozwolenie",
+          "zrodlo": "gunb-kierownik"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-oswiadczenie-kierownika"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-uprawnienia-kierownika"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "pz-oswiadczenie-prawo-nieruchomosc",
+      "krok": "oswiadczenie-o-prawie-do-nieruchomosci",
+      "tytul": "Przygotuj oświadczenie o prawie do dysponowania nieruchomością",
+      "poCo": "Bez tego oświadczenia wniosek nie jest kompletny. Dotyczy to także współwłaścicieli i dzierżawców.",
+      "szczegol": "Dokument jest wymieniony wśród załączników do wniosku o pozwolenie. Sprawdź wzór w urzędzie; przy współwłasności ustal, kto składa oświadczenie.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane (pozwolenie, zgłoszenie, dokumenty do wniosku)",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-oswiadczenie-prawo-do-nieruchomosci"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "pz-zgloszenie",
+      "krok": "zgloszenie-budowy",
+      "tytul": "Złóż zgłoszenie budowy z kompletem dokumentów",
+      "poCo": "Zgłoszenie jest szybszą drogą niż pozwolenie, jeśli dom się w niej mieści. Niekompletne zgłoszenie jest odrzucane lub wzywa się do uzupełnień.",
+      "szczegol": "Użyj aktualnego wzoru (GUNB), dołącz projekt, oświadczenia, opinie i uzgodnienia. Termin na wniesienie sprzeciwu organu i warunki rozpoczęcia sprawdź w regule procedury.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "procedura": ["notification"],
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane (pozwolenie, zgłoszenie, dokumenty do wniosku)",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        },
+        {
+          "opis": "GUNB — Wzory wniosków, zgłoszeń i zawiadomień",
+          "url": "https://www.gov.pl/web/gunb/wzory-wnioskow-zgloszen-i-zawiadomien",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-sprzeciw-zgloszenie"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dom"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "pz-wniosek-pozwolenie",
+      "krok": "wniosek-o-pozwolenie",
+      "tytul": "Złóż wniosek o pozwolenie na budowę z kompletem załączników",
+      "poCo": "Braki we wniosku wydłużają postępowanie, bo urząd wzywa do uzupełnień. Kompletny wniosek skraca czas oczekiwania.",
+      "szczegol": "Do wniosku dołącza się m.in. projekt zagospodarowania działki i projekt architektoniczno-budowlany z opiniami i uzgodnieniami, oświadczenie o prawie do nieruchomości oraz decyzję o warunkach zabudowy, jeśli jest wymagana. Termin decyzji sprawdź w regule.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "procedura": ["permit"],
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane (pozwolenie, zgłoszenie, dokumenty do wniosku)",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        },
+        {
+          "opis": "GUNB — Wzory wniosków, zgłoszeń i zawiadomień",
+          "url": "https://www.gov.pl/web/gunb/wzory-wnioskow-zgloszen-i-zawiadomien",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-decyzja-pozwolenie"
+        },
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dom"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "pz-procedura-dom",
+      "krok": "prawo-do-rozpoczecia-robot",
+      "tytul": "Ustal z urzędem, czy dom wymaga zgłoszenia czy pozwolenia",
+      "poCo": "Zła procedura to wstrzymanie budowy i kary. Gdy masz wątpliwości, pytaj urząd, zanim złożysz dokumenty.",
+      "szczegol": "Procedura wynika z art. 29 Prawa budowlanego i zależy od rodzaju budynku, jego parametrów i położenia. W razie wątpliwości zwróć się do właściwego organu architektoniczno-budowlanego; progi sprawdź w regule procedury, nie z pamięci.",
+      "poziom": "zaawansowany",
+      "odpowiada": "projektant",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "zgloszenie-budowy",
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane (pozwolenie, zgłoszenie, dokumenty do wniosku)",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dom"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "pz-dostepnosc-do-odbioru-urzedu",
+      "krok": "prawo-do-rozpoczecia-robot",
+      "tytul": "Zachowaj dokumenty pozwolenia lub zgłoszenia w teczce budowy",
+      "poCo": "Decyzję, zaświadczenie i zatwierdzony projekt będziesz potrzebować przy kontroli, kredycie i odbiorze. Zgubienie ich kosztuje czas.",
+      "szczegol": "Zrób kopie cyfrowe i papierowe, opisz folder i udostępnij kierownikowi budowy. Zatwierdzony projekt z pieczęciami musi być na budowie.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane (pozwolenie, zgłoszenie, dokumenty do wniosku)",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "id": "pz-zmiany-projektu",
+      "krok": "prawo-do-rozpoczecia-robot",
+      "tytul": "Zmiany w projekcie na budowie zgłaszaj przez projektanta i kierownika",
+      "poCo": "Samowolna zmiana rozwiązań z projektu może być samowolą budowlaną. Istotne odstępstwa wymagają formalnej decyzji, a drobne — zgody projektanta.",
+      "szczegol": "Każde odstępstwo opisz w dzienniku budowy z wpisem projektanta i kierownika. Czy zmiana jest istotna, rozstrzyga projektant i organ — nie wykonawca.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "w-trakcie",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "opis": "GUNB — Procedury budowlane (pozwolenie, zgłoszenie, dokumenty do wniosku)",
+          "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje procedury ogólnie. Które zmiany są istotnymi odstępstwami, ustal z kierownikiem budowy lub projektantem."
+    }
+  ]
+}

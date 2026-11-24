@@ -1,0 +1,170 @@
+{
+  "opis": "Przypomnienia okresowe i walidacja protokołów policzone niezależnie (protokoly-dom-licz.py).",
+  "dni": ["2027-09-15", "2028-01-30", "2028-02-28", "2028-04-01"],
+  "zRegulami": {
+    "2027-09-15": [
+      {
+        "rodzaj": "powtorzenie",
+        "punktId": "pb-przeglad-roczny-budynku",
+        "termin": "2027-09-15",
+        "dni": 0,
+        "zrodlo": "reguly"
+      }
+    ],
+    "2028-01-30": [
+      {
+        "rodzaj": "okres-minal",
+        "punktId": "pb-kalendarz-rekojmi",
+        "termin": "2027-12-20",
+        "dni": 41,
+        "zrodlo": "projekt"
+      },
+      {
+        "rodzaj": "powtorzenie",
+        "punktId": "in-co-proba",
+        "termin": "2028-01-31",
+        "dni": 1
+      }
+    ],
+    "2028-02-28": [
+      {
+        "rodzaj": "okres-minal",
+        "punktId": "pb-kalendarz-rekojmi",
+        "termin": "2027-12-20",
+        "dni": 70,
+        "zrodlo": "projekt"
+      },
+      {
+        "rodzaj": "powtorzenie",
+        "punktId": "pb-przeglad-gaz-elektryka",
+        "termin": "2028-02-29",
+        "dni": 1
+      }
+    ],
+    "2028-04-01": []
+  },
+  "bezRegul": {
+    "2027-09-15": [
+      {
+        "rodzaj": "okres-bez-daty",
+        "punktId": "pb-przeglad-roczny-budynku",
+        "termin": null,
+        "dni": null
+      }
+    ],
+    "2028-01-30": [
+      {
+        "rodzaj": "okres-minal",
+        "punktId": "pb-kalendarz-rekojmi",
+        "termin": "2027-12-20",
+        "dni": 41,
+        "zrodlo": "projekt"
+      },
+      {
+        "rodzaj": "okres-bez-daty",
+        "punktId": "pb-przeglad-roczny-budynku",
+        "termin": null,
+        "dni": null
+      },
+      {
+        "rodzaj": "powtorzenie",
+        "punktId": "in-co-proba",
+        "termin": "2028-01-31",
+        "dni": 1
+      }
+    ],
+    "2028-02-28": [
+      {
+        "rodzaj": "okres-minal",
+        "punktId": "pb-kalendarz-rekojmi",
+        "termin": "2027-12-20",
+        "dni": 70,
+        "zrodlo": "projekt"
+      },
+      {
+        "rodzaj": "okres-bez-daty",
+        "punktId": "pb-przeglad-roczny-budynku",
+        "termin": null,
+        "dni": null
+      },
+      {
+        "rodzaj": "powtorzenie",
+        "punktId": "pb-przeglad-gaz-elektryka",
+        "termin": "2028-02-29",
+        "dni": 1
+      }
+    ],
+    "2028-04-01": [
+      {
+        "rodzaj": "okres-bez-daty",
+        "punktId": "pb-przeglad-roczny-budynku",
+        "termin": null,
+        "dni": null
+      }
+    ]
+  },
+  "walidacjaPoprawnych": [
+    {
+      "rodzaj": "woda",
+      "ok": true,
+      "bledow": 0
+    },
+    {
+      "rodzaj": "co",
+      "ok": true,
+      "bledow": 0
+    },
+    {
+      "rodzaj": "gaz",
+      "ok": true,
+      "bledow": 0
+    },
+    {
+      "rodzaj": "elektryczny",
+      "ok": true,
+      "bledow": 0
+    }
+  ],
+  "walidacjaBledow": [
+    {
+      "rodzaj": "woda",
+      "values": {
+        "czas-proby": 1.5
+      },
+      "ok": false,
+      "bledow": 1
+    },
+    {
+      "rodzaj": "woda",
+      "values": {
+        "brak-przeciekow": 2,
+        "nieznane": 1
+      },
+      "ok": false,
+      "bledow": 2
+    },
+    {
+      "rodzaj": "co",
+      "values": {
+        "temperatura-proby-na-goraco": 151
+      },
+      "ok": false,
+      "bledow": 1
+    },
+    {
+      "rodzaj": "kominiarski",
+      "values": {},
+      "ok": false,
+      "bledow": 1
+    },
+    {
+      "rodzaj": "gaz",
+      "values": {
+        "czas-proby": -1
+      },
+      "kind": "woda",
+      "ok": false,
+      "bledow": 2
+    }
+  ]
+}

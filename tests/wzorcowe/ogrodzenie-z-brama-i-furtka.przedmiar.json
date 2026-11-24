@@ -1,0 +1,108 @@
+{
+  "opis": "Ogrodzenie 25×40 m po obwodzie z bramą 4 m i furtką 1 m oraz dom 9×8 m z dachem dwuspadowym 35°. Rachunek w polu „rachunek” każdej pozycji.",
+  "zalozenia": {
+    "lawaSzerokoscMm": 500,
+    "lawaWysokoscMm": 300,
+    "scianaFundamentowaGruboscMm": 250,
+    "scianaFundamentowaWysokoscMm": 600,
+    "gruboscScianBudynkowMm": 250
+  },
+  "pozycje": [
+    {
+      "klucz": "ogrodzenie-1/ogrodzenie",
+      "element": "ogrodzenie",
+      "miary": {
+        "dlugoscMm": 125000
+      },
+      "rachunek": "linia 130000 minus bramy i furtki 5000"
+    },
+    {
+      "klucz": "ogrodzenie-1/brama-furtka/gate",
+      "element": "brama-furtka",
+      "miary": {
+        "sztuki": 1,
+        "dlugoscMm": 4000
+      },
+      "rachunek": "1 szt., szerokości [4000]"
+    },
+    {
+      "klucz": "ogrodzenie-1/brama-furtka/wicket",
+      "element": "brama-furtka",
+      "miary": {
+        "sztuki": 1,
+        "dlugoscMm": 1000
+      },
+      "rachunek": "1 szt., szerokości [1000]"
+    },
+    {
+      "klucz": "dom-1/fundament",
+      "element": "fundament",
+      "miary": {
+        "objetoscMm3": 10200000000,
+        "dlugoscMm": 34000
+      },
+      "rachunek": "obwód 2·(9000+8000) = 34000 mm × przekrój 300000 mm² = 10200000000"
+    },
+    {
+      "klucz": "dom-1/sciany-zewnetrzne/dom-1-parter",
+      "element": "sciany-zewnetrzne",
+      "miary": {
+        "poleMm2": 99900000,
+        "objetoscMm3": 39960000000,
+        "dlugoscMm": 34000
+      },
+      "rachunek": "34000·3000 = 102000000 minus otwory 2100000 = 99900000; × grubość 400"
+    },
+    {
+      "klucz": "dom-1/sciany-szczytowe",
+      "element": "sciany-szczytowe",
+      "miary": {
+        "poleMm2": 22406641,
+        "objetoscMm3": 8962656400
+      },
+      "rachunek": "2 trójkąty: 2·8000·(8000/2·tan35.0°)/2 = 22406641.2227 → 22406641; × grubość 400"
+    },
+    {
+      "klucz": "dom-1/drzwi-zewnetrzne/dom-1-parter",
+      "element": "drzwi-zewnetrzne",
+      "miary": {
+        "sztuki": 1,
+        "poleMm2": 2100000
+      },
+      "rachunek": "1 szt., pola [2100000]"
+    },
+    {
+      "klucz": "dom-1/posadzka/dom-1-parter/panele-laminowane",
+      "element": "posadzka",
+      "miary": {
+        "poleMm2": 59040000
+      },
+      "rachunek": "8200·7200"
+    },
+    {
+      "klucz": "dom-1/sufit/dom-1-parter/plyta-gk-malowana",
+      "element": "sufit",
+      "miary": {
+        "poleMm2": 59040000
+      },
+      "rachunek": "8200·7200"
+    },
+    {
+      "klucz": "dom-1/sciany-wewnetrzne/dom-1-parter/farba-biala",
+      "element": "sciany-wewnetrzne",
+      "miary": {
+        "poleMm2": 90300000
+      },
+      "rachunek": "obwód 30800·3000 minus otwory 2100000"
+    },
+    {
+      "klucz": "dom-1/dach",
+      "element": "dach",
+      "miary": {
+        "poleMm2": 109869712,
+        "dlugoscMm": 20000
+      },
+      "rachunek": "połacie (rzut/cos 35.0°, każda w dół) [54934856, 54934856] minus okna []; okap 20000"
+    }
+  ]
+}

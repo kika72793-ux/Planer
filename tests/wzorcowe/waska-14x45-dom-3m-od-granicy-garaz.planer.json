@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [14000, 0],
+      [14000, 45000],
+      [0, 45000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [3000, 8000],
+      "rot": 0,
+      "size": [7000, 10000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 3500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1500,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        },
+        {
+          "side": "N",
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 2000,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [11000, 8000],
+      "rot": 0,
+      "size": [3000, 6000],
+      "height": 2800,
+      "roof": {
+        "type": "shed",
+        "fall": "E",
+        "pitch": 1000,
+        "overhang": 300,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "brama-g",
+              "kind": "door",
+              "at": 500,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

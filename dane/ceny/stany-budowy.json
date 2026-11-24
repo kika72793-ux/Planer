@@ -1,0 +1,22 @@
+{
+  "wersja": "0.1.0",
+  "status": "do-recenzji",
+  "opis": "Podział umowny, banki i wykonawcy mogą liczyć inaczej. Stany są rozłączne: każdy zawiera tylko własne etapy procesu budowy (nie narastająco), a etapy poza stanami (formalności, wykończenie, zagospodarowanie) nie wchodzą do żadnego stanu.",
+  "stany": [
+    {
+      "id": "sso",
+      "nazwa": "Stan surowy otwarty",
+      "etapy": ["stan-zero", "stan-surowy-otwarty", "dach"]
+    },
+    {
+      "id": "ssz",
+      "nazwa": "Stan surowy zamknięty",
+      "etapy": ["stan-surowy-zamkniety"]
+    },
+    {
+      "id": "deweloperski",
+      "nazwa": "Stan deweloperski",
+      "etapy": ["instalacje", "tynki-wylewki"]
+    }
+  ]
+}

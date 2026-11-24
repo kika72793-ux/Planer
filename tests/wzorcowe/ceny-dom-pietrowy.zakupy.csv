@@ -1,0 +1,30 @@
+﻿Materiał;Ilość;Jednostka;Sklep;Cena brutto (zł);Wartość (zł);Kupione
+Beton towarowy na fundamenty;17;m³;Sklep A (fikcyjny);288,30;4901,10;nie
+Stal zbrojeniowa (pręty żebrowane);1512;kg;Sklep online C (fikcyjny);4,24;6410,88;nie
+Bloczki ścienne z betonu komórkowego;2818;szt.;Sklep D (fikcyjny);5,99;16879,82;nie
+Cegła ścienna ceramiczna;;szt.;;;;nie
+Zaprawa murarska;9582;kg;;;;tak
+Bloczki na ścianki działowe;931;szt.;Sklep A (fikcyjny);4,69;4366,39;nie
+Beton towarowy na strop;;m³;;;;nie
+Płyta stropowa prefabrykowana;;m²;;;;nie
+Dachówka ceramiczna;;m²;;;;nie
+Blacha dachowa płaska;130;m²;Sklep D (fikcyjny);63,92;8309,60;nie
+Membrana dachowa wysokoparoprzepuszczalna;;m²;;;;nie
+Okno z profili PCV;10;szt.;;;;tak
+Okno drewniane;;szt.;;;;nie
+Drzwi zewnętrzne;4;szt.;;;;tak
+Drzwi wewnętrzne;7;szt.;Hurtownia E (fikcyjna);369,62;2587,34;nie
+Schody gotowe (zestaw);;kpl.;;;;nie
+Płytki podłogowe;131;m²;;;;tak
+Klej do płytek;208;kg;;;;tak
+Panele podłogowe;;m²;;;;nie
+Płyta gipsowo-kartonowa;463;m²;Sklep A (fikcyjny);27,44;12704,72;nie
+Farba wewnętrzna do ścian i sufitów;53;l;;;;tak
+Tynk gipsowy maszynowy;2664;kg;Sklep A (fikcyjny);;;tak
+Siatka ogrodzeniowa;94;m;Hurtownia E (fikcyjna);17,47;1642,18;nie
+Słupki ogrodzeniowe;48;szt.;;;;tak
+Brama lub furtka (zestaw);;kpl.;;;;nie
+Dostawa;;;Sklep A (fikcyjny);;20,00;
+Dostawa;;;Sklep online C (fikcyjny);;25,00;
+Dostawa;;;Sklep D (fikcyjny);;10,00;
+Dostawa;;;Hurtownia E (fikcyjna);;99,00;

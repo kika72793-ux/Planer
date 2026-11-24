@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 40000],
+      [0, 40000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {},
+      "local": {
+        "kind": "MPZP",
+        "reference": "Uchwała nr TEST/1/2026 (fikcyjna)",
+        "date": "2026-01-15",
+        "maxCoverage": 3000,
+        "minBiological": 8000,
+        "maxIntensity": 6000,
+        "maxHeight": 9000,
+        "minRoofPitch": 3000,
+        "maxRoofPitch": 4500,
+        "buildingLines": [
+          {
+            "edge": 0,
+            "distance": 6000
+          },
+          {
+            "edge": 1,
+            "distance": 4000
+          }
+        ]
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [4000, 8000],
+      "rot": 0,
+      "size": [10000, 12000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 4500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [],
+      "wallThickness": 400,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 3000,
+          "slab": 0,
+          "rooms": [],
+          "stairs": [],
+          "furniture": []
+        }
+      ]
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [15000, 8000],
+      "rot": 0,
+      "size": [3000, 6000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "taras-1",
+      "type": "terrace",
+      "pos": [4000, 20000],
+      "rot": 0,
+      "size": [5000, 3000],
+      "elevation": 0
+    },
+    {
+      "id": "podjazd-1",
+      "type": "driveway",
+      "pos": [15000, 0],
+      "rot": 0,
+      "size": [3000, 7000]
+    }
+  ],
+  "dimensions": [],
+  "history": [],
+  "procedures": {
+    "dom-1": "permit",
+    "garaz-1": "notification"
+  },
+  "checklist": ["projekt"]
+}

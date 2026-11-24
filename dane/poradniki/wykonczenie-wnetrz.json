@@ -1,0 +1,122 @@
+{
+  "slug": "wykonczenie-wnetrz",
+  "tytul": "Wykończenie wnętrz: podłogi, ściany, łazienki",
+  "etap": "wykonczenie",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "itb-odbior-lokali",
+      "tytul": "Odbiór lokali mieszkalnych i użytkowych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/odbior-lokali-mieszkalnych-i-uzytkowych/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-posadzki-min",
+      "tytul": "Posadzki mineralne i żywiczne",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/czesc-b-roboty-wykonczeniowe-zeszyt-3-posadzki-mineralne-i-zywiczne/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-pvc",
+      "tytul": "Posadzki z wykładzin z polichlorku winylu i wykładzin włókienniczych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/posadzki-z-wykladzin-z-polichlorku-winylu-i-wykladzin-wlokienniczych/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-plytki",
+      "tytul": "Okładziny i posadzki z płytek ceramicznych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/okladziny-i-posadzki-z-plytek-ceramicznych/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-mokre",
+      "tytul": "Zabezpieczenia wodochronne pomieszczeń mokrych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/zabezpieczenia-wodochronne-pomieszczen-mokrych/",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Dla płytek ceramicznych opisano materiały, podłoża i sposoby ich oceny, wykonanie okładzin i posadzek wewnętrznych i zewnętrznych oraz odbiór robót.",
+        "zrodla": ["itb-plytki"]
+      },
+      {
+        "tekst": "Roboty okładzinowe wykonuje się na podstawie dokumentacji technicznej albo umowy z wykonawcą, która określa co najmniej materiały, technologię i warunki odbioru.",
+        "zrodla": ["itb-plytki"]
+      },
+      {
+        "tekst": "Zabezpieczenia wodochronne pomieszczeń mokrych mają opisaną dokumentację, materiały hydroizolacyjne, układanie warstw i kryteria odbioru. Opis nie obejmuje konstrukcji ściany ani stropu i materiałów wykończeniowych.",
+        "zrodla": ["itb-mokre"]
+      },
+      {
+        "tekst": "Wykładziny z PVC i włókiennicze układa się w budownictwie mieszkaniowym na podkładach cementowych lub anhydrytowych.",
+        "zrodla": ["itb-pvc"]
+      },
+      {
+        "tekst": "Posadzki mineralne i żywiczne opisano wraz z miejscem w układzie warstw podłogi i kolejnością robót zanikających.",
+        "zrodla": ["itb-posadzki-min"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Prace hydroizolacyjne w pomieszczeniach mokrych powinny wykonywać przeszkolone brygady, a zalecenia mają pomóc projektantom, wykonawcom i inspektorom ocenić ich poprawność.",
+        "zrodla": ["itb-mokre"]
+      },
+      {
+        "tekst": "Poradnik o odbiorze lokali opisuje, jak samodzielnie ocenić okładziny, ściany działowe, parapety, sufity, okna i drzwi, oraz podaje podstawowe narzędzia kontrolne.",
+        "zrodla": ["itb-odbior-lokali"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Dobór okładziny lub posadzki bez uwzględnienia lokalizacji, warunków użytkowania oraz rodzaju i stanu podłoża. Instytut wskazuje te elementy jako takie, które projekt powinien uwzględniać.",
+        "zrodla": ["itb-plytki"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": [],
+      "warianty": ["posadzki"]
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Na jakiej podstawie będą wykonane okładziny: dokumentacji czy umowy, i co ona mówi o odbiorze?",
+        "zrodla": ["itb-plytki"]
+      },
+      {
+        "tekst": "Kto wykona hydroizolację łazienki i czy to przeszkolona brygada?",
+        "zrodla": ["itb-mokre"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
+    },
+    {
+      "klucz": "wykonczenie-szczegoly",
+      "opis": "Kolejność prac wykończeniowych, malowanie, sufity, drzwi wewnętrzne, schody i typowe błędy: potrzebne źródła przygotowane dla laików."
+    }
+  ]
+}

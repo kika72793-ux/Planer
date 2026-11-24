@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 12,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": { "edge": 0 },
+    "rules": { "preset": "WT-2024", "overrides": {} }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [4000, 8000],
+      "rot": 0,
+      "size": [12000, 10000],
+      "outline": [
+        [0, 0],
+        [12000, 0],
+        [12000, 6000],
+        [7000, 6000],
+        [7000, 10000],
+        [0, 10000]
+      ],
+      "height": 3000,
+      "roof": { "type": "flat", "pitch": 200, "overhang": 300, "windows": [] },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            },
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 5000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-2",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 5,
+          "openings": [
+            {
+              "id": "okno-3",
+              "kind": "window",
+              "at": 2000,
+              "width": 900,
+              "height": 1200,
+              "sill": 1000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [17000, 2000],
+      "rot": 0,
+      "size": [3000, 6000],
+      "height": 2500,
+      "roof": { "type": "flat", "pitch": 0, "overhang": 0, "windows": [] },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            { "id": "brama-1", "kind": "door", "at": 300, "width": 2400, "height": 2100, "sill": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sciana-1",
+      "type": "partition",
+      "points": [
+        [8000, 8000],
+        [8000, 18000]
+      ],
+      "thickness": 120,
+      "height": 2700,
+      "doors": [{ "id": "drzwi-w1", "at": 4000, "width": 900 }]
+    },
+    {
+      "id": "sciana-2",
+      "type": "partition",
+      "points": [
+        [8000, 12000],
+        [16000, 12000]
+      ],
+      "thickness": 120,
+      "height": 2700,
+      "doors": [{ "id": "drzwi-w2", "at": 1000, "width": 800 }]
+    }
+  ],
+  "dimensions": [],
+  "history": [
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "garaz-1",
+          "type": "garage",
+          "pos": [17000, 2000],
+          "rot": 0,
+          "size": [3000, 6000],
+          "height": 2500,
+          "roof": { "type": "flat", "pitch": 0, "overhang": 0, "windows": [] },
+          "walls": []
+        }
+      },
+      "time": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setOpening",
+        "objectId": "garaz-1",
+        "side": 0,
+        "opening": {
+          "id": "brama-1",
+          "kind": "door",
+          "at": 300,
+          "width": 2400,
+          "height": 2100,
+          "sill": 0
+        }
+      },
+      "time": "2026-11-01T10:01:00.000Z"
+    },
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "dom-1",
+          "type": "house",
+          "pos": [4000, 8000],
+          "rot": 0,
+          "size": [12000, 10000],
+          "height": 3000,
+          "roof": { "type": "flat", "pitch": 200, "overhang": 300, "windows": [] },
+          "walls": []
+        }
+      },
+      "time": "2026-11-01T10:02:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "setOutline",
+            "id": "dom-1",
+            "outline": [
+              [0, 0],
+              [12000, 0],
+              [12000, 6000],
+              [7000, 6000],
+              [7000, 10000],
+              [0, 10000]
+            ]
+          },
+          {
+            "type": "setOpening",
+            "objectId": "dom-1",
+            "side": 0,
+            "opening": {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            }
+          },
+          {
+            "type": "setOpening",
+            "objectId": "dom-1",
+            "side": 0,
+            "opening": {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 5000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0
+            }
+          }
+        ]
+      },
+      "time": "2026-11-01T10:03:00.000Z"
+    },
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "dom-2",
+          "type": "house",
+          "pos": [1000, 22000],
+          "rot": 0,
+          "size": [6000, 6000],
+          "height": 2800,
+          "roof": { "type": "flat", "pitch": 0, "overhang": 0, "windows": [] },
+          "walls": []
+        }
+      },
+      "time": "2026-11-01T10:04:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setOpening",
+        "objectId": "dom-2",
+        "side": 1,
+        "opening": {
+          "id": "okno-1",
+          "kind": "window",
+          "at": 1000,
+          "width": 1200,
+          "height": 1500,
+          "sill": 900
+        }
+      },
+      "time": "2026-11-01T10:05:00.000Z"
+    },
+    {
+      "op": { "type": "removeObject", "id": "dom-2" },
+      "time": "2026-11-01T10:06:00.000Z"
+    },
+    {
+      "op": {
+        "type": "addObject",
+        "object": {
+          "id": "sciana-1",
+          "type": "partition",
+          "points": [
+            [8000, 8000],
+            [8000, 18000]
+          ],
+          "thickness": 120,
+          "height": 2700,
+          "doors": []
+        }
+      },
+      "time": "2026-11-01T10:07:00.000Z"
+    },
+    {
+      "op": {
+        "type": "setDoor",
+        "objectId": "sciana-1",
+        "door": { "id": "drzwi-w1", "at": 4000, "width": 900 }
+      },
+      "time": "2026-11-01T10:08:00.000Z"
+    },
+    {
+      "op": {
+        "type": "batch",
+        "ops": [
+          {
+            "type": "addObject",
+            "object": {
+              "id": "sciana-2",
+              "type": "partition",
+              "points": [
+                [8000, 12000],
+                [16000, 12000]
+              ],
+              "thickness": 120,
+              "height": 2700,
+              "doors": [{ "id": "drzwi-w2", "at": 1000, "width": 800 }]
+            }
+          }
+        ]
+      },
+      "time": "2026-11-01T10:09:00.000Z"
+    }
+  ]
+}

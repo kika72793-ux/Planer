@@ -1,0 +1,39 @@
+name: Nocne
+
+# E23-08: ciężkie testy poza ścieżką PR — wydajność, roślinność, tablet i pełne e2e (wszystkie
+# projekty, w tym dymne WebKit/Firefox). Pomiary klatek biegną serialnie (łańcuch zależności
+# projektów w playwright.config.ts), dlatego osobno od shardów z PR.
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: nocne
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pelne-e2e:
+    name: Pełne e2e (wszystkie projekty, wydajność, roślinność)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npx playwright test
+      # Zawsze — raport zawiera też załącznik pomiaru zastępczego wydajności (ADR-025).
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raport-playwright-noc
+          path: playwright-report/
+          retention-days: 30

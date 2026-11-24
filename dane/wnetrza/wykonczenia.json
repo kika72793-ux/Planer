@@ -1,0 +1,172 @@
+{
+  "opis": "Katalog wykończeń pomieszczeń (E13-04a, ADR-039): nazwy rodzajowe, bez producentów. `rodzaj` — nazwa rodzaju powierzchni PBR sceny (src/scena3d/grafika/powierzchnie.ts); zgodność pilnuje test. `domyslne` — wykończenia według funkcji pomieszczenia.",
+  "pozycje": [
+    {
+      "id": "panele-laminowane",
+      "nazwa": "Panele laminowane",
+      "powierzchnia": "floor",
+      "rodzaj": "drewno",
+      "kolor": "#c8a678"
+    },
+    {
+      "id": "deska-dab",
+      "nazwa": "Deska podłogowa dębowa",
+      "powierzchnia": "floor",
+      "rodzaj": "drewno",
+      "kolor": "#b98c55"
+    },
+    {
+      "id": "deska-ciemna",
+      "nazwa": "Deska podłogowa ciemna",
+      "powierzchnia": "floor",
+      "rodzaj": "drewno",
+      "kolor": "#5a3e2b"
+    },
+    {
+      "id": "plytki-gres-jasne",
+      "nazwa": "Płytki gresowe jasne",
+      "powierzchnia": "floor",
+      "rodzaj": "kostka",
+      "kolor": "#d9d6cf"
+    },
+    {
+      "id": "plytki-gres-grafit",
+      "nazwa": "Płytki gresowe grafitowe",
+      "powierzchnia": "floor",
+      "rodzaj": "kostka",
+      "kolor": "#55595e"
+    },
+    {
+      "id": "wylewka-cementowa",
+      "nazwa": "Wylewka cementowa",
+      "powierzchnia": "floor",
+      "rodzaj": "beton",
+      "kolor": "#a3a3a0"
+    },
+    {
+      "id": "mikrocement",
+      "nazwa": "Mikrocement",
+      "powierzchnia": "floor",
+      "rodzaj": "beton",
+      "kolor": "#8d8f8f"
+    },
+    {
+      "id": "farba-biala",
+      "nazwa": "Farba biała",
+      "powierzchnia": "wall",
+      "rodzaj": "tynk",
+      "kolor": "#f4f2ec"
+    },
+    {
+      "id": "farba-jasnoszara",
+      "nazwa": "Farba jasnoszara",
+      "powierzchnia": "wall",
+      "rodzaj": "tynk",
+      "kolor": "#d3d4d4"
+    },
+    {
+      "id": "farba-ciepla-beige",
+      "nazwa": "Farba ciepły beż",
+      "powierzchnia": "wall",
+      "rodzaj": "tynk",
+      "kolor": "#e3d3b8"
+    },
+    {
+      "id": "tynk-gipsowy",
+      "nazwa": "Tynk gipsowy",
+      "powierzchnia": "wall",
+      "rodzaj": "tynk",
+      "kolor": "#e8e4dc"
+    },
+    {
+      "id": "plytki-scienne-biale",
+      "nazwa": "Płytki ścienne białe",
+      "powierzchnia": "wall",
+      "rodzaj": "kostka",
+      "kolor": "#f0f0ee"
+    },
+    {
+      "id": "plyta-gk-malowana",
+      "nazwa": "Płyta gipsowo-kartonowa malowana",
+      "powierzchnia": "ceiling",
+      "rodzaj": "tynk",
+      "kolor": "#f7f6f2"
+    },
+    {
+      "id": "tynk-sufitowy",
+      "nazwa": "Tynk sufitowy",
+      "powierzchnia": "ceiling",
+      "rodzaj": "tynk",
+      "kolor": "#efede8"
+    },
+    {
+      "id": "sufit-drewniany",
+      "nazwa": "Sufit z desek",
+      "powierzchnia": "ceiling",
+      "rodzaj": "drewno",
+      "kolor": "#c9a574"
+    }
+  ],
+  "domyslne": {
+    "living": {
+      "floor": "deska-dab",
+      "wall": "farba-biala",
+      "ceiling": "plyta-gk-malowana"
+    },
+    "bedroom": {
+      "floor": "panele-laminowane",
+      "wall": "farba-ciepla-beige",
+      "ceiling": "plyta-gk-malowana"
+    },
+    "kitchen": {
+      "floor": "plytki-gres-jasne",
+      "wall": "farba-jasnoszara",
+      "ceiling": "plyta-gk-malowana"
+    },
+    "bathroom": {
+      "floor": "plytki-gres-grafit",
+      "wall": "plytki-scienne-biale",
+      "ceiling": "plyta-gk-malowana"
+    },
+    "wc": {
+      "floor": "plytki-gres-jasne",
+      "wall": "plytki-scienne-biale",
+      "ceiling": "plyta-gk-malowana"
+    },
+    "hall": {
+      "floor": "plytki-gres-jasne",
+      "wall": "farba-biala",
+      "ceiling": "plyta-gk-malowana"
+    },
+    "corridor": {
+      "floor": "panele-laminowane",
+      "wall": "farba-biala",
+      "ceiling": "plyta-gk-malowana"
+    },
+    "utility": {
+      "floor": "wylewka-cementowa",
+      "wall": "tynk-gipsowy",
+      "ceiling": "tynk-sufitowy"
+    },
+    "storage": {
+      "floor": "wylewka-cementowa",
+      "wall": "tynk-gipsowy",
+      "ceiling": "tynk-sufitowy"
+    },
+    "office": {
+      "floor": "panele-laminowane",
+      "wall": "farba-jasnoszara",
+      "ceiling": "plyta-gk-malowana"
+    },
+    "garage": {
+      "floor": "wylewka-cementowa",
+      "wall": "tynk-gipsowy",
+      "ceiling": "tynk-sufitowy"
+    },
+    "other": {
+      "floor": "panele-laminowane",
+      "wall": "farba-biala",
+      "ceiling": "plyta-gk-malowana"
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 7,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [40000, 0],
+      [40000, 50000],
+      [0, 50000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [4000, 4000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 3000,
+      "roof": {
+        "type": "gable",
+        "ridge": "x",
+        "pitch": 4500,
+        "overhang": 600,
+        "windows": [
+          {
+            "id": "okno-d1",
+            "pos": [4000, 3000],
+            "size": [1000, 900]
+          }
+        ]
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "okno-1",
+              "kind": "window",
+              "at": 1000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 1000,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dom-l",
+      "type": "house",
+      "pos": [20000, 4000],
+      "rot": 0,
+      "size": [12000, 10000],
+      "outline": [
+        [0, 0],
+        [12000, 0],
+        [12000, 6000],
+        [7000, 6000],
+        [7000, 10000],
+        [0, 10000]
+      ],
+      "height": 3000,
+      "roof": {
+        "type": "shed",
+        "fall": 0,
+        "pitch": 1500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "drzwi-l",
+              "kind": "door",
+              "at": 0,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dom-2",
+      "type": "house",
+      "pos": [5000, 20000],
+      "rot": 0,
+      "size": [8000, 6000],
+      "height": 2800,
+      "roof": {
+        "type": "hip",
+        "pitch": 4500,
+        "overhang": 500,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "garaz-1",
+      "type": "garage",
+      "pos": [8000, 32000],
+      "rot": 3000,
+      "size": [6000, 3000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 200,
+        "windows": []
+      },
+      "walls": []
+    },
+    {
+      "id": "wiata-1",
+      "type": "carport",
+      "pos": [22000, 20000],
+      "rot": 0,
+      "size": [3000, 5000],
+      "height": 2500,
+      "roof": {
+        "type": "flat",
+        "pitch": 0,
+        "overhang": 200,
+        "windows": []
+      },
+      "parking": false
+    },
+    {
+      "id": "altana-1",
+      "type": "gazebo",
+      "pos": [30000, 20000],
+      "rot": 0,
+      "size": [3000, 3000],
+      "height": 2500,
+      "roof": {
+        "type": "hip",
+        "pitch": 4500,
+        "overhang": 200,
+        "windows": []
+      }
+    },
+    {
+      "id": "ogrodzenie-1",
+      "type": "fence",
+      "points": [
+        [2000, 44000],
+        [14000, 44000],
+        [14000, 48000]
+      ],
+      "height": 1500,
+      "gates": [
+        {
+          "id": "brama-1",
+          "kind": "gate",
+          "at": 4000,
+          "width": 3000
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

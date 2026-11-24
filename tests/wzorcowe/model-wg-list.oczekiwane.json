@@ -1,0 +1,467 @@
+{
+  "scenariusze": [
+    {
+      "nazwa": "fundament",
+      "odhaczone": [
+        "sz-wytyczenie-zgodnosc",
+        "sz-szalunki",
+        "sz-zbrojenie-uklad",
+        "sz-zbrojenie-stal-dostawa",
+        "sz-zbrojenie-otulina",
+        "sz-zbrojenie-startery",
+        "sz-zbrojenie-czystosc"
+      ],
+      "widok": {
+        "etapId": "dzialka-formalnosci",
+        "czesci": ["fundamenty"],
+        "kondygnacjeMurow": 0,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      }
+    },
+    {
+      "nazwa": "mury-parteru-i-strop",
+      "odhaczone": [
+        "sz-wytyczenie-zgodnosc",
+        "sz-szalunki",
+        "sz-zbrojenie-uklad",
+        "sz-zbrojenie-stal-dostawa",
+        "sz-zbrojenie-otulina",
+        "sz-zbrojenie-startery",
+        "sz-zbrojenie-czystosc",
+        "sso-mury-parteru-pion",
+        "sso-mury-materialy-dostawa",
+        "sso-murowanie-pogoda-przerwy",
+        "sso-nadproza-odbior",
+        "sso-strop-podpory-szalunek",
+        "sso-strop-zbrojenie-odbior",
+        "sso-wieniec-zbrojenie-odbior",
+        "sso-strop-instalacje-przed-betonem",
+        "sso-decyzja-przepusty-strop",
+        "sso-pielegnacja-betonu-przerwy"
+      ],
+      "widok": {
+        "etapId": "dzialka-formalnosci",
+        "czesci": ["fundamenty", "sciany", "stropy"],
+        "kondygnacjeMurow": 1,
+        "kondygnacjeStropow": 1,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      }
+    },
+    {
+      "nazwa": "pietro-bez-jednego-punktu",
+      "odhaczone": [
+        "sz-wytyczenie-zgodnosc",
+        "sz-szalunki",
+        "sz-zbrojenie-uklad",
+        "sz-zbrojenie-stal-dostawa",
+        "sz-zbrojenie-otulina",
+        "sz-zbrojenie-startery",
+        "sz-zbrojenie-czystosc",
+        "sso-mury-parteru-pion",
+        "sso-mury-materialy-dostawa",
+        "sso-murowanie-pogoda-przerwy",
+        "sso-nadproza-odbior"
+      ],
+      "widok": {
+        "etapId": "dzialka-formalnosci",
+        "czesci": ["fundamenty", "sciany"],
+        "kondygnacjeMurow": 1,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      }
+    },
+    {
+      "nazwa": "pietro",
+      "odhaczone": [
+        "sz-wytyczenie-zgodnosc",
+        "sz-szalunki",
+        "sz-zbrojenie-uklad",
+        "sz-zbrojenie-stal-dostawa",
+        "sz-zbrojenie-otulina",
+        "sz-zbrojenie-startery",
+        "sz-zbrojenie-czystosc",
+        "sso-mury-parteru-pion",
+        "sso-mury-materialy-dostawa",
+        "sso-murowanie-pogoda-przerwy",
+        "sso-nadproza-odbior",
+        "sso-mury-pietra-wiazanie"
+      ],
+      "widok": {
+        "etapId": "dzialka-formalnosci",
+        "czesci": ["fundamenty", "sciany"],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 0,
+        "wyglad": {
+          "elewacja": "surowa",
+          "wnetrze": "surowe"
+        },
+        "obiekty": []
+      }
+    },
+    {
+      "nazwa": "wykonczenie",
+      "odhaczone": [
+        "pl-woda-kanalizacja",
+        "sz-wytyczenie-zgodnosc",
+        "sz-szalunki",
+        "sz-zbrojenie-uklad",
+        "sz-zbrojenie-stal-dostawa",
+        "sz-zbrojenie-otulina",
+        "sz-zbrojenie-startery",
+        "sz-zbrojenie-czystosc",
+        "sso-mury-parteru-pion",
+        "sso-mury-materialy-dostawa",
+        "sso-murowanie-pogoda-przerwy",
+        "sso-nadproza-odbior",
+        "sso-mury-pietra-wiazanie",
+        "sso-strop-podpory-szalunek",
+        "sso-strop-zbrojenie-odbior",
+        "sso-wieniec-zbrojenie-odbior",
+        "sso-strop-instalacje-przed-betonem",
+        "sso-decyzja-przepusty-strop",
+        "sso-pielegnacja-betonu-przerwy",
+        "sso-decyzja-schody",
+        "sso-schody-zbrojenie-odbior",
+        "sso-strop-nad-pietrem-odbior",
+        "sso-wpisy-dziennik",
+        "da-decyzja-pokrycie",
+        "da-decyzja-okna-dachowe",
+        "da-odbior-pokrycia",
+        "da-obrobki-przed-pokryciem",
+        "da-pokrycie-pogoda-przerwy",
+        "da-okna-dachowe-montaz",
+        "ssz-okna-dostawa",
+        "ssz-okna-w-warstwie-izolacji",
+        "ssz-okna-pion-poziom",
+        "ssz-decyzja-rolety",
+        "tw-sciany-dzialowe-odbior",
+        "tw-sciany-dzialowe-akustyka",
+        "tw-tynki-przygotowanie",
+        "tw-tynki-instalacje-przed",
+        "tw-tynki-odbior",
+        "tw-tynki-schniecie",
+        "tw-decyzja-posadzki-grubosc",
+        "tw-wylewki-izolacje-przed",
+        "tw-wylewki-wykonanie",
+        "el-cokol-izolacja",
+        "el-decyzja-kolor-tynk",
+        "el-tynk-warunki",
+        "el-tynk-odbior",
+        "el-obrobki-okna-ocieplenie",
+        "el-parapety-montaz",
+        "el-cokol-wykonczenie",
+        "wy-gladzie-przygotowanie",
+        "wy-gladzie-odbior",
+        "wy-malowanie-odbior",
+        "za-podjazd-podbudowa",
+        "za-podjazd-wjazd-zjazd",
+        "za-taras-hydroizolacja",
+        "za-taras-formalnosci",
+        "za-ogrodzenie-granica",
+        "za-ogrodzenie-brama",
+        "za-zielen-humus",
+        "za-zielen-podlewanie",
+        "pm-montaz-kuchni-odbior",
+        "pm-okap-wentylacja-kuchni"
+      ],
+      "widok": {
+        "etapId": "dzialka-formalnosci",
+        "czesci": [
+          "fundamenty",
+          "sciany",
+          "stropy",
+          "schody",
+          "dach",
+          "okna-dachowe",
+          "szyby",
+          "skrzydla",
+          "posadzki",
+          "sufity",
+          "okladziny",
+          "szczegoly",
+          "meble"
+        ],
+        "kondygnacjeMurow": 2,
+        "kondygnacjeStropow": 2,
+        "wyglad": {
+          "elewacja": "gotowa",
+          "wnetrze": "gotowe"
+        },
+        "obiekty": [
+          "sciana-p-1",
+          "sciana-p-2",
+          "sciana-p-3",
+          "sciana-g-1",
+          "sciana-g-2",
+          "sciana-g-3",
+          "ogrodzenie-1"
+        ]
+      }
+    }
+  ],
+  "dzien": "2027-09-15",
+  "bezPlanu": {
+    "etapId": "dzialka-formalnosci",
+    "czesci": [],
+    "kondygnacjeMurow": 0,
+    "kondygnacjeStropow": 0,
+    "wyglad": {
+      "elewacja": "surowa",
+      "wnetrze": "surowe"
+    },
+    "obiekty": []
+  },
+  "zPlanem": {
+    "etapId": "dzialka-formalnosci",
+    "czesci": [],
+    "kondygnacjeMurow": 0,
+    "kondygnacjeStropow": 0,
+    "wyglad": {
+      "elewacja": "surowa",
+      "wnetrze": "surowe"
+    },
+    "obiekty": []
+  },
+  "etapyGalerii": [
+    "dzialka-formalnosci",
+    "instalacje",
+    "po-budowie",
+    "projekt",
+    "przeprowadzka-meble",
+    "przylacza",
+    "stan-zero"
+  ],
+  "galeriaBezPlanu": {
+    "dzialka-formalnosci": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e21000000004",
+          "data": "2027-03-05",
+          "zrodlo": "punkt",
+          "zrodloId": "moj-dzialka01"
+        }
+      ]
+    },
+    "instalacje": {
+      "przed": [
+        {
+          "id": "zdj-e21000000003",
+          "data": "2027-05-21",
+          "zrodlo": "punkt",
+          "zrodloId": "in-kanalizacja-odbior"
+        }
+      ],
+      "po": []
+    },
+    "po-budowie": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e21000000007",
+          "data": null,
+          "zrodlo": "punkt",
+          "zrodloId": "moj-usterka02"
+        },
+        {
+          "id": "zdj-e21000000008",
+          "data": null,
+          "zrodlo": "punkt",
+          "zrodloId": "moj-usterka03"
+        }
+      ]
+    },
+    "projekt": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e21000000009",
+          "data": "2027-03-19",
+          "zrodlo": "punkt",
+          "zrodloId": "pr-uzgodnienia"
+        }
+      ]
+    },
+    "przeprowadzka-meble": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e21000000006",
+          "data": "2027-09-10",
+          "zrodlo": "punkt",
+          "zrodloId": "moj-usterka01"
+        }
+      ]
+    },
+    "przylacza": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e2100000000a",
+          "data": "2027-04-06",
+          "zrodlo": "punkt",
+          "zrodloId": "pl-ogrodzenie-tablica"
+        }
+      ]
+    },
+    "stan-zero": {
+      "przed": [
+        {
+          "id": "zdj-e21000000001",
+          "data": "2027-04-15",
+          "zrodlo": "punkt",
+          "zrodloId": "sz-podloze-gruntowe"
+        },
+        {
+          "id": "zdj-e21000000002",
+          "data": "2027-04-15",
+          "zrodlo": "punkt",
+          "zrodloId": "sz-szalunki"
+        }
+      ],
+      "po": [
+        {
+          "id": "zdj-e21000000005",
+          "data": "2027-07-30",
+          "zrodlo": "punkt",
+          "zrodloId": "moj-stanzero1"
+        }
+      ]
+    }
+  },
+  "galeriaZPlanem": {
+    "dzialka-formalnosci": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e21000000004",
+          "data": "2027-03-05",
+          "zrodlo": "punkt",
+          "zrodloId": "moj-dzialka01"
+        },
+        {
+          "id": "zdj-0a1b2c3d4e5f",
+          "data": "2027-03-08",
+          "zrodlo": "wpis",
+          "zrodloId": "wpis-1"
+        },
+        {
+          "id": "zdj-1b2c3d4e5f6a",
+          "data": "2027-06-18",
+          "zrodlo": "wpis",
+          "zrodloId": "wpis-3"
+        },
+        {
+          "id": "zdj-2c3d4e5f6a7b",
+          "data": "2027-06-18",
+          "zrodlo": "wpis",
+          "zrodloId": "wpis-3"
+        },
+        {
+          "id": "zdj-3d4e5f6a7b8c",
+          "data": "2027-08-30",
+          "zrodlo": "wpis",
+          "zrodloId": "wpis-5"
+        }
+      ]
+    },
+    "instalacje": {
+      "przed": [
+        {
+          "id": "zdj-e21000000003",
+          "data": "2027-05-21",
+          "zrodlo": "punkt",
+          "zrodloId": "in-kanalizacja-odbior"
+        }
+      ],
+      "po": []
+    },
+    "po-budowie": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e21000000007",
+          "data": null,
+          "zrodlo": "punkt",
+          "zrodloId": "moj-usterka02"
+        },
+        {
+          "id": "zdj-e21000000008",
+          "data": null,
+          "zrodlo": "punkt",
+          "zrodloId": "moj-usterka03"
+        }
+      ]
+    },
+    "projekt": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e21000000009",
+          "data": "2027-03-19",
+          "zrodlo": "punkt",
+          "zrodloId": "pr-uzgodnienia"
+        }
+      ]
+    },
+    "przeprowadzka-meble": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e21000000006",
+          "data": "2027-09-10",
+          "zrodlo": "punkt",
+          "zrodloId": "moj-usterka01"
+        }
+      ]
+    },
+    "przylacza": {
+      "przed": [],
+      "po": [
+        {
+          "id": "zdj-e2100000000a",
+          "data": "2027-04-06",
+          "zrodlo": "punkt",
+          "zrodloId": "pl-ogrodzenie-tablica"
+        }
+      ]
+    },
+    "stan-zero": {
+      "przed": [
+        {
+          "id": "zdj-e21000000001",
+          "data": "2027-04-15",
+          "zrodlo": "punkt",
+          "zrodloId": "sz-podloze-gruntowe"
+        },
+        {
+          "id": "zdj-e21000000002",
+          "data": "2027-04-15",
+          "zrodlo": "punkt",
+          "zrodloId": "sz-szalunki"
+        }
+      ],
+      "po": [
+        {
+          "id": "zdj-e21000000005",
+          "data": "2027-07-30",
+          "zrodlo": "punkt",
+          "zrodloId": "moj-stanzero1"
+        }
+      ]
+    }
+  }
+}

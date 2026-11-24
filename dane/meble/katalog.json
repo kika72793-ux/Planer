@@ -1,0 +1,1672 @@
+{
+  "opis": "Katalog mebli (E15-01d, ADR-040): wymiary w mm, bryła proceduralna względem narożnika (0,0,0) mebla, nazwy rodzajowe bez producentów. Id pozycji to kontrakt na zawsze.",
+  "pozycje": [
+    {
+      "id": "szafka-dolna-60",
+      "nazwa": "Szafka kuchenna dolna 60 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [600, 630, 850],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 20, 0],
+          "do": [580, 600, 100],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 100],
+          "do": [600, 600, 812],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 812],
+          "do": [600, 620, 850],
+          "rodzaj": "drewno",
+          "kolor": "#b08a5a"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [270, 600, 450],
+          "do": [330, 630, 470],
+          "rodzaj": "metal",
+          "kolor": "#9a9a9a"
+        }
+      ],
+      "kolorDomyslny": "#f2f2ee",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafka-kuchenna"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble-kuchenne",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafka-dolna-80",
+      "nazwa": "Szafka kuchenna dolna 80 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [800, 630, 850],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 20, 0],
+          "do": [780, 600, 100],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 100],
+          "do": [800, 600, 812],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 812],
+          "do": [800, 620, 850],
+          "rodzaj": "drewno",
+          "kolor": "#b08a5a"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [370, 600, 450],
+          "do": [430, 630, 470],
+          "rodzaj": "metal",
+          "kolor": "#9a9a9a"
+        }
+      ],
+      "kolorDomyslny": "#f2f2ee",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafka-kuchenna"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble-kuchenne",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafka-zlewozmywak-120",
+      "nazwa": "Szafka ze zlewozmywakiem 120 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [1200, 620, 880],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 20, 0],
+          "do": [1180, 600, 100],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 100],
+          "do": [1200, 600, 812],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 812],
+          "do": [1200, 620, 850],
+          "rodzaj": "drewno",
+          "kolor": "#b08a5a"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [100, 100, 850],
+          "do": [700, 500, 870],
+          "rodzaj": "metal",
+          "kolor": "#c8c8c8"
+        },
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [850, 200],
+          "promien": 20,
+          "od": 850,
+          "do": 880,
+          "segmenty": 8,
+          "rodzaj": "metal",
+          "kolor": "#c8c8c8"
+        }
+      ],
+      "kolorDomyslny": "#f2f2ee",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-zlewem"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble-kuchenne",
+      "media": ["woda", "kanalizacja"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafka-wiszaca-60",
+      "nazwa": "Szafka kuchenna wisząca 60 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [600, 320, 2120],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 1400],
+          "do": [600, 320, 2120],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#f2f2ee",
+      "rolaKoloru": "front",
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble-kuchenne",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafka-wiszaca-80",
+      "nazwa": "Szafka kuchenna wisząca 80 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [800, 320, 2120],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 1400],
+          "do": [800, 320, 2120],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#f2f2ee",
+      "rolaKoloru": "front",
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble-kuchenne",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "slupek-kuchenny",
+      "nazwa": "Słupek kuchenny 60 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [600, 620, 2100],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [600, 600, 2100],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [540, 590, 900],
+          "do": [560, 620, 1300],
+          "rodzaj": "metal",
+          "kolor": "#9a9a9a"
+        }
+      ],
+      "kolorDomyslny": "#f2f2ee",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble-kuchenne",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "lodowka",
+      "nazwa": "Lodówka wolnostojąca",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [600, 680, 1850],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [600, 650, 1850],
+          "rodzaj": "metal",
+          "kolor": "#d9dcde"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [540, 650, 200],
+          "do": [560, 680, 1700],
+          "rodzaj": "lakier",
+          "kolor": "#555555"
+        }
+      ],
+      "kolorDomyslny": "#d9dcde",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "agd",
+      "media": ["prad"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "zmywarka",
+      "nazwa": "Zmywarka do zabudowy",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [600, 620, 850],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [600, 600, 850],
+          "rodzaj": "metal",
+          "kolor": "#cfd2d4"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 600, 700],
+          "do": [580, 620, 780],
+          "rodzaj": "lakier",
+          "kolor": "#333333"
+        }
+      ],
+      "kolorDomyslny": "#cfd2d4",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-zmywarka"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "agd",
+      "media": ["woda", "kanalizacja", "prad"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "kuchenka-60",
+      "nazwa": "Kuchenka z płytą 60 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [600, 620, 900],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [600, 600, 850],
+          "rodzaj": "metal",
+          "kolor": "#d9dcde"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 20, 850],
+          "do": [580, 580, 900],
+          "rodzaj": "szklo",
+          "kolor": "#1a1a1a"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 600, 600],
+          "do": [580, 620, 780],
+          "rodzaj": "lakier",
+          "kolor": "#333333"
+        }
+      ],
+      "kolorDomyslny": "#d9dcde",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-kuchenka"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "agd",
+      "media": ["prad", "gaz"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "okap-60",
+      "nazwa": "Okap kuchenny 60 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [600, 500, 2300],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 1800],
+          "do": [600, 500, 1900],
+          "rodzaj": "metal",
+          "kolor": "#bfc3c6"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [200, 150, 1900],
+          "do": [400, 350, 2300],
+          "rodzaj": "metal",
+          "kolor": "#bfc3c6"
+        }
+      ],
+      "kolorDomyslny": "#bfc3c6",
+      "rolaKoloru": "korpus",
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "agd",
+      "media": ["prad"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "wyspa-kuchenna",
+      "nazwa": "Wyspa kuchenna 180 cm",
+      "kategoria": "kuchnia",
+      "pomieszczenia": ["kitchen"],
+      "wymiary": [1800, 900, 900],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [40, 40, 0],
+          "do": [1760, 860, 100],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 100],
+          "do": [1800, 900, 862],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 862],
+          "do": [1800, 900, 900],
+          "rodzaj": "drewno",
+          "kolor": "#b08a5a"
+        }
+      ],
+      "kolorDomyslny": "#f2f2ee",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przejscie",
+        "tyl": "przejscie"
+      },
+      "przyscienny": false,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble-kuchenne",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "stol-jadalny-160",
+      "nazwa": "Stół jadalny 160 cm",
+      "kategoria": "jadalnia",
+      "pomieszczenia": ["living", "kitchen"],
+      "wymiary": [1600, 900, 750],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 720],
+          "do": [1600, 900, 750],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [60, 60, 0],
+          "do": [120, 120, 720],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [1480, 60, 0],
+          "do": [1540, 120, 720],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [60, 780, 0],
+          "do": [120, 840, 720],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [1480, 780, 0],
+          "do": [1540, 840, 720],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#a67c52",
+      "rolaKoloru": "rama",
+      "strefy": {
+        "boki": "przy-stole",
+        "przod": "przy-stole",
+        "tyl": "przy-stole"
+      },
+      "przyscienny": false,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "stol-okragly-100",
+      "nazwa": "Stół okrągły 100 cm",
+      "kategoria": "jadalnia",
+      "pomieszczenia": ["living", "kitchen"],
+      "wymiary": [1000, 1000, 750],
+      "bryla": [
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [500, 500],
+          "promien": 500,
+          "od": 720,
+          "do": 750,
+          "segmenty": 24,
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [500, 500],
+          "promien": 60,
+          "od": 0,
+          "do": 720,
+          "segmenty": 12,
+          "rodzaj": "drewno",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#a67c52",
+      "rolaKoloru": "rama",
+      "strefy": {
+        "boki": "przy-stole",
+        "przod": "przy-stole",
+        "tyl": "przy-stole"
+      },
+      "przyscienny": false,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "krzeslo",
+      "nazwa": "Krzesło jadalniane",
+      "kategoria": "jadalnia",
+      "pomieszczenia": ["living", "kitchen", "office"],
+      "wymiary": [450, 500, 900],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 450],
+          "do": [450, 500, 500],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 460, 500],
+          "do": [450, 500, 900],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 20, 0],
+          "do": [60, 60, 450],
+          "rodzaj": "drewno",
+          "kolor": "#6b4f33"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [390, 20, 0],
+          "do": [430, 60, 450],
+          "rodzaj": "drewno",
+          "kolor": "#6b4f33"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 390, 0],
+          "do": [60, 430, 450],
+          "rodzaj": "drewno",
+          "kolor": "#6b4f33"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [390, 390, 0],
+          "do": [430, 430, 450],
+          "rodzaj": "drewno",
+          "kolor": "#6b4f33"
+        }
+      ],
+      "kolorDomyslny": "#8a8f94",
+      "rolaKoloru": "tapicerka",
+      "przyscienny": false,
+      "kolizje": true,
+      "przeszkoda": false,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "kredens",
+      "nazwa": "Kredens 180 cm",
+      "kategoria": "jadalnia",
+      "pomieszczenia": ["living", "kitchen"],
+      "wymiary": [1800, 450, 1000],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 100],
+          "do": [1800, 450, 1000],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [40, 40, 0],
+          "do": [1760, 410, 100],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "sofa-3",
+      "nazwa": "Sofa trzyosobowa",
+      "kategoria": "salon",
+      "pomieszczenia": ["living"],
+      "wymiary": [2100, 950, 800],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [2100, 950, 150],
+          "rodzaj": "drewno",
+          "kolor": "#4a3b2c"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 150],
+          "do": [2100, 950, 450],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 450],
+          "do": [2100, 250, 800],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 250, 450],
+          "do": [200, 950, 650],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [1900, 250, 450],
+          "do": [2100, 950, 650],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#7b8794",
+      "rolaKoloru": "tapicerka",
+      "strefy": {
+        "przod": "przed-sofa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "sofa-naroznik",
+      "nazwa": "Sofa narożna z szezlongiem",
+      "kategoria": "salon",
+      "pomieszczenia": ["living"],
+      "wymiary": [2500, 1700, 800],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [2500, 1700, 150],
+          "rodzaj": "drewno",
+          "kolor": "#4a3b2c"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 150],
+          "do": [2500, 950, 450],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [1550, 950, 150],
+          "do": [2500, 1700, 450],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 450],
+          "do": [2500, 250, 800],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 250, 450],
+          "do": [200, 950, 650],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#7b8794",
+      "rolaKoloru": "tapicerka",
+      "strefy": {
+        "przod": "przed-sofa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "fotel",
+      "nazwa": "Fotel wypoczynkowy",
+      "kategoria": "salon",
+      "pomieszczenia": ["living"],
+      "wymiary": [850, 850, 850],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [850, 850, 150],
+          "rodzaj": "drewno",
+          "kolor": "#4a3b2c"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 150],
+          "do": [850, 850, 450],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 450],
+          "do": [850, 250, 850],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 250, 450],
+          "do": [150, 850, 650],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [700, 250, 450],
+          "do": [850, 850, 650],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#7b8794",
+      "rolaKoloru": "tapicerka",
+      "przyscienny": false,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "stolik-kawowy",
+      "nazwa": "Stolik kawowy",
+      "kategoria": "salon",
+      "pomieszczenia": ["living"],
+      "wymiary": [1100, 600, 450],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 420],
+          "do": [1100, 600, 450],
+          "rodzaj": "szklo",
+          "kolor": "#cfe0e6"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [30, 30, 0],
+          "do": [70, 70, 400],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [1030, 30, 0],
+          "do": [1070, 70, 400],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [30, 530, 0],
+          "do": [70, 570, 400],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [1030, 530, 0],
+          "do": [1070, 570, 400],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        }
+      ],
+      "kolorDomyslny": "#cfe0e6",
+      "rolaKoloru": "rama",
+      "przyscienny": false,
+      "kolizje": true,
+      "przeszkoda": false,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafka-rtv",
+      "nazwa": "Szafka RTV 180 cm",
+      "kategoria": "salon",
+      "pomieszczenia": ["living"],
+      "wymiary": [1800, 450, 500],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [40, 40, 0],
+          "do": [1760, 410, 100],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 100],
+          "do": [1800, 450, 500],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-sofa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "regal-90",
+      "nazwa": "Regał otwarty 90 cm",
+      "kategoria": "salon",
+      "pomieszczenia": ["living", "office", "bedroom"],
+      "wymiary": [900, 350, 2000],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [30, 350, 2000],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [870, 0, 0],
+          "do": [900, 350, 2000],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [30, 0, 0],
+          "do": [870, 350, 40],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [30, 0, 480],
+          "do": [870, 350, 520],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [30, 0, 960],
+          "do": [870, 350, 1000],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [30, 0, 1440],
+          "do": [870, 350, 1480],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [30, 0, 1960],
+          "do": [870, 350, 2000],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#c9a679",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "dywan-200x140",
+      "nazwa": "Dywan 200 x 140 cm",
+      "kategoria": "salon",
+      "pomieszczenia": ["living", "bedroom"],
+      "wymiary": [2000, 1400, 10],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [2000, 1400, 10],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#b9a994",
+      "rolaKoloru": "tapicerka",
+      "przyscienny": false,
+      "kolizje": false,
+      "przeszkoda": false,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna",
+      "zmiennyRozmiar": true
+    },
+    {
+      "id": "lampa-podlogowa",
+      "nazwa": "Lampa podłogowa",
+      "kategoria": "salon",
+      "pomieszczenia": ["living", "bedroom", "office"],
+      "wymiary": [350, 350, 1700],
+      "bryla": [
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [175, 175],
+          "promien": 150,
+          "od": 0,
+          "do": 20,
+          "segmenty": 16,
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [175, 175],
+          "promien": 15,
+          "od": 20,
+          "do": 1400,
+          "segmenty": 8,
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [175, 175],
+          "promien": 175,
+          "od": 1400,
+          "do": 1700,
+          "segmenty": 16,
+          "rodzaj": "lampa",
+          "kolor": "#f5ecd0"
+        }
+      ],
+      "kolorDomyslny": "#2b2b2b",
+      "rolaKoloru": "rama",
+      "przyscienny": false,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "oswietlenie",
+      "media": ["prad"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "lozko-160",
+      "nazwa": "Łóżko 160 x 200 cm",
+      "kategoria": "sypialnia",
+      "pomieszczenia": ["bedroom"],
+      "wymiary": [1700, 2100, 1100],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [1700, 2100, 300],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [50, 100, 300],
+          "do": [1650, 2050, 450],
+          "rodzaj": "tkanina",
+          "kolor": "#e6e1d8"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 300],
+          "do": [1700, 60, 1100],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [150, 150, 450],
+          "do": [750, 550, 550],
+          "rodzaj": "tkanina",
+          "kolor": "#f4f4f0"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [950, 150, 450],
+          "do": [1550, 550, 550],
+          "rodzaj": "tkanina",
+          "kolor": "#f4f4f0"
+        }
+      ],
+      "kolorDomyslny": "#8a6a4a",
+      "rolaKoloru": "rama",
+      "strefy": {
+        "boki": "przy-lozku",
+        "przod": "przy-lozku"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "lozko-90",
+      "nazwa": "Łóżko pojedyncze 90 x 200 cm",
+      "kategoria": "sypialnia",
+      "pomieszczenia": ["bedroom"],
+      "wymiary": [1000, 2100, 1000],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [1000, 2100, 300],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [50, 100, 300],
+          "do": [950, 2050, 450],
+          "rodzaj": "tkanina",
+          "kolor": "#e6e1d8"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 300],
+          "do": [1000, 60, 1000],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [200, 150, 450],
+          "do": [800, 550, 550],
+          "rodzaj": "tkanina",
+          "kolor": "#f4f4f0"
+        }
+      ],
+      "kolorDomyslny": "#8a6a4a",
+      "rolaKoloru": "rama",
+      "strefy": {
+        "boki": "przy-lozku",
+        "przod": "przy-lozku"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafka-nocna",
+      "nazwa": "Szafka nocna",
+      "kategoria": "sypialnia",
+      "pomieszczenia": ["bedroom"],
+      "wymiary": [450, 420, 450],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 60],
+          "do": [450, 400, 450],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 20, 0],
+          "do": [60, 60, 60],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [390, 20, 0],
+          "do": [430, 60, 60],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [190, 400, 300],
+          "do": [260, 420, 320],
+          "rodzaj": "metal",
+          "kolor": "#9a9a9a"
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafa-200",
+      "nazwa": "Szafa 200 cm",
+      "kategoria": "sypialnia",
+      "pomieszczenia": ["bedroom", "hall"],
+      "wymiary": [2000, 620, 2200],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [2000, 600, 2200],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [990, 600, 900],
+          "do": [1010, 620, 1300],
+          "rodzaj": "metal",
+          "kolor": "#9a9a9a"
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "komoda-120",
+      "nazwa": "Komoda 120 cm",
+      "kategoria": "sypialnia",
+      "pomieszczenia": ["bedroom", "living", "hall"],
+      "wymiary": [1200, 450, 800],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 100],
+          "do": [1200, 450, 800],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [40, 40, 0],
+          "do": [1160, 410, 100],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "toaletka",
+      "nazwa": "Toaletka z lustrem",
+      "kategoria": "sypialnia",
+      "pomieszczenia": ["bedroom"],
+      "wymiary": [1000, 450, 1500],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [1000, 450, 750],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [100, 400, 750],
+          "do": [900, 430, 1500],
+          "rodzaj": "szklo",
+          "kolor": "#d8e6ea"
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przejscie"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "wanna-170",
+      "nazwa": "Wanna prostokątna 170 cm",
+      "kategoria": "lazienka",
+      "pomieszczenia": ["bathroom"],
+      "wymiary": [1700, 750, 580],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [1700, 750, 580],
+          "rodzaj": "ceramika",
+          "kolor": "#f5f5f2"
+        }
+      ],
+      "kolorDomyslny": "#f5f5f2",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-wanna"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "sanitariaty",
+      "media": ["woda", "kanalizacja"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "kabina-90",
+      "nazwa": "Kabina prysznicowa 90 cm",
+      "kategoria": "lazienka",
+      "pomieszczenia": ["bathroom"],
+      "wymiary": [900, 900, 2000],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [900, 900, 50],
+          "rodzaj": "ceramika",
+          "kolor": "#f5f5f2"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 860, 50],
+          "do": [900, 880, 2000],
+          "rodzaj": "szklo",
+          "kolor": "#cfe0e6"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [860, 0, 50],
+          "do": [880, 900, 2000],
+          "rodzaj": "szklo",
+          "kolor": "#cfe0e6"
+        },
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [100, 100],
+          "promien": 20,
+          "od": 1000,
+          "do": 1200,
+          "segmenty": 8,
+          "rodzaj": "metal",
+          "kolor": "#c8c8c8"
+        }
+      ],
+      "kolorDomyslny": "#cfe0e6",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-prysznicem"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "sanitariaty",
+      "media": ["woda", "kanalizacja"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "umywalka-szafka-60",
+      "nazwa": "Umywalka z szafką 60 cm",
+      "kategoria": "lazienka",
+      "pomieszczenia": ["bathroom", "wc"],
+      "wymiary": [600, 450, 850],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [600, 450, 780],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 780],
+          "do": [600, 450, 850],
+          "rodzaj": "ceramika",
+          "kolor": "#f5f5f2"
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-umywalka"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "sanitariaty",
+      "media": ["woda", "kanalizacja"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "wc-kompakt",
+      "nazwa": "Miska WC kompakt",
+      "kategoria": "lazienka",
+      "pomieszczenia": ["bathroom", "wc"],
+      "wymiary": [400, 700, 800],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [400, 500, 400],
+          "rodzaj": "ceramika",
+          "kolor": "#f5f5f2"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [40, 350, 400],
+          "do": [360, 700, 420],
+          "rodzaj": "ceramika",
+          "kolor": "#f5f5f2"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [40, 500, 420],
+          "do": [360, 700, 800],
+          "rodzaj": "ceramika",
+          "kolor": "#f5f5f2"
+        }
+      ],
+      "kolorDomyslny": "#f5f5f2",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-wc",
+        "boki": "przy-wc"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "sanitariaty",
+      "media": ["woda", "kanalizacja"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "pralka",
+      "nazwa": "Pralka 60 cm",
+      "kategoria": "lazienka",
+      "pomieszczenia": ["bathroom", "utility"],
+      "wymiary": [600, 600, 850],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [600, 600, 850],
+          "rodzaj": "lakier",
+          "kolor": "#f2f2f0"
+        },
+        {
+          "ksztalt": "walec",
+          "os": "y",
+          "srodek": [300, 420],
+          "promien": 200,
+          "od": 570,
+          "do": 600,
+          "segmenty": 16,
+          "rodzaj": "szklo",
+          "kolor": "#4a5a66"
+        }
+      ],
+      "kolorDomyslny": "#f2f2f0",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-zmywarka"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "agd",
+      "media": ["woda", "kanalizacja", "prad"],
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafka-lazienkowa-wysoka",
+      "nazwa": "Szafka łazienkowa wysoka",
+      "kategoria": "lazienka",
+      "pomieszczenia": ["bathroom", "wc"],
+      "wymiary": [400, 300, 1800],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [400, 300, 1800],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "biurko-140",
+      "nazwa": "Biurko 140 cm",
+      "kategoria": "biuro",
+      "pomieszczenia": ["office", "bedroom"],
+      "wymiary": [1400, 700, 750],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 720],
+          "do": [1400, 700, 750],
+          "rodzaj": "drewno",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [40, 40, 0],
+          "do": [80, 660, 720],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [1320, 40, 0],
+          "do": [1360, 660, 720],
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        }
+      ],
+      "kolorDomyslny": "#b08a5a",
+      "rolaKoloru": "rama",
+      "strefy": {
+        "przod": "przy-biurku"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "krzeslo-biurowe",
+      "nazwa": "Krzesło biurowe obrotowe",
+      "kategoria": "biuro",
+      "pomieszczenia": ["office", "bedroom"],
+      "wymiary": [600, 600, 1100],
+      "bryla": [
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [300, 300],
+          "promien": 300,
+          "od": 30,
+          "do": 70,
+          "segmenty": 12,
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "walec",
+          "os": "z",
+          "srodek": [300, 300],
+          "promien": 25,
+          "od": 70,
+          "do": 450,
+          "segmenty": 8,
+          "rodzaj": "metal",
+          "kolor": "#2b2b2b"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [75, 75, 450],
+          "do": [525, 525, 500],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [75, 500, 500],
+          "do": [525, 550, 1100],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#3a3f45",
+      "rolaKoloru": "tapicerka",
+      "przyscienny": false,
+      "kolizje": true,
+      "przeszkoda": false,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "regal-biurowy",
+      "nazwa": "Regał na segregatory 80 cm",
+      "kategoria": "biuro",
+      "pomieszczenia": ["office"],
+      "wymiary": [800, 350, 1850],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [800, 350, 1850],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#d9dcde",
+      "rolaKoloru": "korpus",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafa-przedpokojowa",
+      "nazwa": "Szafa przedpokojowa 100 cm",
+      "kategoria": "przedpokoj",
+      "pomieszczenia": ["hall", "corridor"],
+      "wymiary": [1000, 420, 2100],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [1000, 400, 2100],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [490, 400, 900],
+          "do": [510, 420, 1200],
+          "rodzaj": "metal",
+          "kolor": "#9a9a9a"
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "szafka-na-buty",
+      "nazwa": "Szafka na buty 80 cm",
+      "kategoria": "przedpokoj",
+      "pomieszczenia": ["hall"],
+      "wymiary": [800, 300, 1000],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 0],
+          "do": [800, 300, 1000],
+          "rodzaj": "lakier",
+          "kolorowana": true
+        }
+      ],
+      "kolorDomyslny": "#e8e4dc",
+      "rolaKoloru": "front",
+      "strefy": {
+        "przod": "przed-szafa"
+      },
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    },
+    {
+      "id": "lawka-przedpokojowa",
+      "nazwa": "Ławka przedpokojowa 90 cm",
+      "kategoria": "przedpokoj",
+      "pomieszczenia": ["hall"],
+      "wymiary": [900, 350, 450],
+      "bryla": [
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [0, 0, 400],
+          "do": [900, 350, 450],
+          "rodzaj": "tkanina",
+          "kolorowana": true
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [20, 20, 0],
+          "do": [60, 330, 400],
+          "rodzaj": "drewno",
+          "kolor": "#6b4f33"
+        },
+        {
+          "ksztalt": "prostopadloscian",
+          "od": [840, 20, 0],
+          "do": [880, 330, 400],
+          "rodzaj": "drewno",
+          "kolor": "#6b4f33"
+        }
+      ],
+      "kolorDomyslny": "#7b8794",
+      "rolaKoloru": "tapicerka",
+      "przyscienny": true,
+      "kolizje": true,
+      "przeszkoda": true,
+      "grupa": "meble",
+      "licencja": "własna — proceduralna"
+    }
+  ]
+}

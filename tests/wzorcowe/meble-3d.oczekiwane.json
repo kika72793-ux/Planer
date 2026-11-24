@@ -1,0 +1,82 @@
+{
+  "opis": "Dom 10 × 8 m w (5000; 10000), bez obrotu, parter na 0 i piętro na 2800 (2500 + 300). Obwiednie mebli w mm w układzie działki (x, y, h) policzone ręcznie z pos + 5000/10000 i size; każda bryła katalogu wypełnia swoje wymiary. mebel-1 łóżko 1700×2100×1100 w (1000; 1000): x 6000…7700, y 11000…13100. mebel-2 lodówka 600×680×1850 obrócona o 90° wokół pos (4000; 1000): oś szerokości na +y, głębokości na −x, więc x 4000−680…4000 + 5000 = 8320…9000, y 1000…1600 + 10000 = 11000…11600. mebel-3 sofa narożna 2500×1700×800 z odbiciem (obrys bez zmian) w (1000; 5500): x 6000…8500, y 15500…17200. mebel-4 wyspa skalowana do 4500×900×900 w (3000; 4000): x 8000…12500, y 14000…14900. mebel-5 nieznany catalogId = prostopadłościan 1000×500×700 w (8000; 6500): x 13000…14000, y 16500…17000. mebel-6 fotel 850×850 obrócony o 30° w (8000; 2000): x od 8000 − 850·sin30° = 7575 do 8000 + 850·cos30° = 8736,1216, y od 2000 do 2000 + 850·sin30° + 850·cos30° = 3161,1216 (+5000 i +10000). mebel-7 szafa 2000×620×2200 na piętrze w (1000; 500): x 6000…8000, y 10500…11120, h 2800…5000. mebel-8 łóżko 1000×2100×1000 obrócone o 180° w (6000; 5000): x 5000…6000, y 2900…5000 (+5000, +10000), h 2800…3800.",
+  "pozaWidokiem": "mebel-7 i mebel-8 (piętro) znikają przy „Pokaż do: Parter”",
+  "obwiednie": {
+    "mebel-1": {
+      "min": [6000, 11000, 0],
+      "max": [7700, 13100, 1100]
+    },
+    "mebel-2": {
+      "min": [8320, 11000, 0],
+      "max": [9000, 11600, 1850]
+    },
+    "mebel-3": {
+      "min": [6000, 15500, 0],
+      "max": [8500, 17200, 800]
+    },
+    "mebel-4": {
+      "min": [8000, 14000, 0],
+      "max": [12500, 14900, 900]
+    },
+    "mebel-5": {
+      "min": [13000, 16500, 0],
+      "max": [14000, 17000, 700]
+    },
+    "mebel-6": {
+      "min": [12575, 12000, 0],
+      "max": [13736.1216, 13161.1216, 850]
+    },
+    "mebel-7": {
+      "min": [6000, 10500, 2800],
+      "max": [8000, 11120, 5000]
+    },
+    "mebel-8": {
+      "min": [10000, 12900, 2800],
+      "max": [11000, 15000, 3800]
+    }
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 12000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+﻿Materiał;Ilość;Jednostka;Sklep A (fikcyjny) — cena brutto (zł);Sklep A (fikcyjny) — uwaga;Hurtownia B (fikcyjna) — cena brutto (zł);Hurtownia B (fikcyjna) — uwaga;Sklep online C (fikcyjny) — cena brutto (zł);Sklep online C (fikcyjny) — uwaga;Sklep D (fikcyjny) — cena brutto (zł);Sklep D (fikcyjny) — uwaga;Hurtownia E (fikcyjna) — cena brutto (zł);Hurtownia E (fikcyjna) — uwaga;Najtańszy sklep;Najtańsza cena brutto (zł);Różnica do najdroższej (zł)
+Beton towarowy na fundamenty;17;m³;288,30;;294,51;;319,37;;272,83;nieaktualna;306,94;;Sklep A (fikcyjny);288,30;31,07
+Stal zbrojeniowa (pręty żebrowane);1512;kg;4,45;;4,68;;4,24;;4,61;;3,90;nieaktualna;Sklep online C (fikcyjny);4,24;0,44
+Bloczki ścienne z betonu komórkowego;2818;szt.;6,14;;6,28;;6,63;;5,99;;6,56;;Sklep D (fikcyjny);5,99;0,64
+Cegła ścienna ceramiczna;;szt.;;;;;;;;;;;;;
+Zaprawa murarska;9582;kg;0,77;nieaktualna;0,76;;;;0,80;;;inna jednostka niż zakup;Hurtownia B (fikcyjna);0,76;0,04
+Bloczki na ścianki działowe;931;szt.;4,69;;4,80;nieaktualna;5,38;;;;5,14;;Sklep A (fikcyjny);4,69;0,69
+Beton towarowy na strop;;m³;;;;;;;;;;;;;
+Płyta stropowa prefabrykowana;;m²;;;;;;;;;;;;;
+Dachówka ceramiczna;;m²;;;;;;;;;;;;;
+Blacha dachowa płaska;130;m²;59,18;nieaktualna;61,23;nieaktualna;;;63,92;;65,97;;Sklep D (fikcyjny);63,92;2,05
+Membrana dachowa wysokoparoprzepuszczalna;;m²;;;;;;;;;;;;;
+Okno z profili PCV;10;szt.;773,50;nieaktualna;867,01;;773,52;;799,03;nieaktualna;;;Sklep online C (fikcyjny);773,52;93,49
+Okno drewniane;;szt.;;;;;;;;;;;;;
+Drzwi zewnętrzne;4;szt.;;;1691,00;nieaktualna;1900,01;;1710,02;;1748,03;nieaktualna;Sklep D (fikcyjny);1710,02;189,99
+Drzwi wewnętrzne;7;szt.;382,23;nieaktualna;;;403,20;;411,61;;369,62;;Hurtownia E (fikcyjna);369,62;41,99
+Schody gotowe (zestaw);;kpl.;;;;;;;;;;;;;
+Płytki podłogowe;131;m²;98,81;;88,37;;91,23;;;;86,45;nieaktualna;Hurtownia B (fikcyjna);88,37;10,44
+Klej do płytek;208;kg;1,73;;1,77;;;;1,67;nieaktualna;1,72;nieaktualna;Sklep A (fikcyjny);1,73;0,04
+Panele podłogowe;;m²;;;;;;;;;;;;;
+Płyta gipsowo-kartonowa;463;m²;27,44;;24,65;nieaktualna;;inna jednostka niż zakup;28,59;;;;Sklep A (fikcyjny);27,44;1,15
+Farba wewnętrzna do ścian i sufitów;53;l;;;31,04;;27,53;nieaktualna;31,06;;32,02;;Hurtownia B (fikcyjna);31,04;0,98
+Tynk gipsowy maszynowy;2664;kg;1,21;;;;1,14;;1,17;nieaktualna;1,17;;Sklep online C (fikcyjny);1,14;0,07
+Siatka ogrodzeniowa;94;m;18,25;;18,64;nieaktualna;18,46;;;;17,47;;Hurtownia E (fikcyjna);17,47;0,99
+Słupki ogrodzeniowe;48;szt.;32,20;;32,91;;33,97;nieaktualna;33,28;;;;Sklep A (fikcyjny);32,20;1,08
+Brama lub furtka (zestaw);;kpl.;;;;;;;;;;;;;

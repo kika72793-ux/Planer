@@ -1,0 +1,166 @@
+{
+  "id": "KC",
+  "nazwa": "Kodeks cywilny — umowa o roboty budowlane, rękojmia, gwarancja (odwołania list kontrolnych) — czeka na tekst jednolity",
+  "wersja": "0.1.0",
+  "stanPrawnyNa": null,
+  "tekstyJednolite": [],
+  "doUzupelnienia": [
+    {
+      "klucz": "kc-roboty-budowlane-umowa",
+      "opis": "Umowa o roboty budowlane: przedmiot, forma, zakres robót i materiałów, obowiązki inwestora i wykonawcy — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Kodeks cywilny"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Tytuł o umowie o roboty budowlane (przepisy o umowie o dzieło i szczególne dla robót budowlanych) — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "kc-roboty-budowlane-wynagrodzenie",
+      "opis": "Wynagrodzenie za roboty budowlane: ryczałt a kosztorys, zmiana wynagrodzenia przy wzroście kosztów, zaliczki i płatności za postęp robót — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Kodeks cywilny"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Przepisy o wynagrodzeniu ryczałtowym i kosztorysowym w umowie o roboty budowlane — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "kc-roboty-budowlane-odbior",
+      "opis": "Odbiór robót: zgłoszenie gotowości do odbioru, protokół, wady stwierdzone przy odbiorze i prawa inwestora — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Kodeks cywilny"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Przepisy o odbiorze robót i uprawnieniach z tytułu wad — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "kc-roboty-budowlane-podwykonawcy",
+      "opis": "Podwykonawcy: zgoda inwestora na umowę z podwykonawcą i odpowiedzialność inwestora za jego wynagrodzenie razem z wykonawcą — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Kodeks cywilny"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Przepisy o odpowiedzialności solidarnej inwestora i wykonawcy wobec podwykonawców — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "kc-kary-umowne",
+      "opis": "Kary umowne: kiedy można je zastrzec, zasady miarkowania i odszkodowanie ponad karę — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Kodeks cywilny"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Przepisy o karze umownej — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "kc-rekojmia-okres",
+      "opis": "Rękojmia za wady fizyczne: okres, w którym wykonawca lub sprzedawca odpowiada za wady, i początek jego biegu — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Kodeks cywilny"
+      },
+      "miejsce": {
+        "jednostka": {
+          "artykul": "568"
+        },
+        "doPotwierdzenia": "Przepisy o rękojmi przy sprzedaży, w tym okres rękojmi dla budynków — ustęp i paragraf do ustalenia. Numer artykułu wskazano w zleceniu, nie w tekście jednolitym — potwierdzić"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-lata",
+          "jednostka": "lata"
+        }
+      ],
+      "rozbieznosc": "Źródła podają różne okresy rękojmi dla domu: zależą one od tego, czy umowa jest sprzedażą, czy umową o roboty budowlane, oraz od daty zawarcia umowy (zmiany przepisów); redaktor wpisuje okres osobno dla każdego przypadku z tekstu jednolitego",
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "kc-rekojmia-roboty-budowlane",
+      "opis": "Rękojmia przy umowie o roboty budowlane: odesłanie do przepisów o rękojmi przy sprzedaży oraz wygaśnięcie uprawnień — okres i warunki — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Kodeks cywilny"
+      },
+      "miejsce": {
+        "jednostka": {
+          "artykul": "656"
+        },
+        "doPotwierdzenia": "Przepisy o rękojmi przy umowie o roboty budowlane i odesłania do przepisów o sprzedaży — ustęp i paragraf do ustalenia. Numer artykułu wskazano w zleceniu, nie w tekście jednolitym — potwierdzić"
+      },
+      "rodzaj": "okres-prawny",
+      "progiDoWpisania": [
+        {
+          "nazwa": "okres-lata",
+          "jednostka": "lata"
+        }
+      ],
+      "rozbieznosc": "Okres rękojmi przy umowie o roboty budowlane bywa podawany jako równy okresowi przy sprzedaży albo inny; źródła są rozbieżne — rozstrzyga tekst jednolity",
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    },
+    {
+      "klucz": "kc-gwarancja-jakosci",
+      "opis": "Gwarancja jakości: co obejmuje, kto jej udziela, że okres i zakres ustala dokument gwarancyjny, oraz że gwarancja nie ogranicza rękojmi — do wpisania z tekstu jednolitego; do tego czasu lista pokazuje „sprawdź w tekście przepisu”",
+      "zadanie": "E21-03d",
+      "akt": {
+        "publikator": "Dz.U.",
+        "rok": null,
+        "pozycja": null,
+        "tytul": "Ustawa — Kodeks cywilny"
+      },
+      "miejsce": {
+        "jednostka": null,
+        "doPotwierdzenia": "Przepisy o gwarancji jakości — artykuły do ustalenia z tekstu jednolitego"
+      },
+      "obowiazujeOd": null,
+      "obowiazujeDo": null
+    }
+  ],
+  "reguly": []
+}

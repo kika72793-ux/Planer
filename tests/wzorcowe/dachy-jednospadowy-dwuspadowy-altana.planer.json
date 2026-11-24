@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 6,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [24000, 0],
+      [24000, 32000],
+      [0, 32000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [4500, 6000],
+      "rot": 0,
+      "size": [9000, 7000],
+      "height": 3000,
+      "roof": {
+        "type": "shed",
+        "fall": "S",
+        "pitch": 1000,
+        "overhang": 400,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-1",
+              "kind": "door",
+              "at": 2000,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gospodarczy-1",
+      "type": "outbuilding",
+      "pos": [16000, 20000],
+      "rot": 0,
+      "size": [5000, 4000],
+      "height": 2500,
+      "roof": {
+        "type": "gable",
+        "ridge": "y",
+        "pitch": 4000,
+        "overhang": 300,
+        "windows": [
+          {
+            "id": "okno-d1",
+            "pos": [500, 500],
+            "size": [700, 900]
+          }
+        ]
+      },
+      "walls": [
+        {
+          "side": "S",
+          "openings": [
+            {
+              "id": "drzwi-gs",
+              "kind": "door",
+              "at": 500,
+              "width": 1000,
+              "height": 2100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "altana-1",
+      "type": "gazebo",
+      "pos": [8000, 20000],
+      "rot": 0,
+      "size": [3000, 3000],
+      "height": 2600,
+      "roof": {
+        "type": "hip",
+        "pitch": 2500,
+        "overhang": 200,
+        "windows": []
+      }
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "fikcyjny",
+  "wersja": "0.1.0",
+  "zweryfikowane": false,
+  "start": "a",
+  "kroki": [
+    {
+      "id": "a",
+      "rodzaj": "wybor",
+      "tresc": "Treść kroku a.",
+      "opcje": [
+        {
+          "id": "tak",
+          "etykieta": "Tak",
+          "akcja": "wysadz-dom",
+          "nastepny": "koniec"
+        },
+        {
+          "id": "nie",
+          "etykieta": "Nie",
+          "nastepny": "koniec"
+        }
+      ]
+    },
+    {
+      "id": "koniec",
+      "rodzaj": "koniec",
+      "tresc": "Treść kroku koniec."
+    }
+  ]
+}

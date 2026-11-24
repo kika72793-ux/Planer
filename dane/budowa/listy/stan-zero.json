@@ -1,0 +1,474 @@
+{
+  "etap": "stan-zero",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "sz-podloze-gruntowe",
+      "krok": "wykopy",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Przed betonowaniem: poproś kierownika o odbiór dna wykopu i zrób zdjęcie",
+      "poCo": "Fundament stoi na gruncie, który widać tylko teraz. Jeśli grunt różni się od opinii geotechnicznej, dom może osiadać nierówno, a naprawa po zasypaniu jest bardzo droga.",
+      "szczegol": "Porównaj grunt na dnie wykopu z opinią geotechniczną i projektem: rodzaj gruntu, rzędna dna, brak rozmiękłego, przemarzniętego lub zalanego podłoża, brak wody w wykopie. Wątpliwości zgłoś kierownikowi budowy i projektantowi przed betonowaniem. Zrób zdjęcie dna wykopu i dokonaj wpisu w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "gunb-fundamenty"
+        },
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "pojecia": ["kierownik-budowy", "dziennik-budowy", "opinia-geotechniczna"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje fundamenty ogólnie. Wymagania dla gruntu sprawdź w opinii geotechnicznej i w projekcie."
+    },
+    {
+      "id": "sz-wytyczenie-zgodnosc",
+      "krok": "lawy-fundamentowe",
+      "tytul": "Sprawdź z geodetą, czy położenie i rzędne fundamentów zgadzają się z wytyczeniem",
+      "poCo": "Fundament postawiony w złym miejscu lub na złej wysokości to dom przesunięty względem granic i drogi; poprawka po wylaniu jest kosztowna albo niemożliwa.",
+      "szczegol": "Sprawdź osie, wymiary i rzędne względem protokołu wytyczenia geodety i projektu zagospodarowania działki; wątpliwości rozstrzyga geodeta, nie wykonawca. Po wykonaniu fundamentów można zlecić geodecie pomiar powykonawczy.",
+      "poziom": "zaawansowany",
+      "odpowiada": "geodeta",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-wytyczenia"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy.",
+      "pojecia": ["rzedna"]
+    },
+    {
+      "id": "sz-szalunki",
+      "krok": "lawy-fundamentowe",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Przed betonowaniem: poproś kierownika o odbiór szalunków ław i ścian fundamentowych",
+      "poCo": "Szalunek nadaje kształt betonowi. Błąd wymiaru lub położenia zostanie w fundamencie na zawsze, a nieszczelny szalunek wypuści mleczko betonowe.",
+      "szczegol": "Sprawdź wymiary i położenie względem wytyczenia, pion i poziom, szczelność i sztywność szalunku, oczyszczenie wnętrza z błota i śmieci oraz otwory na przepusty instalacyjne.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pojecia": ["szalunek", "lawa-fundamentowa"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Zbrojenie konstrukcji żelbetowych (warunki wykonania i odbioru, w tym odbiór materiałów do zbrojenia betonu)",
+          "url": "https://www.itb.pl/aktualnosci/zbrojenie-konstrukcji-zelbetowych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje odbiór robót zbrojarskich. Szczegóły odbioru szalunków podaje projekt konstrukcyjny; zapytaj kierownika budowy."
+    },
+    {
+      "id": "sz-zbrojenie-uklad",
+      "krok": "lawy-fundamentowe",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Przed betonowaniem: poproś kierownika o odbiór zbrojenia i zrób zdjęcie",
+      "poCo": "Zbrojenie przenosi to, czego beton nie udźwignie. Po zabetonowaniu nie da się go sprawdzić, a brakujące pręty oznaczają osłabiony fundament.",
+      "szczegol": "Porównaj z rysunkiem konstrukcyjnym: liczba i średnica prętów, rozstaw strzemion, zakłady, zakotwienia, wzmocnienia narożników i otworów. Odstępstwa uzgodnij z projektantem konstrukcji przed betonowaniem. Policz pręty, nie polegaj na wrażeniu. Zdjęcie i wpis w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "itb-zbrojenie"
+        },
+        {
+          "opis": "ITB — Zbrojenie konstrukcji żelbetowych (warunki wykonania i odbioru, w tym odbiór materiałów do zbrojenia betonu)",
+          "url": "https://www.itb.pl/aktualnosci/zbrojenie-konstrukcji-zelbetowych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sz-zbrojenie-stal-dostawa",
+      "krok": "lawy-fundamentowe",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Sprawdź, czy klasa stali zbrojeniowej zgadza się z projektem i dokumentem dostawy",
+      "poCo": "Stal słabszej klasy niż w projekcie nie spełni obliczeń, a po zabetonowaniu nie da się tego sprawdzić. Dokument dostawy jest dowodem, co wbudowano.",
+      "szczegol": "Porównaj klasę i średnice z projektem, dokumentem dostawy i oznaczeniami na prętach lub wiązkach. Dokumenty dostawy zachowaj do odbioru końcowego. Zgłoś rozbieżność kierownikowi budowy przed betonowaniem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "opis": "ITB — Zbrojenie konstrukcji żelbetowych (warunki wykonania i odbioru, w tym odbiór materiałów do zbrojenia betonu)",
+          "url": "https://www.itb.pl/aktualnosci/zbrojenie-konstrukcji-zelbetowych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "pojecia": ["wyrob-budowlany"]
+    },
+    {
+      "id": "sz-zbrojenie-otulina",
+      "krok": "lawy-fundamentowe",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Sprawdź otulinę zbrojenia i podkładki dystansowe",
+      "poCo": "Pręty leżące na gruncie lub zbyt blisko brzegu rdzewieją, a rdza kruszy beton. Podkładki dystansowe trzymają stal tam, gdzie zaplanował projektant.",
+      "szczegol": "Sprawdź, czy pręty spoczywają na podkładkach dystansowych, a nie na gruncie lub chudym betonie, i czy otulina jest zgodna z projektem na dole, bokach i górze. Mierz w kilku miejscach miarką. Podkładki stosuj w gęstości przewidzianej w projekcie.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pojecia": ["otulina"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Zbrojenie konstrukcji żelbetowych (warunki wykonania i odbioru, w tym odbiór materiałów do zbrojenia betonu)",
+          "url": "https://www.itb.pl/aktualnosci/zbrojenie-konstrukcji-zelbetowych/",
+          "dostep": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "id": "sz-zbrojenie-startery",
+      "krok": "lawy-fundamentowe",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Sprawdź startery (wypusty) pod ściany i słupy: położenie i długość",
+      "poCo": "Startery łączą fundament z murami. Przesunięte lub za krótkie trzeba potem giąć albo zastępować kotwami, co osłabia połączenie.",
+      "szczegol": "Sprawdź położenie względem osi ścian i słupów z projektu, długość zakotwienia w fundamencie i długość wypustu nad betonem oraz zabezpieczenie wypustów przed uszkodzeniem i przesunięciem podczas betonowania.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Zbrojenie konstrukcji żelbetowych (warunki wykonania i odbioru, w tym odbiór materiałów do zbrojenia betonu)",
+          "url": "https://www.itb.pl/aktualnosci/zbrojenie-konstrukcji-zelbetowych/",
+          "dostep": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "id": "sz-zbrojenie-czystosc",
+      "krok": "lawy-fundamentowe",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Przed betonowaniem oczyść pręty i wnętrze szalunku",
+      "poCo": "Błoto, olej i śmieci na stali lub w szalunku pogarszają przyczepność betonu i zostają w fundamencie jako wady.",
+      "szczegol": "Usuń błoto, olej, resztki drutu wiązałkowego, śmieci i stojącą wodę. Stopień zanieczyszczenia powierzchni prętów oceń z kierownikiem budowy według dokumentacji.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "opis": "ITB — Zbrojenie konstrukcji żelbetowych (warunki wykonania i odbioru, w tym odbiór materiałów do zbrojenia betonu)",
+          "url": "https://www.itb.pl/aktualnosci/zbrojenie-konstrukcji-zelbetowych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "pojecia": ["szalunek"],
+      "doPotwierdzenia": "Źródło opisuje odbiór robót zbrojarskich ogólnie. Czystość prętów i szalunku ocenia kierownik budowy zgodnie z projektem."
+    },
+    {
+      "id": "sz-uziom-polaczenie",
+      "krok": "uziom-fundamentowy",
+      "grupa": "Instalacje przed betonowaniem",
+      "tytul": "Przed betonowaniem: sprawdź, czy uziom jest połączony ze zbrojeniem i wyprowadzony nad beton",
+      "poCo": "Uziom zalany betonem jest niedostępny. Brak połączenia lub wyprowadzenia wykryjesz dopiero przy pomiarach, a naprawa oznacza kucie fundamentu.",
+      "szczegol": "Sprawdź ciągłość bednarki lub pręta zgodnie z projektem instalacji elektrycznej i odgromowej, pewne połączenia ze zbrojeniem i między odcinkami, wyprowadzenia w miejscach wskazanych w projekcie oraz zabezpieczenie wyprowadzeń przed zalaniem i przysypaniem. Zdjęcie i wpis w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pojecia": ["uziom", "bednarka"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Instalacje elektryczne, piorunochronne i telekomunikacyjne w budynkach mieszkalnych (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/instalacje-elektryczne-piorunochronne-i-telekomunikacyjne-w-budynkach-mieszkalnych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sz-uziom-protokol",
+      "krok": "uziom-fundamentowy",
+      "grupa": "Instalacje przed betonowaniem",
+      "tytul": "Zdobądź protokół pomiaru uziomu",
+      "poCo": "Protokół z pomiarów elektryka potwierdza, że uziom działa. Będzie potrzebny przy odbiorze instalacji elektrycznej.",
+      "szczegol": "Pomiar wykonuje osoba z uprawnieniami elektrycznymi, po robotach, które umożliwiają dostęp do wyprowadzeń. Protokół zachowaj w dokumentacji powykonawczej.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "pojecia": ["uziom"],
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "instalacje",
+          "zrodlo": "itb-badania-elektr"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-elektryczny"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sz-sciany-fundamentowe-wymiary",
+      "krok": "sciany-fundamentowe",
+      "tytul": "Sprawdź pion, poziom i grubość ścian fundamentowych względem projektu",
+      "poCo": "Krzywa lub zbyt cienka ściana fundamentowa przenosi się na mury i wykończenie; poprawki są drogie.",
+      "szczegol": "Sprawdź pion, poziom korony, grubość i położenie względem osi, przepusty oraz zgodność z rzutem fundamentów w projekcie. Nie zasypuj, zanim izolacja zostanie odebrana.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "gunb-fundamenty"
+        }
+      ],
+      "pozycjeCennika": ["fundament-komplet"],
+      "doPotwierdzenia": "Źródło opisuje rzut fundamentów w projekcie. Wymiary i tolerancje sprawdź w projekcie."
+    },
+    {
+      "id": "sz-izolacja-przeciwwilgociowa",
+      "krok": "izolacje-fundamentow",
+      "grupa": "Odbiory przed zakryciem",
+      "tytul": "Przed zasypaniem: poproś kierownika o odbiór izolacji przeciwwilgociowej",
+      "poCo": "Izolacja chroni fundament i piwnicę przed wodą. Po zasypaniu nie zobaczysz dziur, a zawilgocony fundament to grzyb i kosztowna naprawa.",
+      "szczegol": "Sprawdź podłoże pod izolację, ciągłość warstwy bez przerw i bąbli, przejścia z ławy na ścianę i cokół, połączenie z izolacją poziomą, zgodność z projektem i kartą wyrobu. Uszkodzenia napraw przed zasypką. Zdjęcia całej ściany i detali, wpis w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "itb-izolacje"
+        },
+        {
+          "opis": "ITB — Izolacje przeciwwilgociowe i wodochronne części podziemnych budynków (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/izolacje-przeciwwilgociowe-i-wodochronne-czesci-podziemnych-budynkow/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "sz-kanalizacja-spadki",
+      "krok": "kanalizacja-podposadzkowa",
+      "grupa": "Instalacje przed betonowaniem",
+      "tytul": "Przed zasypaniem: poproś kierownika o odbiór kanalizacji pod płytą",
+      "poCo": "Błąd spadku albo nieszczelność pod płytą zostają na lata, a naprawa oznacza kucie posadzki.",
+      "szczegol": "Porównaj z projektem instalacji: trasy, średnice i spadki na całej długości (poziomnica lub niwelator), podparcie i obsypka rur, brak odwróconych spadków, rewizje w miejscach z projektu, próba szczelności, jeśli jest przewidziana. Zdjęcie i wpis w dzienniku budowy przed zasypaniem.",
+      "poziom": "podstawowy",
+      "krytyczny": true,
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "itb-beton-wodoszczelny"
+        }
+      ],
+      "doPotwierdzenia": "To ogólna wskazówka. Wymagane spadki i próby podaje projekt instalacji; zapytaj kierownika budowy.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ],
+      "pojecia": ["plyta-fundamentowa"]
+    },
+    {
+      "id": "sz-wloty-zabezpieczone",
+      "krok": "kanalizacja-podposadzkowa",
+      "grupa": "Instalacje przed betonowaniem",
+      "tytul": "Zabezpiecz wloty rur i przepustów przed zalaniem i zabrudzeniem",
+      "poCo": "Beton lub zaprawa w rurze zatka kanalizację, a odtykanie rury pod płytą to kucie.",
+      "szczegol": "Załóż zaślepki lub korki na wszystkich końcach rur i przepustach, osłoń piony i wyprowadzenia, zrób zdjęcie po zabezpieczeniu. Po betonowaniu sprawdź drożność.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "itb-beton-wodoszczelny"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje uszczelnianie newralgicznych miejsc. Sposób zabezpieczenia wlotów to praktyka budowlana; zapytaj kierownika budowy.",
+      "pojecia": ["plyta-fundamentowa"]
+    },
+    {
+      "id": "sz-decyzja-przepusty",
+      "krok": "kanalizacja-podposadzkowa",
+      "grupa": "Decyzje",
+      "tytul": "Zdecyduj, którędy przechodzą przewody przez fundament i płytę",
+      "poCo": "Woda, prąd, światłowód i wentylacja muszą przejść przez fundament. Zapomniany przepust to kucie betonu, a złe miejsce — kłopot z trasą przewodów w domu.",
+      "szczegol": "Ustal z projektantem instalacji i wykonawcą liczbę, położenie i średnicę przepustów oraz rezerwę na przyszłość. Najpóźniej przed ułożeniem zbrojenia płyty. Uwzględnij warunki przyłączenia mediów.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "plyta-posadzkowa",
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "itb-beton-wodoszczelny"
+        },
+        {
+          "opis": "ITB — Instalacje elektryczne, piorunochronne i telekomunikacyjne w budynkach mieszkalnych (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/instalacje-elektryczne-piorunochronne-i-telekomunikacyjne-w-budynkach-mieszkalnych/",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-warunki-przylaczenia-mediow"
+        }
+      ],
+      "doPotwierdzenia": "Źródła opisują odbiór instalacji i uszczelnianie przejść ogólnie. Wymagania dla przepustów podaje projekt."
+    },
+    {
+      "id": "sz-peszle-przepusty",
+      "krok": "plyta-posadzkowa",
+      "grupa": "Instalacje przed betonowaniem",
+      "tytul": "Przed betonowaniem: poproś kierownika o odbiór peszli i rur osłonowych",
+      "poCo": "Gdy peszel zapomnisz albo zalejesz zaślepkę, kabla nie wciągniesz bez kucia fundamentu.",
+      "szczegol": "Sprawdź liczbę i położenie przepustów według projektu, ciągłość rur bez załamań, zaślepienie końców przed zalaniem, rezerwę na przyszłe przewody i uszczelnienie przejść przez ściany. Zdjęcie z miarą przy każdym przepuście oraz wpis w dzienniku budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "przed",
+      "pojecia": ["peszel"],
+      "rodzaj": "odbior",
+      "przedZakryciem": true,
+      "zrodla": [
+        {
+          "opis": "ITB — Instalacje elektryczne, piorunochronne i telekomunikacyjne w budynkach mieszkalnych (wykonanie i odbiór)",
+          "url": "https://www.itb.pl/aktualnosci/instalacje-elektryczne-piorunochronne-i-telekomunikacyjne-w-budynkach-mieszkalnych/",
+          "dostep": "2026-11-22"
+        },
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "itb-beton-wodoszczelny"
+        }
+      ],
+      "doPotwierdzenia": "Źródła nie podają szczegółów dla peszli pod płytą. Wymagania podaje projekt instalacji; zapytaj kierownika budowy.",
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "sz-beton-dokumenty-dostawy",
+      "krok": "plyta-posadzkowa",
+      "tytul": "Sprawdź dokumenty dostawy betonu: klasa i konsystencja zgodne z projektem",
+      "poCo": "Beton o innej klasie niż w projekcie nie zapewni nośności. Dokument dostawy to dowód, co faktycznie wylano.",
+      "szczegol": "Porównaj klasę, konsystencję i dodatki z projektem; zachowaj dokumenty dostawy do odbioru końcowego. Pobranie próbek ustal z kierownikiem budowy.",
+      "poziom": "zaawansowany",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "w-trakcie",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "itb-beton-wodoszczelny"
+        }
+      ],
+      "doPotwierdzenia": "Źródło dotyczy betonu wodoszczelnego i uszczelnień. Wymagania dla dokumentów dostawy podaje projekt konstrukcyjny."
+    },
+    {
+      "id": "sz-zasypka-po-odbiorze",
+      "krok": "zasypka-i-zageszczenie",
+      "tytul": "Zasypuj i zagęszczaj warstwami dopiero po odbiorze izolacji",
+      "poCo": "Zasypanie przed odbiorem ukrywa błędy. Źle zagęszczona zasypka osiada i niszczy opaskę, podjazd i izolację.",
+      "szczegol": "Zasypuj po wpisie odbioru izolacji, warstwami, materiałem zgodnym z projektem, bez ostrych kamieni przy izolacji. Nie zasypuj ścian, które według projektu wymagają usztywnienia stropem.",
+      "poziom": "zaawansowany",
+      "odpowiada": "wykonawca",
+      "kiedy": "po",
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "itb-izolacje"
+        }
+      ],
+      "doPotwierdzenia": "Źródło opisuje odbiór izolacji. Zasady zasypki i zagęszczania podaje projekt; zapytaj kierownika budowy."
+    },
+    {
+      "id": "sz-odbior-wpis-dziennik",
+      "krok": "odbior-stanu-zero",
+      "tytul": "Po odbiorze stanu zero sprawdź wpis w dzienniku budowy",
+      "poCo": "Wpis potwierdza, że fundamenty zostały odebrane przed dalszymi robotami. Bez niego trudno wykazać, w jakim stanie były ukryte elementy.",
+      "szczegol": "Wpisu dokonuje kierownik budowy; sprawdź, czy dotyczy odbiorów częściowych (podłoże, zbrojenie, instalacje, izolacje) i czy zdjęcia przed zakryciem są dołączone do tej listy.",
+      "poziom": "podstawowy",
+      "odpowiada": "kierownik-budowy",
+      "kiedy": "po",
+      "rodzaj": "dokument",
+      "zrodla": [
+        {
+          "poradnik": "stan-zero",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-wpis-odbior-stanu-zero"
+        }
+      ],
+      "pojecia": ["dziennik-budowy", "stan-zero"],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    }
+  ]
+}

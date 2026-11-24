@@ -1,0 +1,110 @@
+{
+  "opis": "Działka 25×35 m: dom z dachem czterospadowym i oknem dachowym, garaż z dachem płaskim i świetlikiem.",
+  "wymiary": {
+    "bokiDzialkiMm": [25000, 35000, 25000, 35000],
+    "poleDzialkiMm2": 875000000,
+    "powierzchniaZabudowyMm2": 110000000,
+    "odlegloscOdGranicyMm": { "dom-1": 5000, "garaz-1": 3000 },
+    "poleDzialkiM2": 875
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "dom-1",
+      "element": "dom-1/okap",
+      "status": "spelnia",
+      "wartosc": 4400
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/okap",
+      "status": "spelnia",
+      "wartosc": 2800
+    },
+    {
+      "regulaId": "t-okno-dachowe",
+      "obiektId": "dom-1",
+      "element": "dom-1/okno-dachowe/okno-d1",
+      "status": "spelnia",
+      "wartosc": 8000
+    },
+    {
+      "regulaId": "t-okno-dachowe",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/okno-dachowe/swietlik-1",
+      "status": "spelnia",
+      "wartosc": 6100
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 19000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/1",
+      "status": "nie-spelnia",
+      "wartosc": 3000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/2",
+      "status": "spelnia",
+      "wartosc": 21000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/3",
+      "status": "spelnia",
+      "wartosc": 17000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 8000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/0",
+      "status": "spelnia",
+      "wartosc": 8000
+    }
+  ]
+}

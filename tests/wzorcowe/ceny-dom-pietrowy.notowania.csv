@@ -1,0 +1,121 @@
+﻿Rodzaj celu;Cel;Sklep;Data;Cena (zł);Cena zawiera VAT;Jednostka;Źródło;Uwaga do źródła;Produkt;Kod
+materiał;Beton towarowy na fundamenty;Hurtownia B (fikcyjna);2027-08-05;294,51;tak;m³;strona sklepu;;;
+materiał;Beton towarowy na fundamenty;Hurtownia B (fikcyjna);2027-08-05;294,56;tak;m³;paragon;;;
+materiał;Beton towarowy na fundamenty;Hurtownia E (fikcyjna);2027-08-24;276,52;nie;m³;strona sklepu;;;
+materiał;Beton towarowy na fundamenty;Sklep A (fikcyjny);2027-09-11;288,30;tak;m³;paragon;uwaga 1;Produkt 1;K-001
+materiał;Beton towarowy na fundamenty;Sklep A (fikcyjny);2027-07-18;275,95;tak;m³;telefon;;;
+materiał;Beton towarowy na fundamenty;Sklep D (fikcyjny);2027-05-23;272,83;tak;m³;paragon;;;
+materiał;Beton towarowy na fundamenty;Sklep online C (fikcyjny);2027-09-12;319,37;tak;m³;strona sklepu;uwaga 8;;
+materiał;Beton towarowy na fundamenty;Sklep online C (fikcyjny);2027-06-29;303,82;tak;m³;telefon;;;
+materiał;Blacha dachowa płaska;Hurtownia B (fikcyjna);2027-05-10;61,23;tak;m²;cena z półki;;;
+materiał;Blacha dachowa płaska;Hurtownia E (fikcyjna);2027-07-23;59,43;nie;m²;oferta;uwaga 66;;
+materiał;Blacha dachowa płaska;Sklep A (fikcyjny);2027-06-16;59,18;tak;m²;inne;;;
+materiał;Blacha dachowa płaska;Sklep D (fikcyjny);2027-08-29;63,92;tak;m²;cena z półki;;;
+materiał;Bloczki na ścianki działowe;Hurtownia B (fikcyjna);2027-05-16;4,80;tak;szt.;strona sklepu;;;
+materiał;Bloczki na ścianki działowe;Hurtownia E (fikcyjna);2027-07-29;4,63;nie;szt.;telefon;;;
+materiał;Bloczki na ścianki działowe;Sklep A (fikcyjny);2027-06-22;4,69;tak;szt.;paragon;;;
+materiał;Bloczki na ścianki działowe;Sklep online C (fikcyjny);2027-08-17;5,38;tak;szt.;telefon;uwaga 32;;
+materiał;Bloczki ścienne z betonu komórkowego;Hurtownia B (fikcyjna);2027-08-02;6,28;tak;szt.;telefon;;;
+materiał;Bloczki ścienne z betonu komórkowego;Hurtownia E (fikcyjna);2027-08-21;5,91;nie;szt.;telefon;;;
+materiał;Bloczki ścienne z betonu komórkowego;Hurtownia E (fikcyjna);2027-06-07;5,57;nie;szt.;paragon;;;
+materiał;Bloczki ścienne z betonu komórkowego;Sklep A (fikcyjny);2027-09-08;6,14;tak;szt.;strona sklepu;;;
+materiał;Bloczki ścienne z betonu komórkowego;Sklep D (fikcyjny);2027-07-14;5,99;tak;szt.;telefon;;;
+materiał;Bloczki ścienne z betonu komórkowego;Sklep D (fikcyjny);2027-05-20;5,78;tak;szt.;strona sklepu;;;
+materiał;Bloczki ścienne z betonu komórkowego;Sklep online C (fikcyjny);2027-08-20;6,63;tak;szt.;strona sklepu;;;
+materiał;Bloczki ścienne z betonu komórkowego;Sklep online C (fikcyjny);2027-06-26;6,48;tak;szt.;paragon;uwaga 22;Produkt 22;K-022
+materiał;Drzwi wewnętrzne;Hurtownia E (fikcyjna);2027-06-27;332,99;nie;szt.;telefon;uwaga 63;;
+materiał;Drzwi wewnętrzne;Sklep A (fikcyjny);2027-05-21;382,23;tak;szt.;paragon;;;
+materiał;Drzwi wewnętrzne;Sklep D (fikcyjny);2027-08-03;411,61;tak;szt.;strona sklepu;;;
+materiał;Drzwi wewnętrzne;Sklep online C (fikcyjny);2027-09-09;403,20;tak;szt.;paragon;;;
+materiał;Drzwi zewnętrzne;Hurtownia B (fikcyjna);2027-05-13;1691,00;tak;szt.;inne;;Produkt 57;K-057
+materiał;Drzwi zewnętrzne;Hurtownia E (fikcyjna);2027-06-01;1574,80;nie;szt.;inne;uwaga 60;;
+materiał;Drzwi zewnętrzne;Sklep D (fikcyjny);2027-07-08;1710,02;tak;szt.;oferta;;;
+materiał;Drzwi zewnętrzne;Sklep online C (fikcyjny);2027-08-14;1900,01;tak;szt.;cena z półki;;;
+materiał;Farba wewnętrzna do ścian i sufitów;Hurtownia B (fikcyjna);2027-07-07;31,04;tak;l;paragon;;;
+materiał;Farba wewnętrzna do ścian i sufitów;Hurtownia E (fikcyjna);2027-07-26;28,85;nie;l;paragon;;;
+materiał;Farba wewnętrzna do ścian i sufitów;Sklep D (fikcyjny);2027-09-01;31,06;tak;l;telefon;;;
+materiał;Farba wewnętrzna do ścian i sufitów;Sklep online C (fikcyjny);2027-05-31;27,53;tak;l;strona sklepu;uwaga 38;;
+materiał;Klej do płytek;Hurtownia B (fikcyjna);2027-07-04;1,77;tak;kg;strona sklepu;;;
+materiał;Klej do płytek;Hurtownia E (fikcyjna);2027-05-09;1,55;nie;kg;telefon;;;
+materiał;Klej do płytek;Sklep A (fikcyjny);2027-08-10;1,73;tak;kg;paragon;;;
+materiał;Klej do płytek;Sklep D (fikcyjny);2027-06-15;1,67;tak;kg;strona sklepu;;;
+materiał;Okno z profili PCV;Hurtownia B (fikcyjna);2027-08-25;867,01;tak;szt.;paragon;;;
+materiał;Okno z profili PCV;Sklep A (fikcyjny);2027-05-24;773,50;tak;szt.;telefon;;;
+materiał;Okno z profili PCV;Sklep D (fikcyjny);2027-06-12;799,03;tak;szt.;telefon;;Produkt 56;K-056
+materiał;Okno z profili PCV;Sklep online C (fikcyjny);2027-07-19;773,52;tak;szt.;strona sklepu;;;
+materiał;Płyta gipsowo-kartonowa;Hurtownia B (fikcyjna);2027-06-11;24,65;tak;m²;cena z półki;;;
+materiał;Płyta gipsowo-kartonowa;Sklep A (fikcyjny);2027-07-18;27,44;tak;m²;inne;;;
+materiał;Płyta gipsowo-kartonowa;Sklep D (fikcyjny);2027-08-06;28,59;tak;m²;inne;;;
+materiał;Płyta gipsowo-kartonowa;Sklep online C (fikcyjny);2027-09-12;27,74;tak;szt.;oferta;uwaga 35;;
+materiał;Płytki podłogowe;Hurtownia B (fikcyjna);2027-07-30;88,37;tak;m²;cena z półki;;;
+materiał;Płytki podłogowe;Hurtownia E (fikcyjna);2027-06-04;77,88;nie;m²;oferta;;;
+materiał;Płytki podłogowe;Sklep A (fikcyjny);2027-09-05;98,81;tak;m²;inne;;;
+materiał;Płytki podłogowe;Sklep online C (fikcyjny);2027-06-23;91,23;tak;m²;oferta;;;
+materiał;Siatka ogrodzeniowa;Hurtownia B (fikcyjna);2027-06-05;18,64;tak;m;paragon;;Produkt 71;K-071
+materiał;Siatka ogrodzeniowa;Hurtownia E (fikcyjna);2027-08-18;15,74;nie;m;strona sklepu;uwaga 69;;
+materiał;Siatka ogrodzeniowa;Sklep A (fikcyjny);2027-07-12;18,25;tak;m;telefon;;;
+materiał;Siatka ogrodzeniowa;Sklep online C (fikcyjny);2027-09-06;18,46;tak;m;strona sklepu;;;
+materiał;Słupki ogrodzeniowe;Hurtownia B (fikcyjna);2027-07-01;32,91;tak;szt.;inne;;;
+materiał;Słupki ogrodzeniowe;Sklep A (fikcyjny);2027-08-07;32,20;tak;szt.;oferta;;;
+materiał;Słupki ogrodzeniowe;Sklep D (fikcyjny);2027-08-26;33,28;tak;szt.;oferta;;;
+materiał;Słupki ogrodzeniowe;Sklep online C (fikcyjny);2027-05-25;33,97;tak;szt.;cena z półki;;;
+materiał;Stal zbrojeniowa (pręty żebrowane);Hurtownia B (fikcyjna);2027-08-31;4,68;tak;kg;cena z półki;;;
+materiał;Stal zbrojeniowa (pręty żebrowane);Hurtownia B (fikcyjna);2027-07-07;4,59;tak;kg;inne;;;
+materiał;Stal zbrojeniowa (pręty żebrowane);Hurtownia E (fikcyjna);2027-05-12;3,51;nie;kg;cena z półki;;;
+materiał;Stal zbrojeniowa (pręty żebrowane);Sklep A (fikcyjny);2027-08-13;4,45;tak;kg;oferta;;;
+materiał;Stal zbrojeniowa (pręty żebrowane);Sklep D (fikcyjny);2027-09-01;4,61;tak;kg;oferta;;;
+materiał;Stal zbrojeniowa (pręty żebrowane);Sklep D (fikcyjny);2027-06-18;4,34;tak;kg;inne;;;
+materiał;Stal zbrojeniowa (pręty żebrowane);Sklep online C (fikcyjny);2027-07-25;4,24;tak;kg;oferta;;;
+materiał;Stal zbrojeniowa (pręty żebrowane);Sklep online C (fikcyjny);2027-05-31;4,11;tak;kg;cena z półki;uwaga 15;;
+materiał;Tynk gipsowy maszynowy;Hurtownia E (fikcyjna);2027-08-21;1,05;nie;kg;inne;;;
+materiał;Tynk gipsowy maszynowy;Sklep A (fikcyjny);2027-07-15;1,21;tak;kg;cena z półki;;;
+materiał;Tynk gipsowy maszynowy;Sklep D (fikcyjny);2027-05-20;1,17;tak;kg;oferta;;Produkt 42;K-042
+materiał;Tynk gipsowy maszynowy;Sklep online C (fikcyjny);2027-06-26;1,14;tak;kg;cena z półki;uwaga 41;;
+materiał;Zaprawa murarska;Hurtownia B (fikcyjna);2027-08-28;0,76;tak;kg;oferta;;;
+materiał;Zaprawa murarska;Hurtownia E (fikcyjna);2027-09-13;0,69;nie;t;inne;;;
+materiał;Zaprawa murarska;Sklep A (fikcyjny);2027-05-27;0,77;tak;kg;cena z półki;;Produkt 27;K-027
+materiał;Zaprawa murarska;Sklep D (fikcyjny);2027-08-09;0,80;tak;kg;oferta;;;
+pozycja cennika;drzwi-wewnetrzne-material;Hurtownia B (fikcyjna);2027-09-14;399,01;tak;szt.;telefon;uwaga 108;;
+pozycja cennika;drzwi-wewnetrzne-material;Hurtownia B (fikcyjna);2027-07-21;382,26;tak;szt.;strona sklepu;;Produkt 113;K-113
+pozycja cennika;drzwi-wewnetrzne-material;Hurtownia E (fikcyjna);2027-05-26;340,57;nie;szt.;telefon;;;
+pozycja cennika;drzwi-wewnetrzne-material;Sklep A (fikcyjny);2027-08-27;428,45;tak;szt.;paragon;;;
+pozycja cennika;drzwi-wewnetrzne-material;Sklep A (fikcyjny);2027-06-13;407,40;tak;szt.;strona sklepu;;;
+pozycja cennika;drzwi-wewnetrzne-material;Sklep D (fikcyjny);2027-07-02;420,03;tak;szt.;strona sklepu;;;
+pozycja cennika;drzwi-wewnetrzne-material;Sklep online C (fikcyjny);2027-08-08;411,62;tak;szt.;paragon;;;
+pozycja cennika;fundament-komplet;Hurtownia B (fikcyjna);2027-07-27;1080,00;tak;m³;telefon;;;
+pozycja cennika;fundament-komplet;Hurtownia B (fikcyjna);2027-06-02;1032,05;tak;m³;strona sklepu;uwaga 82;;
+pozycja cennika;fundament-komplet;Hurtownia E (fikcyjna);2027-08-15;1005,43;nie;m³;telefon;;;
+pozycja cennika;fundament-komplet;Sklep A (fikcyjny);2027-07-09;1164,04;tak;m³;paragon;;;
+pozycja cennika;fundament-komplet;Sklep D (fikcyjny);2027-07-28;1200,07;tak;m³;paragon;;Produkt 84;K-084
+pozycja cennika;fundament-komplet;Sklep D (fikcyjny);2027-05-14;1140,02;tak;m³;strona sklepu;;;
+pozycja cennika;fundament-komplet;Sklep online C (fikcyjny);2027-09-03;1164,06;tak;m³;telefon;;;
+pozycja cennika;fundament-komplet;Sklep online C (fikcyjny);2027-06-20;1104,01;tak;m³;paragon;;;
+pozycja cennika;posadzka-robocizna;Hurtownia B (fikcyjna);2027-07-24;59,18;tak;m²;paragon;uwaga 96;;
+pozycja cennika;posadzka-robocizna;Hurtownia E (fikcyjna);2027-08-12;55,09;nie;m²;paragon;;;
+pozycja cennika;posadzka-robocizna;Hurtownia E (fikcyjna);2027-05-29;52,12;nie;m²;strona sklepu;;Produkt 94;K-094
+pozycja cennika;posadzka-robocizna;Sklep A (fikcyjny);2027-08-30;65,67;tak;m²;telefon;;;
+pozycja cennika;posadzka-robocizna;Sklep D (fikcyjny);2027-07-05;64,35;tak;m²;paragon;;;
+pozycja cennika;posadzka-robocizna;Sklep D (fikcyjny);2027-05-11;62,45;tak;m²;telefon;;;
+pozycja cennika;posadzka-robocizna;Sklep online C (fikcyjny);2027-06-17;60,49;tak;m²;strona sklepu;;;
+pozycja cennika;schody-komplet;Hurtownia B (fikcyjna);2027-08-16;15000,05;tak;szt.;cena z półki;;;
+pozycja cennika;schody-komplet;Hurtownia B (fikcyjna);2027-06-02;14250,00;tak;szt.;oferta;uwaga 114;;
+pozycja cennika;schody-komplet;Hurtownia E (fikcyjna);2027-06-21;13243,27;nie;szt.;oferta;;Produkt 117;K-117
+pozycja cennika;schody-komplet;Sklep A (fikcyjny);2027-05-15;13350,04;tak;szt.;inne;;;
+pozycja cennika;schody-komplet;Sklep D (fikcyjny);2027-07-28;14400,02;tak;szt.;cena z półki;;;
+pozycja cennika;schody-komplet;Sklep online C (fikcyjny);2027-09-03;13950,01;tak;szt.;inne;;;
+pozycja cennika;schody-komplet;Sklep online C (fikcyjny);2027-07-10;13500,06;tak;szt.;oferta;;;
+pozycja cennika;sciany-wewnetrzne-komplet;Hurtownia B (fikcyjna);2027-08-19;89,12;tak;m²;inne;uwaga 102;;
+pozycja cennika;sciany-wewnetrzne-komplet;Hurtownia E (fikcyjna);2027-09-07;83,55;nie;m²;inne;;;
+pozycja cennika;sciany-wewnetrzne-komplet;Hurtownia E (fikcyjna);2027-06-24;79,45;nie;m²;cena z półki;;;
+pozycja cennika;sciany-wewnetrzne-komplet;Sklep A (fikcyjny);2027-08-01;83,76;tak;m²;cena z półki;;;
+pozycja cennika;sciany-wewnetrzne-komplet;Sklep A (fikcyjny);2027-05-18;79,21;tak;m²;oferta;;;
+pozycja cennika;sciany-wewnetrzne-komplet;Sklep D (fikcyjny);2027-06-06;81,94;tak;m²;oferta;;;
+pozycja cennika;sciany-wewnetrzne-komplet;Sklep online C (fikcyjny);2027-07-13;80,13;tak;m²;cena z półki;;;
+pozycja cennika;strop-komplet;Hurtownia B (fikcyjna);2027-06-28;361,04;tak;m²;cena z półki;uwaga 89;Produkt 89;K-089
+pozycja cennika;strop-komplet;Hurtownia E (fikcyjna);2027-09-10;349,20;nie;m²;oferta;;;
+pozycja cennika;strop-komplet;Hurtownia E (fikcyjna);2027-07-17;335,55;nie;m²;cena z półki;;;
+pozycja cennika;strop-komplet;Sklep A (fikcyjny);2027-08-04;349,63;tak;m²;inne;;;
+pozycja cennika;strop-komplet;Sklep D (fikcyjny);2027-08-23;364,86;tak;m²;inne;;;
+pozycja cennika;strop-komplet;Sklep D (fikcyjny);2027-06-09;345,81;tak;m²;cena z półki;;;
+pozycja cennika;strop-komplet;Sklep online C (fikcyjny);2027-07-16;383,80;tak;m²;inne;;;
+pozycja cennika;strop-komplet;Sklep online C (fikcyjny);2027-05-22;368,65;tak;m²;oferta;;;

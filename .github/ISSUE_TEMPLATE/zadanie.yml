@@ -1,0 +1,22 @@
+name: Zadanie z planu
+description: Zadanie z docs/PLAN.md
+title: 'E?-?? '
+body:
+  - type: input
+    id: id
+    attributes:
+      label: ID zadania
+      description: Np. E1-04 — musi istnieć w docs/PLAN.md
+    validations:
+      required: true
+  - type: textarea
+    id: gotowe
+    attributes:
+      label: Gotowe, gdy
+      description: Skopiuj kryteria z planu
+    validations:
+      required: true
+  - type: textarea
+    id: uwagi
+    attributes:
+      label: Uwagi

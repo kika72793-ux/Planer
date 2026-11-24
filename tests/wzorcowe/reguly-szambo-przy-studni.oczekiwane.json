@@ -1,0 +1,79 @@
+{
+  "opis": "FIKCYJNE reguły: szambo–studnia w odstępie 15099 mm (próg fikcyjny 15100 — nie spełnia) i 15100 mm (spełnia); odległości od granicy.",
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-studnia-granica",
+      "obiektId": "studnia-1",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 18401
+    },
+    {
+      "regulaId": "t-studnia-granica",
+      "obiektId": "studnia-2",
+      "element": null,
+      "status": "nie-spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-szambo-granica",
+      "obiektId": "szambo-1",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 3000
+    },
+    {
+      "regulaId": "t-szambo-granica",
+      "obiektId": "szambo-2",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 3000
+    },
+    {
+      "regulaId": "t-szambo-studnia",
+      "obiektId": "szambo-1",
+      "obiektDrugiId": "studnia-1",
+      "element": null,
+      "status": "nie-spelnia",
+      "wartosc": 15099
+    },
+    {
+      "regulaId": "t-szambo-studnia",
+      "obiektId": "szambo-1",
+      "obiektDrugiId": "studnia-2",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 20798
+    },
+    {
+      "regulaId": "t-szambo-studnia",
+      "obiektId": "szambo-2",
+      "obiektDrugiId": "studnia-1",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 20460
+    },
+    {
+      "regulaId": "t-szambo-studnia",
+      "obiektId": "szambo-2",
+      "obiektDrugiId": "studnia-2",
+      "element": null,
+      "status": "spelnia",
+      "wartosc": 15100
+    }
+  ]
+}

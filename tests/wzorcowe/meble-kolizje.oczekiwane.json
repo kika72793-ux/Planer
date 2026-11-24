@@ -1,0 +1,208 @@
+{
+  "opis": "Meble: po jednym przypadku na rodzaj ostrzeżenia i przypadki bez kolizji. Układ lokalny domu dom-1 (8000 × 6000, ściany 300 → wnętrze 300…7700 × 300…5700). Parter: m-kol-1/2 szafka 60 (400…1000 × 300…930) i zmywarka (800…1400 × 300…920) nachodzą o 200 × 620; m-nieznany — brak w katalogu; m-sciana — fotel x 100…950 wystaje 200 mm poza lico; m-dzialowa — lampa x 4800…5150 na ścianie działowej x 4950…5050; m-drzwi — krzesło w polu skrzydła (zawias (7000;5700), r 900); m-okno — regał przy oknie (parapet 900, regał 2000); m-schody — fotel nad rzutem schodów (5300…7540 × 300…1200); m-strefa — komoda 7400 mm od wschodniego lica 7700 → przed meblem 300 z 700 mm, brakuje 400. Bez ostrzeżeń: szafka wisząca nad dolną (zakresy wysokości 1400…2120 i 0…850), szafki stykające się bokiem x = 3600, dywan pod stołem (kolizje: false), regał licem w lico (x do 7700), szafka dolna przy ścianie y = 300. Piętro: m-pietro nad otworem schodów parteru; m-pomieszczenie — szafka łazienkowa w sypialni.",
+  "meble": {
+    "domId": "dom-1",
+    "ostrzezenia": {
+      "dom-1-parter": [
+        {
+          "mebelId": "m-kol-1",
+          "rodzaj": "mebel",
+          "z": "m-kol-2"
+        },
+        {
+          "mebelId": "m-kol-2",
+          "rodzaj": "mebel",
+          "z": "m-kol-1"
+        },
+        {
+          "mebelId": "m-nieznany",
+          "rodzaj": "nieznany"
+        },
+        {
+          "mebelId": "m-sciana",
+          "rodzaj": "sciana"
+        },
+        {
+          "mebelId": "m-dzialowa",
+          "rodzaj": "dzialowa",
+          "z": "sciana-1"
+        },
+        {
+          "mebelId": "m-drzwi",
+          "rodzaj": "drzwi",
+          "z": "drzwi-1"
+        },
+        {
+          "mebelId": "m-okno",
+          "rodzaj": "okno",
+          "z": "okno-1"
+        },
+        {
+          "mebelId": "m-schody",
+          "rodzaj": "schody",
+          "z": "schody-1"
+        },
+        {
+          "mebelId": "m-strefa",
+          "rodzaj": "strefa",
+          "brakujeMm": 400
+        }
+      ],
+      "dom-1-pietro": [
+        {
+          "mebelId": "m-pietro",
+          "rodzaj": "otwor-stropu",
+          "z": "schody-1"
+        },
+        {
+          "mebelId": "m-pomieszczenie",
+          "rodzaj": "pomieszczenie"
+        }
+      ]
+    },
+    "zestawienie": [
+      {
+        "catalogId": "dywan-200x140",
+        "nazwa": "Dywan 200 x 140 cm",
+        "grupa": "meble",
+        "liczba": 1,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "fotel",
+        "nazwa": "Fotel wypoczynkowy",
+        "grupa": "meble",
+        "liczba": 2,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "komoda-120",
+        "nazwa": "Komoda 120 cm",
+        "grupa": "meble",
+        "liczba": 1,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "krzeslo",
+        "nazwa": "Krzesło jadalniane",
+        "grupa": "meble",
+        "liczba": 1,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "lampa-podlogowa",
+        "nazwa": "Lampa podłogowa",
+        "grupa": "oswietlenie",
+        "liczba": 1,
+        "pomieszczenia": []
+      },
+      {
+        "catalogId": "nie-ma-w-katalogu",
+        "nazwa": "nie-ma-w-katalogu",
+        "grupa": "nieznana",
+        "liczba": 1,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "regal-90",
+        "nazwa": "Regał otwarty 90 cm",
+        "grupa": "meble",
+        "liczba": 2,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "stol-jadalny-160",
+        "nazwa": "Stół jadalny 160 cm",
+        "grupa": "meble",
+        "liczba": 1,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "szafa-200",
+        "nazwa": "Szafa 200 cm",
+        "grupa": "meble",
+        "liczba": 1,
+        "pomieszczenia": ["Sypialnia"]
+      },
+      {
+        "catalogId": "szafka-dolna-60",
+        "nazwa": "Szafka kuchenna dolna 60 cm",
+        "grupa": "meble-kuchenne",
+        "liczba": 3,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "szafka-dolna-80",
+        "nazwa": "Szafka kuchenna dolna 80 cm",
+        "grupa": "meble-kuchenne",
+        "liczba": 1,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "szafka-lazienkowa-wysoka",
+        "nazwa": "Szafka łazienkowa wysoka",
+        "grupa": "meble",
+        "liczba": 1,
+        "pomieszczenia": ["Sypialnia"]
+      },
+      {
+        "catalogId": "szafka-wiszaca-80",
+        "nazwa": "Szafka kuchenna wisząca 80 cm",
+        "grupa": "meble-kuchenne",
+        "liczba": 1,
+        "pomieszczenia": ["Salon"]
+      },
+      {
+        "catalogId": "zmywarka",
+        "nazwa": "Zmywarka do zabudowy",
+        "grupa": "agd",
+        "liczba": 1,
+        "pomieszczenia": ["Salon"]
+      }
+    ]
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "spelnia",
+      "wartosc": 10000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 7000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 14000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    }
+  ]
+}

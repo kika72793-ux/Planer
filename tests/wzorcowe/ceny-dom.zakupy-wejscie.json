@@ -1,0 +1,28 @@
+{
+  "opis": "Wejście listy zakupów wzorca ceny-dom (E18-02b): przedmiar wpisany ręcznie (bez kodu aplikacji), decyzje zakupowe i scenariusze. Materiały: ceny-dom.materialy-fikcyjne.json; sklepy i notowania: ceny-dom.planer.json.",
+  "stawki": { "vat-podstawowa": 1000 },
+  "pozycje": [
+    { "element": "fundament", "miary": { "objetoscMm3": 12500000000, "dlugoscMm": 40000 } },
+    { "element": "sciany-zewnetrzne", "miary": { "poleMm2": 98765432 } },
+    { "element": "sciany-szczytowe", "miary": { "poleMm2": 12345678 } },
+    { "element": "sciany-wewnetrzne", "miary": { "poleMm2": 130000000 } },
+    { "element": "posadzka", "miary": { "poleMm2": 40000000 } },
+    { "element": "posadzka", "miary": { "poleMm2": 25500000 } },
+    { "element": "sufit", "miary": { "poleMm2": 65500000 } },
+    { "element": "okna", "miary": { "sztuki": 4 } },
+    { "element": "okna", "miary": { "sztuki": 3 } }
+  ],
+  "purchases": {
+    "stal-zbrojeniowa": { "usage": { "qty": 100, "per": 1 }, "shopId": "hurtownia-b" },
+    "cegla-scienna": { "shopId": "sklep-d" },
+    "klej-do-plytek": { "bought": true },
+    "beton-fundamentowy": { "shopId": "sklep-a" },
+    "okno-pcv": { "quantity": 5, "bought": true },
+    "tynk-gipsowy": { "quantity": 120 }
+  },
+  "scenariusze": [
+    { "nazwa": "swieze", "dzien": "2026-06-01", "takzeNieaktualne": false },
+    { "nazwa": "stare-bez", "dzien": "2026-08-01", "takzeNieaktualne": false },
+    { "nazwa": "stare-z", "dzien": "2026-08-01", "takzeNieaktualne": true }
+  ]
+}

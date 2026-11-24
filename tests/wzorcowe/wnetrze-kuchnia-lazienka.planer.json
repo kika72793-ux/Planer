@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 19,
+  "units": "mm",
+  "site": {
+    "source": "manual",
+    "boundary": [
+      [0, 0],
+      [20000, 0],
+      [20000, 30000],
+      [0, 30000]
+    ],
+    "north": 0,
+    "road": {
+      "edge": 0
+    },
+    "rules": {
+      "preset": "WT-2024",
+      "overrides": {}
+    }
+  },
+  "objects": [
+    {
+      "id": "dom-1",
+      "type": "house",
+      "pos": [5800, 4000],
+      "rot": 0,
+      "size": [10000, 8000],
+      "height": 5800,
+      "roof": {
+        "type": "flat",
+        "pitch": 200,
+        "overhang": 0,
+        "windows": []
+      },
+      "walls": [
+        {
+          "side": 0,
+          "openings": [
+            {
+              "id": "drzwi-wejsciowe",
+              "kind": "door",
+              "at": 3700,
+              "width": 1000,
+              "height": 2100,
+              "sill": 0,
+              "floor": "dom-1-parter",
+              "hinge": "start",
+              "swing": "in"
+            },
+            {
+              "id": "okno-pietro-poludnie",
+              "kind": "window",
+              "at": 6000,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 1,
+          "openings": [
+            {
+              "id": "okno-lazienka",
+              "kind": "window",
+              "at": 5000,
+              "width": 800,
+              "height": 1000,
+              "sill": 1300,
+              "floor": "dom-1-parter"
+            }
+          ]
+        },
+        {
+          "side": 2,
+          "openings": [
+            {
+              "id": "okno-kuchnia",
+              "kind": "window",
+              "at": 6000,
+              "width": 1000,
+              "height": 1200,
+              "sill": 1000,
+              "floor": "dom-1-parter"
+            },
+            {
+              "id": "okno-pietro-polnoc",
+              "kind": "window",
+              "at": 7300,
+              "width": 1200,
+              "height": 1500,
+              "sill": 900,
+              "floor": "dom-1-pietro"
+            }
+          ]
+        },
+        {
+          "side": 3,
+          "openings": [
+            {
+              "id": "okno-kuchnia-zach",
+              "kind": "window",
+              "at": 3800,
+              "width": 1200,
+              "height": 1200,
+              "sill": 900,
+              "floor": "dom-1-parter"
+            }
+          ]
+        }
+      ],
+      "wallThickness": 300,
+      "floors": [
+        {
+          "id": "dom-1-parter",
+          "name": "Parter",
+          "kind": "ground",
+          "height": 2600,
+          "slab": 300,
+          "rooms": [
+            {
+              "id": "pokoj-kuchnia",
+              "at": [2000, 2000],
+              "name": "Kuchnia z jadalnią",
+              "use": "kitchen"
+            },
+            {
+              "id": "pokoj-przedpokoj",
+              "at": [8000, 2000],
+              "name": "Przedpokój",
+              "use": "hall"
+            },
+            {
+              "id": "pokoj-lazienka",
+              "at": [8000, 6000],
+              "name": "Łazienka",
+              "use": "bathroom"
+            }
+          ],
+          "stairs": [],
+          "furniture": [
+            {
+              "id": "m-lodowka",
+              "catalogId": "lodowka",
+              "pos": [900, 7700],
+              "rot": 18000,
+              "size": [600, 680, 1850]
+            },
+            {
+              "id": "m-dolna-1",
+              "catalogId": "szafka-dolna-60",
+              "pos": [1500, 7700],
+              "rot": 18000,
+              "size": [600, 630, 850]
+            },
+            {
+              "id": "m-kuchenka",
+              "catalogId": "kuchenka-60",
+              "pos": [2100, 7700],
+              "rot": 18000,
+              "size": [600, 620, 900]
+            },
+            {
+              "id": "m-dolna-2",
+              "catalogId": "szafka-dolna-80",
+              "pos": [2900, 7700],
+              "rot": 18000,
+              "size": [800, 630, 850]
+            },
+            {
+              "id": "m-zlew",
+              "catalogId": "szafka-zlewozmywak-120",
+              "pos": [4100, 7700],
+              "rot": 18000,
+              "size": [1200, 620, 880]
+            },
+            {
+              "id": "m-dolna-3",
+              "catalogId": "szafka-dolna-60",
+              "pos": [4700, 7700],
+              "rot": 18000,
+              "size": [600, 630, 850]
+            },
+            {
+              "id": "m-dolna-4",
+              "catalogId": "szafka-dolna-80",
+              "pos": [5500, 7700],
+              "rot": 18000,
+              "size": [800, 630, 850]
+            },
+            {
+              "id": "m-dolna-5",
+              "catalogId": "szafka-dolna-60",
+              "pos": [6100, 7700],
+              "rot": 18000,
+              "size": [600, 630, 850]
+            },
+            {
+              "id": "m-wiszaca-1",
+              "catalogId": "szafka-wiszaca-60",
+              "pos": [1500, 7700],
+              "rot": 18000,
+              "size": [600, 320, 2120]
+            },
+            {
+              "id": "m-wiszaca-2",
+              "catalogId": "szafka-wiszaca-80",
+              "pos": [2900, 7700],
+              "rot": 18000,
+              "size": [800, 320, 2120]
+            },
+            {
+              "id": "m-wiszaca-3",
+              "catalogId": "szafka-wiszaca-80",
+              "pos": [5500, 7700],
+              "rot": 18000,
+              "size": [800, 320, 2120]
+            },
+            {
+              "id": "m-stol",
+              "catalogId": "stol-jadalny-160",
+              "pos": [3400, 4000],
+              "rot": 0,
+              "size": [1600, 900, 750]
+            },
+            {
+              "id": "m-krzeslo-1",
+              "catalogId": "krzeslo",
+              "pos": [3600, 3480],
+              "rot": 0,
+              "size": [450, 500, 900]
+            },
+            {
+              "id": "m-krzeslo-2",
+              "catalogId": "krzeslo",
+              "pos": [4350, 3480],
+              "rot": 0,
+              "size": [450, 500, 900]
+            },
+            {
+              "id": "m-krzeslo-3",
+              "catalogId": "krzeslo",
+              "pos": [4050, 5420],
+              "rot": 18000,
+              "size": [450, 500, 900]
+            },
+            {
+              "id": "m-krzeslo-4",
+              "catalogId": "krzeslo",
+              "pos": [4800, 5100],
+              "rot": 18000,
+              "size": [450, 500, 900]
+            },
+            {
+              "id": "m-wanna",
+              "catalogId": "wanna-170",
+              "pos": [9600, 7700],
+              "rot": 18000,
+              "size": [1700, 750, 580]
+            },
+            {
+              "id": "m-umywalka",
+              "catalogId": "umywalka-szafka-60",
+              "pos": [7200, 7700],
+              "rot": 18000,
+              "size": [600, 450, 850]
+            },
+            {
+              "id": "m-wc",
+              "catalogId": "wc-kompakt",
+              "pos": [7800, 7700],
+              "rot": 18000,
+              "size": [400, 700, 800]
+            },
+            {
+              "id": "m-pralka",
+              "catalogId": "pralka",
+              "pos": [8700, 4450],
+              "rot": 0,
+              "size": [600, 600, 850]
+            }
+          ]
+        },
+        {
+          "id": "dom-1-pietro",
+          "name": "Piętro",
+          "kind": "upper",
+          "height": 2600,
+          "slab": 300,
+          "rooms": [
+            {
+              "id": "pokoj-sypialnia",
+              "at": [5000, 4000],
+              "name": "Sypialnia",
+              "use": "bedroom"
+            }
+          ],
+          "stairs": [],
+          "furniture": [
+            {
+              "id": "m-lozko",
+              "catalogId": "lozko-160",
+              "pos": [5850, 7700],
+              "rot": 18000,
+              "size": [1700, 2100, 1100]
+            },
+            {
+              "id": "m-szafa",
+              "catalogId": "szafa-200",
+              "pos": [1000, 300],
+              "rot": 0,
+              "size": [2000, 620, 2200]
+            },
+            {
+              "id": "m-komoda",
+              "catalogId": "komoda-120",
+              "pos": [7500, 300],
+              "rot": 0,
+              "size": [1200, 450, 800]
+            }
+          ]
+        }
+      ],
+      "interiorStyle": "skandynawski"
+    },
+    {
+      "id": "sciana-1",
+      "type": "partition",
+      "points": [
+        [12300, 4000],
+        [12300, 12000]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-dz-1",
+          "at": 1500,
+          "width": 900,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ]
+    },
+    {
+      "id": "sciana-2",
+      "type": "partition",
+      "points": [
+        [12300, 8400],
+        [15800, 8400]
+      ],
+      "thickness": 100,
+      "height": 2600,
+      "doors": [
+        {
+          "id": "drzwi-dz-2",
+          "at": 1000,
+          "width": 800,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ]
+    }
+  ],
+  "dimensions": [],
+  "history": []
+}

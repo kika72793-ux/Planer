@@ -1,0 +1,218 @@
+{
+  "opis": "Działka 40×50 m z siedmioma obiektami z modelami 3D (E3-02). Obwiednie 3D w mm (x, y w rzucie na działce, h w górę) policzone ręcznie: rzut = obrys okapu (obrót o 30° wokół punktu położenia), pion = [min(0, okap), kalenica + 200 mm]. Okap = height − overhang·tan(pitch), kalenica = height + d·tan(pitch), d — odległość od prostej ściany spadku do najwyższego punktu okapu. Dom dwuspadowy 10×8, 45°, okap 600: kalenica 3000+4000, całkowita 7200. Dom L jednospadowy, 15° (tan 0,267949), spadek ku ścianie 0, okap 500: okap 2866,025, kalenica 3000+10500·tan = 5813,467, całkowita 6013,467. Dom czterospadowy 8×6, 45°, ściany 2,8 m: kalenica 2800+3000, całkowita 6000. Garaż 6×3 m obrócony o 30° z płaskim dachem i okapem 200: rogi okapu (−200,−200), (6200,−200), (6200,3200), (−200,3200) obrócone cos30° = 0,866025, sin30° = 0,5; całkowita 2700. Wiata 3×5 płaska, okap 200: 2700. Altana 3×3, 45°, okap 200: kalenica 2500+1500, całkowita 4200. Ogrodzenie: słupek w załamaniu 90° leży wzdłuż dwusiecznej (±40·√2 = 56,569 w obu osiach), słupki końcowe 80 mm, słupki bramy 120 mm (±60 w osi y — to one wyznaczają dolną krawędź obwiedni: 44000 − 60 = 43940).",
+  "wymiary": {
+    "bokiDzialkiMm": [40000, 50000, 40000, 50000],
+    "poleDzialkiMm2": 2000000000,
+    "poleDzialkiM2": 2000,
+    "powierzchniaZabudowyMm2": 270000000,
+    "odlegloscOdGranicyMm": {
+      "dom-1": 4000,
+      "dom-l": 4000,
+      "dom-2": 5000,
+      "garaz-1": 6500,
+      "wiata-1": 15000,
+      "altana-1": 7000
+    },
+    "dlugoscOgrodzeniaMm": { "ogrodzenie-1": 16000 }
+  },
+  "obwiednie3dMm": {
+    "dom-1": { "min": [3400, 3400, 0], "max": [14600, 12600, 7200] },
+    "dom-l": { "min": [19500, 3500, 0], "max": [32500, 14500, 6013.467] },
+    "dom-2": { "min": [4500, 19500, 0], "max": [13500, 26500, 6000] },
+    "garaz-1": { "min": [6226.795, 31726.795, 0], "max": [13469.358, 37871.281, 2700] },
+    "wiata-1": { "min": [21800, 19800, 0], "max": [25200, 25200, 2700] },
+    "altana-1": { "min": [29800, 19800, 0], "max": [33200, 23200, 4200] },
+    "ogrodzenie-1": { "min": [1960, 43940, 0], "max": [14056.569, 48040, 1500] }
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "altana-1",
+      "element": "altana-1/okap",
+      "status": "spelnia",
+      "wartosc": 6800
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "dom-1",
+      "element": "dom-1/okap",
+      "status": "spelnia",
+      "wartosc": 3400
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "dom-2",
+      "element": "dom-2/okap",
+      "status": "spelnia",
+      "wartosc": 4500
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "dom-l",
+      "element": "dom-l/okap",
+      "status": "spelnia",
+      "wartosc": 3500
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/okap",
+      "status": "spelnia",
+      "wartosc": 6226
+    },
+    {
+      "regulaId": "t-okap",
+      "obiektId": "wiata-1",
+      "element": "wiata-1/okap",
+      "status": "spelnia",
+      "wartosc": 14800
+    },
+    {
+      "regulaId": "t-okno-dachowe",
+      "obiektId": "dom-1",
+      "element": "dom-1/okno-dachowe/okno-d1",
+      "status": "spelnia",
+      "wartosc": 7000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/1",
+      "status": "spelnia",
+      "wartosc": 26000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-1",
+      "element": "dom-1/3",
+      "status": "spelnia",
+      "wartosc": 4000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-2",
+      "element": "dom-2/0",
+      "status": "spelnia",
+      "wartosc": 20000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-2",
+      "element": "dom-2/1",
+      "status": "spelnia",
+      "wartosc": 27000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-2",
+      "element": "dom-2/2",
+      "status": "spelnia",
+      "wartosc": 24000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-2",
+      "element": "dom-2/3",
+      "status": "spelnia",
+      "wartosc": 5000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-l",
+      "element": "dom-l/0",
+      "status": "spelnia",
+      "wartosc": 4000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-l",
+      "element": "dom-l/1",
+      "status": "spelnia",
+      "wartosc": 8000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-l",
+      "element": "dom-l/2",
+      "status": "spelnia",
+      "wartosc": 40000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-l",
+      "element": "dom-l/4",
+      "status": "spelnia",
+      "wartosc": 36000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "dom-l",
+      "element": "dom-l/5",
+      "status": "spelnia",
+      "wartosc": 20000
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/0",
+      "status": "spelnia",
+      "wartosc": 26803
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/1",
+      "status": "spelnia",
+      "wartosc": 12401
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/2",
+      "status": "spelnia",
+      "wartosc": 6500
+    },
+    {
+      "regulaId": "t-sciana-bez-otworow",
+      "obiektId": "garaz-1",
+      "element": "garaz-1/3",
+      "status": "spelnia",
+      "wartosc": 6500
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/0",
+      "status": "nie-spelnia",
+      "wartosc": 4000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-1",
+      "element": "dom-1/2",
+      "status": "spelnia",
+      "wartosc": 38000
+    },
+    {
+      "regulaId": "t-sciana-z-otworami",
+      "obiektId": "dom-l",
+      "element": "dom-l/3",
+      "status": "spelnia",
+      "wartosc": 13000
+    }
+  ]
+}

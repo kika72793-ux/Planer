@@ -1,0 +1,64 @@
+{
+  "name": "Planer Działki",
+  "short_name": "Planer",
+  "id": "/",
+  "description": "Zaplanuj zabudowę działki z dokładnością do centymetra.",
+  "lang": "pl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fafaf9",
+  "theme_color": "#15803d",
+  "icons": [
+    {
+      "src": "/ikona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ikona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ikona-maskowalna-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Na budowie",
+      "short_name": "Na budowie",
+      "description": "Plan budowy i notatnik",
+      "url": "/?panel=budowa",
+      "icons": [
+        {
+          "src": "/ikona-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/zrzuty/waski.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Rzut działki na telefonie"
+    },
+    {
+      "src": "/zrzuty/szeroki.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Rzut działki na komputerze"
+    }
+  ]
+}

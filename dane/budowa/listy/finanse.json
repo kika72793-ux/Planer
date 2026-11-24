@@ -1,0 +1,283 @@
+{
+  "etap": "finanse",
+  "wersja": "0.1.0",
+  "data": "2026-11-22",
+  "status": "do-recenzji",
+  "punkty": [
+    {
+      "id": "fin-budzet-calkowity",
+      "grupa": "Budżet i rezerwa",
+      "tytul": "Ustal budżet całkowity: dom, działka, przyłącza, wykończenie, otoczenie",
+      "poCo": "Najczęstszy błąd to budżet tylko na stan surowy. Bez pełnej sumy zabraknie pieniędzy na wykończenie, ogrodzenie, przyłącza i meble.",
+      "szczegol": "Rozpisz koszty według etapów procesu, doliczając opłaty, projekt, nadzór, przyłącza, zagospodarowanie i przeprowadzkę. Użyj kosztorysu w aplikacji jako punktu wyjścia, a wynik porównaj z ofertami wykonawców.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "pojecia": ["kosztorys-inwestorski", "przylacze"],
+      "rodzaj": "zadanie",
+      "krytyczny": true,
+      "najpozniejPrzed": "kosztorys-i-budzet",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-rezerwa",
+      "grupa": "Budżet i rezerwa",
+      "tytul": "Zaplanuj rezerwę finansową na nieprzewidziane wydatki",
+      "poCo": "Na budowie prawie zawsze wychodzą wydatki, których nie było w planie: grunt, pogoda, zmiany cen, poprawki. Bez rezerwy wstrzymasz budowę albo zadłużysz się drogo.",
+      "szczegol": "Oddziel rezerwę od budżetu głównego i nie traktuj jej jako zapasu na wyposażenie. Typową wielkość rezerwy ustal z doradcą lub kierownikiem budowy, bo zależy od rodzaju gruntu, technologii i stopnia wykończenia.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "krytyczny": true,
+      "najpozniejPrzed": "kosztorys-i-budzet",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-zdolnosc-kredytowa",
+      "grupa": "Kredyt i zdolność",
+      "tytul": "Jeśli bierzesz kredyt: sprawdź zdolność kredytową i dopasuj kwotę do budżetu",
+      "poCo": "Zdolność kredytowa mówi, ile bank pożyczy. Kwota „na styk” bez rezerwy kończy się zatrzymaniem budowy, gdy koszty wzrosną.",
+      "szczegol": "Porównaj kilka ofert banków pod względem kosztów całkowitych, nie samej raty. Policz ratę w wariancie zmiennych stóp i dłuższych terminów budowy. Zostaw margines na wzrost rat i kosztów.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "krytyczny": true,
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
+      "pojecia": ["zdolnosc-kredytowa"]
+    },
+    {
+      "id": "fin-wklad-wlasny",
+      "grupa": "Kredyt i zdolność",
+      "tytul": "Jeśli bierzesz kredyt: sprawdź, jaki wkład własny jest potrzebny i z czego go zbudujesz",
+      "poCo": "Bank zwykle wymaga części kosztów z własnych środków. Wkładem bywa także działka, więc sprawdź przed zakupem, czy będzie uznana.",
+      "szczegol": "Zapytaj bank, czy uznaje wartość działki jako wkład i według jakiej wyceny. Odłóż osobno środki na koszty niezwiązane z kredytem (opłaty, rezerwa).",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
+      "pojecia": ["wklad-wlasny"]
+    },
+    {
+      "id": "fin-decyzja-kredyt",
+      "grupa": "Kredyt i zdolność",
+      "tytul": "Zdecyduj o formie finansowania przed pierwszą umową z wykonawcą",
+      "poCo": "Bank potrzebuje dokumentów, których nie masz w dniu decyzji: projektu, pozwolenia, kosztorysu. Od złożenia wniosku do pierwszej transzy mija kilka tygodni, więc decyduj wcześnie.",
+      "szczegol": "Ustal, czy budujesz z kredytu, ze środków własnych czy łącznie z obu, i jakie dokumenty bank zażąda przed pierwszą wypłatą. Umowy z wykonawcą podpisuj dopiero po ustaleniu harmonogramu transz.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "pojecia": ["transza"],
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-kosztorys-przed-startem",
+      "grupa": "Budżet i rezerwa",
+      "tytul": "Przygotuj kosztorys przed startem budowy",
+      "poCo": "Bez kosztorysu nie wiesz, czy stać cię na ten dom, i nie ocenisz ofert. Kosztorys robi się przed decyzją o kredycie i wyborze wykonawcy, nie w trakcie.",
+      "szczegol": "Zestaw przedmiar z projektu z cenami materiałów i robocizny; zaznacz pozycje szacunkowe i zakres niepewności. Porównaj z kosztorysem inwestorskim i z ofertami.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-wynagrodzenie"
+        }
+      ],
+      "rodzaj": "dokument",
+      "najpozniejPrzed": "kosztorys-i-budzet",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji.",
+      "pojecia": ["przedmiar", "kosztorys-inwestorski"]
+    },
+    {
+      "id": "fin-oplaty-dokumenty",
+      "grupa": "Budżet i rezerwa",
+      "tytul": "Zaplanuj opłaty urzędowe i dokumenty potrzebne do budowy",
+      "poCo": "Oprócz materiałów i robocizny płacisz za mapy, projekt, geodetę i dokumenty. Spis z góry chroni przed brakiem pieniędzy w środku budowy.",
+      "szczegol": "Zestaw dokumenty z procedury (wypis i wyrys, mapa, badania gruntu, projekt, zgłoszenie lub pozwolenie, wytyczenie, inwentaryzacja powykonawcza) i przy każdym wpisz koszt oraz termin. Kwoty opłat urzędowych sprawdź w urzędzie.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "zadanie",
+      "zrodla": [
+        {
+          "poradnik": "dzialka-i-formalnosci",
+          "zrodlo": "gunb-procedury"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-wypis-wyrys-mpzp"
+        }
+      ],
+      "doPotwierdzenia": "Szczegóły tego wymogu sprawdź w przepisie lub zapytaj kierownika budowy."
+    },
+    {
+      "id": "fin-kosztorys-bankowy",
+      "grupa": "Kosztorys bankowy i harmonogram",
+      "tytul": "Jeśli bierzesz kredyt: przygotuj kosztorys i harmonogram rzeczowo-finansowy dla banku",
+      "poCo": "Bank wypłaca kredyt na budowę w transzach, według harmonogramu. Harmonogram bez realistycznych etapów daje wypłaty późniejsze niż płatności dla wykonawcy.",
+      "szczegol": "Rozbij roboty na etapy zgodne z procesem budowy i przypisz każdemu koszt oraz czas. Płatności dla wykonawców dopasuj do wypłat banku. Zapytaj bank, w jakiej formie przyjmuje kosztorys i kto go może sporządzić.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "odwolania": [
+        {
+          "zestaw": "KC",
+          "klucz": "kc-roboty-budowlane-wynagrodzenie"
+        }
+      ],
+      "pojecia": ["kosztorys-inwestorski", "transza", "harmonogram-rzeczowo-finansowy"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-transze-etapy",
+      "grupa": "Transze i dowody",
+      "tytul": "Jeśli bierzesz kredyt: powiąż transze kredytu z etapami budowy",
+      "poCo": "Bank wypłaca transzę po ukończeniu etapu, a wykonawca często oczekuje zaliczki przed rozpoczęciem. Luka między nimi bywa pokrywana z własnych pieniędzy.",
+      "szczegol": "Dla każdej transzy wpisz etap, warunek wypłaty (np. odbiór lub wpis w dzienniku), termin składania dokumentów i czas wypłaty. Zaplanuj bufor na okres oczekiwania na wypłatę.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "pojecia": ["transza"],
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-dowody-transzy",
+      "grupa": "Transze i dowody",
+      "tytul": "Jeśli bierzesz kredyt: zbieraj dowody do wypłaty transzy: faktury, wpisy, zdjęcia, protokoły",
+      "poCo": "Bank wypłaca transzę po przedstawieniu dowodów wykonania etapu. Brak faktury lub wpisu w dzienniku opóźnia pieniądze, a opóźnienie zatrzymuje ekipę.",
+      "szczegol": "Zbieraj na bieżąco: faktury i rachunki, wpis kierownika w dzienniku o ukończeniu etapu, zdjęcia (także przed zakryciem), protokoły odbioru. Zapytaj bank, czy robi inspekcję i jak ją umówić.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "w-trakcie",
+      "pojecia": ["transza"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-inspekcja-banku",
+      "grupa": "Transze i dowody",
+      "tytul": "Jeśli bierzesz kredyt: umów inspekcję banku przed wypłatą transzy",
+      "poCo": "Wielu bankom wystarcza protokół, inne wysyłają rzeczoznawcę. Nieumówiona inspekcja opóźnia wypłatę i płatności dla ekipy.",
+      "szczegol": "Zapytaj bank o tryb inspekcji (na miejscu lub na podstawie zdjęć) i koszt. Przygotuj dziennik budowy, wpisy kierownika i dostęp do placu.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "w-trakcie",
+      "pojecia": ["transza"],
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-rata-od-pierwszej-transzy",
+      "grupa": "Transze i dowody",
+      "tytul": "Policz, ile zapłacisz bankowi i za wynajem w czasie budowy",
+      "poCo": "Odsetki płacisz od wypłaconych pieniędzy już w czasie budowy, a często jeszcze wynajmujesz mieszkanie. To realny koszt, który trzeba wpisać do budżetu.",
+      "szczegol": "Zapytaj bank, czy w okresie budowy płacisz same odsetki i od kiedy zaczyna się spłata kapitału. Dolicz koszt wynajmu lub raty obecnego mieszkania za cały czas budowy.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "pojecia": ["transza"],
+      "rodzaj": "zadanie",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-operat",
+      "grupa": "Kosztorys bankowy i harmonogram",
+      "tytul": "Jeśli bierzesz kredyt: zamów operat szacunkowy, jeśli bank go wymaga",
+      "poCo": "Bank ocenia wartość zabezpieczenia na podstawie operatu rzeczoznawcy. Zły termin lub niepełny operat opóźnia decyzję kredytową.",
+      "szczegol": "Ustal z bankiem, czy operat jest potrzebny, kogo akceptuje i ile jest ważny. Operat zamawia się po uzyskaniu dokumentów działki i projektu.",
+      "poziom": "zaawansowany",
+      "odpowiada": "bank",
+      "kiedy": "przed",
+      "pojecia": ["operat-szacunkowy"],
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-ubezpieczenie-budowy",
+      "grupa": "Ubezpieczenia",
+      "tytul": "Ubezpiecz budowę od zdarzeń losowych i kradzieży",
+      "poCo": "Gotowe mury, więźba i materiały są narażone na burze, pożar i kradzież. Szkoda w trakcie budowy bez ubezpieczenia to strata, której nikt nie zwróci.",
+      "szczegol": "Zapytaj ubezpieczyciela o ochronę budowy domu (materiały, roboty, odpowiedzialność za szkody wobec osób trzecich). Sprawdź, czy bank wymaga cesji polisy, i czy wykonawca ma własne OC.",
+      "poziom": "podstawowy",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "dokument",
+      "doPotwierdzenia": "To ogólna wskazówka. Szczegóły ustal w banku, u doradcy lub w odpowiedniej instytucji."
+    },
+    {
+      "id": "fin-ulgi-dotacje",
+      "grupa": "Ulgi i dotacje",
+      "tytul": "Sprawdź ulgi podatkowe i dotacje, zanim podpiszesz umowy",
+      "poCo": "Niektóre ulgi i programy wymagają warunków spełnionych przed zakupem lub rozpoczęciem robót. Po podpisaniu umów często jest za późno.",
+      "szczegol": "Sprawdź w tekście przepisu i u doradcy podatkowego ulgi dla nowego domu (mieszkaniowa, termomodernizacyjna) — ich zastosowanie do budowy nowego domu bywa sporne. Programy dotacyjne sprawdź na stronach urzędowych na dzień decyzji.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "rodzaj": "decyzja",
+      "najpozniejPrzed": "zawiadomienie-o-rozpoczeciu-robot",
+      "wazneDo": "2027-05-22",
+      "zrodla": [
+        {
+          "opis": "Ministerstwo Finansów — strona główna (punkt wyjścia do przepisów podatkowych; nie opisuje ulgi)",
+          "url": "https://www.gov.pl/web/finanse",
+          "dostep": "2026-11-22"
+        },
+        {
+          "opis": "Ministerstwo Finansów — infolinia podatkowa Krajowej Administracji Skarbowej",
+          "url": "https://www.gov.pl/web/finanse/infolinia-ws-podatkowych-i-celnych-krajowej-administracji-skarbowej",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "odwolania": [
+        {
+          "zestaw": "PIT-ULGI",
+          "klucz": "pit-ulga-mieszkaniowa"
+        },
+        {
+          "zestaw": "PIT-ULGI",
+          "klucz": "pit-ulga-termomodernizacyjna"
+        },
+        {
+          "zestaw": "PIT-ULGI",
+          "klucz": "pit-ulga-termomodernizacyjna-okres"
+        }
+      ],
+      "doPotwierdzenia": "Zakres ulg dla nowego domu bywa sporny. Zapytaj doradcę podatkowego."
+    },
+    {
+      "id": "fin-dotacje-programy",
+      "grupa": "Ulgi i dotacje",
+      "tytul": "Sprawdź aktualne programy dofinansowania i warunki naboru",
+      "poCo": "Programy dopłat do źródeł ciepła, pomp i instalacji zmieniają się i mają nabory z terminami. Informacja sprzed roku może być już nieaktualna.",
+      "szczegol": "Szukaj na stronach urzędowych programów (NFOŚiGW, wojewódzkie fundusze, gmina) i sprawdzaj warunki: kto, na co, w jakim terminie złożyć wniosek (często przed zakupem). Kwoty i stawki programów wpisz tylko z aktualnego regulaminu.",
+      "poziom": "zaawansowany",
+      "odpowiada": "inwestor",
+      "kiedy": "przed",
+      "zrodla": [
+        {
+          "opis": "NFOŚiGW — harmonogram naborów (stan na 19.11.2026): programy dofinansowania i ich nabory",
+          "url": "https://www.gov.pl/web/nfosigw/harmonogram-naborow",
+          "dostep": "2026-11-22"
+        },
+        {
+          "opis": "Ministerstwo Klimatu i Środowiska — o wsparciu osób poszkodowanych przez nierzetelnych wykonawców w programie dopłat (06.11.2026)",
+          "url": "https://www.gov.pl/web/klimat/senat-poparl-ustawe-o-wsparciu-osob-poszkodowanych-przez-nierzetelnych-wykonawcow-w-programie-czyste-powietrze",
+          "dostep": "2026-11-22"
+        }
+      ],
+      "rodzaj": "zadanie",
+      "wazneDo": "2027-05-22",
+      "doPotwierdzenia": "Harmonogram NFOŚiGW pokazuje programy i nabory na dzień odczytu. Warunki i kwoty konkretnego programu sprawdź w jego regulaminie."
+    }
+  ]
+}

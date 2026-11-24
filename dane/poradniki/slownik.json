@@ -1,0 +1,896 @@
+{
+  "id": "slownik-pl",
+  "wersja": "0.2.1",
+  "data": "2026-11-23",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-adaptacja",
+      "tytul": "Ciekawe interpretacje GUNB: adaptacja projektu gotowego a zgoda autora",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb---adaptacja-projektu-gotowego-a-obowiazek-uzyskania-zgody-autora",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-kierownik",
+      "tytul": "Ciekawe interpretacje GUNB: termin objęcia obowiązków przez kierownika budowy i kierownika robót",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--termin-objecia-obowiazkow-przez-kierownika-budowy-i-kierownika-robot",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-projekt-zakres",
+      "tytul": "Ciekawe interpretacje GUNB: rzut fundamentów w projekcie architektoniczno-budowlanym",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--rzut-fundamentow-w-projekcie-architektoniczno-budowlanym",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-teren",
+      "tytul": "Ciekawe interpretacje GUNB: miejscowy plan a sztuczne kształtowanie terenu",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--miejscowy-plan-zagospodarowania-przestrzennego-a-sztuczne-ksztaltowanie-terenu",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-droga",
+      "tytul": "Ciekawe interpretacje GUNB: odległość budynku od drogi",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/cykl-ciekawe-interpretacje-gunb--odleglosc-budynku-od-drogi-a-nie-drogi-od-budynku",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-przylacze-energ",
+      "tytul": "Ciekawe interpretacje GUNB: rozbudowa sieci elektroenergetycznej czy przyłącze",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--rozbudowa-sieci-elektroenergetycznej-czy-budowa-przylacza-elektroenergetycznego",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-przylacza-zabytki",
+      "tytul": "Ciekawe interpretacje GUNB: przyłącza przy zabytkach bez pozwolenia i zgłoszenia",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/cykl-ciekawe-interpretacje-gunb--budowa-przylaczy-przy-zabytkach-bez-pozwolenia-na-budowe-i-zgloszenia",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-bioz",
+      "tytul": "Ciekawe interpretacje GUNB: informacja BIOZ w projekcie budowlanym",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--obowiazek-dolaczenia-informacji-bioz-do-projektu-budowlanego",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-pu-dzialka",
+      "tytul": "Ciekawe interpretacje GUNB: pozwolenie na użytkowanie a podział działki",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--pozwolenie-na-uzytkowanie-obiektu-budowlanego-a-podzial-dzialki",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-blizniak",
+      "tytul": "Ciekawe interpretacje GUNB: oddanie do użytkowania budynków w zabudowie bliźniaczej",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--oddanie-do-uzytkowania-budynkow-jednorodzinnych-w-zabudowie-blizniaczej-a-jedno-pozwolenie-na-budowe",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-wiata",
+      "tytul": "Ciekawe interpretacje GUNB: pojęcie wiaty i jej budowa",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--pojecie-wiaty-i-jej-budowa",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-kominy",
+      "tytul": "Ciekawe interpretacje GUNB: kontrola okresowa przewodów kominowych",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--kontrola-okresowa-przewodow-kominowych",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-wyrob",
+      "tytul": "Ciekawe interpretacje GUNB: piasek budowlany",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--piasek-budowlany",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-etics",
+      "tytul": "Złożone systemy ocieplania ścian zewnętrznych budynków (ETICS)",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/zlozone-systemy-ocieplania-scian-zewnetrznych-budynkow-etics-z-zastosowaniem-styropianu-lub-welny-mineralnej-i-wypraw-tynkarskich/",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "hasla": [
+    {
+      "id": "mpzp",
+      "termin": "Miejscowy plan zagospodarowania przestrzennego",
+      "skrot": "MPZP",
+      "synonimy": ["plan miejscowy"],
+      "definicja": {
+        "tekst": "Dokument dla terenu, który może określać m.in. dopuszczalną liczbę kondygnacji, największą wysokość zabudowy i przebieg planowanej drogi. Projekt niezgodny z planem może skutkować unieważnieniem pozwolenia.",
+        "zrodla": ["gunb-teren", "gunb-droga"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["wybor-dzialki", "dzialka-i-formalnosci"]
+    },
+    {
+      "id": "wz",
+      "termin": "Decyzja o warunkach zabudowy",
+      "skrot": "WZ",
+      "synonimy": ["warunki zabudowy"],
+      "definicja": {
+        "tekst": "Decyzja o warunkach zabudowy i zagospodarowania terenu. Dołącza się ją do wniosku o pozwolenie lub do zgłoszenia, jeśli tak stanowią przepisy o planowaniu przestrzennym, na przykład gdy brak miejscowego planu.",
+        "zrodla": ["gunb-procedury"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["wybor-dzialki", "dzialka-i-formalnosci"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-wypis-wyrys-mpzp"
+        }
+      ]
+    },
+    {
+      "id": "linia-zabudowy",
+      "termin": "Linia zabudowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "powierzchnia-zabudowy",
+      "termin": "Powierzchnia zabudowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "intensywnosc-zabudowy",
+      "termin": "Intensywność zabudowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "powierzchnia-biologicznie-czynna",
+      "termin": "Powierzchnia biologicznie czynna",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "zgloszenie",
+      "termin": "Zgłoszenie budowy",
+      "synonimy": ["zgłoszenie z projektem"],
+      "definicja": {
+        "tekst": "Uproszczona formalność zamiast pozwolenia na budowę, przewidziana dla niektórych obiektów i robót. Składa się ją do starosty, w niektórych sprawach do wojewody, a inwestor może zamiast niej wystąpić o pozwolenie.",
+        "zrodla": ["gunb-procedury"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["dzialka-i-formalnosci", "zgloszenie-i-pozwolenie"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-sprzeciw-zgloszenie"
+        }
+      ]
+    },
+    {
+      "id": "pozwolenie-na-budowe",
+      "termin": "Pozwolenie na budowę",
+      "definicja": {
+        "tekst": "Decyzja organu administracji architektoniczno-budowlanej, co do zasady starosty, na podstawie której wolno rozpocząć roboty budowlane. Od tej zasady są wyjątki: zgłoszenie albo brak formalności.",
+        "zrodla": ["gunb-procedury"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["dzialka-i-formalnosci", "zgloszenie-i-pozwolenie"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-decyzja-pozwolenie"
+        }
+      ]
+    },
+    {
+      "id": "projekt-budowlany",
+      "termin": "Projekt budowlany",
+      "definicja": {
+        "tekst": "Dokumentacja z trzech części: projektu zagospodarowania działki lub terenu, projektu architektoniczno-budowlanego i projektu technicznego. Organowi do zatwierdzenia przedkłada się tylko dwie pierwsze.",
+        "zrodla": ["gunb-projekt-zakres"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["projekt-domu"]
+    },
+    {
+      "id": "adaptacja-projektu",
+      "termin": "Adaptacja projektu gotowego",
+      "definicja": {
+        "tekst": "Dostosowanie projektu gotowego do decyzji o warunkach zabudowy i do warunków otoczenia. Za całość rozwiązań w projekcie odpowiada projektant, który go adaptuje, a nie pierwotny autor.",
+        "zrodla": ["gunb-adaptacja"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["projekt-domu"]
+    },
+    {
+      "id": "informacja-bioz",
+      "termin": "Informacja BIOZ",
+      "skrot": "BIOZ",
+      "definicja": {
+        "tekst": "Informacja o bezpieczeństwie i ochronie zdrowia. Jest obowiązkowym załącznikiem projektu budowlanego, który sporządza projektant, i pozwala rozpoznać zagrożenia na budowie już na etapie projektowania.",
+        "zrodla": ["gunb-bioz"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["projekt-domu"]
+    },
+    {
+      "id": "inwestor",
+      "termin": "Inwestor",
+      "definicja": {
+        "tekst": "Podmiot, który podejmuje się budowy. Organizuje proces budowy i zapewnia udział właściwych osób: projektanta, kierownika budowy, a w miarę potrzeby inspektora nadzoru inwestorskiego.",
+        "zrodla": ["gunb-procedury"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["zgloszenie-i-pozwolenie"]
+    },
+    {
+      "id": "kierownik-budowy",
+      "termin": "Kierownik budowy",
+      "definicja": {
+        "tekst": "Osoba z odpowiednimi uprawnieniami budowlanymi, odpowiedzialna za prawidłową i bezpieczną realizację robót oraz za zdarzenia na terenie budowy. Nie może być jednocześnie inspektorem nadzoru inwestorskiego.",
+        "zrodla": ["gunb-procedury"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["zgloszenie-i-pozwolenie", "przylacza-i-plac-budowy"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-oswiadczenie-kierownika"
+        }
+      ]
+    },
+    {
+      "id": "kierownik-robot",
+      "termin": "Kierownik robót",
+      "definicja": {
+        "tekst": "Osoba odpowiedzialna za wybrany zakres robót, z takimi samymi obowiązkami jak kierownik budowy, ale ograniczonymi do nadzorowanych robót. Można ją wyznaczyć w trakcie budowy, przed rozpoczęciem tych robót.",
+        "zrodla": ["gunb-kierownik"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["zgloszenie-i-pozwolenie"]
+    },
+    {
+      "id": "inspektor-nadzoru",
+      "termin": "Inspektor nadzoru inwestorskiego",
+      "definicja": {
+        "tekst": "Osoba działająca na budowie w imieniu inwestora, która chroni jego interesy i dba o jakość robót. Zwykle decyduje o jego ustanowieniu inwestor, ale może to nakazać decyzja o pozwoleniu lub przepisy.",
+        "zrodla": ["gunb-procedury"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["stan-surowy-otwarty"]
+    },
+    {
+      "id": "dziennik-budowy",
+      "termin": "Dziennik budowy",
+      "synonimy": ["EDB"],
+      "definicja": {
+        "tekst": "Dokument, także w formie elektronicznej, w którym w porządku chronologicznym zapisuje się przebieg robót i zdarzenia. Inwestor wpisuje do niego kierownika budowy, a ten potwierdza przyjęcie funkcji.",
+        "zrodla": ["gunb-kierownik"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["zgloszenie-i-pozwolenie"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-dziennik-budowy-urzedowy"
+        }
+      ]
+    },
+    {
+      "id": "stan-zero",
+      "termin": "Stan zero",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "sso",
+      "termin": "Stan surowy otwarty",
+      "skrot": "SSO",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-surowy-otwarty"]
+    },
+    {
+      "id": "ssz",
+      "termin": "Stan surowy zamknięty",
+      "skrot": "SSZ",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "stan-deweloperski",
+      "termin": "Stan deweloperski",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "fundament",
+      "termin": "Fundament",
+      "definicja": {
+        "tekst": "Część budynku oparta na gruncie, która przekazuje na podłoże ciężar i obciążenia całej konstrukcji.",
+        "zrodla": ["gunb-projekt-zakres"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["stan-zero"]
+    },
+    {
+      "id": "lawa-fundamentowa",
+      "termin": "Ława fundamentowa",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-zero"]
+    },
+    {
+      "id": "plyta-fundamentowa",
+      "termin": "Płyta fundamentowa",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-zero"]
+    },
+    {
+      "id": "strop",
+      "termin": "Strop",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-surowy-otwarty"]
+    },
+    {
+      "id": "wieniec",
+      "termin": "Wieniec",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-surowy-otwarty"]
+    },
+    {
+      "id": "wiezba-dachowa",
+      "termin": "Więźba dachowa",
+      "status": "do-uzupelnienia",
+      "poradniki": ["dach"]
+    },
+    {
+      "id": "poddasze-uzytkowe",
+      "termin": "Poddasze użytkowe",
+      "status": "do-uzupelnienia",
+      "poradniki": ["dach"]
+    },
+    {
+      "id": "garaz-w-bryle",
+      "termin": "Garaż w bryle budynku",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "przylacze",
+      "termin": "Przyłącze",
+      "definicja": {
+        "tekst": "Odcinek lub element sieci, który łączy odbiorcę, na przykład energii, z siecią. Odcinek doprowadzający linię do stacji transformatorowej to rozbudowa sieci, a nie przyłącze. Przyłącza buduje się ze zgłoszeniem, z pozwoleniem albo bez nich.",
+        "zrodla": ["gunb-przylacze-energ", "gunb-przylacza-zabytki"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["przylacza-i-plac-budowy"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-warunki-przylaczenia-mediow"
+        }
+      ]
+    },
+    {
+      "id": "przewod-kominowy",
+      "termin": "Przewód kominowy",
+      "definicja": {
+        "tekst": "Przewody dymowe, spalinowe i wentylacyjne budynku. Podlegają okresowej kontroli. Dymowe może kontrolować kominiarz albo osoba z uprawnieniami budowlanymi, a przewody z wymuszonym ciągiem, na przykład wentylacji mechanicznej, wyłącznie osoba z uprawnieniami budowlanymi.",
+        "zrodla": ["gunb-kominy"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["stan-surowy-otwarty", "instalacje", "przeprowadzka-i-meble"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-protokol-kominiarski"
+        }
+      ]
+    },
+    {
+      "id": "ceeb",
+      "termin": "Centralna Ewidencja Emisyjności Budynków",
+      "skrot": "CEEB",
+      "definicja": {
+        "tekst": "System ewidencji budynków, w którym sporządza się w formie elektronicznej protokoły z okresowej kontroli przewodów kominowych, także wentylacji mechanicznej.",
+        "zrodla": ["gunb-kominy"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["przeprowadzka-i-meble"]
+    },
+    {
+      "id": "odbior-budynku",
+      "termin": "Odbiór budynku",
+      "definicja": {
+        "tekst": "Formalne zakończenie budowy: zawiadomienie organu nadzoru o jej zakończeniu albo, w niektórych przypadkach, pozwolenie na użytkowanie. Użytkowanie wolno zacząć, gdy organ nie zgłosi sprzeciwu albo wyda pozwolenie.",
+        "zrodla": ["gunb-procedury"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["odbior-domu"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-zawiadomienie-zakonczenie"
+        }
+      ]
+    },
+    {
+      "id": "pozwolenie-na-uzytkowanie",
+      "termin": "Pozwolenie na użytkowanie",
+      "definicja": {
+        "tekst": "Decyzja organu nadzoru budowlanego wydawana zamiast zawiadomienia o zakończeniu budowy. Jest obowiązkowa między innymi, gdy użytkowanie ma się zacząć przed wykonaniem wszystkich robót. Poprzedza ją obowiązkowa kontrola budowy.",
+        "zrodla": ["gunb-procedury", "gunb-blizniak"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["odbior-domu"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "termin-pozwolenie-uzytkowanie"
+        }
+      ]
+    },
+    {
+      "id": "inwentaryzacja-powykonawcza",
+      "termin": "Inwentaryzacja powykonawcza",
+      "definicja": {
+        "tekst": "Geodezyjny pomiar wykonanego obiektu. Wraz z informacją o zgodności jego usytuowania z projektem zagospodarowania działki wchodzi do dokumentacji geodezyjnej dołączanej do zawiadomienia o zakończeniu budowy lub wniosku o pozwolenie na użytkowanie.",
+        "zrodla": ["gunb-pu-dzialka"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["odbior-domu"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-dok-inwentaryzacja-geodezyjna"
+        }
+      ]
+    },
+    {
+      "id": "dzialka-ewidencyjna",
+      "termin": "Działka ewidencyjna",
+      "definicja": {
+        "tekst": "Działka wskazana w ewidencji. Przy zgłoszeniu budowy podaje się jej identyfikator w formularzu, a w wersji papierowej jednostkę i obręb ewidencyjny oraz numer działki.",
+        "zrodla": ["gunb-wiata"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["zagospodarowanie-dzialki"]
+    },
+    {
+      "id": "wiata",
+      "termin": "Wiata",
+      "definicja": {
+        "tekst": "Samodzielna lekka budowla z dachem wspartym na słupach, czasem z lekkimi ścianami, niezabudowana ze wszystkich stron. Chroni miejsce lub rzeczy przed wpływem pogody.",
+        "zrodla": ["gunb-wiata"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["zagospodarowanie-dzialki"],
+      "odwolania": [
+        {
+          "zestaw": "PB-PROCEDURY",
+          "klucz": "pb-wiata"
+        }
+      ]
+    },
+    {
+      "id": "wyrob-budowlany",
+      "termin": "Wyrób budowlany",
+      "definicja": {
+        "tekst": "Materiał, element lub zestaw wytwarzany i sprzedawany po to, by trwale wmontować go w budynek lub inną budowlę, i który wpływa na jej właściwości użytkowe. Według GUNB może nim być na przykład kruszywo na podbudowę drogi.",
+        "zrodla": ["gunb-wyrob"]
+      },
+      "status": "do-recenzji"
+    },
+    {
+      "id": "etics",
+      "termin": "System ETICS",
+      "definicja": {
+        "tekst": "Złożony system ocieplania ścian zewnętrznych styropianem albo wełną mineralną z cienkowarstwową wyprawą tynkarską.",
+        "zrodla": ["itb-etics"]
+      },
+      "status": "do-recenzji",
+      "poradniki": ["elewacja"]
+    },
+    {
+      "id": "przedmiar",
+      "termin": "Przedmiar",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "kosztorys-inwestorski",
+      "termin": "Kosztorys inwestorski",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "netto",
+      "termin": "Cena netto",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "brutto",
+      "termin": "Cena brutto",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "vat",
+      "termin": "Podatek od towarów i usług",
+      "skrot": "VAT",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "nmt",
+      "termin": "Numeryczny model terenu",
+      "skrot": "NMT",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "transza",
+      "termin": "Transza kredytu",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "gwarancja",
+      "termin": "Gwarancja jakości",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "rekojmia",
+      "termin": "Rękojmia",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "operat-szacunkowy",
+      "termin": "Operat szacunkowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "nadproze",
+      "termin": "Nadproże",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "otulina",
+      "termin": "Otulina zbrojenia",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "uziom",
+      "termin": "Uziom",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "szalunek",
+      "termin": "Szalunek",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "peszel",
+      "termin": "Peszel",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "rekuperacja",
+      "termin": "Rekuperacja",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "paroizolacja",
+      "termin": "Paroizolacja",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "wypis-i-wyrys",
+      "termin": "Wypis i wyrys",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "ksiega-wieczysta",
+      "termin": "Księga wieczysta",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "sluzebnosc",
+      "termin": "Służebność",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "opinia-geotechniczna",
+      "termin": "Opinia geotechniczna",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "rzedna",
+      "termin": "Rzędna",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "zdolnosc-kredytowa",
+      "termin": "Zdolność kredytowa",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "wklad-wlasny",
+      "termin": "Wkład własny",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "harmonogram-rzeczowo-finansowy",
+      "termin": "Harmonogram rzeczowo-finansowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "odbior-czesciowy",
+      "termin": "Odbiór częściowy",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "bednarka",
+      "termin": "Bednarka",
+      "status": "do-uzupelnienia"
+    },
+    {
+      "id": "przegroda",
+      "termin": "Przegroda",
+      "status": "do-uzupelnienia",
+      "poradniki": ["instalacje"]
+    },
+    {
+      "id": "wspolczynnik-u",
+      "termin": "Współczynnik U",
+      "status": "do-uzupelnienia",
+      "poradniki": ["instalacje"]
+    },
+    {
+      "id": "lambda",
+      "termin": "Lambda (λ)",
+      "status": "do-uzupelnienia",
+      "poradniki": ["instalacje"]
+    },
+    {
+      "id": "przerwa-technologiczna",
+      "termin": "Przerwa technologiczna",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-surowy-otwarty"]
+    },
+    {
+      "id": "rezerwa-pogodowa",
+      "termin": "Rezerwa pogodowa",
+      "status": "do-uzupelnienia",
+      "poradniki": ["stan-surowy-otwarty"]
+    },
+    {
+      "id": "aneks",
+      "termin": "Aneks",
+      "status": "do-uzupelnienia",
+      "poradniki": ["przylacza-i-plac-budowy"]
+    },
+    {
+      "id": "dxf",
+      "termin": "DXF",
+      "status": "do-uzupelnienia",
+      "poradniki": ["projekt-domu"]
+    }
+  ],
+  "doUzupelnienia": [
+    {
+      "klucz": "haslo-linia-zabudowy",
+      "opis": "Definicja „Linia zabudowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-powierzchnia-zabudowy",
+      "opis": "Definicja „Powierzchnia zabudowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-intensywnosc-zabudowy",
+      "opis": "Definicja „Intensywność zabudowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-powierzchnia-biologicznie-czynna",
+      "opis": "Definicja „Powierzchnia biologicznie czynna” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-stan-zero",
+      "opis": "Definicja „Stan zero” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-sso",
+      "opis": "Definicja „Stan surowy otwarty” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-ssz",
+      "opis": "Definicja „Stan surowy zamknięty” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-stan-deweloperski",
+      "opis": "Definicja „Stan deweloperski” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-lawa-fundamentowa",
+      "opis": "Definicja „Ława fundamentowa” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-plyta-fundamentowa",
+      "opis": "Definicja „Płyta fundamentowa” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-strop",
+      "opis": "Definicja „Strop” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-wieniec",
+      "opis": "Definicja „Wieniec” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-wiezba-dachowa",
+      "opis": "Definicja „Więźba dachowa” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-poddasze-uzytkowe",
+      "opis": "Definicja „Poddasze użytkowe” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-garaz-w-bryle",
+      "opis": "Definicja „Garaż w bryle budynku” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-przedmiar",
+      "opis": "Definicja „Przedmiar” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-kosztorys-inwestorski",
+      "opis": "Definicja „Kosztorys inwestorski” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-netto",
+      "opis": "Definicja „Cena netto” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-brutto",
+      "opis": "Definicja „Cena brutto” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-vat",
+      "opis": "Definicja „Podatek od towarów i usług” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-nmt",
+      "opis": "Definicja „Numeryczny model terenu” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-transza",
+      "opis": "Definicja „Transza kredytu” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-gwarancja",
+      "opis": "Definicja „Gwarancja jakości” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-rekojmia",
+      "opis": "Definicja „Rękojmia” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-operat-szacunkowy",
+      "opis": "Definicja „Operat szacunkowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-nadproze",
+      "opis": "Definicja „Nadproże” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-otulina",
+      "opis": "Definicja „Otulina zbrojenia” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-uziom",
+      "opis": "Definicja „Uziom” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-szalunek",
+      "opis": "Definicja „Szalunek” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-peszel",
+      "opis": "Definicja „Peszel” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-rekuperacja",
+      "opis": "Definicja „Rekuperacja” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-paroizolacja",
+      "opis": "Definicja „Paroizolacja” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-wypis-i-wyrys",
+      "opis": "Definicja „Wypis i wyrys” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-ksiega-wieczysta",
+      "opis": "Definicja „Księga wieczysta” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-sluzebnosc",
+      "opis": "Definicja „Służebność” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-opinia-geotechniczna",
+      "opis": "Definicja „Opinia geotechniczna” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-rzedna",
+      "opis": "Definicja „Rzędna” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-zdolnosc-kredytowa",
+      "opis": "Definicja „Zdolność kredytowa” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-wklad-wlasny",
+      "opis": "Definicja „Wkład własny” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-harmonogram-rzeczowo-finansowy",
+      "opis": "Definicja „Harmonogram rzeczowo-finansowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-odbior-czesciowy",
+      "opis": "Definicja „Odbiór częściowy” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-bednarka",
+      "opis": "Definicja „Bednarka” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-przegroda",
+      "opis": "Definicja „Przegroda” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-wspolczynnik-u",
+      "opis": "Definicja „Współczynnik U” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-lambda",
+      "opis": "Definicja „Lambda (λ)” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-przerwa-technologiczna",
+      "opis": "Definicja „Przerwa technologiczna” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-rezerwa-pogodowa",
+      "opis": "Definicja „Rezerwa pogodowa” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-aneks",
+      "opis": "Definicja „Aneks” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    },
+    {
+      "klucz": "haslo-dxf",
+      "opis": "Definicja „DXF” czeka na sprawdzone źródło urzędowe lub instytucjonalne. W zebranych materiałach jej nie znaleziono."
+    }
+  ]
+}

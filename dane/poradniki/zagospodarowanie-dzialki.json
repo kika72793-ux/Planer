@@ -1,0 +1,148 @@
+{
+  "slug": "zagospodarowanie-dzialki",
+  "tytul": "Zagospodarowanie działki: dojazd, ogrodzenie, zieleń",
+  "etap": "zagospodarowanie",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-procedury",
+      "tytul": "Procedury budowlane",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/procedury-budowlane",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-wiata",
+      "tytul": "Ciekawe interpretacje GUNB: pojęcie wiaty i jej budowa",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--pojecie-wiaty-i-jej-budowa",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-teren",
+      "tytul": "Ciekawe interpretacje GUNB: miejscowy plan a sztuczne kształtowanie terenu",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--miejscowy-plan-zagospodarowania-przestrzennego-a-sztuczne-ksztaltowanie-terenu",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-tarasy",
+      "tytul": "Izolacje wodochronne tarasów",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/izolacje-wodochronne-tarasow-2/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "gunb-przylacza-zabytki",
+      "tytul": "Ciekawe interpretacje GUNB: przyłącza przy zabytkach bez pozwolenia i zgłoszenia",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/cykl-ciekawe-interpretacje-gunb--budowa-przylaczy-przy-zabytkach-bez-pozwolenia-na-budowe-i-zgloszenia",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Wiata to samodzielna, lekka budowla z dachem wspartym na słupach, czasem z lekkimi ścianami, ale niezabudowana ze wszystkich stron. Jej budowa mieści się wśród obiektów, dla których przewidziano zgłoszenie, a nie pozwolenie na budowę. Zgłoszenie obejmuje wiaty tylko do określonej powierzchni zabudowy i do określonej liczby takich obiektów na działce, a wartości są w regułach aplikacji.",
+        "zrodla": ["gunb-wiata"]
+      },
+      {
+        "tekst": "Przy zgłoszeniu wiaty działką jest działka ewidencyjna. W formularzu podaje się jej identyfikator.",
+        "zrodla": ["gunb-wiata"]
+      },
+      {
+        "tekst": "Sztuczne nasypy usypane przy budynku nie zmieniają oceny, ile ma kondygnacji nadziemnych, a wysokość mierzy się od terenu przy najniżej położonym wejściu.",
+        "zrodla": ["gunb-teren"]
+      },
+      {
+        "tekst": "Izolacje wodochronne tarasów mają opisane warunki wykonania i odbioru, zarówno dla układu tradycyjnego, jak i odwróconego, w którym izolacja cieplna leży na wodochronnej.",
+        "zrodla": ["itb-tarasy"]
+      },
+      {
+        "tekst": "Gdy nie wiesz, czy obiekt na działce wymaga zgłoszenia czy pozwolenia, pytaj starostę. Co do zasady roboty przy obiekcie wpisanym do rejestru zabytków wymagają pozwolenia, a na obszarze wpisanym do rejestru zgłoszenia. Wyjątkiem są przyłącza budowane bez zgłoszenia i pozwolenia, choć przepisy o ochronie zabytków nadal obowiązują.",
+        "zrodla": ["gunb-procedury", "gunb-przylacza-zabytki"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Ustalenia miejscowego planu o liczbie kondygnacji i wysokości dotyczą budynku także wtedy, gdy teren przy nim został sztucznie podniesiony.",
+        "zrodla": ["gunb-teren"]
+      }
+    ],
+    "czesteBledy": [
+      {
+        "tekst": "Podnoszenie terenu przy budynku po to, by dopasować go do ustaleń planu miejscowego. Sąd uznał, że to nie zmienia liczby kondygnacji nadziemnych.",
+        "zrodla": ["gunb-teren"]
+      }
+    ],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy planowane obiekty na działce, na przykład wiata, garaż lub ogrodzenie, wymagają zgłoszenia i jak to sprawdzić w starostwie?",
+        "zrodla": ["gunb-wiata", "gunb-procedury"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
+    },
+    {
+      "klucz": "zagospodarowanie-dojazd-ogrodzenie-zielen",
+      "opis": "Dojazd i zjazd z drogi, ogrodzenie, odwodnienie i wody opadowe, zieleń oraz szambo lub oczyszczalnia: potrzebne źródła urzędowe, na przykład z gminy, zarządu dróg i ministerstwa. Dotychczasowe źródła dotyczą tylko wiat, kształtowania terenu i tarasów."
+    }
+  ],
+  "odwolania": [
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-wiata"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-garaz"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-budynek-gospodarczy"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-altana"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-nawierzchnie"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-szambo-oczyszczalnia"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-studnia"
+    },
+    {
+      "zestaw": "PB-PROCEDURY",
+      "klucz": "pb-ogrodzenie"
+    }
+  ],
+  "pojecia": ["wiata", "dzialka-ewidencyjna"]
+}

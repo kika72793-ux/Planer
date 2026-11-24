@@ -1,0 +1,109 @@
+{
+  "slug": "tynki-i-wylewki",
+  "tytul": "Tynki i wylewki: kolejność i czas schnięcia",
+  "etap": "tynki-wylewki",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "itb-tynki",
+      "tytul": "Tynki",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/tynki/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-odbior-lokali",
+      "tytul": "Odbiór lokali mieszkalnych i użytkowych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/odbior-lokali-mieszkalnych-i-uzytkowych/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-posadzki-min",
+      "tytul": "Posadzki mineralne i żywiczne",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/czesc-b-roboty-wykonczeniowe-zeszyt-3-posadzki-mineralne-i-zywiczne/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-pvc",
+      "tytul": "Posadzki z wykładzin z polichlorku winylu i wykładzin włókienniczych",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/posadzki-z-wykladzin-z-polichlorku-winylu-i-wykladzin-wlokienniczych/",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Instytut Techniki Budowlanej opisał warunki wykonania i odbioru robót tynkowych dla rozwiązań najczęściej spotykanych w praktyce. Rozwiązania szczególne trzeba ustalać indywidualnie.",
+        "zrodla": ["itb-tynki"]
+      },
+      {
+        "tekst": "Poradnik Instytutu o odbiorze mieszkań opisuje metody i kryteria oceny jakości tynków i podkładów podłogowych, a także narzędzia kontrolno-pomiarowe do odbioru.",
+        "zrodla": ["itb-odbior-lokali"]
+      },
+      {
+        "tekst": "Informacje o posadzkach mineralnych i żywicznych pokazują, gdzie posadzka leży w układzie warstw podłogi oraz jaki jest zakres i kolejność robót zanikających.",
+        "zrodla": ["itb-posadzki-min"]
+      },
+      {
+        "tekst": "Wykładziny z PVC i włókiennicze układa się w budownictwie mieszkaniowym na podkładach cementowych lub anhydrytowych.",
+        "zrodla": ["itb-pvc"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Jakość robót zanikających ma zasadniczy wpływ na jakość gotowej posadzki, więc warto znać ich kolejność, zanim zostaną przykryte.",
+        "zrodla": ["itb-posadzki-min"]
+      },
+      {
+        "tekst": "Poradnik Instytutu o odbiorze jest napisany przystępnie i skierowany do osób o różnym stopniu wiedzy technicznej. Opisuje, jak ocenić między innymi tynki i podkłady.",
+        "zrodla": ["itb-odbior-lokali"]
+      }
+    ],
+    "czesteBledy": [],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": [],
+      "warianty": ["posadzki"]
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Według jakich kryteriów zostaną odebrane tynki i podkład podłogowy?",
+        "zrodla": ["itb-odbior-lokali"]
+      },
+      {
+        "tekst": "Które roboty zanikające w układzie podłogi będą dokumentowane przed zakryciem?",
+        "zrodla": ["itb-posadzki-min"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-czeste-bledy",
+      "opis": "Typowe błędy w tym etapie: brak źródła przygotowanego dla laików."
+    },
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
+    },
+    {
+      "klucz": "tynki-wylewki-czas-schniecia",
+      "opis": "Kolejność tynków i wylewek oraz warunki schnięcia: potrzebne źródła o zasadach. Czas schnięcia pochodzi z procesu budowy, nie z tego poradnika."
+    }
+  ]
+}

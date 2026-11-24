@@ -1,0 +1,34 @@
+{
+  "wersja": "0.1.0",
+  "zastrzezenie": "Zastrzeżenie fikcyjne do testów.",
+  "poradniki": [
+    {
+      "slug": "stan-surowy-otwarty",
+      "tytul": "Stan surowy otwarty: ściany i stropy",
+      "etap": "stan-surowy-otwarty",
+      "status": "do-recenzji",
+      "krotko": "Ściany i stropy po wykonaniu fundamentów.",
+      "slowa": ["sso", "mury"]
+    },
+    {
+      "slug": "stan-zero",
+      "tytul": "Stan zero: fundamenty i płyta",
+      "etap": "stan-zero",
+      "status": "gotowy",
+      "slowa": ["fundamenty", "płyta denna"]
+    },
+    {
+      "slug": "dach",
+      "tytul": "Dach: od więźby do pokrycia",
+      "etap": "dach",
+      "status": "planowany"
+    },
+    {
+      "slug": "instalacje",
+      "tytul": "Instalacje w domu",
+      "etap": "instalacje",
+      "status": "do-recenzji",
+      "krotko": "Woda, prąd i wentylacja."
+    }
+  ]
+}

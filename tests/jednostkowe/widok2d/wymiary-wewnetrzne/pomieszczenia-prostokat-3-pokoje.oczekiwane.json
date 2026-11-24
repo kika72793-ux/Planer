@@ -1,0 +1,97 @@
+{
+  "opis": "Łańcuchy wymiarów wewnętrznych: boki pokojów od lica do lica (obieg przeciwny do ruchu wskazówek, wnętrze po lewej), odcinki: przerwa, otwór, przerwa… Pokoje i otwory z *.planer.json, wyliczone niezależnie skryptem licz.py. Suma odcinków = dlugosc boku.",
+  "kondygnacje": {
+    "dom-1-parter": [
+      {
+        "pokoj": "lewy",
+        "punktWewnatrz": [2175, 4000],
+        "boki": [
+          {
+            "od": [400, 400],
+            "do": [3950, 400],
+            "dlugosc": 3550,
+            "odcinki": [3550]
+          },
+          {
+            "od": [3950, 400],
+            "do": [3950, 7600],
+            "dlugosc": 7200,
+            "odcinki": [2600, 900, 3700]
+          },
+          {
+            "od": [3950, 7600],
+            "do": [400, 7600],
+            "dlugosc": 3550,
+            "odcinki": [3550]
+          },
+          {
+            "od": [400, 7600],
+            "do": [400, 400],
+            "dlugosc": 7200,
+            "odcinki": [7200]
+          }
+        ]
+      },
+      {
+        "pokoj": "prawy-gorny",
+        "punktWewnatrz": [6825, 5850],
+        "boki": [
+          {
+            "od": [4050, 4100],
+            "do": [9600, 4100],
+            "dlugosc": 5550,
+            "odcinki": [5550]
+          },
+          {
+            "od": [9600, 4100],
+            "do": [9600, 7600],
+            "dlugosc": 3500,
+            "odcinki": [3500]
+          },
+          {
+            "od": [9600, 7600],
+            "do": [4050, 7600],
+            "dlugosc": 5550,
+            "odcinki": [5550]
+          },
+          {
+            "od": [4050, 7600],
+            "do": [4050, 4100],
+            "dlugosc": 3500,
+            "odcinki": [3500]
+          }
+        ]
+      },
+      {
+        "pokoj": "prawy-dolny",
+        "punktWewnatrz": [6825, 2150],
+        "boki": [
+          {
+            "od": [4050, 400],
+            "do": [9600, 400],
+            "dlugosc": 5550,
+            "odcinki": [5550]
+          },
+          {
+            "od": [9600, 400],
+            "do": [9600, 3900],
+            "dlugosc": 3500,
+            "odcinki": [3500]
+          },
+          {
+            "od": [9600, 3900],
+            "do": [4050, 3900],
+            "dlugosc": 5550,
+            "odcinki": [5550]
+          },
+          {
+            "od": [4050, 3900],
+            "do": [4050, 400],
+            "dlugosc": 3500,
+            "odcinki": [900, 2600]
+          }
+        ]
+      }
+    ]
+  }
+}

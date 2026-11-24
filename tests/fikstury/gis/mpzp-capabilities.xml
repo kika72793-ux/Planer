@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PRZYKŁADOWE — format wg dokumentacji WMS 1.3.0 (KIMPZP), nie pobrane z usługi; bez danych osób. Nazwy warstw robocze do E11-08. -->
+<WMS_Capabilities xmlns="http://www.opengis.net/wms" version="1.3.0">
+  <Service><Name>WMS</Name><Title>Przykładowa integracja planów miejscowych (fikstura)</Title></Service>
+  <Capability>
+    <Request>
+      <GetMap><Format>image/png</Format></GetMap>
+      <GetFeatureInfo><Format>text/html</Format><Format>text/plain</Format><Format>text/xml</Format></GetFeatureInfo>
+    </Request>
+    <Layer>
+      <Title>Plany</Title>
+      <CRS>EPSG:2180</CRS>
+      <Layer queryable="1"><Name>wektor-pow</Name><Title>Tereny o różnym przeznaczeniu (powierzchnie)</Title></Layer>
+      <Layer queryable="0"><Name>wektor-lin</Name><Title>Linie (poza etapem)</Title></Layer>
+    </Layer>
+  </Capability>
+</WMS_Capabilities>

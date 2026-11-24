@@ -1,0 +1,169 @@
+{
+  "opis": "Zestaw FIKCYJNY (akt TEST, granice U zmyślone — nie są prawem) dla energia-dom; regulyFikcyjne — ocena reguł działki (tests/fikstury/reguly/zestaw-fikcyjny.json, bez obiektów).",
+  "zestaw": {
+    "id": "TEST-U",
+    "nazwa": "Zestaw testowy U",
+    "wersja": "1.0.0",
+    "stanPrawnyNa": "2026-01-01",
+    "tekstyJednolite": [
+      {
+        "publikator": "Dz.U.",
+        "rok": 2000,
+        "pozycja": 9999,
+        "tytul": "Akt TEST (fikcyjny)"
+      }
+    ],
+    "doUzupelnienia": [
+      {
+        "klucz": "wt-u-floor-ground",
+        "opis": "U podłogi na gruncie — czeka na tekst jednolity",
+        "zadanie": "E22-06d",
+        "rodzaj": "przenikanie-przegrody",
+        "progiDoWpisania": [
+          {
+            "nazwa": "u-max",
+            "jednostka": "mW-m2K"
+          }
+        ]
+      }
+    ],
+    "reguly": [
+      {
+        "id": "u-wall-v1",
+        "klucz": "u-wall",
+        "nazwa": "U wall (fikcyjne)",
+        "rodzaj": "przenikanie-przegrody",
+        "akt": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST (fikcyjny)"
+        },
+        "jednostka": {
+          "paragraf": "2",
+          "ustep": "1"
+        },
+        "cytat": "Przykładowy tekst testowy, który nie jest przepisem prawa.",
+        "progi": [
+          {
+            "nazwa": "u-max",
+            "wartosc": 333,
+            "jednostka": "mW-m2K"
+          }
+        ],
+        "warunki": {
+          "przegrody": ["wall"]
+        },
+        "obowiazujeOd": "2001-01-01",
+        "obowiazujeDo": null,
+        "weryfikacja": {
+          "status": "zweryfikowana",
+          "data": "2026-01-01",
+          "kto": "test",
+          "tekstJednolity": {
+            "publikator": "Dz.U.",
+            "rok": 2000,
+            "pozycja": 9999,
+            "tytul": "Akt TEST (fikcyjny)"
+          }
+        }
+      },
+      {
+        "id": "u-roof-v1",
+        "klucz": "u-roof",
+        "nazwa": "U roof (fikcyjne)",
+        "rodzaj": "przenikanie-przegrody",
+        "akt": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST (fikcyjny)"
+        },
+        "jednostka": {
+          "paragraf": "2",
+          "ustep": "1"
+        },
+        "cytat": "Przykładowy tekst testowy, który nie jest przepisem prawa.",
+        "progi": [
+          {
+            "nazwa": "u-max",
+            "wartosc": 177,
+            "jednostka": "mW-m2K"
+          }
+        ],
+        "warunki": {
+          "przegrody": ["roof"]
+        },
+        "obowiazujeOd": "2001-01-01",
+        "obowiazujeDo": null,
+        "weryfikacja": {
+          "status": "zweryfikowana",
+          "data": "2026-01-01",
+          "kto": "test",
+          "tekstJednolity": {
+            "publikator": "Dz.U.",
+            "rok": 2000,
+            "pozycja": 9999,
+            "tytul": "Akt TEST (fikcyjny)"
+          }
+        }
+      },
+      {
+        "id": "u-window-v1",
+        "klucz": "u-window",
+        "nazwa": "U window (fikcyjne)",
+        "rodzaj": "przenikanie-przegrody",
+        "akt": {
+          "publikator": "Dz.U.",
+          "rok": 2000,
+          "pozycja": 9999,
+          "tytul": "Akt TEST (fikcyjny)"
+        },
+        "jednostka": {
+          "paragraf": "2",
+          "ustep": "1"
+        },
+        "cytat": "Przykładowy tekst testowy, który nie jest przepisem prawa.",
+        "progi": [
+          {
+            "nazwa": "u-max",
+            "wartosc": 1234,
+            "jednostka": "mW-m2K"
+          }
+        ],
+        "warunki": {
+          "przegrody": ["window"]
+        },
+        "obowiazujeOd": "2001-01-01",
+        "obowiazujeDo": null,
+        "weryfikacja": {
+          "status": "zweryfikowana",
+          "data": "2026-01-01",
+          "kto": "test",
+          "tekstJednolity": {
+            "publikator": "Dz.U.",
+            "rok": 2000,
+            "pozycja": 9999,
+            "tytul": "Akt TEST (fikcyjny)"
+          }
+        }
+      }
+    ]
+  },
+  "regulyFikcyjne": [
+    {
+      "regulaId": "t-dojazd",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    },
+    {
+      "regulaId": "t-las",
+      "obiektId": null,
+      "element": null,
+      "status": "brak-danych",
+      "wartosc": null
+    }
+  ]
+}

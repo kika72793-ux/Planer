@@ -1,0 +1,105 @@
+{
+  "slug": "elewacja",
+  "tytul": "Elewacja i ocieplenie ścian",
+  "etap": "elewacja",
+  "wersja": "0.1.0",
+  "data": "2026-11-12",
+  "autor": {
+    "rola": "redaktor-poradnikow"
+  },
+  "status": "do-recenzji",
+  "zrodla": [
+    {
+      "id": "gunb-projekt-zakres",
+      "tytul": "Ciekawe interpretacje GUNB: rzut fundamentów w projekcie architektoniczno-budowlanym (zakres projektu, elewacja)",
+      "wydawca": "Główny Urząd Nadzoru Budowlanego",
+      "rodzaj": "urzad",
+      "url": "https://www.gov.pl/web/gunb/ciekawe-interpretacje-gunb--rzut-fundamentow-w-projekcie-architektoniczno-budowlanym",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-tynki",
+      "tytul": "Tynki",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/tynki/",
+      "dostep": "2026-11-12"
+    },
+    {
+      "id": "itb-etics",
+      "tytul": "Złożone systemy ocieplania ścian zewnętrznych budynków (ETICS)",
+      "wydawca": "Instytut Techniki Budowlanej",
+      "rodzaj": "instytucja",
+      "url": "https://www.itb.pl/aktualnosci/zlozone-systemy-ocieplania-scian-zewnetrznych-budynkow-etics-z-zastosowaniem-styropianu-lub-welny-mineralnej-i-wypraw-tynkarskich/",
+      "dostep": "2026-11-12"
+    }
+  ],
+  "sekcje": {
+    "co": [
+      {
+        "tekst": "Systemy ETICS to ocieplenie ścian zewnętrznych styropianem albo wełną mineralną z cienkowarstwową wyprawą tynkarską. Instytut opisał je także dla ścian wcześniej już ocieplonych.",
+        "zrodla": ["itb-etics"]
+      },
+      {
+        "tekst": "Opis Instytutu obejmuje wymagania materiałowe, wymagania dla podłoży i sposoby ich przygotowania, zasady wykonania ocieplenia oraz kontrolę i odbiór robót.",
+        "zrodla": ["itb-etics"]
+      },
+      {
+        "tekst": "Roboty ociepleniowe powinny wykonywać przeszkolone brygady. Opis nie obejmuje rusztowań ani pomostów roboczych.",
+        "zrodla": ["itb-etics"]
+      },
+      {
+        "tekst": "W projekcie architektoniczno-budowlanym opisuje się wygląd zewnętrzny budynku, w tym charakterystyczne wyroby wykończeniowe i kolorystykę elewacji.",
+        "zrodla": ["gunb-projekt-zakres"]
+      },
+      {
+        "tekst": "Warunki wykonania tynków opisano dla rozwiązań najczęstszych, a szczególne ustala się indywidualnie.",
+        "zrodla": ["itb-tynki"]
+      }
+    ],
+    "poCo": [
+      {
+        "tekst": "Przygotowanie podłoża i kontrola wykonania mają osobne zasady, dlatego warto o nie zapytać wykonawcę przed rozpoczęciem ocieplania.",
+        "zrodla": ["itb-etics"]
+      }
+    ],
+    "czesteBledy": [],
+    "plusyMinusy": {
+      "plusy": [],
+      "minusy": []
+    },
+    "pytaniaDoWykonawcy": [
+      {
+        "tekst": "Czy ekipa ociepleniowa jest przeszkolona do robót tego typu?",
+        "zrodla": ["itb-etics"]
+      },
+      {
+        "tekst": "Jak będzie oceniane i przygotowane podłoże pod ocieplenie?",
+        "zrodla": ["itb-etics"]
+      },
+      {
+        "tekst": "Jak zostanie odebrane ocieplenie i wyprawa elewacyjna?",
+        "zrodla": ["itb-etics", "itb-tynki"]
+      }
+    ]
+  },
+  "doUzupelnienia": [
+    {
+      "klucz": "sekcja-czeste-bledy",
+      "opis": "Typowe błędy w tym etapie: brak źródła przygotowanego dla laików."
+    },
+    {
+      "klucz": "sekcja-plusy",
+      "opis": "Plusy wariantów w tym poradniku: brak źródła. Zestawienie plusów i minusów wariantów materiałowych prowadzi porównanie wariantów w aplikacji."
+    },
+    {
+      "klucz": "sekcja-minusy",
+      "opis": "Minusy wariantów w tym poradniku: brak źródła."
+    },
+    {
+      "klucz": "elewacja-szczegoly",
+      "opis": "Dobór grubości i materiału ocieplenia, mostki termiczne, warunki pogodowe podczas robót i kolejność prac na elewacji: potrzebne źródła o zasadach, a nie tylko o zakresie opracowań."
+    }
+  ],
+  "pojecia": ["etics"]
+}

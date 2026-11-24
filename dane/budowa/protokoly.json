@@ -1,0 +1,248 @@
+{
+  "wersja": "0.1.0",
+  "status": "do-recenzji",
+  "rodzaje": [
+    {
+      "id": "woda",
+      "nazwa": "Próba szczelności instalacji wodnej",
+      "opis": "Zapis próby ciśnieniowej instalacji wody zimnej i ciepłej przed zakryciem rur.",
+      "punkty": ["in-woda-proba"],
+      "pola": [
+        {
+          "id": "cisnienie-proby",
+          "nazwa": "Ciśnienie próby",
+          "jednostka": "kPa",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "czas-proby",
+          "nazwa": "Czas trwania próby",
+          "jednostka": "min",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "id": "spadek-cisnienia",
+          "nazwa": "Spadek ciśnienia w czasie próby",
+          "jednostka": "kPa",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "brak-przeciekow",
+          "nazwa": "Brak widocznych przecieków",
+          "jednostka": "brak",
+          "rodzaj": "tak-nie"
+        }
+      ],
+      "doUzupelnienia": "Wymagana wartość ciśnienia, czasu i dopuszczalnego spadku — wg projektu i normy; wpisuje wykonujący próbę."
+    },
+    {
+      "id": "co",
+      "nazwa": "Próba szczelności instalacji centralnego ogrzewania",
+      "opis": "Zapis próby ciśnieniowej instalacji c.o. na zimno i, gdy projekt tego wymaga, na gorąco.",
+      "punkty": ["in-co-proba"],
+      "pola": [
+        {
+          "id": "cisnienie-proby",
+          "nazwa": "Ciśnienie próby na zimno",
+          "jednostka": "kPa",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "czas-proby",
+          "nazwa": "Czas trwania próby",
+          "jednostka": "min",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "id": "spadek-cisnienia",
+          "nazwa": "Spadek ciśnienia w czasie próby",
+          "jednostka": "kPa",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "temperatura-proby-na-goraco",
+          "nazwa": "Temperatura czynnika w próbie na gorąco",
+          "jednostka": "stC",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 150
+        },
+        {
+          "id": "brak-przeciekow",
+          "nazwa": "Brak widocznych przecieków",
+          "jednostka": "brak",
+          "rodzaj": "tak-nie"
+        }
+      ],
+      "doUzupelnienia": "Wymagane ciśnienia, czasy i temperatury prób — wg projektu i normy; wpisuje wykonujący próbę."
+    },
+    {
+      "id": "gaz",
+      "nazwa": "Próba szczelności instalacji gazowej",
+      "opis": "Zapis próby szczelności instalacji gazowej wykonanej przez osobę z uprawnieniami.",
+      "punkty": ["in-gaz-proba", "od-protokol-gazowy"],
+      "pola": [
+        {
+          "id": "cisnienie-proby",
+          "nazwa": "Ciśnienie próby",
+          "jednostka": "kPa",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "czas-proby",
+          "nazwa": "Czas trwania próby",
+          "jednostka": "min",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "id": "spadek-cisnienia",
+          "nazwa": "Spadek ciśnienia w czasie próby",
+          "jednostka": "Pa",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 10000000
+        },
+        {
+          "id": "brak-nieszczelnosci",
+          "nazwa": "Brak stwierdzonych nieszczelności",
+          "jednostka": "brak",
+          "rodzaj": "tak-nie"
+        }
+      ],
+      "doUzupelnienia": "Wymagane ciśnienie, czas i dopuszczalny spadek — wg projektu, normy i wymagań operatora sieci; wpisuje wykonujący próbę."
+    },
+    {
+      "id": "kanalizacja",
+      "nazwa": "Próba szczelności kanalizacji",
+      "opis": "Zapis próby szczelności przewodów kanalizacji sanitarnej przed zasypaniem lub zakryciem.",
+      "punkty": ["in-kanalizacja-odbior"],
+      "pola": [
+        {
+          "id": "cisnienie-proby",
+          "nazwa": "Ciśnienie próby",
+          "jednostka": "kPa",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "czas-proby",
+          "nazwa": "Czas trwania próby",
+          "jednostka": "min",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "id": "brak-przeciekow",
+          "nazwa": "Brak widocznych przecieków",
+          "jednostka": "brak",
+          "rodzaj": "tak-nie"
+        }
+      ],
+      "doUzupelnienia": "Sposób próby i wymagane wartości — wg projektu i normy; wpisuje wykonujący próbę."
+    },
+    {
+      "id": "elektryczny",
+      "nazwa": "Pomiary instalacji elektrycznej",
+      "opis": "Zapis pomiarów odbiorczych instalacji elektrycznej wykonanych przez osobę z uprawnieniami.",
+      "punkty": ["in-elektryka-pomiary"],
+      "pola": [
+        {
+          "id": "rezystancja-izolacji",
+          "nazwa": "Rezystancja izolacji obwodu",
+          "jednostka": "kOhm",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "impedancja-petli",
+          "nazwa": "Impedancja pętli zwarcia",
+          "jednostka": "mOhm",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "ciaglosc-polaczen-wyrownawczych",
+          "nazwa": "Rezystancja ciągłości połączeń wyrównawczych",
+          "jednostka": "mOhm",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "rcd-prad-zadzialania",
+          "nazwa": "Prąd zadziałania wyłącznika różnicowoprądowego",
+          "jednostka": "mA",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "rcd-czas-zadzialania",
+          "nazwa": "Czas zadziałania wyłącznika różnicowoprądowego",
+          "jednostka": "ms",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "napiecie-probiercze",
+          "nazwa": "Napięcie próby izolacji",
+          "jednostka": "V",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 5000
+        }
+      ],
+      "doUzupelnienia": "Wymagane wartości graniczne wszystkich pomiarów — wg projektu i norm; wpisuje wykonujący pomiary."
+    },
+    {
+      "id": "kominiarski",
+      "nazwa": "Przegląd przewodów kominowych",
+      "opis": "Zapis odbioru przewodów dymowych, spalinowych i wentylacyjnych przez osobę uprawnioną (wg przepisów).",
+      "punkty": ["in-przewody-spalinowe-odbior", "od-protokol-kominiarski", "sso-kominy-odbior"],
+      "pola": [
+        {
+          "id": "przewody-drozne",
+          "nazwa": "Przewody drożne",
+          "jednostka": "brak",
+          "rodzaj": "tak-nie"
+        },
+        {
+          "id": "przewody-szczelne",
+          "nazwa": "Przewody szczelne",
+          "jednostka": "brak",
+          "rodzaj": "tak-nie"
+        },
+        {
+          "id": "liczba-przewodow",
+          "nazwa": "Liczba skontrolowanych przewodów",
+          "jednostka": "szt",
+          "rodzaj": "liczba",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "doUzupelnienia": "Zakres i kryteria odbioru przewodów — wg projektu i przepisów; ocenia i wpisuje osoba z uprawnieniami wymaganymi przepisami."
+    }
+  ]
+}

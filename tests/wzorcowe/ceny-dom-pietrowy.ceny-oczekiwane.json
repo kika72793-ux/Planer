@@ -1,0 +1,960 @@
+{
+  "opis": "Oczekiwania bazy cen wzorca ceny-dom-pietrowy (ceny-licz.py, dzień 2027-09-15, próg z dane/ceny/baza-cen.json).",
+  "dzien": "2027-09-15",
+  "dniAktualnosci": 90,
+  "historia": {
+    "material:beton-fundamentowy": [
+      "notow-008",
+      "notow-001",
+      "notow-005",
+      "notow-002",
+      "notow-007",
+      "notow-006",
+      "notow-003",
+      "notow-004"
+    ],
+    "material:blacha-dachowa": ["notow-065", "notow-066", "notow-067", "notow-068"],
+    "material:bloczki-dzialowe": ["notow-032", "notow-029", "notow-030", "notow-031"],
+    "material:bloczki-scienne": [
+      "notow-020",
+      "notow-024",
+      "notow-017",
+      "notow-021",
+      "notow-018",
+      "notow-022",
+      "notow-019",
+      "notow-023"
+    ],
+    "material:drzwi-wewnetrzne": ["notow-061", "notow-062", "notow-063", "notow-064"],
+    "material:drzwi-zewnetrzne": ["notow-058", "notow-059", "notow-060", "notow-057"],
+    "material:farba-wewnetrzna": ["notow-039", "notow-040", "notow-037", "notow-038"],
+    "material:klej-do-plytek": ["notow-047", "notow-048", "notow-045", "notow-046"],
+    "material:okno-pcv": ["notow-054", "notow-055", "notow-056", "notow-053"],
+    "material:plyta-gipsowo-kartonowa": ["notow-035", "notow-036", "notow-033", "notow-034"],
+    "material:plytki-podlogowe": ["notow-050", "notow-051", "notow-052", "notow-049"],
+    "material:siatka-ogrodzeniowa": ["notow-072", "notow-069", "notow-070", "notow-071"],
+    "material:slupki-ogrodzeniowe": ["notow-076", "notow-073", "notow-074", "notow-075"],
+    "material:stal-zbrojeniowa": [
+      "notow-016",
+      "notow-009",
+      "notow-013",
+      "notow-010",
+      "notow-014",
+      "notow-011",
+      "notow-015",
+      "notow-012"
+    ],
+    "material:tynk-gipsowy": ["notow-043", "notow-044", "notow-041", "notow-042"],
+    "material:zaprawa-murarska": ["notow-026", "notow-028", "notow-025", "notow-027"],
+    "price-item:drzwi-wewnetrzne-material": [
+      "notow-108",
+      "notow-112",
+      "notow-109",
+      "notow-113",
+      "notow-110",
+      "notow-107",
+      "notow-111"
+    ],
+    "price-item:fundament-komplet": [
+      "notow-083",
+      "notow-080",
+      "notow-084",
+      "notow-077",
+      "notow-081",
+      "notow-078",
+      "notow-082",
+      "notow-079"
+    ],
+    "price-item:posadzka-robocizna": [
+      "notow-095",
+      "notow-099",
+      "notow-096",
+      "notow-093",
+      "notow-097",
+      "notow-094",
+      "notow-098"
+    ],
+    "price-item:schody-komplet": [
+      "notow-115",
+      "notow-119",
+      "notow-116",
+      "notow-120",
+      "notow-117",
+      "notow-114",
+      "notow-118"
+    ],
+    "price-item:sciany-wewnetrzne-komplet": [
+      "notow-105",
+      "notow-102",
+      "notow-106",
+      "notow-103",
+      "notow-100",
+      "notow-104",
+      "notow-101"
+    ],
+    "price-item:strop-komplet": [
+      "notow-087",
+      "notow-091",
+      "notow-088",
+      "notow-092",
+      "notow-085",
+      "notow-089",
+      "notow-086",
+      "notow-090"
+    ]
+  },
+  "aktualne": {
+    "material:beton-fundamentowy": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-001",
+        "wiekDni": 4,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-002",
+        "wiekDni": 41,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-008",
+        "wiekDni": 3,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-004",
+        "wiekDni": 115,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-005",
+        "wiekDni": 22,
+        "nieaktualne": false
+      }
+    ],
+    "material:blacha-dachowa": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-067",
+        "wiekDni": 91,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-068",
+        "wiekDni": 128,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-065",
+        "wiekDni": 17,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-066",
+        "wiekDni": 54,
+        "nieaktualne": false
+      }
+    ],
+    "material:bloczki-dzialowe": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-030",
+        "wiekDni": 85,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-031",
+        "wiekDni": 122,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-032",
+        "wiekDni": 29,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-029",
+        "wiekDni": 48,
+        "nieaktualne": false
+      }
+    ],
+    "material:bloczki-scienne": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-020",
+        "wiekDni": 7,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-021",
+        "wiekDni": 44,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-017",
+        "wiekDni": 26,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-018",
+        "wiekDni": 63,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-024",
+        "wiekDni": 25,
+        "nieaktualne": false
+      }
+    ],
+    "material:drzwi-wewnetrzne": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-064",
+        "wiekDni": 117,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-061",
+        "wiekDni": 6,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-062",
+        "wiekDni": 43,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-063",
+        "wiekDni": 80,
+        "nieaktualne": false
+      }
+    ],
+    "material:drzwi-zewnetrzne": [
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-057",
+        "wiekDni": 125,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-058",
+        "wiekDni": 32,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-059",
+        "wiekDni": 69,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-060",
+        "wiekDni": 106,
+        "nieaktualne": true
+      }
+    ],
+    "material:farba-wewnetrzna": [
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-037",
+        "wiekDni": 70,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-038",
+        "wiekDni": 107,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-039",
+        "wiekDni": 14,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-040",
+        "wiekDni": 51,
+        "nieaktualne": false
+      }
+    ],
+    "material:klej-do-plytek": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-047",
+        "wiekDni": 36,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-048",
+        "wiekDni": 73,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-045",
+        "wiekDni": 92,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-046",
+        "wiekDni": 129,
+        "nieaktualne": true
+      }
+    ],
+    "material:okno-pcv": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-053",
+        "wiekDni": 114,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-054",
+        "wiekDni": 21,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-055",
+        "wiekDni": 58,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-056",
+        "wiekDni": 95,
+        "nieaktualne": true
+      }
+    ],
+    "material:plyta-gipsowo-kartonowa": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-033",
+        "wiekDni": 59,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-034",
+        "wiekDni": 96,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-035",
+        "wiekDni": 3,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-036",
+        "wiekDni": 40,
+        "nieaktualne": false
+      }
+    ],
+    "material:plytki-podlogowe": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-050",
+        "wiekDni": 10,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-051",
+        "wiekDni": 47,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-052",
+        "wiekDni": 84,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-049",
+        "wiekDni": 103,
+        "nieaktualne": true
+      }
+    ],
+    "material:siatka-ogrodzeniowa": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-070",
+        "wiekDni": 65,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-071",
+        "wiekDni": 102,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-072",
+        "wiekDni": 9,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-069",
+        "wiekDni": 28,
+        "nieaktualne": false
+      }
+    ],
+    "material:slupki-ogrodzeniowe": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-073",
+        "wiekDni": 39,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-074",
+        "wiekDni": 76,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-075",
+        "wiekDni": 113,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-076",
+        "wiekDni": 20,
+        "nieaktualne": false
+      }
+    ],
+    "material:stal-zbrojeniowa": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-013",
+        "wiekDni": 33,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-009",
+        "wiekDni": 15,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-010",
+        "wiekDni": 52,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-016",
+        "wiekDni": 14,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-012",
+        "wiekDni": 126,
+        "nieaktualne": true
+      }
+    ],
+    "material:tynk-gipsowy": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-044",
+        "wiekDni": 62,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-041",
+        "wiekDni": 81,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-042",
+        "wiekDni": 118,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-043",
+        "wiekDni": 25,
+        "nieaktualne": false
+      }
+    ],
+    "material:zaprawa-murarska": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-027",
+        "wiekDni": 111,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-028",
+        "wiekDni": 18,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-025",
+        "wiekDni": 37,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-026",
+        "wiekDni": 2,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:drzwi-wewnetrzne-material": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-112",
+        "wiekDni": 19,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-108",
+        "wiekDni": 1,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-109",
+        "wiekDni": 38,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-110",
+        "wiekDni": 75,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-111",
+        "wiekDni": 112,
+        "nieaktualne": true
+      }
+    ],
+    "price-item:fundament-komplet": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-081",
+        "wiekDni": 68,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-077",
+        "wiekDni": 50,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-083",
+        "wiekDni": 12,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-084",
+        "wiekDni": 49,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-080",
+        "wiekDni": 31,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:posadzka-robocizna": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-095",
+        "wiekDni": 16,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-096",
+        "wiekDni": 53,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-097",
+        "wiekDni": 90,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-093",
+        "wiekDni": 72,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-099",
+        "wiekDni": 34,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:schody-komplet": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-118",
+        "wiekDni": 123,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-119",
+        "wiekDni": 30,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-115",
+        "wiekDni": 12,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-116",
+        "wiekDni": 49,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-117",
+        "wiekDni": 86,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:sciany-wewnetrzne-komplet": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-106",
+        "wiekDni": 45,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-102",
+        "wiekDni": 27,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-103",
+        "wiekDni": 64,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-104",
+        "wiekDni": 101,
+        "nieaktualne": true
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-105",
+        "wiekDni": 8,
+        "nieaktualne": false
+      }
+    ],
+    "price-item:strop-komplet": [
+      {
+        "sklepId": "sklep-a",
+        "notowanieId": "notow-088",
+        "wiekDni": 42,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-b",
+        "notowanieId": "notow-089",
+        "wiekDni": 79,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-online-c",
+        "notowanieId": "notow-085",
+        "wiekDni": 61,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "sklep-d",
+        "notowanieId": "notow-091",
+        "wiekDni": 23,
+        "nieaktualne": false
+      },
+      {
+        "sklepId": "hurtownia-e",
+        "notowanieId": "notow-087",
+        "wiekDni": 5,
+        "nieaktualne": false
+      }
+    ]
+  },
+  "brutto": {
+    "notow-001": 28830,
+    "notow-002": 29451,
+    "notow-003": 30382,
+    "notow-004": 27283,
+    "notow-005": 30694,
+    "notow-006": 27595,
+    "notow-007": 29456,
+    "notow-008": 31937,
+    "notow-009": 468,
+    "notow-010": 424,
+    "notow-011": 434,
+    "notow-012": 390,
+    "notow-013": 445,
+    "notow-014": 459,
+    "notow-015": 411,
+    "notow-016": 461,
+    "notow-017": 663,
+    "notow-018": 599,
+    "notow-019": 618,
+    "notow-020": 614,
+    "notow-021": 628,
+    "notow-022": 648,
+    "notow-023": 578,
+    "notow-024": 656,
+    "notow-025": 80,
+    "notow-026": 77,
+    "notow-027": 77,
+    "notow-028": 76,
+    "notow-029": 514,
+    "notow-030": 469,
+    "notow-031": 480,
+    "notow-032": 538,
+    "notow-033": 2744,
+    "notow-034": 2465,
+    "notow-035": 2774,
+    "notow-036": 2859,
+    "notow-037": 3104,
+    "notow-038": 2753,
+    "notow-039": 3106,
+    "notow-040": 3202,
+    "notow-041": 114,
+    "notow-042": 117,
+    "notow-043": 117,
+    "notow-044": 121,
+    "notow-045": 167,
+    "notow-046": 172,
+    "notow-047": 173,
+    "notow-048": 177,
+    "notow-049": 8645,
+    "notow-050": 9881,
+    "notow-051": 8837,
+    "notow-052": 9123,
+    "notow-053": 77350,
+    "notow-054": 86701,
+    "notow-055": 77352,
+    "notow-056": 79903,
+    "notow-057": 169100,
+    "notow-058": 190001,
+    "notow-059": 171002,
+    "notow-060": 174803,
+    "notow-061": 40320,
+    "notow-062": 41161,
+    "notow-063": 36962,
+    "notow-064": 38223,
+    "notow-065": 6392,
+    "notow-066": 6597,
+    "notow-067": 5918,
+    "notow-068": 6123,
+    "notow-069": 1747,
+    "notow-070": 1825,
+    "notow-071": 1864,
+    "notow-072": 1846,
+    "notow-073": 3220,
+    "notow-074": 3291,
+    "notow-075": 3397,
+    "notow-076": 3328,
+    "notow-077": 108000,
+    "notow-078": 110401,
+    "notow-079": 114002,
+    "notow-080": 107581,
+    "notow-081": 116404,
+    "notow-082": 103205,
+    "notow-083": 116406,
+    "notow-084": 120007,
+    "notow-085": 38380,
+    "notow-086": 34581,
+    "notow-087": 37364,
+    "notow-088": 34963,
+    "notow-089": 36104,
+    "notow-090": 36865,
+    "notow-091": 36486,
+    "notow-092": 35904,
+    "notow-093": 6435,
+    "notow-094": 5785,
+    "notow-095": 6567,
+    "notow-096": 5918,
+    "notow-097": 6049,
+    "notow-098": 6245,
+    "notow-099": 6115,
+    "notow-100": 8819,
+    "notow-101": 7921,
+    "notow-102": 8912,
+    "notow-103": 8013,
+    "notow-104": 8194,
+    "notow-105": 9274,
+    "notow-106": 8376,
+    "notow-107": 40740,
+    "notow-108": 39901,
+    "notow-109": 41162,
+    "notow-110": 42003,
+    "notow-111": 37803,
+    "notow-112": 42845,
+    "notow-113": 38226,
+    "notow-114": 1425000,
+    "notow-115": 1395001,
+    "notow-116": 1440002,
+    "notow-117": 1470003,
+    "notow-118": 1335004,
+    "notow-119": 1500005,
+    "notow-120": 1350006
+  },
+  "zmiany": {
+    "material:beton-fundamentowy:sklep-a": {
+      "roznicaGr": 1235,
+      "roznicaBp": 448
+    },
+    "material:beton-fundamentowy:hurtownia-b": {
+      "roznicaGr": -5,
+      "roznicaBp": -2
+    },
+    "material:beton-fundamentowy:sklep-online-c": {
+      "roznicaGr": 1555,
+      "roznicaBp": 512
+    },
+    "material:bloczki-scienne:sklep-online-c": {
+      "roznicaGr": 15,
+      "roznicaBp": 231
+    },
+    "material:bloczki-scienne:sklep-d": {
+      "roznicaGr": 21,
+      "roznicaBp": 363
+    },
+    "material:bloczki-scienne:hurtownia-e": {
+      "roznicaGr": 34,
+      "roznicaBp": 610
+    },
+    "material:stal-zbrojeniowa:hurtownia-b": {
+      "roznicaGr": 9,
+      "roznicaBp": 196
+    },
+    "material:stal-zbrojeniowa:sklep-online-c": {
+      "roznicaGr": 13,
+      "roznicaBp": 316
+    },
+    "material:stal-zbrojeniowa:sklep-d": {
+      "roznicaGr": 27,
+      "roznicaBp": 622
+    },
+    "price-item:drzwi-wewnetrzne-material:sklep-a": {
+      "roznicaGr": 2105,
+      "roznicaBp": 517
+    },
+    "price-item:drzwi-wewnetrzne-material:hurtownia-b": {
+      "roznicaGr": 1675,
+      "roznicaBp": 438
+    },
+    "price-item:fundament-komplet:hurtownia-b": {
+      "roznicaGr": 4795,
+      "roznicaBp": 465
+    },
+    "price-item:fundament-komplet:sklep-online-c": {
+      "roznicaGr": 6005,
+      "roznicaBp": 544
+    },
+    "price-item:fundament-komplet:sklep-d": {
+      "roznicaGr": 6005,
+      "roznicaBp": 527
+    },
+    "price-item:posadzka-robocizna:sklep-d": {
+      "roznicaGr": 190,
+      "roznicaBp": 304
+    },
+    "price-item:posadzka-robocizna:hurtownia-e": {
+      "roznicaGr": 297,
+      "roznicaBp": 570
+    },
+    "price-item:schody-komplet:hurtownia-b": {
+      "roznicaGr": 75005,
+      "roznicaBp": 526
+    },
+    "price-item:schody-komplet:sklep-online-c": {
+      "roznicaGr": 44995,
+      "roznicaBp": 333
+    },
+    "price-item:sciany-wewnetrzne-komplet:sklep-a": {
+      "roznicaGr": 455,
+      "roznicaBp": 574
+    },
+    "price-item:sciany-wewnetrzne-komplet:hurtownia-e": {
+      "roznicaGr": 410,
+      "roznicaBp": 516
+    },
+    "price-item:strop-komplet:sklep-online-c": {
+      "roznicaGr": 1515,
+      "roznicaBp": 411
+    },
+    "price-item:strop-komplet:sklep-d": {
+      "roznicaGr": 1905,
+      "roznicaBp": 551
+    },
+    "price-item:strop-komplet:hurtownia-e": {
+      "roznicaGr": 1365,
+      "roznicaBp": 407
+    }
+  },
+  "ostrzezenia": [
+    {
+      "rodzaj": "inna-jednostka",
+      "id": "notow-026"
+    },
+    {
+      "rodzaj": "inna-jednostka",
+      "id": "notow-035"
+    }
+  ]
+}

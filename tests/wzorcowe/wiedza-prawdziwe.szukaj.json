@@ -1,0 +1,545 @@
+[
+  {
+    "zapytanie": "sso",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 135
+      }
+    ]
+  },
+  {
+    "zapytanie": "SSO",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 135
+      }
+    ]
+  },
+  {
+    "zapytanie": "ssz",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "ssz",
+        "tytul": "Stan surowy zamknięty",
+        "punkty": 135
+      }
+    ]
+  },
+  {
+    "zapytanie": "stan surowy",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "sso",
+        "tytul": "Stan surowy otwarty",
+        "punkty": 70
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "ssz",
+        "tytul": "Stan surowy zamknięty",
+        "punkty": 70
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 70
+      }
+    ]
+  },
+  {
+    "zapytanie": "mpzp",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "mpzp",
+        "tytul": "Miejscowy plan zagospodarowania przestrzennego",
+        "punkty": 135
+      }
+    ]
+  },
+  {
+    "zapytanie": "MPZP",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "mpzp",
+        "tytul": "Miejscowy plan zagospodarowania przestrzennego",
+        "punkty": 135
+      }
+    ]
+  },
+  {
+    "zapytanie": "warunki zabudowy",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "wz",
+        "tytul": "Decyzja o warunkach zabudowy",
+        "punkty": 110
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "dzialka-i-formalnosci",
+        "tytul": "Działka i formalności wstępne krok po kroku",
+        "punkty": 100
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "adaptacja-projektu",
+        "tytul": "Adaptacja projektu gotowego",
+        "punkty": 17
+      }
+    ]
+  },
+  {
+    "zapytanie": "płyta fundamentowa",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "plyta-fundamentowa",
+        "tytul": "Płyta fundamentowa",
+        "punkty": 170
+      }
+    ]
+  },
+  {
+    "zapytanie": "plyta fundamentowa",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "plyta-fundamentowa",
+        "tytul": "Płyta fundamentowa",
+        "punkty": 170
+      }
+    ]
+  },
+  {
+    "zapytanie": "więźba dachowa",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "wiezba-dachowa",
+        "tytul": "Więźba dachowa",
+        "punkty": 170
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "dach",
+        "tytul": "Dach: od więźby do pokrycia",
+        "punkty": 34
+      }
+    ]
+  },
+  {
+    "zapytanie": "wiezba dachowa",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "wiezba-dachowa",
+        "tytul": "Więźba dachowa",
+        "punkty": 170
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "dach",
+        "tytul": "Dach: od więźby do pokrycia",
+        "punkty": 34
+      }
+    ]
+  },
+  {
+    "zapytanie": "dzialka",
+    "limit": 8,
+    "wyniki": [
+      {
+        "rodzaj": "poradnik",
+        "id": "wybor-dzialki",
+        "tytul": "Jak ocenić działkę przed zakupem",
+        "punkty": 75
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "zagospodarowanie-dzialki",
+        "tytul": "Zagospodarowanie działki: dojazd, ogrodzenie, zieleń",
+        "punkty": 75
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "dzialka-ewidencyjna",
+        "tytul": "Działka ewidencyjna",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "dzialka-i-formalnosci",
+        "tytul": "Działka i formalności wstępne krok po kroku",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "inspektor-nadzoru",
+        "tytul": "Inspektor nadzoru inwestorskiego",
+        "punkty": 2
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "inwentaryzacja-powykonawcza",
+        "tytul": "Inwentaryzacja powykonawcza",
+        "punkty": 2
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "projekt-budowlany",
+        "tytul": "Projekt budowlany",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "działka",
+    "limit": 8,
+    "wyniki": [
+      {
+        "rodzaj": "poradnik",
+        "id": "wybor-dzialki",
+        "tytul": "Jak ocenić działkę przed zakupem",
+        "punkty": 75
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "zagospodarowanie-dzialki",
+        "tytul": "Zagospodarowanie działki: dojazd, ogrodzenie, zieleń",
+        "punkty": 75
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "dzialka-ewidencyjna",
+        "tytul": "Działka ewidencyjna",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "dzialka-i-formalnosci",
+        "tytul": "Działka i formalności wstępne krok po kroku",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "inspektor-nadzoru",
+        "tytul": "Inspektor nadzoru inwestorskiego",
+        "punkty": 2
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "inwentaryzacja-powykonawcza",
+        "tytul": "Inwentaryzacja powykonawcza",
+        "punkty": 2
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "projekt-budowlany",
+        "tytul": "Projekt budowlany",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "przyłącze",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "przylacze",
+        "tytul": "Przyłącze",
+        "punkty": 135
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "przylacza-i-plac-budowy",
+        "tytul": "Przyłącza mediów i przygotowanie placu budowy",
+        "punkty": 22
+      }
+    ]
+  },
+  {
+    "zapytanie": "przylacze",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "przylacze",
+        "tytul": "Przyłącze",
+        "punkty": 135
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "przylacza-i-plac-budowy",
+        "tytul": "Przyłącza mediów i przygotowanie placu budowy",
+        "punkty": 22
+      }
+    ]
+  },
+  {
+    "zapytanie": "zgłoszenie",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "poradnik",
+        "id": "zgloszenie-i-pozwolenie",
+        "tytul": "Zgłoszenie czy pozwolenie na budowę — jak to załatwić",
+        "punkty": 85
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "zgloszenie",
+        "tytul": "Zgłoszenie budowy",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "pozwolenie-na-budowe",
+        "tytul": "Pozwolenie na budowę",
+        "punkty": 15
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "przylacze",
+        "tytul": "Przyłącze",
+        "punkty": 10
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "dzialka-ewidencyjna",
+        "tytul": "Działka ewidencyjna",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "zgloszenie",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "poradnik",
+        "id": "zgloszenie-i-pozwolenie",
+        "tytul": "Zgłoszenie czy pozwolenie na budowę — jak to załatwić",
+        "punkty": 85
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "zgloszenie",
+        "tytul": "Zgłoszenie budowy",
+        "punkty": 35
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "pozwolenie-na-budowe",
+        "tytul": "Pozwolenie na budowę",
+        "punkty": 15
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "przylacze",
+        "tytul": "Przyłącze",
+        "punkty": 10
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "dzialka-ewidencyjna",
+        "tytul": "Działka ewidencyjna",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "kierownik budowy",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "kierownik-budowy",
+        "tytul": "Kierownik budowy",
+        "punkty": 170
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "kierownik-robot",
+        "tytul": "Kierownik robót",
+        "punkty": 50
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "dziennik-budowy",
+        "tytul": "Dziennik budowy",
+        "punkty": 45
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "inwestor",
+        "tytul": "Inwestor",
+        "punkty": 25
+      }
+    ]
+  },
+  {
+    "zapytanie": "inspektor nadzoru",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "inspektor-nadzoru",
+        "tytul": "Inspektor nadzoru inwestorskiego",
+        "punkty": 70
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "inwestor",
+        "tytul": "Inwestor",
+        "punkty": 25
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "kierownik-budowy",
+        "tytul": "Kierownik budowy",
+        "punkty": 25
+      }
+    ]
+  },
+  {
+    "zapytanie": "ceeb",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "ceeb",
+        "tytul": "Centralna Ewidencja Emisyjności Budynków",
+        "punkty": 135
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "przeprowadzka-i-meble",
+        "tytul": "Przeprowadzka i meble: jak się do niej przygotować",
+        "punkty": 75
+      }
+    ]
+  },
+  {
+    "zapytanie": "vat",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "vat",
+        "tytul": "Podatek od towarów i usług",
+        "punkty": 135
+      }
+    ]
+  },
+  {
+    "zapytanie": "wentylacja",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "poradnik",
+        "id": "instalacje",
+        "tytul": "Instalacje w domu: woda, prąd, ogrzewanie, wentylacja",
+        "punkty": 85
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "ceeb",
+        "tytul": "Centralna Ewidencja Emisyjności Budynków",
+        "punkty": 2
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "przewod-kominowy",
+        "tytul": "Przewód kominowy",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "Ława",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "haslo",
+        "id": "lawa-fundamentowa",
+        "tytul": "Ława fundamentowa",
+        "punkty": 35
+      }
+    ]
+  },
+  {
+    "zapytanie": "kominy",
+    "limit": 5,
+    "wyniki": [
+      {
+        "rodzaj": "poradnik",
+        "id": "stan-surowy-otwarty",
+        "tytul": "Stan surowy otwarty: ściany i stropy",
+        "punkty": 75
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "przewod-kominowy",
+        "tytul": "Przewód kominowy",
+        "punkty": 22
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "instalacje",
+        "tytul": "Instalacje w domu: woda, prąd, ogrzewanie, wentylacja",
+        "punkty": 15
+      },
+      {
+        "rodzaj": "poradnik",
+        "id": "przeprowadzka-i-meble",
+        "tytul": "Przeprowadzka i meble: jak się do niej przygotować",
+        "punkty": 15
+      },
+      {
+        "rodzaj": "haslo",
+        "id": "ceeb",
+        "tytul": "Centralna Ewidencja Emisyjności Budynków",
+        "punkty": 2
+      }
+    ]
+  },
+  {
+    "zapytanie": "",
+    "limit": 5,
+    "wyniki": []
+  },
+  {
+    "zapytanie": "   ",
+    "limit": 5,
+    "wyniki": []
+  },
+  {
+    "zapytanie": "xyzzy",
+    "limit": 5,
+    "wyniki": []
+  }
+]
