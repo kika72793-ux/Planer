@@ -116,6 +116,8 @@ export interface WlasciwosciRzutu {
    */
   podswietlBok?: number | null;
   numeryWierzcholkow?: boolean;
+  /** Id obiektu, którego narożnik `pos` (ADR-004) ma być podświetlony — przy fokusie pola „x, y” w panelu (E23-13); `data-testid="narozne-podswietlone"`. */
+  podswietlNarozne?: string | null;
   /** Tryb rysowania granicy (E1-07): rzut zgłasza kliknięcia i ruch kursora w mm świata. */
   rysowanie?: TrybRysowania;
   /** Obiekty na działce (E2-04) i zaznaczony obiekt. */
@@ -847,6 +849,7 @@ export function Rzut({
   dopasujDo = null,
   ukryteWarstwy,
   podswietlBok = null,
+  podswietlNarozne,
   numeryWierzcholkow = false,
   rysowanie,
   obiekty: wszystkieObiekty = [],
@@ -894,6 +897,7 @@ export function Rzut({
   const projektPokoi = pomieszczenia?.projekt;
   const [wyliczonePokoje, ustawPokoje] = useState<readonly PokojWidoku[]>([]);
   const pokoje = projektPokoi && maPodzialPomieszczen(projektPokoi) ? wyliczonePokoje : BRAK_POKOI;
+  const pokojeWarstwy = ukryteWarstwy?.has('strefy') ? BRAK_POKOI : pokoje;
   // Wyliczanie pomieszczeń (Clipper) doczytuje się leniwie — poza JS startowym.
   useEffect(() => {
     if (!projektPokoi || !maPodzialPomieszczen(projektPokoi)) return;
@@ -1653,9 +1657,19 @@ export function Rzut({
             rozmiar={rozmiar}
             kondygnacja={kondygnacja}
             podkladNizej={podkladNizej}
-            pokoje={ukryteWarstwy?.has('strefy') ? BRAK_POKOI : pokoje}
+            pokoje={pokojeWarstwy}
             zaznaczonyPokoj={pomieszczenia?.zaznaczony ?? null}
           />
+          {(podswietlNarozne || pokojeWarstwy.length > 0) && (
+            <Dodatek
+              c="pokoje"
+              id={podswietlNarozne}
+              obiekty={obiektyWidoku}
+              pokoje={pokojeWarstwy}
+              kamera={kamera}
+              rozmiar={rozmiar}
+            />
+          )}
           {(listaSchodow.length > 0 || listaMebli.length > 0) && (
             <Suspense fallback={null}>
               {listaSchodow.length > 0 && (

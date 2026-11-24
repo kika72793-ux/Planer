@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import KalibracjaRzutu from './KalibracjaRzutu';
 import MenuKontekstowe from './MenuKontekstowe';
 import PodkladRzutu from './PodkladRzutu';
+import NakladkaPokoi from './NakladkaPokoi';
 import StrzalkiRzutu from './StrzalkiRzutu';
 import UchwytIPrzyciagniecie from './UchwytRzutu';
 
@@ -10,6 +11,7 @@ type Wlasciwosci =
   | ({ c: 'kalibracja' } & ComponentProps<typeof KalibracjaRzutu>)
   | ({ c: 'uchwyt' } & ComponentProps<typeof UchwytIPrzyciagniecie>)
   | ({ c: 'menu' } & ComponentProps<typeof MenuKontekstowe>)
+  | ({ c: 'pokoje' } & ComponentProps<typeof NakladkaPokoi>)
   | ({ c: 'strzalki' } & ComponentProps<typeof StrzalkiRzutu>);
 
 /**
@@ -26,6 +28,8 @@ export default function DodatkiRzutu(p: Wlasciwosci) {
       return <UchwytIPrzyciagniecie {...p} />;
     case 'strzalki':
       return <StrzalkiRzutu {...p} />;
+    case 'pokoje':
+      return <NakladkaPokoi {...p} />;
     default:
       return <MenuKontekstowe {...p} />;
   }

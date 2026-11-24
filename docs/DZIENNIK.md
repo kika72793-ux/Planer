@@ -5581,3 +5581,65 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
     jednolitego WT; także rozróżnienie stropów, temperatury, okien połaciowych), E22-07b (wskaźniki zł/m²), E22-12
     (PN-ISO 9836); sprawdzenie DXF w 2 przeglądarkach DXF; definicje haseł słownika; recenzja prawnika (rękojmia
     robót budowlanych, okresy przeglądów); próba z nowicjuszami.
+
+### E23-25 Drobiazgi asystenta (projektant-ux)
+
+- „Uwagi do wyniku” kreatora bez pomarańczowej ramki ostrzeżenia — zwykły tekst pomocniczy (`Kreator.tsx`).
+- Kryteria raz: opis propozycji pokazuje tylko pierwsze zdanie, szczegóły w listach „Spełnia”/„Nie spełnia” (znaczki ✓/✗).
+  e2e `kreator-domu.spec.ts` (budżet) sprawdza teraz listę „Spełnia”, nie opis.
+- „Co dalej” raz: przy otwartym asystencie karta „Co dalej” w panelu ukryta (`KartyPanelu`, prop `bezCoDalej`); asystent
+  pokazuje je na końcu. Karta „Zacznij tutaj” chowana przy otwartym asystencie (`App.tsx`). Zmiany w `src/app` minimalne
+  (plan nie wskazywał pliku; logika asystenta w `src/asystent` i dane bez zmian). Nie uruchamiano e2e ani `weryfikuj`.
+
+## 2026-11-24 — E23-15 i E23-18 (inzynier-serwera), do testów i recenzji
+
+- **E23-15:** `POST /api/zgloszenie` przyjmuje opcjonalne `aplikacja` (`^[\w.+-]{1,40}$`, schemat nadal `strict`);
+  `trescIssue` dodaje wiersz „Wersja aplikacji: `x`” (brak — „nieznana”, starsi klienci działają). Klient
+  (`src/uslugi/zgloszenie.ts`) dokleja `WERSJA_APLIKACJI`; `ZglosBlad.tsx` bez zmian. Projektu nadal nie wysyłamy.
+  Testy: `api/analityka.test.ts` (treść, walidacja), `uslugi/analityka.test.ts` (ciało żądania).
+- **E23-18:** bramka 21 jest wpisana (start etapu 22), więc okno wycofania zamknięte. Nowa `scalStareMigawki`
+  (`src/zapis/autozapis.ts`) wołana na początku `wczytajBiezacy`: gdy klucz `migawki` istnieje, w **jednej transakcji**
+  scala jego migawki spoza indeksu (te dopisane przez stary kod po wycofaniu; znane `id` pomija) z indeksem, układa po
+  czasie, stosuje limity pierścienia (20, 5 „konflikt-kart”), po czym usuwa stary klucz. Błąd/brak miejsca — transakcja
+  przerwana, stary klucz zostaje (ponowna próba przy starcie), start nie jest blokowany. Zwykły start: tylko odczyt
+  (`count`). Usunięty zapasowy odczyt starego klucza z `wczytajIndeks`. Decyzja: przy scaleniu ponad 20 wypadają
+  najstarsze (jak w zwykłym pierścieniu) — to jedyny przypadek utraty, wcześniej niewidoczny dla listy.
+  Testy: `autozapisMigawki.test.ts` (scalenie, spoza indeksu, limit, błąd zapisu, start), `autozapis.test.ts`.
+- **Uwaga dla `inzynier-interfejsu`:** `src/app/zdjeciaBudowy.ts:447` nadal chroni klucz `migawki` przy sprzątaniu
+  zdjęć (nieszkodliwe, martwe po scaleniu); nie ruszano. Plan wskazuje usunięcie tylko starego klucza.
+- Pozycję „Stary klucz IDB `migawki`” w otwartych sprawach można zamknąć po recenzji. Nie uruchamiano `weryfikuj` ani e2e.
+
+## 2026-11-24 — E23-16 Przelot dookoła po „Obejrzyj w 3D” (inzynier-3d; bez commitu)
+
+- Nowy czysty `src/scena3d/przelotKadru.ts`: `czyPrzelotKadru(poziom, ruchOgraniczony)` (poziom ≤ 2 = „Średnia” i lepsze,
+  bez `prefers-reduced-motion`), `pozycjaPrzelotu` (łuk 2,5 s: start +70° azymutu i 30° nad celem, stały promień
+  poziomy, smoothstep, koniec dokładnie w kadrze z `ustawKadrOdDrogi`). `Kamera.tsx`: pozycja z zegara
+  (`performance.now()`), `useFrame` −3 + `invalidate` tylko w trakcie przelotu (poza nim zero dodatkowych klatek — scena
+  nadal „na żądanie”); dotyk/mysz (`start` orbity), „Dopasuj widok” i spacer przerywają przelot w miejscu. Prop `poziom`
+  z `Scena3D`. Hak testowy `__scena.przelotKadru` `{rozpoczete, zakonczone}`. **Bez zmian w `src/app`.**
+- Start bez zmian: zmiany tylko w leniwym kawałku sceny (`index-*.js` startowy 75 296 B przy `vite build` do scratchpadu;
+  żaden import ze startu nie sięga `przelotKadru`).
+- Testy: `tests/jednostkowe/scena3d/przelotKadru.test.ts` (5); e2e w `asystent-koniec.spec.ts` (bez ograniczenia ruchu —
+  przelot kończy się wysokością oczu 1,4–1,8 m; `reducedMotion: 'reduce'` — brak przelotu, kadr od razu). Istniejące testy
+  „Obejrzyj w 3D” (`asystent-koniec`, `akceptacja-etap23`) czekają teraz na koniec przelotu. Przeszły: asystent-koniec
+  (desktop+telefon), akceptacja-etap23 (A, telefon). Nie uruchamiano `weryfikuj`, `mobilne-wydajnosc` ani reszty e2e.
+- Uwaga: `tsc` zgłasza błąd w cudzym `src/zapis/autozapis.ts:199` (IDBRequest<number>), niezwiązany z tym zadaniem.
+
+## 2026-11-24 — E23-27 Etykiety małych pomieszczeń i E23-13 (strona rzutu) (inzynier-widoku-2d; bez commitu)
+
+- E23-27: nowy leniwy `src/widok2d/NakladkaPokoi.tsx` (w kawałku `DodatkiRzutu`, wariant `c="pokoje"`): pokój, którego
+  koło na ekranie nie mieści pola (a ma ≥ 14 px), dostaje numer w środku (kolejność na kondygnacji, jak w PDF), a w lewym
+  dolnym rogu rzutu legenda „N. nazwa, pole” (do 8 wierszy; `data-testid` `legenda-pokoi`, `numer-pokoju`). Pełna etykieta
+  i samo pole — bez zmian (`Rzut.tsx`). Reguła w `trybEtykietyPokoju` (test jednostkowy).
+- E23-13 (strona widoku): prop `podswietlNarozne?: string | null` w `Rzut` rysuje znacznik narożnika `pos` obiektu
+  (pierścień z krzyżem, `data-testid="narozne-podswietlone"`, `data-obiekt`), bez przechwytywania myszy. **Zostało dla
+  `inzynier-interfejsu`:** podpis „narożnik domu przy obrocie 0° (ADR-004)” przy polu „x, y” w `src/app` (fokus/blur →
+  `podswietlNarozne={id}`) i e2e „fokus pola → znacznik widoczny”.
+- Budżet startu: `index-*.js` +136 B (74 866 → 75 002 B; cel ≤ 60 B nieosiągnięty — koszt to samo wywołanie `Dodatek`
+  z 6 właściwościami i nowy prop); reszta w leniwym kawałku. Pomiar na czystym HEAD w worktree vs HEAD + zmiany widoku.
+- Testy: `tests/jednostkowe/widok2d/narozneIEtykiety.test.tsx` (3). Cały `tests/jednostkowe/widok2d` zielony (617). Nie
+  uruchamiano `weryfikuj` ani e2e.
+- **Prowadzący (budżet E23-13…27):** po E23-15/16/18/25/27 suma `.js` startu 480 367 B (+675 B od bramki 22:
+  `scalStareMigawki` w `autozapis` w starcie, ukrywanie kart przy asystencie, bramka nakładki pokoi w `Rzut` +136 B) —
+  przyjęte; zapas do 487 088 B ok. 6 700 B, sieci ok. 1 700 B. Kolejne zadania `src/app` (E23-14/17/22/23/24/26 i strona
+  interfejsu E23-13) łącznie ≤ 300 B.
