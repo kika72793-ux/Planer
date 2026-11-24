@@ -1,16 +1,26 @@
 import { expect, test, type Page } from '@playwright/test';
-import { klikNaglowka } from './naglowek';
+import { klikNaglowka, otworzMenu } from './naglowek';
 
 /*
  * E20-03a (ADR-048) — instalacja PWA (profile `telefon` i `tablet`): manifest (id, shortcuts,
- * screenshots, ikony), przycisk „Zainstaluj aplikację” w pomocy (Skróty), instrukcja iOS, tryb
+ * screenshots, ikony), przycisk „Zainstaluj aplikację” w „Menu” (telefon) albo w pomocy (tablet), „Pomoc i dane” zamiast „Skróty” na dotyku, instrukcja iOS, tryb
  * samodzielny, skrót `/?panel=budowa`, wyłącznik `MOBILNE_WLACZONE`.
  */
 
 const PRZYCISK = 'Zainstaluj aplikację';
 
+/**
+ * Miejsce przycisku (E23-17): telefon (pionowo i poziomo) — arkusz „Menu”; tablet i komputer — pomoc
+ * („Skróty”).
+ */
 async function otworzPomoc(page: Page) {
   await expect(page.getByTestId('dzialka')).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  if (await menu.isVisible()) {
+    await otworzMenu(page);
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    return;
+  }
   await klikNaglowka(page, 'Skróty');
   await expect(page.getByRole('region', { name: 'Skróty klawiaturowe' })).toBeVisible();
 }

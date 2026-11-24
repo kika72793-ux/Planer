@@ -90,7 +90,7 @@ test.describe('telefon pionowo', () => {
         ['Eksport PDF', /Eksport PDF/],
         ['Historia wersji', /Historia/],
         ['Poradniki', /Poradniki/],
-        ['Skróty', /Skróty/],
+        ['Pomoc i dane', /Pomoc i dane/],
         ['Motyw: systemowy', /Motyw: systemowy/],
       ];
       for (const [nazwa, podpis] of pozycje) {
@@ -101,8 +101,8 @@ test.describe('telefon pionowo', () => {
         expect(r?.height ?? 0).toBeGreaterThanOrEqual(43.5);
         expect((r?.x ?? -1) + (r?.width ?? 0)).toBeLessThanOrEqual(szer);
       }
-      // „Skróty” zostają w arkuszu (w oknie jest „Zainstaluj aplikację”, E20-03a) — nie w pasku.
-      await expect(arkusz.getByRole('button', { name: 'Skróty', exact: true })).toBeVisible();
+      // E23-17: „Skróty” (klawiatura) są ukryte na dotyku; pomoc otwiera „Pomoc i dane” z arkusza.
+      await expect(arkusz.getByRole('button', { name: 'Skróty', exact: true })).toBeHidden();
       await brakPrzewijaniaPoziomego(page);
       // Esc zamyka arkusz, fokus na „Menu”.
       await page.keyboard.press('Escape');
@@ -219,6 +219,54 @@ test.describe('tablet 810 px', () => {
     await expect(page.locator('html')).toHaveAttribute('data-motyw', 'ciemny');
     await motyw.click();
     await expect(motyw).toHaveAccessibleName('Motyw: systemowy');
+  });
+});
+
+test.describe('telefon poziomo i pomoc na dotyku (E23-17, E23-24)', () => {
+  test.skip(() => projekt() !== 'telefon', 'tylko projekt telefon');
+
+  test('844×390: w pasku 2D/3D, Cofnij, Menu w jednym rzędzie; arkusz „Menu” z podpisami', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await start(page);
+    const naglowek = page.locator('header');
+    const widoczne = await naglowek.evaluate((h) =>
+      [...h.querySelectorAll('button')]
+        .filter((b) => b.getClientRects().length > 0)
+        .map((b) => (b.textContent ?? '').trim()),
+    );
+    expect(widoczne).toEqual(['2D', '3D', 'Cofnij', 'Menu']);
+    const srodki = await srodkiPaska(page);
+    expect(Math.max(...srodki) - Math.min(...srodki)).toBeLessThanOrEqual(4);
+    await brakPrzewijaniaPoziomego(page);
+    await otworzMenu(page);
+    const arkusz = page.locator('.menu-naglowka');
+    await expect(arkusz).toBeVisible();
+    for (const nazwa of ['Ponów', 'Otwórz plik', 'Zapisz plik', 'Eksport PDF', 'Historia wersji']) {
+      const p = arkusz.getByRole('button', { name: nazwa, exact: true });
+      await expect(p).toBeVisible();
+      await expect(p).toContainText(nazwa.split(' ')[0] ?? '');
+    }
+    // Arkusz mieści się w ekranie (przewija się w środku, nie wychodzi poza dół).
+    const r = await arkusz.boundingBox();
+    expect((r?.y ?? 0) + (r?.height ?? 0)).toBeLessThanOrEqual(390);
+    await page.keyboard.press('Escape');
+    await expect(arkusz).toBeHidden();
+  });
+
+  test('„Pomoc i dane” z „Menu” otwiera pomoc; „Skróty” ukryte na dotyku', async ({ page }) => {
+    await start(page);
+    await expect(
+      page.locator('header').getByRole('button', { name: 'Skróty', exact: true }),
+    ).toBeHidden();
+    await otworzMenu(page);
+    await page
+      .locator('.menu-naglowka')
+      .getByRole('button', { name: 'Pomoc i dane', exact: true })
+      .click();
+    await expect(page.getByRole('region', { name: 'Skróty klawiaturowe' })).toBeVisible();
+    await expect(page.locator('.menu-naglowka')).toBeHidden();
   });
 });
 

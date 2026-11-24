@@ -327,8 +327,24 @@ test('telefon: cele dotyku panelu asystenta ≥ 44 px', async ({ page, isMobile 
       expect(b?.height ?? 0, await p.innerText().catch(() => '')).toBeGreaterThanOrEqual(44);
     }
   };
+  // E23-23: pasek przycisków kroku w jednym rzędzie (pionowe zakresy przycisków się pokrywają)
+  // i nie wychodzi poza ekran.
+  const jedenRzad = async () => {
+    const pasek = page.getByTestId('asystent-przyciski');
+    await pasek.scrollIntoViewIfNeeded();
+    const ramki = await Promise.all(
+      (await pasek.getByRole('button').all()).map((p) => p.boundingBox()),
+    );
+    expect(ramki.length).toBeGreaterThanOrEqual(1);
+    const gora = Math.max(...ramki.map((r) => r?.y ?? 0));
+    const dol = Math.min(...ramki.map((r) => (r?.y ?? 0) + (r?.height ?? 0)));
+    expect(gora, 'przyciski paska w jednym rzędzie').toBeLessThan(dol);
+    for (const r of ramki)
+      expect((r?.x ?? 0) + (r?.width ?? 0)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+  };
   await przycisk(page, 'Podaję wymiary').click();
   await sprawdz();
+  await jedenRzad();
   const s = panel(page).getByLabel('Szerokość działki');
   await s.focus();
   await s.fill('20');
@@ -338,6 +354,7 @@ test('telefon: cele dotyku panelu asystenta ≥ 44 px', async ({ page, isMobile 
   await przycisk(page, 'Ustaw działkę i dalej').click();
   await expect(naglowek(page)).toHaveText(tresc('droga'));
   await sprawdz();
+  await jedenRzad();
   const szerokosc = await page.evaluate(() => [
     document.documentElement.scrollWidth,
     document.documentElement.clientWidth,

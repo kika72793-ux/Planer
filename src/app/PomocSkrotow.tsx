@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { DATA_BUDOWANIA, WERSJA_APLIKACJI } from '@/wspolne/wersja';
 import { Przycisk } from '@/ui/Przycisk';
+import { flagi } from './kontekst';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 
 /**
@@ -42,6 +43,8 @@ export const SKROTY: readonly [string, string][] = [
 
 // E23-10a: okno usuwania danych doczytuje się dopiero po kliknięciu przycisku.
 const UsunDane = lazy(() => import('./UsunDane'));
+// E23-17: instalacja i „Przygotuj do pracy bez sieci” (E20-03) — w pomocy, poza JS startowym.
+const Instalacja = lazy(() => import('./Instalacja'));
 
 export function PomocSkrotow({ id, naZamknij }: { id: string; naZamknij: () => void }) {
   const naglowek = useRef<HTMLHeadingElement>(null);
@@ -95,6 +98,11 @@ export function PomocSkrotow({ id, naZamknij }: { id: string; naZamknij: () => v
           Planer Działki, wersja {WERSJA_APLIKACJI} (zbudowano {DATA_BUDOWANIA})
         </p>
       </div>
+      {flagi.mobilne && (
+        <Suspense fallback={null}>
+          <Instalacja />
+        </Suspense>
+      )}
       {usuwanie && (
         <Suspense fallback={null}>
           <UsunDane naZamknij={() => ustawUsuwanie(false)} />

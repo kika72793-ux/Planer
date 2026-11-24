@@ -2,6 +2,15 @@
 
 /* E20-01a: telefon poziomo (niski ekran) — panel obok rzutu, wąski nagłówek. */
 @custom-variant niski (@media (max-height: 499px) and (orientation: landscape));
+/* E23-24: telefon pionowo (< 640 px) albo poziomo (niski) — pasek z „Menu” i podpisami w arkuszu. */
+@custom-variant telefon {
+  @media (max-width: 639px) {
+    @slot;
+  }
+  @media (max-height: 499px) and (orientation: landscape) {
+    @slot;
+  }
+}
 
 /*
  * System wyglądu (E9-11a). Komponenty używają TOKENÓW semantycznych (bg-powierzchnia,
@@ -490,20 +499,32 @@ body,
   }
   /* Podpisy przycisków paska (E23-01b): widoczne na telefonie (w arkuszu „Menu”) i od `lg`; poza tym `sr-only`. */
   .podpis-paska {
-    @apply sr-only max-sm:not-sr-only lg:not-sr-only niski:sr-only;
+    @apply sr-only telefon:not-sr-only lg:not-sr-only;
   }
   .podpis-paska-waski {
-    @apply sr-only max-sm:not-sr-only 2xl:not-sr-only;
+    @apply sr-only telefon:not-sr-only 2xl:not-sr-only;
+  }
+  /* Przycisk „Menu” (E23-01b, E23-24): tylko na telefonie. */
+  .przycisk-menu {
+    @apply ml-auto hidden telefon:inline-flex;
+  }
+  /* E23-22: przejściowy komunikat (znika sam) na telefonie przypięty u góry panelu (widoczny bez przewijania). */
+  .komunikat-panelu {
+    @apply max-sm:sticky max-sm:top-0 max-sm:z-10 max-sm:order-first max-sm:shadow-wyskakujace;
+  }
+  /* E23-17: „Skróty” (klawiatura) niepotrzebne na dotyku w telefonie — pomoc w „Menu” (Pomoc i dane). */
+  .skroty-dotyk {
+    @apply telefon:pointer-coarse:hidden;
   }
   /* Telefon pionowo: reszta przycisków nagłówka w arkuszu pod przyciskiem „Menu”; od `sm` w jednym pasku. */
   .menu-naglowka {
-    @apply max-sm:hidden sm:contents;
+    @apply contents telefon:hidden;
   }
   .menu-naglowka[data-otwarte='true'] {
-    @apply max-sm:absolute max-sm:top-full max-sm:right-2 max-sm:z-40 max-sm:flex max-sm:max-h-[80dvh] max-sm:w-60 max-sm:flex-col max-sm:items-stretch max-sm:gap-1 max-sm:overflow-y-auto max-sm:rounded-karta max-sm:border max-sm:border-obramowanie max-sm:bg-powierzchnia max-sm:p-2 max-sm:shadow-wyskakujace;
+    @apply telefon:absolute telefon:top-full telefon:right-2 telefon:z-40 telefon:flex telefon:max-h-[80dvh] telefon:w-60 telefon:flex-col telefon:items-stretch telefon:gap-1 telefon:overflow-y-auto telefon:rounded-karta telefon:border telefon:border-obramowanie telefon:bg-powierzchnia telefon:p-2 telefon:shadow-wyskakujace;
   }
   .menu-naglowka[data-otwarte='true'] > * {
-    @apply max-sm:justify-start;
+    @apply telefon:justify-start;
   }
   /* Sama ikona: odstępy kwadratowe niezależnie od rozmiaru tekstu. */
   .przycisk-ikonowy.przycisk-m {

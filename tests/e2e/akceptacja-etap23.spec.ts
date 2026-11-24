@@ -276,7 +276,7 @@ test.describe('(A) nowicjusz na telefonie', () => {
       'Eksport PDF',
       'Historia wersji',
       'Poradniki',
-      'Skróty',
+      'Pomoc i dane',
       'Motyw: systemowy',
     ]) {
       const p = arkusz.getByRole('button', { name: nazwa, exact: true });

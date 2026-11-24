@@ -16,7 +16,7 @@ import {
 
 /*
  * E23-02b: koniec asystenta — rzut dopasowany do domu, „Obejrzyj w 3D” z kadru od strony drogi, komunikat
- * z „Cofnij wstawienie” znikający po 8 s, jedna kolejność przycisków (Wstecz po lewej, główny po prawej),
+ * z „Cofnij wstawienie” znikający po 12 s, jedna kolejność przycisków (Wstecz po lewej, główny po prawej),
  * podświetlenie boku działki w kroku o drodze. Dane z prawdziwych scenariuszy, żadnych żądań poza lokalnymi.
  */
 
@@ -34,7 +34,11 @@ async function sprawdzKolejnosc(page: Page, glowny: string) {
   expect(nazwy.indexOf('Wstecz')).toBeGreaterThanOrEqual(0);
   expect(nazwy.indexOf('Wstecz')).toBeLessThan(nazwy.indexOf(glowny));
   const [a, b] = [await wstecz.boundingBox(), await g.boundingBox()];
-  expect((a?.x ?? 0) + (a?.y ?? 0) * 10_000).toBeLessThan((b?.x ?? 0) + (b?.y ?? 0) * 10_000);
+  // W jednym rzędzie (środki pionowe blisko siebie; E23-23) decyduje x, inaczej y.
+  const srodekA = (a?.y ?? 0) + (a?.height ?? 0) / 2;
+  const srodekB = (b?.y ?? 0) + (b?.height ?? 0) / 2;
+  if (Math.abs(srodekA - srodekB) < 12) expect(a?.x ?? 0).toBeLessThan(b?.x ?? 0);
+  else expect(srodekA).toBeLessThan(srodekB);
 }
 
 /** Od zera do ekranu „Ustaw na działce” z jedną dodatkową kontrolą kolejności przycisków w każdym kroku. */
@@ -104,6 +108,15 @@ test('po „Wstaw”: rzut dopasowany do domu, komunikat z „Cofnij wstawienie�
   await expect(komunikat(page)).toContainText('Wstawiono układ');
   await expect(pasek.getByRole('button', { name: 'OK' })).toHaveCount(0);
   await expect(pasek.getByRole('button', { name: 'Cofnij wstawienie' })).toBeVisible();
+  // E23-22: komunikat leży w widocznym oknie (visualViewport), także na telefonie.
+  const ramka = await pasek.boundingBox();
+  const okno = await page.evaluate(() => ({
+    w: window.visualViewport?.width ?? 0,
+    h: window.visualViewport?.height ?? 0,
+  }));
+  expect(ramka?.y ?? -1).toBeGreaterThanOrEqual(0);
+  expect((ramka?.y ?? 0) + (ramka?.height ?? 0)).toBeLessThanOrEqual(okno.h);
+  expect((ramka?.x ?? 0) + (ramka?.width ?? 0)).toBeLessThanOrEqual(okno.w);
 
   // Dom zajmuje co najmniej 40 % szerokości albo wysokości widoku rzutu.
   await expect
@@ -236,13 +249,13 @@ test('„Cofnij wstawienie” w komunikacie cofa całe wstawienie jedną operacj
   await expect(komunikat(page)).toBeHidden();
 });
 
-test('komunikat „Wstawiono układ” znika sam po 8 s', async ({ page }) => {
+test('komunikat „Wstawiono układ” znika sam po 12 s (E23-22)', async ({ page }) => {
   test.setTimeout(120_000);
   await podlacz(page);
   await doUstawienia(page);
   await panel(page).getByRole('button', { name: 'Wstaw', exact: true }).click();
   await expect(komunikat(page)).toContainText('Wstawiono układ');
-  await expect(komunikat(page)).toBeHidden({ timeout: 15_000 });
+  await expect(komunikat(page)).toBeHidden({ timeout: 20_000 });
 });
 
 /** Stan przelotu do kadru (hak testowy) i wysokość kamery. */

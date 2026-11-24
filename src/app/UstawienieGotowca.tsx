@@ -46,7 +46,7 @@ import { wstawGotowiec } from './wstawGotowiec';
 
 const DOTYK = 'max-sm:min-h-11';
 /** Czas widoczności komunikatu „Wstawiono układ…” (E23-02b). */
-const KOMUNIKAT_MS = 8000;
+const KOMUNIKAT_MS = 12000; // E23-22: dość długo, by zdążyć stuknąć „Cofnij wstawienie”
 const STATUSY = {
   spelnia: ['✓', 'spełnia', 'text-sukces'],
   'nie-spelnia': ['✗', 'nie spełnia', 'text-blad'],

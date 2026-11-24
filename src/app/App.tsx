@@ -290,6 +290,8 @@ export function App({
   const [bokAsystenta, ustawBokAsystenta] = useState<number | null>(null);
   const [numeryAsystenta, ustawNumeryAsystenta] = useState(false);
   const [numeryPanelu, ustawNumeryPanelu] = useState(false);
+  // E23-13: obiekt, którego pole położenia ma fokus — rzut podświetla jego narożnik `pos`.
+  const [narozne, ustawNarozne] = useState<string | null>(null);
   const [podgladGotowca, ustawPodgladGotowca] = useState<GotowiecRzutu | null>(null);
   const [startWidoczny, zamknijStart] = useStart(przyklad);
   const przyciskGotowcow = useRef<HTMLButtonElement>(null);
@@ -732,7 +734,7 @@ export function App({
           ref={przyciskMenu}
           aria-expanded={menu}
           onClick={() => ustawMenu((m) => !m)}
-          className="ml-auto sm:hidden"
+          className="przycisk-menu"
         >
           Menu
         </Przycisk>
@@ -773,6 +775,8 @@ export function App({
           <PrzyciskPaska
             ikona="keyboard"
             waski
+            // E23-17: na dotyku (telefon) pomoc otwiera „Pomoc i dane” z „Menu”, nie ten przycisk.
+            className={flagi.mobilne ? 'skroty-dotyk' : undefined}
             aria-expanded={pomocOtwarta}
             aria-controls={pomocOtwarta ? idPomocy : undefined}
             onClick={() => przelaczOkno('pomoc')}
@@ -793,6 +797,14 @@ export function App({
             Ustawienia
           </PrzyciskPaska>
           <PrzelacznikMotywu />
+          {menu && flagi.mobilne && (
+            <Leniwie opis="instalacja" zastepczy="" cicho>
+              {(proba) => {
+                const Instaluj = instalacja(proba);
+                return <Instaluj wMenu naPomoc={() => przelaczOkno('pomoc')} />;
+              }}
+            </Leniwie>
+          )}
         </div>
         <input
           ref={wyborPliku}
@@ -863,6 +875,7 @@ export function App({
             bokDrogi={projekt.site.road?.edge}
             kluczDopasowania={numerWczytania}
             dopasujDo={dopasujRzut}
+            podswietlNarozne={narozne}
             podswietlBok={asystentOtwarty && !rysowanie ? bokAsystenta : null}
             numeryWierzcholkow={(asystentOtwarty && numeryAsystenta) || numeryPanelu}
             rysowanie={
@@ -1057,7 +1070,7 @@ export function App({
             {komunikat && (
               <div
                 role={komunikat.rodzaj === 'blad' ? 'alert' : 'status'}
-                className={`flex items-start justify-between gap-2 rounded-karta border p-3 ${
+                className={`flex items-start justify-between gap-2 rounded-karta border p-3 ${komunikat.znikaPoMs ? 'komunikat-panelu' : ''} ${
                   komunikat.rodzaj === 'blad'
                     ? 'border-blad-obw bg-blad-tlo text-blad'
                     : 'border-info-obw bg-info-tlo text-info'
@@ -1132,14 +1145,6 @@ export function App({
                 {(proba) => {
                   const Pomoc = pomocSkrotow(proba);
                   return <Pomoc id={idPomocy} naZamknij={() => ustawOkno(null)} />;
-                }}
-              </Leniwie>
-            )}
-            {pomocOtwarta && mobilneWlaczone() && (
-              <Leniwie opis="instalacja" zastepczy={<></>} cicho>
-                {(proba) => {
-                  const Instaluj = instalacja(proba);
-                  return <Instaluj />;
                 }}
               </Leniwie>
             )}
@@ -1239,6 +1244,7 @@ export function App({
                       schody={schody}
                       naSchody={ustawSchody}
                       naOdznacz={() => zaznacz(null)}
+                      naPolozenie={ustawNarozne}
                     />
                   );
                 }}

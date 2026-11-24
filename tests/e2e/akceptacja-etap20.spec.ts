@@ -13,7 +13,7 @@ import {
   szczypnij,
   type Punkt,
 } from './dotyk';
-import { klikNaglowka } from './naglowek';
+import { klikNaglowka, otworzMenu } from './naglowek';
 
 /*
  * E20-06 — test akceptacyjny etapu 20 („Planer w kieszeni”), profile `telefon` i `tablet`, każdy
@@ -299,9 +299,14 @@ for (const uklad of UKLADY) {
     await zmianWHistorii(page, 0);
 
     // 1. Instalacja: podstawione zdarzenie → przycisk w pomocy → jedno wywołanie `prompt`.
-    await klikNaglowka(page, 'Skróty');
+    //    E23-17: na telefonie przycisk jest w arkuszu „Menu” (pomoc: „Pomoc i dane”), na tablecie w pomocy.
     const pomoc = page.getByRole('region', { name: 'Skróty klawiaturowe' });
-    await expect(pomoc).toBeVisible();
+    const naTelefonie = await page.getByRole('button', { name: 'Menu', exact: true }).isVisible();
+    if (naTelefonie) await otworzMenu(page);
+    else {
+      await klikNaglowka(page, 'Skróty');
+      await expect(pomoc).toBeVisible();
+    }
     const instaluj = page.getByRole('button', { name: 'Zainstaluj aplikację' });
     await expect(instaluj).toBeVisible();
     await instaluj.click();
@@ -309,6 +314,10 @@ for (const uklad of UKLADY) {
       .poll(() => page.evaluate(() => (window as never as { __prompty: number }).__prompty))
       .toBe(1);
     await expect(instaluj).toBeHidden();
+    if (naTelefonie) {
+      await klikNaglowka(page, 'Skróty');
+      await expect(pomoc).toBeVisible();
+    }
 
     // 2. „Przygotuj do pracy bez sieci” → gotowe → sieć wyłączona.
     const offline = page.getByTestId('praca-offline');

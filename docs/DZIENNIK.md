@@ -5643,3 +5643,27 @@ dzisiaj())`, status tekstem + kolor, „Brak wartości granicznej — czeka na t
   `scalStareMigawki` w `autozapis` w starcie, ukrywanie kart przy asystencie, bramka nakładki pokoi w `Rzut` +136 B) —
   przyjęte; zapas do 487 088 B ok. 6 700 B, sieci ok. 1 700 B. Kolejne zadania `src/app` (E23-14/17/22/23/24/26 i strona
   interfejsu E23-13) łącznie ≤ 300 B.
+
+## 2026-11-24 — E23-17, E23-22, E23-23, E23-24 i E23-13 (strona interfejsu) (inzynier-mobilny; bez commitu)
+
+- **E23-24 (telefon poziomo) + E23-17:** nowy wariant Tailwinda `telefon` (`style.css`: szerokość < 640 px **albo** `niski`;
+  dwa bloki `@media` z `@slot` — lista zapytań po przecinku w jednym `@media` gubiła drugi warunek). Przycisk „Menu” i arkusz
+  z podpisami działają teraz także na telefonie poziomo (pasek: 2D, 3D, Cofnij, Menu); `podpis-paska*` i `.menu-naglowka`
+  na wariancie `telefon`. Tablet i komputer bez zmian (pasek 810 px w jednym rzędzie, nagłówek < 70 px przy 1280).
+- **E23-17:** „Zainstaluj aplikację” jest w arkuszu „Menu” (leniwie, tylko gdy arkusz otwarty i `flagi.mobilne`), razem
+  z „Pomoc i dane” (otwiera pomoc; widoczne tylko przy `pointer: coarse`). „Skróty” ukryte na dotyku w telefonie
+  (`.skroty-dotyk`, tylko przy włączonym `MOBILNE_WLACZONE`). Przycisk instalacji zatrzymuje propagację, więc arkusz zostaje
+  otwarty, a okno instrukcji iOS żyje w przycisku. Na tablecie i komputerze instalacja i „Przygotuj do pracy bez sieci”
+  zostają w pomocy — renderuje je teraz `PomocSkrotow` (leniwy `Instalacja`, bez `*Flaga.ts`, flaga z `flagi.mobilne`);
+  na telefonie pomoc nie dubluje przycisku instalacji. Pomoc na dotyku zawiera nadal „Usuń wszystkie dane”.
+  E2e: `naglowek.ts` — „Skróty” na dotyku w telefonie = „Pomoc i dane”; `mobilne-instalacja` (telefon: arkusz „Menu”,
+  tablet: pomoc), `mobilne-okna-naglowka` (lista arkusza, nowe testy 844×390 i „Pomoc i dane”), `akceptacja-etap23`.
+- **E23-22:** przejściowy komunikat (`znikaPoMs`) na telefonie przypięty u góry panelu (`.komunikat-panelu`: `sticky`, pierwszy w kolumnie; zwykłe komunikaty z „OK” bez zmian — przypięte zasłaniały pola),
+  „Cofnij wstawienie” znika po 12 s (było 8 s); e2e `asystent-koniec`: komunikat w `visualViewport`, test „znika po 12 s”.
+- **E23-23:** pasek przycisków kroku asystenta (`PasekKrokow`) na telefonie bez zawijania (`flex-nowrap`, mniejsze odstępy i
+  `px-2`); e2e `asystent` (telefon): przyciski paska w jednym rzędzie i w ekranie w krokach „wymiary” i „droga”;
+  `asystent-koniec`: kolejność „Wstecz” przed głównym liczona po x w jednym rzędzie.
+- **E23-13 (interfejs):** `PanelObiektu` — fokus pól „Położenie x/y” woła `naPolozenie(id)` (blur i zdjęcie panelu: `null`),
+  `App` przekazuje do `Rzut` `podswietlNarozne`; podpis „Położenie (x, y) to narożnik domu (obiektu) przy obrocie 0°
+  (południowo-zachodni)…” z ADR-004 (`pos` = lokalny narożnik (0, 0); S: y = 0, W: x = 0). E2e `odleglosci`: fokus → `narozne-podswietlone`.
+- **Budżet startu:** 480 367 → 480 514 B (+147 B ≤ 150).

@@ -50,14 +50,14 @@ export function PasekKrokow({
   return (
     <div
       data-testid="asystent-przyciski"
-      className="flex flex-wrap items-center gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-obramowanie max-sm:bg-powierzchnia max-sm:px-4 max-sm:py-2"
+      className="flex flex-wrap items-center gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:flex-nowrap max-sm:gap-1 max-sm:border-t max-sm:border-obramowanie max-sm:bg-powierzchnia max-sm:px-4 max-sm:py-2 max-sm:[&_button]:px-2 max-sm:[&_button]:leading-tight"
     >
       {wstecz && (
         <Przycisk className={DOTYK} onClick={wstecz}>
           Wstecz
         </Przycisk>
       )}
-      <div className="ml-auto flex flex-wrap justify-end gap-2">
+      <div className="ml-auto flex flex-wrap justify-end gap-2 max-sm:min-w-0 max-sm:flex-nowrap max-sm:gap-1">
         {dodatkowe}
         {glowny}
       </div>

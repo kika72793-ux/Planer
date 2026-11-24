@@ -12,12 +12,19 @@ export async function otworzMenu(page: Page): Promise<void> {
   }
 }
 
-/** Przycisk nagłówka po nazwie (dokładnej); na telefonie najpierw otwiera „Menu”. */
+/** Przycisk nagłówka po nazwie (dokładnej); na telefonie najpierw otwiera „Menu”; „Skróty” na dotyku w telefonie = „Pomoc i dane”. */
 export async function przyciskNaglowka(page: Page, nazwa: string | RegExp): Promise<Locator> {
   await otworzMenu(page);
-  return page
-    .locator('header')
-    .getByRole('button', { name: nazwa, exact: typeof nazwa === 'string' });
+  const naglowek = page.locator('header');
+  // E23-17: na dotyku w telefonie „Skróty” są ukryte — pomoc otwiera „Pomoc i dane” z „Menu”
+  // (dokładanego leniwie, więc lokator czeka na przycisk).
+  if (nazwa === 'Skróty') {
+    const skroty = naglowek.getByRole('button', { name: 'Skróty', exact: true });
+    if (!(await skroty.isVisible())) {
+      return naglowek.getByRole('button', { name: 'Pomoc i dane', exact: true });
+    }
+  }
+  return naglowek.getByRole('button', { name: nazwa, exact: typeof nazwa === 'string' });
 }
 
 /** Kliknięcie przycisku nagłówka (z otwarciem „Menu” na telefonie). */

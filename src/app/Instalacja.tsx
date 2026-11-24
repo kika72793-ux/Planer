@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { Przycisk } from '@/ui/Przycisk';
 import { useOknoModalne } from '@/ui/useOknoModalne';
 
@@ -11,6 +11,7 @@ type OknoZZdarzeniem = Window & { __bip?: ZdarzenieInstalacji };
 // E20-03c: „Przygotuj do pracy bez sieci” — osobny leniwy kawałek (nie w JS startowym).
 const PracaOffline = lazy(() => import('./PracaOffline'));
 
+const TELEFON = '(max-width: 639px), (max-height: 499px) and (orientation: landscape)';
 const czyStandalone = () => window.matchMedia('(display-mode: standalone)').matches;
 /**
  * Safari na iOS/iPadOS: brak zdarzenia instalacji, ale `navigator.standalone` jest zdefiniowane.
@@ -69,7 +70,7 @@ function InstrukcjaIos({ naZamknij }: { naZamknij: () => void }) {
  * „Zainstaluj aplikację” (E20-03a) — w pomocy. Chromium: `prompt()` na odłożonym zdarzeniu; Safari
  * na iOS: okno z instrukcją. W trybie samodzielnym (zainstalowana) nic.
  */
-function PrzyciskInstalacji() {
+function PrzyciskInstalacji({ wMenu }: { wMenu: boolean }) {
   const [zdarzenie, ustawZdarzenie] = useState<ZdarzenieInstalacji | null>(
     () => (window as OknoZZdarzeniem).__bip ?? null,
   );
@@ -91,10 +92,14 @@ function PrzyciskInstalacji() {
     };
   }, []);
 
+  // E23-17: na telefonie przycisk jest w „Menu” (pomoc go nie dubluje).
+  if (!wMenu && window.matchMedia(TELEFON).matches) return null;
   if (zainstalowana || czyStandalone() || czyIosStandalone()) return null;
   if (!zdarzenie && !czyIos()) return null;
 
-  const kliknij = () => {
+  const kliknij = (e: MouseEvent) => {
+    // W „Menu” arkusz zostaje otwarty — okno instrukcji iOS żyje w tym przycisku.
+    e.stopPropagation();
     if (zdarzenie) {
       // Zdarzenie można wykorzystać raz — po `prompt()` przycisk znika do następnego zdarzenia.
       (window as OknoZZdarzeniem).__bip = undefined;
@@ -104,18 +109,39 @@ function PrzyciskInstalacji() {
   };
 
   return (
-    <div className="mt-3">
-      <Przycisk onClick={kliknij}>Zainstaluj aplikację</Przycisk>
+    <div className={wMenu ? undefined : 'mt-3'}>
+      <Przycisk className={wMenu ? 'w-full justify-start' : undefined} onClick={kliknij}>
+        Zainstaluj aplikację
+      </Przycisk>
       {instrukcja && <InstrukcjaIos naZamknij={() => ustawInstrukcje(false)} />}
     </div>
   );
 }
 
-/** Pomoc: instalacja (E20-03a) i przygotowanie do pracy bez sieci (E20-03c). */
-export default function Instalacja() {
+/**
+ * E23-17: w „Menu” telefonu — „Zainstaluj aplikację” i (na dotyku, gdzie „Skróty” są ukryte)
+ * „Pomoc i dane”; w pomocy (poza telefonem) — instalacja i przygotowanie do pracy bez sieci (E20-03c).
+ */
+export default function Instalacja({
+  wMenu = false,
+  naPomoc,
+}: {
+  wMenu?: boolean;
+  naPomoc?: () => void;
+}) {
+  if (wMenu) {
+    return (
+      <>
+        <PrzyciskInstalacji wMenu />
+        <Przycisk className="justify-start pointer-fine:hidden" onClick={naPomoc}>
+          Pomoc i dane
+        </Przycisk>
+      </>
+    );
+  }
   return (
     <>
-      <PrzyciskInstalacji />
+      <PrzyciskInstalacji wMenu={false} />
       <Suspense fallback={null}>
         <PracaOffline />
       </Suspense>

@@ -138,6 +138,7 @@ export function PanelObiektu({
   mebel = null,
   naMebel,
   naOdznacz,
+  naPolozenie,
 }: {
   obiekt: Obiekt;
   dzialka: Dzialka;
@@ -164,10 +165,14 @@ export function PanelObiektu({
   schody?: KluczSchodow | null;
   naSchody?: (schody: KluczSchodow | null) => void;
   naOdznacz: () => void;
+  /** Id obiektu przy fokusie pola „Położenie x/y” (rzut podświetla narożnik) albo `null` (E23-13). */
+  naPolozenie?: (id: string | null) => void;
 }) {
   const magazyn = useMagazyn();
   const idBoku = useId();
   const idCalkowitej = useId();
+  // Zdjęcie panelu (inny obiekt, rysowanie) gasi znacznik narożnika na rzucie.
+  useEffect(() => () => naPolozenie?.(null), [naPolozenie]);
   // Nazwa dla użytkownika: rodzaj, a numer tylko gdy takich obiektów jest kilka (nie identyfikator).
   const wszystkieObiekty = useProjekt((st) => st.historia.projekt.objects);
   const tegoRodzaju = wszystkieObiekty.filter((o) => o.type === obiekt.type);
@@ -252,17 +257,27 @@ export function PanelObiektu({
 
       {maPolozenie(obiekt) && (
         <div className="grid grid-cols-2 gap-2">
-          <PoleDlugosci
-            etykieta="Położenie x"
-            dalej
-            wartosc={obiekt.pos[0]}
-            naZatwierdz={(x) => wykonaj({ type: 'move', id: obiekt.id, to: [x, obiekt.pos[1]] })}
-          />
-          <PoleDlugosci
-            etykieta="Położenie y"
-            wartosc={obiekt.pos[1]}
-            naZatwierdz={(y) => wykonaj({ type: 'move', id: obiekt.id, to: [obiekt.pos[0], y] })}
-          />
+          <div
+            className="contents"
+            onFocus={() => naPolozenie?.(obiekt.id)}
+            onBlur={() => naPolozenie?.(null)}
+          >
+            <PoleDlugosci
+              etykieta="Położenie x"
+              dalej
+              wartosc={obiekt.pos[0]}
+              naZatwierdz={(x) => wykonaj({ type: 'move', id: obiekt.id, to: [x, obiekt.pos[1]] })}
+            />
+            <PoleDlugosci
+              etykieta="Położenie y"
+              wartosc={obiekt.pos[1]}
+              naZatwierdz={(y) => wykonaj({ type: 'move', id: obiekt.id, to: [obiekt.pos[0], y] })}
+            />
+            <p className="col-span-2 text-xs text-tekst-slaby" data-testid="podpis-polozenia">
+              Położenie (x, y) to narożnik {jestBudynkiem(obiekt) ? 'domu' : 'obiektu'} przy obrocie
+              0° (południowo-zachodni); przy fokusie pola jest zaznaczony na rzucie.
+            </p>
+          </div>
           {okragly ? (
             <PoleDlugosci
               etykieta={

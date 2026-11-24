@@ -202,3 +202,21 @@ test('wiata: „Wysokość słupów”, bez „Wysokość ścian”', async ({ p
   await expect(panel(page).getByLabel('Wysokość słupów', { exact: true })).toBeVisible();
   await expect(panel(page).getByLabel('Wysokość ścian', { exact: true })).toHaveCount(0);
 });
+
+test('E23-13: fokus pola położenia podświetla narożnik na rzucie, podpis wyjaśnia, blur gasi', async ({
+  page,
+}) => {
+  const znacznik = page.getByTestId('narozne-podswietlone');
+  await expect(panel(page).getByTestId('podpis-polozenia')).toContainText(
+    'narożnik domu przy obrocie 0°',
+  );
+  await expect(znacznik).toHaveCount(0);
+  await panel(page).getByLabel('Położenie x', { exact: true }).focus();
+  await expect(znacznik).toBeVisible();
+  await expect(znacznik).toHaveAttribute('data-obiekt', 'dom-1');
+  // Przejście x → y: znacznik zostaje; wyjście z pola go gasi.
+  await panel(page).getByLabel('Położenie y', { exact: true }).focus();
+  await expect(znacznik).toBeVisible();
+  await panel(page).getByLabel('Szerokość', { exact: true }).focus();
+  await expect(znacznik).toHaveCount(0);
+});

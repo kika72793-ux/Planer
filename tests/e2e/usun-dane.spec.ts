@@ -163,6 +163,7 @@ test('okno prosi o zamknięcie innych kart; druga karta zatrzymuje autozapis i p
 
 test('okno „Skróty” pokazuje wersję aplikacji z package.json', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByTestId('dzialka')).toBeVisible();
   await klikNaglowka(page, 'Skróty');
   const wersja = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
   await expect(page.getByTestId('wersja-aplikacji')).toContainText(`wersja ${wersja}`);
